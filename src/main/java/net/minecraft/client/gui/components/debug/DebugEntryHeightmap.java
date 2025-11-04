@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -33,7 +33,7 @@ public class DebugEntryHeightmap implements DebugScreenEntry {
             "ML"
         )
     );
-    private static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("heightmaps");
+    private static final Identifier GROUP = Identifier.withDefaultNamespace("heightmaps");
 
     @Override
     public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {

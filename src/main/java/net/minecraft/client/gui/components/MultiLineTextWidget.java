@@ -3,12 +3,12 @@ package net.minecraft.client.gui.components;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.SingleKeyCache;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class MultiLineTextWidget extends AbstractStringWidget {

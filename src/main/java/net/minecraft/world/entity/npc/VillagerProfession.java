@@ -6,8 +6,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.PoiTypeTags;
@@ -45,7 +45,7 @@ public record VillagerProfession(
     public static final ResourceKey<VillagerProfession> WEAPONSMITH = createKey("weaponsmith");
 
     private static ResourceKey<VillagerProfession> createKey(String string) {
-        return ResourceKey.create(Registries.VILLAGER_PROFESSION, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.VILLAGER_PROFESSION, Identifier.withDefaultNamespace(string));
     }
 
     private static VillagerProfession register(
@@ -88,7 +88,7 @@ public record VillagerProfession(
             registry,
             resourceKey,
             new VillagerProfession(
-                Component.translatable("entity." + resourceKey.location().getNamespace() + ".villager." + resourceKey.location().getPath()),
+                Component.translatable("entity." + resourceKey.identifier().getNamespace() + ".villager." + resourceKey.identifier().getPath()),
                 predicate,
                 predicate2,
                 immutableSet,

@@ -55,7 +55,7 @@ public class RegistriesDatapackGenerator implements DataProvider {
                         registryLookup.listElements()
                             .map(
                                 reference -> dumpValue(
-                                    pathProvider.json(reference.key().location()), cachedOutput, dynamicOps, registryData.elementCodec(), reference.value()
+                                    pathProvider.json(reference.key().identifier()), cachedOutput, dynamicOps, registryData.elementCodec(), reference.value()
                                 )
                             )
                             .toArray(CompletableFuture[]::new)

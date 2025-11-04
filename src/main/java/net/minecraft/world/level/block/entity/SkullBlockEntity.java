@@ -9,7 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SkullBlock;
@@ -23,7 +23,7 @@ public class SkullBlockEntity extends BlockEntity {
     private static final String TAG_NOTE_BLOCK_SOUND = "note_block_sound";
     private static final String TAG_CUSTOM_NAME = "custom_name";
     private @Nullable ResolvableProfile owner;
-    private @Nullable ResourceLocation noteBlockSound;
+    private @Nullable Identifier noteBlockSound;
     private int animationTickCount;
     private boolean isAnimating;
     private @Nullable Component customName;
@@ -36,7 +36,7 @@ public class SkullBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput valueOutput) {
         super.saveAdditional(valueOutput);
         valueOutput.storeNullable("profile", ResolvableProfile.CODEC, this.owner);
-        valueOutput.storeNullable("note_block_sound", ResourceLocation.CODEC, this.noteBlockSound);
+        valueOutput.storeNullable("note_block_sound", Identifier.CODEC, this.noteBlockSound);
         valueOutput.storeNullable("custom_name", ComponentSerialization.CODEC, this.customName);
     }
 
@@ -44,7 +44,7 @@ public class SkullBlockEntity extends BlockEntity {
     protected void loadAdditional(ValueInput valueInput) {
         super.loadAdditional(valueInput);
         this.owner = valueInput.read("profile", ResolvableProfile.CODEC).orElse(null);
-        this.noteBlockSound = valueInput.read("note_block_sound", ResourceLocation.CODEC).orElse(null);
+        this.noteBlockSound = valueInput.read("note_block_sound", Identifier.CODEC).orElse(null);
         this.customName = parseCustomNameSafe(valueInput, "custom_name");
     }
 
@@ -65,7 +65,7 @@ public class SkullBlockEntity extends BlockEntity {
         return this.owner;
     }
 
-    public @Nullable ResourceLocation getNoteBlockSound() {
+    public @Nullable Identifier getNoteBlockSound() {
         return this.noteBlockSound;
     }
 

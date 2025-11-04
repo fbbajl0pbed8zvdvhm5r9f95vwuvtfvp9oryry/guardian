@@ -9,17 +9,17 @@ import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.util.parsing.packrat.Atom;
 import net.minecraft.util.parsing.packrat.Dictionary;
 import net.minecraft.util.parsing.packrat.NamedRule;
 import net.minecraft.util.parsing.packrat.Scope;
 import net.minecraft.util.parsing.packrat.Term;
 import net.minecraft.util.parsing.packrat.commands.Grammar;
-import net.minecraft.util.parsing.packrat.commands.ResourceLocationParseRule;
+import net.minecraft.util.parsing.packrat.commands.IdentifierParseRule;
 import net.minecraft.util.parsing.packrat.commands.ResourceLookupRule;
 import net.minecraft.util.parsing.packrat.commands.StringReaderTerms;
 import net.minecraft.util.parsing.packrat.commands.TagParseRule;
@@ -38,10 +38,10 @@ public class ComponentPredicateParser {
         Atom<T> atom10 = Atom.of("test");
         Atom<C> atom11 = Atom.of("component_type");
         Atom<P> atom12 = Atom.of("predicate_type");
-        Atom<ResourceLocation> atom13 = Atom.of("id");
+        Atom<Identifier> atom13 = Atom.of("id");
         Atom<Dynamic<?>> atom14 = Atom.of("tag");
         Dictionary<StringReader> dictionary = new Dictionary<>();
-        NamedRule<StringReader, ResourceLocation> namedRule = dictionary.put(atom13, ResourceLocationParseRule.INSTANCE);
+        NamedRule<StringReader, Identifier> namedRule = dictionary.put(atom13, IdentifierParseRule.INSTANCE);
         NamedRule<StringReader, List<T>> namedRule2 = dictionary.put(
             atom,
             Term.alternative(
@@ -128,41 +128,41 @@ public class ComponentPredicateParser {
     }
 
     static class ComponentLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, C> {
-        ComponentLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
+        ComponentLookupRule(NamedRule<StringReader, Identifier> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
             super(namedRule, context);
         }
 
         @Override
-        protected C validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception {
-            return this.context.lookupComponentType(immutableStringReader, resourceLocation);
+        protected C validateElement(ImmutableStringReader immutableStringReader, Identifier identifier) throws Exception {
+            return this.context.lookupComponentType(immutableStringReader, identifier);
         }
 
         @Override
-        public Stream<ResourceLocation> possibleResources() {
+        public Stream<Identifier> possibleResources() {
             return this.context.listComponentTypes();
         }
     }
 
     public interface Context<T, C, P> {
-        T forElementType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException;
+        T forElementType(ImmutableStringReader immutableStringReader, Identifier identifier) throws CommandSyntaxException;
 
-        Stream<ResourceLocation> listElementTypes();
+        Stream<Identifier> listElementTypes();
 
-        T forTagType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException;
+        T forTagType(ImmutableStringReader immutableStringReader, Identifier identifier) throws CommandSyntaxException;
 
-        Stream<ResourceLocation> listTagTypes();
+        Stream<Identifier> listTagTypes();
 
-        C lookupComponentType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException;
+        C lookupComponentType(ImmutableStringReader immutableStringReader, Identifier identifier) throws CommandSyntaxException;
 
-        Stream<ResourceLocation> listComponentTypes();
+        Stream<Identifier> listComponentTypes();
 
         T createComponentTest(ImmutableStringReader immutableStringReader, C object, Dynamic<?> dynamic) throws CommandSyntaxException;
 
         T createComponentTest(ImmutableStringReader immutableStringReader, C object);
 
-        P lookupPredicateType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException;
+        P lookupPredicateType(ImmutableStringReader immutableStringReader, Identifier identifier) throws CommandSyntaxException;
 
-        Stream<ResourceLocation> listPredicateTypes();
+        Stream<Identifier> listPredicateTypes();
 
         T createPredicateTest(ImmutableStringReader immutableStringReader, P object, Dynamic<?> dynamic) throws CommandSyntaxException;
 
@@ -172,49 +172,49 @@ public class ComponentPredicateParser {
     }
 
     static class ElementLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, T> {
-        ElementLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
+        ElementLookupRule(NamedRule<StringReader, Identifier> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
             super(namedRule, context);
         }
 
         @Override
-        protected T validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception {
-            return this.context.forElementType(immutableStringReader, resourceLocation);
+        protected T validateElement(ImmutableStringReader immutableStringReader, Identifier identifier) throws Exception {
+            return this.context.forElementType(immutableStringReader, identifier);
         }
 
         @Override
-        public Stream<ResourceLocation> possibleResources() {
+        public Stream<Identifier> possibleResources() {
             return this.context.listElementTypes();
         }
     }
 
     static class PredicateLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, P> {
-        PredicateLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
+        PredicateLookupRule(NamedRule<StringReader, Identifier> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
             super(namedRule, context);
         }
 
         @Override
-        protected P validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception {
-            return this.context.lookupPredicateType(immutableStringReader, resourceLocation);
+        protected P validateElement(ImmutableStringReader immutableStringReader, Identifier identifier) throws Exception {
+            return this.context.lookupPredicateType(immutableStringReader, identifier);
         }
 
         @Override
-        public Stream<ResourceLocation> possibleResources() {
+        public Stream<Identifier> possibleResources() {
             return this.context.listPredicateTypes();
         }
     }
 
     static class TagLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, T> {
-        TagLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
+        TagLookupRule(NamedRule<StringReader, Identifier> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
             super(namedRule, context);
         }
 
         @Override
-        protected T validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception {
-            return this.context.forTagType(immutableStringReader, resourceLocation);
+        protected T validateElement(ImmutableStringReader immutableStringReader, Identifier identifier) throws Exception {
+            return this.context.forTagType(immutableStringReader, identifier);
         }
 
         @Override
-        public Stream<ResourceLocation> possibleResources() {
+        public Stream<Identifier> possibleResources() {
             return this.context.listTagTypes();
         }
     }

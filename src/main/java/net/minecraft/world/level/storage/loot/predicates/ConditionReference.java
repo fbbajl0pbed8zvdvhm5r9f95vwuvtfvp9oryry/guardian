@@ -44,7 +44,7 @@ public record ConditionReference(ResourceKey<LootItemCondition> name) implements
     public boolean test(LootContext lootContext) {
         LootItemCondition lootItemCondition = lootContext.getResolver().get(this.name).map(Holder.Reference::value).orElse(null);
         if (lootItemCondition == null) {
-            LOGGER.warn("Tried using unknown condition table called {}", this.name.location());
+            LOGGER.warn("Tried using unknown condition table called {}", this.name.identifier());
             return false;
         }
 

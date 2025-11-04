@@ -21,12 +21,12 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
-import net.minecraft.Util;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public class MappedRegistry<T> implements WritableRegistry<T> {
@@ -35,7 +35,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     private final Reference2IntMap<T> toId = Util.make(
         new Reference2IntOpenHashMap<>(), reference2IntOpenHashMap -> reference2IntOpenHashMap.defaultReturnValue(-1)
     );
-    private final Map<ResourceLocation, Holder.Reference<T>> byLocation = new HashMap<>();
+    private final Map<Identifier, Holder.Reference<T>> byLocation = new HashMap<>();
     private final Map<ResourceKey<T>, Holder.Reference<T>> byKey = new HashMap<>();
     private final Map<T, Holder.Reference<T>> byValue = new IdentityHashMap<>();
     private final Map<ResourceKey<T>, RegistrationInfo> registrationInfos = new IdentityHashMap<>();
@@ -89,7 +89,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         this.validateWrite(resourceKey);
         Objects.requireNonNull(resourceKey);
         Objects.requireNonNull(object);
-        if (this.byLocation.containsKey(resourceKey.location())) {
+        if (this.byLocation.containsKey(resourceKey.identifier())) {
             throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Adding duplicate key '" + resourceKey + "' to registry"));
         }
 
@@ -110,7 +110,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         }
 
         this.byKey.put(resourceKey, reference);
-        this.byLocation.put(resourceKey.location(), reference);
+        this.byLocation.put(resourceKey.identifier(), reference);
         this.byValue.put(object, reference);
         int i = this.byId.size();
         this.byId.add(reference);
@@ -121,9 +121,9 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
-    public @Nullable ResourceLocation getKey(T object) {
+    public @Nullable Identifier getKey(T object) {
         Holder.Reference<T> reference = this.byValue.get(object);
-        return reference != null ? reference.key().location() : null;
+        return reference != null ? reference.key().identifier() : null;
     }
 
     @Override
@@ -152,8 +152,8 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
-    public Optional<Holder.Reference<T>> get(ResourceLocation resourceLocation) {
-        return Optional.ofNullable(this.byLocation.get(resourceLocation));
+    public Optional<Holder.Reference<T>> get(Identifier identifier) {
+        return Optional.ofNullable(this.byLocation.get(identifier));
     }
 
     @Override
@@ -204,8 +204,8 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
-    public @Nullable T getValue(@Nullable ResourceLocation resourceLocation) {
-        Holder.Reference<T> reference = this.byLocation.get(resourceLocation);
+    public @Nullable T getValue(@Nullable Identifier identifier) {
+        Holder.Reference<T> reference = this.byLocation.get(identifier);
         return getValueFromNullable(reference);
     }
 
@@ -214,7 +214,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
-    public Set<ResourceLocation> keySet() {
+    public Set<Identifier> keySet() {
         return Collections.unmodifiableSet(this.byLocation.keySet());
     }
 
@@ -257,8 +257,8 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
-    public boolean containsKey(ResourceLocation resourceLocation) {
-        return this.byLocation.containsKey(resourceLocation);
+    public boolean containsKey(Identifier identifier) {
+        return this.byLocation.containsKey(identifier);
     }
 
     @Override
@@ -274,11 +274,11 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
 
         this.frozen = true;
         this.byValue.forEach((object, reference) -> reference.bindValue((T)object));
-        List<ResourceLocation> list = this.byKey
+        List<Identifier> list = this.byKey
             .entrySet()
             .stream()
             .filter(entry -> !entry.getValue().isBound())
-            .map(entry -> entry.getKey().location())
+            .map(entry -> entry.getKey().identifier())
             .sorted()
             .toList();
         if (!list.isEmpty()) {
@@ -297,7 +297,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
             throw new IllegalStateException("Tags already present before freezing");
         }
 
-        List<ResourceLocation> list2 = this.frozenTags
+        List<Identifier> list2 = this.frozenTags
             .entrySet()
             .stream()
             .filter(entry -> !entry.getValue().isBound())

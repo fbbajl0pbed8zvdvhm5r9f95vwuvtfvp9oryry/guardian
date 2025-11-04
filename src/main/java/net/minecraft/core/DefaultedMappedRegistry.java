@@ -2,24 +2,24 @@ package net.minecraft.core;
 
 import com.mojang.serialization.Lifecycle;
 import java.util.Optional;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
 
 public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements DefaultedRegistry<T> {
-    private final ResourceLocation defaultKey;
+    private final Identifier defaultKey;
     private Holder.Reference<T> defaultValue;
 
     public DefaultedMappedRegistry(String string, ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, boolean bl) {
         super(resourceKey, lifecycle, bl);
-        this.defaultKey = ResourceLocation.parse(string);
+        this.defaultKey = Identifier.parse(string);
     }
 
     @Override
     public Holder.Reference<T> register(ResourceKey<T> resourceKey, T object, RegistrationInfo registrationInfo) {
         Holder.Reference<T> reference = super.register(resourceKey, object, registrationInfo);
-        if (this.defaultKey.equals(resourceKey.location())) {
+        if (this.defaultKey.equals(resourceKey.identifier())) {
             this.defaultValue = reference;
         }
 
@@ -33,20 +33,20 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
     }
 
     @Override
-    public ResourceLocation getKey(T object) {
-        ResourceLocation resourceLocation = super.getKey(object);
-        return resourceLocation == null ? this.defaultKey : resourceLocation;
+    public Identifier getKey(T object) {
+        Identifier identifier = super.getKey(object);
+        return identifier == null ? this.defaultKey : identifier;
     }
 
     @Override
-    public T getValue(@Nullable ResourceLocation resourceLocation) {
-        T object = super.getValue(resourceLocation);
+    public T getValue(@Nullable Identifier identifier) {
+        T object = super.getValue(identifier);
         return object == null ? this.defaultValue.value() : object;
     }
 
     @Override
-    public Optional<T> getOptional(@Nullable ResourceLocation resourceLocation) {
-        return Optional.ofNullable(super.getValue(resourceLocation));
+    public Optional<T> getOptional(@Nullable Identifier identifier) {
+        return Optional.ofNullable(super.getValue(identifier));
     }
 
     @Override
@@ -66,7 +66,7 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
     }
 
     @Override
-    public ResourceLocation getDefaultKey() {
+    public Identifier getDefaultKey() {
         return this.defaultKey;
     }
 }

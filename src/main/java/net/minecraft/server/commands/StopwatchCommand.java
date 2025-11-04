@@ -8,9 +8,9 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Stopwatch;
 import net.minecraft.world.Stopwatches;
@@ -33,94 +33,92 @@ public class StopwatchCommand {
                 .then(
                     Commands.literal("create")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
-                                .executes(commandContext -> createStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id")))
+                            Commands.argument("id", IdentifierArgument.id())
+                                .executes(commandContext -> createStopwatch(commandContext.getSource(), IdentifierArgument.getId(commandContext, "id")))
                         )
                 )
                 .then(
                     Commands.literal("query")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .suggests(SUGGEST_STOPWATCHES)
                                 .then(
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .executes(
                                             commandContext -> queryStopwatch(
                                                 commandContext.getSource(),
-                                                ResourceLocationArgument.getId(commandContext, "id"),
+                                                IdentifierArgument.getId(commandContext, "id"),
                                                 DoubleArgumentType.getDouble(commandContext, "scale")
                                             )
                                         )
                                 )
-                                .executes(
-                                    commandContext -> queryStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id"), 1.0)
-                                )
+                                .executes(commandContext -> queryStopwatch(commandContext.getSource(), IdentifierArgument.getId(commandContext, "id"), 1.0))
                         )
                 )
                 .then(
                     Commands.literal("restart")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .suggests(SUGGEST_STOPWATCHES)
-                                .executes(commandContext -> restartStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id")))
+                                .executes(commandContext -> restartStopwatch(commandContext.getSource(), IdentifierArgument.getId(commandContext, "id")))
                         )
                 )
                 .then(
                     Commands.literal("remove")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .suggests(SUGGEST_STOPWATCHES)
-                                .executes(commandContext -> removeStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id")))
+                                .executes(commandContext -> removeStopwatch(commandContext.getSource(), IdentifierArgument.getId(commandContext, "id")))
                         )
                 )
         );
     }
 
-    private static int createStopwatch(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) throws CommandSyntaxException {
+    private static int createStopwatch(CommandSourceStack commandSourceStack, Identifier identifier) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
         Stopwatches stopwatches = minecraftServer.getStopwatches();
         Stopwatch stopwatch = new Stopwatch(Stopwatches.currentTime());
-        if (!stopwatches.add(resourceLocation, stopwatch)) {
-            throw ERROR_ALREADY_EXISTS.create(resourceLocation);
+        if (!stopwatches.add(identifier, stopwatch)) {
+            throw ERROR_ALREADY_EXISTS.create(identifier);
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.create.success", Component.translationArg(resourceLocation)), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.create.success", Component.translationArg(identifier)), true);
         return 1;
     }
 
-    private static int queryStopwatch(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, double d) throws CommandSyntaxException {
+    private static int queryStopwatch(CommandSourceStack commandSourceStack, Identifier identifier, double d) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
         Stopwatches stopwatches = minecraftServer.getStopwatches();
-        Stopwatch stopwatch = stopwatches.get(resourceLocation);
+        Stopwatch stopwatch = stopwatches.get(identifier);
         if (stopwatch == null) {
-            throw ERROR_DOES_NOT_EXIST.create(resourceLocation);
+            throw ERROR_DOES_NOT_EXIST.create(identifier);
         }
 
         long l = Stopwatches.currentTime();
         double e = stopwatch.elapsedSeconds(l);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.query", Component.translationArg(resourceLocation), e), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.query", Component.translationArg(identifier), e), true);
         return (int)(e * d);
     }
 
-    private static int restartStopwatch(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) throws CommandSyntaxException {
+    private static int restartStopwatch(CommandSourceStack commandSourceStack, Identifier identifier) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
         Stopwatches stopwatches = minecraftServer.getStopwatches();
-        if (!stopwatches.update(resourceLocation, stopwatch -> new Stopwatch(Stopwatches.currentTime()))) {
-            throw ERROR_DOES_NOT_EXIST.create(resourceLocation);
+        if (!stopwatches.update(identifier, stopwatch -> new Stopwatch(Stopwatches.currentTime()))) {
+            throw ERROR_DOES_NOT_EXIST.create(identifier);
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.restart.success", Component.translationArg(resourceLocation)), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.restart.success", Component.translationArg(identifier)), true);
         return 1;
     }
 
-    private static int removeStopwatch(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) throws CommandSyntaxException {
+    private static int removeStopwatch(CommandSourceStack commandSourceStack, Identifier identifier) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
         Stopwatches stopwatches = minecraftServer.getStopwatches();
-        if (!stopwatches.remove(resourceLocation)) {
-            throw ERROR_DOES_NOT_EXIST.create(resourceLocation);
+        if (!stopwatches.remove(identifier)) {
+            throw ERROR_DOES_NOT_EXIST.create(identifier);
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.remove.success", Component.translationArg(resourceLocation)), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.remove.success", Component.translationArg(identifier)), true);
         return 1;
     }
 }

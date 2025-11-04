@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -81,9 +81,9 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
     }
 
     @Override
-    public void dumpContents(ResourceLocation resourceLocation, Path path) throws IOException {
+    public void dumpContents(Identifier identifier, Path path) throws IOException {
         if (this.pixels != null) {
-            String string = resourceLocation.toDebugFileName() + ".png";
+            String string = identifier.toDebugFileName() + ".png";
             Path path2 = path.resolve(string);
             this.pixels.writeToFile(path2);
         }

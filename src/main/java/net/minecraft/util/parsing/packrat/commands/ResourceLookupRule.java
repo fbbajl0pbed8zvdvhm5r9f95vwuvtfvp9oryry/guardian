@@ -3,7 +3,7 @@ package net.minecraft.util.parsing.packrat.commands;
 import com.mojang.brigadier.ImmutableStringReader;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.parsing.packrat.DelayedException;
 import net.minecraft.util.parsing.packrat.NamedRule;
 import net.minecraft.util.parsing.packrat.ParseState;
@@ -11,24 +11,24 @@ import net.minecraft.util.parsing.packrat.Rule;
 import org.jspecify.annotations.Nullable;
 
 public abstract class ResourceLookupRule<C, V> implements Rule<StringReader, V>, ResourceSuggestion {
-    private final NamedRule<StringReader, ResourceLocation> idParser;
+    private final NamedRule<StringReader, Identifier> idParser;
     protected final C context;
     private final DelayedException<CommandSyntaxException> error;
 
-    protected ResourceLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, C object) {
+    protected ResourceLookupRule(NamedRule<StringReader, Identifier> namedRule, C object) {
         this.idParser = namedRule;
         this.context = object;
-        this.error = DelayedException.create(ResourceLocation.ERROR_INVALID);
+        this.error = DelayedException.create(Identifier.ERROR_INVALID);
     }
 
     @Override
     public @Nullable V parse(ParseState<StringReader> parseState) {
         parseState.input().skipWhitespace();
         int i = parseState.mark();
-        ResourceLocation resourceLocation = parseState.parse(this.idParser);
-        if (resourceLocation != null) {
+        Identifier identifier = parseState.parse(this.idParser);
+        if (identifier != null) {
             try {
-                return this.validateElement(parseState.input(), resourceLocation);
+                return this.validateElement(parseState.input(), identifier);
             } catch (Exception exception) {
                 parseState.errorCollector().store(i, this, exception);
                 return null;
@@ -39,6 +39,6 @@ public abstract class ResourceLookupRule<C, V> implements Rule<StringReader, V>,
         }
     }
 
-    protected abstract V validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception;
+    protected abstract V validateElement(ImmutableStringReader immutableStringReader, Identifier identifier) throws Exception;
 }
 

@@ -7,7 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.random.WeightedList;
@@ -30,9 +30,9 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpaw
     }
 
     public SpawnData {
-        Optional<ResourceLocation> optional3 = entityToSpawn.read("id", ResourceLocation.CODEC);
+        Optional<Identifier> optional3 = entityToSpawn.read("id", Identifier.CODEC);
         if (optional3.isPresent()) {
-            entityToSpawn.store("id", ResourceLocation.CODEC, optional3.get());
+            entityToSpawn.store("id", Identifier.CODEC, optional3.get());
         } else {
             entityToSpawn.remove("id");
         }

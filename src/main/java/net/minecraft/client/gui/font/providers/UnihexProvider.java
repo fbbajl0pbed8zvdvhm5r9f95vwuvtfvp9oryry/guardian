@@ -27,7 +27,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.FastBufferedInputStream;
@@ -195,16 +195,16 @@ public class UnihexProvider implements GlyphProvider {
     public static class Definition implements GlyphProviderDefinition {
         public static final MapCodec<UnihexProvider.Definition> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("hex_file").forGetter(definition -> definition.hexFile),
+                    Identifier.CODEC.fieldOf("hex_file").forGetter(definition -> definition.hexFile),
                     UnihexProvider.OverrideRange.CODEC.listOf().optionalFieldOf("size_overrides", List.of()).forGetter(definition -> definition.sizeOverrides)
                 )
                 .apply(instance, UnihexProvider.Definition::new)
         );
-        private final ResourceLocation hexFile;
+        private final Identifier hexFile;
         private final List<UnihexProvider.OverrideRange> sizeOverrides;
 
-        private Definition(ResourceLocation resourceLocation, List<UnihexProvider.OverrideRange> list) {
-            this.hexFile = resourceLocation;
+        private Definition(Identifier identifier, List<UnihexProvider.OverrideRange> list) {
+            this.hexFile = identifier;
             this.sizeOverrides = list;
         }
 

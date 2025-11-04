@@ -14,9 +14,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 
 public class DatapackStructureReport implements DataProvider {
@@ -43,8 +43,7 @@ public class DatapackStructureReport implements DataProvider {
         "function",
         new DatapackStructureReport.CustomPackEntry(DatapackStructureReport.Format.MCFUNCTION, new DatapackStructureReport.Entry(true, true, true))
     );
-    static final Codec<ResourceKey<? extends Registry<?>>> REGISTRY_KEY_CODEC = ResourceLocation.CODEC
-        .xmap(ResourceKey::createRegistryKey, ResourceKey::location);
+    static final Codec<ResourceKey<? extends Registry<?>>> REGISTRY_KEY_CODEC = Identifier.CODEC.xmap(ResourceKey::createRegistryKey, ResourceKey::identifier);
 
     public DatapackStructureReport(PackOutput packOutput) {
         this.output = packOutput;
@@ -69,7 +68,7 @@ public class DatapackStructureReport implements DataProvider {
     ) {
         DatapackStructureReport.Entry entry2 = map.putIfAbsent(resourceKey, entry);
         if (entry2 != null) {
-            throw new IllegalStateException("Duplicate entry for key " + resourceKey.location());
+            throw new IllegalStateException("Duplicate entry for key " + resourceKey.identifier());
         }
     }
 

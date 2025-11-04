@@ -25,8 +25,8 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FlatLevelGeneratorPresetTags;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.Item;
@@ -45,7 +45,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class PresetFlatWorldScreen extends Screen {
-    static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
+    static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int SLOT_BG_SIZE = 18;
     private static final int SLOT_STAT_HEIGHT = 20;
@@ -91,7 +91,7 @@ public class PresetFlatWorldScreen extends Screen {
 
         Optional<Holder.Reference<Block>> optional;
         try {
-            optional = holderGetter.get(ResourceKey.create(Registries.BLOCK, ResourceLocation.parse(string2)));
+            optional = holderGetter.get(ResourceKey.create(Registries.BLOCK, Identifier.parse(string2)));
         } catch (Exception exception) {
             LOGGER.error("Error while parsing flat world string", exception);
             return null;
@@ -148,8 +148,8 @@ public class PresetFlatWorldScreen extends Screen {
         Holder<Biome> holder = reference;
         if (iterator.hasNext()) {
             String string2 = iterator.next();
-            holder = Optional.ofNullable(ResourceLocation.tryParse(string2))
-                .map(resourceLocation -> ResourceKey.create(Registries.BIOME, resourceLocation))
+            holder = Optional.ofNullable(Identifier.tryParse(string2))
+                .map(identifier -> ResourceKey.create(Registries.BIOME, identifier))
                 .flatMap(holderGetter2::get)
                 .orElseGet(() -> {
                     LOGGER.warn("Invalid biome: {}", string2);
@@ -173,7 +173,7 @@ public class PresetFlatWorldScreen extends Screen {
 
         stringBuilder.append(";");
         stringBuilder.append(
-            flatLevelGeneratorSettings.getBiome().unwrapKey().map(ResourceKey::location).orElseThrow(() -> new IllegalStateException("Biome not registered"))
+            flatLevelGeneratorSettings.getBiome().unwrapKey().map(ResourceKey::identifier).orElseThrow(() -> new IllegalStateException("Biome not registered"))
         );
         return stringBuilder.toString();
     }
@@ -265,7 +265,7 @@ public class PresetFlatWorldScreen extends Screen {
                     PresetFlatWorldScreen.LOGGER
                         .info(
                             "Discarding flat world preset {} since it contains experimental blocks {}",
-                            holder.unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("<unknown>"),
+                            holder.unwrapKey().map(resourceKey -> resourceKey.identifier().toString()).orElse("<unknown>"),
                             set
                         );
                 } else {
@@ -294,14 +294,14 @@ public class PresetFlatWorldScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<PresetFlatWorldScreen.PresetsList.Entry> {
-            private static final ResourceLocation STATS_ICON_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/stats_icons.png");
+            private static final Identifier STATS_ICON_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/stats_icons.png");
             private final FlatLevelGeneratorPreset preset;
             private final Component name;
 
             public Entry(final Holder<FlatLevelGeneratorPreset> holder) {
                 this.preset = holder.value();
                 this.name = holder.unwrapKey()
-                    .map(resourceKey -> Component.translatable(resourceKey.location().toLanguageKey("flat_world_preset")))
+                    .map(resourceKey -> Component.translatable(resourceKey.identifier().toLanguageKey("flat_world_preset")))
                     .orElse(PresetFlatWorldScreen.UNKNOWN_PRESET);
             }
 

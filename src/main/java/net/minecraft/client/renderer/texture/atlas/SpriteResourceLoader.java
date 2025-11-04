@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceMetadata;
@@ -28,7 +28,7 @@ public interface SpriteResourceLoader {
     Logger LOGGER = LogUtils.getLogger();
 
     static SpriteResourceLoader create(Set<MetadataSectionType<?>> set) {
-        return (resourceLocation, resource) -> {
+        return (identifier, resource) -> {
             Optional<AnimationMetadataSection> optional;
             Optional<TextureMetadataSection> optional2;
             List<MetadataSectionType.WithValue<?>> list;
@@ -38,7 +38,7 @@ public interface SpriteResourceLoader {
                 optional2 = resourceMetadata.getSection(TextureMetadataSection.TYPE);
                 list = resourceMetadata.getTypedSections(set);
             } catch (Exception exception) {
-                LOGGER.error("Unable to parse metadata from {}", resourceLocation, exception);
+                LOGGER.error("Unable to parse metadata from {}", identifier, exception);
                 return null;
             }
 
@@ -46,7 +46,7 @@ public interface SpriteResourceLoader {
             try (InputStream inputStream = resource.open()) {
                 nativeImage = NativeImage.read(inputStream);
             } catch (IOException iOException) {
-                LOGGER.error("Using missing texture, unable to load {}", resourceLocation, iOException);
+                LOGGER.error("Using missing texture, unable to load {}", identifier, iOException);
                 return null;
             }
 
@@ -56,7 +56,7 @@ public interface SpriteResourceLoader {
                 if (!Mth.isMultipleOf(nativeImage.getWidth(), frameSize.width()) || !Mth.isMultipleOf(nativeImage.getHeight(), frameSize.height())) {
                     LOGGER.error(
                         "Image {} size {},{} is not multiple of frame size {},{}",
-                        resourceLocation,
+                        identifier,
                         nativeImage.getWidth(),
                         nativeImage.getHeight(),
                         frameSize.width(),
@@ -70,10 +70,10 @@ public interface SpriteResourceLoader {
             }
 
             MipmapStrategy mipmapStrategy = optional2.map(TextureMetadataSection::mipmapStrategy).orElse(MipmapStrategy.AUTO);
-            return new SpriteContents(resourceLocation, frameSize, nativeImage, optional, list, mipmapStrategy);
+            return new SpriteContents(identifier, frameSize, nativeImage, optional, list, mipmapStrategy);
         };
     }
 
-    @Nullable SpriteContents loadSprite(ResourceLocation resourceLocation, Resource resource);
+    @Nullable SpriteContents loadSprite(Identifier identifier, Resource resource);
 }
 

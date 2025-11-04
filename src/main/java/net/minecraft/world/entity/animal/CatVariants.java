@@ -1,13 +1,13 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.List;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.entity.variant.MoonBrightnessCheck;
 import net.minecraft.world.entity.variant.PriorityProvider;
@@ -29,7 +29,7 @@ public interface CatVariants {
     ResourceKey<CatVariant> ALL_BLACK = createKey("all_black");
 
     private static ResourceKey<CatVariant> createKey(String string) {
-        return ResourceKey.create(Registries.CAT_VARIANT, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.CAT_VARIANT, Identifier.withDefaultNamespace(string));
     }
 
     static void bootstrap(BootstrapContext<CatVariant> bootstrapContext) {
@@ -64,9 +64,7 @@ public interface CatVariants {
     private static void register(
         BootstrapContext<CatVariant> bootstrapContext, ResourceKey<CatVariant> resourceKey, String string, SpawnPrioritySelectors spawnPrioritySelectors
     ) {
-        bootstrapContext.register(
-            resourceKey, new CatVariant(new ClientAsset.ResourceTexture(ResourceLocation.withDefaultNamespace(string)), spawnPrioritySelectors)
-        );
+        bootstrapContext.register(resourceKey, new CatVariant(new ClientAsset.ResourceTexture(Identifier.withDefaultNamespace(string)), spawnPrioritySelectors));
     }
 }
 

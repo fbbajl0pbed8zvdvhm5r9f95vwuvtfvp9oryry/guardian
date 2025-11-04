@@ -3,15 +3,17 @@ package net.minecraft.world.attribute;
 import com.google.common.collect.ImmutableBiMap;
 import com.mojang.serialization.Codec;
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Util;
 import net.minecraft.world.attribute.modifier.AttributeModifier;
 
 public record AttributeType<Value>(
     Codec<Value> valueCodec,
     Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> modifierLibrary,
     Codec<AttributeModifier<Value, ?>> modifierCodec,
+    LerpFunction<Value> keyframeLerp,
+    LerpFunction<Value> stateChangeLerp,
     LerpFunction<Value> spatialLerp,
     LerpFunction<Value> partialTickLerp
 ) {
@@ -27,11 +29,13 @@ public record AttributeType<Value>(
         LerpFunction<Value> lerpFunction,
         LerpFunction<Value> lerpFunction2
     ) {
-        return new AttributeType<>(codec, map, createModifierCodec(map), lerpFunction, lerpFunction2);
+        return new AttributeType<>(codec, map, createModifierCodec(map), lerpFunction, lerpFunction, lerpFunction, lerpFunction2);
     }
 
     public static <Value> AttributeType<Value> ofNotInterpolated(Codec<Value> codec, Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> map) {
-        return new AttributeType<>(codec, map, createModifierCodec(map), LerpFunction.ofStep(0.5F), LerpFunction.ofStep(0.0F));
+        return new AttributeType<>(
+            codec, map, createModifierCodec(map), LerpFunction.ofStep(1.0F), LerpFunction.ofStep(0.0F), LerpFunction.ofStep(0.5F), LerpFunction.ofStep(0.0F)
+        );
     }
 
     public static <Value> AttributeType<Value> ofNotInterpolated(Codec<Value> codec) {

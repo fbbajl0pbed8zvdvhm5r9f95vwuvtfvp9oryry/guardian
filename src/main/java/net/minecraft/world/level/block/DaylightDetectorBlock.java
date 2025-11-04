@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -58,7 +59,7 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
 
     private static void updateSignalStrength(BlockState blockState, Level level, BlockPos blockPos) {
         int i = level.getBrightness(LightLayer.SKY, blockPos) - level.getSkyDarken();
-        float f = level.getSunAngle(1.0F);
+        float f = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, blockPos) * (float) (Math.PI / 180.0);
         boolean bl = blockState.getValue(INVERTED);
         if (bl) {
             i = 15 - i;

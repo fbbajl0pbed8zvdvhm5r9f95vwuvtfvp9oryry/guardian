@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.Weighted;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.SampledFloat;
 import org.jspecify.annotations.Nullable;
@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class Sound implements Weighted<Sound> {
     public static final FileToIdConverter SOUND_LISTER = new FileToIdConverter("sounds", ".ogg");
-    private final ResourceLocation location;
+    private final Identifier location;
     private final SampledFloat volume;
     private final SampledFloat pitch;
     private final int weight;
@@ -22,10 +22,8 @@ public class Sound implements Weighted<Sound> {
     private final boolean preload;
     private final int attenuationDistance;
 
-    public Sound(
-        ResourceLocation resourceLocation, SampledFloat sampledFloat, SampledFloat sampledFloat2, int i, Sound.Type type, boolean bl, boolean bl2, int j
-    ) {
-        this.location = resourceLocation;
+    public Sound(Identifier identifier, SampledFloat sampledFloat, SampledFloat sampledFloat2, int i, Sound.Type type, boolean bl, boolean bl2, int j) {
+        this.location = identifier;
         this.volume = sampledFloat;
         this.pitch = sampledFloat2;
         this.weight = i;
@@ -35,11 +33,11 @@ public class Sound implements Weighted<Sound> {
         this.attenuationDistance = j;
     }
 
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
         return this.location;
     }
 
-    public ResourceLocation getPath() {
+    public Identifier getPath() {
         return SOUND_LISTER.idToFile(this.location);
     }
 

@@ -23,7 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import org.jspecify.annotations.Nullable;
@@ -129,12 +129,12 @@ public class CreateBuffetWorldScreen extends Screen {
 
             public Entry(final Holder.Reference<Biome> reference) {
                 this.biome = reference;
-                ResourceLocation resourceLocation = reference.key().location();
-                String string = resourceLocation.toLanguageKey("biome");
+                Identifier identifier = reference.key().identifier();
+                String string = identifier.toLanguageKey("biome");
                 if (Language.getInstance().has(string)) {
                     this.name = Component.translatable(string);
                 } else {
-                    this.name = Component.literal(resourceLocation.toString());
+                    this.name = Component.literal(identifier.toString());
                 }
             }
 

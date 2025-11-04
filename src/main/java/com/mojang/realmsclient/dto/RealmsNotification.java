@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PopupScreen;
@@ -18,8 +17,9 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.LenientJsonParser;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -97,29 +97,29 @@ public class RealmsNotification {
         private static final String URL_BUTTON = "urlButton";
         private final RealmsText title;
         private final RealmsText message;
-        private final ResourceLocation image;
+        private final Identifier image;
         private final RealmsNotification.@Nullable UrlButton urlButton;
 
         private InfoPopup(
             RealmsNotification realmsNotification,
             RealmsText realmsText,
             RealmsText realmsText2,
-            ResourceLocation resourceLocation,
+            Identifier identifier,
             RealmsNotification.@Nullable UrlButton urlButton
         ) {
             super(realmsNotification.uuid, realmsNotification.dismissable, realmsNotification.seen, realmsNotification.type);
             this.title = realmsText;
             this.message = realmsText2;
-            this.image = resourceLocation;
+            this.image = identifier;
             this.urlButton = urlButton;
         }
 
         public static RealmsNotification.InfoPopup parse(RealmsNotification realmsNotification, JsonObject jsonObject) {
             RealmsText realmsText = JsonUtils.getRequired("title", jsonObject, RealmsText::parse);
             RealmsText realmsText2 = JsonUtils.getRequired("message", jsonObject, RealmsText::parse);
-            ResourceLocation resourceLocation = ResourceLocation.parse(JsonUtils.getRequiredString("image", jsonObject));
+            Identifier identifier = Identifier.parse(JsonUtils.getRequiredString("image", jsonObject));
             RealmsNotification.UrlButton urlButton = JsonUtils.getOptional("urlButton", jsonObject, RealmsNotification.UrlButton::parse);
-            return new RealmsNotification.InfoPopup(realmsNotification, realmsText, realmsText2, resourceLocation, urlButton);
+            return new RealmsNotification.InfoPopup(realmsNotification, realmsText, realmsText2, identifier, urlButton);
         }
 
         public @Nullable PopupScreen buildScreen(Screen screen, Consumer<UUID> consumer) {

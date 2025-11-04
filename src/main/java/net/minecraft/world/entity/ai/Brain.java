@@ -27,6 +27,8 @@ import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.VisibleForDebug;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
@@ -36,7 +38,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
-import net.minecraft.world.entity.schedule.Schedule;
+import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -48,7 +50,7 @@ public class Brain<E extends LivingEntity> {
     private final Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memories = Maps.newHashMap();
     private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = Maps.newLinkedHashMap();
     private final Map<Integer, Map<Activity, Set<BehaviorControl<? super E>>>> availableBehaviorsByPriority = Maps.newTreeMap();
-    private Schedule schedule = Schedule.EMPTY;
+    private @Nullable EnvironmentAttribute<Activity> schedule;
     private final Map<Activity, Set<Pair<MemoryModuleType<?>, MemoryStatus>>> activityRequirements = Maps.newHashMap();
     private final Map<Activity, Set<MemoryModuleType<?>>> activityMemoriesToEraseWhenStopped = Maps.newHashMap();
     private Set<Activity> coreActivities = Sets.newHashSet();
@@ -76,7 +78,7 @@ public class Brain<E extends LivingEntity> {
                                     .map(codec -> BuiltInRegistries.MEMORY_MODULE_TYPE.getKey((MemoryModuleType<?>)memoryModuleType))
                                     .stream()
                             )
-                            .map(resourceLocation -> dynamicOps.createString(resourceLocation.toString()));
+                            .map(identifier -> dynamicOps.createString(identifier.toString()));
                     }
 
                     @Override
@@ -229,12 +231,8 @@ public class Brain<E extends LivingEntity> {
                 || memoryStatus == MemoryStatus.VALUE_ABSENT && optional.isEmpty();
     }
 
-    public Schedule getSchedule() {
-        return this.schedule;
-    }
-
-    public void setSchedule(Schedule schedule) {
-        this.schedule = schedule;
+    public void setSchedule(EnvironmentAttribute<Activity> environmentAttribute) {
+        this.schedule = environmentAttribute;
     }
 
     public void setCoreActivities(Set<Activity> set) {
@@ -309,10 +307,10 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
-    public void updateActivityFromSchedule(long l, long m) {
-        if (m - this.lastScheduleUpdate > 20L) {
-            this.lastScheduleUpdate = m;
-            Activity activity = this.getSchedule().getActivityAt((int)(l % 24000L));
+    public void updateActivityFromSchedule(EnvironmentAttributeSystem environmentAttributeSystem, long l, Vec3 vec3) {
+        if (l - this.lastScheduleUpdate > 20L) {
+            this.lastScheduleUpdate = l;
+            Activity activity = this.schedule != null ? environmentAttributeSystem.getValue(this.schedule, vec3) : Activity.IDLE;
             if (!this.activeActivities.contains(activity)) {
                 this.setActiveActivityIfPossible(activity);
             }

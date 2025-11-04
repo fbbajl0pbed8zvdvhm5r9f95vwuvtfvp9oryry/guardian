@@ -325,7 +325,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
         );
         this.dashCooldown = 40;
         this.setDashing(true);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     @Override
@@ -363,6 +363,12 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
 
     protected @Nullable SoundEvent getDashReadySound() {
         return null;
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand interactionHand) {
+        this.setPersistenceRequired();
+        return super.interact(player, interactionHand);
     }
 
     @Override
@@ -411,11 +417,6 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
         }
 
         this.playEatingSound();
-    }
-
-    @Override
-    public boolean requiresCustomPersistence() {
-        return super.requiresCustomPersistence() || this.isTame();
     }
 
     @Override

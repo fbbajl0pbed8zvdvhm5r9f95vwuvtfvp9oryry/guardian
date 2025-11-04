@@ -3,7 +3,7 @@ package net.minecraft.world.entity.ai.attributes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class Attributes {
     public static final double DEFAULT_ATTACK_SPEED = 4.0;
@@ -103,7 +103,7 @@ public class Attributes {
     );
 
     private static Holder<Attribute> register(String string, Attribute attribute) {
-        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, ResourceLocation.withDefaultNamespace(string), attribute);
+        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.withDefaultNamespace(string), attribute);
     }
 
     public static Holder<Attribute> bootstrap(Registry<Attribute> registry) {

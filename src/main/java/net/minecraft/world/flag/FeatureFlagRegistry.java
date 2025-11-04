@@ -11,16 +11,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
 public class FeatureFlagRegistry {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final FeatureFlagUniverse universe;
-    private final Map<ResourceLocation, FeatureFlag> names;
+    private final Map<Identifier, FeatureFlag> names;
     private final FeatureFlagSet allFlags;
 
-    FeatureFlagRegistry(FeatureFlagUniverse featureFlagUniverse, FeatureFlagSet featureFlagSet, Map<ResourceLocation, FeatureFlag> map) {
+    FeatureFlagRegistry(FeatureFlagUniverse featureFlagUniverse, FeatureFlagSet featureFlagSet, Map<Identifier, FeatureFlag> map) {
         this.universe = featureFlagUniverse;
         this.names = map;
         this.allFlags = featureFlagSet;
@@ -34,21 +34,21 @@ public class FeatureFlagRegistry {
         return this.allFlags;
     }
 
-    public FeatureFlagSet fromNames(Iterable<ResourceLocation> iterable) {
-        return this.fromNames(iterable, resourceLocation -> LOGGER.warn("Unknown feature flag: {}", resourceLocation));
+    public FeatureFlagSet fromNames(Iterable<Identifier> iterable) {
+        return this.fromNames(iterable, identifier -> LOGGER.warn("Unknown feature flag: {}", identifier));
     }
 
     public FeatureFlagSet subset(FeatureFlag... featureFlags) {
         return FeatureFlagSet.create(this.universe, Arrays.asList(featureFlags));
     }
 
-    public FeatureFlagSet fromNames(Iterable<ResourceLocation> iterable, Consumer<ResourceLocation> consumer) {
+    public FeatureFlagSet fromNames(Iterable<Identifier> iterable, Consumer<Identifier> consumer) {
         Set<FeatureFlag> set = Sets.newIdentityHashSet();
 
-        for (ResourceLocation resourceLocation : iterable) {
-            FeatureFlag featureFlag = this.names.get(resourceLocation);
+        for (Identifier identifier : iterable) {
+            FeatureFlag featureFlag = this.names.get(identifier);
             if (featureFlag == null) {
-                consumer.accept(resourceLocation);
+                consumer.accept(identifier);
             } else {
                 set.add(featureFlag);
             }
@@ -57,19 +57,19 @@ public class FeatureFlagRegistry {
         return FeatureFlagSet.create(this.universe, set);
     }
 
-    public Set<ResourceLocation> toNames(FeatureFlagSet featureFlagSet) {
-        Set<ResourceLocation> set = new HashSet<>();
-        this.names.forEach((resourceLocation, featureFlag) -> {
+    public Set<Identifier> toNames(FeatureFlagSet featureFlagSet) {
+        Set<Identifier> set = new HashSet<>();
+        this.names.forEach((identifier, featureFlag) -> {
             if (featureFlagSet.contains(featureFlag)) {
-                set.add(resourceLocation);
+                set.add(identifier);
             }
         });
         return set;
     }
 
     public Codec<FeatureFlagSet> codec() {
-        return ResourceLocation.CODEC.listOf().comapFlatMap(list -> {
-            Set<ResourceLocation> set = new HashSet<>();
+        return Identifier.CODEC.listOf().comapFlatMap(list -> {
+            Set<Identifier> set = new HashSet<>();
             FeatureFlagSet featureFlagSet = this.fromNames(list, set::add);
             return !set.isEmpty() ? DataResult.error(() -> "Unknown feature ids: " + set, featureFlagSet) : DataResult.success(featureFlagSet);
         }, featureFlagSet -> List.copyOf(this.toNames(featureFlagSet)));
@@ -78,24 +78,24 @@ public class FeatureFlagRegistry {
     public static class Builder {
         private final FeatureFlagUniverse universe;
         private int id;
-        private final Map<ResourceLocation, FeatureFlag> flags = new LinkedHashMap<>();
+        private final Map<Identifier, FeatureFlag> flags = new LinkedHashMap<>();
 
         public Builder(String string) {
             this.universe = new FeatureFlagUniverse(string);
         }
 
         public FeatureFlag createVanilla(String string) {
-            return this.create(ResourceLocation.withDefaultNamespace(string));
+            return this.create(Identifier.withDefaultNamespace(string));
         }
 
-        public FeatureFlag create(ResourceLocation resourceLocation) {
+        public FeatureFlag create(Identifier identifier) {
             if (this.id >= 64) {
                 throw new IllegalStateException("Too many feature flags");
             } else {
                 FeatureFlag featureFlag = new FeatureFlag(this.universe, this.id++);
-                FeatureFlag featureFlag2 = this.flags.put(resourceLocation, featureFlag);
+                FeatureFlag featureFlag2 = this.flags.put(identifier, featureFlag);
                 if (featureFlag2 != null) {
-                    throw new IllegalStateException("Duplicate feature flag " + resourceLocation);
+                    throw new IllegalStateException("Duplicate feature flag " + identifier);
                 } else {
                     return featureFlag;
                 }

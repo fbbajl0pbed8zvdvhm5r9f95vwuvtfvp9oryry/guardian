@@ -6,7 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
@@ -123,7 +123,7 @@ public class Stitcher<T extends Stitcher.Entry> {
 
         int height();
 
-        ResourceLocation name();
+        Identifier name();
     }
 
     @Environment(EnvType.CLIENT)

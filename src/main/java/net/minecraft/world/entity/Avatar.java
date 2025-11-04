@@ -34,7 +34,7 @@ public class Avatar extends LivingEntity {
         )
         .put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F).withEyeHeight(1.62F))
         .build();
-    protected static final EntityDataAccessor<Byte> DATA_PLAYER_MAIN_HAND = SynchedEntityData.defineId(Avatar.class, EntityDataSerializers.BYTE);
+    protected static final EntityDataAccessor<HumanoidArm> DATA_PLAYER_MAIN_HAND = SynchedEntityData.defineId(Avatar.class, EntityDataSerializers.HUMANOID_ARM);
     protected static final EntityDataAccessor<Byte> DATA_PLAYER_MODE_CUSTOMISATION = SynchedEntityData.defineId(Avatar.class, EntityDataSerializers.BYTE);
 
     protected Avatar(EntityType<? extends LivingEntity> entityType, Level level) {
@@ -44,17 +44,17 @@ public class Avatar extends LivingEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_PLAYER_MAIN_HAND, (byte)DEFAULT_MAIN_HAND.getId());
+        builder.define(DATA_PLAYER_MAIN_HAND, DEFAULT_MAIN_HAND);
         builder.define(DATA_PLAYER_MODE_CUSTOMISATION, (byte)0);
     }
 
     @Override
     public HumanoidArm getMainArm() {
-        return this.entityData.get(DATA_PLAYER_MAIN_HAND) == 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+        return this.entityData.get(DATA_PLAYER_MAIN_HAND);
     }
 
     public void setMainArm(HumanoidArm humanoidArm) {
-        this.entityData.set(DATA_PLAYER_MAIN_HAND, (byte)(humanoidArm == HumanoidArm.LEFT ? 0 : 1));
+        this.entityData.set(DATA_PLAYER_MAIN_HAND, humanoidArm);
     }
 
     public boolean isModelPartShown(PlayerModelPart playerModelPart) {

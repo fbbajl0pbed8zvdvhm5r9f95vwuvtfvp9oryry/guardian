@@ -9,7 +9,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.FontOption;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -37,7 +37,7 @@ public interface GlyphProviderDefinition {
     }
 
     @Environment(EnvType.CLIENT)
-    record Reference(ResourceLocation id) {
+    record Reference(Identifier id) {
     }
 }
 

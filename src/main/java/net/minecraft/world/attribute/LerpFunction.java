@@ -8,6 +8,17 @@ public interface LerpFunction<T> {
         return Mth::lerp;
     }
 
+    static LerpFunction<Float> ofDegrees(float f) {
+        return (g, float_, float_2) -> {
+            float h = Mth.wrapDegrees(float_2 - float_);
+            return Math.abs(h) >= f ? float_2 : float_ + g * h;
+        };
+    }
+
+    static <T> LerpFunction<T> ofConstant() {
+        return (f, object, object2) -> object;
+    }
+
     static <T> LerpFunction<T> ofStep(float f) {
         return (g, object, object2) -> g >= f ? object2 : object;
     }

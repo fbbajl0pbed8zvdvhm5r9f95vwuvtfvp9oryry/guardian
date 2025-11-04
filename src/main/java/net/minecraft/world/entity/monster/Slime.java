@@ -17,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ConversionParams;
@@ -286,7 +287,7 @@ public class Slime extends Mob implements Enemy {
             }
 
             if (levelAccessor.getBiome(blockPos).is(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS) && blockPos.getY() > 50 && blockPos.getY() < 70) {
-                float f = levelAccessor.getMoonBrightness() * 0.5F;
+                float f = levelAccessor.environmentAttributes().getValue(EnvironmentAttributes.SURFACE_SLIME_SPAWN_CHANCE, blockPos);
                 if (randomSource.nextFloat() < f && levelAccessor.getMaxLocalRawBrightness(blockPos) <= randomSource.nextInt(8)) {
                     return checkMobSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource);
                 }
@@ -324,7 +325,7 @@ public class Slime extends Mob implements Enemy {
     public void jumpFromGround() {
         Vec3 vec3 = this.getDeltaMovement();
         this.setDeltaMovement(vec3.x, this.getJumpPower(), vec3.z);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     @Override

@@ -31,7 +31,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.metadata.animation.AnimationFrame;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
@@ -41,7 +41,7 @@ import org.slf4j.Logger;
 public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int UBO_SIZE = new Std140SizeCalculator().putMat4f().putMat4f().putFloat().putFloat().putInt().get();
-    final ResourceLocation name;
+    final Identifier name;
     final int width;
     final int height;
     private final NativeImage originalImage;
@@ -50,19 +50,19 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     private final List<MetadataSectionType.WithValue<?>> additionalMetadata;
     private final MipmapStrategy mipmapStrategy;
 
-    public SpriteContents(ResourceLocation resourceLocation, FrameSize frameSize, NativeImage nativeImage) {
-        this(resourceLocation, frameSize, nativeImage, Optional.empty(), List.of(), MipmapStrategy.AUTO);
+    public SpriteContents(Identifier identifier, FrameSize frameSize, NativeImage nativeImage) {
+        this(identifier, frameSize, nativeImage, Optional.empty(), List.of(), MipmapStrategy.AUTO);
     }
 
     public SpriteContents(
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         FrameSize frameSize,
         NativeImage nativeImage,
         Optional<AnimationMetadataSection> optional,
         List<MetadataSectionType.WithValue<?>> list,
         MipmapStrategy mipmapStrategy
     ) {
-        this.name = resourceLocation;
+        this.name = identifier;
         this.width = frameSize.width();
         this.height = frameSize.height();
         this.additionalMetadata = list;
@@ -161,7 +161,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     }
 
     @Override
-    public ResourceLocation name() {
+    public Identifier name() {
         return this.name;
     }
 
@@ -322,7 +322,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         }
 
         public void drawToAtlas(RenderPass renderPass, GpuBufferSlice gpuBufferSlice) {
-            GpuSampler gpuSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+            GpuSampler gpuSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true);
             List<SpriteContents.FrameInfo> list = this.animationInfo.frames;
             int i = list.get(this.frame).index;
             float f = (float)this.subFrame / this.animationInfo.frames.get(this.frame).time;

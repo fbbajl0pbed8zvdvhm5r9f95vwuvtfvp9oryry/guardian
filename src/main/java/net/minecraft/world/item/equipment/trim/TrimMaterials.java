@@ -1,7 +1,6 @@
 package net.minecraft.world.item.equipment.trim;
 
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -9,8 +8,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ProvidesTrimMaterial;
 
@@ -49,12 +49,12 @@ public class TrimMaterials {
     private static void register(
         BootstrapContext<TrimMaterial> bootstrapContext, ResourceKey<TrimMaterial> resourceKey, Style style, MaterialAssetGroup materialAssetGroup
     ) {
-        Component component = Component.translatable(Util.makeDescriptionId("trim_material", resourceKey.location())).withStyle(style);
+        Component component = Component.translatable(Util.makeDescriptionId("trim_material", resourceKey.identifier())).withStyle(style);
         bootstrapContext.register(resourceKey, new TrimMaterial(materialAssetGroup, component));
     }
 
     private static ResourceKey<TrimMaterial> registryKey(String string) {
-        return ResourceKey.create(Registries.TRIM_MATERIAL, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.TRIM_MATERIAL, Identifier.withDefaultNamespace(string));
     }
 }
 

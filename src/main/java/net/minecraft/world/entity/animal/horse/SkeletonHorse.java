@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -171,6 +172,11 @@ public class SkeletonHorse extends AbstractHorse {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         return !this.isTamed() ? InteractionResult.PASS : super.mobInteract(player, interactionHand);
+    }
+
+    @Override
+    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
+        return true;
     }
 }
 

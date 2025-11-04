@@ -19,7 +19,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintCache;
@@ -30,7 +29,6 @@ import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.EndFlashState;
 import net.minecraft.client.renderer.LevelEventHandler;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -60,6 +58,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.Zone;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
@@ -67,6 +66,7 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.attribute.AmbientParticle;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -131,14 +131,12 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final LevelRenderer levelRenderer;
     private final LevelEventHandler levelEventHandler;
     private final ClientLevel.ClientLevelData clientLevelData;
-    private final DimensionSpecialEffects effects;
     private final TickRateManager tickRateManager;
     private final @Nullable EndFlashState endFlashState;
     private final Minecraft minecraft = Minecraft.getInstance();
     final List<AbstractClientPlayer> players = Lists.newArrayList();
     final List<EnderDragonPart> dragonParts = Lists.newArrayList();
     private final Map<MapId, MapItemSavedData> mapData = Maps.newHashMap();
-    private static final int CLOUD_COLOR = -1;
     private int skyFlashTime;
     private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(
         new Object2ObjectArrayMap<>(3),
@@ -165,6 +163,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final Set<BlockEntity> globallyRenderedBlockEntities = new ReferenceOpenHashSet<>();
     private final ClientExplosionTracker explosionTracker = new ClientExplosionTracker();
     private final WorldBorder worldBorder = new WorldBorder();
+    private final EnvironmentAttributeSystem environmentAttributes;
     private final int seaLevel;
     private boolean tickDayTime;
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
@@ -245,12 +244,20 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         this.levelRenderer = levelRenderer;
         this.seaLevel = k;
         this.levelEventHandler = new LevelEventHandler(this.minecraft, this);
-        this.effects = DimensionSpecialEffects.forType(holder.value());
-        this.endFlashState = this.effects.hasEndFlashes() ? new EndFlashState() : null;
+        this.endFlashState = holder.value().hasEndFlashes() ? new EndFlashState() : null;
         this.setRespawnData(LevelData.RespawnData.of(resourceKey, new BlockPos(8, 64, 8), 0.0F, 0.0F));
         this.serverSimulationDistance = j;
+        this.environmentAttributes = this.addEnvironmentAttributeLayers(EnvironmentAttributeSystem.builder()).build();
         this.updateSkyBrightness();
         this.prepareWeather();
+    }
+
+    private EnvironmentAttributeSystem.Builder addEnvironmentAttributeLayers(EnvironmentAttributeSystem.Builder builder) {
+        builder.addDefaultLayers(this);
+        int i = ARGB.color(204, 204, 255);
+        builder.addTimeBasedLayer(EnvironmentAttributes.SKY_COLOR, (integer, j) -> this.getSkyFlashTime() > 0 ? ARGB.srgbLerp(0.22F, integer, i) : integer);
+        builder.addTimeBasedLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (float_, ix) -> this.getSkyFlashTime() > 0 ? 1.0F : float_);
+        return builder;
     }
 
     public void queueLightUpdate(Runnable runnable) {
@@ -269,10 +276,6 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
             runnable.run();
         }
-    }
-
-    public DimensionSpecialEffects effects() {
-        return this.effects;
     }
 
     public @Nullable EndFlashState endFlashState() {
@@ -316,6 +319,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
 
         JvmProfiler.INSTANCE.onClientTick(this.minecraft.getFps());
+        this.environmentAttributes().invalidateTickCache();
     }
 
     private void tickTime() {
@@ -631,6 +635,11 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
+    public EnvironmentAttributeSystem environmentAttributes() {
+        return this.environmentAttributes;
+    }
+
+    @Override
     public LevelTickAccess<Block> getBlockTicks() {
         return BlackholeTickAccess.emptyLevelList();
     }
@@ -772,77 +781,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
     }
 
-    public float getSkyDarken(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = 1.0F - (Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.2F);
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        h = 1.0F - h;
-        h *= 1.0F - this.getRainLevel(f) * 5.0F / 16.0F;
-        h *= 1.0F - this.getThunderLevel(f) * 5.0F / 16.0F;
-        return h * 0.8F + 0.2F;
-    }
-
-    public int getSkyColor(Camera camera, float f) {
-        float g = this.getTimeOfDay(f);
-        int i = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, f);
-        float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        i = ARGB.scaleRGB(i, h);
-        float j = this.getRainLevel(f);
-        if (j > 0.0F) {
-            float k = 0.6F;
-            float l = j * 0.75F;
-            int m = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
-            i = ARGB.srgbLerp(l, i, m);
-        }
-
-        float n = this.getThunderLevel(f);
-        if (n > 0.0F) {
-            float o = 0.2F;
-            float p = n * 0.75F;
-            int q = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
-            i = ARGB.srgbLerp(p, i, q);
-        }
-
-        int r = this.getSkyFlashTime();
-        if (r > 0) {
-            float s = Math.min(r - f, 1.0F);
-            s *= 0.45F;
-            i = ARGB.srgbLerp(s, i, ARGB.color(204, 204, 255));
-        }
-
-        return i;
-    }
-
-    public int getCloudColor(float f, Camera camera) {
-        int i = camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_COLOR, f);
-        float g = this.getRainLevel(f);
-        if (g > 0.0F) {
-            int j = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
-            i = ARGB.srgbLerp(g * 0.95F, i, j);
-        }
-
-        float h = this.getTimeOfDay(f);
-        float k = Mth.cos(h * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        k = Mth.clamp(k, 0.0F, 1.0F);
-        i = ARGB.multiply(i, ARGB.colorFromFloat(1.0F, k * 0.9F + 0.1F, k * 0.9F + 0.1F, k * 0.85F + 0.15F));
-        float l = this.getThunderLevel(f);
-        if (l > 0.0F) {
-            int m = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
-            i = ARGB.srgbLerp(l * 0.95F, i, m);
-        }
-
-        return i;
-    }
-
-    public float getStarBrightness(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = 1.0F - (Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.25F);
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        return h * h * 0.5F;
-    }
-
-    public int getSkyFlashTime() {
+    private int getSkyFlashTime() {
         return this.minecraft.options.hideLightningFlash().get() ? 0 : this.skyFlashTime;
     }
 
@@ -853,25 +792,17 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
     @Override
     public float getShade(Direction direction, boolean bl) {
-        boolean bl2 = this.effects().constantAmbientLight();
+        DimensionType.CardinalLightType cardinalLightType = this.dimensionType().cardinalLightType();
         if (!bl) {
-            return bl2 ? 0.9F : 1.0F;
+            return cardinalLightType == DimensionType.CardinalLightType.NETHER ? 0.9F : 1.0F;
         }
 
-        switch (direction) {
-            case DOWN:
-                return bl2 ? 0.9F : 0.5F;
-            case UP:
-                return bl2 ? 0.9F : 1.0F;
-            case NORTH:
-            case SOUTH:
-                return 0.8F;
-            case WEST:
-            case EAST:
-                return 0.6F;
-            default:
-                return 1.0F;
-        }
+        return switch (direction) {
+            case DOWN -> cardinalLightType == DimensionType.CardinalLightType.NETHER ? 0.9F : 0.5F;
+            case UP -> cardinalLightType == DimensionType.CardinalLightType.NETHER ? 0.9F : 1.0F;
+            case NORTH, SOUTH -> 0.8F;
+            case WEST, EAST -> 0.6F;
+        };
     }
 
     @Override

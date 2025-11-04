@@ -3,8 +3,8 @@ package net.minecraft.world.entity.animal;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.variant.BiomeCheck;
@@ -18,8 +18,8 @@ public class ChickenVariants {
     public static final ResourceKey<ChickenVariant> COLD = createKey(TemperatureVariants.COLD);
     public static final ResourceKey<ChickenVariant> DEFAULT = TEMPERATE;
 
-    private static ResourceKey<ChickenVariant> createKey(ResourceLocation resourceLocation) {
-        return ResourceKey.create(Registries.CHICKEN_VARIANT, resourceLocation);
+    private static ResourceKey<ChickenVariant> createKey(Identifier identifier) {
+        return ResourceKey.create(Registries.CHICKEN_VARIANT, identifier);
     }
 
     public static void bootstrap(BootstrapContext<ChickenVariant> bootstrapContext) {
@@ -46,8 +46,8 @@ public class ChickenVariants {
         String string,
         SpawnPrioritySelectors spawnPrioritySelectors
     ) {
-        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("entity/chicken/" + string);
-        bootstrapContext.register(resourceKey, new ChickenVariant(new ModelAndTexture<>(modelType, resourceLocation), spawnPrioritySelectors));
+        Identifier identifier = Identifier.withDefaultNamespace("entity/chicken/" + string);
+        bootstrapContext.register(resourceKey, new ChickenVariant(new ModelAndTexture<>(modelType, identifier), spawnPrioritySelectors));
     }
 }
 

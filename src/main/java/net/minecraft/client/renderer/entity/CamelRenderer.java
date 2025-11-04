@@ -8,13 +8,13 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
 import net.minecraft.client.renderer.entity.state.CamelRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.camel.Camel;
 
 @Environment(EnvType.CLIENT)
 public class CamelRenderer extends AgeableMobRenderer<Camel, CamelRenderState, CamelModel> {
-    private static final ResourceLocation CAMEL_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/camel/camel.png");
+    private static final Identifier CAMEL_LOCATION = Identifier.withDefaultNamespace("textures/entity/camel/camel.png");
 
     public CamelRenderer(EntityRendererProvider.Context context) {
         super(context, new CamelModel(context.bakeLayer(ModelLayers.CAMEL)), new CamelModel(context.bakeLayer(ModelLayers.CAMEL_BABY)), 0.7F);
@@ -32,7 +32,7 @@ public class CamelRenderer extends AgeableMobRenderer<Camel, CamelRenderState, C
         );
     }
 
-    public ResourceLocation getTextureLocation(CamelRenderState camelRenderState) {
+    public Identifier getTextureLocation(CamelRenderState camelRenderState) {
         return CAMEL_LOCATION;
     }
 

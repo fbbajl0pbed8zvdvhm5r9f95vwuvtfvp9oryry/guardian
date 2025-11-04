@@ -24,7 +24,7 @@ import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -123,7 +123,7 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
             .withStyle(ChatFormatting.GRAY);
     }
 
-    private static ResourceLocation getServiceQualityIcon(RealmsSettingsTab.RegionSelection regionSelection, Map<RealmsRegion, ServiceQuality> map) {
+    private static Identifier getServiceQualityIcon(RealmsSettingsTab.RegionSelection regionSelection, Map<RealmsRegion, ServiceQuality> map) {
         if (regionSelection.region() != null && map.containsKey(regionSelection.region())) {
             ServiceQuality serviceQuality = map.getOrDefault(regionSelection.region(), ServiceQuality.UNKNOWN);
             return serviceQuality.getIcon();

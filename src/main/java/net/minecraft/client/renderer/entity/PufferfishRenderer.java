@@ -12,13 +12,13 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.PufferfishRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Pufferfish;
 
 @Environment(EnvType.CLIENT)
 public class PufferfishRenderer extends MobRenderer<Pufferfish, PufferfishRenderState, EntityModel<EntityRenderState>> {
-    private static final ResourceLocation PUFFER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/fish/pufferfish.png");
+    private static final Identifier PUFFER_LOCATION = Identifier.withDefaultNamespace("textures/entity/fish/pufferfish.png");
     private final EntityModel<EntityRenderState> small;
     private final EntityModel<EntityRenderState> mid;
     private final EntityModel<EntityRenderState> big = this.getModel();
@@ -29,7 +29,7 @@ public class PufferfishRenderer extends MobRenderer<Pufferfish, PufferfishRender
         this.small = new PufferfishSmallModel(context.bakeLayer(ModelLayers.PUFFERFISH_SMALL));
     }
 
-    public ResourceLocation getTextureLocation(PufferfishRenderState pufferfishRenderState) {
+    public Identifier getTextureLocation(PufferfishRenderState pufferfishRenderState) {
         return PUFFER_LOCATION;
     }
 

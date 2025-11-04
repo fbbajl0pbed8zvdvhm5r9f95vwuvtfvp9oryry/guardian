@@ -10,18 +10,18 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonClothingLayer<S extends SkeletonRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
     private final SkeletonModel<S> layerModel;
-    private final ResourceLocation clothesLocation;
+    private final Identifier clothesLocation;
 
     public SkeletonClothingLayer(
-        RenderLayerParent<S, M> renderLayerParent, EntityModelSet entityModelSet, ModelLayerLocation modelLayerLocation, ResourceLocation resourceLocation
+        RenderLayerParent<S, M> renderLayerParent, EntityModelSet entityModelSet, ModelLayerLocation modelLayerLocation, Identifier identifier
     ) {
         super(renderLayerParent);
-        this.clothesLocation = resourceLocation;
+        this.clothesLocation = identifier;
         this.layerModel = new SkeletonModel<>(entityModelSet.bakeLayer(modelLayerLocation));
     }
 

@@ -19,7 +19,7 @@ import net.minecraft.commands.arguments.item.FunctionArgument;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.commands.functions.MacroFunction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.timers.FunctionCallback;
 import net.minecraft.world.level.timers.FunctionTagCallback;
@@ -92,7 +92,7 @@ public class ScheduleCommand {
 
     private static int schedule(
         CommandSourceStack commandSourceStack,
-        Pair<ResourceLocation, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> pair,
+        Pair<Identifier, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> pair,
         int i,
         boolean bl
     ) throws CommandSyntaxException {
@@ -101,7 +101,7 @@ public class ScheduleCommand {
         }
 
         long l = commandSourceStack.getLevel().getGameTime() + i;
-        ResourceLocation resourceLocation = pair.getFirst();
+        Identifier identifier = pair.getFirst();
         TimerQueue<MinecraftServer> timerQueue = commandSourceStack.getServer().getWorldData().overworldData().getScheduledEvents();
         Optional<CommandFunction<CommandSourceStack>> optional = pair.getSecond().left();
         if (optional.isPresent()) {
@@ -109,25 +109,21 @@ public class ScheduleCommand {
                 throw ERROR_MACRO.create();
             }
 
-            String string = resourceLocation.toString();
+            String string = identifier.toString();
             if (bl) {
                 timerQueue.remove(string);
             }
 
-            timerQueue.schedule(string, l, new FunctionCallback(resourceLocation));
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.schedule.created.function", Component.translationArg(resourceLocation), i, l), true
-            );
+            timerQueue.schedule(string, l, new FunctionCallback(identifier));
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.schedule.created.function", Component.translationArg(identifier), i, l), true);
         } else {
-            String string2 = "#" + resourceLocation;
+            String string2 = "#" + identifier;
             if (bl) {
                 timerQueue.remove(string2);
             }
 
-            timerQueue.schedule(string2, l, new FunctionTagCallback(resourceLocation));
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.schedule.created.tag", Component.translationArg(resourceLocation), i, l), true
-            );
+            timerQueue.schedule(string2, l, new FunctionTagCallback(identifier));
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.schedule.created.tag", Component.translationArg(identifier), i, l), true);
         }
 
         return Math.floorMod(l, Integer.MAX_VALUE);

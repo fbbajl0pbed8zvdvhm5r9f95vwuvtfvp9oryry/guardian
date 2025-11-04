@@ -26,7 +26,7 @@ public interface PoolAliasLookup {
         list.forEach(poolAliasBinding -> poolAliasBinding.forEachResolved(randomSource, builder::put));
         Map<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> map = builder.build();
         return resourceKey -> Objects.requireNonNull(
-            map.getOrDefault(resourceKey, resourceKey), () -> "alias " + resourceKey.location() + " was mapped to null value"
+            map.getOrDefault(resourceKey, resourceKey), () -> "alias " + resourceKey.identifier() + " was mapped to null value"
         );
     }
 }

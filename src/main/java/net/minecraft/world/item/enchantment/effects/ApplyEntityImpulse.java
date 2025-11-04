@@ -24,7 +24,7 @@ public record ApplyEntityImpulse(Vec3 direction, Vec3 coordinateScale, LevelBase
         Vec3 vec33 = vec32.addLocalCoordinates(this.direction).multiply(this.coordinateScale).scale(this.magnitude.calculate(i));
         entity.addDeltaMovement(vec33);
         entity.hurtMarked = true;
-        entity.hasImpulse = true;
+        entity.needsSync = true;
     }
 
     @Override

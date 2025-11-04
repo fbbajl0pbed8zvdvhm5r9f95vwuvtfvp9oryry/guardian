@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.CommonLinks;
 import org.jspecify.annotations.Nullable;
@@ -24,10 +24,10 @@ import org.jspecify.annotations.Nullable;
 public class AddRealmPopupScreen extends RealmsScreen {
     private static final Component POPUP_TEXT = Component.translatable("mco.selectServer.popup");
     private static final Component CLOSE_TEXT = Component.translatable("mco.selectServer.close");
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("popup/background");
-    private static final ResourceLocation TRIAL_AVAILABLE_SPRITE = ResourceLocation.withDefaultNamespace("icon/trial_available");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("popup/background");
+    private static final Identifier TRIAL_AVAILABLE_SPRITE = Identifier.withDefaultNamespace("icon/trial_available");
     private static final WidgetSprites CROSS_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("widget/cross_button"), ResourceLocation.withDefaultNamespace("widget/cross_button_highlighted")
+        Identifier.withDefaultNamespace("widget/cross_button"), Identifier.withDefaultNamespace("widget/cross_button_highlighted")
     );
     private static final int IMAGE_WIDTH = 195;
     private static final int IMAGE_HEIGHT = 152;
@@ -39,7 +39,7 @@ public class AddRealmPopupScreen extends RealmsScreen {
     private static final int TEXT_WIDTH = 100;
     private static final int BUTTON_WIDTH = 99;
     private static final int CAROUSEL_SWITCH_INTERVAL = 100;
-    private static List<ResourceLocation> carouselImages = List.of();
+    private static List<Identifier> carouselImages = List.of();
     private final Screen backgroundScreen;
     private final boolean trialAvailable;
     private @Nullable Button createTrialButton;
@@ -53,11 +53,8 @@ public class AddRealmPopupScreen extends RealmsScreen {
     }
 
     public static void updateCarouselImages(ResourceManager resourceManager) {
-        Collection<ResourceLocation> collection = resourceManager.listResources(
-                "textures/gui/images", resourceLocation -> resourceLocation.getPath().endsWith(".png")
-            )
-            .keySet();
-        carouselImages = collection.stream().filter(resourceLocation -> resourceLocation.getNamespace().equals("realms")).toList();
+        Collection<Identifier> collection = resourceManager.listResources("textures/gui/images", identifier -> identifier.getPath().endsWith(".png")).keySet();
+        carouselImages = collection.stream().filter(identifier -> identifier.getNamespace().equals("realms")).toList();
     }
 
     @Override

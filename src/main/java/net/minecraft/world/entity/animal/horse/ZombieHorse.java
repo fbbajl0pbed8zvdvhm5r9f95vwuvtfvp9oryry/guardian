@@ -54,8 +54,9 @@ public class ZombieHorse extends AbstractHorse {
     }
 
     @Override
-    public boolean requiresCustomPersistence() {
-        return super.requiresCustomPersistence() || this.isTamed();
+    public InteractionResult interact(Player player, InteractionHand interactionHand) {
+        this.setPersistenceRequired();
+        return super.interact(player, interactionHand);
     }
 
     @Override
@@ -156,6 +157,11 @@ public class ZombieHorse extends AbstractHorse {
         } else {
             return super.mobInteract(player, interactionHand);
         }
+    }
+
+    @Override
+    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
+        return true;
     }
 
     @Override

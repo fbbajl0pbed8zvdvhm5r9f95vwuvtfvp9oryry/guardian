@@ -2,6 +2,7 @@ package net.minecraft.world.attribute.modifier;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.LerpFunction;
 
 public enum BooleanModifier implements AttributeModifier<Boolean, Boolean> {
     AND,
@@ -25,6 +26,11 @@ public enum BooleanModifier implements AttributeModifier<Boolean, Boolean> {
     @Override
     public Codec<Boolean> argumentCodec(EnvironmentAttribute<Boolean> environmentAttribute) {
         return Codec.BOOL;
+    }
+
+    @Override
+    public LerpFunction<Boolean> argumentKeyframeLerp(EnvironmentAttribute<Boolean> environmentAttribute) {
+        return LerpFunction.ofConstant();
     }
 }
 

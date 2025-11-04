@@ -7,21 +7,21 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.WitchItemLayer;
 import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.WitchRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class WitchRenderer extends MobRenderer<Witch, WitchRenderState, WitchModel> {
-    private static final ResourceLocation WITCH_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/witch.png");
+    private static final Identifier WITCH_LOCATION = Identifier.withDefaultNamespace("textures/entity/witch.png");
 
     public WitchRenderer(EntityRendererProvider.Context context) {
         super(context, new WitchModel(context.bakeLayer(ModelLayers.WITCH)), 0.5F);
         this.addLayer(new WitchItemLayer(this));
     }
 
-    public ResourceLocation getTextureLocation(WitchRenderState witchRenderState) {
+    public Identifier getTextureLocation(WitchRenderState witchRenderState) {
         return WITCH_LOCATION;
     }
 

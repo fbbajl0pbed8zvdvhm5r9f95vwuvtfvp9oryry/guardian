@@ -24,15 +24,15 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonLinks;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsScreen extends Screen {
     private static final Component TITLE = Component.translatable("gui.socialInteractions.title");
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("social_interactions/background");
-    private static final ResourceLocation SEARCH_SPRITE = ResourceLocation.withDefaultNamespace("icon/search");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("social_interactions/background");
+    private static final Identifier SEARCH_SPRITE = Identifier.withDefaultNamespace("icon/search");
     private static final Component TAB_ALL = Component.translatable("gui.socialInteractions.tab_all");
     private static final Component TAB_HIDDEN = Component.translatable("gui.socialInteractions.tab_hidden");
     private static final Component TAB_BLOCKED = Component.translatable("gui.socialInteractions.tab_blocked");

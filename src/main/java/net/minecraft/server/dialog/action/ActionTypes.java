@@ -2,14 +2,14 @@ package net.minecraft.server.dialog.action;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ActionTypes {
     public static MapCodec<? extends Action> bootstrap(Registry<MapCodec<? extends Action>> registry) {
         StaticAction.WRAPPED_CODECS
-            .forEach((action, mapCodec) -> Registry.register(registry, ResourceLocation.withDefaultNamespace(action.getSerializedName()), mapCodec));
-        Registry.register(registry, ResourceLocation.withDefaultNamespace("dynamic/run_command"), CommandTemplate.MAP_CODEC);
-        return Registry.register(registry, ResourceLocation.withDefaultNamespace("dynamic/custom"), CustomAll.MAP_CODEC);
+            .forEach((action, mapCodec) -> Registry.register(registry, Identifier.withDefaultNamespace(action.getSerializedName()), mapCodec));
+        Registry.register(registry, Identifier.withDefaultNamespace("dynamic/run_command"), CommandTemplate.MAP_CODEC);
+        return Registry.register(registry, Identifier.withDefaultNamespace("dynamic/custom"), CustomAll.MAP_CODEC);
     }
 }
 

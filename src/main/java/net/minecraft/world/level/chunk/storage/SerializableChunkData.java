@@ -31,7 +31,7 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.ShortTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -538,8 +538,8 @@ public record SerializableChunkData(
         Registry<Structure> registry = structurePieceSerializationContext.registryAccess().lookupOrThrow(Registries.STRUCTURE);
 
         for (Entry<Structure, StructureStart> entry : map.entrySet()) {
-            ResourceLocation resourceLocation = registry.getKey(entry.getKey());
-            compoundTag2.put(resourceLocation.toString(), entry.getValue().createTag(structurePieceSerializationContext, chunkPos));
+            Identifier identifier = registry.getKey(entry.getKey());
+            compoundTag2.put(identifier.toString(), entry.getValue().createTag(structurePieceSerializationContext, chunkPos));
         }
 
         compoundTag.put("starts", compoundTag2);
@@ -547,8 +547,8 @@ public record SerializableChunkData(
 
         for (Entry<Structure, LongSet> entry2 : map2.entrySet()) {
             if (!entry2.getValue().isEmpty()) {
-                ResourceLocation resourceLocation2 = registry.getKey(entry2.getKey());
-                compoundTag3.putLongArray(resourceLocation2.toString(), entry2.getValue().toLongArray());
+                Identifier identifier2 = registry.getKey(entry2.getKey());
+                compoundTag3.putLongArray(identifier2.toString(), entry2.getValue().toLongArray());
             }
         }
 
@@ -564,10 +564,10 @@ public record SerializableChunkData(
         CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("starts");
 
         for (String string : compoundTag2.keySet()) {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            Structure structure = registry.getValue(resourceLocation);
+            Identifier identifier = Identifier.tryParse(string);
+            Structure structure = registry.getValue(identifier);
             if (structure == null) {
-                LOGGER.error("Unknown structure start: {}", resourceLocation);
+                LOGGER.error("Unknown structure start: {}", identifier);
             } else {
                 StructureStart structureStart = StructureStart.loadStaticStart(structurePieceSerializationContext, compoundTag2.getCompoundOrEmpty(string), l);
                 if (structureStart != null) {
@@ -584,17 +584,17 @@ public record SerializableChunkData(
         Registry<Structure> registry = registryAccess.lookupOrThrow(Registries.STRUCTURE);
         CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("References");
         compoundTag2.forEach((string, tag) -> {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            Structure structure = registry.getValue(resourceLocation);
+            Identifier identifier = Identifier.tryParse(string);
+            Structure structure = registry.getValue(identifier);
             if (structure == null) {
-                LOGGER.warn("Found reference to unknown structure '{}' in chunk {}, discarding", resourceLocation, chunkPos);
+                LOGGER.warn("Found reference to unknown structure '{}' in chunk {}, discarding", identifier, chunkPos);
             } else {
                 Optional<long[]> optional = tag.asLongArray();
                 if (!optional.isEmpty()) {
                     map.put(structure, new LongOpenHashSet(Arrays.stream(optional.get()).filter(l -> {
                         ChunkPos chunkPos2 = new ChunkPos(l);
                         if (chunkPos2.getChessboardDistance(chunkPos) > 8) {
-                            LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", resourceLocation, chunkPos2, chunkPos);
+                            LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", identifier, chunkPos2, chunkPos);
                             return false;
                         } else {
                             return true;

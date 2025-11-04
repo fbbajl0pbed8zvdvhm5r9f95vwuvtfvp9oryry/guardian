@@ -7,7 +7,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -20,11 +20,11 @@ public enum ServiceQuality {
     UNKNOWN(5, "icon/ping_unknown");
 
     final int value;
-    private final ResourceLocation icon;
+    private final Identifier icon;
 
     ServiceQuality(final int i, final String string) {
         this.value = i;
-        this.icon = ResourceLocation.withDefaultNamespace(string);
+        this.icon = Identifier.withDefaultNamespace(string);
     }
 
     public static @Nullable ServiceQuality byValue(int i) {
@@ -41,7 +41,7 @@ public enum ServiceQuality {
         return this.value;
     }
 
-    public ResourceLocation getIcon() {
+    public Identifier getIcon() {
         return this.icon;
     }
 

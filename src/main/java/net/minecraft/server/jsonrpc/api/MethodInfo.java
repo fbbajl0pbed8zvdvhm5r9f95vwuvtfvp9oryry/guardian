@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public record MethodInfo<Params, Result>(String description, Optional<ParamInfo<Params>> params, Optional<ResultInfo<Result>> result) {
@@ -36,17 +36,17 @@ public record MethodInfo<Params, Result>(String description, Optional<ParamInfo<
         );
     }
 
-    public MethodInfo.Named<Params, Result> named(ResourceLocation resourceLocation) {
-        return new MethodInfo.Named<>(resourceLocation, this);
+    public MethodInfo.Named<Params, Result> named(Identifier identifier) {
+        return new MethodInfo.Named<>(identifier, this);
     }
 
-    public record Named<Params, Result>(ResourceLocation name, MethodInfo<Params, Result> contents) {
+    public record Named<Params, Result>(Identifier name, MethodInfo<Params, Result> contents) {
         public static final Codec<MethodInfo.Named<?, ?>> CODEC = typedCodec();
 
         public static <Params, Result> Codec<MethodInfo.Named<Params, Result>> typedCodec() {
             return RecordCodecBuilder.create(
                 instance -> instance.group(
-                        ResourceLocation.CODEC.fieldOf("name").forGetter(MethodInfo.Named::name),
+                        Identifier.CODEC.fieldOf("name").forGetter(MethodInfo.Named::name),
                         MethodInfo.<Params, Result>typedCodec().forGetter(MethodInfo.Named::contents)
                     )
                     .apply(instance, MethodInfo.Named::new)

@@ -7,11 +7,11 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.CreeperRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class CreeperPowerLayer extends EnergySwirlLayer<CreeperRenderState, CreeperModel> {
-    private static final ResourceLocation POWER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
+    private static final Identifier POWER_LOCATION = Identifier.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
     private final CreeperModel model;
 
     public CreeperPowerLayer(RenderLayerParent<CreeperRenderState, CreeperModel> renderLayerParent, EntityModelSet entityModelSet) {
@@ -29,7 +29,7 @@ public class CreeperPowerLayer extends EnergySwirlLayer<CreeperRenderState, Cree
     }
 
     @Override
-    protected ResourceLocation getTextureLocation() {
+    protected Identifier getTextureLocation() {
         return POWER_LOCATION;
     }
 

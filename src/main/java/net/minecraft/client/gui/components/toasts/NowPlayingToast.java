@@ -9,14 +9,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class NowPlayingToast implements Toast {
-    private static final ResourceLocation NOW_PLAYING_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/now_playing");
-    private static final ResourceLocation MUSIC_NOTES_SPRITE = ResourceLocation.parse("icon/music_notes");
+    private static final Identifier NOW_PLAYING_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/now_playing");
+    private static final Identifier MUSIC_NOTES_SPRITE = Identifier.parse("icon/music_notes");
     private static final int PADDING = 7;
     private static final int MUSIC_NOTES_SIZE = 16;
     private static final int HEIGHT = 30;

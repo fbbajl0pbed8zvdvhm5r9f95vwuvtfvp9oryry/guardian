@@ -59,12 +59,11 @@ import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.joml.AxisAngle4f;
@@ -185,8 +184,8 @@ public class ExtraCodecs {
     public static final Codec<ExtraCodecs.TagOrElementLocation> TAG_OR_ELEMENT_ID = Codec.STRING
         .comapFlatMap(
             string -> string.startsWith("#")
-                ? ResourceLocation.read(string.substring(1)).map(resourceLocation -> new ExtraCodecs.TagOrElementLocation(resourceLocation, true))
-                : ResourceLocation.read(string).map(resourceLocation -> new ExtraCodecs.TagOrElementLocation(resourceLocation, false)),
+                ? Identifier.read(string.substring(1)).map(identifier -> new ExtraCodecs.TagOrElementLocation(identifier, true))
+                : Identifier.read(string).map(identifier -> new ExtraCodecs.TagOrElementLocation(identifier, false)),
             ExtraCodecs.TagOrElementLocation::decoratedId
         );
     public static final Function<Optional<Long>, OptionalLong> toOptionalLong = optional -> optional.map(OptionalLong::of).orElseGet(OptionalLong::empty);
@@ -233,7 +232,7 @@ public class ExtraCodecs {
     }, Character::toString);
     public static final Codec<String> RESOURCE_PATH_CODEC = Codec.STRING
         .validate(
-            string -> !ResourceLocation.isValidPath(string)
+            string -> !Identifier.isValidPath(string)
                 ? DataResult.error(() -> "Invalid string to use as a resource path element: " + string)
                 : DataResult.success(string)
         );
@@ -714,7 +713,7 @@ public class ExtraCodecs {
         }
     }
 
-    public record TagOrElementLocation(ResourceLocation id, boolean tag) {
+    public record TagOrElementLocation(Identifier id, boolean tag) {
         @Override
         public String toString() {
             return this.decoratedId();

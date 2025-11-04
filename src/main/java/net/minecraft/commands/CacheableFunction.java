@@ -3,17 +3,17 @@ package net.minecraft.commands;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
 import net.minecraft.commands.functions.CommandFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerFunctionManager;
 
 public class CacheableFunction {
-    public static final Codec<CacheableFunction> CODEC = ResourceLocation.CODEC.xmap(CacheableFunction::new, CacheableFunction::getId);
-    private final ResourceLocation id;
+    public static final Codec<CacheableFunction> CODEC = Identifier.CODEC.xmap(CacheableFunction::new, CacheableFunction::getId);
+    private final Identifier id;
     private boolean resolved;
     private Optional<CommandFunction<CommandSourceStack>> function = Optional.empty();
 
-    public CacheableFunction(ResourceLocation resourceLocation) {
-        this.id = resourceLocation;
+    public CacheableFunction(Identifier identifier) {
+        this.id = identifier;
     }
 
     public Optional<CommandFunction<CommandSourceStack>> get(ServerFunctionManager serverFunctionManager) {
@@ -25,7 +25,7 @@ public class CacheableFunction {
         return this.function;
     }
 
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return this.id;
     }
 

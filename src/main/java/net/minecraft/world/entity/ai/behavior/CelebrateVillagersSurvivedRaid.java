@@ -3,11 +3,11 @@ package net.minecraft.world.entity.ai.behavior;
 import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -38,7 +38,7 @@ public class CelebrateVillagersSurvivedRaid extends Behavior<Villager> {
 
     protected void stop(ServerLevel serverLevel, Villager villager, long l) {
         this.currentRaid = null;
-        villager.getBrain().updateActivityFromSchedule(serverLevel.getDayTime(), serverLevel.getGameTime());
+        villager.getBrain().updateActivityFromSchedule(serverLevel.environmentAttributes(), serverLevel.getGameTime(), villager.position());
     }
 
     protected void tick(ServerLevel serverLevel, Villager villager, long l) {

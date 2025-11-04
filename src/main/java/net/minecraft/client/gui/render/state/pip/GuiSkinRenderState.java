@@ -4,13 +4,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record GuiSkinRenderState(
     PlayerModel playerModel,
-    ResourceLocation texture,
+    Identifier texture,
     float rotationX,
     float rotationY,
     float pivotY,
@@ -24,7 +24,7 @@ public record GuiSkinRenderState(
 ) implements PictureInPictureRenderState {
     public GuiSkinRenderState(
         PlayerModel playerModel,
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         float f,
         float g,
         float h,
@@ -35,7 +35,7 @@ public record GuiSkinRenderState(
         float m,
         @Nullable ScreenRectangle screenRectangle
     ) {
-        this(playerModel, resourceLocation, f, g, h, i, j, k, l, m, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+        this(playerModel, identifier, f, g, h, i, j, k, l, m, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
     }
 }
 

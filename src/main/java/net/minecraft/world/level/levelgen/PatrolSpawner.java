@@ -1,17 +1,15 @@
 package net.minecraft.world.level.levelgen;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 
@@ -26,8 +24,7 @@ public class PatrolSpawner implements CustomSpawner {
                 this.nextTick--;
                 if (this.nextTick <= 0) {
                     this.nextTick = this.nextTick + 12000 + randomSource.nextInt(1200);
-                    long l = serverLevel.getDayCount();
-                    if (l >= 5L && serverLevel.isBrightOutside()) {
+                    if (serverLevel.isBrightOutside()) {
                         if (randomSource.nextInt(5) == 0) {
                             int i = serverLevel.players().size();
                             if (i >= 1) {
@@ -37,19 +34,18 @@ public class PatrolSpawner implements CustomSpawner {
                                         int j = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
                                         int k = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
                                         BlockPos.MutableBlockPos mutableBlockPos = player.blockPosition().mutable().move(j, 0, k);
-                                        int m = 10;
+                                        int l = 10;
                                         if (serverLevel.hasChunksAt(
                                             mutableBlockPos.getX() - 10, mutableBlockPos.getZ() - 10, mutableBlockPos.getX() + 10, mutableBlockPos.getZ() + 10
                                         )) {
-                                            Holder<Biome> holder = serverLevel.getBiome(mutableBlockPos);
-                                            if (!holder.is(BiomeTags.WITHOUT_PATROL_SPAWNS)) {
-                                                int n = (int)Math.ceil(serverLevel.getCurrentDifficultyAt(mutableBlockPos).getEffectiveDifficulty()) + 1;
+                                            if (serverLevel.environmentAttributes().getValue(EnvironmentAttributes.CAN_PILLAGER_PATROL_SPAWN, mutableBlockPos)) {
+                                                int m = (int)Math.ceil(serverLevel.getCurrentDifficultyAt(mutableBlockPos).getEffectiveDifficulty()) + 1;
 
-                                                for (int o = 0; o < n; o++) {
+                                                for (int n = 0; n < m; n++) {
                                                     mutableBlockPos.setY(
                                                         serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY()
                                                     );
-                                                    if (o == 0) {
+                                                    if (n == 0) {
                                                         if (!this.spawnPatrolMember(serverLevel, mutableBlockPos, randomSource, true)) {
                                                             break;
                                                         }

@@ -421,13 +421,14 @@ public class LootCommand {
                     "commands.drop.success.single_with_table",
                     itemStack.getCount(),
                     itemStack.getDisplayName(),
-                    Component.translationArg(resourceKey.location())
+                    Component.translationArg(resourceKey.identifier())
                 ),
                 false
             );
         } else {
             commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.drop.success.multiple_with_table", list.size(), Component.translationArg(resourceKey.location())), false
+                () -> Component.translatable("commands.drop.success.multiple_with_table", list.size(), Component.translationArg(resourceKey.identifier())),
+                false
             );
         }
     }

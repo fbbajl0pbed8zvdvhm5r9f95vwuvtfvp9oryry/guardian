@@ -27,8 +27,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.FileUtil;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.CachedOutput;
@@ -39,9 +38,10 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.FastBufferedInputStream;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.LevelResource;
@@ -55,7 +55,7 @@ public class StructureTemplateManager {
     private static final String STRUCTURE_GENERATED_DIRECTORY_NAME = "structures";
     private static final String STRUCTURE_FILE_EXTENSION = ".nbt";
     private static final String STRUCTURE_TEXT_FILE_EXTENSION = ".snbt";
-    private final Map<ResourceLocation, Optional<StructureTemplate>> structureRepository = Maps.newConcurrentMap();
+    private final Map<Identifier, Optional<StructureTemplate>> structureRepository = Maps.newConcurrentMap();
     private final DataFixer fixerUpper;
     private ResourceManager resourceManager;
     private final Path generatedDir;
@@ -80,29 +80,29 @@ public class StructureTemplateManager {
         this.sources = builder.build();
     }
 
-    public StructureTemplate getOrCreate(ResourceLocation resourceLocation) {
-        Optional<StructureTemplate> optional = this.get(resourceLocation);
+    public StructureTemplate getOrCreate(Identifier identifier) {
+        Optional<StructureTemplate> optional = this.get(identifier);
         if (optional.isPresent()) {
             return optional.get();
         }
 
         StructureTemplate structureTemplate = new StructureTemplate();
-        this.structureRepository.put(resourceLocation, Optional.of(structureTemplate));
+        this.structureRepository.put(identifier, Optional.of(structureTemplate));
         return structureTemplate;
     }
 
-    public Optional<StructureTemplate> get(ResourceLocation resourceLocation) {
-        return this.structureRepository.computeIfAbsent(resourceLocation, this::tryLoad);
+    public Optional<StructureTemplate> get(Identifier identifier) {
+        return this.structureRepository.computeIfAbsent(identifier, this::tryLoad);
     }
 
-    public Stream<ResourceLocation> listTemplates() {
+    public Stream<Identifier> listTemplates() {
         return this.sources.stream().flatMap(source -> source.lister().get()).distinct();
     }
 
-    private Optional<StructureTemplate> tryLoad(ResourceLocation resourceLocation) {
+    private Optional<StructureTemplate> tryLoad(Identifier identifier) {
         for (StructureTemplateManager.Source source : this.sources) {
             try {
-                Optional<StructureTemplate> optional = source.loader().apply(resourceLocation);
+                Optional<StructureTemplate> optional = source.loader().apply(identifier);
                 if (optional.isPresent()) {
                     return optional;
                 }
@@ -118,47 +118,45 @@ public class StructureTemplateManager {
         this.structureRepository.clear();
     }
 
-    private Optional<StructureTemplate> loadFromResource(ResourceLocation resourceLocation) {
-        ResourceLocation resourceLocation2 = RESOURCE_LISTER.idToFile(resourceLocation);
-        return this.load(
-            () -> this.resourceManager.open(resourceLocation2), throwable -> LOGGER.error("Couldn't load structure {}", resourceLocation, throwable)
-        );
+    private Optional<StructureTemplate> loadFromResource(Identifier identifier) {
+        Identifier identifier2 = RESOURCE_LISTER.idToFile(identifier);
+        return this.load(() -> this.resourceManager.open(identifier2), throwable -> LOGGER.error("Couldn't load structure {}", identifier, throwable));
     }
 
-    private Stream<ResourceLocation> listResources() {
+    private Stream<Identifier> listResources() {
         return RESOURCE_LISTER.listMatchingResources(this.resourceManager).keySet().stream().map(RESOURCE_LISTER::fileToId);
     }
 
-    private Optional<StructureTemplate> loadFromTestStructures(ResourceLocation resourceLocation) {
-        return this.loadFromSnbt(resourceLocation, StructureUtils.testStructuresDir);
+    private Optional<StructureTemplate> loadFromTestStructures(Identifier identifier) {
+        return this.loadFromSnbt(identifier, StructureUtils.testStructuresDir);
     }
 
-    private Stream<ResourceLocation> listTestStructures() {
+    private Stream<Identifier> listTestStructures() {
         if (!Files.isDirectory(StructureUtils.testStructuresDir)) {
             return Stream.empty();
         }
 
-        List<ResourceLocation> list = new ArrayList<>();
+        List<Identifier> list = new ArrayList<>();
         this.listFolderContents(StructureUtils.testStructuresDir, "minecraft", ".snbt", list::add);
         return list.stream();
     }
 
-    private Optional<StructureTemplate> loadFromGenerated(ResourceLocation resourceLocation) {
+    private Optional<StructureTemplate> loadFromGenerated(Identifier identifier) {
         if (!Files.isDirectory(this.generatedDir)) {
             return Optional.empty();
         }
 
-        Path path = this.createAndValidatePathToGeneratedStructure(resourceLocation, ".nbt");
+        Path path = this.createAndValidatePathToGeneratedStructure(identifier, ".nbt");
         return this.load(() -> new FileInputStream(path.toFile()), throwable -> LOGGER.error("Couldn't load structure from {}", path, throwable));
     }
 
-    private Stream<ResourceLocation> listGenerated() {
+    private Stream<Identifier> listGenerated() {
         if (!Files.isDirectory(this.generatedDir)) {
             return Stream.empty();
         }
 
         try {
-            List<ResourceLocation> list = new ArrayList<>();
+            List<Identifier> list = new ArrayList<>();
 
             try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(this.generatedDir, pathx -> Files.isDirectory(pathx))) {
                 for (Path path : directoryStream) {
@@ -174,7 +172,7 @@ public class StructureTemplateManager {
         }
     }
 
-    private void listFolderContents(Path path, String string, String string2, Consumer<ResourceLocation> consumer) {
+    private void listFolderContents(Path path, String string, String string2, Consumer<Identifier> consumer) {
         int i = string2.length();
         Function<String, String> function = stringx -> stringx.substring(0, stringx.length() - i);
 
@@ -183,9 +181,9 @@ public class StructureTemplateManager {
             )) {
             stream.forEach(path2 -> {
                 try {
-                    consumer.accept(ResourceLocation.fromNamespaceAndPath(string, function.apply(this.relativize(path, path2))));
-                } catch (ResourceLocationException resourceLocationException) {
-                    LOGGER.error("Invalid location while listing folder {} contents", path, resourceLocationException);
+                    consumer.accept(Identifier.fromNamespaceAndPath(string, function.apply(this.relativize(path, path2))));
+                } catch (IdentifierException identifierException) {
+                    LOGGER.error("Invalid location while listing folder {} contents", path, identifierException);
                 }
             });
         } catch (IOException iOException) {
@@ -197,12 +195,12 @@ public class StructureTemplateManager {
         return path.relativize(path2).toString().replace(File.separator, "/");
     }
 
-    private Optional<StructureTemplate> loadFromSnbt(ResourceLocation resourceLocation, Path path) {
+    private Optional<StructureTemplate> loadFromSnbt(Identifier identifier, Path path) {
         if (!Files.isDirectory(path)) {
             return Optional.empty();
         }
 
-        Path path2 = FileUtil.createPathToResource(path, resourceLocation.getPath(), ".snbt");
+        Path path2 = FileUtil.createPathToResource(path, identifier.getPath(), ".snbt");
 
         try (BufferedReader bufferedReader = Files.newBufferedReader(path2)) {
             String string = IOUtils.toString(bufferedReader);
@@ -241,14 +239,14 @@ public class StructureTemplateManager {
         return structureTemplate;
     }
 
-    public boolean save(ResourceLocation resourceLocation) {
-        Optional<StructureTemplate> optional = this.structureRepository.get(resourceLocation);
+    public boolean save(Identifier identifier) {
+        Optional<StructureTemplate> optional = this.structureRepository.get(identifier);
         if (optional.isEmpty()) {
             return false;
         }
 
         StructureTemplate structureTemplate = optional.get();
-        Path path = this.createAndValidatePathToGeneratedStructure(resourceLocation, SharedConstants.DEBUG_SAVE_STRUCTURES_AS_SNBT ? ".snbt" : ".nbt");
+        Path path = this.createAndValidatePathToGeneratedStructure(identifier, SharedConstants.DEBUG_SAVE_STRUCTURES_AS_SNBT ? ".snbt" : ".nbt");
         Path path2 = path.getParent();
         if (path2 == null) {
             return false;
@@ -279,27 +277,27 @@ public class StructureTemplateManager {
         return true;
     }
 
-    public Path createAndValidatePathToGeneratedStructure(ResourceLocation resourceLocation, String string) {
-        if (resourceLocation.getPath().contains("//")) {
-            throw new ResourceLocationException("Invalid resource path: " + resourceLocation);
+    public Path createAndValidatePathToGeneratedStructure(Identifier identifier, String string) {
+        if (identifier.getPath().contains("//")) {
+            throw new IdentifierException("Invalid resource path: " + identifier);
         }
 
         try {
-            Path path = this.generatedDir.resolve(resourceLocation.getNamespace());
+            Path path = this.generatedDir.resolve(identifier.getNamespace());
             Path path2 = path.resolve("structures");
-            Path path3 = FileUtil.createPathToResource(path2, resourceLocation.getPath(), string);
+            Path path3 = FileUtil.createPathToResource(path2, identifier.getPath(), string);
             if (path3.startsWith(this.generatedDir) && FileUtil.isPathNormalized(path3) && FileUtil.isPathPortable(path3)) {
                 return path3;
             } else {
-                throw new ResourceLocationException("Invalid resource path: " + path3);
+                throw new IdentifierException("Invalid resource path: " + path3);
             }
         } catch (InvalidPathException invalidPathException) {
-            throw new ResourceLocationException("Invalid resource path: " + resourceLocation, invalidPathException);
+            throw new IdentifierException("Invalid resource path: " + identifier, invalidPathException);
         }
     }
 
-    public void remove(ResourceLocation resourceLocation) {
-        this.structureRepository.remove(resourceLocation);
+    public void remove(Identifier identifier) {
+        this.structureRepository.remove(identifier);
     }
 
     @FunctionalInterface
@@ -307,7 +305,7 @@ public class StructureTemplateManager {
         InputStream open() throws IOException;
     }
 
-    record Source(Function<ResourceLocation, Optional<StructureTemplate>> loader, Supplier<Stream<ResourceLocation>> lister) {
+    record Source(Function<Identifier, Optional<StructureTemplate>> loader, Supplier<Stream<Identifier>> lister) {
     }
 }
 

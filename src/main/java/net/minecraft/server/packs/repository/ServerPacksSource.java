@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.BuiltInMetadata;
 import net.minecraft.server.packs.FeatureFlagsMetadataSection;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -34,7 +34,7 @@ public class ServerPacksSource extends BuiltInPackSource {
     );
     private static final PackSelectionConfig VANILLA_SELECTION_CONFIG = new PackSelectionConfig(false, Pack.Position.BOTTOM, false);
     private static final PackSelectionConfig FEATURE_SELECTION_CONFIG = new PackSelectionConfig(false, Pack.Position.TOP, false);
-    private static final ResourceLocation PACKS_DIR = ResourceLocation.withDefaultNamespace("datapacks");
+    private static final Identifier PACKS_DIR = Identifier.withDefaultNamespace("datapacks");
 
     public ServerPacksSource(DirectoryValidator directoryValidator) {
         super(PackType.SERVER_DATA, createVanillaPackSource(), PACKS_DIR, directoryValidator);

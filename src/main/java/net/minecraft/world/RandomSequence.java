@@ -3,7 +3,7 @@ package net.minecraft.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
@@ -19,15 +19,15 @@ public class RandomSequence {
         this.source = xoroshiroRandomSource;
     }
 
-    public RandomSequence(long l, ResourceLocation resourceLocation) {
-        this(createSequence(l, Optional.of(resourceLocation)));
+    public RandomSequence(long l, Identifier identifier) {
+        this(createSequence(l, Optional.of(identifier)));
     }
 
-    public RandomSequence(long l, Optional<ResourceLocation> optional) {
+    public RandomSequence(long l, Optional<Identifier> optional) {
         this(createSequence(l, optional));
     }
 
-    private static XoroshiroRandomSource createSequence(long l, Optional<ResourceLocation> optional) {
+    private static XoroshiroRandomSource createSequence(long l, Optional<Identifier> optional) {
         RandomSupport.Seed128bit seed128bit = RandomSupport.upgradeSeedTo128bitUnmixed(l);
         if (optional.isPresent()) {
             seed128bit = seed128bit.xor(seedForKey(optional.get()));
@@ -36,8 +36,8 @@ public class RandomSequence {
         return new XoroshiroRandomSource(seed128bit.mixed());
     }
 
-    public static RandomSupport.Seed128bit seedForKey(ResourceLocation resourceLocation) {
-        return RandomSupport.seedFromHashOf(resourceLocation.toString());
+    public static RandomSupport.Seed128bit seedForKey(Identifier identifier) {
+        return RandomSupport.seedFromHashOf(identifier.toString());
     }
 
     public RandomSource random() {

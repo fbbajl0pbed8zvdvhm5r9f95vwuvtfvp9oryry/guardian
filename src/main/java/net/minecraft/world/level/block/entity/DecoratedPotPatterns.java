@@ -3,8 +3,8 @@ package net.minecraft.world.level.block.entity;
 import java.util.Map;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
@@ -66,7 +66,7 @@ public class DecoratedPotPatterns {
     }
 
     private static ResourceKey<DecoratedPotPattern> create(String string) {
-        return ResourceKey.create(Registries.DECORATED_POT_PATTERN, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.DECORATED_POT_PATTERN, Identifier.withDefaultNamespace(string));
     }
 
     public static DecoratedPotPattern bootstrap(Registry<DecoratedPotPattern> registry) {
@@ -97,7 +97,7 @@ public class DecoratedPotPatterns {
     }
 
     private static DecoratedPotPattern register(Registry<DecoratedPotPattern> registry, ResourceKey<DecoratedPotPattern> resourceKey, String string) {
-        return Registry.register(registry, resourceKey, new DecoratedPotPattern(ResourceLocation.withDefaultNamespace(string)));
+        return Registry.register(registry, resourceKey, new DecoratedPotPattern(Identifier.withDefaultNamespace(string)));
     }
 }
 

@@ -7,14 +7,12 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.VillagerProfessionLayer;
 import net.minecraft.client.renderer.entity.state.ZombieVillagerRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.ZombieVillager;
 
 @Environment(EnvType.CLIENT)
 public class ZombieVillagerRenderer extends HumanoidMobRenderer<ZombieVillager, ZombieVillagerRenderState, ZombieVillagerModel<ZombieVillagerRenderState>> {
-    private static final ResourceLocation ZOMBIE_VILLAGER_LOCATION = ResourceLocation.withDefaultNamespace(
-        "textures/entity/zombie_villager/zombie_villager.png"
-    );
+    private static final Identifier ZOMBIE_VILLAGER_LOCATION = Identifier.withDefaultNamespace("textures/entity/zombie_villager/zombie_villager.png");
 
     public ZombieVillagerRenderer(EntityRendererProvider.Context context) {
         super(
@@ -43,7 +41,7 @@ public class ZombieVillagerRenderer extends HumanoidMobRenderer<ZombieVillager, 
         );
     }
 
-    public ResourceLocation getTextureLocation(ZombieVillagerRenderState zombieVillagerRenderState) {
+    public Identifier getTextureLocation(ZombieVillagerRenderState zombieVillagerRenderState) {
         return ZOMBIE_VILLAGER_LOCATION;
     }
 

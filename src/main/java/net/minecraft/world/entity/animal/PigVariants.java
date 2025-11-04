@@ -3,8 +3,8 @@ package net.minecraft.world.entity.animal;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.variant.BiomeCheck;
@@ -18,8 +18,8 @@ public class PigVariants {
     public static final ResourceKey<PigVariant> COLD = createKey(TemperatureVariants.COLD);
     public static final ResourceKey<PigVariant> DEFAULT = TEMPERATE;
 
-    private static ResourceKey<PigVariant> createKey(ResourceLocation resourceLocation) {
-        return ResourceKey.create(Registries.PIG_VARIANT, resourceLocation);
+    private static ResourceKey<PigVariant> createKey(Identifier identifier) {
+        return ResourceKey.create(Registries.PIG_VARIANT, identifier);
     }
 
     public static void bootstrap(BootstrapContext<PigVariant> bootstrapContext) {
@@ -42,8 +42,8 @@ public class PigVariants {
         String string,
         SpawnPrioritySelectors spawnPrioritySelectors
     ) {
-        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("entity/pig/" + string);
-        bootstrapContext.register(resourceKey, new PigVariant(new ModelAndTexture<>(modelType, resourceLocation), spawnPrioritySelectors));
+        Identifier identifier = Identifier.withDefaultNamespace("entity/pig/" + string);
+        bootstrapContext.register(resourceKey, new PigVariant(new ModelAndTexture<>(modelType, identifier), spawnPrioritySelectors));
     }
 }
 

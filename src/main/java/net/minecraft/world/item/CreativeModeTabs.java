@@ -18,9 +18,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.InstrumentTags;
 import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.tags.TagKey;
@@ -42,8 +42,8 @@ import net.minecraft.world.level.block.state.properties.TestBlockMode;
 import org.jspecify.annotations.Nullable;
 
 public class CreativeModeTabs {
-    private static final ResourceLocation INVENTORY_BACKGROUND = CreativeModeTab.createTextureLocation("inventory");
-    private static final ResourceLocation SEARCH_BACKGROUND = CreativeModeTab.createTextureLocation("item_search");
+    private static final Identifier INVENTORY_BACKGROUND = CreativeModeTab.createTextureLocation("inventory");
+    private static final Identifier SEARCH_BACKGROUND = CreativeModeTab.createTextureLocation("item_search");
     private static final ResourceKey<CreativeModeTab> BUILDING_BLOCKS = createKey("building_blocks");
     private static final ResourceKey<CreativeModeTab> COLORED_BLOCKS = createKey("colored_blocks");
     private static final ResourceKey<CreativeModeTab> NATURAL_BLOCKS = createKey("natural_blocks");
@@ -64,7 +64,7 @@ public class CreativeModeTabs {
     private static CreativeModeTab.@Nullable ItemDisplayParameters CACHED_PARAMETERS;
 
     private static ResourceKey<CreativeModeTab> createKey(String string) {
-        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace(string));
     }
 
     public static CreativeModeTab bootstrap(Registry<CreativeModeTab> registry) {
@@ -1196,8 +1196,8 @@ public class CreativeModeTabs {
                         output.accept(Items.DRAGON_HEAD);
                         output.accept(Items.DRAGON_EGG);
                         output.accept(Items.END_PORTAL_FRAME);
-                        output.accept(Items.ENDER_EYE);
                         output.accept(Items.VAULT);
+                        output.accept(Items.ENDER_EYE);
                         output.accept(Items.COPPER_GOLEM_STATUE);
                         output.accept(Items.EXPOSED_COPPER_GOLEM_STATUE);
                         output.accept(Items.WEATHERED_COPPER_GOLEM_STATUE);
@@ -1558,6 +1558,7 @@ public class CreativeModeTabs {
                         output.accept(Items.IRON_HORSE_ARMOR);
                         output.accept(Items.GOLDEN_HORSE_ARMOR);
                         output.accept(Items.DIAMOND_HORSE_ARMOR);
+                        output.accept(Items.NETHERITE_HORSE_ARMOR);
                         output.accept(Items.WOLF_ARMOR);
                         output.accept(Items.COPPER_NAUTILUS_ARMOR);
                         output.accept(Items.IRON_NAUTILUS_ARMOR);

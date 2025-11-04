@@ -11,20 +11,20 @@ import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.ResolvableModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
-public record Variant(ResourceLocation modelLocation, Variant.SimpleModelState modelState) implements BlockModelPart.Unbaked {
+public record Variant(Identifier modelLocation, Variant.SimpleModelState modelState) implements BlockModelPart.Unbaked {
     public static final MapCodec<Variant> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("model").forGetter(Variant::modelLocation), Variant.SimpleModelState.MAP_CODEC.forGetter(Variant::modelState)
+                Identifier.CODEC.fieldOf("model").forGetter(Variant::modelLocation), Variant.SimpleModelState.MAP_CODEC.forGetter(Variant::modelState)
             )
             .apply(instance, Variant::new)
     );
     public static final Codec<Variant> CODEC = MAP_CODEC.codec();
 
-    public Variant(ResourceLocation resourceLocation) {
-        this(resourceLocation, Variant.SimpleModelState.DEFAULT);
+    public Variant(Identifier identifier) {
+        this(identifier, Variant.SimpleModelState.DEFAULT);
     }
 
     public Variant withXRot(Quadrant quadrant) {
@@ -39,8 +39,8 @@ public record Variant(ResourceLocation modelLocation, Variant.SimpleModelState m
         return this.withState(this.modelState.withUvLock(bl));
     }
 
-    public Variant withModel(ResourceLocation resourceLocation) {
-        return new Variant(resourceLocation, this.modelState);
+    public Variant withModel(Identifier identifier) {
+        return new Variant(identifier, this.modelState);
     }
 
     public Variant withState(Variant.SimpleModelState simpleModelState) {

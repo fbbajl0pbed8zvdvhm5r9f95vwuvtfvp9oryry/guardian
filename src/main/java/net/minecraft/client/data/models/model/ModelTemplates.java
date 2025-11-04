@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ModelTemplates {
@@ -234,19 +234,19 @@ public class ModelTemplates {
     }
 
     private static ModelTemplate create(String string, TextureSlot... textureSlots) {
-        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("block/" + string)), Optional.empty(), textureSlots);
+        return new ModelTemplate(Optional.of(Identifier.withDefaultNamespace("block/" + string)), Optional.empty(), textureSlots);
     }
 
     private static ModelTemplate createItem(String string, TextureSlot... textureSlots) {
-        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("item/" + string)), Optional.empty(), textureSlots);
+        return new ModelTemplate(Optional.of(Identifier.withDefaultNamespace("item/" + string)), Optional.empty(), textureSlots);
     }
 
     private static ModelTemplate createItem(String string, String string2, TextureSlot... textureSlots) {
-        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("item/" + string)), Optional.of(string2), textureSlots);
+        return new ModelTemplate(Optional.of(Identifier.withDefaultNamespace("item/" + string)), Optional.of(string2), textureSlots);
     }
 
     private static ModelTemplate create(String string, String string2, TextureSlot... textureSlots) {
-        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("block/" + string)), Optional.of(string2), textureSlots);
+        return new ModelTemplate(Optional.of(Identifier.withDefaultNamespace("block/" + string)), Optional.of(string2), textureSlots);
     }
 }
 

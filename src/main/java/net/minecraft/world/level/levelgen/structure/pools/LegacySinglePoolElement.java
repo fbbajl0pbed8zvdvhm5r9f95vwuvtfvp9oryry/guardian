@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
@@ -21,7 +21,7 @@ public class LegacySinglePoolElement extends SinglePoolElement {
     );
 
     protected LegacySinglePoolElement(
-        Either<ResourceLocation, StructureTemplate> either,
+        Either<Identifier, StructureTemplate> either,
         Holder<StructureProcessorList> holder,
         StructureTemplatePool.Projection projection,
         Optional<LiquidSettings> optional

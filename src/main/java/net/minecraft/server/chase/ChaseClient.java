@@ -118,7 +118,7 @@ public class ChaseClient {
                     String.format(
                         Locale.ROOT,
                         "execute in %s run tp @s %.3f %.3f %.3f %.3f %.3f",
-                        teleportTarget.level.location(),
+                        teleportTarget.level.identifier(),
                         teleportTarget.pos.x,
                         teleportTarget.pos.y,
                         teleportTarget.pos.z,

@@ -14,7 +14,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.apache.commons.io.IOUtils;
@@ -32,8 +32,8 @@ public class FilePackResources extends AbstractPackResources {
         this.prefix = string;
     }
 
-    private static String getPathFromLocation(PackType packType, ResourceLocation resourceLocation) {
-        return String.format(Locale.ROOT, "%s/%s/%s", packType.getDirectory(), resourceLocation.getNamespace(), resourceLocation.getPath());
+    private static String getPathFromLocation(PackType packType, Identifier identifier) {
+        return String.format(Locale.ROOT, "%s/%s/%s", packType.getDirectory(), identifier.getNamespace(), identifier.getPath());
     }
 
     @Override
@@ -42,8 +42,8 @@ public class FilePackResources extends AbstractPackResources {
     }
 
     @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
-        return this.getResource(getPathFromLocation(packType, resourceLocation));
+    public IoSupplier<InputStream> getResource(PackType packType, Identifier identifier) {
+        return this.getResource(getPathFromLocation(packType, identifier));
     }
 
     private String addPrefix(String string) {
@@ -76,7 +76,7 @@ public class FilePackResources extends AbstractPackResources {
             String string2 = zipEntry.getName();
             String string3 = extractNamespace(string, string2);
             if (!string3.isEmpty()) {
-                if (ResourceLocation.isValidNamespace(string3)) {
+                if (Identifier.isValidNamespace(string3)) {
                     set.add(string3);
                 } else {
                     LOGGER.warn("Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", string3, this.zipFileAccess.file);
@@ -117,9 +117,9 @@ public class FilePackResources extends AbstractPackResources {
                     String string5 = zipEntry.getName();
                     if (string5.startsWith(string4)) {
                         String string6 = string5.substring(string3.length());
-                        ResourceLocation resourceLocation = ResourceLocation.tryBuild(string, string6);
-                        if (resourceLocation != null) {
-                            resourceOutput.accept(resourceLocation, IoSupplier.create(zipFile, zipEntry));
+                        Identifier identifier = Identifier.tryBuild(string, string6);
+                        if (identifier != null) {
+                            resourceOutput.accept(identifier, IoSupplier.create(zipFile, zipEntry));
                         } else {
                             LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", string, string6);
                         }

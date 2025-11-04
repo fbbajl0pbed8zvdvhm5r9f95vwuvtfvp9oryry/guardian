@@ -19,7 +19,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -45,26 +46,26 @@ public class TextureSlots {
         return string.charAt(0) == '#';
     }
 
-    public static TextureSlots.Data parseTextureMap(JsonObject jsonObject, ResourceLocation resourceLocation) {
+    public static TextureSlots.Data parseTextureMap(JsonObject jsonObject) {
         TextureSlots.Data.Builder builder = new TextureSlots.Data.Builder();
 
         for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-            parseEntry(resourceLocation, entry.getKey(), entry.getValue().getAsString(), builder);
+            parseEntry(entry.getKey(), entry.getValue().getAsString(), builder);
         }
 
         return builder.build();
     }
 
-    private static void parseEntry(ResourceLocation resourceLocation, String string, String string2, TextureSlots.Data.Builder builder) {
+    private static void parseEntry(String string, String string2, TextureSlots.Data.Builder builder) {
         if (isTextureReference(string2)) {
             builder.addReference(string, string2.substring(1));
         } else {
-            ResourceLocation resourceLocation2 = ResourceLocation.tryParse(string2);
-            if (resourceLocation2 == null) {
+            Identifier identifier = Identifier.tryParse(string2);
+            if (identifier == null) {
                 throw new JsonParseException(string2 + " is not valid resource location");
             }
 
-            builder.addTexture(string, new Material(resourceLocation, resourceLocation2));
+            builder.addTexture(string, new Material(ModelManager.BLOCK_OR_ITEM, identifier));
         }
     }
 

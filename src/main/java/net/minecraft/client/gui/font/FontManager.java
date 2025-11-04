@@ -31,7 +31,6 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
@@ -43,11 +42,12 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.DependencySorter;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
@@ -57,17 +57,17 @@ import org.slf4j.Logger;
 public class FontManager implements PreparableReloadListener, AutoCloseable {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final String FONTS_PATH = "fonts.json";
-    public static final ResourceLocation MISSING_FONT = ResourceLocation.withDefaultNamespace("missing");
+    public static final Identifier MISSING_FONT = Identifier.withDefaultNamespace("missing");
     private static final FileToIdConverter FONT_DEFINITIONS = FileToIdConverter.json("font");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     final FontSet missingFontSet;
     private final List<GlyphProvider> providersToClose = new ArrayList<>();
-    private final Map<ResourceLocation, FontSet> fontSets = new HashMap<>();
+    private final Map<Identifier, FontSet> fontSets = new HashMap<>();
     private final TextureManager textureManager;
     private final FontManager.CachedFontProvider anyGlyphs = new FontManager.CachedFontProvider(false);
     private final FontManager.CachedFontProvider nonFishyGlyphs = new FontManager.CachedFontProvider(true);
     private final AtlasManager atlasManager;
-    private final Map<ResourceLocation, AtlasGlyphProvider> atlasProviders = new HashMap<>();
+    private final Map<Identifier, AtlasGlyphProvider> atlasProviders = new HashMap<>();
     final PlayerGlyphProvider playerProvider;
 
     public FontManager(TextureManager textureManager, AtlasManager atlasManager, PlayerSkinRenderCache playerSkinRenderCache) {
@@ -77,8 +77,8 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         this.playerProvider = new PlayerGlyphProvider(playerSkinRenderCache);
     }
 
-    private FontSet createFontSet(ResourceLocation resourceLocation, List<GlyphProvider.Conditional> list, Set<FontOption> set) {
-        GlyphStitcher glyphStitcher = new GlyphStitcher(this.textureManager, resourceLocation);
+    private FontSet createFontSet(Identifier identifier, List<GlyphProvider.Conditional> list, Set<FontOption> set) {
+        GlyphStitcher glyphStitcher = new GlyphStitcher(this.textureManager, identifier);
         FontSet fontSet = new FontSet(glyphStitcher);
         fontSet.reload(list, set);
         return fontSet;
@@ -100,11 +100,11 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     private CompletableFuture<FontManager.Preparation> prepare(ResourceManager resourceManager, Executor executor) {
         List<CompletableFuture<FontManager.UnresolvedBuilderBundle>> list = new ArrayList<>();
 
-        for (Entry<ResourceLocation, List<Resource>> entry : FONT_DEFINITIONS.listMatchingResourceStacks(resourceManager).entrySet()) {
-            ResourceLocation resourceLocation = FONT_DEFINITIONS.fileToId(entry.getKey());
+        for (Entry<Identifier, List<Resource>> entry : FONT_DEFINITIONS.listMatchingResourceStacks(resourceManager).entrySet()) {
+            Identifier identifier = FONT_DEFINITIONS.fileToId(entry.getKey());
             list.add(CompletableFuture.supplyAsync(() -> {
-                List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> listx = loadResourceStack(entry.getValue(), resourceLocation);
-                FontManager.UnresolvedBuilderBundle unresolvedBuilderBundle = new FontManager.UnresolvedBuilderBundle(resourceLocation);
+                List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> listx = loadResourceStack(entry.getValue(), identifier);
+                FontManager.UnresolvedBuilderBundle unresolvedBuilderBundle = new FontManager.UnresolvedBuilderBundle(identifier);
 
                 for (Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional> pair : listx) {
                     FontManager.BuilderId builderId = pair.getFirst();
@@ -130,7 +130,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
                     return Util.sequence(list2)
                         .thenCompose(
                             list2x -> {
-                                Map<ResourceLocation, List<GlyphProvider.Conditional>> map = this.resolveProviders(listx);
+                                Map<Identifier, List<GlyphProvider.Conditional>> map = this.resolveProviders(listx);
                                 CompletableFuture<?>[] completableFutures = map.values()
                                     .stream()
                                     .map(listxxx -> CompletableFuture.runAsync(() -> this.finalizeProviderLoading(listxxx, conditional), executor))
@@ -158,12 +158,12 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         }, executor);
     }
 
-    private Map<ResourceLocation, List<GlyphProvider.Conditional>> resolveProviders(List<FontManager.UnresolvedBuilderBundle> list) {
-        Map<ResourceLocation, List<GlyphProvider.Conditional>> map = new HashMap<>();
-        DependencySorter<ResourceLocation, FontManager.UnresolvedBuilderBundle> dependencySorter = new DependencySorter<>();
+    private Map<Identifier, List<GlyphProvider.Conditional>> resolveProviders(List<FontManager.UnresolvedBuilderBundle> list) {
+        Map<Identifier, List<GlyphProvider.Conditional>> map = new HashMap<>();
+        DependencySorter<Identifier, FontManager.UnresolvedBuilderBundle> dependencySorter = new DependencySorter<>();
         list.forEach(unresolvedBuilderBundle -> dependencySorter.addEntry(unresolvedBuilderBundle.fontId, unresolvedBuilderBundle));
         dependencySorter.orderByDependencies(
-            (resourceLocation, unresolvedBuilderBundle) -> unresolvedBuilderBundle.resolve(map::get).ifPresent(listx -> map.put(resourceLocation, listx))
+            (identifier, unresolvedBuilderBundle) -> unresolvedBuilderBundle.resolve(map::get).ifPresent(listx -> map.put(identifier, listx))
         );
         return map;
     }
@@ -212,8 +212,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         profilerFiller.popPush("reloading");
         preparation.fontSets()
             .forEach(
-                (resourceLocation, list) -> this.fontSets
-                    .put(resourceLocation, this.createFontSet(resourceLocation, Lists.reverse((List<GlyphProvider.Conditional>)list), set))
+                (identifier, list) -> this.fontSets.put(identifier, this.createFontSet(identifier, Lists.reverse((List<GlyphProvider.Conditional>)list), set))
             );
         this.providersToClose.addAll(preparation.allProviders);
         profilerFiller.pop();
@@ -222,7 +221,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         }
 
         this.atlasProviders.clear();
-        this.atlasManager.forEach((resourceLocation, textureAtlas) -> this.atlasProviders.put(resourceLocation, new AtlasGlyphProvider(textureAtlas)));
+        this.atlasManager.forEach((identifier, textureAtlas) -> this.atlasProviders.put(identifier, new AtlasGlyphProvider(textureAtlas)));
     }
 
     public void updateOptions(Options options) {
@@ -233,9 +232,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         }
     }
 
-    private static List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> loadResourceStack(
-        List<Resource> list, ResourceLocation resourceLocation
-    ) {
+    private static List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> loadResourceStack(List<Resource> list, Identifier identifier) {
         List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> list2 = new ArrayList<>();
 
         for (Resource resource : list) {
@@ -247,11 +244,11 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
                 List<GlyphProviderDefinition.Conditional> list3 = fontDefinitionFile.providers;
 
                 for (int i = list3.size() - 1; i >= 0; i--) {
-                    FontManager.BuilderId builderId = new FontManager.BuilderId(resourceLocation, resource.sourcePackId(), i);
+                    FontManager.BuilderId builderId = new FontManager.BuilderId(identifier, resource.sourcePackId(), i);
                     list2.add(Pair.of(builderId, list3.get(i)));
                 }
             } catch (Exception exception) {
-                LOGGER.warn("Unable to load font '{}' in {} in resourcepack: '{}'", resourceLocation, "fonts.json", resource.sourcePackId(), exception);
+                LOGGER.warn("Unable to load font '{}' in {} in resourcepack: '{}'", identifier, "fonts.json", resource.sourcePackId(), exception);
             }
         }
 
@@ -266,8 +263,8 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         return new Font(this.nonFishyGlyphs);
     }
 
-    FontSet getFontSetRaw(ResourceLocation resourceLocation) {
-        return this.fontSets.getOrDefault(resourceLocation, this.missingFontSet);
+    FontSet getFontSetRaw(Identifier identifier) {
+        return this.fontSets.getOrDefault(identifier, this.missingFontSet);
     }
 
     GlyphSource getSpriteFont(FontDescription.AtlasSprite atlasSprite) {
@@ -285,7 +282,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record BuilderId(ResourceLocation fontId, String pack, int index) {
+    record BuilderId(Identifier fontId, String pack, int index) {
         @Override
         public String toString() {
             return "(" + this.fontId + ": builder #" + this.index + " from pack " + this.pack + ")";
@@ -293,18 +290,18 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record BuilderResult(FontManager.BuilderId id, FontOption.Filter filter, Either<CompletableFuture<Optional<GlyphProvider>>, ResourceLocation> result) {
-        public Optional<List<GlyphProvider.Conditional>> resolve(Function<ResourceLocation, @Nullable List<GlyphProvider.Conditional>> function) {
+    record BuilderResult(FontManager.BuilderId id, FontOption.Filter filter, Either<CompletableFuture<Optional<GlyphProvider>>, Identifier> result) {
+        public Optional<List<GlyphProvider.Conditional>> resolve(Function<Identifier, @Nullable List<GlyphProvider.Conditional>> function) {
             return this.result
                 .map(
                     completableFuture -> completableFuture.join().map(glyphProvider -> List.of(new GlyphProvider.Conditional(glyphProvider, this.filter))),
-                    resourceLocation -> {
-                        List<GlyphProvider.Conditional> list = function.apply(resourceLocation);
+                    identifier -> {
+                        List<GlyphProvider.Conditional> list = function.apply(identifier);
                         if (list == null) {
                             FontManager.LOGGER
                                 .warn(
                                     "Can't find font {} referenced by builder {}, either because it's missing, failed to load or is part of loading cycle",
-                                    resourceLocation,
+                                    identifier,
                                     this.id
                                 );
                             return Optional.empty();
@@ -388,14 +385,14 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record Preparation(Map<ResourceLocation, List<GlyphProvider.Conditional>> fontSets, List<GlyphProvider> allProviders) {
+    record Preparation(Map<Identifier, List<GlyphProvider.Conditional>> fontSets, List<GlyphProvider> allProviders) {
     }
 
     @Environment(EnvType.CLIENT)
-    record UnresolvedBuilderBundle(ResourceLocation fontId, List<FontManager.BuilderResult> builders, Set<ResourceLocation> dependencies)
-        implements DependencySorter.Entry<ResourceLocation> {
-        public UnresolvedBuilderBundle(ResourceLocation resourceLocation) {
-            this(resourceLocation, new ArrayList<>(), new HashSet<>());
+    record UnresolvedBuilderBundle(Identifier fontId, List<FontManager.BuilderResult> builders, Set<Identifier> dependencies)
+        implements DependencySorter.Entry<Identifier> {
+        public UnresolvedBuilderBundle(Identifier identifier) {
+            this(identifier, new ArrayList<>(), new HashSet<>());
         }
 
         public void add(FontManager.BuilderId builderId, FontOption.Filter filter, GlyphProviderDefinition.Reference reference) {
@@ -411,7 +408,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
             return this.builders.stream().flatMap(builderResult -> builderResult.result.left().stream());
         }
 
-        public Optional<List<GlyphProvider.Conditional>> resolve(Function<ResourceLocation, List<GlyphProvider.Conditional>> function) {
+        public Optional<List<GlyphProvider.Conditional>> resolve(Function<Identifier, List<GlyphProvider.Conditional>> function) {
             List<GlyphProvider.Conditional> list = new ArrayList<>();
 
             for (FontManager.BuilderResult builderResult : this.builders) {
@@ -427,12 +424,12 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         }
 
         @Override
-        public void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
+        public void visitRequiredDependencies(Consumer<Identifier> consumer) {
             this.dependencies.forEach(consumer);
         }
 
         @Override
-        public void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+        public void visitOptionalDependencies(Consumer<Identifier> consumer) {
         }
     }
 }

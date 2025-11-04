@@ -8,10 +8,10 @@ import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import net.minecraft.core.Registry;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
-public record TagKey<T>(ResourceKey<? extends Registry<T>> registry, ResourceLocation location) {
+public record TagKey<T>(ResourceKey<? extends Registry<T>> registry, Identifier location) {
     private static final Interner<TagKey<?>> VALUES = Interners.newWeakInterner();
 
     @Deprecated
@@ -19,25 +19,25 @@ public record TagKey<T>(ResourceKey<? extends Registry<T>> registry, ResourceLoc
     }
 
     public static <T> Codec<TagKey<T>> codec(ResourceKey<? extends Registry<T>> resourceKey) {
-        return ResourceLocation.CODEC.xmap(resourceLocation -> create(resourceKey, resourceLocation), TagKey::location);
+        return Identifier.CODEC.xmap(identifier -> create(resourceKey, identifier), TagKey::location);
     }
 
     public static <T> Codec<TagKey<T>> hashedCodec(ResourceKey<? extends Registry<T>> resourceKey) {
         return Codec.STRING
             .comapFlatMap(
                 string -> string.startsWith("#")
-                    ? ResourceLocation.read(string.substring(1)).map(resourceLocation -> create(resourceKey, resourceLocation))
+                    ? Identifier.read(string.substring(1)).map(identifier -> create(resourceKey, identifier))
                     : DataResult.error(() -> "Not a tag id"),
                 tagKey -> "#" + tagKey.location
             );
     }
 
     public static <T> StreamCodec<ByteBuf, TagKey<T>> streamCodec(ResourceKey<? extends Registry<T>> resourceKey) {
-        return ResourceLocation.STREAM_CODEC.map(resourceLocation -> create(resourceKey, resourceLocation), TagKey::location);
+        return Identifier.STREAM_CODEC.map(identifier -> create(resourceKey, identifier), TagKey::location);
     }
 
-    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> resourceKey, ResourceLocation resourceLocation) {
-        return (TagKey<T>)VALUES.intern(new TagKey<>(resourceKey, resourceLocation));
+    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> resourceKey, Identifier identifier) {
+        return (TagKey<T>)VALUES.intern(new TagKey<>(resourceKey, identifier));
     }
 
     public boolean isFor(ResourceKey<? extends Registry<?>> resourceKey) {
@@ -50,7 +50,7 @@ public record TagKey<T>(ResourceKey<? extends Registry<T>> registry, ResourceLoc
 
     @Override
     public String toString() {
-        return "TagKey[" + this.registry.location() + " / " + this.location + "]";
+        return "TagKey[" + this.registry.identifier() + " / " + this.location + "]";
     }
 }
 

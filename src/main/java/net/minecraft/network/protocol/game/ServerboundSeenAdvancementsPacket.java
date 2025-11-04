@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class ServerboundSeenAdvancementsPacket implements Packet<ServerGamePacketListener> {
@@ -13,11 +13,11 @@ public class ServerboundSeenAdvancementsPacket implements Packet<ServerGamePacke
         ServerboundSeenAdvancementsPacket::write, ServerboundSeenAdvancementsPacket::new
     );
     private final ServerboundSeenAdvancementsPacket.Action action;
-    private final @Nullable ResourceLocation tab;
+    private final @Nullable Identifier tab;
 
-    public ServerboundSeenAdvancementsPacket(ServerboundSeenAdvancementsPacket.Action action, @Nullable ResourceLocation resourceLocation) {
+    public ServerboundSeenAdvancementsPacket(ServerboundSeenAdvancementsPacket.Action action, @Nullable Identifier identifier) {
         this.action = action;
-        this.tab = resourceLocation;
+        this.tab = identifier;
     }
 
     public static ServerboundSeenAdvancementsPacket openedTab(AdvancementHolder advancementHolder) {
@@ -31,7 +31,7 @@ public class ServerboundSeenAdvancementsPacket implements Packet<ServerGamePacke
     private ServerboundSeenAdvancementsPacket(FriendlyByteBuf friendlyByteBuf) {
         this.action = friendlyByteBuf.readEnum(ServerboundSeenAdvancementsPacket.Action.class);
         if (this.action == ServerboundSeenAdvancementsPacket.Action.OPENED_TAB) {
-            this.tab = friendlyByteBuf.readResourceLocation();
+            this.tab = friendlyByteBuf.readIdentifier();
         } else {
             this.tab = null;
         }
@@ -40,7 +40,7 @@ public class ServerboundSeenAdvancementsPacket implements Packet<ServerGamePacke
     private void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeEnum(this.action);
         if (this.action == ServerboundSeenAdvancementsPacket.Action.OPENED_TAB) {
-            friendlyByteBuf.writeResourceLocation(this.tab);
+            friendlyByteBuf.writeIdentifier(this.tab);
         }
     }
 
@@ -57,7 +57,7 @@ public class ServerboundSeenAdvancementsPacket implements Packet<ServerGamePacke
         return this.action;
     }
 
-    public @Nullable ResourceLocation getTab() {
+    public @Nullable Identifier getTab() {
         return this.tab;
     }
 

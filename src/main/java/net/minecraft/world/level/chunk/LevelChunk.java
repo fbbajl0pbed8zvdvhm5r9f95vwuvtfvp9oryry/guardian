@@ -333,7 +333,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
                 LOGGER.warn(
                     "Found mismatched block entity @ {}: type = {}, state = {}",
                     blockPos,
-                    blockEntity2.getType().builtInRegistryHolder().key().location(),
+                    blockEntity2.getType().builtInRegistryHolder().key().identifier(),
                     blockState
                 );
                 this.removeBlockEntity(blockPos);

@@ -5,7 +5,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.jsonrpc.api.MethodInfo;
 import net.minecraft.server.jsonrpc.api.ParamInfo;
 import net.minecraft.server.jsonrpc.api.ResultInfo;
@@ -114,11 +114,11 @@ public interface OutgoingRpcMethod<Params, Result> {
         }
 
         public Holder.Reference<OutgoingRpcMethod<Params, Result>> register(String string) {
-            return this.register(ResourceLocation.withDefaultNamespace("notification/" + string));
+            return this.register(Identifier.withDefaultNamespace("notification/" + string));
         }
 
-        private Holder.Reference<OutgoingRpcMethod<Params, Result>> register(ResourceLocation resourceLocation) {
-            return Registry.registerForHolder(BuiltInRegistries.OUTGOING_RPC_METHOD, resourceLocation, this.build());
+        private Holder.Reference<OutgoingRpcMethod<Params, Result>> register(Identifier identifier) {
+            return Registry.registerForHolder(BuiltInRegistries.OUTGOING_RPC_METHOD, identifier, this.build());
         }
     }
 

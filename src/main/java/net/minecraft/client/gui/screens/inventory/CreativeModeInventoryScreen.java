@@ -34,7 +34,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
@@ -56,43 +56,43 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CreativeModeInventoryScreen extends AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
-    private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("container/creative_inventory/scroller");
-    private static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("container/creative_inventory/scroller_disabled");
-    private static final ResourceLocation[] UNSELECTED_TOP_TABS = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_unselected_1"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_unselected_2"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_unselected_3"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_unselected_4"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_unselected_5"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_unselected_6"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_unselected_7")
+    private static final Identifier SCROLLER_SPRITE = Identifier.withDefaultNamespace("container/creative_inventory/scroller");
+    private static final Identifier SCROLLER_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/creative_inventory/scroller_disabled");
+    private static final Identifier[] UNSELECTED_TOP_TABS = new Identifier[]{
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_1"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_2"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_3"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_4"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_5"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_6"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_7")
     };
-    private static final ResourceLocation[] SELECTED_TOP_TABS = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_selected_1"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_selected_2"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_selected_3"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_selected_4"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_selected_5"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_selected_6"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_top_selected_7")
+    private static final Identifier[] SELECTED_TOP_TABS = new Identifier[]{
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_1"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_2"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_3"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_4"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_5"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_6"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_7")
     };
-    private static final ResourceLocation[] UNSELECTED_BOTTOM_TABS = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_1"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_2"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_3"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_4"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_5"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_6"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_7")
+    private static final Identifier[] UNSELECTED_BOTTOM_TABS = new Identifier[]{
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_1"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_2"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_3"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_4"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_5"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_6"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_unselected_7")
     };
-    private static final ResourceLocation[] SELECTED_BOTTOM_TABS = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_1"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_2"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_3"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_4"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_5"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_6"),
-        ResourceLocation.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_7")
+    private static final Identifier[] SELECTED_BOTTOM_TABS = new Identifier[]{
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_1"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_2"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_3"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_4"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_5"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_6"),
+        Identifier.withDefaultNamespace("container/creative_inventory/tab_bottom_selected_7")
     };
     private static final int NUM_ROWS = 5;
     private static final int NUM_COLS = 9;
@@ -457,13 +457,13 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
 
     private void updateVisibleTags(String string) {
         int i = string.indexOf(58);
-        Predicate<ResourceLocation> predicate;
+        Predicate<Identifier> predicate;
         if (i == -1) {
-            predicate = resourceLocation -> resourceLocation.getPath().contains(string);
+            predicate = identifier -> identifier.getPath().contains(string);
         } else {
             String string2 = string.substring(0, i).trim();
             String string3 = string.substring(i + 1).trim();
-            predicate = resourceLocation -> resourceLocation.getNamespace().contains(string2) && resourceLocation.getPath().contains(string3);
+            predicate = identifier -> identifier.getNamespace().contains(string2) && identifier.getPath().contains(string3);
         }
 
         BuiltInRegistries.ITEM.getTags().map(HolderSet.Named::key).filter(tagKey -> predicate.test(tagKey.location())).forEach(this.visibleTags::add);
@@ -750,8 +750,8 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         int l = this.topPos + 18;
         int m = l + 112;
         if (selectedTab.canScroll()) {
-            ResourceLocation resourceLocation = this.canScroll() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k, l + (int)((m - l - 17) * this.scrollOffs), 12, 15);
+            Identifier identifier = this.canScroll() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, k, l + (int)((m - l - 17) * this.scrollOffs), 12, 15);
         }
 
         this.renderTabButton(guiGraphics, selectedTab);
@@ -807,14 +807,14 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         int i = creativeModeTab.column();
         int j = this.leftPos + this.getTabX(creativeModeTab);
         int k = this.topPos - (bl2 ? 28 : -(this.imageHeight - 4));
-        ResourceLocation[] resourceLocations;
+        Identifier[] identifiers;
         if (bl2) {
-            resourceLocations = bl ? SELECTED_TOP_TABS : UNSELECTED_TOP_TABS;
+            identifiers = bl ? SELECTED_TOP_TABS : UNSELECTED_TOP_TABS;
         } else {
-            resourceLocations = bl ? SELECTED_BOTTOM_TABS : UNSELECTED_BOTTOM_TABS;
+            identifiers = bl ? SELECTED_BOTTOM_TABS : UNSELECTED_BOTTOM_TABS;
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocations[Mth.clamp(i, 0, resourceLocations.length)], j, k, 26, 32);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifiers[Mth.clamp(i, 0, identifiers.length)], j, k, 26, 32);
         int l = j + 13 - 8;
         int m = k + 16 - 8 + (bl2 ? 1 : -1);
         guiGraphics.renderItem(creativeModeTab.getIconItem(), l, m);
@@ -1013,7 +1013,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
 
         @Override
-        public @Nullable ResourceLocation getNoItemIcon() {
+        public @Nullable Identifier getNoItemIcon() {
             return this.target.getNoItemIcon();
         }
 

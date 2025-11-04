@@ -10,8 +10,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BannerPatternTags;
 import net.minecraft.tags.DamageTypeTags;
@@ -453,7 +453,7 @@ public class Items {
         properties -> Waypoint.addHideAttribute(properties)
             .component(
                 DataComponents.EQUIPPABLE,
-                Equippable.builder(EquipmentSlot.HEAD).setSwappable(false).setCameraOverlay(ResourceLocation.withDefaultNamespace("misc/pumpkinblur")).build()
+                Equippable.builder(EquipmentSlot.HEAD).setSwappable(false).setCameraOverlay(Identifier.withDefaultNamespace("misc/pumpkinblur")).build()
             )
     );
     public static final Item JACK_O_LANTERN = registerBlock(Blocks.JACK_O_LANTERN);
@@ -1872,6 +1872,7 @@ public class Items {
     public static final Item IRON_HORSE_ARMOR = registerItem("iron_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.IRON));
     public static final Item GOLDEN_HORSE_ARMOR = registerItem("golden_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.GOLD));
     public static final Item DIAMOND_HORSE_ARMOR = registerItem("diamond_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.DIAMOND));
+    public static final Item NETHERITE_HORSE_ARMOR = registerItem("netherite_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.NETHERITE));
     public static final Item LEATHER_HORSE_ARMOR = registerItem("leather_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.LEATHER));
     public static final Item LEAD = registerItem("lead", LeadItem::new);
     public static final Item NAME_TAG = registerItem("name_tag", NameTagItem::new);
@@ -2445,11 +2446,11 @@ public class Items {
     }
 
     private static ResourceKey<Item> vanillaItemId(String string) {
-        return ResourceKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace(string));
     }
 
     private static ResourceKey<Item> blockIdToItemId(ResourceKey<Block> resourceKey) {
-        return ResourceKey.create(Registries.ITEM, resourceKey.location());
+        return ResourceKey.create(Registries.ITEM, resourceKey.identifier());
     }
 
     public static Item registerBlock(Block block) {

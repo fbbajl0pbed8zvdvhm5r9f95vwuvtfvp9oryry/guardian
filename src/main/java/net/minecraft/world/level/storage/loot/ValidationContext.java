@@ -75,7 +75,7 @@ public class ValidationContext {
     public record MissingReferenceProblem(ResourceKey<?> referenced) implements ProblemReporter.Problem {
         @Override
         public String description() {
-            return "Missing element " + this.referenced.location() + " of type " + this.referenced.registry();
+            return "Missing element " + this.referenced.identifier() + " of type " + this.referenced.registry();
         }
     }
 
@@ -89,14 +89,14 @@ public class ValidationContext {
     public record RecursiveReferenceProblem(ResourceKey<?> referenced) implements ProblemReporter.Problem {
         @Override
         public String description() {
-            return this.referenced.location() + " of type " + this.referenced.registry() + " is recursively called";
+            return this.referenced.identifier() + " of type " + this.referenced.registry() + " is recursively called";
         }
     }
 
     public record ReferenceNotAllowedProblem(ResourceKey<?> referenced) implements ProblemReporter.Problem {
         @Override
         public String description() {
-            return "Reference to " + this.referenced.location() + " of type " + this.referenced.registry() + " was used, but references are not allowed";
+            return "Reference to " + this.referenced.identifier() + " of type " + this.referenced.registry() + " was used, but references are not allowed";
         }
     }
 }

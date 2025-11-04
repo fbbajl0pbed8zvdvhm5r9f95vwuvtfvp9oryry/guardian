@@ -13,14 +13,14 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 
 @Environment(EnvType.CLIENT)
-public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarget> internalTargets, List<PostChainConfig.Pass> passes) {
+public record PostChainConfig(Map<Identifier, PostChainConfig.InternalTarget> internalTargets, List<PostChainConfig.Pass> passes) {
     public static final Codec<PostChainConfig> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.unboundedMap(ResourceLocation.CODEC, PostChainConfig.InternalTarget.CODEC)
+                Codec.unboundedMap(Identifier.CODEC, PostChainConfig.InternalTarget.CODEC)
                     .optionalFieldOf("targets", Map.of())
                     .forGetter(PostChainConfig::internalTargets),
                 PostChainConfig.Pass.CODEC.listOf().optionalFieldOf("passes", List.of()).forGetter(PostChainConfig::passes)
@@ -41,7 +41,7 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
 
         String samplerName();
 
-        Set<ResourceLocation> referencedTargets();
+        Set<Identifier> referencedTargets();
     }
 
     @Environment(EnvType.CLIENT)
@@ -59,10 +59,10 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
 
     @Environment(EnvType.CLIENT)
     public record Pass(
-        ResourceLocation vertexShaderId,
-        ResourceLocation fragmentShaderId,
+        Identifier vertexShaderId,
+        Identifier fragmentShaderId,
         List<PostChainConfig.Input> inputs,
-        ResourceLocation outputTarget,
+        Identifier outputTarget,
         Map<String, List<UniformValue>> uniforms
     ) {
         private static final Codec<List<PostChainConfig.Input>> INPUTS_CODEC = PostChainConfig.Input.CODEC.listOf().validate(list -> {
@@ -79,27 +79,27 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
         private static final Codec<Map<String, List<UniformValue>>> UNIFORM_BLOCKS_CODEC = Codec.unboundedMap(Codec.STRING, UniformValue.CODEC.listOf());
         public static final Codec<PostChainConfig.Pass> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("vertex_shader").forGetter(PostChainConfig.Pass::vertexShaderId),
-                    ResourceLocation.CODEC.fieldOf("fragment_shader").forGetter(PostChainConfig.Pass::fragmentShaderId),
+                    Identifier.CODEC.fieldOf("vertex_shader").forGetter(PostChainConfig.Pass::vertexShaderId),
+                    Identifier.CODEC.fieldOf("fragment_shader").forGetter(PostChainConfig.Pass::fragmentShaderId),
                     INPUTS_CODEC.optionalFieldOf("inputs", List.of()).forGetter(PostChainConfig.Pass::inputs),
-                    ResourceLocation.CODEC.fieldOf("output").forGetter(PostChainConfig.Pass::outputTarget),
+                    Identifier.CODEC.fieldOf("output").forGetter(PostChainConfig.Pass::outputTarget),
                     UNIFORM_BLOCKS_CODEC.optionalFieldOf("uniforms", Map.of()).forGetter(PostChainConfig.Pass::uniforms)
                 )
                 .apply(instance, PostChainConfig.Pass::new)
         );
 
-        public Stream<ResourceLocation> referencedTargets() {
-            Stream<ResourceLocation> stream = this.inputs.stream().flatMap(input -> input.referencedTargets().stream());
+        public Stream<Identifier> referencedTargets() {
+            Stream<Identifier> stream = this.inputs.stream().flatMap(input -> input.referencedTargets().stream());
             return Stream.concat(stream, Stream.of(this.outputTarget));
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public record TargetInput(String samplerName, ResourceLocation targetId, boolean useDepthBuffer, boolean bilinear) implements PostChainConfig.Input {
+    public record TargetInput(String samplerName, Identifier targetId, boolean useDepthBuffer, boolean bilinear) implements PostChainConfig.Input {
         public static final Codec<PostChainConfig.TargetInput> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.STRING.fieldOf("sampler_name").forGetter(PostChainConfig.TargetInput::samplerName),
-                    ResourceLocation.CODEC.fieldOf("target").forGetter(PostChainConfig.TargetInput::targetId),
+                    Identifier.CODEC.fieldOf("target").forGetter(PostChainConfig.TargetInput::targetId),
                     Codec.BOOL.optionalFieldOf("use_depth_buffer", false).forGetter(PostChainConfig.TargetInput::useDepthBuffer),
                     Codec.BOOL.optionalFieldOf("bilinear", false).forGetter(PostChainConfig.TargetInput::bilinear)
                 )
@@ -107,17 +107,17 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
         );
 
         @Override
-        public Set<ResourceLocation> referencedTargets() {
+        public Set<Identifier> referencedTargets() {
             return Set.of(this.targetId);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public record TextureInput(String samplerName, ResourceLocation location, int width, int height, boolean bilinear) implements PostChainConfig.Input {
+    public record TextureInput(String samplerName, Identifier location, int width, int height, boolean bilinear) implements PostChainConfig.Input {
         public static final Codec<PostChainConfig.TextureInput> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.STRING.fieldOf("sampler_name").forGetter(PostChainConfig.TextureInput::samplerName),
-                    ResourceLocation.CODEC.fieldOf("location").forGetter(PostChainConfig.TextureInput::location),
+                    Identifier.CODEC.fieldOf("location").forGetter(PostChainConfig.TextureInput::location),
                     ExtraCodecs.POSITIVE_INT.fieldOf("width").forGetter(PostChainConfig.TextureInput::width),
                     ExtraCodecs.POSITIVE_INT.fieldOf("height").forGetter(PostChainConfig.TextureInput::height),
                     Codec.BOOL.optionalFieldOf("bilinear", false).forGetter(PostChainConfig.TextureInput::bilinear)
@@ -126,7 +126,7 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
         );
 
         @Override
-        public Set<ResourceLocation> referencedTargets() {
+        public Set<Identifier> referencedTargets() {
             return Set.of();
         }
     }

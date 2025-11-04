@@ -14,7 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import org.jspecify.annotations.Nullable;
 
@@ -280,22 +280,22 @@ public final class DataComponentPatch {
                         string = string.substring("!".length());
                     }
 
-                    ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-                    DataComponentType<?> dataComponentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(resourceLocation);
+                    Identifier identifier = Identifier.tryParse(string);
+                    DataComponentType<?> dataComponentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(identifier);
                     if (dataComponentType == null) {
-                        return DataResult.error(() -> "No component with type: '" + resourceLocation + "'");
+                        return DataResult.error(() -> "No component with type: '" + identifier + "'");
                     } else {
                         return dataComponentType.isTransient()
-                            ? DataResult.error(() -> "'" + resourceLocation + "' is not a persistent component")
+                            ? DataResult.error(() -> "'" + identifier + "' is not a persistent component")
                             : DataResult.success(new DataComponentPatch.PatchKey(dataComponentType, bl));
                     }
                 },
                 patchKey -> {
                     DataComponentType<?> dataComponentType = patchKey.type();
-                    ResourceLocation resourceLocation = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(dataComponentType);
-                    return resourceLocation == null
+                    Identifier identifier = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(dataComponentType);
+                    return identifier == null
                         ? DataResult.error(() -> "Unregistered component: " + dataComponentType)
-                        : DataResult.success(patchKey.removed() ? "!" + resourceLocation : resourceLocation.toString());
+                        : DataResult.success(patchKey.removed() ? "!" + identifier : identifier.toString());
                 }
             );
 

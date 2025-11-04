@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -27,8 +26,8 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,6 +46,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -954,14 +954,13 @@ public abstract class Player extends Avatar implements ContainerUser {
             float f = this.isAutoSpinAttack() ? this.autoSpinAttackDmg : (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
             ItemStack itemStack = this.getWeaponItem();
             DamageSource damageSource = this.createAttackSource(itemStack);
-            float g = this.getEnchantedDamage(entity, f, damageSource) - f;
-            float h = this.getAttackStrengthScale(0.5F);
-            f *= 0.2F + h * h * 0.8F;
-            g *= h;
+            float g = this.getAttackStrengthScale(0.5F);
+            float h = g * (this.getEnchantedDamage(entity, f, damageSource) - f);
+            f *= this.baseDamageScaleFactor();
             this.onAttack();
             if (!this.deflectProjectile(entity)) {
-                if (f > 0.0F || g > 0.0F) {
-                    boolean bl = h > 0.9F;
+                if (f > 0.0F || h > 0.0F) {
+                    boolean bl = g > 0.9F;
                     boolean bl2;
                     if (this.isSprinting() && bl) {
                         this.makeSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK);
@@ -976,7 +975,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                         f *= 1.5F;
                     }
 
-                    float i = f + g;
+                    float i = f + h;
                     boolean bl5 = this.isSweepAttack(bl, bl4, bl2);
                     float j = 0.0F;
                     if (entity instanceof LivingEntity livingEntity) {
@@ -988,22 +987,26 @@ public abstract class Player extends Avatar implements ContainerUser {
                     if (bl6) {
                         this.causeExtraKnockback(entity, this.getKnockback(entity, damageSource) + (bl2 ? 0.5F : 0.0F), vec3);
                         if (bl5) {
-                            this.doSweepAttack(entity, f, damageSource, h);
+                            this.doSweepAttack(entity, f, damageSource, g);
                         }
 
-                        this.attackVisualEffects(entity, bl4, bl5, bl, g);
+                        this.attackVisualEffects(entity, bl4, bl5, bl, h);
                         this.setLastHurtMob(entity);
                         this.itemAttackInteraction(entity, itemStack, damageSource, true);
                         this.damageStatsAndHearts(entity, j);
                         this.causeFoodExhaustion(0.1F);
                     } else {
-                        this.makeSound(SoundEvents.PLAYER_ATTACK_NODAMAGE);
+                        this.playServerSideSound(SoundEvents.PLAYER_ATTACK_NODAMAGE);
                     }
                 }
 
                 this.lungeForwardMaybe();
             }
         }
+    }
+
+    private void playServerSideSound(SoundEvent soundEvent) {
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundSource(), 1.0F, 1.0F);
     }
 
     private DamageSource createAttackSource(ItemStack itemStack) {
@@ -1050,12 +1053,12 @@ public abstract class Player extends Avatar implements ContainerUser {
 
     private void attackVisualEffects(Entity entity, boolean bl, boolean bl2, boolean bl3, float f) {
         if (bl) {
-            this.makeSound(SoundEvents.PLAYER_ATTACK_CRIT);
+            this.playServerSideSound(SoundEvents.PLAYER_ATTACK_CRIT);
             this.crit(entity);
         }
 
         if (!bl && !bl2) {
-            this.makeSound(bl3 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK);
+            this.playServerSideSound(bl3 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK);
         }
 
         if (f > 0.0F) {
@@ -1133,7 +1136,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     private void doSweepAttack(Entity entity, float f, DamageSource damageSource, float g) {
-        this.makeSound(SoundEvents.PLAYER_ATTACK_SWEEP);
+        this.playServerSideSound(SoundEvents.PLAYER_ATTACK_SWEEP);
         if (this.level() instanceof ServerLevel serverLevel) {
             float var12 = 1.0F + (float)this.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO) * f;
 
@@ -1169,6 +1172,11 @@ public abstract class Player extends Avatar implements ContainerUser {
     public void crit(Entity entity) {
     }
 
+    private float baseDamageScaleFactor() {
+        float f = this.getAttackStrengthScale(0.5F);
+        return 0.2F + f * f * 0.8F;
+    }
+
     @Override
     public boolean stabAttack(EquipmentSlot equipmentSlot, Entity entity, float f, boolean bl, boolean bl2, boolean bl3) {
         if (this.cannotAttack(entity)) {
@@ -1177,7 +1185,8 @@ public abstract class Player extends Avatar implements ContainerUser {
 
         ItemStack itemStack = this.getItemBySlot(equipmentSlot);
         DamageSource damageSource = this.createAttackSource(itemStack);
-        float g = this.getEnchantedDamage(entity, f, damageSource) - f;
+        float g = this.getAttackStrengthScale(0.5F) * (this.getEnchantedDamage(entity, f, damageSource) - f);
+        f *= this.baseDamageScaleFactor();
         if (bl2 && this.deflectProjectile(entity)) {
             return true;
         }
@@ -1204,7 +1213,7 @@ public abstract class Player extends Avatar implements ContainerUser {
             return false;
         }
 
-        this.attackVisualEffects(entity, false, false, true, g);
+        this.attackVisualEffects(entity, false, false, bl, g);
         this.setLastHurtMob(entity);
         this.itemAttackInteraction(entity, itemStack, damageSource, bl4);
         this.damageStatsAndHearts(entity, i);
@@ -1315,12 +1324,12 @@ public abstract class Player extends Avatar implements ContainerUser {
     public void displayClientMessage(Component component, boolean bl) {
     }
 
-    public void awardStat(ResourceLocation resourceLocation) {
-        this.awardStat(Stats.CUSTOM.get(resourceLocation));
+    public void awardStat(Identifier identifier) {
+        this.awardStat(Stats.CUSTOM.get(identifier));
     }
 
-    public void awardStat(ResourceLocation resourceLocation, int i) {
-        this.awardStat(Stats.CUSTOM.get(resourceLocation), i);
+    public void awardStat(Identifier identifier, int i) {
+        this.awardStat(Stats.CUSTOM.get(identifier), i);
     }
 
     public void awardStat(Stat<?> stat) {
@@ -1558,9 +1567,13 @@ public abstract class Player extends Avatar implements ContainerUser {
 
     @Override
     public void lungeForwardMaybe() {
-        if (this.foodData.hasEnoughFood()) {
+        if (this.hasEnoughFoodToDoExhaustiveManoeuvres()) {
             super.lungeForwardMaybe();
         }
+    }
+
+    protected boolean hasEnoughFoodToDoExhaustiveManoeuvres() {
+        return this.getFoodData().hasEnoughFood() || this.getAbilities().mayfly;
     }
 
     public Optional<WardenSpawnTracker> getWardenSpawnTracker() {

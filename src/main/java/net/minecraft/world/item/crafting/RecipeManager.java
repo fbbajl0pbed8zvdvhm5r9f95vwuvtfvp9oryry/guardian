@@ -21,8 +21,8 @@ import java.util.stream.Collectors;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -67,13 +67,13 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
     }
 
     protected RecipeMap prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        SortedMap<ResourceLocation, Recipe<?>> sortedMap = new TreeMap<>();
+        SortedMap<Identifier, Recipe<?>> sortedMap = new TreeMap<>();
         SimpleJsonResourceReloadListener.scanDirectory(
             resourceManager, RECIPE_LISTER, this.registries.createSerializationContext(JsonOps.INSTANCE), Recipe.CODEC, sortedMap
         );
         List<RecipeHolder<?>> list = new ArrayList<>(sortedMap.size());
-        sortedMap.forEach((resourceLocation, recipe) -> {
-            ResourceKey<Recipe<?>> resourceKey = ResourceKey.create(Registries.RECIPE, resourceLocation);
+        sortedMap.forEach((identifier, recipe) -> {
+            ResourceKey<Recipe<?>> resourceKey = ResourceKey.create(Registries.RECIPE, identifier);
             RecipeHolder<?> recipeHolder = new RecipeHolder<>(resourceKey, recipe);
             list.add(recipeHolder);
         });
@@ -97,7 +97,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
                 recipeHolder -> {
                     Recipe<?> recipe = recipeHolder.value();
                     if (!recipe.isSpecial() && recipe.placementInfo().isImpossibleToPlace()) {
-                        LOGGER.warn("Recipe {} can't be placed due to empty ingredients and will be ignored", recipeHolder.id().location());
+                        LOGGER.warn("Recipe {} can't be placed due to empty ingredients and will be ignored", recipeHolder.id().identifier());
                     } else {
                         list2.forEach(ingredientCollector -> ingredientCollector.accept(recipe));
                         if (recipe instanceof StonecutterRecipe stonecutterRecipe) {

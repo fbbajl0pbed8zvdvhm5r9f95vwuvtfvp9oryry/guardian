@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.metadata.gui.GuiMetadataSection;
 import net.minecraft.data.AtlasIds;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -30,6 +30,7 @@ public class AtlasManager implements PreparableReloadListener, MaterialSet, Auto
         new AtlasManager.AtlasConfig(Sheets.BANNER_SHEET, AtlasIds.BANNER_PATTERNS, false),
         new AtlasManager.AtlasConfig(Sheets.BED_SHEET, AtlasIds.BEDS, false),
         new AtlasManager.AtlasConfig(TextureAtlas.LOCATION_BLOCKS, AtlasIds.BLOCKS, true),
+        new AtlasManager.AtlasConfig(TextureAtlas.LOCATION_ITEMS, AtlasIds.ITEMS, false),
         new AtlasManager.AtlasConfig(Sheets.CHEST_SHEET, AtlasIds.CHESTS, false),
         new AtlasManager.AtlasConfig(Sheets.DECORATED_POT_SHEET, AtlasIds.DECORATED_POT, false),
         new AtlasManager.AtlasConfig(Sheets.GUI_SHEET, AtlasIds.GUI, false, Set.of(GuiMetadataSection.TYPE)),
@@ -42,8 +43,8 @@ public class AtlasManager implements PreparableReloadListener, MaterialSet, Auto
         new AtlasManager.AtlasConfig(Sheets.CELESTIAL_SHEET, AtlasIds.CELESTIALS, false)
     );
     public static final PreparableReloadListener.StateKey<AtlasManager.PendingStitchResults> PENDING_STITCH = new PreparableReloadListener.StateKey<>();
-    private final Map<ResourceLocation, AtlasManager.AtlasEntry> atlasByTexture = new HashMap<>();
-    private final Map<ResourceLocation, AtlasManager.AtlasEntry> atlasById = new HashMap<>();
+    private final Map<Identifier, AtlasManager.AtlasEntry> atlasByTexture = new HashMap<>();
+    private final Map<Identifier, AtlasManager.AtlasEntry> atlasById = new HashMap<>();
     private Map<Material, TextureAtlasSprite> materialLookup = Map.of();
     private int maxMipmapLevels;
 
@@ -59,17 +60,17 @@ public class AtlasManager implements PreparableReloadListener, MaterialSet, Auto
         this.maxMipmapLevels = i;
     }
 
-    public TextureAtlas getAtlasOrThrow(ResourceLocation resourceLocation) {
-        AtlasManager.AtlasEntry atlasEntry = this.atlasById.get(resourceLocation);
+    public TextureAtlas getAtlasOrThrow(Identifier identifier) {
+        AtlasManager.AtlasEntry atlasEntry = this.atlasById.get(identifier);
         if (atlasEntry == null) {
-            throw new IllegalArgumentException("Invalid atlas id: " + resourceLocation);
+            throw new IllegalArgumentException("Invalid atlas id: " + identifier);
         } else {
             return atlasEntry.atlas();
         }
     }
 
-    public void forEach(BiConsumer<ResourceLocation, TextureAtlas> biConsumer) {
-        this.atlasById.forEach((resourceLocation, atlasEntry) -> biConsumer.accept(resourceLocation, atlasEntry.atlas));
+    public void forEach(BiConsumer<Identifier, TextureAtlas> biConsumer) {
+        this.atlasById.forEach((identifier, atlasEntry) -> biConsumer.accept(identifier, atlasEntry.atlas));
     }
 
     public void updateMaxMipLevel(int i) {
@@ -90,10 +91,10 @@ public class AtlasManager implements PreparableReloadListener, MaterialSet, Auto
         if (textureAtlasSprite != null) {
             return textureAtlasSprite;
         } else {
-            ResourceLocation resourceLocation = material.atlasLocation();
-            AtlasManager.AtlasEntry atlasEntry = this.atlasByTexture.get(resourceLocation);
+            Identifier identifier = material.atlasLocation();
+            AtlasManager.AtlasEntry atlasEntry = this.atlasByTexture.get(identifier);
             if (atlasEntry == null) {
-                throw new IllegalArgumentException("Invalid atlas texture id: " + resourceLocation);
+                throw new IllegalArgumentException("Invalid atlas texture id: " + identifier);
             } else {
                 return atlasEntry.atlas().missingSprite();
             }
@@ -104,11 +105,11 @@ public class AtlasManager implements PreparableReloadListener, MaterialSet, Auto
     public void prepareSharedState(PreparableReloadListener.SharedState sharedState) {
         int i = this.atlasById.size();
         List<AtlasManager.PendingStitch> list = new ArrayList<>(i);
-        Map<ResourceLocation, CompletableFuture<SpriteLoader.Preparations>> map = new HashMap<>(i);
+        Map<Identifier, CompletableFuture<SpriteLoader.Preparations>> map = new HashMap<>(i);
         List<CompletableFuture<?>> list2 = new ArrayList<>(i);
-        this.atlasById.forEach((resourceLocation, atlasEntry) -> {
+        this.atlasById.forEach((identifier, atlasEntry) -> {
             CompletableFuture<SpriteLoader.Preparations> completableFuturex = new CompletableFuture<>();
-            map.put(resourceLocation, completableFuturex);
+            map.put(identifier, completableFuturex);
             list.add(new AtlasManager.PendingStitch(atlasEntry, completableFuturex));
             list2.add(completableFuturex.thenCompose(SpriteLoader.Preparations::readyForUpload));
         });
@@ -138,11 +139,9 @@ public class AtlasManager implements PreparableReloadListener, MaterialSet, Auto
     }
 
     @Environment(EnvType.CLIENT)
-    public record AtlasConfig(
-        ResourceLocation textureId, ResourceLocation definitionLocation, boolean createMipmaps, Set<MetadataSectionType<?>> additionalMetadata
-    ) {
-        public AtlasConfig(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, boolean bl) {
-            this(resourceLocation, resourceLocation2, bl, Set.of());
+    public record AtlasConfig(Identifier textureId, Identifier definitionLocation, boolean createMipmaps, Set<MetadataSectionType<?>> additionalMetadata) {
+        public AtlasConfig(Identifier identifier, Identifier identifier2, boolean bl) {
+            this(identifier, identifier2, bl, Set.of());
         }
     }
 
@@ -165,20 +164,18 @@ public class AtlasManager implements PreparableReloadListener, MaterialSet, Auto
             SpriteLoader.Preparations preparations = this.preparations.join();
             this.entry.atlas.upload(preparations);
             preparations.regions()
-                .forEach((resourceLocation, textureAtlasSprite) -> map.put(new Material(this.entry.config.textureId, resourceLocation), textureAtlasSprite));
+                .forEach((identifier, textureAtlasSprite) -> map.put(new Material(this.entry.config.textureId, identifier), textureAtlasSprite));
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class PendingStitchResults {
         final List<AtlasManager.PendingStitch> pendingStitches;
-        private final Map<ResourceLocation, CompletableFuture<SpriteLoader.Preparations>> stitchFuturesById;
+        private final Map<Identifier, CompletableFuture<SpriteLoader.Preparations>> stitchFuturesById;
         final CompletableFuture<?> allReadyToUpload;
 
         PendingStitchResults(
-            List<AtlasManager.PendingStitch> list,
-            Map<ResourceLocation, CompletableFuture<SpriteLoader.Preparations>> map,
-            CompletableFuture<?> completableFuture
+            List<AtlasManager.PendingStitch> list, Map<Identifier, CompletableFuture<SpriteLoader.Preparations>> map, CompletableFuture<?> completableFuture
         ) {
             this.pendingStitches = list;
             this.stitchFuturesById = map;
@@ -191,8 +188,8 @@ public class AtlasManager implements PreparableReloadListener, MaterialSet, Auto
             return map;
         }
 
-        public CompletableFuture<SpriteLoader.Preparations> get(ResourceLocation resourceLocation) {
-            return Objects.requireNonNull(this.stitchFuturesById.get(resourceLocation));
+        public CompletableFuture<SpriteLoader.Preparations> get(Identifier identifier) {
+            return Objects.requireNonNull(this.stitchFuturesById.get(identifier));
         }
     }
 }

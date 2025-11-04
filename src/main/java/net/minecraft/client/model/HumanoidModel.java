@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Ease;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -51,7 +51,7 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         this(modelPart, RenderTypes::entityCutoutNoCull);
     }
 
-    public HumanoidModel(ModelPart modelPart, Function<ResourceLocation, RenderType> function) {
+    public HumanoidModel(ModelPart modelPart, Function<Identifier, RenderType> function) {
         super(modelPart, function);
         this.head = modelPart.getChild("head");
         this.hat = this.head.getChild("hat");

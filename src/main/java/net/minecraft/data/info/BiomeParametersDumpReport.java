@@ -17,8 +17,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
@@ -62,8 +62,8 @@ public class BiomeParametersDumpReport implements DataProvider {
         return optional.isPresent() ? DataProvider.saveStable(cachedOutput, optional.get(), path) : CompletableFuture.completedFuture(null);
     }
 
-    private Path createPath(ResourceLocation resourceLocation) {
-        return this.topPath.resolve(resourceLocation.getNamespace()).resolve(resourceLocation.getPath() + ".json");
+    private Path createPath(Identifier identifier) {
+        return this.topPath.resolve(identifier.getNamespace()).resolve(identifier.getPath() + ".json");
     }
 
     @Override

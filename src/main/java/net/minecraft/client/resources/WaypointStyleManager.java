@@ -8,8 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -26,7 +26,7 @@ public class WaypointStyleManager extends SimpleJsonResourceReloadListener<Waypo
         super(WaypointStyle.CODEC, ASSET_LISTER);
     }
 
-    protected void apply(Map<ResourceLocation, WaypointStyle> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<Identifier, WaypointStyle> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         this.waypointStyles = map.entrySet()
             .stream()
             .collect(Collectors.toUnmodifiableMap(entry -> ResourceKey.create(WaypointStyleAssets.ROOT_ID, entry.getKey()), Entry::getValue));

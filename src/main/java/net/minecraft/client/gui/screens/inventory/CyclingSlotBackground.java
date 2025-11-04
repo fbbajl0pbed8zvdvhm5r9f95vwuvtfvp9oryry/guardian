@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -16,7 +16,7 @@ public class CyclingSlotBackground {
     private static final int ICON_SIZE = 16;
     private static final int ICON_TRANSITION_TICK_DURATION = 4;
     private final int slotIndex;
-    private List<ResourceLocation> icons = List.of();
+    private List<Identifier> icons = List.of();
     private int tick;
     private int iconIndex;
 
@@ -24,7 +24,7 @@ public class CyclingSlotBackground {
         this.slotIndex = i;
     }
 
-    public void tick(List<ResourceLocation> list) {
+    public void tick(List<Identifier> list) {
         if (!this.icons.equals(list)) {
             this.icons = list;
             this.iconIndex = 0;
@@ -49,8 +49,8 @@ public class CyclingSlotBackground {
         }
     }
 
-    private void renderIcon(Slot slot, ResourceLocation resourceLocation, float f, GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i + slot.x, j + slot.y, 16, 16, ARGB.white(f));
+    private void renderIcon(Slot slot, Identifier identifier, float f, GuiGraphics guiGraphics, int i, int j) {
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, i + slot.x, j + slot.y, 16, 16, ARGB.white(f));
     }
 
     private float getIconTransitionTransparency(float f) {

@@ -6,7 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.jspecify.annotations.Nullable;
 
@@ -28,8 +28,8 @@ public class Stat<T> extends ObjectiveCriteria {
         return locationToKey(BuiltInRegistries.STAT_TYPE.getKey(statType)) + ":" + locationToKey(statType.getRegistry().getKey(object));
     }
 
-    private static String locationToKey(@Nullable ResourceLocation resourceLocation) {
-        return resourceLocation.toString().replace(':', '.');
+    private static String locationToKey(@Nullable Identifier identifier) {
+        return identifier.toString().replace(':', '.');
     }
 
     public StatType<T> getType() {

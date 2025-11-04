@@ -15,7 +15,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -199,7 +199,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Category(ResourceLocation id) {
+    public record Category(Identifier id) {
         static final List<KeyMapping.Category> SORT_ORDER = new ArrayList<>();
         public static final KeyMapping.Category MOVEMENT = register("movement");
         public static final KeyMapping.Category MISC = register("misc");
@@ -211,13 +211,13 @@ public class KeyMapping implements Comparable<KeyMapping> {
         public static final KeyMapping.Category DEBUG = register("debug");
 
         private static KeyMapping.Category register(String string) {
-            return register(ResourceLocation.withDefaultNamespace(string));
+            return register(Identifier.withDefaultNamespace(string));
         }
 
-        public static KeyMapping.Category register(ResourceLocation resourceLocation) {
-            KeyMapping.Category category = new KeyMapping.Category(resourceLocation);
+        public static KeyMapping.Category register(Identifier identifier) {
+            KeyMapping.Category category = new KeyMapping.Category(identifier);
             if (SORT_ORDER.contains(category)) {
-                throw new IllegalArgumentException(String.format(Locale.ROOT, "Category '%s' is already registered.", resourceLocation));
+                throw new IllegalArgumentException(String.format(Locale.ROOT, "Category '%s' is already registered.", identifier));
             }
 
             SORT_ORDER.add(category);

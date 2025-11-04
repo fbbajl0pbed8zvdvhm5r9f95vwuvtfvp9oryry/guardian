@@ -127,7 +127,7 @@ public class Blaze extends Monster {
         if (livingEntity != null && livingEntity.getEyeY() > this.getEyeY() + this.allowedHeightOffset && this.canAttack(livingEntity)) {
             Vec3 vec3 = this.getDeltaMovement();
             this.setDeltaMovement(this.getDeltaMovement().add(0.0, (0.3F - vec3.y) * 0.3F, 0.0));
-            this.hasImpulse = true;
+            this.needsSync = true;
         }
 
         super.customServerAiStep(serverLevel);

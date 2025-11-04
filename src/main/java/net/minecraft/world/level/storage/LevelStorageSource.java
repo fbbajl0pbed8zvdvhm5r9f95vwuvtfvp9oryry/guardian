@@ -34,9 +34,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.FileUtil;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -50,13 +48,15 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.nbt.visitors.SkipFields;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.util.DirectoryLock;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.MemoryReserve;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -285,11 +285,11 @@ public class LevelStorageSource {
     }
 
     private static FeatureFlagSet parseFeatureFlagsFromSummary(Dynamic<?> dynamic) {
-        Set<ResourceLocation> set = dynamic.get("enabled_features")
+        Set<Identifier> set = dynamic.get("enabled_features")
             .asStream()
-            .flatMap(dynamicx -> dynamicx.asString().result().map(ResourceLocation::tryParse).stream())
+            .flatMap(dynamicx -> dynamicx.asString().result().map(Identifier::tryParse).stream())
             .collect(Collectors.toSet());
-        return FeatureFlags.REGISTRY.fromNames(set, resourceLocation -> {});
+        return FeatureFlags.REGISTRY.fromNames(set, identifier -> {});
     }
 
     private static @Nullable Tag readLightweightData(Path path) throws IOException {

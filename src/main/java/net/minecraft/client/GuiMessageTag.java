@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -48,14 +48,14 @@ public record GuiMessageTag(int indicatorColor, GuiMessageTag.@Nullable Icon ico
 
     @Environment(EnvType.CLIENT)
     public enum Icon {
-        CHAT_MODIFIED(ResourceLocation.withDefaultNamespace("icon/chat_modified"), 9, 9);
+        CHAT_MODIFIED(Identifier.withDefaultNamespace("icon/chat_modified"), 9, 9);
 
-        public final ResourceLocation sprite;
+        public final Identifier sprite;
         public final int width;
         public final int height;
 
-        Icon(final ResourceLocation resourceLocation, final int i, final int j) {
-            this.sprite = resourceLocation;
+        Icon(final Identifier identifier, final int i, final int j) {
+            this.sprite = identifier;
             this.width = i;
             this.height = j;
         }

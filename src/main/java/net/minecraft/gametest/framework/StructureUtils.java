@@ -11,8 +11,8 @@ import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -65,14 +65,12 @@ public class StructureUtils {
         }
     }
 
-    public static TestInstanceBlockEntity createNewEmptyTest(
-        ResourceLocation resourceLocation, BlockPos blockPos, Vec3i vec3i, Rotation rotation, ServerLevel serverLevel
-    ) {
+    public static TestInstanceBlockEntity createNewEmptyTest(Identifier identifier, BlockPos blockPos, Vec3i vec3i, Rotation rotation, ServerLevel serverLevel) {
         BoundingBox boundingBox = getStructureBoundingBox(TestInstanceBlockEntity.getStructurePos(blockPos), vec3i, rotation);
         clearSpaceForStructure(boundingBox, serverLevel);
         serverLevel.setBlockAndUpdate(blockPos, Blocks.TEST_INSTANCE_BLOCK.defaultBlockState());
         TestInstanceBlockEntity testInstanceBlockEntity = (TestInstanceBlockEntity)serverLevel.getBlockEntity(blockPos);
-        ResourceKey<GameTestInstance> resourceKey = ResourceKey.create(Registries.TEST_INSTANCE, resourceLocation);
+        ResourceKey<GameTestInstance> resourceKey = ResourceKey.create(Registries.TEST_INSTANCE, identifier);
         testInstanceBlockEntity.set(
             new TestInstanceBlockEntity.Data(Optional.of(resourceKey), vec3i, rotation, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty())
         );

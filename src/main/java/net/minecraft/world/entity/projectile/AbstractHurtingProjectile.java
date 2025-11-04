@@ -165,7 +165,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
 
     private void assignDirectionalMovement(Vec3 vec3, double d) {
         this.setDeltaMovement(vec3.normalize().scale(d));
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     @Override

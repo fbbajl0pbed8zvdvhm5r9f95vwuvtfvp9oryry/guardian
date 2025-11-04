@@ -111,6 +111,7 @@ import net.minecraft.client.model.WindChargeModel;
 import net.minecraft.client.model.WitchModel;
 import net.minecraft.client.model.WitherBossModel;
 import net.minecraft.client.model.WolfModel;
+import net.minecraft.client.model.ZombieNautilusCoralModel;
 import net.minecraft.client.model.ZombieVillagerModel;
 import net.minecraft.client.model.dragon.DragonHeadModel;
 import net.minecraft.client.model.dragon.EnderDragonModel;
@@ -354,6 +355,7 @@ public class LayerDefinitions {
         builder.put(ModelLayers.NAUTILUS_SADDLE, layerDefinition54);
         builder.put(ModelLayers.NAUTILUS_ARMOR, NautilusArmorModel.createBodyLayer());
         builder.put(ModelLayers.ZOMBIE_NAUTILUS, NautilusModel.createBodyLayer());
+        builder.put(ModelLayers.ZOMBIE_NAUTILUS_CORAL, ZombieNautilusCoralModel.createBodyLayer());
         builder.put(ModelLayers.OCELOT, layerDefinition16);
         builder.put(ModelLayers.OCELOT_BABY, layerDefinition17);
         builder.put(ModelLayers.PANDA, layerDefinition36);

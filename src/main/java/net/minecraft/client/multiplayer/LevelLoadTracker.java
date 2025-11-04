@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
@@ -12,6 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.progress.ChunkLoadStatusView;
 import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.server.level.progress.LevelLoadProgressTracker;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
@@ -124,7 +124,7 @@ public class LevelLoadTracker implements LevelLoadListener {
             } else {
                 BlockPos blockPos = this.player.blockPosition();
                 return !this.level.isOutsideBuildHeight(blockPos.getY()) && !this.player.isSpectator() && this.player.isAlive()
-                    ? this.levelRenderer.isSectionCompiled(blockPos)
+                    ? this.levelRenderer.isSectionCompiledAndVisible(blockPos)
                     : true;
             }
         }

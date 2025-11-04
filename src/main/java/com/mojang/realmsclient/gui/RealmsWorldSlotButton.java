@@ -15,17 +15,17 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldSlotButton extends Button {
-    private static final ResourceLocation SLOT_FRAME_SPRITE = ResourceLocation.withDefaultNamespace("widget/slot_frame");
-    public static final ResourceLocation EMPTY_SLOT_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/empty_frame.png");
-    public static final ResourceLocation DEFAULT_WORLD_SLOT_1 = ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_0.png");
-    public static final ResourceLocation DEFAULT_WORLD_SLOT_2 = ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_2.png");
-    public static final ResourceLocation DEFAULT_WORLD_SLOT_3 = ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_3.png");
+    private static final Identifier SLOT_FRAME_SPRITE = Identifier.withDefaultNamespace("widget/slot_frame");
+    public static final Identifier EMPTY_SLOT_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/empty_frame.png");
+    public static final Identifier DEFAULT_WORLD_SLOT_1 = Identifier.withDefaultNamespace("textures/gui/title/background/panorama_0.png");
+    public static final Identifier DEFAULT_WORLD_SLOT_2 = Identifier.withDefaultNamespace("textures/gui/title/background/panorama_2.png");
+    public static final Identifier DEFAULT_WORLD_SLOT_3 = Identifier.withDefaultNamespace("textures/gui/title/background/panorama_3.png");
     private static final Component SWITCH_TO_MINIGAME_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip.minigame");
     private static final Component SWITCH_TO_WORLD_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip");
     static final Component MINIGAME = Component.translatable("mco.worldSlot.minigame");
@@ -81,21 +81,21 @@ public class RealmsWorldSlotButton extends Button {
         int k = this.getX();
         int l = this.getY();
         boolean bl = this.isHoveredOrFocused();
-        ResourceLocation resourceLocation;
+        Identifier identifier;
         if (this.state.minigame) {
-            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(this.state.imageId), this.state.image);
+            identifier = RealmsTextureManager.worldTemplate(String.valueOf(this.state.imageId), this.state.image);
         } else if (this.state.empty) {
-            resourceLocation = EMPTY_SLOT_LOCATION;
+            identifier = EMPTY_SLOT_LOCATION;
         } else if (this.state.image != null && this.state.imageId != -1L) {
-            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(this.state.imageId), this.state.image);
+            identifier = RealmsTextureManager.worldTemplate(String.valueOf(this.state.imageId), this.state.image);
         } else if (this.slotIndex == 1) {
-            resourceLocation = DEFAULT_WORLD_SLOT_1;
+            identifier = DEFAULT_WORLD_SLOT_1;
         } else if (this.slotIndex == 2) {
-            resourceLocation = DEFAULT_WORLD_SLOT_2;
+            identifier = DEFAULT_WORLD_SLOT_2;
         } else if (this.slotIndex == 3) {
-            resourceLocation = DEFAULT_WORLD_SLOT_3;
+            identifier = DEFAULT_WORLD_SLOT_3;
         } else {
-            resourceLocation = EMPTY_SLOT_LOCATION;
+            identifier = EMPTY_SLOT_LOCATION;
         }
 
         int m = -1;
@@ -103,7 +103,7 @@ public class RealmsWorldSlotButton extends Button {
             m = ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F);
         }
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, k + 1, l + 1, 0.0F, 0.0F, this.width - 2, this.height - 2, 74, 74, 74, 74, m);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, k + 1, l + 1, 0.0F, 0.0F, this.width - 2, this.height - 2, 74, 74, 74, 74, m);
         if (bl && this.state.action != RealmsWorldSlotButton.Action.NOTHING) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, k, l, this.width, this.height);
         } else if (this.state.activeSlot) {

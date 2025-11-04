@@ -161,11 +161,11 @@ public class ItemEntity extends Entity implements TraceableEntity {
                 this.age++;
             }
 
-            this.hasImpulse = this.hasImpulse | this.updateInWaterStateAndDoFluidPushing();
+            this.needsSync = this.needsSync | this.updateInWaterStateAndDoFluidPushing();
             if (!this.level().isClientSide()) {
                 double d = this.getDeltaMovement().subtract(vec3).lengthSqr();
                 if (d > 0.01) {
-                    this.hasImpulse = true;
+                    this.needsSync = true;
                 }
             }
 

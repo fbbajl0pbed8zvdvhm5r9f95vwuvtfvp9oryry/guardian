@@ -7,7 +7,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.ScissorState;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -19,8 +18,6 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -43,7 +40,7 @@ public class RenderType {
                 .values()
                 .stream()
                 .findFirst()
-                .map(resourceLocation -> RenderTypes.OUTLINE.apply(resourceLocation, renderSetup.pipeline.isCull()))
+                .map(textureBinding -> RenderTypes.OUTLINE.apply(textureBinding.location(), renderSetup.pipeline.isCull()))
             : Optional.empty();
     }
 
@@ -66,7 +63,7 @@ public class RenderType {
 
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
             .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), this.state.textureTransform.getMatrix());
-        Map<String, AbstractTexture> map = this.state.getTextures();
+        Map<String, RenderSetup.TextureAndSampler> map = this.state.getTextures();
 
         try (meshData) {
             GpuBuffer gpuBuffer = this.state.pipeline.getVertexFormat().uploadImmediateVertexBuffer(meshData.vertexBuffer());
@@ -101,24 +98,9 @@ public class RenderType {
                 RenderSystem.bindDefaultUniforms(renderPass);
                 renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                 renderPass.setVertexBuffer(0, gpuBuffer);
-                if (this.state.useOverlay) {
-                    renderPass.bindTexture(
-                        "Sampler1",
-                        Minecraft.getInstance().gameRenderer.overlayTexture().getTextureView(),
-                        RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
-                    );
-                }
 
-                if (this.state.useLightmap) {
-                    renderPass.bindTexture(
-                        "Sampler2",
-                        Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(),
-                        RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
-                    );
-                }
-
-                for (Entry<String, AbstractTexture> entry : map.entrySet()) {
-                    renderPass.bindTexture(entry.getKey(), entry.getValue().getTextureView(), entry.getValue().getSampler());
+                for (Entry<String, RenderSetup.TextureAndSampler> entry : map.entrySet()) {
+                    renderPass.bindTexture(entry.getKey(), entry.getValue().textureView(), entry.getValue().sampler());
                 }
 
                 renderPass.setIndexBuffer(gpuBuffer2, indexType);

@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -323,8 +323,8 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
             this(holder, attributeModifier, equipmentSlotGroup, ItemAttributeModifiers.Display.attributeModifiers());
         }
 
-        public boolean matches(Holder<Attribute> holder, ResourceLocation resourceLocation) {
-            return holder.equals(this.attribute) && this.modifier.is(resourceLocation);
+        public boolean matches(Holder<Attribute> holder, Identifier identifier) {
+            return holder.equals(this.attribute) && this.modifier.is(identifier);
         }
     }
 }

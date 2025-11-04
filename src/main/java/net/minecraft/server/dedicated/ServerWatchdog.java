@@ -13,9 +13,9 @@ import java.util.stream.Collectors;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportType;
-import net.minecraft.Util;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 
@@ -52,7 +52,7 @@ public class ServerWatchdog implements Runnable {
                 crashReportCategory.setDetail(
                     "Level stats",
                     () -> Streams.stream(this.server.getAllLevels())
-                        .map(serverLevel -> serverLevel.dimension().location() + ": " + serverLevel.getWatchdogStats())
+                        .map(serverLevel -> serverLevel.dimension().identifier() + ": " + serverLevel.getWatchdogStats())
                         .collect(Collectors.joining(",\n"))
                 );
                 Bootstrap.realStdoutPrintln("Crash report:\n" + crashReport.getFriendlyReport(ReportType.CRASH));

@@ -6,7 +6,7 @@ import com.mojang.serialization.JsonOps;
 import java.util.Locale;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.jsonrpc.api.MethodInfo;
 import net.minecraft.server.jsonrpc.api.ParamInfo;
 import net.minecraft.server.jsonrpc.api.ResultInfo;
@@ -112,11 +112,11 @@ public interface IncomingRpcMethod<Params, Result> {
         }
 
         public IncomingRpcMethod<?, ?> register(Registry<IncomingRpcMethod<?, ?>> registry, String string) {
-            return this.register(registry, ResourceLocation.withDefaultNamespace(string));
+            return this.register(registry, Identifier.withDefaultNamespace(string));
         }
 
-        private IncomingRpcMethod<?, ?> register(Registry<IncomingRpcMethod<?, ?>> registry, ResourceLocation resourceLocation) {
-            return Registry.register(registry, resourceLocation, this.build());
+        private IncomingRpcMethod<?, ?> register(Registry<IncomingRpcMethod<?, ?>> registry, Identifier identifier) {
+            return Registry.register(registry, identifier, this.build());
         }
     }
 

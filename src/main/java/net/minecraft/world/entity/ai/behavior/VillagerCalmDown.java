@@ -25,7 +25,8 @@ public class VillagerCalmDown {
                         if (!bl) {
                             memoryAccessor.erase();
                             memoryAccessor2.erase();
-                            livingEntity.getBrain().updateActivityFromSchedule(serverLevel.getDayTime(), serverLevel.getGameTime());
+                            livingEntity.getBrain()
+                                .updateActivityFromSchedule(serverLevel.environmentAttributes(), serverLevel.getGameTime(), livingEntity.position());
                         }
 
                         return true;

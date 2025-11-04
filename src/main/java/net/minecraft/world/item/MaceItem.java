@@ -16,6 +16,7 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -157,7 +158,8 @@ public class MaceItem extends Item {
             );
             boolean bl5 = !(livingEntity instanceof ArmorStand armorStand && armorStand.isMarker());
             boolean bl6 = entity2.distanceToSqr(livingEntity) <= Math.pow(3.5, 2.0);
-            return bl && bl2 && bl3 && bl4 && bl5 && bl6;
+            boolean bl7 = !(livingEntity instanceof Player player && player.isCreative() && player.getAbilities().flying);
+            return bl && bl2 && bl3 && bl4 && bl5 && bl6 && bl7;
         };
     }
 

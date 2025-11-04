@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
@@ -36,7 +36,7 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
         ItemStack itemStack = humanoidRenderState.chestEquipment;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
-            ResourceLocation resourceLocation = getPlayerElytraTexture(humanoidRenderState);
+            Identifier identifier = getPlayerElytraTexture(humanoidRenderState);
             ElytraModel elytraModel = humanoidRenderState.isBaby ? this.elytraBabyModel : this.elytraModel;
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.0F, 0.125F);
@@ -50,7 +50,7 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
                     poseStack,
                     submitNodeCollector,
                     i,
-                    resourceLocation,
+                    identifier,
                     humanoidRenderState.outlineColor,
                     0
                 );
@@ -58,7 +58,7 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
         }
     }
 
-    private static @Nullable ResourceLocation getPlayerElytraTexture(HumanoidRenderState humanoidRenderState) {
+    private static @Nullable Identifier getPlayerElytraTexture(HumanoidRenderState humanoidRenderState) {
         if (humanoidRenderState instanceof AvatarRenderState avatarRenderState) {
             PlayerSkin playerSkin = avatarRenderState.skin;
             if (playerSkin.elytra() != null) {

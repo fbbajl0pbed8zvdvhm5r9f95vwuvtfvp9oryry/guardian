@@ -272,7 +272,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
 
     private static void storeEffect(ValueOutput valueOutput, String string, @Nullable Holder<MobEffect> holder) {
         if (holder != null) {
-            holder.unwrapKey().ifPresent(resourceKey -> valueOutput.putString(string, resourceKey.location().toString()));
+            holder.unwrapKey().ifPresent(resourceKey -> valueOutput.putString(string, resourceKey.identifier().toString()));
         }
     }
 

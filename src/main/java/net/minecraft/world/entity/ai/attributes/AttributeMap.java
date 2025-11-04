@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class AttributeMap {
@@ -54,9 +54,9 @@ public class AttributeMap {
         return this.attributes.get(holder) != null || this.supplier.hasAttribute(holder);
     }
 
-    public boolean hasModifier(Holder<Attribute> holder, ResourceLocation resourceLocation) {
+    public boolean hasModifier(Holder<Attribute> holder, Identifier identifier) {
         AttributeInstance attributeInstance = this.attributes.get(holder);
-        return attributeInstance != null ? attributeInstance.getModifier(resourceLocation) != null : this.supplier.hasModifier(holder, resourceLocation);
+        return attributeInstance != null ? attributeInstance.getModifier(identifier) != null : this.supplier.hasModifier(holder, identifier);
     }
 
     public double getValue(Holder<Attribute> holder) {
@@ -69,9 +69,9 @@ public class AttributeMap {
         return attributeInstance != null ? attributeInstance.getBaseValue() : this.supplier.getBaseValue(holder);
     }
 
-    public double getModifierValue(Holder<Attribute> holder, ResourceLocation resourceLocation) {
+    public double getModifierValue(Holder<Attribute> holder, Identifier identifier) {
         AttributeInstance attributeInstance = this.attributes.get(holder);
-        return attributeInstance != null ? attributeInstance.getModifier(resourceLocation).amount() : this.supplier.getModifierValue(holder, resourceLocation);
+        return attributeInstance != null ? attributeInstance.getModifier(identifier).amount() : this.supplier.getModifierValue(holder, identifier);
     }
 
     public void addTransientAttributeModifiers(Multimap<Holder<Attribute>, AttributeModifier> multimap) {

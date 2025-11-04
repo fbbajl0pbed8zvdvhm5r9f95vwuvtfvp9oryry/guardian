@@ -1,7 +1,7 @@
 package net.minecraft.world.item;
 
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 public class ServerItemCooldowns extends ItemCooldowns {
@@ -12,15 +12,15 @@ public class ServerItemCooldowns extends ItemCooldowns {
     }
 
     @Override
-    protected void onCooldownStarted(ResourceLocation resourceLocation, int i) {
-        super.onCooldownStarted(resourceLocation, i);
-        this.player.connection.send(new ClientboundCooldownPacket(resourceLocation, i));
+    protected void onCooldownStarted(Identifier identifier, int i) {
+        super.onCooldownStarted(identifier, i);
+        this.player.connection.send(new ClientboundCooldownPacket(identifier, i));
     }
 
     @Override
-    protected void onCooldownEnded(ResourceLocation resourceLocation) {
-        super.onCooldownEnded(resourceLocation);
-        this.player.connection.send(new ClientboundCooldownPacket(resourceLocation, 0));
+    protected void onCooldownEnded(Identifier identifier) {
+        super.onCooldownEnded(identifier);
+        this.player.connection.send(new ClientboundCooldownPacket(identifier, 0));
     }
 }
 

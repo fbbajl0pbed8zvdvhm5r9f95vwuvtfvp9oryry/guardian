@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.jspecify.annotations.Nullable;
@@ -32,9 +32,9 @@ public class CompositePackResources implements PackResources {
     }
 
     @Override
-    public @Nullable IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
+    public @Nullable IoSupplier<InputStream> getResource(PackType packType, Identifier identifier) {
         for (PackResources packResources : this.packResourcesStack) {
-            IoSupplier<InputStream> ioSupplier = packResources.getResource(packType, resourceLocation);
+            IoSupplier<InputStream> ioSupplier = packResources.getResource(packType, identifier);
             if (ioSupplier != null) {
                 return ioSupplier;
             }
@@ -45,7 +45,7 @@ public class CompositePackResources implements PackResources {
 
     @Override
     public void listResources(PackType packType, String string, String string2, PackResources.ResourceOutput resourceOutput) {
-        Map<ResourceLocation, IoSupplier<InputStream>> map = new HashMap<>();
+        Map<Identifier, IoSupplier<InputStream>> map = new HashMap<>();
 
         for (PackResources packResources : this.packResourcesStack) {
             packResources.listResources(packType, string, string2, map::putIfAbsent);

@@ -257,6 +257,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addNearWaterVegetation(builder2);
         return baseBiome(0.9F, 1.0F)
             .setAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT, true)
+            .setAttribute(EnvironmentAttributes.CAN_PILLAGER_PATROL_SPAWN, false)
             .mobSpawnSettings(builder.build())
             .generationSettings(builder2.build())
             .build();

@@ -93,7 +93,7 @@ public class Bootstrap {
         checkTranslations(BuiltInRegistries.MOB_EFFECT, MobEffect::getDescriptionId, set);
         checkTranslations(BuiltInRegistries.ITEM, Item::getDescriptionId, set);
         checkTranslations(BuiltInRegistries.BLOCK, BlockBehaviour::getDescriptionId, set);
-        checkTranslations(BuiltInRegistries.CUSTOM_STAT, resourceLocation -> "stat." + resourceLocation.toString().replace(':', '.'), set);
+        checkTranslations(BuiltInRegistries.CUSTOM_STAT, identifier -> "stat." + identifier.toString().replace(':', '.'), set);
         checkGameruleTranslations(set);
         return set;
     }

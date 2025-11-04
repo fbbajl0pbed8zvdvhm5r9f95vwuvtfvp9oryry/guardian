@@ -7,14 +7,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
@@ -103,16 +103,14 @@ public class RuinedPortalStructure extends Structure {
         properties.overgrown = setup4.overgrown();
         properties.vines = setup4.vines();
         properties.replaceWithBlackstone = setup4.replaceWithBlackstone();
-        ResourceLocation resourceLocation;
+        Identifier identifier;
         if (worldgenRandom.nextFloat() < 0.05F) {
-            resourceLocation = ResourceLocation.withDefaultNamespace(
-                STRUCTURE_LOCATION_GIANT_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_GIANT_PORTALS.length)]
-            );
+            identifier = Identifier.withDefaultNamespace(STRUCTURE_LOCATION_GIANT_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_GIANT_PORTALS.length)]);
         } else {
-            resourceLocation = ResourceLocation.withDefaultNamespace(STRUCTURE_LOCATION_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_PORTALS.length)]);
+            identifier = Identifier.withDefaultNamespace(STRUCTURE_LOCATION_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_PORTALS.length)]);
         }
 
-        StructureTemplate structureTemplate = generationContext.structureTemplateManager().getOrCreate(resourceLocation);
+        StructureTemplate structureTemplate = generationContext.structureTemplateManager().getOrCreate(identifier);
         Rotation rotation = Util.getRandom(Rotation.values(), worldgenRandom);
         Mirror mirror = worldgenRandom.nextFloat() < 0.5F ? Mirror.NONE : Mirror.FRONT_BACK;
         BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
@@ -155,7 +153,7 @@ public class RuinedPortalStructure extends Structure {
                             blockPos4,
                             setup4.placement(),
                             properties,
-                            resourceLocation,
+                            identifier,
                             structureTemplate,
                             rotation,
                             mirror,

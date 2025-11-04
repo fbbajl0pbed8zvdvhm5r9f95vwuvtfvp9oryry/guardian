@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -30,11 +30,11 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         );
     }
 
-    public static SimpleSoundInstance forMusic(SoundEvent soundEvent, float f) {
+    public static SimpleSoundInstance forMusic(SoundEvent soundEvent) {
         return new SimpleSoundInstance(
             soundEvent.location(),
             SoundSource.MUSIC,
-            f,
+            1.0F,
             1.0F,
             SoundInstance.createUnseededRandom(),
             false,
@@ -109,7 +109,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
     }
 
     public SimpleSoundInstance(
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         SoundSource soundSource,
         float f,
         float g,
@@ -122,7 +122,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         double h,
         boolean bl2
     ) {
-        super(resourceLocation, soundSource, randomSource);
+        super(identifier, soundSource, randomSource);
         this.volume = f;
         this.pitch = g;
         this.x = d;

@@ -26,7 +26,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
 import net.minecraft.util.FormattedCharSequence;
@@ -37,16 +37,16 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class WinScreen extends Screen {
-    private static final ResourceLocation VIGNETTE_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/credits_vignette.png");
+    private static final Identifier VIGNETTE_LOCATION = Identifier.withDefaultNamespace("textures/misc/credits_vignette.png");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component SECTION_HEADING = Component.literal("============").withStyle(ChatFormatting.WHITE);
     private static final String NAME_PREFIX = "           ";
     private static final String OBFUSCATE_TOKEN = "" + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + ChatFormatting.GREEN + ChatFormatting.AQUA;
     private static final float SPEEDUP_FACTOR = 5.0F;
     private static final float SPEEDUP_FACTOR_FAST = 15.0F;
-    private static final ResourceLocation END_POEM_LOCATION = ResourceLocation.withDefaultNamespace("texts/end.txt");
-    private static final ResourceLocation CREDITS_LOCATION = ResourceLocation.withDefaultNamespace("texts/credits.json");
-    private static final ResourceLocation POSTCREDITS_LOCATION = ResourceLocation.withDefaultNamespace("texts/postcredits.txt");
+    private static final Identifier END_POEM_LOCATION = Identifier.withDefaultNamespace("texts/end.txt");
+    private static final Identifier CREDITS_LOCATION = Identifier.withDefaultNamespace("texts/credits.json");
+    private static final Identifier POSTCREDITS_LOCATION = Identifier.withDefaultNamespace("texts/postcredits.txt");
     private final boolean poem;
     private final Runnable onFinished;
     private float scroll;
@@ -154,11 +154,11 @@ public class WinScreen extends Screen {
         return CommonComponents.joinForNarration(this.narratorComponents.toArray(Component[]::new));
     }
 
-    private void wrapCreditsIO(ResourceLocation resourceLocation, WinScreen.CreditsReader creditsReader) {
-        try (Reader reader = this.minecraft.getResourceManager().openAsReader(resourceLocation)) {
+    private void wrapCreditsIO(Identifier identifier, WinScreen.CreditsReader creditsReader) {
+        try (Reader reader = this.minecraft.getResourceManager().openAsReader(identifier)) {
             creditsReader.read(reader);
         } catch (Exception exception) {
-            LOGGER.error("Couldn't load credits from file {}", resourceLocation, exception);
+            LOGGER.error("Couldn't load credits from file {}", identifier, exception);
         }
     }
 

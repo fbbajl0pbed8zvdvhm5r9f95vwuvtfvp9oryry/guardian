@@ -24,13 +24,14 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.client.renderer.ShaderManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
@@ -103,9 +104,11 @@ public class GlDevice implements GpuDevice {
     }
 
     @Override
-    public GpuSampler createSampler(AddressMode addressMode, AddressMode addressMode2, FilterMode filterMode, FilterMode filterMode2, int i) {
+    public GpuSampler createSampler(
+        AddressMode addressMode, AddressMode addressMode2, FilterMode filterMode, FilterMode filterMode2, int i, OptionalDouble optionalDouble
+    ) {
         if (i >= 1 && i <= this.maxSupportedAnisotropy) {
-            return new GlSampler(addressMode, addressMode2, filterMode, filterMode2, i);
+            return new GlSampler(addressMode, addressMode2, filterMode, filterMode2, i, optionalDouble);
         } else {
             throw new IllegalArgumentException("maxAnisotropy out of range; must be >= 1 and <= " + this.getMaxSupportedAnisotropy() + ", but was " + i);
         }
@@ -384,10 +387,8 @@ public class GlDevice implements GpuDevice {
         return this.pipelineCache.computeIfAbsent(renderPipeline, renderPipelinex -> this.compilePipeline(renderPipelinex, this.defaultShaderSource));
     }
 
-    protected GlShaderModule getOrCompileShader(
-        ResourceLocation resourceLocation, ShaderType shaderType, ShaderDefines shaderDefines, ShaderSource shaderSource
-    ) {
-        GlDevice.ShaderCompilationKey shaderCompilationKey = new GlDevice.ShaderCompilationKey(resourceLocation, shaderType, shaderDefines);
+    protected GlShaderModule getOrCompileShader(Identifier identifier, ShaderType shaderType, ShaderDefines shaderDefines, ShaderSource shaderSource) {
+        GlDevice.ShaderCompilationKey shaderCompilationKey = new GlDevice.ShaderCompilationKey(identifier, shaderType, shaderDefines);
         return this.shaderCache.computeIfAbsent(shaderCompilationKey, shaderCompilationKeyx -> this.compileShader(shaderCompilationKeyx, shaderSource));
     }
 
@@ -459,7 +460,7 @@ public class GlDevice implements GpuDevice {
     }
 
     @Environment(EnvType.CLIENT)
-    record ShaderCompilationKey(ResourceLocation id, ShaderType type, ShaderDefines defines) {
+    record ShaderCompilationKey(Identifier id, ShaderType type, ShaderDefines defines) {
         @Override
         public String toString() {
             String string = this.id + " (" + this.type + ")";

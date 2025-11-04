@@ -3,8 +3,8 @@ package net.minecraft.world.entity.ai.attributes;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.GlowSquid;
 import net.minecraft.world.entity.LivingEntity;
@@ -200,7 +200,7 @@ public class DefaultAttributes {
             .filter(entityType -> entityType.getCategory() != MobCategory.MISC)
             .filter(entityType -> !hasSupplier((EntityType<?>)entityType))
             .map(BuiltInRegistries.ENTITY_TYPE::getKey)
-            .forEach(resourceLocation -> Util.logAndPauseIfInIde("Entity " + resourceLocation + " has no attributes"));
+            .forEach(identifier -> Util.logAndPauseIfInIde("Entity " + identifier + " has no attributes"));
     }
 }
 

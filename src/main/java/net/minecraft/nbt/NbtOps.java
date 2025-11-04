@@ -12,6 +12,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -21,7 +22,7 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public class NbtOps implements DynamicOps<Tag> {
@@ -32,6 +33,14 @@ public class NbtOps implements DynamicOps<Tag> {
 
     public Tag empty() {
         return EndTag.INSTANCE;
+    }
+
+    public Tag emptyList() {
+        return new ListTag();
+    }
+
+    public Tag emptyMap() {
+        return new CompoundTag();
     }
 
     public <U> U convertTo(DynamicOps<U> dynamicOps, Tag tag) {
@@ -126,9 +135,14 @@ public class NbtOps implements DynamicOps<Tag> {
             return DataResult.error(() -> "mergeToMap called with not a map: " + tag, tag);
         }
 
+        Iterator<Pair<Tag, Tag>> iterator = mapLike.entries().iterator();
+        if (!iterator.hasNext()) {
+            return tag == this.empty() ? DataResult.success(this.emptyMap()) : DataResult.success(tag);
+        }
+
         CompoundTag compoundTag2 = tag instanceof CompoundTag compoundTag ? compoundTag.shallowCopy() : new CompoundTag();
         List<Tag> list = new ArrayList<>();
-        mapLike.entries().forEach(pair -> {
+        iterator.forEachRemaining(pair -> {
             Tag tagx = pair.getFirst();
             if (tagx instanceof StringTag(String string2)) {
                 compoundTag2.put(string2, pair.getSecond());
@@ -142,6 +156,10 @@ public class NbtOps implements DynamicOps<Tag> {
     public DataResult<Tag> mergeToMap(Tag tag, Map<Tag, Tag> map) {
         if (!(tag instanceof CompoundTag) && !(tag instanceof EndTag)) {
             return DataResult.error(() -> "mergeToMap called with not a map: " + tag, tag);
+        }
+
+        if (map.isEmpty()) {
+            return tag == this.empty() ? DataResult.success(this.emptyMap()) : DataResult.success(tag);
         }
 
         CompoundTag compoundTag2 = tag instanceof CompoundTag compoundTag ? compoundTag.shallowCopy() : new CompoundTag();

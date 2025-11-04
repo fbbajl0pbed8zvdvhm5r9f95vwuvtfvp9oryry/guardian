@@ -1,14 +1,14 @@
 package net.minecraft.world.item;
 
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Util;
 
 public interface JukeboxSongs {
     ResourceKey<JukeboxSong> THIRTEEN = create("13");
@@ -34,14 +34,14 @@ public interface JukeboxSongs {
     ResourceKey<JukeboxSong> LAVA_CHICKEN = create("lava_chicken");
 
     private static ResourceKey<JukeboxSong> create(String string) {
-        return ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.JUKEBOX_SONG, Identifier.withDefaultNamespace(string));
     }
 
     private static void register(
         BootstrapContext<JukeboxSong> bootstrapContext, ResourceKey<JukeboxSong> resourceKey, Holder.Reference<SoundEvent> reference, int i, int j
     ) {
         bootstrapContext.register(
-            resourceKey, new JukeboxSong(reference, Component.translatable(Util.makeDescriptionId("jukebox_song", resourceKey.location())), i, j)
+            resourceKey, new JukeboxSong(reference, Component.translatable(Util.makeDescriptionId("jukebox_song", resourceKey.identifier())), i, j)
         );
     }
 

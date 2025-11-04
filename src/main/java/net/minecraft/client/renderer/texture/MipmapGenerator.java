@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
@@ -17,14 +17,14 @@ public class MipmapGenerator {
     private MipmapGenerator() {
     }
 
-    public static NativeImage[] generateMipLevels(ResourceLocation resourceLocation, NativeImage[] nativeImages, int i, MipmapStrategy mipmapStrategy) {
+    public static NativeImage[] generateMipLevels(Identifier identifier, NativeImage[] nativeImages, int i, MipmapStrategy mipmapStrategy) {
         if (i + 1 <= nativeImages.length) {
             return nativeImages;
         }
 
         NativeImage[] nativeImages2 = new NativeImage[i + 1];
         if (mipmapStrategy == MipmapStrategy.AUTO) {
-            if (resourceLocation.getPath().startsWith("item/")) {
+            if (identifier.getPath().startsWith("item/")) {
                 mipmapStrategy = MipmapStrategy.STRICT_CUTOUT;
             } else {
                 mipmapStrategy = hasTransparentPixel(nativeImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;

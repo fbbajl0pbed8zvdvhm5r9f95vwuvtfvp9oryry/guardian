@@ -8,14 +8,14 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.ExtendedRecipeBookCategory;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 
 @Environment(EnvType.CLIENT)
 public class RecipeBookTabButton extends StateSwitchingButton {
     private static final WidgetSprites SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("recipe_book/tab"), ResourceLocation.withDefaultNamespace("recipe_book/tab_selected")
+        Identifier.withDefaultNamespace("recipe_book/tab"), Identifier.withDefaultNamespace("recipe_book/tab_selected")
     );
     private final RecipeBookComponent.TabInfo tabInfo;
     private static final float ANIMATION_TIME = 15.0F;
@@ -51,13 +51,13 @@ public class RecipeBookTabButton extends StateSwitchingButton {
                 guiGraphics.pose().translate(-(this.getX() + 8), -(this.getY() + 12));
             }
 
-            ResourceLocation resourceLocation = this.sprites.get(true, this.isStateTriggered);
+            Identifier identifier = this.sprites.get(true, this.isStateTriggered);
             int k = this.getX();
             if (this.isStateTriggered) {
                 k -= 2;
             }
 
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k, this.getY(), this.width, this.height);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, k, this.getY(), this.width, this.height);
             this.renderIcon(guiGraphics);
             if (this.animationTime > 0.0F) {
                 guiGraphics.pose().popMatrix();

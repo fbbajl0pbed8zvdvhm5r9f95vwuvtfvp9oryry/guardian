@@ -27,7 +27,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.realms.RealmsScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
@@ -35,7 +35,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBrokenWorldScreen extends RealmsScreen {
-    private static final ResourceLocation SLOT_FRAME_SPRITE = ResourceLocation.withDefaultNamespace("widget/slot_frame");
+    private static final Identifier SLOT_FRAME_SPRITE = Identifier.withDefaultNamespace("widget/slot_frame");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_BUTTON_WIDTH = 80;
     private final Screen lastScreen;
@@ -235,30 +235,28 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     private void drawSlotFrame(
         GuiGraphics guiGraphics, int i, int j, int k, int l, boolean bl, String string, int m, long n, @Nullable String string2, boolean bl2
     ) {
-        ResourceLocation resourceLocation;
+        Identifier identifier;
         if (bl2) {
-            resourceLocation = RealmsWorldSlotButton.EMPTY_SLOT_LOCATION;
+            identifier = RealmsWorldSlotButton.EMPTY_SLOT_LOCATION;
         } else if (string2 != null && n != -1L) {
-            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(n), string2);
+            identifier = RealmsTextureManager.worldTemplate(String.valueOf(n), string2);
         } else if (m == 1) {
-            resourceLocation = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1;
+            identifier = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1;
         } else if (m == 2) {
-            resourceLocation = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_2;
+            identifier = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_2;
         } else if (m == 3) {
-            resourceLocation = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3;
+            identifier = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3;
         } else {
-            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage);
+            identifier = RealmsTextureManager.worldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage);
         }
 
         if (bl) {
             float f = 0.9F + 0.1F * Mth.cos(this.animTick * 0.2F);
-            guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED, resourceLocation, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, ARGB.colorFromFloat(1.0F, f, f, f)
-            );
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, ARGB.colorFromFloat(1.0F, f, f, f));
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, i, j, 80, 80);
         } else {
             int o = ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, o);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, o);
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, i, j, 80, 80, o);
         }
 

@@ -8,13 +8,13 @@ import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootContext;
 
-public record StorageValue(ResourceLocation storage, NbtPathArgument.NbtPath path) implements NumberProvider {
+public record StorageValue(Identifier storage, NbtPathArgument.NbtPath path) implements NumberProvider {
     public static final MapCodec<StorageValue> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("storage").forGetter(StorageValue::storage),
+                Identifier.CODEC.fieldOf("storage").forGetter(StorageValue::storage),
                 NbtPathArgument.NbtPath.CODEC.fieldOf("path").forGetter(StorageValue::path)
             )
             .apply(instance, StorageValue::new)

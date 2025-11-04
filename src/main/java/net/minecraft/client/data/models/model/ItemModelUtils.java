@@ -27,19 +27,19 @@ import net.minecraft.client.renderer.item.properties.select.LocalTime;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.SpecialDates;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.Property;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelUtils {
-    public static ItemModel.Unbaked plainModel(ResourceLocation resourceLocation) {
-        return new BlockModelWrapper.Unbaked(resourceLocation, List.of());
+    public static ItemModel.Unbaked plainModel(Identifier identifier) {
+        return new BlockModelWrapper.Unbaked(identifier, List.of());
     }
 
-    public static ItemModel.Unbaked tintedModel(ResourceLocation resourceLocation, ItemTintSource... itemTintSources) {
-        return new BlockModelWrapper.Unbaked(resourceLocation, List.of(itemTintSources));
+    public static ItemModel.Unbaked tintedModel(Identifier identifier, ItemTintSource... itemTintSources) {
+        return new BlockModelWrapper.Unbaked(identifier, List.of(itemTintSources));
     }
 
     public static ItemTintSource constantTint(int i) {
@@ -50,8 +50,8 @@ public class ItemModelUtils {
         return new CompositeModel.Unbaked(List.of(unbakeds));
     }
 
-    public static ItemModel.Unbaked specialModel(ResourceLocation resourceLocation, SpecialModelRenderer.Unbaked unbaked) {
-        return new SpecialModelWrapper.Unbaked(resourceLocation, unbaked);
+    public static ItemModel.Unbaked specialModel(Identifier identifier, SpecialModelRenderer.Unbaked unbaked) {
+        return new SpecialModelWrapper.Unbaked(identifier, unbaked);
     }
 
     public static RangeSelectItemModel.Entry override(ItemModel.Unbaked unbaked, float f) {

@@ -14,10 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.UnbakedGeometry;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import org.jspecify.annotations.Nullable;
 
@@ -28,7 +27,7 @@ public record BlockModel(
     @Nullable Boolean ambientOcclusion,
     @Nullable ItemTransforms transforms,
     TextureSlots.Data textureSlots,
-    @Nullable ResourceLocation parent
+    @Nullable Identifier parent
 ) implements UnbakedModel {
     @VisibleForTesting
     static final Gson GSON = new GsonBuilder()
@@ -62,14 +61,14 @@ public record BlockModel(
                 guiLight = UnbakedModel.GuiLight.getByName(GsonHelper.getAsString(jsonObject, "gui_light"));
             }
 
-            ResourceLocation resourceLocation = string.isEmpty() ? null : ResourceLocation.parse(string);
-            return new BlockModel(unbakedGeometry, guiLight, boolean_, itemTransforms, data, resourceLocation);
+            Identifier identifier = string.isEmpty() ? null : Identifier.parse(string);
+            return new BlockModel(unbakedGeometry, guiLight, boolean_, itemTransforms, data, identifier);
         }
 
         private TextureSlots.Data getTextureMap(JsonObject jsonObject) {
             if (jsonObject.has("textures")) {
                 JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "textures");
-                return TextureSlots.parseTextureMap(jsonObject2, TextureAtlas.LOCATION_BLOCKS);
+                return TextureSlots.parseTextureMap(jsonObject2);
             } else {
                 return TextureSlots.Data.EMPTY;
             }

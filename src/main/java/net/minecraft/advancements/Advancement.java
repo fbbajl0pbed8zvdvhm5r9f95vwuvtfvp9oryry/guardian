@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.critereon.CriterionValidator;
+import net.minecraft.advancements.criterion.CriterionValidator;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,14 +19,14 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import org.jspecify.annotations.Nullable;
 
 public record Advancement(
-    Optional<ResourceLocation> parent,
+    Optional<Identifier> parent,
     Optional<DisplayInfo> display,
     AdvancementRewards rewards,
     Map<String, Criterion<?>> criteria,
@@ -38,7 +38,7 @@ public record Advancement(
         .validate(map -> map.isEmpty() ? DataResult.error(() -> "Advancement criteria cannot be empty") : DataResult.success(map));
     public static final Codec<Advancement> CODEC = RecordCodecBuilder.<Advancement>create(
             instance -> instance.group(
-                    ResourceLocation.CODEC.optionalFieldOf("parent").forGetter(Advancement::parent),
+                    Identifier.CODEC.optionalFieldOf("parent").forGetter(Advancement::parent),
                     DisplayInfo.CODEC.optionalFieldOf("display").forGetter(Advancement::display),
                     AdvancementRewards.CODEC.optionalFieldOf("rewards", AdvancementRewards.EMPTY).forGetter(Advancement::rewards),
                     CRITERIA_CODEC.fieldOf("criteria").forGetter(Advancement::criteria),
@@ -54,7 +54,7 @@ public record Advancement(
     public static final StreamCodec<RegistryFriendlyByteBuf, Advancement> STREAM_CODEC = StreamCodec.ofMember(Advancement::write, Advancement::read);
 
     public Advancement(
-        Optional<ResourceLocation> optional,
+        Optional<Identifier> optional,
         Optional<DisplayInfo> optional2,
         AdvancementRewards advancementRewards,
         Map<String, Criterion<?>> map,
@@ -83,7 +83,7 @@ public record Advancement(
     }
 
     private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeOptional(this.parent, FriendlyByteBuf::writeResourceLocation);
+        registryFriendlyByteBuf.writeOptional(this.parent, FriendlyByteBuf::writeIdentifier);
         DisplayInfo.STREAM_CODEC.apply(ByteBufCodecs::optional).encode(registryFriendlyByteBuf, this.display);
         this.requirements.write(registryFriendlyByteBuf);
         registryFriendlyByteBuf.writeBoolean(this.sendsTelemetryEvent);
@@ -91,7 +91,7 @@ public record Advancement(
 
     private static Advancement read(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
         return new Advancement(
-            registryFriendlyByteBuf.readOptional(FriendlyByteBuf::readResourceLocation),
+            registryFriendlyByteBuf.readOptional(FriendlyByteBuf::readIdentifier),
             (Optional<DisplayInfo>)DisplayInfo.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(registryFriendlyByteBuf),
             AdvancementRewards.EMPTY,
             Map.of(),
@@ -117,7 +117,7 @@ public record Advancement(
     }
 
     public static class Builder {
-        private Optional<ResourceLocation> parent = Optional.empty();
+        private Optional<Identifier> parent = Optional.empty();
         private Optional<DisplayInfo> display = Optional.empty();
         private AdvancementRewards rewards = AdvancementRewards.EMPTY;
         private final ImmutableMap.Builder<String, Criterion<?>> criteria = ImmutableMap.builder();
@@ -139,8 +139,8 @@ public record Advancement(
         }
 
         @Deprecated(forRemoval = true)
-        public Advancement.Builder parent(ResourceLocation resourceLocation) {
-            this.parent = Optional.of(resourceLocation);
+        public Advancement.Builder parent(Identifier identifier) {
+            this.parent = Optional.of(identifier);
             return this;
         }
 
@@ -148,7 +148,7 @@ public record Advancement(
             ItemStack itemStack,
             Component component,
             Component component2,
-            @Nullable ResourceLocation resourceLocation,
+            @Nullable Identifier identifier,
             AdvancementType advancementType,
             boolean bl,
             boolean bl2,
@@ -156,14 +156,7 @@ public record Advancement(
         ) {
             return this.display(
                 new DisplayInfo(
-                    itemStack,
-                    component,
-                    component2,
-                    Optional.ofNullable(resourceLocation).map(ClientAsset.ResourceTexture::new),
-                    advancementType,
-                    bl,
-                    bl2,
-                    bl3
+                    itemStack, component, component2, Optional.ofNullable(identifier).map(ClientAsset.ResourceTexture::new), advancementType, bl, bl2, bl3
                 )
             );
         }
@@ -172,7 +165,7 @@ public record Advancement(
             ItemLike itemLike,
             Component component,
             Component component2,
-            @Nullable ResourceLocation resourceLocation,
+            @Nullable Identifier identifier,
             AdvancementType advancementType,
             boolean bl,
             boolean bl2,
@@ -183,7 +176,7 @@ public record Advancement(
                     new ItemStack(itemLike.asItem()),
                     component,
                     component2,
-                    Optional.ofNullable(resourceLocation).map(ClientAsset.ResourceTexture::new),
+                    Optional.ofNullable(identifier).map(ClientAsset.ResourceTexture::new),
                     advancementType,
                     bl,
                     bl2,
@@ -226,16 +219,16 @@ public record Advancement(
             return this;
         }
 
-        public AdvancementHolder build(ResourceLocation resourceLocation) {
+        public AdvancementHolder build(Identifier identifier) {
             Map<String, Criterion<?>> map = this.criteria.buildOrThrow();
             AdvancementRequirements advancementRequirements = this.requirements.orElseGet(() -> this.requirementsStrategy.create(map.keySet()));
             return new AdvancementHolder(
-                resourceLocation, new Advancement(this.parent, this.display, this.rewards, map, advancementRequirements, this.sendsTelemetryEvent)
+                identifier, new Advancement(this.parent, this.display, this.rewards, map, advancementRequirements, this.sendsTelemetryEvent)
             );
         }
 
         public AdvancementHolder save(Consumer<AdvancementHolder> consumer, String string) {
-            AdvancementHolder advancementHolder = this.build(ResourceLocation.parse(string));
+            AdvancementHolder advancementHolder = this.build(Identifier.parse(string));
             consumer.accept(advancementHolder);
             return advancementHolder;
         }

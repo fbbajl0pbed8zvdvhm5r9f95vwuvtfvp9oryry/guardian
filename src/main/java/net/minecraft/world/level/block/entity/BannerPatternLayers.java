@@ -49,7 +49,7 @@ public record BannerPatternLayers(List<BannerPatternLayers.Layer> layers) implem
         public BannerPatternLayers.Builder addIfRegistered(HolderGetter<BannerPattern> holderGetter, ResourceKey<BannerPattern> resourceKey, DyeColor dyeColor) {
             Optional<Holder.Reference<BannerPattern>> optional = holderGetter.get(resourceKey);
             if (optional.isEmpty()) {
-                BannerPatternLayers.LOGGER.warn("Unable to find banner pattern with id: '{}'", resourceKey.location());
+                BannerPatternLayers.LOGGER.warn("Unable to find banner pattern with id: '{}'", resourceKey.identifier());
                 return this;
             } else {
                 return this.add(optional.get(), dyeColor);

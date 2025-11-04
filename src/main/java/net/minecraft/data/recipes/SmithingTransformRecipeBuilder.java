@@ -7,10 +7,10 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -45,7 +45,7 @@ public class SmithingTransformRecipeBuilder {
     }
 
     public void save(RecipeOutput recipeOutput, String string) {
-        this.save(recipeOutput, ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(string)));
+        this.save(recipeOutput, ResourceKey.create(Registries.RECIPE, Identifier.parse(string)));
     }
 
     public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> resourceKey) {
@@ -59,13 +59,13 @@ public class SmithingTransformRecipeBuilder {
             Optional.of(this.template), this.base, Optional.of(this.addition), new TransmuteResult(this.result)
         );
         recipeOutput.accept(
-            resourceKey, smithingTransformRecipe, builder.build(resourceKey.location().withPrefix("recipes/" + this.category.getFolderName() + "/"))
+            resourceKey, smithingTransformRecipe, builder.build(resourceKey.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/"))
         );
     }
 
     private void ensureValid(ResourceKey<Recipe<?>> resourceKey) {
         if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + resourceKey.location());
+            throw new IllegalStateException("No way of obtaining recipe " + resourceKey.identifier());
         }
     }
 }

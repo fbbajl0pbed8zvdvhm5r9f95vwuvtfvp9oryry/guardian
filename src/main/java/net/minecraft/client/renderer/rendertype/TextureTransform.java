@@ -3,8 +3,8 @@ package net.minecraft.client.renderer.rendertype;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.Util;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)

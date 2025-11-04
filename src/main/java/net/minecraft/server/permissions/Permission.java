@@ -5,11 +5,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface Permission {
     Codec<Permission> FULL_CODEC = BuiltInRegistries.PERMISSION_TYPE.byNameCodec().dispatch(Permission::codec, mapCodec -> mapCodec);
-    Codec<Permission> CODEC = Codec.either(FULL_CODEC, ResourceLocation.CODEC)
+    Codec<Permission> CODEC = Codec.either(FULL_CODEC, Identifier.CODEC)
         .xmap(
             either -> either.map(permission -> (Permission)permission, Permission.Atom::create),
             permission -> permission instanceof Permission.Atom atom ? Either.right(atom.id()) : Either.left(permission)
@@ -17,9 +17,9 @@ public interface Permission {
 
     MapCodec<? extends Permission> codec();
 
-    record Atom(ResourceLocation id) implements Permission {
+    record Atom(Identifier id) implements Permission {
         public static final MapCodec<Permission.Atom> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ResourceLocation.CODEC.fieldOf("id").forGetter(Permission.Atom::id)).apply(instance, Permission.Atom::new)
+            instance -> instance.group(Identifier.CODEC.fieldOf("id").forGetter(Permission.Atom::id)).apply(instance, Permission.Atom::new)
         );
 
         @Override
@@ -28,11 +28,11 @@ public interface Permission {
         }
 
         public static Permission.Atom create(String string) {
-            return create(ResourceLocation.withDefaultNamespace(string));
+            return create(Identifier.withDefaultNamespace(string));
         }
 
-        public static Permission.Atom create(ResourceLocation resourceLocation) {
-            return new Permission.Atom(resourceLocation);
+        public static Permission.Atom create(Identifier identifier) {
+            return new Permission.Atom(identifier);
         }
     }
 

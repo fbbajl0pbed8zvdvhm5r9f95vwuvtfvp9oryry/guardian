@@ -25,7 +25,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class ClientboundCommandsPacket implements Packet<ClientGamePacketListener> {
@@ -128,8 +128,8 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             }
 
             ArgumentTypeInfo.Template<?> template = argumentTypeInfo.deserializeFromNetwork(friendlyByteBuf);
-            ResourceLocation resourceLocation = (b & 16) != 0 ? friendlyByteBuf.readResourceLocation() : null;
-            return new ClientboundCommandsPacket.ArgumentNodeStub(string, template, resourceLocation);
+            Identifier identifier = (b & 16) != 0 ? friendlyByteBuf.readIdentifier() : null;
+            return new ClientboundCommandsPacket.ArgumentNodeStub(string, template, identifier);
         } else if (i == 1) {
             String string2 = friendlyByteBuf.readUtf();
             return new ClientboundCommandsPacket.LiteralNodeStub(string2);
@@ -165,12 +165,12 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
                 nodeStub = null;
                 break;
             case ArgumentCommandNode<S, ?> argumentCommandNode:
-                ResourceLocation resourceLocation = nodeInspector.suggestionId(argumentCommandNode);
+                Identifier identifier = nodeInspector.suggestionId(argumentCommandNode);
                 nodeStub = new ClientboundCommandsPacket.ArgumentNodeStub(
-                    argumentCommandNode.getName(), ArgumentTypeInfos.unpack(argumentCommandNode.getType()), resourceLocation
+                    argumentCommandNode.getName(), ArgumentTypeInfos.unpack(argumentCommandNode.getType()), identifier
                 );
                 i |= 2;
-                if (resourceLocation != null) {
+                if (identifier != null) {
                     i |= 16;
                 }
                 break;
@@ -199,7 +199,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         return (RootCommandNode<S>)new ClientboundCommandsPacket.NodeResolver<>(commandBuildContext, nodeBuilder, this.entries).resolve(this.rootIndex);
     }
 
-    record ArgumentNodeStub(String id, ArgumentTypeInfo.Template<?> argumentType, @Nullable ResourceLocation suggestionId)
+    record ArgumentNodeStub(String id, ArgumentTypeInfo.Template<?> argumentType, @Nullable Identifier suggestionId)
         implements ClientboundCommandsPacket.NodeStub {
         @Override
         public <S> ArgumentBuilder<S, ?> build(CommandBuildContext commandBuildContext, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder) {
@@ -212,7 +212,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             friendlyByteBuf.writeUtf(this.id);
             serializeCap(friendlyByteBuf, this.argumentType);
             if (this.suggestionId != null) {
-                friendlyByteBuf.writeResourceLocation(this.suggestionId);
+                friendlyByteBuf.writeIdentifier(this.suggestionId);
             }
         }
 
@@ -271,13 +271,13 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     public interface NodeBuilder<S> {
         ArgumentBuilder<S, ?> createLiteral(String string);
 
-        ArgumentBuilder<S, ?> createArgument(String string, ArgumentType<?> argumentType, @Nullable ResourceLocation resourceLocation);
+        ArgumentBuilder<S, ?> createArgument(String string, ArgumentType<?> argumentType, @Nullable Identifier identifier);
 
         ArgumentBuilder<S, ?> configure(ArgumentBuilder<S, ?> argumentBuilder, boolean bl, boolean bl2);
     }
 
     public interface NodeInspector<S> {
-        @Nullable ResourceLocation suggestionId(ArgumentCommandNode<S, ?> argumentCommandNode);
+        @Nullable Identifier suggestionId(ArgumentCommandNode<S, ?> argumentCommandNode);
 
         boolean isExecutable(CommandNode<S> commandNode);
 

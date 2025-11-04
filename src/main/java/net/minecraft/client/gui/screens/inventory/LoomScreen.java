@@ -17,7 +17,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,16 +33,16 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
-    private static final ResourceLocation BANNER_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/banner");
-    private static final ResourceLocation DYE_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/dye");
-    private static final ResourceLocation PATTERN_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/banner_pattern");
-    private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/scroller");
-    private static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/scroller_disabled");
-    private static final ResourceLocation PATTERN_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/pattern_selected");
-    private static final ResourceLocation PATTERN_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/pattern_highlighted");
-    private static final ResourceLocation PATTERN_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/pattern");
-    private static final ResourceLocation ERROR_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/error");
-    private static final ResourceLocation BG_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/loom.png");
+    private static final Identifier BANNER_SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot/banner");
+    private static final Identifier DYE_SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot/dye");
+    private static final Identifier PATTERN_SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot/banner_pattern");
+    private static final Identifier SCROLLER_SPRITE = Identifier.withDefaultNamespace("container/loom/scroller");
+    private static final Identifier SCROLLER_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/loom/scroller_disabled");
+    private static final Identifier PATTERN_SELECTED_SPRITE = Identifier.withDefaultNamespace("container/loom/pattern_selected");
+    private static final Identifier PATTERN_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("container/loom/pattern_highlighted");
+    private static final Identifier PATTERN_SPRITE = Identifier.withDefaultNamespace("container/loom/pattern");
+    private static final Identifier ERROR_SPRITE = Identifier.withDefaultNamespace("container/loom/error");
+    private static final Identifier BG_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/loom.png");
     private static final int PATTERN_COLUMNS = 4;
     private static final int PATTERN_ROWS = 4;
     private static final int SCROLLER_WIDTH = 12;
@@ -110,8 +110,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         }
 
         int m = (int)(41.0F * this.scrollOffs);
-        ResourceLocation resourceLocation = this.displayPatterns ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k + 119, l + 13 + m, 12, 15);
+        Identifier identifier = this.displayPatterns ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, k + 119, l + 13 + m, 12, 15);
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
             DyeColor dyeColor = ((BannerItem)slot4.getItem().getItem()).getColor();
             int n = k + 141;
@@ -139,18 +139,18 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                     int w = q + r * 14;
                     Holder<BannerPattern> holder = list.get(u);
                     boolean bl = i >= v && j >= w && i < v + 14 && j < w + 14;
-                    ResourceLocation resourceLocation2;
+                    Identifier identifier2;
                     if (u == this.menu.getSelectedBannerPatternIndex()) {
-                        resourceLocation2 = PATTERN_SELECTED_SPRITE;
+                        identifier2 = PATTERN_SELECTED_SPRITE;
                     } else if (bl) {
-                        resourceLocation2 = PATTERN_HIGHLIGHTED_SPRITE;
+                        identifier2 = PATTERN_HIGHLIGHTED_SPRITE;
                         DyeColor dyeColor2 = ((DyeItem)this.dyeStack.getItem()).getDyeColor();
                         guiGraphics.setTooltipForNextFrame(Component.translatable(holder.value().translationKey() + "." + dyeColor2.getName()), i, j);
                     } else {
-                        resourceLocation2 = PATTERN_SPRITE;
+                        identifier2 = PATTERN_SPRITE;
                     }
 
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, v, w, 14, 14);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier2, v, w, 14, 14);
                     TextureAtlasSprite textureAtlasSprite = guiGraphics.getSprite(Sheets.getBannerMaterial(holder));
                     this.renderBannerOnButton(guiGraphics, v, w, textureAtlasSprite);
                 }

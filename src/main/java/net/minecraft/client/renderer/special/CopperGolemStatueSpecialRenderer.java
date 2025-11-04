@@ -13,7 +13,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
@@ -23,7 +23,7 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRenderer {
     private final CopperGolemStatueModel model;
-    private final ResourceLocation texture;
+    private final Identifier texture;
     static final Map<CopperGolemStatueBlock.Pose, ModelLayerLocation> MODELS = Map.of(
         CopperGolemStatueBlock.Pose.STANDING,
         ModelLayers.COPPER_GOLEM,
@@ -35,9 +35,9 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
         ModelLayers.COPPER_GOLEM_RUNNING
     );
 
-    public CopperGolemStatueSpecialRenderer(CopperGolemStatueModel copperGolemStatueModel, ResourceLocation resourceLocation) {
+    public CopperGolemStatueSpecialRenderer(CopperGolemStatueModel copperGolemStatueModel, Identifier identifier) {
         this.model = copperGolemStatueModel;
-        this.texture = resourceLocation;
+        this.texture = identifier;
     }
 
     @Override
@@ -59,10 +59,10 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(ResourceLocation texture, CopperGolemStatueBlock.Pose pose) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(Identifier texture, CopperGolemStatueBlock.Pose pose) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<CopperGolemStatueSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("texture").forGetter(CopperGolemStatueSpecialRenderer.Unbaked::texture),
+                    Identifier.CODEC.fieldOf("texture").forGetter(CopperGolemStatueSpecialRenderer.Unbaked::texture),
                     CopperGolemStatueBlock.Pose.CODEC.fieldOf("pose").forGetter(CopperGolemStatueSpecialRenderer.Unbaked::pose)
                 )
                 .apply(instance, CopperGolemStatueSpecialRenderer.Unbaked::new)

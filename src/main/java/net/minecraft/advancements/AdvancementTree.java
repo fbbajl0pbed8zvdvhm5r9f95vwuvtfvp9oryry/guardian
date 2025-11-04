@@ -9,13 +9,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class AdvancementTree {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Map<ResourceLocation, AdvancementNode> nodes = new Object2ObjectOpenHashMap<>();
+    private final Map<Identifier, AdvancementNode> nodes = new Object2ObjectOpenHashMap<>();
     private final Set<AdvancementNode> roots = new ObjectLinkedOpenHashSet<>();
     private final Set<AdvancementNode> tasks = new ObjectLinkedOpenHashSet<>();
     private AdvancementTree.@Nullable Listener listener;
@@ -40,11 +40,11 @@ public class AdvancementTree {
         }
     }
 
-    public void remove(Set<ResourceLocation> set) {
-        for (ResourceLocation resourceLocation : set) {
-            AdvancementNode advancementNode = this.nodes.get(resourceLocation);
+    public void remove(Set<Identifier> set) {
+        for (Identifier identifier : set) {
+            AdvancementNode advancementNode = this.nodes.get(identifier);
             if (advancementNode == null) {
-                LOGGER.warn("Told to remove advancement {} but I don't know what that is", resourceLocation);
+                LOGGER.warn("Told to remove advancement {} but I don't know what that is", identifier);
             } else {
                 this.remove(advancementNode);
             }
@@ -65,7 +65,7 @@ public class AdvancementTree {
     }
 
     private boolean tryInsert(AdvancementHolder advancementHolder) {
-        Optional<ResourceLocation> optional = advancementHolder.value().parent();
+        Optional<Identifier> optional = advancementHolder.value().parent();
         AdvancementNode advancementNode = optional.map(this.nodes::get).orElse(null);
         if (advancementNode == null && optional.isPresent()) {
             return false;
@@ -109,8 +109,8 @@ public class AdvancementTree {
         return this.nodes.values();
     }
 
-    public @Nullable AdvancementNode get(ResourceLocation resourceLocation) {
-        return this.nodes.get(resourceLocation);
+    public @Nullable AdvancementNode get(Identifier identifier) {
+        return this.nodes.get(identifier);
     }
 
     public @Nullable AdvancementNode get(AdvancementHolder advancementHolder) {

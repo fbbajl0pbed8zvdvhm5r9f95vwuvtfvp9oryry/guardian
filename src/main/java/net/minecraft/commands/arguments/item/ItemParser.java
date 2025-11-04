@@ -27,9 +27,9 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -150,10 +150,10 @@ public class ItemParser {
 
         private void readItem() throws CommandSyntaxException {
             int i = this.reader.getCursor();
-            ResourceLocation resourceLocation = ResourceLocation.read(this.reader);
-            this.visitor.visitItem(ItemParser.this.items.get(ResourceKey.create(Registries.ITEM, resourceLocation)).orElseThrow(() -> {
+            Identifier identifier = Identifier.read(this.reader);
+            this.visitor.visitItem(ItemParser.this.items.get(ResourceKey.create(Registries.ITEM, identifier)).orElseThrow(() -> {
                 this.reader.setCursor(i);
-                return ItemParser.ERROR_UNKNOWN_ITEM.createWithContext(this.reader, resourceLocation);
+                return ItemParser.ERROR_UNKNOWN_ITEM.createWithContext(this.reader, identifier);
             }));
         }
 
@@ -213,14 +213,14 @@ public class ItemParser {
             }
 
             int i = stringReader.getCursor();
-            ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
-            DataComponentType<?> dataComponentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(resourceLocation);
+            Identifier identifier = Identifier.read(stringReader);
+            DataComponentType<?> dataComponentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(identifier);
             if (dataComponentType != null && !dataComponentType.isTransient()) {
                 return dataComponentType;
             }
 
             stringReader.setCursor(i);
-            throw ItemParser.ERROR_UNKNOWN_COMPONENT.createWithContext(stringReader, resourceLocation);
+            throw ItemParser.ERROR_UNKNOWN_COMPONENT.createWithContext(stringReader, identifier);
         }
 
         private <T, O> void readComponent(TagParser<O> tagParser, RegistryOps<O> registryOps, DataComponentType<T> dataComponentType) throws CommandSyntaxException {
@@ -259,7 +259,7 @@ public class ItemParser {
         }
 
         private CompletableFuture<Suggestions> suggestItem(SuggestionsBuilder suggestionsBuilder) {
-            return SharedSuggestionProvider.suggestResource(ItemParser.this.items.listElementIds().map(ResourceKey::location), suggestionsBuilder);
+            return SharedSuggestionProvider.suggestResource(ItemParser.this.items.listElementIds().map(ResourceKey::identifier), suggestionsBuilder);
         }
 
         private CompletableFuture<Suggestions> suggestComponentAssignmentOrRemoval(SuggestionsBuilder suggestionsBuilder) {
@@ -273,13 +273,15 @@ public class ItemParser {
 
         private CompletableFuture<Suggestions> suggestComponent(SuggestionsBuilder suggestionsBuilder, String string) {
             String string2 = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
-            SharedSuggestionProvider.filterResources(BuiltInRegistries.DATA_COMPONENT_TYPE.entrySet(), string2, entry -> entry.getKey().location(), entry -> {
-                DataComponentType<?> dataComponentType = entry.getValue();
-                if (dataComponentType.codec() != null) {
-                    ResourceLocation resourceLocation = entry.getKey().location();
-                    suggestionsBuilder.suggest(resourceLocation + string);
+            SharedSuggestionProvider.filterResources(
+                BuiltInRegistries.DATA_COMPONENT_TYPE.entrySet(), string2, entry -> entry.getKey().identifier(), entry -> {
+                    DataComponentType<?> dataComponentType = entry.getValue();
+                    if (dataComponentType.codec() != null) {
+                        Identifier identifier = entry.getKey().identifier();
+                        suggestionsBuilder.suggest(identifier + string);
+                    }
                 }
-            });
+            );
             return suggestionsBuilder.buildFuture();
         }
     }

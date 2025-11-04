@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 @Environment(EnvType.CLIENT)
@@ -62,11 +62,11 @@ public class TexturedModel {
         return this;
     }
 
-    public ResourceLocation create(Block block, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
+    public Identifier create(Block block, BiConsumer<Identifier, ModelInstance> biConsumer) {
         return this.template.create(block, this.mapping, biConsumer);
     }
 
-    public ResourceLocation createWithSuffix(Block block, String string, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
+    public Identifier createWithSuffix(Block block, String string, BiConsumer<Identifier, ModelInstance> biConsumer) {
         return this.template.createWithSuffix(block, string, this.mapping, biConsumer);
     }
 
@@ -74,8 +74,8 @@ public class TexturedModel {
         return block -> new TexturedModel(function.apply(block), modelTemplate);
     }
 
-    public static TexturedModel createAllSame(ResourceLocation resourceLocation) {
-        return new TexturedModel(TextureMapping.cube(resourceLocation), ModelTemplates.CUBE_ALL);
+    public static TexturedModel createAllSame(Identifier identifier) {
+        return new TexturedModel(TextureMapping.cube(identifier), ModelTemplates.CUBE_ALL);
     }
 
     @FunctionalInterface
@@ -83,11 +83,11 @@ public class TexturedModel {
     public interface Provider {
         TexturedModel get(Block block);
 
-        default ResourceLocation create(Block block, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
+        default Identifier create(Block block, BiConsumer<Identifier, ModelInstance> biConsumer) {
             return this.get(block).create(block, biConsumer);
         }
 
-        default ResourceLocation createWithSuffix(Block block, String string, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
+        default Identifier createWithSuffix(Block block, String string, BiConsumer<Identifier, ModelInstance> biConsumer) {
             return this.get(block).createWithSuffix(block, string, biConsumer);
         }
 

@@ -6,8 +6,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
@@ -22,7 +22,7 @@ public final class RandomState {
     private final PositionalRandomFactory aquiferRandom;
     private final PositionalRandomFactory oreRandom;
     private final Map<ResourceKey<NormalNoise.NoiseParameters>, NormalNoise> noiseIntances;
-    private final Map<ResourceLocation, PositionalRandomFactory> positionalRandoms;
+    private final Map<Identifier, PositionalRandomFactory> positionalRandoms;
 
     public static RandomState create(HolderGetter.Provider provider, ResourceKey<NoiseGeneratorSettings> resourceKey, long l) {
         return create(provider.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(resourceKey).value(), provider.lookupOrThrow(Registries.NOISE), l);
@@ -35,8 +35,8 @@ public final class RandomState {
     private RandomState(NoiseGeneratorSettings noiseGeneratorSettings, HolderGetter<NormalNoise.NoiseParameters> holderGetter, final long l) {
         this.random = noiseGeneratorSettings.getRandomSource().newInstance(l).forkPositional();
         this.noises = holderGetter;
-        this.aquiferRandom = this.random.fromHashOf(ResourceLocation.withDefaultNamespace("aquifer")).forkPositional();
-        this.oreRandom = this.random.fromHashOf(ResourceLocation.withDefaultNamespace("ore")).forkPositional();
+        this.aquiferRandom = this.random.fromHashOf(Identifier.withDefaultNamespace("aquifer")).forkPositional();
+        this.oreRandom = this.random.fromHashOf(Identifier.withDefaultNamespace("ore")).forkPositional();
         this.noiseIntances = new ConcurrentHashMap<>();
         this.positionalRandoms = new ConcurrentHashMap<>();
         this.surfaceSystem = new SurfaceSystem(this, noiseGeneratorSettings.defaultBlock(), noiseGeneratorSettings.seaLevel(), this.random);
@@ -67,7 +67,7 @@ public final class RandomState {
 
                     if (holder.is(Noises.SHIFT)) {
                         NormalNoise normalNoise3 = NormalNoise.create(
-                            RandomState.this.random.fromHashOf(Noises.SHIFT.location()), new NormalNoise.NoiseParameters(0, 0.0)
+                            RandomState.this.random.fromHashOf(Noises.SHIFT.identifier()), new NormalNoise.NoiseParameters(0, 0.0)
                         );
                         return new DensityFunction.NoiseHolder(holder, normalNoise3);
                     }
@@ -81,7 +81,7 @@ public final class RandomState {
                 if (densityFunction instanceof BlendedNoise blendedNoise) {
                     RandomSource randomSource = bl
                         ? this.newLegacyInstance(0L)
-                        : RandomState.this.random.fromHashOf(ResourceLocation.withDefaultNamespace("terrain"));
+                        : RandomState.this.random.fromHashOf(Identifier.withDefaultNamespace("terrain"));
                     return blendedNoise.withNewRandom(randomSource);
                 } else {
                     return densityFunction instanceof DensityFunctions.EndIslandDensityFunction
@@ -128,8 +128,8 @@ public final class RandomState {
         return this.noiseIntances.computeIfAbsent(resourceKey, resourceKey2 -> Noises.instantiate(this.noises, this.random, resourceKey));
     }
 
-    public PositionalRandomFactory getOrCreateRandomFactory(ResourceLocation resourceLocation) {
-        return this.positionalRandoms.computeIfAbsent(resourceLocation, resourceLocation2 -> this.random.fromHashOf(resourceLocation).forkPositional());
+    public PositionalRandomFactory getOrCreateRandomFactory(Identifier identifier) {
+        return this.positionalRandoms.computeIfAbsent(identifier, identifier2 -> this.random.fromHashOf(identifier).forkPositional());
     }
 
     public NoiseRouter router() {

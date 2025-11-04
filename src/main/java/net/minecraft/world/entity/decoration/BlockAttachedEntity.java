@@ -141,7 +141,7 @@ public abstract class BlockAttachedEntity extends Entity {
     public void setPos(double d, double e, double f) {
         this.pos = BlockPos.containing(d, e, f);
         this.recalculateBoundingBox();
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     public BlockPos getPos() {

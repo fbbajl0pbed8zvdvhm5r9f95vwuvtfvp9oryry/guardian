@@ -776,7 +776,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         double d = this.getJumpPower(f);
         Vec3 vec32 = this.getDeltaMovement();
         this.setDeltaMovement(vec32.x, d, vec32.z);
-        this.hasImpulse = true;
+        this.needsSync = true;
         if (vec3.z > 0.0) {
             float g = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
             float h = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));

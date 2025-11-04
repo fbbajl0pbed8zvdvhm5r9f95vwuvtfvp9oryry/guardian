@@ -24,8 +24,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -71,7 +71,7 @@ public class BlockStateParser {
     private final boolean allowNbt;
     private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
     private final Map<String, String> vagueProperties = Maps.newHashMap();
-    private ResourceLocation id = ResourceLocation.withDefaultNamespace("");
+    private Identifier id = Identifier.withDefaultNamespace("");
     private @Nullable StateDefinition<Block, BlockState> definition;
     private @Nullable BlockState state;
     private @Nullable CompoundTag nbt;
@@ -340,7 +340,7 @@ public class BlockStateParser {
     }
 
     private CompletableFuture<Suggestions> suggestItem(SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggestResource(this.blocks.listElementIds().map(ResourceKey::location), suggestionsBuilder);
+        return SharedSuggestionProvider.suggestResource(this.blocks.listElementIds().map(ResourceKey::identifier), suggestionsBuilder);
     }
 
     private CompletableFuture<Suggestions> suggestBlockIdOrTag(SuggestionsBuilder suggestionsBuilder) {
@@ -351,7 +351,7 @@ public class BlockStateParser {
 
     private void readBlock() throws CommandSyntaxException {
         int i = this.reader.getCursor();
-        this.id = ResourceLocation.read(this.reader);
+        this.id = Identifier.read(this.reader);
         Block block = this.blocks.get(ResourceKey.create(Registries.BLOCK, this.id)).orElseThrow(() -> {
             this.reader.setCursor(i);
             return ERROR_UNKNOWN_BLOCK.createWithContext(this.reader, this.id.toString());
@@ -368,10 +368,10 @@ public class BlockStateParser {
         int i = this.reader.getCursor();
         this.reader.expect('#');
         this.suggestions = this::suggestTag;
-        ResourceLocation resourceLocation = ResourceLocation.read(this.reader);
-        this.tag = this.blocks.get(TagKey.create(Registries.BLOCK, resourceLocation)).orElseThrow(() -> {
+        Identifier identifier = Identifier.read(this.reader);
+        this.tag = this.blocks.get(TagKey.create(Registries.BLOCK, identifier)).orElseThrow(() -> {
             this.reader.setCursor(i);
-            return ERROR_UNKNOWN_TAG.createWithContext(this.reader, resourceLocation.toString());
+            return ERROR_UNKNOWN_TAG.createWithContext(this.reader, identifier.toString());
         });
     }
 
@@ -498,7 +498,7 @@ public class BlockStateParser {
 
     public static String serialize(BlockState blockState) {
         StringBuilder stringBuilder = new StringBuilder(
-            blockState.getBlockHolder().unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("air")
+            blockState.getBlockHolder().unwrapKey().map(resourceKey -> resourceKey.identifier().toString()).orElse("air")
         );
         if (!blockState.getProperties().isEmpty()) {
             stringBuilder.append('[');

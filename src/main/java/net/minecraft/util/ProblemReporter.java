@@ -173,7 +173,7 @@ public interface ProblemReporter {
     record ElementReferencePathElement(ResourceKey<?> id) implements ProblemReporter.PathElement {
         @Override
         public String get() {
-            return "->{" + this.id.location() + "@" + this.id.registry() + "}";
+            return "->{" + this.id.identifier() + "@" + this.id.registry() + "}";
         }
     }
 
@@ -210,7 +210,7 @@ public interface ProblemReporter {
     record RootElementPathElement(ResourceKey<?> id) implements ProblemReporter.PathElement {
         @Override
         public String get() {
-            return "{" + this.id.location() + "@" + this.id.registry() + "}";
+            return "{" + this.id.identifier() + "@" + this.id.registry() + "}";
         }
     }
 

@@ -49,7 +49,6 @@ import java.util.stream.Stream;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
@@ -66,6 +65,7 @@ import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.util.TriState;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -936,8 +936,8 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
 
     public static CompoundTag getChunkDataFixContextTag(ResourceKey<Level> resourceKey, Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> optional) {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("dimension", resourceKey.location().toString());
-        optional.ifPresent(resourceKeyx -> compoundTag.putString("generator", resourceKeyx.location().toString()));
+        compoundTag.putString("dimension", resourceKey.identifier().toString());
+        optional.ifPresent(resourceKeyx -> compoundTag.putString("generator", resourceKeyx.identifier().toString()));
         return compoundTag;
     }
 
@@ -1212,7 +1212,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
                 trackedEntity.lastSectionPos = sectionPos2;
             }
 
-            if (bl || this.distanceManager.inEntityTickingRange(sectionPos2.chunk().toLong())) {
+            if (bl || trackedEntity.entity.needsSync || this.distanceManager.inEntityTickingRange(sectionPos2.chunk().toLong())) {
                 trackedEntity.serverEntity.sendChanges();
             }
         }

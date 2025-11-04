@@ -122,7 +122,7 @@ public class DisplayInfo {
         }
 
         registryFriendlyByteBuf.writeInt(i);
-        this.background.map(ClientAsset::id).ifPresent(registryFriendlyByteBuf::writeResourceLocation);
+        this.background.map(ClientAsset::id).ifPresent(registryFriendlyByteBuf::writeIdentifier);
         registryFriendlyByteBuf.writeFloat(this.x);
         registryFriendlyByteBuf.writeFloat(this.y);
     }
@@ -134,7 +134,7 @@ public class DisplayInfo {
         AdvancementType advancementType = registryFriendlyByteBuf.readEnum(AdvancementType.class);
         int i = registryFriendlyByteBuf.readInt();
         Optional<ClientAsset.ResourceTexture> optional = (i & 1) != 0
-            ? Optional.of(new ClientAsset.ResourceTexture(registryFriendlyByteBuf.readResourceLocation()))
+            ? Optional.of(new ClientAsset.ResourceTexture(registryFriendlyByteBuf.readIdentifier()))
             : Optional.empty();
         boolean bl = (i & 2) != 0;
         boolean bl2 = (i & 4) != 0;

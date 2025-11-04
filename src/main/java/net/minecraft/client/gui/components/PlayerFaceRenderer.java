@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 @Environment(EnvType.CLIENT)
@@ -28,19 +28,19 @@ public class PlayerFaceRenderer {
         draw(guiGraphics, playerSkin.body().texturePath(), i, j, k, true, false, l);
     }
 
-    public static void draw(GuiGraphics guiGraphics, ResourceLocation resourceLocation, int i, int j, int k, boolean bl, boolean bl2, int l) {
+    public static void draw(GuiGraphics guiGraphics, Identifier identifier, int i, int j, int k, boolean bl, boolean bl2, int l) {
         int m = 8 + (bl2 ? 8 : 0);
         int n = 8 * (bl2 ? -1 : 1);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 8.0F, m, k, k, 8, n, 64, 64, l);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, i, j, 8.0F, m, k, k, 8, n, 64, 64, l);
         if (bl) {
-            drawHat(guiGraphics, resourceLocation, i, j, k, bl2, l);
+            drawHat(guiGraphics, identifier, i, j, k, bl2, l);
         }
     }
 
-    private static void drawHat(GuiGraphics guiGraphics, ResourceLocation resourceLocation, int i, int j, int k, boolean bl, int l) {
+    private static void drawHat(GuiGraphics guiGraphics, Identifier identifier, int i, int j, int k, boolean bl, int l) {
         int m = 8 + (bl ? 8 : 0);
         int n = 8 * (bl ? -1 : 1);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 40.0F, m, k, k, 8, n, 64, 64, l);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, i, j, 40.0F, m, k, k, 8, n, 64, 64, l);
     }
 }
 

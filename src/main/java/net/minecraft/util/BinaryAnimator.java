@@ -2,17 +2,17 @@ package net.minecraft.util;
 
 public class BinaryAnimator {
     private final int animationLength;
-    private final BinaryAnimator.EasingFunction easingFunction;
+    private final EasingType easing;
     private int ticks;
     private int ticksOld;
 
-    public BinaryAnimator(int i, BinaryAnimator.EasingFunction easingFunction) {
+    public BinaryAnimator(int i, EasingType easingType) {
         this.animationLength = i;
-        this.easingFunction = easingFunction;
+        this.easing = easingType;
     }
 
     public BinaryAnimator(int i) {
-        this(i, f -> f);
+        this(i, EasingType.LINEAR);
     }
 
     public void tick(boolean bl) {
@@ -28,11 +28,7 @@ public class BinaryAnimator {
 
     public float getFactor(float f) {
         float g = Mth.lerp(f, this.ticksOld, this.ticks) / this.animationLength;
-        return this.easingFunction.apply(g);
-    }
-
-    public interface EasingFunction {
-        float apply(float f);
+        return this.easing.apply(g);
     }
 }
 

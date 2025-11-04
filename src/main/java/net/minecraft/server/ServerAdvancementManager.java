@@ -12,7 +12,7 @@ import net.minecraft.advancements.AdvancementTree;
 import net.minecraft.advancements.TreeNodePosition;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.ProblemReporter;
@@ -22,7 +22,7 @@ import org.slf4j.Logger;
 
 public class ServerAdvancementManager extends SimpleJsonResourceReloadListener<Advancement> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private Map<ResourceLocation, AdvancementHolder> advancements = Map.of();
+    private Map<Identifier, AdvancementHolder> advancements = Map.of();
     private AdvancementTree tree = new AdvancementTree();
     private final HolderLookup.Provider registries;
 
@@ -31,11 +31,11 @@ public class ServerAdvancementManager extends SimpleJsonResourceReloadListener<A
         this.registries = provider;
     }
 
-    protected void apply(Map<ResourceLocation, Advancement> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        Builder<ResourceLocation, AdvancementHolder> builder = ImmutableMap.builder();
-        map.forEach((resourceLocation, advancement) -> {
-            this.validate(resourceLocation, advancement);
-            builder.put(resourceLocation, new AdvancementHolder(resourceLocation, advancement));
+    protected void apply(Map<Identifier, Advancement> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        Builder<Identifier, AdvancementHolder> builder = ImmutableMap.builder();
+        map.forEach((identifier, advancement) -> {
+            this.validate(identifier, advancement);
+            builder.put(identifier, new AdvancementHolder(identifier, advancement));
         });
         this.advancements = builder.buildOrThrow();
         AdvancementTree advancementTree = new AdvancementTree();
@@ -50,16 +50,16 @@ public class ServerAdvancementManager extends SimpleJsonResourceReloadListener<A
         this.tree = advancementTree;
     }
 
-    private void validate(ResourceLocation resourceLocation, Advancement advancement) {
+    private void validate(Identifier identifier, Advancement advancement) {
         ProblemReporter.Collector collector = new ProblemReporter.Collector();
         advancement.validate(collector, this.registries);
         if (!collector.isEmpty()) {
-            LOGGER.warn("Found validation problems in advancement {}: \n{}", resourceLocation, collector.getReport());
+            LOGGER.warn("Found validation problems in advancement {}: \n{}", identifier, collector.getReport());
         }
     }
 
-    public @Nullable AdvancementHolder get(ResourceLocation resourceLocation) {
-        return this.advancements.get(resourceLocation);
+    public @Nullable AdvancementHolder get(Identifier identifier) {
+        return this.advancements.get(identifier);
     }
 
     public AdvancementTree tree() {

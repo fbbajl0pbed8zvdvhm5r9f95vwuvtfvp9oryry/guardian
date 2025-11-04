@@ -56,7 +56,7 @@ public abstract class ChunkRegionIoEvent extends Event {
         this.chunkPosX = chunkPos.x;
         this.chunkPosZ = chunkPos.z;
         this.levelId = regionStorageInfo.level();
-        this.dimension = regionStorageInfo.dimension().location().toString();
+        this.dimension = regionStorageInfo.dimension().identifier().toString();
         this.type = regionStorageInfo.type();
         this.compression = "standard:" + regionFileVersion.getId();
         this.bytes = i;

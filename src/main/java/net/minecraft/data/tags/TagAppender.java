@@ -34,12 +34,12 @@ public interface TagAppender<E, T> {
     static <T> TagAppender<ResourceKey<T>, T> forBuilder(final TagBuilder tagBuilder) {
         return new TagAppender<ResourceKey<T>, T>() {
             public TagAppender<ResourceKey<T>, T> add(ResourceKey<T> resourceKey) {
-                tagBuilder.addElement(resourceKey.location());
+                tagBuilder.addElement(resourceKey.identifier());
                 return this;
             }
 
             public TagAppender<ResourceKey<T>, T> addOptional(ResourceKey<T> resourceKey) {
-                tagBuilder.addOptionalElement(resourceKey.location());
+                tagBuilder.addOptionalElement(resourceKey.identifier());
                 return this;
             }
 

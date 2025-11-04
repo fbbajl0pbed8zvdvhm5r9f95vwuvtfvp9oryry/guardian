@@ -12,8 +12,8 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.Pools;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SequencedPriorityIterator;
@@ -50,7 +50,7 @@ public class JigsawPlacement {
     public static Optional<Structure.GenerationStub> addPieces(
         Structure.GenerationContext generationContext,
         Holder<StructureTemplatePool> holder,
-        Optional<ResourceLocation> optional,
+        Optional<Identifier> optional,
         int i,
         BlockPos blockPos,
         boolean bl,
@@ -77,15 +77,13 @@ public class JigsawPlacement {
 
         BlockPos blockPos2;
         if (optional.isPresent()) {
-            ResourceLocation resourceLocation = optional.get();
-            Optional<BlockPos> optional3 = getRandomNamedJigsaw(
-                structurePoolElement, resourceLocation, blockPos, rotation, structureTemplateManager, worldgenRandom
-            );
+            Identifier identifier = optional.get();
+            Optional<BlockPos> optional3 = getRandomNamedJigsaw(structurePoolElement, identifier, blockPos, rotation, structureTemplateManager, worldgenRandom);
             if (optional3.isEmpty()) {
                 LOGGER.error(
                     "No starting jigsaw {} found in start pool {}",
-                    resourceLocation,
-                    holder.unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("<unregistered>")
+                    identifier,
+                    holder.unwrapKey().map(resourceKey -> resourceKey.identifier().toString()).orElse("<unregistered>")
                 );
                 return Optional.empty();
             }
@@ -177,7 +175,7 @@ public class JigsawPlacement {
 
     private static Optional<BlockPos> getRandomNamedJigsaw(
         StructurePoolElement structurePoolElement,
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         BlockPos blockPos,
         Rotation rotation,
         StructureTemplateManager structureTemplateManager,
@@ -186,7 +184,7 @@ public class JigsawPlacement {
         for (StructureTemplate.JigsawBlockInfo jigsawBlockInfo : structurePoolElement.getShuffledJigsawBlocks(
             structureTemplateManager, blockPos, rotation, worldgenRandom
         )) {
-            if (resourceLocation.equals(jigsawBlockInfo.name())) {
+            if (identifier.equals(jigsawBlockInfo.name())) {
                 return Optional.of(jigsawBlockInfo.info().pos());
             }
         }
@@ -223,7 +221,7 @@ public class JigsawPlacement {
     }
 
     public static boolean generateJigsaw(
-        ServerLevel serverLevel, Holder<StructureTemplatePool> holder, ResourceLocation resourceLocation, int i, BlockPos blockPos, boolean bl
+        ServerLevel serverLevel, Holder<StructureTemplatePool> holder, Identifier identifier, int i, BlockPos blockPos, boolean bl
     ) {
         ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
         StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
@@ -243,7 +241,7 @@ public class JigsawPlacement {
         Optional<Structure.GenerationStub> optional = addPieces(
             generationContext,
             holder,
-            Optional.of(resourceLocation),
+            Optional.of(identifier),
             i,
             blockPos,
             false,
@@ -328,18 +326,18 @@ public class JigsawPlacement {
                 ResourceKey<StructureTemplatePool> resourceKey = poolAliasLookup.lookup(jigsawBlockInfo.pool());
                 Optional<? extends Holder<StructureTemplatePool>> optional = this.pools.get(resourceKey);
                 if (optional.isEmpty()) {
-                    JigsawPlacement.LOGGER.warn("Empty or non-existent pool: {}", resourceKey.location());
+                    JigsawPlacement.LOGGER.warn("Empty or non-existent pool: {}", resourceKey.identifier());
                 } else {
                     Holder<StructureTemplatePool> holder = (Holder<StructureTemplatePool>)optional.get();
                     if (holder.value().size() == 0 && !holder.is(Pools.EMPTY)) {
-                        JigsawPlacement.LOGGER.warn("Empty or non-existent pool: {}", resourceKey.location());
+                        JigsawPlacement.LOGGER.warn("Empty or non-existent pool: {}", resourceKey.identifier());
                     } else {
                         Holder<StructureTemplatePool> holder2 = holder.value().getFallback();
                         if (holder2.value().size() == 0 && !holder2.is(Pools.EMPTY)) {
                             JigsawPlacement.LOGGER
                                 .warn(
                                     "Empty or non-existent fallback pool: {}",
-                                    holder2.unwrapKey().map(resourceKeyx -> resourceKeyx.location().toString()).orElse("<unregistered>")
+                                    holder2.unwrapKey().map(resourceKeyx -> resourceKeyx.identifier().toString()).orElse("<unregistered>")
                                 );
                         } else {
                             boolean bl3 = boundingBox.isInside(blockPos3);

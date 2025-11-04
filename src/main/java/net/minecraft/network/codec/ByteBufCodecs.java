@@ -41,9 +41,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.Utf8String;
 import net.minecraft.network.VarInt;
 import net.minecraft.network.VarLong;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LenientJsonParser;
@@ -630,7 +630,7 @@ public interface ByteBufCodecs {
                 int i = VarInt.read(registryFriendlyByteBuf) - 1;
                 if (i == -1) {
                     Registry<T> registry = registryFriendlyByteBuf.registryAccess().lookupOrThrow(resourceKey);
-                    return registry.get(TagKey.create(resourceKey, ResourceLocation.STREAM_CODEC.decode(registryFriendlyByteBuf))).orElseThrow();
+                    return registry.get(TagKey.create(resourceKey, Identifier.STREAM_CODEC.decode(registryFriendlyByteBuf))).orElseThrow();
                 }
 
                 List<Holder<T>> list = new ArrayList<>(Math.min(i, 65536));
@@ -646,7 +646,7 @@ public interface ByteBufCodecs {
                 Optional<TagKey<T>> optional = holderSet.unwrapKey();
                 if (optional.isPresent()) {
                     VarInt.write(registryFriendlyByteBuf, 0);
-                    ResourceLocation.STREAM_CODEC.encode(registryFriendlyByteBuf, optional.get().location());
+                    Identifier.STREAM_CODEC.encode(registryFriendlyByteBuf, optional.get().location());
                 } else {
                     VarInt.write(registryFriendlyByteBuf, holderSet.size() + 1);
 

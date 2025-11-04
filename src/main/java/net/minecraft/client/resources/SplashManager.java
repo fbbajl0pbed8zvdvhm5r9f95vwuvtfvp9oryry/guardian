@@ -12,7 +12,7 @@ import net.minecraft.client.User;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.RandomSource;
@@ -26,7 +26,7 @@ public class SplashManager extends SimplePreparableReloadListener<List<Component
     public static final Component CHRISTMAS = literalSplash("Merry X-mas!");
     public static final Component NEW_YEAR = literalSplash("Happy new year!");
     public static final Component HALLOWEEN = literalSplash("OOoooOOOoooo! Spooky!");
-    private static final ResourceLocation SPLASHES_LOCATION = ResourceLocation.withDefaultNamespace("texts/splashes.txt");
+    private static final Identifier SPLASHES_LOCATION = Identifier.withDefaultNamespace("texts/splashes.txt");
     private static final RandomSource RANDOM = RandomSource.create();
     private List<Component> splashes = List.of();
     private final User user;

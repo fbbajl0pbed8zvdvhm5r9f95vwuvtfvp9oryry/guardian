@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -58,7 +58,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         BlockPos blockPos,
         RuinedPortalPiece.VerticalPlacement verticalPlacement,
         RuinedPortalPiece.Properties properties,
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         StructureTemplate structureTemplate,
         Rotation rotation,
         Mirror mirror,
@@ -68,8 +68,8 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             StructurePieceType.RUINED_PORTAL,
             0,
             structureTemplateManager,
-            resourceLocation,
-            resourceLocation.toString(),
+            identifier,
+            identifier.toString(),
             makeSettings(mirror, rotation, verticalPlacement, blockPos2, properties),
             blockPos
         );
@@ -82,7 +82,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             StructurePieceType.RUINED_PORTAL,
             compoundTag,
             structureTemplateManager,
-            resourceLocation -> makeSettings(structureTemplateManager, compoundTag, resourceLocation)
+            identifier -> makeSettings(structureTemplateManager, compoundTag, identifier)
         );
         this.verticalPlacement = compoundTag.read("VerticalPlacement", RuinedPortalPiece.VerticalPlacement.CODEC).orElseThrow();
         this.properties = compoundTag.read("Properties", RuinedPortalPiece.Properties.CODEC).orElseThrow();
@@ -97,10 +97,8 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         compoundTag.store("Properties", RuinedPortalPiece.Properties.CODEC, this.properties);
     }
 
-    private static StructurePlaceSettings makeSettings(
-        StructureTemplateManager structureTemplateManager, CompoundTag compoundTag, ResourceLocation resourceLocation
-    ) {
-        StructureTemplate structureTemplate = structureTemplateManager.getOrCreate(resourceLocation);
+    private static StructurePlaceSettings makeSettings(StructureTemplateManager structureTemplateManager, CompoundTag compoundTag, Identifier identifier) {
+        StructureTemplate structureTemplate = structureTemplateManager.getOrCreate(identifier);
         BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
         return makeSettings(
             compoundTag.read("Mirror", Mirror.LEGACY_CODEC).orElseThrow(),

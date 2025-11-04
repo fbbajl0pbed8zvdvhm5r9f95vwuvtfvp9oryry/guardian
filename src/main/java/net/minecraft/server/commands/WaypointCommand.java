@@ -13,7 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ColorArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.HexColorArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.WaypointArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
@@ -88,13 +88,13 @@ public class WaypointCommand {
                                         .then(
                                             Commands.literal("set")
                                                 .then(
-                                                    Commands.argument("style", ResourceLocationArgument.id())
+                                                    Commands.argument("style", IdentifierArgument.id())
                                                         .executes(
                                                             commandContext -> setWaypointStyle(
                                                                 commandContext.getSource(),
                                                                 WaypointArgument.getWaypoint(commandContext, "waypoint"),
                                                                 ResourceKey.create(
-                                                                    WaypointStyleAssets.ROOT_ID, ResourceLocationArgument.getId(commandContext, "style")
+                                                                    WaypointStyleAssets.ROOT_ID, IdentifierArgument.getId(commandContext, "style")
                                                                 )
                                                             )
                                                         )
@@ -142,7 +142,7 @@ public class WaypointCommand {
     private static int listWaypoints(CommandSourceStack commandSourceStack) {
         ServerLevel serverLevel = commandSourceStack.getLevel();
         Set<WaypointTransmitter> set = serverLevel.getWaypointManager().transmitters();
-        String string = serverLevel.dimension().location().toString();
+        String string = serverLevel.dimension().identifier().toString();
         if (set.isEmpty()) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.waypoint.list.empty", string), false);
             return 0;

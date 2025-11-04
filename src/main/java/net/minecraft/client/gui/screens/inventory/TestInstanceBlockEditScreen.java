@@ -18,8 +18,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ServerboundTestInstanceBlockActionPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
@@ -59,7 +59,7 @@ public class TestInstanceBlockEditScreen extends Screen {
         this.idEdit.setMaxLength(128);
         Optional<ResourceKey<GameTestInstance>> optional = this.blockEntity.test();
         if (optional.isPresent()) {
-            this.idEdit.setValue(optional.get().location().toString());
+            this.idEdit.setValue(optional.get().identifier().toString());
         }
 
         this.idEdit.setResponder(string -> this.updateTestInfo(false));
@@ -117,7 +117,7 @@ public class TestInstanceBlockEditScreen extends Screen {
     }
 
     private void updateSaveState() {
-        boolean bl = this.rotationButton.getValue() == Rotation.NONE && ResourceLocation.tryParse(this.idEdit.getValue()) != null;
+        boolean bl = this.rotationButton.getValue() == Rotation.NONE && Identifier.tryParse(this.idEdit.getValue()) != null;
         this.saveButton.active = bl;
         if (this.exportButton != null) {
             this.exportButton.active = bl;
@@ -179,8 +179,8 @@ public class TestInstanceBlockEditScreen extends Screen {
     }
 
     private boolean sendToServer(ServerboundTestInstanceBlockActionPacket.Action action) {
-        Optional<ResourceLocation> optional = Optional.ofNullable(ResourceLocation.tryParse(this.idEdit.getValue()));
-        Optional<ResourceKey<GameTestInstance>> optional2 = optional.map(resourceLocation -> ResourceKey.create(Registries.TEST_INSTANCE, resourceLocation));
+        Optional<Identifier> optional = Optional.ofNullable(Identifier.tryParse(this.idEdit.getValue()));
+        Optional<ResourceKey<GameTestInstance>> optional2 = optional.map(identifier -> ResourceKey.create(Registries.TEST_INSTANCE, identifier));
         Vec3i vec3i = new Vec3i(parseSize(this.sizeXEdit.getValue()), parseSize(this.sizeYEdit.getValue()), parseSize(this.sizeZEdit.getValue()));
         boolean bl = !this.includeEntitiesButton.getValue();
         this.minecraft

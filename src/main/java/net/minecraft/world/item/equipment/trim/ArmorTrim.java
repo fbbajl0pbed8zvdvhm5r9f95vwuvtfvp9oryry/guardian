@@ -4,15 +4,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
@@ -29,7 +29,7 @@ public record ArmorTrim(Holder<TrimMaterial> material, Holder<TrimPattern> patte
         TrimMaterial.STREAM_CODEC, ArmorTrim::material, TrimPattern.STREAM_CODEC, ArmorTrim::pattern, ArmorTrim::new
     );
     private static final Component UPGRADE_TITLE = Component.translatable(
-            Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.upgrade"))
+            Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.upgrade"))
         )
         .withStyle(ChatFormatting.GRAY);
 
@@ -40,7 +40,7 @@ public record ArmorTrim(Holder<TrimMaterial> material, Holder<TrimPattern> patte
         consumer.accept(CommonComponents.space().append(this.material.value().description()));
     }
 
-    public ResourceLocation layerAssetId(String string, ResourceKey<EquipmentAsset> resourceKey) {
+    public Identifier layerAssetId(String string, ResourceKey<EquipmentAsset> resourceKey) {
         MaterialAssetGroup.AssetInfo assetInfo = this.material().value().assets().assetId(resourceKey);
         return this.pattern().value().assetId().withPath(string2 -> string + "/" + string2 + "_" + assetInfo.suffix());
     }

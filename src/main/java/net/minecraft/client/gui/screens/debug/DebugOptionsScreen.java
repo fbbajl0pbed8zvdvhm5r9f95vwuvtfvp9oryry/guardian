@@ -37,7 +37,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -171,7 +171,7 @@ public class DebugOptionsScreen extends Screen {
     @Environment(EnvType.CLIENT)
     class OptionEntry extends DebugOptionsScreen.AbstractOptionEntry {
         private static final int BUTTON_WIDTH = 60;
-        private final ResourceLocation location;
+        private final Identifier location;
         protected final List<AbstractWidget> children = Lists.newArrayList();
         private final CycleButton<Boolean> always;
         private final CycleButton<Boolean> overlay;
@@ -179,11 +179,11 @@ public class DebugOptionsScreen extends Screen {
         private final String name;
         private final boolean isAllowed;
 
-        public OptionEntry(final ResourceLocation resourceLocation) {
-            this.location = resourceLocation;
-            DebugScreenEntry debugScreenEntry = DebugScreenEntries.getEntry(resourceLocation);
+        public OptionEntry(final Identifier identifier) {
+            this.location = identifier;
+            DebugScreenEntry debugScreenEntry = DebugScreenEntries.getEntry(identifier);
             this.isAllowed = debugScreenEntry != null && debugScreenEntry.isAllowed(DebugOptionsScreen.this.minecraft.showOnlyReducedInfo());
-            String string = resourceLocation.getPath();
+            String string = identifier.getPath();
             if (this.isAllowed) {
                 this.name = string;
             } else {
@@ -195,19 +195,19 @@ public class DebugOptionsScreen extends Screen {
                 )
                 .displayOnlyValue()
                 .withCustomNarration(this::narrateButton)
-                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(resourceLocation, DebugScreenEntryStatus.ALWAYS_ON));
+                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(identifier, DebugScreenEntryStatus.ALWAYS_ON));
             this.overlay = CycleButton.booleanBuilder(
                     DebugOptionsScreen.IN_OVERLAY_TEXT.copy().withColor(-171), DebugOptionsScreen.IN_OVERLAY_TEXT.copy().withColor(-4539718), false
                 )
                 .displayOnlyValue()
                 .withCustomNarration(this::narrateButton)
-                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(resourceLocation, DebugScreenEntryStatus.IN_OVERLAY));
+                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(identifier, DebugScreenEntryStatus.IN_OVERLAY));
             this.never = CycleButton.booleanBuilder(
                     DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-1), DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-4539718), false
                 )
                 .displayOnlyValue()
                 .withCustomNarration(this::narrateButton)
-                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(resourceLocation, DebugScreenEntryStatus.NEVER));
+                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(identifier, DebugScreenEntryStatus.NEVER));
             this.children.add(this.never);
             this.children.add(this.overlay);
             this.children.add(this.always);
@@ -220,8 +220,8 @@ public class DebugOptionsScreen extends Screen {
             return CommonComponents.optionNameValue(mutableComponent, cycleButton.getMessage());
         }
 
-        private void setValue(ResourceLocation resourceLocation, DebugScreenEntryStatus debugScreenEntryStatus) {
-            DebugOptionsScreen.this.minecraft.debugEntries.setStatus(resourceLocation, debugScreenEntryStatus);
+        private void setValue(Identifier identifier, DebugScreenEntryStatus debugScreenEntryStatus) {
+            DebugOptionsScreen.this.minecraft.debugEntries.setStatus(identifier, debugScreenEntryStatus);
 
             for (Button button : DebugOptionsScreen.this.profileButtons) {
                 button.active = true;
@@ -275,7 +275,7 @@ public class DebugOptionsScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public class OptionList extends ContainerObjectSelectionList<DebugOptionsScreen.AbstractOptionEntry> {
-        private static final Comparator<Map.Entry<ResourceLocation, DebugScreenEntry>> COMPARATOR = (entry, entry2) -> {
+        private static final Comparator<Map.Entry<Identifier, DebugScreenEntry>> COMPARATOR = (entry, entry2) -> {
             int i = FloatComparators.NATURAL_COMPARATOR.compare(entry.getValue().category().sortKey(), entry2.getValue().category().sortKey());
             return i != 0 ? i : entry.getKey().compareTo(entry2.getKey());
         };
@@ -308,11 +308,11 @@ public class DebugOptionsScreen extends Screen {
 
         public void updateSearch(String string) {
             this.clearEntries();
-            List<Map.Entry<ResourceLocation, DebugScreenEntry>> list = new ArrayList<>(DebugScreenEntries.allEntries().entrySet());
+            List<Map.Entry<Identifier, DebugScreenEntry>> list = new ArrayList<>(DebugScreenEntries.allEntries().entrySet());
             list.sort(COMPARATOR);
             DebugEntryCategory debugEntryCategory = null;
 
-            for (Map.Entry<ResourceLocation, DebugScreenEntry> entry : list) {
+            for (Map.Entry<Identifier, DebugScreenEntry> entry : list) {
                 if (entry.getKey().getPath().contains(string)) {
                     DebugEntryCategory debugEntryCategory2 = entry.getValue().category();
                     if (!debugEntryCategory2.equals(debugEntryCategory)) {

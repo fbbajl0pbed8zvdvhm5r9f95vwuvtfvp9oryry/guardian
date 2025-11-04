@@ -24,8 +24,8 @@ public abstract class AbstractBoatModel extends EntityModel<BoatRenderState> {
     }
 
     private static void animatePaddle(float f, int i, ModelPart modelPart) {
-        modelPart.xRot = Mth.clampedLerp((float) (-Math.PI / 3), (float) (-Math.PI / 12), (Mth.sin(-f) + 1.0F) / 2.0F);
-        modelPart.yRot = Mth.clampedLerp((float) (-Math.PI / 4), (float) (Math.PI / 4), (Mth.sin(-f + 1.0F) + 1.0F) / 2.0F);
+        modelPart.xRot = Mth.clampedLerp((Mth.sin(-f) + 1.0F) / 2.0F, (float) (-Math.PI / 3), (float) (-Math.PI / 12));
+        modelPart.yRot = Mth.clampedLerp((Mth.sin(-f + 1.0F) + 1.0F) / 2.0F, (float) (-Math.PI / 4), (float) (Math.PI / 4));
         if (i == 1) {
             modelPart.yRot = (float) Math.PI - modelPart.yRot;
         }

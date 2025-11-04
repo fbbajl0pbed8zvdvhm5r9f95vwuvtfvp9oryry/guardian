@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class AttributeSupplier {
@@ -31,10 +31,10 @@ public class AttributeSupplier {
         return this.getAttributeInstance(holder).getBaseValue();
     }
 
-    public double getModifierValue(Holder<Attribute> holder, ResourceLocation resourceLocation) {
-        AttributeModifier attributeModifier = this.getAttributeInstance(holder).getModifier(resourceLocation);
+    public double getModifierValue(Holder<Attribute> holder, Identifier identifier) {
+        AttributeModifier attributeModifier = this.getAttributeInstance(holder).getModifier(identifier);
         if (attributeModifier == null) {
-            throw new IllegalArgumentException("Can't find modifier " + resourceLocation + " on attribute " + holder.getRegisteredName());
+            throw new IllegalArgumentException("Can't find modifier " + identifier + " on attribute " + holder.getRegisteredName());
         } else {
             return attributeModifier.amount();
         }
@@ -59,9 +59,9 @@ public class AttributeSupplier {
         return this.instances.containsKey(holder);
     }
 
-    public boolean hasModifier(Holder<Attribute> holder, ResourceLocation resourceLocation) {
+    public boolean hasModifier(Holder<Attribute> holder, Identifier identifier) {
         AttributeInstance attributeInstance = this.instances.get(holder);
-        return attributeInstance != null && attributeInstance.getModifier(resourceLocation) != null;
+        return attributeInstance != null && attributeInstance.getModifier(identifier) != null;
     }
 
     public static class Builder {

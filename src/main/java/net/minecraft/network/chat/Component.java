@@ -20,7 +20,7 @@ import net.minecraft.network.chat.contents.SelectorContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.chat.contents.data.DataSource;
 import net.minecraft.network.chat.contents.objects.ObjectInfo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
@@ -203,8 +203,8 @@ public interface Component extends Message, FormattedText {
         return literal(uUID.toString());
     }
 
-    static Component translationArg(ResourceLocation resourceLocation) {
-        return literal(resourceLocation.toString());
+    static Component translationArg(Identifier identifier) {
+        return literal(identifier.toString());
     }
 
     static Component translationArg(ChunkPos chunkPos) {

@@ -8,11 +8,11 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
 import net.minecraft.client.renderer.entity.state.CamelRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class CamelHuskRenderer extends CamelRenderer {
-    private static final ResourceLocation CAMEL_HUSK_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/camel/camel_husk.png");
+    private static final Identifier CAMEL_HUSK_LOCATION = Identifier.withDefaultNamespace("textures/entity/camel/camel_husk.png");
 
     public CamelHuskRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -31,7 +31,7 @@ public class CamelHuskRenderer extends CamelRenderer {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(CamelRenderState camelRenderState) {
+    public Identifier getTextureLocation(CamelRenderState camelRenderState) {
         return CAMEL_HUSK_LOCATION;
     }
 }

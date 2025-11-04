@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.CopperGolemRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
 import net.minecraft.world.item.BlockItem;
@@ -41,11 +41,11 @@ public class CopperGolemRenderer extends MobRenderer<CopperGolem, CopperGolemRen
         this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
     }
 
-    public ResourceLocation getTextureLocation(CopperGolemRenderState copperGolemRenderState) {
+    public Identifier getTextureLocation(CopperGolemRenderState copperGolemRenderState) {
         return CopperGolemOxidationLevels.getOxidationLevel(copperGolemRenderState.weathering).texture();
     }
 
-    private static Function<CopperGolemRenderState, ResourceLocation> getEyeTextureLocationProvider() {
+    private static Function<CopperGolemRenderState, Identifier> getEyeTextureLocationProvider() {
         return copperGolemRenderState -> CopperGolemOxidationLevels.getOxidationLevel(copperGolemRenderState.weathering).eyeTexture();
     }
 

@@ -40,7 +40,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -77,9 +76,10 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.CommonLinks;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.GameType;
 import org.apache.commons.lang3.StringUtils;
@@ -88,17 +88,17 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsMainScreen extends RealmsScreen {
-    static final ResourceLocation INFO_SPRITE = ResourceLocation.withDefaultNamespace("icon/info");
-    static final ResourceLocation NEW_REALM_SPRITE = ResourceLocation.withDefaultNamespace("icon/new_realm");
-    static final ResourceLocation EXPIRED_SPRITE = ResourceLocation.withDefaultNamespace("realm_status/expired");
-    static final ResourceLocation EXPIRES_SOON_SPRITE = ResourceLocation.withDefaultNamespace("realm_status/expires_soon");
-    static final ResourceLocation OPEN_SPRITE = ResourceLocation.withDefaultNamespace("realm_status/open");
-    static final ResourceLocation CLOSED_SPRITE = ResourceLocation.withDefaultNamespace("realm_status/closed");
-    private static final ResourceLocation INVITE_SPRITE = ResourceLocation.withDefaultNamespace("icon/invite");
-    private static final ResourceLocation NEWS_SPRITE = ResourceLocation.withDefaultNamespace("icon/news");
-    public static final ResourceLocation HARDCORE_MODE_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/hardcore_full");
+    static final Identifier INFO_SPRITE = Identifier.withDefaultNamespace("icon/info");
+    static final Identifier NEW_REALM_SPRITE = Identifier.withDefaultNamespace("icon/new_realm");
+    static final Identifier EXPIRED_SPRITE = Identifier.withDefaultNamespace("realm_status/expired");
+    static final Identifier EXPIRES_SOON_SPRITE = Identifier.withDefaultNamespace("realm_status/expires_soon");
+    static final Identifier OPEN_SPRITE = Identifier.withDefaultNamespace("realm_status/open");
+    static final Identifier CLOSED_SPRITE = Identifier.withDefaultNamespace("realm_status/closed");
+    private static final Identifier INVITE_SPRITE = Identifier.withDefaultNamespace("icon/invite");
+    private static final Identifier NEWS_SPRITE = Identifier.withDefaultNamespace("icon/news");
+    public static final Identifier HARDCORE_MODE_SPRITE = Identifier.withDefaultNamespace("hud/heart/hardcore_full");
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation NO_REALMS_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/no_realms.png");
+    private static final Identifier NO_REALMS_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/no_realms.png");
     private static final Component TITLE = Component.translatable("menu.online");
     private static final Component LOADING_TEXT = Component.translatable("mco.selectServer.loading");
     static final Component SERVER_UNITIALIZED_TEXT = Component.translatable("mco.selectServer.uninitialized");
@@ -778,7 +778,7 @@ public class RealmsMainScreen extends RealmsScreen {
     @Environment(EnvType.CLIENT)
     static class CrossButton extends ImageButton {
         private static final WidgetSprites SPRITES = new WidgetSprites(
-            ResourceLocation.withDefaultNamespace("widget/cross_button"), ResourceLocation.withDefaultNamespace("widget/cross_button_highlighted")
+            Identifier.withDefaultNamespace("widget/cross_button"), Identifier.withDefaultNamespace("widget/cross_button_highlighted")
         );
 
         protected CrossButton(Button.OnPress onPress, Component component) {
@@ -824,8 +824,8 @@ public class RealmsMainScreen extends RealmsScreen {
             }
         }
 
-        private void drawRealmStatus(GuiGraphics guiGraphics, int i, int j, int k, int l, ResourceLocation resourceLocation, Supplier<Component> supplier) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 10, 28);
+        private void drawRealmStatus(GuiGraphics guiGraphics, int i, int j, int k, int l, Identifier identifier, Supplier<Component> supplier) {
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, i, j, 10, 28);
             if (RealmsMainScreen.this.realmSelectionList.isMouseOver(k, l) && k >= i && k <= i + 10 && l >= j && l <= j + 28) {
                 guiGraphics.setTooltipForNextFrame(supplier.get(), k, l);
             }
@@ -937,21 +937,21 @@ public class RealmsMainScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     static class NotificationButton extends SpriteIconButton.CenteredIcon {
-        private static final ResourceLocation[] NOTIFICATION_ICONS = new ResourceLocation[]{
-            ResourceLocation.withDefaultNamespace("notification/1"),
-            ResourceLocation.withDefaultNamespace("notification/2"),
-            ResourceLocation.withDefaultNamespace("notification/3"),
-            ResourceLocation.withDefaultNamespace("notification/4"),
-            ResourceLocation.withDefaultNamespace("notification/5"),
-            ResourceLocation.withDefaultNamespace("notification/more")
+        private static final Identifier[] NOTIFICATION_ICONS = new Identifier[]{
+            Identifier.withDefaultNamespace("notification/1"),
+            Identifier.withDefaultNamespace("notification/2"),
+            Identifier.withDefaultNamespace("notification/3"),
+            Identifier.withDefaultNamespace("notification/4"),
+            Identifier.withDefaultNamespace("notification/5"),
+            Identifier.withDefaultNamespace("notification/more")
         };
         private static final int UNKNOWN_COUNT = Integer.MAX_VALUE;
         private static final int SIZE = 20;
         private static final int SPRITE_SIZE = 14;
         private int notificationCount;
 
-        public NotificationButton(Component component, ResourceLocation resourceLocation, Button.OnPress onPress, @Nullable Component component2) {
-            super(20, 20, component, 14, 14, new WidgetSprites(resourceLocation), onPress, component2, null);
+        public NotificationButton(Component component, Identifier identifier, Button.OnPress onPress, @Nullable Component component2) {
+            super(20, 20, component, 14, 14, new WidgetSprites(identifier), onPress, component2, null);
         }
 
         int notificationCount() {

@@ -57,7 +57,7 @@ public class FeatureCountTracker {
         data.asMap()
             .forEach(
                 (serverLevel, levelData) -> {
-                    String string = serverLevel.dimension().location().toString();
+                    String string = serverLevel.dimension().identifier().toString();
                     boolean bl = serverLevel.getServer().isRunning();
                     Registry<PlacedFeature> registry = serverLevel.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
                     String string2 = (bl ? "running" : "dead") + " " + string;
@@ -70,7 +70,7 @@ public class FeatureCountTracker {
                                 string2,
                                 String.format(Locale.ROOT, "%10d", j),
                                 String.format(Locale.ROOT, "%10f", (double)j / i),
-                                featureData.topFeature().flatMap(registry::getResourceKey).map(ResourceKey::location),
+                                featureData.topFeature().flatMap(registry::getResourceKey).map(ResourceKey::identifier),
                                 featureData.feature().feature(),
                                 featureData.feature()
                             )

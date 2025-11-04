@@ -89,7 +89,7 @@ public class SummonCommand {
         }
 
         CompoundTag compoundTag2 = compoundTag.copy();
-        compoundTag2.putString("id", reference.key().location().toString());
+        compoundTag2.putString("id", reference.key().identifier().toString());
         ServerLevel serverLevel = commandSourceStack.getLevel();
         Entity entity = EntityType.loadEntityRecursive(compoundTag2, serverLevel, EntitySpawnReason.COMMAND, entityx -> {
             entityx.snapTo(vec3.x, vec3.y, vec3.z, entityx.getYRot(), entityx.getXRot());

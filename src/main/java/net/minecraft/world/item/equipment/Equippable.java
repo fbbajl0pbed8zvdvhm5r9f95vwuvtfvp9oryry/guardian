@@ -12,8 +12,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
@@ -33,7 +33,7 @@ public record Equippable(
     EquipmentSlot slot,
     Holder<SoundEvent> equipSound,
     Optional<ResourceKey<EquipmentAsset>> assetId,
-    Optional<ResourceLocation> cameraOverlay,
+    Optional<Identifier> cameraOverlay,
     Optional<HolderSet<EntityType<?>>> allowedEntities,
     boolean dispensable,
     boolean swappable,
@@ -47,7 +47,7 @@ public record Equippable(
                 EquipmentSlot.CODEC.fieldOf("slot").forGetter(Equippable::slot),
                 SoundEvent.CODEC.optionalFieldOf("equip_sound", SoundEvents.ARMOR_EQUIP_GENERIC).forGetter(Equippable::equipSound),
                 ResourceKey.codec(EquipmentAssets.ROOT_ID).optionalFieldOf("asset_id").forGetter(Equippable::assetId),
-                ResourceLocation.CODEC.optionalFieldOf("camera_overlay").forGetter(Equippable::cameraOverlay),
+                Identifier.CODEC.optionalFieldOf("camera_overlay").forGetter(Equippable::cameraOverlay),
                 RegistryCodecs.homogeneousList(Registries.ENTITY_TYPE).optionalFieldOf("allowed_entities").forGetter(Equippable::allowedEntities),
                 Codec.BOOL.optionalFieldOf("dispensable", true).forGetter(Equippable::dispensable),
                 Codec.BOOL.optionalFieldOf("swappable", true).forGetter(Equippable::swappable),
@@ -67,7 +67,7 @@ public record Equippable(
         Equippable::equipSound,
         ResourceKey.streamCodec(EquipmentAssets.ROOT_ID).apply(ByteBufCodecs::optional),
         Equippable::assetId,
-        ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs::optional),
+        Identifier.STREAM_CODEC.apply(ByteBufCodecs::optional),
         Equippable::cameraOverlay,
         ByteBufCodecs.holderSet(Registries.ENTITY_TYPE).apply(ByteBufCodecs::optional),
         Equippable::allowedEntities,
@@ -179,7 +179,7 @@ public record Equippable(
         private final EquipmentSlot slot;
         private Holder<SoundEvent> equipSound = SoundEvents.ARMOR_EQUIP_GENERIC;
         private Optional<ResourceKey<EquipmentAsset>> assetId = Optional.empty();
-        private Optional<ResourceLocation> cameraOverlay = Optional.empty();
+        private Optional<Identifier> cameraOverlay = Optional.empty();
         private Optional<HolderSet<EntityType<?>>> allowedEntities = Optional.empty();
         private boolean dispensable = true;
         private boolean swappable = true;
@@ -202,8 +202,8 @@ public record Equippable(
             return this;
         }
 
-        public Equippable.Builder setCameraOverlay(ResourceLocation resourceLocation) {
-            this.cameraOverlay = Optional.of(resourceLocation);
+        public Equippable.Builder setCameraOverlay(Identifier identifier) {
+            this.cameraOverlay = Optional.of(identifier);
             return this;
         }
 

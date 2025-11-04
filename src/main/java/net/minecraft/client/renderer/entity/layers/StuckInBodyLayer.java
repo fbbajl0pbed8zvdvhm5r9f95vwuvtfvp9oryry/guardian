@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
@@ -19,20 +19,20 @@ import net.minecraft.util.RandomSource;
 public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderLayer<AvatarRenderState, M> {
     private final Model<S> model;
     private final S modelState;
-    private final ResourceLocation texture;
+    private final Identifier texture;
     private final StuckInBodyLayer.PlacementStyle placementStyle;
 
     public StuckInBodyLayer(
         LivingEntityRenderer<?, AvatarRenderState, M> livingEntityRenderer,
         Model<S> model,
         S object,
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         StuckInBodyLayer.PlacementStyle placementStyle
     ) {
         super(livingEntityRenderer);
         this.model = model;
         this.modelState = object;
-        this.texture = resourceLocation;
+        this.texture = identifier;
         this.placementStyle = placementStyle;
     }
 

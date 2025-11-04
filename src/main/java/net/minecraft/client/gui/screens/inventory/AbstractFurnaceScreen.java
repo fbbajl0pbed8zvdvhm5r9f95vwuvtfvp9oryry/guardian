@@ -9,31 +9,31 @@ import net.minecraft.client.gui.screens.recipebook.FurnaceRecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> extends AbstractRecipeBookScreen<T> {
-    private final ResourceLocation texture;
-    private final ResourceLocation litProgressSprite;
-    private final ResourceLocation burnProgressSprite;
+    private final Identifier texture;
+    private final Identifier litProgressSprite;
+    private final Identifier burnProgressSprite;
 
     public AbstractFurnaceScreen(
         T abstractFurnaceMenu,
         Inventory inventory,
         Component component,
         Component component2,
-        ResourceLocation resourceLocation,
-        ResourceLocation resourceLocation2,
-        ResourceLocation resourceLocation3,
+        Identifier identifier,
+        Identifier identifier2,
+        Identifier identifier3,
         List<RecipeBookComponent.TabInfo> list
     ) {
         super(abstractFurnaceMenu, new FurnaceRecipeBookComponent(abstractFurnaceMenu, component2, list), inventory, component);
-        this.texture = resourceLocation;
-        this.litProgressSprite = resourceLocation2;
-        this.burnProgressSprite = resourceLocation3;
+        this.texture = identifier;
+        this.litProgressSprite = identifier2;
+        this.burnProgressSprite = identifier3;
     }
 
     @Override

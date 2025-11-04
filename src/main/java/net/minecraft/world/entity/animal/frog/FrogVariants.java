@@ -4,8 +4,8 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.animal.TemperatureVariants;
@@ -18,8 +18,8 @@ public interface FrogVariants {
     ResourceKey<FrogVariant> WARM = createKey(TemperatureVariants.WARM);
     ResourceKey<FrogVariant> COLD = createKey(TemperatureVariants.COLD);
 
-    private static ResourceKey<FrogVariant> createKey(ResourceLocation resourceLocation) {
-        return ResourceKey.create(Registries.FROG_VARIANT, resourceLocation);
+    private static ResourceKey<FrogVariant> createKey(Identifier identifier) {
+        return ResourceKey.create(Registries.FROG_VARIANT, identifier);
     }
 
     static void bootstrap(BootstrapContext<FrogVariant> bootstrapContext) {
@@ -37,7 +37,7 @@ public interface FrogVariants {
         BootstrapContext<FrogVariant> bootstrapContext, ResourceKey<FrogVariant> resourceKey, String string, SpawnPrioritySelectors spawnPrioritySelectors
     ) {
         bootstrapContext.register(
-            resourceKey, new FrogVariant(new ClientAsset.ResourceTexture(ResourceLocation.withDefaultNamespace(string)), spawnPrioritySelectors)
+            resourceKey, new FrogVariant(new ClientAsset.ResourceTexture(Identifier.withDefaultNamespace(string)), spawnPrioritySelectors)
         );
     }
 }

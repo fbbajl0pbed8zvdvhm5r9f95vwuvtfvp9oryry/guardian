@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.state.HappyGhastRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 
 @Environment(EnvType.CLIENT)
@@ -21,9 +21,9 @@ public class RopesLayer<M extends HappyGhastModel> extends RenderLayer<HappyGhas
     private final HappyGhastModel adultModel;
     private final HappyGhastModel babyModel;
 
-    public RopesLayer(RenderLayerParent<HappyGhastRenderState, M> renderLayerParent, EntityModelSet entityModelSet, ResourceLocation resourceLocation) {
+    public RopesLayer(RenderLayerParent<HappyGhastRenderState, M> renderLayerParent, EntityModelSet entityModelSet, Identifier identifier) {
         super(renderLayerParent);
-        this.ropes = RenderTypes.entityCutoutNoCull(resourceLocation);
+        this.ropes = RenderTypes.entityCutoutNoCull(identifier);
         this.adultModel = new HappyGhastModel(entityModelSet.bakeLayer(ModelLayers.HAPPY_GHAST_ROPES));
         this.babyModel = new HappyGhastModel(entityModelSet.bakeLayer(ModelLayers.HAPPY_GHAST_BABY_ROPES));
     }

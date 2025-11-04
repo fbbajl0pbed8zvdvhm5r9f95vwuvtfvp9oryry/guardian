@@ -8,14 +8,14 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SpriteCoordinateExpander;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlasSprite implements AutoCloseable {
-    private final ResourceLocation atlasLocation;
+    private final Identifier atlasLocation;
     private final SpriteContents contents;
     private final int x;
     private final int y;
@@ -25,8 +25,8 @@ public class TextureAtlasSprite implements AutoCloseable {
     private final float v1;
     private final int padding;
 
-    protected TextureAtlasSprite(ResourceLocation resourceLocation, SpriteContents spriteContents, int i, int j, int k, int l, int m) {
-        this.atlasLocation = resourceLocation;
+    protected TextureAtlasSprite(Identifier identifier, SpriteContents spriteContents, int i, int j, int k, int l, int m) {
+        this.atlasLocation = identifier;
         this.contents = spriteContents;
         this.padding = m;
         this.x = k;
@@ -79,7 +79,7 @@ public class TextureAtlasSprite implements AutoCloseable {
         return this.v0 + g * f;
     }
 
-    public ResourceLocation atlasLocation() {
+    public Identifier atlasLocation() {
         return this.atlasLocation;
     }
 

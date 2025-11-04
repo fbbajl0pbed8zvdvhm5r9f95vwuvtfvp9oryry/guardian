@@ -9,13 +9,13 @@ import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.QuadCollection;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record SimpleModelWrapper(QuadCollection quads, boolean useAmbientOcclusion, TextureAtlasSprite particleIcon) implements BlockModelPart {
-    public static SimpleModelWrapper bake(ModelBaker modelBaker, ResourceLocation resourceLocation, ModelState modelState) {
-        ResolvedModel resolvedModel = modelBaker.getModel(resourceLocation);
+    public static SimpleModelWrapper bake(ModelBaker modelBaker, Identifier identifier, ModelState modelState) {
+        ResolvedModel resolvedModel = modelBaker.getModel(identifier);
         TextureSlots textureSlots = resolvedModel.getTopTextureSlots();
         boolean bl = resolvedModel.getTopAmbientOcclusion();
         TextureAtlasSprite textureAtlasSprite = resolvedModel.resolveParticleSprite(textureSlots, modelBaker);

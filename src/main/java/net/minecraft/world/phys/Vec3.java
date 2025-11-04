@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
@@ -12,6 +11,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -335,6 +335,10 @@ public class Vec3 implements Position {
 
     public Vec3 addLocalCoordinates(Vec3 vec3) {
         return applyLocalCoordinatesToRotation(this.rotation(), vec3);
+    }
+
+    public boolean isFinite() {
+        return Double.isFinite(this.x) && Double.isFinite(this.y) && Double.isFinite(this.z);
     }
 }
 

@@ -112,12 +112,12 @@ public class RegistryDataCollector {
             "Dynamic Registries",
             () -> map.entrySet()
                 .stream()
-                .sorted(Comparator.comparing(entry -> entry.getKey().location()))
+                .sorted(Comparator.comparing(entry -> entry.getKey().identifier()))
                 .map(
                     entry -> String.format(
                         Locale.ROOT,
                         "\n\t\t%s: elements=%d tags=%d",
-                        entry.getKey().location(),
+                        entry.getKey().identifier(),
                         entry.getValue().elements().size(),
                         entry.getValue().tags().size()
                     )
@@ -127,8 +127,8 @@ public class RegistryDataCollector {
         crashReportCategory.setDetail(
             "Static Registries",
             () -> list.stream()
-                .sorted(Comparator.comparing(pendingTags -> pendingTags.key().location()))
-                .map(pendingTags -> String.format(Locale.ROOT, "\n\t\t%s: tags=%d", pendingTags.key().location(), pendingTags.size()))
+                .sorted(Comparator.comparing(pendingTags -> pendingTags.key().identifier()))
+                .map(pendingTags -> String.format(Locale.ROOT, "\n\t\t%s: tags=%d", pendingTags.key().identifier(), pendingTags.size()))
                 .collect(Collectors.joining())
         );
     }

@@ -105,13 +105,13 @@ public class ForceLoadCommand {
         if (bl) {
             commandSourceStack.sendSuccess(
                 () -> Component.translatable(
-                    "commands.forceload.query.success", Component.translationArg(chunkPos), Component.translationArg(resourceKey.location())
+                    "commands.forceload.query.success", Component.translationArg(chunkPos), Component.translationArg(resourceKey.identifier())
                 ),
                 false
             );
             return 1;
         } else {
-            throw ERROR_NOT_TICKING.create(chunkPos, resourceKey.location());
+            throw ERROR_NOT_TICKING.create(chunkPos, resourceKey.identifier());
         }
     }
 
@@ -124,15 +124,15 @@ public class ForceLoadCommand {
             String string = Joiner.on(", ").join(longSet.stream().sorted().map(ChunkPos::new).map(ChunkPos::toString).iterator());
             if (i == 1) {
                 commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.forceload.list.single", Component.translationArg(resourceKey.location()), string), false
+                    () -> Component.translatable("commands.forceload.list.single", Component.translationArg(resourceKey.identifier()), string), false
                 );
             } else {
                 commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.forceload.list.multiple", i, Component.translationArg(resourceKey.location()), string), false
+                    () -> Component.translatable("commands.forceload.list.multiple", i, Component.translationArg(resourceKey.identifier()), string), false
                 );
             }
         } else {
-            commandSourceStack.sendFailure(Component.translatable("commands.forceload.added.none", Component.translationArg(resourceKey.location())));
+            commandSourceStack.sendFailure(Component.translatable("commands.forceload.added.none", Component.translationArg(resourceKey.identifier())));
         }
 
         return i;
@@ -143,7 +143,7 @@ public class ForceLoadCommand {
         ResourceKey<Level> resourceKey = serverLevel.dimension();
         LongSet longSet = serverLevel.getForceLoadedChunks();
         longSet.forEach(l -> serverLevel.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.forceload.removed.all", Component.translationArg(resourceKey.location())), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.forceload.removed.all", Component.translationArg(resourceKey.identifier())), true);
         return 0;
     }
 
@@ -190,7 +190,7 @@ public class ForceLoadCommand {
                     () -> Component.translatable(
                         "commands.forceload." + (bl ? "added" : "removed") + ".single",
                         Component.translationArg(chunkPos2),
-                        Component.translationArg(resourceKey.location())
+                        Component.translationArg(resourceKey.identifier())
                     ),
                     true
                 );
@@ -201,7 +201,7 @@ public class ForceLoadCommand {
                     () -> Component.translatable(
                         "commands.forceload." + (bl ? "added" : "removed") + ".multiple",
                         u,
-                        Component.translationArg(resourceKey.location()),
+                        Component.translationArg(resourceKey.identifier()),
                         Component.translationArg(chunkPos3),
                         Component.translationArg(chunkPos4)
                     ),

@@ -27,7 +27,6 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -45,12 +44,13 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackDetector;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
@@ -69,7 +69,7 @@ public class PackSelectionScreen extends Screen {
     private static final Component DRAG_AND_DROP = Component.translatable("pack.dropInfo").withStyle(ChatFormatting.GRAY);
     private static final Component DIRECTORY_BUTTON_TOOLTIP = Component.translatable("pack.folderInfo");
     private static final int RELOAD_COOLDOWN = 20;
-    private static final ResourceLocation DEFAULT_ICON = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
+    private static final Identifier DEFAULT_ICON = Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final PackSelectionModel model;
     private PackSelectionScreen.@Nullable Watcher watcher;
@@ -79,7 +79,7 @@ public class PackSelectionScreen extends Screen {
     private @Nullable EditBox search;
     private final Path packDir;
     private @Nullable Button doneButton;
-    private final Map<String, ResourceLocation> packIcons = Maps.newHashMap();
+    private final Map<String, Identifier> packIcons = Maps.newHashMap();
 
     public PackSelectionScreen(PackRepository packRepository, Consumer<PackRepository> consumer, Path path, Component component) {
         super(component);
@@ -297,7 +297,7 @@ public class PackSelectionScreen extends Screen {
         return collection.stream().map(Path::getFileName).map(Path::toString);
     }
 
-    private ResourceLocation loadPackIcon(TextureManager textureManager, Pack pack) {
+    private Identifier loadPackIcon(TextureManager textureManager, Pack pack) {
         try (PackResources packResources = pack.open()) {
             IoSupplier<InputStream> ioSupplier = packResources.getRootResource("pack.png");
             if (ioSupplier == null) {
@@ -305,15 +305,15 @@ public class PackSelectionScreen extends Screen {
             }
 
             String string = pack.getId();
-            ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(
-                "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+            Identifier identifier = Identifier.withDefaultNamespace(
+                "pack/" + Util.sanitizeName(string, Identifier::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
             );
 
-            ResourceLocation var9;
+            Identifier var9;
             try (InputStream inputStream = ioSupplier.get()) {
                 NativeImage nativeImage = NativeImage.read(inputStream);
-                textureManager.register(resourceLocation, new DynamicTexture(resourceLocation::toString, nativeImage));
-                var9 = resourceLocation;
+                textureManager.register(identifier, new DynamicTexture(identifier::toString, nativeImage));
+                var9 = identifier;
             }
 
             return var9;
@@ -323,7 +323,7 @@ public class PackSelectionScreen extends Screen {
         }
     }
 
-    private ResourceLocation getPackIcon(Pack pack) {
+    private Identifier getPackIcon(Pack pack) {
         return this.packIcons.computeIfAbsent(pack.getId(), string -> this.loadPackIcon(this.minecraft.getTextureManager(), pack));
     }
 

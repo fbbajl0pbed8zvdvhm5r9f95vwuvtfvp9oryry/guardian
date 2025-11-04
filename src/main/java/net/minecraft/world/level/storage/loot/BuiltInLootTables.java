@@ -4,10 +4,10 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.DyeColor;
 
 public class BuiltInLootTables {
@@ -138,14 +138,14 @@ public class BuiltInLootTables {
     }
 
     private static ResourceKey<LootTable> register(String string) {
-        return register(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace(string)));
+        return register(ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace(string)));
     }
 
     private static ResourceKey<LootTable> register(ResourceKey<LootTable> resourceKey) {
         if (LOCATIONS.add(resourceKey)) {
             return resourceKey;
         } else {
-            throw new IllegalArgumentException(resourceKey.location() + " is already a registered built-in loot table");
+            throw new IllegalArgumentException(resourceKey.identifier() + " is already a registered built-in loot table");
         }
     }
 

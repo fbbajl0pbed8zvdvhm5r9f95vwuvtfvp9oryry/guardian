@@ -13,6 +13,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -141,9 +142,9 @@ public class FlowerPotBlock extends Block {
 
     @Override
     protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (this.isRandomlyTicking(blockState) && serverLevel.dimensionType().natural()) {
+        if (this.isRandomlyTicking(blockState)) {
             boolean bl = this.potted == Blocks.OPEN_EYEBLOSSOM;
-            boolean bl2 = CreakingHeartBlock.isNaturalNight(serverLevel);
+            boolean bl2 = serverLevel.environmentAttributes().getValue(EnvironmentAttributes.EYEBLOSSOM_OPEN, blockPos).toBoolean(bl);
             if (bl != bl2) {
                 serverLevel.setBlock(blockPos, this.opposite(blockState), 3);
                 EyeblossomBlock.Type type = EyeblossomBlock.Type.fromBoolean(bl).transform();

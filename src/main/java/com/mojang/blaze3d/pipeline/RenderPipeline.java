@@ -17,15 +17,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.ShaderDefines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public class RenderPipeline {
-    private final ResourceLocation location;
-    private final ResourceLocation vertexShader;
-    private final ResourceLocation fragmentShader;
+    private final Identifier location;
+    private final Identifier vertexShader;
+    private final Identifier fragmentShader;
     private final ShaderDefines shaderDefines;
     private final List<String> samplers;
     private final List<RenderPipeline.UniformDescription> uniforms;
@@ -45,9 +45,9 @@ public class RenderPipeline {
     private static int sortKeySeed;
 
     protected RenderPipeline(
-        ResourceLocation resourceLocation,
-        ResourceLocation resourceLocation2,
-        ResourceLocation resourceLocation3,
+        Identifier identifier,
+        Identifier identifier2,
+        Identifier identifier3,
         ShaderDefines shaderDefines,
         List<String> list,
         List<RenderPipeline.UniformDescription> list2,
@@ -65,9 +65,9 @@ public class RenderPipeline {
         float g,
         int i
     ) {
-        this.location = resourceLocation;
-        this.vertexShader = resourceLocation2;
-        this.fragmentShader = resourceLocation3;
+        this.location = identifier;
+        this.vertexShader = identifier2;
+        this.fragmentShader = identifier3;
         this.shaderDefines = shaderDefines;
         this.samplers = list;
         this.uniforms = list2;
@@ -139,7 +139,7 @@ public class RenderPipeline {
         return this.depthBiasConstant;
     }
 
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
         return this.location;
     }
 
@@ -151,11 +151,11 @@ public class RenderPipeline {
         return this.vertexFormatMode;
     }
 
-    public ResourceLocation getVertexShader() {
+    public Identifier getVertexShader() {
         return this.vertexShader;
     }
 
-    public ResourceLocation getFragmentShader() {
+    public Identifier getFragmentShader() {
         return this.fragmentShader;
     }
 
@@ -192,9 +192,9 @@ public class RenderPipeline {
     @DontObfuscate
     public static class Builder {
         private static int nextPipelineSortKey;
-        private Optional<ResourceLocation> location = Optional.empty();
-        private Optional<ResourceLocation> fragmentShader = Optional.empty();
-        private Optional<ResourceLocation> vertexShader = Optional.empty();
+        private Optional<Identifier> location = Optional.empty();
+        private Optional<Identifier> fragmentShader = Optional.empty();
+        private Optional<Identifier> vertexShader = Optional.empty();
         private Optional<ShaderDefines.Builder> definesBuilder = Optional.empty();
         private Optional<List<String>> samplers = Optional.empty();
         private Optional<List<RenderPipeline.UniformDescription>> uniforms = Optional.empty();
@@ -215,32 +215,32 @@ public class RenderPipeline {
         }
 
         public RenderPipeline.Builder withLocation(String string) {
-            this.location = Optional.of(ResourceLocation.withDefaultNamespace(string));
+            this.location = Optional.of(Identifier.withDefaultNamespace(string));
             return this;
         }
 
-        public RenderPipeline.Builder withLocation(ResourceLocation resourceLocation) {
-            this.location = Optional.of(resourceLocation);
+        public RenderPipeline.Builder withLocation(Identifier identifier) {
+            this.location = Optional.of(identifier);
             return this;
         }
 
         public RenderPipeline.Builder withFragmentShader(String string) {
-            this.fragmentShader = Optional.of(ResourceLocation.withDefaultNamespace(string));
+            this.fragmentShader = Optional.of(Identifier.withDefaultNamespace(string));
             return this;
         }
 
-        public RenderPipeline.Builder withFragmentShader(ResourceLocation resourceLocation) {
-            this.fragmentShader = Optional.of(resourceLocation);
+        public RenderPipeline.Builder withFragmentShader(Identifier identifier) {
+            this.fragmentShader = Optional.of(identifier);
             return this;
         }
 
         public RenderPipeline.Builder withVertexShader(String string) {
-            this.vertexShader = Optional.of(ResourceLocation.withDefaultNamespace(string));
+            this.vertexShader = Optional.of(Identifier.withDefaultNamespace(string));
             return this;
         }
 
-        public RenderPipeline.Builder withVertexShader(ResourceLocation resourceLocation) {
-            this.vertexShader = Optional.of(resourceLocation);
+        public RenderPipeline.Builder withVertexShader(Identifier identifier) {
+            this.vertexShader = Optional.of(identifier);
             return this;
         }
 
@@ -502,8 +502,8 @@ public class RenderPipeline {
     @Environment(EnvType.CLIENT)
     @DontObfuscate
     public record Snippet(
-        Optional<ResourceLocation> vertexShader,
-        Optional<ResourceLocation> fragmentShader,
+        Optional<Identifier> vertexShader,
+        Optional<Identifier> fragmentShader,
         Optional<ShaderDefines> shaderDefines,
         Optional<List<String>> samplers,
         Optional<List<RenderPipeline.UniformDescription>> uniforms,

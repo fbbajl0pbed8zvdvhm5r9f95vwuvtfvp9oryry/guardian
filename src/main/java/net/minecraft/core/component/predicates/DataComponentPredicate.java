@@ -39,7 +39,7 @@ public interface DataComponentPredicate {
         private final AnyValue predicate;
 
         public AnyValueType(AnyValue anyValue) {
-            super(Codec.unit(anyValue));
+            super(MapCodec.unitCodec(anyValue));
             this.predicate = anyValue;
         }
 

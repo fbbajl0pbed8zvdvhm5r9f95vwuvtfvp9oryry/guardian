@@ -7,18 +7,18 @@ import com.google.gson.JsonObject;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 
 @Environment(EnvType.CLIENT)
 public class ParticleDescription {
-    private final List<ResourceLocation> textures;
+    private final List<Identifier> textures;
 
-    private ParticleDescription(List<ResourceLocation> list) {
+    private ParticleDescription(List<Identifier> list) {
         this.textures = list;
     }
 
-    public List<ResourceLocation> getTextures() {
+    public List<Identifier> getTextures() {
         return this.textures;
     }
 
@@ -28,9 +28,9 @@ public class ParticleDescription {
             return new ParticleDescription(List.of());
         }
 
-        List<ResourceLocation> list = Streams.stream(jsonArray)
+        List<Identifier> list = Streams.stream(jsonArray)
             .map(jsonElement -> GsonHelper.convertToString(jsonElement, "texture"))
-            .map(ResourceLocation::parse)
+            .map(Identifier::parse)
             .collect(ImmutableList.toImmutableList());
         return new ParticleDescription(list);
     }

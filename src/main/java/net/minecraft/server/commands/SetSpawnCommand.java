@@ -78,7 +78,7 @@ public class SetSpawnCommand {
             serverPlayer.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(resourceKey, blockPos, f, g), true), false);
         }
 
-        String string = resourceKey.location().toString();
+        String string = resourceKey.identifier().toString();
         if (collection.size() == 1) {
             commandSourceStack.sendSuccess(
                 () -> Component.translatable(

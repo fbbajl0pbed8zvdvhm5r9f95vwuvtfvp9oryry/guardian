@@ -8,19 +8,19 @@ import net.minecraft.client.model.PhantomModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.PhantomEyesLayer;
 import net.minecraft.client.renderer.entity.state.PhantomRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Phantom;
 
 @Environment(EnvType.CLIENT)
 public class PhantomRenderer extends MobRenderer<Phantom, PhantomRenderState, PhantomModel> {
-    private static final ResourceLocation PHANTOM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/phantom.png");
+    private static final Identifier PHANTOM_LOCATION = Identifier.withDefaultNamespace("textures/entity/phantom.png");
 
     public PhantomRenderer(EntityRendererProvider.Context context) {
         super(context, new PhantomModel(context.bakeLayer(ModelLayers.PHANTOM)), 0.75F);
         this.addLayer(new PhantomEyesLayer(this));
     }
 
-    public ResourceLocation getTextureLocation(PhantomRenderState phantomRenderState) {
+    public Identifier getTextureLocation(PhantomRenderState phantomRenderState) {
         return PHANTOM_LOCATION;
     }
 

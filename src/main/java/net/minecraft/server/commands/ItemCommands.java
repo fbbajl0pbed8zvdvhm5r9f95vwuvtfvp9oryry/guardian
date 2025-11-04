@@ -31,7 +31,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SlotProvider;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
@@ -347,8 +346,8 @@ public class ItemCommands {
                 ItemStack itemStack = applyModifier(commandSourceStack, holder, slotAccess.get().copy());
                 if (slotAccess.set(itemStack)) {
                     map.put(entity, itemStack);
-                    if (entity instanceof ServerPlayer) {
-                        ((ServerPlayer)entity).containerMenu.broadcastChanges();
+                    if (entity instanceof ServerPlayer serverPlayer) {
+                        serverPlayer.containerMenu.broadcastChanges();
                     }
                 }
             }
@@ -386,11 +385,10 @@ public class ItemCommands {
     }
 
     static Container getContainer(CommandSourceStack commandSourceStack, BlockPos blockPos, Dynamic3CommandExceptionType dynamic3CommandExceptionType) throws CommandSyntaxException {
-        BlockEntity blockEntity = commandSourceStack.getLevel().getBlockEntity(blockPos);
-        if (!(blockEntity instanceof Container)) {
-            throw dynamic3CommandExceptionType.create(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        if (commandSourceStack.getLevel().getBlockEntity(blockPos) instanceof Container container) {
+            return container;
         } else {
-            return (Container)blockEntity;
+            throw dynamic3CommandExceptionType.create(blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
     }
 
@@ -401,8 +399,8 @@ public class ItemCommands {
             SlotAccess slotAccess = entity.getSlot(i);
             if (slotAccess != null && slotAccess.set(itemStack.copy())) {
                 list.add(entity);
-                if (entity instanceof ServerPlayer) {
-                    ((ServerPlayer)entity).containerMenu.broadcastChanges();
+                if (entity instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.containerMenu.broadcastChanges();
                 }
             }
         }
@@ -413,8 +411,7 @@ public class ItemCommands {
 
         if (list.size() == 1) {
             commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.item.entity.set.success.single", list.iterator().next().getDisplayName(), itemStack.getDisplayName()),
-                true
+                () -> Component.translatable("commands.item.entity.set.success.single", list.getFirst().getDisplayName(), itemStack.getDisplayName()), true
             );
         } else {
             commandSourceStack.sendSuccess(

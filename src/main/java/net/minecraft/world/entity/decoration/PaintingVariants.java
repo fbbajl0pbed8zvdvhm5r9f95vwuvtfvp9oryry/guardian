@@ -5,8 +5,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public class PaintingVariants {
     public static final ResourceKey<PaintingVariant> KEBAB = create("kebab");
@@ -125,17 +125,17 @@ public class PaintingVariants {
             new PaintingVariant(
                 i,
                 j,
-                resourceKey.location(),
-                Optional.of(Component.translatable(resourceKey.location().toLanguageKey("painting", "title")).withStyle(ChatFormatting.YELLOW)),
+                resourceKey.identifier(),
+                Optional.of(Component.translatable(resourceKey.identifier().toLanguageKey("painting", "title")).withStyle(ChatFormatting.YELLOW)),
                 bl
-                    ? Optional.of(Component.translatable(resourceKey.location().toLanguageKey("painting", "author")).withStyle(ChatFormatting.GRAY))
+                    ? Optional.of(Component.translatable(resourceKey.identifier().toLanguageKey("painting", "author")).withStyle(ChatFormatting.GRAY))
                     : Optional.empty()
             )
         );
     }
 
     private static ResourceKey<PaintingVariant> create(String string) {
-        return ResourceKey.create(Registries.PAINTING_VARIANT, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.PAINTING_VARIANT, Identifier.withDefaultNamespace(string));
     }
 }
 

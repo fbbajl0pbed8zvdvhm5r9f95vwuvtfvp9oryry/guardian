@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -23,13 +22,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.DependantName;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.Bee;
@@ -1231,19 +1231,19 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     private static ResourceKey<EntityType<?>> vanillaEntityId(String string) {
-        return ResourceKey.create(Registries.ENTITY_TYPE, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace(string));
     }
 
     private static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
         return register(vanillaEntityId(string), builder);
     }
 
-    public static ResourceLocation getKey(EntityType<?> entityType) {
+    public static Identifier getKey(EntityType<?> entityType) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
     }
 
     public static Optional<EntityType<?>> byString(String string) {
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(string));
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(string));
     }
 
     public EntityType(
@@ -1657,9 +1657,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         private EntityAttachments.Builder attachments = EntityAttachments.builder();
         private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
         private DependantName<EntityType<?>, Optional<ResourceKey<LootTable>>> lootTable = resourceKey -> Optional.of(
-            ResourceKey.create(Registries.LOOT_TABLE, resourceKey.location().withPrefix("entities/"))
+            ResourceKey.create(Registries.LOOT_TABLE, resourceKey.identifier().withPrefix("entities/"))
         );
-        private final DependantName<EntityType<?>, String> descriptionId = resourceKey -> Util.makeDescriptionId("entity", resourceKey.location());
+        private final DependantName<EntityType<?>, String> descriptionId = resourceKey -> Util.makeDescriptionId("entity", resourceKey.identifier());
         private boolean allowedInPeaceful = true;
 
         private Builder(EntityType.EntityFactory<T> entityFactory, MobCategory mobCategory) {
@@ -1781,7 +1781,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
 
         public EntityType<T> build(ResourceKey<EntityType<?>> resourceKey) {
             if (this.serialize) {
-                Util.fetchChoiceType(References.ENTITY_TREE, resourceKey.location().toString());
+                Util.fetchChoiceType(References.ENTITY_TREE, resourceKey.identifier().toString());
             }
 
             return new EntityType<>(

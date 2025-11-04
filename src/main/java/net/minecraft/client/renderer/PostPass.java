@@ -26,7 +26,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
@@ -34,15 +34,15 @@ public class PostPass implements AutoCloseable {
     private static final int UBO_SIZE_PER_SAMPLER = new Std140SizeCalculator().putVec2().get();
     private final String name;
     private final RenderPipeline pipeline;
-    private final ResourceLocation outputTargetId;
+    private final Identifier outputTargetId;
     private final Map<String, GpuBuffer> customUniforms = new HashMap<>();
     private final MappableRingBuffer infoUbo;
     private final List<PostPass.Input> inputs;
 
-    public PostPass(RenderPipeline renderPipeline, ResourceLocation resourceLocation, Map<String, List<UniformValue>> map, List<PostPass.Input> list) {
+    public PostPass(RenderPipeline renderPipeline, Identifier identifier, Map<String, List<UniformValue>> map, List<PostPass.Input> list) {
         this.pipeline = renderPipeline;
         this.name = renderPipeline.getLocation().toString();
-        this.outputTargetId = resourceLocation;
+        this.outputTargetId = identifier;
         this.inputs = list;
 
         for (Entry<String, List<UniformValue>> entry : map.entrySet()) {
@@ -72,7 +72,7 @@ public class PostPass implements AutoCloseable {
         this.infoUbo = new MappableRingBuffer(() -> this.name + " SamplerInfo", 130, (list.size() + 1) * UBO_SIZE_PER_SAMPLER);
     }
 
-    public void addToFrame(FrameGraphBuilder frameGraphBuilder, Map<ResourceLocation, ResourceHandle<RenderTarget>> map, GpuBufferSlice gpuBufferSlice) {
+    public void addToFrame(FrameGraphBuilder frameGraphBuilder, Map<Identifier, ResourceHandle<RenderTarget>> map, GpuBufferSlice gpuBufferSlice) {
         FramePass framePass = frameGraphBuilder.addPass(this.name);
 
         for (PostPass.Input input : this.inputs) {
@@ -80,7 +80,7 @@ public class PostPass implements AutoCloseable {
         }
 
         ResourceHandle<RenderTarget> resourceHandle = map.computeIfPresent(
-            this.outputTargetId, (resourceLocation, resourceHandlex) -> framePass.readsAndWrites((ResourceHandle<RenderTarget>)resourceHandlex)
+            this.outputTargetId, (identifier, resourceHandlex) -> framePass.readsAndWrites((ResourceHandle<RenderTarget>)resourceHandlex)
         );
         if (resourceHandle == null) {
             throw new IllegalStateException("Missing handle for target " + this.outputTargetId);
@@ -156,12 +156,12 @@ public class PostPass implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public interface Input {
-        void addToPass(FramePass framePass, Map<ResourceLocation, ResourceHandle<RenderTarget>> map);
+        void addToPass(FramePass framePass, Map<Identifier, ResourceHandle<RenderTarget>> map);
 
-        default void cleanup(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+        default void cleanup(Map<Identifier, ResourceHandle<RenderTarget>> map) {
         }
 
-        GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map);
+        GpuTextureView texture(Map<Identifier, ResourceHandle<RenderTarget>> map);
 
         String samplerName();
 
@@ -173,8 +173,8 @@ public class PostPass implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    public record TargetInput(String samplerName, ResourceLocation targetId, boolean depthBuffer, boolean bilinear) implements PostPass.Input {
-        private ResourceHandle<RenderTarget> getHandle(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+    public record TargetInput(String samplerName, Identifier targetId, boolean depthBuffer, boolean bilinear) implements PostPass.Input {
+        private ResourceHandle<RenderTarget> getHandle(Map<Identifier, ResourceHandle<RenderTarget>> map) {
             ResourceHandle<RenderTarget> resourceHandle = map.get(this.targetId);
             if (resourceHandle == null) {
                 throw new IllegalStateException("Missing handle for target " + this.targetId);
@@ -184,12 +184,12 @@ public class PostPass implements AutoCloseable {
         }
 
         @Override
-        public void addToPass(FramePass framePass, Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+        public void addToPass(FramePass framePass, Map<Identifier, ResourceHandle<RenderTarget>> map) {
             framePass.reads(this.getHandle(map));
         }
 
         @Override
-        public GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+        public GpuTextureView texture(Map<Identifier, ResourceHandle<RenderTarget>> map) {
             ResourceHandle<RenderTarget> resourceHandle = this.getHandle(map);
             RenderTarget renderTarget = resourceHandle.get();
             GpuTextureView gpuTextureView = this.depthBuffer ? renderTarget.getDepthTextureView() : renderTarget.getColorTextureView();
@@ -204,11 +204,11 @@ public class PostPass implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     public record TextureInput(String samplerName, AbstractTexture texture, int width, int height, boolean bilinear) implements PostPass.Input {
         @Override
-        public void addToPass(FramePass framePass, Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+        public void addToPass(FramePass framePass, Map<Identifier, ResourceHandle<RenderTarget>> map) {
         }
 
         @Override
-        public GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+        public GpuTextureView texture(Map<Identifier, ResourceHandle<RenderTarget>> map) {
             return this.texture.getTextureView();
         }
     }

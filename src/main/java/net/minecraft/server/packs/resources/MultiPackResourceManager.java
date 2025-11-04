@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import org.jspecify.annotations.Nullable;
@@ -29,9 +29,7 @@ public class MultiPackResourceManager implements CloseableResourceManager {
         for (PackResources packResources : list) {
             ResourceFilterSection resourceFilterSection = this.getPackFilterSection(packResources);
             Set<String> set = packResources.getNamespaces(packType);
-            Predicate<ResourceLocation> predicate = resourceFilterSection != null
-                ? resourceLocation -> resourceFilterSection.isPathFiltered(resourceLocation.getPath())
-                : null;
+            Predicate<Identifier> predicate = resourceFilterSection != null ? identifier -> resourceFilterSection.isPathFiltered(identifier.getPath()) : null;
 
             for (String string : list2) {
                 boolean bl = set.contains(string);
@@ -72,21 +70,21 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     }
 
     @Override
-    public Optional<Resource> getResource(ResourceLocation resourceLocation) {
-        ResourceManager resourceManager = this.namespacedManagers.get(resourceLocation.getNamespace());
-        return resourceManager != null ? resourceManager.getResource(resourceLocation) : Optional.empty();
+    public Optional<Resource> getResource(Identifier identifier) {
+        ResourceManager resourceManager = this.namespacedManagers.get(identifier.getNamespace());
+        return resourceManager != null ? resourceManager.getResource(identifier) : Optional.empty();
     }
 
     @Override
-    public List<Resource> getResourceStack(ResourceLocation resourceLocation) {
-        ResourceManager resourceManager = this.namespacedManagers.get(resourceLocation.getNamespace());
-        return resourceManager != null ? resourceManager.getResourceStack(resourceLocation) : List.of();
+    public List<Resource> getResourceStack(Identifier identifier) {
+        ResourceManager resourceManager = this.namespacedManagers.get(identifier.getNamespace());
+        return resourceManager != null ? resourceManager.getResourceStack(identifier) : List.of();
     }
 
     @Override
-    public Map<ResourceLocation, Resource> listResources(String string, Predicate<ResourceLocation> predicate) {
+    public Map<Identifier, Resource> listResources(String string, Predicate<Identifier> predicate) {
         checkTrailingDirectoryPath(string);
-        Map<ResourceLocation, Resource> map = new TreeMap<>();
+        Map<Identifier, Resource> map = new TreeMap<>();
 
         for (FallbackResourceManager fallbackResourceManager : this.namespacedManagers.values()) {
             map.putAll(fallbackResourceManager.listResources(string, predicate));
@@ -96,9 +94,9 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     }
 
     @Override
-    public Map<ResourceLocation, List<Resource>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
+    public Map<Identifier, List<Resource>> listResourceStacks(String string, Predicate<Identifier> predicate) {
         checkTrailingDirectoryPath(string);
-        Map<ResourceLocation, List<Resource>> map = new TreeMap<>();
+        Map<Identifier, List<Resource>> map = new TreeMap<>();
 
         for (FallbackResourceManager fallbackResourceManager : this.namespacedManagers.values()) {
             map.putAll(fallbackResourceManager.listResourceStacks(string, predicate));

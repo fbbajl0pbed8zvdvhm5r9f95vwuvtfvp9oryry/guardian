@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -18,9 +17,10 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.equipment.EquipmentAsset;
@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 public class EquipmentLayerRenderer {
     private static final int NO_LAYER_COLOR = 0;
     private final EquipmentAssetManager equipmentAssets;
-    private final Function<EquipmentLayerRenderer.LayerTextureKey, ResourceLocation> layerTextureLookup;
+    private final Function<EquipmentLayerRenderer.LayerTextureKey, Identifier> layerTextureLookup;
     private final Function<EquipmentLayerRenderer.TrimSpriteKey, TextureAtlasSprite> trimSpriteLookup;
 
     public EquipmentLayerRenderer(EquipmentAssetManager equipmentAssetManager, TextureAtlas textureAtlas) {
@@ -63,7 +63,7 @@ public class EquipmentLayerRenderer {
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
         int i,
-        @Nullable ResourceLocation resourceLocation,
+        @Nullable Identifier identifier,
         int j,
         int k
     ) {
@@ -76,11 +76,11 @@ public class EquipmentLayerRenderer {
             for (EquipmentClientInfo.Layer layer : list) {
                 int n = getColorForLayer(layer, l);
                 if (n != 0) {
-                    ResourceLocation resourceLocation2 = layer.usePlayerTexture() && resourceLocation != null
-                        ? resourceLocation
+                    Identifier identifier2 = layer.usePlayerTexture() && identifier != null
+                        ? identifier
                         : this.layerTextureLookup.apply(new EquipmentLayerRenderer.LayerTextureKey(layerType, layer));
                     submitNodeCollector.order(m++)
-                        .submitModel(model, object, poseStack, RenderTypes.armorCutoutNoCull(resourceLocation2), i, OverlayTexture.NO_OVERLAY, n, null, j, null);
+                        .submitModel(model, object, poseStack, RenderTypes.armorCutoutNoCull(identifier2), i, OverlayTexture.NO_OVERLAY, n, null, j, null);
                     if (bl) {
                         submitNodeCollector.order(m++)
                             .submitModel(model, object, poseStack, RenderTypes.armorEntityGlint(), i, OverlayTexture.NO_OVERLAY, n, null, j, null);
@@ -116,7 +116,7 @@ public class EquipmentLayerRenderer {
 
     @Environment(EnvType.CLIENT)
     record TrimSpriteKey(ArmorTrim trim, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAssetId) {
-        public ResourceLocation spriteId() {
+        public Identifier spriteId() {
             return this.trim.layerAssetId(this.layerType.trimAssetPrefix(), this.equipmentAssetId);
         }
     }

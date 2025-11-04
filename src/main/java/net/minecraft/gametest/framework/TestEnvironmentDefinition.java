@@ -13,8 +13,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFileCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.server.level.ServerLevel;
@@ -73,30 +73,30 @@ public interface TestEnvironmentDefinition {
         }
     }
 
-    record Functions(Optional<ResourceLocation> setupFunction, Optional<ResourceLocation> teardownFunction) implements TestEnvironmentDefinition {
+    record Functions(Optional<Identifier> setupFunction, Optional<Identifier> teardownFunction) implements TestEnvironmentDefinition {
         private static final Logger LOGGER = LogUtils.getLogger();
         public static final MapCodec<TestEnvironmentDefinition.Functions> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ResourceLocation.CODEC.optionalFieldOf("setup").forGetter(TestEnvironmentDefinition.Functions::setupFunction),
-                    ResourceLocation.CODEC.optionalFieldOf("teardown").forGetter(TestEnvironmentDefinition.Functions::teardownFunction)
+                    Identifier.CODEC.optionalFieldOf("setup").forGetter(TestEnvironmentDefinition.Functions::setupFunction),
+                    Identifier.CODEC.optionalFieldOf("teardown").forGetter(TestEnvironmentDefinition.Functions::teardownFunction)
                 )
                 .apply(instance, TestEnvironmentDefinition.Functions::new)
         );
 
         @Override
         public void setup(ServerLevel serverLevel) {
-            this.setupFunction.ifPresent(resourceLocation -> run(serverLevel, resourceLocation));
+            this.setupFunction.ifPresent(identifier -> run(serverLevel, identifier));
         }
 
         @Override
         public void teardown(ServerLevel serverLevel) {
-            this.teardownFunction.ifPresent(resourceLocation -> run(serverLevel, resourceLocation));
+            this.teardownFunction.ifPresent(identifier -> run(serverLevel, identifier));
         }
 
-        private static void run(ServerLevel serverLevel, ResourceLocation resourceLocation) {
+        private static void run(ServerLevel serverLevel, Identifier identifier) {
             MinecraftServer minecraftServer = serverLevel.getServer();
             ServerFunctionManager serverFunctionManager = minecraftServer.getFunctions();
-            Optional<CommandFunction<CommandSourceStack>> optional = serverFunctionManager.get(resourceLocation);
+            Optional<CommandFunction<CommandSourceStack>> optional = serverFunctionManager.get(identifier);
             if (optional.isPresent()) {
                 CommandSourceStack commandSourceStack = minecraftServer.createCommandSourceStack()
                     .withPermission(LevelBasedPermissionSet.GAMEMASTER)
@@ -104,7 +104,7 @@ public interface TestEnvironmentDefinition {
                     .withLevel(serverLevel);
                 serverFunctionManager.execute(optional.get(), commandSourceStack);
             } else {
-                LOGGER.error("Test Batch failed for non-existent function {}", resourceLocation);
+                LOGGER.error("Test Batch failed for non-existent function {}", identifier);
             }
         }
 

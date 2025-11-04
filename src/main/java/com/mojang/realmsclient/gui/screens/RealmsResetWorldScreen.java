@@ -31,7 +31,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -56,12 +56,12 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     private final RealmsServer serverData;
     private final Component subtitle;
     private final Component resetTaskTitle;
-    private static final ResourceLocation UPLOAD_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/upload.png");
-    private static final ResourceLocation ADVENTURE_MAP_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/adventure.png");
-    private static final ResourceLocation SURVIVAL_SPAWN_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/survival_spawn.png");
-    private static final ResourceLocation NEW_WORLD_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/new_world.png");
-    private static final ResourceLocation EXPERIENCE_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/experience.png");
-    private static final ResourceLocation INSPIRATION_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/inspiration.png");
+    private static final Identifier UPLOAD_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/upload.png");
+    private static final Identifier ADVENTURE_MAP_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/adventure.png");
+    private static final Identifier SURVIVAL_SPAWN_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/survival_spawn.png");
+    private static final Identifier NEW_WORLD_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/new_world.png");
+    private static final Identifier EXPERIENCE_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/experience.png");
+    private static final Identifier INSPIRATION_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/inspiration.png");
     WorldTemplatePaginatedList templates;
     WorldTemplatePaginatedList adventuremaps;
     WorldTemplatePaginatedList experiences;
@@ -266,15 +266,15 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     class FrameButton extends Button {
-        private static final ResourceLocation SLOT_FRAME_SPRITE = ResourceLocation.withDefaultNamespace("widget/slot_frame");
+        private static final Identifier SLOT_FRAME_SPRITE = Identifier.withDefaultNamespace("widget/slot_frame");
         private static final int FRAME_SIZE = 60;
         private static final int FRAME_WIDTH = 2;
         private static final int IMAGE_SIZE = 56;
-        private final ResourceLocation image;
+        private final Identifier image;
 
-        FrameButton(final Font font, final Component component, final ResourceLocation resourceLocation, final Button.OnPress onPress) {
+        FrameButton(final Font font, final Component component, final Identifier identifier, final Button.OnPress onPress) {
             super(0, 0, 60, 60 + 9, component, onPress, DEFAULT_NARRATION);
-            this.image = resourceLocation;
+            this.image = identifier;
         }
 
         @Override

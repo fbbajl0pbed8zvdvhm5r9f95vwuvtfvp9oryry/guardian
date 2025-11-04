@@ -17,7 +17,7 @@ public class ResetRaidStatus {
             Raid raid = serverLevel.getRaidAt(livingEntity.blockPosition());
             if (raid == null || raid.isStopped() || raid.isLoss()) {
                 brain.setDefaultActivity(Activity.IDLE);
-                brain.updateActivityFromSchedule(serverLevel.getDayTime(), serverLevel.getGameTime());
+                brain.updateActivityFromSchedule(serverLevel.environmentAttributes(), serverLevel.getGameTime(), livingEntity.position());
             }
 
             return true;

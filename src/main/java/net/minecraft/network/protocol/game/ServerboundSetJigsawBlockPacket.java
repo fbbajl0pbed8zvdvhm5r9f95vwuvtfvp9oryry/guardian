@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 
 public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketListener> {
@@ -13,9 +13,9 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         ServerboundSetJigsawBlockPacket::write, ServerboundSetJigsawBlockPacket::new
     );
     private final BlockPos pos;
-    private final ResourceLocation name;
-    private final ResourceLocation target;
-    private final ResourceLocation pool;
+    private final Identifier name;
+    private final Identifier target;
+    private final Identifier pool;
     private final String finalState;
     private final JigsawBlockEntity.JointType joint;
     private final int selectionPriority;
@@ -23,18 +23,18 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
 
     public ServerboundSetJigsawBlockPacket(
         BlockPos blockPos,
-        ResourceLocation resourceLocation,
-        ResourceLocation resourceLocation2,
-        ResourceLocation resourceLocation3,
+        Identifier identifier,
+        Identifier identifier2,
+        Identifier identifier3,
         String string,
         JigsawBlockEntity.JointType jointType,
         int i,
         int j
     ) {
         this.pos = blockPos;
-        this.name = resourceLocation;
-        this.target = resourceLocation2;
-        this.pool = resourceLocation3;
+        this.name = identifier;
+        this.target = identifier2;
+        this.pool = identifier3;
         this.finalState = string;
         this.joint = jointType;
         this.selectionPriority = i;
@@ -43,9 +43,9 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
 
     private ServerboundSetJigsawBlockPacket(FriendlyByteBuf friendlyByteBuf) {
         this.pos = friendlyByteBuf.readBlockPos();
-        this.name = friendlyByteBuf.readResourceLocation();
-        this.target = friendlyByteBuf.readResourceLocation();
-        this.pool = friendlyByteBuf.readResourceLocation();
+        this.name = friendlyByteBuf.readIdentifier();
+        this.target = friendlyByteBuf.readIdentifier();
+        this.pool = friendlyByteBuf.readIdentifier();
         this.finalState = friendlyByteBuf.readUtf();
         this.joint = JigsawBlockEntity.JointType.CODEC.byName(friendlyByteBuf.readUtf(), JigsawBlockEntity.JointType.ALIGNED);
         this.selectionPriority = friendlyByteBuf.readVarInt();
@@ -54,9 +54,9 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
 
     private void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeResourceLocation(this.name);
-        friendlyByteBuf.writeResourceLocation(this.target);
-        friendlyByteBuf.writeResourceLocation(this.pool);
+        friendlyByteBuf.writeIdentifier(this.name);
+        friendlyByteBuf.writeIdentifier(this.target);
+        friendlyByteBuf.writeIdentifier(this.pool);
         friendlyByteBuf.writeUtf(this.finalState);
         friendlyByteBuf.writeUtf(this.joint.getSerializedName());
         friendlyByteBuf.writeVarInt(this.selectionPriority);
@@ -76,15 +76,15 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         return this.pos;
     }
 
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return this.name;
     }
 
-    public ResourceLocation getTarget() {
+    public Identifier getTarget() {
         return this.target;
     }
 
-    public ResourceLocation getPool() {
+    public Identifier getPool() {
         return this.pool;
     }
 

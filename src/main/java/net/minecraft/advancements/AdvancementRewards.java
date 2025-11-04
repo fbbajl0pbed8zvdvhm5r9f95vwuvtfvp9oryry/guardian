@@ -8,8 +8,8 @@ import java.util.Optional;
 import net.minecraft.commands.CacheableFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -93,7 +93,7 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
         private int experience;
         private final ImmutableList.Builder<ResourceKey<LootTable>> loot = ImmutableList.builder();
         private final ImmutableList.Builder<ResourceKey<Recipe<?>>> recipes = ImmutableList.builder();
-        private Optional<ResourceLocation> function = Optional.empty();
+        private Optional<Identifier> function = Optional.empty();
 
         public static AdvancementRewards.Builder experience(int i) {
             return new AdvancementRewards.Builder().addExperience(i);
@@ -122,12 +122,12 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
             return this;
         }
 
-        public static AdvancementRewards.Builder function(ResourceLocation resourceLocation) {
-            return new AdvancementRewards.Builder().runs(resourceLocation);
+        public static AdvancementRewards.Builder function(Identifier identifier) {
+            return new AdvancementRewards.Builder().runs(identifier);
         }
 
-        public AdvancementRewards.Builder runs(ResourceLocation resourceLocation) {
-            this.function = Optional.of(resourceLocation);
+        public AdvancementRewards.Builder runs(Identifier identifier) {
+            this.function = Optional.of(identifier);
             return this;
         }
 

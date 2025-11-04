@@ -20,8 +20,8 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.visitors.CollectFields;
 import net.minecraft.nbt.visitors.FieldSelector;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
@@ -174,9 +174,9 @@ public class StructureCheck {
         Object2IntMap<Structure> object2IntMap = new Object2IntOpenHashMap<>();
         Registry<Structure> registry = this.registryAccess.lookupOrThrow(Registries.STRUCTURE);
         compoundTag2.forEach((string, tag) -> {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            if (resourceLocation != null) {
-                Structure structure = registry.getValue(resourceLocation);
+            Identifier identifier = Identifier.tryParse(string);
+            if (identifier != null) {
+                Structure structure = registry.getValue(identifier);
                 if (structure != null) {
                     tag.asCompound().ifPresent(compoundTagx -> {
                         String stringx = compoundTagx.getStringOr("id", "");

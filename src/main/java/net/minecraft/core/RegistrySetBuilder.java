@@ -15,9 +15,9 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jspecify.annotations.Nullable;
@@ -174,7 +174,7 @@ public class RegistrySetBuilder {
     ) {
         Cloner<T> cloner = factory.cloner(resourceKey);
         if (cloner == null) {
-            throw new NullPointerException("No cloner for " + resourceKey.location());
+            throw new NullPointerException("No cloner for " + resourceKey.identifier());
         }
 
         Map<ResourceKey<T>, Holder.Reference<T>> map = new HashMap<>();
@@ -225,7 +225,7 @@ public class RegistrySetBuilder {
     record BuildState(
         RegistrySetBuilder.UniversalOwner owner,
         RegistrySetBuilder.UniversalLookup lookup,
-        Map<ResourceLocation, HolderGetter<?>> registries,
+        Map<Identifier, HolderGetter<?>> registries,
         Map<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>> registeredValues,
         List<RuntimeException> errors
     ) {
@@ -233,10 +233,10 @@ public class RegistrySetBuilder {
             RegistrySetBuilder.UniversalOwner universalOwner = new RegistrySetBuilder.UniversalOwner();
             List<RuntimeException> list = new ArrayList<>();
             RegistrySetBuilder.UniversalLookup universalLookup = new RegistrySetBuilder.UniversalLookup(universalOwner);
-            Builder<ResourceLocation, HolderGetter<?>> builder = ImmutableMap.builder();
+            Builder<Identifier, HolderGetter<?>> builder = ImmutableMap.builder();
             registryAccess.registries()
-                .forEach(registryEntry -> builder.put(registryEntry.key().location(), RegistrySetBuilder.wrapContextLookup(registryEntry.value())));
-            stream.forEach(resourceKey -> builder.put(resourceKey.location(), universalLookup));
+                .forEach(registryEntry -> builder.put(registryEntry.key().identifier(), RegistrySetBuilder.wrapContextLookup(registryEntry.value())));
+            stream.forEach(resourceKey -> builder.put(resourceKey.identifier(), universalLookup));
             return new RegistrySetBuilder.BuildState(universalOwner, universalLookup, builder.build(), new HashMap<>(), list);
         }
 
@@ -256,7 +256,7 @@ public class RegistrySetBuilder {
 
                 @Override
                 public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> resourceKey) {
-                    return (HolderGetter<S>)BuildState.this.registries.getOrDefault(resourceKey.location(), BuildState.this.lookup);
+                    return (HolderGetter<S>)BuildState.this.registries.getOrDefault(resourceKey.identifier(), BuildState.this.lookup);
                 }
             };
         }

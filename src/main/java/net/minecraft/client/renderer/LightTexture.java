@@ -13,11 +13,14 @@ import com.mojang.blaze3d.textures.TextureFormat;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -40,7 +43,6 @@ public class LightTexture implements AutoCloseable {
         .putVec3()
         .putVec3()
         .get();
-    private static final Vector3f END_FLASH_SKY_LIGHT_COLOR = new Vector3f(0.9F, 0.5F, 1.0F);
     private final GpuTexture texture;
     private final GpuTextureView textureView;
     private boolean updateLightTexture;
@@ -88,66 +90,53 @@ public class LightTexture implements AutoCloseable {
             profilerFiller.push("lightTex");
             ClientLevel clientLevel = this.minecraft.level;
             if (clientLevel != null) {
-                float g = clientLevel.getSkyDarken(1.0F);
-                float i;
+                Camera camera = this.minecraft.gameRenderer.getMainCamera();
+                int i = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_COLOR, f);
+                float g = clientLevel.dimensionType().ambientLight();
+                float h = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, f);
+                EndFlashState endFlashState = clientLevel.endFlashState();
                 Vector3f vector3f;
-                if (clientLevel.effects().hasEndFlashes()) {
+                if (endFlashState != null) {
                     vector3f = new Vector3f(0.99F, 1.12F, 1.0F);
-                    EndFlashState endFlashState = clientLevel.endFlashState();
-                    if (endFlashState != null && !this.minecraft.options.hideLightningFlash().get()) {
-                        float h = endFlashState.getIntensity(f);
+                    if (!this.minecraft.options.hideLightningFlash().get()) {
+                        float j = endFlashState.getIntensity(f);
                         if (this.minecraft.gui.getBossOverlay().shouldCreateWorldFog()) {
-                            i = h / 3.0F;
+                            h += j / 3.0F;
                         } else {
-                            i = h;
+                            h += j;
                         }
-                    } else {
-                        i = 0.0F;
                     }
                 } else {
                     vector3f = new Vector3f(1.0F, 1.0F, 1.0F);
-                    if (clientLevel.getSkyFlashTime() > 0) {
-                        i = 1.0F;
-                    } else {
-                        i = g * 0.95F + 0.05F;
-                    }
                 }
 
-                float n = this.minecraft.options.darknessEffectScale().get().floatValue();
-                float o = this.minecraft.player.getEffectBlendFactor(MobEffects.DARKNESS, f) * n;
-                float p = this.calculateDarknessScale(this.minecraft.player, o, f) * n;
-                float q = this.minecraft.player.getWaterVision();
-                float r;
+                float k = this.minecraft.options.darknessEffectScale().get().floatValue();
+                float l = this.minecraft.player.getEffectBlendFactor(MobEffects.DARKNESS, f) * k;
+                float m = this.calculateDarknessScale(this.minecraft.player, l, f) * k;
+                float n = this.minecraft.player.getWaterVision();
+                float o;
                 if (this.minecraft.player.hasEffect(MobEffects.NIGHT_VISION)) {
-                    r = GameRenderer.getNightVisionScale(this.minecraft.player, f);
-                } else if (q > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
-                    r = q;
+                    o = GameRenderer.getNightVisionScale(this.minecraft.player, f);
+                } else if (n > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
+                    o = n;
                 } else {
-                    r = 0.0F;
+                    o = 0.0F;
                 }
 
-                Vector3f vector3f3;
-                if (clientLevel.effects().hasEndFlashes()) {
-                    vector3f3 = END_FLASH_SKY_LIGHT_COLOR;
-                } else {
-                    vector3f3 = new Vector3f(g, g, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
-                }
-
-                float u = this.blockLightRedFlicker + 1.5F;
-                float v = clientLevel.dimensionType().ambientLight();
-                float w = this.minecraft.options.gamma().get().floatValue();
+                float r = this.blockLightRedFlicker + 1.5F;
+                float s = this.minecraft.options.gamma().get().floatValue();
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.ubo.currentBuffer(), false, true)) {
                     Std140Builder.intoBuffer(mappedView.data())
-                        .putFloat(v)
-                        .putFloat(i)
-                        .putFloat(u)
+                        .putFloat(g)
+                        .putFloat(h)
                         .putFloat(r)
-                        .putFloat(p)
+                        .putFloat(o)
+                        .putFloat(m)
                         .putFloat(this.renderer.getDarkenWorldAmount(f))
-                        .putFloat(Math.max(0.0F, w - o))
-                        .putVec3(vector3f3)
+                        .putFloat(Math.max(0.0F, s - l))
+                        .putVec3(ARGB.vector3fFromRGB24(i))
                         .putVec3(vector3f);
                 }
 

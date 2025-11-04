@@ -26,7 +26,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -87,8 +86,8 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.CommonPlayerSpawnInfo;
 import net.minecraft.network.protocol.status.ServerStatus;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.dialog.Dialog;
@@ -108,6 +107,7 @@ import net.minecraft.util.HashOps;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.util.debug.DebugSubscription;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -126,7 +126,6 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -216,14 +215,14 @@ public class ServerPlayer extends Player {
     public static final String ENDER_PEARL_DIMENSION_TAG = "ender_pearl_dimension";
     public static final String TAG_DIMENSION = "Dimension";
     private static final AttributeModifier CREATIVE_BLOCK_INTERACTION_RANGE_MODIFIER = new AttributeModifier(
-        ResourceLocation.withDefaultNamespace("creative_mode_block_range"), 0.5, AttributeModifier.Operation.ADD_VALUE
+        Identifier.withDefaultNamespace("creative_mode_block_range"), 0.5, AttributeModifier.Operation.ADD_VALUE
     );
     private static final AttributeModifier CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER = new AttributeModifier(
-        ResourceLocation.withDefaultNamespace("creative_mode_entity_range"), 2.0, AttributeModifier.Operation.ADD_VALUE
+        Identifier.withDefaultNamespace("creative_mode_entity_range"), 2.0, AttributeModifier.Operation.ADD_VALUE
     );
     private static final Component SPAWN_SET_MESSAGE = Component.translatable("block.minecraft.set_spawn");
     private static final AttributeModifier WAYPOINT_TRANSMIT_RANGE_CROUCH_MODIFIER = new AttributeModifier(
-        ResourceLocation.withDefaultNamespace("waypoint_transmit_range_crouch"), -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+        Identifier.withDefaultNamespace("waypoint_transmit_range_crouch"), -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
     );
     private static final boolean DEFAULT_SEEN_CREDITS = false;
     private static final boolean DEFAULT_SPAWN_EXTRA_PARTICLES_ON_FALL = false;
@@ -417,7 +416,7 @@ public class ServerPlayer extends Player {
         valueOutput.storeNullable("entered_nether_pos", Vec3.CODEC, this.enteredNetherPosition);
         this.saveParentVehicle(valueOutput);
         valueOutput.store("recipeBook", ServerRecipeBook.Packed.CODEC, this.recipeBook.pack());
-        valueOutput.putString("Dimension", this.level().dimension().location().toString());
+        valueOutput.putString("Dimension", this.level().dimension().identifier().toString());
         valueOutput.storeNullable("respawn", ServerPlayer.RespawnConfig.CODEC, this.respawnConfig);
         valueOutput.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
         valueOutput.storeNullable("raid_omen_position", BlockPos.CODEC, this.raidOmenPosition);
@@ -1810,19 +1809,18 @@ public class ServerPlayer extends Player {
         this.allowsListing = clientInformation.allowsListing();
         this.particleStatus = clientInformation.particleStatus();
         this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)clientInformation.modelCustomisation());
-        this.getEntityData().set(DATA_PLAYER_MAIN_HAND, (byte)clientInformation.mainHand().getId());
+        this.getEntityData().set(DATA_PLAYER_MAIN_HAND, clientInformation.mainHand());
     }
 
     public ClientInformation clientInformation() {
         int i = this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION);
-        HumanoidArm humanoidArm = HumanoidArm.BY_ID.apply(this.getEntityData().get(DATA_PLAYER_MAIN_HAND));
         return new ClientInformation(
             this.language,
             this.requestedViewDistance,
             this.chatVisibility,
             this.canChatColor,
             i,
-            humanoidArm,
+            this.getMainArm(),
             this.textFilteringEnabled,
             this.allowsListing,
             this.particleStatus
@@ -2051,11 +2049,15 @@ public class ServerPlayer extends Player {
         super.updateUsingItem(itemStack);
     }
 
-    public boolean drop(boolean bl) {
+    public void drop(boolean bl) {
         Inventory inventory = this.getInventory();
         ItemStack itemStack = inventory.removeFromSelected(bl);
         this.containerMenu.findSlot(inventory, inventory.getSelectedSlot()).ifPresent(i -> this.containerMenu.setRemoteSlot(i, inventory.getSelectedItem()));
-        return this.drop(itemStack, false, true) != null;
+        if (this.useItem.isEmpty()) {
+            this.stopUsingItem();
+        }
+
+        this.drop(itemStack, false, true);
     }
 
     @Override
@@ -2163,6 +2165,12 @@ public class ServerPlayer extends Player {
     public Vec3 getKnownMovement() {
         Entity entity = this.getVehicle();
         return entity != null && entity.getControllingPassenger() != this ? entity.getKnownMovement() : this.lastKnownClientMovement;
+    }
+
+    @Override
+    public Vec3 getKnownSpeed() {
+        Entity entity = this.getVehicle();
+        return entity != null && entity.getControllingPassenger() != this ? entity.getKnownSpeed() : this.lastKnownClientMovement;
     }
 
     public void setKnownMovement(Vec3 vec3) {

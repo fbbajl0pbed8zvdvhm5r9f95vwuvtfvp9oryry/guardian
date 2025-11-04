@@ -2,8 +2,8 @@ package net.minecraft.client.renderer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public enum FaceInfo {
