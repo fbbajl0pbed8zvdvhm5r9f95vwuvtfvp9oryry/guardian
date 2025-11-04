@@ -158,7 +158,7 @@ public class EntityRendererFactories {
         register(EntityType.MINECART, context -> new MinecartEntityRenderer(context, EntityModelLayers.MINECART));
         register(EntityType.MOOSHROOM, MooshroomEntityRenderer::new);
         register(EntityType.MULE, context -> new AbstractDonkeyEntityRenderer<>(context, AbstractDonkeyEntityRenderer.Type.MULE));
-        register(EntityType.NAUTILUS, context -> new NautilusEntityRenderer<>(context, NautilusEntityRenderer.Type.NAUTILUS));
+        register(EntityType.NAUTILUS, NautilusEntityRenderer::new);
         register(EntityType.OAK_BOAT, context -> new BoatEntityRenderer(context, EntityModelLayers.OAK_BOAT));
         register(EntityType.OAK_CHEST_BOAT, context -> new BoatEntityRenderer(context, EntityModelLayers.OAK_CHEST_BOAT));
         register(EntityType.OCELOT, OcelotEntityRenderer::new);
@@ -240,7 +240,7 @@ public class EntityRendererFactories {
         register(EntityType.ZOGLIN, ZoglinEntityRenderer::new);
         register(EntityType.ZOMBIE, ZombieEntityRenderer::new);
         register(EntityType.ZOMBIE_HORSE, context -> new UndeadHorseEntityRenderer(context, UndeadHorseEntityRenderer.Type.ZOMBIE));
-        register(EntityType.ZOMBIE_NAUTILUS, context -> new NautilusEntityRenderer<>(context, NautilusEntityRenderer.Type.ZOMBIE_NAUTILUS));
+        register(EntityType.ZOMBIE_NAUTILUS, ZombieNautilusEntityRenderer::new);
         register(EntityType.ZOMBIE_VILLAGER, ZombieVillagerEntityRenderer::new);
         register(
             EntityType.ZOMBIFIED_PIGLIN,

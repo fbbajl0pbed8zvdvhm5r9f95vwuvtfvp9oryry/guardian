@@ -1,9 +1,11 @@
 package net.minecraft.world.dimension;
 
-import java.util.OptionalLong;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registerable;
+import net.minecraft.registry.RegistryEntryLookup;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.TimelineTags;
 import net.minecraft.sound.MusicType;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
@@ -13,10 +15,13 @@ import net.minecraft.world.attribute.BackgroundMusic;
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.attribute.timeline.Timeline;
+import net.minecraft.world.attribute.timeline.Timelines;
 import net.minecraft.world.biome.OverworldBiomeCreator;
 
 public class DimensionTypeRegistrar {
     public static void bootstrap(Registerable<DimensionType> dimensionTypeRegisterable) {
+        RegistryEntryLookup<Timeline> registryEntryLookup = dimensionTypeRegisterable.getRegistryLookup(RegistryKeys.TIMELINE);
         EnvironmentAttributeMap environmentAttributeMap = EnvironmentAttributeMap.builder()
             .with(EnvironmentAttributes.FOG_COLOR_VISUAL, -4138753)
             .with(EnvironmentAttributes.SKY_COLOR_VISUAL, OverworldBiomeCreator.getSkyColor(0.8F))
@@ -31,39 +36,43 @@ public class DimensionTypeRegistrar {
         dimensionTypeRegisterable.register(
             DimensionTypes.OVERWORLD,
             new DimensionType(
-                OptionalLong.empty(),
-                true,
                 false,
                 true,
+                false,
                 1.0,
                 -64,
                 384,
                 384,
                 BlockTags.INFINIBURN_OVERWORLD,
-                DimensionTypes.OVERWORLD_ID,
                 0.0F,
                 new DimensionType.MonsterSettings(UniformIntProvider.create(0, 7), 0),
-                environmentAttributeMap
+                DimensionType.Skybox.OVERWORLD,
+                DimensionType.CardinalLightType.DEFAULT,
+                environmentAttributeMap,
+                registryEntryLookup.getOrThrow(TimelineTags.IN_OVERWORLD)
             )
         );
         dimensionTypeRegisterable.register(
             DimensionTypes.THE_NETHER,
             new DimensionType(
-                OptionalLong.of(18000L),
-                false,
                 true,
                 false,
+                true,
                 8.0,
                 0,
                 256,
                 128,
                 BlockTags.INFINIBURN_NETHER,
-                DimensionTypes.THE_NETHER_ID,
                 0.1F,
                 new DimensionType.MonsterSettings(ConstantIntProvider.create(7), 15),
+                DimensionType.Skybox.NONE,
+                DimensionType.CardinalLightType.NETHER,
                 EnvironmentAttributeMap.builder()
                     .with(EnvironmentAttributes.FOG_START_DISTANCE_VISUAL, 10.0F)
                     .with(EnvironmentAttributes.FOG_END_DISTANCE_VISUAL, 96.0F)
+                    .with(EnvironmentAttributes.SKY_LIGHT_COLOR_VISUAL, Timelines.NIGHT_SKY_LIGHT_COLOR)
+                    .with(EnvironmentAttributes.SKY_LIGHT_LEVEL_GAMEPLAY, 4.0F)
+                    .with(EnvironmentAttributes.SKY_LIGHT_FACTOR_VISUAL, 0.0F)
                     .with(EnvironmentAttributes.DEFAULT_DRIPSTONE_PARTICLE_VISUAL, ParticleTypes.DRIPPING_DRIPSTONE_LAVA)
                     .with(EnvironmentAttributes.BED_RULE_GAMEPLAY, BedRule.OTHER_DIMENSION)
                     .with(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS_GAMEPLAY, true)
@@ -72,39 +81,42 @@ public class DimensionTypeRegistrar {
                     .with(EnvironmentAttributes.PIGLINS_ZOMBIFY_GAMEPLAY, false)
                     .with(EnvironmentAttributes.CAN_START_RAID_GAMEPLAY, false)
                     .with(EnvironmentAttributes.SNOW_GOLEM_MELTS_GAMEPLAY, true)
-                    .build()
+                    .build(),
+                registryEntryLookup.getOrThrow(TimelineTags.IN_NETHER)
             )
         );
         dimensionTypeRegisterable.register(
             DimensionTypes.THE_END,
             new DimensionType(
-                OptionalLong.of(6000L),
                 true,
-                false,
+                true,
                 false,
                 1.0,
                 0,
                 256,
                 256,
                 BlockTags.INFINIBURN_END,
-                DimensionTypes.THE_END_ID,
                 0.25F,
                 new DimensionType.MonsterSettings(ConstantIntProvider.create(15), 0),
+                DimensionType.Skybox.END,
+                DimensionType.CardinalLightType.DEFAULT,
                 EnvironmentAttributeMap.builder()
                     .with(EnvironmentAttributes.FOG_COLOR_VISUAL, -15199464)
+                    .with(EnvironmentAttributes.SKY_LIGHT_COLOR_VISUAL, -1736449)
                     .with(EnvironmentAttributes.SKY_COLOR_VISUAL, -16777216)
+                    .with(EnvironmentAttributes.SKY_LIGHT_FACTOR_VISUAL, 0.0F)
                     .with(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(MusicType.END))
                     .with(EnvironmentAttributes.AMBIENT_SOUNDS_AUDIO, AmbientSounds.CAVE)
                     .with(EnvironmentAttributes.BED_RULE_GAMEPLAY, BedRule.OTHER_DIMENSION)
                     .with(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS_GAMEPLAY, false)
-                    .build()
+                    .build(),
+                registryEntryLookup.getOrThrow(TimelineTags.IN_END)
             )
         );
         dimensionTypeRegisterable.register(
             DimensionTypes.OVERWORLD_CAVES,
             new DimensionType(
-                OptionalLong.empty(),
-                true,
+                false,
                 true,
                 true,
                 1.0,
@@ -112,10 +124,12 @@ public class DimensionTypeRegistrar {
                 384,
                 384,
                 BlockTags.INFINIBURN_OVERWORLD,
-                DimensionTypes.OVERWORLD_ID,
                 0.0F,
                 new DimensionType.MonsterSettings(UniformIntProvider.create(0, 7), 0),
-                environmentAttributeMap
+                DimensionType.Skybox.OVERWORLD,
+                DimensionType.CardinalLightType.DEFAULT,
+                environmentAttributeMap,
+                registryEntryLookup.getOrThrow(TimelineTags.IN_OVERWORLD)
             )
         );
     }

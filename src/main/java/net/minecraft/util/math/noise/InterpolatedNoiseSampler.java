@@ -145,7 +145,7 @@ public class InterpolatedNoiseSampler implements DensityFunction.Base {
             o /= 2.0;
         }
 
-        return MathHelper.clampedLerp(l / 512.0, m / 512.0, q) / 128.0;
+        return MathHelper.clampedLerp(q, l / 512.0, m / 512.0) / 128.0;
     }
 
     @Override

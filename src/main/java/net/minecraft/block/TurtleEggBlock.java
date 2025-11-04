@@ -25,6 +25,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.rule.GameRules;
 import org.jspecify.annotations.Nullable;
@@ -90,7 +91,7 @@ public class TurtleEggBlock extends Block {
 
     @Override
     protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (this.shouldHatchProgress(world) && isSandBelow(world, pos)) {
+        if (this.shouldHatchProgress(world, pos) && isSandBelow(world, pos)) {
             int i = state.get(HATCH);
             if (i < 2) {
                 world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_CRACK, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
@@ -130,13 +131,9 @@ public class TurtleEggBlock extends Block {
         }
     }
 
-    private boolean shouldHatchProgress(World world) {
-        return shouldAlwaysHatch(world) || world.random.nextInt(500) == 0;
-    }
-
-    private static boolean shouldAlwaysHatch(World world) {
-        long l = world.getTimeOfDay() % 24000L;
-        return l > 21061L && l < 21905L;
+    private boolean shouldHatchProgress(World world, BlockPos blockPos) {
+        float f = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.TURTLE_EGG_HATCH_CHANCE_GAMEPLAY, blockPos);
+        return f > 0.0F && world.random.nextFloat() < f;
     }
 
     @Override

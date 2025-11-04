@@ -4,6 +4,6 @@ import org.jspecify.annotations.NullMarked;
 
 // $VF: synthetic class
 @NullMarked
-interface PackageInfo6129 {
+interface PackageInfo12324 {
 }
 

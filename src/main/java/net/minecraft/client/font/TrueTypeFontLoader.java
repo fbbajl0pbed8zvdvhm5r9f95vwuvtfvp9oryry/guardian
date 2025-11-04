@@ -50,7 +50,6 @@ public record TrueTypeFontLoader(Identifier location, float size, float oversamp
 
         try (InputStream inputStream = resourceManager.open(this.location.withPrefixedPath("font/"))) {
             byteBuffer = TextureUtil.readResource(inputStream);
-            byteBuffer.flip();
             synchronized (FreeTypeUtil.LOCK) {
                 try (MemoryStack memoryStack = MemoryStack.stackPush()) {
                     PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);

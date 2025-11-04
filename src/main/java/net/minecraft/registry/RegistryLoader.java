@@ -28,6 +28,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.provider.EnchantmentProvider;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
+import net.minecraft.entity.mob.ZombieNautilusVariant;
 import net.minecraft.entity.passive.CatVariant;
 import net.minecraft.entity.passive.ChickenVariant;
 import net.minecraft.entity.passive.CowVariant;
@@ -60,6 +61,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
+import net.minecraft.world.attribute.timeline.Timeline;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.dimension.DimensionOptions;
@@ -108,6 +110,7 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.CAT_VARIANT, CatVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.COW_VARIANT, CowVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.CHICKEN_VARIANT, ChickenVariant.CODEC, true),
+        new RegistryLoader.Entry<>(RegistryKeys.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.PAINTING_VARIANT, PaintingVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.DAMAGE_TYPE, DamageType.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST, MultiNoiseBiomeSourceParameterList.CODEC),
@@ -118,7 +121,8 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.INSTRUMENT, Instrument.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.TEST_ENVIRONMENT, TestEnvironmentDefinition.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.TEST_INSTANCE, TestInstance.CODEC),
-        new RegistryLoader.Entry<>(RegistryKeys.DIALOG, Dialog.CODEC)
+        new RegistryLoader.Entry<>(RegistryKeys.DIALOG, Dialog.CODEC),
+        new RegistryLoader.Entry<>(RegistryKeys.TIMELINE, Timeline.CODEC)
     );
     public static final List<RegistryLoader.Entry<?>> DIMENSION_REGISTRIES = List.of(new RegistryLoader.Entry<>(RegistryKeys.DIMENSION, DimensionOptions.CODEC));
     public static final List<RegistryLoader.Entry<?>> SYNCED_REGISTRIES = List.of(
@@ -133,6 +137,7 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.CAT_VARIANT, CatVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.COW_VARIANT, CowVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.CHICKEN_VARIANT, ChickenVariant.NETWORK_CODEC, true),
+        new RegistryLoader.Entry<>(RegistryKeys.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.PAINTING_VARIANT, PaintingVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.DIMENSION_TYPE, DimensionType.NETWORK_CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.DAMAGE_TYPE, DamageType.CODEC),
@@ -142,7 +147,8 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.INSTRUMENT, Instrument.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.TEST_ENVIRONMENT, TestEnvironmentDefinition.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.TEST_INSTANCE, TestInstance.CODEC),
-        new RegistryLoader.Entry<>(RegistryKeys.DIALOG, Dialog.CODEC)
+        new RegistryLoader.Entry<>(RegistryKeys.DIALOG, Dialog.CODEC),
+        new RegistryLoader.Entry<>(RegistryKeys.TIMELINE, Timeline.NETWORK_CODEC)
     );
 
     public static DynamicRegistryManager.Immutable loadFromResource(

@@ -242,7 +242,7 @@ public class DolphinEntity extends WaterAnimalEntity {
                     );
                     this.setYaw(this.random.nextFloat() * 360.0F);
                     this.setOnGround(false);
-                    this.velocityDirty = true;
+                    this.field_64356 = true;
                 }
             }
 

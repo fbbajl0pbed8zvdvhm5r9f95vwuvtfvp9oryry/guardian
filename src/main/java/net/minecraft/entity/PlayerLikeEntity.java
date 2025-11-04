@@ -35,7 +35,7 @@ public class PlayerLikeEntity extends LivingEntity {
         )
         .put(EntityPose.DYING, EntityDimensions.fixed(0.2F, 0.2F).withEyeHeight(1.62F))
         .build();
-    protected static final TrackedData<Byte> MAIN_ARM_ID = DataTracker.registerData(PlayerLikeEntity.class, TrackedDataHandlerRegistry.BYTE);
+    protected static final TrackedData<Arm> MAIN_ARM_ID = DataTracker.registerData(PlayerLikeEntity.class, TrackedDataHandlerRegistry.field_64258);
     protected static final TrackedData<Byte> PLAYER_MODE_CUSTOMIZATION_ID = DataTracker.registerData(PlayerLikeEntity.class, TrackedDataHandlerRegistry.BYTE);
 
     protected PlayerLikeEntity(EntityType<? extends LivingEntity> entityType, World world) {
@@ -45,17 +45,17 @@ public class PlayerLikeEntity extends LivingEntity {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(MAIN_ARM_ID, (byte)MAIN_ARM.getId());
+        builder.add(MAIN_ARM_ID, MAIN_ARM);
         builder.add(PLAYER_MODE_CUSTOMIZATION_ID, (byte)0);
     }
 
     @Override
     public Arm getMainArm() {
-        return this.dataTracker.get(MAIN_ARM_ID) == 0 ? Arm.LEFT : Arm.RIGHT;
+        return this.dataTracker.get(MAIN_ARM_ID);
     }
 
     public void setMainArm(Arm arm) {
-        this.dataTracker.set(MAIN_ARM_ID, (byte)(arm == Arm.LEFT ? 0 : 1));
+        this.dataTracker.set(MAIN_ARM_ID, arm);
     }
 
     public boolean isModelPartVisible(PlayerModelPart part) {

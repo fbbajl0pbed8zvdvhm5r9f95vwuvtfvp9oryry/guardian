@@ -154,6 +154,7 @@ public class GameTestState {
     private void start() {
         if (!this.started) {
             this.started = true;
+            this.stopwatch.start();
             this.getTestInstanceBlockEntity().setRunning();
 
             try {

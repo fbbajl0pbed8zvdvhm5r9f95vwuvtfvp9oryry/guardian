@@ -169,7 +169,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
             this.targetZ = k / l * 0.15;
         }
 
-        this.velocityDirty = true;
+        this.field_64356 = true;
         this.stepCount = 10 + this.random.nextInt(5) * 10;
     }
 

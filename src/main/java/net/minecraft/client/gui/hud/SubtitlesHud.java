@@ -95,7 +95,7 @@ public class SubtitlesHud implements SoundInstanceListener {
                         float g = 1.0F;
                         int o = this.client.textRenderer.getWidth(text);
                         int p = MathHelper.floor(
-                            MathHelper.clampedLerp(255.0F, 75.0F, (float)(Util.getMeasuringTimeMs() - soundEntry.time) / (float)(3000.0 * d))
+                            MathHelper.clampedLerp((float)(Util.getMeasuringTimeMs() - soundEntry.time) / (float)(3000.0 * d), 255.0F, 75.0F)
                         );
                         context.getMatrices().pushMatrix();
                         context.getMatrices()

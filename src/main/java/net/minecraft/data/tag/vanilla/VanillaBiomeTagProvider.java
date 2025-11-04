@@ -206,7 +206,6 @@ public class VanillaBiomeTagProvider extends SimpleTagProvider<Biome> {
         this.builder(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL).add(BiomeKeys.WARM_OCEAN);
         this.builder(BiomeTags.WATER_ON_MAP_OUTLINES).addTag(BiomeTags.IS_OCEAN).addTag(BiomeTags.IS_RIVER).add(BiomeKeys.SWAMP).add(BiomeKeys.MANGROVE_SWAMP);
         this.builder(BiomeTags.WITHOUT_ZOMBIE_SIEGES).add(BiomeKeys.MUSHROOM_FIELDS);
-        this.builder(BiomeTags.WITHOUT_PATROL_SPAWNS).add(BiomeKeys.MUSHROOM_FIELDS);
         this.builder(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS).add(BiomeKeys.THE_VOID);
         this.builder(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)
             .add(BiomeKeys.SNOWY_PLAINS)
@@ -291,6 +290,7 @@ public class VanillaBiomeTagProvider extends SimpleTagProvider<Biome> {
             .add(BiomeKeys.JAGGED_PEAKS)
             .add(BiomeKeys.SNOWY_SLOPES)
             .add(BiomeKeys.GROVE);
+        this.builder(BiomeTags.SPAWNS_CORAL_VARIANT_ZOMBIE_NAUTILUS).add(BiomeKeys.WARM_OCEAN);
     }
 }
 

@@ -22,12 +22,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 import net.minecraft.world.tick.TickPriority;
 import org.jspecify.annotations.Nullable;
 
-public interface WorldAccess extends RegistryWorldView, LunarWorldView, ScheduledTickView {
-    @Override
-    default long getLunarTime() {
-        return this.getLevelProperties().getTimeOfDay();
-    }
-
+public interface WorldAccess extends RegistryWorldView, WorldView, ScheduledTickView {
     long getTickOrder();
 
     @Override

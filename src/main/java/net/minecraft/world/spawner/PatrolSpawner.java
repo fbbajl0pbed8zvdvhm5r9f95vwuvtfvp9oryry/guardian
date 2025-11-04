@@ -5,14 +5,12 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.PatrolEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.SpawnHelper;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.rule.GameRules;
 
 /**
@@ -32,8 +30,7 @@ public class PatrolSpawner implements SpecialSpawner {
                 this.cooldown--;
                 if (this.cooldown <= 0) {
                     this.cooldown = this.cooldown + 12000 + random.nextInt(1200);
-                    long l = world.getDay();
-                    if (l >= 5L && world.isDay()) {
+                    if (world.isDay()) {
                         if (random.nextInt(5) == 0) {
                             int i = world.getPlayers().size();
                             if (i >= 1) {
@@ -43,15 +40,15 @@ public class PatrolSpawner implements SpecialSpawner {
                                         int j = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
                                         int k = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
                                         BlockPos.Mutable mutable = playerEntity.getBlockPos().mutableCopy().move(j, 0, k);
-                                        int m = 10;
+                                        int l = 10;
                                         if (world.isRegionLoaded(mutable.getX() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getZ() + 10)) {
-                                            RegistryEntry<Biome> registryEntry = world.getBiome(mutable);
-                                            if (!registryEntry.isIn(BiomeTags.WITHOUT_PATROL_SPAWNS)) {
-                                                int n = (int)Math.ceil(world.getLocalDifficulty(mutable).getLocalDifficulty()) + 1;
+                                            if (world.getEnvironmentAttributes()
+                                                .getAttributeValue(EnvironmentAttributes.CAN_PILLAGER_PATROL_SPAWN_GAMEPLAY, mutable)) {
+                                                int m = (int)Math.ceil(world.getLocalDifficulty(mutable).getLocalDifficulty()) + 1;
 
-                                                for (int o = 0; o < n; o++) {
+                                                for (int n = 0; n < m; n++) {
                                                     mutable.setY(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, mutable).getY());
-                                                    if (o == 0) {
+                                                    if (n == 0) {
                                                         if (!this.spawnPillager(world, mutable, random, true)) {
                                                             break;
                                                         }

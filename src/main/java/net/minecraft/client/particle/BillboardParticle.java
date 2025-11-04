@@ -176,6 +176,9 @@ public abstract class BillboardParticle extends Particle {
         public static final BillboardParticle.RenderType BLOCK_ATLAS_TRANSLUCENT = new BillboardParticle.RenderType(
             true, SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, RenderPipelines.TRANSLUCENT_PARTICLE
         );
+        public static final BillboardParticle.RenderType field_64447 = new BillboardParticle.RenderType(
+            true, SpriteAtlasTexture.field_64467, RenderPipelines.TRANSLUCENT_PARTICLE
+        );
         public static final BillboardParticle.RenderType PARTICLE_ATLAS_OPAQUE = new BillboardParticle.RenderType(
             false, SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE, RenderPipelines.OPAQUE_PARTICLE
         );

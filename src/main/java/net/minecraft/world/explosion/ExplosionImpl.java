@@ -173,42 +173,44 @@ public class ExplosionImpl implements Explosion {
     }
 
     private void damageEntities() {
-        float f = this.power * 2.0F;
-        int i = MathHelper.floor(this.pos.x - f - 1.0);
-        int j = MathHelper.floor(this.pos.x + f + 1.0);
-        int k = MathHelper.floor(this.pos.y - f - 1.0);
-        int l = MathHelper.floor(this.pos.y + f + 1.0);
-        int m = MathHelper.floor(this.pos.z - f - 1.0);
-        int n = MathHelper.floor(this.pos.z + f + 1.0);
+        if (!(this.power < 1.0E-5F)) {
+            float f = this.power * 2.0F;
+            int i = MathHelper.floor(this.pos.x - f - 1.0);
+            int j = MathHelper.floor(this.pos.x + f + 1.0);
+            int k = MathHelper.floor(this.pos.y - f - 1.0);
+            int l = MathHelper.floor(this.pos.y + f + 1.0);
+            int m = MathHelper.floor(this.pos.z - f - 1.0);
+            int n = MathHelper.floor(this.pos.z + f + 1.0);
 
-        for (Entity entity : this.world.getOtherEntities(this.entity, new Box(i, k, m, j, l, n))) {
-            if (!entity.isImmuneToExplosion(this)) {
-                double d = Math.sqrt(entity.squaredDistanceTo(this.pos)) / f;
-                if (!(d > 1.0)) {
-                    Vec3d vec3d = entity instanceof TntEntity ? entity.getEntityPos() : entity.getEyePos();
-                    Vec3d vec3d2 = vec3d.subtract(this.pos).normalize();
-                    boolean bl = this.behavior.shouldDamage(this, entity);
-                    float g = this.behavior.getKnockbackModifier(entity);
-                    float h = !bl && g == 0.0F ? 0.0F : calculateReceivedDamage(this.pos, entity);
-                    if (bl) {
-                        entity.damage(this.world, this.damageSource, this.behavior.calculateDamage(this, entity, h));
+            for (Entity entity : this.world.getOtherEntities(this.entity, new Box(i, k, m, j, l, n))) {
+                if (!entity.isImmuneToExplosion(this)) {
+                    double d = Math.sqrt(entity.squaredDistanceTo(this.pos)) / f;
+                    if (!(d > 1.0)) {
+                        Vec3d vec3d = entity instanceof TntEntity ? entity.getEntityPos() : entity.getEyePos();
+                        Vec3d vec3d2 = vec3d.subtract(this.pos).normalize();
+                        boolean bl = this.behavior.shouldDamage(this, entity);
+                        float g = this.behavior.getKnockbackModifier(entity);
+                        float h = !bl && g == 0.0F ? 0.0F : calculateReceivedDamage(this.pos, entity);
+                        if (bl) {
+                            entity.damage(this.world, this.damageSource, this.behavior.calculateDamage(this, entity, h));
+                        }
+
+                        double e = entity instanceof LivingEntity livingEntity
+                            ? livingEntity.getAttributeValue(EntityAttributes.EXPLOSION_KNOCKBACK_RESISTANCE)
+                            : 0.0;
+                        double o = (1.0 - d) * h * g * (1.0 - e);
+                        Vec3d vec3d3 = vec3d2.multiply(o);
+                        entity.addVelocity(vec3d3);
+                        if (entity.getType().isIn(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof ProjectileEntity projectileEntity) {
+                            projectileEntity.setOwner(this.damageSource.getAttacker());
+                        } else if (entity instanceof PlayerEntity playerEntity
+                            && !playerEntity.isSpectator()
+                            && (!playerEntity.isCreative() || !playerEntity.getAbilities().flying)) {
+                            this.knockbackByPlayer.put(playerEntity, vec3d3);
+                        }
+
+                        entity.onExplodedBy(this.entity);
                     }
-
-                    double e = entity instanceof LivingEntity livingEntity
-                        ? livingEntity.getAttributeValue(EntityAttributes.EXPLOSION_KNOCKBACK_RESISTANCE)
-                        : 0.0;
-                    double o = (1.0 - d) * h * g * (1.0 - e);
-                    Vec3d vec3d3 = vec3d2.multiply(o);
-                    entity.addVelocity(vec3d3);
-                    if (entity.getType().isIn(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof ProjectileEntity projectileEntity) {
-                        projectileEntity.setOwner(this.damageSource.getAttacker());
-                    } else if (entity instanceof PlayerEntity playerEntity
-                        && !playerEntity.isSpectator()
-                        && (!playerEntity.isCreative() || !playerEntity.getAbilities().flying)) {
-                        this.knockbackByPlayer.put(playerEntity, vec3d3);
-                    }
-
-                    entity.onExplodedBy(this.entity);
                 }
             }
         }

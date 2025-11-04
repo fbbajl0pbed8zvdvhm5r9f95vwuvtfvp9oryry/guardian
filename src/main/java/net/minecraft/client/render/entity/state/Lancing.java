@@ -52,7 +52,7 @@ public class Lancing {
         if (kineticWeaponComponent != null && f != 0.0F) {
             Lancing.class_12153 record = Lancing.class_12153.method_75397(kineticWeaponComponent, f);
             int i = arm == Arm.RIGHT ? 1 : -1;
-            float g = 1.0F - Easing.method_75044(1.0F - record.raiseProgress());
+            float g = 1.0F - Easing.outBack(1.0F - record.raiseProgress());
             float h = 0.125F;
             float j = method_75916(armedEntityRenderState.field_63974);
             matrixStack.translate(0.0, -j * 0.4, -kineticWeaponComponent.forwardMovement() * (g - record.raiseBackProgress()) + j);
@@ -72,8 +72,8 @@ public class Lancing {
         bipedEntityModel.leftArm.yaw = bipedEntityModel.leftArm.yaw - bipedEntityModel.body.yaw;
         bipedEntityModel.leftArm.pitch = bipedEntityModel.leftArm.pitch - bipedEntityModel.body.yaw;
         float g = Easing.inOutSine(method_75390(f, 0.0F, 0.05F));
-        float h = Easing.method_75048(method_75390(f, 0.05F, 0.2F));
-        float i = Easing.method_75047(method_75390(f, 0.4F, 1.0F));
+        float h = Easing.inQuad(method_75390(f, 0.05F, 0.2F));
+        float i = Easing.inOutExpo(method_75390(f, 0.4F, 1.0F));
         bipedEntityModel.getArm(arm).pitch += (90.0F * g - 120.0F * h + 30.0F * i) * (float) (Math.PI / 180.0);
     }
 
@@ -83,15 +83,15 @@ public class Lancing {
             float f = kineticWeaponComponent != null ? kineticWeaponComponent.forwardMovement() : 0.0F;
             float g = 0.125F;
             float h = armedEntityRenderState.handSwingProgress;
-            float i = Easing.method_75048(method_75390(h, 0.05F, 0.2F));
-            float j = Easing.method_75047(method_75390(h, 0.4F, 1.0F));
+            float i = Easing.inQuad(method_75390(h, 0.05F, 0.2F));
+            float j = Easing.inOutExpo(method_75390(h, 0.4F, 1.0F));
             matrixStack.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(70.0F * (i - j)), 0.0F, -0.125F, 0.125F);
             matrixStack.translate(0.0F, f * (i - j), 0.0F);
         }
     }
 
     private static float method_75916(float f) {
-        return f >= 10.0F ? 0.0F : 0.4F * (Easing.method_75045(method_75390(f, 1.0F, 3.0F)) - Easing.inOutSine(method_75390(f, 3.0F, 10.0F)));
+        return f >= 10.0F ? 0.0F : 0.4F * (Easing.outQuart(method_75390(f, 1.0F, 3.0F)) - Easing.inOutSine(method_75390(f, 3.0F, 10.0F)));
     }
 
     public static void method_75396(float f, MatrixStack matrixStack, float g, Arm arm, ItemStack itemStack) {
@@ -107,7 +107,7 @@ public class Lancing {
             matrixStack.multiply(
                 RotationAxis.POSITIVE_X
                     .rotationDegrees(
-                        -65.0F * Easing.method_75052(record.raiseProgress())
+                        -65.0F * Easing.inOutBack(record.raiseProgress())
                             - 35.0F * record.lowerProgress()
                             + 100.0F * record.raiseBackProgress()
                             + -0.5F * record.swayScaleFast()
@@ -127,7 +127,7 @@ public class Lancing {
                                     + 2.0F * record.swayScaleSlow()
                             )
                     ),
-                0.15F,
+                i * 0.15F,
                 0.0F,
                 0.0F
             );
@@ -137,8 +137,8 @@ public class Lancing {
 
     public static void method_75391(float f, MatrixStack matrixStack, int i, Arm arm) {
         float g = Easing.inOutSine(method_75390(f, 0.0F, 0.05F));
-        float h = Easing.method_75044(method_75390(f, 0.05F, 0.2F));
-        float j = Easing.method_75047(method_75390(f, 0.4F, 1.0F));
+        float h = Easing.outBack(method_75390(f, 0.05F, 0.2F));
+        float j = Easing.inOutExpo(method_75390(f, 0.4F, 1.0F));
         matrixStack.translate(i * 0.1F * (g - h), -0.075F * (g - j), 0.65F * (g - h));
         matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-70.0F * (g - j)));
         matrixStack.translate(0.0, 0.0, -0.25 * (j - h));
@@ -167,9 +167,9 @@ public class Lancing {
             float m = Lancing.method_75390(g, 0.5F, 0.8F);
             float n = Lancing.method_75390(g, 0.8F, 1.0F);
             float o = Lancing.method_75390(f, j, k);
-            float p = Easing.method_75046(Easing.method_75050(Lancing.method_75390(f, k, l - 5)));
+            float p = Easing.outCubic(Easing.inOutElastic(Lancing.method_75390(f, k, l - 5)));
             float q = Lancing.method_75390(f, l - 5, l);
-            float r = 2.0F * Easing.method_75049(o) - 2.0F * Easing.method_75051(q);
+            float r = 2.0F * Easing.outCirc(o) - 2.0F * Easing.inCirc(q);
             float s = MathHelper.sin(f * 19.0F * (float) (Math.PI / 180.0)) * r;
             float t = MathHelper.sin(f * 30.0F * (float) (Math.PI / 180.0)) * r;
             return new Lancing.class_12153(g, h, m, n, o, p, q, r, s, t);

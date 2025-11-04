@@ -61,6 +61,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -557,18 +558,18 @@ public class CatEntity extends TameableEntity {
         @Override
         public void stop() {
             this.cat.setInSleepingPose(false);
-            if (this.owner.getSleepTimer() >= 100 && this.isMorning() && this.cat.getEntityWorld().getRandom().nextFloat() < 0.7) {
+            if (this.owner.getSleepTimer() >= 100
+                && this.cat.getEntityWorld().getRandom().nextFloat()
+                    < this.cat
+                        .getEntityWorld()
+                        .getEnvironmentAttributes()
+                        .getAttributeValue(EnvironmentAttributes.CAT_WAKING_UP_GIFT_CHANCE_GAMEPLAY, this.cat.getEntityPos())) {
                 this.dropMorningGifts();
             }
 
             this.ticksOnBed = 0;
             this.cat.setHeadDown(false);
             this.cat.getNavigation().stop();
-        }
-
-        private boolean isMorning() {
-            long l = this.cat.getEntityWorld().getTimeOfDay() % 24000L;
-            return l >= 23667L || l < 362L;
         }
 
         private void dropMorningGifts() {

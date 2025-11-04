@@ -9,6 +9,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class JumpBar implements Bar {
@@ -31,7 +32,7 @@ public class JumpBar implements Bar {
         if (this.jumpingMount.getJumpCooldown() > 0) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, COOLDOWN, i, j, 182, 5);
         } else {
-            int k = (int)(this.client.player.getMountJumpStrength() * 183.0F);
+            int k = MathHelper.lerpPositive(this.client.player.getMountJumpStrength(), 0, 182);
             if (k > 0) {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PROGRESS, 182, 5, 0, 0, i, j, k, 5);
             }

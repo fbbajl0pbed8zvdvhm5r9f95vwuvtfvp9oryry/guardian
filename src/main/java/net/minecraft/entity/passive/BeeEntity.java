@@ -86,6 +86,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.debug.DebugTrackable;
 import net.minecraft.world.debug.data.BeeDebugData;
@@ -350,15 +351,13 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
 
     boolean canEnterHive() {
         if (this.cannotEnterHiveTicks <= 0 && !this.pollinateGoal.isRunning() && !this.hasStung() && this.getTarget() == null) {
-            boolean bl = this.failedPollinatingTooLong() || isNightOrRaining(this.getEntityWorld()) || this.hasNectar();
+            boolean bl = this.hasNectar()
+                || this.failedPollinatingTooLong()
+                || this.getEntityWorld().getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.BEES_STAY_IN_HIVE_GAMEPLAY, this.getEntityPos());
             return bl && !this.isHiveNearFire();
         } else {
             return false;
         }
-    }
-
-    public static boolean isNightOrRaining(World world) {
-        return world.getDimension().hasSkyLight() && world.getRegistryKey() != World.END && (world.isNight() || world.isRaining());
     }
 
     public void setCannotEnterHiveTicks(int cannotEnterHiveTicks) {

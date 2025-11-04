@@ -572,6 +572,7 @@ public class ItemModelGenerator {
         this.register(Items.NETHERITE_SHOVEL, Models.HANDHELD);
         this.register(Items.NETHERITE_SWORD, Models.HANDHELD);
         this.register(Items.NETHERITE_NAUTILUS_ARMOR, Models.GENERATED);
+        this.register(Items.NETHERITE_HORSE_ARMOR, Models.GENERATED);
         this.register(Items.NETHER_BRICK, Models.GENERATED);
         this.register(Items.RESIN_BRICK, Models.GENERATED);
         this.register(Items.NETHER_STAR, Models.GENERATED);

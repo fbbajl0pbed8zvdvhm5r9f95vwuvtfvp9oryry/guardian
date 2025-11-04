@@ -266,6 +266,7 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultVegetationNearWater(lookupBackedBuilder);
         return biome(0.9F, 1.0F)
             .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
+            .setEnvironmentAttribute(EnvironmentAttributes.CAN_PILLAGER_PATROL_SPAWN_GAMEPLAY, false)
             .spawnSettings(builder.build())
             .generationSettings(lookupBackedBuilder.build())
             .build();

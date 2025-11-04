@@ -1,6 +1,7 @@
 package net.minecraft.world.attribute;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.util.math.Interpolator;
 
 public enum BooleanModifier implements EnvironmentAttributeModifier<Boolean, Boolean> {
     AND,
@@ -24,6 +25,11 @@ public enum BooleanModifier implements EnvironmentAttributeModifier<Boolean, Boo
     @Override
     public Codec<Boolean> argumentCodec(EnvironmentAttribute<Boolean> attribute) {
         return Codec.BOOL;
+    }
+
+    @Override
+    public Interpolator<Boolean> argumentKeyframeLerp(EnvironmentAttribute<Boolean> environmentAttribute) {
+        return Interpolator.first();
     }
 }
 

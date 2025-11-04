@@ -300,7 +300,7 @@ public abstract class Particle {
             }
 
             float f = MathHelper.getLerpProgress((age + tickProgress) / maxAge, this.startAtNormalizedAge, this.endAtNormalizedAge);
-            return MathHelper.clampedLerp(this.startAlpha, this.endAlpha, f);
+            return MathHelper.clampedLerp(f, this.startAlpha, this.endAlpha);
         }
     }
 }

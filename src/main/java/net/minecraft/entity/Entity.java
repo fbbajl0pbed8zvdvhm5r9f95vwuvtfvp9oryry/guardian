@@ -390,7 +390,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     private static final TrackedData<Integer> FROZEN_TICKS = DataTracker.registerData(Entity.class, TrackedDataHandlerRegistry.INTEGER);
     private EntityChangeListener changeListener = EntityChangeListener.NONE;
     private final TrackedPosition trackedPosition = new TrackedPosition();
-    public boolean velocityDirty;
+    public boolean field_64356;
     public @Nullable PortalManager portalManager;
     private int portalCooldown;
     private boolean invulnerable;
@@ -409,8 +409,8 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     private float lastChimeIntensity;
     private int lastChimeAge;
     private boolean hasVisualFire;
-    private Vec3d movement = Vec3d.ZERO;
-    private @Nullable Vec3d lastPos;
+    private Vec3d field_64357 = Vec3d.ZERO;
+    private @Nullable Vec3d field_64358;
     private @Nullable BlockState stateAtPos = null;
     public static final int MAX_QUEUED_COLLISION_CHECKS = 100;
     private final ArrayDeque<Entity.QueuedCollisionCheck> queuedCollisionChecks = new ArrayDeque<>(100);
@@ -699,6 +699,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     protected void refreshPosition() {
+        this.field_64358 = null;
         this.setPosition(this.pos.x, this.pos.y, this.pos.z);
     }
 
@@ -737,13 +738,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     public void baseTick() {
         Profiler profiler = Profilers.get();
         profiler.push("entityBaseTick");
-        if (this.lastPos == null) {
-            this.lastPos = this.getEntityPos();
-        }
-
-        Vec3d vec3d = this.getEntityPos();
-        this.movement = vec3d.subtract(this.lastPos);
-        this.lastPos = vec3d;
+        this.method_76440();
         this.stateAtPos = null;
         if (this.hasVehicle() && this.getVehicle().isRemoved()) {
             this.stopRiding();
@@ -794,6 +789,15 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         }
 
         profiler.pop();
+    }
+
+    protected void method_76440() {
+        if (this.field_64358 == null) {
+            this.field_64358 = this.getEntityPos();
+        }
+
+        this.field_64357 = this.getEntityPos().subtract(this.field_64358);
+        this.field_64358 = this.getEntityPos();
     }
 
     public void setOnFire(boolean onFire) {
@@ -2305,13 +2309,17 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         }
     }
 
-    public void addVelocity(Vec3d velocity) {
-        this.addVelocity(velocity.x, velocity.y, velocity.z);
+    public void addVelocity(Vec3d vec3d) {
+        if (vec3d.method_76470()) {
+            this.addVelocity(vec3d.x, vec3d.y, vec3d.z);
+        }
     }
 
     public void addVelocity(double deltaX, double deltaY, double deltaZ) {
-        this.setVelocity(this.getVelocity().add(deltaX, deltaY, deltaZ));
-        this.velocityDirty = true;
+        if (Double.isFinite(deltaX) && Double.isFinite(deltaY) && Double.isFinite(deltaZ)) {
+            this.setVelocity(this.getVelocity().add(deltaX, deltaY, deltaZ));
+            this.field_64356 = true;
+        }
     }
 
     protected void scheduleVelocityUpdate() {
@@ -2580,7 +2588,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
             Vec3d vec3d2 = view.read("Motion", Vec3d.CODEC).orElse(Vec3d.ZERO);
             Vec2f vec2f = view.read("Rotation", Vec2f.CODEC).orElse(Vec2f.ZERO);
             this.setVelocity(Math.abs(vec3d2.x) > 10.0 ? 0.0 : vec3d2.x, Math.abs(vec3d2.y) > 10.0 ? 0.0 : vec3d2.y, Math.abs(vec3d2.z) > 10.0 ? 0.0 : vec3d2.z);
-            this.velocityDirty = true;
+            this.field_64356 = true;
             double d = 3.0000512E7;
             this.setPos(
                 MathHelper.clamp(vec3d.x, -3.0000512E7, 3.0000512E7),
@@ -2798,7 +2806,11 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
 
                 ItemStack itemStack2 = player.getStackInHand(hand);
                 if (itemStack2.isOf(Items.LEAD) && !(leashable3.getLeashHolder() instanceof PlayerEntity)) {
-                    if (!this.getEntityWorld().isClient() && leashable3.canBeLeashedTo(player)) {
+                    if (this.getEntityWorld().isClient()) {
+                        return ActionResult.CONSUME;
+                    }
+
+                    if (leashable3.canBeLeashedTo(player)) {
                         if (leashable3.isLeashed()) {
                             leashable3.detachLeash();
                         }
@@ -2806,9 +2818,8 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
                         leashable3.attachLeash(player, true);
                         this.playSoundIfNotSilent(SoundEvents.ITEM_LEAD_TIED);
                         itemStack2.decrement(1);
+                        return ActionResult.SUCCESS_SERVER;
                     }
-
-                    return ActionResult.SUCCESS;
                 }
             }
 
@@ -5358,12 +5369,16 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         return this.velocity;
     }
 
-    public void setVelocity(Vec3d velocity) {
-        this.velocity = velocity;
+    public void setVelocity(Vec3d vec3d) {
+        if (vec3d.method_76470()) {
+            this.velocity = vec3d;
+        }
     }
 
     public void addVelocityInternal(Vec3d velocity) {
-        this.setVelocity(this.getVelocity().add(velocity));
+        if (velocity.method_76470()) {
+            this.setVelocity(this.getVelocity().add(velocity));
+        }
     }
 
     public void setVelocity(double x, double y, double z) {
@@ -5708,7 +5723,11 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     public Vec3d getMovement() {
-        return this.getControllingPassenger() instanceof PlayerEntity playerEntity && this.isAlive() ? playerEntity.getMovement() : this.movement;
+        return this.getControllingPassenger() instanceof PlayerEntity playerEntity && this.isAlive() ? playerEntity.getMovement() : this.getVelocity();
+    }
+
+    public Vec3d method_76333() {
+        return this.getControllingPassenger() instanceof PlayerEntity playerEntity && this.isAlive() ? playerEntity.method_76333() : this.field_64357;
     }
 
     public @Nullable ItemStack getWeaponStack() {

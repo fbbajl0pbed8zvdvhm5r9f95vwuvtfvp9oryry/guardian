@@ -268,7 +268,7 @@ public class GuardianEntity extends HostileEntity {
                 this.setVelocity(this.getVelocity().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.4F, 0.5, (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F));
                 this.setYaw(this.random.nextFloat() * 360.0F);
                 this.setOnGround(false);
-                this.velocityDirty = true;
+                this.field_64356 = true;
             }
 
             if (this.hasBeamTarget()) {
@@ -374,7 +374,7 @@ public class GuardianEntity extends HostileEntity {
                 this.guardian.getLookControl().lookAt(livingEntity, 90.0F, 90.0F);
             }
 
-            this.guardian.velocityDirty = true;
+            this.guardian.field_64356 = true;
         }
 
         @Override

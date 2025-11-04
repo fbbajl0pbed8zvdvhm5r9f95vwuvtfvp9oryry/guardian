@@ -2,16 +2,16 @@ package net.minecraft.client.render.state;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.DimensionEffects;
 import net.minecraft.world.MoonPhase;
+import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
 public class SkyRenderState {
-    public DimensionEffects.SkyType skyType = DimensionEffects.SkyType.NONE;
-    public boolean isSunTransition;
+    public DimensionType.Skybox field_64464 = DimensionType.Skybox.NONE;
     public boolean shouldRenderSkyDark;
     public float solarAngle;
-    public float time;
+    public float field_64465;
+    public float field_64466;
     public float rainGradient;
     public float starBrightness;
     public int sunriseAndSunsetColor;
@@ -22,7 +22,7 @@ public class SkyRenderState {
     public float endFlashYaw;
 
     public void clear() {
-        this.skyType = DimensionEffects.SkyType.NONE;
+        this.field_64464 = DimensionType.Skybox.NONE;
     }
 }
 

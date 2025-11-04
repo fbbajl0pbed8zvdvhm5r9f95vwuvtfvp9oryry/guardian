@@ -1,5 +1,6 @@
 package net.minecraft.client.font;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -183,11 +184,16 @@ public interface TextConsumer {
         }
 
         public TextConsumer.Transformation withScissor(ScreenRect scissor) {
-            return new TextConsumer.Transformation(this.pose, this.opacity, scissor);
+            return scissor.equals(this.scissor) ? this : new TextConsumer.Transformation(this.pose, this.opacity, scissor);
         }
 
         public TextConsumer.Transformation withScissor(int left, int right, int top, int bottom) {
-            return this.withScissor(new ScreenRect(left, top, right - left, bottom - top).transform(this.pose));
+            ScreenRect screenRect = new ScreenRect(left, top, right - left, bottom - top).transform(this.pose);
+            if (this.scissor != null) {
+                screenRect = Objects.requireNonNullElse(this.scissor.intersection(screenRect), ScreenRect.empty());
+            }
+
+            return this.withScissor(screenRect);
         }
     }
 }

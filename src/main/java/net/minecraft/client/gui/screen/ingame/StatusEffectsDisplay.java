@@ -58,7 +58,7 @@ public class StatusEffectsDisplay {
         }
     }
 
-    private void drawStatusEffects(DrawContext context, Collection<StatusEffectInstance> collection, int i, int j, int k, int l, int m) {
+    private void drawStatusEffects(DrawContext drawContext, Collection<StatusEffectInstance> collection, int i, int j, int k, int l, int m) {
         Iterable<StatusEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
         int n = this.parent.y;
         TextRenderer textRenderer = this.parent.getTextRenderer();
@@ -66,26 +66,26 @@ public class StatusEffectsDisplay {
         for (StatusEffectInstance statusEffectInstance : iterable) {
             boolean bl = statusEffectInstance.isAmbient();
             Text text = this.getStatusEffectDescription(statusEffectInstance);
-            int o = this.drawStatusEffectBackgrounds(context, textRenderer, text, i, n, bl, m);
-            this.method_75369(context, statusEffectInstance, text, textRenderer, i, n, o, j, k, l);
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, InGameHud.getEffectTexture(statusEffectInstance.getEffectType()), i + 7, n + 7, 18, 18);
+            Text text2 = StatusEffectUtil.getDurationText(statusEffectInstance, 1.0F, this.client.world.getTickManager().getTickRate());
+            int o = this.drawStatusEffectBackgrounds(drawContext, textRenderer, text, text2, i, n, bl, m);
+            this.method_75369(drawContext, text, text2, textRenderer, i, n, o, j, k, l);
+            drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, InGameHud.getEffectTexture(statusEffectInstance.getEffectType()), i + 7, n + 7, 18, 18);
             n += j;
         }
     }
 
-    private int drawStatusEffectBackgrounds(DrawContext context, TextRenderer textRenderer, Text text, int i, int j, boolean bl, int k) {
-        int l = Math.min(k, 32 + textRenderer.getWidth(text) + 7);
-        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, bl ? field_63533 : field_63532, i, j, l, 32);
-        return l;
+    private int drawStatusEffectBackgrounds(DrawContext context, TextRenderer textRenderer, Text text, Text text2, int i, int j, boolean bl, int k) {
+        int l = 32 + textRenderer.getWidth(text) + 7;
+        int m = 32 + textRenderer.getWidth(text2) + 7;
+        int n = Math.min(k, Math.max(l, m));
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, bl ? field_63533 : field_63532, i, j, n, 32);
+        return n;
     }
 
-    private void method_75369(
-        DrawContext drawContext, StatusEffectInstance statusEffectInstance, Text text, TextRenderer textRenderer, int i, int j, int k, int l, int m, int n
-    ) {
+    private void method_75369(DrawContext drawContext, Text text, Text text2, TextRenderer textRenderer, int i, int j, int k, int l, int m, int n) {
         int o = i + 32;
         int p = j + 7;
         int q = k - 32 - 7;
-        Text text2 = StatusEffectUtil.getDurationText(statusEffectInstance, 1.0F, this.client.world.getTickManager().getTickRate());
         boolean bl2;
         if (q > 0) {
             boolean bl = textRenderer.getWidth(text) > q;

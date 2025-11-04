@@ -5,6 +5,7 @@ public class Atlases {
     public static final Identifier BANNER_PATTERNS = Identifier.ofVanilla("banner_patterns");
     public static final Identifier BEDS = Identifier.ofVanilla("beds");
     public static final Identifier BLOCKS = Identifier.ofVanilla("blocks");
+    public static final Identifier field_64477 = Identifier.ofVanilla("items");
     public static final Identifier CHESTS = Identifier.ofVanilla("chests");
     public static final Identifier DECORATED_POT = Identifier.ofVanilla("decorated_pot");
     public static final Identifier GUI = Identifier.ofVanilla("gui");

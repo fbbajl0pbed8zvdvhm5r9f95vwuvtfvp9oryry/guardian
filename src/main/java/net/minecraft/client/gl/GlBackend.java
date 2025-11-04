@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -103,9 +104,16 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuSampler createSampler(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode, int maxAnisotropy) {
+    public GpuSampler createSampler(
+        AddressMode addressModeU,
+        AddressMode addressModeV,
+        FilterMode minFilterMode,
+        FilterMode magFilterMode,
+        int maxAnisotropy,
+        OptionalDouble optionalDouble
+    ) {
         if (maxAnisotropy >= 1 && maxAnisotropy <= this.maxSupportedAnisotropy) {
-            return new GlSampler(addressModeU, addressModeV, minFilterMode, magFilterMode, maxAnisotropy);
+            return new GlSampler(addressModeU, addressModeV, minFilterMode, magFilterMode, maxAnisotropy, optionalDouble);
         } else {
             throw new IllegalArgumentException(
                 "maxAnisotropy out of range; must be >= 1 and <= " + this.getMaxSupportedAnisotropy() + ", but was " + maxAnisotropy

@@ -18,7 +18,6 @@ import net.minecraft.client.render.model.Geometry;
 import net.minecraft.client.render.model.ModelTextures;
 import net.minecraft.client.render.model.UnbakedGeometry;
 import net.minecraft.client.render.model.UnbakedModel;
-import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import org.jspecify.annotations.Nullable;
@@ -71,7 +70,7 @@ public record JsonUnbakedModel(
         private ModelTextures.Textures texturesFromJson(JsonObject object) {
             if (object.has("textures")) {
                 JsonObject jsonObject = JsonHelper.getObject(object, "textures");
-                return ModelTextures.fromJson(jsonObject, SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
+                return ModelTextures.fromJson(jsonObject);
             } else {
                 return ModelTextures.Textures.EMPTY;
             }

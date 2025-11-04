@@ -43,10 +43,11 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     private static final int field_60075 = 16;
     private static final int field_60076 = 32;
     private static final float field_53043 = 12.0F;
+    private static final int field_64448 = 400;
+    private static final float field_53045 = 0.6F;
     private static final int UBO_SIZE = new Std140SizeCalculator().putVec4().putVec3().putVec3().get();
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Identifier CLOUD_TEXTURE = Identifier.ofVanilla("textures/environment/clouds.png");
-    private static final float field_53045 = 0.6F;
     private static final long field_53046 = 0L;
     private static final int field_53047 = 4;
     private static final int field_53048 = 3;
@@ -60,7 +61,6 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     private @Nullable CloudRenderMode renderMode;
     private CloudRenderer.@Nullable CloudCells cells;
     private int instanceCount = 0;
-    private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
     private final MappableRingBuffer cloudInfoBuffer = new MappableRingBuffer(() -> "Cloud UBO", 130, UBO_SIZE);
     private @Nullable MappableRingBuffer cloudFacesBuffer;
 
@@ -131,7 +131,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
         return (packed >> 0 & 1L) != 0L;
     }
 
-    public void renderClouds(int color, CloudRenderMode mode, float cloudHeight, Vec3d cameraPos, float cloudPhase) {
+    public void renderClouds(int color, CloudRenderMode mode, float cloudHeight, Vec3d vec3d, long l, float f) {
         if (this.cells != null) {
             int i = MinecraftClient.getInstance().options.getCloudRenderDistance().getValue() * 16;
             int j = MathHelper.ceil(i / 12.0F);
@@ -144,33 +144,34 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                 this.cloudFacesBuffer = new MappableRingBuffer(() -> "Cloud UTB", 258, k);
             }
 
-            float f = (float)(cloudHeight - cameraPos.y);
-            float g = f + 4.0F;
+            float g = (float)(cloudHeight - vec3d.y);
+            float h = g + 4.0F;
             CloudRenderer.ViewMode viewMode;
-            if (g < 0.0F) {
+            if (h < 0.0F) {
                 viewMode = CloudRenderer.ViewMode.ABOVE_CLOUDS;
-            } else if (f > 0.0F) {
+            } else if (g > 0.0F) {
                 viewMode = CloudRenderer.ViewMode.BELOW_CLOUDS;
             } else {
                 viewMode = CloudRenderer.ViewMode.INSIDE_CLOUDS;
             }
 
-            double d = cameraPos.x + cloudPhase * 0.030000001F;
-            double e = cameraPos.z + 3.96F;
-            double h = this.cells.width * 12.0;
-            double l = this.cells.height * 12.0;
-            d -= MathHelper.floor(d / h) * h;
-            e -= MathHelper.floor(e / l) * l;
-            int m = MathHelper.floor(d / 12.0);
-            int n = MathHelper.floor(e / 12.0);
-            float o = (float)(d - m * 12.0F);
-            float p = (float)(e - n * 12.0F);
+            float m = (float)(l % (this.cells.width * 400L)) + f;
+            double d = vec3d.x + m * 0.030000001F;
+            double e = vec3d.z + 3.96F;
+            double n = this.cells.width * 12.0;
+            double o = this.cells.height * 12.0;
+            d -= MathHelper.floor(d / n) * n;
+            e -= MathHelper.floor(e / o) * o;
+            int p = MathHelper.floor(d / 12.0);
+            int q = MathHelper.floor(e / 12.0);
+            float r = (float)(d - p * 12.0F);
+            float s = (float)(e - q * 12.0F);
             boolean bl = mode == CloudRenderMode.FANCY;
             RenderPipeline renderPipeline = bl ? RenderPipelines.CLOUDS : RenderPipelines.FLAT_CLOUDS;
-            if (this.rebuild || m != this.centerX || n != this.centerZ || viewMode != this.viewMode || mode != this.renderMode) {
+            if (this.rebuild || p != this.centerX || q != this.centerZ || viewMode != this.viewMode || mode != this.renderMode) {
                 this.rebuild = false;
-                this.centerX = m;
-                this.centerZ = n;
+                this.centerX = p;
+                this.centerZ = q;
                 this.viewMode = viewMode;
                 this.renderMode = mode;
                 this.cloudFacesBuffer.rotate();
@@ -178,7 +179,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                 try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice()
                         .createCommandEncoder()
                         .mapBuffer(this.cloudFacesBuffer.getBlocking(), false, true)) {
-                    this.buildCloudCells(viewMode, mappedView.data(), m, n, bl, j);
+                    this.buildCloudCells(viewMode, mappedView.data(), p, q, bl, j);
                     this.instanceCount = mappedView.data().position() / 3;
                 }
             }
@@ -187,12 +188,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                 try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice()
                         .createCommandEncoder()
                         .mapBuffer(this.cloudInfoBuffer.getBlocking(), false, true)) {
-                    Std140Builder.intoBuffer(mappedView2.data())
-                        .putVec4(
-                            ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), ColorHelper.getAlphaFloat(color)
-                        )
-                        .putVec3(-o, f, -p)
-                        .putVec3(12.0F, 4.0F, 12.0F);
+                    Std140Builder.intoBuffer(mappedView2.data()).putVec4(ColorHelper.method_76335(color)).putVec3(-r, g, -s).putVec3(12.0F, 4.0F, 12.0F);
                 }
 
                 GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()

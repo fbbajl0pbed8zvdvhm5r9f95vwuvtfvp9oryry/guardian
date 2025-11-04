@@ -136,7 +136,7 @@ public class BlazeEntity extends HostileEntity {
         if (livingEntity != null && livingEntity.getEyeY() > this.getEyeY() + this.eyeOffset && this.canTarget(livingEntity)) {
             Vec3d vec3d = this.getVelocity();
             this.setVelocity(this.getVelocity().add(0.0, (0.3F - vec3d.y) * 0.3F, 0.0));
-            this.velocityDirty = true;
+            this.field_64356 = true;
         }
 
         super.mobTick(world);

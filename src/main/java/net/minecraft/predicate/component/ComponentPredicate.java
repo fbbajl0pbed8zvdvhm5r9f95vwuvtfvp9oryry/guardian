@@ -39,7 +39,7 @@ public interface ComponentPredicate {
         private final ComponentExistencePredicate predicate;
 
         public OfExistence(ComponentExistencePredicate predicate) {
-            super(Codec.unit(predicate));
+            super(MapCodec.unitCodec(predicate));
             this.predicate = predicate;
         }
 

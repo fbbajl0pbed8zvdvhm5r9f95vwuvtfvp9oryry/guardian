@@ -26,7 +26,7 @@ public class ForgetBellRingTask {
                     } else {
                         heardBellTime.forget();
                         hidingPlace.forget();
-                        entity.getBrain().refreshActivities(world.getTimeOfDay(), world.getTime());
+                        entity.getBrain().refreshActivities(world.getEnvironmentAttributes(), world.getTime(), entity.getEntityPos());
                         mutableInt.setValue(0);
                         return true;
                     }

@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.EntityArgumentType;
@@ -344,8 +343,8 @@ public class ItemCommand {
                 ItemStack itemStack = getStackWithModifier(source, lootFunction, stackReference.get().copy());
                 if (stackReference.set(itemStack)) {
                     map.put(entity, itemStack);
-                    if (entity instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)entity).currentScreenHandler.sendContentUpdates();
+                    if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
+                        serverPlayerEntity.currentScreenHandler.sendContentUpdates();
                     }
                 }
             }
@@ -379,11 +378,10 @@ public class ItemCommand {
     }
 
     static Inventory getInventoryAtPos(ServerCommandSource source, BlockPos pos, Dynamic3CommandExceptionType exception) throws CommandSyntaxException {
-        BlockEntity blockEntity = source.getWorld().getBlockEntity(pos);
-        if (!(blockEntity instanceof Inventory)) {
-            throw exception.create(pos.getX(), pos.getY(), pos.getZ());
+        if (source.getWorld().getBlockEntity(pos) instanceof Inventory inventory) {
+            return inventory;
         } else {
-            return (Inventory)blockEntity;
+            throw exception.create(pos.getX(), pos.getY(), pos.getZ());
         }
     }
 
@@ -394,8 +392,8 @@ public class ItemCommand {
             StackReference stackReference = entity.getStackReference(slot);
             if (stackReference != null && stackReference.set(stack.copy())) {
                 list.add(entity);
-                if (entity instanceof ServerPlayerEntity) {
-                    ((ServerPlayerEntity)entity).currentScreenHandler.sendContentUpdates();
+                if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
+                    serverPlayerEntity.currentScreenHandler.sendContentUpdates();
                 }
             }
         }
@@ -406,7 +404,7 @@ public class ItemCommand {
 
         if (list.size() == 1) {
             source.sendFeedback(
-                () -> Text.translatable("commands.item.entity.set.success.single", list.iterator().next().getDisplayName(), stack.toHoverableText()), true
+                () -> Text.translatable("commands.item.entity.set.success.single", list.getFirst().getDisplayName(), stack.toHoverableText()), true
             );
         } else {
             source.sendFeedback(() -> Text.translatable("commands.item.entity.set.success.multiple", list.size(), stack.toHoverableText()), true);

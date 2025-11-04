@@ -68,7 +68,7 @@ public class MagmaCubeEntity extends SlimeEntity {
         Vec3d vec3d = this.getVelocity();
         float f = this.getSize() * 0.1F;
         this.setVelocity(vec3d.x, this.getJumpVelocity() + f, vec3d.z);
-        this.velocityDirty = true;
+        this.field_64356 = true;
     }
 
     @Override
@@ -76,7 +76,7 @@ public class MagmaCubeEntity extends SlimeEntity {
         if (fluid == FluidTags.LAVA) {
             Vec3d vec3d = this.getVelocity();
             this.setVelocity(vec3d.x, 0.22F + this.getSize() * 0.05F, vec3d.z);
-            this.velocityDirty = true;
+            this.field_64356 = true;
         } else {
             super.swimUpward(fluid);
         }

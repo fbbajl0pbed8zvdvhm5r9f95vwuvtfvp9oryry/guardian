@@ -11,17 +11,17 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.animation.NautilusAnimations;
-import net.minecraft.client.render.entity.state.NautilusRenderState;
+import net.minecraft.client.render.entity.state.NautilusEntityRenderState;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class NautilusEntityModel extends EntityModel<NautilusRenderState> {
+public class NautilusEntityModel extends EntityModel<NautilusEntityRenderState> {
     private static final float field_63546 = 2.0F;
     private static final float field_63547 = 3.0F;
     private static final float field_63548 = 0.2F;
     private static final float field_63549 = 5.0F;
-    private final ModelPart body;
-    private final ModelPart nautilusRoot;
+    protected final ModelPart body;
+    protected final ModelPart nautilusRoot;
     private final Animation animation;
 
     public NautilusEntityModel(ModelPart modelPart) {
@@ -119,12 +119,15 @@ public class NautilusEntityModel extends EntityModel<NautilusRenderState> {
         return TexturedModelData.of(modelData, 64, 64);
     }
 
-    public void setAngles(NautilusRenderState nautilusRenderState) {
-        super.setAngles(nautilusRenderState);
-        this.setHeadAngles(nautilusRenderState.relativeHeadYaw, nautilusRenderState.pitch);
+    public void setAngles(NautilusEntityRenderState nautilusEntityRenderState) {
+        super.setAngles(nautilusEntityRenderState);
+        this.setHeadAngles(nautilusEntityRenderState.relativeHeadYaw, nautilusEntityRenderState.pitch);
         this.animation
             .applyWalking(
-                nautilusRenderState.limbSwingAnimationProgress + nautilusRenderState.age / 5.0F, nautilusRenderState.limbSwingAmplitude + 0.2F, 2.0F, 3.0F
+                nautilusEntityRenderState.limbSwingAnimationProgress + nautilusEntityRenderState.age / 5.0F,
+                nautilusEntityRenderState.limbSwingAmplitude + 0.2F,
+                2.0F,
+                3.0F
             );
     }
 

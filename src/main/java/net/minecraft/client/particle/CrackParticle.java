@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
@@ -19,6 +20,7 @@ import net.minecraft.util.math.random.Random;
 public class CrackParticle extends BillboardParticle {
     private final float sampleU;
     private final float sampleV;
+    private final BillboardParticle.RenderType field_64446;
 
     CrackParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
         this(clientWorld, d, e, f, sprite);
@@ -30,17 +32,15 @@ public class CrackParticle extends BillboardParticle {
         this.velocityZ += i;
     }
 
-    @Override
-    public BillboardParticle.RenderType getRenderType() {
-        return BillboardParticle.RenderType.BLOCK_ATLAS_TRANSLUCENT;
-    }
-
     protected CrackParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {
         super(clientWorld, d, e, f, 0.0, 0.0, 0.0, sprite);
         this.gravityStrength = 1.0F;
         this.scale /= 2.0F;
         this.sampleU = this.random.nextFloat() * 3.0F;
         this.sampleV = this.random.nextFloat() * 3.0F;
+        this.field_64446 = sprite.getAtlasId() == SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE
+            ? BillboardParticle.RenderType.BLOCK_ATLAS_TRANSLUCENT
+            : BillboardParticle.RenderType.field_64447;
     }
 
     @Override
@@ -63,6 +63,11 @@ public class CrackParticle extends BillboardParticle {
         return this.sprite.getFrameV((this.sampleV + 1.0F) / 4.0F);
     }
 
+    @Override
+    public BillboardParticle.RenderType getRenderType() {
+        return this.field_64446;
+    }
+
     @Environment(EnvType.CLIENT)
     public static class CobwebFactory extends CrackParticle.Factory<SimpleParticleType> {
         public Particle createParticle(
@@ -79,7 +84,7 @@ public class CrackParticle extends BillboardParticle {
         protected Sprite getSprite(ItemStack stack, ClientWorld world, Random random) {
             MinecraftClient.getInstance().getItemModelManager().clearAndUpdate(this.itemRenderState, stack, ItemDisplayContext.GROUND, world, null, 0);
             Sprite sprite = this.itemRenderState.getParticleSprite(random);
-            return sprite != null ? sprite : MinecraftClient.getInstance().getAtlasManager().getAtlasTexture(Atlases.BLOCKS).getMissingSprite();
+            return sprite != null ? sprite : MinecraftClient.getInstance().getAtlasManager().getAtlasTexture(Atlases.field_64477).getMissingSprite();
         }
     }
 

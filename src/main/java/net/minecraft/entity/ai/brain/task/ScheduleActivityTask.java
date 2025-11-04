@@ -5,7 +5,7 @@ import net.minecraft.entity.LivingEntity;
 public class ScheduleActivityTask {
     public static Task<LivingEntity> create() {
         return TaskTriggerer.task(context -> context.point((world, entity, time) -> {
-            entity.getBrain().refreshActivities(world.getTimeOfDay(), world.getTime());
+            entity.getBrain().refreshActivities(world.getEnvironmentAttributes(), world.getTime(), entity.getEntityPos());
             return true;
         }));
     }

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
+import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EquipmentSlot;
@@ -16,10 +17,10 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -39,9 +40,9 @@ public record KineticWeaponComponent(
 ) {
     public static final Codec<KineticWeaponComponent> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codecs.NON_NEGATIVE_FLOAT.optionalFieldOf("min_reach", 0.0F).forGetter(KineticWeaponComponent::minReach),
-                Codecs.NON_NEGATIVE_FLOAT.optionalFieldOf("max_reach", 3.0F).forGetter(KineticWeaponComponent::maxReach),
-                Codecs.NON_NEGATIVE_FLOAT.optionalFieldOf("hitbox_margin", 0.3F).forGetter(KineticWeaponComponent::hitboxMargin),
+                Codecs.rangedInclusiveFloat(0.0F, 128.0F).optionalFieldOf("min_reach", 0.0F).forGetter(KineticWeaponComponent::minReach),
+                Codecs.rangedInclusiveFloat(0.0F, 128.0F).optionalFieldOf("max_reach", 3.0F).forGetter(KineticWeaponComponent::maxReach),
+                Codecs.rangedInclusiveFloat(0.0F, 1.0F).optionalFieldOf("hitbox_margin", 0.3F).forGetter(KineticWeaponComponent::hitboxMargin),
                 Codecs.NON_NEGATIVE_INT.optionalFieldOf("contact_cooldown_ticks", 10).forGetter(KineticWeaponComponent::contactCooldownTicks),
                 Codecs.NON_NEGATIVE_INT.optionalFieldOf("delay_ticks", 0).forGetter(KineticWeaponComponent::delayTicks),
                 KineticWeaponComponent.Condition.CODEC.optionalFieldOf("dismount_conditions").forGetter(KineticWeaponComponent::dismountConditions),
@@ -87,8 +88,7 @@ public record KineticWeaponComponent(
             entity = entity.getRootVehicle();
         }
 
-        Vec3d vec3d = entity.getMovement().multiply(20.0);
-        return entity.isOnGround() ? vec3d.withAxis(Direction.Axis.Y, 0.0) : vec3d;
+        return entity.method_76333().multiply(20.0);
     }
 
     public void playSound(Entity entity) {
@@ -144,6 +144,9 @@ public record KineticWeaponComponent(
             if (bl) {
                 this.playHitSound(user);
                 user.getEntityWorld().sendEntityStatus(user, EntityStatuses.KINETIC_ATTACK);
+                if (user instanceof ServerPlayerEntity serverPlayerEntity) {
+                    Criteria.field_64256.method_76461(serverPlayerEntity, user.method_76444());
+                }
             }
         }
     }

@@ -19,6 +19,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -55,7 +56,7 @@ public class DaylightDetectorBlock extends BlockWithEntity {
 
     private static void updateState(BlockState state, World world, BlockPos pos) {
         int i = world.getLightLevel(LightType.SKY, pos) - world.getAmbientDarkness();
-        float f = world.getSkyAngleRadians(1.0F);
+        float f = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.SUN_ANGLE_VISUAL, pos) * (float) (Math.PI / 180.0);
         boolean bl = state.get(INVERTED);
         if (bl) {
             i = 15 - i;

@@ -3,6 +3,7 @@ package net.minecraft.client.gl;
 import com.mojang.blaze3d.opengl.GlConst;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
+import java.util.OptionalDouble;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.opengl.GL33C;
@@ -15,14 +16,23 @@ public class GlSampler extends GpuSampler {
     private final FilterMode minFilterMode;
     private final FilterMode magFilterMode;
     private final int maxAnisotropy;
+    private final OptionalDouble field_64416;
     private boolean closed;
 
-    public GlSampler(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode, int maxAnisotropy) {
+    public GlSampler(
+        AddressMode addressModeU,
+        AddressMode addressModeV,
+        FilterMode minFilterMode,
+        FilterMode magFilterMode,
+        int maxAnisotropy,
+        OptionalDouble optionalDouble
+    ) {
         this.addressModeU = addressModeU;
         this.addressModeV = addressModeV;
         this.minFilterMode = minFilterMode;
         this.magFilterMode = magFilterMode;
         this.maxAnisotropy = maxAnisotropy;
+        this.field_64416 = optionalDouble;
         this.samplerId = GL33C.glGenSamplers();
         GL33C.glSamplerParameteri(this.samplerId, 10242, GlConst.toGl(addressModeU));
         GL33C.glSamplerParameteri(this.samplerId, 10243, GlConst.toGl(addressModeV));
@@ -44,6 +54,10 @@ public class GlSampler extends GpuSampler {
                 break;
             case LINEAR:
                 GL33C.glSamplerParameteri(this.samplerId, 10240, 9729);
+        }
+
+        if (optionalDouble.isPresent()) {
+            GL33C.glSamplerParameterf(this.samplerId, 33083, (float)optionalDouble.getAsDouble());
         }
     }
 
@@ -74,6 +88,11 @@ public class GlSampler extends GpuSampler {
     @Override
     public int getMaxAnisotropy() {
         return this.maxAnisotropy;
+    }
+
+    @Override
+    public OptionalDouble method_76519() {
+        return this.field_64416;
     }
 
     @Override

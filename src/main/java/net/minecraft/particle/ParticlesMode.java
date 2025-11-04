@@ -1,37 +1,29 @@
 package net.minecraft.particle;
 
+import com.mojang.serialization.Codec;
 import java.util.function.IntFunction;
-import net.minecraft.util.TranslatableOption;
+import net.minecraft.text.Text;
 import net.minecraft.util.function.ValueLists;
 
-public enum ParticlesMode implements TranslatableOption {
+public enum ParticlesMode {
     ALL(0, "options.particles.all"),
     DECREASED(1, "options.particles.decreased"),
     MINIMAL(2, "options.particles.minimal");
 
     private static final IntFunction<ParticlesMode> BY_ID = ValueLists.createIndexToValueFunction(
-        ParticlesMode::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
+        particlesMode -> particlesMode.id, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
+    public static final Codec<ParticlesMode> field_64259 = Codec.INT.xmap(BY_ID::apply, particlesMode -> particlesMode.id);
     private final int id;
-    private final String translationKey;
+    private final Text field_64260;
 
     ParticlesMode(final int id, final String translationKey) {
         this.id = id;
-        this.translationKey = translationKey;
+        this.field_64260 = Text.translatable(translationKey);
     }
 
-    @Override
-    public String getTranslationKey() {
-        return this.translationKey;
-    }
-
-    @Override
-    public int getId() {
-        return this.id;
-    }
-
-    public static ParticlesMode byId(int id) {
-        return BY_ID.apply(id);
+    public Text method_76329() {
+        return this.field_64260;
     }
 }
 

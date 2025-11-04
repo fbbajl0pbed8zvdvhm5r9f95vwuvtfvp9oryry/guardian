@@ -59,7 +59,6 @@ public class BiomeTags {
     public static final TagKey<Biome> WATER_ON_MAP_OUTLINES = of("water_on_map_outlines");
     public static final TagKey<Biome> PRODUCES_CORALS_FROM_BONEMEAL = of("produces_corals_from_bonemeal");
     public static final TagKey<Biome> WITHOUT_ZOMBIE_SIEGES = of("without_zombie_sieges");
-    public static final TagKey<Biome> WITHOUT_PATROL_SPAWNS = of("without_patrol_spawns");
     public static final TagKey<Biome> WITHOUT_WANDERING_TRADER_SPAWNS = of("without_wandering_trader_spawns");
     public static final TagKey<Biome> SPAWNS_COLD_VARIANT_FROGS = of("spawns_cold_variant_frogs");
     public static final TagKey<Biome> SPAWNS_WARM_VARIANT_FROGS = of("spawns_warm_variant_frogs");
@@ -73,6 +72,7 @@ public class BiomeTags {
     public static final TagKey<Biome> MORE_FREQUENT_DROWNED_SPAWNS = of("more_frequent_drowned_spawns");
     public static final TagKey<Biome> ALLOWS_SURFACE_SLIME_SPAWNS = of("allows_surface_slime_spawns");
     public static final TagKey<Biome> SPAWNS_SNOW_FOXES = of("spawns_snow_foxes");
+    public static final TagKey<Biome> SPAWNS_CORAL_VARIANT_ZOMBIE_NAUTILUS = of("spawns_coral_variant_zombie_nautilus");
 
     private BiomeTags() {
     }

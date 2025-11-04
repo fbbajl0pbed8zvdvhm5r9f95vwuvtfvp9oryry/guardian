@@ -149,7 +149,7 @@ public class GameOptions {
                 case AFK -> Tooltip.of(INACTIVITY_FPS_LIMIT_AFK_TOOLTIP);
             };
         },
-        SimpleOption.enumValueText(),
+        (text, inactivityFpsLimit) -> inactivityFpsLimit.method_76526(),
         new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(InactivityFpsLimit.values()), InactivityFpsLimit.Codec),
         InactivityFpsLimit.AFK,
         inactivityFpsLimit -> {}
@@ -157,7 +157,7 @@ public class GameOptions {
     private final SimpleOption<CloudRenderMode> cloudRenderMode = new SimpleOption<>(
         "options.renderClouds",
         SimpleOption.emptyTooltip(),
-        SimpleOption.enumValueText(),
+        (text, cloudRenderMode) -> cloudRenderMode.method_76525(),
         new SimpleOption.PotentialValuesBasedCallbacks<>(
             Arrays.asList(CloudRenderMode.values()),
             Codec.withAlternative(CloudRenderMode.CODEC, Codec.BOOL, value -> value ? CloudRenderMode.FANCY : CloudRenderMode.OFF)
@@ -235,10 +235,8 @@ public class GameOptions {
                 case NEARBY -> Tooltip.of(NEARBY_CHUNK_BUILDER_MODE_TOOLTIP);
             };
         },
-        SimpleOption.enumValueText(),
-        new SimpleOption.PotentialValuesBasedCallbacks<>(
-            Arrays.asList(ChunkBuilderMode.values()), Codec.INT.xmap(ChunkBuilderMode::get, ChunkBuilderMode::getId)
-        ),
+        (text, chunkBuilderMode) -> chunkBuilderMode.method_76535(),
+        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(ChunkBuilderMode.values()), ChunkBuilderMode.field_64424),
         ChunkBuilderMode.NONE,
         value -> this.onChangeGraphicsOption()
     );
@@ -247,8 +245,8 @@ public class GameOptions {
     private final SimpleOption<ChatVisibility> chatVisibility = new SimpleOption<>(
         "options.chat.visibility",
         SimpleOption.emptyTooltip(),
-        SimpleOption.enumValueText(),
-        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(ChatVisibility.values()), Codec.INT.xmap(ChatVisibility::byId, ChatVisibility::getId)),
+        (text, chatVisibility) -> chatVisibility.method_76454(),
+        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(ChatVisibility.values()), ChatVisibility.field_64374),
         ChatVisibility.FULL,
         value -> {}
     );
@@ -329,7 +327,7 @@ public class GameOptions {
     private final SimpleOption<Arm> mainArm = new SimpleOption<>(
         "options.mainHand",
         SimpleOption.emptyTooltip(),
-        SimpleOption.enumValueText(),
+        (text, arm) -> arm.method_76442(),
         new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(Arm.values()), Arm.CODEC),
         Arm.RIGHT,
         value -> {}
@@ -416,8 +414,8 @@ public class GameOptions {
     private final SimpleOption<AttackIndicator> attackIndicator = new SimpleOption<>(
         "options.attackIndicator",
         SimpleOption.emptyTooltip(),
-        SimpleOption.enumValueText(),
-        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(AttackIndicator.values()), Codec.INT.xmap(AttackIndicator::byId, AttackIndicator::getId)),
+        (text, attackIndicator) -> attackIndicator.method_76522(),
+        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(AttackIndicator.values()), AttackIndicator.field_64418),
         AttackIndicator.CROSSHAIR,
         value -> {}
     );
@@ -943,8 +941,8 @@ public class GameOptions {
     private final SimpleOption<ParticlesMode> particles = new SimpleOption<>(
         "options.particles",
         SimpleOption.emptyTooltip(),
-        SimpleOption.enumValueText(),
-        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(ParticlesMode.values()), Codec.INT.xmap(ParticlesMode::byId, ParticlesMode::getId)),
+        (text, particlesMode) -> particlesMode.method_76329(),
+        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(ParticlesMode.values()), ParticlesMode.field_64259),
         ParticlesMode.ALL,
         value -> this.onChangeGraphicsOption()
     );
@@ -952,7 +950,7 @@ public class GameOptions {
         "options.narrator",
         SimpleOption.emptyTooltip(),
         (optionText, value) -> this.client.getNarratorManager().isActive() ? value.getName() : Text.translatable("options.narrator.notavailable"),
-        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(NarratorMode.values()), Codec.INT.xmap(NarratorMode::byId, NarratorMode::getId)),
+        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(NarratorMode.values()), NarratorMode.field_64423),
         NarratorMode.OFF,
         value -> this.client.getNarratorManager().onModeChange(value)
     );
@@ -988,7 +986,7 @@ public class GameOptions {
     private final SimpleOption<MusicTracker.MusicFrequency> musicFrequency = new SimpleOption<>(
         "options.music_frequency",
         SimpleOption.constantTooltip(MUSIC_FREQUENCY_TOOLTIP),
-        SimpleOption.enumValueText(),
+        (text, musicFrequency) -> musicFrequency.method_76564(),
         new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(MusicTracker.MusicFrequency.values()), MusicTracker.MusicFrequency.CODEC),
         MusicTracker.MusicFrequency.DEFAULT,
         value -> MinecraftClient.getInstance().getMusicTracker().setMusicFrequency(value)
@@ -1311,14 +1309,18 @@ public class GameOptions {
         return Objects.requireNonNull(this.soundVolumeLevels.get(category));
     }
 
-    private SimpleOption<Double> createSoundVolumeOption(String key, SoundCategory category) {
+    private SimpleOption<Double> createSoundVolumeOption(String key, SoundCategory soundCategory) {
         return new SimpleOption<>(
-            key, SimpleOption.emptyTooltip(), GameOptions::getPercentValueOrOffText, SimpleOption.DoubleSliderCallbacks.INSTANCE, 1.0, value -> {
+            key, SimpleOption.emptyTooltip(), GameOptions::getPercentValueOrOffText, SimpleOption.DoubleSliderCallbacks.INSTANCE, 1.0, double_ -> {
                 MinecraftClient minecraftClient = MinecraftClient.getInstance();
                 SoundManager soundManager = minecraftClient.getSoundManager();
-                soundManager.updateSoundVolume(category);
+                if ((soundCategory == SoundCategory.MASTER || soundCategory == SoundCategory.MUSIC) && this.getSoundVolume(SoundCategory.MUSIC) > 0.0F) {
+                    minecraftClient.getMusicTracker().tryShowToast();
+                }
+
+                soundManager.method_76569(soundCategory);
                 if (minecraftClient.world == null) {
-                    SoundPreviewer.preview(soundManager, category, value.floatValue());
+                    SoundPreviewer.preview(soundManager, soundCategory, double_.floatValue());
                 }
             }
         );

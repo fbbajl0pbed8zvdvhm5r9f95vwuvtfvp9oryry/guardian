@@ -1545,6 +1545,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 this.wakeUp();
             }
 
+            this.clearActiveItem();
             if (!this.getEntityWorld().isClient() && this.hasCustomName()) {
                 LOGGER.info("Named entity {} died: {}", this, this.getDamageTracker().getDeathMessage().getString());
             }
@@ -1729,7 +1730,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     public void takeKnockback(double strength, double x, double z) {
         strength *= 1.0 - this.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE);
         if (!(strength <= 0.0)) {
-            this.velocityDirty = true;
+            this.field_64356 = true;
             Vec3d vec3d = this.getVelocity();
 
             while (x * x + z * z < 1.0E-5F) {
@@ -2418,7 +2419,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 this.addVelocityInternal(new Vec3d(-MathHelper.sin(g) * 0.2, 0.0, MathHelper.cos(g) * 0.2));
             }
 
-            this.velocityDirty = true;
+            this.field_64356 = true;
         }
     }
 
@@ -2888,6 +2889,10 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         if (this.piercingCooldowns != null) {
             this.piercingCooldowns.put(target, this.getEntityWorld().getTime());
         }
+    }
+
+    public int method_76444() {
+        return this.piercingCooldowns == null ? 0 : this.piercingCooldowns.size();
     }
 
     public boolean pierce(EquipmentSlot slot, Entity target, float damage, boolean dealDamage, boolean knockback, boolean dismount) {
@@ -3807,7 +3812,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.setPositionInBed(pos);
         this.setSleepingPosition(pos);
         this.setVelocity(Vec3d.ZERO);
-        this.velocityDirty = true;
+        this.field_64356 = true;
     }
 
     private void setPositionInBed(BlockPos pos) {

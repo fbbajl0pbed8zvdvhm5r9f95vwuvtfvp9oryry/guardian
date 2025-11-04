@@ -38,7 +38,7 @@ public class CelebrateRaidWinTask extends MultiTickTask<VillagerEntity> {
 
     protected void finishRunning(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         this.raid = null;
-        villagerEntity.getBrain().refreshActivities(serverWorld.getTimeOfDay(), serverWorld.getTime());
+        villagerEntity.getBrain().refreshActivities(serverWorld.getEnvironmentAttributes(), serverWorld.getTime(), villagerEntity.getEntityPos());
     }
 
     protected void keepRunning(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {

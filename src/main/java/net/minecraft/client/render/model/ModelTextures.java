@@ -43,26 +43,26 @@ public class ModelTextures {
         return textureId.charAt(0) == '#';
     }
 
-    public static ModelTextures.Textures fromJson(JsonObject json, Identifier atlasTexture) {
+    public static ModelTextures.Textures fromJson(JsonObject json) {
         ModelTextures.Textures.Builder builder = new ModelTextures.Textures.Builder();
 
         for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
-            add(atlasTexture, entry.getKey(), entry.getValue().getAsString(), builder);
+            add(entry.getKey(), entry.getValue().getAsString(), builder);
         }
 
         return builder.build();
     }
 
-    private static void add(Identifier atlasTexture, String textureId, String value, ModelTextures.Textures.Builder builder) {
-        if (isTextureReference(value)) {
-            builder.addTextureReference(textureId, value.substring(1));
+    private static void add(String string, String string2, ModelTextures.Textures.Builder builder) {
+        if (isTextureReference(string2)) {
+            builder.addTextureReference(string, string2.substring(1));
         } else {
-            Identifier identifier = Identifier.tryParse(value);
+            Identifier identifier = Identifier.tryParse(string2);
             if (identifier == null) {
-                throw new JsonParseException(value + " is not valid resource location");
+                throw new JsonParseException(string2 + " is not valid resource location");
             }
 
-            builder.addSprite(textureId, new SpriteIdentifier(atlasTexture, identifier));
+            builder.addSprite(string, new SpriteIdentifier(BakedModelManager.field_64468, identifier));
         }
     }
 

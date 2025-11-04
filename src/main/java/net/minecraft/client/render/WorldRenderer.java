@@ -22,6 +22,7 @@ import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.SortedSet;
 import net.fabricmc.api.EnvType;
@@ -96,6 +97,7 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.debug.gizmo.GizmoCollectorImpl;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.tick.TickManager;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -111,6 +113,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     public static final int HALF_SECTION_SIZE = 8;
     public static final int NEARBY_SECTION_DISTANCE = 32;
     private static final int MIN_TRANSPARENT_SORT_COUNT = 15;
+    private static final float field_64450 = 0.3F;
     private final MinecraftClient client;
     private final EntityRenderManager entityRenderManager;
     private final BlockEntityRenderManager blockEntityRenderManager;
@@ -461,7 +464,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         boolean renderSky
     ) {
         float f = tickCounter.getTickProgress(false);
-        this.worldRenderState.clear();
+        this.worldRenderState.field_64463 = this.world.getTime();
         this.blockEntityRenderManager.configure(camera);
         this.entityRenderManager.configure(camera, this.client.targetedEntity);
         final Profiler profiler = Profilers.get();
@@ -549,11 +552,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.renderParticles(frameGraphBuilder, fogBuffer);
         CloudRenderMode cloudRenderMode = this.client.options.getCloudRenderModeValue();
         if (cloudRenderMode != CloudRenderMode.OFF) {
-            int k = this.world.getCloudsColor(f, camera);
+            int k = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_COLOR_VISUAL, f);
             if (ColorHelper.getAlpha(k) > 0) {
-                float g = (float)this.world.getTime() + f;
-                float h = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, f);
-                this.renderClouds(frameGraphBuilder, cloudRenderMode, this.worldRenderState.cameraRenderState.pos, g, k, h);
+                float g = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, f);
+                this.renderClouds(frameGraphBuilder, cloudRenderMode, this.worldRenderState.cameraRenderState.pos, this.worldRenderState.field_64463, f, k, g);
             }
         }
 
@@ -578,6 +580,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.framebufferSet.clear();
         matrix4fStack.popMatrix();
         profiler.pop();
+        this.worldRenderState.clear();
     }
 
     private void renderMain(
@@ -627,7 +630,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                             AddressMode.CLAMP_TO_EDGE,
                             FilterMode.LINEAR,
                             FilterMode.LINEAR,
-                            this.client.options.getEffectiveAnisotropy()
+                            this.client.options.getEffectiveAnisotropy(),
+                            OptionalDouble.empty()
                         );
                 }
 
@@ -728,7 +732,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         });
     }
 
-    private void renderClouds(FrameGraphBuilder frameGraphBuilder, CloudRenderMode mode, Vec3d cameraPos, float cloudPhase, int color, float cloudHeight) {
+    private void renderClouds(FrameGraphBuilder frameGraphBuilder, CloudRenderMode mode, Vec3d cameraPos, long l, float f, int i, float g) {
         FramePass framePass = frameGraphBuilder.createPass("clouds");
         if (this.framebufferSet.cloudsFramebuffer != null) {
             this.framebufferSet.cloudsFramebuffer = framePass.transfer(this.framebufferSet.cloudsFramebuffer);
@@ -736,7 +740,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.framebufferSet.mainFramebuffer = framePass.transfer(this.framebufferSet.mainFramebuffer);
         }
 
-        framePass.setRenderer(() -> this.cloudRenderer.renderClouds(color, mode, cloudHeight, cameraPos, cloudPhase));
+        framePass.setRenderer(() -> this.cloudRenderer.renderClouds(i, mode, g, cameraPos, l, f));
     }
 
     private void renderWeather(FrameGraphBuilder frameGraphBuilder, GpuBufferSlice gpuBufferSlice) {
@@ -1070,26 +1074,25 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         List<DynamicUniforms.ChunkSectionsValue> list = new ArrayList<>();
-        long l = MathHelper.floor(this.client.options.getChunkFade().getValue() * 1000.0);
         GpuTextureView gpuTextureView = this.client.getTextureManager().getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE).getGlTextureView();
         int j = gpuTextureView.getWidth(0);
-        int k = gpuTextureView.getWidth(0);
+        int k = gpuTextureView.getHeight(0);
 
         while (objectListIterator.hasNext()) {
             ChunkBuilder.BuiltChunk builtChunk = objectListIterator.next();
             AbstractChunkRenderData abstractChunkRenderData = builtChunk.getCurrentRenderData();
             BlockPos blockPos = builtChunk.getOrigin();
-            long m = System.currentTimeMillis();
-            int n = -1;
+            long l = Util.getMeasuringTimeMs();
+            int m = -1;
 
             for (BlockRenderLayer blockRenderLayer2 : BlockRenderLayer.values()) {
                 Buffers buffers = abstractChunkRenderData.getBuffersForLayer(blockRenderLayer2);
                 if (buffers != null) {
-                    if (n == -1) {
-                        n = list.size();
+                    if (m == -1) {
+                        m = list.size();
                         list.add(
                             new DynamicUniforms.ChunkSectionsValue(
-                                new Matrix4f(matrix), blockPos.getX(), blockPos.getY(), blockPos.getZ(), builtChunk.method_76298(m, l), j, k
+                                new Matrix4f(matrix), blockPos.getX(), blockPos.getY(), blockPos.getZ(), builtChunk.method_76298(l), j, k
                             )
                         );
                     }
@@ -1108,7 +1111,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         indexType = buffers.getIndexType();
                     }
 
-                    int o = n;
+                    int n = m;
                     enumMap.get(blockRenderLayer2)
                         .add(
                             new RenderPass.RenderObject<>(
@@ -1118,7 +1121,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                                 indexType,
                                 0,
                                 buffers.getIndexCount(),
-                                (gpuBufferSlicesx, uniformUploader) -> uniformUploader.upload("ChunkSection", gpuBufferSlicesx[o])
+                                (gpuBufferSlicesx, uniformUploader) -> uniformUploader.upload("ChunkSection", gpuBufferSlicesx[n])
                             )
                         );
                 }
@@ -1183,7 +1186,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             && cameraSubmersionType != CameraSubmersionType.LAVA
             && !this.hasBlindnessOrDarkness(camera)) {
             SkyRenderState skyRenderState = this.worldRenderState.skyRenderState;
-            if (skyRenderState.skyType != DimensionEffects.SkyType.NONE) {
+            if (skyRenderState.field_64464 != DimensionType.Skybox.NONE) {
                 SkyRendering skyRendering = this.skyRendering;
                 if (skyRendering != null) {
                     FramePass framePass = frameGraphBuilder.createPass("sky");
@@ -1191,7 +1194,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     framePass.setRenderer(
                         () -> {
                             RenderSystem.setShaderFog(fogBuffer);
-                            if (skyRenderState.skyType == DimensionEffects.SkyType.END) {
+                            if (skyRenderState.field_64464 == DimensionType.Skybox.END) {
                                 skyRendering.renderEndSky();
                                 if (skyRenderState.endFlashIntensity > 1.0E-5F) {
                                     MatrixStack matrixStack = new MatrixStack();
@@ -1201,16 +1204,16 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                                 }
                             } else {
                                 MatrixStack matrixStack2 = new MatrixStack();
-                                float f = ColorHelper.getRedFloat(skyRenderState.skyColor);
-                                float g = ColorHelper.getGreenFloat(skyRenderState.skyColor);
-                                float h = ColorHelper.getBlueFloat(skyRenderState.skyColor);
-                                skyRendering.renderTopSky(f, g, h);
-                                if (skyRenderState.isSunTransition) {
-                                    skyRendering.renderGlowingSky(matrixStack2, skyRenderState.solarAngle, skyRenderState.sunriseAndSunsetColor);
-                                }
-
+                                skyRendering.renderTopSky(skyRenderState.skyColor);
+                                skyRendering.renderGlowingSky(matrixStack2, skyRenderState.solarAngle, skyRenderState.sunriseAndSunsetColor);
                                 skyRendering.renderCelestialBodies(
-                                    matrixStack2, skyRenderState.time, skyRenderState.moonPhase, skyRenderState.rainGradient, skyRenderState.starBrightness
+                                    matrixStack2,
+                                    skyRenderState.solarAngle,
+                                    skyRenderState.field_64465,
+                                    skyRenderState.field_64466,
+                                    skyRenderState.moonPhase,
+                                    skyRenderState.rainGradient,
+                                    skyRenderState.starBrightness
                                 );
                                 if (skyRenderState.shouldRenderSkyDark) {
                                     skyRendering.renderSkyDark();
@@ -1235,18 +1238,28 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         ChunkRendererRegionBuilder chunkRendererRegionBuilder = new ChunkRendererRegionBuilder();
         BlockPos blockPos = camera.getBlockPos();
         List<ChunkBuilder.BuiltChunk> list = Lists.newArrayList();
+        long l = MathHelper.floor(this.client.options.getChunkFade().getValue() * 1000.0);
 
         for (ChunkBuilder.BuiltChunk builtChunk : this.builtChunks) {
             if (builtChunk.needsRebuild() && (builtChunk.getCurrentRenderData() != ChunkRenderData.HIDDEN || builtChunk.shouldBuild())) {
-                boolean bl = false;
+                BlockPos blockPos2 = ChunkSectionPos.from(builtChunk.getSectionPos()).getCenterPos();
+                double d = blockPos2.getSquaredDistance(blockPos);
+                boolean bl = d < 768.0;
+                boolean bl2 = false;
                 if (this.client.options.getChunkBuilderMode().getValue() == ChunkBuilderMode.NEARBY) {
-                    BlockPos blockPos2 = ChunkSectionPos.from(builtChunk.getSectionPos()).getCenterPos();
-                    bl = blockPos2.getSquaredDistance(blockPos) < 768.0 || builtChunk.needsImportantRebuild();
+                    bl2 = bl || builtChunk.needsImportantRebuild();
                 } else if (this.client.options.getChunkBuilderMode().getValue() == ChunkBuilderMode.PLAYER_AFFECTED) {
-                    bl = builtChunk.needsImportantRebuild();
+                    bl2 = builtChunk.needsImportantRebuild();
                 }
 
-                if (bl) {
+                if (!bl && !builtChunk.method_76546()) {
+                    builtChunk.method_76548(l);
+                } else {
+                    builtChunk.method_76548(0L);
+                }
+
+                builtChunk.method_76547(false);
+                if (bl2) {
                     profiler.push("compileSectionSynchronously");
                     this.chunkBuilder.rebuild(builtChunk, chunkRendererRegionBuilder);
                     builtChunk.cancelRebuild();
@@ -1389,6 +1402,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         ChunkBuilder.BuiltChunk builtChunk = this.chunks.getRenderedChunk(sectionPos);
         if (builtChunk != null) {
             this.chunkRenderingDataPreparer.schedulePropagationFrom(builtChunk);
+            builtChunk.method_76547(true);
         }
     }
 
@@ -1453,7 +1467,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
     public boolean isRenderingReady(BlockPos pos) {
         ChunkBuilder.BuiltChunk builtChunk = this.chunks.getRenderedChunk(pos);
-        return builtChunk != null && builtChunk.currentRenderData.get() != ChunkRenderData.HIDDEN;
+        return builtChunk != null && builtChunk.currentRenderData.get() != ChunkRenderData.HIDDEN
+            ? builtChunk.method_76298(Util.getMeasuringTimeMs()) >= 0.3F
+            : false;
     }
 
     public @Nullable Framebuffer getEntityOutlinesFramebuffer() {

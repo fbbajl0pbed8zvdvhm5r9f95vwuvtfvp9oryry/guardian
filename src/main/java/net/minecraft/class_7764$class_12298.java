@@ -57,7 +57,7 @@ public class class_7764$class_12298 implements AutoCloseable {
     }
 
     public void method_76309(RenderPass renderPass, GpuBufferSlice gpuBufferSlice) {
-        GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache().method_76520(FilterMode.NEAREST, true);
         List<SpriteContents.AnimationFrame> list = this.field_64238.frames;
         int i = list.get(this.field_64236).index;
         float f = (float)this.field_64237 / this.field_64238.frames.get(this.field_64236).time;

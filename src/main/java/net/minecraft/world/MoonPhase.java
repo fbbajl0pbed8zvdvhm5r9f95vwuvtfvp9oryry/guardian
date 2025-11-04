@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.util.StringIdentifiable;
 
 public enum MoonPhase implements StringIdentifiable {
@@ -12,7 +13,9 @@ public enum MoonPhase implements StringIdentifiable {
     FIRST_QUARTER(6, "first_quarter"),
     WAXING_GIBBOUS(7, "waxing_gibbous");
 
+    public static final Codec<MoonPhase> CODEC = StringIdentifiable.createCodec(MoonPhase::values);
     public static final int COUNT = values().length;
+    public static final int DAY_LENGTH = 24000;
     private final int index;
     private final String name;
 
@@ -23,6 +26,10 @@ public enum MoonPhase implements StringIdentifiable {
 
     public int getIndex() {
         return this.index;
+    }
+
+    public int phaseTicks() {
+        return this.index * 24000;
     }
 
     @Override

@@ -9,6 +9,7 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.decoration.painting.PaintingVariants;
+import net.minecraft.entity.mob.ZombieNautilusVariants;
 import net.minecraft.entity.passive.CatVariants;
 import net.minecraft.entity.passive.ChickenVariants;
 import net.minecraft.entity.passive.CowVariants;
@@ -29,6 +30,7 @@ import net.minecraft.test.TestEnvironments;
 import net.minecraft.test.TestInstances;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.world.attribute.timeline.Timelines;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BuiltinBiomes;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterLists;
@@ -78,11 +80,13 @@ public class BuiltinRegistries {
         .addRegistry(RegistryKeys.PIG_VARIANT, PigVariants::bootstrap)
         .addRegistry(RegistryKeys.COW_VARIANT, CowVariants::bootstrap)
         .addRegistry(RegistryKeys.CHICKEN_VARIANT, ChickenVariants::bootstrap)
+        .addRegistry(RegistryKeys.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariants::bootstrap)
         .addRegistry(RegistryKeys.TEST_ENVIRONMENT, TestEnvironments::bootstrap)
         .addRegistry(RegistryKeys.TEST_INSTANCE, TestInstances::bootstrap)
         .addRegistry(RegistryKeys.FROG_VARIANT, FrogVariants::bootstrap)
         .addRegistry(RegistryKeys.CAT_VARIANT, CatVariants::bootstrap)
-        .addRegistry(RegistryKeys.DIALOG, Dialogs::bootstrap);
+        .addRegistry(RegistryKeys.DIALOG, Dialogs::bootstrap)
+        .addRegistry(RegistryKeys.TIMELINE, Timelines::bootstrap);
 
     private static void validate(RegistryWrapper.WrapperLookup registries) {
         validate(registries.getOrThrow(RegistryKeys.PLACED_FEATURE), registries.getOrThrow(RegistryKeys.BIOME));

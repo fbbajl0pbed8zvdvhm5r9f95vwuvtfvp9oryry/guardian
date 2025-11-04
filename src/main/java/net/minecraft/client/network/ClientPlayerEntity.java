@@ -1129,8 +1129,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     private boolean canSprint(boolean allowTouchingWater) {
         return !this.hasBlindnessEffect()
-            && this.canSprint()
-            && (!this.hasVehicle() || this.canVehicleSprint(this.getVehicle()))
+            && (this.hasVehicle() ? this.canVehicleSprint(this.getVehicle()) : this.method_76458())
             && (allowTouchingWater || !this.isPartlyTouchingWater());
     }
 
@@ -1145,10 +1144,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     private boolean canVehicleSprint(Entity vehicle) {
         return vehicle.canSprintAsVehicle() && vehicle.isLogicalSideForUpdatingMovement();
-    }
-
-    private boolean canSprint() {
-        return this.hasVehicle() || this.getHungerManager().canSprint() || this.getAbilities().allowFlying;
     }
 
     /**

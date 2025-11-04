@@ -22,6 +22,7 @@ import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends GameOptionsScreen {
@@ -29,8 +30,9 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
     private static final int field_49497 = 53;
     private static final Text SEARCH_TEXT = Text.translatable("gui.language.search").fillStyle(TextFieldWidget.SEARCH_STYLE);
     private static final int field_64202 = 15;
-    private LanguageOptionsScreen.LanguageSelectionListWidget languageSelectionList;
     final LanguageManager languageManager;
+    private LanguageOptionsScreen.@Nullable LanguageSelectionListWidget languageSelectionList;
+    private @Nullable TextFieldWidget field_64430;
 
     public LanguageOptionsScreen(Screen parent, GameOptions options, LanguageManager languageManager) {
         super(parent, options, Text.translatable("options.language.title"));
@@ -43,11 +45,23 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addHeader(DirectionalLayoutWidget.vertical().spacing(4));
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(new TextWidget(this.title, this.textRenderer));
-        TextFieldWidget textFieldWidget = directionalLayoutWidget.add(new TextFieldWidget(this.textRenderer, 0, 0, 200, 15, Text.empty()));
-        textFieldWidget.setPlaceholder(SEARCH_TEXT);
-        textFieldWidget.setChangedListener(search -> this.languageSelectionList.setSearch(search));
-        this.setInitialFocus(textFieldWidget);
+        this.field_64430 = directionalLayoutWidget.add(new TextFieldWidget(this.textRenderer, 0, 0, 200, 15, Text.empty()));
+        this.field_64430.setPlaceholder(SEARCH_TEXT);
+        this.field_64430.setChangedListener(string -> {
+            if (this.languageSelectionList != null) {
+                this.languageSelectionList.setSearch(string);
+            }
+        });
         this.layout.setHeaderHeight((int)(12.0 + 9.0 + 15.0));
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (this.field_64430 != null) {
+            this.setInitialFocus(this.field_64430);
+        } else {
+            super.setInitialFocus();
+        }
     }
 
     @Override
@@ -74,12 +88,15 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
     @Override
     protected void refreshWidgetPositions() {
         super.refreshWidgetPositions();
-        this.languageSelectionList.position(this.width, this.layout);
+        if (this.languageSelectionList != null) {
+            this.languageSelectionList.position(this.width, this.layout);
+        }
     }
 
     void onDone() {
-        LanguageOptionsScreen.LanguageSelectionListWidget.LanguageEntry languageEntry = this.languageSelectionList.getSelectedOrNull();
-        if (languageEntry != null && !languageEntry.languageCode.equals(this.languageManager.getLanguage())) {
+        if (this.languageSelectionList != null
+            && this.languageSelectionList.getSelectedOrNull() instanceof LanguageOptionsScreen.LanguageSelectionListWidget.LanguageEntry languageEntry
+            && !languageEntry.languageCode.equals(this.languageManager.getLanguage())) {
             this.languageManager.setLanguage(languageEntry.languageCode);
             this.gameOptions.language = languageEntry.languageCode;
             this.client.reloadResources();

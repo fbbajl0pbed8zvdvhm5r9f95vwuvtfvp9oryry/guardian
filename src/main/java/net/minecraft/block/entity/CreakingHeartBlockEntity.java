@@ -35,6 +35,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableObject;
@@ -124,7 +125,8 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                     Optional<CreakingEntity> optional = blockEntity.getCreakingPuppet();
                     if (optional.isPresent()) {
                         CreakingEntity creakingEntity = optional.get();
-                        if (!CreakingHeartBlock.isNightAndNatural(world) && !creakingEntity.isPersistent()
+                        if (!world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.CREAKING_ACTIVE_GAMEPLAY, pos)
+                                && !creakingEntity.isPersistent()
                             || blockEntity.getDistanceToPuppet() > 34.0
                             || creakingEntity.isStuckWithPlayer()) {
                             blockEntity.killPuppet(null);
@@ -140,8 +142,10 @@ public class CreakingHeartBlockEntity extends BlockEntity {
             return state.with(CreakingHeartBlock.ACTIVE, CreakingHeartState.UPROOTED);
         }
 
-        boolean bl = CreakingHeartBlock.isNightAndNatural(world);
-        return state.with(CreakingHeartBlock.ACTIVE, bl ? CreakingHeartState.AWAKE : CreakingHeartState.DORMANT);
+        CreakingHeartState creakingHeartState = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.CREAKING_ACTIVE_GAMEPLAY, pos)
+            ? CreakingHeartState.AWAKE
+            : CreakingHeartState.DORMANT;
+        return state.with(CreakingHeartBlock.ACTIVE, creakingHeartState);
     }
 
     private double getDistanceToPuppet() {

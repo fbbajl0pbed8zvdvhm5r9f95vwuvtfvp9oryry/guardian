@@ -35,6 +35,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.Util;
+import net.minecraft.util.path.PathUtil;
 import org.slf4j.Logger;
 
 public class ServerStatHandler extends StatHandler {
@@ -75,8 +76,12 @@ public class ServerStatHandler extends StatHandler {
     }
 
     public void save() {
-        try (Writer writer = Files.newBufferedWriter(this.path, StandardCharsets.UTF_8)) {
-            GSON.toJson(this.asString(), GSON.newJsonWriter(writer));
+        try {
+            PathUtil.createDirectories(this.path.getParent());
+
+            try (Writer writer = Files.newBufferedWriter(this.path, StandardCharsets.UTF_8)) {
+                GSON.toJson(this.asString(), GSON.newJsonWriter(writer));
+            }
         } catch (IOException | JsonIOException exception) {
             LOGGER.error("Couldn't save stats to {}", this.path, exception);
         }

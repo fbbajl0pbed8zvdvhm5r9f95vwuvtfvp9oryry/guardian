@@ -9,6 +9,7 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.dimension.DimensionType;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.system.MemoryStack;
@@ -55,11 +56,13 @@ public class DiffuseLighting implements AutoCloseable {
         );
     }
 
-    public void updateLevelBuffer(boolean darkened) {
-        if (darkened) {
-            this.updateBuffer(DiffuseLighting.Type.LEVEL, DARKENED_DIFFUSION_LIGHT_0, DARKENED_DIFFUSION_LIGHT_1);
-        } else {
-            this.updateBuffer(DiffuseLighting.Type.LEVEL, DEFAULT_DIFFUSION_LIGHT_0, DEFAULT_DIFFUSION_LIGHT_1);
+    public void updateLevelBuffer(DimensionType.CardinalLightType cardinalLightType) {
+        switch (cardinalLightType) {
+            case DEFAULT:
+                this.updateBuffer(DiffuseLighting.Type.LEVEL, DEFAULT_DIFFUSION_LIGHT_0, DEFAULT_DIFFUSION_LIGHT_1);
+                break;
+            case NETHER:
+                this.updateBuffer(DiffuseLighting.Type.LEVEL, DARKENED_DIFFUSION_LIGHT_0, DARKENED_DIFFUSION_LIGHT_1);
         }
     }
 

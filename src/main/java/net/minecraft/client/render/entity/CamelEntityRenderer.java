@@ -16,9 +16,11 @@ import net.minecraft.util.Identifier;
 public class CamelEntityRenderer extends AgeableMobEntityRenderer<CamelEntity, CamelEntityRenderState, CamelEntityModel> {
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/camel/camel.png");
 
-    public CamelEntityRenderer(EntityRendererFactory.Context ctx) {
-        super(ctx, new CamelEntityModel(ctx.getPart(EntityModelLayers.CAMEL)), new CamelEntityModel(ctx.getPart(EntityModelLayers.CAMEL_BABY)), 0.7F);
-        this.addFeature(this.createSaddleFeatureRenderer(ctx));
+    public CamelEntityRenderer(EntityRendererFactory.Context context) {
+        super(
+            context, new CamelEntityModel(context.getPart(EntityModelLayers.CAMEL)), new CamelEntityModel(context.getPart(EntityModelLayers.CAMEL_BABY)), 0.7F
+        );
+        this.addFeature(this.createSaddleFeatureRenderer(context));
     }
 
     protected SaddleFeatureRenderer<CamelEntityRenderState, CamelEntityModel, CamelSaddleEntityModel> createSaddleFeatureRenderer(

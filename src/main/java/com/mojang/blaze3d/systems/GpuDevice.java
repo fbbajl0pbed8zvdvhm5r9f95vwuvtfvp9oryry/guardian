@@ -10,6 +10,7 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.nio.ByteBuffer;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,7 +24,14 @@ import org.jspecify.annotations.Nullable;
 public interface GpuDevice {
     CommandEncoder createCommandEncoder();
 
-    GpuSampler createSampler(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode, int maxAnisotropy);
+    GpuSampler createSampler(
+        AddressMode addressModeU,
+        AddressMode addressModeV,
+        FilterMode minFilterMode,
+        FilterMode magFilterMode,
+        int maxAnisotropy,
+        OptionalDouble optionalDouble
+    );
 
     GpuTexture createTexture(
         @Nullable Supplier<String> labelGetter, @GpuTexture.Usage int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels

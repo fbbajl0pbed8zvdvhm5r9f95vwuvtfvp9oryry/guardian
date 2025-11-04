@@ -43,13 +43,7 @@ public class EquipmentAssetProvider implements DataProvider {
         equipmentBiConsumer.accept(
             EquipmentAssetKeys.TURTLE_SCUTE, EquipmentModel.builder().addMainHumanoidLayer(Identifier.ofVanilla("turtle_scute"), false).build()
         );
-        equipmentBiConsumer.accept(
-            EquipmentAssetKeys.NETHERITE,
-            EquipmentModel.builder()
-                .addHumanoidLayers(Identifier.ofVanilla("netherite"))
-                .addLayers(EquipmentModel.LayerType.NAUTILUS_BODY, new EquipmentModel.Layer(Identifier.ofVanilla("netherite")))
-                .build()
-        );
+        equipmentBiConsumer.accept(EquipmentAssetKeys.NETHERITE, createHumanoidAndHorseModel("netherite"));
         equipmentBiConsumer.accept(
             EquipmentAssetKeys.ARMADILLO_SCUTE,
             EquipmentModel.builder()

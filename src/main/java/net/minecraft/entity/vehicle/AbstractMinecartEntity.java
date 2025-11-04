@@ -266,6 +266,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         }
 
         this.attemptTickInVoid();
+        this.method_76440();
         this.tickPortalTeleportation();
         this.controller.tick();
         this.updateWaterState();

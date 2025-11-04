@@ -58,7 +58,7 @@ public class GameRules {
     /**
      * A {@linkplain Rule game rule} which regulates the number of entities that can be crammed into a block space before they incur cramming damage.
      */
-    public static final GameRule<Integer> MAX_ENTITY_CRAMMING = registerIntRule("max_entity_cramming", GameRuleCategory.MOBS, 24, 1);
+    public static final GameRule<Integer> MAX_ENTITY_CRAMMING = registerIntRule("max_entity_cramming", GameRuleCategory.MOBS, 24, 0);
     public static final GameRule<Integer> MAX_MINECART_SPEED = registerIntRule(
         "max_minecart_speed", GameRuleCategory.MISC, 8, 1, 1000, FeatureSet.of(FeatureFlags.MINECART_IMPROVEMENTS)
     );

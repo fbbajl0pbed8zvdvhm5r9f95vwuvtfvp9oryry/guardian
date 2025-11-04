@@ -19,6 +19,7 @@ public class WorldRenderState {
     public final WeatherRenderState weatherRenderState = new WeatherRenderState();
     public final WorldBorderRenderState worldBorderRenderState = new WorldBorderRenderState();
     public final SkyRenderState skyRenderState = new SkyRenderState();
+    public long field_64463;
 
     public void clear() {
         this.entityRenderStates.clear();
@@ -29,6 +30,7 @@ public class WorldRenderState {
         this.weatherRenderState.clear();
         this.worldBorderRenderState.clear();
         this.skyRenderState.clear();
+        this.field_64463 = 0L;
     }
 }
 

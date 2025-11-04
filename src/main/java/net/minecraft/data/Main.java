@@ -41,6 +41,7 @@ import net.minecraft.data.tag.vanilla.VanillaItemTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaPaintingVariantTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaPointOfInterestTypeTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaStructureTagProvider;
+import net.minecraft.data.tag.vanilla.VanillaTimelineTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaWorldPresetTagProvider;
 import net.minecraft.data.validate.StructureValidatorProvider;
 import net.minecraft.item.Item;
@@ -123,6 +124,7 @@ public class Main {
         pack2.addProvider(toFactory(VanillaPointOfInterestTypeTagProvider::new, completableFuture));
         pack2.addProvider(toFactory(VanillaWorldPresetTagProvider::new, completableFuture));
         pack2.addProvider(toFactory(VanillaEnchantmentTagProvider::new, completableFuture));
+        pack2.addProvider(toFactory(VanillaTimelineTagProvider::new, completableFuture));
         pack2 = dataGenerator.createVanillaPack(includeServer);
         pack2.addProvider(output -> new NbtProvider(output, inputs));
         pack2 = dataGenerator.createVanillaPack(includeDev);

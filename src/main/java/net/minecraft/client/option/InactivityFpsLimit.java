@@ -3,33 +3,25 @@ package net.minecraft.client.option;
 import com.mojang.serialization.Codec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.TranslatableOption;
 
 @Environment(EnvType.CLIENT)
-public enum InactivityFpsLimit implements TranslatableOption, StringIdentifiable {
-    MINIMIZED(0, "minimized", "options.inactivityFpsLimit.minimized"),
-    AFK(1, "afk", "options.inactivityFpsLimit.afk");
+public enum InactivityFpsLimit implements StringIdentifiable {
+    MINIMIZED("minimized", "options.inactivityFpsLimit.minimized"),
+    AFK("afk", "options.inactivityFpsLimit.afk");
 
     public static final Codec<InactivityFpsLimit> Codec = StringIdentifiable.createCodec(InactivityFpsLimit::values);
-    private final int ordinal;
     private final String name;
-    private final String translationKey;
+    private final Text field_64422;
 
-    InactivityFpsLimit(final int ordinal, final String name, final String translationKey) {
-        this.ordinal = ordinal;
-        this.name = name;
-        this.translationKey = translationKey;
+    InactivityFpsLimit(final String string, final String name) {
+        this.name = string;
+        this.field_64422 = Text.translatable(name);
     }
 
-    @Override
-    public int getId() {
-        return this.ordinal;
-    }
-
-    @Override
-    public String getTranslationKey() {
-        return this.translationKey;
+    public Text method_76526() {
+        return this.field_64422;
     }
 
     @Override

@@ -117,7 +117,7 @@ public abstract class FishEntity extends WaterCreatureEntity implements Bucketab
         if (!this.isTouchingWater() && this.isOnGround() && this.verticalCollision) {
             this.setVelocity(this.getVelocity().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.05F, 0.4F, (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F));
             this.setOnGround(false);
-            this.velocityDirty = true;
+            this.field_64356 = true;
             this.playSound(this.getFlopSound());
         }
 

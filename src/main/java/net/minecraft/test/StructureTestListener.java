@@ -51,7 +51,7 @@ class StructureTestListener implements TestListener {
         if (test.getTestAttemptConfig().needsMultipleAttempts()) {
             this.retry(test, context, true);
         } else if (!test.isFlaky()) {
-            passTest(test, test.getId() + " passed! (" + test.getElapsedMilliseconds() + "ms)");
+            passTest(test, test.getId() + " passed! (" + test.getElapsedMilliseconds() + "ms / " + test.getTick() + "gameticks)");
         } else {
             if (this.successes >= test.getRequiredSuccesses()) {
                 passTest(test, test + " passed " + this.successes + " times of " + this.attempt + " attempts.");

@@ -55,6 +55,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BakedModelManager implements ResourceReloader {
+    public static final Identifier field_64468 = Identifier.ofVanilla("block_or_item");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceFinder MODELS_FINDER = ResourceFinder.json("models");
     private Map<Identifier, ItemModel> bakedItemModels = Map.of();
@@ -111,9 +112,12 @@ public class BakedModelManager implements ResourceReloader {
         CompletableFuture<Object2IntMap<BlockState>> completableFuture7 = completableFuture4.thenApplyAsync(
             definition -> group(this.colorMap, definition), prepareExecutor
         );
-        CompletableFuture<SpriteLoader.StitchResult> completableFuture8 = store.getOrThrow(AtlasManager.stitchKey).getPreparations(Atlases.BLOCKS);
+        AtlasManager.Stitch stitch = store.getOrThrow(AtlasManager.stitchKey);
+        CompletableFuture<SpriteLoader.StitchResult> completableFuture8 = stitch.getPreparations(Atlases.BLOCKS);
+        CompletableFuture<SpriteLoader.StitchResult> completableFuture9 = stitch.getPreparations(Atlases.field_64477);
         return CompletableFuture.allOf(
                 completableFuture8,
+                completableFuture9,
                 completableFuture6,
                 completableFuture7,
                 completableFuture4,
@@ -125,6 +129,7 @@ public class BakedModelManager implements ResourceReloader {
             .thenComposeAsync(
                 void_ -> {
                     SpriteLoader.StitchResult stitchResult = completableFuture8.join();
+                    SpriteLoader.StitchResult stitchResult2 = completableFuture9.join();
                     BakedModelManager.Models models = completableFuture6.join();
                     Object2IntMap<BlockState> object2IntMap = completableFuture7.join();
                     Set<Identifier> set = Sets.difference(completableFuture3.join().keySet(), models.models.keySet());
@@ -141,7 +146,7 @@ public class BakedModelManager implements ResourceReloader {
                         models.models(),
                         models.missing()
                     );
-                    return bake(stitchResult, modelBaker, object2IntMap, completableFuture.join(), completableFuture2.join(), prepareExecutor);
+                    return bake(stitchResult, stitchResult2, modelBaker, object2IntMap, completableFuture.join(), completableFuture2.join(), prepareExecutor);
                 },
                 prepareExecutor
             )
@@ -188,28 +193,41 @@ public class BakedModelManager implements ResourceReloader {
 
     private static CompletableFuture<BakedModelManager.BakingResult> bake(
         final SpriteLoader.StitchResult stitchResult,
-        ModelBaker baker,
-        Object2IntMap<BlockState> blockStates,
-        LoadedEntityModels entityModels,
-        LoadedBlockEntityModels blockEntityModels,
+        final SpriteLoader.StitchResult stitchResult2,
+        ModelBaker modelBaker,
+        Object2IntMap<BlockState> object2IntMap,
+        LoadedEntityModels loadedEntityModels,
+        LoadedBlockEntityModels loadedBlockEntityModels,
         Executor executor
     ) {
         final Multimap<String, SpriteIdentifier> multimap = Multimaps.synchronizedMultimap(HashMultimap.create());
         final Multimap<String, String> multimap2 = Multimaps.synchronizedMultimap(HashMultimap.create());
-        return baker.bake(new ErrorCollectingSpriteGetter() {
+        return modelBaker.bake(new ErrorCollectingSpriteGetter() {
                 private final Sprite missingSprite = stitchResult.missing();
+                private final Sprite field_64470 = stitchResult2.missing();
 
                 @Override
                 public Sprite get(SpriteIdentifier id, SimpleModel model) {
-                    if (id.getAtlasId().equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)) {
-                        Sprite sprite = stitchResult.getSprite(id.getTextureId());
+                    Identifier identifier = id.getAtlasId();
+                    boolean bl = identifier.equals(BakedModelManager.field_64468);
+                    boolean bl2 = identifier.equals(SpriteAtlasTexture.field_64467);
+                    boolean bl3 = identifier.equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
+                    if (bl || bl2) {
+                        Sprite sprite = stitchResult2.getSprite(id.getTextureId());
                         if (sprite != null) {
                             return sprite;
                         }
                     }
 
+                    if (bl || bl3) {
+                        Sprite sprite2 = stitchResult.getSprite(id.getTextureId());
+                        if (sprite2 != null) {
+                            return sprite2;
+                        }
+                    }
+
                     multimap.put(model.name(), id);
-                    return this.missingSprite;
+                    return bl2 ? this.field_64470 : this.missingSprite;
                 }
 
                 @Override
@@ -240,7 +258,7 @@ public class BakedModelManager implements ResourceReloader {
                             )
                         );
                     Map<BlockState, BlockStateModel> map = toStateMap(bakedModels.blockStateModels(), bakedModels.missingModels().block());
-                    return new BakedModelManager.BakingResult(bakedModels, blockStates, map, entityModels, blockEntityModels);
+                    return new BakedModelManager.BakingResult(bakedModels, object2IntMap, map, loadedEntityModels, loadedBlockEntityModels);
                 }
             );
     }

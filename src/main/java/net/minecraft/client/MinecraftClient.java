@@ -46,6 +46,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_12335;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -259,6 +260,7 @@ import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.tick.TickManager;
 import org.apache.commons.io.FileUtils;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import org.slf4j.Logger;
@@ -597,7 +599,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.levelStorage = new LevelStorage(path.resolve("saves"), path.resolve("backups"), this.symlinkFinder, this.dataFixer);
         this.commandHistoryManager = new CommandHistoryManager(path);
         this.musicTracker = new MusicTracker(this);
-        this.soundManager = new SoundManager(this.options, this.musicTracker);
+        this.soundManager = new SoundManager(this.options);
         this.resourceManager.registerReloader(this.soundManager);
         this.splashTextLoader = new SplashTextResourceSupplier(this.session);
         this.resourceManager.registerReloader(this.splashTextLoader);
@@ -2778,7 +2780,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.gameRenderer.setBlockOutlineEnabled(false);
 
         try {
-            this.gameRenderer.setRenderingPanorama(true);
+            this.gameRenderer.method_76543(new class_12335(new Vector3f(this.gameRenderer.getCamera().getHorizontalPlane())));
             this.window.setFramebufferWidth(4096);
             this.window.setFramebufferHeight(4096);
             framebuffer.resize(4096, 4096);
@@ -2840,7 +2842,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.window.setFramebufferWidth(l);
             this.window.setFramebufferHeight(m);
             framebuffer.resize(l, m);
-            this.gameRenderer.setRenderingPanorama(false);
+            this.gameRenderer.method_76543(null);
         }
     }
 

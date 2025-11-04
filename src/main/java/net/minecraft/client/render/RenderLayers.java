@@ -1,10 +1,15 @@
 package net.minecraft.client.render;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.render.block.entity.AbstractEndPortalBlockEntityRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -24,20 +29,22 @@ public class RenderLayers {
                 .build()
         )
     );
+    public static final Supplier<GpuSampler> field_64462 = () -> RenderSystem.getSamplerCache()
+        .get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.NEAREST, true);
     private static final RenderLayer SOLID = RenderLayer.of(
-        "solid",
+        "solid_moving_block",
         RenderSetup.builder(RenderPipelines.SOLID_BLOCK)
             .useLightmap()
-            .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
+            .method_76560("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, field_64462)
             .crumbling()
             .outlineMode(RenderSetup.OutlineMode.AFFECTS_OUTLINE)
             .build()
     );
     private static final RenderLayer CUTOUT = RenderLayer.of(
-        "cutout",
+        "cutout_moving_block",
         RenderSetup.builder(RenderPipelines.CUTOUT_BLOCK)
             .useLightmap()
-            .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
+            .method_76560("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, field_64462)
             .crumbling()
             .outlineMode(RenderSetup.OutlineMode.AFFECTS_OUTLINE)
             .build()
@@ -46,7 +53,7 @@ public class RenderLayers {
         "translucent_moving_block",
         RenderSetup.builder(RenderPipelines.RENDERTYPE_TRANSLUCENT_MOVING_BLOCK)
             .useLightmap()
-            .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
+            .method_76560("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, field_64462)
             .outputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .translucent()
             .expectedBufferSize(786432)
@@ -322,10 +329,10 @@ public class RenderLayers {
         "dragon_rays_depth", RenderSetup.builder(RenderPipelines.POSITION_DRAGON_RAYS_DEPTH).build()
     );
     private static final RenderLayer TRIPWIRE = RenderLayer.of(
-        "tripwire",
+        "tripwire_moving_block",
         RenderSetup.builder(RenderPipelines.TRIPWIRE_BLOCK)
             .useLightmap()
-            .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
+            .method_76560("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, field_64462)
             .outputTarget(OutputTarget.WEATHER_TARGET)
             .crumbling()
             .translucent()

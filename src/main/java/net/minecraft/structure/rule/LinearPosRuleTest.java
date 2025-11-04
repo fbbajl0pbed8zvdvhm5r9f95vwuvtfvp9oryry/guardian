@@ -37,7 +37,7 @@ public class LinearPosRuleTest extends PosRuleTest {
     public boolean test(BlockPos originalPos, BlockPos currentPos, BlockPos pivot, Random random) {
         int i = currentPos.getManhattanDistance(pivot);
         float f = random.nextFloat();
-        return f <= MathHelper.clampedLerp(this.minChance, this.maxChance, MathHelper.getLerpProgress(i, this.minDistance, this.maxDistance));
+        return f <= MathHelper.clampedLerp(MathHelper.getLerpProgress(i, this.minDistance, this.maxDistance), this.minChance, this.maxChance);
     }
 
     @Override

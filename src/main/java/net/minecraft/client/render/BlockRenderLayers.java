@@ -11,8 +11,6 @@ import net.minecraft.block.LeavesBlock;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
@@ -391,16 +389,7 @@ public class BlockRenderLayers {
 
     public static RenderLayer getEntityBlockLayer(BlockState state) {
         BlockRenderLayer blockRenderLayer = getBlockLayer(state);
-        return blockRenderLayer == BlockRenderLayer.TRANSLUCENT ? TexturedRenderLayers.getItemEntityTranslucentCull() : TexturedRenderLayers.getEntityCutout();
-    }
-
-    public static RenderLayer getItemLayer(ItemStack stack) {
-        if (stack.getItem() instanceof BlockItem blockItem) {
-            Block block = blockItem.getBlock();
-            return getEntityBlockLayer(block.getDefaultState());
-        } else {
-            return TexturedRenderLayers.getItemEntityTranslucentCull();
-        }
+        return blockRenderLayer == BlockRenderLayer.TRANSLUCENT ? TexturedRenderLayers.method_76545() : TexturedRenderLayers.getEntityCutout();
     }
 
     public static BlockRenderLayer getFluidLayer(FluidState state) {

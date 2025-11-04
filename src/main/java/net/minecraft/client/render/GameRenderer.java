@@ -14,6 +14,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_12335;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.CameraSubmersionType;
@@ -140,7 +141,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private long lastWindowFocusedTime = Util.getMeasuringTimeMs();
     private final LightmapTextureManager lightmapTextureManager;
     private final OverlayTexture overlayTexture = new OverlayTexture();
-    private boolean renderingPanorama;
+    private @Nullable class_12335 field_64449;
     protected final CubeMapRenderer panoramaRenderer = new CubeMapRenderer(Identifier.ofVanilla("textures/gui/title/background/panorama"));
     protected final RotatingCubeMapRenderer rotatingPanoramaRenderer = new RotatingCubeMapRenderer(this.panoramaRenderer);
     private final Pool pool = new Pool(3);
@@ -226,12 +227,16 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.blockOutlineEnabled = blockOutlineEnabled;
     }
 
-    public void setRenderingPanorama(boolean renderingPanorama) {
-        this.renderingPanorama = renderingPanorama;
+    public void method_76543(@Nullable class_12335 record) {
+        this.field_64449 = record;
+    }
+
+    public @Nullable class_12335 method_76544() {
+        return this.field_64449;
     }
 
     public boolean isRenderingPanorama() {
-        return this.renderingPanorama;
+        return this.field_64449 != null;
     }
 
     public void clearPostProcessor() {
@@ -402,7 +407,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     }
 
     private float getFov(Camera camera, float tickProgress, boolean changingFov) {
-        if (this.renderingPanorama) {
+        if (this.isRenderingPanorama()) {
             return 90.0F;
         }
 
@@ -460,7 +465,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     }
 
     private void renderHand(float tickProgress, boolean sleeping, Matrix4f positionMatrix) {
-        if (!this.renderingPanorama) {
+        if (!this.isRenderingPanorama()) {
             this.entityRenderDispatcher.render();
             this.buffers.getEntityVertexConsumers().draw();
             MatrixStack matrixStack = new MatrixStack();
@@ -773,7 +778,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     public void renderWorld(RenderTickCounter renderTickCounter) {
         float f = renderTickCounter.getTickProgress(true);
         ClientPlayerEntity clientPlayerEntity = this.client.player;
-        this.lightmapTextureManager.update(f);
+        this.lightmapTextureManager.update(1.0F);
         this.updateCrosshairTarget(f);
         Profiler profiler = Profilers.get();
         boolean bl = this.shouldRenderBlockOutline();
@@ -924,7 +929,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
 
     public void setWorld(@Nullable ClientWorld world) {
         if (world != null) {
-            this.diffuseLighting.updateLevelBuffer(world.getDimensionEffects().isDarkened());
+            this.diffuseLighting.updateLevelBuffer(world.getDimension().cardinalLightType());
         }
     }
 

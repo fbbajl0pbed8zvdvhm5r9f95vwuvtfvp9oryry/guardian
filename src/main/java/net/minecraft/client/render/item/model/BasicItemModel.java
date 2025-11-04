@@ -4,13 +4,18 @@ import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
+import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.client.render.BlockRenderLayers;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.item.tint.TintSource;
 import net.minecraft.client.render.item.tint.TintSourceTypes;
@@ -22,7 +27,9 @@ import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.ModelSettings;
 import net.minecraft.client.render.model.ModelTextures;
 import net.minecraft.client.render.model.ResolvableModel;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -34,16 +41,29 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BasicItemModel implements ItemModel {
+    private static final Function<ItemStack, RenderLayer> field_64459 = itemStack -> TexturedRenderLayers.getItemEntityTranslucentCull();
+    private static final Function<ItemStack, RenderLayer> field_64460 = itemStack -> {
+        if (itemStack.getItem() instanceof BlockItem blockItem) {
+            BlockRenderLayer blockRenderLayer = BlockRenderLayers.getBlockLayer(blockItem.getBlock().getDefaultState());
+            if (blockRenderLayer == BlockRenderLayer.TRANSLUCENT) {
+                return TexturedRenderLayers.method_76545();
+            }
+        }
+
+        return TexturedRenderLayers.getEntityCutout();
+    };
     private final List<TintSource> tints;
     private final List<BakedQuad> quads;
     private final Supplier<Vector3f[]> vector;
     private final ModelSettings settings;
     private final boolean animated;
+    private final Function<ItemStack, RenderLayer> field_64461;
 
-    public BasicItemModel(List<TintSource> tints, List<BakedQuad> quads, ModelSettings settings) {
+    BasicItemModel(List<TintSource> tints, List<BakedQuad> quads, ModelSettings settings, Function<ItemStack, RenderLayer> function) {
         this.tints = tints;
         this.quads = quads;
         this.settings = settings;
+        this.field_64461 = function;
         this.vector = Suppliers.memoize(() -> bakeQuads(this.quads));
         boolean bl = false;
 
@@ -96,11 +116,36 @@ public class BasicItemModel implements ItemModel {
         }
 
         layerRenderState.setVertices(this.vector);
-        layerRenderState.setRenderLayer(BlockRenderLayers.getItemLayer(stack));
+        layerRenderState.setRenderLayer(this.field_64461.apply(stack));
         this.settings.addSettings(layerRenderState, displayContext);
         layerRenderState.getQuads().addAll(this.quads);
         if (this.animated) {
             state.markAnimated();
+        }
+    }
+
+    static Function<ItemStack, RenderLayer> method_76558(List<BakedQuad> list) {
+        Iterator<BakedQuad> iterator = list.iterator();
+        if (!iterator.hasNext()) {
+            return field_64459;
+        }
+
+        Identifier identifier = iterator.next().sprite().getAtlasId();
+
+        while (iterator.hasNext()) {
+            BakedQuad bakedQuad = iterator.next();
+            Identifier identifier2 = bakedQuad.sprite().getAtlasId();
+            if (!identifier2.equals(identifier)) {
+                throw new IllegalStateException("Multiple atlases used in model, expected " + identifier + ", but also got " + identifier2);
+            }
+        }
+
+        if (identifier.equals(SpriteAtlasTexture.field_64467)) {
+            return field_64459;
+        } else if (identifier.equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)) {
+            return field_64460;
+        } else {
+            throw new IllegalArgumentException("Atlas " + identifier + " can't be usef for item models");
         }
     }
 
@@ -130,7 +175,8 @@ public class BasicItemModel implements ItemModel {
             ModelTextures modelTextures = bakedSimpleModel.getTextures();
             List<BakedQuad> list = bakedSimpleModel.bakeGeometry(modelTextures, baker, ModelRotation.IDENTITY).getAllQuads();
             ModelSettings modelSettings = ModelSettings.resolveSettings(baker, bakedSimpleModel, modelTextures);
-            return new BasicItemModel(this.tints, list, modelSettings);
+            Function<ItemStack, RenderLayer> function = BasicItemModel.method_76558(list);
+            return new BasicItemModel(this.tints, list, modelSettings, function);
         }
 
         @Override

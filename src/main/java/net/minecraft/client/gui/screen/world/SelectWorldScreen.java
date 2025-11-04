@@ -64,6 +64,7 @@ public class SelectWorldScreen extends Screen {
                 this.levelList.setSearch(search);
             }
         });
+        this.searchBox.setPlaceholder(Text.translatable("gui.selectWorld.search").setStyle(TextFieldWidget.SEARCH_STYLE));
         Consumer<WorldListWidget.WorldEntry> consumer = WorldListWidget.WorldEntry::play;
         this.levelList = this.layout
             .addBody(

@@ -2,6 +2,7 @@ package net.minecraft.client.render.fog;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_12335;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
@@ -11,11 +12,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LightType;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.biome.Biome;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -27,57 +27,44 @@ public class AtmosphericFogModifier extends FogModifier {
 
     @Override
     public int getFogColor(ClientWorld world, Camera camera, int viewDistance, float skyDarkness) {
-        float f = MathHelper.clamp(MathHelper.cos(world.getSkyAngle(skyDarkness) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
-        Vec3d vec3d = world.getDimensionEffects()
-            .adjustFogColor(
-                new Vec3d(ColorHelper.toVector(camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.FOG_COLOR_VISUAL, skyDarkness))), f
-            );
-        float g = (float)vec3d.getX();
-        float h = (float)vec3d.getY();
-        float i = (float)vec3d.getZ();
+        int i = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.FOG_COLOR_VISUAL, skyDarkness);
         if (viewDistance >= 4) {
-            float j = MathHelper.sin(world.getSkyAngleRadians(skyDarkness)) > 0.0F ? -1.0F : 1.0F;
-            Vector3f vector3f = new Vector3f(j, 0.0F, 0.0F);
-            float k = camera.getHorizontalPlane().dot(vector3f);
-            if (k > 0.0F && world.getDimensionEffects().isSunRisingOrSetting(world.getSkyAngle(skyDarkness))) {
-                int l = world.getDimensionEffects().getSkyColor(world.getSkyAngle(skyDarkness));
-                k *= ColorHelper.getAlphaFloat(l);
-                g = MathHelper.lerp(k, g, ColorHelper.getRedFloat(l));
-                h = MathHelper.lerp(k, h, ColorHelper.getGreenFloat(l));
-                i = MathHelper.lerp(k, i, ColorHelper.getBlueFloat(l));
+            float f = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SUN_ANGLE_VISUAL, skyDarkness) * (float) (Math.PI / 180.0);
+            float g = MathHelper.sin(f) > 0.0F ? -1.0F : 1.0F;
+            class_12335 record = MinecraftClient.getInstance().gameRenderer.method_76544();
+            Vector3fc vector3fc = record != null ? record.forwardVector() : camera.getHorizontalPlane();
+            float h = vector3fc.dot(g, 0.0F, 0.0F);
+            if (h > 0.0F) {
+                int j = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SUNRISE_SUNSET_COLOR_VISUAL, skyDarkness);
+                float k = ColorHelper.getAlphaFloat(j);
+                if (k > 0.0F) {
+                    i = ColorHelper.lerp(h * k, i, ColorHelper.fullAlpha(j));
+                }
             }
         }
 
-        int m = world.getSkyColor(camera, skyDarkness);
-        float n = ColorHelper.getRedFloat(m);
-        float o = ColorHelper.getGreenFloat(m);
-        float p = ColorHelper.getBlueFloat(m);
-        float q = Math.min(
+        int l = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SKY_COLOR_VISUAL, skyDarkness);
+        l = method_76556(l, world.getRainGradient(skyDarkness), world.getThunderGradient(skyDarkness));
+        float m = Math.min(
             camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SKY_FOG_END_DISTANCE_VISUAL, skyDarkness) / 16.0F, viewDistance
         );
-        float r = MathHelper.clampedLerp(0.25F, 1.0F, q / 32.0F);
-        r = 1.0F - (float)Math.pow(r, 0.25);
-        g += (n - g) * r;
-        h += (o - h) * r;
-        i += (p - i) * r;
-        float s = world.getRainGradient(skyDarkness);
-        if (s > 0.0F) {
-            float t = 1.0F - s * 0.5F;
-            float u = 1.0F - s * 0.4F;
-            g *= t;
-            h *= t;
-            i *= u;
+        float n = MathHelper.clampedLerp(m / 32.0F, 0.25F, 1.0F);
+        n = 1.0F - (float)Math.pow(n, 0.25);
+        return ColorHelper.lerp(n, i, l);
+    }
+
+    private static int method_76556(int i, float f, float g) {
+        if (f > 0.0F) {
+            float h = 1.0F - f * 0.5F;
+            float j = 1.0F - f * 0.4F;
+            i = ColorHelper.scaleRgb(i, h, h, j);
         }
 
-        float v = world.getThunderGradient(skyDarkness);
-        if (v > 0.0F) {
-            float w = 1.0F - v * 0.5F;
-            g *= w;
-            h *= w;
-            i *= w;
+        if (g > 0.0F) {
+            i = ColorHelper.scaleRgb(i, 1.0F - g * 0.5F);
         }
 
-        return ColorHelper.fromFloats(1.0F, g, h, i);
+        return i;
     }
 
     @Override

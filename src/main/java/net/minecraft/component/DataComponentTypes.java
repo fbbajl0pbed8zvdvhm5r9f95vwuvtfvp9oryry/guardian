@@ -58,6 +58,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.TypedEntityData;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
+import net.minecraft.entity.mob.ZombieNautilusVariant;
 import net.minecraft.entity.passive.AxolotlEntity;
 import net.minecraft.entity.passive.CatVariant;
 import net.minecraft.entity.passive.ChickenVariant;
@@ -366,6 +367,11 @@ public class DataComponentTypes {
         "chicken/variant",
         builder -> builder.codec(LazyRegistryEntryReference.createCodec(RegistryKeys.CHICKEN_VARIANT, ChickenVariant.ENTRY_CODEC))
             .packetCodec(LazyRegistryEntryReference.createPacketCodec(RegistryKeys.CHICKEN_VARIANT, ChickenVariant.ENTRY_PACKET_CODEC))
+    );
+    public static final ComponentType<LazyRegistryEntryReference<ZombieNautilusVariant>> ZOMBIE_NAUTILUS_VARIANT = register(
+        "zombie_nautilus/variant",
+        builder -> builder.codec(LazyRegistryEntryReference.createCodec(RegistryKeys.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariant.ENTRY_CODEC))
+            .packetCodec(LazyRegistryEntryReference.createPacketCodec(RegistryKeys.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariant.ENTRY_PACKET_CODEC))
     );
     public static final ComponentType<RegistryEntry<FrogVariant>> FROG_VARIANT = register(
         "frog/variant", builder -> builder.codec(FrogVariant.ENTRY_CODEC).packetCodec(FrogVariant.PACKET_CODEC)

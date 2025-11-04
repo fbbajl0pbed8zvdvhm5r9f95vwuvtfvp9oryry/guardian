@@ -24,8 +24,8 @@ public abstract class AbstractBoatEntityModel extends EntityModel<BoatEntityRend
     }
 
     private static void setPaddleAngles(float angle, int paddle, ModelPart modelPart) {
-        modelPart.pitch = MathHelper.clampedLerp((float) (-Math.PI / 3), (float) (-Math.PI / 12), (MathHelper.sin(-angle) + 1.0F) / 2.0F);
-        modelPart.yaw = MathHelper.clampedLerp((float) (-Math.PI / 4), (float) (Math.PI / 4), (MathHelper.sin(-angle + 1.0F) + 1.0F) / 2.0F);
+        modelPart.pitch = MathHelper.clampedLerp((MathHelper.sin(-angle) + 1.0F) / 2.0F, (float) (-Math.PI / 3), (float) (-Math.PI / 12));
+        modelPart.yaw = MathHelper.clampedLerp((MathHelper.sin(-angle + 1.0F) + 1.0F) / 2.0F, (float) (-Math.PI / 4), (float) (Math.PI / 4));
         if (paddle == 1) {
             modelPart.yaw = (float) Math.PI - modelPart.yaw;
         }

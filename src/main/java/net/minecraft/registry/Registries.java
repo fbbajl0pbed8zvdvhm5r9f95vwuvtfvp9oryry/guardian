@@ -43,7 +43,6 @@ import net.minecraft.enchantment.provider.EnchantmentProviderType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.ai.brain.Schedule;
 import net.minecraft.entity.ai.brain.sensor.SensorType;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -198,7 +197,6 @@ public class Registries {
         RegistryKeys.MEMORY_MODULE_TYPE, "dummy", registry -> MemoryModuleType.DUMMY
     );
     public static final DefaultedRegistry<SensorType<?>> SENSOR_TYPE = create(RegistryKeys.SENSOR_TYPE, "dummy", registry -> SensorType.DUMMY);
-    public static final Registry<Schedule> SCHEDULE = create(RegistryKeys.SCHEDULE, registry -> Schedule.EMPTY);
     public static final Registry<Activity> ACTIVITY = create(RegistryKeys.ACTIVITY, registry -> Activity.IDLE);
     public static final Registry<LootPoolEntryType> LOOT_POOL_ENTRY_TYPE = create(RegistryKeys.LOOT_POOL_ENTRY_TYPE, registry -> LootPoolEntryTypes.EMPTY);
     public static final Registry<LootFunctionType<?>> LOOT_FUNCTION_TYPE = create(RegistryKeys.LOOT_FUNCTION_TYPE, registry -> LootFunctionTypes.SET_COUNT);

@@ -406,7 +406,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
             this.leftArm.pitch = this.leftArm.pitch + this.body.yaw;
             switch (bipedEntityRenderState.swingAnimationType) {
                 case WHACK:
-                    float h = Easing.method_75045(f);
+                    float h = Easing.outQuart(f);
                     float i = MathHelper.sin(h * (float) Math.PI);
                     float j = MathHelper.sin(f * (float) Math.PI) * -(this.head.pitch - 0.7F) * 0.75F;
                     ModelPart modelPart = this.getArm(bipedEntityRenderState.preferredArm);

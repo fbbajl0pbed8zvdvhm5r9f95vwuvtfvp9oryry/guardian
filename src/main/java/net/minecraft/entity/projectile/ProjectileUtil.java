@@ -93,7 +93,7 @@ public final class ProjectileUtil {
         }
 
         Box box = Box.of(minReach, hitboxMargin, hitboxMargin, hitboxMargin).stretch(maxReach.subtract(minReach)).expand(1.0);
-        Collection<EntityHitResult> collection = collectPiercingCollisions(world, entity, minReach, maxReach, box, hitPredicate, hitboxMargin, true);
+        Collection<EntityHitResult> collection = collectPiercingCollisions(world, entity, minReach, maxReach, box, hitPredicate, hitboxMargin, shapeType, true);
         return !collection.isEmpty() ? Either.right(collection) : Either.left(blockHitResult);
     }
 
@@ -169,21 +169,48 @@ public final class ProjectileUtil {
     public static Collection<EntityHitResult> collectPiercingCollisions(
         World world, Entity entity, Vec3d from, Vec3d to, Box box, Predicate<Entity> hitPredicate, boolean skipRaycast
     ) {
-        return collectPiercingCollisions(world, entity, from, to, box, hitPredicate, getToleranceMargin(entity), skipRaycast);
+        return collectPiercingCollisions(world, entity, from, to, box, hitPredicate, getToleranceMargin(entity), RaycastContext.ShapeType.COLLIDER, skipRaycast);
     }
 
     public static Collection<EntityHitResult> collectPiercingCollisions(
-        World world, Entity entity, Vec3d from, Vec3d to, Box box, Predicate<Entity> hitPredicate, float hitboxMargin, boolean skipRaycast
+        World world,
+        Entity entity,
+        Vec3d from,
+        Vec3d to,
+        Box box,
+        Predicate<Entity> hitPredicate,
+        float hitboxMargin,
+        RaycastContext.ShapeType shapeType,
+        boolean bl
     ) {
         List<EntityHitResult> list = new ArrayList<>();
 
         for (Entity entity2 : world.getOtherEntities(entity, box, hitPredicate)) {
-            Box box2 = entity2.getBoundingBox().expand(hitboxMargin);
-            if (skipRaycast && box2.contains(from)) {
+            Box box2 = entity2.getBoundingBox();
+            if (bl && box2.contains(from)) {
                 list.add(new EntityHitResult(entity2, from));
             } else {
                 Optional<Vec3d> optional = box2.raycast(from, to);
-                optional.ifPresent(pos -> list.add(new EntityHitResult(entity2, pos)));
+                if (optional.isPresent()) {
+                    list.add(new EntityHitResult(entity2, optional.get()));
+                } else if (!(hitboxMargin <= 0.0)) {
+                    Optional<Vec3d> optional2 = box2.expand(hitboxMargin).raycast(from, to);
+                    if (!optional2.isEmpty()) {
+                        Vec3d vec3d = optional2.get();
+                        Vec3d vec3d2 = box2.getCenter();
+                        BlockHitResult blockHitResult = world.getCollisionsIncludingWorldBorder(
+                            new RaycastContext(vec3d, vec3d2, shapeType, RaycastContext.FluidHandling.NONE, entity)
+                        );
+                        if (blockHitResult.getType() != HitResult.Type.MISS) {
+                            vec3d2 = blockHitResult.getPos();
+                        }
+
+                        Optional<Vec3d> optional3 = entity2.getBoundingBox().raycast(vec3d, vec3d2);
+                        if (optional3.isPresent()) {
+                            list.add(new EntityHitResult(entity2, optional3.get()));
+                        }
+                    }
+                }
             }
         }
 

@@ -356,7 +356,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
     public float lerpPaddlePhase(int paddle, float tickProgress) {
         return this.isPaddleMoving(paddle)
-            ? MathHelper.clampedLerp(this.paddlePhases[paddle] - (float) (Math.PI / 8), this.paddlePhases[paddle], tickProgress)
+            ? MathHelper.clampedLerp(tickProgress, this.paddlePhases[paddle] - (float) (Math.PI / 8), this.paddlePhases[paddle])
             : 0.0F;
     }
 

@@ -127,12 +127,15 @@ import net.minecraft.world.EntityLookupView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.IdCountsState;
 import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.MoonPhase;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.StructureLocator;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.attribute.WorldEnvironmentAttributeAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
@@ -144,6 +147,7 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.dimension.DimensionOptions;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.DimensionTypes;
 import net.minecraft.world.dimension.PortalForcer;
 import net.minecraft.world.entity.EntityHandler;
@@ -195,6 +199,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     private final ServerWorldProperties worldProperties;
     final EntityList entityList = new EntityList();
     private final ServerWaypointHandler waypointHandler;
+    private final WorldEnvironmentAttributeAccess environmentAttributeAccess;
     private final ServerEntityManager<Entity> entityManager;
     private final GameEventDispatchManager gameEventDispatchManager;
     public boolean savingDisabled;
@@ -276,7 +281,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         );
         this.chunkManager.getStructurePlacementCalculator().tryCalculate();
         this.portalForcer = new PortalForcer(this);
-        this.calculateAmbientDarkness();
         this.initWeatherGradients();
         this.raidManager = this.getPersistentStateManager().getOrCreate(RaidManager.getPersistentStateType(this.getDimensionEntry()));
         if (!server.isSingleplayer()) {
@@ -309,6 +313,8 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             randomSequenceState, () -> this.getPersistentStateManager().getOrCreate(RandomSequencesState.STATE_TYPE)
         );
         this.waypointHandler = new ServerWaypointHandler();
+        this.environmentAttributeAccess = WorldEnvironmentAttributeAccess.builder().world(this).build();
+        this.calculateAmbientDarkness();
     }
 
     @Deprecated
@@ -349,6 +355,11 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     public StructureAccessor getStructureAccessor() {
         return this.structureAccessor;
+    }
+
+    @Override
+    public WorldEnvironmentAttributeAccess getEnvironmentAttributes() {
+        return this.environmentAttributeAccess;
     }
 
     public void tick(BooleanSupplier shouldKeepTicking) {
@@ -468,6 +479,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
         this.subscriptionTracker.tick(this.server.getSubscriberTracker());
         profiler.pop();
+        this.getEnvironmentAttributes().tick();
     }
 
     @Override
@@ -717,15 +729,20 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         Chunk chunk = this.getChunk(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ()), ChunkStatus.FULL, false);
         if (chunk != null) {
             l = chunk.getInhabitedTime();
-            f = this.getMoonSize();
+            f = this.method_76332(pos);
         }
 
         return new LocalDifficulty(this.getDifficulty(), this.getTimeOfDay(), l, f);
     }
 
+    public float method_76332(BlockPos blockPos) {
+        MoonPhase moonPhase = this.environmentAttributeAccess.getAttributeValue(EnvironmentAttributes.MOON_PHASE_VISUAL, blockPos);
+        return DimensionType.MOON_SIZES[moonPhase.getIndex()];
+    }
+
     private void tickWeather() {
         boolean bl = this.isRaining();
-        if (this.getDimension().hasSkyLight()) {
+        if (this.canHaveWeather()) {
             if (this.getGameRules().getValue(GameRules.ADVANCE_WEATHER)) {
                 int i = this.worldProperties.getClearWeatherTime();
                 int j = this.worldProperties.getThunderTime();

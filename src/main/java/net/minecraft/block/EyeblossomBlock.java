@@ -20,6 +20,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
 
 public class EyeblossomBlock extends FlowerBlock {
@@ -75,11 +76,8 @@ public class EyeblossomBlock extends FlowerBlock {
     }
 
     private boolean updateStateAndNotifyOthers(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (!world.getDimension().natural()) {
-            return false;
-        }
-
-        if (CreakingHeartBlock.isNightAndNatural(world) == this.state.open) {
+        boolean bl = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.EYEBLOSSOM_OPEN_GAMEPLAY, pos).asBoolean(this.state.open);
+        if (bl == this.state.open) {
             return false;
         }
 

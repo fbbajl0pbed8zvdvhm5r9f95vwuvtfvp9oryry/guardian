@@ -16,7 +16,7 @@ public class EndRaidTask {
             Raid raid = world.getRaidAt(entity.getBlockPos());
             if (raid == null || raid.hasStopped() || raid.hasLost()) {
                 brain.setDefaultActivity(Activity.IDLE);
-                brain.refreshActivities(world.getTimeOfDay(), world.getTime());
+                brain.refreshActivities(world.getEnvironmentAttributes(), world.getTime(), entity.getEntityPos());
             }
 
             return true;

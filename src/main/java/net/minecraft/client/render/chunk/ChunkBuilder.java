@@ -23,6 +23,7 @@ import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.util.Util;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
@@ -186,15 +187,29 @@ public class ChunkBuilder {
         final BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
         private boolean needsImportantRebuild;
         private long field_64231;
+        private long field_64453;
+        private boolean field_64454;
 
         public BuiltChunk(final int index, final long sectionPos) {
             this.index = index;
             this.setSectionPos(sectionPos);
         }
 
-        public float method_76298(long l, long m) {
-            long n = l - this.field_64231;
-            return n >= m ? 1.0F : (float)n / (float)m;
+        public float method_76298(long l) {
+            long m = l - this.field_64231;
+            return m >= this.field_64453 ? 1.0F : (float)m / (float)this.field_64453;
+        }
+
+        public void method_76548(long l) {
+            this.field_64453 = l;
+        }
+
+        public void method_76547(boolean bl) {
+            this.field_64454 = bl;
+        }
+
+        public boolean method_76546() {
+            return this.field_64454;
         }
 
         private boolean isChunkNonEmpty(long sectionPos) {
@@ -229,7 +244,7 @@ public class ChunkBuilder {
                     }
 
                     if (this.field_64231 == 0L) {
-                        this.field_64231 = System.currentTimeMillis();
+                        this.field_64231 = Util.getMeasuringTimeMs();
                     }
                 }), ChunkBuilder.this.uploadExecutor);
             }
@@ -268,6 +283,7 @@ public class ChunkBuilder {
             this.currentRenderData.getAndSet(ChunkRenderData.HIDDEN).close();
             this.needsRebuild = true;
             this.field_64231 = 0L;
+            this.field_64454 = false;
         }
 
         public BlockPos getOrigin() {

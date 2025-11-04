@@ -159,7 +159,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
         if (!this.noClip && this.isAlive() && hitResult.getType() != HitResult.Type.MISS) {
             this.hitOrDeflect(hitResult);
-            this.velocityDirty = true;
+            this.field_64356 = true;
         }
 
         this.updateRotation();

@@ -1,14 +1,14 @@
 package net.minecraft.client.sound;
 
 import com.mojang.serialization.Codec;
-import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.sound.MusicSound;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.TranslatableOption;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import org.jspecify.annotations.Nullable;
@@ -67,7 +67,7 @@ public class MusicTracker {
 
     public void play(MusicSound musicSound) {
         SoundEvent soundEvent = musicSound.sound().value();
-        this.current = PositionedSoundInstance.music(soundEvent, this.volume);
+        this.current = PositionedSoundInstance.music(soundEvent);
         switch (this.client.getSoundManager().play(this.current)) {
             case STARTED:
                 this.client.getToastManager().onMusicTrackStart();
@@ -129,7 +129,7 @@ public class MusicTracker {
             this.stop();
             return false;
         } else {
-            this.client.getSoundManager().setVolume(this.current, this.volume);
+            this.client.getSoundManager().method_76570(SoundCategory.MUSIC, this.volume);
             return true;
         }
     }
@@ -155,21 +155,20 @@ public class MusicTracker {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum MusicFrequency implements TranslatableOption, StringIdentifiable {
-        DEFAULT(20),
-        FREQUENT(10),
-        CONSTANT(0);
+    public enum MusicFrequency implements StringIdentifiable {
+        DEFAULT("DEFAULT", "options.music_frequency.default", 20),
+        FREQUENT("FREQUENT", "options.music_frequency.frequent", 10),
+        CONSTANT("CONSTANT", "options.music_frequency.constant", 0);
 
         public static final Codec<MusicTracker.MusicFrequency> CODEC = StringIdentifiable.createCodec(MusicTracker.MusicFrequency::values);
-        private static final String TRANSLATION_KEY_PREFIX = "options.music_frequency.";
-        private final int index;
+        private final String field_64471;
         private final int delayBetweenTracks;
-        private final String translationKey;
+        private final Text field_64472;
 
-        MusicFrequency(final int index) {
-            this.index = index;
-            this.delayBetweenTracks = index * 1200;
-            this.translationKey = "options.music_frequency." + this.name().toLowerCase(Locale.ROOT);
+        MusicFrequency(final String string, final String string2, final int i) {
+            this.field_64471 = string;
+            this.delayBetweenTracks = i * 1200;
+            this.field_64472 = Text.translatable(string2);
         }
 
         int getDelayBeforePlaying(@Nullable MusicSound music, Random random) {
@@ -186,19 +185,13 @@ public class MusicTracker {
             return MathHelper.nextInt(random, i, j);
         }
 
-        @Override
-        public int getId() {
-            return this.index;
-        }
-
-        @Override
-        public String getTranslationKey() {
-            return this.translationKey;
+        public Text method_76564() {
+            return this.field_64472;
         }
 
         @Override
         public String asString() {
-            return this.name();
+            return this.field_64471;
         }
     }
 }

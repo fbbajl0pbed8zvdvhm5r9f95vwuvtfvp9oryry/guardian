@@ -4,39 +4,40 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
-import java.util.OptionalLong;
 import net.minecraft.block.Block;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.RegistryCodecs;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryElementCodec;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.intprovider.IntProvider;
-import net.minecraft.world.MoonPhase;
 import net.minecraft.world.World;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
+import net.minecraft.world.attribute.timeline.Timeline;
 
 public record DimensionType(
-    OptionalLong fixedTime,
+    boolean hasFixedTime,
     boolean hasSkyLight,
     boolean hasCeiling,
-    boolean natural,
     double coordinateScale,
     int minY,
     int height,
     int logicalHeight,
     TagKey<Block> infiniburn,
-    Identifier effects,
     float ambientLight,
     DimensionType.MonsterSettings monsterSettings,
-    EnvironmentAttributeMap attributes
+    DimensionType.Skybox skybox,
+    DimensionType.CardinalLightType cardinalLightType,
+    EnvironmentAttributeMap attributes,
+    RegistryEntryList<Timeline> timelines
 ) {
     public static final int SIZE_BITS_Y = BlockPos.SIZE_BITS_Y;
     public static final int field_33411 = 16;
@@ -48,7 +49,6 @@ public record DimensionType(
     public static final Codec<DimensionType> CODEC = createDimensionCodec(EnvironmentAttributeMap.CODEC);
     public static final Codec<DimensionType> NETWORK_CODEC = createDimensionCodec(EnvironmentAttributeMap.NETWORK_CODEC);
     public static final PacketCodec<RegistryByteBuf, RegistryEntry<DimensionType>> PACKET_CODEC = PacketCodecs.registryEntry(RegistryKeys.DIMENSION_TYPE);
-    private static final MoonPhase[] MOON_PHASES = MoonPhase.values();
     public static final float[] MOON_SIZES = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     public static final Codec<RegistryEntry<DimensionType>> REGISTRY_CODEC = RegistryElementCodec.of(RegistryKeys.DIMENSION_TYPE, CODEC);
 
@@ -78,19 +78,24 @@ public record DimensionType(
         return Codecs.exceptionCatching(
             RecordCodecBuilder.create(
                 instance -> instance.group(
-                        Codecs.optionalLong(Codec.LONG.lenientOptionalFieldOf("fixed_time")).forGetter(DimensionType::fixedTime),
+                        Codec.BOOL.optionalFieldOf("has_fixed_time", false).forGetter(DimensionType::hasFixedTime),
                         Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight),
                         Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling),
-                        Codec.BOOL.fieldOf("natural").forGetter(DimensionType::natural),
                         Codec.doubleRange(1.0E-5F, 3.0E7).fieldOf("coordinate_scale").forGetter(DimensionType::coordinateScale),
                         Codec.intRange(MIN_HEIGHT, MAX_COLUMN_HEIGHT).fieldOf("min_y").forGetter(DimensionType::minY),
                         Codec.intRange(16, MAX_HEIGHT).fieldOf("height").forGetter(DimensionType::height),
                         Codec.intRange(0, MAX_HEIGHT).fieldOf("logical_height").forGetter(DimensionType::logicalHeight),
                         TagKey.codec(RegistryKeys.BLOCK).fieldOf("infiniburn").forGetter(DimensionType::infiniburn),
-                        Identifier.CODEC.fieldOf("effects").orElse(DimensionTypes.OVERWORLD_ID).forGetter(DimensionType::effects),
                         Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight),
                         DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings),
-                        attributesCodec.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(DimensionType::attributes)
+                        DimensionType.Skybox.CODEC.optionalFieldOf("skybox", DimensionType.Skybox.OVERWORLD).forGetter(DimensionType::skybox),
+                        DimensionType.CardinalLightType.CODEC
+                            .optionalFieldOf("cardinal_light", DimensionType.CardinalLightType.DEFAULT)
+                            .forGetter(DimensionType::cardinalLightType),
+                        attributesCodec.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(DimensionType::attributes),
+                        RegistryCodecs.entryList(RegistryKeys.TIMELINE)
+                            .optionalFieldOf("timelines", RegistryEntryList.empty())
+                            .forGetter(DimensionType::timelines)
                     )
                     .apply(instance, DimensionType::new)
             )
@@ -115,34 +120,33 @@ public record DimensionType(
         }
     }
 
-    public boolean hasFixedTime() {
-        return this.fixedTime.isPresent();
-    }
-
-    public float getSkyAngle(long time) {
-        double d = MathHelper.fractionalPart(this.fixedTime.orElse(time) / 24000.0 - 0.25);
-        double e = 0.5 - Math.cos(d * Math.PI) / 2.0;
-        return (float)(d * 2.0 + e) / 3.0F;
-    }
-
-    /**
-     * Gets the moon phase index of Minecraft's moon.
-     * 
-     * <p>This is typically used to determine the size of the moon that should be rendered.
-     * 
-     * @param time the time to calculate the index from
-     */
-    public MoonPhase getMoonPhase(long time) {
-        int i = (int)(time / 24000L % MOON_PHASES.length + MOON_PHASES.length) % MOON_PHASES.length;
-        return MOON_PHASES[i];
-    }
-
     public IntProvider monsterSpawnLightTest() {
         return this.monsterSettings.monsterSpawnLightTest();
     }
 
     public int monsterSpawnBlockLightLimit() {
         return this.monsterSettings.monsterSpawnBlockLightLimit();
+    }
+
+    public boolean getSkybox() {
+        return this.skybox == DimensionType.Skybox.END;
+    }
+
+    public enum CardinalLightType implements StringIdentifiable {
+        DEFAULT("default"),
+        NETHER("nether");
+
+        public static final Codec<DimensionType.CardinalLightType> CODEC = StringIdentifiable.createCodec(DimensionType.CardinalLightType::values);
+        private final String name;
+
+        CardinalLightType(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
     }
 
     public record MonsterSettings(IntProvider monsterSpawnLightTest, int monsterSpawnBlockLightLimit) {
@@ -155,6 +159,24 @@ public record DimensionType(
                 )
                 .apply(instance, DimensionType.MonsterSettings::new)
         );
+    }
+
+    public enum Skybox implements StringIdentifiable {
+        NONE("none"),
+        OVERWORLD("overworld"),
+        END("end");
+
+        public static final Codec<DimensionType.Skybox> CODEC = StringIdentifiable.createCodec(DimensionType.Skybox::values);
+        private final String name;
+
+        Skybox(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
     }
 }
 

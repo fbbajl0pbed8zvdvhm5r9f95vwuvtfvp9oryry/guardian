@@ -1196,8 +1196,8 @@ public class ItemGroups {
                         entries.add(Items.DRAGON_HEAD);
                         entries.add(Items.DRAGON_EGG);
                         entries.add(Items.END_PORTAL_FRAME);
-                        entries.add(Items.ENDER_EYE);
                         entries.add(Items.VAULT);
+                        entries.add(Items.ENDER_EYE);
                         entries.add(Items.COPPER_GOLEM_STATUE);
                         entries.add(Items.EXPOSED_COPPER_GOLEM_STATUE);
                         entries.add(Items.WEATHERED_COPPER_GOLEM_STATUE);
@@ -1558,6 +1558,7 @@ public class ItemGroups {
                         entries.add(Items.IRON_HORSE_ARMOR);
                         entries.add(Items.GOLDEN_HORSE_ARMOR);
                         entries.add(Items.DIAMOND_HORSE_ARMOR);
+                        entries.add(Items.NETHERITE_HORSE_ARMOR);
                         entries.add(Items.WOLF_ARMOR);
                         entries.add(Items.COPPER_NAUTILUS_ARMOR);
                         entries.add(Items.IRON_NAUTILUS_ARMOR);

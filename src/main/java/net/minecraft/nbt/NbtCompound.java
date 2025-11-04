@@ -649,8 +649,8 @@ public final class NbtCompound implements NbtElement {
     /**
      * Removes the entry with the specified {@code key}. Does nothing if there is none.
      */
-    public void remove(String key) {
-        this.entries.remove(key);
+    public @Nullable NbtElement remove(String key) {
+        return this.entries.remove(key);
     }
 
     @Override

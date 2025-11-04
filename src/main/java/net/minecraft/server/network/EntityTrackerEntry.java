@@ -116,7 +116,7 @@ public class EntityTrackerEntry {
             this.syncEntityData();
         }
 
-        if (this.trackingTick % this.tickInterval == 0 || this.entity.velocityDirty || this.entity.getDataTracker().isDirty()) {
+        if (this.trackingTick % this.tickInterval == 0 || this.entity.field_64356 || this.entity.getDataTracker().isDirty()) {
             byte b = MathHelper.packDegrees(this.entity.getYaw());
             byte c = MathHelper.packDegrees(this.entity.getPitch());
             boolean bl = Math.abs(b - this.lastYaw) >= 1 || Math.abs(c - this.lastPitch) >= 1;
@@ -169,7 +169,7 @@ public class EntityTrackerEntry {
                     bl5 = true;
                 }
 
-                if (this.entity.velocityDirty || this.alwaysUpdateVelocity || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isGliding()) {
+                if (this.entity.field_64356 || this.alwaysUpdateVelocity || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isGliding()) {
                     Vec3d vec3d2 = this.entity.getVelocity();
                     double d = vec3d2.squaredDistanceTo(this.velocity);
                     if (d > 1.0E-7 || d > 0.0 && vec3d2.lengthSquared() == 0.0) {
@@ -213,7 +213,7 @@ public class EntityTrackerEntry {
                 this.lastHeadYaw = e;
             }
 
-            this.entity.velocityDirty = false;
+            this.entity.field_64356 = false;
         }
 
         this.trackingTick++;

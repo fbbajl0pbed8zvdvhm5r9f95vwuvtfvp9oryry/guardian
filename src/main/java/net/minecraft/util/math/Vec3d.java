@@ -557,5 +557,9 @@ public class Vec3d implements Position {
     public Vec3d transformLocalPos(Vec3d vec) {
         return transformLocalPos(this.getYawAndPitch(), vec);
     }
+
+    public boolean method_76470() {
+        return Double.isFinite(this.x) && Double.isFinite(this.y) && Double.isFinite(this.z);
+    }
 }
 

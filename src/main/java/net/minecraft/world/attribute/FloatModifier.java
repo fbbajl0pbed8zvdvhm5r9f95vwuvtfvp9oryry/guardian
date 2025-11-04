@@ -1,6 +1,7 @@
 package net.minecraft.world.attribute;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.util.math.Interpolator;
 import net.minecraft.util.math.MathHelper;
 
 public interface FloatModifier<Argument> extends EnvironmentAttributeModifier<Float, Argument> {
@@ -12,6 +13,13 @@ public interface FloatModifier<Argument> extends EnvironmentAttributeModifier<Fl
         @Override
         public Codec<BlendArgument> argumentCodec(EnvironmentAttribute<Float> attribute) {
             return BlendArgument.CODEC;
+        }
+
+        @Override
+        public Interpolator<BlendArgument> argumentKeyframeLerp(EnvironmentAttribute<Float> environmentAttribute) {
+            return (f, blendArgument, blendArgument2) -> new BlendArgument(
+                MathHelper.lerp(f, blendArgument.value(), blendArgument2.value()), MathHelper.lerp(f, blendArgument.alpha(), blendArgument2.alpha())
+            );
         }
     };
     FloatModifier<Float> ADD = Float::sum;
@@ -25,6 +33,11 @@ public interface FloatModifier<Argument> extends EnvironmentAttributeModifier<Fl
         @Override
         default Codec<Float> argumentCodec(EnvironmentAttribute<Float> attribute) {
             return Codec.FLOAT;
+        }
+
+        @Override
+        default Interpolator<Float> argumentKeyframeLerp(EnvironmentAttribute<Float> environmentAttribute) {
+            return Interpolator.ofFloat();
         }
     }
 }

@@ -53,8 +53,9 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
     }
 
     @Override
-    public boolean cannotDespawn() {
-        return super.cannotDespawn() || this.isTame();
+    public ActionResult interact(PlayerEntity player, Hand hand) {
+        this.setPersistent();
+        return super.interact(player, hand);
     }
 
     @Override
@@ -150,6 +151,11 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
         } else {
             return super.interactMob(player, hand);
         }
+    }
+
+    @Override
+    public boolean canUseSlot(EquipmentSlot slot) {
+        return true;
     }
 
     @Override

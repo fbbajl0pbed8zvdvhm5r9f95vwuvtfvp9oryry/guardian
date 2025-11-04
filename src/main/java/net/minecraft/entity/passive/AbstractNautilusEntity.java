@@ -320,7 +320,7 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
         );
         this.jumpCooldown = 40;
         this.setDashing(true);
-        this.velocityDirty = true;
+        this.field_64356 = true;
     }
 
     @Override
@@ -358,6 +358,12 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
 
     protected @Nullable SoundEvent getDashReadySound() {
         return null;
+    }
+
+    @Override
+    public ActionResult interact(PlayerEntity player, Hand hand) {
+        this.setPersistent();
+        return super.interact(player, hand);
     }
 
     @Override
@@ -406,11 +412,6 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
         }
 
         this.playEatSound();
-    }
-
-    @Override
-    public boolean cannotDespawn() {
-        return super.cannotDespawn() || this.isTamed();
     }
 
     @Override

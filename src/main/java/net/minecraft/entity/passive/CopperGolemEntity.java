@@ -286,7 +286,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     }
 
     private boolean canTurnIntoStatue(World world) {
-        return world.getBlockState(this.getBlockPos()).isOf(Blocks.AIR) && world.random.nextFloat() <= 0.0058F;
+        return world.getBlockState(this.getBlockPos()).isAir() && world.random.nextFloat() <= 0.0058F;
     }
 
     private void turnIntoStatue(ServerWorld world) {

@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.AnimalEntity;
@@ -15,6 +14,8 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.jspecify.annotations.Nullable;
@@ -35,12 +36,9 @@ public class CamelHuskEntity extends CamelEntity {
     }
 
     @Override
-    protected void addPassenger(Entity passenger) {
-        if (passenger instanceof PlayerEntity) {
-            this.setPersistent();
-        }
-
-        super.addPassenger(passenger);
+    public ActionResult interact(PlayerEntity player, Hand hand) {
+        this.setPersistent();
+        return super.interact(player, hand);
     }
 
     @Override

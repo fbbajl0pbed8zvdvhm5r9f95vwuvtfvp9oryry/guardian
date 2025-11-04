@@ -45,6 +45,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import org.jspecify.annotations.Nullable;
 
 public class SlimeEntity extends MobEntity implements Monster {
@@ -275,7 +276,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
 
             if (world.getBiome(pos).isIn(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS) && pos.getY() > 50 && pos.getY() < 70) {
-                float f = world.getMoonSize() * 0.5F;
+                float f = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.SURFACE_SLIME_SPAWN_CHANCE_GAMEPLAY, pos);
                 if (random.nextFloat() < f && world.getLightLevel(pos) <= random.nextInt(8)) {
                     return canMobSpawn(type, world, spawnReason, pos, random);
                 }
@@ -313,7 +314,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     public void jump() {
         Vec3d vec3d = this.getVelocity();
         this.setVelocity(vec3d.x, this.getJumpVelocity(), vec3d.z);
-        this.velocityDirty = true;
+        this.field_64356 = true;
     }
 
     @Override

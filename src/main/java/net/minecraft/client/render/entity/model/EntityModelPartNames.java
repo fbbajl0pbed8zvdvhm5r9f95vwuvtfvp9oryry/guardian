@@ -384,6 +384,50 @@ public class EntityModelPartNames {
      * The key of a chest lock model part, whose value is {@value}.
      */
     public static final String CHEST_LOCK = "chest_lock";
+    /**
+     * The key of a yellow coral model part, whose value is {@value}.
+     */
+    public static final String YELLOW_CORAL = "yellow_coral";
+    /**
+     * The key of a first yellow coral model part, whose value is {@value}.
+     */
+    public static final String YELLOW_CORAL_FIRST = "yellow_coral_first";
+    /**
+     * The key of a second yellow coral model part, whose value is {@value}.
+     */
+    public static final String YELLOW_CORAL_SECOND = "yellow_coral_second";
+    /**
+     * The key of a pink coral model part, whose value is {@value}.
+     */
+    public static final String PINK_CORAL = "pink_coral";
+    /**
+     * The key of a second pink coral model part, whose value is {@value}.
+     */
+    public static final String PINK_CORAL_SECOND = "pink_coral_second";
+    /**
+     * The key of a blue coral model part, whose value is {@value}.
+     */
+    public static final String BLUE_CORAL = "blue_coral";
+    /**
+     * The key of a first blue coral model part, whose value is {@value}.
+     */
+    public static final String BLUE_CORAL_FIRST = "blue_first";
+    /**
+     * The key of a second blue coral model part, whose value is {@value}.
+     */
+    public static final String BLUE_CORAL_SECOND = "blue_second";
+    /**
+     * The key of a red coral model part, whose value is {@value}.
+     */
+    public static final String RED_CORAL = "red_coral";
+    /**
+     * The key of a first red coral model part, whose value is {@value}.
+     */
+    public static final String RED_CORAL_FIRST = "red_coral_first";
+    /**
+     * The key of a second red coral model part, whose value is {@value}.
+     */
+    public static final String RED_CORAL_SECOND = "red_coral_second";
 
     /**
      * @return The key of a tentacle model part, suffixed with {@code index}.

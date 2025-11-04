@@ -147,7 +147,7 @@ public class JigsawBlockScreen extends Screen {
 
             @Override
             protected void applyValue() {
-                JigsawBlockScreen.this.generationDepth = MathHelper.floor(MathHelper.clampedLerp(0.0, 20.0, this.value));
+                JigsawBlockScreen.this.generationDepth = MathHelper.floor(MathHelper.clampedLerp(this.value, 0.0, 20.0));
             }
         });
         this.addDrawableChild(

@@ -63,6 +63,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profilers;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.attribute.WorldEnvironmentAttributeAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
@@ -123,7 +124,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
     private final DynamicRegistryManager registryManager;
     private final DamageSources damageSources;
     private final PalettesFactory palettesFactory;
-    private final WorldEnvironmentAttributeAccess environmentAttributes;
     private long tickOrder;
 
     protected World(
@@ -147,7 +147,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
         this.registryManager = registryManager;
         this.palettesFactory = PalettesFactory.fromRegistryManager(registryManager);
         this.damageSources = new DamageSources(registryManager);
-        this.environmentAttributes = new WorldEnvironmentAttributeAccess(dimensionEntry, registryManager, this.biomeAccess);
     }
 
     @Override
@@ -412,15 +411,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return !this.getDimension().hasFixedTime() && !this.isDay();
     }
 
-    public boolean isNightAndNatural() {
-        if (!this.getDimension().natural()) {
-            return false;
-        }
-
-        int i = (int)(this.getTimeOfDay() % 24000L);
-        return i >= 12600 && i <= 23400;
-    }
-
     @Override
     public void playSound(@Nullable Entity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
         this.playSound(source, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch);
@@ -532,11 +522,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
     public void addImportantParticleClient(
         ParticleEffect parameters, boolean force, double x, double y, double z, double velocityX, double velocityY, double velocityZ
     ) {
-    }
-
-    public float getSkyAngleRadians(float tickProgress) {
-        float f = this.getSkyAngle(tickProgress);
-        return f * (float) (Math.PI * 2);
     }
 
     public void addBlockEntityTicker(BlockEntityTickInvoker ticker) {
@@ -769,10 +754,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
     }
 
     public void calculateAmbientDarkness() {
-        double d = 1.0 - this.getRainGradient(1.0F) * 5.0F / 16.0;
-        double e = 1.0 - this.getThunderGradient(1.0F) * 5.0F / 16.0;
-        double f = 0.5 + 2.0 * MathHelper.clamp(MathHelper.cos(this.getSkyAngle(1.0F) * (float) (Math.PI * 2)), -0.25, 0.25);
-        this.ambientDarkness = (int)((1.0 - f * d * e) * 11.0);
+        this.ambientDarkness = (int)(15.0F - this.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.SKY_LIGHT_LEVEL_GAMEPLAY));
     }
 
     /**
@@ -1020,8 +1002,8 @@ public abstract class World implements WorldAccess, AutoCloseable {
         this.rainGradient = f;
     }
 
-    private boolean canHaveWeather() {
-        return this.getDimension().hasSkyLight() && !this.getDimension().hasCeiling();
+    public boolean canHaveWeather() {
+        return this.getDimension().hasSkyLight() && !this.getDimension().hasCeiling() && this.getRegistryKey() != END;
     }
 
     public boolean isThundering() {
@@ -1202,9 +1184,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return this.damageSources;
     }
 
-    public WorldEnvironmentAttributeAccess getEnvironmentAttributes() {
-        return this.environmentAttributes;
-    }
+    public abstract WorldEnvironmentAttributeAccess getEnvironmentAttributes();
 
     public abstract BrewingRecipeRegistry getBrewingRecipeRegistry();
 

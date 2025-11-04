@@ -13,6 +13,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -153,7 +154,8 @@ public class MaceItem extends Item {
             );
             boolean bl5 = !(entity instanceof ArmorStandEntity armorStandEntity && armorStandEntity.isMarker());
             boolean bl6 = attacked.squaredDistanceTo(entity) <= Math.pow(3.5, 2.0);
-            return bl && bl2 && bl3 && bl4 && bl5 && bl6;
+            boolean bl7 = !(entity instanceof PlayerEntity playerEntity && playerEntity.isCreative() && playerEntity.getAbilities().flying);
+            return bl && bl2 && bl3 && bl4 && bl5 && bl6 && bl7;
         };
     }
 

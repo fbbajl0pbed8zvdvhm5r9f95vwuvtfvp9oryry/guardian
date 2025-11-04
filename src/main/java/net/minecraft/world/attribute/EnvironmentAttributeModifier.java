@@ -3,6 +3,7 @@ package net.minecraft.world.attribute;
 import com.mojang.serialization.Codec;
 import java.util.Map;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.math.Interpolator;
 
 public interface EnvironmentAttributeModifier<Subject, Argument> {
     Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Boolean, ?>> BOOLEAN_MODIFIERS = Map.of(
@@ -41,7 +42,9 @@ public interface EnvironmentAttributeModifier<Subject, Argument> {
         EnvironmentAttributeModifier.Type.SUBTRACT,
         ColorModifier.SUBTRACT,
         EnvironmentAttributeModifier.Type.MULTIPLY,
-        ColorModifier.MULTIPLY_RGB
+        ColorModifier.MULTIPLY_RGB,
+        EnvironmentAttributeModifier.Type.BLEND_TO_GRAY,
+        ColorModifier.BLEND_TO_GRAY
     );
     Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Integer, ?>> ARGB = Map.of(
         EnvironmentAttributeModifier.Type.ALPHA_BLEND,
@@ -51,7 +54,9 @@ public interface EnvironmentAttributeModifier<Subject, Argument> {
         EnvironmentAttributeModifier.Type.SUBTRACT,
         ColorModifier.SUBTRACT,
         EnvironmentAttributeModifier.Type.MULTIPLY,
-        ColorModifier.MULTIPLY_ARGB
+        ColorModifier.MULTIPLY_ARGB,
+        EnvironmentAttributeModifier.Type.BLEND_TO_GRAY,
+        ColorModifier.BLEND_TO_GRAY
     );
 
     static <Value> EnvironmentAttributeModifier<Value, Value> override() {
@@ -61,6 +66,8 @@ public interface EnvironmentAttributeModifier<Subject, Argument> {
     Subject apply(Subject value, Argument argument);
 
     Codec<Argument> argumentCodec(EnvironmentAttribute<Subject> attribute);
+
+    Interpolator<Argument> argumentKeyframeLerp(EnvironmentAttribute<Subject> environmentAttribute);
 
     record OverrideModifier<Value>() implements EnvironmentAttributeModifier<Value, Value> {
         static final EnvironmentAttributeModifier.OverrideModifier<?> INSTANCE = new EnvironmentAttributeModifier.OverrideModifier();
@@ -74,6 +81,11 @@ public interface EnvironmentAttributeModifier<Subject, Argument> {
         public Codec<Value> argumentCodec(EnvironmentAttribute<Value> attribute) {
             return attribute.getCodec();
         }
+
+        @Override
+        public Interpolator<Value> argumentKeyframeLerp(EnvironmentAttribute<Value> environmentAttribute) {
+            return environmentAttribute.getType().keyframeLerp();
+        }
     }
 
     enum Type implements StringIdentifiable {
@@ -82,6 +94,7 @@ public interface EnvironmentAttributeModifier<Subject, Argument> {
         ADD("add"),
         SUBTRACT("subtract"),
         MULTIPLY("multiply"),
+        BLEND_TO_GRAY("blend_to_gray"),
         MINIMUM("minimum"),
         MAXIMUM("maximum"),
         AND("and"),

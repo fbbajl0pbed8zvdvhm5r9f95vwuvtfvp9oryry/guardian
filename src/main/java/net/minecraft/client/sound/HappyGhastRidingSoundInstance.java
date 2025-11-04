@@ -64,7 +64,7 @@ public class HappyGhastRidingSoundInstance extends MovingSoundInstance {
         } else {
             float f = this.method_75842();
             if (f >= 0.01F && this.method_75843()) {
-                this.volume = this.field_63924 * MathHelper.clampedLerp(this.field_63922, this.field_63923, f);
+                this.volume = this.field_63924 * MathHelper.clampedLerp(f, this.field_63922, this.field_63923);
             } else {
                 this.volume = this.field_63922;
             }

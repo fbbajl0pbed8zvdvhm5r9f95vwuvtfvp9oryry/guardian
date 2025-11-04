@@ -5,12 +5,13 @@ import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
+import java.util.OptionalDouble;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SamplerCache {
-    private final GpuSampler[] samplers = new GpuSampler[16];
+    private final GpuSampler[] samplers = new GpuSampler[32];
 
     public void init() {
         GpuDevice gpuDevice = RenderSystem.getDevice();
@@ -19,9 +20,11 @@ public class SamplerCache {
                 for (AddressMode addressMode2 : AddressMode.values()) {
                     for (FilterMode filterMode : FilterMode.values()) {
                         for (FilterMode filterMode2 : FilterMode.values()) {
-                            this.samplers[toIndex(addressMode, addressMode2, filterMode, filterMode2)] = gpuDevice.createSampler(
-                                addressMode, addressMode2, filterMode, filterMode2, 1
-                            );
+                            for (boolean bl : new boolean[]{true, false}) {
+                                this.samplers[toIndex(addressMode, addressMode2, filterMode, filterMode2, bl)] = gpuDevice.createSampler(
+                                    addressMode, addressMode2, filterMode, filterMode2, 1, bl ? OptionalDouble.empty() : OptionalDouble.of(0.0)
+                                );
+                            }
                         }
                     }
                 }
@@ -31,16 +34,24 @@ public class SamplerCache {
         }
     }
 
-    public GpuSampler get(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode) {
-        return this.samplers[toIndex(addressModeU, addressModeV, minFilterMode, magFilterMode)];
+    public GpuSampler get(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode, boolean bl) {
+        return this.samplers[toIndex(addressModeU, addressModeV, minFilterMode, magFilterMode, bl)];
     }
 
     public GpuSampler get(FilterMode filterMode) {
-        return this.get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, filterMode, filterMode);
+        return this.get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, filterMode, filterMode, false);
+    }
+
+    public GpuSampler method_76520(FilterMode filterMode, boolean bl) {
+        return this.get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, filterMode, filterMode, bl);
     }
 
     public GpuSampler getRepeated(FilterMode filterMode) {
-        return this.get(AddressMode.REPEAT, AddressMode.REPEAT, filterMode, filterMode);
+        return this.get(AddressMode.REPEAT, AddressMode.REPEAT, filterMode, filterMode, false);
+    }
+
+    public GpuSampler method_76521(FilterMode filterMode, boolean bl) {
+        return this.get(AddressMode.REPEAT, AddressMode.REPEAT, filterMode, filterMode, bl);
     }
 
     public void close() {
@@ -50,12 +61,17 @@ public class SamplerCache {
     }
 
     @VisibleForTesting
-    static int toIndex(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode) {
+    static int toIndex(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode, boolean bl) {
         int i = 0;
         i |= addressModeU.ordinal() & 1;
         i |= (addressModeV.ordinal() & 1) << 1;
         i |= (minFilterMode.ordinal() & 1) << 2;
-        return i | (magFilterMode.ordinal() & 1) << 3;
+        i |= (magFilterMode.ordinal() & 1) << 3;
+        if (bl) {
+            i |= 16;
+        }
+
+        return i;
     }
 }
 

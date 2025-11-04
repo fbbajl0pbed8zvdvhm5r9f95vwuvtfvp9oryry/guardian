@@ -260,6 +260,7 @@ public class EntityModels {
         builder.put(EntityModelLayers.NAUTILUS_SADDLE, texturedModelData54);
         builder.put(EntityModelLayers.NAUTILUS_ARMOR, NautilusArmorEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.ZOMBIE_NAUTILUS, NautilusEntityModel.getTexturedModelData());
+        builder.put(EntityModelLayers.ZOMBIE_NAUTILUS_CORAL, ZombieNautilusCoralEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.OCELOT, texturedModelData16);
         builder.put(EntityModelLayers.OCELOT_BABY, texturedModelData17);
         builder.put(EntityModelLayers.PANDA, texturedModelData36);

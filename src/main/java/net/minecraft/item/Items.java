@@ -1825,6 +1825,7 @@ public class Items {
     public static final Item IRON_HORSE_ARMOR = register("iron_horse_armor", new Item.Settings().horseArmor(ArmorMaterials.IRON));
     public static final Item GOLDEN_HORSE_ARMOR = register("golden_horse_armor", new Item.Settings().horseArmor(ArmorMaterials.GOLD));
     public static final Item DIAMOND_HORSE_ARMOR = register("diamond_horse_armor", new Item.Settings().horseArmor(ArmorMaterials.DIAMOND));
+    public static final Item NETHERITE_HORSE_ARMOR = register("netherite_horse_armor", new Item.Settings().horseArmor(ArmorMaterials.NETHERITE));
     public static final Item LEATHER_HORSE_ARMOR = register("leather_horse_armor", new Item.Settings().horseArmor(ArmorMaterials.LEATHER));
     public static final Item LEAD = register("lead", LeadItem::new);
     public static final Item NAME_TAG = register("name_tag", NameTagItem::new);

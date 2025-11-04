@@ -39,6 +39,7 @@ import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.debug.DebugTrackable;
 import net.minecraft.world.debug.data.BeeHiveDebugData;
@@ -194,7 +195,8 @@ public class BeehiveBlockEntity extends BlockEntity {
         BeehiveBlockEntity.BeeState beeState,
         @Nullable BlockPos flowerPos
     ) {
-        if (BeeEntity.isNightOrRaining(world) && beeState != BeehiveBlockEntity.BeeState.EMERGENCY) {
+        if (world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.BEES_STAY_IN_HIVE_GAMEPLAY, pos)
+            && beeState != BeehiveBlockEntity.BeeState.EMERGENCY) {
             return false;
         }
 

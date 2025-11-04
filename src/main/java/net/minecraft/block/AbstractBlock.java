@@ -1716,7 +1716,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
     }
 
     public static class Settings {
-        public static final Codec<AbstractBlock.Settings> CODEC = Codec.unit(() -> create());
+        public static final Codec<AbstractBlock.Settings> CODEC = MapCodec.unitCodec(() -> create());
         Function<BlockState, MapColor> mapColorProvider = state -> MapColor.CLEAR;
         boolean collidable = true;
         BlockSoundGroup soundGroup = BlockSoundGroup.STONE;

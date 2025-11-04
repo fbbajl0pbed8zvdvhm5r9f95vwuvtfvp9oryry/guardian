@@ -779,7 +779,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         double d = this.getJumpVelocity(strength);
         Vec3d vec3d = this.getVelocity();
         this.setVelocity(vec3d.x, d, vec3d.z);
-        this.velocityDirty = true;
+        this.field_64356 = true;
         if (movementInput.z > 0.0) {
             float f = MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0));
             float g = MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0));

@@ -12,6 +12,8 @@ public record EnvironmentAttributeType<Value>(
     Codec<Value> valueCodec,
     Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Value, ?>> modifierLibrary,
     Codec<EnvironmentAttributeModifier<Value, ?>> modifierCodec,
+    Interpolator<Value> keyframeLerp,
+    Interpolator<Value> stateChangeLerp,
     Interpolator<Value> spatialLerp,
     Interpolator<Value> partialTickLerp
 ) {
@@ -27,14 +29,22 @@ public record EnvironmentAttributeType<Value>(
         Interpolator<Value> spatialLerp,
         Interpolator<Value> partialTickLerp
     ) {
-        return new EnvironmentAttributeType<>(valueCodec, modifierLibrary, createModifierCodec(modifierLibrary), spatialLerp, partialTickLerp);
+        return new EnvironmentAttributeType<>(
+            valueCodec, modifierLibrary, createModifierCodec(modifierLibrary), spatialLerp, spatialLerp, spatialLerp, partialTickLerp
+        );
     }
 
     public static <Value> EnvironmentAttributeType<Value> discrete(
         Codec<Value> valueCodec, Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Value, ?>> modifierLibrary
     ) {
         return new EnvironmentAttributeType<>(
-            valueCodec, modifierLibrary, createModifierCodec(modifierLibrary), Interpolator.threshold(0.5F), Interpolator.threshold(0.0F)
+            valueCodec,
+            modifierLibrary,
+            createModifierCodec(modifierLibrary),
+            Interpolator.threshold(1.0F),
+            Interpolator.threshold(0.0F),
+            Interpolator.threshold(0.5F),
+            Interpolator.threshold(0.0F)
         );
     }
 

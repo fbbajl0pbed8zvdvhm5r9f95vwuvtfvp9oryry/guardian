@@ -40,6 +40,8 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     @Deprecated
     public static final Identifier BLOCK_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/blocks.png");
     @Deprecated
+    public static final Identifier field_64467 = Identifier.ofVanilla("textures/atlas/items.png");
+    @Deprecated
     public static final Identifier PARTICLE_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/particles.png");
     private List<Sprite> spritesToLoad = List.of();
     private List<class_7764$class_12298> field_64243 = List.of();
@@ -135,7 +137,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         GpuDevice gpuDevice = RenderSystem.getDevice();
         int i = MathHelper.roundUpToMultiple(SpriteContents.field_64235, RenderSystem.getDevice().getUniformOffsetAlignment());
         int j = i * this.field_64245;
-        GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache().method_76520(FilterMode.NEAREST, true);
         List<Sprite> list = this.spritesToLoad.stream().filter(sprite -> !sprite.isAnimated()).toList();
         List<GpuTextureView[]> list2 = new ArrayList<>();
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(list.size() * j);

@@ -132,7 +132,7 @@ public class ArmadilloEntity extends AnimalEntity {
         profiler.push("armadilloActivityUpdate");
         ArmadilloBrain.updateActivities(this);
         profiler.pop();
-        if (this.isAlive() && !this.isBaby() && --this.nextScuteShedCooldown <= 0) {
+        if (this.isAlive() && --this.nextScuteShedCooldown <= 0 && this.shouldDropLoot(world)) {
             if (this.forEachGiftedItem(world, LootTables.ARMADILLO_SHED_GAMEPLAY, this::dropStack)) {
                 this.playSound(SoundEvents.ENTITY_ARMADILLO_SCUTE_DROP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 this.emitGameEvent(GameEvent.ENTITY_PLACE);

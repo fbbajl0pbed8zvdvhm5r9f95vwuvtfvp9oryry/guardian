@@ -12,6 +12,7 @@ import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
+import net.minecraft.entity.mob.ZombieNautilusVariant;
 import net.minecraft.entity.passive.ArmadilloEntity;
 import net.minecraft.entity.passive.CatVariant;
 import net.minecraft.entity.passive.ChickenVariant;
@@ -32,6 +33,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
+import net.minecraft.util.Arm;
 import net.minecraft.util.collection.Int2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -116,6 +118,9 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<RegistryEntry<WolfSoundVariant>> WOLF_SOUND_VARIANT = TrackedDataHandler.create(WolfSoundVariant.PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<FrogVariant>> FROG_VARIANT = TrackedDataHandler.create(FrogVariant.PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<PigVariant>> PIG_VARIANT = TrackedDataHandler.create(PigVariant.ENTRY_PACKET_CODEC);
+    public static final TrackedDataHandler<RegistryEntry<ZombieNautilusVariant>> ZOMBIE_NAUTILUS_VARIANT = TrackedDataHandler.create(
+        ZombieNautilusVariant.ENTRY_PACKET_CODEC
+    );
     public static final TrackedDataHandler<RegistryEntry<PaintingVariant>> PAINTING_VARIANT = TrackedDataHandler.create(PaintingVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<ArmadilloEntity.State> ARMADILLO_STATE = TrackedDataHandler.create(ArmadilloEntity.State.PACKET_CODEC);
     public static final TrackedDataHandler<SnifferEntity.State> SNIFFER_STATE = TrackedDataHandler.create(SnifferEntity.State.PACKET_CODEC);
@@ -124,6 +129,7 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<Vector3fc> VECTOR_3F = TrackedDataHandler.create(PacketCodecs.VECTOR_3F);
     public static final TrackedDataHandler<Quaternionfc> QUATERNION_F = TrackedDataHandler.create(PacketCodecs.QUATERNION_F);
     public static final TrackedDataHandler<ProfileComponent> PROFILE = TrackedDataHandler.create(ProfileComponent.PACKET_CODEC);
+    public static final TrackedDataHandler<Arm> field_64258 = TrackedDataHandler.create(Arm.field_64359);
 
     public static void register(TrackedDataHandler<?> handler) {
         DATA_HANDLERS.add(handler);
@@ -169,6 +175,7 @@ public class TrackedDataHandlerRegistry {
         register(FROG_VARIANT);
         register(PIG_VARIANT);
         register(CHICKEN_VARIANT);
+        register(ZOMBIE_NAUTILUS_VARIANT);
         register(OPTIONAL_GLOBAL_POS);
         register(PAINTING_VARIANT);
         register(SNIFFER_STATE);
@@ -178,6 +185,7 @@ public class TrackedDataHandlerRegistry {
         register(VECTOR_3F);
         register(QUATERNION_F);
         register(PROFILE);
+        register(field_64258);
     }
 }
 

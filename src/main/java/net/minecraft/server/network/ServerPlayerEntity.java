@@ -166,7 +166,6 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
-import net.minecraft.util.Arm;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
@@ -1815,19 +1814,18 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.allowServerListing = clientOptions.allowsServerListing();
         this.particlesMode = clientOptions.particleStatus();
         this.getDataTracker().set(PLAYER_MODE_CUSTOMIZATION_ID, (byte)clientOptions.playerModelParts());
-        this.getDataTracker().set(MAIN_ARM_ID, (byte)clientOptions.mainArm().getId());
+        this.getDataTracker().set(MAIN_ARM_ID, clientOptions.mainArm());
     }
 
     public SyncedClientOptions getClientOptions() {
         int i = this.getDataTracker().get(PLAYER_MODE_CUSTOMIZATION_ID);
-        Arm arm = Arm.BY_ID.apply(this.getDataTracker().get(MAIN_ARM_ID));
         return new SyncedClientOptions(
             this.language,
             this.viewDistance,
             this.clientChatVisibility,
             this.clientChatColorsEnabled,
             i,
-            arm,
+            this.getMainArm(),
             this.filterText,
             this.allowServerListing,
             this.particlesMode
@@ -2088,13 +2086,17 @@ public class ServerPlayerEntity extends PlayerEntity {
         super.tickItemStackUsage(stack);
     }
 
-    public boolean dropSelectedItem(boolean entireStack) {
+    public void dropSelectedItem(boolean entireStack) {
         PlayerInventory playerInventory = this.getInventory();
         ItemStack itemStack = playerInventory.dropSelectedItem(entireStack);
         this.currentScreenHandler
             .getSlotIndex(playerInventory, playerInventory.getSelectedSlot())
             .ifPresent(index -> this.currentScreenHandler.setReceivedStack(index, playerInventory.getSelectedStack()));
-        return this.dropItem(itemStack, false, true) != null;
+        if (this.activeItemStack.isEmpty()) {
+            this.clearActiveItem();
+        }
+
+        this.dropItem(itemStack, false, true);
     }
 
     @Override
@@ -2202,6 +2204,12 @@ public class ServerPlayerEntity extends PlayerEntity {
     public Vec3d getMovement() {
         Entity entity = this.getVehicle();
         return entity != null && entity.getControllingPassenger() != this ? entity.getMovement() : this.movement;
+    }
+
+    @Override
+    public Vec3d method_76333() {
+        Entity entity = this.getVehicle();
+        return entity != null && entity.getControllingPassenger() != this ? entity.method_76333() : this.movement;
     }
 
     public void setMovement(Vec3d movement) {

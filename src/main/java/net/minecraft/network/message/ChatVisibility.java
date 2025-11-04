@@ -1,37 +1,29 @@
 package net.minecraft.network.message;
 
+import com.mojang.serialization.Codec;
 import java.util.function.IntFunction;
-import net.minecraft.util.TranslatableOption;
+import net.minecraft.text.Text;
 import net.minecraft.util.function.ValueLists;
 
-public enum ChatVisibility implements TranslatableOption {
+public enum ChatVisibility {
     FULL(0, "options.chat.visibility.full"),
     SYSTEM(1, "options.chat.visibility.system"),
     HIDDEN(2, "options.chat.visibility.hidden");
 
     private static final IntFunction<ChatVisibility> BY_ID = ValueLists.createIndexToValueFunction(
-        ChatVisibility::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
+        chatVisibility -> chatVisibility.id, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
+    public static final Codec<ChatVisibility> field_64374 = Codec.INT.xmap(BY_ID::apply, chatVisibility -> chatVisibility.id);
     private final int id;
-    private final String translationKey;
+    private final Text field_64375;
 
     ChatVisibility(final int id, final String translationKey) {
         this.id = id;
-        this.translationKey = translationKey;
+        this.field_64375 = Text.translatable(translationKey);
     }
 
-    @Override
-    public int getId() {
-        return this.id;
-    }
-
-    @Override
-    public String getTranslationKey() {
-        return this.translationKey;
-    }
-
-    public static ChatVisibility byId(int id) {
-        return BY_ID.apply(id);
+    public Text method_76454() {
+        return this.field_64375;
     }
 }
 

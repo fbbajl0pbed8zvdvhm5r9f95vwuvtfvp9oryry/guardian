@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_338$class_12333;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.TextConsumer;
@@ -99,7 +100,12 @@ public class ChatHud {
 
     public void render(DrawContext context, TextRenderer textRenderer, int currentTick, int mouseX, int mouseY, boolean expanded) {
         context.getMatrices().pushMatrix();
-        this.render(new ChatHud.Drawer(context, textRenderer, mouseX, mouseY), context.getScaledWindowHeight(), currentTick, expanded);
+        this.render(
+            expanded ? new ChatHud.Drawer(context, textRenderer, mouseX, mouseY) : new class_338$class_12333(context),
+            context.getScaledWindowHeight(),
+            currentTick,
+            expanded
+        );
         context.getMatrices().popMatrix();
     }
 

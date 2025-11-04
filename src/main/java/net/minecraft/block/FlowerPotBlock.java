@@ -22,6 +22,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
 
@@ -126,9 +127,9 @@ public class FlowerPotBlock extends Block {
 
     @Override
     protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (this.hasRandomTicks(state) && world.getDimension().natural()) {
+        if (this.hasRandomTicks(state)) {
             boolean bl = this.content == Blocks.OPEN_EYEBLOSSOM;
-            boolean bl2 = CreakingHeartBlock.isNightAndNatural(world);
+            boolean bl2 = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.EYEBLOSSOM_OPEN_GAMEPLAY, pos).asBoolean(bl);
             if (bl != bl2) {
                 world.setBlockState(pos, this.getToggledState(state), Block.NOTIFY_ALL);
                 EyeblossomBlock.EyeblossomState eyeblossomState = EyeblossomBlock.EyeblossomState.of(bl).getOpposite();

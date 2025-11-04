@@ -30,7 +30,6 @@ import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
-import net.minecraft.util.TranslatableOption;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import org.jspecify.annotations.Nullable;
@@ -206,16 +205,6 @@ public final class SimpleOption<T> {
      */
     public static <T> SimpleOption.TooltipFactory<T> constantTooltip(Text text) {
         return value -> Tooltip.of(text);
-    }
-
-    /**
-     * {@return the getter for the {@code valueTextGetter} parameter of the constructor
-     * to use the value's text as the option's rendered text}
-     * 
-     * @apiNote This requires the value to be an enum implementing {@link TranslatableOption}.
-     */
-    public static <T extends TranslatableOption> SimpleOption.ValueTextGetter<T> enumValueText() {
-        return (optionText, value) -> value.getText();
     }
 
     public ClickableWidget createWidget(GameOptions options) {

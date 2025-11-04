@@ -1,6 +1,7 @@
 package net.minecraft.advancement.criterion;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.advancement.PlayerAdvancementTracker;
 import net.minecraft.predicate.entity.LootContextPredicateValidator;
 
@@ -23,7 +24,7 @@ public class ImpossibleCriterion implements Criterion<ImpossibleCriterion.Condit
     }
 
     public record Conditions() implements CriterionConditions {
-        public static final Codec<ImpossibleCriterion.Conditions> CODEC = Codec.unit(new ImpossibleCriterion.Conditions());
+        public static final Codec<ImpossibleCriterion.Conditions> CODEC = MapCodec.unitCodec(new ImpossibleCriterion.Conditions());
 
         @Override
         public void validate(LootContextPredicateValidator validator) {

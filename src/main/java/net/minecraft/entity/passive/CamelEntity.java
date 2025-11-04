@@ -294,7 +294,7 @@ public class CamelEntity extends AbstractHorseEntity {
         );
         this.dashCooldown = 55;
         this.setDashing(true);
-        this.velocityDirty = true;
+        this.field_64356 = true;
     }
 
     public boolean isDashing() {
@@ -379,7 +379,7 @@ public class CamelEntity extends AbstractHorseEntity {
             this.putPlayerOnBack(player);
         }
 
-        return ActionResult.SUCCESS;
+        return ActionResult.CONSUME;
     }
 
     @Override

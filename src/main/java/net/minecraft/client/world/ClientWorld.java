@@ -30,7 +30,6 @@ import net.minecraft.client.network.PendingUpdateManager;
 import net.minecraft.client.particle.BlockDustParticle;
 import net.minecraft.client.particle.FireworksSparkParticle;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.DimensionEffects;
 import net.minecraft.client.render.EndLightFlashManager;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
@@ -100,6 +99,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.attribute.AmbientParticle;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.attribute.WorldEnvironmentAttributeAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.ColorResolver;
@@ -133,14 +133,12 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private final WorldRenderer worldRenderer;
     private final WorldEventHandler worldEventHandler;
     private final ClientWorld.Properties clientWorldProperties;
-    private final DimensionEffects dimensionEffects;
     private final TickManager tickManager;
     private final @Nullable EndLightFlashManager endLightFlashManager;
     private final MinecraftClient client = MinecraftClient.getInstance();
     final List<AbstractClientPlayerEntity> players = Lists.newArrayList();
     final List<EnderDragonPart> enderDragonParts = Lists.newArrayList();
     private final Map<MapIdComponent, MapState> mapStates = Maps.newHashMap();
-    private static final int field_32640 = -1;
     private int lightningTicksLeft;
     private final Object2ObjectArrayMap<ColorResolver, BiomeColorCache> colorCache = Util.make(new Object2ObjectArrayMap<>(3), map -> {
         map.put(BiomeColors.GRASS_COLOR, new BiomeColorCache(pos -> this.calculateColor(pos, BiomeColors.GRASS_COLOR)));
@@ -155,6 +153,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private final Set<BlockEntity> blockEntities = new ReferenceOpenHashSet<>();
     private final BlockParticleEffectsManager blockParticlesManager = new BlockParticleEffectsManager();
     private final WorldBorder worldBorder = new WorldBorder();
+    private final WorldEnvironmentAttributeAccess environmentAttributeAccess;
     private final int seaLevel;
     private boolean shouldTickTimeOfDay;
     private static final Set<Item> BLOCK_MARKER_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
@@ -235,12 +234,20 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         this.worldRenderer = worldRenderer;
         this.seaLevel = seaLevel;
         this.worldEventHandler = new WorldEventHandler(this.client, this);
-        this.dimensionEffects = DimensionEffects.byDimensionType(dimensionType.value());
-        this.endLightFlashManager = this.dimensionEffects.hasAlternateSkyColor() ? new EndLightFlashManager() : null;
+        this.endLightFlashManager = dimensionType.value().getSkybox() ? new EndLightFlashManager() : null;
         this.setSpawnPoint(WorldProperties.SpawnPoint.create(registryRef, new BlockPos(8, 64, 8), 0.0F, 0.0F));
         this.simulationDistance = simulationDistance;
+        this.environmentAttributeAccess = this.addClientSideAttributes(WorldEnvironmentAttributeAccess.builder()).build();
         this.calculateAmbientDarkness();
         this.initWeatherGradients();
+    }
+
+    private WorldEnvironmentAttributeAccess.Builder addClientSideAttributes(WorldEnvironmentAttributeAccess.Builder builder) {
+        builder.world(this);
+        int i = ColorHelper.getArgb(204, 204, 255);
+        builder.timeBased(EnvironmentAttributes.SKY_COLOR_VISUAL, (color, time) -> this.getLightningTicksLeft() > 0 ? ColorHelper.lerp(0.22F, color, i) : color);
+        builder.timeBased(EnvironmentAttributes.SKY_LIGHT_FACTOR_VISUAL, (factor, time) -> this.getLightningTicksLeft() > 0 ? 1.0F : factor);
+        return builder;
     }
 
     public void enqueueChunkUpdate(Runnable updater) {
@@ -259,10 +266,6 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
 
             runnable.run();
         }
-    }
-
-    public DimensionEffects getDimensionEffects() {
-        return this.dimensionEffects;
     }
 
     public @Nullable EndLightFlashManager getEndLightFlashManager() {
@@ -306,6 +309,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         }
 
         FlightProfiler.INSTANCE.onClientFps(this.client.getCurrentFps());
+        this.getEnvironmentAttributes().tick();
     }
 
     private void tickTime() {
@@ -627,6 +631,11 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     @Override
+    public WorldEnvironmentAttributeAccess getEnvironmentAttributes() {
+        return this.environmentAttributeAccess;
+    }
+
+    @Override
     public QueryableTickScheduler<Block> getBlockTickScheduler() {
         return EmptyTickSchedulers.getClientTickScheduler();
     }
@@ -771,77 +780,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         return this.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getOrThrow(BiomeKeys.PLAINS);
     }
 
-    public float getSkyBrightness(float tickProgress) {
-        float f = this.getSkyAngle(tickProgress);
-        float g = 1.0F - (MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.2F);
-        g = MathHelper.clamp(g, 0.0F, 1.0F);
-        g = 1.0F - g;
-        g *= 1.0F - this.getRainGradient(tickProgress) * 5.0F / 16.0F;
-        g *= 1.0F - this.getThunderGradient(tickProgress) * 5.0F / 16.0F;
-        return g * 0.8F + 0.2F;
-    }
-
-    public int getSkyColor(Camera camera, float tickProgress) {
-        float f = this.getSkyAngle(tickProgress);
-        int i = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SKY_COLOR_VISUAL, tickProgress);
-        float g = MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        g = MathHelper.clamp(g, 0.0F, 1.0F);
-        i = ColorHelper.scaleRgb(i, g);
-        float h = this.getRainGradient(tickProgress);
-        if (h > 0.0F) {
-            float j = 0.6F;
-            float k = h * 0.75F;
-            int l = ColorHelper.scaleRgb(ColorHelper.grayscale(i), 0.6F);
-            i = ColorHelper.lerp(k, i, l);
-        }
-
-        float m = this.getThunderGradient(tickProgress);
-        if (m > 0.0F) {
-            float n = 0.2F;
-            float o = m * 0.75F;
-            int p = ColorHelper.scaleRgb(ColorHelper.grayscale(i), 0.2F);
-            i = ColorHelper.lerp(o, i, p);
-        }
-
-        int q = this.getLightningTicksLeft();
-        if (q > 0) {
-            float r = Math.min(q - tickProgress, 1.0F);
-            r *= 0.45F;
-            i = ColorHelper.lerp(r, i, ColorHelper.getArgb(204, 204, 255));
-        }
-
-        return i;
-    }
-
-    public int getCloudsColor(float tickProgress, Camera camera) {
-        int i = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_COLOR_VISUAL, tickProgress);
-        float f = this.getRainGradient(tickProgress);
-        if (f > 0.0F) {
-            int j = ColorHelper.scaleRgb(ColorHelper.grayscale(i), 0.6F);
-            i = ColorHelper.lerp(f * 0.95F, i, j);
-        }
-
-        float g = this.getSkyAngle(tickProgress);
-        float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        i = ColorHelper.mix(i, ColorHelper.fromFloats(1.0F, h * 0.9F + 0.1F, h * 0.9F + 0.1F, h * 0.85F + 0.15F));
-        float k = this.getThunderGradient(tickProgress);
-        if (k > 0.0F) {
-            int l = ColorHelper.scaleRgb(ColorHelper.grayscale(i), 0.2F);
-            i = ColorHelper.lerp(k * 0.95F, i, l);
-        }
-
-        return i;
-    }
-
-    public float getStarBrightness(float tickProgress) {
-        float f = this.getSkyAngle(tickProgress);
-        float g = 1.0F - (MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.25F);
-        g = MathHelper.clamp(g, 0.0F, 1.0F);
-        return g * g * 0.5F;
-    }
-
-    public int getLightningTicksLeft() {
+    private int getLightningTicksLeft() {
         return this.client.options.getHideLightningFlashes().getValue() ? 0 : this.lightningTicksLeft;
     }
 
@@ -852,25 +791,17 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
 
     @Override
     public float getBrightness(Direction direction, boolean shaded) {
-        boolean bl = this.getDimensionEffects().isDarkened();
+        DimensionType.CardinalLightType cardinalLightType = this.getDimension().cardinalLightType();
         if (!shaded) {
-            return bl ? 0.9F : 1.0F;
+            return cardinalLightType == DimensionType.CardinalLightType.NETHER ? 0.9F : 1.0F;
         }
 
-        switch (direction) {
-            case DOWN:
-                return bl ? 0.9F : 0.5F;
-            case UP:
-                return bl ? 0.9F : 1.0F;
-            case NORTH:
-            case SOUTH:
-                return 0.8F;
-            case WEST:
-            case EAST:
-                return 0.6F;
-            default:
-                return 1.0F;
-        }
+        return switch (direction) {
+            case DOWN -> cardinalLightType == DimensionType.CardinalLightType.NETHER ? 0.9F : 0.5F;
+            case UP -> cardinalLightType == DimensionType.CardinalLightType.NETHER ? 0.9F : 1.0F;
+            case NORTH, SOUTH -> 0.8F;
+            case WEST, EAST -> 0.6F;
+        };
     }
 
     @Override

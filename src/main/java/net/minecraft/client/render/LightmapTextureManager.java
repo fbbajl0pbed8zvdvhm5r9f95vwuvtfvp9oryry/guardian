@@ -19,9 +19,11 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.dimension.DimensionType;
 import org.joml.Vector3f;
 
@@ -60,7 +62,6 @@ public class LightmapTextureManager implements AutoCloseable {
         .putVec3()
         .putVec3()
         .get();
-    private static final Vector3f ALTERNATE_SKY_LIGHT_COLOR = new Vector3f(0.9F, 0.5F, 1.0F);
     private final GpuTexture glTexture;
     private final GpuTextureView glTextureView;
     private boolean dirty;
@@ -108,66 +109,53 @@ public class LightmapTextureManager implements AutoCloseable {
             profiler.push("lightTex");
             ClientWorld clientWorld = this.client.world;
             if (clientWorld != null) {
-                float f = clientWorld.getSkyBrightness(1.0F);
-                float h;
+                Camera camera = this.client.gameRenderer.getCamera();
+                int i = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SKY_LIGHT_COLOR_VISUAL, tickProgress);
+                float f = clientWorld.getDimension().ambientLight();
+                float g = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SKY_LIGHT_FACTOR_VISUAL, tickProgress);
+                EndLightFlashManager endLightFlashManager = clientWorld.getEndLightFlashManager();
                 Vector3f vector3f;
-                if (clientWorld.getDimensionEffects().hasAlternateSkyColor()) {
+                if (endLightFlashManager != null) {
                     vector3f = new Vector3f(0.99F, 1.12F, 1.0F);
-                    EndLightFlashManager endLightFlashManager = clientWorld.getEndLightFlashManager();
-                    if (endLightFlashManager != null && !this.client.options.getHideLightningFlashes().getValue()) {
-                        float g = endLightFlashManager.getSkyFactor(tickProgress);
+                    if (!this.client.options.getHideLightningFlashes().getValue()) {
+                        float h = endLightFlashManager.getSkyFactor(tickProgress);
                         if (this.client.inGameHud.getBossBarHud().shouldThickenFog()) {
-                            h = g / 3.0F;
+                            g += h / 3.0F;
                         } else {
-                            h = g;
+                            g += h;
                         }
-                    } else {
-                        h = 0.0F;
                     }
                 } else {
                     vector3f = new Vector3f(1.0F, 1.0F, 1.0F);
-                    if (clientWorld.getLightningTicksLeft() > 0) {
-                        h = 1.0F;
-                    } else {
-                        h = f * 0.95F + 0.05F;
-                    }
                 }
 
-                float m = this.client.options.getDarknessEffectScale().getValue().floatValue();
-                float n = this.client.player.getEffectFadeFactor(StatusEffects.DARKNESS, tickProgress) * m;
-                float o = this.getDarkness(this.client.player, n, tickProgress) * m;
-                float p = this.client.player.getUnderwaterVisibility();
-                float q;
+                float j = this.client.options.getDarknessEffectScale().getValue().floatValue();
+                float k = this.client.player.getEffectFadeFactor(StatusEffects.DARKNESS, tickProgress) * j;
+                float l = this.getDarkness(this.client.player, k, tickProgress) * j;
+                float m = this.client.player.getUnderwaterVisibility();
+                float n;
                 if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-                    q = GameRenderer.getNightVisionStrength(this.client.player, tickProgress);
-                } else if (p > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
-                    q = p;
+                    n = GameRenderer.getNightVisionStrength(this.client.player, tickProgress);
+                } else if (m > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
+                    n = m;
                 } else {
-                    q = 0.0F;
+                    n = 0.0F;
                 }
 
-                Vector3f vector3f3;
-                if (clientWorld.getDimensionEffects().hasAlternateSkyColor()) {
-                    vector3f3 = ALTERNATE_SKY_LIGHT_COLOR;
-                } else {
-                    vector3f3 = new Vector3f(f, f, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
-                }
-
-                float t = this.flickerIntensity + 1.5F;
-                float u = clientWorld.getDimension().ambientLight();
-                float v = this.client.options.getGamma().getValue().floatValue();
+                float q = this.flickerIntensity + 1.5F;
+                float r = this.client.options.getGamma().getValue().floatValue();
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.buffer.getBlocking(), false, true)) {
                     Std140Builder.intoBuffer(mappedView.data())
-                        .putFloat(u)
-                        .putFloat(h)
-                        .putFloat(t)
+                        .putFloat(f)
+                        .putFloat(g)
                         .putFloat(q)
-                        .putFloat(o)
+                        .putFloat(n)
+                        .putFloat(l)
                         .putFloat(this.renderer.getSkyDarkness(tickProgress))
-                        .putFloat(Math.max(0.0F, v - n))
-                        .putVec3(vector3f3)
+                        .putFloat(Math.max(0.0F, r - k))
+                        .putVec3(ColorHelper.toVector(i))
                         .putVec3(vector3f);
                 }
 

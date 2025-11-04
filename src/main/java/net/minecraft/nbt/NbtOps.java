@@ -12,6 +12,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,6 +55,14 @@ public class NbtOps implements DynamicOps<NbtElement> {
 
     public NbtElement empty() {
         return NbtEnd.INSTANCE;
+    }
+
+    public NbtElement emptyList() {
+        return new NbtList();
+    }
+
+    public NbtElement emptyMap() {
+        return new NbtCompound();
     }
 
     public <U> U convertTo(DynamicOps<U> dynamicOps, NbtElement nbtElement) {
@@ -148,9 +157,14 @@ public class NbtOps implements DynamicOps<NbtElement> {
             return DataResult.error(() -> "mergeToMap called with not a map: " + nbtElement, nbtElement);
         }
 
+        Iterator<Pair<NbtElement, NbtElement>> iterator = mapLike.entries().iterator();
+        if (!iterator.hasNext()) {
+            return nbtElement == this.empty() ? DataResult.success(this.emptyMap()) : DataResult.success(nbtElement);
+        }
+
         NbtCompound nbtCompound2 = nbtElement instanceof NbtCompound nbtCompound ? nbtCompound.shallowCopy() : new NbtCompound();
         List<NbtElement> list = new ArrayList<>();
-        mapLike.entries().forEach(pair -> {
+        iterator.forEachRemaining(pair -> {
             NbtElement nbtElementx = pair.getFirst();
             if (nbtElementx instanceof NbtString(String string2)) {
                 nbtCompound2.put(string2, pair.getSecond());
@@ -164,6 +178,10 @@ public class NbtOps implements DynamicOps<NbtElement> {
     public DataResult<NbtElement> mergeToMap(NbtElement nbtElement, Map<NbtElement, NbtElement> map) {
         if (!(nbtElement instanceof NbtCompound) && !(nbtElement instanceof NbtEnd)) {
             return DataResult.error(() -> "mergeToMap called with not a map: " + nbtElement, nbtElement);
+        }
+
+        if (map.isEmpty()) {
+            return nbtElement == this.empty() ? DataResult.success(this.emptyMap()) : DataResult.success(nbtElement);
         }
 
         NbtCompound nbtCompound2 = nbtElement instanceof NbtCompound nbtCompound ? nbtCompound.shallowCopy() : new NbtCompound();

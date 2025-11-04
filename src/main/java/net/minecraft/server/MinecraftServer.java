@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Preconditions;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
@@ -13,8 +12,6 @@ import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.Writer;
 import java.lang.management.ManagementFactory;
@@ -46,7 +43,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.imageio.ImageIO;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.command.DataCommandStorage;
@@ -117,6 +113,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ModStatus;
+import net.minecraft.util.PngMetadata;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.TickDurationMonitor;
 import net.minecraft.util.TimeHelper;
@@ -1004,19 +1001,24 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         Optional<Path> optional = Optional.of(this.getPath("server-icon.png"))
             .filter(path -> Files.isRegularFile(path))
             .or(() -> this.session.getIconFile().filter(path -> Files.isRegularFile(path)));
-        return optional.flatMap(path -> {
-            try {
-                BufferedImage bufferedImage = ImageIO.read(path.toFile());
-                Preconditions.checkState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
-                Preconditions.checkState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
-                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                ImageIO.write(bufferedImage, "PNG", byteArrayOutputStream);
-                return Optional.of(new ServerMetadata.Favicon(byteArrayOutputStream.toByteArray()));
-            } catch (Exception exception) {
-                LOGGER.error("Couldn't load server icon", exception);
-                return Optional.empty();
+        return optional.flatMap(
+            path -> {
+                try {
+                    byte[] bs = Files.readAllBytes(path);
+                    PngMetadata pngMetadata = PngMetadata.fromBytes(bs);
+                    if (pngMetadata.width() == 64 && pngMetadata.height() == 64) {
+                        return Optional.of(new ServerMetadata.Favicon(bs));
+                    } else {
+                        throw new IllegalArgumentException(
+                            "Invalid world icon size [" + pngMetadata.width() + ", " + pngMetadata.height() + "], but expected [64, 64]"
+                        );
+                    }
+                } catch (Exception exception) {
+                    LOGGER.error("Couldn't load server icon", exception);
+                    return Optional.empty();
+                }
             }
-        });
+        );
     }
 
     public Optional<Path> getIconFile() {

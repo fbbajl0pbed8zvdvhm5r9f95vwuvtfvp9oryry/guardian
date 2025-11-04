@@ -3,6 +3,10 @@ package net.minecraft.entity.spawn;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.predicate.NumberRange;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.MoonPhase;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.dimension.DimensionType;
 
 public record MoonBrightnessSpawnCondition(NumberRange.DoubleRange range) implements SpawnCondition {
     public static final MapCodec<MoonBrightnessSpawnCondition> CODEC = RecordCodecBuilder.mapCodec(
@@ -11,7 +15,10 @@ public record MoonBrightnessSpawnCondition(NumberRange.DoubleRange range) implem
     );
 
     public boolean test(SpawnContext spawnContext) {
-        return this.range.test(spawnContext.world().toServerWorld().getMoonSize());
+        MoonPhase moonPhase = spawnContext.environmentAttributes()
+            .getAttributeValue(EnvironmentAttributes.MOON_PHASE_VISUAL, Vec3d.ofCenter(spawnContext.pos()));
+        float f = DimensionType.MOON_SIZES[moonPhase.getIndex()];
+        return this.range.test(f);
     }
 
     @Override

@@ -32,6 +32,9 @@ import net.minecraft.entity.ai.brain.task.Task;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.annotation.Debug;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.WorldEnvironmentAttributeAccess;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -58,7 +61,7 @@ public class Brain<E extends LivingEntity> {
     private final Map<MemoryModuleType<?>, Optional<? extends Memory<?>>> memories = Maps.newHashMap();
     private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = Maps.newLinkedHashMap();
     private final Map<Integer, Map<Activity, Set<Task<? super E>>>> tasks = Maps.newTreeMap();
-    private Schedule schedule = Schedule.EMPTY;
+    private @Nullable EnvironmentAttribute<Activity> schedule;
     private final Map<Activity, Set<Pair<MemoryModuleType<?>, MemoryModuleState>>> requiredActivityMemories = Maps.newHashMap();
     /**
      * The map from activities to the memories to forget after the activity is
@@ -239,12 +242,8 @@ public class Brain<E extends LivingEntity> {
                 || state == MemoryModuleState.VALUE_ABSENT && optional.isEmpty();
     }
 
-    public Schedule getSchedule() {
-        return this.schedule;
-    }
-
-    public void setSchedule(Schedule schedule) {
-        this.schedule = schedule;
+    public void setSchedule(EnvironmentAttribute<Activity> environmentAttribute) {
+        this.schedule = environmentAttribute;
     }
 
     public void setCoreActivities(Set<Activity> coreActivities) {
@@ -319,10 +318,10 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
-    public void refreshActivities(long timeOfDay, long time) {
-        if (time - this.activityStartTime > 20L) {
-            this.activityStartTime = time;
-            Activity activity = this.getSchedule().getActivityForTime((int)(timeOfDay % 24000L));
+    public void refreshActivities(WorldEnvironmentAttributeAccess worldEnvironmentAttributeAccess, long l, Vec3d vec3d) {
+        if (l - this.activityStartTime > 20L) {
+            this.activityStartTime = l;
+            Activity activity = this.schedule != null ? worldEnvironmentAttributeAccess.getAttributeValue(this.schedule, vec3d) : Activity.IDLE;
             if (!this.possibleActivities.contains(activity)) {
                 this.doExclusively(activity);
             }

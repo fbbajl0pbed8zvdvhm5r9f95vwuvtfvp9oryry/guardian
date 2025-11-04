@@ -34,7 +34,6 @@ import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.LivingTargetCache;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.ai.brain.Schedule;
 import net.minecraft.entity.ai.brain.sensor.GolemLastSeenSensor;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.sensor.SensorType;
@@ -91,6 +90,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.minecraft.world.poi.PointOfInterestTypes;
@@ -228,10 +228,10 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     private void initBrain(Brain<VillagerEntity> brain) {
         RegistryEntry<VillagerProfession> registryEntry = this.getVillagerData().profession();
         if (this.isBaby()) {
-            brain.setSchedule(Schedule.VILLAGER_BABY);
+            brain.setSchedule(EnvironmentAttributes.BABY_VILLAGER_ACTIVITY_GAMEPLAY);
             brain.setTaskList(Activity.PLAY, VillagerTaskListProvider.createPlayTasks(0.5F));
         } else {
-            brain.setSchedule(Schedule.VILLAGER_DEFAULT);
+            brain.setSchedule(EnvironmentAttributes.VILLAGER_ACTIVITY_GAMEPLAY);
             brain.setTaskList(
                 Activity.WORK,
                 VillagerTaskListProvider.createWorkTasks(registryEntry, 0.5F),
@@ -254,7 +254,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.doExclusively(Activity.IDLE);
-        brain.refreshActivities(this.getEntityWorld().getTimeOfDay(), this.getEntityWorld().getTime());
+        brain.refreshActivities(this.getEntityWorld().getEnvironmentAttributes(), this.getEntityWorld().getTime(), this.getEntityPos());
     }
 
     @Override

@@ -83,6 +83,7 @@ public class EntityModelLayers {
     public static final EntityModelLayer COPPER_GOLEM_RUNNING = registerMain("copper_golem_running");
     public static final EntityModelLayer COPPER_GOLEM_SITTING = registerMain("copper_golem_sitting");
     public static final EntityModelLayer COPPER_GOLEM_STAR = registerMain("copper_golem_star");
+    public static final EntityModelLayer ZOMBIE_NAUTILUS_CORAL = registerMain("zombie_nautilus_coral");
     public static final EntityModelLayer COW = registerMain("cow");
     public static final EntityModelLayer COW_BABY = registerMain("cow_baby");
     public static final EntityModelLayer CREAKING = registerMain("creaking");

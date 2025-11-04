@@ -25,7 +25,7 @@ public record ApplyImpulseEnchantmentEffect(Vec3d direction, Vec3d coordinateSca
         Vec3d vec3d2 = vec3d.transformLocalPos(this.direction).multiply(this.coordinateScale).multiply(this.magnitude.getValue(level));
         user.addVelocityInternal(vec3d2);
         user.velocityModified = true;
-        user.velocityDirty = true;
+        user.field_64356 = true;
     }
 
     @Override

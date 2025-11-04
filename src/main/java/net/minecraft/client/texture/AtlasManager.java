@@ -27,6 +27,7 @@ public class AtlasManager implements ResourceReloader, SpriteHolder, AutoCloseab
         new AtlasManager.Metadata(TexturedRenderLayers.BANNER_PATTERNS_ATLAS_TEXTURE, Atlases.BANNER_PATTERNS, false),
         new AtlasManager.Metadata(TexturedRenderLayers.BEDS_ATLAS_TEXTURE, Atlases.BEDS, false),
         new AtlasManager.Metadata(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Atlases.BLOCKS, true),
+        new AtlasManager.Metadata(SpriteAtlasTexture.field_64467, Atlases.field_64477, false),
         new AtlasManager.Metadata(TexturedRenderLayers.CHEST_ATLAS_TEXTURE, Atlases.CHESTS, false),
         new AtlasManager.Metadata(TexturedRenderLayers.DECORATED_POT_ATLAS_TEXTURE, Atlases.DECORATED_POT, false),
         new AtlasManager.Metadata(TexturedRenderLayers.GUI_ATLAS_TEXTURE, Atlases.GUI, false, Set.of(GuiResourceMetadata.SERIALIZER)),

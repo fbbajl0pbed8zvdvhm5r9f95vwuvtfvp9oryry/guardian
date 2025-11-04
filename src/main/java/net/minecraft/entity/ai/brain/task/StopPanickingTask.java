@@ -22,7 +22,7 @@ public class StopPanickingTask {
                         if (!bl) {
                             hurtBy.forget();
                             hurtByEntity.forget();
-                            entity.getBrain().refreshActivities(world.getTimeOfDay(), world.getTime());
+                            entity.getBrain().refreshActivities(world.getEnvironmentAttributes(), world.getTime(), entity.getEntityPos());
                         }
 
                         return true;

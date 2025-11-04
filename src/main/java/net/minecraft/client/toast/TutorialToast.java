@@ -68,7 +68,7 @@ public class TutorialToast implements Toast {
                 this.hide();
             }
         } else if (this.hasProgressBar) {
-            this.lastProgress = MathHelper.clampedLerp(this.lastProgress, this.progress, (float)(time - this.lastTime) / 100.0F);
+            this.lastProgress = MathHelper.clampedLerp((float)(time - this.lastTime) / 100.0F, this.lastProgress, this.progress);
             this.lastTime = time;
         }
     }

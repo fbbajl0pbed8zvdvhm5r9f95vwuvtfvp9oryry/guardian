@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.class_12322;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.AdvancementEntry;
@@ -367,6 +368,20 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             )
             .criterion("used_totem", UsedTotemCriterion.Conditions.create(registryWrapper2, Items.TOTEM_OF_UNDYING))
             .build(exporter, "adventure/totem_of_undying");
+        Advancement.Builder.create()
+            .parent(advancementEntry4)
+            .display(
+                Items.IRON_SPEAR,
+                Text.translatable("advancements.adventure.spear_many_mobs.title"),
+                Text.translatable("advancements.adventure.spear_many_mobs.description"),
+                null,
+                AdvancementFrame.CHALLENGE,
+                true,
+                true,
+                false
+            )
+            .criterion("spear_many_mobs", class_12322.class_12323.method_76462(5))
+            .build(exporter, "adventure/spear_many_mobs");
         AdvancementEntry advancementEntry7 = Advancement.Builder.create()
             .parent(advancementEntry)
             .display(

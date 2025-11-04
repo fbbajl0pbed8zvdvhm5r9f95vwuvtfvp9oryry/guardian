@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityAttachments;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.SkeletonHorseTrapTriggerGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -171,6 +172,11 @@ public class SkeletonHorseEntity extends AbstractHorseEntity {
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         return !this.isTame() ? ActionResult.PASS : super.interactMob(player, hand);
+    }
+
+    @Override
+    public boolean canUseSlot(EquipmentSlot slot) {
+        return true;
     }
 }
 

@@ -40,11 +40,18 @@ public final class TypedEntityData<IdType> implements TooltipAppender {
         return new Codec<TypedEntityData<T>>() {
             @Override
             public <V> DataResult<Pair<TypedEntityData<T>, V>> decode(DynamicOps<V> ops, V value) {
-                DataResult<T> dataResult = ops.get(value, "id").flatMap(id -> typeCodec.parse(ops, (V)id).mapError(error -> "Failed to parse 'id': " + error));
-                DataResult<Pair<NbtCompound, V>> dataResult2 = NbtComponent.COMPOUND_CODEC.decode(ops, ops.remove(value, "id"));
-                return dataResult.apply2stable(
-                    (type, pair) -> new Pair<>(new TypedEntityData<>(type, (NbtCompound)pair.getFirst()), (V)pair.getSecond()), dataResult2
-                );
+                return NbtComponent.COMPOUND_CODEC
+                    .decode(ops, value)
+                    .flatMap(
+                        pair -> {
+                            NbtCompound nbtCompound = pair.getFirst().copy();
+                            NbtElement nbtElement = nbtCompound.remove("id");
+                            return nbtElement == null
+                                ? DataResult.error(() -> "Expected 'id' field in " + value)
+                                : typeCodec.parse(toNbtOps((DynamicOps<T>)ops), nbtElement)
+                                    .map(object -> Pair.of((TypedEntityData<T>)(new TypedEntityData<>(object, nbtCompound)), (V)pair.getSecond()));
+                        }
+                    );
             }
 
             public <V> DataResult<V> encode(TypedEntityData<T> typedEntityData, DynamicOps<V> dynamicOps, V object) {

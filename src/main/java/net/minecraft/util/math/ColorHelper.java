@@ -3,6 +3,7 @@ package net.minecraft.util.math;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 /**
  * Contains color-related helper methods that mostly use ARGB colors represented as {@code 0xAARRGGBB}.
@@ -243,10 +244,11 @@ public class ColorHelper {
     }
 
     public static Vector3f toVector(int rgb) {
-        float f = getRed(rgb) / 255.0F;
-        float g = getGreen(rgb) / 255.0F;
-        float h = getBlue(rgb) / 255.0F;
-        return new Vector3f(f, g, h);
+        return new Vector3f(getRedFloat(rgb), getGreenFloat(rgb), getBlueFloat(rgb));
+    }
+
+    public static Vector4f method_76335(int i) {
+        return new Vector4f(getRedFloat(i), getGreenFloat(i), getBlueFloat(i), getAlphaFloat(i));
     }
 
     public static int average(int first, int second) {
