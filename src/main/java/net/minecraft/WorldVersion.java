@@ -31,7 +31,7 @@ public interface WorldVersion {
         boolean stable
     ) implements WorldVersion {
         @Override
-        public PackFormat packVersion(PackType packType) {
+        public PackFormat packVersion(final PackType packType) {
             return switch (packType) {
                 case CLIENT_RESOURCES -> this.resourcePackVersion;
                 case SERVER_DATA -> this.datapackVersion;

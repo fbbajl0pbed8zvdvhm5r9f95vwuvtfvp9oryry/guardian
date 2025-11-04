@@ -8,44 +8,44 @@ public class VecDeltaCodec {
     private Vec3 base = Vec3.ZERO;
 
     @VisibleForTesting
-    static long encode(double d) {
-        return Math.round(d * 4096.0);
+    static long encode(final double input) {
+        return Math.round(input * 4096.0);
     }
 
     @VisibleForTesting
-    static double decode(long l) {
-        return l / 4096.0;
+    static double decode(final long v) {
+        return v / 4096.0;
     }
 
-    public Vec3 decode(long l, long m, long n) {
-        if (l == 0L && m == 0L && n == 0L) {
+    public Vec3 decode(final long xa, final long ya, final long za) {
+        if (xa == 0L && ya == 0L && za == 0L) {
             return this.base;
         }
 
-        double d = l == 0L ? this.base.x : decode(encode(this.base.x) + l);
-        double e = m == 0L ? this.base.y : decode(encode(this.base.y) + m);
-        double f = n == 0L ? this.base.z : decode(encode(this.base.z) + n);
-        return new Vec3(d, e, f);
+        double x = xa == 0L ? this.base.x : decode(encode(this.base.x) + xa);
+        double y = ya == 0L ? this.base.y : decode(encode(this.base.y) + ya);
+        double z = za == 0L ? this.base.z : decode(encode(this.base.z) + za);
+        return new Vec3(x, y, z);
     }
 
-    public long encodeX(Vec3 vec3) {
-        return encode(vec3.x) - encode(this.base.x);
+    public long encodeX(final Vec3 pos) {
+        return encode(pos.x) - encode(this.base.x);
     }
 
-    public long encodeY(Vec3 vec3) {
-        return encode(vec3.y) - encode(this.base.y);
+    public long encodeY(final Vec3 pos) {
+        return encode(pos.y) - encode(this.base.y);
     }
 
-    public long encodeZ(Vec3 vec3) {
-        return encode(vec3.z) - encode(this.base.z);
+    public long encodeZ(final Vec3 pos) {
+        return encode(pos.z) - encode(this.base.z);
     }
 
-    public Vec3 delta(Vec3 vec3) {
-        return vec3.subtract(this.base);
+    public Vec3 delta(final Vec3 pos) {
+        return pos.subtract(this.base);
     }
 
-    public void setBase(Vec3 vec3) {
-        this.base = vec3;
+    public void setBase(final Vec3 base) {
+        this.base = base;
     }
 
     public Vec3 getBase() {

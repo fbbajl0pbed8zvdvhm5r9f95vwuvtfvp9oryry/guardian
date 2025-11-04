@@ -18,25 +18,25 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
     private final int b1;
     private final Block block;
 
-    public ClientboundBlockEventPacket(BlockPos blockPos, Block block, int i, int j) {
-        this.pos = blockPos;
+    public ClientboundBlockEventPacket(final BlockPos pos, final Block block, final int b0, final int b1) {
+        this.pos = pos;
         this.block = block;
-        this.b0 = i;
-        this.b1 = j;
+        this.b0 = b0;
+        this.b1 = b1;
     }
 
-    private ClientboundBlockEventPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.pos = registryFriendlyByteBuf.readBlockPos();
-        this.b0 = registryFriendlyByteBuf.readUnsignedByte();
-        this.b1 = registryFriendlyByteBuf.readUnsignedByte();
-        this.block = ByteBufCodecs.registry(Registries.BLOCK).decode(registryFriendlyByteBuf);
+    private ClientboundBlockEventPacket(final RegistryFriendlyByteBuf input) {
+        this.pos = input.readBlockPos();
+        this.b0 = input.readUnsignedByte();
+        this.b1 = input.readUnsignedByte();
+        this.block = ByteBufCodecs.registry(Registries.BLOCK).decode(input);
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeBlockPos(this.pos);
-        registryFriendlyByteBuf.writeByte(this.b0);
-        registryFriendlyByteBuf.writeByte(this.b1);
-        ByteBufCodecs.registry(Registries.BLOCK).encode(registryFriendlyByteBuf, this.block);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeBlockPos(this.pos);
+        output.writeByte(this.b0);
+        output.writeByte(this.b1);
+        ByteBufCodecs.registry(Registries.BLOCK).encode(output, this.block);
     }
 
     @Override
@@ -44,8 +44,8 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
         return GamePacketTypes.CLIENTBOUND_BLOCK_EVENT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleBlockEvent(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleBlockEvent(this);
     }
 
     public BlockPos getPos() {

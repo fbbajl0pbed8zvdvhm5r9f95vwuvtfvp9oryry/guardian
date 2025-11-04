@@ -38,19 +38,19 @@ public record Schema<T>(
 ) {
     public static final Codec<? extends Schema<?>> CODEC = Codec.recursive(
             "Schema",
-            codec -> RecordCodecBuilder.create(
-                instance -> instance.group(
+            subCodec -> RecordCodecBuilder.create(
+                i -> i.group(
                         (App<Mu<? extends Schema<?>>, Optional<URI>>)ReferenceUtil.REFERENCE_CODEC.optionalFieldOf("$ref").forGetter(Schema::reference),
                         (App<Mu<? extends Schema<?>>, List<String>>)ExtraCodecs.compactListCodec(Codec.STRING)
                             .optionalFieldOf("type", List.of())
                             .forGetter(Schema::type),
-                        (App<Mu<? extends Schema<?>>, Optional<? extends Schema<?>>>)codec.optionalFieldOf("items").forGetter(Schema::items),
-                        (App<Mu<? extends Schema<?>>, Map<String, ? extends Schema<?>>>)Codec.unboundedMap(Codec.STRING, codec)
+                        (App<Mu<? extends Schema<?>>, Optional<? extends Schema<?>>>)subCodec.optionalFieldOf("items").forGetter(Schema::items),
+                        (App<Mu<? extends Schema<?>>, Map<String, ? extends Schema<?>>>)Codec.unboundedMap(Codec.STRING, subCodec)
                             .optionalFieldOf("properties", Map.of())
                             .forGetter(Schema::properties),
                         (App<Mu<? extends Schema<?>>, List<String>>)Codec.STRING.listOf().optionalFieldOf("enum", List.of()).forGetter(Schema::enumValues)
                     )
-                    .apply(instance, (optional, list, optional2, map, list2) -> null)
+                    .apply(i, (ref, type, items, properties, enumValues) -> null)
             )
         )
         .validate(schema -> schema == null ? DataResult.error(() -> "Should not deserialize schema") : DataResult.success(schema));
@@ -148,63 +148,63 @@ public record Schema<T>(
             this.reference,
             this.type,
             this.items.map(Schema::info),
-            this.properties.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> entry.getValue().info())),
+            this.properties.entrySet().stream().collect(Collectors.toMap(Entry::getKey, b -> b.getValue().info())),
             this.enumValues,
             this.codec
         );
     }
 
-    private static <T> SchemaComponent<T> registerSchema(String string, Schema<T> schema) {
-        SchemaComponent<T> schemaComponent = new SchemaComponent<>(string, ReferenceUtil.createLocalReference(string), schema);
-        SCHEMA_REGISTRY.add(schemaComponent);
-        return schemaComponent;
+    private static <T> SchemaComponent<T> registerSchema(final String name, final Schema<T> schema) {
+        SchemaComponent<T> entry = new SchemaComponent<>(name, ReferenceUtil.createLocalReference(name), schema);
+        SCHEMA_REGISTRY.add(entry);
+        return entry;
     }
 
     public static List<SchemaComponent<?>> getSchemaRegistry() {
         return SCHEMA_REGISTRY;
     }
 
-    public static <T> Schema<T> ofRef(URI uRI, Codec<T> codec) {
-        return new Schema<>(Optional.of(uRI), List.of(), Optional.empty(), Map.of(), List.of(), codec);
+    public static <T> Schema<T> ofRef(final URI ref, final Codec<T> codec) {
+        return new Schema<>(Optional.of(ref), List.of(), Optional.empty(), Map.of(), List.of(), codec);
     }
 
-    public static <T> Schema<T> ofType(String string, Codec<T> codec) {
-        return ofTypes(List.of(string), codec);
+    public static <T> Schema<T> ofType(final String type, final Codec<T> codec) {
+        return ofTypes(List.of(type), codec);
     }
 
-    public static <T> Schema<T> ofTypes(List<String> list, Codec<T> codec) {
-        return new Schema<>(Optional.empty(), list, Optional.empty(), Map.of(), List.of(), codec);
+    public static <T> Schema<T> ofTypes(final List<String> types, final Codec<T> codec) {
+        return new Schema<>(Optional.empty(), types, Optional.empty(), Map.of(), List.of(), codec);
     }
 
-    public static <E extends Enum<E> & StringRepresentable> Schema<E> ofEnum(Supplier<E[]> supplier) {
-        return ofEnum(supplier, StringRepresentable.fromEnum(supplier));
+    public static <E extends Enum<E> & StringRepresentable> Schema<E> ofEnum(final Supplier<E[]> values) {
+        return ofEnum(values, StringRepresentable.fromEnum(values));
     }
 
-    public static <E extends Enum<E> & StringRepresentable> Schema<E> ofEnum(Supplier<E[]> supplier, Codec<E> codec) {
-        List<String> list = Stream.<Enum>of((Enum[])supplier.get()).map(object -> ((StringRepresentable)object).getSerializedName()).toList();
-        return ofEnum(list, codec);
+    public static <E extends Enum<E> & StringRepresentable> Schema<E> ofEnum(final Supplier<E[]> values, final Codec<E> codec) {
+        List<String> enumValues = Stream.<Enum>of((Enum[])values.get()).map(rec$ -> ((StringRepresentable)rec$).getSerializedName()).toList();
+        return ofEnum(enumValues, codec);
     }
 
-    public static <T> Schema<T> ofEnum(List<String> list, Codec<T> codec) {
-        return new Schema<>(Optional.empty(), List.of("string"), Optional.empty(), Map.of(), list, codec);
+    public static <T> Schema<T> ofEnum(final List<String> enumValues, final Codec<T> codec) {
+        return new Schema<>(Optional.empty(), List.of("string"), Optional.empty(), Map.of(), enumValues, codec);
     }
 
-    public static <T> Schema<List<T>> arrayOf(Schema<?> schema, Codec<T> codec) {
-        return new Schema<>(Optional.empty(), List.of("array"), Optional.of(schema), Map.of(), List.of(), codec.listOf());
+    public static <T> Schema<List<T>> arrayOf(final Schema<?> item, final Codec<T> codec) {
+        return new Schema<>(Optional.empty(), List.of("array"), Optional.of(item), Map.of(), List.of(), codec.listOf());
     }
 
-    public static <T> Schema<T> record(Codec<T> codec) {
+    public static <T> Schema<T> record(final Codec<T> codec) {
         return new Schema<>(Optional.empty(), List.of("object"), Optional.empty(), Map.of(), List.of(), codec);
     }
 
-    private static <T> Schema<T> record(Map<String, Schema<?>> map, Codec<T> codec) {
-        return new Schema<>(Optional.empty(), List.of("object"), Optional.empty(), map, List.of(), codec);
+    private static <T> Schema<T> record(final Map<String, Schema<?>> properties, final Codec<T> codec) {
+        return new Schema<>(Optional.empty(), List.of("object"), Optional.empty(), properties, List.of(), codec);
     }
 
-    public Schema<T> withField(String string, Schema<?> schema) {
-        HashMap<String, Schema<?>> hashMap = new HashMap<>(this.properties);
-        hashMap.put(string, schema);
-        return record(hashMap, this.codec);
+    public Schema<T> withField(final String name, final Schema<?> field) {
+        HashMap<String, Schema<?>> properties = new HashMap<>(this.properties);
+        properties.put(name, field);
+        return record(properties, this.codec);
     }
 
     public Schema<List<T>> asArray() {

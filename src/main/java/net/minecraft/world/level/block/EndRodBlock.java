@@ -19,42 +19,42 @@ public class EndRodBlock extends RodBlock {
         return CODEC;
     }
 
-    protected EndRodBlock(BlockBehaviour.Properties properties) {
+    protected EndRodBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Direction direction = blockPlaceContext.getClickedFace();
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().relative(direction.getOpposite()));
-        return blockState.is(this) && blockState.getValue(FACING) == direction
-            ? this.defaultBlockState().setValue(FACING, direction.getOpposite())
-            : this.defaultBlockState().setValue(FACING, direction);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Direction clickedFace = context.getClickedFace();
+        BlockState blockState = context.getLevel().getBlockState(context.getClickedPos().relative(clickedFace.getOpposite()));
+        return blockState.is(this) && blockState.getValue(FACING) == clickedFace
+            ? this.defaultBlockState().setValue(FACING, clickedFace.getOpposite())
+            : this.defaultBlockState().setValue(FACING, clickedFace);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        Direction direction = blockState.getValue(FACING);
-        double d = blockPos.getX() + 0.55 - randomSource.nextFloat() * 0.1F;
-        double e = blockPos.getY() + 0.55 - randomSource.nextFloat() * 0.1F;
-        double f = blockPos.getZ() + 0.55 - randomSource.nextFloat() * 0.1F;
-        double g = 0.4F - (randomSource.nextFloat() + randomSource.nextFloat()) * 0.4F;
-        if (randomSource.nextInt(5) == 0) {
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        Direction direction = state.getValue(FACING);
+        double x = pos.getX() + 0.55 - random.nextFloat() * 0.1F;
+        double y = pos.getY() + 0.55 - random.nextFloat() * 0.1F;
+        double z = pos.getZ() + 0.55 - random.nextFloat() * 0.1F;
+        double r = 0.4F - (random.nextFloat() + random.nextFloat()) * 0.4F;
+        if (random.nextInt(5) == 0) {
             level.addParticle(
                 ParticleTypes.END_ROD,
-                d + direction.getStepX() * g,
-                e + direction.getStepY() * g,
-                f + direction.getStepZ() * g,
-                randomSource.nextGaussian() * 0.005,
-                randomSource.nextGaussian() * 0.005,
-                randomSource.nextGaussian() * 0.005
+                x + direction.getStepX() * r,
+                y + direction.getStepY() * r,
+                z + direction.getStepZ() * r,
+                random.nextGaussian() * 0.005,
+                random.nextGaussian() * 0.005,
+                random.nextGaussian() * 0.005
             );
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 }

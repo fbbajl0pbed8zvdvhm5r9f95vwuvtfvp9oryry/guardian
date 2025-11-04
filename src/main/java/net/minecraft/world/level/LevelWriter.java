@@ -7,25 +7,25 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public interface LevelWriter {
-    boolean setBlock(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i, int j);
+    boolean setBlock(BlockPos pos, BlockState blockState, @Block.UpdateFlags int updateFlags, int updateLimit);
 
-    default boolean setBlock(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
-        return this.setBlock(blockPos, blockState, i, 512);
+    default boolean setBlock(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlags) {
+        return this.setBlock(pos, blockState, updateFlags, 512);
     }
 
-    boolean removeBlock(BlockPos blockPos, boolean bl);
+    boolean removeBlock(final BlockPos pos, final boolean movedByPiston);
 
-    default boolean destroyBlock(BlockPos blockPos, boolean bl) {
-        return this.destroyBlock(blockPos, bl, null);
+    default boolean destroyBlock(final BlockPos pos, final boolean dropResources) {
+        return this.destroyBlock(pos, dropResources, null);
     }
 
-    default boolean destroyBlock(BlockPos blockPos, boolean bl, @Nullable Entity entity) {
-        return this.destroyBlock(blockPos, bl, entity, 512);
+    default boolean destroyBlock(final BlockPos pos, final boolean dropResources, final @Nullable Entity breaker) {
+        return this.destroyBlock(pos, dropResources, breaker, 512);
     }
 
-    boolean destroyBlock(BlockPos blockPos, boolean bl, @Nullable Entity entity, int i);
+    boolean destroyBlock(BlockPos pos, boolean dropResources, @Nullable Entity breaker, int updateLimit);
 
-    default boolean addFreshEntity(Entity entity) {
+    default boolean addFreshEntity(final Entity entity) {
         return false;
     }
 }

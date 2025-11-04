@@ -12,7 +12,7 @@ public interface EnchantmentValueEffect {
         .byNameCodec()
         .dispatch(EnchantmentValueEffect::codec, Function.identity());
 
-    static MapCodec<? extends EnchantmentValueEffect> bootstrap(Registry<MapCodec<? extends EnchantmentValueEffect>> registry) {
+    static MapCodec<? extends EnchantmentValueEffect> bootstrap(final Registry<MapCodec<? extends EnchantmentValueEffect>> registry) {
         Registry.register(registry, "add", AddValue.CODEC);
         Registry.register(registry, "all_of", AllOf.ValueEffects.CODEC);
         Registry.register(registry, "multiply", MultiplyValue.CODEC);
@@ -21,7 +21,7 @@ public interface EnchantmentValueEffect {
         return Registry.register(registry, "set", SetValue.CODEC);
     }
 
-    float process(int i, RandomSource randomSource, float f);
+    float process(int enchantmentLevel, RandomSource random, float inputValue);
 
     MapCodec<? extends EnchantmentValueEffect> codec();
 }

@@ -18,56 +18,56 @@ public class EffectDurationFix extends DataFix {
         "minecraft:potion", "minecraft:splash_potion", "minecraft:lingering_potion", "minecraft:tipped_arrow"
     );
 
-    public EffectDurationFix(Schema schema) {
-        super(schema, false);
+    public EffectDurationFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Schema schema = this.getInputSchema();
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("tag");
+        Schema inputSchema = this.getInputSchema();
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<Pair<String, String>> idFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<?> tagFinder = itemStackType.findField("tag");
         return TypeRewriteRule.seq(
             this.fixTypeEverywhereTyped(
-                "EffectDurationEntity", schema.getType(References.ENTITY), typed -> typed.update(DSL.remainderFinder(), this::updateEntity)
+                "EffectDurationEntity", inputSchema.getType(References.ENTITY), input -> input.update(DSL.remainderFinder(), this::updateEntity)
             ),
             this.fixTypeEverywhereTyped(
-                "EffectDurationPlayer", schema.getType(References.PLAYER), typed -> typed.update(DSL.remainderFinder(), this::updateEntity)
+                "EffectDurationPlayer", inputSchema.getType(References.PLAYER), input -> input.update(DSL.remainderFinder(), this::updateEntity)
             ),
-            this.fixTypeEverywhereTyped("EffectDurationItem", type, typed -> {
-                if (typed.getOptional(opticFinder).filter(pair -> POTION_ITEMS.contains(pair.getSecond())).isPresent()) {
-                    Optional<? extends Typed<?>> optional = typed.getOptionalTyped(opticFinder2);
-                    if (optional.isPresent()) {
-                        Dynamic<?> dynamic = optional.get().get(DSL.remainderFinder());
-                        Typed<?> typed2 = optional.get().set(DSL.remainderFinder(), dynamic.update("CustomPotionEffects", this::fix));
-                        return typed.set(opticFinder2, typed2);
+            this.fixTypeEverywhereTyped("EffectDurationItem", itemStackType, input -> {
+                if (input.getOptional(idFinder).filter(typeAndIdPair -> POTION_ITEMS.contains(typeAndIdPair.getSecond())).isPresent()) {
+                    Optional<? extends Typed<?>> tag = input.getOptionalTyped(tagFinder);
+                    if (tag.isPresent()) {
+                        Dynamic<?> tagRest = tag.get().get(DSL.remainderFinder());
+                        Typed<?> newTag = tag.get().set(DSL.remainderFinder(), tagRest.update("CustomPotionEffects", this::fix));
+                        return input.set(tagFinder, newTag);
                     }
                 }
 
-                return typed;
+                return input;
             })
         );
     }
 
-    private Dynamic<?> fixEffect(Dynamic<?> dynamic) {
-        return dynamic.update("FactorCalculationData", dynamic2 -> {
-            int i = dynamic2.get("effect_changed_timestamp").asInt(-1);
-            dynamic2 = dynamic2.remove("effect_changed_timestamp");
-            int j = dynamic.get("Duration").asInt(-1);
-            int k = i - j;
-            return dynamic2.set("ticks_active", dynamic2.createInt(k));
+    private Dynamic<?> fixEffect(final Dynamic<?> effect) {
+        return effect.update("FactorCalculationData", factorData -> {
+            int timestamp = factorData.get("effect_changed_timestamp").asInt(-1);
+            factorData = factorData.remove("effect_changed_timestamp");
+            int duration = effect.get("Duration").asInt(-1);
+            int ticksActive = timestamp - duration;
+            return factorData.set("ticks_active", factorData.createInt(ticksActive));
         });
     }
 
-    private Dynamic<?> fix(Dynamic<?> dynamic) {
-        return dynamic.createList(dynamic.asStream().map(this::fixEffect));
+    private Dynamic<?> fix(final Dynamic<?> input) {
+        return input.createList(input.asStream().map(this::fixEffect));
     }
 
-    private Dynamic<?> updateEntity(Dynamic<?> dynamic) {
-        dynamic = dynamic.update("Effects", this::fix);
-        dynamic = dynamic.update("ActiveEffects", this::fix);
-        return dynamic.update("CustomPotionEffects", this::fix);
+    private Dynamic<?> updateEntity(Dynamic<?> data) {
+        data = data.update("Effects", this::fix);
+        data = data.update("ActiveEffects", this::fix);
+        return data.update("CustomPotionEffects", this::fix);
     }
 }
 

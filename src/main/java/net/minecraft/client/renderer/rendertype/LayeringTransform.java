@@ -13,15 +13,15 @@ public class LayeringTransform {
     private final @Nullable Consumer<Matrix4fStack> modifier;
     public static final LayeringTransform NO_LAYERING = new LayeringTransform("no_layering", null);
     public static final LayeringTransform VIEW_OFFSET_Z_LAYERING = new LayeringTransform(
-        "view_offset_z_layering", matrix4fStack -> RenderSystem.getProjectionType().applyLayeringTransform(matrix4fStack, 1.0F)
+        "view_offset_z_layering", modelViewStack -> RenderSystem.getProjectionType().applyLayeringTransform(modelViewStack, 1.0F)
     );
     public static final LayeringTransform VIEW_OFFSET_Z_LAYERING_FORWARD = new LayeringTransform(
-        "view_offset_z_layering_forward", matrix4fStack -> RenderSystem.getProjectionType().applyLayeringTransform(matrix4fStack, -1.0F)
+        "view_offset_z_layering_forward", modelViewStack -> RenderSystem.getProjectionType().applyLayeringTransform(modelViewStack, -1.0F)
     );
 
-    public LayeringTransform(String string, @Nullable Consumer<Matrix4fStack> consumer) {
-        this.name = string;
-        this.modifier = consumer;
+    public LayeringTransform(final String name, final @Nullable Consumer<Matrix4fStack> modifier) {
+        this.name = name;
+        this.modifier = modifier;
     }
 
     @Override

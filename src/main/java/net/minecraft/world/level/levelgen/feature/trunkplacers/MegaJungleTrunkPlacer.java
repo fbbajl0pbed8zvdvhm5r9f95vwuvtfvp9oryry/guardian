@@ -14,12 +14,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
 public class MegaJungleTrunkPlacer extends GiantTrunkPlacer {
-    public static final MapCodec<MegaJungleTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> trunkPlacerParts(instance).apply(instance, MegaJungleTrunkPlacer::new)
-    );
+    public static final MapCodec<MegaJungleTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(i -> trunkPlacerParts(i).apply(i, MegaJungleTrunkPlacer::new));
 
-    public MegaJungleTrunkPlacer(int i, int j, int k) {
-        super(i, j, k);
+    public MegaJungleTrunkPlacer(final int baseHeight, final int heightRandA, final int heightRandB) {
+        super(baseHeight, heightRandA, heightRandB);
     }
 
     @Override
@@ -29,32 +27,32 @@ public class MegaJungleTrunkPlacer extends GiantTrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        int i,
-        BlockPos blockPos,
-        TreeConfiguration treeConfiguration
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final int treeHeight,
+        final BlockPos origin,
+        final TreeConfiguration config
     ) {
-        List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
-        list.addAll(super.placeTrunk(levelSimulatedReader, biConsumer, randomSource, i, blockPos, treeConfiguration));
+        List<FoliagePlacer.FoliageAttachment> attachments = Lists.newArrayList();
+        attachments.addAll(super.placeTrunk(level, trunkSetter, random, treeHeight, origin, config));
 
-        for (int j = i - 2 - randomSource.nextInt(4); j > i / 2; j -= 2 + randomSource.nextInt(4)) {
-            float f = randomSource.nextFloat() * (float) (Math.PI * 2);
-            int k = 0;
-            int l = 0;
+        for (int branchHeight = treeHeight - 2 - random.nextInt(4); branchHeight > treeHeight / 2; branchHeight -= 2 + random.nextInt(4)) {
+            float angle = random.nextFloat() * (float) (Math.PI * 2);
+            int bx = 0;
+            int bz = 0;
 
-            for (int m = 0; m < 5; m++) {
-                k = (int)(1.5F + Mth.cos(f) * m);
-                l = (int)(1.5F + Mth.sin(f) * m);
-                BlockPos blockPos2 = blockPos.offset(k, j - 3 + m / 2, l);
-                this.placeLog(levelSimulatedReader, biConsumer, randomSource, blockPos2, treeConfiguration);
+            for (int b = 0; b < 5; b++) {
+                bx = (int)(1.5F + Mth.cos(angle) * b);
+                bz = (int)(1.5F + Mth.sin(angle) * b);
+                BlockPos pos = origin.offset(bx, branchHeight - 3 + b / 2, bz);
+                this.placeLog(level, trunkSetter, random, pos, config);
             }
 
-            list.add(new FoliagePlacer.FoliageAttachment(blockPos.offset(k, j, l), -2, false));
+            attachments.add(new FoliagePlacer.FoliageAttachment(origin.offset(bx, branchHeight, bz), -2, false));
         }
 
-        return list;
+        return attachments;
     }
 }
 

@@ -38,11 +38,11 @@ public class ExperimentsScreen extends Screen {
     private final Object2BooleanMap<Pack> packs = new Object2BooleanLinkedOpenHashMap<>();
     private @Nullable ScrollableLayout scrollArea;
 
-    public ExperimentsScreen(Screen screen, PackRepository packRepository, Consumer<PackRepository> consumer) {
+    public ExperimentsScreen(final Screen parent, final PackRepository packRepository, final Consumer<PackRepository> output) {
         super(TITLE);
-        this.parent = screen;
+        this.parent = parent;
         this.packRepository = packRepository;
-        this.output = consumer;
+        this.output = output;
 
         for (Pack pack : packRepository.getAvailablePacks()) {
             if (pack.getPackSource() == PackSource.FEATURE) {
@@ -54,40 +54,40 @@ public class ExperimentsScreen extends Screen {
     @Override
     protected void init() {
         this.layout.addTitleHeader(TITLE, this.font);
-        LinearLayout linearLayout = this.layout.addToContents(LinearLayout.vertical());
-        linearLayout.addChild(new MultiLineTextWidget(INFO, this.font).setMaxWidth(310), layoutSettings -> layoutSettings.paddingBottom(15));
-        SwitchGrid.Builder builder = SwitchGrid.builder(299).withInfoUnderneath(2, true).withRowSpacing(4);
+        LinearLayout content = this.layout.addToContents(LinearLayout.vertical());
+        content.addChild(new MultiLineTextWidget(INFO, this.font).setMaxWidth(310), s -> s.paddingBottom(15));
+        SwitchGrid.Builder switchGridBuilder = SwitchGrid.builder(299).withInfoUnderneath(2, true).withRowSpacing(4);
         this.packs
             .forEach(
-                (pack, bl) -> builder.addSwitch(
-                        getHumanReadableTitle(pack), () -> this.packs.getBoolean(pack), boolean_ -> this.packs.put(pack, boolean_.booleanValue())
+                (pack, selected) -> switchGridBuilder.addSwitch(
+                        getHumanReadableTitle(pack), () -> this.packs.getBoolean(pack), newSelected -> this.packs.put(pack, newSelected.booleanValue())
                     )
                     .withInfo(pack.getDescription())
             );
-        Layout layout = builder.build().layout();
-        this.scrollArea = new ScrollableLayout(this.minecraft, layout, 130);
+        Layout switchGridLayout = switchGridBuilder.build().layout();
+        this.scrollArea = new ScrollableLayout(this.minecraft, switchGridLayout, 130);
         this.scrollArea.setMinWidth(310);
-        linearLayout.addChild(this.scrollArea);
-        LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).build());
-        linearLayout2.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        content.addChild(this.scrollArea);
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
 
-    private static Component getHumanReadableTitle(Pack pack) {
-        String string = "dataPack." + pack.getId() + ".name";
-        return I18n.exists(string) ? Component.translatable(string) : pack.getTitle();
+    private static Component getHumanReadableTitle(final Pack pack) {
+        String translationKey = "dataPack." + pack.getId() + ".name";
+        return I18n.exists(translationKey) ? Component.translatable(translationKey) : pack.getTitle();
     }
 
     @Override
     protected void repositionElements() {
         this.scrollArea.setMaxHeight(130);
         this.layout.arrangeElements();
-        int i = this.height - this.layout.getFooterHeight() - this.scrollArea.getRectangle().bottom();
-        this.scrollArea.setMaxHeight(this.scrollArea.getHeight() + i);
+        int availableExtraHeight = this.height - this.layout.getFooterHeight() - this.scrollArea.getRectangle().bottom();
+        this.scrollArea.setMaxHeight(this.scrollArea.getHeight() + availableExtraHeight);
     }
 
     @Override
@@ -101,16 +101,16 @@ public class ExperimentsScreen extends Screen {
     }
 
     private void onDone() {
-        List<Pack> list = new ArrayList<>(this.packRepository.getSelectedPacks());
-        List<Pack> list2 = new ArrayList<>();
-        this.packs.forEach((pack, bl) -> {
-            list.remove(pack);
-            if (bl) {
-                list2.add(pack);
+        List<Pack> selectedPacks = new ArrayList<>(this.packRepository.getSelectedPacks());
+        List<Pack> selectedFeatures = new ArrayList<>();
+        this.packs.forEach((pack, selected) -> {
+            selectedPacks.remove(pack);
+            if (selected) {
+                selectedFeatures.add(pack);
             }
         });
-        list.addAll(Lists.reverse(list2));
-        this.packRepository.setSelected(list.stream().map(Pack::getId).toList());
+        selectedPacks.addAll(Lists.reverse(selectedFeatures));
+        this.packRepository.setSelected(selectedPacks.stream().map(Pack::getId).toList());
         this.output.accept(this.packRepository);
     }
 }

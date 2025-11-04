@@ -13,42 +13,47 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SheepWoolLayer extends RenderLayer<SheepRenderState, SheepModel> {
-    private static final ResourceLocation SHEEP_WOOL_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/sheep/sheep_wool.png");
+    private static final Identifier SHEEP_WOOL_LOCATION = Identifier.withDefaultNamespace("textures/entity/sheep/sheep_wool.png");
     private final EntityModel<SheepRenderState> adultModel;
     private final EntityModel<SheepRenderState> babyModel;
 
-    public SheepWoolLayer(RenderLayerParent<SheepRenderState, SheepModel> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
-        this.adultModel = new SheepFurModel(entityModelSet.bakeLayer(ModelLayers.SHEEP_WOOL));
-        this.babyModel = new SheepFurModel(entityModelSet.bakeLayer(ModelLayers.SHEEP_BABY_WOOL));
+    public SheepWoolLayer(final RenderLayerParent<SheepRenderState, SheepModel> renderer, final EntityModelSet modelSet) {
+        super(renderer);
+        this.adultModel = new SheepFurModel(modelSet.bakeLayer(ModelLayers.SHEEP_WOOL));
+        this.babyModel = new SheepFurModel(modelSet.bakeLayer(ModelLayers.SHEEP_BABY_WOOL));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, SheepRenderState sheepRenderState, float f, float g) {
-        if (!sheepRenderState.isSheared) {
-            EntityModel<SheepRenderState> entityModel = sheepRenderState.isBaby ? this.babyModel : this.adultModel;
-            if (sheepRenderState.isInvisible) {
-                if (sheepRenderState.appearsGlowing()) {
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final SheepRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        if (!state.isSheared) {
+            EntityModel<SheepRenderState> model = state.isBaby ? this.babyModel : this.adultModel;
+            if (state.isInvisible) {
+                if (state.appearsGlowing()) {
                     submitNodeCollector.submitModel(
-                        entityModel,
-                        sheepRenderState,
+                        model,
+                        state,
                         poseStack,
                         RenderTypes.outline(SHEEP_WOOL_LOCATION),
-                        i,
-                        LivingEntityRenderer.getOverlayCoords(sheepRenderState, 0.0F),
+                        lightCoords,
+                        LivingEntityRenderer.getOverlayCoords(state, 0.0F),
                         -16777216,
                         null,
-                        sheepRenderState.outlineColor,
+                        state.outlineColor,
                         null
                     );
                 }
             } else {
-                coloredCutoutModelCopyLayerRender(
-                    entityModel, SHEEP_WOOL_LOCATION, poseStack, submitNodeCollector, i, sheepRenderState, sheepRenderState.getWoolColor(), 0
-                );
+                coloredCutoutModelCopyLayerRender(model, SHEEP_WOOL_LOCATION, poseStack, submitNodeCollector, lightCoords, state, state.getWoolColor(), 0);
             }
         }
     }

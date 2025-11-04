@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceKeyArgument;
@@ -20,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
@@ -69,107 +69,93 @@ public class SpawnArmorTrimsCommand {
     private static final ToIntFunction<ResourceKey<TrimPattern>> TRIM_PATTERN_ORDER = Util.createIndexLookup(VANILLA_TRIM_PATTERNS);
     private static final ToIntFunction<ResourceKey<TrimMaterial>> TRIM_MATERIAL_ORDER = Util.createIndexLookup(VANILLA_TRIM_MATERIALS);
     private static final DynamicCommandExceptionType ERROR_INVALID_PATTERN = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("Invalid pattern", object)
+        value -> Component.translatableEscape("Invalid pattern", value)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("spawn_armor_trims")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(
-                    Commands.literal("*_lag_my_game")
-                        .executes(commandContext -> spawnAllArmorTrims(commandContext.getSource(), commandContext.getSource().getPlayerOrException()))
-                )
+                .then(Commands.literal("*_lag_my_game").executes(c -> spawnAllArmorTrims(c.getSource(), c.getSource().getPlayerOrException())))
                 .then(
                     Commands.argument("pattern", ResourceKeyArgument.key(Registries.TRIM_PATTERN))
                         .executes(
-                            commandContext -> spawnArmorTrim(
-                                commandContext.getSource(),
-                                commandContext.getSource().getPlayerOrException(),
-                                ResourceKeyArgument.getRegistryKey(commandContext, "pattern", Registries.TRIM_PATTERN, ERROR_INVALID_PATTERN)
+                            c -> spawnArmorTrim(
+                                c.getSource(),
+                                c.getSource().getPlayerOrException(),
+                                ResourceKeyArgument.getRegistryKey(c, "pattern", Registries.TRIM_PATTERN, ERROR_INVALID_PATTERN)
                             )
                         )
                 )
         );
     }
 
-    private static int spawnAllArmorTrims(CommandSourceStack commandSourceStack, Player player) {
-        return spawnArmorTrims(
-            commandSourceStack, player, commandSourceStack.getServer().registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).listElements()
-        );
+    private static int spawnAllArmorTrims(final CommandSourceStack source, final Player player) {
+        return spawnArmorTrims(source, player, source.getServer().registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).listElements());
     }
 
-    private static int spawnArmorTrim(CommandSourceStack commandSourceStack, Player player, ResourceKey<TrimPattern> resourceKey) {
-        return spawnArmorTrims(
-            commandSourceStack,
-            player,
-            Stream.of(commandSourceStack.getServer().registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).get(resourceKey).orElseThrow())
-        );
+    private static int spawnArmorTrim(final CommandSourceStack source, final Player player, final ResourceKey<TrimPattern> pattern) {
+        return spawnArmorTrims(source, player, Stream.of(source.getServer().registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).get(pattern).orElseThrow()));
     }
 
-    private static int spawnArmorTrims(CommandSourceStack commandSourceStack, Player player, Stream<Holder.Reference<TrimPattern>> stream) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        List<Holder.Reference<TrimPattern>> list = stream.sorted(Comparator.comparing(referencex -> TRIM_PATTERN_ORDER.applyAsInt(referencex.key()))).toList();
-        List<Holder.Reference<TrimMaterial>> list2 = serverLevel.registryAccess()
+    private static int spawnArmorTrims(final CommandSourceStack source, final Player player, final Stream<Holder.Reference<TrimPattern>> patterns) {
+        ServerLevel level = source.getLevel();
+        List<Holder.Reference<TrimPattern>> sortedPatterns = patterns.sorted(Comparator.comparing(h -> TRIM_PATTERN_ORDER.applyAsInt(h.key()))).toList();
+        List<Holder.Reference<TrimMaterial>> sortedMaterials = level.registryAccess()
             .lookupOrThrow(Registries.TRIM_MATERIAL)
             .listElements()
-            .sorted(Comparator.comparing(referencex -> TRIM_MATERIAL_ORDER.applyAsInt(referencex.key())))
+            .sorted(Comparator.comparing(h -> TRIM_MATERIAL_ORDER.applyAsInt(h.key())))
             .toList();
-        List<Holder.Reference<Item>> list3 = findEquippableItemsWithAssets(serverLevel.registryAccess().lookupOrThrow(Registries.ITEM));
-        BlockPos blockPos = player.blockPosition().relative(player.getDirection(), 5);
-        double d = 3.0;
+        List<Holder.Reference<Item>> equippableItems = findEquippableItemsWithAssets(level.registryAccess().lookupOrThrow(Registries.ITEM));
+        BlockPos origin = player.blockPosition().relative(player.getDirection(), 5);
+        double padding = 3.0;
 
-        for (int i = 0; i < list2.size(); i++) {
-            Holder.Reference<TrimMaterial> reference = list2.get(i);
+        for (int materialIndex = 0; materialIndex < sortedMaterials.size(); materialIndex++) {
+            Holder.Reference<TrimMaterial> material = sortedMaterials.get(materialIndex);
 
-            for (int j = 0; j < list.size(); j++) {
-                Holder.Reference<TrimPattern> reference2 = list.get(j);
-                ArmorTrim armorTrim = new ArmorTrim(reference, reference2);
+            for (int patternIndex = 0; patternIndex < sortedPatterns.size(); patternIndex++) {
+                Holder.Reference<TrimPattern> pattern = sortedPatterns.get(patternIndex);
+                ArmorTrim trim = new ArmorTrim(material, pattern);
 
-                for (int k = 0; k < list3.size(); k++) {
-                    Holder.Reference<Item> reference3 = list3.get(k);
-                    double e = blockPos.getX() + 0.5 - k * 3.0;
-                    double f = blockPos.getY() + 0.5 + i * 3.0;
-                    double g = blockPos.getZ() + 0.5 + j * 10;
-                    ArmorStand armorStand = new ArmorStand(serverLevel, e, f, g);
+                for (int itemIndex = 0; itemIndex < equippableItems.size(); itemIndex++) {
+                    Holder.Reference<Item> equippableItem = equippableItems.get(itemIndex);
+                    double x = origin.getX() + 0.5 - itemIndex * 3.0;
+                    double y = origin.getY() + 0.5 + materialIndex * 3.0;
+                    double z = origin.getZ() + 0.5 + patternIndex * 10;
+                    ArmorStand armorStand = new ArmorStand(level, x, y, z);
                     armorStand.setYRot(180.0F);
                     armorStand.setNoGravity(true);
-                    ItemStack itemStack = new ItemStack(reference3);
-                    Equippable equippable = Objects.requireNonNull(itemStack.get(DataComponents.EQUIPPABLE));
-                    itemStack.set(DataComponents.TRIM, armorTrim);
-                    armorStand.setItemSlot(equippable.slot(), itemStack);
-                    if (k == 0) {
+                    ItemStack stack = new ItemStack(equippableItem);
+                    Equippable equippable = Objects.requireNonNull(stack.get(DataComponents.EQUIPPABLE));
+                    stack.set(DataComponents.TRIM, trim);
+                    armorStand.setItemSlot(equippable.slot(), stack);
+                    if (itemIndex == 0) {
                         armorStand.setCustomName(
-                            armorTrim.pattern()
-                                .value()
-                                .copyWithStyle(armorTrim.material())
-                                .copy()
-                                .append(" & ")
-                                .append(armorTrim.material().value().description())
+                            trim.pattern().value().copyWithStyle(trim.material()).copy().append(" & ").append(trim.material().value().description())
                         );
                         armorStand.setCustomNameVisible(true);
                     } else {
                         armorStand.setInvisible(true);
                     }
 
-                    serverLevel.addFreshEntity(armorStand);
+                    level.addFreshEntity(armorStand);
                 }
             }
         }
 
-        commandSourceStack.sendSuccess(() -> Component.literal("Armorstands with trimmed armor spawned around you"), true);
+        source.sendSuccess(() -> Component.literal("Armorstands with trimmed armor spawned around you"), true);
         return 1;
     }
 
-    private static List<Holder.Reference<Item>> findEquippableItemsWithAssets(HolderLookup<Item> holderLookup) {
-        List<Holder.Reference<Item>> list = new ArrayList<>();
-        holderLookup.listElements().forEach(reference -> {
-            Equippable equippable = reference.value().components().get(DataComponents.EQUIPPABLE);
+    private static List<Holder.Reference<Item>> findEquippableItemsWithAssets(final HolderLookup<Item> items) {
+        List<Holder.Reference<Item>> result = new ArrayList<>();
+        items.listElements().forEach(item -> {
+            Equippable equippable = item.value().components().get(DataComponents.EQUIPPABLE);
             if (equippable != null && equippable.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR && equippable.assetId().isPresent()) {
-                list.add((Holder.Reference<Item>)reference);
+                result.add((Holder.Reference<Item>)item);
             }
         });
-        return list;
+        return result;
     }
 }
 

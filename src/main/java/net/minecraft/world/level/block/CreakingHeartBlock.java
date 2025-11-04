@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -43,7 +44,7 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    protected CreakingHeartBlock(BlockBehaviour.Properties properties) {
+    protected CreakingHeartBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.defaultBlockState().setValue(AXIS, Direction.Axis.Y).setValue(STATE, CreakingHeartState.UPROOTED).setValue(NATURAL, false)
@@ -51,33 +52,27 @@ public class CreakingHeartBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new CreakingHeartBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new CreakingHeartBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
         if (level.isClientSide()) {
             return null;
         } else {
             return blockState.getValue(STATE) != CreakingHeartState.UPROOTED
-                ? createTickerHelper(blockEntityType, BlockEntityType.CREAKING_HEART, CreakingHeartBlockEntity::serverTick)
+                ? createTickerHelper(type, BlockEntityType.CREAKING_HEART, CreakingHeartBlockEntity::serverTick)
                 : null;
         }
     }
 
-    public static boolean isNaturalNight(Level level) {
-        return level.isMoonVisible();
-    }
-
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (isNaturalNight(level)) {
-            if (blockState.getValue(STATE) != CreakingHeartState.UPROOTED) {
-                if (randomSource.nextInt(16) == 0 && isSurroundedByLogs(level, blockPos)) {
-                    level.playLocalSound(
-                        blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.CREAKING_HEART_IDLE, SoundSource.BLOCKS, 1.0F, 1.0F, false
-                    );
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (level.environmentAttributes().getValue(EnvironmentAttributes.CREAKING_ACTIVE, pos)) {
+            if (state.getValue(STATE) != CreakingHeartState.UPROOTED) {
+                if (random.nextInt(16) == 0 && isSurroundedByLogs(level, pos)) {
+                    level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.CREAKING_HEART_IDLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                 }
             }
         }
@@ -85,39 +80,44 @@ public class CreakingHeartBlock extends BaseEntityBlock {
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        scheduledTickAccess.scheduleTick(blockPos, this, 1);
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        ticks.scheduleTick(pos, this, 1);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        BlockState blockState2 = updateState(blockState, serverLevel, blockPos);
-        if (blockState2 != blockState) {
-            serverLevel.setBlock(blockPos, blockState2, 3);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        BlockState newState = updateState(state, level, pos);
+        if (newState != state) {
+            level.setBlock(pos, newState, 3);
         }
     }
 
-    private static BlockState updateState(BlockState blockState, Level level, BlockPos blockPos) {
-        boolean bl = hasRequiredLogs(blockState, level, blockPos);
-        boolean bl2 = blockState.getValue(STATE) == CreakingHeartState.UPROOTED;
-        return bl && bl2 ? blockState.setValue(STATE, isNaturalNight(level) ? CreakingHeartState.AWAKE : CreakingHeartState.DORMANT) : blockState;
+    private static BlockState updateState(final BlockState state, final Level level, final BlockPos pos) {
+        boolean hasLogs = hasRequiredLogs(state, level, pos);
+        boolean disabled = state.getValue(STATE) == CreakingHeartState.UPROOTED;
+        return hasLogs && disabled
+            ? state.setValue(
+                STATE,
+                level.environmentAttributes().getValue(EnvironmentAttributes.CREAKING_ACTIVE, pos) ? CreakingHeartState.AWAKE : CreakingHeartState.DORMANT
+            )
+            : state;
     }
 
-    public static boolean hasRequiredLogs(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        Direction.Axis axis = blockState.getValue(AXIS);
+    public static boolean hasRequiredLogs(final BlockState state, final LevelReader level, final BlockPos pos) {
+        Direction.Axis axis = state.getValue(AXIS);
 
-        for (Direction direction : axis.getDirections()) {
-            BlockState blockState2 = levelReader.getBlockState(blockPos.relative(direction));
-            if (!blockState2.is(BlockTags.PALE_OAK_LOGS) || blockState2.getValue(AXIS) != axis) {
+        for (Direction dir : axis.getDirections()) {
+            BlockState neigbour = level.getBlockState(pos.relative(dir));
+            if (!neigbour.is(BlockTags.PALE_OAK_LOGS) || neigbour.getValue(AXIS) != axis) {
                 return false;
             }
         }
@@ -125,11 +125,11 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         return true;
     }
 
-    private static boolean isSurroundedByLogs(LevelAccessor levelAccessor, BlockPos blockPos) {
-        for (Direction direction : Direction.values()) {
-            BlockPos blockPos2 = blockPos.relative(direction);
-            BlockState blockState = levelAccessor.getBlockState(blockPos2);
-            if (!blockState.is(BlockTags.PALE_OAK_LOGS)) {
+    private static boolean isSurroundedByLogs(final LevelAccessor level, final BlockPos pos) {
+        for (Direction dir : Direction.values()) {
+            BlockPos neighbourPos = pos.relative(dir);
+            BlockState neighbourState = level.getBlockState(neighbourPos);
+            if (!neighbourState.is(BlockTags.PALE_OAK_LOGS)) {
                 return false;
             }
         }
@@ -138,72 +138,68 @@ public class CreakingHeartBlock extends BaseEntityBlock {
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return updateState(
-            this.defaultBlockState().setValue(AXIS, blockPlaceContext.getClickedFace().getAxis()),
-            blockPlaceContext.getLevel(),
-            blockPlaceContext.getClickedPos()
-        );
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return updateState(this.defaultBlockState().setValue(AXIS, context.getClickedFace().getAxis()), context.getLevel(), context.getClickedPos());
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return RotatedPillarBlock.rotatePillar(blockState, rotation);
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return RotatedPillarBlock.rotatePillar(state, rotation);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AXIS, STATE, NATURAL);
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        Containers.updateNeighboursAfterDestroy(blockState, serverLevel, blockPos);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Override
     protected void onExplosionHit(
-        BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Explosion explosion, BiConsumer<ItemStack, BlockPos> biConsumer
+        final BlockState state, final ServerLevel level, final BlockPos pos, final Explosion explosion, final BiConsumer<ItemStack, BlockPos> onHit
     ) {
-        if (serverLevel.getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+        if (level.getBlockEntity(pos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
             && explosion instanceof ServerExplosion serverExplosion
             && explosion.getBlockInteraction().shouldAffectBlocklikeEntities()) {
             creakingHeartBlockEntity.removeProtector(serverExplosion.getDamageSource());
             if (explosion.getIndirectSourceEntity() instanceof Player player && explosion.getBlockInteraction().shouldAffectBlocklikeEntities()) {
-                this.tryAwardExperience(player, blockState, serverLevel, blockPos);
+                this.tryAwardExperience(player, state, level, pos);
             }
         }
 
-        super.onExplosionHit(blockState, serverLevel, blockPos, explosion, biConsumer);
+        super.onExplosionHit(state, level, pos, explosion, onHit);
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        if (level.getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity) {
+    public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
+        if (level.getBlockEntity(pos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity) {
             creakingHeartBlockEntity.removeProtector(player.damageSources().playerAttack(player));
-            this.tryAwardExperience(player, blockState, level, blockPos);
+            this.tryAwardExperience(player, state, level, pos);
         }
 
-        return super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
-    private void tryAwardExperience(Player player, BlockState blockState, Level level, BlockPos blockPos) {
-        if (!player.preventsBlockDrops() && !player.isSpectator() && blockState.getValue(NATURAL) && level instanceof ServerLevel serverLevel) {
-            this.popExperience(serverLevel, blockPos, level.random.nextIntBetweenInclusive(20, 24));
+    private void tryAwardExperience(final Player player, final BlockState state, final Level level, final BlockPos pos) {
+        if (!player.preventsBlockDrops() && !player.isSpectator() && state.getValue(NATURAL) && level instanceof ServerLevel serverLevel) {
+            this.popExperience(serverLevel, pos, level.random.nextIntBetweenInclusive(20, 24));
         }
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        if (blockState.getValue(STATE) == CreakingHeartState.UPROOTED) {
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        if (state.getValue(STATE) == CreakingHeartState.UPROOTED) {
             return 0;
         } else {
-            return level.getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+            return level.getBlockEntity(pos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
                 ? creakingHeartBlockEntity.getAnalogOutputSignal()
                 : 0;
         }

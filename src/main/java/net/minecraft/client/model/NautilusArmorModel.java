@@ -15,17 +15,17 @@ public class NautilusArmorModel extends NautilusModel {
     private final ModelPart nautilus;
     private final ModelPart shell;
 
-    public NautilusArmorModel(ModelPart modelPart) {
-        super(modelPart);
-        this.nautilus = modelPart.getChild("root");
+    public NautilusArmorModel(final ModelPart root) {
+        super(root);
+        this.nautilus = root.getChild("root");
         this.shell = this.nautilus.getChild("shell");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = createBodyMesh();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 29.0F, -6.0F));
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        MeshDefinition meshdefinition = createBodyMesh();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+        PartDefinition nautilus = partdefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 29.0F, -6.0F));
+        PartDefinition shell = nautilus.addOrReplaceChild(
             "shell",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -36,7 +36,7 @@ public class NautilusArmorModel extends NautilusModel {
                 .addBox(-7.0F, 0.0F, 6.0F, 14.0F, 8.0F, 0.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, -13.0F, 5.0F)
         );
-        return LayerDefinition.create(meshDefinition, 128, 128);
+        return LayerDefinition.create(meshdefinition, 128, 128);
     }
 }
 

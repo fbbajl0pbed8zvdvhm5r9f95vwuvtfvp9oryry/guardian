@@ -5,20 +5,20 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 
 public interface LightEventListener {
-    void checkBlock(BlockPos blockPos);
+    void checkBlock(BlockPos pos);
 
     boolean hasLightWork();
 
     int runLightUpdates();
 
-    default void updateSectionStatus(BlockPos blockPos, boolean bl) {
-        this.updateSectionStatus(SectionPos.of(blockPos), bl);
+    default void updateSectionStatus(final BlockPos pos, final boolean sectionEmpty) {
+        this.updateSectionStatus(SectionPos.of(pos), sectionEmpty);
     }
 
-    void updateSectionStatus(SectionPos sectionPos, boolean bl);
+    void updateSectionStatus(final SectionPos pos, boolean sectionEmpty);
 
-    void setLightEnabled(ChunkPos chunkPos, boolean bl);
+    void setLightEnabled(ChunkPos pos, boolean enable);
 
-    void propagateLightSources(ChunkPos chunkPos);
+    void propagateLightSources(ChunkPos pos);
 }
 

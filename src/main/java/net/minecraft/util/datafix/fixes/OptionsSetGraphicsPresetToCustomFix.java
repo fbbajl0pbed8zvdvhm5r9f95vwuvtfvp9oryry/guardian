@@ -6,8 +6,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class OptionsSetGraphicsPresetToCustomFix extends DataFix {
-    public OptionsSetGraphicsPresetToCustomFix(Schema schema) {
-        super(schema, true);
+    public OptionsSetGraphicsPresetToCustomFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
@@ -15,7 +15,7 @@ public class OptionsSetGraphicsPresetToCustomFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "graphicsPreset set to \"custom\"",
             this.getInputSchema().getType(References.OPTIONS),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("graphicsPreset", dynamic.createString("custom")))
+            input -> input.update(DSL.remainderFinder(), tag -> tag.set("graphicsPreset", tag.createString("custom")))
         );
     }
 }

@@ -39,8 +39,8 @@ public abstract class Animal extends AgeableMob {
     private int inLove = 0;
     private @Nullable EntityReference<ServerPlayer> loveCause;
 
-    protected Animal(EntityType<? extends Animal> entityType, Level level) {
-        super(entityType, level);
+    protected Animal(final EntityType<? extends Animal> type, final Level level) {
+        super(type, level);
         this.setPathfindingMalus(PathType.DANGER_FIRE, 16.0F);
         this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
     }
@@ -50,12 +50,12 @@ public abstract class Animal extends AgeableMob {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
+    protected void customServerAiStep(final ServerLevel level) {
         if (this.getAge() != 0) {
             this.inLove = 0;
         }
 
-        super.customServerAiStep(serverLevel);
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -68,48 +68,48 @@ public abstract class Animal extends AgeableMob {
         if (this.inLove > 0) {
             this.inLove--;
             if (this.inLove % 10 == 0) {
-                double d = this.random.nextGaussian() * 0.02;
-                double e = this.random.nextGaussian() * 0.02;
-                double f = this.random.nextGaussian() * 0.02;
-                this.level().addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
+                double xa = this.random.nextGaussian() * 0.02;
+                double ya = this.random.nextGaussian() * 0.02;
+                double za = this.random.nextGaussian() * 0.02;
+                this.level().addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), xa, ya, za);
             }
         }
     }
 
     @Override
-    protected void actuallyHurt(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    protected void actuallyHurt(final ServerLevel level, final DamageSource source, final float dmg) {
         this.resetLove();
-        super.actuallyHurt(serverLevel, damageSource, f);
+        super.actuallyHurt(level, source, dmg);
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        return levelReader.getBlockState(blockPos.below()).is(Blocks.GRASS_BLOCK) ? 10.0F : levelReader.getPathfindingCostFromLightLevels(blockPos);
+    public float getWalkTargetValue(final BlockPos pos, final LevelReader level) {
+        return level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK) ? 10.0F : level.getPathfindingCostFromLightLevels(pos);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("InLove", this.inLove);
-        EntityReference.store(this.loveCause, valueOutput, "LoveCause");
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("InLove", this.inLove);
+        EntityReference.store(this.loveCause, output, "LoveCause");
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.inLove = valueInput.getIntOr("InLove", 0);
-        this.loveCause = EntityReference.read(valueInput, "LoveCause");
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.inLove = input.getIntOr("InLove", 0);
+        this.loveCause = EntityReference.read(input, "LoveCause");
     }
 
     public static boolean checkAnimalSpawnRules(
-        EntityType<? extends Animal> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<? extends Animal> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        boolean bl = EntitySpawnReason.ignoresLightRequirements(entitySpawnReason) || isBrightEnoughToSpawn(levelAccessor, blockPos);
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && bl;
+        boolean brightEnoughToSpawn = EntitySpawnReason.ignoresLightRequirements(spawnReason) || isBrightEnoughToSpawn(level, pos);
+        return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && brightEnoughToSpawn;
     }
 
-    protected static boolean isBrightEnoughToSpawn(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
-        return blockAndTintGetter.getRawBrightness(blockPos, 0) > 8;
+    protected static boolean isBrightEnoughToSpawn(final BlockAndTintGetter level, final BlockPos pos) {
+        return level.getRawBrightness(pos, 0) > 8;
     }
 
     @Override
@@ -118,32 +118,32 @@ public abstract class Animal extends AgeableMob {
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return false;
     }
 
     @Override
-    protected int getBaseExperienceReward(ServerLevel serverLevel) {
+    protected int getBaseExperienceReward(final ServerLevel level) {
         return 1 + this.random.nextInt(3);
     }
 
-    public abstract boolean isFood(ItemStack itemStack);
+    public abstract boolean isFood(final ItemStack itemStack);
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (this.isFood(itemStack)) {
-            int i = this.getAge();
-            if (player instanceof ServerPlayer serverPlayer && i == 0 && this.canFallInLove()) {
-                this.usePlayerItem(player, interactionHand, itemStack);
+            int age = this.getAge();
+            if (player instanceof ServerPlayer serverPlayer && age == 0 && this.canFallInLove()) {
+                this.usePlayerItem(player, hand, itemStack);
                 this.setInLove(serverPlayer);
                 this.playEatingSound();
                 return InteractionResult.SUCCESS_SERVER;
             }
 
             if (this.isBaby()) {
-                this.usePlayerItem(player, interactionHand, itemStack);
-                this.ageUp(getSpeedUpSecondsWhenFeeding(-i), true);
+                this.usePlayerItem(player, hand, itemStack);
+                this.ageUp(getSpeedUpSecondsWhenFeeding(-age), true);
                 this.playEatingSound();
                 return InteractionResult.SUCCESS;
             }
@@ -153,7 +153,7 @@ public abstract class Animal extends AgeableMob {
             }
         }
 
-        return super.mobInteract(player, interactionHand);
+        return super.mobInteract(player, hand);
     }
 
     protected void playEatingSound() {
@@ -163,7 +163,7 @@ public abstract class Animal extends AgeableMob {
         return this.inLove <= 0;
     }
 
-    public void setInLove(@Nullable Player player) {
+    public void setInLove(final @Nullable Player player) {
         this.inLove = 600;
         if (player instanceof ServerPlayer serverPlayer) {
             this.loveCause = EntityReference.of(serverPlayer);
@@ -172,8 +172,8 @@ public abstract class Animal extends AgeableMob {
         this.level().broadcastEntityEvent(this, (byte)18);
     }
 
-    public void setInLoveTime(int i) {
-        this.inLove = i;
+    public void setInLoveTime(final int time) {
+        this.inLove = time;
     }
 
     public int getInLoveTime() {
@@ -192,50 +192,50 @@ public abstract class Animal extends AgeableMob {
         this.inLove = 0;
     }
 
-    public boolean canMate(Animal animal) {
-        if (animal == this) {
+    public boolean canMate(final Animal partner) {
+        if (partner == this) {
             return false;
         } else {
-            return animal.getClass() != this.getClass() ? false : this.isInLove() && animal.isInLove();
+            return partner.getClass() != this.getClass() ? false : this.isInLove() && partner.isInLove();
         }
     }
 
-    public void spawnChildFromBreeding(ServerLevel serverLevel, Animal animal) {
-        AgeableMob ageableMob = this.getBreedOffspring(serverLevel, animal);
-        if (ageableMob != null) {
-            ageableMob.setBaby(true);
-            ageableMob.snapTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
-            this.finalizeSpawnChildFromBreeding(serverLevel, animal, ageableMob);
-            serverLevel.addFreshEntityWithPassengers(ageableMob);
+    public void spawnChildFromBreeding(final ServerLevel level, final Animal partner) {
+        AgeableMob offspring = this.getBreedOffspring(level, partner);
+        if (offspring != null) {
+            offspring.setBaby(true);
+            offspring.snapTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
+            this.finalizeSpawnChildFromBreeding(level, partner, offspring);
+            level.addFreshEntityWithPassengers(offspring);
         }
     }
 
-    public void finalizeSpawnChildFromBreeding(ServerLevel serverLevel, Animal animal, @Nullable AgeableMob ageableMob) {
-        Optional.ofNullable(this.getLoveCause()).or(() -> Optional.ofNullable(animal.getLoveCause())).ifPresent(serverPlayer -> {
-            serverPlayer.awardStat(Stats.ANIMALS_BRED);
-            CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer, this, animal, ageableMob);
+    public void finalizeSpawnChildFromBreeding(final ServerLevel level, final Animal partner, final @Nullable AgeableMob offspring) {
+        Optional.ofNullable(this.getLoveCause()).or(() -> Optional.ofNullable(partner.getLoveCause())).ifPresent(cause -> {
+            cause.awardStat(Stats.ANIMALS_BRED);
+            CriteriaTriggers.BRED_ANIMALS.trigger(cause, this, partner, offspring);
         });
         this.setAge(6000);
-        animal.setAge(6000);
+        partner.setAge(6000);
         this.resetLove();
-        animal.resetLove();
-        serverLevel.broadcastEntityEvent(this, (byte)18);
-        if (serverLevel.getGameRules().get(GameRules.MOB_DROPS)) {
-            serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, this.getX(), this.getY(), this.getZ(), this.getRandom().nextInt(7) + 1));
+        partner.resetLove();
+        level.broadcastEntityEvent(this, (byte)18);
+        if (level.getGameRules().get(GameRules.MOB_DROPS)) {
+            level.addFreshEntity(new ExperienceOrb(level, this.getX(), this.getY(), this.getZ(), this.getRandom().nextInt(7) + 1));
         }
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 18) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 18) {
             for (int i = 0; i < 7; i++) {
-                double d = this.random.nextGaussian() * 0.02;
-                double e = this.random.nextGaussian() * 0.02;
-                double f = this.random.nextGaussian() * 0.02;
-                this.level().addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
+                double xa = this.random.nextGaussian() * 0.02;
+                double ya = this.random.nextGaussian() * 0.02;
+                double za = this.random.nextGaussian() * 0.02;
+                this.level().addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), xa, ya, za);
             }
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 }

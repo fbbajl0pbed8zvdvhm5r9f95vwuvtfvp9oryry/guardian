@@ -3,30 +3,30 @@ package net.minecraft.world.inventory;
 public abstract class DataSlot {
     private int prevValue;
 
-    public static DataSlot forContainer(final ContainerData containerData, final int i) {
+    public static DataSlot forContainer(final ContainerData container, final int dataId) {
         return new DataSlot() {
             @Override
             public int get() {
-                return containerData.get(i);
+                return container.get(dataId);
             }
 
             @Override
-            public void set(int ix) {
-                containerData.set(i, i);
+            public void set(final int value) {
+                container.set(dataId, value);
             }
         };
     }
 
-    public static DataSlot shared(final int[] is, final int i) {
+    public static DataSlot shared(final int[] storage, final int index) {
         return new DataSlot() {
             @Override
             public int get() {
-                return is[i];
+                return storage[index];
             }
 
             @Override
-            public void set(int ix) {
-                is[i] = i;
+            public void set(final int value) {
+                storage[index] = value;
             }
         };
     }
@@ -41,21 +41,21 @@ public abstract class DataSlot {
             }
 
             @Override
-            public void set(int i) {
-                this.value = i;
+            public void set(final int value) {
+                this.value = value;
             }
         };
     }
 
     public abstract int get();
 
-    public abstract void set(int i);
+    public abstract void set(int value);
 
     public boolean checkAndClearUpdateFlag() {
-        int i = this.get();
-        boolean bl = i != this.prevValue;
-        this.prevValue = i;
-        return bl;
+        int currentValue = this.get();
+        boolean result = currentValue != this.prevValue;
+        this.prevValue = currentValue;
+        return result;
     }
 }
 

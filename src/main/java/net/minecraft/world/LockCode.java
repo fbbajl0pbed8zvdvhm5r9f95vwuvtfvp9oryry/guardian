@@ -1,7 +1,7 @@
 package net.minecraft.world;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -11,18 +11,18 @@ public record LockCode(ItemPredicate predicate) {
     public static final Codec<LockCode> CODEC = ItemPredicate.CODEC.xmap(LockCode::new, LockCode::predicate);
     public static final String TAG_LOCK = "lock";
 
-    public boolean unlocksWith(ItemStack itemStack) {
+    public boolean unlocksWith(final ItemStack itemStack) {
         return this.predicate.test(itemStack);
     }
 
-    public void addToTag(ValueOutput valueOutput) {
+    public void addToTag(final ValueOutput parent) {
         if (this != NO_LOCK) {
-            valueOutput.store("lock", CODEC, this);
+            parent.store("lock", CODEC, this);
         }
     }
 
-    public static LockCode fromTag(ValueInput valueInput) {
-        return valueInput.read("lock", CODEC).orElse(NO_LOCK);
+    public static LockCode fromTag(final ValueInput parent) {
+        return parent.read("lock", CODEC).orElse(NO_LOCK);
     }
 }
 

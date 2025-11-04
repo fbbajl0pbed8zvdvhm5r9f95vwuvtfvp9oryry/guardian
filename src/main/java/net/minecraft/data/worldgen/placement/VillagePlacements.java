@@ -27,34 +27,34 @@ public class VillagePlacements {
     public static final ResourceKey<PlacedFeature> PATCH_TAIGA_GRASS_VILLAGE = PlacementUtils.createKey("patch_taiga_grass");
     public static final ResourceKey<PlacedFeature> PATCH_BERRY_BUSH_VILLAGE = PlacementUtils.createKey("patch_berry_bush");
 
-    public static void bootstrap(BootstrapContext<PlacedFeature> bootstrapContext) {
-        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstrapContext.lookup(Registries.CONFIGURED_FEATURE);
-        Holder<ConfiguredFeature<?, ?>> holder = holderGetter.getOrThrow(PileFeatures.PILE_HAY);
-        Holder<ConfiguredFeature<?, ?>> holder2 = holderGetter.getOrThrow(PileFeatures.PILE_MELON);
-        Holder<ConfiguredFeature<?, ?>> holder3 = holderGetter.getOrThrow(PileFeatures.PILE_SNOW);
-        Holder<ConfiguredFeature<?, ?>> holder4 = holderGetter.getOrThrow(PileFeatures.PILE_ICE);
-        Holder<ConfiguredFeature<?, ?>> holder5 = holderGetter.getOrThrow(PileFeatures.PILE_PUMPKIN);
-        Holder<ConfiguredFeature<?, ?>> holder6 = holderGetter.getOrThrow(TreeFeatures.OAK);
-        Holder<ConfiguredFeature<?, ?>> holder7 = holderGetter.getOrThrow(TreeFeatures.ACACIA);
-        Holder<ConfiguredFeature<?, ?>> holder8 = holderGetter.getOrThrow(TreeFeatures.SPRUCE);
-        Holder<ConfiguredFeature<?, ?>> holder9 = holderGetter.getOrThrow(TreeFeatures.PINE);
-        Holder<ConfiguredFeature<?, ?>> holder10 = holderGetter.getOrThrow(VegetationFeatures.PATCH_CACTUS);
-        Holder<ConfiguredFeature<?, ?>> holder11 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_PLAIN);
-        Holder<ConfiguredFeature<?, ?>> holder12 = holderGetter.getOrThrow(VegetationFeatures.PATCH_TAIGA_GRASS);
-        Holder<ConfiguredFeature<?, ?>> holder13 = holderGetter.getOrThrow(VegetationFeatures.PATCH_BERRY_BUSH);
-        PlacementUtils.register(bootstrapContext, PILE_HAY_VILLAGE, holder);
-        PlacementUtils.register(bootstrapContext, PILE_MELON_VILLAGE, holder2);
-        PlacementUtils.register(bootstrapContext, PILE_SNOW_VILLAGE, holder3);
-        PlacementUtils.register(bootstrapContext, PILE_ICE_VILLAGE, holder4);
-        PlacementUtils.register(bootstrapContext, PILE_PUMPKIN_VILLAGE, holder5);
-        PlacementUtils.register(bootstrapContext, OAK_VILLAGE, holder6, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
-        PlacementUtils.register(bootstrapContext, ACACIA_VILLAGE, holder7, PlacementUtils.filteredByBlockSurvival(Blocks.ACACIA_SAPLING));
-        PlacementUtils.register(bootstrapContext, SPRUCE_VILLAGE, holder8, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
-        PlacementUtils.register(bootstrapContext, PINE_VILLAGE, holder9, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
-        PlacementUtils.register(bootstrapContext, PATCH_CACTUS_VILLAGE, holder10);
-        PlacementUtils.register(bootstrapContext, FLOWER_PLAIN_VILLAGE, holder11);
-        PlacementUtils.register(bootstrapContext, PATCH_TAIGA_GRASS_VILLAGE, holder12);
-        PlacementUtils.register(bootstrapContext, PATCH_BERRY_BUSH_VILLAGE, holder13);
+    public static void bootstrap(final BootstrapContext<PlacedFeature> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
+        Holder<ConfiguredFeature<?, ?>> pileHay = configuredFeatures.getOrThrow(PileFeatures.PILE_HAY);
+        Holder<ConfiguredFeature<?, ?>> pileMelon = configuredFeatures.getOrThrow(PileFeatures.PILE_MELON);
+        Holder<ConfiguredFeature<?, ?>> pileSnow = configuredFeatures.getOrThrow(PileFeatures.PILE_SNOW);
+        Holder<ConfiguredFeature<?, ?>> pileIce = configuredFeatures.getOrThrow(PileFeatures.PILE_ICE);
+        Holder<ConfiguredFeature<?, ?>> pilePumpkin = configuredFeatures.getOrThrow(PileFeatures.PILE_PUMPKIN);
+        Holder<ConfiguredFeature<?, ?>> oak = configuredFeatures.getOrThrow(TreeFeatures.OAK);
+        Holder<ConfiguredFeature<?, ?>> acacia = configuredFeatures.getOrThrow(TreeFeatures.ACACIA);
+        Holder<ConfiguredFeature<?, ?>> spruce = configuredFeatures.getOrThrow(TreeFeatures.SPRUCE);
+        Holder<ConfiguredFeature<?, ?>> pine = configuredFeatures.getOrThrow(TreeFeatures.PINE);
+        Holder<ConfiguredFeature<?, ?>> patchCactus = configuredFeatures.getOrThrow(VegetationFeatures.PATCH_CACTUS);
+        Holder<ConfiguredFeature<?, ?>> flowerPlain = configuredFeatures.getOrThrow(VegetationFeatures.FLOWER_PLAIN);
+        Holder<ConfiguredFeature<?, ?>> patchTaigaGrass = configuredFeatures.getOrThrow(VegetationFeatures.PATCH_TAIGA_GRASS);
+        Holder<ConfiguredFeature<?, ?>> patchBerryBush = configuredFeatures.getOrThrow(VegetationFeatures.PATCH_BERRY_BUSH);
+        PlacementUtils.register(context, PILE_HAY_VILLAGE, pileHay);
+        PlacementUtils.register(context, PILE_MELON_VILLAGE, pileMelon);
+        PlacementUtils.register(context, PILE_SNOW_VILLAGE, pileSnow);
+        PlacementUtils.register(context, PILE_ICE_VILLAGE, pileIce);
+        PlacementUtils.register(context, PILE_PUMPKIN_VILLAGE, pilePumpkin);
+        PlacementUtils.register(context, OAK_VILLAGE, oak, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
+        PlacementUtils.register(context, ACACIA_VILLAGE, acacia, PlacementUtils.filteredByBlockSurvival(Blocks.ACACIA_SAPLING));
+        PlacementUtils.register(context, SPRUCE_VILLAGE, spruce, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
+        PlacementUtils.register(context, PINE_VILLAGE, pine, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
+        PlacementUtils.register(context, PATCH_CACTUS_VILLAGE, patchCactus);
+        PlacementUtils.register(context, FLOWER_PLAIN_VILLAGE, flowerPlain);
+        PlacementUtils.register(context, PATCH_TAIGA_GRASS_VILLAGE, patchTaigaGrass);
+        PlacementUtils.register(context, PATCH_BERRY_BUSH_VILLAGE, patchBerryBush);
     }
 }
 

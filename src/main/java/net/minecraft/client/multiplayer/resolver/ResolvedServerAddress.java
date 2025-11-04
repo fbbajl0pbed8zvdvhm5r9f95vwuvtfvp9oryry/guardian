@@ -14,26 +14,26 @@ public interface ResolvedServerAddress {
 
     InetSocketAddress asInetSocketAddress();
 
-    static ResolvedServerAddress from(final InetSocketAddress inetSocketAddress) {
+    static ResolvedServerAddress from(final InetSocketAddress address) {
         return new ResolvedServerAddress() {
             @Override
             public String getHostName() {
-                return inetSocketAddress.getAddress().getHostName();
+                return address.getAddress().getHostName();
             }
 
             @Override
             public String getHostIp() {
-                return inetSocketAddress.getAddress().getHostAddress();
+                return address.getAddress().getHostAddress();
             }
 
             @Override
             public int getPort() {
-                return inetSocketAddress.getPort();
+                return address.getPort();
             }
 
             @Override
             public InetSocketAddress asInetSocketAddress() {
-                return inetSocketAddress;
+                return address;
             }
         };
     }

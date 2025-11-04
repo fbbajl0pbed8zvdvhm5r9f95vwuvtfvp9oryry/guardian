@@ -14,8 +14,8 @@ import net.minecraft.world.phys.Vec3;
 public class BreathAirGoal extends Goal {
     private final PathfinderMob mob;
 
-    public BreathAirGoal(PathfinderMob pathfinderMob) {
-        this.mob = pathfinderMob;
+    public BreathAirGoal(final PathfinderMob mob) {
+        this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 
@@ -40,7 +40,7 @@ public class BreathAirGoal extends Goal {
     }
 
     private void findAirPosition() {
-        Iterable<BlockPos> iterable = BlockPos.betweenClosed(
+        Iterable<BlockPos> between = BlockPos.betweenClosed(
             Mth.floor(this.mob.getX() - 1.0),
             this.mob.getBlockY(),
             Mth.floor(this.mob.getZ() - 1.0),
@@ -48,20 +48,20 @@ public class BreathAirGoal extends Goal {
             Mth.floor(this.mob.getY() + 8.0),
             Mth.floor(this.mob.getZ() + 1.0)
         );
-        BlockPos blockPos = null;
+        BlockPos destinationPos = null;
 
-        for (BlockPos blockPos2 : iterable) {
-            if (this.givesAir(this.mob.level(), blockPos2)) {
-                blockPos = blockPos2;
+        for (BlockPos pos : between) {
+            if (this.givesAir(this.mob.level(), pos)) {
+                destinationPos = pos;
                 break;
             }
         }
 
-        if (blockPos == null) {
-            blockPos = BlockPos.containing(this.mob.getX(), this.mob.getY() + 8.0, this.mob.getZ());
+        if (destinationPos == null) {
+            destinationPos = BlockPos.containing(this.mob.getX(), this.mob.getY() + 8.0, this.mob.getZ());
         }
 
-        this.mob.getNavigation().moveTo(blockPos.getX(), blockPos.getY() + 1, blockPos.getZ(), 1.0);
+        this.mob.getNavigation().moveTo(destinationPos.getX(), destinationPos.getY() + 1, destinationPos.getZ(), 1.0);
     }
 
     @Override
@@ -71,9 +71,9 @@ public class BreathAirGoal extends Goal {
         this.mob.move(MoverType.SELF, this.mob.getDeltaMovement());
     }
 
-    private boolean givesAir(LevelReader levelReader, BlockPos blockPos) {
-        BlockState blockState = levelReader.getBlockState(blockPos);
-        return (levelReader.getFluidState(blockPos).isEmpty() || blockState.is(Blocks.BUBBLE_COLUMN)) && blockState.isPathfindable(PathComputationType.LAND);
+    private boolean givesAir(final LevelReader level, final BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return (level.getFluidState(pos).isEmpty() || state.is(Blocks.BUBBLE_COLUMN)) && state.isPathfindable(PathComputationType.LAND);
     }
 }
 

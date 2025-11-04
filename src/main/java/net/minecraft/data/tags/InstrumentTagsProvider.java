@@ -9,12 +9,12 @@ import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.Instruments;
 
 public class InstrumentTagsProvider extends KeyTagProvider<Instrument> {
-    public InstrumentTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.INSTRUMENT, completableFuture);
+    public InstrumentTagsProvider(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.INSTRUMENT, lookupProvider);
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider) {
+    protected void addTags(final HolderLookup.Provider registries) {
         this.tag(InstrumentTags.REGULAR_GOAT_HORNS)
             .add(Instruments.PONDER_GOAT_HORN)
             .add(Instruments.SING_GOAT_HORN)

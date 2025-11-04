@@ -8,26 +8,29 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 
 public class BlockEntityBlockStateFix extends NamedEntityFix {
-    public BlockEntityBlockStateFix(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntityBlockStateFix", References.BLOCK_ENTITY, "minecraft:piston");
+    public BlockEntityBlockStateFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "BlockEntityBlockStateFix", References.BLOCK_ENTITY, "minecraft:piston");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        Type<?> type = this.getOutputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:piston");
-        Type<?> type2 = type.findFieldType("blockState");
-        OpticFinder<?> opticFinder = DSL.fieldFinder("blockState", type2);
-        Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-        int i = dynamic.get("blockId").asInt(0);
-        dynamic = dynamic.remove("blockId");
-        int j = dynamic.get("blockData").asInt(0) & 15;
-        dynamic = dynamic.remove("blockData");
-        Dynamic<?> dynamic2 = BlockStateData.getTag(i << 4 | j);
-        Typed<?> typed2 = type.pointTyped(typed.getOps()).orElseThrow(() -> new IllegalStateException("Could not create new piston block entity."));
-        return typed2.set(DSL.remainderFinder(), dynamic)
+    protected Typed<?> fix(final Typed<?> entity) {
+        Type<?> newType = this.getOutputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:piston");
+        Type<?> blockStateType = newType.findFieldType("blockState");
+        OpticFinder<?> blockStateF = DSL.fieldFinder("blockState", blockStateType);
+        Dynamic<?> tag = entity.get(DSL.remainderFinder());
+        int block = tag.get("blockId").asInt(0);
+        tag = tag.remove("blockId");
+        int data = tag.get("blockData").asInt(0) & 15;
+        tag = tag.remove("blockData");
+        Dynamic<?> blockStateTag = BlockStateData.getTag(block << 4 | data);
+        Typed<?> output = newType.pointTyped(entity.getOps()).orElseThrow(() -> new IllegalStateException("Could not create new piston block entity."));
+        return output.set(DSL.remainderFinder(), tag)
             .set(
-                opticFinder,
-                type2.readTyped(dynamic2).result().orElseThrow(() -> new IllegalStateException("Could not parse newly created block state tag.")).getFirst()
+                blockStateF,
+                blockStateType.readTyped(blockStateTag)
+                    .result()
+                    .orElseThrow(() -> new IllegalStateException("Could not parse newly created block state tag."))
+                    .getFirst()
             );
     }
 }

@@ -24,37 +24,38 @@ public class EndCrystalModel extends EntityModel<EndCrystalRenderState> {
     public final ModelPart innerGlass;
     public final ModelPart cube;
 
-    public EndCrystalModel(ModelPart modelPart) {
-        super(modelPart);
-        this.base = modelPart.getChild("base");
-        this.outerGlass = modelPart.getChild("outer_glass");
+    public EndCrystalModel(final ModelPart root) {
+        super(root);
+        this.base = root.getChild("base");
+        this.outerGlass = root.getChild("outer_glass");
         this.innerGlass = this.outerGlass.getChild("inner_glass");
         this.cube = this.innerGlass.getChild("cube");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        float f = 0.875F;
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F);
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("outer_glass", cubeListBuilder, PartPose.offset(0.0F, 24.0F, 0.0F));
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("inner_glass", cubeListBuilder, PartPose.ZERO.withScale(0.875F));
-        partDefinition3.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        float scale = 0.875F;
+        CubeListBuilder glassCube = CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F);
+        PartDefinition outerGlass = root.addOrReplaceChild("outer_glass", glassCube, PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition innerGlass = outerGlass.addOrReplaceChild("inner_glass", glassCube, PartPose.ZERO.withScale(0.875F));
+        innerGlass.addOrReplaceChild(
             "cube", CubeListBuilder.create().texOffs(32, 0).addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F), PartPose.ZERO.withScale(0.765625F)
         );
-        partDefinition.addOrReplaceChild("base", CubeListBuilder.create().texOffs(0, 16).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 4.0F, 12.0F), PartPose.ZERO);
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        root.addOrReplaceChild("base", CubeListBuilder.create().texOffs(0, 16).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 4.0F, 12.0F), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
-    public void setupAnim(EndCrystalRenderState endCrystalRenderState) {
-        super.setupAnim(endCrystalRenderState);
-        this.base.visible = endCrystalRenderState.showsBottom;
-        float f = endCrystalRenderState.ageInTicks * 3.0F;
-        float g = EndCrystalRenderer.getY(endCrystalRenderState.ageInTicks) * 16.0F;
-        this.outerGlass.y += g / 2.0F;
-        this.outerGlass.rotateBy(Axis.YP.rotationDegrees(f).rotateAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
-        this.innerGlass.rotateBy(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45).rotateY(f * (float) (Math.PI / 180.0)));
-        this.cube.rotateBy(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45).rotateY(f * (float) (Math.PI / 180.0)));
+    public void setupAnim(final EndCrystalRenderState state) {
+        super.setupAnim(state);
+        this.base.visible = state.showsBottom;
+        float animationSpeed = state.ageInTicks * 3.0F;
+        float crystalY = EndCrystalRenderer.getY(state.ageInTicks) * 16.0F;
+        this.outerGlass.y += crystalY / 2.0F;
+        this.outerGlass.rotateBy(Axis.YP.rotationDegrees(animationSpeed).rotateAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
+        this.innerGlass
+            .rotateBy(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45).rotateY(animationSpeed * (float) (Math.PI / 180.0)));
+        this.cube.rotateBy(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45).rotateY(animationSpeed * (float) (Math.PI / 180.0)));
     }
 }
 

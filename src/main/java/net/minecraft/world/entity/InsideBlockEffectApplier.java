@@ -6,58 +6,58 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public interface InsideBlockEffectApplier {
     InsideBlockEffectApplier NOOP = new InsideBlockEffectApplier() {
         @Override
-        public void apply(InsideBlockEffectType insideBlockEffectType) {
+        public void apply(final InsideBlockEffectType type) {
         }
 
         @Override
-        public void runBefore(InsideBlockEffectType insideBlockEffectType, Consumer<Entity> consumer) {
+        public void runBefore(final InsideBlockEffectType type, final Consumer<Entity> effect) {
         }
 
         @Override
-        public void runAfter(InsideBlockEffectType insideBlockEffectType, Consumer<Entity> consumer) {
+        public void runAfter(final InsideBlockEffectType type, final Consumer<Entity> effect) {
         }
     };
 
-    void apply(InsideBlockEffectType insideBlockEffectType);
+    void apply(InsideBlockEffectType type);
 
-    void runBefore(InsideBlockEffectType insideBlockEffectType, Consumer<Entity> consumer);
+    void runBefore(InsideBlockEffectType type, Consumer<Entity> effect);
 
-    void runAfter(InsideBlockEffectType insideBlockEffectType, Consumer<Entity> consumer);
+    void runAfter(InsideBlockEffectType type, Consumer<Entity> effect);
 
     class StepBasedCollector implements InsideBlockEffectApplier {
         private static final InsideBlockEffectType[] APPLY_ORDER = InsideBlockEffectType.values();
         private static final int NO_STEP = -1;
         private final Set<InsideBlockEffectType> effectsInStep = EnumSet.noneOf(InsideBlockEffectType.class);
         private final Map<InsideBlockEffectType, List<Consumer<Entity>>> beforeEffectsInStep = Util.makeEnumMap(
-            InsideBlockEffectType.class, insideBlockEffectType -> new ArrayList<>()
+            InsideBlockEffectType.class, type -> new ArrayList<>()
         );
         private final Map<InsideBlockEffectType, List<Consumer<Entity>>> afterEffectsInStep = Util.makeEnumMap(
-            InsideBlockEffectType.class, insideBlockEffectType -> new ArrayList<>()
+            InsideBlockEffectType.class, type -> new ArrayList<>()
         );
         private final List<Consumer<Entity>> finalEffects = new ArrayList<>();
         private int lastStep = -1;
 
-        public void advanceStep(int i) {
-            if (this.lastStep != i) {
-                this.lastStep = i;
+        public void advanceStep(final int step) {
+            if (this.lastStep != step) {
+                this.lastStep = step;
                 this.flushStep();
             }
         }
 
-        public void applyAndClear(Entity entity) {
+        public void applyAndClear(final Entity entity) {
             this.flushStep();
 
-            for (Consumer<Entity> consumer : this.finalEffects) {
+            for (Consumer<Entity> effect : this.finalEffects) {
                 if (!entity.isAlive()) {
                     break;
                 }
 
-                consumer.accept(entity);
+                effect.accept(entity);
             }
 
             this.finalEffects.clear();
@@ -65,33 +65,33 @@ public interface InsideBlockEffectApplier {
         }
 
         private void flushStep() {
-            for (InsideBlockEffectType insideBlockEffectType : APPLY_ORDER) {
-                List<Consumer<Entity>> list = this.beforeEffectsInStep.get(insideBlockEffectType);
-                this.finalEffects.addAll(list);
-                list.clear();
-                if (this.effectsInStep.remove(insideBlockEffectType)) {
-                    this.finalEffects.add(insideBlockEffectType.effect());
+            for (InsideBlockEffectType type : APPLY_ORDER) {
+                List<Consumer<Entity>> beforeEffects = this.beforeEffectsInStep.get(type);
+                this.finalEffects.addAll(beforeEffects);
+                beforeEffects.clear();
+                if (this.effectsInStep.remove(type)) {
+                    this.finalEffects.add(type.effect());
                 }
 
-                List<Consumer<Entity>> list2 = this.afterEffectsInStep.get(insideBlockEffectType);
-                this.finalEffects.addAll(list2);
-                list2.clear();
+                List<Consumer<Entity>> afterEffects = this.afterEffectsInStep.get(type);
+                this.finalEffects.addAll(afterEffects);
+                afterEffects.clear();
             }
         }
 
         @Override
-        public void apply(InsideBlockEffectType insideBlockEffectType) {
-            this.effectsInStep.add(insideBlockEffectType);
+        public void apply(final InsideBlockEffectType type) {
+            this.effectsInStep.add(type);
         }
 
         @Override
-        public void runBefore(InsideBlockEffectType insideBlockEffectType, Consumer<Entity> consumer) {
-            this.beforeEffectsInStep.get(insideBlockEffectType).add(consumer);
+        public void runBefore(final InsideBlockEffectType type, final Consumer<Entity> effect) {
+            this.beforeEffectsInStep.get(type).add(effect);
         }
 
         @Override
-        public void runAfter(InsideBlockEffectType insideBlockEffectType, Consumer<Entity> consumer) {
-            this.afterEffectsInStep.get(insideBlockEffectType).add(consumer);
+        public void runAfter(final InsideBlockEffectType type, final Consumer<Entity> effect) {
+            this.afterEffectsInStep.get(type).add(effect);
         }
     }
 }

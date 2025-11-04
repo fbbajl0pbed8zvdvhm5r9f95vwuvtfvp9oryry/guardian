@@ -13,12 +13,12 @@ import net.minecraft.world.entity.projectile.ThrownLingeringPotion;
 import net.minecraft.world.level.Level;
 
 public class LingeringPotionItem extends ThrowablePotionItem {
-    public LingeringPotionItem(Item.Properties properties) {
+    public LingeringPotionItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
         level.playSound(
             null,
             player.getX(),
@@ -29,16 +29,16 @@ public class LingeringPotionItem extends ThrowablePotionItem {
             0.5F,
             0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
         );
-        return super.use(level, player, interactionHand);
+        return super.use(level, player, hand);
     }
 
     @Override
-    protected AbstractThrownPotion createPotion(ServerLevel serverLevel, LivingEntity livingEntity, ItemStack itemStack) {
-        return new ThrownLingeringPotion(serverLevel, livingEntity, itemStack);
+    protected AbstractThrownPotion createPotion(final ServerLevel level, final LivingEntity owner, final ItemStack itemStack) {
+        return new ThrownLingeringPotion(level, owner, itemStack);
     }
 
     @Override
-    protected AbstractThrownPotion createPotion(Level level, Position position, ItemStack itemStack) {
+    protected AbstractThrownPotion createPotion(final Level level, final Position position, final ItemStack itemStack) {
         return new ThrownLingeringPotion(level, position.x(), position.y(), position.z(), itemStack);
     }
 }

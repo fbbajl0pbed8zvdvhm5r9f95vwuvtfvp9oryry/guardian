@@ -32,8 +32,8 @@ public interface BlockEntityRendererProvider<T extends BlockEntity, S extends Bl
         MaterialSet materials,
         PlayerSkinRenderCache playerSkinRenderCache
     ) {
-        public ModelPart bakeLayer(ModelLayerLocation modelLayerLocation) {
-            return this.entityModelSet.bakeLayer(modelLayerLocation);
+        public ModelPart bakeLayer(final ModelLayerLocation id) {
+            return this.entityModelSet.bakeLayer(id);
         }
     }
 }

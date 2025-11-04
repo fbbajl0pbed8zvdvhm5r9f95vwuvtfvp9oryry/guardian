@@ -28,7 +28,7 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
     private static final int INV_SLOT_END = 30;
     private static final int USE_ROW_SLOT_START = 30;
     private static final int USE_ROW_SLOT_END = 39;
-    final Container container;
+    private final Container container;
     private final ContainerData data;
     protected final Level level;
     private final RecipeType<? extends AbstractCookingRecipe> recipeType;
@@ -36,46 +36,46 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
     private final RecipeBookType recipeBookType;
 
     protected AbstractFurnaceMenu(
-        MenuType<?> menuType,
-        RecipeType<? extends AbstractCookingRecipe> recipeType,
-        ResourceKey<RecipePropertySet> resourceKey,
-        RecipeBookType recipeBookType,
-        int i,
-        Inventory inventory
+        final MenuType<?> menuType,
+        final RecipeType<? extends AbstractCookingRecipe> recipeType,
+        final ResourceKey<RecipePropertySet> allowedInputs,
+        final RecipeBookType recipeBookType,
+        final int containerId,
+        final Inventory inventory
     ) {
-        this(menuType, recipeType, resourceKey, recipeBookType, i, inventory, new SimpleContainer(3), new SimpleContainerData(4));
+        this(menuType, recipeType, allowedInputs, recipeBookType, containerId, inventory, new SimpleContainer(3), new SimpleContainerData(4));
     }
 
     protected AbstractFurnaceMenu(
-        MenuType<?> menuType,
-        RecipeType<? extends AbstractCookingRecipe> recipeType,
-        ResourceKey<RecipePropertySet> resourceKey,
-        RecipeBookType recipeBookType,
-        int i,
-        Inventory inventory,
-        Container container,
-        ContainerData containerData
+        final MenuType<?> menuType,
+        final RecipeType<? extends AbstractCookingRecipe> recipeType,
+        final ResourceKey<RecipePropertySet> allowedInputs,
+        final RecipeBookType recipeBookType,
+        final int containerId,
+        final Inventory inventory,
+        final Container container,
+        final ContainerData data
     ) {
-        super(menuType, i);
+        super(menuType, containerId);
         this.recipeType = recipeType;
         this.recipeBookType = recipeBookType;
         checkContainerSize(container, 3);
-        checkContainerDataCount(containerData, 4);
+        checkContainerDataCount(data, 4);
         this.container = container;
-        this.data = containerData;
+        this.data = data;
         this.level = inventory.player.level();
-        this.acceptedInputs = this.level.recipeAccess().propertySet(resourceKey);
+        this.acceptedInputs = this.level.recipeAccess().propertySet(allowedInputs);
         this.addSlot(new Slot(container, 0, 56, 17));
         this.addSlot(new FurnaceFuelSlot(this, container, 1, 56, 53));
         this.addSlot(new FurnaceResultSlot(inventory.player, container, 2, 116, 35));
         this.addStandardInventorySlots(inventory, 8, 84);
-        this.addDataSlots(containerData);
+        this.addDataSlots(data);
     }
 
     @Override
-    public void fillCraftSlotsStackedContents(StackedItemContents stackedItemContents) {
+    public void fillCraftSlotsStackedContents(final StackedItemContents stackedContents) {
         if (this.container instanceof StackedContentsCompatible) {
-            ((StackedContentsCompatible)this.container).fillStackedContents(stackedItemContents);
+            ((StackedContentsCompatible)this.container).fillStackedContents(stackedContents);
         }
     }
 
@@ -84,80 +84,80 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.container.stillValid(player);
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(i);
+    public ItemStack quickMoveStack(final Player player, final int slotIndex) {
+        ItemStack clicked = ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
         if (slot != null && slot.hasItem()) {
-            ItemStack itemStack2 = slot.getItem();
-            itemStack = itemStack2.copy();
-            if (i == 2) {
-                if (!this.moveItemStackTo(itemStack2, 3, 39, true)) {
+            ItemStack stack = slot.getItem();
+            clicked = stack.copy();
+            if (slotIndex == 2) {
+                if (!this.moveItemStackTo(stack, 3, 39, true)) {
                     return ItemStack.EMPTY;
                 }
 
-                slot.onQuickCraft(itemStack2, itemStack);
-            } else if (i != 1 && i != 0) {
-                if (this.canSmelt(itemStack2)) {
-                    if (!this.moveItemStackTo(itemStack2, 0, 1, false)) {
+                slot.onQuickCraft(stack, clicked);
+            } else if (slotIndex != 1 && slotIndex != 0) {
+                if (this.canSmelt(stack)) {
+                    if (!this.moveItemStackTo(stack, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (this.isFuel(itemStack2)) {
-                    if (!this.moveItemStackTo(itemStack2, 1, 2, false)) {
+                } else if (this.isFuel(stack)) {
+                    if (!this.moveItemStackTo(stack, 1, 2, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (i >= 3 && i < 30) {
-                    if (!this.moveItemStackTo(itemStack2, 30, 39, false)) {
+                } else if (slotIndex >= 3 && slotIndex < 30) {
+                    if (!this.moveItemStackTo(stack, 30, 39, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (i >= 30 && i < 39 && !this.moveItemStackTo(itemStack2, 3, 30, false)) {
+                } else if (slotIndex >= 30 && slotIndex < 39 && !this.moveItemStackTo(stack, 3, 30, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemStack2, 3, 39, false)) {
+            } else if (!this.moveItemStackTo(stack, 3, 39, false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (itemStack2.isEmpty()) {
+            if (stack.isEmpty()) {
                 slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }
 
-            if (itemStack2.getCount() == itemStack.getCount()) {
+            if (stack.getCount() == clicked.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(player, itemStack2);
+            slot.onTake(player, stack);
         }
 
-        return itemStack;
+        return clicked;
     }
 
-    protected boolean canSmelt(ItemStack itemStack) {
+    protected boolean canSmelt(final ItemStack itemStack) {
         return this.acceptedInputs.test(itemStack);
     }
 
-    protected boolean isFuel(ItemStack itemStack) {
+    protected boolean isFuel(final ItemStack itemStack) {
         return this.level.fuelValues().isFuel(itemStack);
     }
 
     public float getBurnProgress() {
-        int i = this.data.get(2);
-        int j = this.data.get(3);
-        return j != 0 && i != 0 ? Mth.clamp((float)i / j, 0.0F, 1.0F) : 0.0F;
+        int current = this.data.get(2);
+        int total = this.data.get(3);
+        return total != 0 && current != 0 ? Mth.clamp((float)current / total, 0.0F, 1.0F) : 0.0F;
     }
 
     public float getLitProgress() {
-        int i = this.data.get(1);
-        if (i == 0) {
-            i = 200;
+        int litDuration = this.data.get(1);
+        if (litDuration == 0) {
+            litDuration = 200;
         }
 
-        return Mth.clamp((float)this.data.get(0) / i, 0.0F, 1.0F);
+        return Mth.clamp((float)this.data.get(0) / litDuration, 0.0F, 1.0F);
     }
 
     public boolean isLit() {
@@ -171,26 +171,26 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
 
     @Override
     public RecipeBookMenu.PostPlaceAction handlePlacement(
-        boolean bl, boolean bl2, RecipeHolder<?> recipeHolder, final ServerLevel serverLevel, Inventory inventory
+        final boolean useMaxItems, final boolean allowDroppingItemsToClear, final RecipeHolder<?> recipe, final ServerLevel level, final Inventory inventory
     ) {
-        final List<Slot> list = List.of(this.getSlot(0), this.getSlot(2));
-        RecipeHolder<AbstractCookingRecipe> recipeHolder2 = (RecipeHolder<AbstractCookingRecipe>)recipeHolder;
+        final List<Slot> slotsToClear = List.of(this.getSlot(0), this.getSlot(2));
+        RecipeHolder<AbstractCookingRecipe> typedRecipe = (RecipeHolder<AbstractCookingRecipe>)recipe;
         return ServerPlaceRecipe.placeRecipe(new ServerPlaceRecipe.CraftingMenuAccess<AbstractCookingRecipe>() {
             @Override
-            public void fillCraftSlotsStackedContents(StackedItemContents stackedItemContents) {
-                AbstractFurnaceMenu.this.fillCraftSlotsStackedContents(stackedItemContents);
+            public void fillCraftSlotsStackedContents(final StackedItemContents stackedContents) {
+                AbstractFurnaceMenu.this.fillCraftSlotsStackedContents(stackedContents);
             }
 
             @Override
             public void clearCraftingContent() {
-                list.forEach(slot -> slot.set(ItemStack.EMPTY));
+                slotsToClear.forEach(s -> s.set(ItemStack.EMPTY));
             }
 
             @Override
-            public boolean recipeMatches(RecipeHolder<AbstractCookingRecipe> recipeHolder) {
-                return recipeHolder.value().matches(new SingleRecipeInput(AbstractFurnaceMenu.this.container.getItem(0)), serverLevel);
+            public boolean recipeMatches(final RecipeHolder<AbstractCookingRecipe> recipe) {
+                return recipe.value().matches(new SingleRecipeInput(AbstractFurnaceMenu.this.container.getItem(0)), level);
             }
-        }, 1, 1, List.of(this.getSlot(0)), list, inventory, recipeHolder2, bl, bl2);
+        }, 1, 1, List.of(this.getSlot(0)), slotsToClear, inventory, typedRecipe, useMaxItems, allowDroppingItemsToClear);
     }
 }
 

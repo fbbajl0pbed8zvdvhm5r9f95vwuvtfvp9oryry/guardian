@@ -14,22 +14,25 @@ public class ScoreboardDisplayNameFix extends DataFix {
     private final String name;
     private final TypeReference type;
 
-    public ScoreboardDisplayNameFix(Schema schema, String string, TypeReference typeReference) {
-        super(schema, false);
-        this.name = string;
-        this.type = typeReference;
+    public ScoreboardDisplayNameFix(final Schema outputSchema, final String name, final TypeReference type) {
+        super(outputSchema, false);
+        this.name = name;
+        this.type = type;
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(this.type);
-        OpticFinder<?> opticFinder = type.findField("DisplayName");
-        OpticFinder<Pair<String, String>> opticFinder2 = DSL.typeFinder((Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT));
+        Type<?> inputType = this.getInputSchema().getType(this.type);
+        OpticFinder<?> displayNameF = inputType.findField("DisplayName");
+        OpticFinder<Pair<String, String>> textComponentF = DSL.typeFinder((Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT));
         return this.fixTypeEverywhereTyped(
             this.name,
-            type,
-            typed -> typed.updateTyped(
-                opticFinder, typedx -> typedx.update(opticFinder2, pair -> pair.mapSecond(LegacyComponentDataFixUtils::createTextComponentJson))
+            inputType,
+            team -> team.updateTyped(
+                displayNameF,
+                displayName -> displayName.update(
+                    textComponentF, textComponent -> textComponent.mapSecond(LegacyComponentDataFixUtils::createTextComponentJson)
+                )
             )
         );
     }

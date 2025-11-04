@@ -10,8 +10,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class LavaParticle extends SingleQuadParticle {
-    LavaParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
+    private LavaParticle(final ClientLevel level, final double x, final double y, final double z, final TextureAtlasSprite sprite) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.gravity = 0.75F;
         this.friction = 0.999F;
         this.xd *= 0.8F;
@@ -28,25 +28,25 @@ public class LavaParticle extends SingleQuadParticle {
     }
 
     @Override
-    public int getLightColor(float f) {
-        int i = super.getLightColor(f);
-        int j = 240;
-        int k = i >> 16 & 0xFF;
-        return 240 | k << 16;
+    public int getLightColor(final float a) {
+        int br = super.getLightColor(a);
+        int br1 = 240;
+        int br2 = br >> 16 & 0xFF;
+        return 240 | br2 << 16;
     }
 
     @Override
-    public float getQuadSize(float f) {
-        float g = (this.age + f) / this.lifetime;
-        return this.quadSize * (1.0F - g * g);
+    public float getQuadSize(final float a) {
+        float s = (this.age + a) / this.lifetime;
+        return this.quadSize * (1.0F - s * s);
     }
 
     @Override
     public void tick() {
         super.tick();
         if (!this.removed) {
-            float f = (float)this.age / this.lifetime;
-            if (this.random.nextFloat() > f) {
+            float odds = (float)this.age / this.lifetime;
+            if (this.random.nextFloat() > odds) {
                 this.level.addParticle(ParticleTypes.SMOKE, this.x, this.y, this.z, this.xd, this.yd, this.zd);
             }
         }
@@ -56,22 +56,22 @@ public class LavaParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new LavaParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
+            return new LavaParticle(level, x, y, z, this.sprite.get(random));
         }
     }
 }

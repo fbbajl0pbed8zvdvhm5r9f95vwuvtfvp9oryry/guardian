@@ -40,104 +40,109 @@ public class FrogspawnBlock extends Block {
         return CODEC;
     }
 
-    public FrogspawnBlock(BlockBehaviour.Properties properties) {
+    public FrogspawnBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return mayPlaceOn(levelReader, blockPos.below());
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return mayPlaceOn(level, pos.below());
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        level.scheduleTick(blockPos, this, getFrogspawnHatchDelay(level.getRandom()));
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        level.scheduleTick(pos, this, getFrogspawnHatchDelay(level.getRandom()));
     }
 
-    private static int getFrogspawnHatchDelay(RandomSource randomSource) {
-        return randomSource.nextInt(minHatchTickDelay, maxHatchTickDelay);
+    private static int getFrogspawnHatchDelay(final RandomSource random) {
+        return random.nextInt(minHatchTickDelay, maxHatchTickDelay);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return !this.canSurvive(blockState, levelReader, blockPos)
+        return !this.canSurvive(state, level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!this.canSurvive(blockState, serverLevel, blockPos)) {
-            this.destroyBlock(serverLevel, blockPos);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!this.canSurvive(state, level, pos)) {
+            this.destroyBlock(level, pos);
         } else {
-            this.hatchFrogspawn(serverLevel, blockPos, randomSource);
+            this.hatchFrogspawn(level, pos, random);
         }
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (entity.getType().equals(EntityType.FALLING_BLOCK)) {
-            this.destroyBlock(level, blockPos);
+            this.destroyBlock(level, pos);
         }
     }
 
-    private static boolean mayPlaceOn(BlockGetter blockGetter, BlockPos blockPos) {
-        FluidState fluidState = blockGetter.getFluidState(blockPos);
-        FluidState fluidState2 = blockGetter.getFluidState(blockPos.above());
-        return fluidState.getType() == Fluids.WATER && fluidState2.getType() == Fluids.EMPTY;
+    private static boolean mayPlaceOn(final BlockGetter level, final BlockPos pos) {
+        FluidState fluidState = level.getFluidState(pos);
+        FluidState fluidAbove = level.getFluidState(pos.above());
+        return fluidState.getType() == Fluids.WATER && fluidAbove.getType() == Fluids.EMPTY;
     }
 
-    private void hatchFrogspawn(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.destroyBlock(serverLevel, blockPos);
-        serverLevel.playSound(null, blockPos, SoundEvents.FROGSPAWN_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
-        this.spawnTadpoles(serverLevel, blockPos, randomSource);
+    private void hatchFrogspawn(final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        this.destroyBlock(level, pos);
+        level.playSound(null, pos, SoundEvents.FROGSPAWN_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
+        this.spawnTadpoles(level, pos, random);
     }
 
-    private void destroyBlock(Level level, BlockPos blockPos) {
-        level.destroyBlock(blockPos, false);
+    private void destroyBlock(final Level level, final BlockPos pos) {
+        level.destroyBlock(pos, false);
     }
 
-    private void spawnTadpoles(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        int i = randomSource.nextInt(2, 6);
+    private void spawnTadpoles(final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        int tadpoleAmount = random.nextInt(2, 6);
 
-        for (int j = 1; j <= i; j++) {
-            Tadpole tadpole = EntityType.TADPOLE.create(serverLevel, EntitySpawnReason.BREEDING);
+        for (int i = 1; i <= tadpoleAmount; i++) {
+            Tadpole tadpole = EntityType.TADPOLE.create(level, EntitySpawnReason.BREEDING);
             if (tadpole != null) {
-                double d = blockPos.getX() + this.getRandomTadpolePositionOffset(randomSource);
-                double e = blockPos.getZ() + this.getRandomTadpolePositionOffset(randomSource);
-                int k = randomSource.nextInt(1, 361);
-                tadpole.snapTo(d, blockPos.getY() - 0.5, e, k, 0.0F);
+                double xPos = pos.getX() + this.getRandomTadpolePositionOffset(random);
+                double zPos = pos.getZ() + this.getRandomTadpolePositionOffset(random);
+                int yRot = random.nextInt(1, 361);
+                tadpole.snapTo(xPos, pos.getY() - 0.5, zPos, yRot, 0.0F);
                 tadpole.setPersistenceRequired();
-                serverLevel.addFreshEntity(tadpole);
+                level.addFreshEntity(tadpole);
             }
         }
     }
 
-    private double getRandomTadpolePositionOffset(RandomSource randomSource) {
-        double d = 0.2F;
-        return Mth.clamp(randomSource.nextDouble(), 0.2F, 0.7999999970197678);
+    private double getRandomTadpolePositionOffset(final RandomSource random) {
+        double tadpoleHitboxCenter = 0.2F;
+        return Mth.clamp(random.nextDouble(), 0.2F, 0.7999999970197678);
     }
 
     @VisibleForTesting
-    public static void setHatchDelay(int i, int j) {
-        minHatchTickDelay = i;
-        maxHatchTickDelay = j;
+    public static void setHatchDelay(final int minDelay, final int maxDelay) {
+        minHatchTickDelay = minDelay;
+        maxHatchTickDelay = maxDelay;
     }
 
     @VisibleForTesting

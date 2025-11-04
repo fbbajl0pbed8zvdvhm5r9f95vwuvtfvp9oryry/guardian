@@ -15,22 +15,16 @@ public record ServerboundChatCommandSignedPacket(
         ServerboundChatCommandSignedPacket::write, ServerboundChatCommandSignedPacket::new
     );
 
-    private ServerboundChatCommandSignedPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(
-            friendlyByteBuf.readUtf(),
-            friendlyByteBuf.readInstant(),
-            friendlyByteBuf.readLong(),
-            new ArgumentSignatures(friendlyByteBuf),
-            new LastSeenMessages.Update(friendlyByteBuf)
-        );
+    private ServerboundChatCommandSignedPacket(final FriendlyByteBuf input) {
+        this(input.readUtf(), input.readInstant(), input.readLong(), new ArgumentSignatures(input), new LastSeenMessages.Update(input));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.command);
-        friendlyByteBuf.writeInstant(this.timeStamp);
-        friendlyByteBuf.writeLong(this.salt);
-        this.argumentSignatures.write(friendlyByteBuf);
-        this.lastSeenMessages.write(friendlyByteBuf);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.command);
+        output.writeInstant(this.timeStamp);
+        output.writeLong(this.salt);
+        this.argumentSignatures.write(output);
+        this.lastSeenMessages.write(output);
     }
 
     @Override
@@ -38,8 +32,8 @@ public record ServerboundChatCommandSignedPacket(
         return GamePacketTypes.SERVERBOUND_CHAT_COMMAND_SIGNED;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSignedChatCommand(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSignedChatCommand(this);
     }
 }
 

@@ -29,94 +29,93 @@ public class VillagerMakeLove extends Behavior<Villager> {
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        return this.isBreedingPossible(villager);
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Villager body) {
+        return this.isBreedingPossible(body);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
-        return l <= this.birthTimestamp && this.isBreedingPossible(villager);
+    protected boolean canStillUse(final ServerLevel level, final Villager body, final long timestamp) {
+        return timestamp <= this.birthTimestamp && this.isBreedingPossible(body);
     }
 
-    protected void start(ServerLevel serverLevel, Villager villager, long l) {
-        AgeableMob ageableMob = villager.getBrain().getMemory(MemoryModuleType.BREED_TARGET).get();
-        BehaviorUtils.lockGazeAndWalkToEachOther(villager, ageableMob, 0.5F, 2);
-        serverLevel.broadcastEntityEvent(ageableMob, (byte)18);
-        serverLevel.broadcastEntityEvent(villager, (byte)18);
-        int i = 275 + villager.getRandom().nextInt(50);
-        this.birthTimestamp = l + i;
+    protected void start(final ServerLevel level, final Villager body, final long timestamp) {
+        AgeableMob breedTarget = body.getBrain().getMemory(MemoryModuleType.BREED_TARGET).get();
+        BehaviorUtils.lockGazeAndWalkToEachOther(body, breedTarget, 0.5F, 2);
+        level.broadcastEntityEvent(breedTarget, (byte)18);
+        level.broadcastEntityEvent(body, (byte)18);
+        int duration = 275 + body.getRandom().nextInt(50);
+        this.birthTimestamp = timestamp + duration;
     }
 
-    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
-        Villager villager2 = (Villager)villager.getBrain().getMemory(MemoryModuleType.BREED_TARGET).get();
-        if (!(villager.distanceToSqr(villager2) > 5.0)) {
-            BehaviorUtils.lockGazeAndWalkToEachOther(villager, villager2, 0.5F, 2);
-            if (l >= this.birthTimestamp) {
-                villager.eatAndDigestFood();
-                villager2.eatAndDigestFood();
-                this.tryToGiveBirth(serverLevel, villager, villager2);
-            } else if (villager.getRandom().nextInt(35) == 0) {
-                serverLevel.broadcastEntityEvent(villager2, (byte)12);
-                serverLevel.broadcastEntityEvent(villager, (byte)12);
+    protected void tick(final ServerLevel level, final Villager body, final long timestamp) {
+        Villager target = (Villager)body.getBrain().getMemory(MemoryModuleType.BREED_TARGET).get();
+        if (!(body.distanceToSqr(target) > 5.0)) {
+            BehaviorUtils.lockGazeAndWalkToEachOther(body, target, 0.5F, 2);
+            if (timestamp >= this.birthTimestamp) {
+                body.eatAndDigestFood();
+                target.eatAndDigestFood();
+                this.tryToGiveBirth(level, body, target);
+            } else if (body.getRandom().nextInt(35) == 0) {
+                level.broadcastEntityEvent(target, (byte)12);
+                level.broadcastEntityEvent(body, (byte)12);
             }
         }
     }
 
-    private void tryToGiveBirth(ServerLevel serverLevel, Villager villager, Villager villager2) {
-        Optional<BlockPos> optional = this.takeVacantBed(serverLevel, villager);
-        if (optional.isEmpty()) {
-            serverLevel.broadcastEntityEvent(villager2, (byte)13);
-            serverLevel.broadcastEntityEvent(villager, (byte)13);
+    private void tryToGiveBirth(final ServerLevel level, final Villager body, final Villager target) {
+        Optional<BlockPos> childsBed = this.takeVacantBed(level, body);
+        if (childsBed.isEmpty()) {
+            level.broadcastEntityEvent(target, (byte)13);
+            level.broadcastEntityEvent(body, (byte)13);
         } else {
-            Optional<Villager> optional2 = this.breed(serverLevel, villager, villager2);
-            if (optional2.isPresent()) {
-                this.giveBedToChild(serverLevel, optional2.get(), optional.get());
+            Optional<Villager> child = this.breed(level, body, target);
+            if (child.isPresent()) {
+                this.giveBedToChild(level, child.get(), childsBed.get());
             } else {
-                serverLevel.getPoiManager().release(optional.get());
-                serverLevel.debugSynchronizers().updatePoi(optional.get());
+                level.getPoiManager().release(childsBed.get());
+                level.debugSynchronizers().updatePoi(childsBed.get());
             }
         }
     }
 
-    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
-        villager.getBrain().eraseMemory(MemoryModuleType.BREED_TARGET);
+    protected void stop(final ServerLevel level, final Villager body, final long timestamp) {
+        body.getBrain().eraseMemory(MemoryModuleType.BREED_TARGET);
     }
 
-    private boolean isBreedingPossible(Villager villager) {
-        Brain<Villager> brain = villager.getBrain();
-        Optional<AgeableMob> optional = brain.getMemory(MemoryModuleType.BREED_TARGET).filter(ageableMob -> ageableMob.getType() == EntityType.VILLAGER);
-        return optional.isEmpty()
+    private boolean isBreedingPossible(final Villager myBody) {
+        Brain<Villager> brain = myBody.getBrain();
+        Optional<AgeableMob> breedTarget = brain.getMemory(MemoryModuleType.BREED_TARGET).filter(entity -> entity.getType() == EntityType.VILLAGER);
+        return breedTarget.isEmpty()
             ? false
-            : BehaviorUtils.targetIsValid(brain, MemoryModuleType.BREED_TARGET, EntityType.VILLAGER) && villager.canBreed() && optional.get().canBreed();
+            : BehaviorUtils.targetIsValid(brain, MemoryModuleType.BREED_TARGET, EntityType.VILLAGER) && myBody.canBreed() && breedTarget.get().canBreed();
     }
 
-    private Optional<BlockPos> takeVacantBed(ServerLevel serverLevel, Villager villager) {
-        return serverLevel.getPoiManager()
-            .take(holder -> holder.is(PoiTypes.HOME), (holder, blockPos) -> this.canReach(villager, blockPos, holder), villager.blockPosition(), 48);
+    private Optional<BlockPos> takeVacantBed(final ServerLevel level, final Villager body) {
+        return level.getPoiManager().take(p -> p.is(PoiTypes.HOME), (poiType, poiPos) -> this.canReach(body, poiPos, poiType), body.blockPosition(), 48);
     }
 
-    private boolean canReach(Villager villager, BlockPos blockPos, Holder<PoiType> holder) {
-        Path path = villager.getNavigation().createPath(blockPos, holder.value().validRange());
+    private boolean canReach(final Villager body, final BlockPos poiPos, final Holder<PoiType> poiType) {
+        Path path = body.getNavigation().createPath(poiPos, poiType.value().validRange());
         return path != null && path.canReach();
     }
 
-    private Optional<Villager> breed(ServerLevel serverLevel, Villager villager, Villager villager2) {
-        Villager villager3 = villager.getBreedOffspring(serverLevel, villager2);
-        if (villager3 == null) {
+    private Optional<Villager> breed(final ServerLevel level, final Villager source, final Villager target) {
+        Villager child = source.getBreedOffspring(level, target);
+        if (child == null) {
             return Optional.empty();
         }
 
-        villager.setAge(6000);
-        villager2.setAge(6000);
-        villager3.setAge(-24000);
-        villager3.snapTo(villager.getX(), villager.getY(), villager.getZ(), 0.0F, 0.0F);
-        serverLevel.addFreshEntityWithPassengers(villager3);
-        serverLevel.broadcastEntityEvent(villager3, (byte)12);
-        return Optional.of(villager3);
+        source.setAge(6000);
+        target.setAge(6000);
+        child.setAge(-24000);
+        child.snapTo(source.getX(), source.getY(), source.getZ(), 0.0F, 0.0F);
+        level.addFreshEntityWithPassengers(child);
+        level.broadcastEntityEvent(child, (byte)12);
+        return Optional.of(child);
     }
 
-    private void giveBedToChild(ServerLevel serverLevel, Villager villager, BlockPos blockPos) {
-        GlobalPos globalPos = GlobalPos.of(serverLevel.dimension(), blockPos);
-        villager.getBrain().setMemory(MemoryModuleType.HOME, globalPos);
+    private void giveBedToChild(final ServerLevel level, final Villager child, final BlockPos bedPos) {
+        GlobalPos globalBedPos = GlobalPos.of(level.dimension(), bedPos);
+        child.getBrain().setMemory(MemoryModuleType.HOME, globalBedPos);
     }
 }
 

@@ -29,22 +29,22 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final Screen parent;
     private final BiConsumer<RegionSelectionPreference, RealmsRegion> applySettings;
-    final Map<RealmsRegion, ServiceQuality> regionServiceQuality;
+    private final Map<RealmsRegion, ServiceQuality> regionServiceQuality;
     private RealmsPreferredRegionSelectionScreen.@Nullable RegionSelectionList list;
-    RealmsSettingsTab.RegionSelection selection;
+    private RealmsSettingsTab.RegionSelection selection;
     private @Nullable Button doneButton;
 
     public RealmsPreferredRegionSelectionScreen(
-        Screen screen,
-        BiConsumer<RegionSelectionPreference, RealmsRegion> biConsumer,
-        Map<RealmsRegion, ServiceQuality> map,
-        RealmsSettingsTab.RegionSelection regionSelection
+        final Screen parent,
+        final BiConsumer<RegionSelectionPreference, RealmsRegion> applySettings,
+        final Map<RealmsRegion, ServiceQuality> regionServiceQuality,
+        final RealmsSettingsTab.RegionSelection currentSelection
     ) {
         super(REGION_SELECTION_LABEL);
-        this.parent = screen;
-        this.applySettings = biConsumer;
-        this.regionServiceQuality = map;
-        this.selection = regionSelection;
+        this.parent = parent;
+        this.applySettings = applySettings;
+        this.regionServiceQuality = regionServiceQuality;
+        this.selection = currentSelection;
     }
 
     @Override
@@ -54,19 +54,19 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
 
     @Override
     protected void init() {
-        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(8));
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
-        linearLayout.addChild(new StringWidget(this.getTitle(), this.font));
+        LinearLayout header = this.layout.addToHeader(LinearLayout.vertical().spacing(8));
+        header.defaultCellSetting().alignHorizontallyCenter();
+        header.addChild(new StringWidget(this.getTitle(), this.font));
         this.list = this.layout.addToContents(new RealmsPreferredRegionSelectionScreen.RegionSelectionList());
-        LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        this.doneButton = linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        this.doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
             this.applySettings.accept(this.selection.preference(), this.selection.region());
             this.onClose();
         }).build());
-        linearLayout2.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
-        this.list.setSelected(this.list.children().stream().filter(entry -> Objects.equals(entry.regionSelection, this.selection)).findFirst().orElse(null));
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
+        this.list.setSelected(this.list.children().stream().filter(e -> Objects.equals(e.regionSelection, this.selection)).findFirst().orElse(null));
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -77,13 +77,13 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
         this.list.updateSize(this.width, this.layout);
     }
 
-    void updateButtonValidity() {
+    private void updateButtonValidity() {
         this.doneButton.active = this.list.getSelected() != null;
     }
 
     @Environment(EnvType.CLIENT)
-    class RegionSelectionList extends ObjectSelectionList<RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry> {
-        RegionSelectionList() {
+    private class RegionSelectionList extends ObjectSelectionList<RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry> {
+        private RegionSelectionList() {
             super(
                 RealmsPreferredRegionSelectionScreen.this.minecraft,
                 RealmsPreferredRegionSelectionScreen.this.width,
@@ -96,26 +96,26 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             RealmsPreferredRegionSelectionScreen.this.regionServiceQuality
                 .keySet()
                 .stream()
-                .map(realmsRegion -> new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.MANUAL, realmsRegion))
-                .forEach(entry -> this.addEntry(entry));
+                .map(region -> new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.MANUAL, region))
+                .forEach(x$0 -> this.addEntry(x$0));
         }
 
-        public void setSelected(RealmsPreferredRegionSelectionScreen.RegionSelectionList.@Nullable Entry entry) {
-            super.setSelected(entry);
-            if (entry != null) {
-                RealmsPreferredRegionSelectionScreen.this.selection = entry.regionSelection;
+        public void setSelected(final RealmsPreferredRegionSelectionScreen.RegionSelectionList.@Nullable Entry selected) {
+            super.setSelected(selected);
+            if (selected != null) {
+                RealmsPreferredRegionSelectionScreen.this.selection = selected.regionSelection;
             }
 
             RealmsPreferredRegionSelectionScreen.this.updateButtonValidity();
         }
 
         @Environment(EnvType.CLIENT)
-        class Entry extends ObjectSelectionList.Entry<RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry> {
-            final RealmsSettingsTab.RegionSelection regionSelection;
+        private class Entry extends ObjectSelectionList.Entry<RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry> {
+            private final RealmsSettingsTab.RegionSelection regionSelection;
             private final Component name;
 
-            public Entry(final RegionSelectionPreference regionSelectionPreference, final @Nullable RealmsRegion realmsRegion) {
-                this(new RealmsSettingsTab.RegionSelection(regionSelectionPreference, realmsRegion));
+            public Entry(final RegionSelectionPreference preference, final @Nullable RealmsRegion region) {
+                this(new RealmsSettingsTab.RegionSelection(preference, region));
             }
 
             public Entry(final RealmsSettingsTab.RegionSelection regionSelection) {
@@ -137,20 +137,20 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             }
 
             @Override
-            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-                guiGraphics.drawString(RealmsPreferredRegionSelectionScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, -1);
+            public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+                graphics.drawString(RealmsPreferredRegionSelectionScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, -1);
                 if (this.regionSelection.region() != null
                     && RealmsPreferredRegionSelectionScreen.this.regionServiceQuality.containsKey(this.regionSelection.region())) {
                     ServiceQuality serviceQuality = RealmsPreferredRegionSelectionScreen.this.regionServiceQuality
                         .getOrDefault(this.regionSelection.region(), ServiceQuality.UNKNOWN);
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, serviceQuality.getIcon(), this.getContentRight() - 18, this.getContentY() + 2, 10, 8);
+                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, serviceQuality.getIcon(), this.getContentRight() - 18, this.getContentY() + 2, 10, 8);
                 }
             }
 
             @Override
-            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+            public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
                 RegionSelectionList.this.setSelected(this);
-                return super.mouseClicked(mouseButtonEvent, bl);
+                return super.mouseClicked(event, doubleClick);
             }
         }
     }

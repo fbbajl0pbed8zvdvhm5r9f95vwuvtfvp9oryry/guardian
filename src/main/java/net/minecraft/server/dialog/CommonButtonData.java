@@ -9,16 +9,16 @@ import net.minecraft.network.chat.ComponentSerialization;
 public record CommonButtonData(Component label, Optional<Component> tooltip, int width) {
     public static final int DEFAULT_WIDTH = 150;
     public static final MapCodec<CommonButtonData> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 ComponentSerialization.CODEC.fieldOf("label").forGetter(CommonButtonData::label),
                 ComponentSerialization.CODEC.optionalFieldOf("tooltip").forGetter(CommonButtonData::tooltip),
                 Dialog.WIDTH_CODEC.optionalFieldOf("width", 150).forGetter(CommonButtonData::width)
             )
-            .apply(instance, CommonButtonData::new)
+            .apply(i, CommonButtonData::new)
     );
 
-    public CommonButtonData(Component component, int i) {
-        this(component, Optional.empty(), i);
+    public CommonButtonData(final Component label, final int width) {
+        this(label, Optional.empty(), width);
     }
 }
 

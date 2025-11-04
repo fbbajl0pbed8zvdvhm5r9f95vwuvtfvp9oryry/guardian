@@ -14,13 +14,13 @@ import net.minecraft.world.entity.EntityType;
 
 public class RideCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_RIDING = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.ride.not_riding", object)
+        entity -> Component.translatableEscape("commands.ride.not_riding", entity)
     );
     private static final Dynamic2CommandExceptionType ERROR_ALREADY_RIDING = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("commands.ride.already_riding", object, object2)
+        (entity, vehicle) -> Component.translatableEscape("commands.ride.already_riding", entity, vehicle)
     );
     private static final Dynamic2CommandExceptionType ERROR_MOUNT_FAILED = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("commands.ride.mount.failure.generic", object, object2)
+        (entity, vehicle) -> Component.translatableEscape("commands.ride.mount.failure.generic", entity, vehicle)
     );
     private static final SimpleCommandExceptionType ERROR_MOUNTING_PLAYER = new SimpleCommandExceptionType(
         Component.translatable("commands.ride.mount.failure.cant_ride_players")
@@ -32,8 +32,8 @@ public class RideCommand {
         Component.translatable("commands.ride.mount.failure.wrong_dimension")
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("ride")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
@@ -42,57 +42,48 @@ public class RideCommand {
                             Commands.literal("mount")
                                 .then(
                                     Commands.argument("vehicle", EntityArgument.entity())
-                                        .executes(
-                                            commandContext -> mount(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntity(commandContext, "target"),
-                                                EntityArgument.getEntity(commandContext, "vehicle")
-                                            )
-                                        )
+                                        .executes(c -> mount(c.getSource(), EntityArgument.getEntity(c, "target"), EntityArgument.getEntity(c, "vehicle")))
                                 )
                         )
-                        .then(
-                            Commands.literal("dismount")
-                                .executes(commandContext -> dismount(commandContext.getSource(), EntityArgument.getEntity(commandContext, "target")))
-                        )
+                        .then(Commands.literal("dismount").executes(c -> dismount(c.getSource(), EntityArgument.getEntity(c, "target"))))
                 )
         );
     }
 
-    private static int mount(CommandSourceStack commandSourceStack, Entity entity, Entity entity2) throws CommandSyntaxException {
-        Entity entity3 = entity.getVehicle();
-        if (entity3 != null) {
-            throw ERROR_ALREADY_RIDING.create(entity.getDisplayName(), entity3.getDisplayName());
+    private static int mount(final CommandSourceStack source, final Entity target, final Entity vehicle) throws CommandSyntaxException {
+        Entity currentVehicle = target.getVehicle();
+        if (currentVehicle != null) {
+            throw ERROR_ALREADY_RIDING.create(target.getDisplayName(), currentVehicle.getDisplayName());
         }
 
-        if (entity2.getType() == EntityType.PLAYER) {
+        if (vehicle.getType() == EntityType.PLAYER) {
             throw ERROR_MOUNTING_PLAYER.create();
         }
 
-        if (entity.getSelfAndPassengers().anyMatch(entity2x -> entity2x == entity2)) {
+        if (target.getSelfAndPassengers().anyMatch(e -> e == vehicle)) {
             throw ERROR_MOUNTING_LOOP.create();
         }
 
-        if (entity.level() != entity2.level()) {
+        if (target.level() != vehicle.level()) {
             throw ERROR_WRONG_DIMENSION.create();
         }
 
-        if (!entity.startRiding(entity2, true, true)) {
-            throw ERROR_MOUNT_FAILED.create(entity.getDisplayName(), entity2.getDisplayName());
+        if (!target.startRiding(vehicle, true, true)) {
+            throw ERROR_MOUNT_FAILED.create(target.getDisplayName(), vehicle.getDisplayName());
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.ride.mount.success", entity.getDisplayName(), entity2.getDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.ride.mount.success", target.getDisplayName(), vehicle.getDisplayName()), true);
         return 1;
     }
 
-    private static int dismount(CommandSourceStack commandSourceStack, Entity entity) throws CommandSyntaxException {
-        Entity entity2 = entity.getVehicle();
-        if (entity2 == null) {
-            throw ERROR_NOT_RIDING.create(entity.getDisplayName());
+    private static int dismount(final CommandSourceStack source, final Entity target) throws CommandSyntaxException {
+        Entity vehicle = target.getVehicle();
+        if (vehicle == null) {
+            throw ERROR_NOT_RIDING.create(target.getDisplayName());
         }
 
-        entity.stopRiding();
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.ride.dismount.success", entity.getDisplayName(), entity2.getDisplayName()), true);
+        target.stopRiding();
+        source.sendSuccess(() -> Component.translatable("commands.ride.dismount.success", target.getDisplayName(), vehicle.getDisplayName()), true);
         return 1;
     }
 }

@@ -15,13 +15,8 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 public class BonemealableFeaturePlacerBlock extends Block implements BonemealableBlock {
     public static final MapCodec<BonemealableFeaturePlacerBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ResourceKey.codec(Registries.CONFIGURED_FEATURE)
-                    .fieldOf("feature")
-                    .forGetter(bonemealableFeaturePlacerBlock -> bonemealableFeaturePlacerBlock.feature),
-                propertiesCodec()
-            )
-            .apply(instance, BonemealableFeaturePlacerBlock::new)
+        i -> i.group(ResourceKey.codec(Registries.CONFIGURED_FEATURE).fieldOf("feature").forGetter(b -> b.feature), propertiesCodec())
+            .apply(i, BonemealableFeaturePlacerBlock::new)
     );
     private final ResourceKey<ConfiguredFeature<?, ?>> feature;
 
@@ -30,27 +25,27 @@ public class BonemealableFeaturePlacerBlock extends Block implements Bonemealabl
         return CODEC;
     }
 
-    public BonemealableFeaturePlacerBlock(ResourceKey<ConfiguredFeature<?, ?>> resourceKey, BlockBehaviour.Properties properties) {
+    public BonemealableFeaturePlacerBlock(final ResourceKey<ConfiguredFeature<?, ?>> feature, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.feature = resourceKey;
+        this.feature = feature;
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return levelReader.getBlockState(blockPos.above()).isAir();
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return level.getBlockState(pos.above()).isAir();
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        serverLevel.registryAccess()
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        level.registryAccess()
             .lookup(Registries.CONFIGURED_FEATURE)
             .flatMap(registry -> registry.get(this.feature))
-            .ifPresent(reference -> reference.value().place(serverLevel, serverLevel.getChunkSource().getGenerator(), randomSource, blockPos.above()));
+            .ifPresent(mossPatch -> mossPatch.value().place(level, level.getChunkSource().getGenerator(), random, pos.above()));
     }
 
     @Override

@@ -14,9 +14,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 
 public class DatapackStructureReport implements DataProvider {
@@ -43,18 +43,18 @@ public class DatapackStructureReport implements DataProvider {
         "function",
         new DatapackStructureReport.CustomPackEntry(DatapackStructureReport.Format.MCFUNCTION, new DatapackStructureReport.Entry(true, true, true))
     );
-    static final Codec<ResourceKey<? extends Registry<?>>> REGISTRY_KEY_CODEC = ResourceLocation.CODEC
-        .xmap(ResourceKey::createRegistryKey, ResourceKey::location);
+    private static final Codec<ResourceKey<? extends Registry<?>>> REGISTRY_KEY_CODEC = Identifier.CODEC
+        .xmap(ResourceKey::createRegistryKey, ResourceKey::identifier);
 
-    public DatapackStructureReport(PackOutput packOutput) {
-        this.output = packOutput;
+    public DatapackStructureReport(final PackOutput output) {
+        this.output = output;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(final CachedOutput cache) {
         DatapackStructureReport.Report report = new DatapackStructureReport.Report(this.listRegistries(), NON_REGISTRY_ENTRIES);
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("datapack.json");
-        return DataProvider.saveStable(cachedOutput, DatapackStructureReport.Report.CODEC.encodeStart(JsonOps.INSTANCE, report).getOrThrow(), path);
+        return DataProvider.saveStable(cache, DatapackStructureReport.Report.CODEC.encodeStart(JsonOps.INSTANCE, report).getOrThrow(), path);
     }
 
     @Override
@@ -63,56 +63,56 @@ public class DatapackStructureReport implements DataProvider {
     }
 
     private void putIfNotPresent(
-        Map<ResourceKey<? extends Registry<?>>, DatapackStructureReport.Entry> map,
-        ResourceKey<? extends Registry<?>> resourceKey,
-        DatapackStructureReport.Entry entry
+        final Map<ResourceKey<? extends Registry<?>>, DatapackStructureReport.Entry> output,
+        final ResourceKey<? extends Registry<?>> key,
+        final DatapackStructureReport.Entry entry
     ) {
-        DatapackStructureReport.Entry entry2 = map.putIfAbsent(resourceKey, entry);
-        if (entry2 != null) {
-            throw new IllegalStateException("Duplicate entry for key " + resourceKey.location());
+        DatapackStructureReport.Entry previous = output.putIfAbsent(key, entry);
+        if (previous != null) {
+            throw new IllegalStateException("Duplicate entry for key " + key.identifier());
         }
     }
 
     private Map<ResourceKey<? extends Registry<?>>, DatapackStructureReport.Entry> listRegistries() {
-        Map<ResourceKey<? extends Registry<?>>, DatapackStructureReport.Entry> map = new HashMap<>();
-        BuiltInRegistries.REGISTRY.forEach(registry -> this.putIfNotPresent(map, registry.key(), BUILT_IN_REGISTRY));
-        RegistryDataLoader.WORLDGEN_REGISTRIES.forEach(registryData -> this.putIfNotPresent(map, registryData.key(), UNSTABLE_DYNAMIC_REGISTRY));
-        RegistryDataLoader.DIMENSION_REGISTRIES.forEach(registryData -> this.putIfNotPresent(map, registryData.key(), UNSTABLE_DYNAMIC_REGISTRY));
-        MANUAL_ENTRIES.forEach((resourceKey, entry) -> this.putIfNotPresent(map, (ResourceKey<? extends Registry<?>>)resourceKey, entry));
-        return map;
+        Map<ResourceKey<? extends Registry<?>>, DatapackStructureReport.Entry> result = new HashMap<>();
+        BuiltInRegistries.REGISTRY.forEach(entry -> this.putIfNotPresent(result, entry.key(), BUILT_IN_REGISTRY));
+        RegistryDataLoader.WORLDGEN_REGISTRIES.forEach(entry -> this.putIfNotPresent(result, entry.key(), UNSTABLE_DYNAMIC_REGISTRY));
+        RegistryDataLoader.DIMENSION_REGISTRIES.forEach(entry -> this.putIfNotPresent(result, entry.key(), UNSTABLE_DYNAMIC_REGISTRY));
+        MANUAL_ENTRIES.forEach((key, entry) -> this.putIfNotPresent(result, (ResourceKey<? extends Registry<?>>)key, entry));
+        return result;
     }
 
-    record CustomPackEntry(DatapackStructureReport.Format format, DatapackStructureReport.Entry entry) {
+    private record CustomPackEntry(DatapackStructureReport.Format format, DatapackStructureReport.Entry entry) {
         public static final Codec<DatapackStructureReport.CustomPackEntry> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     DatapackStructureReport.Format.CODEC.fieldOf("format").forGetter(DatapackStructureReport.CustomPackEntry::format),
                     DatapackStructureReport.Entry.MAP_CODEC.forGetter(DatapackStructureReport.CustomPackEntry::entry)
                 )
-                .apply(instance, DatapackStructureReport.CustomPackEntry::new)
+                .apply(i, DatapackStructureReport.CustomPackEntry::new)
         );
     }
 
-    record Entry(boolean elements, boolean tags, boolean stable) {
+    private record Entry(boolean elements, boolean tags, boolean stable) {
         public static final MapCodec<DatapackStructureReport.Entry> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.BOOL.fieldOf("elements").forGetter(DatapackStructureReport.Entry::elements),
                     Codec.BOOL.fieldOf("tags").forGetter(DatapackStructureReport.Entry::tags),
                     Codec.BOOL.fieldOf("stable").forGetter(DatapackStructureReport.Entry::stable)
                 )
-                .apply(instance, DatapackStructureReport.Entry::new)
+                .apply(i, DatapackStructureReport.Entry::new)
         );
         public static final Codec<DatapackStructureReport.Entry> CODEC = MAP_CODEC.codec();
     }
 
-    enum Format implements StringRepresentable {
+    private enum Format implements StringRepresentable {
         STRUCTURE("structure"),
         MCFUNCTION("mcfunction");
 
         public static final Codec<DatapackStructureReport.Format> CODEC = StringRepresentable.fromEnum(DatapackStructureReport.Format::values);
         private final String name;
 
-        Format(final String string) {
-            this.name = string;
+        Format(final String name) {
+            this.name = name;
         }
 
         @Override
@@ -121,11 +121,11 @@ public class DatapackStructureReport implements DataProvider {
         }
     }
 
-    record Report(
+    private record Report(
         Map<ResourceKey<? extends Registry<?>>, DatapackStructureReport.Entry> registries, Map<String, DatapackStructureReport.CustomPackEntry> others
     ) {
         public static final Codec<DatapackStructureReport.Report> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.unboundedMap(DatapackStructureReport.REGISTRY_KEY_CODEC, DatapackStructureReport.Entry.CODEC)
                         .fieldOf("registries")
                         .forGetter(DatapackStructureReport.Report::registries),
@@ -133,7 +133,7 @@ public class DatapackStructureReport implements DataProvider {
                         .fieldOf("others")
                         .forGetter(DatapackStructureReport.Report::others)
                 )
-                .apply(instance, DatapackStructureReport.Report::new)
+                .apply(i, DatapackStructureReport.Report::new)
         );
     }
 }

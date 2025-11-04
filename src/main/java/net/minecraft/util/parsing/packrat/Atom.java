@@ -6,8 +6,8 @@ public record Atom<T>(String name) {
         return "<" + this.name + ">";
     }
 
-    public static <T> Atom<T> of(String string) {
-        return new Atom<>(string);
+    public static <T> Atom<T> of(final String name) {
+        return new Atom<>(name);
     }
 }
 

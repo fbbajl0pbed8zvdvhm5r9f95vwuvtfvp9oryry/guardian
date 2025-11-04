@@ -4,8 +4,8 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.variant.BiomeCheck;
@@ -25,53 +25,53 @@ public class WolfVariants {
     public static final ResourceKey<WolfVariant> STRIPED = createKey("striped");
     public static final ResourceKey<WolfVariant> DEFAULT = PALE;
 
-    private static ResourceKey<WolfVariant> createKey(String string) {
-        return ResourceKey.create(Registries.WOLF_VARIANT, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<WolfVariant> createKey(final String name) {
+        return ResourceKey.create(Registries.WOLF_VARIANT, Identifier.withDefaultNamespace(name));
     }
 
     private static void register(
-        BootstrapContext<WolfVariant> bootstrapContext, ResourceKey<WolfVariant> resourceKey, String string, ResourceKey<Biome> resourceKey2
+        final BootstrapContext<WolfVariant> context, final ResourceKey<WolfVariant> name, final String fileName, final ResourceKey<Biome> spawnBiome
     ) {
-        register(bootstrapContext, resourceKey, string, highPrioBiome(HolderSet.direct(bootstrapContext.lookup(Registries.BIOME).getOrThrow(resourceKey2))));
-    }
-
-    private static void register(BootstrapContext<WolfVariant> bootstrapContext, ResourceKey<WolfVariant> resourceKey, String string, TagKey<Biome> tagKey) {
-        register(bootstrapContext, resourceKey, string, highPrioBiome(bootstrapContext.lookup(Registries.BIOME).getOrThrow(tagKey)));
-    }
-
-    private static SpawnPrioritySelectors highPrioBiome(HolderSet<Biome> holderSet) {
-        return SpawnPrioritySelectors.single(new BiomeCheck(holderSet), 1);
+        register(context, name, fileName, highPrioBiome(HolderSet.direct(context.lookup(Registries.BIOME).getOrThrow(spawnBiome))));
     }
 
     private static void register(
-        BootstrapContext<WolfVariant> bootstrapContext, ResourceKey<WolfVariant> resourceKey, String string, SpawnPrioritySelectors spawnPrioritySelectors
+        final BootstrapContext<WolfVariant> context, final ResourceKey<WolfVariant> name, final String fileName, final TagKey<Biome> spawnBiome
     ) {
-        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("entity/wolf/" + string);
-        ResourceLocation resourceLocation2 = ResourceLocation.withDefaultNamespace("entity/wolf/" + string + "_tame");
-        ResourceLocation resourceLocation3 = ResourceLocation.withDefaultNamespace("entity/wolf/" + string + "_angry");
-        bootstrapContext.register(
-            resourceKey,
+        register(context, name, fileName, highPrioBiome(context.lookup(Registries.BIOME).getOrThrow(spawnBiome)));
+    }
+
+    private static SpawnPrioritySelectors highPrioBiome(final HolderSet<Biome> biomes) {
+        return SpawnPrioritySelectors.single(new BiomeCheck(biomes), 1);
+    }
+
+    private static void register(
+        final BootstrapContext<WolfVariant> context, final ResourceKey<WolfVariant> name, final String fileName, final SpawnPrioritySelectors selectors
+    ) {
+        Identifier wildTexture = Identifier.withDefaultNamespace("entity/wolf/" + fileName);
+        Identifier tameTexture = Identifier.withDefaultNamespace("entity/wolf/" + fileName + "_tame");
+        Identifier angryTexture = Identifier.withDefaultNamespace("entity/wolf/" + fileName + "_angry");
+        context.register(
+            name,
             new WolfVariant(
                 new WolfVariant.AssetInfo(
-                    new ClientAsset.ResourceTexture(resourceLocation),
-                    new ClientAsset.ResourceTexture(resourceLocation2),
-                    new ClientAsset.ResourceTexture(resourceLocation3)
+                    new ClientAsset.ResourceTexture(wildTexture), new ClientAsset.ResourceTexture(tameTexture), new ClientAsset.ResourceTexture(angryTexture)
                 ),
-                spawnPrioritySelectors
+                selectors
             )
         );
     }
 
-    public static void bootstrap(BootstrapContext<WolfVariant> bootstrapContext) {
-        register(bootstrapContext, PALE, "wolf", SpawnPrioritySelectors.fallback(0));
-        register(bootstrapContext, SPOTTED, "wolf_spotted", BiomeTags.IS_SAVANNA);
-        register(bootstrapContext, SNOWY, "wolf_snowy", Biomes.GROVE);
-        register(bootstrapContext, BLACK, "wolf_black", Biomes.OLD_GROWTH_PINE_TAIGA);
-        register(bootstrapContext, ASHEN, "wolf_ashen", Biomes.SNOWY_TAIGA);
-        register(bootstrapContext, RUSTY, "wolf_rusty", BiomeTags.IS_JUNGLE);
-        register(bootstrapContext, WOODS, "wolf_woods", Biomes.FOREST);
-        register(bootstrapContext, CHESTNUT, "wolf_chestnut", Biomes.OLD_GROWTH_SPRUCE_TAIGA);
-        register(bootstrapContext, STRIPED, "wolf_striped", BiomeTags.IS_BADLANDS);
+    public static void bootstrap(final BootstrapContext<WolfVariant> context) {
+        register(context, PALE, "wolf", SpawnPrioritySelectors.fallback(0));
+        register(context, SPOTTED, "wolf_spotted", BiomeTags.IS_SAVANNA);
+        register(context, SNOWY, "wolf_snowy", Biomes.GROVE);
+        register(context, BLACK, "wolf_black", Biomes.OLD_GROWTH_PINE_TAIGA);
+        register(context, ASHEN, "wolf_ashen", Biomes.SNOWY_TAIGA);
+        register(context, RUSTY, "wolf_rusty", BiomeTags.IS_JUNGLE);
+        register(context, WOODS, "wolf_woods", Biomes.FOREST);
+        register(context, CHESTNUT, "wolf_chestnut", Biomes.OLD_GROWTH_SPRUCE_TAIGA);
+        register(context, STRIPED, "wolf_striped", BiomeTags.IS_BADLANDS);
     }
 }
 

@@ -35,21 +35,23 @@ public class ParticleEngine {
     private final ParticleResources resourceManager;
     private final RandomSource random = RandomSource.create();
 
-    public ParticleEngine(ClientLevel clientLevel, ParticleResources particleResources) {
-        this.level = clientLevel;
-        this.resourceManager = particleResources;
+    public ParticleEngine(final ClientLevel level, final ParticleResources resourceManager) {
+        this.level = level;
+        this.resourceManager = resourceManager;
     }
 
-    public void createTrackingEmitter(Entity entity, ParticleOptions particleOptions) {
-        this.trackingEmitters.add(new TrackingEmitter(this.level, entity, particleOptions));
+    public void createTrackingEmitter(final Entity entity, final ParticleOptions particle) {
+        this.trackingEmitters.add(new TrackingEmitter(this.level, entity, particle));
     }
 
-    public void createTrackingEmitter(Entity entity, ParticleOptions particleOptions, int i) {
-        this.trackingEmitters.add(new TrackingEmitter(this.level, entity, particleOptions, i));
+    public void createTrackingEmitter(final Entity entity, final ParticleOptions particle, final int lifeTime) {
+        this.trackingEmitters.add(new TrackingEmitter(this.level, entity, particle, lifeTime));
     }
 
-    public @Nullable Particle createParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-        Particle particle = this.makeParticle(particleOptions, d, e, f, g, h, i);
+    public @Nullable Particle createParticle(
+        final ParticleOptions options, final double x, final double y, final double z, final double xa, final double ya, final double za
+    ) {
+        Particle particle = this.makeParticle(options, x, y, z, xa, ya, za);
         if (particle != null) {
             this.add(particle);
             return particle;
@@ -58,42 +60,42 @@ public class ParticleEngine {
         }
     }
 
-    private <T extends ParticleOptions> @Nullable Particle makeParticle(T particleOptions, double d, double e, double f, double g, double h, double i) {
-        ParticleProvider<T> particleProvider = (ParticleProvider<T>)this.resourceManager
-            .getProviders()
-            .get(BuiltInRegistries.PARTICLE_TYPE.getId(particleOptions.getType()));
-        return particleProvider == null ? null : particleProvider.createParticle(particleOptions, this.level, d, e, f, g, h, i, this.random);
+    private <T extends ParticleOptions> @Nullable Particle makeParticle(
+        final T options, final double x, final double y, final double z, final double xa, final double ya, final double za
+    ) {
+        ParticleProvider<T> provider = (ParticleProvider<T>)this.resourceManager.getProviders().get(BuiltInRegistries.PARTICLE_TYPE.getId(options.getType()));
+        return provider == null ? null : provider.createParticle(options, this.level, x, y, z, xa, ya, za, this.random);
     }
 
-    public void add(Particle particle) {
-        Optional<ParticleLimit> optional = particle.getParticleLimit();
-        if (optional.isPresent()) {
-            if (this.hasSpaceInParticleLimit(optional.get())) {
-                this.particlesToAdd.add(particle);
-                this.updateCount(optional.get(), 1);
+    public void add(final Particle p) {
+        Optional<ParticleLimit> limit = p.getParticleLimit();
+        if (limit.isPresent()) {
+            if (this.hasSpaceInParticleLimit(limit.get())) {
+                this.particlesToAdd.add(p);
+                this.updateCount(limit.get(), 1);
             }
         } else {
-            this.particlesToAdd.add(particle);
+            this.particlesToAdd.add(p);
         }
     }
 
     public void tick() {
-        this.particles.forEach((particleRenderType, particleGroup) -> {
-            Profiler.get().push(particleRenderType.name());
-            particleGroup.tickParticles();
+        this.particles.forEach((type, group) -> {
+            Profiler.get().push(type.name());
+            group.tickParticles();
             Profiler.get().pop();
         });
         if (!this.trackingEmitters.isEmpty()) {
-            List<TrackingEmitter> list = Lists.newArrayList();
+            List<TrackingEmitter> removed = Lists.newArrayList();
 
-            for (TrackingEmitter trackingEmitter : this.trackingEmitters) {
-                trackingEmitter.tick();
-                if (!trackingEmitter.isAlive()) {
-                    list.add(trackingEmitter);
+            for (TrackingEmitter emitter : this.trackingEmitters) {
+                emitter.tick();
+                if (!emitter.isAlive()) {
+                    removed.add(emitter);
                 }
             }
 
-            this.trackingEmitters.removeAll(list);
+            this.trackingEmitters.removeAll(removed);
         }
 
         Particle particle;
@@ -104,31 +106,31 @@ public class ParticleEngine {
         }
     }
 
-    private ParticleGroup<?> createParticleGroup(ParticleRenderType particleRenderType) {
-        if (particleRenderType == ParticleRenderType.ITEM_PICKUP) {
+    private ParticleGroup<?> createParticleGroup(final ParticleRenderType type) {
+        if (type == ParticleRenderType.ITEM_PICKUP) {
             return new ItemPickupParticleGroup(this);
-        } else if (particleRenderType == ParticleRenderType.ELDER_GUARDIANS) {
+        } else if (type == ParticleRenderType.ELDER_GUARDIANS) {
             return new ElderGuardianParticleGroup(this);
         } else {
-            return particleRenderType == ParticleRenderType.NO_RENDER ? new NoRenderParticleGroup(this) : new QuadParticleGroup(this, particleRenderType);
+            return type == ParticleRenderType.NO_RENDER ? new NoRenderParticleGroup(this) : new QuadParticleGroup(this, type);
         }
     }
 
-    protected void updateCount(ParticleLimit particleLimit, int i) {
-        this.trackedParticleCounts.addTo(particleLimit, i);
+    protected void updateCount(final ParticleLimit limit, final int change) {
+        this.trackedParticleCounts.addTo(limit, change);
     }
 
-    public void extract(ParticlesRenderState particlesRenderState, Frustum frustum, Camera camera, float f) {
-        for (ParticleRenderType particleRenderType : RENDER_ORDER) {
-            ParticleGroup<?> particleGroup = this.particles.get(particleRenderType);
-            if (particleGroup != null && !particleGroup.isEmpty()) {
-                particlesRenderState.add(particleGroup.extractRenderState(frustum, camera, f));
+    public void extract(final ParticlesRenderState particlesRenderState, final Frustum frustum, final Camera camera, final float partialTickTime) {
+        for (ParticleRenderType particleType : RENDER_ORDER) {
+            ParticleGroup<?> particles = this.particles.get(particleType);
+            if (particles != null && !particles.isEmpty()) {
+                particlesRenderState.add(particles.extractRenderState(frustum, camera, partialTickTime));
             }
         }
     }
 
-    public void setLevel(@Nullable ClientLevel clientLevel) {
-        this.level = clientLevel;
+    public void setLevel(final @Nullable ClientLevel level) {
+        this.level = level;
         this.clearParticles();
         this.trackingEmitters.clear();
     }
@@ -137,8 +139,8 @@ public class ParticleEngine {
         return String.valueOf(this.particles.values().stream().mapToInt(ParticleGroup::size).sum());
     }
 
-    private boolean hasSpaceInParticleLimit(ParticleLimit particleLimit) {
-        return this.trackedParticleCounts.getInt(particleLimit) < particleLimit.limit();
+    private boolean hasSpaceInParticleLimit(final ParticleLimit limit) {
+        return this.trackedParticleCounts.getInt(limit) < limit.limit();
     }
 
     public void clearParticles() {

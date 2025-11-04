@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -37,45 +37,45 @@ public abstract class StructurePoolElement {
         return StructureTemplatePool.Projection.CODEC.fieldOf("projection").forGetter(StructurePoolElement::getProjection);
     }
 
-    protected StructurePoolElement(StructureTemplatePool.Projection projection) {
+    protected StructurePoolElement(final StructureTemplatePool.Projection projection) {
         this.projection = projection;
     }
 
     public abstract Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation);
 
     public abstract List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocks(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
+        StructureTemplateManager structureTemplateManager, BlockPos position, Rotation rotation, RandomSource random
     );
 
-    public abstract BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation);
+    public abstract BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos position, Rotation rotation);
 
     public abstract boolean place(
-        StructureTemplateManager structureTemplateManager,
-        WorldGenLevel worldGenLevel,
-        StructureManager structureManager,
-        ChunkGenerator chunkGenerator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        Rotation rotation,
-        BoundingBox boundingBox,
-        RandomSource randomSource,
-        LiquidSettings liquidSettings,
-        boolean bl
+        final StructureTemplateManager structureTemplateManager,
+        final WorldGenLevel level,
+        final StructureManager structureManager,
+        final ChunkGenerator generator,
+        final BlockPos position,
+        final BlockPos referencePos,
+        final Rotation rotation,
+        final BoundingBox chunkBB,
+        final RandomSource random,
+        final LiquidSettings liquidSettings,
+        final boolean keepJigsaws
     );
 
     public abstract StructurePoolElementType<?> getType();
 
     public void handleDataMarker(
-        LevelAccessor levelAccessor,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        BlockPos blockPos,
-        Rotation rotation,
-        RandomSource randomSource,
-        BoundingBox boundingBox
+        final LevelAccessor level,
+        final StructureTemplate.StructureBlockInfo dataMarker,
+        final BlockPos position,
+        final Rotation rotation,
+        final RandomSource random,
+        final BoundingBox chunkBB
     ) {
     }
 
-    public StructurePoolElement setProjection(StructureTemplatePool.Projection projection) {
+    public StructurePoolElement setProjection(final StructureTemplatePool.Projection projection) {
         this.projection = projection;
         return this;
     }
@@ -94,43 +94,45 @@ public abstract class StructurePoolElement {
     }
 
     public static Function<StructureTemplatePool.Projection, EmptyPoolElement> empty() {
-        return projection -> EmptyPoolElement.INSTANCE;
+        return p -> EmptyPoolElement.INSTANCE;
     }
 
-    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string) {
-        return projection -> new LegacySinglePoolElement(Either.left(ResourceLocation.parse(string)), EMPTY, projection, Optional.empty());
+    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(final String location) {
+        return p -> new LegacySinglePoolElement(Either.left(Identifier.parse(location)), EMPTY, p, Optional.empty());
     }
 
-    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string, Holder<StructureProcessorList> holder) {
-        return projection -> new LegacySinglePoolElement(Either.left(ResourceLocation.parse(string)), holder, projection, Optional.empty());
+    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(
+        final String location, final Holder<StructureProcessorList> processors
+    ) {
+        return p -> new LegacySinglePoolElement(Either.left(Identifier.parse(location)), processors, p, Optional.empty());
     }
 
-    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string) {
-        return projection -> new SinglePoolElement(Either.left(ResourceLocation.parse(string)), EMPTY, projection, Optional.empty());
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(final String location) {
+        return p -> new SinglePoolElement(Either.left(Identifier.parse(location)), EMPTY, p, Optional.empty());
     }
 
-    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string, Holder<StructureProcessorList> holder) {
-        return projection -> new SinglePoolElement(Either.left(ResourceLocation.parse(string)), holder, projection, Optional.empty());
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(final String location, final Holder<StructureProcessorList> processors) {
+        return p -> new SinglePoolElement(Either.left(Identifier.parse(location)), processors, p, Optional.empty());
     }
 
-    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string, LiquidSettings liquidSettings) {
-        return projection -> new SinglePoolElement(Either.left(ResourceLocation.parse(string)), EMPTY, projection, Optional.of(liquidSettings));
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(final String location, final LiquidSettings overrideLiquidSettings) {
+        return p -> new SinglePoolElement(Either.left(Identifier.parse(location)), EMPTY, p, Optional.of(overrideLiquidSettings));
     }
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(
-        String string, Holder<StructureProcessorList> holder, LiquidSettings liquidSettings
+        final String location, final Holder<StructureProcessorList> processors, final LiquidSettings overrideLiquidSettings
     ) {
-        return projection -> new SinglePoolElement(Either.left(ResourceLocation.parse(string)), holder, projection, Optional.of(liquidSettings));
+        return p -> new SinglePoolElement(Either.left(Identifier.parse(location)), processors, p, Optional.of(overrideLiquidSettings));
     }
 
-    public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(Holder<PlacedFeature> holder) {
-        return projection -> new FeaturePoolElement(holder, projection);
+    public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(final Holder<PlacedFeature> feature) {
+        return p -> new FeaturePoolElement(feature, p);
     }
 
     public static Function<StructureTemplatePool.Projection, ListPoolElement> list(
-        List<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>> list
+        final List<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>> elements
     ) {
-        return projection -> new ListPoolElement(list.stream().map(function -> function.apply(projection)).collect(Collectors.toList()), projection);
+        return p -> new ListPoolElement(elements.stream().map(e -> e.apply(p)).collect(Collectors.toList()), p);
     }
 }
 

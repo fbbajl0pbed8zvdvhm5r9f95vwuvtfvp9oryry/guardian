@@ -38,67 +38,67 @@ public class SnifferEggBlock extends Block {
         return CODEC;
     }
 
-    public SnifferEggBlock(BlockBehaviour.Properties properties) {
+    public SnifferEggBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(HATCH, 0));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(HATCH);
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    public VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
-    public int getHatchLevel(BlockState blockState) {
-        return blockState.getValue(HATCH);
+    public int getHatchLevel(final BlockState state) {
+        return state.getValue(HATCH);
     }
 
-    private boolean isReadyToHatch(BlockState blockState) {
-        return this.getHatchLevel(blockState) == 2;
+    private boolean isReadyToHatch(final BlockState state) {
+        return this.getHatchLevel(state) == 2;
     }
 
     @Override
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!this.isReadyToHatch(blockState)) {
-            serverLevel.playSound(null, blockPos, SoundEvents.SNIFFER_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F + randomSource.nextFloat() * 0.2F);
-            serverLevel.setBlock(blockPos, blockState.setValue(HATCH, this.getHatchLevel(blockState) + 1), 2);
+    public void tick(final BlockState state, final ServerLevel level, final BlockPos position, final RandomSource random) {
+        if (!this.isReadyToHatch(state)) {
+            level.playSound(null, position, SoundEvents.SNIFFER_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
+            level.setBlock(position, state.setValue(HATCH, this.getHatchLevel(state) + 1), 2);
         } else {
-            serverLevel.playSound(null, blockPos, SoundEvents.SNIFFER_EGG_HATCH, SoundSource.BLOCKS, 0.7F, 0.9F + randomSource.nextFloat() * 0.2F);
-            serverLevel.destroyBlock(blockPos, false);
-            Sniffer sniffer = EntityType.SNIFFER.create(serverLevel, EntitySpawnReason.BREEDING);
+            level.playSound(null, position, SoundEvents.SNIFFER_EGG_HATCH, SoundSource.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
+            level.destroyBlock(position, false);
+            Sniffer sniffer = EntityType.SNIFFER.create(level, EntitySpawnReason.BREEDING);
             if (sniffer != null) {
-                Vec3 vec3 = blockPos.getCenter();
+                Vec3 spawnAt = position.getCenter();
                 sniffer.setBaby(true);
-                sniffer.snapTo(vec3.x(), vec3.y(), vec3.z(), Mth.wrapDegrees(serverLevel.random.nextFloat() * 360.0F), 0.0F);
-                serverLevel.addFreshEntity(sniffer);
+                sniffer.snapTo(spawnAt.x(), spawnAt.y(), spawnAt.z(), Mth.wrapDegrees(level.random.nextFloat() * 360.0F), 0.0F);
+                level.addFreshEntity(sniffer);
             }
         }
     }
 
     @Override
-    public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        boolean bl2 = hatchBoost(level, blockPos);
-        if (!level.isClientSide() && bl2) {
-            level.levelEvent(3009, blockPos, 0);
+    public void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        boolean boosted = hatchBoost(level, pos);
+        if (!level.isClientSide() && boosted) {
+            level.levelEvent(3009, pos, 0);
         }
 
-        int i = bl2 ? 12000 : 24000;
-        int j = i / 3;
-        level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(blockState));
-        level.scheduleTick(blockPos, this, j + level.random.nextInt(300));
+        int hatchTime = boosted ? 12000 : 24000;
+        int progressionTickDelay = hatchTime / 3;
+        level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(state));
+        level.scheduleTick(pos, this, progressionTickDelay + level.random.nextInt(300));
     }
 
     @Override
-    public boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    public boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
-    public static boolean hatchBoost(BlockGetter blockGetter, BlockPos blockPos) {
-        return blockGetter.getBlockState(blockPos.below()).is(BlockTags.SNIFFER_EGG_HATCH_BOOST);
+    public static boolean hatchBoost(final BlockGetter level, final BlockPos pos) {
+        return level.getBlockState(pos.below()).is(BlockTags.SNIFFER_EGG_HATCH_BOOST);
     }
 }
 

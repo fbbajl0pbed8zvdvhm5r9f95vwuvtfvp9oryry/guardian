@@ -17,31 +17,31 @@ public class DefendVillageTargetGoal extends TargetGoal {
     private @Nullable LivingEntity potentialTarget;
     private final TargetingConditions attackTargeting = TargetingConditions.forCombat().range(64.0);
 
-    public DefendVillageTargetGoal(IronGolem ironGolem) {
-        super(ironGolem, false, true);
-        this.golem = ironGolem;
+    public DefendVillageTargetGoal(final IronGolem golem) {
+        super(golem, false, true);
+        this.golem = golem;
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
     }
 
     @Override
     public boolean canUse() {
-        AABB aABB = this.golem.getBoundingBox().inflate(10.0, 8.0, 10.0);
-        ServerLevel serverLevel = getServerLevel(this.golem);
-        List<? extends LivingEntity> list = serverLevel.getNearbyEntities(Villager.class, this.attackTargeting, this.golem, aABB);
-        List<Player> list2 = serverLevel.getNearbyPlayers(this.attackTargeting, this.golem, aABB);
+        AABB grow = this.golem.getBoundingBox().inflate(10.0, 8.0, 10.0);
+        ServerLevel level = getServerLevel(this.golem);
+        List<? extends LivingEntity> villagers = level.getNearbyEntities(Villager.class, this.attackTargeting, this.golem, grow);
+        List<Player> players = level.getNearbyPlayers(this.attackTargeting, this.golem, grow);
 
-        for (LivingEntity livingEntity : list) {
+        for (LivingEntity livingEntity : villagers) {
             Villager villager = (Villager)livingEntity;
 
-            for (Player player : list2) {
-                int i = villager.getPlayerReputation(player);
-                if (i <= -100) {
+            for (Player player : players) {
+                int reputation = villager.getPlayerReputation(player);
+                if (reputation <= -100) {
                     this.potentialTarget = player;
                 }
             }
         }
 
-        return this.potentialTarget == null ? false : !(this.potentialTarget instanceof Player player2 && (player2.isSpectator() || player2.isCreative()));
+        return this.potentialTarget == null ? false : !(this.potentialTarget instanceof Player playerx && (playerx.isSpectator() || playerx.isCreative()));
     }
 
     @Override

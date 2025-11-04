@@ -17,46 +17,46 @@ import org.jspecify.annotations.Nullable;
 public class EmptyLevelChunk extends LevelChunk {
     private final Holder<Biome> biome;
 
-    public EmptyLevelChunk(Level level, ChunkPos chunkPos, Holder<Biome> holder) {
-        super(level, chunkPos);
-        this.biome = holder;
+    public EmptyLevelChunk(final Level level, final ChunkPos pos, final Holder<Biome> biome) {
+        super(level, pos);
+        this.biome = biome;
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
+    public BlockState getBlockState(final BlockPos pos) {
         return Blocks.VOID_AIR.defaultBlockState();
     }
 
     @Override
-    public @Nullable BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
+    public @Nullable BlockState setBlockState(final BlockPos pos, final BlockState state, @Block.UpdateFlags final int flags) {
         return null;
     }
 
     @Override
-    public FluidState getFluidState(BlockPos blockPos) {
+    public FluidState getFluidState(final BlockPos pos) {
         return Fluids.EMPTY.defaultFluidState();
     }
 
     @Override
-    public int getLightEmission(BlockPos blockPos) {
+    public int getLightEmission(final BlockPos pos) {
         return 0;
     }
 
     @Override
-    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos, LevelChunk.EntityCreationType entityCreationType) {
+    public @Nullable BlockEntity getBlockEntity(final BlockPos pos, final LevelChunk.EntityCreationType creationType) {
         return null;
     }
 
     @Override
-    public void addAndRegisterBlockEntity(BlockEntity blockEntity) {
+    public void addAndRegisterBlockEntity(final BlockEntity blockEntity) {
     }
 
     @Override
-    public void setBlockEntity(BlockEntity blockEntity) {
+    public void setBlockEntity(final BlockEntity blockEntity) {
     }
 
     @Override
-    public void removeBlockEntity(BlockPos blockPos) {
+    public void removeBlockEntity(final BlockPos pos) {
     }
 
     @Override
@@ -65,7 +65,7 @@ public class EmptyLevelChunk extends LevelChunk {
     }
 
     @Override
-    public boolean isYSpaceEmpty(int i, int j) {
+    public boolean isYSpaceEmpty(final int yStartInclusive, final int yEndInclusive) {
         return true;
     }
 
@@ -75,7 +75,7 @@ public class EmptyLevelChunk extends LevelChunk {
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int i, int j, int k) {
+    public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ) {
         return this.biome;
     }
 }

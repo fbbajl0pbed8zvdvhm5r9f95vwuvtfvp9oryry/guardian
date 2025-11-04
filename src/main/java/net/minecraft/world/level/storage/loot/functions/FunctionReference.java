@@ -17,15 +17,13 @@ import org.slf4j.Logger;
 public class FunctionReference extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<FunctionReference> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(ResourceKey.codec(Registries.ITEM_MODIFIER).fieldOf("name").forGetter(functionReference -> functionReference.name))
-            .apply(instance, FunctionReference::new)
+        i -> commonFields(i).and(ResourceKey.codec(Registries.ITEM_MODIFIER).fieldOf("name").forGetter(f -> f.name)).apply(i, FunctionReference::new)
     );
     private final ResourceKey<LootItemFunction> name;
 
-    private FunctionReference(List<LootItemCondition> list, ResourceKey<LootItemFunction> resourceKey) {
-        super(list);
-        this.name = resourceKey;
+    private FunctionReference(final List<LootItemCondition> predicates, final ResourceKey<LootItemFunction> name) {
+        super(predicates);
+        this.name = name;
     }
 
     @Override
@@ -34,38 +32,37 @@ public class FunctionReference extends LootItemConditionalFunction {
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        if (!validationContext.allowsReferences()) {
-            validationContext.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(this.name));
-        } else if (validationContext.hasVisitedElement(this.name)) {
-            validationContext.reportProblem(new ValidationContext.RecursiveReferenceProblem(this.name));
+    public void validate(final ValidationContext context) {
+        if (!context.allowsReferences()) {
+            context.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(this.name));
+        } else if (context.hasVisitedElement(this.name)) {
+            context.reportProblem(new ValidationContext.RecursiveReferenceProblem(this.name));
         } else {
-            super.validate(validationContext);
-            validationContext.resolver()
+            super.validate(context);
+            context.resolver()
                 .get(this.name)
                 .ifPresentOrElse(
-                    reference -> reference.value()
-                        .validate(validationContext.enterElement(new ProblemReporter.ElementReferencePathElement(this.name), this.name)),
-                    () -> validationContext.reportProblem(new ValidationContext.MissingReferenceProblem(this.name))
+                    function -> function.value().validate(context.enterElement(new ProblemReporter.ElementReferencePathElement(this.name), this.name)),
+                    () -> context.reportProblem(new ValidationContext.MissingReferenceProblem(this.name))
                 );
         }
     }
 
     @Override
-    protected ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        LootItemFunction lootItemFunction = lootContext.getResolver().get(this.name).map(Holder::value).orElse(null);
-        if (lootItemFunction == null) {
-            LOGGER.warn("Unknown function: {}", this.name.location());
+    protected ItemStack run(final ItemStack itemStack, final LootContext context) {
+        LootItemFunction function = context.getResolver().get(this.name).map(Holder::value).orElse(null);
+        if (function == null) {
+            LOGGER.warn("Unknown function: {}", this.name.identifier());
             return itemStack;
         }
 
-        LootContext.VisitedEntry<?> visitedEntry = LootContext.createVisitedEntry(lootItemFunction);
-        if (lootContext.pushVisitedElement(visitedEntry)) {
+        LootContext.VisitedEntry<?> breadcrumb = LootContext.createVisitedEntry(function);
+        if (context.pushVisitedElement(breadcrumb)) {
             ItemStack var5;
             try {
-                var5 = lootItemFunction.apply(itemStack, lootContext);
+                var5 = function.apply(itemStack, context);
             } finally {
-                lootContext.popVisitedElement(visitedEntry);
+                context.popVisitedElement(breadcrumb);
             }
 
             return var5;
@@ -75,8 +72,8 @@ public class FunctionReference extends LootItemConditionalFunction {
         }
     }
 
-    public static LootItemConditionalFunction.Builder<?> functionReference(ResourceKey<LootItemFunction> resourceKey) {
-        return simpleBuilder(list -> new FunctionReference(list, resourceKey));
+    public static LootItemConditionalFunction.Builder<?> functionReference(final ResourceKey<LootItemFunction> name) {
+        return simpleBuilder(conditions -> new FunctionReference(conditions, name));
     }
 }
 

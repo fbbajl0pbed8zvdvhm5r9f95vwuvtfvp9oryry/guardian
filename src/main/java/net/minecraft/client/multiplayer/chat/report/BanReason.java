@@ -23,16 +23,16 @@ public enum BanReason {
 
     private final Component title;
 
-    BanReason(final String string) {
-        this.title = Component.translatable("gui.banned.reason." + string);
+    BanReason(final String name) {
+        this.title = Component.translatable("gui.banned.reason." + name);
     }
 
     public Component title() {
         return this.title;
     }
 
-    public static @Nullable BanReason byId(int i) {
-        return switch (i) {
+    public static @Nullable BanReason byId(final int id) {
+        return switch (id) {
             case 2 -> FALSE_REPORTING;
             default -> null;
             case 5 -> HATE_SPEECH;

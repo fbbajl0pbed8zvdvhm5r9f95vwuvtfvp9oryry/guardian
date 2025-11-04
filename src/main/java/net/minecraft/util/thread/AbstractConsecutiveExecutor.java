@@ -6,24 +6,24 @@ import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.metrics.MetricCategory;
 import net.minecraft.util.profiling.metrics.MetricSampler;
 import net.minecraft.util.profiling.metrics.MetricsRegistry;
 import net.minecraft.util.profiling.metrics.ProfilerMeasured;
 import org.slf4j.Logger;
 
-public abstract class AbstractConsecutiveExecutor<T extends Runnable> implements ProfilerMeasured, TaskScheduler<T>, Runnable {
+public abstract class AbstractConsecutiveExecutor<T extends Runnable> implements Runnable, TaskScheduler<T>, ProfilerMeasured {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final AtomicReference<AbstractConsecutiveExecutor.Status> status = new AtomicReference<>(AbstractConsecutiveExecutor.Status.SLEEPING);
     private final StrictQueue<T> queue;
     private final Executor executor;
     private final String name;
 
-    public AbstractConsecutiveExecutor(StrictQueue<T> strictQueue, Executor executor, String string) {
+    public AbstractConsecutiveExecutor(final StrictQueue<T> queue, final Executor executor, final String name) {
         this.executor = executor;
-        this.queue = strictQueue;
-        this.name = string;
+        this.queue = queue;
+        this.name = name;
         MetricsRegistry.INSTANCE.add(this);
     }
 
@@ -71,8 +71,8 @@ public abstract class AbstractConsecutiveExecutor<T extends Runnable> implements
     }
 
     @Override
-    public void schedule(T runnable) {
-        this.queue.push(runnable);
+    public void schedule(final T task) {
+        this.queue.push(task);
         this.registerForExecution();
     }
 
@@ -80,11 +80,11 @@ public abstract class AbstractConsecutiveExecutor<T extends Runnable> implements
         if (this.canBeScheduled() && this.setRunning()) {
             try {
                 this.executor.execute(this);
-            } catch (RejectedExecutionException rejectedExecutionException) {
+            } catch (RejectedExecutionException e) {
                 try {
                     this.executor.execute(this);
-                } catch (RejectedExecutionException rejectedExecutionException2) {
-                    LOGGER.error("Could not schedule ConsecutiveExecutor", rejectedExecutionException2);
+                } catch (RejectedExecutionException e2) {
+                    LOGGER.error("Could not schedule ConsecutiveExecutor", e2);
                 }
             }
         }
@@ -129,7 +129,7 @@ public abstract class AbstractConsecutiveExecutor<T extends Runnable> implements
         return this.status.get() == AbstractConsecutiveExecutor.Status.CLOSED;
     }
 
-    enum Status {
+    private enum Status {
         SLEEPING,
         RUNNING,
         CLOSED;

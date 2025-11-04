@@ -21,17 +21,17 @@ public interface GuiSpriteScaling {
     @Environment(EnvType.CLIENT)
     record NineSlice(int width, int height, GuiSpriteScaling.NineSlice.Border border, boolean stretchInner) implements GuiSpriteScaling {
         public static final MapCodec<GuiSpriteScaling.NineSlice> CODEC = RecordCodecBuilder.<GuiSpriteScaling.NineSlice>mapCodec(
-                instance -> instance.group(
+                i -> i.group(
                         ExtraCodecs.POSITIVE_INT.fieldOf("width").forGetter(GuiSpriteScaling.NineSlice::width),
                         ExtraCodecs.POSITIVE_INT.fieldOf("height").forGetter(GuiSpriteScaling.NineSlice::height),
                         GuiSpriteScaling.NineSlice.Border.CODEC.fieldOf("border").forGetter(GuiSpriteScaling.NineSlice::border),
                         Codec.BOOL.optionalFieldOf("stretch_inner", false).forGetter(GuiSpriteScaling.NineSlice::stretchInner)
                     )
-                    .apply(instance, GuiSpriteScaling.NineSlice::new)
+                    .apply(i, GuiSpriteScaling.NineSlice::new)
             )
             .validate(GuiSpriteScaling.NineSlice::validate);
 
-        private static DataResult<GuiSpriteScaling.NineSlice> validate(GuiSpriteScaling.NineSlice nineSlice) {
+        private static DataResult<GuiSpriteScaling.NineSlice> validate(final GuiSpriteScaling.NineSlice nineSlice) {
             GuiSpriteScaling.NineSlice.Border border = nineSlice.border();
             if (border.left() + border.right() >= nineSlice.width()) {
                 return DataResult.error(
@@ -54,20 +54,20 @@ public interface GuiSpriteScaling {
         @Environment(EnvType.CLIENT)
         public record Border(int left, int top, int right, int bottom) {
             private static final Codec<GuiSpriteScaling.NineSlice.Border> VALUE_CODEC = ExtraCodecs.POSITIVE_INT
-                .flatComapMap(integer -> new GuiSpriteScaling.NineSlice.Border(integer, integer, integer, integer), border -> {
-                    OptionalInt optionalInt = border.unpackValue();
-                    return optionalInt.isPresent() ? DataResult.success(optionalInt.getAsInt()) : DataResult.error(() -> "Border has different side sizes");
+                .flatComapMap(size -> new GuiSpriteScaling.NineSlice.Border(size, size, size, size), border -> {
+                    OptionalInt size = border.unpackValue();
+                    return size.isPresent() ? DataResult.success(size.getAsInt()) : DataResult.error(() -> "Border has different side sizes");
                 });
             private static final Codec<GuiSpriteScaling.NineSlice.Border> RECORD_CODEC = RecordCodecBuilder.create(
-                instance -> instance.group(
+                i -> i.group(
                         ExtraCodecs.NON_NEGATIVE_INT.fieldOf("left").forGetter(GuiSpriteScaling.NineSlice.Border::left),
                         ExtraCodecs.NON_NEGATIVE_INT.fieldOf("top").forGetter(GuiSpriteScaling.NineSlice.Border::top),
                         ExtraCodecs.NON_NEGATIVE_INT.fieldOf("right").forGetter(GuiSpriteScaling.NineSlice.Border::right),
                         ExtraCodecs.NON_NEGATIVE_INT.fieldOf("bottom").forGetter(GuiSpriteScaling.NineSlice.Border::bottom)
                     )
-                    .apply(instance, GuiSpriteScaling.NineSlice.Border::new)
+                    .apply(i, GuiSpriteScaling.NineSlice.Border::new)
             );
-            static final Codec<GuiSpriteScaling.NineSlice.Border> CODEC = Codec.either(VALUE_CODEC, RECORD_CODEC)
+            private static final Codec<GuiSpriteScaling.NineSlice.Border> CODEC = Codec.either(VALUE_CODEC, RECORD_CODEC)
                 .xmap(Either::unwrap, border -> border.unpackValue().isPresent() ? Either.left(border) : Either.right(border));
 
             private OptionalInt unpackValue() {
@@ -91,11 +91,11 @@ public interface GuiSpriteScaling {
     @Environment(EnvType.CLIENT)
     record Tile(int width, int height) implements GuiSpriteScaling {
         public static final MapCodec<GuiSpriteScaling.Tile> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     ExtraCodecs.POSITIVE_INT.fieldOf("width").forGetter(GuiSpriteScaling.Tile::width),
                     ExtraCodecs.POSITIVE_INT.fieldOf("height").forGetter(GuiSpriteScaling.Tile::height)
                 )
-                .apply(instance, GuiSpriteScaling.Tile::new)
+                .apply(i, GuiSpriteScaling.Tile::new)
         );
 
         @Override
@@ -114,9 +114,9 @@ public interface GuiSpriteScaling {
         private final String key;
         private final MapCodec<? extends GuiSpriteScaling> codec;
 
-        Type(final String string, final MapCodec<? extends GuiSpriteScaling> mapCodec) {
-            this.key = string;
-            this.codec = mapCodec;
+        Type(final String key, final MapCodec<? extends GuiSpriteScaling> codec) {
+            this.key = key;
+            this.codec = codec;
         }
 
         @Override

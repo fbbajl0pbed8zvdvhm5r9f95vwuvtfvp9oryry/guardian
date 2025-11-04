@@ -12,8 +12,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class Marker extends Entity {
-    public Marker(EntityType<?> entityType, Level level) {
-        super(entityType, level);
+    public Marker(final EntityType<?> type, final Level level) {
+        super(type, level);
         this.noPhysics = true;
     }
 
@@ -22,24 +22,24 @@ public class Marker extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
+    protected void readAdditionalSaveData(final ValueInput input) {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+    protected void addAdditionalSaveData(final ValueOutput output) {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity serverEntity) {
         throw new IllegalStateException("Markers should never be sent");
     }
 
     @Override
-    protected boolean canAddPassenger(Entity entity) {
+    protected boolean canAddPassenger(final Entity passenger) {
         return false;
     }
 
@@ -49,7 +49,7 @@ public class Marker extends Entity {
     }
 
     @Override
-    protected void addPassenger(Entity entity) {
+    protected void addPassenger(final Entity passenger) {
         throw new IllegalStateException("Should never addPassenger without checking couldAcceptPassenger()");
     }
 
@@ -64,7 +64,7 @@ public class Marker extends Entity {
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         return false;
     }
 }

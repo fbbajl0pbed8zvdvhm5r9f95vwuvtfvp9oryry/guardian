@@ -20,26 +20,27 @@ import org.joml.Vector3fc;
 public record ItemTransform(Vector3fc rotation, Vector3fc translation, Vector3fc scale) {
     public static final ItemTransform NO_TRANSFORM = new ItemTransform(new Vector3f(), new Vector3f(), new Vector3f(1.0F, 1.0F, 1.0F));
 
-    public void apply(boolean bl, PoseStack.Pose pose) {
+    public void apply(final boolean applyLeftHandFix, final PoseStack.Pose pose) {
         if (this == NO_TRANSFORM) {
             pose.translate(-0.5F, -0.5F, -0.5F);
         } else {
-            float f;
-            float g;
-            float h;
-            if (bl) {
-                f = -this.translation.x();
-                g = -this.rotation.y();
-                h = -this.rotation.z();
+            float translationX;
+            float rotY;
+            float rotZ;
+            if (applyLeftHandFix) {
+                translationX = -this.translation.x();
+                rotY = -this.rotation.y();
+                rotZ = -this.rotation.z();
             } else {
-                f = this.translation.x();
-                g = this.rotation.y();
-                h = this.rotation.z();
+                translationX = this.translation.x();
+                rotY = this.rotation.y();
+                rotZ = this.rotation.z();
             }
 
-            pose.translate(f, this.translation.y(), this.translation.z());
+            pose.translate(translationX, this.translation.y(), this.translation.z());
             pose.rotate(
-                new Quaternionf().rotationXYZ(this.rotation.x() * (float) (Math.PI / 180.0), g * (float) (Math.PI / 180.0), h * (float) (Math.PI / 180.0))
+                new Quaternionf()
+                    .rotationXYZ(this.rotation.x() * (float) (Math.PI / 180.0), rotY * (float) (Math.PI / 180.0), rotZ * (float) (Math.PI / 180.0))
             );
             pose.scale(this.scale.x(), this.scale.y(), this.scale.z());
             pose.translate(-0.5F, -0.5F, -0.5F);
@@ -54,34 +55,34 @@ public record ItemTransform(Vector3fc rotation, Vector3fc translation, Vector3fc
         public static final float MAX_TRANSLATION = 5.0F;
         public static final float MAX_SCALE = 4.0F;
 
-        public ItemTransform deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            Vector3f vector3f = this.getVector3f(jsonObject, "rotation", DEFAULT_ROTATION);
-            Vector3f vector3f2 = this.getVector3f(jsonObject, "translation", DEFAULT_TRANSLATION);
-            vector3f2.mul(0.0625F);
-            vector3f2.set(Mth.clamp(vector3f2.x, -5.0F, 5.0F), Mth.clamp(vector3f2.y, -5.0F, 5.0F), Mth.clamp(vector3f2.z, -5.0F, 5.0F));
-            Vector3f vector3f3 = this.getVector3f(jsonObject, "scale", DEFAULT_SCALE);
-            vector3f3.set(Mth.clamp(vector3f3.x, -4.0F, 4.0F), Mth.clamp(vector3f3.y, -4.0F, 4.0F), Mth.clamp(vector3f3.z, -4.0F, 4.0F));
-            return new ItemTransform(vector3f, vector3f2, vector3f3);
+        public ItemTransform deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context) throws JsonParseException {
+            JsonObject object = json.getAsJsonObject();
+            Vector3f rotation = this.getVector3f(object, "rotation", DEFAULT_ROTATION);
+            Vector3f translation = this.getVector3f(object, "translation", DEFAULT_TRANSLATION);
+            translation.mul(0.0625F);
+            translation.set(Mth.clamp(translation.x, -5.0F, 5.0F), Mth.clamp(translation.y, -5.0F, 5.0F), Mth.clamp(translation.z, -5.0F, 5.0F));
+            Vector3f scale = this.getVector3f(object, "scale", DEFAULT_SCALE);
+            scale.set(Mth.clamp(scale.x, -4.0F, 4.0F), Mth.clamp(scale.y, -4.0F, 4.0F), Mth.clamp(scale.z, -4.0F, 4.0F));
+            return new ItemTransform(rotation, translation, scale);
         }
 
-        private Vector3f getVector3f(JsonObject jsonObject, String string, Vector3f vector3f) {
-            if (!jsonObject.has(string)) {
-                return vector3f;
+        private Vector3f getVector3f(final JsonObject object, final String key, final Vector3f def) {
+            if (!object.has(key)) {
+                return def;
             }
 
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, string);
-            if (jsonArray.size() != 3) {
-                throw new JsonParseException("Expected 3 " + string + " values, found: " + jsonArray.size());
+            JsonArray vecArray = GsonHelper.getAsJsonArray(object, key);
+            if (vecArray.size() != 3) {
+                throw new JsonParseException("Expected 3 " + key + " values, found: " + vecArray.size());
             }
 
-            float[] fs = new float[3];
+            float[] elements = new float[3];
 
-            for (int i = 0; i < fs.length; i++) {
-                fs[i] = GsonHelper.convertToFloat(jsonArray.get(i), string + "[" + i + "]");
+            for (int i = 0; i < elements.length; i++) {
+                elements[i] = GsonHelper.convertToFloat(vecArray.get(i), key + "[" + i + "]");
             }
 
-            return new Vector3f(fs[0], fs[1], fs[2]);
+            return new Vector3f(elements[0], elements[1], elements[2]);
         }
     }
 }

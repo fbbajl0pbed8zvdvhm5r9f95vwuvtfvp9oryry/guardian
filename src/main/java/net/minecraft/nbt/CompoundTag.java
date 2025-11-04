@@ -27,92 +27,92 @@ public final class CompoundTag implements Tag {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<CompoundTag> CODEC = Codec.PASSTHROUGH
         .comapFlatMap(
-            dynamic -> {
-                Tag tag = dynamic.convert(NbtOps.INSTANCE).getValue();
+            t -> {
+                Tag tag = t.convert(NbtOps.INSTANCE).getValue();
                 return tag instanceof CompoundTag compoundTag
-                    ? DataResult.success(compoundTag == dynamic.getValue() ? compoundTag.copy() : compoundTag)
+                    ? DataResult.success(compoundTag == t.getValue() ? compoundTag.copy() : compoundTag)
                     : DataResult.error(() -> "Not a compound tag: " + tag);
             },
-            compoundTag -> new Dynamic<>(NbtOps.INSTANCE, compoundTag.copy())
+            t -> new Dynamic<>(NbtOps.INSTANCE, t.copy())
         );
     private static final int SELF_SIZE_IN_BYTES = 48;
     private static final int MAP_ENTRY_SIZE_IN_BYTES = 32;
     public static final TagType<CompoundTag> TYPE = new TagType.VariableSize<CompoundTag>() {
-        public CompoundTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.pushDepth();
+        public CompoundTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
 
             CompoundTag var3;
             try {
-                var3 = loadCompound(dataInput, nbtAccounter);
+                var3 = loadCompound(input, accounter);
             } finally {
-                nbtAccounter.popDepth();
+                accounter.popDepth();
             }
 
             return var3;
         }
 
-        private static CompoundTag loadCompound(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(48L);
-            Map<String, Tag> map = Maps.newHashMap();
+        private static CompoundTag loadCompound(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(48L);
+            Map<String, Tag> values = Maps.newHashMap();
 
-            byte b;
-            while ((b = dataInput.readByte()) != 0) {
-                String string = readString(dataInput, nbtAccounter);
-                Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b), string, dataInput, nbtAccounter);
-                if (map.put(string, tag) == null) {
-                    nbtAccounter.accountBytes(36L);
+            byte tagType;
+            while ((tagType = input.readByte()) != 0) {
+                String key = readString(input, accounter);
+                Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(tagType), key, input, accounter);
+                if (values.put(key, tag) == null) {
+                    accounter.accountBytes(36L);
                 }
             }
 
-            return new CompoundTag(map);
+            return new CompoundTag(values);
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.pushDepth();
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
 
             StreamTagVisitor.ValueResult var4;
             try {
-                var4 = parseCompound(dataInput, streamTagVisitor, nbtAccounter);
+                var4 = parseCompound(input, output, accounter);
             } finally {
-                nbtAccounter.popDepth();
+                accounter.popDepth();
             }
 
             return var4;
         }
 
-        private static StreamTagVisitor.ValueResult parseCompound(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(48L);
+        private static StreamTagVisitor.ValueResult parseCompound(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(48L);
 
-            byte b;
+            byte tagTypeId;
             label35:
-            while ((b = dataInput.readByte()) != 0) {
-                TagType<?> tagType = TagTypes.getType(b);
-                switch (streamTagVisitor.visitEntry(tagType)) {
+            while ((tagTypeId = input.readByte()) != 0) {
+                TagType<?> tagType = TagTypes.getType(tagTypeId);
+                switch (output.visitEntry(tagType)) {
                     case HALT:
                         return StreamTagVisitor.ValueResult.HALT;
                     case BREAK:
-                        StringTag.skipString(dataInput);
-                        tagType.skip(dataInput, nbtAccounter);
+                        StringTag.skipString(input);
+                        tagType.skip(input, accounter);
                         break label35;
                     case SKIP:
-                        StringTag.skipString(dataInput);
-                        tagType.skip(dataInput, nbtAccounter);
+                        StringTag.skipString(input);
+                        tagType.skip(input, accounter);
                         break;
                     default:
-                        String string = readString(dataInput, nbtAccounter);
-                        switch (streamTagVisitor.visitEntry(tagType, string)) {
+                        String key = readString(input, accounter);
+                        switch (output.visitEntry(tagType, key)) {
                             case HALT:
                                 return StreamTagVisitor.ValueResult.HALT;
                             case BREAK:
-                                tagType.skip(dataInput, nbtAccounter);
+                                tagType.skip(input, accounter);
                                 break label35;
                             case SKIP:
-                                tagType.skip(dataInput, nbtAccounter);
+                                tagType.skip(input, accounter);
                                 break;
                             default:
-                                nbtAccounter.accountBytes(36L);
-                                switch (tagType.parse(dataInput, streamTagVisitor, nbtAccounter)) {
+                                accounter.accountBytes(36L);
+                                switch (tagType.parse(input, output, accounter)) {
                                     case HALT:
                                         return StreamTagVisitor.ValueResult.HALT;
                                     case BREAK:
@@ -121,35 +121,35 @@ public final class CompoundTag implements Tag {
                 }
             }
 
-            if (b != 0) {
-                while ((b = dataInput.readByte()) != 0) {
-                    StringTag.skipString(dataInput);
-                    TagTypes.getType(b).skip(dataInput, nbtAccounter);
+            if (tagTypeId != 0) {
+                while ((tagTypeId = input.readByte()) != 0) {
+                    StringTag.skipString(input);
+                    TagTypes.getType(tagTypeId).skip(input, accounter);
                 }
             }
 
-            return streamTagVisitor.visitContainerEnd();
+            return output.visitContainerEnd();
         }
 
-        private static String readString(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            String string = dataInput.readUTF();
-            nbtAccounter.accountBytes(28L);
-            nbtAccounter.accountBytes(2L, string.length());
-            return string;
+        private static String readString(final DataInput input, final NbtAccounter accounter) throws IOException {
+            String key = input.readUTF();
+            accounter.accountBytes(28L);
+            accounter.accountBytes(2L, key.length());
+            return key;
         }
 
         @Override
-        public void skip(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.pushDepth();
+        public void skip(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
 
-            byte b;
+            byte tagTypeId;
             try {
-                while ((b = dataInput.readByte()) != 0) {
-                    StringTag.skipString(dataInput);
-                    TagTypes.getType(b).skip(dataInput, nbtAccounter);
+                while ((tagTypeId = input.readByte()) != 0) {
+                    StringTag.skipString(input);
+                    TagTypes.getType(tagTypeId).skip(input, accounter);
                 }
             } finally {
-                nbtAccounter.popDepth();
+                accounter.popDepth();
             }
         }
 
@@ -165,8 +165,8 @@ public final class CompoundTag implements Tag {
     };
     private final Map<String, Tag> tags;
 
-    CompoundTag(Map<String, Tag> map) {
-        this.tags = map;
+    CompoundTag(final Map<String, Tag> tags) {
+        this.tags = tags;
     }
 
     public CompoundTag() {
@@ -174,26 +174,26 @@ public final class CompoundTag implements Tag {
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        for (String string : this.tags.keySet()) {
-            Tag tag = this.tags.get(string);
-            writeNamedTag(string, tag, dataOutput);
+    public void write(final DataOutput output) throws IOException {
+        for (String key : this.tags.keySet()) {
+            Tag tag = this.tags.get(key);
+            writeNamedTag(key, tag, output);
         }
 
-        dataOutput.writeByte(0);
+        output.writeByte(0);
     }
 
     @Override
     public int sizeInBytes() {
-        int i = 48;
+        int size = 48;
 
         for (Entry<String, Tag> entry : this.tags.entrySet()) {
-            i += 28 + 2 * entry.getKey().length();
-            i += 36;
-            i += entry.getValue().sizeInBytes();
+            size += 28 + 2 * entry.getKey().length();
+            size += 36;
+            size += entry.getValue().sizeInBytes();
         }
 
-        return i;
+        return size;
     }
 
     public Set<String> keySet() {
@@ -208,8 +208,8 @@ public final class CompoundTag implements Tag {
         return this.tags.values();
     }
 
-    public void forEach(BiConsumer<String, Tag> biConsumer) {
-        this.tags.forEach(biConsumer);
+    public void forEach(final BiConsumer<String, Tag> consumer) {
+        this.tags.forEach(consumer);
     }
 
     @Override
@@ -226,167 +226,167 @@ public final class CompoundTag implements Tag {
         return this.tags.size();
     }
 
-    public @Nullable Tag put(String string, Tag tag) {
-        return this.tags.put(string, tag);
+    public @Nullable Tag put(final String name, final Tag tag) {
+        return this.tags.put(name, tag);
     }
 
-    public void putByte(String string, byte b) {
-        this.tags.put(string, ByteTag.valueOf(b));
+    public void putByte(final String name, final byte value) {
+        this.tags.put(name, ByteTag.valueOf(value));
     }
 
-    public void putShort(String string, short s) {
-        this.tags.put(string, ShortTag.valueOf(s));
+    public void putShort(final String name, final short value) {
+        this.tags.put(name, ShortTag.valueOf(value));
     }
 
-    public void putInt(String string, int i) {
-        this.tags.put(string, IntTag.valueOf(i));
+    public void putInt(final String name, final int value) {
+        this.tags.put(name, IntTag.valueOf(value));
     }
 
-    public void putLong(String string, long l) {
-        this.tags.put(string, LongTag.valueOf(l));
+    public void putLong(final String name, final long value) {
+        this.tags.put(name, LongTag.valueOf(value));
     }
 
-    public void putFloat(String string, float f) {
-        this.tags.put(string, FloatTag.valueOf(f));
+    public void putFloat(final String name, final float value) {
+        this.tags.put(name, FloatTag.valueOf(value));
     }
 
-    public void putDouble(String string, double d) {
-        this.tags.put(string, DoubleTag.valueOf(d));
+    public void putDouble(final String name, final double value) {
+        this.tags.put(name, DoubleTag.valueOf(value));
     }
 
-    public void putString(String string, String string2) {
-        this.tags.put(string, StringTag.valueOf(string2));
+    public void putString(final String name, final String value) {
+        this.tags.put(name, StringTag.valueOf(value));
     }
 
-    public void putByteArray(String string, byte[] bs) {
-        this.tags.put(string, new ByteArrayTag(bs));
+    public void putByteArray(final String name, final byte[] value) {
+        this.tags.put(name, new ByteArrayTag(value));
     }
 
-    public void putIntArray(String string, int[] is) {
-        this.tags.put(string, new IntArrayTag(is));
+    public void putIntArray(final String name, final int[] value) {
+        this.tags.put(name, new IntArrayTag(value));
     }
 
-    public void putLongArray(String string, long[] ls) {
-        this.tags.put(string, new LongArrayTag(ls));
+    public void putLongArray(final String name, final long[] value) {
+        this.tags.put(name, new LongArrayTag(value));
     }
 
-    public void putBoolean(String string, boolean bl) {
-        this.tags.put(string, ByteTag.valueOf(bl));
+    public void putBoolean(final String name, final boolean value) {
+        this.tags.put(name, ByteTag.valueOf(value));
     }
 
-    public @Nullable Tag get(String string) {
-        return this.tags.get(string);
+    public @Nullable Tag get(final String name) {
+        return this.tags.get(name);
     }
 
-    public boolean contains(String string) {
-        return this.tags.containsKey(string);
+    public boolean contains(final String name) {
+        return this.tags.containsKey(name);
     }
 
-    private Optional<Tag> getOptional(String string) {
-        return Optional.ofNullable(this.tags.get(string));
+    private Optional<Tag> getOptional(final String name) {
+        return Optional.ofNullable(this.tags.get(name));
     }
 
-    public Optional<Byte> getByte(String string) {
-        return this.getOptional(string).flatMap(Tag::asByte);
+    public Optional<Byte> getByte(final String name) {
+        return this.getOptional(name).flatMap(Tag::asByte);
     }
 
-    public byte getByteOr(String string, byte b) {
-        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.byteValue() : b;
+    public byte getByteOr(final String name, final byte defaultValue) {
+        return this.tags.get(name) instanceof NumericTag tag ? tag.byteValue() : defaultValue;
     }
 
-    public Optional<Short> getShort(String string) {
-        return this.getOptional(string).flatMap(Tag::asShort);
+    public Optional<Short> getShort(final String name) {
+        return this.getOptional(name).flatMap(Tag::asShort);
     }
 
-    public short getShortOr(String string, short s) {
-        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.shortValue() : s;
+    public short getShortOr(final String name, final short defaultValue) {
+        return this.tags.get(name) instanceof NumericTag tag ? tag.shortValue() : defaultValue;
     }
 
-    public Optional<Integer> getInt(String string) {
-        return this.getOptional(string).flatMap(Tag::asInt);
+    public Optional<Integer> getInt(final String name) {
+        return this.getOptional(name).flatMap(Tag::asInt);
     }
 
-    public int getIntOr(String string, int i) {
-        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.intValue() : i;
+    public int getIntOr(final String name, final int defaultValue) {
+        return this.tags.get(name) instanceof NumericTag tag ? tag.intValue() : defaultValue;
     }
 
-    public Optional<Long> getLong(String string) {
-        return this.getOptional(string).flatMap(Tag::asLong);
+    public Optional<Long> getLong(final String name) {
+        return this.getOptional(name).flatMap(Tag::asLong);
     }
 
-    public long getLongOr(String string, long l) {
-        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.longValue() : l;
+    public long getLongOr(final String name, final long defaultValue) {
+        return this.tags.get(name) instanceof NumericTag tag ? tag.longValue() : defaultValue;
     }
 
-    public Optional<Float> getFloat(String string) {
-        return this.getOptional(string).flatMap(Tag::asFloat);
+    public Optional<Float> getFloat(final String name) {
+        return this.getOptional(name).flatMap(Tag::asFloat);
     }
 
-    public float getFloatOr(String string, float f) {
-        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.floatValue() : f;
+    public float getFloatOr(final String name, final float defaultValue) {
+        return this.tags.get(name) instanceof NumericTag tag ? tag.floatValue() : defaultValue;
     }
 
-    public Optional<Double> getDouble(String string) {
-        return this.getOptional(string).flatMap(Tag::asDouble);
+    public Optional<Double> getDouble(final String name) {
+        return this.getOptional(name).flatMap(Tag::asDouble);
     }
 
-    public double getDoubleOr(String string, double d) {
-        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.doubleValue() : d;
+    public double getDoubleOr(final String name, final double defaultValue) {
+        return this.tags.get(name) instanceof NumericTag tag ? tag.doubleValue() : defaultValue;
     }
 
-    public Optional<String> getString(String string) {
-        return this.getOptional(string).flatMap(Tag::asString);
+    public Optional<String> getString(final String name) {
+        return this.getOptional(name).flatMap(Tag::asString);
     }
 
-    public String getStringOr(String string, String string2) {
-        return this.tags.get(string) instanceof StringTag(String var8) ? var8 : string2;
+    public String getStringOr(final String name, final String defaultValue) {
+        return this.tags.get(name) instanceof StringTag(String var8) ? var8 : defaultValue;
     }
 
-    public Optional<byte[]> getByteArray(String string) {
-        return this.tags.get(string) instanceof ByteArrayTag byteArrayTag ? Optional.of(byteArrayTag.getAsByteArray()) : Optional.empty();
+    public Optional<byte[]> getByteArray(final String name) {
+        return this.tags.get(name) instanceof ByteArrayTag tag ? Optional.of(tag.getAsByteArray()) : Optional.empty();
     }
 
-    public Optional<int[]> getIntArray(String string) {
-        return this.tags.get(string) instanceof IntArrayTag intArrayTag ? Optional.of(intArrayTag.getAsIntArray()) : Optional.empty();
+    public Optional<int[]> getIntArray(final String name) {
+        return this.tags.get(name) instanceof IntArrayTag tag ? Optional.of(tag.getAsIntArray()) : Optional.empty();
     }
 
-    public Optional<long[]> getLongArray(String string) {
-        return this.tags.get(string) instanceof LongArrayTag longArrayTag ? Optional.of(longArrayTag.getAsLongArray()) : Optional.empty();
+    public Optional<long[]> getLongArray(final String name) {
+        return this.tags.get(name) instanceof LongArrayTag tag ? Optional.of(tag.getAsLongArray()) : Optional.empty();
     }
 
-    public Optional<CompoundTag> getCompound(String string) {
-        return this.tags.get(string) instanceof CompoundTag compoundTag ? Optional.of(compoundTag) : Optional.empty();
+    public Optional<CompoundTag> getCompound(final String name) {
+        return this.tags.get(name) instanceof CompoundTag tag ? Optional.of(tag) : Optional.empty();
     }
 
-    public CompoundTag getCompoundOrEmpty(String string) {
-        return this.getCompound(string).orElseGet(CompoundTag::new);
+    public CompoundTag getCompoundOrEmpty(final String name) {
+        return this.getCompound(name).orElseGet(CompoundTag::new);
     }
 
-    public Optional<ListTag> getList(String string) {
-        return this.tags.get(string) instanceof ListTag listTag ? Optional.of(listTag) : Optional.empty();
+    public Optional<ListTag> getList(final String name) {
+        return this.tags.get(name) instanceof ListTag tag ? Optional.of(tag) : Optional.empty();
     }
 
-    public ListTag getListOrEmpty(String string) {
-        return this.getList(string).orElseGet(ListTag::new);
+    public ListTag getListOrEmpty(final String name) {
+        return this.getList(name).orElseGet(ListTag::new);
     }
 
-    public Optional<Boolean> getBoolean(String string) {
-        return this.getOptional(string).flatMap(Tag::asBoolean);
+    public Optional<Boolean> getBoolean(final String name) {
+        return this.getOptional(name).flatMap(Tag::asBoolean);
     }
 
-    public boolean getBooleanOr(String string, boolean bl) {
-        return this.getByteOr(string, (byte)(bl ? 1 : 0)) != 0;
+    public boolean getBooleanOr(final String string, final boolean defaultValue) {
+        return this.getByteOr(string, (byte)(defaultValue ? 1 : 0)) != 0;
     }
 
-    public void remove(String string) {
-        this.tags.remove(string);
+    public @Nullable Tag remove(final String name) {
+        return this.tags.remove(name);
     }
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitCompound(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitCompound(this);
+        return visitor.build();
     }
 
     public boolean isEmpty() {
@@ -398,9 +398,9 @@ public final class CompoundTag implements Tag {
     }
 
     public CompoundTag copy() {
-        HashMap<String, Tag> hashMap = new HashMap<>();
-        this.tags.forEach((string, tag) -> hashMap.put(string, tag.copy()));
-        return new CompoundTag(hashMap);
+        HashMap<String, Tag> newTags = new HashMap<>();
+        this.tags.forEach((key, tag) -> newTags.put(key, tag.copy()));
+        return new CompoundTag(newTags);
     }
 
     @Override
@@ -409,8 +409,8 @@ public final class CompoundTag implements Tag {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof CompoundTag && Objects.equals(this.tags, ((CompoundTag)object).tags);
+    public boolean equals(final Object obj) {
+        return this == obj ? true : obj instanceof CompoundTag && Objects.equals(this.tags, ((CompoundTag)obj).tags);
     }
 
     @Override
@@ -418,33 +418,33 @@ public final class CompoundTag implements Tag {
         return this.tags.hashCode();
     }
 
-    private static void writeNamedTag(String string, Tag tag, DataOutput dataOutput) throws IOException {
-        dataOutput.writeByte(tag.getId());
+    private static void writeNamedTag(final String name, final Tag tag, final DataOutput output) throws IOException {
+        output.writeByte(tag.getId());
         if (tag.getId() != 0) {
-            dataOutput.writeUTF(string);
-            tag.write(dataOutput);
+            output.writeUTF(name);
+            tag.write(output);
         }
     }
 
-    static Tag readNamedTagData(TagType<?> tagType, String string, DataInput dataInput, NbtAccounter nbtAccounter) {
+    private static Tag readNamedTagData(final TagType<?> type, final String name, final DataInput input, final NbtAccounter accounter) {
         try {
-            return tagType.load(dataInput, nbtAccounter);
-        } catch (IOException iOException) {
-            CrashReport crashReport = CrashReport.forThrowable(iOException, "Loading NBT data");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");
-            crashReportCategory.setDetail("Tag name", string);
-            crashReportCategory.setDetail("Tag type", tagType.getName());
-            throw new ReportedNbtException(crashReport);
+            return type.load(input, accounter);
+        } catch (IOException e) {
+            CrashReport report = CrashReport.forThrowable(e, "Loading NBT data");
+            CrashReportCategory category = report.addCategory("NBT Tag");
+            category.setDetail("Tag name", name);
+            category.setDetail("Tag type", type.getName());
+            throw new ReportedNbtException(report);
         }
     }
 
-    public CompoundTag merge(CompoundTag compoundTag) {
-        for (String string : compoundTag.tags.keySet()) {
-            Tag tag = compoundTag.tags.get(string);
-            if (tag instanceof CompoundTag compoundTag2 && this.tags.get(string) instanceof CompoundTag compoundTag3) {
-                compoundTag3.merge(compoundTag2);
+    public CompoundTag merge(final CompoundTag other) {
+        for (String tagName : other.tags.keySet()) {
+            Tag otherTag = other.tags.get(tagName);
+            if (otherTag instanceof CompoundTag otherCompound && this.tags.get(tagName) instanceof CompoundTag selfCompound) {
+                selfCompound.merge(otherCompound);
             } else {
-                this.put(string, tag.copy());
+                this.put(tagName, otherTag.copy());
             }
         }
 
@@ -452,93 +452,92 @@ public final class CompoundTag implements Tag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitCompound(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitCompound(this);
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
         for (Entry<String, Tag> entry : this.tags.entrySet()) {
-            Tag tag = entry.getValue();
-            TagType<?> tagType = tag.getType();
-            StreamTagVisitor.EntryResult entryResult = streamTagVisitor.visitEntry(tagType);
-            switch (entryResult) {
+            Tag value = entry.getValue();
+            TagType<?> type = value.getType();
+            StreamTagVisitor.EntryResult entryParseResult = visitor.visitEntry(type);
+            switch (entryParseResult) {
                 case HALT:
                     return StreamTagVisitor.ValueResult.HALT;
                 case BREAK:
-                    return streamTagVisitor.visitContainerEnd();
+                    return visitor.visitContainerEnd();
                 case SKIP:
                     break;
                 default:
-                    entryResult = streamTagVisitor.visitEntry(tagType, entry.getKey());
-                    switch (entryResult) {
+                    entryParseResult = visitor.visitEntry(type, entry.getKey());
+                    switch (entryParseResult) {
                         case HALT:
                             return StreamTagVisitor.ValueResult.HALT;
                         case BREAK:
-                            return streamTagVisitor.visitContainerEnd();
+                            return visitor.visitContainerEnd();
                         case SKIP:
                             break;
                         default:
-                            StreamTagVisitor.ValueResult valueResult = tag.accept(streamTagVisitor);
+                            StreamTagVisitor.ValueResult valueResult = value.accept(visitor);
                             switch (valueResult) {
                                 case HALT:
                                     return StreamTagVisitor.ValueResult.HALT;
                                 case BREAK:
-                                    return streamTagVisitor.visitContainerEnd();
+                                    return visitor.visitContainerEnd();
                             }
                     }
             }
         }
 
-        return streamTagVisitor.visitContainerEnd();
+        return visitor.visitContainerEnd();
     }
 
-    public <T> void store(String string, Codec<T> codec, T object) {
-        this.store(string, codec, NbtOps.INSTANCE, object);
+    public <T> void store(final String name, final Codec<T> codec, final T value) {
+        this.store(name, codec, NbtOps.INSTANCE, value);
     }
 
-    public <T> void storeNullable(String string, Codec<T> codec, @Nullable T object) {
-        if (object != null) {
-            this.store(string, codec, object);
+    public <T> void storeNullable(final String name, final Codec<T> codec, final @Nullable T value) {
+        if (value != null) {
+            this.store(name, codec, value);
         }
     }
 
-    public <T> void store(String string, Codec<T> codec, DynamicOps<Tag> dynamicOps, T object) {
-        this.put(string, codec.encodeStart(dynamicOps, object).getOrThrow());
+    public <T> void store(final String name, final Codec<T> codec, final DynamicOps<Tag> ops, final T value) {
+        this.put(name, codec.encodeStart(ops, value).getOrThrow());
     }
 
-    public <T> void storeNullable(String string, Codec<T> codec, DynamicOps<Tag> dynamicOps, @Nullable T object) {
-        if (object != null) {
-            this.store(string, codec, dynamicOps, object);
+    public <T> void storeNullable(final String name, final Codec<T> codec, final DynamicOps<Tag> ops, final @Nullable T value) {
+        if (value != null) {
+            this.store(name, codec, ops, value);
         }
     }
 
-    public <T> void store(MapCodec<T> mapCodec, T object) {
-        this.store(mapCodec, NbtOps.INSTANCE, object);
+    public <T> void store(final MapCodec<T> codec, final T value) {
+        this.store(codec, NbtOps.INSTANCE, value);
     }
 
-    public <T> void store(MapCodec<T> mapCodec, DynamicOps<Tag> dynamicOps, T object) {
-        this.merge((CompoundTag)mapCodec.encoder().encodeStart(dynamicOps, object).getOrThrow());
+    public <T> void store(final MapCodec<T> codec, final DynamicOps<Tag> ops, final T value) {
+        this.merge((CompoundTag)codec.encoder().encodeStart(ops, value).getOrThrow());
     }
 
-    public <T> Optional<T> read(String string, Codec<T> codec) {
-        return this.read(string, codec, NbtOps.INSTANCE);
+    public <T> Optional<T> read(final String name, final Codec<T> codec) {
+        return this.read(name, codec, NbtOps.INSTANCE);
     }
 
-    public <T> Optional<T> read(String string, Codec<T> codec, DynamicOps<Tag> dynamicOps) {
-        Tag tag = this.get(string);
+    public <T> Optional<T> read(final String name, final Codec<T> codec, final DynamicOps<Tag> ops) {
+        Tag tag = this.get(name);
         return tag == null
             ? Optional.empty()
-            : codec.parse(dynamicOps, tag).resultOrPartial(string2 -> LOGGER.error("Failed to read field ({}={}): {}", string, tag, string2));
+            : codec.parse(ops, tag).resultOrPartial(error -> LOGGER.error("Failed to read field ({}={}): {}", name, tag, error));
     }
 
-    public <T> Optional<T> read(MapCodec<T> mapCodec) {
-        return this.read(mapCodec, NbtOps.INSTANCE);
+    public <T> Optional<T> read(final MapCodec<T> codec) {
+        return this.read(codec, NbtOps.INSTANCE);
     }
 
-    public <T> Optional<T> read(MapCodec<T> mapCodec, DynamicOps<Tag> dynamicOps) {
-        return mapCodec.decode(dynamicOps, dynamicOps.getMap(this).getOrThrow())
-            .resultOrPartial(string -> LOGGER.error("Failed to read value ({}): {}", this, string));
+    public <T> Optional<T> read(final MapCodec<T> codec, final DynamicOps<Tag> ops) {
+        return codec.decode(ops, ops.getMap(this).getOrThrow()).resultOrPartial(error -> LOGGER.error("Failed to read value ({}): {}", this, error));
     }
 }
 

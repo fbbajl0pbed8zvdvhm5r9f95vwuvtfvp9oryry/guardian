@@ -18,35 +18,35 @@ public class ElytraModel extends EntityModel<HumanoidRenderState> {
     private final ModelPart rightWing;
     private final ModelPart leftWing;
 
-    public ElytraModel(ModelPart modelPart) {
-        super(modelPart);
-        this.leftWing = modelPart.getChild("left_wing");
-        this.rightWing = modelPart.getChild("right_wing");
+    public ElytraModel(final ModelPart root) {
+        super(root);
+        this.leftWing = root.getChild("left_wing");
+        this.rightWing = root.getChild("right_wing");
     }
 
     public static LayerDefinition createLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        CubeDeformation cubeDeformation = new CubeDeformation(1.0F);
-        partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        CubeDeformation windDeformation = new CubeDeformation(1.0F);
+        root.addOrReplaceChild(
             "left_wing",
-            CubeListBuilder.create().texOffs(22, 0).addBox(-10.0F, 0.0F, 0.0F, 10.0F, 20.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(22, 0).addBox(-10.0F, 0.0F, 0.0F, 10.0F, 20.0F, 2.0F, windDeformation),
             PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, (float) (Math.PI / 12), 0.0F, (float) (-Math.PI / 12))
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_wing",
-            CubeListBuilder.create().texOffs(22, 0).mirror().addBox(0.0F, 0.0F, 0.0F, 10.0F, 20.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(22, 0).mirror().addBox(0.0F, 0.0F, 0.0F, 10.0F, 20.0F, 2.0F, windDeformation),
             PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, (float) (Math.PI / 12), 0.0F, (float) (Math.PI / 12))
         );
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
-    public void setupAnim(HumanoidRenderState humanoidRenderState) {
-        super.setupAnim(humanoidRenderState);
-        this.leftWing.y = humanoidRenderState.isCrouching ? 3.0F : 0.0F;
-        this.leftWing.xRot = humanoidRenderState.elytraRotX;
-        this.leftWing.zRot = humanoidRenderState.elytraRotZ;
-        this.leftWing.yRot = humanoidRenderState.elytraRotY;
+    public void setupAnim(final HumanoidRenderState state) {
+        super.setupAnim(state);
+        this.leftWing.y = state.isCrouching ? 3.0F : 0.0F;
+        this.leftWing.xRot = state.elytraRotX;
+        this.leftWing.zRot = state.elytraRotZ;
+        this.leftWing.yRot = state.elytraRotY;
         this.rightWing.yRot = -this.leftWing.yRot;
         this.rightWing.y = this.leftWing.y;
         this.rightWing.xRot = this.leftWing.xRot;

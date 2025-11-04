@@ -46,9 +46,7 @@ public class Ravager extends Raider {
     private static final Predicate<Entity> ROAR_TARGET_WITH_GRIEFING = entity -> !(entity instanceof Ravager) && entity.isAlive();
     private static final Predicate<Entity> ROAR_TARGET_WITHOUT_GRIEFING = entity -> ROAR_TARGET_WITH_GRIEFING.test(entity)
         && !entity.getType().equals(EntityType.ARMOR_STAND);
-    private static final Predicate<LivingEntity> ROAR_TARGET_ON_CLIENT = livingEntity -> !(livingEntity instanceof Ravager)
-        && livingEntity.isAlive()
-        && livingEntity.isLocalInstanceAuthoritative();
+    private static final Predicate<LivingEntity> ROAR_TARGET_ON_CLIENT = e -> !(e instanceof Ravager) && e.isAlive() && e.isLocalInstanceAuthoritative();
     private static final double BASE_MOVEMENT_SPEED = 0.3;
     private static final double ATTACK_MOVEMENT_SPEED = 0.35;
     private static final int STUNNED_COLOR = 8356754;
@@ -64,8 +62,8 @@ public class Ravager extends Raider {
     private int stunnedTick = 0;
     private int roarTick = 0;
 
-    public Ravager(EntityType<? extends Ravager> entityType, Level level) {
-        super(entityType, level);
+    public Ravager(final EntityType<? extends Ravager> type, final Level level) {
+        super(type, level);
         this.xpReward = 20;
         this.setPathfindingMalus(PathType.LEAVES, 0.0F);
     }
@@ -80,19 +78,18 @@ public class Ravager extends Raider {
         this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Mob.class, 8.0F));
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this, Raider.class).setAlertOthers());
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        this.targetSelector
-            .addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, (livingEntity, serverLevel) -> !livingEntity.isBaby()));
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, (target, level) -> !target.isBaby()));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
     }
 
     @Override
     protected void updateControlFlags() {
-        boolean bl = !(this.getControllingPassenger() instanceof Mob) || this.getControllingPassenger().getType().is(EntityTypeTags.RAIDERS);
-        boolean bl2 = !(this.getVehicle() instanceof AbstractBoat);
-        this.goalSelector.setControlFlag(Goal.Flag.MOVE, bl);
-        this.goalSelector.setControlFlag(Goal.Flag.JUMP, bl && bl2);
-        this.goalSelector.setControlFlag(Goal.Flag.LOOK, bl);
-        this.goalSelector.setControlFlag(Goal.Flag.TARGET, bl);
+        boolean noController = !(this.getControllingPassenger() instanceof Mob) || this.getControllingPassenger().getType().is(EntityTypeTags.RAIDERS);
+        boolean notInBoat = !(this.getVehicle() instanceof AbstractBoat);
+        this.goalSelector.setControlFlag(Goal.Flag.MOVE, noController);
+        this.goalSelector.setControlFlag(Goal.Flag.JUMP, noController && notInBoat);
+        this.goalSelector.setControlFlag(Goal.Flag.LOOK, noController);
+        this.goalSelector.setControlFlag(Goal.Flag.TARGET, noController);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -107,19 +104,19 @@ public class Ravager extends Raider {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("AttackTick", this.attackTick);
-        valueOutput.putInt("StunTick", this.stunnedTick);
-        valueOutput.putInt("RoarTick", this.roarTick);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("AttackTick", this.attackTick);
+        output.putInt("StunTick", this.stunnedTick);
+        output.putInt("RoarTick", this.roarTick);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.attackTick = valueInput.getIntOr("AttackTick", 0);
-        this.stunnedTick = valueInput.getIntOr("StunTick", 0);
-        this.roarTick = valueInput.getIntOr("RoarTick", 0);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.attackTick = input.getIntOr("AttackTick", 0);
+        this.stunnedTick = input.getIntOr("StunTick", 0);
+        this.roarTick = input.getIntOr("RoarTick", 0);
     }
 
     @Override
@@ -139,26 +136,26 @@ public class Ravager extends Raider {
             if (this.isImmobile()) {
                 this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
             } else {
-                double d = this.getTarget() != null ? 0.35 : 0.3;
-                double e = this.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
-                this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(Mth.lerp(0.1, e, d));
+                double maxSpeed = this.getTarget() != null ? 0.35 : 0.3;
+                double baseValue = this.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
+                this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(Mth.lerp(0.1, baseValue, maxSpeed));
             }
 
             if (this.level() instanceof ServerLevel serverLevel && this.horizontalCollision && serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
-                boolean bl = false;
-                AABB aABB = this.getBoundingBox().inflate(0.2);
+                boolean destroyedBlock = false;
+                AABB bb = this.getBoundingBox().inflate(0.2);
 
-                for (BlockPos blockPos : BlockPos.betweenClosed(
-                    Mth.floor(aABB.minX), Mth.floor(aABB.minY), Mth.floor(aABB.minZ), Mth.floor(aABB.maxX), Mth.floor(aABB.maxY), Mth.floor(aABB.maxZ)
+                for (BlockPos pos : BlockPos.betweenClosed(
+                    Mth.floor(bb.minX), Mth.floor(bb.minY), Mth.floor(bb.minZ), Mth.floor(bb.maxX), Mth.floor(bb.maxY), Mth.floor(bb.maxZ)
                 )) {
-                    BlockState blockState = serverLevel.getBlockState(blockPos);
-                    Block block = blockState.getBlock();
+                    BlockState state = serverLevel.getBlockState(pos);
+                    Block block = state.getBlock();
                     if (block instanceof LeavesBlock) {
-                        bl = serverLevel.destroyBlock(blockPos, true, this) || bl;
+                        destroyedBlock = serverLevel.destroyBlock(pos, true, this) || destroyedBlock;
                     }
                 }
 
-                if (!bl && this.onGround()) {
+                if (!destroyedBlock && this.onGround()) {
                     this.jumpFromGround();
                 }
             }
@@ -187,10 +184,11 @@ public class Ravager extends Raider {
 
     private void stunEffect() {
         if (this.random.nextInt(6) == 0) {
-            double d = this.getX() - this.getBbWidth() * Math.sin(this.yBodyRot * (float) (Math.PI / 180.0)) + (this.random.nextDouble() * 0.6 - 0.3);
-            double e = this.getY() + this.getBbHeight() - 0.3;
-            double f = this.getZ() + this.getBbWidth() * Math.cos(this.yBodyRot * (float) (Math.PI / 180.0)) + (this.random.nextDouble() * 0.6 - 0.3);
-            this.level().addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.49803922F, 0.5137255F, 0.57254905F), d, e, f, 0.0, 0.0, 0.0);
+            double headX = this.getX() - this.getBbWidth() * Math.sin(this.yBodyRot * (float) (Math.PI / 180.0)) + (this.random.nextDouble() * 0.6 - 0.3);
+            double headY = this.getY() + this.getBbHeight() - 0.3;
+            double headZ = this.getZ() + this.getBbWidth() * Math.cos(this.yBodyRot * (float) (Math.PI / 180.0)) + (this.random.nextDouble() * 0.6 - 0.3);
+            this.level()
+                .addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.49803922F, 0.5137255F, 0.57254905F), headX, headY, headZ, 0.0, 0.0, 0.0);
         }
     }
 
@@ -200,81 +198,81 @@ public class Ravager extends Raider {
     }
 
     @Override
-    public boolean hasLineOfSight(Entity entity) {
-        return this.stunnedTick <= 0 && this.roarTick <= 0 ? super.hasLineOfSight(entity) : false;
+    public boolean hasLineOfSight(final Entity target) {
+        return this.stunnedTick <= 0 && this.roarTick <= 0 ? super.hasLineOfSight(target) : false;
     }
 
     @Override
-    protected void blockedByItem(LivingEntity livingEntity) {
+    protected void blockedByItem(final LivingEntity defender) {
         if (this.roarTick == 0) {
             if (this.random.nextDouble() < 0.5) {
                 this.stunnedTick = 40;
                 this.playSound(SoundEvents.RAVAGER_STUNNED, 1.0F, 1.0F);
                 this.level().broadcastEntityEvent(this, (byte)39);
-                livingEntity.push(this);
+                defender.push(this);
             } else {
-                this.strongKnockback(livingEntity);
+                this.strongKnockback(defender);
             }
 
-            livingEntity.hurtMarked = true;
+            defender.hurtMarked = true;
         }
     }
 
     private void roar() {
-        if (this.isAlive() && this.level() instanceof ServerLevel serverLevel) {
-            Predicate<Entity> predicate = serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) ? ROAR_TARGET_WITH_GRIEFING : ROAR_TARGET_WITHOUT_GRIEFING;
+        if (this.isAlive() && this.level() instanceof ServerLevel level) {
+            Predicate<Entity> targetSelector = level.getGameRules().get(GameRules.MOB_GRIEFING) ? ROAR_TARGET_WITH_GRIEFING : ROAR_TARGET_WITHOUT_GRIEFING;
 
-            for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), predicate)) {
-                if (!(livingEntity instanceof AbstractIllager)) {
-                    livingEntity.hurtServer(serverLevel, this.damageSources().mobAttack(this), 6.0F);
+            for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), targetSelector)) {
+                if (!(entity instanceof AbstractIllager)) {
+                    entity.hurtServer(level, this.damageSources().mobAttack(this), 6.0F);
                 }
 
-                if (!(livingEntity instanceof Player)) {
-                    this.strongKnockback(livingEntity);
+                if (!(entity instanceof Player)) {
+                    this.strongKnockback(entity);
                 }
             }
 
             this.gameEvent(GameEvent.ENTITY_ACTION);
-            serverLevel.broadcastEntityEvent(this, (byte)69);
+            level.broadcastEntityEvent(this, (byte)69);
         }
     }
 
     private void applyRoarKnockbackClient() {
-        for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), ROAR_TARGET_ON_CLIENT)) {
-            this.strongKnockback(livingEntity);
+        for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), ROAR_TARGET_ON_CLIENT)) {
+            this.strongKnockback(entity);
         }
     }
 
-    private void strongKnockback(Entity entity) {
-        double d = entity.getX() - this.getX();
-        double e = entity.getZ() - this.getZ();
-        double f = Math.max(d * d + e * e, 0.001);
-        entity.push(d / f * 4.0, 0.2, e / f * 4.0);
+    private void strongKnockback(final Entity entity) {
+        double xd = entity.getX() - this.getX();
+        double zd = entity.getZ() - this.getZ();
+        double dd = Math.max(xd * xd + zd * zd, 0.001);
+        entity.push(xd / dd * 4.0, 0.2, zd / dd * 4.0);
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 4) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 4) {
             this.attackTick = 10;
             this.playSound(SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
-        } else if (b == 39) {
+        } else if (id == 39) {
             this.stunnedTick = 40;
-        } else if (b == 69) {
+        } else if (id == 69) {
             this.addRoarParticleEffects();
             this.applyRoarKnockbackClient();
         }
 
-        super.handleEntityEvent(b);
+        super.handleEntityEvent(id);
     }
 
     private void addRoarParticleEffects() {
-        Vec3 vec3 = this.getBoundingBox().getCenter();
+        Vec3 center = this.getBoundingBox().getCenter();
 
         for (int i = 0; i < 40; i++) {
-            double d = this.random.nextGaussian() * 0.2;
-            double e = this.random.nextGaussian() * 0.2;
-            double f = this.random.nextGaussian() * 0.2;
-            this.level().addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
+            double velocityX = this.random.nextGaussian() * 0.2;
+            double velocityY = this.random.nextGaussian() * 0.2;
+            double velocityZ = this.random.nextGaussian() * 0.2;
+            this.level().addParticle(ParticleTypes.POOF, center.x, center.y, center.z, velocityX, velocityY, velocityZ);
         }
     }
 
@@ -291,11 +289,11 @@ public class Ravager extends Raider {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel serverLevel, Entity entity) {
+    public boolean doHurtTarget(final ServerLevel level, final Entity target) {
         this.attackTick = 10;
-        serverLevel.broadcastEntityEvent(this, (byte)4);
+        level.broadcastEntityEvent(this, (byte)4);
         this.playSound(SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
-        return super.doHurtTarget(serverLevel, entity);
+        return super.doHurtTarget(level, target);
     }
 
     @Override
@@ -304,7 +302,7 @@ public class Ravager extends Raider {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.RAVAGER_HURT;
     }
 
@@ -314,17 +312,17 @@ public class Ravager extends Raider {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.RAVAGER_STEP, 0.15F, 1.0F);
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        return !levelReader.containsAnyLiquid(this.getBoundingBox());
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        return !level.containsAnyLiquid(this.getBoundingBox());
     }
 
     @Override
-    public void applyRaidBuffs(ServerLevel serverLevel, int i, boolean bl) {
+    public void applyRaidBuffs(final ServerLevel level, final int wave, final boolean isCaptain) {
     }
 
     @Override
@@ -334,8 +332,8 @@ public class Ravager extends Raider {
 
     @Override
     protected AABB getAttackBoundingBox() {
-        AABB aABB = super.getAttackBoundingBox();
-        return aABB.deflate(0.05, 0.0, 0.05);
+        AABB defaultBB = super.getAttackBoundingBox();
+        return defaultBB.deflate(0.05, 0.0, 0.05);
     }
 }
 

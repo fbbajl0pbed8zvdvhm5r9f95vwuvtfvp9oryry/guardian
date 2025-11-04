@@ -9,7 +9,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -29,59 +29,59 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
     private @Nullable String group;
 
-    private ShapelessRecipeBuilder(HolderGetter<Item> holderGetter, RecipeCategory recipeCategory, ItemStack itemStack) {
-        this.items = holderGetter;
-        this.category = recipeCategory;
-        this.result = itemStack;
+    private ShapelessRecipeBuilder(final HolderGetter<Item> items, final RecipeCategory category, final ItemStack result) {
+        this.items = items;
+        this.category = category;
+        this.result = result;
     }
 
-    public static ShapelessRecipeBuilder shapeless(HolderGetter<Item> holderGetter, RecipeCategory recipeCategory, ItemStack itemStack) {
-        return new ShapelessRecipeBuilder(holderGetter, recipeCategory, itemStack);
+    public static ShapelessRecipeBuilder shapeless(final HolderGetter<Item> items, final RecipeCategory category, final ItemStack result) {
+        return new ShapelessRecipeBuilder(items, category, result);
     }
 
-    public static ShapelessRecipeBuilder shapeless(HolderGetter<Item> holderGetter, RecipeCategory recipeCategory, ItemLike itemLike) {
-        return shapeless(holderGetter, recipeCategory, itemLike, 1);
+    public static ShapelessRecipeBuilder shapeless(final HolderGetter<Item> items, final RecipeCategory category, final ItemLike item) {
+        return shapeless(items, category, item, 1);
     }
 
-    public static ShapelessRecipeBuilder shapeless(HolderGetter<Item> holderGetter, RecipeCategory recipeCategory, ItemLike itemLike, int i) {
-        return new ShapelessRecipeBuilder(holderGetter, recipeCategory, itemLike.asItem().getDefaultInstance().copyWithCount(i));
+    public static ShapelessRecipeBuilder shapeless(final HolderGetter<Item> items, final RecipeCategory category, final ItemLike item, final int count) {
+        return new ShapelessRecipeBuilder(items, category, item.asItem().getDefaultInstance().copyWithCount(count));
     }
 
-    public ShapelessRecipeBuilder requires(TagKey<Item> tagKey) {
-        return this.requires(Ingredient.of(this.items.getOrThrow(tagKey)));
+    public ShapelessRecipeBuilder requires(final TagKey<Item> tag) {
+        return this.requires(Ingredient.of(this.items.getOrThrow(tag)));
     }
 
-    public ShapelessRecipeBuilder requires(ItemLike itemLike) {
-        return this.requires(itemLike, 1);
+    public ShapelessRecipeBuilder requires(final ItemLike item) {
+        return this.requires(item, 1);
     }
 
-    public ShapelessRecipeBuilder requires(ItemLike itemLike, int i) {
-        for (int j = 0; j < i; j++) {
-            this.requires(Ingredient.of(itemLike));
+    public ShapelessRecipeBuilder requires(final ItemLike item, final int count) {
+        for (int i = 0; i < count; i++) {
+            this.requires(Ingredient.of(item));
         }
 
         return this;
     }
 
-    public ShapelessRecipeBuilder requires(Ingredient ingredient) {
+    public ShapelessRecipeBuilder requires(final Ingredient ingredient) {
         return this.requires(ingredient, 1);
     }
 
-    public ShapelessRecipeBuilder requires(Ingredient ingredient, int i) {
-        for (int j = 0; j < i; j++) {
+    public ShapelessRecipeBuilder requires(final Ingredient ingredient, final int count) {
+        for (int i = 0; i < count; i++) {
             this.ingredients.add(ingredient);
         }
 
         return this;
     }
 
-    public ShapelessRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
-        this.criteria.put(string, criterion);
+    public ShapelessRecipeBuilder unlockedBy(final String name, final Criterion<?> criterion) {
+        this.criteria.put(name, criterion);
         return this;
     }
 
-    public ShapelessRecipeBuilder group(@Nullable String string) {
-        this.group = string;
+    public ShapelessRecipeBuilder group(final @Nullable String group) {
+        this.group = group;
         return this;
     }
 
@@ -91,22 +91,22 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> resourceKey) {
-        this.ensureValid(resourceKey);
-        Advancement.Builder builder = recipeOutput.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceKey))
-            .rewards(AdvancementRewards.Builder.recipe(resourceKey))
+    public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
+        this.ensureValid(id);
+        Advancement.Builder advancement = output.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+            .rewards(AdvancementRewards.Builder.recipe(id))
             .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(builder::addCriterion);
-        ShapelessRecipe shapelessRecipe = new ShapelessRecipe(
+        this.criteria.forEach(advancement::addCriterion);
+        ShapelessRecipe recipe = new ShapelessRecipe(
             Objects.requireNonNullElse(this.group, ""), RecipeBuilder.determineBookCategory(this.category), this.result, this.ingredients
         );
-        recipeOutput.accept(resourceKey, shapelessRecipe, builder.build(resourceKey.location().withPrefix("recipes/" + this.category.getFolderName() + "/")));
+        output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
-    private void ensureValid(ResourceKey<Recipe<?>> resourceKey) {
+    private void ensureValid(final ResourceKey<Recipe<?>> id) {
         if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + resourceKey.location());
+            throw new IllegalStateException("No way of obtaining recipe " + id.identifier());
         }
     }
 }

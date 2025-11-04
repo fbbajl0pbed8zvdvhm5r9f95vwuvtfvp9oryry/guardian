@@ -36,32 +36,32 @@ public class SectionCompiler {
     private final BlockRenderDispatcher blockRenderer;
     private final BlockEntityRenderDispatcher blockEntityRenderer;
 
-    public SectionCompiler(BlockRenderDispatcher blockRenderDispatcher, BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        this.blockRenderer = blockRenderDispatcher;
-        this.blockEntityRenderer = blockEntityRenderDispatcher;
+    public SectionCompiler(final BlockRenderDispatcher blockRenderer, final BlockEntityRenderDispatcher blockEntityRenderer) {
+        this.blockRenderer = blockRenderer;
+        this.blockEntityRenderer = blockEntityRenderer;
     }
 
     public SectionCompiler.Results compile(
-        SectionPos sectionPos, RenderSectionRegion renderSectionRegion, VertexSorting vertexSorting, SectionBufferBuilderPack sectionBufferBuilderPack
+        final SectionPos sectionPos, final RenderSectionRegion region, final VertexSorting vertexSorting, final SectionBufferBuilderPack builders
     ) {
         SectionCompiler.Results results = new SectionCompiler.Results();
-        BlockPos blockPos = sectionPos.origin();
-        BlockPos blockPos2 = blockPos.offset(15, 15, 15);
+        BlockPos minPos = sectionPos.origin();
+        BlockPos maxPos = minPos.offset(15, 15, 15);
         VisGraph visGraph = new VisGraph();
         PoseStack poseStack = new PoseStack();
         ModelBlockRenderer.enableCaching();
-        Map<ChunkSectionLayer, BufferBuilder> map = new EnumMap<>(ChunkSectionLayer.class);
-        RandomSource randomSource = RandomSource.create();
-        List<BlockModelPart> list = new ObjectArrayList<>();
+        Map<ChunkSectionLayer, BufferBuilder> startedLayers = new EnumMap<>(ChunkSectionLayer.class);
+        RandomSource random = RandomSource.create();
+        List<BlockModelPart> parts = new ObjectArrayList<>();
 
-        for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos, blockPos2)) {
-            BlockState blockState = renderSectionRegion.getBlockState(blockPos3);
+        for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {
+            BlockState blockState = region.getBlockState(pos);
             if (blockState.isSolidRender()) {
-                visGraph.setOpaque(blockPos3);
+                visGraph.setOpaque(pos);
             }
 
             if (blockState.hasBlockEntity()) {
-                BlockEntity blockEntity = renderSectionRegion.getBlockEntity(blockPos3);
+                BlockEntity blockEntity = region.getBlockEntity(pos);
                 if (blockEntity != null) {
                     this.handleBlockEntity(results, blockEntity);
                 }
@@ -69,35 +69,33 @@ public class SectionCompiler {
 
             FluidState fluidState = blockState.getFluidState();
             if (!fluidState.isEmpty()) {
-                ChunkSectionLayer chunkSectionLayer = ItemBlockRenderTypes.getRenderLayer(fluidState);
-                BufferBuilder bufferBuilder = this.getOrBeginLayer(map, sectionBufferBuilderPack, chunkSectionLayer);
-                this.blockRenderer.renderLiquid(blockPos3, renderSectionRegion, bufferBuilder, blockState, fluidState);
+                ChunkSectionLayer layer = ItemBlockRenderTypes.getRenderLayer(fluidState);
+                BufferBuilder builder = this.getOrBeginLayer(startedLayers, builders, layer);
+                this.blockRenderer.renderLiquid(pos, region, builder, blockState, fluidState);
             }
 
             if (blockState.getRenderShape() == RenderShape.MODEL) {
-                ChunkSectionLayer chunkSectionLayer2 = ItemBlockRenderTypes.getChunkRenderType(blockState);
-                BufferBuilder bufferBuilder2 = this.getOrBeginLayer(map, sectionBufferBuilderPack, chunkSectionLayer2);
-                randomSource.setSeed(blockState.getSeed(blockPos3));
-                this.blockRenderer.getBlockModel(blockState).collectParts(randomSource, list);
+                ChunkSectionLayer layer = ItemBlockRenderTypes.getChunkRenderType(blockState);
+                BufferBuilder builder = this.getOrBeginLayer(startedLayers, builders, layer);
+                random.setSeed(blockState.getSeed(pos));
+                this.blockRenderer.getBlockModel(blockState).collectParts(random, parts);
                 poseStack.pushPose();
-                poseStack.translate(
-                    SectionPos.sectionRelative(blockPos3.getX()), SectionPos.sectionRelative(blockPos3.getY()), SectionPos.sectionRelative(blockPos3.getZ())
-                );
-                this.blockRenderer.renderBatched(blockState, blockPos3, renderSectionRegion, poseStack, bufferBuilder2, true, list);
+                poseStack.translate(SectionPos.sectionRelative(pos.getX()), SectionPos.sectionRelative(pos.getY()), SectionPos.sectionRelative(pos.getZ()));
+                this.blockRenderer.renderBatched(blockState, pos, region, poseStack, builder, true, parts);
                 poseStack.popPose();
-                list.clear();
+                parts.clear();
             }
         }
 
-        for (Entry<ChunkSectionLayer, BufferBuilder> entry : map.entrySet()) {
-            ChunkSectionLayer chunkSectionLayer3 = entry.getKey();
-            MeshData meshData = entry.getValue().build();
-            if (meshData != null) {
-                if (chunkSectionLayer3 == ChunkSectionLayer.TRANSLUCENT) {
-                    results.transparencyState = meshData.sortQuads(sectionBufferBuilderPack.buffer(chunkSectionLayer3), vertexSorting);
+        for (Entry<ChunkSectionLayer, BufferBuilder> entry : startedLayers.entrySet()) {
+            ChunkSectionLayer layer = entry.getKey();
+            MeshData mesh = entry.getValue().build();
+            if (mesh != null) {
+                if (layer == ChunkSectionLayer.TRANSLUCENT) {
+                    results.transparencyState = mesh.sortQuads(builders.buffer(layer), vertexSorting);
                 }
 
-                results.renderedLayers.put(chunkSectionLayer3, meshData);
+                results.renderedLayers.put(layer, mesh);
             }
         }
 
@@ -107,21 +105,21 @@ public class SectionCompiler {
     }
 
     private BufferBuilder getOrBeginLayer(
-        Map<ChunkSectionLayer, BufferBuilder> map, SectionBufferBuilderPack sectionBufferBuilderPack, ChunkSectionLayer chunkSectionLayer
+        final Map<ChunkSectionLayer, BufferBuilder> startedLayers, final SectionBufferBuilderPack buffers, final ChunkSectionLayer renderType
     ) {
-        BufferBuilder bufferBuilder = map.get(chunkSectionLayer);
-        if (bufferBuilder == null) {
-            ByteBufferBuilder byteBufferBuilder = sectionBufferBuilderPack.buffer(chunkSectionLayer);
-            bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-            map.put(chunkSectionLayer, bufferBuilder);
+        BufferBuilder builder = startedLayers.get(renderType);
+        if (builder == null) {
+            ByteBufferBuilder buffer = buffers.buffer(renderType);
+            builder = new BufferBuilder(buffer, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+            startedLayers.put(renderType, builder);
         }
 
-        return bufferBuilder;
+        return builder;
     }
 
-    private <E extends BlockEntity> void handleBlockEntity(SectionCompiler.Results results, E blockEntity) {
-        BlockEntityRenderer<E, ?> blockEntityRenderer = this.blockEntityRenderer.getRenderer(blockEntity);
-        if (blockEntityRenderer != null && !blockEntityRenderer.shouldRenderOffScreen()) {
+    private <E extends BlockEntity> void handleBlockEntity(final SectionCompiler.Results results, final E blockEntity) {
+        BlockEntityRenderer<E, ?> renderer = this.blockEntityRenderer.getRenderer(blockEntity);
+        if (renderer != null && !renderer.shouldRenderOffScreen()) {
             results.blockEntities.add(blockEntity);
         }
     }

@@ -38,98 +38,103 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
         return CODEC;
     }
 
-    protected EndPortalBlock(BlockBehaviour.Properties properties) {
+    protected EndPortalBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TheEndPortalBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new TheEndPortalBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
-        return blockState.getShape(blockGetter, blockPos);
+    protected VoxelShape getEntityInsideCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final Entity entity) {
+        return state.getShape(level, pos);
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (entity.canUsePortal(false)) {
-            if (!level.isClientSide() && level.dimension() == Level.END && entity instanceof ServerPlayer serverPlayer && !serverPlayer.seenCredits) {
-                serverPlayer.showEndCredits();
+            if (!level.isClientSide() && level.dimension() == Level.END && entity instanceof ServerPlayer player && !player.seenCredits) {
+                player.showEndCredits();
             } else {
-                entity.setAsInsidePortal(this, blockPos);
+                entity.setAsInsidePortal(this, pos);
             }
         }
     }
 
     @Override
-    public @Nullable TeleportTransition getPortalDestination(ServerLevel serverLevel, Entity entity, BlockPos blockPos) {
-        LevelData.RespawnData respawnData = serverLevel.getRespawnData();
-        ResourceKey<Level> resourceKey = serverLevel.dimension();
-        boolean bl = resourceKey == Level.END;
-        ResourceKey<Level> resourceKey2 = bl ? respawnData.dimension() : Level.END;
-        BlockPos blockPos2 = bl ? respawnData.pos() : ServerLevel.END_SPAWN_POINT;
-        ServerLevel serverLevel2 = serverLevel.getServer().getLevel(resourceKey2);
-        if (serverLevel2 == null) {
+    public @Nullable TeleportTransition getPortalDestination(final ServerLevel currentLevel, final Entity entity, final BlockPos portalEntryPos) {
+        LevelData.RespawnData respawnData = currentLevel.getRespawnData();
+        ResourceKey<Level> currentDimension = currentLevel.dimension();
+        boolean fromEnd = currentDimension == Level.END;
+        ResourceKey<Level> newDimension = fromEnd ? respawnData.dimension() : Level.END;
+        BlockPos spawnBlockPos = fromEnd ? respawnData.pos() : ServerLevel.END_SPAWN_POINT;
+        ServerLevel newLevel = currentLevel.getServer().getLevel(newDimension);
+        if (newLevel == null) {
             return null;
         }
 
-        Vec3 vec3 = blockPos2.getBottomCenter();
-        float f;
-        float g;
-        Set<Relative> set;
-        if (!bl) {
-            EndPlatformFeature.createEndPlatform(serverLevel2, BlockPos.containing(vec3).below(), true);
-            f = Direction.WEST.toYRot();
-            g = 0.0F;
-            set = Relative.union(Relative.DELTA, Set.of(Relative.X_ROT));
+        Vec3 spawnPos = spawnBlockPos.getBottomCenter();
+        float yRot;
+        float xRot;
+        Set<Relative> relatives;
+        if (!fromEnd) {
+            EndPlatformFeature.createEndPlatform(newLevel, BlockPos.containing(spawnPos).below(), true);
+            yRot = Direction.WEST.toYRot();
+            xRot = 0.0F;
+            relatives = Relative.union(Relative.DELTA, Set.of(Relative.X_ROT));
             if (entity instanceof ServerPlayer) {
-                vec3 = vec3.subtract(0.0, 1.0, 0.0);
+                spawnPos = spawnPos.subtract(0.0, 1.0, 0.0);
             }
         } else {
-            f = respawnData.yaw();
-            g = respawnData.pitch();
-            set = Relative.union(Relative.DELTA, Relative.ROTATION);
+            yRot = respawnData.yaw();
+            xRot = respawnData.pitch();
+            relatives = Relative.union(Relative.DELTA, Relative.ROTATION);
             if (entity instanceof ServerPlayer serverPlayer) {
                 return serverPlayer.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
             }
 
-            vec3 = entity.adjustSpawnLocation(serverLevel2, blockPos2).getBottomCenter();
+            spawnPos = entity.adjustSpawnLocation(newLevel, spawnBlockPos).getBottomCenter();
         }
 
         return new TeleportTransition(
-            serverLevel2, vec3, Vec3.ZERO, f, g, set, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)
+            newLevel, spawnPos, Vec3.ZERO, yRot, xRot, relatives, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)
         );
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        double d = blockPos.getX() + randomSource.nextDouble();
-        double e = blockPos.getY() + 0.8;
-        double f = blockPos.getZ() + randomSource.nextDouble();
-        level.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        double x = pos.getX() + random.nextDouble();
+        double y = pos.getY() + 0.8;
+        double z = pos.getZ() + random.nextDouble();
+        level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState blockState, Fluid fluid) {
+    protected boolean canBeReplaced(final BlockState state, final Fluid fluid) {
         return false;
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
+    protected RenderShape getRenderShape(final BlockState state) {
         return RenderShape.INVISIBLE;
     }
 }

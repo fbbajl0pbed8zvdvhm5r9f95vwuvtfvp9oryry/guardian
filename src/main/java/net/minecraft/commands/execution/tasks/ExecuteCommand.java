@@ -15,28 +15,26 @@ public class ExecuteCommand<T extends ExecutionCommandSource<T>> implements Unbo
     private final ChainModifiers modifiers;
     private final CommandContext<T> executionContext;
 
-    public ExecuteCommand(String string, ChainModifiers chainModifiers, CommandContext<T> commandContext) {
-        this.commandInput = string;
-        this.modifiers = chainModifiers;
-        this.executionContext = commandContext;
+    public ExecuteCommand(final String commandInput, final ChainModifiers modifiers, final CommandContext<T> executionContext) {
+        this.commandInput = commandInput;
+        this.modifiers = modifiers;
+        this.executionContext = executionContext;
     }
 
-    public void execute(T executionCommandSource, ExecutionContext<T> executionContext, Frame frame) {
-        executionContext.profiler().push(() -> "execute " + this.commandInput);
+    public void execute(final T sender, final ExecutionContext<T> context, final Frame frame) {
+        context.profiler().push(() -> "execute " + this.commandInput);
 
         try {
-            executionContext.incrementCost();
-            int i = ContextChain.runExecutable(
-                this.executionContext, executionCommandSource, ExecutionCommandSource.resultConsumer(), this.modifiers.isForked()
-            );
-            TraceCallbacks traceCallbacks = executionContext.tracer();
-            if (traceCallbacks != null) {
-                traceCallbacks.onReturn(frame.depth(), this.commandInput, i);
+            context.incrementCost();
+            int result = ContextChain.runExecutable(this.executionContext, sender, ExecutionCommandSource.resultConsumer(), this.modifiers.isForked());
+            TraceCallbacks tracer = context.tracer();
+            if (tracer != null) {
+                tracer.onReturn(frame.depth(), this.commandInput, result);
             }
-        } catch (CommandSyntaxException commandSyntaxException) {
-            executionCommandSource.handleError(commandSyntaxException, this.modifiers.isForked(), executionContext.tracer());
+        } catch (CommandSyntaxException e) {
+            sender.handleError(e, this.modifiers.isForked(), context.tracer());
         } finally {
-            executionContext.profiler().pop();
+            context.profiler().pop();
         }
     }
 }

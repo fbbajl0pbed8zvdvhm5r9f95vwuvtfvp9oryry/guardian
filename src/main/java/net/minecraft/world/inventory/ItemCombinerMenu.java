@@ -23,63 +23,58 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     };
     private final int resultSlotIndex;
 
-    protected boolean mayPickup(Player player, boolean bl) {
+    protected boolean mayPickup(final Player player, final boolean hasItem) {
         return true;
     }
 
-    protected abstract void onTake(Player player, ItemStack itemStack);
+    protected abstract void onTake(Player player, ItemStack carried);
 
-    protected abstract boolean isValidBlock(BlockState blockState);
+    protected abstract boolean isValidBlock(BlockState state);
 
     public ItemCombinerMenu(
-        @Nullable MenuType<?> menuType,
-        int i,
-        Inventory inventory,
-        ContainerLevelAccess containerLevelAccess,
-        ItemCombinerMenuSlotDefinition itemCombinerMenuSlotDefinition
+        final @Nullable MenuType<?> menuType,
+        final int containerId,
+        final Inventory inventory,
+        final ContainerLevelAccess access,
+        final ItemCombinerMenuSlotDefinition itemInputSlots
     ) {
-        super(menuType, i);
-        this.access = containerLevelAccess;
+        super(menuType, containerId);
+        this.access = access;
         this.player = inventory.player;
-        this.inputSlots = this.createContainer(itemCombinerMenuSlotDefinition.getNumOfInputSlots());
-        this.resultSlotIndex = itemCombinerMenuSlotDefinition.getResultSlotIndex();
-        this.createInputSlots(itemCombinerMenuSlotDefinition);
-        this.createResultSlot(itemCombinerMenuSlotDefinition);
+        this.inputSlots = this.createContainer(itemInputSlots.getNumOfInputSlots());
+        this.resultSlotIndex = itemInputSlots.getResultSlotIndex();
+        this.createInputSlots(itemInputSlots);
+        this.createResultSlot(itemInputSlots);
         this.addStandardInventorySlots(inventory, 8, 84);
     }
 
-    private void createInputSlots(ItemCombinerMenuSlotDefinition itemCombinerMenuSlotDefinition) {
-        for (final ItemCombinerMenuSlotDefinition.SlotDefinition slotDefinition : itemCombinerMenuSlotDefinition.getSlots()) {
-            this.addSlot(new Slot(this.inputSlots, slotDefinition.slotIndex(), slotDefinition.x(), slotDefinition.y()) {
+    private void createInputSlots(final ItemCombinerMenuSlotDefinition itemInputSlots) {
+        for (final ItemCombinerMenuSlotDefinition.SlotDefinition slot : itemInputSlots.getSlots()) {
+            this.addSlot(new Slot(this.inputSlots, slot.slotIndex(), slot.x(), slot.y()) {
                 @Override
-                public boolean mayPlace(ItemStack itemStack) {
-                    return slotDefinition.mayPlace().test(itemStack);
+                public boolean mayPlace(final ItemStack itemStack) {
+                    return slot.mayPlace().test(itemStack);
                 }
             });
         }
     }
 
-    private void createResultSlot(ItemCombinerMenuSlotDefinition itemCombinerMenuSlotDefinition) {
+    private void createResultSlot(final ItemCombinerMenuSlotDefinition itemInputSlots) {
         this.addSlot(
-            new Slot(
-                this.resultSlots,
-                itemCombinerMenuSlotDefinition.getResultSlot().slotIndex(),
-                itemCombinerMenuSlotDefinition.getResultSlot().x(),
-                itemCombinerMenuSlotDefinition.getResultSlot().y()
-            ) {
+            new Slot(this.resultSlots, itemInputSlots.getResultSlot().slotIndex(), itemInputSlots.getResultSlot().x(), itemInputSlots.getResultSlot().y()) {
                 @Override
-                public boolean mayPlace(ItemStack itemStack) {
+                public boolean mayPlace(final ItemStack itemStack) {
                     return false;
                 }
 
                 @Override
-                public boolean mayPickup(Player player) {
+                public boolean mayPickup(final Player player) {
                     return ItemCombinerMenu.this.mayPickup(player, this.hasItem());
                 }
 
                 @Override
-                public void onTake(Player player, ItemStack itemStack) {
-                    ItemCombinerMenu.this.onTake(player, itemStack);
+                public void onTake(final Player player, final ItemStack carried) {
+                    ItemCombinerMenu.this.onTake(player, carried);
                 }
             }
         );
@@ -87,8 +82,8 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
 
     public abstract void createResult();
 
-    private SimpleContainer createContainer(int i) {
-        return new SimpleContainer(i) {
+    private SimpleContainer createContainer(final int size) {
+        return new SimpleContainer(size) {
             @Override
             public void setChanged() {
                 super.setChanged();
@@ -98,7 +93,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void slotsChanged(Container container) {
+    public void slotsChanged(final Container container) {
         super.slotsChanged(container);
         if (container == this.inputSlots) {
             this.createResult();
@@ -106,67 +101,66 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(final Player player) {
         super.removed(player);
-        this.access.execute((level, blockPos) -> this.clearContainer(player, this.inputSlots));
+        this.access.execute((level, pos) -> this.clearContainer(player, this.inputSlots));
     }
 
     @Override
-    public boolean stillValid(Player player) {
-        return this.access
-            .evaluate((level, blockPos) -> !this.isValidBlock(level.getBlockState(blockPos)) ? false : player.canInteractWithBlock(blockPos, 4.0), true);
+    public boolean stillValid(final Player player) {
+        return this.access.evaluate((level, pos) -> !this.isValidBlock(level.getBlockState(pos)) ? false : player.canInteractWithBlock(pos, 4.0), true);
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(i);
+    public ItemStack quickMoveStack(final Player player, final int slotIndex) {
+        ItemStack clicked = ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
         if (slot != null && slot.hasItem()) {
-            ItemStack itemStack2 = slot.getItem();
-            itemStack = itemStack2.copy();
-            int j = this.getInventorySlotStart();
-            int k = this.getUseRowEnd();
-            if (i == this.getResultSlot()) {
-                if (!this.moveItemStackTo(itemStack2, j, k, true)) {
+            ItemStack stack = slot.getItem();
+            clicked = stack.copy();
+            int inventorySlotStart = this.getInventorySlotStart();
+            int useRowSlotEnd = this.getUseRowEnd();
+            if (slotIndex == this.getResultSlot()) {
+                if (!this.moveItemStackTo(stack, inventorySlotStart, useRowSlotEnd, true)) {
                     return ItemStack.EMPTY;
                 }
 
-                slot.onQuickCraft(itemStack2, itemStack);
-            } else if (i >= 0 && i < this.getResultSlot()) {
-                if (!this.moveItemStackTo(itemStack2, j, k, false)) {
+                slot.onQuickCraft(stack, clicked);
+            } else if (slotIndex >= 0 && slotIndex < this.getResultSlot()) {
+                if (!this.moveItemStackTo(stack, inventorySlotStart, useRowSlotEnd, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (this.canMoveIntoInputSlots(itemStack2) && i >= this.getInventorySlotStart() && i < this.getUseRowEnd()) {
-                if (!this.moveItemStackTo(itemStack2, 0, this.getResultSlot(), false)) {
+            } else if (this.canMoveIntoInputSlots(stack) && slotIndex >= this.getInventorySlotStart() && slotIndex < this.getUseRowEnd()) {
+                if (!this.moveItemStackTo(stack, 0, this.getResultSlot(), false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= this.getInventorySlotStart() && i < this.getInventorySlotEnd()) {
-                if (!this.moveItemStackTo(itemStack2, this.getUseRowStart(), this.getUseRowEnd(), false)) {
+            } else if (slotIndex >= this.getInventorySlotStart() && slotIndex < this.getInventorySlotEnd()) {
+                if (!this.moveItemStackTo(stack, this.getUseRowStart(), this.getUseRowEnd(), false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= this.getUseRowStart()
-                && i < this.getUseRowEnd()
-                && !this.moveItemStackTo(itemStack2, this.getInventorySlotStart(), this.getInventorySlotEnd(), false)) {
+            } else if (slotIndex >= this.getUseRowStart()
+                && slotIndex < this.getUseRowEnd()
+                && !this.moveItemStackTo(stack, this.getInventorySlotStart(), this.getInventorySlotEnd(), false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (itemStack2.isEmpty()) {
+            if (stack.isEmpty()) {
                 slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }
 
-            if (itemStack2.getCount() == itemStack.getCount()) {
+            if (stack.getCount() == clicked.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(player, itemStack2);
+            slot.onTake(player, stack);
         }
 
-        return itemStack;
+        return clicked;
     }
 
-    protected boolean canMoveIntoInputSlots(ItemStack itemStack) {
+    protected boolean canMoveIntoInputSlots(final ItemStack stack) {
         return true;
     }
 

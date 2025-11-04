@@ -10,29 +10,29 @@ import net.fabricmc.api.Environment;
 public abstract class ValueObject {
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder("{");
+        StringBuilder sb = new StringBuilder("{");
 
-        for (Field field : this.getClass().getFields()) {
-            if (!isStatic(field)) {
+        for (Field f : this.getClass().getFields()) {
+            if (!isStatic(f)) {
                 try {
-                    stringBuilder.append(getName(field)).append("=").append(field.get(this)).append(" ");
+                    sb.append(getName(f)).append("=").append(f.get(this)).append(" ");
                 } catch (IllegalAccessException var7) {
                 }
             }
         }
 
-        stringBuilder.deleteCharAt(stringBuilder.length() - 1);
-        stringBuilder.append('}');
-        return stringBuilder.toString();
+        sb.deleteCharAt(sb.length() - 1);
+        sb.append('}');
+        return sb.toString();
     }
 
-    private static String getName(Field field) {
-        SerializedName serializedName = field.getAnnotation(SerializedName.class);
-        return serializedName != null ? serializedName.value() : field.getName();
+    private static String getName(final Field f) {
+        SerializedName override = f.getAnnotation(SerializedName.class);
+        return override != null ? override.value() : f.getName();
     }
 
-    private static boolean isStatic(Field field) {
-        return Modifier.isStatic(field.getModifiers());
+    private static boolean isStatic(final Field f) {
+        return Modifier.isStatic(f.getModifiers());
     }
 }
 

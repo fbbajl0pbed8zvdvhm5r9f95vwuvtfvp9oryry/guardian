@@ -34,8 +34,8 @@ public record ItemTransforms(
         ItemTransform.NO_TRANSFORM
     );
 
-    public ItemTransform getTransform(ItemDisplayContext itemDisplayContext) {
-        return switch (itemDisplayContext) {
+    public ItemTransform getTransform(final ItemDisplayContext type) {
+        return switch (type) {
             case THIRD_PERSON_LEFT_HAND -> this.thirdPersonLeftHand;
             case THIRD_PERSON_RIGHT_HAND -> this.thirdPersonRightHand;
             case FIRST_PERSON_LEFT_HAND -> this.firstPersonLeftHand;
@@ -51,33 +51,33 @@ public record ItemTransforms(
 
     @Environment(EnvType.CLIENT)
     protected static class Deserializer implements JsonDeserializer<ItemTransforms> {
-        public ItemTransforms deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            ItemTransform itemTransform = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
-            ItemTransform itemTransform2 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
-            if (itemTransform2 == ItemTransform.NO_TRANSFORM) {
-                itemTransform2 = itemTransform;
+        public ItemTransforms deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context) throws JsonParseException {
+            JsonObject object = json.getAsJsonObject();
+            ItemTransform thirdPersonRightHand = this.getTransform(context, object, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+            ItemTransform thirdPersonLeftHand = this.getTransform(context, object, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+            if (thirdPersonLeftHand == ItemTransform.NO_TRANSFORM) {
+                thirdPersonLeftHand = thirdPersonRightHand;
             }
 
-            ItemTransform itemTransform3 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
-            ItemTransform itemTransform4 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
-            if (itemTransform4 == ItemTransform.NO_TRANSFORM) {
-                itemTransform4 = itemTransform3;
+            ItemTransform firstPersonRightHand = this.getTransform(context, object, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
+            ItemTransform firstPersonLeftHand = this.getTransform(context, object, ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
+            if (firstPersonLeftHand == ItemTransform.NO_TRANSFORM) {
+                firstPersonLeftHand = firstPersonRightHand;
             }
 
-            ItemTransform itemTransform5 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.HEAD);
-            ItemTransform itemTransform6 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.GUI);
-            ItemTransform itemTransform7 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.GROUND);
-            ItemTransform itemTransform8 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.FIXED);
-            ItemTransform itemTransform9 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.ON_SHELF);
+            ItemTransform head = this.getTransform(context, object, ItemDisplayContext.HEAD);
+            ItemTransform gui = this.getTransform(context, object, ItemDisplayContext.GUI);
+            ItemTransform ground = this.getTransform(context, object, ItemDisplayContext.GROUND);
+            ItemTransform fixed = this.getTransform(context, object, ItemDisplayContext.FIXED);
+            ItemTransform fixedFromBottom = this.getTransform(context, object, ItemDisplayContext.ON_SHELF);
             return new ItemTransforms(
-                itemTransform2, itemTransform, itemTransform4, itemTransform3, itemTransform5, itemTransform6, itemTransform7, itemTransform8, itemTransform9
+                thirdPersonLeftHand, thirdPersonRightHand, firstPersonLeftHand, firstPersonRightHand, head, gui, ground, fixed, fixedFromBottom
             );
         }
 
-        private ItemTransform getTransform(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject, ItemDisplayContext itemDisplayContext) {
-            String string = itemDisplayContext.getSerializedName();
-            return jsonObject.has(string) ? jsonDeserializationContext.deserialize(jsonObject.get(string), ItemTransform.class) : ItemTransform.NO_TRANSFORM;
+        private ItemTransform getTransform(final JsonDeserializationContext context, final JsonObject object, final ItemDisplayContext transform) {
+            String name = transform.getSerializedName();
+            return object.has(name) ? context.deserialize(object.get(name), ItemTransform.class) : ItemTransform.NO_TRANSFORM;
         }
     }
 }

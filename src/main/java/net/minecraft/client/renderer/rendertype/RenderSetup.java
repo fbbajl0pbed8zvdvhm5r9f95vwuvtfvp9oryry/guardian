@@ -1,21 +1,28 @@
 package net.minecraft.client.renderer.rendertype;
 
+import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class RenderSetup {
     final RenderPipeline pipeline;
-    final Map<String, ResourceLocation> textures;
+    final Map<String, RenderSetup.TextureBinding> textures;
     final TextureTransform textureTransform;
     final OutputTarget outputTarget;
     final RenderSetup.OutlineProperty outlineProperty;
@@ -26,30 +33,30 @@ public final class RenderSetup {
     final int bufferSize;
     final LayeringTransform layeringTransform;
 
-    RenderSetup(
-        RenderPipeline renderPipeline,
-        Map<String, ResourceLocation> map,
-        boolean bl,
-        boolean bl2,
-        LayeringTransform layeringTransform,
-        OutputTarget outputTarget,
-        TextureTransform textureTransform,
-        RenderSetup.OutlineProperty outlineProperty,
-        boolean bl3,
-        boolean bl4,
-        int i
+    private RenderSetup(
+        final RenderPipeline pipeline,
+        final Map<String, RenderSetup.TextureBinding> textures,
+        final boolean useLightmap,
+        final boolean useOverlay,
+        final LayeringTransform layeringTransform,
+        final OutputTarget outputTarget,
+        final TextureTransform textureTransform,
+        final RenderSetup.OutlineProperty outlineProperty,
+        final boolean affectsCrumbling,
+        final boolean sortOnUpload,
+        final int bufferSize
     ) {
-        this.pipeline = renderPipeline;
-        this.textures = map;
+        this.pipeline = pipeline;
+        this.textures = textures;
         this.outputTarget = outputTarget;
         this.textureTransform = textureTransform;
-        this.useLightmap = bl;
-        this.useOverlay = bl2;
+        this.useLightmap = useLightmap;
+        this.useOverlay = useOverlay;
         this.outlineProperty = outlineProperty;
         this.layeringTransform = layeringTransform;
-        this.affectsCrumbling = bl3;
-        this.sortOnUpload = bl4;
-        this.bufferSize = i;
+        this.affectsCrumbling = affectsCrumbling;
+        this.sortOnUpload = sortOnUpload;
+        this.bufferSize = bufferSize;
     }
 
     @Override
@@ -69,23 +76,45 @@ public final class RenderSetup {
             + "]";
     }
 
-    public static RenderSetup.RenderSetupBuilder builder(RenderPipeline renderPipeline) {
-        return new RenderSetup.RenderSetupBuilder(renderPipeline);
+    public static RenderSetup.RenderSetupBuilder builder(final RenderPipeline pipeline) {
+        return new RenderSetup.RenderSetupBuilder(pipeline);
     }
 
-    public Map<String, AbstractTexture> getTextures() {
-        if (this.textures.isEmpty()) {
+    public Map<String, RenderSetup.TextureAndSampler> getTextures() {
+        if (this.textures.isEmpty() && !this.useOverlay && !this.useLightmap) {
             return Collections.emptyMap();
         }
 
-        Map<String, AbstractTexture> map = new HashMap<>();
-        TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-
-        for (Entry<String, ResourceLocation> entry : this.textures.entrySet()) {
-            map.put(entry.getKey(), textureManager.getTexture(entry.getValue()));
+        Map<String, RenderSetup.TextureAndSampler> result = new HashMap<>();
+        if (this.useOverlay) {
+            result.put(
+                "Sampler1",
+                new RenderSetup.TextureAndSampler(
+                    Minecraft.getInstance().gameRenderer.overlayTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                )
+            );
         }
 
-        return map;
+        if (this.useLightmap) {
+            result.put(
+                "Sampler2",
+                new RenderSetup.TextureAndSampler(
+                    Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                )
+            );
+        }
+
+        TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+
+        for (Entry<String, RenderSetup.TextureBinding> entry : this.textures.entrySet()) {
+            AbstractTexture texture = textureManager.getTexture(entry.getValue().location);
+            GpuSampler samplerOverride = entry.getValue().sampler().get();
+            result.put(
+                entry.getKey(), new RenderSetup.TextureAndSampler(texture.getTextureView(), samplerOverride != null ? samplerOverride : texture.getSampler())
+            );
+        }
+
+        return result;
     }
 
     @Environment(EnvType.CLIENT)
@@ -96,8 +125,8 @@ public final class RenderSetup {
 
         private final String name;
 
-        OutlineProperty(final String string) {
-            this.name = string;
+        OutlineProperty(final String name) {
+            this.name = name;
         }
 
         @Override
@@ -118,14 +147,19 @@ public final class RenderSetup {
         private boolean sortOnUpload = false;
         private int bufferSize = 1536;
         private RenderSetup.OutlineProperty outlineProperty = RenderSetup.OutlineProperty.NONE;
-        private final Map<String, ResourceLocation> textures = new HashMap<>();
+        private final Map<String, RenderSetup.TextureBinding> textures = new HashMap<>();
 
-        RenderSetupBuilder(RenderPipeline renderPipeline) {
-            this.pipeline = renderPipeline;
+        private RenderSetupBuilder(final RenderPipeline pipeline) {
+            this.pipeline = pipeline;
         }
 
-        public RenderSetup.RenderSetupBuilder withTexture(String string, ResourceLocation resourceLocation) {
-            this.textures.put(string, resourceLocation);
+        public RenderSetup.RenderSetupBuilder withTexture(final String name, final Identifier texture) {
+            this.textures.put(name, new RenderSetup.TextureBinding(texture, () -> null));
+            return this;
+        }
+
+        public RenderSetup.RenderSetupBuilder withTexture(final String name, final Identifier texture, final @Nullable Supplier<GpuSampler> sampler) {
+            this.textures.put(name, new RenderSetup.TextureBinding(texture, Suppliers.memoize(() -> sampler == null ? null : sampler.get())));
             return this;
         }
 
@@ -149,27 +183,27 @@ public final class RenderSetup {
             return this;
         }
 
-        public RenderSetup.RenderSetupBuilder bufferSize(int i) {
-            this.bufferSize = i;
+        public RenderSetup.RenderSetupBuilder bufferSize(final int bufferSize) {
+            this.bufferSize = bufferSize;
             return this;
         }
 
-        public RenderSetup.RenderSetupBuilder setLayeringTransform(LayeringTransform layeringTransform) {
+        public RenderSetup.RenderSetupBuilder setLayeringTransform(final LayeringTransform layeringTransform) {
             this.layeringTransform = layeringTransform;
             return this;
         }
 
-        public RenderSetup.RenderSetupBuilder setOutputTarget(OutputTarget outputTarget) {
+        public RenderSetup.RenderSetupBuilder setOutputTarget(final OutputTarget outputTarget) {
             this.outputTarget = outputTarget;
             return this;
         }
 
-        public RenderSetup.RenderSetupBuilder setTextureTransform(TextureTransform textureTransform) {
+        public RenderSetup.RenderSetupBuilder setTextureTransform(final TextureTransform textureTransform) {
             this.textureTransform = textureTransform;
             return this;
         }
 
-        public RenderSetup.RenderSetupBuilder setOutline(RenderSetup.OutlineProperty outlineProperty) {
+        public RenderSetup.RenderSetupBuilder setOutline(final RenderSetup.OutlineProperty outlineProperty) {
             this.outlineProperty = outlineProperty;
             return this;
         }
@@ -189,6 +223,14 @@ public final class RenderSetup {
                 this.bufferSize
             );
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record TextureAndSampler(GpuTextureView textureView, GpuSampler sampler) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    record TextureBinding(Identifier location, Supplier<@Nullable GpuSampler> sampler) {
     }
 }
 

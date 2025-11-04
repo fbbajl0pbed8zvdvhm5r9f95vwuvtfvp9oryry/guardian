@@ -30,74 +30,80 @@ public record ToolMaterial(
         BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2031, 9.0F, 4.0F, 15, ItemTags.NETHERITE_TOOL_MATERIALS
     );
 
-    private Item.Properties applyCommonProperties(Item.Properties properties) {
+    private Item.Properties applyCommonProperties(final Item.Properties properties) {
         return properties.durability(this.durability).repairable(this.repairItems).enchantable(this.enchantmentValue);
     }
 
-    public Item.Properties applyToolProperties(Item.Properties properties, TagKey<Block> tagKey, float f, float g, float h) {
-        HolderGetter<Block> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+    public Item.Properties applyToolProperties(
+        final Item.Properties properties,
+        final TagKey<Block> minesEfficiently,
+        final float attackDamageBaseline,
+        final float attackSpeedBaseline,
+        final float disableBlockingSeconds
+    ) {
+        HolderGetter<Block> registrationLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
         return this.applyCommonProperties(properties)
             .component(
                 DataComponents.TOOL,
                 new Tool(
                     List.of(
-                        Tool.Rule.deniesDrops(holderGetter.getOrThrow(this.incorrectBlocksForDrops)),
-                        Tool.Rule.minesAndDrops(holderGetter.getOrThrow(tagKey), this.speed)
+                        Tool.Rule.deniesDrops(registrationLookup.getOrThrow(this.incorrectBlocksForDrops)),
+                        Tool.Rule.minesAndDrops(registrationLookup.getOrThrow(minesEfficiently), this.speed)
                     ),
                     1.0F,
                     1,
                     true
                 )
             )
-            .attributes(this.createToolAttributes(f, g))
-            .component(DataComponents.WEAPON, new Weapon(2, h));
+            .attributes(this.createToolAttributes(attackDamageBaseline, attackSpeedBaseline))
+            .component(DataComponents.WEAPON, new Weapon(2, disableBlockingSeconds));
     }
 
-    private ItemAttributeModifiers createToolAttributes(float f, float g) {
+    private ItemAttributeModifiers createToolAttributes(final float attackDamageBaseline, final float attackSpeedBaseline) {
         return ItemAttributeModifiers.builder()
             .add(
                 Attributes.ATTACK_DAMAGE,
-                new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, f + this.attackDamageBonus, AttributeModifier.Operation.ADD_VALUE),
+                new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamageBaseline + this.attackDamageBonus, AttributeModifier.Operation.ADD_VALUE),
                 EquipmentSlotGroup.MAINHAND
             )
             .add(
                 Attributes.ATTACK_SPEED,
-                new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, g, AttributeModifier.Operation.ADD_VALUE),
+                new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeedBaseline, AttributeModifier.Operation.ADD_VALUE),
                 EquipmentSlotGroup.MAINHAND
             )
             .build();
     }
 
-    public Item.Properties applySwordProperties(Item.Properties properties, float f, float g) {
-        HolderGetter<Block> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+    public Item.Properties applySwordProperties(final Item.Properties properties, final float attackDamageBaseline, final float attackSpeedBaseline) {
+        HolderGetter<Block> registrationLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
         return this.applyCommonProperties(properties)
             .component(
                 DataComponents.TOOL,
                 new Tool(
                     List.of(
                         Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F),
-                        Tool.Rule.overrideSpeed(holderGetter.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE),
-                        Tool.Rule.overrideSpeed(holderGetter.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F)
+                        Tool.Rule.overrideSpeed(registrationLookup.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE),
+                        Tool.Rule.overrideSpeed(registrationLookup.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F)
                     ),
                     1.0F,
                     2,
                     false
                 )
             )
-            .attributes(this.createSwordAttributes(f, g))
+            .attributes(this.createSwordAttributes(attackDamageBaseline, attackSpeedBaseline))
             .component(DataComponents.WEAPON, new Weapon(1));
     }
 
-    private ItemAttributeModifiers createSwordAttributes(float f, float g) {
+    private ItemAttributeModifiers createSwordAttributes(final float attackDamageBaseline, final float attackSpeedBaseline) {
         return ItemAttributeModifiers.builder()
             .add(
                 Attributes.ATTACK_DAMAGE,
-                new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, f + this.attackDamageBonus, AttributeModifier.Operation.ADD_VALUE),
+                new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamageBaseline + this.attackDamageBonus, AttributeModifier.Operation.ADD_VALUE),
                 EquipmentSlotGroup.MAINHAND
             )
             .add(
                 Attributes.ATTACK_SPEED,
-                new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, g, AttributeModifier.Operation.ADD_VALUE),
+                new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeedBaseline, AttributeModifier.Operation.ADD_VALUE),
                 EquipmentSlotGroup.MAINHAND
             )
             .build();

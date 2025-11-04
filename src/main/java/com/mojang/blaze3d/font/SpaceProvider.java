@@ -21,14 +21,14 @@ import org.jspecify.annotations.Nullable;
 public class SpaceProvider implements GlyphProvider {
     private final Int2ObjectMap<EmptyGlyph> glyphs;
 
-    public SpaceProvider(Map<Integer, Float> map) {
-        this.glyphs = new Int2ObjectOpenHashMap<>(map.size());
-        map.forEach((integer, float_) -> this.glyphs.put(integer.intValue(), new EmptyGlyph(float_)));
+    public SpaceProvider(final Map<Integer, Float> advances) {
+        this.glyphs = new Int2ObjectOpenHashMap<>(advances.size());
+        advances.forEach((codepoint, advance) -> this.glyphs.put(codepoint.intValue(), new EmptyGlyph(advance)));
     }
 
     @Override
-    public @Nullable UnbakedGlyph getGlyph(int i) {
-        return this.glyphs.get(i);
+    public @Nullable UnbakedGlyph getGlyph(final int codepoint) {
+        return this.glyphs.get(codepoint);
     }
 
     @Override
@@ -39,8 +39,8 @@ public class SpaceProvider implements GlyphProvider {
     @Environment(EnvType.CLIENT)
     public record Definition(Map<Integer, Float> advances) implements GlyphProviderDefinition {
         public static final MapCodec<SpaceProvider.Definition> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Codec.unboundedMap(ExtraCodecs.CODEPOINT, Codec.FLOAT).fieldOf("advances").forGetter(SpaceProvider.Definition::advances))
-                .apply(instance, SpaceProvider.Definition::new)
+            i -> i.group(Codec.unboundedMap(ExtraCodecs.CODEPOINT, Codec.FLOAT).fieldOf("advances").forGetter(SpaceProvider.Definition::advances))
+                .apply(i, SpaceProvider.Definition::new)
         );
 
         @Override

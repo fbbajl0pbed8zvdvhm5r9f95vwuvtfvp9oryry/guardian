@@ -3,55 +3,55 @@ package net.minecraft.data;
 import java.nio.file.Path;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public class PackOutput {
     private final Path outputFolder;
 
-    public PackOutput(Path path) {
-        this.outputFolder = path;
+    public PackOutput(final Path outputFolder) {
+        this.outputFolder = outputFolder;
     }
 
     public Path getOutputFolder() {
         return this.outputFolder;
     }
 
-    public Path getOutputFolder(PackOutput.Target target) {
+    public Path getOutputFolder(final PackOutput.Target target) {
         return this.getOutputFolder().resolve(target.directory);
     }
 
-    public PackOutput.PathProvider createPathProvider(PackOutput.Target target, String string) {
-        return new PackOutput.PathProvider(this, target, string);
+    public PackOutput.PathProvider createPathProvider(final PackOutput.Target target, final String kind) {
+        return new PackOutput.PathProvider(this, target, kind);
     }
 
-    public PackOutput.PathProvider createRegistryElementsPathProvider(ResourceKey<? extends Registry<?>> resourceKey) {
-        return this.createPathProvider(PackOutput.Target.DATA_PACK, Registries.elementsDirPath(resourceKey));
+    public PackOutput.PathProvider createRegistryElementsPathProvider(final ResourceKey<? extends Registry<?>> registryKey) {
+        return this.createPathProvider(PackOutput.Target.DATA_PACK, Registries.elementsDirPath(registryKey));
     }
 
-    public PackOutput.PathProvider createRegistryTagsPathProvider(ResourceKey<? extends Registry<?>> resourceKey) {
-        return this.createPathProvider(PackOutput.Target.DATA_PACK, Registries.tagsDirPath(resourceKey));
+    public PackOutput.PathProvider createRegistryTagsPathProvider(final ResourceKey<? extends Registry<?>> registryKey) {
+        return this.createPathProvider(PackOutput.Target.DATA_PACK, Registries.tagsDirPath(registryKey));
     }
 
     public static class PathProvider {
         private final Path root;
         private final String kind;
 
-        PathProvider(PackOutput packOutput, PackOutput.Target target, String string) {
-            this.root = packOutput.getOutputFolder(target);
-            this.kind = string;
+        private PathProvider(final PackOutput output, final PackOutput.Target target, final String kind) {
+            this.root = output.getOutputFolder(target);
+            this.kind = kind;
         }
 
-        public Path file(ResourceLocation resourceLocation, String string) {
-            return this.root.resolve(resourceLocation.getNamespace()).resolve(this.kind).resolve(resourceLocation.getPath() + "." + string);
+        public Path file(final Identifier element, final String extension) {
+            return this.root.resolve(element.getNamespace()).resolve(this.kind).resolve(element.getPath() + "." + extension);
         }
 
-        public Path json(ResourceLocation resourceLocation) {
-            return this.root.resolve(resourceLocation.getNamespace()).resolve(this.kind).resolve(resourceLocation.getPath() + ".json");
+        public Path json(final Identifier element) {
+            return this.root.resolve(element.getNamespace()).resolve(this.kind).resolve(element.getPath() + ".json");
         }
 
-        public Path json(ResourceKey<?> resourceKey) {
-            return this.root.resolve(resourceKey.location().getNamespace()).resolve(this.kind).resolve(resourceKey.location().getPath() + ".json");
+        public Path json(final ResourceKey<?> element) {
+            return this.root.resolve(element.identifier().getNamespace()).resolve(this.kind).resolve(element.identifier().getPath() + ".json");
         }
     }
 
@@ -60,10 +60,10 @@ public class PackOutput {
         RESOURCE_PACK("assets"),
         REPORTS("reports");
 
-        final String directory;
+        private final String directory;
 
-        Target(final String string) {
-            this.directory = string;
+        Target(final String directory) {
+            this.directory = directory;
         }
     }
 }

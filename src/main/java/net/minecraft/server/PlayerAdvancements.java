@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import net.minecraft.FileUtil;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
@@ -35,10 +34,11 @@ import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.advancements.AdvancementVisibilityEvaluator;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -61,28 +61,28 @@ public class PlayerAdvancements {
     private final Codec<PlayerAdvancements.Data> codec;
 
     public PlayerAdvancements(
-        DataFixer dataFixer, PlayerList playerList, ServerAdvancementManager serverAdvancementManager, Path path, ServerPlayer serverPlayer
+        final DataFixer dataFixer, final PlayerList playerList, final ServerAdvancementManager manager, final Path playerSavePath, final ServerPlayer player
     ) {
         this.playerList = playerList;
-        this.playerSavePath = path;
-        this.player = serverPlayer;
-        this.tree = serverAdvancementManager.tree();
-        int i = 1343;
+        this.playerSavePath = playerSavePath;
+        this.player = player;
+        this.tree = manager.tree();
+        int defaultVersion = 1343;
         this.codec = DataFixTypes.ADVANCEMENTS.wrapCodec(PlayerAdvancements.Data.CODEC, dataFixer, 1343);
-        this.load(serverAdvancementManager);
+        this.load(manager);
     }
 
-    public void setPlayer(ServerPlayer serverPlayer) {
-        this.player = serverPlayer;
+    public void setPlayer(final ServerPlayer player) {
+        this.player = player;
     }
 
     public void stopListening() {
-        for (CriterionTrigger<?> criterionTrigger : BuiltInRegistries.TRIGGER_TYPES) {
-            criterionTrigger.removePlayerListeners(this);
+        for (CriterionTrigger<?> trigger : BuiltInRegistries.TRIGGER_TYPES) {
+            trigger.removePlayerListeners(this);
         }
     }
 
-    public void reload(ServerAdvancementManager serverAdvancementManager) {
+    public void reload(final ServerAdvancementManager manager) {
         this.stopListening();
         this.progress.clear();
         this.visible.clear();
@@ -90,239 +90,237 @@ public class PlayerAdvancements {
         this.progressChanged.clear();
         this.isFirstPacket = true;
         this.lastSelectedTab = null;
-        this.tree = serverAdvancementManager.tree();
-        this.load(serverAdvancementManager);
+        this.tree = manager.tree();
+        this.load(manager);
     }
 
-    private void registerListeners(ServerAdvancementManager serverAdvancementManager) {
-        for (AdvancementHolder advancementHolder : serverAdvancementManager.getAllAdvancements()) {
-            this.registerListeners(advancementHolder);
+    private void registerListeners(final ServerAdvancementManager manager) {
+        for (AdvancementHolder advancement : manager.getAllAdvancements()) {
+            this.registerListeners(advancement);
         }
     }
 
-    private void checkForAutomaticTriggers(ServerAdvancementManager serverAdvancementManager) {
-        for (AdvancementHolder advancementHolder : serverAdvancementManager.getAllAdvancements()) {
-            Advancement advancement = advancementHolder.value();
+    private void checkForAutomaticTriggers(final ServerAdvancementManager manager) {
+        for (AdvancementHolder holder : manager.getAllAdvancements()) {
+            Advancement advancement = holder.value();
             if (advancement.criteria().isEmpty()) {
-                this.award(advancementHolder, "");
+                this.award(holder, "");
                 advancement.rewards().grant(this.player);
             }
         }
     }
 
-    private void load(ServerAdvancementManager serverAdvancementManager) {
+    private void load(final ServerAdvancementManager manager) {
         if (Files.isRegularFile(this.playerSavePath)) {
             try (Reader reader = Files.newBufferedReader(this.playerSavePath, StandardCharsets.UTF_8)) {
-                JsonElement jsonElement = StrictJsonParser.parse(reader);
-                PlayerAdvancements.Data data = this.codec.parse(JsonOps.INSTANCE, jsonElement).getOrThrow(JsonParseException::new);
-                this.applyFrom(serverAdvancementManager, data);
-            } catch (IOException | JsonIOException exception) {
-                LOGGER.error("Couldn't access player advancements in {}", this.playerSavePath, exception);
-            } catch (JsonParseException jsonParseException) {
-                LOGGER.error("Couldn't parse player advancements in {}", this.playerSavePath, jsonParseException);
+                JsonElement json = StrictJsonParser.parse(reader);
+                PlayerAdvancements.Data data = this.codec.parse(JsonOps.INSTANCE, json).getOrThrow(JsonParseException::new);
+                this.applyFrom(manager, data);
+            } catch (IOException | JsonIOException e) {
+                LOGGER.error("Couldn't access player advancements in {}", this.playerSavePath, e);
+            } catch (JsonParseException ex) {
+                LOGGER.error("Couldn't parse player advancements in {}", this.playerSavePath, ex);
             }
         }
 
-        this.checkForAutomaticTriggers(serverAdvancementManager);
-        this.registerListeners(serverAdvancementManager);
+        this.checkForAutomaticTriggers(manager);
+        this.registerListeners(manager);
     }
 
     public void save() {
-        JsonElement jsonElement = this.codec.encodeStart(JsonOps.INSTANCE, this.asData()).getOrThrow();
+        JsonElement json = this.codec.encodeStart(JsonOps.INSTANCE, this.asData()).getOrThrow();
 
         try {
             FileUtil.createDirectoriesSafe(this.playerSavePath.getParent());
 
-            try (Writer writer = Files.newBufferedWriter(this.playerSavePath, StandardCharsets.UTF_8)) {
-                GSON.toJson(jsonElement, GSON.newJsonWriter(writer));
+            try (Writer outputWriter = Files.newBufferedWriter(this.playerSavePath, StandardCharsets.UTF_8)) {
+                GSON.toJson(json, GSON.newJsonWriter(outputWriter));
             }
-        } catch (IOException | JsonIOException exception) {
-            LOGGER.error("Couldn't save player advancements to {}", this.playerSavePath, exception);
+        } catch (IOException | JsonIOException e) {
+            LOGGER.error("Couldn't save player advancements to {}", this.playerSavePath, e);
         }
     }
 
-    private void applyFrom(ServerAdvancementManager serverAdvancementManager, PlayerAdvancements.Data data) {
-        data.forEach((resourceLocation, advancementProgress) -> {
-            AdvancementHolder advancementHolder = serverAdvancementManager.get(resourceLocation);
-            if (advancementHolder == null) {
-                LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", resourceLocation, this.playerSavePath);
+    private void applyFrom(final ServerAdvancementManager manager, final PlayerAdvancements.Data data) {
+        data.forEach((id, progress) -> {
+            AdvancementHolder advancement = manager.get(id);
+            if (advancement == null) {
+                LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", id, this.playerSavePath);
             } else {
-                this.startProgress(advancementHolder, advancementProgress);
-                this.progressChanged.add(advancementHolder);
-                this.markForVisibilityUpdate(advancementHolder);
+                this.startProgress(advancement, progress);
+                this.progressChanged.add(advancement);
+                this.markForVisibilityUpdate(advancement);
             }
         });
     }
 
     private PlayerAdvancements.Data asData() {
-        Map<ResourceLocation, AdvancementProgress> map = new LinkedHashMap<>();
-        this.progress.forEach((advancementHolder, advancementProgress) -> {
-            if (advancementProgress.hasProgress()) {
-                map.put(advancementHolder.id(), advancementProgress);
+        Map<Identifier, AdvancementProgress> map = new LinkedHashMap<>();
+        this.progress.forEach((advancement, progress) -> {
+            if (progress.hasProgress()) {
+                map.put(advancement.id(), progress);
             }
         });
         return new PlayerAdvancements.Data(map);
     }
 
-    public boolean award(AdvancementHolder advancementHolder, String string) {
-        boolean bl = false;
-        AdvancementProgress advancementProgress = this.getOrStartProgress(advancementHolder);
-        boolean bl2 = advancementProgress.isDone();
-        if (advancementProgress.grantProgress(string)) {
-            this.unregisterListeners(advancementHolder);
-            this.progressChanged.add(advancementHolder);
-            bl = true;
-            if (!bl2 && advancementProgress.isDone()) {
-                advancementHolder.value().rewards().grant(this.player);
-                advancementHolder.value().display().ifPresent(displayInfo -> {
-                    if (displayInfo.shouldAnnounceChat() && this.player.level().getGameRules().get(GameRules.SHOW_ADVANCEMENT_MESSAGES)) {
-                        this.playerList.broadcastSystemMessage(displayInfo.getType().createAnnouncement(advancementHolder, this.player), false);
+    public boolean award(final AdvancementHolder holder, final String criterion) {
+        boolean result = false;
+        AdvancementProgress progress = this.getOrStartProgress(holder);
+        boolean wasDone = progress.isDone();
+        if (progress.grantProgress(criterion)) {
+            this.unregisterListeners(holder);
+            this.progressChanged.add(holder);
+            result = true;
+            if (!wasDone && progress.isDone()) {
+                holder.value().rewards().grant(this.player);
+                holder.value().display().ifPresent(display -> {
+                    if (display.shouldAnnounceChat() && this.player.level().getGameRules().get(GameRules.SHOW_ADVANCEMENT_MESSAGES)) {
+                        this.playerList.broadcastSystemMessage(display.getType().createAnnouncement(holder, this.player), false);
                     }
                 });
             }
         }
 
-        if (!bl2 && advancementProgress.isDone()) {
-            this.markForVisibilityUpdate(advancementHolder);
+        if (!wasDone && progress.isDone()) {
+            this.markForVisibilityUpdate(holder);
         }
 
-        return bl;
+        return result;
     }
 
-    public boolean revoke(AdvancementHolder advancementHolder, String string) {
-        boolean bl = false;
-        AdvancementProgress advancementProgress = this.getOrStartProgress(advancementHolder);
-        boolean bl2 = advancementProgress.isDone();
-        if (advancementProgress.revokeProgress(string)) {
-            this.registerListeners(advancementHolder);
-            this.progressChanged.add(advancementHolder);
-            bl = true;
+    public boolean revoke(final AdvancementHolder advancement, final String criterion) {
+        boolean result = false;
+        AdvancementProgress progress = this.getOrStartProgress(advancement);
+        boolean wasDone = progress.isDone();
+        if (progress.revokeProgress(criterion)) {
+            this.registerListeners(advancement);
+            this.progressChanged.add(advancement);
+            result = true;
         }
 
-        if (bl2 && !advancementProgress.isDone()) {
-            this.markForVisibilityUpdate(advancementHolder);
+        if (wasDone && !progress.isDone()) {
+            this.markForVisibilityUpdate(advancement);
         }
 
-        return bl;
+        return result;
     }
 
-    private void markForVisibilityUpdate(AdvancementHolder advancementHolder) {
-        AdvancementNode advancementNode = this.tree.get(advancementHolder);
-        if (advancementNode != null) {
-            this.rootsToUpdate.add(advancementNode.root());
+    private void markForVisibilityUpdate(final AdvancementHolder advancement) {
+        AdvancementNode node = this.tree.get(advancement);
+        if (node != null) {
+            this.rootsToUpdate.add(node.root());
         }
     }
 
-    private void registerListeners(AdvancementHolder advancementHolder) {
-        AdvancementProgress advancementProgress = this.getOrStartProgress(advancementHolder);
+    private void registerListeners(final AdvancementHolder holder) {
+        AdvancementProgress advancementProgress = this.getOrStartProgress(holder);
         if (!advancementProgress.isDone()) {
-            for (Entry<String, Criterion<?>> entry : advancementHolder.value().criteria().entrySet()) {
+            for (Entry<String, Criterion<?>> entry : holder.value().criteria().entrySet()) {
                 CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
                 if (criterionProgress != null && !criterionProgress.isDone()) {
-                    this.registerListener(advancementHolder, entry.getKey(), entry.getValue());
+                    this.registerListener(holder, entry.getKey(), entry.getValue());
                 }
             }
         }
     }
 
-    private <T extends CriterionTriggerInstance> void registerListener(AdvancementHolder advancementHolder, String string, Criterion<T> criterion) {
-        criterion.trigger().addPlayerListener(this, new CriterionTrigger.Listener<>(criterion.triggerInstance(), advancementHolder, string));
+    private <T extends CriterionTriggerInstance> void registerListener(final AdvancementHolder holder, final String key, final Criterion<T> criterion) {
+        criterion.trigger().addPlayerListener(this, new CriterionTrigger.Listener<>(criterion.triggerInstance(), holder, key));
     }
 
-    private void unregisterListeners(AdvancementHolder advancementHolder) {
-        AdvancementProgress advancementProgress = this.getOrStartProgress(advancementHolder);
+    private void unregisterListeners(final AdvancementHolder holder) {
+        AdvancementProgress advancementProgress = this.getOrStartProgress(holder);
 
-        for (Entry<String, Criterion<?>> entry : advancementHolder.value().criteria().entrySet()) {
+        for (Entry<String, Criterion<?>> entry : holder.value().criteria().entrySet()) {
             CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
             if (criterionProgress != null && (criterionProgress.isDone() || advancementProgress.isDone())) {
-                this.removeListener(advancementHolder, entry.getKey(), entry.getValue());
+                this.removeListener(holder, entry.getKey(), entry.getValue());
             }
         }
     }
 
-    private <T extends CriterionTriggerInstance> void removeListener(AdvancementHolder advancementHolder, String string, Criterion<T> criterion) {
-        criterion.trigger().removePlayerListener(this, new CriterionTrigger.Listener<>(criterion.triggerInstance(), advancementHolder, string));
+    private <T extends CriterionTriggerInstance> void removeListener(final AdvancementHolder holder, final String key, final Criterion<T> criterion) {
+        criterion.trigger().removePlayerListener(this, new CriterionTrigger.Listener<>(criterion.triggerInstance(), holder, key));
     }
 
-    public void flushDirty(ServerPlayer serverPlayer, boolean bl) {
+    public void flushDirty(final ServerPlayer player, final boolean showAdvancements) {
         if (this.isFirstPacket || !this.rootsToUpdate.isEmpty() || !this.progressChanged.isEmpty()) {
-            Map<ResourceLocation, AdvancementProgress> map = new HashMap<>();
-            Set<AdvancementHolder> set = new HashSet<>();
-            Set<ResourceLocation> set2 = new HashSet<>();
+            Map<Identifier, AdvancementProgress> progress = new HashMap<>();
+            Set<AdvancementHolder> added = new HashSet<>();
+            Set<Identifier> removed = new HashSet<>();
 
-            for (AdvancementNode advancementNode : this.rootsToUpdate) {
-                this.updateTreeVisibility(advancementNode, set, set2);
+            for (AdvancementNode root : this.rootsToUpdate) {
+                this.updateTreeVisibility(root, added, removed);
             }
 
             this.rootsToUpdate.clear();
 
-            for (AdvancementHolder advancementHolder : this.progressChanged) {
-                if (this.visible.contains(advancementHolder)) {
-                    map.put(advancementHolder.id(), this.progress.get(advancementHolder));
+            for (AdvancementHolder holder : this.progressChanged) {
+                if (this.visible.contains(holder)) {
+                    progress.put(holder.id(), this.progress.get(holder));
                 }
             }
 
             this.progressChanged.clear();
-            if (!map.isEmpty() || !set.isEmpty() || !set2.isEmpty()) {
-                serverPlayer.connection.send(new ClientboundUpdateAdvancementsPacket(this.isFirstPacket, set, set2, map, bl));
+            if (!progress.isEmpty() || !added.isEmpty() || !removed.isEmpty()) {
+                player.connection.send(new ClientboundUpdateAdvancementsPacket(this.isFirstPacket, added, removed, progress, showAdvancements));
             }
         }
 
         this.isFirstPacket = false;
     }
 
-    public void setSelectedTab(@Nullable AdvancementHolder advancementHolder) {
-        AdvancementHolder advancementHolder2 = this.lastSelectedTab;
-        if (advancementHolder != null && advancementHolder.value().isRoot() && advancementHolder.value().display().isPresent()) {
-            this.lastSelectedTab = advancementHolder;
+    public void setSelectedTab(final @Nullable AdvancementHolder holder) {
+        AdvancementHolder old = this.lastSelectedTab;
+        if (holder != null && holder.value().isRoot() && holder.value().display().isPresent()) {
+            this.lastSelectedTab = holder;
         } else {
             this.lastSelectedTab = null;
         }
 
-        if (advancementHolder2 != this.lastSelectedTab) {
+        if (old != this.lastSelectedTab) {
             this.player.connection.send(new ClientboundSelectAdvancementsTabPacket(this.lastSelectedTab == null ? null : this.lastSelectedTab.id()));
         }
     }
 
-    public AdvancementProgress getOrStartProgress(AdvancementHolder advancementHolder) {
-        AdvancementProgress advancementProgress = this.progress.get(advancementHolder);
-        if (advancementProgress == null) {
-            advancementProgress = new AdvancementProgress();
-            this.startProgress(advancementHolder, advancementProgress);
+    public AdvancementProgress getOrStartProgress(final AdvancementHolder advancement) {
+        AdvancementProgress progress = this.progress.get(advancement);
+        if (progress == null) {
+            progress = new AdvancementProgress();
+            this.startProgress(advancement, progress);
         }
 
-        return advancementProgress;
+        return progress;
     }
 
-    private void startProgress(AdvancementHolder advancementHolder, AdvancementProgress advancementProgress) {
-        advancementProgress.update(advancementHolder.value().requirements());
-        this.progress.put(advancementHolder, advancementProgress);
+    private void startProgress(final AdvancementHolder holder, final AdvancementProgress progress) {
+        progress.update(holder.value().requirements());
+        this.progress.put(holder, progress);
     }
 
-    private void updateTreeVisibility(AdvancementNode advancementNode, Set<AdvancementHolder> set, Set<ResourceLocation> set2) {
-        AdvancementVisibilityEvaluator.evaluateVisibility(
-            advancementNode, advancementNodex -> this.getOrStartProgress(advancementNodex.holder()).isDone(), (advancementNodex, bl) -> {
-                AdvancementHolder advancementHolder = advancementNodex.holder();
-                if (bl) {
-                    if (this.visible.add(advancementHolder)) {
-                        set.add(advancementHolder);
-                        if (this.progress.containsKey(advancementHolder)) {
-                            this.progressChanged.add(advancementHolder);
-                        }
+    private void updateTreeVisibility(final AdvancementNode root, final Set<AdvancementHolder> added, final Set<Identifier> removed) {
+        AdvancementVisibilityEvaluator.evaluateVisibility(root, node -> this.getOrStartProgress(node.holder()).isDone(), (node, shouldBeVisible) -> {
+            AdvancementHolder advancement = node.holder();
+            if (shouldBeVisible) {
+                if (this.visible.add(advancement)) {
+                    added.add(advancement);
+                    if (this.progress.containsKey(advancement)) {
+                        this.progressChanged.add(advancement);
                     }
-                } else if (this.visible.remove(advancementHolder)) {
-                    set2.add(advancementHolder.id());
                 }
+            } else if (this.visible.remove(advancement)) {
+                removed.add(advancement.id());
             }
-        );
+        });
     }
 
-    record Data(Map<ResourceLocation, AdvancementProgress> map) {
-        public static final Codec<PlayerAdvancements.Data> CODEC = Codec.unboundedMap(ResourceLocation.CODEC, AdvancementProgress.CODEC)
+    private record Data(Map<Identifier, AdvancementProgress> map) {
+        public static final Codec<PlayerAdvancements.Data> CODEC = Codec.unboundedMap(Identifier.CODEC, AdvancementProgress.CODEC)
             .xmap(PlayerAdvancements.Data::new, PlayerAdvancements.Data::map);
 
-        public void forEach(BiConsumer<ResourceLocation, AdvancementProgress> biConsumer) {
-            this.map.entrySet().stream().sorted(Entry.comparingByValue()).forEach(entry -> biConsumer.accept(entry.getKey(), entry.getValue()));
+        public void forEach(final BiConsumer<Identifier, AdvancementProgress> consumer) {
+            this.map.entrySet().stream().sorted(Entry.comparingByValue()).forEach(entry -> consumer.accept(entry.getKey(), entry.getValue()));
         }
     }
 }

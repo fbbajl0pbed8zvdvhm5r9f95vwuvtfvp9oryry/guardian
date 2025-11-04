@@ -11,34 +11,34 @@ public class FileToIdConverter {
     private final String prefix;
     private final String extension;
 
-    public FileToIdConverter(String string, String string2) {
-        this.prefix = string;
-        this.extension = string2;
+    public FileToIdConverter(final String prefix, final String extension) {
+        this.prefix = prefix;
+        this.extension = extension;
     }
 
-    public static FileToIdConverter json(String string) {
-        return new FileToIdConverter(string, ".json");
+    public static FileToIdConverter json(final String prefix) {
+        return new FileToIdConverter(prefix, ".json");
     }
 
-    public static FileToIdConverter registry(ResourceKey<? extends Registry<?>> resourceKey) {
-        return json(Registries.elementsDirPath(resourceKey));
+    public static FileToIdConverter registry(final ResourceKey<? extends Registry<?>> registry) {
+        return json(Registries.elementsDirPath(registry));
     }
 
-    public ResourceLocation idToFile(ResourceLocation resourceLocation) {
-        return resourceLocation.withPath(this.prefix + "/" + resourceLocation.getPath() + this.extension);
+    public Identifier idToFile(final Identifier id) {
+        return id.withPath(this.prefix + "/" + id.getPath() + this.extension);
     }
 
-    public ResourceLocation fileToId(ResourceLocation resourceLocation) {
-        String string = resourceLocation.getPath();
-        return resourceLocation.withPath(string.substring(this.prefix.length() + 1, string.length() - this.extension.length()));
+    public Identifier fileToId(final Identifier file) {
+        String path = file.getPath();
+        return file.withPath(path.substring(this.prefix.length() + 1, path.length() - this.extension.length()));
     }
 
-    public Map<ResourceLocation, Resource> listMatchingResources(ResourceManager resourceManager) {
-        return resourceManager.listResources(this.prefix, resourceLocation -> resourceLocation.getPath().endsWith(this.extension));
+    public Map<Identifier, Resource> listMatchingResources(final ResourceManager manager) {
+        return manager.listResources(this.prefix, id -> id.getPath().endsWith(this.extension));
     }
 
-    public Map<ResourceLocation, List<Resource>> listMatchingResourceStacks(ResourceManager resourceManager) {
-        return resourceManager.listResourceStacks(this.prefix, resourceLocation -> resourceLocation.getPath().endsWith(this.extension));
+    public Map<Identifier, List<Resource>> listMatchingResourceStacks(final ResourceManager manager) {
+        return manager.listResourceStacks(this.prefix, id -> id.getPath().endsWith(this.extension));
     }
 }
 

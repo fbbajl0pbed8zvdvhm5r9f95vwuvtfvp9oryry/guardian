@@ -16,72 +16,77 @@ public class CompressionDecoder extends ByteToMessageDecoder {
     private int threshold;
     private boolean validateDecompressed;
 
-    public CompressionDecoder(int i, boolean bl) {
-        this.threshold = i;
-        this.validateDecompressed = bl;
+    public CompressionDecoder(final int threshold, final boolean validateDecompressed) {
+        this.threshold = threshold;
+        this.validateDecompressed = validateDecompressed;
         this.inflater = new Inflater();
     }
 
     @Override
-    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
-        int i = VarInt.read(byteBuf);
-        if (i == 0) {
-            list.add(byteBuf.readBytes(byteBuf.readableBytes()));
+    protected void decode(final ChannelHandlerContext ctx, final ByteBuf in, final List<Object> out) throws Exception {
+        int uncompressedLength = VarInt.read(in);
+        if (uncompressedLength == 0) {
+            out.add(in.readBytes(in.readableBytes()));
         } else {
             if (this.validateDecompressed) {
-                if (i < this.threshold) {
-                    throw new DecoderException("Badly compressed packet - size of " + i + " is below server threshold of " + this.threshold);
+                if (uncompressedLength < this.threshold) {
+                    throw new DecoderException("Badly compressed packet - size of " + uncompressedLength + " is below server threshold of " + this.threshold);
                 }
 
-                if (i > 8388608) {
-                    throw new DecoderException("Badly compressed packet - size of " + i + " is larger than protocol maximum of 8388608");
+                if (uncompressedLength > 8388608) {
+                    throw new DecoderException("Badly compressed packet - size of " + uncompressedLength + " is larger than protocol maximum of 8388608");
                 }
             }
 
-            this.setupInflaterInput(byteBuf);
-            ByteBuf byteBuf2 = this.inflate(channelHandlerContext, i);
+            this.setupInflaterInput(in);
+            ByteBuf output = this.inflate(ctx, uncompressedLength);
             this.inflater.reset();
-            list.add(byteBuf2);
+            out.add(output);
         }
     }
 
-    private void setupInflaterInput(ByteBuf byteBuf) {
-        ByteBuffer byteBuffer;
-        if (byteBuf.nioBufferCount() > 0) {
-            byteBuffer = byteBuf.nioBuffer();
-            byteBuf.skipBytes(byteBuf.readableBytes());
+    private void setupInflaterInput(final ByteBuf in) {
+        ByteBuffer input;
+        if (in.nioBufferCount() > 0) {
+            input = in.nioBuffer();
+            in.skipBytes(in.readableBytes());
         } else {
-            byteBuffer = ByteBuffer.allocateDirect(byteBuf.readableBytes());
-            byteBuf.readBytes(byteBuffer);
-            byteBuffer.flip();
+            input = ByteBuffer.allocateDirect(in.readableBytes());
+            in.readBytes(input);
+            input.flip();
         }
 
-        this.inflater.setInput(byteBuffer);
+        this.inflater.setInput(input);
     }
 
-    private ByteBuf inflate(ChannelHandlerContext channelHandlerContext, int i) throws DataFormatException {
-        ByteBuf byteBuf = channelHandlerContext.alloc().directBuffer(i);
+    private ByteBuf inflate(final ChannelHandlerContext ctx, final int uncompressedLength) throws DataFormatException {
+        ByteBuf output = ctx.alloc().directBuffer(uncompressedLength);
 
         try {
-            ByteBuffer byteBuffer = byteBuf.internalNioBuffer(0, i);
-            int j = byteBuffer.position();
-            this.inflater.inflate(byteBuffer);
-            int k = byteBuffer.position() - j;
-            if (k != i) {
-                throw new DecoderException("Badly compressed packet - actual length of uncompressed payload " + k + " is does not match declared size " + i);
+            ByteBuffer nioBuffer = output.internalNioBuffer(0, uncompressedLength);
+            int pos = nioBuffer.position();
+            this.inflater.inflate(nioBuffer);
+            int actualUncompressedLength = nioBuffer.position() - pos;
+            if (actualUncompressedLength != uncompressedLength) {
+                throw new DecoderException(
+                    "Badly compressed packet - actual length of uncompressed payload "
+                        + actualUncompressedLength
+                        + " is does not match declared size "
+                        + uncompressedLength
+                );
             }
 
-            byteBuf.writerIndex(byteBuf.writerIndex() + k);
-            return byteBuf;
-        } catch (Exception exception) {
-            byteBuf.release();
-            throw exception;
+            output.writerIndex(output.writerIndex() + actualUncompressedLength);
+            return output;
+        } catch (Exception e) {
+            output.release();
+            throw e;
         }
     }
 
-    public void setThreshold(int i, boolean bl) {
-        this.threshold = i;
-        this.validateDecompressed = bl;
+    public void setThreshold(final int threshold, final boolean validateDecompressed) {
+        this.threshold = threshold;
+        this.validateDecompressed = validateDecompressed;
     }
 }
 

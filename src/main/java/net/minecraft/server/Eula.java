@@ -15,17 +15,17 @@ public class Eula {
     private final Path file;
     private final boolean agreed;
 
-    public Eula(Path path) {
-        this.file = path;
+    public Eula(final Path file) {
+        this.file = file;
         this.agreed = SharedConstants.IS_RUNNING_IN_IDE || this.readFile();
     }
 
     private boolean readFile() {
-        try (InputStream inputStream = Files.newInputStream(this.file)) {
+        try (InputStream input = Files.newInputStream(this.file)) {
             Properties properties = new Properties();
-            properties.load(inputStream);
+            properties.load(input);
             return Boolean.parseBoolean(properties.getProperty("eula", "false"));
-        } catch (Exception exception) {
+        } catch (Exception ignored) {
             LOGGER.warn("Failed to load {}", this.file);
             this.saveDefaults();
             return false;
@@ -38,14 +38,12 @@ public class Eula {
 
     private void saveDefaults() {
         if (!SharedConstants.IS_RUNNING_IN_IDE) {
-            try (OutputStream outputStream = Files.newOutputStream(this.file)) {
+            try (OutputStream output = Files.newOutputStream(this.file)) {
                 Properties properties = new Properties();
                 properties.setProperty("eula", "false");
-                properties.store(
-                    outputStream, "By changing the setting below to TRUE you are indicating your agreement to our EULA (" + CommonLinks.EULA + ")."
-                );
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to save {}", this.file, exception);
+                properties.store(output, "By changing the setting below to TRUE you are indicating your agreement to our EULA (" + CommonLinks.EULA + ").");
+            } catch (Exception e) {
+                LOGGER.warn("Failed to save {}", this.file, e);
             }
         }
     }

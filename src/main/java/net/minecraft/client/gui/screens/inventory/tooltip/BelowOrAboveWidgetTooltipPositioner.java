@@ -10,24 +10,24 @@ import org.joml.Vector2ic;
 public class BelowOrAboveWidgetTooltipPositioner implements ClientTooltipPositioner {
     private final ScreenRectangle screenRectangle;
 
-    public BelowOrAboveWidgetTooltipPositioner(ScreenRectangle screenRectangle) {
+    public BelowOrAboveWidgetTooltipPositioner(final ScreenRectangle screenRectangle) {
         this.screenRectangle = screenRectangle;
     }
 
     @Override
-    public Vector2ic positionTooltip(int i, int j, int k, int l, int m, int n) {
-        Vector2i vector2i = new Vector2i();
-        vector2i.x = this.screenRectangle.left() + 3;
-        vector2i.y = this.screenRectangle.bottom() + 3 + 1;
-        if (vector2i.y + n + 3 > j) {
-            vector2i.y = this.screenRectangle.top() - n - 3 - 1;
+    public Vector2ic positionTooltip(final int screenWidth, final int screenHeight, final int x, final int y, final int tooltipWidth, final int tooltipHeight) {
+        Vector2i result = new Vector2i();
+        result.x = this.screenRectangle.left() + 3;
+        result.y = this.screenRectangle.bottom() + 3 + 1;
+        if (result.y + tooltipHeight + 3 > screenHeight) {
+            result.y = this.screenRectangle.top() - tooltipHeight - 3 - 1;
         }
 
-        if (vector2i.x + m > i) {
-            vector2i.x = Math.max(this.screenRectangle.right() - m - 3, 4);
+        if (result.x + tooltipWidth > screenWidth) {
+            result.x = Math.max(this.screenRectangle.right() - tooltipWidth - 3, 4);
         }
 
-        return vector2i;
+        return result;
     }
 }
 

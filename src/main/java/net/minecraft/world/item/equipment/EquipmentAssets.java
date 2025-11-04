@@ -1,14 +1,14 @@
 package net.minecraft.world.item.equipment;
 
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.DyeColor;
 
 public interface EquipmentAssets {
-    ResourceKey<? extends Registry<EquipmentAsset>> ROOT_ID = ResourceKey.createRegistryKey(ResourceLocation.withDefaultNamespace("equipment_asset"));
+    ResourceKey<? extends Registry<EquipmentAsset>> ROOT_ID = ResourceKey.createRegistryKey(Identifier.withDefaultNamespace("equipment_asset"));
     ResourceKey<EquipmentAsset> LEATHER = createId("leather");
     ResourceKey<EquipmentAsset> COPPER = createId("copper");
     ResourceKey<EquipmentAsset> CHAINMAIL = createId("chainmail");
@@ -20,12 +20,12 @@ public interface EquipmentAssets {
     ResourceKey<EquipmentAsset> ARMADILLO_SCUTE = createId("armadillo_scute");
     ResourceKey<EquipmentAsset> ELYTRA = createId("elytra");
     ResourceKey<EquipmentAsset> SADDLE = createId("saddle");
-    Map<DyeColor, ResourceKey<EquipmentAsset>> CARPETS = Util.makeEnumMap(DyeColor.class, dyeColor -> createId(dyeColor.getSerializedName() + "_carpet"));
+    Map<DyeColor, ResourceKey<EquipmentAsset>> CARPETS = Util.makeEnumMap(DyeColor.class, color -> createId(color.getSerializedName() + "_carpet"));
     ResourceKey<EquipmentAsset> TRADER_LLAMA = createId("trader_llama");
-    Map<DyeColor, ResourceKey<EquipmentAsset>> HARNESSES = Util.makeEnumMap(DyeColor.class, dyeColor -> createId(dyeColor.getSerializedName() + "_harness"));
+    Map<DyeColor, ResourceKey<EquipmentAsset>> HARNESSES = Util.makeEnumMap(DyeColor.class, color -> createId(color.getSerializedName() + "_harness"));
 
-    static ResourceKey<EquipmentAsset> createId(String string) {
-        return ResourceKey.create(ROOT_ID, ResourceLocation.withDefaultNamespace(string));
+    static ResourceKey<EquipmentAsset> createId(final String name) {
+        return ResourceKey.create(ROOT_ID, Identifier.withDefaultNamespace(name));
     }
 }
 

@@ -6,13 +6,13 @@ import java.util.Objects;
 import net.minecraft.server.notifications.NotificationService;
 
 public class ServerOpList extends StoredUserList<NameAndId, ServerOpListEntry> {
-    public ServerOpList(File file, NotificationService notificationService) {
+    public ServerOpList(final File file, final NotificationService notificationService) {
         super(file, notificationService);
     }
 
     @Override
-    protected StoredUserEntry<NameAndId> createEntry(JsonObject jsonObject) {
-        return new ServerOpListEntry(jsonObject);
+    protected StoredUserEntry<NameAndId> createEntry(final JsonObject object) {
+        return new ServerOpListEntry(object);
     }
 
     @Override
@@ -20,10 +20,10 @@ public class ServerOpList extends StoredUserList<NameAndId, ServerOpListEntry> {
         return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
-    public boolean add(ServerOpListEntry serverOpListEntry) {
-        if (super.add(serverOpListEntry)) {
-            if (serverOpListEntry.getUser() != null) {
-                this.notificationService.playerOped(serverOpListEntry);
+    public boolean add(final ServerOpListEntry infos) {
+        if (super.add(infos)) {
+            if (infos.getUser() != null) {
+                this.notificationService.playerOped(infos);
             }
 
             return true;
@@ -32,11 +32,11 @@ public class ServerOpList extends StoredUserList<NameAndId, ServerOpListEntry> {
         }
     }
 
-    public boolean remove(NameAndId nameAndId) {
-        ServerOpListEntry serverOpListEntry = this.get(nameAndId);
-        if (super.remove(nameAndId)) {
-            if (serverOpListEntry != null) {
-                this.notificationService.playerDeoped(serverOpListEntry);
+    public boolean remove(final NameAndId user) {
+        ServerOpListEntry entry = this.get(user);
+        if (super.remove(user)) {
+            if (entry != null) {
+                this.notificationService.playerDeoped(entry);
             }
 
             return true;
@@ -47,22 +47,22 @@ public class ServerOpList extends StoredUserList<NameAndId, ServerOpListEntry> {
 
     @Override
     public void clear() {
-        for (ServerOpListEntry serverOpListEntry : this.getEntries()) {
-            if (serverOpListEntry.getUser() != null) {
-                this.notificationService.playerDeoped(serverOpListEntry);
+        for (ServerOpListEntry user : this.getEntries()) {
+            if (user.getUser() != null) {
+                this.notificationService.playerDeoped(user);
             }
         }
 
         super.clear();
     }
 
-    public boolean canBypassPlayerLimit(NameAndId nameAndId) {
-        ServerOpListEntry serverOpListEntry = this.get(nameAndId);
-        return serverOpListEntry != null ? serverOpListEntry.getBypassesPlayerLimit() : false;
+    public boolean canBypassPlayerLimit(final NameAndId user) {
+        ServerOpListEntry entry = this.get(user);
+        return entry != null ? entry.getBypassesPlayerLimit() : false;
     }
 
-    protected String getKeyForUser(NameAndId nameAndId) {
-        return nameAndId.id().toString();
+    protected String getKeyForUser(final NameAndId user) {
+        return user.id().toString();
     }
 }
 

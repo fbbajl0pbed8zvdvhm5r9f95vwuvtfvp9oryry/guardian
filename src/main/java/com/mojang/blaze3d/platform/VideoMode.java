@@ -21,16 +21,16 @@ public final class VideoMode {
     private final int refreshRate;
     private static final Pattern PATTERN = Pattern.compile("(\\d+)x(\\d+)(?:@(\\d+)(?::(\\d+))?)?");
 
-    public VideoMode(int i, int j, int k, int l, int m, int n) {
-        this.width = i;
-        this.height = j;
-        this.redBits = k;
-        this.greenBits = l;
-        this.blueBits = m;
-        this.refreshRate = n;
+    public VideoMode(final int width, final int height, final int redBits, final int greenBits, final int blueBits, final int refreshRate) {
+        this.width = width;
+        this.height = height;
+        this.redBits = redBits;
+        this.greenBits = greenBits;
+        this.blueBits = blueBits;
+        this.refreshRate = refreshRate;
     }
 
-    public VideoMode(Buffer buffer) {
+    public VideoMode(final Buffer buffer) {
         this.width = buffer.width();
         this.height = buffer.height();
         this.redBits = buffer.redBits();
@@ -39,13 +39,13 @@ public final class VideoMode {
         this.refreshRate = buffer.refreshRate();
     }
 
-    public VideoMode(GLFWVidMode gLFWVidMode) {
-        this.width = gLFWVidMode.width();
-        this.height = gLFWVidMode.height();
-        this.redBits = gLFWVidMode.redBits();
-        this.greenBits = gLFWVidMode.greenBits();
-        this.blueBits = gLFWVidMode.blueBits();
-        this.refreshRate = gLFWVidMode.refreshRate();
+    public VideoMode(final GLFWVidMode mode) {
+        this.width = mode.width();
+        this.height = mode.height();
+        this.redBits = mode.redBits();
+        this.greenBits = mode.greenBits();
+        this.blueBits = mode.blueBits();
+        this.refreshRate = mode.refreshRate();
     }
 
     public int getWidth() {
@@ -73,11 +73,11 @@ public final class VideoMode {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            VideoMode videoMode = (VideoMode)object;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            VideoMode videoMode = (VideoMode)o;
             return this.width == videoMode.width
                 && this.height == videoMode.height
                 && this.redBits == videoMode.redBits
@@ -99,34 +99,34 @@ public final class VideoMode {
         return String.format(Locale.ROOT, "%sx%s@%s (%sbit)", this.width, this.height, this.refreshRate, this.redBits + this.greenBits + this.blueBits);
     }
 
-    public static Optional<VideoMode> read(@Nullable String string) {
-        if (string == null) {
+    public static Optional<VideoMode> read(final @Nullable String s) {
+        if (s == null) {
             return Optional.empty();
         }
 
         try {
-            Matcher matcher = PATTERN.matcher(string);
-            if (matcher.matches()) {
-                int i = Integer.parseInt(matcher.group(1));
-                int j = Integer.parseInt(matcher.group(2));
-                String string2 = matcher.group(3);
-                int k;
-                if (string2 == null) {
-                    k = 60;
+            Matcher m = PATTERN.matcher(s);
+            if (m.matches()) {
+                int width = Integer.parseInt(m.group(1));
+                int height = Integer.parseInt(m.group(2));
+                String rateString = m.group(3);
+                int rate;
+                if (rateString == null) {
+                    rate = 60;
                 } else {
-                    k = Integer.parseInt(string2);
+                    rate = Integer.parseInt(rateString);
                 }
 
-                String string3 = matcher.group(4);
-                int m;
-                if (string3 == null) {
-                    m = 24;
+                String bitString = m.group(4);
+                int bits;
+                if (bitString == null) {
+                    bits = 24;
                 } else {
-                    m = Integer.parseInt(string3);
+                    bits = Integer.parseInt(bitString);
                 }
 
-                int o = m / 3;
-                return Optional.of(new VideoMode(i, j, o, o, o, k));
+                int componentBits = bits / 3;
+                return Optional.of(new VideoMode(width, height, componentBits, componentBits, componentBits, rate));
             }
         } catch (Exception var9) {
         }

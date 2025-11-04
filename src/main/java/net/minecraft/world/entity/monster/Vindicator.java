@@ -48,12 +48,12 @@ import org.jspecify.annotations.Nullable;
 
 public class Vindicator extends AbstractIllager {
     private static final String TAG_JOHNNY = "Johnny";
-    static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = difficulty -> difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD;
+    private static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = d -> d == Difficulty.NORMAL || d == Difficulty.HARD;
     private static final boolean DEFAULT_JOHNNY = false;
-    boolean isJohnny = false;
+    private boolean isJohnny = false;
 
-    public Vindicator(EntityType<? extends Vindicator> entityType, Level level) {
-        super(entityType, level);
+    public Vindicator(final EntityType<? extends Vindicator> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -76,13 +76,13 @@ public class Vindicator extends AbstractIllager {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
+    protected void customServerAiStep(final ServerLevel level) {
         if (!this.isNoAi() && GoalUtils.hasGroundPathNavigation(this)) {
-            boolean bl = serverLevel.isRaided(this.blockPosition());
-            this.getNavigation().setCanOpenDoors(bl);
+            boolean canOpenDoors = level.isRaided(this.blockPosition());
+            this.getNavigation().setCanOpenDoors(canOpenDoors);
         }
 
-        super.customServerAiStep(serverLevel);
+        super.customServerAiStep(level);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -94,10 +94,10 @@ public class Vindicator extends AbstractIllager {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
         if (this.isJohnny) {
-            valueOutput.putBoolean("Johnny", true);
+            output.putBoolean("Johnny", true);
         }
     }
 
@@ -111,9 +111,9 @@ public class Vindicator extends AbstractIllager {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.isJohnny = valueInput.getBooleanOr("Johnny", false);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.isJohnny = input.getBooleanOr("Johnny", false);
     }
 
     @Override
@@ -123,30 +123,27 @@ public class Vindicator extends AbstractIllager {
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        SpawnGroupData spawnGroupData2 = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        SpawnGroupData spawnGroupData = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
         this.getNavigation().setCanOpenDoors(true);
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        this.populateDefaultEquipmentSlots(randomSource, difficultyInstance);
-        this.populateDefaultEquipmentEnchantments(serverLevelAccessor, randomSource, difficultyInstance);
-        return spawnGroupData2;
+        RandomSource random = level.getRandom();
+        this.populateDefaultEquipmentSlots(random, difficulty);
+        this.populateDefaultEquipmentEnchantments(level, random, difficulty);
+        return spawnGroupData;
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
         if (this.getCurrentRaid() == null) {
             this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
         }
     }
 
     @Override
-    public void setCustomName(@Nullable Component component) {
-        super.setCustomName(component);
-        if (!this.isJohnny && component != null && component.getString().equals("Johnny")) {
+    public void setCustomName(final @Nullable Component name) {
+        super.setCustomName(name);
+        if (!this.isJohnny && name != null && name.getString().equals("Johnny")) {
             this.isJohnny = true;
         }
     }
@@ -162,29 +159,27 @@ public class Vindicator extends AbstractIllager {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.VINDICATOR_HURT;
     }
 
     @Override
-    public void applyRaidBuffs(ServerLevel serverLevel, int i, boolean bl) {
-        ItemStack itemStack = new ItemStack(Items.IRON_AXE);
+    public void applyRaidBuffs(final ServerLevel level, final int wave, final boolean isCaptain) {
+        ItemStack axe = new ItemStack(Items.IRON_AXE);
         Raid raid = this.getCurrentRaid();
-        boolean bl2 = this.random.nextFloat() <= raid.getEnchantOdds();
-        if (bl2) {
-            ResourceKey<EnchantmentProvider> resourceKey = i > raid.getNumGroups(Difficulty.NORMAL)
+        boolean shouldEnchant = this.random.nextFloat() <= raid.getEnchantOdds();
+        if (shouldEnchant) {
+            ResourceKey<EnchantmentProvider> provider = wave > raid.getNumGroups(Difficulty.NORMAL)
                 ? VanillaEnchantmentProviders.RAID_VINDICATOR_POST_WAVE_5
                 : VanillaEnchantmentProviders.RAID_VINDICATOR;
-            EnchantmentHelper.enchantItemFromProvider(
-                itemStack, serverLevel.registryAccess(), resourceKey, serverLevel.getCurrentDifficultyAt(this.blockPosition()), this.random
-            );
+            EnchantmentHelper.enchantItemFromProvider(axe, level.registryAccess(), provider, level.getCurrentDifficultyAt(this.blockPosition()), this.random);
         }
 
-        this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+        this.setItemSlot(EquipmentSlot.MAINHAND, axe);
     }
 
-    static class VindicatorBreakDoorGoal extends BreakDoorGoal {
-        public VindicatorBreakDoorGoal(Mob mob) {
+    private static class VindicatorBreakDoorGoal extends BreakDoorGoal {
+        public VindicatorBreakDoorGoal(final Mob mob) {
             super(mob, 6, Vindicator.DOOR_BREAKING_PREDICATE);
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
@@ -208,9 +203,9 @@ public class Vindicator extends AbstractIllager {
         }
     }
 
-    static class VindicatorJohnnyAttackGoal extends NearestAttackableTargetGoal<LivingEntity> {
-        public VindicatorJohnnyAttackGoal(Vindicator vindicator) {
-            super(vindicator, LivingEntity.class, 0, true, true, (livingEntity, serverLevel) -> livingEntity.attackable());
+    private static class VindicatorJohnnyAttackGoal extends NearestAttackableTargetGoal<LivingEntity> {
+        public VindicatorJohnnyAttackGoal(final Vindicator mob) {
+            super(mob, LivingEntity.class, 0, true, true, (target, level) -> target.attackable());
         }
 
         @Override

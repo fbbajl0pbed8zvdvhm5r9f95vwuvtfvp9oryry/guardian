@@ -14,20 +14,26 @@ public class SpecialBlockModelRenderer {
     public static final SpecialBlockModelRenderer EMPTY = new SpecialBlockModelRenderer(Map.of());
     private final Map<Block, SpecialModelRenderer<?>> renderers;
 
-    public SpecialBlockModelRenderer(Map<Block, SpecialModelRenderer<?>> map) {
-        this.renderers = map;
+    public SpecialBlockModelRenderer(final Map<Block, SpecialModelRenderer<?>> renderers) {
+        this.renderers = renderers;
     }
 
-    public static SpecialBlockModelRenderer vanilla(SpecialModelRenderer.BakingContext bakingContext) {
-        return new SpecialBlockModelRenderer(SpecialModelRenderers.createBlockRenderers(bakingContext));
+    public static SpecialBlockModelRenderer vanilla(final SpecialModelRenderer.BakingContext context) {
+        return new SpecialBlockModelRenderer(SpecialModelRenderers.createBlockRenderers(context));
     }
 
     public void renderByBlock(
-        Block block, ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, int k
+        final Block block,
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final int outlineColor
     ) {
-        SpecialModelRenderer<?> specialModelRenderer = this.renderers.get(block);
-        if (specialModelRenderer != null) {
-            specialModelRenderer.submit(null, itemDisplayContext, poseStack, submitNodeCollector, i, j, false, k);
+        SpecialModelRenderer<?> specialRenderer = this.renderers.get(block);
+        if (specialRenderer != null) {
+            specialRenderer.submit(null, type, poseStack, submitNodeCollector, lightCoords, overlayCoords, false, outlineColor);
         }
     }
 }

@@ -17,43 +17,43 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class ChannelAccess {
     private final Set<ChannelAccess.ChannelHandle> channels = Sets.newIdentityHashSet();
-    final Library library;
-    final Executor executor;
+    private final Library library;
+    private final Executor executor;
 
-    public ChannelAccess(Library library, Executor executor) {
+    public ChannelAccess(final Library library, final Executor executor) {
         this.library = library;
         this.executor = executor;
     }
 
-    public CompletableFuture<ChannelAccess.ChannelHandle> createHandle(Library.Pool pool) {
-        CompletableFuture<ChannelAccess.ChannelHandle> completableFuture = new CompletableFuture<>();
+    public CompletableFuture<ChannelAccess.ChannelHandle> createHandle(final Library.Pool pool) {
+        CompletableFuture<ChannelAccess.ChannelHandle> result = new CompletableFuture<>();
         this.executor.execute(() -> {
             Channel channel = this.library.acquireChannel(pool);
             if (channel != null) {
-                ChannelAccess.ChannelHandle channelHandle = new ChannelAccess.ChannelHandle(channel);
-                this.channels.add(channelHandle);
-                completableFuture.complete(channelHandle);
+                ChannelAccess.ChannelHandle handle = new ChannelAccess.ChannelHandle(channel);
+                this.channels.add(handle);
+                result.complete(handle);
             } else {
-                completableFuture.complete(null);
+                result.complete(null);
             }
         });
-        return completableFuture;
+        return result;
     }
 
-    public void executeOnChannels(Consumer<Stream<Channel>> consumer) {
-        this.executor.execute(() -> consumer.accept(this.channels.stream().map(channelHandle -> channelHandle.channel).filter(Objects::nonNull)));
+    public void executeOnChannels(final Consumer<Stream<Channel>> action) {
+        this.executor.execute(() -> action.accept(this.channels.stream().map(channelHandle -> channelHandle.channel).filter(Objects::nonNull)));
     }
 
     public void scheduleTick() {
         this.executor.execute(() -> {
-            Iterator<ChannelAccess.ChannelHandle> iterator = this.channels.iterator();
+            Iterator<ChannelAccess.ChannelHandle> it = this.channels.iterator();
 
-            while (iterator.hasNext()) {
-                ChannelAccess.ChannelHandle channelHandle = iterator.next();
-                channelHandle.channel.updateStream();
-                if (channelHandle.channel.stopped()) {
-                    channelHandle.release();
-                    iterator.remove();
+            while (it.hasNext()) {
+                ChannelAccess.ChannelHandle handle = it.next();
+                handle.channel.updateStream();
+                if (handle.channel.stopped()) {
+                    handle.release();
+                    it.remove();
                 }
             }
         });
@@ -66,7 +66,7 @@ public class ChannelAccess {
 
     @Environment(EnvType.CLIENT)
     public class ChannelHandle {
-        @Nullable Channel channel;
+        private @Nullable Channel channel;
         private boolean stopped;
 
         public boolean isStopped() {
@@ -77,10 +77,10 @@ public class ChannelAccess {
             this.channel = channel;
         }
 
-        public void execute(Consumer<Channel> consumer) {
+        public void execute(final Consumer<Channel> action) {
             ChannelAccess.this.executor.execute(() -> {
                 if (this.channel != null) {
-                    consumer.accept(this.channel);
+                    action.accept(this.channel);
                 }
             });
         }

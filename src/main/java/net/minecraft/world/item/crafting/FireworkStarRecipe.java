@@ -39,86 +39,86 @@ public class FireworkStarRecipe extends CustomRecipe {
     private static final Ingredient TWINKLE_INGREDIENT = Ingredient.of(Items.GLOWSTONE_DUST);
     private static final Ingredient GUNPOWDER_INGREDIENT = Ingredient.of(Items.GUNPOWDER);
 
-    public FireworkStarRecipe(CraftingBookCategory craftingBookCategory) {
-        super(craftingBookCategory);
+    public FireworkStarRecipe(final CraftingBookCategory category) {
+        super(category);
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        if (craftingInput.ingredientCount() < 2) {
+    public boolean matches(final CraftingInput input, final Level level) {
+        if (input.ingredientCount() < 2) {
             return false;
         }
 
-        boolean bl = false;
-        boolean bl2 = false;
-        boolean bl3 = false;
-        boolean bl4 = false;
-        boolean bl5 = false;
+        boolean gunPowder = false;
+        boolean colors = false;
+        boolean shape = false;
+        boolean trail = false;
+        boolean twinkle = false;
 
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
                 if (SHAPE_BY_ITEM.containsKey(itemStack.getItem())) {
-                    if (bl3) {
+                    if (shape) {
                         return false;
                     }
 
-                    bl3 = true;
+                    shape = true;
                 } else if (TWINKLE_INGREDIENT.test(itemStack)) {
-                    if (bl5) {
+                    if (twinkle) {
                         return false;
                     }
 
-                    bl5 = true;
+                    twinkle = true;
                 } else if (TRAIL_INGREDIENT.test(itemStack)) {
-                    if (bl4) {
+                    if (trail) {
                         return false;
                     }
 
-                    bl4 = true;
+                    trail = true;
                 } else if (GUNPOWDER_INGREDIENT.test(itemStack)) {
-                    if (bl) {
+                    if (gunPowder) {
                         return false;
                     }
 
-                    bl = true;
+                    gunPowder = true;
                 } else {
                     if (!(itemStack.getItem() instanceof DyeItem)) {
                         return false;
                     }
 
-                    bl2 = true;
+                    colors = true;
                 }
             }
         }
 
-        return bl && bl2;
+        return gunPowder && colors;
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
         FireworkExplosion.Shape shape = FireworkExplosion.Shape.SMALL_BALL;
-        boolean bl = false;
-        boolean bl2 = false;
-        IntList intList = new IntArrayList();
+        boolean hasTwinkle = false;
+        boolean hasTrail = false;
+        IntList colors = new IntArrayList();
 
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
-                FireworkExplosion.Shape shape2 = SHAPE_BY_ITEM.get(itemStack.getItem());
-                if (shape2 != null) {
-                    shape = shape2;
+                FireworkExplosion.Shape maybeShape = SHAPE_BY_ITEM.get(itemStack.getItem());
+                if (maybeShape != null) {
+                    shape = maybeShape;
                 } else if (TWINKLE_INGREDIENT.test(itemStack)) {
-                    bl = true;
+                    hasTwinkle = true;
                 } else if (TRAIL_INGREDIENT.test(itemStack)) {
-                    bl2 = true;
-                } else if (itemStack.getItem() instanceof DyeItem dyeItem) {
-                    intList.add(dyeItem.getDyeColor().getFireworkColor());
+                    hasTrail = true;
+                } else if (itemStack.getItem() instanceof DyeItem dye) {
+                    colors.add(dye.getDyeColor().getFireworkColor());
                 }
             }
         }
 
-        ItemStack itemStack2 = new ItemStack(Items.FIREWORK_STAR);
-        itemStack2.set(DataComponents.FIREWORK_EXPLOSION, new FireworkExplosion(shape, intList, IntList.of(), bl2, bl));
-        return itemStack2;
+        ItemStack star = new ItemStack(Items.FIREWORK_STAR);
+        star.set(DataComponents.FIREWORK_EXPLOSION, new FireworkExplosion(shape, colors, IntList.of(), hasTrail, hasTwinkle));
+        return star;
     }
 
     @Override

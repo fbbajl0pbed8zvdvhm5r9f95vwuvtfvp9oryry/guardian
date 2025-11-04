@@ -8,21 +8,23 @@ import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 
 public class InvalidBlockEntityLockFix extends DataFix {
-    public InvalidBlockEntityLockFix(Schema schema) {
-        super(schema, false);
+    public InvalidBlockEntityLockFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            "BlockEntityLockToComponentFix", this.getInputSchema().getType(References.BLOCK_ENTITY), typed -> typed.update(DSL.remainderFinder(), dynamic -> {
-                Optional<? extends Dynamic<?>> optional = dynamic.get("lock").result();
-                if (optional.isEmpty()) {
-                    return dynamic;
+            "BlockEntityLockToComponentFix",
+            this.getInputSchema().getType(References.BLOCK_ENTITY),
+            blockEntity -> blockEntity.update(DSL.remainderFinder(), remainder -> {
+                Optional<? extends Dynamic<?>> lock = remainder.get("lock").result();
+                if (lock.isEmpty()) {
+                    return remainder;
                 }
 
-                Dynamic<?> dynamic2 = InvalidLockComponentFix.fixLock((Dynamic<?>)optional.get());
-                return dynamic2 != null ? dynamic.set("lock", dynamic2) : dynamic.remove("lock");
+                Dynamic<?> newLock = InvalidLockComponentFix.fixLock((Dynamic<?>)lock.get());
+                return newLock != null ? remainder.set("lock", newLock) : remainder.remove("lock");
             })
         );
     }

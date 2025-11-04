@@ -12,24 +12,24 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.PufferfishRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Pufferfish;
 
 @Environment(EnvType.CLIENT)
 public class PufferfishRenderer extends MobRenderer<Pufferfish, PufferfishRenderState, EntityModel<EntityRenderState>> {
-    private static final ResourceLocation PUFFER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/fish/pufferfish.png");
+    private static final Identifier PUFFER_LOCATION = Identifier.withDefaultNamespace("textures/entity/fish/pufferfish.png");
     private final EntityModel<EntityRenderState> small;
     private final EntityModel<EntityRenderState> mid;
     private final EntityModel<EntityRenderState> big = this.getModel();
 
-    public PufferfishRenderer(EntityRendererProvider.Context context) {
+    public PufferfishRenderer(final EntityRendererProvider.Context context) {
         super(context, new PufferfishBigModel(context.bakeLayer(ModelLayers.PUFFERFISH_BIG)), 0.2F);
         this.mid = new PufferfishMidModel(context.bakeLayer(ModelLayers.PUFFERFISH_MEDIUM));
         this.small = new PufferfishSmallModel(context.bakeLayer(ModelLayers.PUFFERFISH_SMALL));
     }
 
-    public ResourceLocation getTextureLocation(PufferfishRenderState pufferfishRenderState) {
+    public Identifier getTextureLocation(final PufferfishRenderState state) {
         return PUFFER_LOCATION;
     }
 
@@ -37,29 +37,29 @@ public class PufferfishRenderer extends MobRenderer<Pufferfish, PufferfishRender
         return new PufferfishRenderState();
     }
 
-    protected float getShadowRadius(PufferfishRenderState pufferfishRenderState) {
-        return 0.1F + 0.1F * pufferfishRenderState.puffState;
+    protected float getShadowRadius(final PufferfishRenderState state) {
+        return 0.1F + 0.1F * state.puffState;
     }
 
     public void submit(
-        PufferfishRenderState pufferfishRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final PufferfishRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        this.model = switch (pufferfishRenderState.puffState) {
+        this.model = switch (state.puffState) {
             case 0 -> this.small;
             case 1 -> this.mid;
             default -> this.big;
         };
-        super.submit(pufferfishRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 
-    public void extractRenderState(Pufferfish pufferfish, PufferfishRenderState pufferfishRenderState, float f) {
-        super.extractRenderState(pufferfish, pufferfishRenderState, f);
-        pufferfishRenderState.puffState = pufferfish.getPuffState();
+    public void extractRenderState(final Pufferfish entity, final PufferfishRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.puffState = entity.getPuffState();
     }
 
-    protected void setupRotations(PufferfishRenderState pufferfishRenderState, PoseStack poseStack, float f, float g) {
-        poseStack.translate(0.0F, Mth.cos(pufferfishRenderState.ageInTicks * 0.05F) * 0.08F, 0.0F);
-        super.setupRotations(pufferfishRenderState, poseStack, f, g);
+    protected void setupRotations(final PufferfishRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
+        poseStack.translate(0.0F, Mth.cos(state.ageInTicks * 0.05F) * 0.08F, 0.0F);
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
     }
 }
 

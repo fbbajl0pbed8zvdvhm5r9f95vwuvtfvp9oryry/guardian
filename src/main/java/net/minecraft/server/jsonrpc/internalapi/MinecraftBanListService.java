@@ -7,7 +7,7 @@ import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.UserBanListEntry;
 
 public interface MinecraftBanListService {
-    void addUserBan(UserBanListEntry userBanListEntry, ClientInfo clientInfo);
+    void addUserBan(UserBanListEntry ban, ClientInfo clientInfo);
 
     void removeUserBan(NameAndId nameAndId, ClientInfo clientInfo);
 
@@ -15,11 +15,11 @@ public interface MinecraftBanListService {
 
     Collection<IpBanListEntry> getIpBanEntries();
 
-    void addIpBan(IpBanListEntry ipBanListEntry, ClientInfo clientInfo);
+    void addIpBan(IpBanListEntry ipBanEntry, ClientInfo clientInfo);
 
     void clearIpBans(ClientInfo clientInfo);
 
-    void removeIpBan(String string, ClientInfo clientInfo);
+    void removeIpBan(String ip, ClientInfo clientInfo);
 
     void clearUserBans(ClientInfo clientInfo);
 }

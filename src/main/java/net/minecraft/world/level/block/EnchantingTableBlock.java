@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 public class EnchantingTableBlock extends BaseEntityBlock {
     public static final MapCodec<EnchantingTableBlock> CODEC = simpleCodec(EnchantingTableBlock::new);
     public static final List<BlockPos> BOOKSHELF_OFFSETS = BlockPos.betweenClosedStream(-2, 0, -2, 2, 1, 2)
-        .filter(blockPos -> Math.abs(blockPos.getX()) == 2 || Math.abs(blockPos.getZ()) == 2)
+        .filter(pos -> Math.abs(pos.getX()) == 2 || Math.abs(pos.getZ()) == 2)
         .map(BlockPos::immutable)
         .toList();
     private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 12.0);
@@ -40,77 +40,79 @@ public class EnchantingTableBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    protected EnchantingTableBlock(BlockBehaviour.Properties properties) {
+    protected EnchantingTableBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
-    public static boolean isValidBookShelf(Level level, BlockPos blockPos, BlockPos blockPos2) {
-        return level.getBlockState(blockPos.offset(blockPos2)).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)
-            && level.getBlockState(blockPos.offset(blockPos2.getX() / 2, blockPos2.getY(), blockPos2.getZ() / 2)).is(BlockTags.ENCHANTMENT_POWER_TRANSMITTER);
+    public static boolean isValidBookShelf(final Level level, final BlockPos pos, final BlockPos offset) {
+        return level.getBlockState(pos.offset(offset)).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)
+            && level.getBlockState(pos.offset(offset.getX() / 2, offset.getY(), offset.getZ() / 2)).is(BlockTags.ENCHANTMENT_POWER_TRANSMITTER);
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState blockState) {
+    protected boolean useShapeForLightOcclusion(final BlockState state) {
         return true;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        super.animateTick(blockState, level, blockPos, randomSource);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        super.animateTick(state, level, pos, random);
 
-        for (BlockPos blockPos2 : BOOKSHELF_OFFSETS) {
-            if (randomSource.nextInt(16) == 0 && isValidBookShelf(level, blockPos, blockPos2)) {
+        for (BlockPos offset : BOOKSHELF_OFFSETS) {
+            if (random.nextInt(16) == 0 && isValidBookShelf(level, pos, offset)) {
                 level.addParticle(
                     ParticleTypes.ENCHANT,
-                    blockPos.getX() + 0.5,
-                    blockPos.getY() + 2.0,
-                    blockPos.getZ() + 0.5,
-                    blockPos2.getX() + randomSource.nextFloat() - 0.5,
-                    blockPos2.getY() - randomSource.nextFloat() - 1.0F,
-                    blockPos2.getZ() + randomSource.nextFloat() - 0.5
+                    pos.getX() + 0.5,
+                    pos.getY() + 2.0,
+                    pos.getZ() + 0.5,
+                    offset.getX() + random.nextFloat() - 0.5,
+                    offset.getY() - random.nextFloat() - 1.0F,
+                    offset.getZ() + random.nextFloat() - 0.5
                 );
             }
         }
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new EnchantingTableBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new EnchantingTableBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return level.isClientSide()
-            ? createTickerHelper(blockEntityType, BlockEntityType.ENCHANTING_TABLE, EnchantingTableBlockEntity::bookAnimationTick)
-            : null;
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
+        return level.isClientSide() ? createTickerHelper(type, BlockEntityType.ENCHANTING_TABLE, EnchantingTableBlockEntity::bookAnimationTick) : null;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
         if (!level.isClientSide()) {
-            player.openMenu(blockState.getMenuProvider(level, blockPos));
+            player.openMenu(state.getMenuProvider(level, pos));
         }
 
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected @Nullable MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-        if (level.getBlockEntity(blockPos) instanceof EnchantingTableBlockEntity enchantingTableBlockEntity) {
-            Component component = enchantingTableBlockEntity.getDisplayName();
-            return new SimpleMenuProvider((i, inventory, player) -> new EnchantmentMenu(i, inventory, ContainerLevelAccess.create(level, blockPos)), component);
+    protected @Nullable MenuProvider getMenuProvider(final BlockState state, final Level level, final BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof EnchantingTableBlockEntity enchantingTable) {
+            Component title = enchantingTable.getDisplayName();
+            return new SimpleMenuProvider(
+                (containerId, inventory, player) -> new EnchantmentMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)), title
+            );
         } else {
             return null;
         }
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

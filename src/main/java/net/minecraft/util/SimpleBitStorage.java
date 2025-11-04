@@ -208,96 +208,96 @@ public class SimpleBitStorage implements BitStorage {
     private final int divideAdd;
     private final int divideShift;
 
-    public SimpleBitStorage(int i, int j, int[] is) {
-        this(i, j);
-        int k = 0;
+    public SimpleBitStorage(final int bits, final int size, final int[] values) {
+        this(bits, size);
+        int outputIndex = 0;
 
-        int l;
-        for (l = 0; l <= j - this.valuesPerLong; l += this.valuesPerLong) {
-            long m = 0L;
+        int inputOffset;
+        for (inputOffset = 0; inputOffset <= size - this.valuesPerLong; inputOffset += this.valuesPerLong) {
+            long packedValue = 0L;
 
-            for (int n = this.valuesPerLong - 1; n >= 0; n--) {
-                m <<= i;
-                m |= is[l + n] & this.mask;
+            for (int indexInLong = this.valuesPerLong - 1; indexInLong >= 0; indexInLong--) {
+                packedValue <<= bits;
+                packedValue |= values[inputOffset + indexInLong] & this.mask;
             }
 
-            this.data[k++] = m;
+            this.data[outputIndex++] = packedValue;
         }
 
-        int o = j - l;
-        if (o > 0) {
-            long p = 0L;
+        int remainderCount = size - inputOffset;
+        if (remainderCount > 0) {
+            long lastPackedValue = 0L;
 
-            for (int q = o - 1; q >= 0; q--) {
-                p <<= i;
-                p |= is[l + q] & this.mask;
+            for (int indexInLong = remainderCount - 1; indexInLong >= 0; indexInLong--) {
+                lastPackedValue <<= bits;
+                lastPackedValue |= values[inputOffset + indexInLong] & this.mask;
             }
 
-            this.data[k] = p;
+            this.data[outputIndex] = lastPackedValue;
         }
     }
 
-    public SimpleBitStorage(int i, int j) {
-        this(i, j, (long[])null);
+    public SimpleBitStorage(final int bits, final int size) {
+        this(bits, size, (long[])null);
     }
 
-    public SimpleBitStorage(int i, int j, long @Nullable [] ls) {
-        Validate.inclusiveBetween(1L, 32L, i);
-        this.size = j;
-        this.bits = i;
-        this.mask = (1L << i) - 1L;
-        this.valuesPerLong = (char)(64 / i);
-        int k = 3 * (this.valuesPerLong - 1);
-        this.divideMul = MAGIC[k + 0];
-        this.divideAdd = MAGIC[k + 1];
-        this.divideShift = MAGIC[k + 2];
-        int l = (j + this.valuesPerLong - 1) / this.valuesPerLong;
-        if (ls != null) {
-            if (ls.length != l) {
-                throw new SimpleBitStorage.InitializationException("Invalid length given for storage, got: " + ls.length + " but expected: " + l);
+    public SimpleBitStorage(final int bits, final int size, final long @Nullable [] data) {
+        Validate.inclusiveBetween(1L, 32L, bits);
+        this.size = size;
+        this.bits = bits;
+        this.mask = (1L << bits) - 1L;
+        this.valuesPerLong = (char)(64 / bits);
+        int row = 3 * (this.valuesPerLong - 1);
+        this.divideMul = MAGIC[row + 0];
+        this.divideAdd = MAGIC[row + 1];
+        this.divideShift = MAGIC[row + 2];
+        int requiredLength = (size + this.valuesPerLong - 1) / this.valuesPerLong;
+        if (data != null) {
+            if (data.length != requiredLength) {
+                throw new SimpleBitStorage.InitializationException("Invalid length given for storage, got: " + data.length + " but expected: " + requiredLength);
             }
 
-            this.data = ls;
+            this.data = data;
         } else {
-            this.data = new long[l];
+            this.data = new long[requiredLength];
         }
     }
 
-    private int cellIndex(int i) {
-        long l = Integer.toUnsignedLong(this.divideMul);
-        long m = Integer.toUnsignedLong(this.divideAdd);
-        return (int)(i * l + m >> 32 >> this.divideShift);
+    private int cellIndex(final int bitIndex) {
+        long mul = Integer.toUnsignedLong(this.divideMul);
+        long add = Integer.toUnsignedLong(this.divideAdd);
+        return (int)(bitIndex * mul + add >> 32 >> this.divideShift);
     }
 
     @Override
-    public int getAndSet(int i, int j) {
-        Validate.inclusiveBetween(0L, this.size - 1, i);
-        Validate.inclusiveBetween(0L, this.mask, j);
-        int k = this.cellIndex(i);
-        long l = this.data[k];
-        int m = (i - k * this.valuesPerLong) * this.bits;
-        int n = (int)(l >> m & this.mask);
-        this.data[k] = l & ~(this.mask << m) | (j & this.mask) << m;
-        return n;
+    public int getAndSet(final int index, final int value) {
+        Validate.inclusiveBetween(0L, this.size - 1, index);
+        Validate.inclusiveBetween(0L, this.mask, value);
+        int cellIndex = this.cellIndex(index);
+        long cellValue = this.data[cellIndex];
+        int bitIndex = (index - cellIndex * this.valuesPerLong) * this.bits;
+        int oldValue = (int)(cellValue >> bitIndex & this.mask);
+        this.data[cellIndex] = cellValue & ~(this.mask << bitIndex) | (value & this.mask) << bitIndex;
+        return oldValue;
     }
 
     @Override
-    public void set(int i, int j) {
-        Validate.inclusiveBetween(0L, this.size - 1, i);
-        Validate.inclusiveBetween(0L, this.mask, j);
-        int k = this.cellIndex(i);
-        long l = this.data[k];
-        int m = (i - k * this.valuesPerLong) * this.bits;
-        this.data[k] = l & ~(this.mask << m) | (j & this.mask) << m;
+    public void set(final int index, final int value) {
+        Validate.inclusiveBetween(0L, this.size - 1, index);
+        Validate.inclusiveBetween(0L, this.mask, value);
+        int cellIndex = this.cellIndex(index);
+        long cellValue = this.data[cellIndex];
+        int bitIndex = (index - cellIndex * this.valuesPerLong) * this.bits;
+        this.data[cellIndex] = cellValue & ~(this.mask << bitIndex) | (value & this.mask) << bitIndex;
     }
 
     @Override
-    public int get(int i) {
-        Validate.inclusiveBetween(0L, this.size - 1, i);
-        int j = this.cellIndex(i);
-        long l = this.data[j];
-        int k = (i - j * this.valuesPerLong) * this.bits;
-        return (int)(l >> k & this.mask);
+    public int get(final int index) {
+        Validate.inclusiveBetween(0L, this.size - 1, index);
+        int cellIndex = this.cellIndex(index);
+        long cellValue = this.data[cellIndex];
+        int bitIndex = (index - cellIndex * this.valuesPerLong) * this.bits;
+        return (int)(cellValue >> bitIndex & this.mask);
     }
 
     @Override
@@ -316,14 +316,14 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     @Override
-    public void getAll(IntConsumer intConsumer) {
-        int i = 0;
+    public void getAll(final IntConsumer output) {
+        int count = 0;
 
-        for (long l : this.data) {
-            for (int j = 0; j < this.valuesPerLong; j++) {
-                intConsumer.accept((int)(l & this.mask));
-                l >>= this.bits;
-                if (++i >= this.size) {
+        for (long cellValue : this.data) {
+            for (int value = 0; value < this.valuesPerLong; value++) {
+                output.accept((int)(cellValue & this.mask));
+                cellValue >>= this.bits;
+                if (++count >= this.size) {
                     return;
                 }
             }
@@ -331,28 +331,28 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     @Override
-    public void unpack(int[] is) {
-        int i = this.data.length;
-        int j = 0;
+    public void unpack(final int[] output) {
+        int dataLength = this.data.length;
+        int outputOffset = 0;
 
-        for (int k = 0; k < i - 1; k++) {
-            long l = this.data[k];
+        for (int i = 0; i < dataLength - 1; i++) {
+            long cellValue = this.data[i];
 
-            for (int m = 0; m < this.valuesPerLong; m++) {
-                is[j + m] = (int)(l & this.mask);
-                l >>= this.bits;
+            for (int indexInLong = 0; indexInLong < this.valuesPerLong; indexInLong++) {
+                output[outputOffset + indexInLong] = (int)(cellValue & this.mask);
+                cellValue >>= this.bits;
             }
 
-            j += this.valuesPerLong;
+            outputOffset += this.valuesPerLong;
         }
 
-        int n = this.size - j;
-        if (n > 0) {
-            long o = this.data[i - 1];
+        int remainder = this.size - outputOffset;
+        if (remainder > 0) {
+            long cellValue = this.data[dataLength - 1];
 
-            for (int p = 0; p < n; p++) {
-                is[j + p] = (int)(o & this.mask);
-                o >>= this.bits;
+            for (int indexInLong = 0; indexInLong < remainder; indexInLong++) {
+                output[outputOffset + indexInLong] = (int)(cellValue & this.mask);
+                cellValue >>= this.bits;
             }
         }
     }
@@ -363,8 +363,8 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     public static class InitializationException extends RuntimeException {
-        InitializationException(String string) {
-            super(string);
+        private InitializationException(final String message) {
+            super(message);
         }
     }
 }

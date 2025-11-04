@@ -4,11 +4,11 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
@@ -33,61 +33,55 @@ public class ImposterProtoChunk extends ProtoChunk {
     private final LevelChunk wrapped;
     private final boolean allowWrites;
 
-    public ImposterProtoChunk(LevelChunk levelChunk, boolean bl) {
-        super(
-            levelChunk.getPos(),
-            UpgradeData.EMPTY,
-            levelChunk.levelHeightAccessor,
-            levelChunk.getLevel().palettedContainerFactory(),
-            levelChunk.getBlendingData()
-        );
-        this.wrapped = levelChunk;
-        this.allowWrites = bl;
+    public ImposterProtoChunk(final LevelChunk wrapped, final boolean allowWrites) {
+        super(wrapped.getPos(), UpgradeData.EMPTY, wrapped.levelHeightAccessor, wrapped.getLevel().palettedContainerFactory(), wrapped.getBlendingData());
+        this.wrapped = wrapped;
+        this.allowWrites = allowWrites;
     }
 
     @Override
-    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
-        return this.wrapped.getBlockEntity(blockPos);
+    public @Nullable BlockEntity getBlockEntity(final BlockPos pos) {
+        return this.wrapped.getBlockEntity(pos);
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
-        return this.wrapped.getBlockState(blockPos);
+    public BlockState getBlockState(final BlockPos pos) {
+        return this.wrapped.getBlockState(pos);
     }
 
     @Override
-    public FluidState getFluidState(BlockPos blockPos) {
-        return this.wrapped.getFluidState(blockPos);
+    public FluidState getFluidState(final BlockPos pos) {
+        return this.wrapped.getFluidState(pos);
     }
 
     @Override
-    public LevelChunkSection getSection(int i) {
-        return this.allowWrites ? this.wrapped.getSection(i) : super.getSection(i);
+    public LevelChunkSection getSection(final int sectionIndex) {
+        return this.allowWrites ? this.wrapped.getSection(sectionIndex) : super.getSection(sectionIndex);
     }
 
     @Override
-    public @Nullable BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
-        return this.allowWrites ? this.wrapped.setBlockState(blockPos, blockState, i) : null;
+    public @Nullable BlockState setBlockState(final BlockPos pos, final BlockState state, @Block.UpdateFlags final int flags) {
+        return this.allowWrites ? this.wrapped.setBlockState(pos, state, flags) : null;
     }
 
     @Override
-    public void setBlockEntity(BlockEntity blockEntity) {
+    public void setBlockEntity(final BlockEntity blockEntity) {
         if (this.allowWrites) {
             this.wrapped.setBlockEntity(blockEntity);
         }
     }
 
     @Override
-    public void addEntity(Entity entity) {
+    public void addEntity(final Entity entity) {
         if (this.allowWrites) {
             this.wrapped.addEntity(entity);
         }
     }
 
     @Override
-    public void setPersistedStatus(ChunkStatus chunkStatus) {
+    public void setPersistedStatus(final ChunkStatus status) {
         if (this.allowWrites) {
-            super.setPersistedStatus(chunkStatus);
+            super.setPersistedStatus(status);
         }
     }
 
@@ -97,30 +91,30 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setHeightmap(Heightmap.Types types, long[] ls) {
+    public void setHeightmap(final Heightmap.Types key, final long[] data) {
     }
 
-    private Heightmap.Types fixType(Heightmap.Types types) {
-        if (types == Heightmap.Types.WORLD_SURFACE_WG) {
+    private Heightmap.Types fixType(final Heightmap.Types type) {
+        if (type == Heightmap.Types.WORLD_SURFACE_WG) {
             return Heightmap.Types.WORLD_SURFACE;
         } else {
-            return types == Heightmap.Types.OCEAN_FLOOR_WG ? Heightmap.Types.OCEAN_FLOOR : types;
+            return type == Heightmap.Types.OCEAN_FLOOR_WG ? Heightmap.Types.OCEAN_FLOOR : type;
         }
     }
 
     @Override
-    public Heightmap getOrCreateHeightmapUnprimed(Heightmap.Types types) {
-        return this.wrapped.getOrCreateHeightmapUnprimed(types);
+    public Heightmap getOrCreateHeightmapUnprimed(final Heightmap.Types type) {
+        return this.wrapped.getOrCreateHeightmapUnprimed(type);
     }
 
     @Override
-    public int getHeight(Heightmap.Types types, int i, int j) {
-        return this.wrapped.getHeight(this.fixType(types), i, j);
+    public int getHeight(final Heightmap.Types type, final int x, final int z) {
+        return this.wrapped.getHeight(this.fixType(type), x, z);
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int i, int j, int k) {
-        return this.wrapped.getNoiseBiome(i, j, k);
+    public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ) {
+        return this.wrapped.getNoiseBiome(quartX, quartY, quartZ);
     }
 
     @Override
@@ -129,12 +123,12 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public @Nullable StructureStart getStartForStructure(Structure structure) {
+    public @Nullable StructureStart getStartForStructure(final Structure structure) {
         return this.wrapped.getStartForStructure(structure);
     }
 
     @Override
-    public void setStartForStructure(Structure structure, StructureStart structureStart) {
+    public void setStartForStructure(final Structure structure, final StructureStart structureStart) {
     }
 
     @Override
@@ -143,16 +137,16 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setAllStarts(Map<Structure, StructureStart> map) {
+    public void setAllStarts(final Map<Structure, StructureStart> starts) {
     }
 
     @Override
-    public LongSet getReferencesForStructure(Structure structure) {
+    public LongSet getReferencesForStructure(final Structure structure) {
         return this.wrapped.getReferencesForStructure(structure);
     }
 
     @Override
-    public void addReferenceForStructure(Structure structure, long l) {
+    public void addReferenceForStructure(final Structure structure, final long reference) {
     }
 
     @Override
@@ -161,7 +155,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setAllReferences(Map<Structure, LongSet> map) {
+    public void setAllReferences(final Map<Structure, LongSet> data) {
     }
 
     @Override
@@ -190,30 +184,30 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void removeBlockEntity(BlockPos blockPos) {
+    public void removeBlockEntity(final BlockPos pos) {
     }
 
     @Override
-    public void markPosForPostprocessing(BlockPos blockPos) {
+    public void markPosForPostprocessing(final BlockPos blockPos) {
     }
 
     @Override
-    public void setBlockEntityNbt(CompoundTag compoundTag) {
+    public void setBlockEntityNbt(final CompoundTag entityTag) {
     }
 
     @Override
-    public @Nullable CompoundTag getBlockEntityNbt(BlockPos blockPos) {
+    public @Nullable CompoundTag getBlockEntityNbt(final BlockPos blockPos) {
         return this.wrapped.getBlockEntityNbt(blockPos);
     }
 
     @Override
-    public @Nullable CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos, HolderLookup.Provider provider) {
-        return this.wrapped.getBlockEntityNbtForSaving(blockPos, provider);
+    public @Nullable CompoundTag getBlockEntityNbtForSaving(final BlockPos blockPos, final HolderLookup.Provider registryAccess) {
+        return this.wrapped.getBlockEntityNbtForSaving(blockPos, registryAccess);
     }
 
     @Override
-    public void findBlocks(Predicate<BlockState> predicate, BiConsumer<BlockPos, BlockState> biConsumer) {
-        this.wrapped.findBlocks(predicate, biConsumer);
+    public void findBlocks(final Predicate<BlockState> predicate, final BiConsumer<BlockPos, BlockState> consumer) {
+        this.wrapped.findBlocks(predicate, consumer);
     }
 
     @Override
@@ -227,8 +221,8 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public ChunkAccess.PackedTicks getTicksForSerialization(long l) {
-        return this.wrapped.getTicksForSerialization(l);
+    public ChunkAccess.PackedTicks getTicksForSerialization(final long currentTick) {
+        return this.wrapped.getTicksForSerialization(currentTick);
     }
 
     @Override
@@ -264,12 +258,12 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setLightCorrect(boolean bl) {
-        this.wrapped.setLightCorrect(bl);
+    public void setLightCorrect(final boolean isLightCorrect) {
+        this.wrapped.setLightCorrect(isLightCorrect);
     }
 
     @Override
-    public void fillBiomesFromNoise(BiomeResolver biomeResolver, Climate.Sampler sampler) {
+    public void fillBiomesFromNoise(final BiomeResolver biomeResolver, final Climate.Sampler sampler) {
         if (this.allowWrites) {
             this.wrapped.fillBiomesFromNoise(biomeResolver, sampler);
         }

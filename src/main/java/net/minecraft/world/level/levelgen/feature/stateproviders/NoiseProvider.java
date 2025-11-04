@@ -14,18 +14,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public class NoiseProvider extends NoiseBasedStateProvider {
-    public static final MapCodec<NoiseProvider> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> noiseProviderCodec(instance).apply(instance, NoiseProvider::new)
-    );
+    public static final MapCodec<NoiseProvider> CODEC = RecordCodecBuilder.mapCodec(i -> noiseProviderCodec(i).apply(i, NoiseProvider::new));
     protected final List<BlockState> states;
 
-    protected static <P extends NoiseProvider> P4<Mu<P>, Long, NormalNoise.NoiseParameters, Float, List<BlockState>> noiseProviderCodec(Instance<P> instance) {
-        return noiseCodec(instance).and(ExtraCodecs.nonEmptyList(BlockState.CODEC.listOf()).fieldOf("states").forGetter(noiseProvider -> noiseProvider.states));
+    protected static <P extends NoiseProvider> P4<Mu<P>, Long, NormalNoise.NoiseParameters, Float, List<BlockState>> noiseProviderCodec(
+        final Instance<P> instance
+    ) {
+        return noiseCodec(instance).and(ExtraCodecs.nonEmptyList(BlockState.CODEC.listOf()).fieldOf("states").forGetter(p -> p.states));
     }
 
-    public NoiseProvider(long l, NormalNoise.NoiseParameters noiseParameters, float f, List<BlockState> list) {
-        super(l, noiseParameters, f);
-        this.states = list;
+    public NoiseProvider(final long seed, final NormalNoise.NoiseParameters parameters, final float scale, final List<BlockState> states) {
+        super(seed, parameters, scale);
+        this.states = states;
     }
 
     @Override
@@ -34,18 +34,18 @@ public class NoiseProvider extends NoiseBasedStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource randomSource, BlockPos blockPos) {
-        return this.getRandomState(this.states, blockPos, this.scale);
+    public BlockState getState(final RandomSource random, final BlockPos pos) {
+        return this.getRandomState(this.states, pos, this.scale);
     }
 
-    protected BlockState getRandomState(List<BlockState> list, BlockPos blockPos, double d) {
-        double e = this.getNoiseValue(blockPos, d);
-        return this.getRandomState(list, e);
+    protected BlockState getRandomState(final List<BlockState> states, final BlockPos pos, final double scale) {
+        double noiseValue = this.getNoiseValue(pos, scale);
+        return this.getRandomState(states, noiseValue);
     }
 
-    protected BlockState getRandomState(List<BlockState> list, double d) {
-        double e = Mth.clamp((1.0 + d) / 2.0, 0.0, 0.9999);
-        return list.get((int)(e * list.size()));
+    protected BlockState getRandomState(final List<BlockState> states, final double noiseValue) {
+        double placementValue = Mth.clamp((1.0 + noiseValue) / 2.0, 0.0, 0.9999);
+        return states.get((int)(placementValue * states.size()));
     }
 }
 

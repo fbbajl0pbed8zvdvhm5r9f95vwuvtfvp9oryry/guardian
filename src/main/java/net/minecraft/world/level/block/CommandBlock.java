@@ -33,8 +33,7 @@ import org.slf4j.Logger;
 
 public class CommandBlock extends BaseEntityBlock implements GameMasterBlock {
     public static final MapCodec<CommandBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.BOOL.fieldOf("automatic").forGetter(commandBlock -> commandBlock.automatic), propertiesCodec())
-            .apply(instance, CommandBlock::new)
+        i -> i.group(Codec.BOOL.fieldOf("automatic").forGetter(b -> b.automatic), propertiesCodec()).apply(i, CommandBlock::new)
     );
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
@@ -46,86 +45,90 @@ public class CommandBlock extends BaseEntityBlock implements GameMasterBlock {
         return CODEC;
     }
 
-    public CommandBlock(boolean bl, BlockBehaviour.Properties properties) {
+    public CommandBlock(final boolean automatic, final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(CONDITIONAL, false));
-        this.automatic = bl;
+        this.automatic = automatic;
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        CommandBlockEntity commandBlockEntity = new CommandBlockEntity(blockPos, blockState);
-        commandBlockEntity.setAutomatic(this.automatic);
-        return commandBlockEntity;
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        CommandBlockEntity blockEntity = new CommandBlockEntity(worldPosition, blockState);
+        blockEntity.setAutomatic(this.automatic);
+        return blockEntity;
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
         if (!level.isClientSide()) {
-            if (level.getBlockEntity(blockPos) instanceof CommandBlockEntity commandBlockEntity) {
-                this.setPoweredAndUpdate(level, blockPos, commandBlockEntity, level.hasNeighborSignal(blockPos));
+            if (level.getBlockEntity(pos) instanceof CommandBlockEntity commandBlock) {
+                this.setPoweredAndUpdate(level, pos, commandBlock, level.hasNeighborSignal(pos));
             }
         }
     }
 
-    private void setPoweredAndUpdate(Level level, BlockPos blockPos, CommandBlockEntity commandBlockEntity, boolean bl) {
-        boolean bl2 = commandBlockEntity.isPowered();
-        if (bl != bl2) {
-            commandBlockEntity.setPowered(bl);
-            if (bl) {
-                if (commandBlockEntity.isAutomatic() || commandBlockEntity.getMode() == CommandBlockEntity.Mode.SEQUENCE) {
+    private void setPoweredAndUpdate(final Level level, final BlockPos pos, final CommandBlockEntity commandBlock, final boolean isPowered) {
+        boolean wasPowered = commandBlock.isPowered();
+        if (isPowered != wasPowered) {
+            commandBlock.setPowered(isPowered);
+            if (isPowered) {
+                if (commandBlock.isAutomatic() || commandBlock.getMode() == CommandBlockEntity.Mode.SEQUENCE) {
                     return;
                 }
 
-                commandBlockEntity.markConditionMet();
-                level.scheduleTick(blockPos, this, 1);
+                commandBlock.markConditionMet();
+                level.scheduleTick(pos, this, 1);
             }
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.getBlockEntity(blockPos) instanceof CommandBlockEntity commandBlockEntity) {
-            BaseCommandBlock baseCommandBlock = commandBlockEntity.getCommandBlock();
-            boolean bl = !StringUtil.isNullOrEmpty(baseCommandBlock.getCommand());
-            CommandBlockEntity.Mode mode = commandBlockEntity.getMode();
-            boolean bl2 = commandBlockEntity.wasConditionMet();
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof CommandBlockEntity commandBlock) {
+            BaseCommandBlock baseCommandBlock = commandBlock.getCommandBlock();
+            boolean commandSet = !StringUtil.isNullOrEmpty(baseCommandBlock.getCommand());
+            CommandBlockEntity.Mode mode = commandBlock.getMode();
+            boolean wasConditionMet = commandBlock.wasConditionMet();
             if (mode == CommandBlockEntity.Mode.AUTO) {
-                commandBlockEntity.markConditionMet();
-                if (bl2) {
-                    this.execute(blockState, serverLevel, blockPos, baseCommandBlock, bl);
-                } else if (commandBlockEntity.isConditional()) {
+                commandBlock.markConditionMet();
+                if (wasConditionMet) {
+                    this.execute(state, level, pos, baseCommandBlock, commandSet);
+                } else if (commandBlock.isConditional()) {
                     baseCommandBlock.setSuccessCount(0);
                 }
 
-                if (commandBlockEntity.isPowered() || commandBlockEntity.isAutomatic()) {
-                    serverLevel.scheduleTick(blockPos, this, 1);
+                if (commandBlock.isPowered() || commandBlock.isAutomatic()) {
+                    level.scheduleTick(pos, this, 1);
                 }
             } else if (mode == CommandBlockEntity.Mode.REDSTONE) {
-                if (bl2) {
-                    this.execute(blockState, serverLevel, blockPos, baseCommandBlock, bl);
-                } else if (commandBlockEntity.isConditional()) {
+                if (wasConditionMet) {
+                    this.execute(state, level, pos, baseCommandBlock, commandSet);
+                } else if (commandBlock.isConditional()) {
                     baseCommandBlock.setSuccessCount(0);
                 }
             }
 
-            serverLevel.updateNeighbourForOutputSignal(blockPos, this);
+            level.updateNeighbourForOutputSignal(pos, this);
         }
     }
 
-    private void execute(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, BaseCommandBlock baseCommandBlock, boolean bl) {
-        if (bl) {
-            baseCommandBlock.performCommand(serverLevel);
+    private void execute(final BlockState state, final ServerLevel level, final BlockPos pos, final BaseCommandBlock baseCommandBlock, final boolean commandSet) {
+        if (commandSet) {
+            baseCommandBlock.performCommand(level);
         } else {
             baseCommandBlock.setSuccessCount(0);
         }
 
-        executeChain(serverLevel, blockPos, blockState.getValue(FACING));
+        executeChain(level, pos, state.getValue(FACING));
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof CommandBlockEntity && player.canUseGameMasterBlocks()) {
             player.openCommandBlock((CommandBlockEntity)blockEntity);
             return InteractionResult.SUCCESS;
@@ -135,86 +138,86 @@ public class CommandBlock extends BaseEntityBlock implements GameMasterBlock {
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity instanceof CommandBlockEntity ? ((CommandBlockEntity)blockEntity).getCommandBlock().getSuccessCount() : 0;
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        if (level.getBlockEntity(blockPos) instanceof CommandBlockEntity commandBlockEntity) {
-            BaseCommandBlock baseCommandBlock = commandBlockEntity.getCommandBlock();
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
+        if (level.getBlockEntity(pos) instanceof CommandBlockEntity commandBlockEntity) {
+            BaseCommandBlock commandBlock = commandBlockEntity.getCommandBlock();
             if (level instanceof ServerLevel serverLevel) {
                 if (!itemStack.has(DataComponents.BLOCK_ENTITY_DATA)) {
-                    baseCommandBlock.setTrackOutput(serverLevel.getGameRules().get(GameRules.SEND_COMMAND_FEEDBACK));
+                    commandBlock.setTrackOutput(serverLevel.getGameRules().get(GameRules.SEND_COMMAND_FEEDBACK));
                     commandBlockEntity.setAutomatic(this.automatic);
                 }
 
-                boolean bl = level.hasNeighborSignal(blockPos);
-                this.setPoweredAndUpdate(level, blockPos, commandBlockEntity, bl);
+                boolean hasNeighborSignal = level.hasNeighborSignal(pos);
+                this.setPoweredAndUpdate(level, pos, commandBlockEntity, hasNeighborSignal);
             }
         }
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, CONDITIONAL);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getNearestLookingDirection().getOpposite());
     }
 
-    private static void executeChain(ServerLevel serverLevel, BlockPos blockPos, Direction direction) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        GameRules gameRules = serverLevel.getGameRules();
-        int i = gameRules.get(GameRules.MAX_COMMAND_SEQUENCE_LENGTH);
+    private static void executeChain(final ServerLevel level, final BlockPos blockPos, Direction direction) {
+        BlockPos.MutableBlockPos pos = blockPos.mutable();
+        GameRules gameRules = level.getGameRules();
+        int maxIterations = gameRules.get(GameRules.MAX_COMMAND_SEQUENCE_LENGTH);
 
-        while (i-- > 0) {
-            mutableBlockPos.move(direction);
-            BlockState blockState = serverLevel.getBlockState(mutableBlockPos);
-            Block block = blockState.getBlock();
-            if (!blockState.is(Blocks.CHAIN_COMMAND_BLOCK)
-                || !(serverLevel.getBlockEntity(mutableBlockPos) instanceof CommandBlockEntity commandBlockEntity)
-                || commandBlockEntity.getMode() != CommandBlockEntity.Mode.SEQUENCE) {
+        while (maxIterations-- > 0) {
+            pos.move(direction);
+            BlockState state = level.getBlockState(pos);
+            Block block = state.getBlock();
+            if (!state.is(Blocks.CHAIN_COMMAND_BLOCK)
+                || !(level.getBlockEntity(pos) instanceof CommandBlockEntity commandBlock)
+                || commandBlock.getMode() != CommandBlockEntity.Mode.SEQUENCE) {
                 break;
             }
 
-            if (commandBlockEntity.isPowered() || commandBlockEntity.isAutomatic()) {
-                BaseCommandBlock baseCommandBlock = commandBlockEntity.getCommandBlock();
-                if (commandBlockEntity.markConditionMet()) {
-                    if (!baseCommandBlock.performCommand(serverLevel)) {
+            if (commandBlock.isPowered() || commandBlock.isAutomatic()) {
+                BaseCommandBlock baseCommandBlock = commandBlock.getCommandBlock();
+                if (commandBlock.markConditionMet()) {
+                    if (!baseCommandBlock.performCommand(level)) {
                         break;
                     }
 
-                    serverLevel.updateNeighbourForOutputSignal(mutableBlockPos, block);
-                } else if (commandBlockEntity.isConditional()) {
+                    level.updateNeighbourForOutputSignal(pos, block);
+                } else if (commandBlock.isConditional()) {
                     baseCommandBlock.setSuccessCount(0);
                 }
             }
 
-            direction = blockState.getValue(FACING);
+            direction = state.getValue(FACING);
         }
 
-        if (i <= 0) {
-            int j = Math.max(gameRules.get(GameRules.MAX_COMMAND_SEQUENCE_LENGTH), 0);
-            LOGGER.warn("Command Block chain tried to execute more than {} steps!", j);
+        if (maxIterations <= 0) {
+            int limit = Math.max(gameRules.get(GameRules.MAX_COMMAND_SEQUENCE_LENGTH), 0);
+            LOGGER.warn("Command Block chain tried to execute more than {} steps!", limit);
         }
     }
 }

@@ -6,10 +6,10 @@ public class GameTestAssertException extends GameTestException {
     protected final Component message;
     protected final int tick;
 
-    public GameTestAssertException(Component component, int i) {
-        super(component.getString());
-        this.message = component;
-        this.tick = i;
+    public GameTestAssertException(final Component message, final int tick) {
+        super(message.getString());
+        this.message = message;
+        this.tick = tick;
     }
 
     @Override

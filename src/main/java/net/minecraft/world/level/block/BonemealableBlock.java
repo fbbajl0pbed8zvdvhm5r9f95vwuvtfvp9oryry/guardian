@@ -11,32 +11,34 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
 public interface BonemealableBlock {
-    boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState);
+    boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state);
 
-    boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState);
+    boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state);
 
-    void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState);
+    void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state);
 
-    static boolean hasSpreadableNeighbourPos(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return getSpreadableNeighbourPos(Direction.Plane.HORIZONTAL.stream().toList(), levelReader, blockPos, blockState).isPresent();
+    static boolean hasSpreadableNeighbourPos(final LevelReader level, final BlockPos pos, final BlockState blockToPlace) {
+        return getSpreadableNeighbourPos(Direction.Plane.HORIZONTAL.stream().toList(), level, pos, blockToPlace).isPresent();
     }
 
-    static Optional<BlockPos> findSpreadableNeighbourPos(Level level, BlockPos blockPos, BlockState blockState) {
-        return getSpreadableNeighbourPos(Direction.Plane.HORIZONTAL.shuffledCopy(level.random), level, blockPos, blockState);
+    static Optional<BlockPos> findSpreadableNeighbourPos(final Level level, final BlockPos pos, final BlockState blockToPlace) {
+        return getSpreadableNeighbourPos(Direction.Plane.HORIZONTAL.shuffledCopy(level.random), level, pos, blockToPlace);
     }
 
-    private static Optional<BlockPos> getSpreadableNeighbourPos(List<Direction> list, LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        for (Direction direction : list) {
-            BlockPos blockPos2 = blockPos.relative(direction);
-            if (levelReader.isEmptyBlock(blockPos2) && blockState.canSurvive(levelReader, blockPos2)) {
-                return Optional.of(blockPos2);
+    private static Optional<BlockPos> getSpreadableNeighbourPos(
+        final List<Direction> directions, final LevelReader level, final BlockPos pos, final BlockState blockToPlace
+    ) {
+        for (Direction direction : directions) {
+            BlockPos neighbourPos = pos.relative(direction);
+            if (level.isEmptyBlock(neighbourPos) && blockToPlace.canSurvive(level, neighbourPos)) {
+                return Optional.of(neighbourPos);
             }
         }
 
         return Optional.empty();
     }
 
-    default BlockPos getParticlePos(BlockPos blockPos) {
+    default BlockPos getParticlePos(final BlockPos blockPos) {
         return switch (this.getType()) {
             case NEIGHBOR_SPREADER -> blockPos.above();
             case GROWER -> blockPos;

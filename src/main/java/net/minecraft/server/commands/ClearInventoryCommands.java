@@ -18,45 +18,35 @@ import net.minecraft.world.item.ItemStack;
 
 public class ClearInventoryCommands {
     private static final DynamicCommandExceptionType ERROR_SINGLE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("clear.failed.single", object)
+        name -> Component.translatableEscape("clear.failed.single", name)
     );
     private static final DynamicCommandExceptionType ERROR_MULTIPLE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("clear.failed.multiple", object)
+        count -> Component.translatableEscape("clear.failed.multiple", count)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("clear")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .executes(
-                    commandContext -> clearUnlimited(
-                        commandContext.getSource(), Collections.singleton(commandContext.getSource().getPlayerOrException()), itemStack -> true
-                    )
-                )
+                .executes(c -> clearUnlimited(c.getSource(), Collections.singleton(c.getSource().getPlayerOrException()), i -> true))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
-                        .executes(
-                            commandContext -> clearUnlimited(
-                                commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), itemStack -> true
-                            )
-                        )
+                        .executes(c -> clearUnlimited(c.getSource(), EntityArgument.getPlayers(c, "targets"), i -> true))
                         .then(
-                            Commands.argument("item", ItemPredicateArgument.itemPredicate(commandBuildContext))
+                            Commands.argument("item", ItemPredicateArgument.itemPredicate(context))
                                 .executes(
-                                    commandContext -> clearUnlimited(
-                                        commandContext.getSource(),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                        ItemPredicateArgument.getItemPredicate(commandContext, "item")
+                                    c -> clearUnlimited(
+                                        c.getSource(), EntityArgument.getPlayers(c, "targets"), ItemPredicateArgument.getItemPredicate(c, "item")
                                     )
                                 )
                                 .then(
                                     Commands.argument("maxCount", IntegerArgumentType.integer(0))
                                         .executes(
-                                            commandContext -> clearInventory(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                ItemPredicateArgument.getItemPredicate(commandContext, "item"),
-                                                IntegerArgumentType.getInteger(commandContext, "maxCount")
+                                            c -> clearInventory(
+                                                c.getSource(),
+                                                EntityArgument.getPlayers(c, "targets"),
+                                                ItemPredicateArgument.getItemPredicate(c, "item"),
+                                                IntegerArgumentType.getInteger(c, "maxCount")
                                             )
                                         )
                                 )
@@ -65,44 +55,42 @@ public class ClearInventoryCommands {
         );
     }
 
-    private static int clearUnlimited(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Predicate<ItemStack> predicate) throws CommandSyntaxException {
-        return clearInventory(commandSourceStack, collection, predicate, -1);
+    private static int clearUnlimited(final CommandSourceStack source, final Collection<ServerPlayer> players, final Predicate<ItemStack> predicate) throws CommandSyntaxException {
+        return clearInventory(source, players, predicate, -1);
     }
 
-    private static int clearInventory(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Predicate<ItemStack> predicate, int i) throws CommandSyntaxException {
-        int j = 0;
+    private static int clearInventory(
+        final CommandSourceStack source, final Collection<ServerPlayer> players, final Predicate<ItemStack> predicate, final int maxCount
+    ) throws CommandSyntaxException {
+        int count = 0;
 
-        for (ServerPlayer serverPlayer : collection) {
-            j += serverPlayer.getInventory().clearOrCountMatchingItems(predicate, i, serverPlayer.inventoryMenu.getCraftSlots());
-            serverPlayer.containerMenu.broadcastChanges();
-            serverPlayer.inventoryMenu.slotsChanged(serverPlayer.getInventory());
+        for (ServerPlayer player : players) {
+            count += player.getInventory().clearOrCountMatchingItems(predicate, maxCount, player.inventoryMenu.getCraftSlots());
+            player.containerMenu.broadcastChanges();
+            player.inventoryMenu.slotsChanged(player.getInventory());
         }
 
-        if (j == 0) {
-            if (collection.size() == 1) {
-                throw ERROR_SINGLE.create(collection.iterator().next().getName());
+        if (count == 0) {
+            if (players.size() == 1) {
+                throw ERROR_SINGLE.create(players.iterator().next().getName());
             } else {
-                throw ERROR_MULTIPLE.create(collection.size());
+                throw ERROR_MULTIPLE.create(players.size());
             }
         } else {
-            int k = j;
-            if (i == 0) {
-                if (collection.size() == 1) {
-                    commandSourceStack.sendSuccess(
-                        () -> Component.translatable("commands.clear.test.single", k, collection.iterator().next().getDisplayName()), true
-                    );
+            int finalCount = count;
+            if (maxCount == 0) {
+                if (players.size() == 1) {
+                    source.sendSuccess(() -> Component.translatable("commands.clear.test.single", finalCount, players.iterator().next().getDisplayName()), true);
                 } else {
-                    commandSourceStack.sendSuccess(() -> Component.translatable("commands.clear.test.multiple", k, collection.size()), true);
+                    source.sendSuccess(() -> Component.translatable("commands.clear.test.multiple", finalCount, players.size()), true);
                 }
-            } else if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.clear.success.single", k, collection.iterator().next().getDisplayName()), true
-                );
+            } else if (players.size() == 1) {
+                source.sendSuccess(() -> Component.translatable("commands.clear.success.single", finalCount, players.iterator().next().getDisplayName()), true);
             } else {
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.clear.success.multiple", k, collection.size()), true);
+                source.sendSuccess(() -> Component.translatable("commands.clear.success.multiple", finalCount, players.size()), true);
             }
 
-            return j;
+            return count;
         }
     }
 }

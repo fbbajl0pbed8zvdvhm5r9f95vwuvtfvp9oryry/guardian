@@ -11,8 +11,8 @@ import org.jspecify.annotations.Nullable;
 public class ComponentCollector {
     private final List<FormattedText> parts = Lists.newArrayList();
 
-    public void append(FormattedText formattedText) {
-        this.parts.add(formattedText);
+    public void append(final FormattedText component) {
+        this.parts.add(component);
     }
 
     public @Nullable FormattedText getResult() {
@@ -24,8 +24,8 @@ public class ComponentCollector {
     }
 
     public FormattedText getResultOrEmpty() {
-        FormattedText formattedText = this.getResult();
-        return formattedText != null ? formattedText : FormattedText.EMPTY;
+        FormattedText result = this.getResult();
+        return result != null ? result : FormattedText.EMPTY;
     }
 
     public void reset() {

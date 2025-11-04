@@ -10,30 +10,30 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 
 @Environment(EnvType.CLIENT)
 public interface ClientTooltipComponent {
-    static ClientTooltipComponent create(FormattedCharSequence formattedCharSequence) {
-        return new ClientTextTooltip(formattedCharSequence);
+    static ClientTooltipComponent create(final FormattedCharSequence charSequence) {
+        return new ClientTextTooltip(charSequence);
     }
 
-    static ClientTooltipComponent create(TooltipComponent tooltipComponent) {
-        return switch (tooltipComponent) {
+    static ClientTooltipComponent create(final TooltipComponent component) {
+        return switch (component) {
             case BundleTooltip bundleTooltip -> new ClientBundleTooltip(bundleTooltip.contents());
             case ClientActivePlayersTooltip.ActivePlayersTooltip activePlayersTooltip -> new ClientActivePlayersTooltip(activePlayersTooltip);
             default -> throw new IllegalArgumentException("Unknown TooltipComponent");
         };
     }
 
-    int getHeight(Font font);
+    int getHeight(final Font font);
 
-    int getWidth(Font font);
+    int getWidth(final Font font);
 
     default boolean showTooltipWithItemInHand() {
         return false;
     }
 
-    default void renderText(GuiGraphics guiGraphics, Font font, int i, int j) {
+    default void renderText(final GuiGraphics guiGraphics, final Font font, final int x, final int y) {
     }
 
-    default void renderImage(Font font, int i, int j, int k, int l, GuiGraphics guiGraphics) {
+    default void renderImage(final Font font, final int x, final int y, final int w, final int h, final GuiGraphics graphics) {
     }
 }
 

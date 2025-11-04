@@ -13,16 +13,16 @@ public enum Markings {
     private static final IntFunction<Markings> BY_ID = ByIdMap.continuous(Markings::getId, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
     private final int id;
 
-    Markings(final int i) {
-        this.id = i;
+    Markings(final int id) {
+        this.id = id;
     }
 
     public int getId() {
         return this.id;
     }
 
-    public static Markings byId(int i) {
-        return BY_ID.apply(i);
+    public static Markings byId(final int id) {
+        return BY_ID.apply(id);
     }
 }
 

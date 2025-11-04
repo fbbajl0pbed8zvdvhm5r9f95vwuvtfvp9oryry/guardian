@@ -20,29 +20,31 @@ public class RaidDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final float TEXT_SCALE = 0.64F;
     private final Minecraft minecraft;
 
-    public RaidDebugRenderer(Minecraft minecraft) {
+    public RaidDebugRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        BlockPos blockPos = this.getCamera().blockPosition();
-        debugValueAccess.forEachChunk(DebugSubscriptions.RAIDS, (chunkPos, list) -> {
-            for (BlockPos blockPos2 : list) {
-                if (blockPos.closerThan(blockPos2, 160.0)) {
-                    highlightRaidCenter(blockPos2);
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        BlockPos playerPos = this.getCamera().blockPosition();
+        debugValues.forEachChunk(DebugSubscriptions.RAIDS, (chunkPos, raidCenters) -> {
+            for (BlockPos raidCenter : raidCenters) {
+                if (playerPos.closerThan(raidCenter, 160.0)) {
+                    highlightRaidCenter(raidCenter);
                 }
             }
         });
     }
 
-    private static void highlightRaidCenter(BlockPos blockPos) {
-        Gizmos.cuboid(blockPos, GizmoStyle.fill(ARGB.colorFromFloat(0.15F, 1.0F, 0.0F, 0.0F)));
-        renderTextOverBlock("Raid center", blockPos, -65536);
+    private static void highlightRaidCenter(final BlockPos raidCenter) {
+        Gizmos.cuboid(raidCenter, GizmoStyle.fill(ARGB.colorFromFloat(0.15F, 1.0F, 0.0F, 0.0F)));
+        renderTextOverBlock("Raid center", raidCenter, -65536);
     }
 
-    private static void renderTextOverBlock(String string, BlockPos blockPos, int i) {
-        Gizmos.billboardText(string, Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.3, 0.5), TextGizmo.Style.forColor(i).withScale(0.64F)).setAlwaysOnTop();
+    private static void renderTextOverBlock(final String text, final BlockPos pos, final int color) {
+        Gizmos.billboardText(text, Vec3.atLowerCornerWithOffset(pos, 0.5, 1.3, 0.5), TextGizmo.Style.forColor(color).withScale(0.64F)).setAlwaysOnTop();
     }
 
     private Camera getCamera() {

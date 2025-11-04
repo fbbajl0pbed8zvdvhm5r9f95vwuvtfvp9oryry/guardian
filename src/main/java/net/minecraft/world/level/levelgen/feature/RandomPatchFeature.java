@@ -7,34 +7,34 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
 
 public class RandomPatchFeature extends Feature<RandomPatchConfiguration> {
-    public RandomPatchFeature(Codec<RandomPatchConfiguration> codec) {
+    public RandomPatchFeature(final Codec<RandomPatchConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<RandomPatchConfiguration> featurePlaceContext) {
-        RandomPatchConfiguration randomPatchConfiguration = featurePlaceContext.config();
-        RandomSource randomSource = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        int i = 0;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int j = randomPatchConfiguration.xzSpread() + 1;
-        int k = randomPatchConfiguration.ySpread() + 1;
+    public boolean place(final FeaturePlaceContext<RandomPatchConfiguration> context) {
+        RandomPatchConfiguration config = context.config();
+        RandomSource random = context.random();
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        int placed = 0;
+        BlockPos.MutableBlockPos grassPos = new BlockPos.MutableBlockPos();
+        int xzBound = config.xzSpread() + 1;
+        int yBound = config.ySpread() + 1;
 
-        for (int l = 0; l < randomPatchConfiguration.tries(); l++) {
-            mutableBlockPos.setWithOffset(
-                blockPos,
-                randomSource.nextInt(j) - randomSource.nextInt(j),
-                randomSource.nextInt(k) - randomSource.nextInt(k),
-                randomSource.nextInt(j) - randomSource.nextInt(j)
+        for (int i = 0; i < config.tries(); i++) {
+            grassPos.setWithOffset(
+                origin,
+                random.nextInt(xzBound) - random.nextInt(xzBound),
+                random.nextInt(yBound) - random.nextInt(yBound),
+                random.nextInt(xzBound) - random.nextInt(xzBound)
             );
-            if (randomPatchConfiguration.feature().value().place(worldGenLevel, featurePlaceContext.chunkGenerator(), randomSource, mutableBlockPos)) {
-                i++;
+            if (config.feature().value().place(level, context.chunkGenerator(), random, grassPos)) {
+                placed++;
             }
         }
 
-        return i > 0;
+        return placed > 0;
     }
 }
 

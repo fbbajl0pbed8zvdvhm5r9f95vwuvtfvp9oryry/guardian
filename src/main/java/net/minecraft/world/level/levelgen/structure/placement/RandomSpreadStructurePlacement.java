@@ -13,45 +13,43 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 public class RandomSpreadStructurePlacement extends StructurePlacement {
     public static final MapCodec<RandomSpreadStructurePlacement> CODEC = RecordCodecBuilder.<RandomSpreadStructurePlacement>mapCodec(
-            instance -> placementCodec(instance)
+            i -> placementCodec(i)
                 .and(
-                    instance.group(
+                    i.group(
                         Codec.intRange(0, 4096).fieldOf("spacing").forGetter(RandomSpreadStructurePlacement::spacing),
                         Codec.intRange(0, 4096).fieldOf("separation").forGetter(RandomSpreadStructurePlacement::separation),
                         RandomSpreadType.CODEC.optionalFieldOf("spread_type", RandomSpreadType.LINEAR).forGetter(RandomSpreadStructurePlacement::spreadType)
                     )
                 )
-                .apply(instance, RandomSpreadStructurePlacement::new)
+                .apply(i, RandomSpreadStructurePlacement::new)
         )
         .validate(RandomSpreadStructurePlacement::validate);
     private final int spacing;
     private final int separation;
     private final RandomSpreadType spreadType;
 
-    private static DataResult<RandomSpreadStructurePlacement> validate(RandomSpreadStructurePlacement randomSpreadStructurePlacement) {
-        return randomSpreadStructurePlacement.spacing <= randomSpreadStructurePlacement.separation
-            ? DataResult.error(() -> "Spacing has to be larger than separation")
-            : DataResult.success(randomSpreadStructurePlacement);
+    private static DataResult<RandomSpreadStructurePlacement> validate(final RandomSpreadStructurePlacement c) {
+        return c.spacing <= c.separation ? DataResult.error(() -> "Spacing has to be larger than separation") : DataResult.success(c);
     }
 
     public RandomSpreadStructurePlacement(
-        Vec3i vec3i,
-        StructurePlacement.FrequencyReductionMethod frequencyReductionMethod,
-        float f,
-        int i,
-        Optional<StructurePlacement.ExclusionZone> optional,
-        int j,
-        int k,
-        RandomSpreadType randomSpreadType
+        final Vec3i locateOffset,
+        final StructurePlacement.FrequencyReductionMethod frequencyReductionMethod,
+        final float frequency,
+        final int salt,
+        final Optional<StructurePlacement.ExclusionZone> exclusionZone,
+        final int spacing,
+        final int separation,
+        final RandomSpreadType spreadType
     ) {
-        super(vec3i, frequencyReductionMethod, f, i, optional);
-        this.spacing = j;
-        this.separation = k;
-        this.spreadType = randomSpreadType;
+        super(locateOffset, frequencyReductionMethod, frequency, salt, exclusionZone);
+        this.spacing = spacing;
+        this.separation = separation;
+        this.spreadType = spreadType;
     }
 
-    public RandomSpreadStructurePlacement(int i, int j, RandomSpreadType randomSpreadType, int k) {
-        this(Vec3i.ZERO, StructurePlacement.FrequencyReductionMethod.DEFAULT, 1.0F, k, Optional.empty(), i, j, randomSpreadType);
+    public RandomSpreadStructurePlacement(final int spacing, final int separation, final RandomSpreadType spreadType, final int salt) {
+        this(Vec3i.ZERO, StructurePlacement.FrequencyReductionMethod.DEFAULT, 1.0F, salt, Optional.empty(), spacing, separation, spreadType);
     }
 
     public int spacing() {
@@ -66,21 +64,21 @@ public class RandomSpreadStructurePlacement extends StructurePlacement {
         return this.spreadType;
     }
 
-    public ChunkPos getPotentialStructureChunk(long l, int i, int j) {
-        int k = Math.floorDiv(i, this.spacing);
-        int m = Math.floorDiv(j, this.spacing);
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenRandom.setLargeFeatureWithSalt(l, k, m, this.salt());
-        int n = this.spacing - this.separation;
-        int o = this.spreadType.evaluate(worldgenRandom, n);
-        int p = this.spreadType.evaluate(worldgenRandom, n);
-        return new ChunkPos(k * this.spacing + o, m * this.spacing + p);
+    public ChunkPos getPotentialStructureChunk(final long seed, final int sourceX, final int sourceZ) {
+        int spacedGridX = Math.floorDiv(sourceX, this.spacing);
+        int spacedGridZ = Math.floorDiv(sourceZ, this.spacing);
+        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
+        random.setLargeFeatureWithSalt(seed, spacedGridX, spacedGridZ, this.salt());
+        int limit = this.spacing - this.separation;
+        int spreadX = this.spreadType.evaluate(random, limit);
+        int spreadZ = this.spreadType.evaluate(random, limit);
+        return new ChunkPos(spacedGridX * this.spacing + spreadX, spacedGridZ * this.spacing + spreadZ);
     }
 
     @Override
-    protected boolean isPlacementChunk(ChunkGeneratorStructureState chunkGeneratorStructureState, int i, int j) {
-        ChunkPos chunkPos = this.getPotentialStructureChunk(chunkGeneratorStructureState.getLevelSeed(), i, j);
-        return chunkPos.x == i && chunkPos.z == j;
+    protected boolean isPlacementChunk(final ChunkGeneratorStructureState state, final int sourceX, final int sourceZ) {
+        ChunkPos chunkPos = this.getPotentialStructureChunk(state.getLevelSeed(), sourceX, sourceZ);
+        return chunkPos.x == sourceX && chunkPos.z == sourceZ;
     }
 
     @Override

@@ -7,12 +7,12 @@ import org.jspecify.annotations.Nullable;
 public interface ScoreAccess {
     int get();
 
-    void set(int i);
+    void set(int value);
 
-    default int add(int i) {
-        int j = this.get() + i;
-        this.set(j);
-        return j;
+    default int add(final int count) {
+        int newValue = this.get() + count;
+        this.set(newValue);
+        return newValue;
     }
 
     default int increment() {
@@ -31,7 +31,7 @@ public interface ScoreAccess {
 
     @Nullable Component display();
 
-    void display(@Nullable Component component);
+    void display(final @Nullable Component display);
 
     void numberFormatOverride(@Nullable NumberFormat numberFormat);
 }

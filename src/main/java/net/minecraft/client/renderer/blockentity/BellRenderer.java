@@ -25,7 +25,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity, BellRe
     private final MaterialSet materials;
     private final BellModel model;
 
-    public BellRenderer(BlockEntityRendererProvider.Context context) {
+    public BellRenderer(final BlockEntityRendererProvider.Context context) {
         this.materials = context.materials();
         this.model = new BellModel(context.bakeLayer(ModelLayers.BELL));
     }
@@ -35,28 +35,32 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity, BellRe
     }
 
     public void extractRenderState(
-        BellBlockEntity bellBlockEntity, BellRenderState bellRenderState, float f, Vec3 vec3, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final BellBlockEntity blockEntity,
+        final BellRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(bellBlockEntity, bellRenderState, f, vec3, crumblingOverlay);
-        bellRenderState.ticks = bellBlockEntity.ticks + f;
-        bellRenderState.shakeDirection = bellBlockEntity.shaking ? bellBlockEntity.clickDirection : null;
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.ticks = blockEntity.ticks + partialTicks;
+        state.shakeDirection = blockEntity.shaking ? blockEntity.clickDirection : null;
     }
 
-    public void submit(BellRenderState bellRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        BellModel.State state = new BellModel.State(bellRenderState.ticks, bellRenderState.shakeDirection);
-        this.model.setupAnim(state);
+    public void submit(final BellRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        BellModel.State modelState = new BellModel.State(state.ticks, state.shakeDirection);
+        this.model.setupAnim(modelState);
         RenderType renderType = BELL_RESOURCE_LOCATION.renderType(RenderTypes::entitySolid);
         submitNodeCollector.submitModel(
             this.model,
-            state,
+            modelState,
             poseStack,
             renderType,
-            bellRenderState.lightCoords,
+            state.lightCoords,
             OverlayTexture.NO_OVERLAY,
             -1,
             this.materials.get(BELL_RESOURCE_LOCATION),
             0,
-            bellRenderState.breakProgress
+            state.breakProgress
         );
     }
 }

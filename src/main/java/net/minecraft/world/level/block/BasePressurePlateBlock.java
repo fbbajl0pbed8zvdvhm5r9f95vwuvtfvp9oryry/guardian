@@ -28,17 +28,17 @@ public abstract class BasePressurePlateBlock extends Block {
     protected static final AABB TOUCH_AABB = Block.column(14.0, 0.0, 4.0).toAabbs().getFirst();
     protected final BlockSetType type;
 
-    protected BasePressurePlateBlock(BlockBehaviour.Properties properties, BlockSetType blockSetType) {
-        super(properties.sound(blockSetType.soundType()));
-        this.type = blockSetType;
+    protected BasePressurePlateBlock(final BlockBehaviour.Properties properties, final BlockSetType type) {
+        super(properties.sound(type.soundType()));
+        this.type = type;
     }
 
     @Override
     protected abstract MapCodec<? extends BasePressurePlateBlock> codec();
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.getSignalForState(blockState) > 0 ? SHAPE_PRESSED : SHAPE;
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.getSignalForState(state) > 0 ? SHAPE_PRESSED : SHAPE;
     }
 
     protected int getPressedTime() {
@@ -46,111 +46,116 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean isPossibleToRespawnInThis(BlockState blockState) {
+    public boolean isPossibleToRespawnInThis(final BlockState state) {
         return true;
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.DOWN && !blockState.canSurvive(levelReader, blockPos)
+        return directionToNeighbour == Direction.DOWN && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.below();
-        return canSupportRigidBlock(levelReader, blockPos2) || canSupportCenter(levelReader, blockPos2, Direction.UP);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos below = pos.below();
+        return canSupportRigidBlock(level, below) || canSupportCenter(level, below, Direction.UP);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        int i = this.getSignalForState(blockState);
-        if (i > 0) {
-            this.checkPressed(null, serverLevel, blockPos, blockState, i);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        int signal = this.getSignalForState(state);
+        if (signal > 0) {
+            this.checkPressed(null, level, pos, state, signal);
         }
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (!level.isClientSide()) {
-            int i = this.getSignalForState(blockState);
-            if (i == 0) {
-                this.checkPressed(entity, level, blockPos, blockState, i);
+            int signal = this.getSignalForState(state);
+            if (signal == 0) {
+                this.checkPressed(entity, level, pos, state, signal);
             }
         }
     }
 
-    private void checkPressed(@Nullable Entity entity, Level level, BlockPos blockPos, BlockState blockState, int i) {
-        int j = this.getSignalStrength(level, blockPos);
-        boolean bl = i > 0;
-        boolean bl2 = j > 0;
-        if (i != j) {
-            BlockState blockState2 = this.setSignalForState(blockState, j);
-            level.setBlock(blockPos, blockState2, 2);
-            this.updateNeighbours(level, blockPos);
-            level.setBlocksDirty(blockPos, blockState, blockState2);
+    private void checkPressed(final @Nullable Entity sourceEntity, final Level level, final BlockPos pos, final BlockState state, final int oldSignal) {
+        int signal = this.getSignalStrength(level, pos);
+        boolean wasPressed = oldSignal > 0;
+        boolean isPressed = signal > 0;
+        if (oldSignal != signal) {
+            BlockState newState = this.setSignalForState(state, signal);
+            level.setBlock(pos, newState, 2);
+            this.updateNeighbours(level, pos);
+            level.setBlocksDirty(pos, state, newState);
         }
 
-        if (!bl2 && bl) {
-            level.playSound(null, blockPos, this.type.pressurePlateClickOff(), SoundSource.BLOCKS);
-            level.gameEvent(entity, GameEvent.BLOCK_DEACTIVATE, blockPos);
-        } else if (bl2 && !bl) {
-            level.playSound(null, blockPos, this.type.pressurePlateClickOn(), SoundSource.BLOCKS);
-            level.gameEvent(entity, GameEvent.BLOCK_ACTIVATE, blockPos);
+        if (!isPressed && wasPressed) {
+            level.playSound(null, pos, this.type.pressurePlateClickOff(), SoundSource.BLOCKS);
+            level.gameEvent(sourceEntity, GameEvent.BLOCK_DEACTIVATE, pos);
+        } else if (isPressed && !wasPressed) {
+            level.playSound(null, pos, this.type.pressurePlateClickOn(), SoundSource.BLOCKS);
+            level.gameEvent(sourceEntity, GameEvent.BLOCK_ACTIVATE, pos);
         }
 
-        if (bl2) {
-            level.scheduleTick(new BlockPos(blockPos), this, this.getPressedTime());
+        if (isPressed) {
+            level.scheduleTick(new BlockPos(pos), this, this.getPressedTime());
         }
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (!bl && this.getSignalForState(blockState) > 0) {
-            this.updateNeighbours(serverLevel, blockPos);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (!movedByPiston && this.getSignalForState(state) > 0) {
+            this.updateNeighbours(level, pos);
         }
     }
 
-    protected void updateNeighbours(Level level, BlockPos blockPos) {
-        level.updateNeighborsAt(blockPos, this);
-        level.updateNeighborsAt(blockPos.below(), this);
+    protected void updateNeighbours(final Level level, final BlockPos pos) {
+        level.updateNeighborsAt(pos, this);
+        level.updateNeighborsAt(pos.below(), this);
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return this.getSignalForState(blockState);
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return this.getSignalForState(state);
     }
 
     @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? this.getSignalForState(blockState) : 0;
+    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return direction == Direction.UP ? this.getSignalForState(state) : 0;
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
-    protected static int getEntityCount(Level level, AABB aABB, Class<? extends Entity> class_) {
-        return level.getEntitiesOfClass(class_, aABB, EntitySelector.NO_SPECTATORS.and(entity -> !entity.isIgnoringBlockTriggers())).size();
+    protected static int getEntityCount(final Level level, final AABB entityDetectionBox, final Class<? extends Entity> entityClass) {
+        return level.getEntitiesOfClass(entityClass, entityDetectionBox, EntitySelector.NO_SPECTATORS.and(e -> !e.isIgnoringBlockTriggers())).size();
     }
 
-    protected abstract int getSignalStrength(Level level, BlockPos blockPos);
+    protected abstract int getSignalStrength(Level level, BlockPos pos);
 
-    protected abstract int getSignalForState(BlockState blockState);
+    protected abstract int getSignalForState(BlockState state);
 
-    protected abstract BlockState setSignalForState(BlockState blockState, int i);
+    protected abstract BlockState setSignalForState(BlockState state, int signal);
 }
 

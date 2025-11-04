@@ -10,12 +10,12 @@ import net.minecraft.server.dialog.input.InputControl;
 @FunctionalInterface
 @Environment(EnvType.CLIENT)
 public interface InputControlHandler<T extends InputControl> {
-    void addControl(T inputControl, Screen screen, InputControlHandler.Output output);
+    void addControl(T input, Screen screen, InputControlHandler.Output output);
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface Output {
-        void accept(LayoutElement layoutElement, Action.ValueGetter valueGetter);
+        void accept(LayoutElement element, Action.ValueGetter valueGetter);
     }
 }
 

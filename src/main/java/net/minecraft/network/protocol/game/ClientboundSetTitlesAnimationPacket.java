@@ -13,22 +13,22 @@ public class ClientboundSetTitlesAnimationPacket implements Packet<ClientGamePac
     private final int stay;
     private final int fadeOut;
 
-    public ClientboundSetTitlesAnimationPacket(int i, int j, int k) {
-        this.fadeIn = i;
-        this.stay = j;
-        this.fadeOut = k;
+    public ClientboundSetTitlesAnimationPacket(final int fadeIn, final int stay, final int fadeOut) {
+        this.fadeIn = fadeIn;
+        this.stay = stay;
+        this.fadeOut = fadeOut;
     }
 
-    private ClientboundSetTitlesAnimationPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.fadeIn = friendlyByteBuf.readInt();
-        this.stay = friendlyByteBuf.readInt();
-        this.fadeOut = friendlyByteBuf.readInt();
+    private ClientboundSetTitlesAnimationPacket(final FriendlyByteBuf input) {
+        this.fadeIn = input.readInt();
+        this.stay = input.readInt();
+        this.fadeOut = input.readInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeInt(this.fadeIn);
-        friendlyByteBuf.writeInt(this.stay);
-        friendlyByteBuf.writeInt(this.fadeOut);
+    private void write(final FriendlyByteBuf output) {
+        output.writeInt(this.fadeIn);
+        output.writeInt(this.stay);
+        output.writeInt(this.fadeOut);
     }
 
     @Override
@@ -36,8 +36,8 @@ public class ClientboundSetTitlesAnimationPacket implements Packet<ClientGamePac
         return GamePacketTypes.CLIENTBOUND_SET_TITLES_ANIMATION;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.setTitlesAnimation(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.setTitlesAnimation(this);
     }
 
     public int getFadeIn() {

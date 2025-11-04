@@ -13,19 +13,19 @@ public class ClientboundSetBorderCenterPacket implements Packet<ClientGamePacket
     private final double newCenterX;
     private final double newCenterZ;
 
-    public ClientboundSetBorderCenterPacket(WorldBorder worldBorder) {
-        this.newCenterX = worldBorder.getCenterX();
-        this.newCenterZ = worldBorder.getCenterZ();
+    public ClientboundSetBorderCenterPacket(final WorldBorder border) {
+        this.newCenterX = border.getCenterX();
+        this.newCenterZ = border.getCenterZ();
     }
 
-    private ClientboundSetBorderCenterPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.newCenterX = friendlyByteBuf.readDouble();
-        this.newCenterZ = friendlyByteBuf.readDouble();
+    private ClientboundSetBorderCenterPacket(final FriendlyByteBuf input) {
+        this.newCenterX = input.readDouble();
+        this.newCenterZ = input.readDouble();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeDouble(this.newCenterX);
-        friendlyByteBuf.writeDouble(this.newCenterZ);
+    private void write(final FriendlyByteBuf output) {
+        output.writeDouble(this.newCenterX);
+        output.writeDouble(this.newCenterZ);
     }
 
     @Override
@@ -33,8 +33,8 @@ public class ClientboundSetBorderCenterPacket implements Packet<ClientGamePacket
         return GamePacketTypes.CLIENTBOUND_SET_BORDER_CENTER;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetBorderCenter(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetBorderCenter(this);
     }
 
     public double getNewCenterZ() {

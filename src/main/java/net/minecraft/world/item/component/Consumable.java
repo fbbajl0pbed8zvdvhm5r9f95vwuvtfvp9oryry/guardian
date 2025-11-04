@@ -36,14 +36,14 @@ public record Consumable(
     private static final int CONSUME_EFFECTS_INTERVAL = 4;
     private static final float CONSUME_EFFECTS_START_FRACTION = 0.21875F;
     public static final Codec<Consumable> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("consume_seconds", 1.6F).forGetter(Consumable::consumeSeconds),
                 ItemUseAnimation.CODEC.optionalFieldOf("animation", ItemUseAnimation.EAT).forGetter(Consumable::animation),
                 SoundEvent.CODEC.optionalFieldOf("sound", SoundEvents.GENERIC_EAT).forGetter(Consumable::sound),
                 Codec.BOOL.optionalFieldOf("has_consume_particles", true).forGetter(Consumable::hasConsumeParticles),
                 ConsumeEffect.CODEC.listOf().optionalFieldOf("on_consume_effects", List.of()).forGetter(Consumable::onConsumeEffects)
             )
-            .apply(instance, Consumable::new)
+            .apply(i, Consumable::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, Consumable> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.FLOAT,
@@ -59,70 +59,68 @@ public record Consumable(
         Consumable::new
     );
 
-    public InteractionResult startConsuming(LivingEntity livingEntity, ItemStack itemStack, InteractionHand interactionHand) {
-        if (!this.canConsume(livingEntity, itemStack)) {
+    public InteractionResult startConsuming(final LivingEntity user, final ItemStack stack, final InteractionHand hand) {
+        if (!this.canConsume(user, stack)) {
             return InteractionResult.FAIL;
         } else {
-            boolean bl = this.consumeTicks() > 0;
-            if (bl) {
-                livingEntity.startUsingItem(interactionHand);
+            boolean consumesOverTime = this.consumeTicks() > 0;
+            if (consumesOverTime) {
+                user.startUsingItem(hand);
                 return InteractionResult.CONSUME;
             } else {
-                ItemStack itemStack2 = this.onConsume(livingEntity.level(), livingEntity, itemStack);
-                return InteractionResult.CONSUME.heldItemTransformedTo(itemStack2);
+                ItemStack result = this.onConsume(user.level(), user, stack);
+                return InteractionResult.CONSUME.heldItemTransformedTo(result);
             }
         }
     }
 
-    public ItemStack onConsume(Level level, LivingEntity livingEntity, ItemStack itemStack) {
-        RandomSource randomSource = livingEntity.getRandom();
-        this.emitParticlesAndSounds(randomSource, livingEntity, itemStack, 16);
-        if (livingEntity instanceof ServerPlayer serverPlayer) {
-            serverPlayer.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
-            CriteriaTriggers.CONSUME_ITEM.trigger(serverPlayer, itemStack);
+    public ItemStack onConsume(final Level level, final LivingEntity user, final ItemStack stack) {
+        RandomSource random = user.getRandom();
+        this.emitParticlesAndSounds(random, user, stack, 16);
+        if (user instanceof ServerPlayer serverPlayer) {
+            serverPlayer.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+            CriteriaTriggers.CONSUME_ITEM.trigger(serverPlayer, stack);
         }
 
-        itemStack.getAllOfType(ConsumableListener.class).forEach(consumableListener -> consumableListener.onConsume(level, livingEntity, itemStack, this));
+        stack.getAllOfType(ConsumableListener.class).forEach(component -> component.onConsume(level, user, stack, this));
         if (!level.isClientSide()) {
-            this.onConsumeEffects.forEach(consumeEffect -> consumeEffect.apply(level, itemStack, livingEntity));
+            this.onConsumeEffects.forEach(action -> action.apply(level, stack, user));
         }
 
-        livingEntity.gameEvent(this.animation == ItemUseAnimation.DRINK ? GameEvent.DRINK : GameEvent.EAT);
-        itemStack.consume(1, livingEntity);
-        return itemStack;
+        user.gameEvent(this.animation == ItemUseAnimation.DRINK ? GameEvent.DRINK : GameEvent.EAT);
+        stack.consume(1, user);
+        return stack;
     }
 
-    public boolean canConsume(LivingEntity livingEntity, ItemStack itemStack) {
-        FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
-        return foodProperties != null && livingEntity instanceof Player player ? player.canEat(foodProperties.canAlwaysEat()) : true;
+    public boolean canConsume(final LivingEntity user, final ItemStack stack) {
+        FoodProperties foodProperties = stack.get(DataComponents.FOOD);
+        return foodProperties != null && user instanceof Player player ? player.canEat(foodProperties.canAlwaysEat()) : true;
     }
 
     public int consumeTicks() {
         return (int)(this.consumeSeconds * 20.0F);
     }
 
-    public void emitParticlesAndSounds(RandomSource randomSource, LivingEntity livingEntity, ItemStack itemStack, int i) {
-        float f = randomSource.nextBoolean() ? 0.5F : 1.0F;
-        float g = randomSource.triangle(1.0F, 0.2F);
-        float h = 0.5F;
-        float j = Mth.randomBetween(randomSource, 0.9F, 1.0F);
-        float k = this.animation == ItemUseAnimation.DRINK ? 0.5F : f;
-        float l = this.animation == ItemUseAnimation.DRINK ? j : g;
+    public void emitParticlesAndSounds(final RandomSource random, final LivingEntity user, final ItemStack itemStack, final int particleCount) {
+        float eatVolume = random.nextBoolean() ? 0.5F : 1.0F;
+        float eatPitch = random.triangle(1.0F, 0.2F);
+        float drinkVolume = 0.5F;
+        float drinkPitch = Mth.randomBetween(random, 0.9F, 1.0F);
+        float consumableVolume = this.animation == ItemUseAnimation.DRINK ? 0.5F : eatVolume;
+        float consumablePitch = this.animation == ItemUseAnimation.DRINK ? drinkPitch : eatPitch;
         if (this.hasConsumeParticles) {
-            livingEntity.spawnItemParticles(itemStack, i);
+            user.spawnItemParticles(itemStack, particleCount);
         }
 
-        SoundEvent soundEvent = livingEntity instanceof Consumable.OverrideConsumeSound overrideConsumeSound
-            ? overrideConsumeSound.getConsumeSound(itemStack)
-            : this.sound.value();
-        livingEntity.playSound(soundEvent, k, l);
+        SoundEvent consumeSound = user instanceof Consumable.OverrideConsumeSound override ? override.getConsumeSound(itemStack) : this.sound.value();
+        user.playSound(consumeSound, consumableVolume, consumablePitch);
     }
 
-    public boolean shouldEmitParticlesAndSounds(int i) {
-        int j = this.consumeTicks() - i;
-        int k = (int)(this.consumeTicks() * 0.21875F);
-        boolean bl = j > k;
-        return bl && i % 4 == 0;
+    public boolean shouldEmitParticlesAndSounds(final int useItemRemainingTicks) {
+        int itemUsedForTicks = this.consumeTicks() - useItemRemainingTicks;
+        int waitTicksBeforeUseEffects = (int)(this.consumeTicks() * 0.21875F);
+        boolean isValidTime = itemUsedForTicks > waitTicksBeforeUseEffects;
+        return isValidTime && useItemRemainingTicks % 4 == 0;
     }
 
     public static Consumable.Builder builder() {
@@ -136,35 +134,35 @@ public record Consumable(
         private boolean hasConsumeParticles = true;
         private final List<ConsumeEffect> onConsumeEffects = new ArrayList<>();
 
-        Builder() {
+        private Builder() {
         }
 
-        public Consumable.Builder consumeSeconds(float f) {
-            this.consumeSeconds = f;
+        public Consumable.Builder consumeSeconds(final float consumeSeconds) {
+            this.consumeSeconds = consumeSeconds;
             return this;
         }
 
-        public Consumable.Builder animation(ItemUseAnimation itemUseAnimation) {
-            this.animation = itemUseAnimation;
+        public Consumable.Builder animation(final ItemUseAnimation animation) {
+            this.animation = animation;
             return this;
         }
 
-        public Consumable.Builder sound(Holder<SoundEvent> holder) {
-            this.sound = holder;
+        public Consumable.Builder sound(final Holder<SoundEvent> sound) {
+            this.sound = sound;
             return this;
         }
 
-        public Consumable.Builder soundAfterConsume(Holder<SoundEvent> holder) {
-            return this.onConsume(new PlaySoundConsumeEffect(holder));
+        public Consumable.Builder soundAfterConsume(final Holder<SoundEvent> soundAfterConsume) {
+            return this.onConsume(new PlaySoundConsumeEffect(soundAfterConsume));
         }
 
-        public Consumable.Builder hasConsumeParticles(boolean bl) {
-            this.hasConsumeParticles = bl;
+        public Consumable.Builder hasConsumeParticles(final boolean hasConsumeParticles) {
+            this.hasConsumeParticles = hasConsumeParticles;
             return this;
         }
 
-        public Consumable.Builder onConsume(ConsumeEffect consumeEffect) {
-            this.onConsumeEffects.add(consumeEffect);
+        public Consumable.Builder onConsume(final ConsumeEffect effect) {
+            this.onConsumeEffects.add(effect);
             return this;
         }
 
@@ -174,7 +172,7 @@ public record Consumable(
     }
 
     public interface OverrideConsumeSound {
-        SoundEvent getConsumeSound(ItemStack itemStack);
+        SoundEvent getConsumeSound(final ItemStack itemStack);
     }
 }
 

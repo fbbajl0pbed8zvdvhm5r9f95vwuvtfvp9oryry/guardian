@@ -14,23 +14,23 @@ import net.minecraft.world.inventory.RecipeBookType;
 public final class RecipeBookSettings {
     public static final StreamCodec<FriendlyByteBuf, RecipeBookSettings> STREAM_CODEC = StreamCodec.composite(
         RecipeBookSettings.TypeSettings.STREAM_CODEC,
-        recipeBookSettings -> recipeBookSettings.crafting,
+        o -> o.crafting,
         RecipeBookSettings.TypeSettings.STREAM_CODEC,
-        recipeBookSettings -> recipeBookSettings.furnace,
+        o -> o.furnace,
         RecipeBookSettings.TypeSettings.STREAM_CODEC,
-        recipeBookSettings -> recipeBookSettings.blastFurnace,
+        o -> o.blastFurnace,
         RecipeBookSettings.TypeSettings.STREAM_CODEC,
-        recipeBookSettings -> recipeBookSettings.smoker,
+        o -> o.smoker,
         RecipeBookSettings::new
     );
     public static final MapCodec<RecipeBookSettings> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                RecipeBookSettings.TypeSettings.CRAFTING_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.crafting),
-                RecipeBookSettings.TypeSettings.FURNACE_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.furnace),
-                RecipeBookSettings.TypeSettings.BLAST_FURNACE_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.blastFurnace),
-                RecipeBookSettings.TypeSettings.SMOKER_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.smoker)
+        i -> i.group(
+                RecipeBookSettings.TypeSettings.CRAFTING_MAP_CODEC.forGetter(o -> o.crafting),
+                RecipeBookSettings.TypeSettings.FURNACE_MAP_CODEC.forGetter(o -> o.furnace),
+                RecipeBookSettings.TypeSettings.BLAST_FURNACE_MAP_CODEC.forGetter(o -> o.blastFurnace),
+                RecipeBookSettings.TypeSettings.SMOKER_MAP_CODEC.forGetter(o -> o.smoker)
             )
-            .apply(instance, RecipeBookSettings::new)
+            .apply(i, RecipeBookSettings::new)
     );
     private RecipeBookSettings.TypeSettings crafting;
     private RecipeBookSettings.TypeSettings furnace;
@@ -47,20 +47,20 @@ public final class RecipeBookSettings {
     }
 
     private RecipeBookSettings(
-        RecipeBookSettings.TypeSettings typeSettings,
-        RecipeBookSettings.TypeSettings typeSettings2,
-        RecipeBookSettings.TypeSettings typeSettings3,
-        RecipeBookSettings.TypeSettings typeSettings4
+        final RecipeBookSettings.TypeSettings crafting,
+        final RecipeBookSettings.TypeSettings furnace,
+        final RecipeBookSettings.TypeSettings blastFurnace,
+        final RecipeBookSettings.TypeSettings smoker
     ) {
-        this.crafting = typeSettings;
-        this.furnace = typeSettings2;
-        this.blastFurnace = typeSettings3;
-        this.smoker = typeSettings4;
+        this.crafting = crafting;
+        this.furnace = furnace;
+        this.blastFurnace = blastFurnace;
+        this.smoker = smoker;
     }
 
     @VisibleForTesting
-    public RecipeBookSettings.TypeSettings getSettings(RecipeBookType recipeBookType) {
-        return switch (recipeBookType) {
+    public RecipeBookSettings.TypeSettings getSettings(final RecipeBookType type) {
+        return switch (type) {
             case CRAFTING -> this.crafting;
             case FURNACE -> this.furnace;
             case BLAST_FURNACE -> this.blastFurnace;
@@ -68,47 +68,47 @@ public final class RecipeBookSettings {
         };
     }
 
-    private void updateSettings(RecipeBookType recipeBookType, UnaryOperator<RecipeBookSettings.TypeSettings> unaryOperator) {
+    private void updateSettings(final RecipeBookType recipeBookType, final UnaryOperator<RecipeBookSettings.TypeSettings> operator) {
         switch (recipeBookType) {
             case CRAFTING:
-                this.crafting = unaryOperator.apply(this.crafting);
+                this.crafting = operator.apply(this.crafting);
                 break;
             case FURNACE:
-                this.furnace = unaryOperator.apply(this.furnace);
+                this.furnace = operator.apply(this.furnace);
                 break;
             case BLAST_FURNACE:
-                this.blastFurnace = unaryOperator.apply(this.blastFurnace);
+                this.blastFurnace = operator.apply(this.blastFurnace);
                 break;
             case SMOKER:
-                this.smoker = unaryOperator.apply(this.smoker);
+                this.smoker = operator.apply(this.smoker);
         }
     }
 
-    public boolean isOpen(RecipeBookType recipeBookType) {
-        return this.getSettings(recipeBookType).open;
+    public boolean isOpen(final RecipeBookType type) {
+        return this.getSettings(type).open;
     }
 
-    public void setOpen(RecipeBookType recipeBookType, boolean bl) {
-        this.updateSettings(recipeBookType, typeSettings -> typeSettings.setOpen(bl));
+    public void setOpen(final RecipeBookType type, final boolean open) {
+        this.updateSettings(type, s -> s.setOpen(open));
     }
 
-    public boolean isFiltering(RecipeBookType recipeBookType) {
-        return this.getSettings(recipeBookType).filtering;
+    public boolean isFiltering(final RecipeBookType type) {
+        return this.getSettings(type).filtering;
     }
 
-    public void setFiltering(RecipeBookType recipeBookType, boolean bl) {
-        this.updateSettings(recipeBookType, typeSettings -> typeSettings.setFiltering(bl));
+    public void setFiltering(final RecipeBookType type, final boolean filtering) {
+        this.updateSettings(type, s -> s.setFiltering(filtering));
     }
 
     public RecipeBookSettings copy() {
         return new RecipeBookSettings(this.crafting, this.furnace, this.blastFurnace, this.smoker);
     }
 
-    public void replaceFrom(RecipeBookSettings recipeBookSettings) {
-        this.crafting = recipeBookSettings.crafting;
-        this.furnace = recipeBookSettings.furnace;
-        this.blastFurnace = recipeBookSettings.blastFurnace;
-        this.smoker = recipeBookSettings.smoker;
+    public void replaceFrom(final RecipeBookSettings other) {
+        this.crafting = other.crafting;
+        this.furnace = other.furnace;
+        this.blastFurnace = other.blastFurnace;
+        this.smoker = other.smoker;
     }
 
     public record TypeSettings(boolean open, boolean filtering) {
@@ -132,21 +132,21 @@ public final class RecipeBookSettings {
             return "[open=" + this.open + ", filtering=" + this.filtering + "]";
         }
 
-        public RecipeBookSettings.TypeSettings setOpen(boolean bl) {
-            return new RecipeBookSettings.TypeSettings(bl, this.filtering);
+        public RecipeBookSettings.TypeSettings setOpen(final boolean open) {
+            return new RecipeBookSettings.TypeSettings(open, this.filtering);
         }
 
-        public RecipeBookSettings.TypeSettings setFiltering(boolean bl) {
-            return new RecipeBookSettings.TypeSettings(this.open, bl);
+        public RecipeBookSettings.TypeSettings setFiltering(final boolean filtering) {
+            return new RecipeBookSettings.TypeSettings(this.open, filtering);
         }
 
-        private static MapCodec<RecipeBookSettings.TypeSettings> codec(String string, String string2) {
+        private static MapCodec<RecipeBookSettings.TypeSettings> codec(final String openFieldName, final String filteringFieldName) {
             return RecordCodecBuilder.mapCodec(
-                instance -> instance.group(
-                        Codec.BOOL.optionalFieldOf(string, false).forGetter(RecipeBookSettings.TypeSettings::open),
-                        Codec.BOOL.optionalFieldOf(string2, false).forGetter(RecipeBookSettings.TypeSettings::filtering)
+                i -> i.group(
+                        Codec.BOOL.optionalFieldOf(openFieldName, false).forGetter(RecipeBookSettings.TypeSettings::open),
+                        Codec.BOOL.optionalFieldOf(filteringFieldName, false).forGetter(RecipeBookSettings.TypeSettings::filtering)
                     )
-                    .apply(instance, RecipeBookSettings.TypeSettings::new)
+                    .apply(i, RecipeBookSettings.TypeSettings::new)
             );
         }
     }

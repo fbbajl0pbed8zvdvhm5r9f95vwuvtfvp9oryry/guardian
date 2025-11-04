@@ -6,15 +6,15 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class ExperimentalRedstoneUtils {
-    public static @Nullable Orientation initialOrientation(Level level, @Nullable Direction direction, @Nullable Direction direction2) {
+    public static @Nullable Orientation initialOrientation(final Level level, final @Nullable Direction front, final @Nullable Direction up) {
         if (level.enabledFeatures().contains(FeatureFlags.REDSTONE_EXPERIMENTS)) {
             Orientation orientation = Orientation.random(level.random).withSideBias(Orientation.SideBias.LEFT);
-            if (direction2 != null) {
-                orientation = orientation.withUp(direction2);
+            if (up != null) {
+                orientation = orientation.withUp(up);
             }
 
-            if (direction != null) {
-                orientation = orientation.withFront(direction);
+            if (front != null) {
+                orientation = orientation.withFront(front);
             }
 
             return orientation;
@@ -23,8 +23,8 @@ public class ExperimentalRedstoneUtils {
         }
     }
 
-    public static @Nullable Orientation withFront(@Nullable Orientation orientation, Direction direction) {
-        return orientation == null ? null : orientation.withFront(direction);
+    public static @Nullable Orientation withFront(final @Nullable Orientation orientation, final Direction front) {
+        return orientation == null ? null : orientation.withFront(front);
     }
 }
 

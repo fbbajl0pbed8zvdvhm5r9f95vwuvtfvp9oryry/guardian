@@ -27,114 +27,114 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.mutable.MutableObject;
 
 public class ItemParser {
-    static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("argument.item.id.invalid", object)
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM = new DynamicCommandExceptionType(
+        id -> Component.translatableEscape("argument.item.id.invalid", id)
     );
-    static final DynamicCommandExceptionType ERROR_UNKNOWN_COMPONENT = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("arguments.item.component.unknown", object)
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_COMPONENT = new DynamicCommandExceptionType(
+        id -> Component.translatableEscape("arguments.item.component.unknown", id)
     );
-    static final Dynamic2CommandExceptionType ERROR_MALFORMED_COMPONENT = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("arguments.item.component.malformed", object, object2)
+    private static final Dynamic2CommandExceptionType ERROR_MALFORMED_COMPONENT = new Dynamic2CommandExceptionType(
+        (type, message) -> Component.translatableEscape("arguments.item.component.malformed", type, message)
     );
-    static final SimpleCommandExceptionType ERROR_EXPECTED_COMPONENT = new SimpleCommandExceptionType(
+    private static final SimpleCommandExceptionType ERROR_EXPECTED_COMPONENT = new SimpleCommandExceptionType(
         Component.translatable("arguments.item.component.expected")
     );
-    static final DynamicCommandExceptionType ERROR_REPEATED_COMPONENT = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("arguments.item.component.repeated", object)
+    private static final DynamicCommandExceptionType ERROR_REPEATED_COMPONENT = new DynamicCommandExceptionType(
+        id -> Component.translatableEscape("arguments.item.component.repeated", id)
     );
     private static final DynamicCommandExceptionType ERROR_MALFORMED_ITEM = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("arguments.item.malformed", object)
+        id -> Component.translatableEscape("arguments.item.malformed", id)
     );
     public static final char SYNTAX_START_COMPONENTS = '[';
     public static final char SYNTAX_END_COMPONENTS = ']';
     public static final char SYNTAX_COMPONENT_SEPARATOR = ',';
     public static final char SYNTAX_COMPONENT_ASSIGNMENT = '=';
     public static final char SYNTAX_REMOVED_COMPONENT = '!';
-    static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_NOTHING = SuggestionsBuilder::buildFuture;
-    final HolderLookup.RegistryLookup<Item> items;
-    final RegistryOps<Tag> registryOps;
-    final TagParser<Tag> tagParser;
+    private static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_NOTHING = SuggestionsBuilder::buildFuture;
+    private final HolderLookup.RegistryLookup<Item> items;
+    private final RegistryOps<Tag> registryOps;
+    private final TagParser<Tag> tagParser;
 
-    public ItemParser(HolderLookup.Provider provider) {
-        this.items = provider.lookupOrThrow(Registries.ITEM);
-        this.registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+    public ItemParser(final HolderLookup.Provider registries) {
+        this.items = registries.lookupOrThrow(Registries.ITEM);
+        this.registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
         this.tagParser = TagParser.create(this.registryOps);
     }
 
-    public ItemParser.ItemResult parse(StringReader stringReader) throws CommandSyntaxException {
-        final MutableObject<Holder<Item>> mutableObject = new MutableObject<>();
-        final DataComponentPatch.Builder builder = DataComponentPatch.builder();
-        this.parse(stringReader, new ItemParser.Visitor() {
+    public ItemParser.ItemResult parse(final StringReader reader) throws CommandSyntaxException {
+        final MutableObject<Holder<Item>> itemResult = new MutableObject<>();
+        final DataComponentPatch.Builder componentsBuilder = DataComponentPatch.builder();
+        this.parse(reader, new ItemParser.Visitor() {
             @Override
-            public void visitItem(Holder<Item> holder) {
-                mutableObject.setValue(holder);
+            public void visitItem(final Holder<Item> item) {
+                itemResult.setValue(item);
             }
 
             @Override
-            public <T> void visitComponent(DataComponentType<T> dataComponentType, T object) {
-                builder.set(dataComponentType, object);
+            public <T> void visitComponent(final DataComponentType<T> type, final T value) {
+                componentsBuilder.set(type, value);
             }
 
             @Override
-            public <T> void visitRemovedComponent(DataComponentType<T> dataComponentType) {
-                builder.remove(dataComponentType);
+            public <T> void visitRemovedComponent(final DataComponentType<T> type) {
+                componentsBuilder.remove(type);
             }
         });
-        Holder<Item> holder = Objects.requireNonNull(mutableObject.get(), "Parser gave no item");
-        DataComponentPatch dataComponentPatch = builder.build();
-        validateComponents(stringReader, holder, dataComponentPatch);
-        return new ItemParser.ItemResult(holder, dataComponentPatch);
+        Holder<Item> item = Objects.requireNonNull(itemResult.get(), "Parser gave no item");
+        DataComponentPatch components = componentsBuilder.build();
+        validateComponents(reader, item, components);
+        return new ItemParser.ItemResult(item, components);
     }
 
-    private static void validateComponents(StringReader stringReader, Holder<Item> holder, DataComponentPatch dataComponentPatch) throws CommandSyntaxException {
-        DataComponentMap dataComponentMap = PatchedDataComponentMap.fromPatch(holder.value().components(), dataComponentPatch);
-        DataResult<Unit> dataResult = ItemStack.validateComponents(dataComponentMap);
-        dataResult.getOrThrow(string -> ERROR_MALFORMED_ITEM.createWithContext(stringReader, string));
+    private static void validateComponents(final StringReader reader, final Holder<Item> item, final DataComponentPatch components) throws CommandSyntaxException {
+        DataComponentMap patchedComponents = PatchedDataComponentMap.fromPatch(item.value().components(), components);
+        DataResult<Unit> result = ItemStack.validateComponents(patchedComponents);
+        result.getOrThrow(error -> ERROR_MALFORMED_ITEM.createWithContext(reader, error));
     }
 
-    public void parse(StringReader stringReader, ItemParser.Visitor visitor) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
+    public void parse(final StringReader reader, final ItemParser.Visitor visitor) throws CommandSyntaxException {
+        int cursor = reader.getCursor();
 
         try {
-            new ItemParser.State(stringReader, visitor).parse();
-        } catch (CommandSyntaxException commandSyntaxException) {
-            stringReader.setCursor(i);
-            throw commandSyntaxException;
+            new ItemParser.State(reader, visitor).parse();
+        } catch (CommandSyntaxException e) {
+            reader.setCursor(cursor);
+            throw e;
         }
     }
 
-    public CompletableFuture<Suggestions> fillSuggestions(SuggestionsBuilder suggestionsBuilder) {
-        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
-        stringReader.setCursor(suggestionsBuilder.getStart());
-        ItemParser.SuggestionsVisitor suggestionsVisitor = new ItemParser.SuggestionsVisitor();
-        ItemParser.State state = new ItemParser.State(stringReader, suggestionsVisitor);
+    public CompletableFuture<Suggestions> fillSuggestions(final SuggestionsBuilder builder) {
+        StringReader reader = new StringReader(builder.getInput());
+        reader.setCursor(builder.getStart());
+        ItemParser.SuggestionsVisitor handler = new ItemParser.SuggestionsVisitor();
+        ItemParser.State state = new ItemParser.State(reader, handler);
 
         try {
             state.parse();
         } catch (CommandSyntaxException var6) {
         }
 
-        return suggestionsVisitor.resolveSuggestions(suggestionsBuilder, stringReader);
+        return handler.resolveSuggestions(builder, reader);
     }
 
     public record ItemResult(Holder<Item> item, DataComponentPatch components) {
     }
 
-    class State {
+    private class State {
         private final StringReader reader;
         private final ItemParser.Visitor visitor;
 
-        State(final StringReader stringReader, final ItemParser.Visitor visitor) {
-            this.reader = stringReader;
+        private State(final StringReader reader, final ItemParser.Visitor visitor) {
+            this.reader = reader;
             this.visitor = visitor;
         }
 
@@ -149,36 +149,36 @@ public class ItemParser {
         }
 
         private void readItem() throws CommandSyntaxException {
-            int i = this.reader.getCursor();
-            ResourceLocation resourceLocation = ResourceLocation.read(this.reader);
-            this.visitor.visitItem(ItemParser.this.items.get(ResourceKey.create(Registries.ITEM, resourceLocation)).orElseThrow(() -> {
-                this.reader.setCursor(i);
-                return ItemParser.ERROR_UNKNOWN_ITEM.createWithContext(this.reader, resourceLocation);
+            int cursor = this.reader.getCursor();
+            Identifier id = Identifier.read(this.reader);
+            this.visitor.visitItem(ItemParser.this.items.get(ResourceKey.create(Registries.ITEM, id)).orElseThrow(() -> {
+                this.reader.setCursor(cursor);
+                return ItemParser.ERROR_UNKNOWN_ITEM.createWithContext(this.reader, id);
             }));
         }
 
         private void readComponents() throws CommandSyntaxException {
             this.reader.expect('[');
             this.visitor.visitSuggestions(this::suggestComponentAssignmentOrRemoval);
-            Set<DataComponentType<?>> set = new ReferenceArraySet<>();
+            Set<DataComponentType<?>> visitedComponents = new ReferenceArraySet<>();
 
             while (this.reader.canRead() && this.reader.peek() != ']') {
                 this.reader.skipWhitespace();
                 if (this.reader.canRead() && this.reader.peek() == '!') {
                     this.reader.skip();
                     this.visitor.visitSuggestions(this::suggestComponent);
-                    DataComponentType<?> dataComponentType = readComponentType(this.reader);
-                    if (!set.add(dataComponentType)) {
-                        throw ItemParser.ERROR_REPEATED_COMPONENT.create(dataComponentType);
+                    DataComponentType<?> componentType = readComponentType(this.reader);
+                    if (!visitedComponents.add(componentType)) {
+                        throw ItemParser.ERROR_REPEATED_COMPONENT.create(componentType);
                     }
 
-                    this.visitor.visitRemovedComponent(dataComponentType);
+                    this.visitor.visitRemovedComponent(componentType);
                     this.visitor.visitSuggestions(ItemParser.SUGGEST_NOTHING);
                     this.reader.skipWhitespace();
                 } else {
-                    DataComponentType<?> dataComponentType2 = readComponentType(this.reader);
-                    if (!set.add(dataComponentType2)) {
-                        throw ItemParser.ERROR_REPEATED_COMPONENT.create(dataComponentType2);
+                    DataComponentType<?> componentType = readComponentType(this.reader);
+                    if (!visitedComponents.add(componentType)) {
+                        throw ItemParser.ERROR_REPEATED_COMPONENT.create(componentType);
                     }
 
                     this.visitor.visitSuggestions(this::suggestAssignment);
@@ -186,7 +186,7 @@ public class ItemParser {
                     this.reader.expect('=');
                     this.visitor.visitSuggestions(ItemParser.SUGGEST_NOTHING);
                     this.reader.skipWhitespace();
-                    this.readComponent(ItemParser.this.tagParser, ItemParser.this.registryOps, dataComponentType2);
+                    this.readComponent(ItemParser.this.tagParser, ItemParser.this.registryOps, componentType);
                     this.reader.skipWhitespace();
                 }
 
@@ -207,107 +207,109 @@ public class ItemParser {
             this.visitor.visitSuggestions(ItemParser.SUGGEST_NOTHING);
         }
 
-        public static DataComponentType<?> readComponentType(StringReader stringReader) throws CommandSyntaxException {
-            if (!stringReader.canRead()) {
-                throw ItemParser.ERROR_EXPECTED_COMPONENT.createWithContext(stringReader);
+        public static DataComponentType<?> readComponentType(final StringReader reader) throws CommandSyntaxException {
+            if (!reader.canRead()) {
+                throw ItemParser.ERROR_EXPECTED_COMPONENT.createWithContext(reader);
             }
 
-            int i = stringReader.getCursor();
-            ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
-            DataComponentType<?> dataComponentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(resourceLocation);
-            if (dataComponentType != null && !dataComponentType.isTransient()) {
-                return dataComponentType;
+            int cursor = reader.getCursor();
+            Identifier id = Identifier.read(reader);
+            DataComponentType<?> component = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(id);
+            if (component != null && !component.isTransient()) {
+                return component;
             }
 
-            stringReader.setCursor(i);
-            throw ItemParser.ERROR_UNKNOWN_COMPONENT.createWithContext(stringReader, resourceLocation);
+            reader.setCursor(cursor);
+            throw ItemParser.ERROR_UNKNOWN_COMPONENT.createWithContext(reader, id);
         }
 
-        private <T, O> void readComponent(TagParser<O> tagParser, RegistryOps<O> registryOps, DataComponentType<T> dataComponentType) throws CommandSyntaxException {
-            int i = this.reader.getCursor();
-            O object = tagParser.parseAsArgument(this.reader);
-            DataResult<T> dataResult = dataComponentType.codecOrThrow().parse(registryOps, object);
-            this.visitor.visitComponent(dataComponentType, dataResult.getOrThrow(string -> {
-                this.reader.setCursor(i);
-                return ItemParser.ERROR_MALFORMED_COMPONENT.createWithContext(this.reader, dataComponentType.toString(), string);
+        private <T, O> void readComponent(final TagParser<O> tagParser, final RegistryOps<O> registryOps, final DataComponentType<T> componentType) throws CommandSyntaxException {
+            int cursor = this.reader.getCursor();
+            O tag = tagParser.parseAsArgument(this.reader);
+            DataResult<T> result = componentType.codecOrThrow().parse(registryOps, tag);
+            this.visitor.visitComponent(componentType, result.getOrThrow(message -> {
+                this.reader.setCursor(cursor);
+                return ItemParser.ERROR_MALFORMED_COMPONENT.createWithContext(this.reader, componentType.toString(), message);
             }));
         }
 
-        private CompletableFuture<Suggestions> suggestStartComponents(SuggestionsBuilder suggestionsBuilder) {
-            if (suggestionsBuilder.getRemaining().isEmpty()) {
-                suggestionsBuilder.suggest(String.valueOf('['));
+        private CompletableFuture<Suggestions> suggestStartComponents(final SuggestionsBuilder builder) {
+            if (builder.getRemaining().isEmpty()) {
+                builder.suggest(String.valueOf('['));
             }
 
-            return suggestionsBuilder.buildFuture();
+            return builder.buildFuture();
         }
 
-        private CompletableFuture<Suggestions> suggestNextOrEndComponents(SuggestionsBuilder suggestionsBuilder) {
-            if (suggestionsBuilder.getRemaining().isEmpty()) {
-                suggestionsBuilder.suggest(String.valueOf(','));
-                suggestionsBuilder.suggest(String.valueOf(']'));
+        private CompletableFuture<Suggestions> suggestNextOrEndComponents(final SuggestionsBuilder builder) {
+            if (builder.getRemaining().isEmpty()) {
+                builder.suggest(String.valueOf(','));
+                builder.suggest(String.valueOf(']'));
             }
 
-            return suggestionsBuilder.buildFuture();
+            return builder.buildFuture();
         }
 
-        private CompletableFuture<Suggestions> suggestAssignment(SuggestionsBuilder suggestionsBuilder) {
-            if (suggestionsBuilder.getRemaining().isEmpty()) {
-                suggestionsBuilder.suggest(String.valueOf('='));
+        private CompletableFuture<Suggestions> suggestAssignment(final SuggestionsBuilder builder) {
+            if (builder.getRemaining().isEmpty()) {
+                builder.suggest(String.valueOf('='));
             }
 
-            return suggestionsBuilder.buildFuture();
+            return builder.buildFuture();
         }
 
-        private CompletableFuture<Suggestions> suggestItem(SuggestionsBuilder suggestionsBuilder) {
-            return SharedSuggestionProvider.suggestResource(ItemParser.this.items.listElementIds().map(ResourceKey::location), suggestionsBuilder);
+        private CompletableFuture<Suggestions> suggestItem(final SuggestionsBuilder builder) {
+            return SharedSuggestionProvider.suggestResource(ItemParser.this.items.listElementIds().map(ResourceKey::identifier), builder);
         }
 
-        private CompletableFuture<Suggestions> suggestComponentAssignmentOrRemoval(SuggestionsBuilder suggestionsBuilder) {
-            suggestionsBuilder.suggest(String.valueOf('!'));
-            return this.suggestComponent(suggestionsBuilder, String.valueOf('='));
+        private CompletableFuture<Suggestions> suggestComponentAssignmentOrRemoval(final SuggestionsBuilder builder) {
+            builder.suggest(String.valueOf('!'));
+            return this.suggestComponent(builder, String.valueOf('='));
         }
 
-        private CompletableFuture<Suggestions> suggestComponent(SuggestionsBuilder suggestionsBuilder) {
-            return this.suggestComponent(suggestionsBuilder, "");
+        private CompletableFuture<Suggestions> suggestComponent(final SuggestionsBuilder builder) {
+            return this.suggestComponent(builder, "");
         }
 
-        private CompletableFuture<Suggestions> suggestComponent(SuggestionsBuilder suggestionsBuilder, String string) {
-            String string2 = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
-            SharedSuggestionProvider.filterResources(BuiltInRegistries.DATA_COMPONENT_TYPE.entrySet(), string2, entry -> entry.getKey().location(), entry -> {
-                DataComponentType<?> dataComponentType = entry.getValue();
-                if (dataComponentType.codec() != null) {
-                    ResourceLocation resourceLocation = entry.getKey().location();
-                    suggestionsBuilder.suggest(resourceLocation + string);
+        private CompletableFuture<Suggestions> suggestComponent(final SuggestionsBuilder builder, final String suffix) {
+            String contents = builder.getRemaining().toLowerCase(Locale.ROOT);
+            SharedSuggestionProvider.filterResources(
+                BuiltInRegistries.DATA_COMPONENT_TYPE.entrySet(), contents, entry -> entry.getKey().identifier(), entry -> {
+                    DataComponentType<?> type = entry.getValue();
+                    if (type.codec() != null) {
+                        Identifier id = entry.getKey().identifier();
+                        builder.suggest(id + suffix);
+                    }
                 }
-            });
-            return suggestionsBuilder.buildFuture();
+            );
+            return builder.buildFuture();
         }
     }
 
-    static class SuggestionsVisitor implements ItemParser.Visitor {
+    private static class SuggestionsVisitor implements ItemParser.Visitor {
         private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = ItemParser.SUGGEST_NOTHING;
 
         @Override
-        public void visitSuggestions(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> function) {
-            this.suggestions = function;
+        public void visitSuggestions(final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions) {
+            this.suggestions = suggestions;
         }
 
-        public CompletableFuture<Suggestions> resolveSuggestions(SuggestionsBuilder suggestionsBuilder, StringReader stringReader) {
-            return this.suggestions.apply(suggestionsBuilder.createOffset(stringReader.getCursor()));
+        public CompletableFuture<Suggestions> resolveSuggestions(final SuggestionsBuilder builder, final StringReader reader) {
+            return this.suggestions.apply(builder.createOffset(reader.getCursor()));
         }
     }
 
     public interface Visitor {
-        default void visitItem(Holder<Item> holder) {
+        default void visitItem(final Holder<Item> item) {
         }
 
-        default <T> void visitComponent(DataComponentType<T> dataComponentType, T object) {
+        default <T> void visitComponent(final DataComponentType<T> type, final T value) {
         }
 
-        default <T> void visitRemovedComponent(DataComponentType<T> dataComponentType) {
+        default <T> void visitRemovedComponent(final DataComponentType<T> type) {
         }
 
-        default void visitSuggestions(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> function) {
+        default void visitSuggestions(final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions) {
         }
     }
 }

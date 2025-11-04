@@ -11,15 +11,15 @@ public record TelemetryEventInstance(TelemetryEventType type, TelemetryPropertyM
     public static final Codec<TelemetryEventInstance> CODEC = TelemetryEventType.CODEC.dispatchStable(TelemetryEventInstance::type, TelemetryEventType::codec);
 
     public TelemetryEventInstance {
-        properties.propertySet().forEach(telemetryProperty -> {
-            if (!telemetryEventType.contains((TelemetryProperty<?>)telemetryProperty)) {
-                throw new IllegalArgumentException("Property '" + telemetryProperty.id() + "' not expected for event: '" + telemetryEventType.id() + "'");
+        properties.propertySet().forEach(property -> {
+            if (!type.contains((TelemetryProperty<?>)property)) {
+                throw new IllegalArgumentException("Property '" + property.id() + "' not expected for event: '" + type.id() + "'");
             }
         });
     }
 
-    public TelemetryEvent export(TelemetrySession telemetrySession) {
-        return this.type.export(telemetrySession, this.properties);
+    public TelemetryEvent export(final TelemetrySession session) {
+        return this.type.export(session, this.properties);
     }
 }
 

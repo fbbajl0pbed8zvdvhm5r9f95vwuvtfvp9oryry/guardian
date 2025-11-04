@@ -21,7 +21,6 @@ import java.util.stream.Stream.Builder;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportType;
 import net.minecraft.SystemReport;
-import net.minecraft.Util;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceSelectorArgument;
 import net.minecraft.core.BlockPos;
@@ -48,6 +47,7 @@ import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.players.ProfileResolver;
 import net.minecraft.server.players.UserNameToIdResolver;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.util.debugchart.SampleLogger;
@@ -89,17 +89,21 @@ public class GameTestServer extends MinecraftServer {
     private @Nullable MultipleTestTracker testTracker;
 
     public static GameTestServer create(
-        Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, Optional<String> optional, boolean bl
+        final Thread serverThread,
+        final LevelStorageSource.LevelStorageAccess levelStorageSource,
+        final PackRepository packRepository,
+        final Optional<String> testSelection,
+        final boolean verify
     ) {
         packRepository.reload();
-        ArrayList<String> arrayList = new ArrayList<>(packRepository.getAvailableIds());
-        arrayList.remove("vanilla");
-        arrayList.addFirst("vanilla");
-        WorldDataConfiguration worldDataConfiguration = new WorldDataConfiguration(new DataPackConfig(arrayList, List.of()), ENABLED_FEATURES);
-        LevelSettings levelSettings = new LevelSettings(
-            "Test Level", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(ENABLED_FEATURES), worldDataConfiguration
+        ArrayList<String> enabledPacks = new ArrayList<>(packRepository.getAvailableIds());
+        enabledPacks.remove("vanilla");
+        enabledPacks.addFirst("vanilla");
+        WorldDataConfiguration defaultTestConfig = new WorldDataConfiguration(new DataPackConfig(enabledPacks, List.of()), ENABLED_FEATURES);
+        LevelSettings testSettings = new LevelSettings(
+            "Test Level", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(ENABLED_FEATURES), defaultTestConfig
         );
-        WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, worldDataConfiguration, false, true);
+        WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, defaultTestConfig, false, true);
         WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, LevelBasedPermissionSet.OWNER);
 
         try {
@@ -108,17 +112,17 @@ public class GameTestServer extends MinecraftServer {
             WorldStem worldStem = Util.<WorldStem>blockUntilDone(
                     executor -> WorldLoader.load(
                         initConfig,
-                        dataLoadContext -> {
-                            Registry<LevelStem> registry = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable()).freeze();
-                            WorldDimensions.Complete complete = dataLoadContext.datapackWorldgen()
+                        context -> {
+                            Registry<LevelStem> noDatapackDimensions = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable()).freeze();
+                            WorldDimensions.Complete dimensions = context.datapackWorldgen()
                                 .lookupOrThrow(Registries.WORLD_PRESET)
                                 .getOrThrow(WorldPresets.FLAT)
                                 .value()
                                 .createWorldDimensions()
-                                .bake(registry);
+                                .bake(noDatapackDimensions);
                             return new WorldLoader.DataLoadOutput<>(
-                                new PrimaryLevelData(levelSettings, WORLD_OPTIONS, complete.specialWorldProperty(), complete.lifecycle()),
-                                complete.dimensionsRegistryAccess()
+                                new PrimaryLevelData(testSettings, WORLD_OPTIONS, dimensions.specialWorldProperty(), dimensions.lifecycle()),
+                                dimensions.dimensionsRegistryAccess()
                             );
                         },
                         WorldStem::new,
@@ -129,25 +133,25 @@ public class GameTestServer extends MinecraftServer {
                 .get();
             stopwatch.stop();
             LOGGER.debug("Finished resource loading after {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-            return new GameTestServer(thread, levelStorageAccess, packRepository, worldStem, optional, bl);
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to load vanilla datapack, bit oops", exception);
+            return new GameTestServer(serverThread, levelStorageSource, packRepository, worldStem, testSelection, verify);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to load vanilla datapack, bit oops", e);
             System.exit(-1);
             throw new IllegalStateException();
         }
     }
 
     private GameTestServer(
-        Thread thread,
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        PackRepository packRepository,
-        WorldStem worldStem,
-        Optional<String> optional,
-        boolean bl
+        final Thread serverThread,
+        final LevelStorageSource.LevelStorageAccess levelStorageSource,
+        final PackRepository packRepository,
+        final WorldStem worldStem,
+        final Optional<String> testSelection,
+        final boolean verify
     ) {
         super(
-            thread,
-            levelStorageAccess,
+            serverThread,
+            levelStorageSource,
             packRepository,
             worldStem,
             Proxy.NO_PROXY,
@@ -155,69 +159,67 @@ public class GameTestServer extends MinecraftServer {
             NO_SERVICES,
             LoggingLevelLoadListener.forDedicatedServer()
         );
-        this.testSelection = optional;
-        this.verify = bl;
+        this.testSelection = testSelection;
+        this.verify = verify;
     }
 
     @Override
-    public boolean initServer() {
+    protected boolean initServer() {
         this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, new EmptyNotificationService()) {});
         Gizmos.withCollector(GizmoCollector.NOOP);
         this.loadLevel();
-        ServerLevel serverLevel = this.overworld();
-        this.testBatches = this.evaluateTestsToRun(serverLevel);
+        ServerLevel level = this.overworld();
+        this.testBatches = this.evaluateTestsToRun(level);
         LOGGER.info("Started game test server");
         return true;
     }
 
-    private List<GameTestBatch> evaluateTestsToRun(ServerLevel serverLevel) {
-        Registry<GameTestInstance> registry = serverLevel.registryAccess().lookupOrThrow(Registries.TEST_INSTANCE);
-        Collection<Holder.Reference<GameTestInstance>> collection;
-        GameTestBatchFactory.TestDecorator testDecorator;
+    private List<GameTestBatch> evaluateTestsToRun(final ServerLevel level) {
+        Registry<GameTestInstance> testRegistry = level.registryAccess().lookupOrThrow(Registries.TEST_INSTANCE);
+        Collection<Holder.Reference<GameTestInstance>> tests;
+        GameTestBatchFactory.TestDecorator decorator;
         if (this.testSelection.isPresent()) {
-            collection = getTestsForSelection(serverLevel.registryAccess(), this.testSelection.get())
-                .filter(reference -> !reference.value().manualOnly())
-                .toList();
+            tests = getTestsForSelection(level.registryAccess(), this.testSelection.get()).filter(test -> !test.value().manualOnly()).toList();
             if (this.verify) {
-                testDecorator = GameTestServer::rotateAndMultiply;
+                decorator = GameTestServer::rotateAndMultiply;
                 LOGGER.info("Verify requested. Will run each test that matches {} {} times", this.testSelection.get(), 100 * Rotation.values().length);
             } else {
-                testDecorator = GameTestBatchFactory.DIRECT;
-                LOGGER.info("Will run tests matching {} ({} tests)", this.testSelection.get(), collection.size());
+                decorator = GameTestBatchFactory.DIRECT;
+                LOGGER.info("Will run tests matching {} ({} tests)", this.testSelection.get(), tests.size());
             }
         } else {
-            collection = registry.listElements().filter(reference -> !reference.value().manualOnly()).toList();
-            testDecorator = GameTestBatchFactory.DIRECT;
+            tests = testRegistry.listElements().filter(test -> !test.value().manualOnly()).toList();
+            decorator = GameTestBatchFactory.DIRECT;
         }
 
-        return GameTestBatchFactory.divideIntoBatches(collection, testDecorator, serverLevel);
+        return GameTestBatchFactory.divideIntoBatches(tests, decorator, level);
     }
 
-    private static Stream<GameTestInfo> rotateAndMultiply(Holder.Reference<GameTestInstance> reference, ServerLevel serverLevel) {
+    private static Stream<GameTestInfo> rotateAndMultiply(final Holder.Reference<GameTestInstance> test, final ServerLevel level) {
         Builder<GameTestInfo> builder = Stream.builder();
 
         for (Rotation rotation : Rotation.values()) {
             for (int i = 0; i < 100; i++) {
-                builder.add(new GameTestInfo(reference, rotation, serverLevel, RetryOptions.noRetries()));
+                builder.add(new GameTestInfo(test, rotation, level, RetryOptions.noRetries()));
             }
         }
 
         return builder.build();
     }
 
-    public static Stream<Holder.Reference<GameTestInstance>> getTestsForSelection(RegistryAccess registryAccess, String string) {
-        return ResourceSelectorArgument.parse(new StringReader(string), registryAccess.lookupOrThrow(Registries.TEST_INSTANCE)).stream();
+    public static Stream<Holder.Reference<GameTestInstance>> getTestsForSelection(final RegistryAccess registries, final String selection) {
+        return ResourceSelectorArgument.parse(new StringReader(selection), registries.lookupOrThrow(Registries.TEST_INSTANCE)).stream();
     }
 
     @Override
-    public void tickServer(BooleanSupplier booleanSupplier) {
-        super.tickServer(booleanSupplier);
-        ServerLevel serverLevel = this.overworld();
+    protected void tickServer(final BooleanSupplier haveTime) {
+        super.tickServer(haveTime);
+        ServerLevel level = this.overworld();
         if (!this.haveTestsStarted()) {
-            this.startTests(serverLevel);
+            this.startTests(level);
         }
 
-        if (serverLevel.getGameTime() % 20L == 0L) {
+        if (level.getGameTime() % 20L == 0L) {
             LOGGER.info(this.testTracker.getProgressBar());
         }
 
@@ -242,21 +244,18 @@ public class GameTestServer extends MinecraftServer {
         }
     }
 
-    private static void logFailedTest(GameTestInfo gameTestInfo) {
-        if (gameTestInfo.getRotation() != Rotation.NONE) {
+    private static void logFailedTest(final GameTestInfo testInfo) {
+        if (testInfo.getRotation() != Rotation.NONE) {
             LOGGER.info(
-                "   - {} with rotation {}: {}",
-                gameTestInfo.id(),
-                gameTestInfo.getRotation().getSerializedName(),
-                gameTestInfo.getError().getDescription().getString()
+                "   - {} with rotation {}: {}", testInfo.id(), testInfo.getRotation().getSerializedName(), testInfo.getError().getDescription().getString()
             );
         } else {
-            LOGGER.info("   - {}: {}", gameTestInfo.id(), gameTestInfo.getError().getDescription().getString());
+            LOGGER.info("   - {}: {}", testInfo.id(), testInfo.getError().getDescription().getString());
         }
     }
 
     @Override
-    public SampleLogger getTickTimeLogger() {
+    protected SampleLogger getTickTimeLogger() {
         return this.sampleLogger;
     }
 
@@ -266,44 +265,44 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public void waitUntilNextTick() {
+    protected void waitUntilNextTick() {
         this.runAllTasks();
     }
 
     @Override
-    public SystemReport fillServerSystemReport(SystemReport systemReport) {
+    public SystemReport fillServerSystemReport(final SystemReport systemReport) {
         systemReport.setDetail("Type", "Game test server");
         return systemReport;
     }
 
     @Override
-    public void onServerExit() {
+    protected void onServerExit() {
         super.onServerExit();
         LOGGER.info("Game test server shutting down");
         System.exit(this.testTracker != null ? this.testTracker.getFailedRequiredCount() : -1);
     }
 
     @Override
-    public void onServerCrash(CrashReport crashReport) {
-        super.onServerCrash(crashReport);
-        LOGGER.error("Game test server crashed\n{}", crashReport.getFriendlyReport(ReportType.CRASH));
+    protected void onServerCrash(final CrashReport report) {
+        super.onServerCrash(report);
+        LOGGER.error("Game test server crashed\n{}", report.getFriendlyReport(ReportType.CRASH));
         System.exit(1);
     }
 
-    private void startTests(ServerLevel serverLevel) {
-        BlockPos blockPos = new BlockPos(
-            serverLevel.random.nextIntBetweenInclusive(-14999992, 14999992), -59, serverLevel.random.nextIntBetweenInclusive(-14999992, 14999992)
+    private void startTests(final ServerLevel level) {
+        BlockPos startPos = new BlockPos(
+            level.random.nextIntBetweenInclusive(-14999992, 14999992), -59, level.random.nextIntBetweenInclusive(-14999992, 14999992)
         );
-        serverLevel.setRespawnData(LevelData.RespawnData.of(serverLevel.dimension(), blockPos, 0.0F, 0.0F));
-        GameTestRunner gameTestRunner = GameTestRunner.Builder.fromBatches(this.testBatches, serverLevel)
-            .newStructureSpawner(new StructureGridSpawner(blockPos, 8, false))
+        level.setRespawnData(LevelData.RespawnData.of(level.dimension(), startPos, 0.0F, 0.0F));
+        GameTestRunner runner = GameTestRunner.Builder.fromBatches(this.testBatches, level)
+            .newStructureSpawner(new StructureGridSpawner(startPos, 8, false))
             .build();
-        Collection<GameTestInfo> collection = gameTestRunner.getTestInfos();
-        this.testTracker = new MultipleTestTracker(collection);
-        LOGGER.info("{} tests are now running at position {}!", this.testTracker.getTotalCount(), blockPos.toShortString());
+        Collection<GameTestInfo> testInfos = runner.getTestInfos();
+        this.testTracker = new MultipleTestTracker(testInfos);
+        LOGGER.info("{} tests are now running at position {}!", this.testTracker.getTotalCount(), startPos.toShortString());
         this.stopwatch.reset();
         this.stopwatch.start();
-        gameTestRunner.start();
+        runner.start();
     }
 
     private boolean haveTestsStarted() {
@@ -356,7 +355,7 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isSingleplayerOwner(NameAndId nameAndId) {
+    public boolean isSingleplayerOwner(final NameAndId nameAndId) {
         return false;
     }
 
@@ -365,42 +364,38 @@ public class GameTestServer extends MinecraftServer {
         return 1;
     }
 
-    static class MockProfileResolver implements ProfileResolver {
+    private static class MockProfileResolver implements ProfileResolver {
         @Override
-        public Optional<GameProfile> fetchByName(String string) {
+        public Optional<GameProfile> fetchByName(final String name) {
             return Optional.empty();
         }
 
         @Override
-        public Optional<GameProfile> fetchById(UUID uUID) {
+        public Optional<GameProfile> fetchById(final UUID id) {
             return Optional.empty();
         }
     }
 
-    static class MockUserNameToIdResolver implements UserNameToIdResolver {
+    private static class MockUserNameToIdResolver implements UserNameToIdResolver {
         private final Set<NameAndId> savedIds = new HashSet<>();
 
         @Override
-        public void add(NameAndId nameAndId) {
+        public void add(final NameAndId nameAndId) {
             this.savedIds.add(nameAndId);
         }
 
         @Override
-        public Optional<NameAndId> get(String string) {
-            return this.savedIds
-                .stream()
-                .filter(nameAndId -> nameAndId.name().equals(string))
-                .findFirst()
-                .or(() -> Optional.of(NameAndId.createOffline(string)));
+        public Optional<NameAndId> get(final String name) {
+            return this.savedIds.stream().filter(e -> e.name().equals(name)).findFirst().or(() -> Optional.of(NameAndId.createOffline(name)));
         }
 
         @Override
-        public Optional<NameAndId> get(UUID uUID) {
-            return this.savedIds.stream().filter(nameAndId -> nameAndId.id().equals(uUID)).findFirst();
+        public Optional<NameAndId> get(final UUID id) {
+            return this.savedIds.stream().filter(e -> e.id().equals(id)).findFirst();
         }
 
         @Override
-        public void resolveOfflineUsers(boolean bl) {
+        public void resolveOfflineUsers(final boolean value) {
         }
 
         @Override

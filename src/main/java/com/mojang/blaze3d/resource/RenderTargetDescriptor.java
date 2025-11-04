@@ -12,25 +12,25 @@ public record RenderTargetDescriptor(int width, int height, boolean useDepth, in
         return new TextureTarget(null, this.width, this.height, this.useDepth);
     }
 
-    public void prepare(RenderTarget renderTarget) {
+    public void prepare(final RenderTarget resource) {
         if (this.useDepth) {
             RenderSystem.getDevice()
                 .createCommandEncoder()
-                .clearColorAndDepthTextures(renderTarget.getColorTexture(), this.clearColor, renderTarget.getDepthTexture(), 1.0);
+                .clearColorAndDepthTextures(resource.getColorTexture(), this.clearColor, resource.getDepthTexture(), 1.0);
         } else {
-            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(renderTarget.getColorTexture(), this.clearColor);
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(resource.getColorTexture(), this.clearColor);
         }
     }
 
-    public void free(RenderTarget renderTarget) {
-        renderTarget.destroyBuffers();
+    public void free(final RenderTarget resource) {
+        resource.destroyBuffers();
     }
 
     @Override
-    public boolean canUsePhysicalResource(ResourceDescriptor<?> resourceDescriptor) {
-        return !(resourceDescriptor instanceof RenderTargetDescriptor renderTargetDescriptor)
+    public boolean canUsePhysicalResource(final ResourceDescriptor<?> other) {
+        return !(other instanceof RenderTargetDescriptor descriptor)
             ? false
-            : this.width == renderTargetDescriptor.width && this.height == renderTargetDescriptor.height && this.useDepth == renderTargetDescriptor.useDepth;
+            : this.width == descriptor.width && this.height == descriptor.height && this.useDepth == descriptor.useDepth;
     }
 }
 

@@ -15,108 +15,103 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
     private static final Direction[] DIRECTIONS = Direction.values();
 
-    public WeepingVinesFeature(Codec<NoneFeatureConfiguration> codec) {
+    public WeepingVinesFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        RandomSource randomSource = featurePlaceContext.random();
-        if (!worldGenLevel.isEmptyBlock(blockPos)) {
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        RandomSource random = context.random();
+        if (!level.isEmptyBlock(origin)) {
             return false;
         }
 
-        BlockState blockState = worldGenLevel.getBlockState(blockPos.above());
-        if (!blockState.is(Blocks.NETHERRACK) && !blockState.is(Blocks.NETHER_WART_BLOCK)) {
+        BlockState stateAbove = level.getBlockState(origin.above());
+        if (!stateAbove.is(Blocks.NETHERRACK) && !stateAbove.is(Blocks.NETHER_WART_BLOCK)) {
             return false;
         }
 
-        this.placeRoofNetherWart(worldGenLevel, randomSource, blockPos);
-        this.placeRoofWeepingVines(worldGenLevel, randomSource, blockPos);
+        this.placeRoofNetherWart(level, random, origin);
+        this.placeRoofWeepingVines(level, random, origin);
         return true;
     }
 
-    private void placeRoofNetherWart(LevelAccessor levelAccessor, RandomSource randomSource, BlockPos blockPos) {
-        levelAccessor.setBlock(blockPos, Blocks.NETHER_WART_BLOCK.defaultBlockState(), 2);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
+    private void placeRoofNetherWart(final LevelAccessor level, final RandomSource random, final BlockPos origin) {
+        level.setBlock(origin, Blocks.NETHER_WART_BLOCK.defaultBlockState(), 2);
+        BlockPos.MutableBlockPos placePos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos neighbourPos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < 200; i++) {
-            mutableBlockPos.setWithOffset(
-                blockPos,
-                randomSource.nextInt(6) - randomSource.nextInt(6),
-                randomSource.nextInt(2) - randomSource.nextInt(5),
-                randomSource.nextInt(6) - randomSource.nextInt(6)
-            );
-            if (levelAccessor.isEmptyBlock(mutableBlockPos)) {
-                int j = 0;
+            placePos.setWithOffset(origin, random.nextInt(6) - random.nextInt(6), random.nextInt(2) - random.nextInt(5), random.nextInt(6) - random.nextInt(6));
+            if (level.isEmptyBlock(placePos)) {
+                int neighbours = 0;
 
                 for (Direction direction : DIRECTIONS) {
-                    BlockState blockState = levelAccessor.getBlockState(mutableBlockPos2.setWithOffset(mutableBlockPos, direction));
-                    if (blockState.is(Blocks.NETHERRACK) || blockState.is(Blocks.NETHER_WART_BLOCK)) {
-                        j++;
+                    BlockState neighbourBlockState = level.getBlockState(neighbourPos.setWithOffset(placePos, direction));
+                    if (neighbourBlockState.is(Blocks.NETHERRACK) || neighbourBlockState.is(Blocks.NETHER_WART_BLOCK)) {
+                        neighbours++;
                     }
 
-                    if (j > 1) {
+                    if (neighbours > 1) {
                         break;
                     }
                 }
 
-                if (j == 1) {
-                    levelAccessor.setBlock(mutableBlockPos, Blocks.NETHER_WART_BLOCK.defaultBlockState(), 2);
+                if (neighbours == 1) {
+                    level.setBlock(placePos, Blocks.NETHER_WART_BLOCK.defaultBlockState(), 2);
                 }
             }
         }
     }
 
-    private void placeRoofWeepingVines(LevelAccessor levelAccessor, RandomSource randomSource, BlockPos blockPos) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    private void placeRoofWeepingVines(final LevelAccessor level, final RandomSource random, final BlockPos origin) {
+        BlockPos.MutableBlockPos placePos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < 100; i++) {
-            mutableBlockPos.setWithOffset(
-                blockPos,
-                randomSource.nextInt(8) - randomSource.nextInt(8),
-                randomSource.nextInt(2) - randomSource.nextInt(7),
-                randomSource.nextInt(8) - randomSource.nextInt(8)
-            );
-            if (levelAccessor.isEmptyBlock(mutableBlockPos)) {
-                BlockState blockState = levelAccessor.getBlockState(mutableBlockPos.above());
-                if (blockState.is(Blocks.NETHERRACK) || blockState.is(Blocks.NETHER_WART_BLOCK)) {
-                    int j = Mth.nextInt(randomSource, 1, 8);
-                    if (randomSource.nextInt(6) == 0) {
-                        j *= 2;
+            placePos.setWithOffset(origin, random.nextInt(8) - random.nextInt(8), random.nextInt(2) - random.nextInt(7), random.nextInt(8) - random.nextInt(8));
+            if (level.isEmptyBlock(placePos)) {
+                BlockState stateAbove = level.getBlockState(placePos.above());
+                if (stateAbove.is(Blocks.NETHERRACK) || stateAbove.is(Blocks.NETHER_WART_BLOCK)) {
+                    int vineHeight = Mth.nextInt(random, 1, 8);
+                    if (random.nextInt(6) == 0) {
+                        vineHeight *= 2;
                     }
 
-                    if (randomSource.nextInt(5) == 0) {
-                        j = 1;
+                    if (random.nextInt(5) == 0) {
+                        vineHeight = 1;
                     }
 
-                    int k = 17;
-                    int l = 25;
-                    placeWeepingVinesColumn(levelAccessor, randomSource, mutableBlockPos, j, 17, 25);
+                    int minVineAge = 17;
+                    int maxVineAge = 25;
+                    placeWeepingVinesColumn(level, random, placePos, vineHeight, 17, 25);
                 }
             }
         }
     }
 
     public static void placeWeepingVinesColumn(
-        LevelAccessor levelAccessor, RandomSource randomSource, BlockPos.MutableBlockPos mutableBlockPos, int i, int j, int k
+        final LevelAccessor level,
+        final RandomSource random,
+        final BlockPos.MutableBlockPos placePos,
+        final int totalHeight,
+        final int minAge,
+        final int naxAge
     ) {
-        for (int l = 0; l <= i; l++) {
-            if (levelAccessor.isEmptyBlock(mutableBlockPos)) {
-                if (l == i || !levelAccessor.isEmptyBlock(mutableBlockPos.below())) {
-                    levelAccessor.setBlock(
-                        mutableBlockPos, Blocks.WEEPING_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, Mth.nextInt(randomSource, j, k)), 2
+        for (int height = 0; height <= totalHeight; height++) {
+            if (level.isEmptyBlock(placePos)) {
+                if (height == totalHeight || !level.isEmptyBlock(placePos.below())) {
+                    level.setBlock(
+                        placePos, Blocks.WEEPING_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, Mth.nextInt(random, minAge, naxAge)), 2
                     );
                     break;
                 }
 
-                levelAccessor.setBlock(mutableBlockPos, Blocks.WEEPING_VINES_PLANT.defaultBlockState(), 2);
+                level.setBlock(placePos, Blocks.WEEPING_VINES_PLANT.defaultBlockState(), 2);
             }
 
-            mutableBlockPos.move(Direction.DOWN);
+            placePos.move(Direction.DOWN);
         }
     }
 }

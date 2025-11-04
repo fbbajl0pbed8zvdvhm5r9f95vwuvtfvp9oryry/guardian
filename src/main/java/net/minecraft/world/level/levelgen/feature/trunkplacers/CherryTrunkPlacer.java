@@ -23,23 +23,21 @@ public class CherryTrunkPlacer extends TrunkPlacer {
     private static final Codec<UniformInt> BRANCH_START_CODEC = UniformInt.CODEC
         .codec()
         .validate(
-            uniformInt -> uniformInt.getMaxValue() - uniformInt.getMinValue() < 1
+            u -> u.getMaxValue() - u.getMinValue() < 1
                 ? DataResult.error(() -> "Need at least 2 blocks variation for the branch starts to fit both branches")
-                : DataResult.success(uniformInt)
+                : DataResult.success(u)
         );
     public static final MapCodec<CherryTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> trunkPlacerParts(instance)
+        i -> trunkPlacerParts(i)
             .and(
-                instance.group(
-                    IntProvider.codec(1, 3).fieldOf("branch_count").forGetter(cherryTrunkPlacer -> cherryTrunkPlacer.branchCount),
-                    IntProvider.codec(2, 16).fieldOf("branch_horizontal_length").forGetter(cherryTrunkPlacer -> cherryTrunkPlacer.branchHorizontalLength),
-                    IntProvider.validateCodec(-16, 0, BRANCH_START_CODEC)
-                        .fieldOf("branch_start_offset_from_top")
-                        .forGetter(cherryTrunkPlacer -> cherryTrunkPlacer.branchStartOffsetFromTop),
-                    IntProvider.codec(-16, 16).fieldOf("branch_end_offset_from_top").forGetter(cherryTrunkPlacer -> cherryTrunkPlacer.branchEndOffsetFromTop)
+                i.group(
+                    IntProvider.codec(1, 3).fieldOf("branch_count").forGetter(t -> t.branchCount),
+                    IntProvider.codec(2, 16).fieldOf("branch_horizontal_length").forGetter(t -> t.branchHorizontalLength),
+                    IntProvider.validateCodec(-16, 0, BRANCH_START_CODEC).fieldOf("branch_start_offset_from_top").forGetter(t -> t.branchStartOffsetFromTop),
+                    IntProvider.codec(-16, 16).fieldOf("branch_end_offset_from_top").forGetter(t -> t.branchEndOffsetFromTop)
                 )
             )
-            .apply(instance, CherryTrunkPlacer::new)
+            .apply(i, CherryTrunkPlacer::new)
     );
     private final IntProvider branchCount;
     private final IntProvider branchHorizontalLength;
@@ -47,13 +45,21 @@ public class CherryTrunkPlacer extends TrunkPlacer {
     private final UniformInt secondBranchStartOffsetFromTop;
     private final IntProvider branchEndOffsetFromTop;
 
-    public CherryTrunkPlacer(int i, int j, int k, IntProvider intProvider, IntProvider intProvider2, UniformInt uniformInt, IntProvider intProvider3) {
-        super(i, j, k);
-        this.branchCount = intProvider;
-        this.branchHorizontalLength = intProvider2;
-        this.branchStartOffsetFromTop = uniformInt;
-        this.secondBranchStartOffsetFromTop = UniformInt.of(uniformInt.getMinValue(), uniformInt.getMaxValue() - 1);
-        this.branchEndOffsetFromTop = intProvider3;
+    public CherryTrunkPlacer(
+        final int baseHeight,
+        final int heightRandA,
+        final int heightRandB,
+        final IntProvider branchCount,
+        final IntProvider branchHorizontalLength,
+        final UniformInt branchStartOffsetFromTop,
+        final IntProvider branchEndOffsetFromTop
+    ) {
+        super(baseHeight, heightRandA, heightRandB);
+        this.branchCount = branchCount;
+        this.branchHorizontalLength = branchHorizontalLength;
+        this.branchStartOffsetFromTop = branchStartOffsetFromTop;
+        this.secondBranchStartOffsetFromTop = UniformInt.of(branchStartOffsetFromTop.getMinValue(), branchStartOffsetFromTop.getMaxValue() - 1);
+        this.branchEndOffsetFromTop = branchEndOffsetFromTop;
     }
 
     @Override
@@ -63,106 +69,116 @@ public class CherryTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        int i,
-        BlockPos blockPos,
-        TreeConfiguration treeConfiguration
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final int treeHeight,
+        final BlockPos origin,
+        final TreeConfiguration config
     ) {
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos.below(), treeConfiguration);
-        int j = Math.max(0, i - 1 + this.branchStartOffsetFromTop.sample(randomSource));
-        int k = Math.max(0, i - 1 + this.secondBranchStartOffsetFromTop.sample(randomSource));
-        if (k >= j) {
-            k++;
+        setDirtAt(level, trunkSetter, random, origin.below(), config);
+        int firstBranchOffsetFromOrigin = Math.max(0, treeHeight - 1 + this.branchStartOffsetFromTop.sample(random));
+        int secondBranchOffsetFromOrigin = Math.max(0, treeHeight - 1 + this.secondBranchStartOffsetFromTop.sample(random));
+        if (secondBranchOffsetFromOrigin >= firstBranchOffsetFromOrigin) {
+            secondBranchOffsetFromOrigin++;
         }
 
-        int l = this.branchCount.sample(randomSource);
-        boolean bl = l == 3;
-        boolean bl2 = l >= 2;
-        int m;
-        if (bl) {
-            m = i;
-        } else if (bl2) {
-            m = Math.max(j, k) + 1;
+        int branchCount = this.branchCount.sample(random);
+        boolean hasMiddleBranch = branchCount == 3;
+        boolean hasBothSideBranches = branchCount >= 2;
+        int trunkHeight;
+        if (hasMiddleBranch) {
+            trunkHeight = treeHeight;
+        } else if (hasBothSideBranches) {
+            trunkHeight = Math.max(firstBranchOffsetFromOrigin, secondBranchOffsetFromOrigin) + 1;
         } else {
-            m = j + 1;
+            trunkHeight = firstBranchOffsetFromOrigin + 1;
         }
 
-        for (int p = 0; p < m; p++) {
-            this.placeLog(levelSimulatedReader, biConsumer, randomSource, blockPos.above(p), treeConfiguration);
+        for (int y = 0; y < trunkHeight; y++) {
+            this.placeLog(level, trunkSetter, random, origin.above(y), config);
         }
 
-        List<FoliagePlacer.FoliageAttachment> list = new ArrayList<>();
-        if (bl) {
-            list.add(new FoliagePlacer.FoliageAttachment(blockPos.above(m), 0, false));
+        List<FoliagePlacer.FoliageAttachment> attachments = new ArrayList<>();
+        if (hasMiddleBranch) {
+            attachments.add(new FoliagePlacer.FoliageAttachment(origin.above(trunkHeight), 0, false));
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-        Function<BlockState, BlockState> function = blockState -> blockState.trySetValue(RotatedPillarBlock.AXIS, direction.getAxis());
-        list.add(
+        BlockPos.MutableBlockPos logPos = new BlockPos.MutableBlockPos();
+        Direction treeDirection = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        Function<BlockState, BlockState> sidewaysStateModifier = state -> state.trySetValue(RotatedPillarBlock.AXIS, treeDirection.getAxis());
+        attachments.add(
             this.generateBranch(
-                levelSimulatedReader, biConsumer, randomSource, i, blockPos, treeConfiguration, function, direction, j, j < m - 1, mutableBlockPos
+                level,
+                trunkSetter,
+                random,
+                treeHeight,
+                origin,
+                config,
+                sidewaysStateModifier,
+                treeDirection,
+                firstBranchOffsetFromOrigin,
+                firstBranchOffsetFromOrigin < trunkHeight - 1,
+                logPos
             )
         );
-        if (bl2) {
-            list.add(
+        if (hasBothSideBranches) {
+            attachments.add(
                 this.generateBranch(
-                    levelSimulatedReader,
-                    biConsumer,
-                    randomSource,
-                    i,
-                    blockPos,
-                    treeConfiguration,
-                    function,
-                    direction.getOpposite(),
-                    k,
-                    k < m - 1,
-                    mutableBlockPos
+                    level,
+                    trunkSetter,
+                    random,
+                    treeHeight,
+                    origin,
+                    config,
+                    sidewaysStateModifier,
+                    treeDirection.getOpposite(),
+                    secondBranchOffsetFromOrigin,
+                    secondBranchOffsetFromOrigin < trunkHeight - 1,
+                    logPos
                 )
             );
         }
 
-        return list;
+        return attachments;
     }
 
     private FoliagePlacer.FoliageAttachment generateBranch(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        int i,
-        BlockPos blockPos,
-        TreeConfiguration treeConfiguration,
-        Function<BlockState, BlockState> function,
-        Direction direction,
-        int j,
-        boolean bl,
-        BlockPos.MutableBlockPos mutableBlockPos
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final int treeHeight,
+        final BlockPos origin,
+        final TreeConfiguration config,
+        final Function<BlockState, BlockState> sidewaysStateModifier,
+        final Direction branchDirection,
+        final int offsetFromOrigin,
+        final boolean middleContinuesUpwards,
+        final BlockPos.MutableBlockPos logPos
     ) {
-        mutableBlockPos.set(blockPos).move(Direction.UP, j);
-        int k = i - 1 + this.branchEndOffsetFromTop.sample(randomSource);
-        boolean bl2 = bl || k < j;
-        int l = this.branchHorizontalLength.sample(randomSource) + (bl2 ? 1 : 0);
-        BlockPos blockPos2 = blockPos.relative(direction, l).above(k);
-        int m = bl2 ? 2 : 1;
+        logPos.set(origin).move(Direction.UP, offsetFromOrigin);
+        int branchEndPosOffsetFromOrigin = treeHeight - 1 + this.branchEndOffsetFromTop.sample(random);
+        boolean extendBranchAwayFromTrunk = middleContinuesUpwards || branchEndPosOffsetFromOrigin < offsetFromOrigin;
+        int distanceToTrunk = this.branchHorizontalLength.sample(random) + (extendBranchAwayFromTrunk ? 1 : 0);
+        BlockPos branchEndPos = origin.relative(branchDirection, distanceToTrunk).above(branchEndPosOffsetFromOrigin);
+        int stepsHorizontally = extendBranchAwayFromTrunk ? 2 : 1;
 
-        for (int n = 0; n < m; n++) {
-            this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos.move(direction), treeConfiguration, function);
+        for (int i = 0; i < stepsHorizontally; i++) {
+            this.placeLog(level, trunkSetter, random, logPos.move(branchDirection), config, sidewaysStateModifier);
         }
 
-        Direction direction2 = blockPos2.getY() > mutableBlockPos.getY() ? Direction.UP : Direction.DOWN;
+        Direction verticalDirection = branchEndPos.getY() > logPos.getY() ? Direction.UP : Direction.DOWN;
 
         while (true) {
-            int o = mutableBlockPos.distManhattan(blockPos2);
-            if (o == 0) {
-                return new FoliagePlacer.FoliageAttachment(blockPos2.above(), 0, false);
+            int distance = logPos.distManhattan(branchEndPos);
+            if (distance == 0) {
+                return new FoliagePlacer.FoliageAttachment(branchEndPos.above(), 0, false);
             }
 
-            float f = (float)Math.abs(blockPos2.getY() - mutableBlockPos.getY()) / o;
-            boolean bl3 = randomSource.nextFloat() < f;
-            mutableBlockPos.move(bl3 ? direction2 : direction);
-            this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos, treeConfiguration, bl3 ? Function.identity() : function);
+            float chanceToGrowVertically = (float)Math.abs(branchEndPos.getY() - logPos.getY()) / distance;
+            boolean growVertically = random.nextFloat() < chanceToGrowVertically;
+            logPos.move(growVertically ? verticalDirection : branchDirection);
+            this.placeLog(level, trunkSetter, random, logPos, config, growVertically ? Function.identity() : sidewaysStateModifier);
         }
     }
 }

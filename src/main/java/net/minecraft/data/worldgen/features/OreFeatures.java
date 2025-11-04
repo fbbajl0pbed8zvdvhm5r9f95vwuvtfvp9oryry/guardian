@@ -46,111 +46,111 @@ public class OreFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> ORE_COPPER_LARGE = FeatureUtils.createKey("ore_copper_large");
     public static final ResourceKey<ConfiguredFeature<?, ?>> ORE_CLAY = FeatureUtils.createKey("ore_clay");
 
-    public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> bootstrapContext) {
-        RuleTest ruleTest = new TagMatchTest(BlockTags.BASE_STONE_OVERWORLD);
-        RuleTest ruleTest2 = new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES);
-        RuleTest ruleTest3 = new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES);
-        RuleTest ruleTest4 = new BlockMatchTest(Blocks.NETHERRACK);
-        RuleTest ruleTest5 = new TagMatchTest(BlockTags.BASE_STONE_NETHER);
-        List<OreConfiguration.TargetBlockState> list = List.of(
-            OreConfiguration.target(ruleTest2, Blocks.IRON_ORE.defaultBlockState()),
-            OreConfiguration.target(ruleTest3, Blocks.DEEPSLATE_IRON_ORE.defaultBlockState())
+    public static void bootstrap(final BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        RuleTest naturalStone = new TagMatchTest(BlockTags.BASE_STONE_OVERWORLD);
+        RuleTest stoneOreReplaceables = new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES);
+        RuleTest deepslateOreReplaceables = new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES);
+        RuleTest netherrack = new BlockMatchTest(Blocks.NETHERRACK);
+        RuleTest netherOreReplaceables = new TagMatchTest(BlockTags.BASE_STONE_NETHER);
+        List<OreConfiguration.TargetBlockState> oreIronTargetList = List.of(
+            OreConfiguration.target(stoneOreReplaceables, Blocks.IRON_ORE.defaultBlockState()),
+            OreConfiguration.target(deepslateOreReplaceables, Blocks.DEEPSLATE_IRON_ORE.defaultBlockState())
         );
-        List<OreConfiguration.TargetBlockState> list2 = List.of(
-            OreConfiguration.target(ruleTest2, Blocks.GOLD_ORE.defaultBlockState()),
-            OreConfiguration.target(ruleTest3, Blocks.DEEPSLATE_GOLD_ORE.defaultBlockState())
+        List<OreConfiguration.TargetBlockState> oreGoldTargetList = List.of(
+            OreConfiguration.target(stoneOreReplaceables, Blocks.GOLD_ORE.defaultBlockState()),
+            OreConfiguration.target(deepslateOreReplaceables, Blocks.DEEPSLATE_GOLD_ORE.defaultBlockState())
         );
-        List<OreConfiguration.TargetBlockState> list3 = List.of(
-            OreConfiguration.target(ruleTest2, Blocks.DIAMOND_ORE.defaultBlockState()),
-            OreConfiguration.target(ruleTest3, Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState())
+        List<OreConfiguration.TargetBlockState> oreDiamondTargetList = List.of(
+            OreConfiguration.target(stoneOreReplaceables, Blocks.DIAMOND_ORE.defaultBlockState()),
+            OreConfiguration.target(deepslateOreReplaceables, Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState())
         );
-        List<OreConfiguration.TargetBlockState> list4 = List.of(
-            OreConfiguration.target(ruleTest2, Blocks.LAPIS_ORE.defaultBlockState()),
-            OreConfiguration.target(ruleTest3, Blocks.DEEPSLATE_LAPIS_ORE.defaultBlockState())
+        List<OreConfiguration.TargetBlockState> oreLapisTargetList = List.of(
+            OreConfiguration.target(stoneOreReplaceables, Blocks.LAPIS_ORE.defaultBlockState()),
+            OreConfiguration.target(deepslateOreReplaceables, Blocks.DEEPSLATE_LAPIS_ORE.defaultBlockState())
         );
-        List<OreConfiguration.TargetBlockState> list5 = List.of(
-            OreConfiguration.target(ruleTest2, Blocks.COPPER_ORE.defaultBlockState()),
-            OreConfiguration.target(ruleTest3, Blocks.DEEPSLATE_COPPER_ORE.defaultBlockState())
+        List<OreConfiguration.TargetBlockState> oreCopperTargetList = List.of(
+            OreConfiguration.target(stoneOreReplaceables, Blocks.COPPER_ORE.defaultBlockState()),
+            OreConfiguration.target(deepslateOreReplaceables, Blocks.DEEPSLATE_COPPER_ORE.defaultBlockState())
         );
-        List<OreConfiguration.TargetBlockState> list6 = List.of(
-            OreConfiguration.target(ruleTest2, Blocks.COAL_ORE.defaultBlockState()),
-            OreConfiguration.target(ruleTest3, Blocks.DEEPSLATE_COAL_ORE.defaultBlockState())
+        List<OreConfiguration.TargetBlockState> oreCoalTargetList = List.of(
+            OreConfiguration.target(stoneOreReplaceables, Blocks.COAL_ORE.defaultBlockState()),
+            OreConfiguration.target(deepslateOreReplaceables, Blocks.DEEPSLATE_COAL_ORE.defaultBlockState())
         );
-        FeatureUtils.register(bootstrapContext, ORE_MAGMA, Feature.ORE, new OreConfiguration(ruleTest4, Blocks.MAGMA_BLOCK.defaultBlockState(), 33));
-        FeatureUtils.register(bootstrapContext, ORE_SOUL_SAND, Feature.ORE, new OreConfiguration(ruleTest4, Blocks.SOUL_SAND.defaultBlockState(), 12));
-        FeatureUtils.register(bootstrapContext, ORE_NETHER_GOLD, Feature.ORE, new OreConfiguration(ruleTest4, Blocks.NETHER_GOLD_ORE.defaultBlockState(), 10));
-        FeatureUtils.register(bootstrapContext, ORE_QUARTZ, Feature.ORE, new OreConfiguration(ruleTest4, Blocks.NETHER_QUARTZ_ORE.defaultBlockState(), 14));
-        FeatureUtils.register(bootstrapContext, ORE_GRAVEL_NETHER, Feature.ORE, new OreConfiguration(ruleTest4, Blocks.GRAVEL.defaultBlockState(), 33));
-        FeatureUtils.register(bootstrapContext, ORE_BLACKSTONE, Feature.ORE, new OreConfiguration(ruleTest4, Blocks.BLACKSTONE.defaultBlockState(), 33));
-        FeatureUtils.register(bootstrapContext, ORE_DIRT, Feature.ORE, new OreConfiguration(ruleTest, Blocks.DIRT.defaultBlockState(), 33));
-        FeatureUtils.register(bootstrapContext, ORE_GRAVEL, Feature.ORE, new OreConfiguration(ruleTest, Blocks.GRAVEL.defaultBlockState(), 33));
-        FeatureUtils.register(bootstrapContext, ORE_GRANITE, Feature.ORE, new OreConfiguration(ruleTest, Blocks.GRANITE.defaultBlockState(), 64));
-        FeatureUtils.register(bootstrapContext, ORE_DIORITE, Feature.ORE, new OreConfiguration(ruleTest, Blocks.DIORITE.defaultBlockState(), 64));
-        FeatureUtils.register(bootstrapContext, ORE_ANDESITE, Feature.ORE, new OreConfiguration(ruleTest, Blocks.ANDESITE.defaultBlockState(), 64));
-        FeatureUtils.register(bootstrapContext, ORE_TUFF, Feature.ORE, new OreConfiguration(ruleTest, Blocks.TUFF.defaultBlockState(), 64));
-        FeatureUtils.register(bootstrapContext, ORE_COAL, Feature.ORE, new OreConfiguration(list6, 17));
-        FeatureUtils.register(bootstrapContext, ORE_COAL_BURIED, Feature.ORE, new OreConfiguration(list6, 17, 0.5F));
-        FeatureUtils.register(bootstrapContext, ORE_IRON, Feature.ORE, new OreConfiguration(list, 9));
-        FeatureUtils.register(bootstrapContext, ORE_IRON_SMALL, Feature.ORE, new OreConfiguration(list, 4));
-        FeatureUtils.register(bootstrapContext, ORE_GOLD, Feature.ORE, new OreConfiguration(list2, 9));
-        FeatureUtils.register(bootstrapContext, ORE_GOLD_BURIED, Feature.ORE, new OreConfiguration(list2, 9, 0.5F));
+        FeatureUtils.register(context, ORE_MAGMA, Feature.ORE, new OreConfiguration(netherrack, Blocks.MAGMA_BLOCK.defaultBlockState(), 33));
+        FeatureUtils.register(context, ORE_SOUL_SAND, Feature.ORE, new OreConfiguration(netherrack, Blocks.SOUL_SAND.defaultBlockState(), 12));
+        FeatureUtils.register(context, ORE_NETHER_GOLD, Feature.ORE, new OreConfiguration(netherrack, Blocks.NETHER_GOLD_ORE.defaultBlockState(), 10));
+        FeatureUtils.register(context, ORE_QUARTZ, Feature.ORE, new OreConfiguration(netherrack, Blocks.NETHER_QUARTZ_ORE.defaultBlockState(), 14));
+        FeatureUtils.register(context, ORE_GRAVEL_NETHER, Feature.ORE, new OreConfiguration(netherrack, Blocks.GRAVEL.defaultBlockState(), 33));
+        FeatureUtils.register(context, ORE_BLACKSTONE, Feature.ORE, new OreConfiguration(netherrack, Blocks.BLACKSTONE.defaultBlockState(), 33));
+        FeatureUtils.register(context, ORE_DIRT, Feature.ORE, new OreConfiguration(naturalStone, Blocks.DIRT.defaultBlockState(), 33));
+        FeatureUtils.register(context, ORE_GRAVEL, Feature.ORE, new OreConfiguration(naturalStone, Blocks.GRAVEL.defaultBlockState(), 33));
+        FeatureUtils.register(context, ORE_GRANITE, Feature.ORE, new OreConfiguration(naturalStone, Blocks.GRANITE.defaultBlockState(), 64));
+        FeatureUtils.register(context, ORE_DIORITE, Feature.ORE, new OreConfiguration(naturalStone, Blocks.DIORITE.defaultBlockState(), 64));
+        FeatureUtils.register(context, ORE_ANDESITE, Feature.ORE, new OreConfiguration(naturalStone, Blocks.ANDESITE.defaultBlockState(), 64));
+        FeatureUtils.register(context, ORE_TUFF, Feature.ORE, new OreConfiguration(naturalStone, Blocks.TUFF.defaultBlockState(), 64));
+        FeatureUtils.register(context, ORE_COAL, Feature.ORE, new OreConfiguration(oreCoalTargetList, 17));
+        FeatureUtils.register(context, ORE_COAL_BURIED, Feature.ORE, new OreConfiguration(oreCoalTargetList, 17, 0.5F));
+        FeatureUtils.register(context, ORE_IRON, Feature.ORE, new OreConfiguration(oreIronTargetList, 9));
+        FeatureUtils.register(context, ORE_IRON_SMALL, Feature.ORE, new OreConfiguration(oreIronTargetList, 4));
+        FeatureUtils.register(context, ORE_GOLD, Feature.ORE, new OreConfiguration(oreGoldTargetList, 9));
+        FeatureUtils.register(context, ORE_GOLD_BURIED, Feature.ORE, new OreConfiguration(oreGoldTargetList, 9, 0.5F));
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             ORE_REDSTONE,
             Feature.ORE,
             new OreConfiguration(
                 List.of(
-                    OreConfiguration.target(ruleTest2, Blocks.REDSTONE_ORE.defaultBlockState()),
-                    OreConfiguration.target(ruleTest3, Blocks.DEEPSLATE_REDSTONE_ORE.defaultBlockState())
+                    OreConfiguration.target(stoneOreReplaceables, Blocks.REDSTONE_ORE.defaultBlockState()),
+                    OreConfiguration.target(deepslateOreReplaceables, Blocks.DEEPSLATE_REDSTONE_ORE.defaultBlockState())
                 ),
                 8
             )
         );
-        FeatureUtils.register(bootstrapContext, ORE_DIAMOND_SMALL, Feature.ORE, new OreConfiguration(list3, 4, 0.5F));
-        FeatureUtils.register(bootstrapContext, ORE_DIAMOND_LARGE, Feature.ORE, new OreConfiguration(list3, 12, 0.7F));
-        FeatureUtils.register(bootstrapContext, ORE_DIAMOND_BURIED, Feature.ORE, new OreConfiguration(list3, 8, 1.0F));
-        FeatureUtils.register(bootstrapContext, ORE_DIAMOND_MEDIUM, Feature.ORE, new OreConfiguration(list3, 8, 0.5F));
-        FeatureUtils.register(bootstrapContext, ORE_LAPIS, Feature.ORE, new OreConfiguration(list4, 7));
-        FeatureUtils.register(bootstrapContext, ORE_LAPIS_BURIED, Feature.ORE, new OreConfiguration(list4, 7, 1.0F));
+        FeatureUtils.register(context, ORE_DIAMOND_SMALL, Feature.ORE, new OreConfiguration(oreDiamondTargetList, 4, 0.5F));
+        FeatureUtils.register(context, ORE_DIAMOND_LARGE, Feature.ORE, new OreConfiguration(oreDiamondTargetList, 12, 0.7F));
+        FeatureUtils.register(context, ORE_DIAMOND_BURIED, Feature.ORE, new OreConfiguration(oreDiamondTargetList, 8, 1.0F));
+        FeatureUtils.register(context, ORE_DIAMOND_MEDIUM, Feature.ORE, new OreConfiguration(oreDiamondTargetList, 8, 0.5F));
+        FeatureUtils.register(context, ORE_LAPIS, Feature.ORE, new OreConfiguration(oreLapisTargetList, 7));
+        FeatureUtils.register(context, ORE_LAPIS_BURIED, Feature.ORE, new OreConfiguration(oreLapisTargetList, 7, 1.0F));
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             ORE_INFESTED,
             Feature.ORE,
             new OreConfiguration(
                 List.of(
-                    OreConfiguration.target(ruleTest2, Blocks.INFESTED_STONE.defaultBlockState()),
-                    OreConfiguration.target(ruleTest3, Blocks.INFESTED_DEEPSLATE.defaultBlockState())
+                    OreConfiguration.target(stoneOreReplaceables, Blocks.INFESTED_STONE.defaultBlockState()),
+                    OreConfiguration.target(deepslateOreReplaceables, Blocks.INFESTED_DEEPSLATE.defaultBlockState())
                 ),
                 9
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             ORE_EMERALD,
             Feature.ORE,
             new OreConfiguration(
                 List.of(
-                    OreConfiguration.target(ruleTest2, Blocks.EMERALD_ORE.defaultBlockState()),
-                    OreConfiguration.target(ruleTest3, Blocks.DEEPSLATE_EMERALD_ORE.defaultBlockState())
+                    OreConfiguration.target(stoneOreReplaceables, Blocks.EMERALD_ORE.defaultBlockState()),
+                    OreConfiguration.target(deepslateOreReplaceables, Blocks.DEEPSLATE_EMERALD_ORE.defaultBlockState())
                 ),
                 3
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             ORE_ANCIENT_DEBRIS_LARGE,
             Feature.SCATTERED_ORE,
-            new OreConfiguration(ruleTest5, Blocks.ANCIENT_DEBRIS.defaultBlockState(), 3, 1.0F)
+            new OreConfiguration(netherOreReplaceables, Blocks.ANCIENT_DEBRIS.defaultBlockState(), 3, 1.0F)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             ORE_ANCIENT_DEBRIS_SMALL,
             Feature.SCATTERED_ORE,
-            new OreConfiguration(ruleTest5, Blocks.ANCIENT_DEBRIS.defaultBlockState(), 2, 1.0F)
+            new OreConfiguration(netherOreReplaceables, Blocks.ANCIENT_DEBRIS.defaultBlockState(), 2, 1.0F)
         );
-        FeatureUtils.register(bootstrapContext, ORE_COPPPER_SMALL, Feature.ORE, new OreConfiguration(list5, 10));
-        FeatureUtils.register(bootstrapContext, ORE_COPPER_LARGE, Feature.ORE, new OreConfiguration(list5, 20));
-        FeatureUtils.register(bootstrapContext, ORE_CLAY, Feature.ORE, new OreConfiguration(ruleTest, Blocks.CLAY.defaultBlockState(), 33));
+        FeatureUtils.register(context, ORE_COPPPER_SMALL, Feature.ORE, new OreConfiguration(oreCopperTargetList, 10));
+        FeatureUtils.register(context, ORE_COPPER_LARGE, Feature.ORE, new OreConfiguration(oreCopperTargetList, 20));
+        FeatureUtils.register(context, ORE_CLAY, Feature.ORE, new OreConfiguration(naturalStone, Blocks.CLAY.defaultBlockState(), 33));
     }
 }
 

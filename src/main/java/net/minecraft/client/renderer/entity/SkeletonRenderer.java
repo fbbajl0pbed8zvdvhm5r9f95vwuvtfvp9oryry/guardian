@@ -4,18 +4,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Skeleton;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonRenderer extends AbstractSkeletonRenderer<Skeleton, SkeletonRenderState> {
-    private static final ResourceLocation SKELETON_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png");
+    private static final Identifier SKELETON_LOCATION = Identifier.withDefaultNamespace("textures/entity/skeleton/skeleton.png");
 
-    public SkeletonRenderer(EntityRendererProvider.Context context) {
+    public SkeletonRenderer(final EntityRendererProvider.Context context) {
         super(context, ModelLayers.SKELETON, ModelLayers.SKELETON_ARMOR);
     }
 
-    public ResourceLocation getTextureLocation(SkeletonRenderState skeletonRenderState) {
+    public Identifier getTextureLocation(final SkeletonRenderState state) {
         return SKELETON_LOCATION;
     }
 

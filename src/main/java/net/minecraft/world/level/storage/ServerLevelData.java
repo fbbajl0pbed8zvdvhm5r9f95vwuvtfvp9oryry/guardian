@@ -15,21 +15,21 @@ import org.jspecify.annotations.Nullable;
 public interface ServerLevelData extends WritableLevelData {
     String getLevelName();
 
-    void setThundering(boolean bl);
+    void setThundering(boolean thundering);
 
     int getRainTime();
 
-    void setRainTime(int i);
+    void setRainTime(int rainTime);
 
-    void setThunderTime(int i);
+    void setThunderTime(int thunderTime);
 
     int getThunderTime();
 
     @Override
-    default void fillCrashReportCategory(CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor) {
-        WritableLevelData.super.fillCrashReportCategory(crashReportCategory, levelHeightAccessor);
-        crashReportCategory.setDetail("Level name", this::getLevelName);
-        crashReportCategory.setDetail(
+    default void fillCrashReportCategory(final CrashReportCategory category, final LevelHeightAccessor levelHeightAccessor) {
+        WritableLevelData.super.fillCrashReportCategory(category, levelHeightAccessor);
+        category.setDetail("Level name", this::getLevelName);
+        category.setDetail(
             "Level game mode",
             () -> String.format(
                 Locale.ROOT,
@@ -40,7 +40,7 @@ public interface ServerLevelData extends WritableLevelData {
                 this.isAllowCommands()
             )
         );
-        crashReportCategory.setDetail(
+        category.setDetail(
             "Level weather",
             () -> String.format(
                 Locale.ROOT,
@@ -55,19 +55,19 @@ public interface ServerLevelData extends WritableLevelData {
 
     int getClearWeatherTime();
 
-    void setClearWeatherTime(int i);
+    void setClearWeatherTime(int clearWeatherTime);
 
     int getWanderingTraderSpawnDelay();
 
-    void setWanderingTraderSpawnDelay(int i);
+    void setWanderingTraderSpawnDelay(int wanderingTraderSpawnDelay);
 
     int getWanderingTraderSpawnChance();
 
-    void setWanderingTraderSpawnChance(int i);
+    void setWanderingTraderSpawnChance(int wanderingTraderSpawnChance);
 
     @Nullable UUID getWanderingTraderId();
 
-    void setWanderingTraderId(UUID uUID);
+    void setWanderingTraderId(final UUID wanderingTraderId);
 
     GameType getGameType();
 
@@ -75,11 +75,11 @@ public interface ServerLevelData extends WritableLevelData {
     Optional<WorldBorder.Settings> getLegacyWorldBorderSettings();
 
     @Deprecated
-    void setLegacyWorldBorderSettings(Optional<WorldBorder.Settings> optional);
+    void setLegacyWorldBorderSettings(final Optional<WorldBorder.Settings> settings);
 
     boolean isInitialized();
 
-    void setInitialized(boolean bl);
+    void setInitialized(boolean initialized);
 
     boolean isAllowCommands();
 
@@ -87,9 +87,9 @@ public interface ServerLevelData extends WritableLevelData {
 
     TimerQueue<MinecraftServer> getScheduledEvents();
 
-    void setGameTime(long l);
+    void setGameTime(final long time);
 
-    void setDayTime(long l);
+    void setDayTime(final long time);
 
     GameRules getGameRules();
 }

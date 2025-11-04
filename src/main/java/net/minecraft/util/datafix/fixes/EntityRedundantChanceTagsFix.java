@@ -11,32 +11,29 @@ import java.util.List;
 public class EntityRedundantChanceTagsFix extends DataFix {
     private static final Codec<List<Float>> FLOAT_LIST_CODEC = Codec.FLOAT.listOf();
 
-    public EntityRedundantChanceTagsFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public EntityRedundantChanceTagsFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            "EntityRedundantChanceTagsFix", this.getInputSchema().getType(References.ENTITY), typed -> typed.update(DSL.remainderFinder(), dynamic -> {
-                if (isZeroList(dynamic.get("HandDropChances"), 2)) {
-                    dynamic = dynamic.remove("HandDropChances");
+            "EntityRedundantChanceTagsFix", this.getInputSchema().getType(References.ENTITY), input -> input.update(DSL.remainderFinder(), tag -> {
+                if (isZeroList(tag.get("HandDropChances"), 2)) {
+                    tag = tag.remove("HandDropChances");
                 }
 
-                if (isZeroList(dynamic.get("ArmorDropChances"), 4)) {
-                    dynamic = dynamic.remove("ArmorDropChances");
+                if (isZeroList(tag.get("ArmorDropChances"), 4)) {
+                    tag = tag.remove("ArmorDropChances");
                 }
 
-                return dynamic;
+                return tag;
             })
         );
     }
 
-    private static boolean isZeroList(OptionalDynamic<?> optionalDynamic, int i) {
-        return optionalDynamic.flatMap(FLOAT_LIST_CODEC::parse)
-            .map(list -> list.size() == i && list.stream().allMatch(float_ -> float_ == 0.0F))
-            .result()
-            .orElse(false);
+    private static boolean isZeroList(final OptionalDynamic<?> element, final int size) {
+        return element.flatMap(FLOAT_LIST_CODEC::parse).map(floats -> floats.size() == size && floats.stream().allMatch(f -> f == 0.0F)).result().orElse(false);
     }
 }
 

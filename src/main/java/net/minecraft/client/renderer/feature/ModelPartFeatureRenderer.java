@@ -25,42 +25,42 @@ public class ModelPartFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
     public void render(
-        SubmitNodeCollection submitNodeCollection,
-        MultiBufferSource.BufferSource bufferSource,
-        OutlineBufferSource outlineBufferSource,
-        MultiBufferSource.BufferSource bufferSource2
+        final SubmitNodeCollection nodeCollection,
+        final MultiBufferSource.BufferSource bufferSource,
+        final OutlineBufferSource outlineBufferSource,
+        final MultiBufferSource.BufferSource crumblingBufferSource
     ) {
-        ModelPartFeatureRenderer.Storage storage = submitNodeCollection.getModelPartSubmits();
+        ModelPartFeatureRenderer.Storage storage = nodeCollection.getModelPartSubmits();
 
         for (Entry<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> entry : storage.modelPartSubmits.entrySet()) {
             RenderType renderType = entry.getKey();
-            List<SubmitNodeStorage.ModelPartSubmit> list = entry.getValue();
-            VertexConsumer vertexConsumer = bufferSource.getBuffer(renderType);
+            List<SubmitNodeStorage.ModelPartSubmit> modelPartSubmits = entry.getValue();
+            VertexConsumer buffer = bufferSource.getBuffer(renderType);
 
-            for (SubmitNodeStorage.ModelPartSubmit modelPartSubmit : list) {
-                VertexConsumer vertexConsumer2;
+            for (SubmitNodeStorage.ModelPartSubmit modelPartSubmit : modelPartSubmits) {
+                VertexConsumer actualBuffer;
                 if (modelPartSubmit.sprite() != null) {
                     if (modelPartSubmit.hasFoil()) {
-                        vertexConsumer2 = modelPartSubmit.sprite().wrap(ItemRenderer.getFoilBuffer(bufferSource, renderType, modelPartSubmit.sheeted(), true));
+                        actualBuffer = modelPartSubmit.sprite().wrap(ItemRenderer.getFoilBuffer(bufferSource, renderType, modelPartSubmit.sheeted(), true));
                     } else {
-                        vertexConsumer2 = modelPartSubmit.sprite().wrap(vertexConsumer);
+                        actualBuffer = modelPartSubmit.sprite().wrap(buffer);
                     }
                 } else if (modelPartSubmit.hasFoil()) {
-                    vertexConsumer2 = ItemRenderer.getFoilBuffer(bufferSource, renderType, modelPartSubmit.sheeted(), true);
+                    actualBuffer = ItemRenderer.getFoilBuffer(bufferSource, renderType, modelPartSubmit.sheeted(), true);
                 } else {
-                    vertexConsumer2 = vertexConsumer;
+                    actualBuffer = buffer;
                 }
 
                 this.poseStack.last().set(modelPartSubmit.pose());
                 modelPartSubmit.modelPart()
-                    .render(this.poseStack, vertexConsumer2, modelPartSubmit.lightCoords(), modelPartSubmit.overlayCoords(), modelPartSubmit.tintedColor());
+                    .render(this.poseStack, actualBuffer, modelPartSubmit.lightCoords(), modelPartSubmit.overlayCoords(), modelPartSubmit.tintedColor());
                 if (modelPartSubmit.outlineColor() != 0 && (renderType.outline().isPresent() || renderType.isOutline())) {
                     outlineBufferSource.setColor(modelPartSubmit.outlineColor());
-                    VertexConsumer vertexConsumer6 = outlineBufferSource.getBuffer(renderType);
+                    VertexConsumer outlineBuffer = outlineBufferSource.getBuffer(renderType);
                     modelPartSubmit.modelPart()
                         .render(
                             this.poseStack,
-                            modelPartSubmit.sprite() == null ? vertexConsumer6 : modelPartSubmit.sprite().wrap(vertexConsumer6),
+                            modelPartSubmit.sprite() == null ? outlineBuffer : modelPartSubmit.sprite().wrap(outlineBuffer),
                             modelPartSubmit.lightCoords(),
                             modelPartSubmit.overlayCoords(),
                             modelPartSubmit.tintedColor()
@@ -68,13 +68,13 @@ public class ModelPartFeatureRenderer {
                 }
 
                 if (modelPartSubmit.crumblingOverlay() != null) {
-                    VertexConsumer vertexConsumer7 = new SheetedDecalTextureGenerator(
-                        bufferSource2.getBuffer(ModelBakery.DESTROY_TYPES.get(modelPartSubmit.crumblingOverlay().progress())),
+                    VertexConsumer breakingBuffer = new SheetedDecalTextureGenerator(
+                        crumblingBufferSource.getBuffer(ModelBakery.DESTROY_TYPES.get(modelPartSubmit.crumblingOverlay().progress())),
                         modelPartSubmit.crumblingOverlay().cameraPose(),
                         1.0F
                     );
                     modelPartSubmit.modelPart()
-                        .render(this.poseStack, vertexConsumer7, modelPartSubmit.lightCoords(), modelPartSubmit.overlayCoords(), modelPartSubmit.tintedColor());
+                        .render(this.poseStack, breakingBuffer, modelPartSubmit.lightCoords(), modelPartSubmit.overlayCoords(), modelPartSubmit.tintedColor());
                 }
             }
         }
@@ -82,11 +82,11 @@ public class ModelPartFeatureRenderer {
 
     @Environment(EnvType.CLIENT)
     public static class Storage {
-        final Map<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> modelPartSubmits = new HashMap<>();
+        private final Map<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> modelPartSubmits = new HashMap<>();
         private final Set<RenderType> modelPartSubmitsUsage = new ObjectOpenHashSet<>();
 
-        public void add(RenderType renderType, SubmitNodeStorage.ModelPartSubmit modelPartSubmit) {
-            this.modelPartSubmits.computeIfAbsent(renderType, renderTypex -> new ArrayList<>()).add(modelPartSubmit);
+        public void add(final RenderType renderType, final SubmitNodeStorage.ModelPartSubmit submit) {
+            this.modelPartSubmits.computeIfAbsent(renderType, ignored -> new ArrayList<>()).add(submit);
         }
 
         public void clear() {

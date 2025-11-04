@@ -11,28 +11,28 @@ public final class PlayerMap {
         return this.players.keySet();
     }
 
-    public void addPlayer(ServerPlayer serverPlayer, boolean bl) {
-        this.players.put(serverPlayer, bl);
+    public void addPlayer(final ServerPlayer player, final boolean ignored) {
+        this.players.put(player, ignored);
     }
 
-    public void removePlayer(ServerPlayer serverPlayer) {
-        this.players.removeBoolean(serverPlayer);
+    public void removePlayer(final ServerPlayer player) {
+        this.players.removeBoolean(player);
     }
 
-    public void ignorePlayer(ServerPlayer serverPlayer) {
-        this.players.replace(serverPlayer, true);
+    public void ignorePlayer(final ServerPlayer player) {
+        this.players.replace(player, true);
     }
 
-    public void unIgnorePlayer(ServerPlayer serverPlayer) {
-        this.players.replace(serverPlayer, false);
+    public void unIgnorePlayer(final ServerPlayer player) {
+        this.players.replace(player, false);
     }
 
-    public boolean ignoredOrUnknown(ServerPlayer serverPlayer) {
-        return this.players.getOrDefault(serverPlayer, true);
+    public boolean ignoredOrUnknown(final ServerPlayer player) {
+        return this.players.getOrDefault(player, true);
     }
 
-    public boolean ignored(ServerPlayer serverPlayer) {
-        return this.players.getBoolean(serverPlayer);
+    public boolean ignored(final ServerPlayer player) {
+        return this.players.getBoolean(player);
     }
 }
 

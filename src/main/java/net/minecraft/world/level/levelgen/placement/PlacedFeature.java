@@ -21,11 +21,11 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<PlacementModifier> placement) {
     public static final Codec<PlacedFeature> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ConfiguredFeature.CODEC.fieldOf("feature").forGetter(placedFeature -> placedFeature.feature),
-                PlacementModifier.CODEC.listOf().fieldOf("placement").forGetter(placedFeature -> placedFeature.placement)
+        i -> i.group(
+                ConfiguredFeature.CODEC.fieldOf("feature").forGetter(c -> c.feature),
+                PlacementModifier.CODEC.listOf().fieldOf("placement").forGetter(c -> c.placement)
             )
-            .apply(instance, PlacedFeature::new)
+            .apply(i, PlacedFeature::new)
     );
     public static final Codec<Holder<PlacedFeature>> CODEC = RegistryFileCodec.create(Registries.PLACED_FEATURE, DIRECT_CODEC);
     public static final Codec<HolderSet<PlacedFeature>> LIST_CODEC = RegistryCodecs.homogeneousList(Registries.PLACED_FEATURE, DIRECT_CODEC);
@@ -34,32 +34,32 @@ public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<Placem
         )
         .listOf();
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos blockPos) {
-        return this.placeWithContext(new PlacementContext(worldGenLevel, chunkGenerator, Optional.empty()), randomSource, blockPos);
+    public boolean place(final WorldGenLevel level, final ChunkGenerator generator, final RandomSource random, final BlockPos origin) {
+        return this.placeWithContext(new PlacementContext(level, generator, Optional.empty()), random, origin);
     }
 
-    public boolean placeWithBiomeCheck(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos blockPos) {
-        return this.placeWithContext(new PlacementContext(worldGenLevel, chunkGenerator, Optional.of(this)), randomSource, blockPos);
+    public boolean placeWithBiomeCheck(final WorldGenLevel level, final ChunkGenerator generator, final RandomSource random, final BlockPos origin) {
+        return this.placeWithContext(new PlacementContext(level, generator, Optional.of(this)), random, origin);
     }
 
-    private boolean placeWithContext(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        Stream<BlockPos> stream = Stream.of(blockPos);
+    private boolean placeWithContext(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        Stream<BlockPos> placements = Stream.of(origin);
 
         for (PlacementModifier placementModifier : this.placement) {
-            stream = stream.flatMap(blockPosx -> placementModifier.getPositions(placementContext, randomSource, blockPosx));
+            placements = placements.flatMap(p -> placementModifier.getPositions(context, random, p));
         }
 
-        ConfiguredFeature<?, ?> configuredFeature = this.feature.value();
-        MutableBoolean mutableBoolean = new MutableBoolean();
-        stream.forEach(blockPosx -> {
-            if (configuredFeature.place(placementContext.getLevel(), placementContext.generator(), randomSource, blockPosx)) {
-                mutableBoolean.setTrue();
+        ConfiguredFeature<?, ?> feature = this.feature.value();
+        MutableBoolean placedAny = new MutableBoolean();
+        placements.forEach(pos -> {
+            if (feature.place(context.getLevel(), context.generator(), random, pos)) {
+                placedAny.setTrue();
                 if (SharedConstants.DEBUG_FEATURE_COUNT) {
-                    FeatureCountTracker.featurePlaced(placementContext.getLevel().getLevel(), configuredFeature, placementContext.topFeature());
+                    FeatureCountTracker.featurePlaced(context.getLevel().getLevel(), feature, context.topFeature());
                 }
             }
         });
-        return mutableBoolean.isTrue();
+        return placedAny.isTrue();
     }
 
     public Stream<ConfiguredFeature<?, ?>> getFeatures() {

@@ -10,10 +10,13 @@ public final class IoSummary<T> {
     private final List<Pair<T, IoSummary.CountAndSize>> largestSizeContributors;
     private final Duration recordingDuration;
 
-    public IoSummary(Duration duration, List<Pair<T, IoSummary.CountAndSize>> list) {
-        this.recordingDuration = duration;
-        this.totalCountAndSize = list.stream().map(Pair::getSecond).reduce(new IoSummary.CountAndSize(0L, 0L), IoSummary.CountAndSize::add);
-        this.largestSizeContributors = list.stream().sorted(Comparator.comparing(Pair::getSecond, IoSummary.CountAndSize.SIZE_THEN_COUNT)).limit(10L).toList();
+    public IoSummary(final Duration recordingDuration, final List<Pair<T, IoSummary.CountAndSize>> packetStats) {
+        this.recordingDuration = recordingDuration;
+        this.totalCountAndSize = packetStats.stream().map(Pair::getSecond).reduce(new IoSummary.CountAndSize(0L, 0L), IoSummary.CountAndSize::add);
+        this.largestSizeContributors = packetStats.stream()
+            .sorted(Comparator.comparing(Pair::getSecond, IoSummary.CountAndSize.SIZE_THEN_COUNT))
+            .limit(10L)
+            .toList();
     }
 
     public double getCountsPerSecond() {
@@ -37,12 +40,12 @@ public final class IoSummary<T> {
     }
 
     public record CountAndSize(long totalCount, long totalSize) {
-        static final Comparator<IoSummary.CountAndSize> SIZE_THEN_COUNT = Comparator.comparing(IoSummary.CountAndSize::totalSize)
+        private static final Comparator<IoSummary.CountAndSize> SIZE_THEN_COUNT = Comparator.comparing(IoSummary.CountAndSize::totalSize)
             .thenComparing(IoSummary.CountAndSize::totalCount)
             .reversed();
 
-        IoSummary.CountAndSize add(IoSummary.CountAndSize countAndSize) {
-            return new IoSummary.CountAndSize(this.totalCount + countAndSize.totalCount, this.totalSize + countAndSize.totalSize);
+        IoSummary.CountAndSize add(final IoSummary.CountAndSize that) {
+            return new IoSummary.CountAndSize(this.totalCount + that.totalCount, this.totalSize + that.totalSize);
         }
 
         public float averageSize() {

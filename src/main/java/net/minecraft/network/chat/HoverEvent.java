@@ -30,12 +30,12 @@ public interface HoverEvent {
         public static final Codec<HoverEvent.Action> CODEC = UNSAFE_CODEC.validate(HoverEvent.Action::filterForSerialization);
         private final String name;
         private final boolean allowFromServer;
-        final MapCodec<? extends HoverEvent> codec;
+        private final MapCodec<? extends HoverEvent> codec;
 
-        Action(final String string, final boolean bl, final MapCodec<? extends HoverEvent> mapCodec) {
-            this.name = string;
-            this.allowFromServer = bl;
-            this.codec = mapCodec;
+        Action(final String name, final boolean allowFromServer, final MapCodec<? extends HoverEvent> codec) {
+            this.name = name;
+            this.allowFromServer = allowFromServer;
+            this.codec = codec;
         }
 
         public boolean isAllowedFromServer() {
@@ -52,33 +52,33 @@ public interface HoverEvent {
             return "<action " + this.name + ">";
         }
 
-        private static DataResult<HoverEvent.Action> filterForSerialization(HoverEvent.Action action) {
+        private static DataResult<HoverEvent.Action> filterForSerialization(final HoverEvent.Action action) {
             return !action.isAllowedFromServer() ? DataResult.error(() -> "Action not allowed: " + action) : DataResult.success(action, Lifecycle.stable());
         }
     }
 
     class EntityTooltipInfo {
         public static final MapCodec<HoverEvent.EntityTooltipInfo> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("id").forGetter(entityTooltipInfo -> entityTooltipInfo.type),
-                    UUIDUtil.LENIENT_CODEC.fieldOf("uuid").forGetter(entityTooltipInfo -> entityTooltipInfo.uuid),
-                    ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(entityTooltipInfo -> entityTooltipInfo.name)
+            i -> i.group(
+                    BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("id").forGetter(o -> o.type),
+                    UUIDUtil.LENIENT_CODEC.fieldOf("uuid").forGetter(o -> o.uuid),
+                    ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(o -> o.name)
                 )
-                .apply(instance, HoverEvent.EntityTooltipInfo::new)
+                .apply(i, HoverEvent.EntityTooltipInfo::new)
         );
         public final EntityType<?> type;
         public final UUID uuid;
         public final Optional<Component> name;
         private @Nullable List<Component> linesCache;
 
-        public EntityTooltipInfo(EntityType<?> entityType, UUID uUID, @Nullable Component component) {
-            this(entityType, uUID, Optional.ofNullable(component));
+        public EntityTooltipInfo(final EntityType<?> type, final UUID uuid, final @Nullable Component name) {
+            this(type, uuid, Optional.ofNullable(name));
         }
 
-        public EntityTooltipInfo(EntityType<?> entityType, UUID uUID, Optional<Component> optional) {
-            this.type = entityType;
-            this.uuid = uUID;
-            this.name = optional;
+        public EntityTooltipInfo(final EntityType<?> type, final UUID uuid, final Optional<Component> name) {
+            this.type = type;
+            this.uuid = uuid;
+            this.name = name;
         }
 
         public List<Component> getTooltipLines() {
@@ -93,12 +93,12 @@ public interface HoverEvent {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(final Object o) {
+            if (this == o) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                HoverEvent.EntityTooltipInfo entityTooltipInfo = (HoverEvent.EntityTooltipInfo)object;
-                return this.type.equals(entityTooltipInfo.type) && this.uuid.equals(entityTooltipInfo.uuid) && this.name.equals(entityTooltipInfo.name);
+            } else if (o != null && this.getClass() == o.getClass()) {
+                HoverEvent.EntityTooltipInfo that = (HoverEvent.EntityTooltipInfo)o;
+                return this.type.equals(that.type) && this.uuid.equals(that.uuid) && this.name.equals(that.name);
             } else {
                 return false;
             }
@@ -106,15 +106,15 @@ public interface HoverEvent {
 
         @Override
         public int hashCode() {
-            int i = this.type.hashCode();
-            i = 31 * i + this.uuid.hashCode();
-            return 31 * i + this.name.hashCode();
+            int result = this.type.hashCode();
+            result = 31 * result + this.uuid.hashCode();
+            return 31 * result + this.name.hashCode();
         }
     }
 
     record ShowEntity(HoverEvent.EntityTooltipInfo entity) implements HoverEvent {
         public static final MapCodec<HoverEvent.ShowEntity> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(HoverEvent.EntityTooltipInfo.CODEC.forGetter(HoverEvent.ShowEntity::entity)).apply(instance, HoverEvent.ShowEntity::new)
+            i -> i.group(HoverEvent.EntityTooltipInfo.CODEC.forGetter(HoverEvent.ShowEntity::entity)).apply(i, HoverEvent.ShowEntity::new)
         );
 
         @Override
@@ -136,8 +136,8 @@ public interface HoverEvent {
         }
 
         @Override
-        public boolean equals(Object object) {
-            return object instanceof HoverEvent.ShowItem showItem && ItemStack.matches(this.item, showItem.item);
+        public boolean equals(final Object obj) {
+            return obj instanceof HoverEvent.ShowItem showItem && ItemStack.matches(this.item, showItem.item);
         }
 
         @Override
@@ -148,8 +148,7 @@ public interface HoverEvent {
 
     record ShowText(Component value) implements HoverEvent {
         public static final MapCodec<HoverEvent.ShowText> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ComponentSerialization.CODEC.fieldOf("value").forGetter(HoverEvent.ShowText::value))
-                .apply(instance, HoverEvent.ShowText::new)
+            i -> i.group(ComponentSerialization.CODEC.fieldOf("value").forGetter(HoverEvent.ShowText::value)).apply(i, HoverEvent.ShowText::new)
         );
 
         @Override

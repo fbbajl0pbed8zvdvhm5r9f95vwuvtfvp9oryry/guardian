@@ -9,12 +9,12 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class FontOptionsScreen extends OptionsSubScreen {
-    private static OptionInstance<?>[] options(Options options) {
+    private static OptionInstance<?>[] options(final Options options) {
         return new OptionInstance[]{options.forceUnicodeFont(), options.japaneseGlyphVariants()};
     }
 
-    public FontOptionsScreen(Screen screen, Options options) {
-        super(screen, options, Component.translatable("options.font.title"));
+    public FontOptionsScreen(final Screen lastScreen, final Options options) {
+        super(lastScreen, options, Component.translatable("options.font.title"));
     }
 
     @Override

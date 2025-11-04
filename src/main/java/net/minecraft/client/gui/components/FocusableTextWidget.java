@@ -18,12 +18,19 @@ public class FocusableTextWidget extends MultiLineTextWidget {
     private final boolean alwaysShowBorder;
     private final FocusableTextWidget.BackgroundFill backgroundFill;
 
-    FocusableTextWidget(Component component, Font font, int i, int j, FocusableTextWidget.BackgroundFill backgroundFill, boolean bl) {
-        super(component, font);
+    private FocusableTextWidget(
+        final Component message,
+        final Font font,
+        final int padding,
+        final int maxWidth,
+        final FocusableTextWidget.BackgroundFill backgroundFill,
+        final boolean alwaysShowBorder
+    ) {
+        super(message, font);
         this.active = true;
-        this.padding = i;
-        this.maxWidth = j;
-        this.alwaysShowBorder = bl;
+        this.padding = padding;
+        this.maxWidth = maxWidth;
+        this.alwaysShowBorder = alwaysShowBorder;
         this.backgroundFill = backgroundFill;
         this.updateWidth();
         this.updateHeight();
@@ -31,29 +38,29 @@ public class FocusableTextWidget extends MultiLineTextWidget {
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.getMessage());
+    protected void updateWidgetNarration(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.getMessage());
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        int k = this.alwaysShowBorder && !this.isFocused() ? ARGB.color(this.alpha, -6250336) : ARGB.white(this.alpha);
+    public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        int borderColor = this.alwaysShowBorder && !this.isFocused() ? ARGB.color(this.alpha, -6250336) : ARGB.white(this.alpha);
         switch (this.backgroundFill) {
             case ALWAYS:
-                guiGraphics.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ARGB.black(this.alpha));
+                graphics.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ARGB.black(this.alpha));
                 break;
             case ON_FOCUS:
                 if (this.isFocused()) {
-                    guiGraphics.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ARGB.black(this.alpha));
+                    graphics.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ARGB.black(this.alpha));
                 }
             case NEVER:
         }
 
         if (this.isFocused() || this.alwaysShowBorder) {
-            guiGraphics.renderOutline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), k);
+            graphics.renderOutline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), borderColor);
         }
 
-        super.renderWidget(guiGraphics, i, j, f);
+        super.renderWidget(graphics, mouseX, mouseY, a);
     }
 
     @Override
@@ -67,8 +74,8 @@ public class FocusableTextWidget extends MultiLineTextWidget {
     }
 
     @Override
-    public MultiLineTextWidget setMaxWidth(int i) {
-        return super.setMaxWidth(i - this.padding * 2);
+    public MultiLineTextWidget setMaxWidth(final int maxWidth) {
+        return super.setMaxWidth(maxWidth - this.padding * 2);
     }
 
     @Override
@@ -95,34 +102,34 @@ public class FocusableTextWidget extends MultiLineTextWidget {
     }
 
     public void updateHeight() {
-        int i = 9 * this.getFont().split(this.getMessage(), super.getWidth()).size();
-        this.setHeight(i + this.padding * 2);
+        int textHeight = 9 * this.getFont().split(this.getMessage(), super.getWidth()).size();
+        this.setHeight(textHeight + this.padding * 2);
     }
 
     @Override
-    public void setMessage(Component component) {
-        this.message = component;
-        int i;
+    public void setMessage(final Component message) {
+        this.message = message;
+        int width;
         if (this.maxWidth != -1) {
-            i = this.maxWidth;
+            width = this.maxWidth;
         } else {
-            i = this.getFont().width(component) + this.padding * 2;
+            width = this.getFont().width(message) + this.padding * 2;
         }
 
-        this.setWidth(i);
+        this.setWidth(width);
         this.updateHeight();
     }
 
     @Override
-    public void playDownSound(SoundManager soundManager) {
+    public void playDownSound(final SoundManager soundManager) {
     }
 
-    public static FocusableTextWidget.Builder builder(Component component, Font font) {
-        return new FocusableTextWidget.Builder(component, font);
+    public static FocusableTextWidget.Builder builder(final Component message, final Font font) {
+        return new FocusableTextWidget.Builder(message, font);
     }
 
-    public static FocusableTextWidget.Builder builder(Component component, Font font, int i) {
-        return new FocusableTextWidget.Builder(component, font, i);
+    public static FocusableTextWidget.Builder builder(final Component message, final Font font, final int padding) {
+        return new FocusableTextWidget.Builder(message, font, padding);
     }
 
     @Environment(EnvType.CLIENT)
@@ -141,32 +148,32 @@ public class FocusableTextWidget extends MultiLineTextWidget {
         private boolean alwaysShowBorder = true;
         private FocusableTextWidget.BackgroundFill backgroundFill = FocusableTextWidget.BackgroundFill.ALWAYS;
 
-        Builder(Component component, Font font) {
-            this(component, font, 4);
+        private Builder(final Component message, final Font font) {
+            this(message, font, 4);
         }
 
-        Builder(Component component, Font font, int i) {
-            this.message = component;
+        private Builder(final Component message, final Font font, final int padding) {
+            this.message = message;
             this.font = font;
-            this.padding = i;
+            this.padding = padding;
         }
 
-        public FocusableTextWidget.Builder maxWidth(int i) {
-            this.maxWidth = i;
+        public FocusableTextWidget.Builder maxWidth(final int maxWidth) {
+            this.maxWidth = maxWidth;
             return this;
         }
 
-        public FocusableTextWidget.Builder textWidth(int i) {
-            this.maxWidth = i + this.padding * 2;
+        public FocusableTextWidget.Builder textWidth(final int textWidth) {
+            this.maxWidth = textWidth + this.padding * 2;
             return this;
         }
 
-        public FocusableTextWidget.Builder alwaysShowBorder(boolean bl) {
-            this.alwaysShowBorder = bl;
+        public FocusableTextWidget.Builder alwaysShowBorder(final boolean alwaysShowBorder) {
+            this.alwaysShowBorder = alwaysShowBorder;
             return this;
         }
 
-        public FocusableTextWidget.Builder backgroundFill(FocusableTextWidget.BackgroundFill backgroundFill) {
+        public FocusableTextWidget.Builder backgroundFill(final FocusableTextWidget.BackgroundFill backgroundFill) {
             this.backgroundFill = backgroundFill;
             return this;
         }

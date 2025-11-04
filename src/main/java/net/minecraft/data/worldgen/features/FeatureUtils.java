@@ -6,8 +6,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -18,63 +18,63 @@ import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConf
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class FeatureUtils {
-    public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> bootstrapContext) {
-        AquaticFeatures.bootstrap(bootstrapContext);
-        CaveFeatures.bootstrap(bootstrapContext);
-        EndFeatures.bootstrap(bootstrapContext);
-        MiscOverworldFeatures.bootstrap(bootstrapContext);
-        NetherFeatures.bootstrap(bootstrapContext);
-        OreFeatures.bootstrap(bootstrapContext);
-        PileFeatures.bootstrap(bootstrapContext);
-        TreeFeatures.bootstrap(bootstrapContext);
-        VegetationFeatures.bootstrap(bootstrapContext);
+    public static void bootstrap(final BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        AquaticFeatures.bootstrap(context);
+        CaveFeatures.bootstrap(context);
+        EndFeatures.bootstrap(context);
+        MiscOverworldFeatures.bootstrap(context);
+        NetherFeatures.bootstrap(context);
+        OreFeatures.bootstrap(context);
+        PileFeatures.bootstrap(context);
+        TreeFeatures.bootstrap(context);
+        VegetationFeatures.bootstrap(context);
     }
 
-    private static BlockPredicate simplePatchPredicate(List<Block> list) {
-        BlockPredicate blockPredicate;
-        if (!list.isEmpty()) {
-            blockPredicate = BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(), list));
+    private static BlockPredicate simplePatchPredicate(final List<Block> allowedOn) {
+        BlockPredicate predicate;
+        if (!allowedOn.isEmpty()) {
+            predicate = BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(), allowedOn));
         } else {
-            blockPredicate = BlockPredicate.ONLY_IN_AIR_PREDICATE;
+            predicate = BlockPredicate.ONLY_IN_AIR_PREDICATE;
         }
 
-        return blockPredicate;
+        return predicate;
     }
 
-    public static RandomPatchConfiguration simpleRandomPatchConfiguration(int i, Holder<PlacedFeature> holder) {
-        return new RandomPatchConfiguration(i, 7, 3, holder);
-    }
-
-    public static <FC extends FeatureConfiguration, F extends Feature<FC>> RandomPatchConfiguration simplePatchConfiguration(
-        F feature, FC featureConfiguration, List<Block> list, int i
-    ) {
-        return simpleRandomPatchConfiguration(i, PlacementUtils.filtered(feature, featureConfiguration, simplePatchPredicate(list)));
+    public static RandomPatchConfiguration simpleRandomPatchConfiguration(final int tries, final Holder<PlacedFeature> feature) {
+        return new RandomPatchConfiguration(tries, 7, 3, feature);
     }
 
     public static <FC extends FeatureConfiguration, F extends Feature<FC>> RandomPatchConfiguration simplePatchConfiguration(
-        F feature, FC featureConfiguration, List<Block> list
+        final F feature, final FC config, final List<Block> allowedOn, final int tries
     ) {
-        return simplePatchConfiguration(feature, featureConfiguration, list, 96);
+        return simpleRandomPatchConfiguration(tries, PlacementUtils.filtered(feature, config, simplePatchPredicate(allowedOn)));
     }
 
-    public static <FC extends FeatureConfiguration, F extends Feature<FC>> RandomPatchConfiguration simplePatchConfiguration(F feature, FC featureConfiguration) {
-        return simplePatchConfiguration(feature, featureConfiguration, List.of(), 96);
+    public static <FC extends FeatureConfiguration, F extends Feature<FC>> RandomPatchConfiguration simplePatchConfiguration(
+        final F feature, final FC config, final List<Block> allowedOn
+    ) {
+        return simplePatchConfiguration(feature, config, allowedOn, 96);
     }
 
-    public static ResourceKey<ConfiguredFeature<?, ?>> createKey(String string) {
-        return ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.withDefaultNamespace(string));
+    public static <FC extends FeatureConfiguration, F extends Feature<FC>> RandomPatchConfiguration simplePatchConfiguration(final F feature, final FC config) {
+        return simplePatchConfiguration(feature, config, List.of(), 96);
+    }
+
+    public static ResourceKey<ConfiguredFeature<?, ?>> createKey(final String name) {
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.withDefaultNamespace(name));
     }
 
     public static void register(
-        BootstrapContext<ConfiguredFeature<?, ?>> bootstrapContext, ResourceKey<ConfiguredFeature<?, ?>> resourceKey, Feature<NoneFeatureConfiguration> feature
+        final BootstrapContext<ConfiguredFeature<?, ?>> context, final ResourceKey<ConfiguredFeature<?, ?>> id, final Feature<NoneFeatureConfiguration> feature
     ) {
-        register(bootstrapContext, resourceKey, feature, FeatureConfiguration.NONE);
+        register(context, id, feature, FeatureConfiguration.NONE);
     }
 
     public static <FC extends FeatureConfiguration, F extends Feature<FC>> void register(
-        BootstrapContext<ConfiguredFeature<?, ?>> bootstrapContext, ResourceKey<ConfiguredFeature<?, ?>> resourceKey, F feature, FC featureConfiguration
+        final BootstrapContext<ConfiguredFeature<?, ?>> context, final ResourceKey<ConfiguredFeature<?, ?>> id, final F feature, final FC config
     ) {
-        bootstrapContext.register(resourceKey, new ConfiguredFeature(feature, featureConfiguration));
+        context.register(id, new ConfiguredFeature(feature, config));
     }
 }
 

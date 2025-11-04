@@ -14,24 +14,24 @@ import org.slf4j.Logger;
 public record Subscription(Instant startDate, int daysLeft, Subscription.SubscriptionType type) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static Subscription parse(String string) {
+    public static Subscription parse(final String json) {
         try {
-            JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
+            JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
             return new Subscription(
                 JsonUtils.getDateOr("startDate", jsonObject),
                 JsonUtils.getIntOr("daysLeft", jsonObject, 0),
                 typeFrom(JsonUtils.getStringOr("subscriptionType", jsonObject, null))
             );
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse Subscription", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse Subscription", e);
             return new Subscription(Instant.EPOCH, 0, Subscription.SubscriptionType.NORMAL);
         }
     }
 
-    private static Subscription.SubscriptionType typeFrom(@Nullable String string) {
+    private static Subscription.SubscriptionType typeFrom(final @Nullable String subscriptionType) {
         try {
-            if (string != null) {
-                return Subscription.SubscriptionType.valueOf(string);
+            if (subscriptionType != null) {
+                return Subscription.SubscriptionType.valueOf(subscriptionType);
             }
         } catch (Exception var2) {
         }

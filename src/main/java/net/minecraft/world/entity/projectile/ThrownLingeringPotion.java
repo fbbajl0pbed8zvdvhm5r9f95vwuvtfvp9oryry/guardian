@@ -11,16 +11,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 
 public class ThrownLingeringPotion extends AbstractThrownPotion {
-    public ThrownLingeringPotion(EntityType<? extends ThrownLingeringPotion> entityType, Level level) {
-        super(entityType, level);
+    public ThrownLingeringPotion(final EntityType<? extends ThrownLingeringPotion> type, final Level level) {
+        super(type, level);
     }
 
-    public ThrownLingeringPotion(Level level, LivingEntity livingEntity, ItemStack itemStack) {
-        super(EntityType.LINGERING_POTION, level, livingEntity, itemStack);
+    public ThrownLingeringPotion(final Level level, final LivingEntity owner, final ItemStack itemStack) {
+        super(EntityType.LINGERING_POTION, level, owner, itemStack);
     }
 
-    public ThrownLingeringPotion(Level level, double d, double e, double f, ItemStack itemStack) {
-        super(EntityType.LINGERING_POTION, level, d, e, f, itemStack);
+    public ThrownLingeringPotion(final Level level, final double x, final double y, final double z, final ItemStack itemStack) {
+        super(EntityType.LINGERING_POTION, level, x, y, z, itemStack);
     }
 
     @Override
@@ -29,19 +29,19 @@ public class ThrownLingeringPotion extends AbstractThrownPotion {
     }
 
     @Override
-    public void onHitAsPotion(ServerLevel serverLevel, ItemStack itemStack, HitResult hitResult) {
-        AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
-        if (this.getOwner() instanceof LivingEntity livingEntity) {
-            areaEffectCloud.setOwner(livingEntity);
+    public void onHitAsPotion(final ServerLevel level, final ItemStack potionItem, final HitResult hitResult) {
+        AreaEffectCloud cloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
+        if (this.getOwner() instanceof LivingEntity owner) {
+            cloud.setOwner(owner);
         }
 
-        areaEffectCloud.setRadius(3.0F);
-        areaEffectCloud.setRadiusOnUse(-0.5F);
-        areaEffectCloud.setDuration(600);
-        areaEffectCloud.setWaitTime(10);
-        areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / areaEffectCloud.getDuration());
-        areaEffectCloud.applyComponentsFromItemStack(itemStack);
-        serverLevel.addFreshEntity(areaEffectCloud);
+        cloud.setRadius(3.0F);
+        cloud.setRadiusOnUse(-0.5F);
+        cloud.setDuration(600);
+        cloud.setWaitTime(10);
+        cloud.setRadiusPerTick(-cloud.getRadius() / cloud.getDuration());
+        cloud.applyComponentsFromItemStack(potionItem);
+        level.addFreshEntity(cloud);
     }
 }
 

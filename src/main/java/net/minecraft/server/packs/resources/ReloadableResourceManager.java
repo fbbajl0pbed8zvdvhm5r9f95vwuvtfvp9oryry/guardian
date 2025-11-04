@@ -11,21 +11,21 @@ import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.Unit;
 import org.slf4j.Logger;
 
-public class ReloadableResourceManager implements ResourceManager, AutoCloseable {
+public class ReloadableResourceManager implements AutoCloseable, ResourceManager {
     private static final Logger LOGGER = LogUtils.getLogger();
     private CloseableResourceManager resources;
     private final List<PreparableReloadListener> listeners = Lists.newArrayList();
     private final PackType type;
 
-    public ReloadableResourceManager(PackType packType) {
-        this.type = packType;
-        this.resources = new MultiPackResourceManager(packType, List.of());
+    public ReloadableResourceManager(final PackType type) {
+        this.type = type;
+        this.resources = new MultiPackResourceManager(type, List.of());
     }
 
     @Override
@@ -33,20 +33,25 @@ public class ReloadableResourceManager implements ResourceManager, AutoCloseable
         this.resources.close();
     }
 
-    public void registerReloadListener(PreparableReloadListener preparableReloadListener) {
-        this.listeners.add(preparableReloadListener);
+    public void registerReloadListener(final PreparableReloadListener listener) {
+        this.listeners.add(listener);
     }
 
-    public ReloadInstance createReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<PackResources> list) {
-        LOGGER.info("Reloading ResourceManager: {}", LogUtils.defer(() -> list.stream().map(PackResources::packId).collect(Collectors.joining(", "))));
+    public ReloadInstance createReload(
+        final Executor backgroundExecutor,
+        final Executor mainThreadExecutor,
+        final CompletableFuture<Unit> initialTask,
+        final List<PackResources> resourcePacks
+    ) {
+        LOGGER.info("Reloading ResourceManager: {}", LogUtils.defer(() -> resourcePacks.stream().map(PackResources::packId).collect(Collectors.joining(", "))));
         this.resources.close();
-        this.resources = new MultiPackResourceManager(this.type, list);
-        return SimpleReloadInstance.create(this.resources, this.listeners, executor, executor2, completableFuture, LOGGER.isDebugEnabled());
+        this.resources = new MultiPackResourceManager(this.type, resourcePacks);
+        return SimpleReloadInstance.create(this.resources, this.listeners, backgroundExecutor, mainThreadExecutor, initialTask, LOGGER.isDebugEnabled());
     }
 
     @Override
-    public Optional<Resource> getResource(ResourceLocation resourceLocation) {
-        return this.resources.getResource(resourceLocation);
+    public Optional<Resource> getResource(final Identifier location) {
+        return this.resources.getResource(location);
     }
 
     @Override
@@ -55,18 +60,18 @@ public class ReloadableResourceManager implements ResourceManager, AutoCloseable
     }
 
     @Override
-    public List<Resource> getResourceStack(ResourceLocation resourceLocation) {
-        return this.resources.getResourceStack(resourceLocation);
+    public List<Resource> getResourceStack(final Identifier location) {
+        return this.resources.getResourceStack(location);
     }
 
     @Override
-    public Map<ResourceLocation, Resource> listResources(String string, Predicate<ResourceLocation> predicate) {
-        return this.resources.listResources(string, predicate);
+    public Map<Identifier, Resource> listResources(final String directory, final Predicate<Identifier> filenameFilter) {
+        return this.resources.listResources(directory, filenameFilter);
     }
 
     @Override
-    public Map<ResourceLocation, List<Resource>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
-        return this.resources.listResourceStacks(string, predicate);
+    public Map<Identifier, List<Resource>> listResourceStacks(final String directory, final Predicate<Identifier> filter) {
+        return this.resources.listResourceStacks(directory, filter);
     }
 
     @Override

@@ -6,9 +6,9 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.core.BlockMath;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Util;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
@@ -16,22 +16,22 @@ import org.joml.Matrix4fc;
 public class BlockModelRotation implements ModelState {
     private static final Map<OctahedralGroup, BlockModelRotation> BY_GROUP_ORDINAL = Util.makeEnumMap(OctahedralGroup.class, BlockModelRotation::new);
     public static final BlockModelRotation IDENTITY = get(OctahedralGroup.IDENTITY);
-    final Transformation transformation;
-    final Map<Direction, Matrix4fc> faceMapping = new EnumMap<>(Direction.class);
-    final Map<Direction, Matrix4fc> inverseFaceMapping = new EnumMap<>(Direction.class);
+    private final Transformation transformation;
+    private final Map<Direction, Matrix4fc> faceMapping = new EnumMap<>(Direction.class);
+    private final Map<Direction, Matrix4fc> inverseFaceMapping = new EnumMap<>(Direction.class);
     private final BlockModelRotation.WithUvLock withUvLock = new BlockModelRotation.WithUvLock(this);
 
-    private BlockModelRotation(OctahedralGroup octahedralGroup) {
-        if (octahedralGroup != OctahedralGroup.IDENTITY) {
-            this.transformation = new Transformation(new Matrix4f(octahedralGroup.transformation()));
+    private BlockModelRotation(final OctahedralGroup actualRotation) {
+        if (actualRotation != OctahedralGroup.IDENTITY) {
+            this.transformation = new Transformation(new Matrix4f(actualRotation.transformation()));
         } else {
             this.transformation = Transformation.identity();
         }
 
-        for (Direction direction : Direction.values()) {
-            Matrix4fc matrix4fc = BlockMath.getFaceTransformation(this.transformation, direction).getMatrix();
-            this.faceMapping.put(direction, matrix4fc);
-            this.inverseFaceMapping.put(direction, matrix4fc.invertAffine(new Matrix4f()));
+        for (Direction face : Direction.values()) {
+            Matrix4fc faceTransform = BlockMath.getFaceTransformation(this.transformation, face).getMatrix();
+            this.faceMapping.put(face, faceTransform);
+            this.inverseFaceMapping.put(face, faceTransform.invertAffine(new Matrix4f()));
         }
     }
 
@@ -40,8 +40,8 @@ public class BlockModelRotation implements ModelState {
         return this.transformation;
     }
 
-    public static BlockModelRotation get(OctahedralGroup octahedralGroup) {
-        return BY_GROUP_ORDINAL.get(octahedralGroup);
+    public static BlockModelRotation get(final OctahedralGroup group) {
+        return BY_GROUP_ORDINAL.get(group);
     }
 
     public ModelState withUvLock() {
@@ -49,20 +49,20 @@ public class BlockModelRotation implements ModelState {
     }
 
     @Environment(EnvType.CLIENT)
-    record WithUvLock(BlockModelRotation parent) implements ModelState {
+    private record WithUvLock(BlockModelRotation parent) implements ModelState {
         @Override
         public Transformation transformation() {
             return this.parent.transformation;
         }
 
         @Override
-        public Matrix4fc faceTransformation(Direction direction) {
-            return this.parent.faceMapping.getOrDefault(direction, NO_TRANSFORM);
+        public Matrix4fc faceTransformation(final Direction face) {
+            return this.parent.faceMapping.getOrDefault(face, NO_TRANSFORM);
         }
 
         @Override
-        public Matrix4fc inverseFaceTransformation(Direction direction) {
-            return this.parent.inverseFaceMapping.getOrDefault(direction, NO_TRANSFORM);
+        public Matrix4fc inverseFaceTransformation(final Direction face) {
+            return this.parent.inverseFaceMapping.getOrDefault(face, NO_TRANSFORM);
         }
     }
 }

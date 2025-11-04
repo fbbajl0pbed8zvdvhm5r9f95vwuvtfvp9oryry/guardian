@@ -12,62 +12,64 @@ import java.util.Arrays;
 import java.util.function.Function;
 
 public class EntityProjectileOwnerFix extends DataFix {
-    public EntityProjectileOwnerFix(Schema schema) {
-        super(schema, false);
+    public EntityProjectileOwnerFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Schema schema = this.getInputSchema();
-        return this.fixTypeEverywhereTyped("EntityProjectileOwner", schema.getType(References.ENTITY), this::updateProjectiles);
+        Schema inputSchema = this.getInputSchema();
+        return this.fixTypeEverywhereTyped("EntityProjectileOwner", inputSchema.getType(References.ENTITY), this::updateProjectiles);
     }
 
-    private Typed<?> updateProjectiles(Typed<?> typed) {
-        typed = this.updateEntity(typed, "minecraft:egg", this::updateOwnerThrowable);
-        typed = this.updateEntity(typed, "minecraft:ender_pearl", this::updateOwnerThrowable);
-        typed = this.updateEntity(typed, "minecraft:experience_bottle", this::updateOwnerThrowable);
-        typed = this.updateEntity(typed, "minecraft:snowball", this::updateOwnerThrowable);
-        typed = this.updateEntity(typed, "minecraft:potion", this::updateOwnerThrowable);
-        typed = this.updateEntity(typed, "minecraft:llama_spit", this::updateOwnerLlamaSpit);
-        typed = this.updateEntity(typed, "minecraft:arrow", this::updateOwnerArrow);
-        typed = this.updateEntity(typed, "minecraft:spectral_arrow", this::updateOwnerArrow);
-        return this.updateEntity(typed, "minecraft:trident", this::updateOwnerArrow);
+    private Typed<?> updateProjectiles(Typed<?> input) {
+        input = this.updateEntity(input, "minecraft:egg", this::updateOwnerThrowable);
+        input = this.updateEntity(input, "minecraft:ender_pearl", this::updateOwnerThrowable);
+        input = this.updateEntity(input, "minecraft:experience_bottle", this::updateOwnerThrowable);
+        input = this.updateEntity(input, "minecraft:snowball", this::updateOwnerThrowable);
+        input = this.updateEntity(input, "minecraft:potion", this::updateOwnerThrowable);
+        input = this.updateEntity(input, "minecraft:llama_spit", this::updateOwnerLlamaSpit);
+        input = this.updateEntity(input, "minecraft:arrow", this::updateOwnerArrow);
+        input = this.updateEntity(input, "minecraft:spectral_arrow", this::updateOwnerArrow);
+        return this.updateEntity(input, "minecraft:trident", this::updateOwnerArrow);
     }
 
-    private Dynamic<?> updateOwnerArrow(Dynamic<?> dynamic) {
-        long l = dynamic.get("OwnerUUIDMost").asLong(0L);
-        long m = dynamic.get("OwnerUUIDLeast").asLong(0L);
-        return this.setUUID(dynamic, l, m).remove("OwnerUUIDMost").remove("OwnerUUIDLeast");
+    private Dynamic<?> updateOwnerArrow(final Dynamic<?> tag) {
+        long mostSignificantBits = tag.get("OwnerUUIDMost").asLong(0L);
+        long leastSignificantBits = tag.get("OwnerUUIDLeast").asLong(0L);
+        return this.setUUID(tag, mostSignificantBits, leastSignificantBits).remove("OwnerUUIDMost").remove("OwnerUUIDLeast");
     }
 
-    private Dynamic<?> updateOwnerLlamaSpit(Dynamic<?> dynamic) {
-        OptionalDynamic<?> optionalDynamic = dynamic.get("Owner");
-        long l = optionalDynamic.get("OwnerUUIDMost").asLong(0L);
-        long m = optionalDynamic.get("OwnerUUIDLeast").asLong(0L);
-        return this.setUUID(dynamic, l, m).remove("Owner");
+    private Dynamic<?> updateOwnerLlamaSpit(final Dynamic<?> tag) {
+        OptionalDynamic<?> owner = tag.get("Owner");
+        long mostSignificantBits = owner.get("OwnerUUIDMost").asLong(0L);
+        long leastSignificantBits = owner.get("OwnerUUIDLeast").asLong(0L);
+        return this.setUUID(tag, mostSignificantBits, leastSignificantBits).remove("Owner");
     }
 
-    private Dynamic<?> updateOwnerThrowable(Dynamic<?> dynamic) {
-        String string = "owner";
-        OptionalDynamic<?> optionalDynamic = dynamic.get("owner");
-        long l = optionalDynamic.get("M").asLong(0L);
-        long m = optionalDynamic.get("L").asLong(0L);
-        return this.setUUID(dynamic, l, m).remove("owner");
+    private Dynamic<?> updateOwnerThrowable(final Dynamic<?> tag) {
+        String ownerKey = "owner";
+        OptionalDynamic<?> owner = tag.get("owner");
+        long mostSignificantBits = owner.get("M").asLong(0L);
+        long leastSignificantBits = owner.get("L").asLong(0L);
+        return this.setUUID(tag, mostSignificantBits, leastSignificantBits).remove("owner");
     }
 
-    private Dynamic<?> setUUID(Dynamic<?> dynamic, long l, long m) {
-        String string = "OwnerUUID";
-        return l != 0L && m != 0L ? dynamic.set("OwnerUUID", dynamic.createIntList(Arrays.stream(createUUIDArray(l, m)))) : dynamic;
+    private Dynamic<?> setUUID(final Dynamic<?> tag, final long mostSignificantBits, final long leastSignificantBits) {
+        String name = "OwnerUUID";
+        return mostSignificantBits != 0L && leastSignificantBits != 0L
+            ? tag.set("OwnerUUID", tag.createIntList(Arrays.stream(createUUIDArray(mostSignificantBits, leastSignificantBits))))
+            : tag;
     }
 
-    private static int[] createUUIDArray(long l, long m) {
-        return new int[]{(int)(l >> 32), (int)l, (int)(m >> 32), (int)m};
+    private static int[] createUUIDArray(final long mostSignificantBits, final long leastSignificantBits) {
+        return new int[]{(int)(mostSignificantBits >> 32), (int)mostSignificantBits, (int)(leastSignificantBits >> 32), (int)leastSignificantBits};
     }
 
-    private Typed<?> updateEntity(Typed<?> typed, String string, Function<Dynamic<?>, Dynamic<?>> function) {
-        Type<?> type = this.getInputSchema().getChoiceType(References.ENTITY, string);
-        Type<?> type2 = this.getOutputSchema().getChoiceType(References.ENTITY, string);
-        return typed.updateTyped(DSL.namedChoice(string, type), type2, typedx -> typedx.update(DSL.remainderFinder(), function));
+    private Typed<?> updateEntity(final Typed<?> input, final String name, final Function<Dynamic<?>, Dynamic<?>> function) {
+        Type<?> oldType = this.getInputSchema().getChoiceType(References.ENTITY, name);
+        Type<?> newType = this.getOutputSchema().getChoiceType(References.ENTITY, name);
+        return input.updateTyped(DSL.namedChoice(name, oldType), newType, entity -> entity.update(DSL.remainderFinder(), function));
     }
 }
 

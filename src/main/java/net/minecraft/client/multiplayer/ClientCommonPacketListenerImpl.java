@@ -24,7 +24,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportType;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -70,9 +69,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.DiscardedPayload;
 import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
 import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.server.dialog.Dialog;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -88,24 +88,24 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     protected final @Nullable Screen postDisconnectScreen;
     protected boolean isTransferring;
     private final List<ClientCommonPacketListenerImpl.DeferredPacket> deferredPackets = new ArrayList<>();
-    protected final Map<ResourceLocation, byte[]> serverCookies;
+    protected final Map<Identifier, byte[]> serverCookies;
     protected Map<String, String> customReportDetails;
     private ServerLinks serverLinks;
     protected final Map<UUID, PlayerInfo> seenPlayers;
     protected boolean seenInsecureChatWarning;
 
-    protected ClientCommonPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
+    protected ClientCommonPacketListenerImpl(final Minecraft minecraft, final Connection connection, final CommonListenerCookie cookie) {
         this.minecraft = minecraft;
         this.connection = connection;
-        this.serverData = commonListenerCookie.serverData();
-        this.serverBrand = commonListenerCookie.serverBrand();
-        this.telemetryManager = commonListenerCookie.telemetryManager();
-        this.postDisconnectScreen = commonListenerCookie.postDisconnectScreen();
-        this.serverCookies = commonListenerCookie.serverCookies();
-        this.customReportDetails = commonListenerCookie.customReportDetails();
-        this.serverLinks = commonListenerCookie.serverLinks();
-        this.seenPlayers = new HashMap<>(commonListenerCookie.seenPlayers());
-        this.seenInsecureChatWarning = commonListenerCookie.seenInsecureChatWarning();
+        this.serverData = cookie.serverData();
+        this.serverBrand = cookie.serverBrand();
+        this.telemetryManager = cookie.telemetryManager();
+        this.postDisconnectScreen = cookie.postDisconnectScreen();
+        this.serverCookies = cookie.serverCookies();
+        this.customReportDetails = cookie.customReportDetails();
+        this.serverLinks = cookie.serverLinks();
+        this.seenPlayers = new HashMap<>(cookie.seenPlayers());
+        this.seenInsecureChatWarning = cookie.seenInsecureChatWarning();
     }
 
     public ServerLinks serverLinks() {
@@ -113,205 +113,203 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     }
 
     @Override
-    public void onPacketError(Packet packet, Exception exception) {
-        LOGGER.error("Failed to handle packet {}, disconnecting", packet, exception);
-        ClientCommonPacketListener.super.onPacketError(packet, exception);
-        Optional<Path> optional = this.storeDisconnectionReport(packet, exception);
-        Optional<URI> optional2 = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
-        this.connection.disconnect(new DisconnectionDetails(Component.translatable("disconnect.packetError"), optional, optional2));
+    public void onPacketError(final Packet packet, final Exception cause) {
+        LOGGER.error("Failed to handle packet {}, disconnecting", packet, cause);
+        ClientCommonPacketListener.super.onPacketError(packet, cause);
+        Optional<Path> report = this.storeDisconnectionReport(packet, cause);
+        Optional<URI> bugReportLink = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
+        this.connection.disconnect(new DisconnectionDetails(Component.translatable("disconnect.packetError"), report, bugReportLink));
     }
 
     @Override
-    public DisconnectionDetails createDisconnectionInfo(Component component, Throwable throwable) {
-        Optional<Path> optional = this.storeDisconnectionReport(null, throwable);
-        Optional<URI> optional2 = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
-        return new DisconnectionDetails(component, optional, optional2);
+    public DisconnectionDetails createDisconnectionInfo(final Component reason, final Throwable cause) {
+        Optional<Path> report = this.storeDisconnectionReport(null, cause);
+        Optional<URI> bugReportUrl = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
+        return new DisconnectionDetails(reason, report, bugReportUrl);
     }
 
-    private Optional<Path> storeDisconnectionReport(@Nullable Packet packet, Throwable throwable) {
-        CrashReport crashReport = CrashReport.forThrowable(throwable, "Packet handling error");
-        PacketUtils.fillCrashReport(crashReport, this, packet);
-        Path path = this.minecraft.gameDirectory.toPath().resolve("debug");
-        Path path2 = path.resolve("disconnect-" + Util.getFilenameFormattedDateTime() + "-client.txt");
-        Optional<ServerLinks.Entry> optional = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT);
-        List<String> list = optional.<List<String>>map(entry -> List.of("Server bug reporting link: " + entry.link())).orElse(List.of());
-        return crashReport.saveToFile(path2, ReportType.NETWORK_PROTOCOL_ERROR, list) ? Optional.of(path2) : Optional.empty();
+    private Optional<Path> storeDisconnectionReport(final @Nullable Packet packet, final Throwable cause) {
+        CrashReport report = CrashReport.forThrowable(cause, "Packet handling error");
+        PacketUtils.fillCrashReport(report, this, packet);
+        Path debugDir = this.minecraft.gameDirectory.toPath().resolve("debug");
+        Path reportFile = debugDir.resolve("disconnect-" + Util.getFilenameFormattedDateTime() + "-client.txt");
+        Optional<ServerLinks.Entry> bugReportLink = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT);
+        List<String> extraComments = bugReportLink.<List<String>>map(link -> List.of("Server bug reporting link: " + link.link())).orElse(List.of());
+        return report.saveToFile(reportFile, ReportType.NETWORK_PROTOCOL_ERROR, extraComments) ? Optional.of(reportFile) : Optional.empty();
     }
 
     @Override
-    public boolean shouldHandleMessage(Packet<?> packet) {
+    public boolean shouldHandleMessage(final Packet<?> packet) {
         return ClientCommonPacketListener.super.shouldHandleMessage(packet)
             ? true
             : this.isTransferring && (packet instanceof ClientboundStoreCookiePacket || packet instanceof ClientboundTransferPacket);
     }
 
     @Override
-    public void handleKeepAlive(ClientboundKeepAlivePacket clientboundKeepAlivePacket) {
-        this.sendWhen(new ServerboundKeepAlivePacket(clientboundKeepAlivePacket.getId()), () -> !RenderSystem.isFrozenAtPollEvents(), Duration.ofMinutes(1L));
+    public void handleKeepAlive(final ClientboundKeepAlivePacket packet) {
+        this.sendWhen(new ServerboundKeepAlivePacket(packet.getId()), () -> !RenderSystem.isFrozenAtPollEvents(), Duration.ofMinutes(1L));
     }
 
     @Override
-    public void handlePing(ClientboundPingPacket clientboundPingPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPingPacket, this, this.minecraft.packetProcessor());
-        this.send(new ServerboundPongPacket(clientboundPingPacket.getId()));
+    public void handlePing(final ClientboundPingPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        this.send(new ServerboundPongPacket(packet.getId()));
     }
 
     @Override
-    public void handleCustomPayload(ClientboundCustomPayloadPacket clientboundCustomPayloadPacket) {
-        CustomPacketPayload customPacketPayload = clientboundCustomPayloadPacket.payload();
-        if (!(customPacketPayload instanceof DiscardedPayload)) {
-            PacketUtils.ensureRunningOnSameThread(clientboundCustomPayloadPacket, this, this.minecraft.packetProcessor());
-            if (customPacketPayload instanceof BrandPayload brandPayload) {
-                this.serverBrand = brandPayload.brand();
-                this.telemetryManager.onServerBrandReceived(brandPayload.brand());
+    public void handleCustomPayload(final ClientboundCustomPayloadPacket packet) {
+        CustomPacketPayload payload = packet.payload();
+        if (!(payload instanceof DiscardedPayload)) {
+            PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+            if (payload instanceof BrandPayload brand) {
+                this.serverBrand = brand.brand();
+                this.telemetryManager.onServerBrandReceived(brand.brand());
             } else {
-                this.handleCustomPayload(customPacketPayload);
+                this.handleCustomPayload(payload);
             }
         }
     }
 
-    protected abstract void handleCustomPayload(CustomPacketPayload customPacketPayload);
+    protected abstract void handleCustomPayload(CustomPacketPayload payload);
 
     @Override
-    public void handleResourcePackPush(ClientboundResourcePackPushPacket clientboundResourcePackPushPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundResourcePackPushPacket, this, this.minecraft.packetProcessor());
-        UUID uUID = clientboundResourcePackPushPacket.id();
-        URL uRL = parseResourcePackUrl(clientboundResourcePackPushPacket.url());
-        if (uRL == null) {
-            this.connection.send(new ServerboundResourcePackPacket(uUID, ServerboundResourcePackPacket.Action.INVALID_URL));
+    public void handleResourcePackPush(final ClientboundResourcePackPushPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        UUID packId = packet.id();
+        URL url = parseResourcePackUrl(packet.url());
+        if (url == null) {
+            this.connection.send(new ServerboundResourcePackPacket(packId, ServerboundResourcePackPacket.Action.INVALID_URL));
         } else {
-            String string = clientboundResourcePackPushPacket.hash();
-            boolean bl = clientboundResourcePackPushPacket.required();
+            String hash = packet.hash();
+            boolean required = packet.required();
             ServerData.ServerPackStatus serverPackStatus = this.serverData != null
                 ? this.serverData.getResourcePackStatus()
                 : ServerData.ServerPackStatus.PROMPT;
-            if (serverPackStatus != ServerData.ServerPackStatus.PROMPT && (!bl || serverPackStatus != ServerData.ServerPackStatus.DISABLED)) {
-                this.minecraft.getDownloadedPackSource().pushPack(uUID, uRL, string);
+            if (serverPackStatus != ServerData.ServerPackStatus.PROMPT && (!required || serverPackStatus != ServerData.ServerPackStatus.DISABLED)) {
+                this.minecraft.getDownloadedPackSource().pushPack(packId, url, hash);
             } else {
-                this.minecraft.setScreen(this.addOrUpdatePackPrompt(uUID, uRL, string, bl, clientboundResourcePackPushPacket.prompt().orElse(null)));
+                this.minecraft.setScreen(this.addOrUpdatePackPrompt(packId, url, hash, required, packet.prompt().orElse(null)));
             }
         }
     }
 
     @Override
-    public void handleResourcePackPop(ClientboundResourcePackPopPacket clientboundResourcePackPopPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundResourcePackPopPacket, this, this.minecraft.packetProcessor());
-        clientboundResourcePackPopPacket.id()
-            .ifPresentOrElse(uUID -> this.minecraft.getDownloadedPackSource().popPack(uUID), () -> this.minecraft.getDownloadedPackSource().popAll());
+    public void handleResourcePackPop(final ClientboundResourcePackPopPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        packet.id().ifPresentOrElse(id -> this.minecraft.getDownloadedPackSource().popPack(id), () -> this.minecraft.getDownloadedPackSource().popAll());
     }
 
-    static Component preparePackPrompt(Component component, @Nullable Component component2) {
-        return component2 == null ? component : Component.translatable("multiplayer.texturePrompt.serverPrompt", component, component2);
+    private static Component preparePackPrompt(final Component header, final @Nullable Component prompt) {
+        return prompt == null ? header : Component.translatable("multiplayer.texturePrompt.serverPrompt", header, prompt);
     }
 
-    private static @Nullable URL parseResourcePackUrl(String string) {
+    private static @Nullable URL parseResourcePackUrl(final String urlString) {
         try {
-            URL uRL = new URL(string);
-            String string2 = uRL.getProtocol();
-            return !"http".equals(string2) && !"https".equals(string2) ? null : uRL;
-        } catch (MalformedURLException malformedURLException) {
+            URL url = new URL(urlString);
+            String protocol = url.getProtocol();
+            return !"http".equals(protocol) && !"https".equals(protocol) ? null : url;
+        } catch (MalformedURLException e) {
             return null;
         }
     }
 
     @Override
-    public void handleRequestCookie(ClientboundCookieRequestPacket clientboundCookieRequestPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundCookieRequestPacket, this, this.minecraft.packetProcessor());
-        this.connection
-            .send(new ServerboundCookieResponsePacket(clientboundCookieRequestPacket.key(), this.serverCookies.get(clientboundCookieRequestPacket.key())));
+    public void handleRequestCookie(final ClientboundCookieRequestPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        this.connection.send(new ServerboundCookieResponsePacket(packet.key(), this.serverCookies.get(packet.key())));
     }
 
     @Override
-    public void handleStoreCookie(ClientboundStoreCookiePacket clientboundStoreCookiePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundStoreCookiePacket, this, this.minecraft.packetProcessor());
-        this.serverCookies.put(clientboundStoreCookiePacket.key(), clientboundStoreCookiePacket.payload());
+    public void handleStoreCookie(final ClientboundStoreCookiePacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        this.serverCookies.put(packet.key(), packet.payload());
     }
 
     @Override
-    public void handleCustomReportDetails(ClientboundCustomReportDetailsPacket clientboundCustomReportDetailsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundCustomReportDetailsPacket, this, this.minecraft.packetProcessor());
-        this.customReportDetails = clientboundCustomReportDetailsPacket.details();
+    public void handleCustomReportDetails(final ClientboundCustomReportDetailsPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        this.customReportDetails = packet.details();
     }
 
     @Override
-    public void handleServerLinks(ClientboundServerLinksPacket clientboundServerLinksPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundServerLinksPacket, this, this.minecraft.packetProcessor());
-        List<ServerLinks.UntrustedEntry> list = clientboundServerLinksPacket.links();
-        Builder<ServerLinks.Entry> builder = ImmutableList.builderWithExpectedSize(list.size());
+    public void handleServerLinks(final ClientboundServerLinksPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        List<ServerLinks.UntrustedEntry> untrustedEntries = packet.links();
+        Builder<ServerLinks.Entry> trustedEntries = ImmutableList.builderWithExpectedSize(untrustedEntries.size());
 
-        for (ServerLinks.UntrustedEntry untrustedEntry : list) {
+        for (ServerLinks.UntrustedEntry entry : untrustedEntries) {
             try {
-                URI uRI = Util.parseAndValidateUntrustedUri(untrustedEntry.link());
-                builder.add(new ServerLinks.Entry(untrustedEntry.type(), uRI));
-            } catch (Exception exception) {
-                LOGGER.warn("Received invalid link for type {}:{}", untrustedEntry.type(), untrustedEntry.link(), exception);
+                URI parsedLink = Util.parseAndValidateUntrustedUri(entry.link());
+                trustedEntries.add(new ServerLinks.Entry(entry.type(), parsedLink));
+            } catch (Exception e) {
+                LOGGER.warn("Received invalid link for type {}:{}", entry.type(), entry.link(), e);
             }
         }
 
-        this.serverLinks = new ServerLinks(builder.build());
+        this.serverLinks = new ServerLinks(trustedEntries.build());
     }
 
     @Override
-    public void handleShowDialog(ClientboundShowDialogPacket clientboundShowDialogPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundShowDialogPacket, this, this.minecraft.packetProcessor());
-        this.showDialog(clientboundShowDialogPacket.dialog(), this.minecraft.screen);
+    public void handleShowDialog(final ClientboundShowDialogPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        this.showDialog(packet.dialog(), this.minecraft.screen);
     }
 
     protected abstract DialogConnectionAccess createDialogAccess();
 
-    public void showDialog(Holder<Dialog> holder, @Nullable Screen screen) {
-        this.showDialog(holder, this.createDialogAccess(), screen);
+    public void showDialog(final Holder<Dialog> dialog, final @Nullable Screen activeScreen) {
+        this.showDialog(dialog, this.createDialogAccess(), activeScreen);
     }
 
-    protected void showDialog(Holder<Dialog> holder, DialogConnectionAccess dialogConnectionAccess, @Nullable Screen screen) {
-        if (screen instanceof DialogScreen.WarningScreen warningScreen) {
-            Screen screen2 = warningScreen.returnScreen();
-            Screen screen3 = screen2 instanceof DialogScreen<?> dialogScreen ? dialogScreen.previousScreen() : screen2;
-            DialogScreen<?> dialogScreen2 = DialogScreens.createFromData(holder.value(), screen3, dialogConnectionAccess);
-            if (dialogScreen2 != null) {
-                warningScreen.updateReturnScreen(dialogScreen2);
+    protected void showDialog(final Holder<Dialog> dialog, final DialogConnectionAccess connectionAccess, final @Nullable Screen activeScreen) {
+        if (activeScreen instanceof DialogScreen.WarningScreen existingWarningScreen) {
+            Screen hiddenScreen = existingWarningScreen.returnScreen();
+            Screen previousScreen = hiddenScreen instanceof DialogScreen<?> hiddenDialog ? hiddenDialog.previousScreen() : hiddenScreen;
+            DialogScreen<?> newDialogScreen = DialogScreens.createFromData(dialog.value(), previousScreen, connectionAccess);
+            if (newDialogScreen != null) {
+                existingWarningScreen.updateReturnScreen(newDialogScreen);
             } else {
-                LOGGER.warn("Failed to show dialog for data {}", holder);
+                LOGGER.warn("Failed to show dialog for data {}", dialog);
             }
         } else {
-            Screen screen4;
-            if (screen instanceof DialogScreen<?> dialogScreen3) {
-                screen4 = dialogScreen3.previousScreen();
-            } else if (screen instanceof WaitingForResponseScreen waitingForResponseScreen) {
-                screen4 = waitingForResponseScreen.previousScreen();
+            Screen previousScreen;
+            if (activeScreen instanceof DialogScreen<?> existingDialog) {
+                previousScreen = existingDialog.previousScreen();
+            } else if (activeScreen instanceof WaitingForResponseScreen waitScreen) {
+                previousScreen = waitScreen.previousScreen();
             } else {
-                screen4 = screen;
+                previousScreen = activeScreen;
             }
 
-            Screen screen7 = DialogScreens.createFromData(holder.value(), screen4, dialogConnectionAccess);
-            if (screen7 != null) {
-                this.minecraft.setScreen(screen7);
+            Screen screen = DialogScreens.createFromData(dialog.value(), previousScreen, connectionAccess);
+            if (screen != null) {
+                this.minecraft.setScreen(screen);
             } else {
-                LOGGER.warn("Failed to show dialog for data {}", holder);
+                LOGGER.warn("Failed to show dialog for data {}", dialog);
             }
         }
     }
 
     @Override
-    public void handleClearDialog(ClientboundClearDialogPacket clientboundClearDialogPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundClearDialogPacket, this, this.minecraft.packetProcessor());
+    public void handleClearDialog(final ClientboundClearDialogPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.clearDialog();
     }
 
     public void clearDialog() {
-        if (this.minecraft.screen instanceof DialogScreen.WarningScreen warningScreen) {
-            if (warningScreen.returnScreen() instanceof DialogScreen<?> dialogScreen) {
-                warningScreen.updateReturnScreen(dialogScreen.previousScreen());
+        if (this.minecraft.screen instanceof DialogScreen.WarningScreen existingWarningScreen) {
+            if (existingWarningScreen.returnScreen() instanceof DialogScreen<?> dialogScreen) {
+                existingWarningScreen.updateReturnScreen(dialogScreen.previousScreen());
             }
-        } else if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen2) {
-            this.minecraft.setScreen(dialogScreen2.previousScreen());
+        } else if (this.minecraft.screen instanceof DialogScreen<?> dialog) {
+            this.minecraft.setScreen(dialog.previousScreen());
         }
     }
 
     @Override
-    public void handleTransfer(ClientboundTransferPacket clientboundTransferPacket) {
+    public void handleTransfer(final ClientboundTransferPacket packet) {
         this.isTransferring = true;
-        PacketUtils.ensureRunningOnSameThread(clientboundTransferPacket, this, this.minecraft.packetProcessor());
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         if (this.serverData == null) {
             throw new IllegalStateException("Cannot transfer to server from singleplayer");
         }
@@ -319,11 +317,11 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         this.connection.disconnect(Component.translatable("disconnect.transfer"));
         this.connection.setReadOnly();
         this.connection.handleDisconnection();
-        ServerAddress serverAddress = new ServerAddress(clientboundTransferPacket.host(), clientboundTransferPacket.port());
+        ServerAddress address = new ServerAddress(packet.host(), packet.port());
         ConnectScreen.startConnecting(
             Objects.requireNonNullElseGet(this.postDisconnectScreen, TitleScreen::new),
             this.minecraft,
-            serverAddress,
+            address,
             this.serverData,
             false,
             new TransferState(this.serverCookies, this.seenPlayers, this.seenInsecureChatWarning)
@@ -331,8 +329,8 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     }
 
     @Override
-    public void handleDisconnect(ClientboundDisconnectPacket clientboundDisconnectPacket) {
-        this.connection.disconnect(clientboundDisconnectPacket.reason());
+    public void handleDisconnect(final ClientboundDisconnectPacket packet) {
+        this.connection.disconnect(packet.reason());
     }
 
     protected void sendDeferredPackets() {
@@ -349,74 +347,78 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         }
     }
 
-    public void send(Packet<?> packet) {
+    public void send(final Packet<?> packet) {
         this.connection.send(packet);
     }
 
     @Override
-    public void onDisconnect(DisconnectionDetails disconnectionDetails) {
+    public void onDisconnect(final DisconnectionDetails details) {
         this.telemetryManager.onDisconnect();
-        this.minecraft.disconnect(this.createDisconnectScreen(disconnectionDetails), this.isTransferring);
-        LOGGER.warn("Client disconnected with reason: {}", disconnectionDetails.reason().getString());
+        this.minecraft.disconnect(this.createDisconnectScreen(details), this.isTransferring);
+        LOGGER.warn("Client disconnected with reason: {}", details.reason().getString());
     }
 
     @Override
-    public void fillListenerSpecificCrashDetails(CrashReport crashReport, CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("Is Local", () -> String.valueOf(this.connection.isMemoryConnection()));
-        crashReportCategory.setDetail("Server type", () -> this.serverData != null ? this.serverData.type().toString() : "<none>");
-        crashReportCategory.setDetail("Server brand", () -> this.serverBrand);
+    public void fillListenerSpecificCrashDetails(final CrashReport report, final CrashReportCategory connectionDetails) {
+        connectionDetails.setDetail("Is Local", () -> String.valueOf(this.connection.isMemoryConnection()));
+        connectionDetails.setDetail("Server type", () -> this.serverData != null ? this.serverData.type().toString() : "<none>");
+        connectionDetails.setDetail("Server brand", () -> this.serverBrand);
         if (!this.customReportDetails.isEmpty()) {
-            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Custom Server Details");
-            this.customReportDetails.forEach(crashReportCategory2::setDetail);
+            CrashReportCategory serverDetailsCategory = report.addCategory("Custom Server Details");
+            this.customReportDetails.forEach(serverDetailsCategory::setDetail);
         }
     }
 
-    protected Screen createDisconnectScreen(DisconnectionDetails disconnectionDetails) {
-        Screen screen = Objects.requireNonNullElseGet(
+    protected Screen createDisconnectScreen(final DisconnectionDetails details) {
+        Screen callbackScreen = Objects.requireNonNullElseGet(
             this.postDisconnectScreen, () -> this.serverData != null ? new JoinMultiplayerScreen(new TitleScreen()) : new TitleScreen()
         );
         return this.serverData != null && this.serverData.isRealm()
-            ? new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, disconnectionDetails, CommonComponents.GUI_BACK)
-            : new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, disconnectionDetails);
+            ? new DisconnectedScreen(callbackScreen, GENERIC_DISCONNECT_MESSAGE, details, CommonComponents.GUI_BACK)
+            : new DisconnectedScreen(callbackScreen, GENERIC_DISCONNECT_MESSAGE, details);
     }
 
     public @Nullable String serverBrand() {
         return this.serverBrand;
     }
 
-    private void sendWhen(Packet<? extends ServerboundPacketListener> packet, BooleanSupplier booleanSupplier, Duration duration) {
-        if (booleanSupplier.getAsBoolean()) {
+    private void sendWhen(final Packet<? extends ServerboundPacketListener> packet, final BooleanSupplier condition, final Duration expireAfterDuration) {
+        if (condition.getAsBoolean()) {
             this.send(packet);
         } else {
-            this.deferredPackets.add(new ClientCommonPacketListenerImpl.DeferredPacket(packet, booleanSupplier, Util.getMillis() + duration.toMillis()));
+            this.deferredPackets.add(new ClientCommonPacketListenerImpl.DeferredPacket(packet, condition, Util.getMillis() + expireAfterDuration.toMillis()));
         }
     }
 
-    private Screen addOrUpdatePackPrompt(UUID uUID, URL uRL, String string, boolean bl, @Nullable Component component) {
-        Screen screen = this.minecraft.screen;
-        return screen instanceof ClientCommonPacketListenerImpl.PackConfirmScreen packConfirmScreen
-            ? packConfirmScreen.update(this.minecraft, uUID, uRL, string, bl, component)
+    private Screen addOrUpdatePackPrompt(final UUID packId, final URL url, final String hash, final boolean required, final @Nullable Component prompt) {
+        Screen currentScreen = this.minecraft.screen;
+        return currentScreen instanceof ClientCommonPacketListenerImpl.PackConfirmScreen promptScreen
+            ? promptScreen.update(this.minecraft, packId, url, hash, required, prompt)
             : new ClientCommonPacketListenerImpl.PackConfirmScreen(
-                this.minecraft, screen, List.of(new ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest(uUID, uRL, string)), bl, component
+                this.minecraft,
+                currentScreen,
+                List.of(new ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest(packId, url, hash)),
+                required,
+                prompt
             );
     }
 
     @Environment(EnvType.CLIENT)
     protected abstract class CommonDialogAccess implements DialogConnectionAccess {
         @Override
-        public void disconnect(Component component) {
-            ClientCommonPacketListenerImpl.this.connection.disconnect(component);
+        public void disconnect(final Component message) {
+            ClientCommonPacketListenerImpl.this.connection.disconnect(message);
             ClientCommonPacketListenerImpl.this.connection.handleDisconnection();
         }
 
         @Override
-        public void openDialog(Holder<Dialog> holder, @Nullable Screen screen) {
-            ClientCommonPacketListenerImpl.this.showDialog(holder, this, screen);
+        public void openDialog(final Holder<Dialog> dialog, final @Nullable Screen activeScreen) {
+            ClientCommonPacketListenerImpl.this.showDialog(dialog, this, activeScreen);
         }
 
         @Override
-        public void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
-            ClientCommonPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(resourceLocation, optional));
+        public void sendCustomAction(final Identifier id, final Optional<Tag> payload) {
+            ClientCommonPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(id, payload));
         }
 
         @Override
@@ -426,76 +428,76 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     }
 
     @Environment(EnvType.CLIENT)
-    record DeferredPacket(Packet<? extends ServerboundPacketListener> packet, BooleanSupplier sendCondition, long expirationTime) {
+    private record DeferredPacket(Packet<? extends ServerboundPacketListener> packet, BooleanSupplier sendCondition, long expirationTime) {
     }
 
     @Environment(EnvType.CLIENT)
-    class PackConfirmScreen extends ConfirmScreen {
+    private class PackConfirmScreen extends ConfirmScreen {
         private final List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> requests;
         private final @Nullable Screen parentScreen;
 
-        PackConfirmScreen(
+        private PackConfirmScreen(
             final Minecraft minecraft,
-            final @Nullable Screen screen,
-            final List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> list,
-            final boolean bl,
-            final @Nullable Component component
+            final @Nullable Screen parentScreen,
+            final List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> requests,
+            final boolean required,
+            final @Nullable Component prompt
         ) {
             super(
-                bl2 -> {
-                    minecraft.setScreen(screen);
-                    DownloadedPackSource downloadedPackSource = minecraft.getDownloadedPackSource();
-                    if (bl2) {
+                result -> {
+                    minecraft.setScreen(parentScreen);
+                    DownloadedPackSource packSource = minecraft.getDownloadedPackSource();
+                    if (result) {
                         if (ClientCommonPacketListenerImpl.this.serverData != null) {
                             ClientCommonPacketListenerImpl.this.serverData.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
                         }
 
-                        downloadedPackSource.allowServerPacks();
+                        packSource.allowServerPacks();
                     } else {
-                        downloadedPackSource.rejectServerPacks();
-                        if (bl) {
+                        packSource.rejectServerPacks();
+                        if (required) {
                             ClientCommonPacketListenerImpl.this.connection.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));
                         } else if (ClientCommonPacketListenerImpl.this.serverData != null) {
                             ClientCommonPacketListenerImpl.this.serverData.setResourcePackStatus(ServerData.ServerPackStatus.DISABLED);
                         }
                     }
 
-                    for (ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest pendingRequest : list) {
-                        downloadedPackSource.pushPack(pendingRequest.id, pendingRequest.url, pendingRequest.hash);
+                    for (ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest request : requests) {
+                        packSource.pushPack(request.id, request.url, request.hash);
                     }
 
                     if (ClientCommonPacketListenerImpl.this.serverData != null) {
                         ServerList.saveSingleServer(ClientCommonPacketListenerImpl.this.serverData);
                     }
                 },
-                bl ? Component.translatable("multiplayer.requiredTexturePrompt.line1") : Component.translatable("multiplayer.texturePrompt.line1"),
+                required ? Component.translatable("multiplayer.requiredTexturePrompt.line1") : Component.translatable("multiplayer.texturePrompt.line1"),
                 ClientCommonPacketListenerImpl.preparePackPrompt(
-                    bl
+                    required
                         ? Component.translatable("multiplayer.requiredTexturePrompt.line2").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
                         : Component.translatable("multiplayer.texturePrompt.line2"),
-                    component
+                    prompt
                 ),
-                bl ? CommonComponents.GUI_PROCEED : CommonComponents.GUI_YES,
-                bl ? CommonComponents.GUI_DISCONNECT : CommonComponents.GUI_NO
+                required ? CommonComponents.GUI_PROCEED : CommonComponents.GUI_YES,
+                required ? CommonComponents.GUI_DISCONNECT : CommonComponents.GUI_NO
             );
-            this.requests = list;
-            this.parentScreen = screen;
+            this.requests = requests;
+            this.parentScreen = parentScreen;
         }
 
         public ClientCommonPacketListenerImpl.PackConfirmScreen update(
-            Minecraft minecraft, UUID uUID, URL uRL, String string, boolean bl, @Nullable Component component
+            final Minecraft minecraft, final UUID id, final URL url, final String hash, final boolean required, final @Nullable Component prompt
         ) {
-            List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> list = ImmutableList.<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest>builderWithExpectedSize(
+            List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> extendedRequests = ImmutableList.<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest>builderWithExpectedSize(
                     this.requests.size() + 1
                 )
                 .addAll(this.requests)
-                .add(new ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest(uUID, uRL, string))
+                .add(new ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest(id, url, hash))
                 .build();
-            return ClientCommonPacketListenerImpl.this.new PackConfirmScreen(minecraft, this.parentScreen, list, bl, component);
+            return ClientCommonPacketListenerImpl.this.new PackConfirmScreen(minecraft, this.parentScreen, extendedRequests, required, prompt);
         }
 
         @Environment(EnvType.CLIENT)
-        record PendingRequest(UUID id, URL url, String hash) {
+        private record PendingRequest(UUID id, URL url, String hash) {
         }
     }
 }

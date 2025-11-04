@@ -12,42 +12,42 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public interface SignatureValidator {
-    SignatureValidator NO_VALIDATION = (signatureUpdater, bs) -> true;
+    SignatureValidator NO_VALIDATION = (payload, signature) -> true;
     Logger LOGGER = LogUtils.getLogger();
 
-    boolean validate(SignatureUpdater signatureUpdater, byte[] bs);
+    boolean validate(SignatureUpdater updater, byte[] signature);
 
-    default boolean validate(byte[] bs, byte[] cs) {
-        return this.validate(output -> output.update(bs), cs);
+    default boolean validate(final byte[] payload, final byte[] signature) {
+        return this.validate(output -> output.update(payload), signature);
     }
 
-    private static boolean verifySignature(SignatureUpdater signatureUpdater, byte[] bs, Signature signature) throws SignatureException {
-        signatureUpdater.update(signature::update);
-        return signature.verify(bs);
+    private static boolean verifySignature(final SignatureUpdater updater, final byte[] signature, final Signature verifier) throws SignatureException {
+        updater.update(verifier::update);
+        return verifier.verify(signature);
     }
 
-    static SignatureValidator from(PublicKey publicKey, String string) {
-        return (signatureUpdater, bs) -> {
+    static SignatureValidator from(final PublicKey publicKey, final String algorithm) {
+        return (updater, signature) -> {
             try {
-                Signature signature = Signature.getInstance(string);
-                signature.initVerify(publicKey);
-                return verifySignature(signatureUpdater, bs, signature);
-            } catch (Exception exception) {
-                LOGGER.error("Failed to verify signature", exception);
+                Signature verifier = Signature.getInstance(algorithm);
+                verifier.initVerify(publicKey);
+                return verifySignature(updater, signature, verifier);
+            } catch (Exception e) {
+                LOGGER.error("Failed to verify signature", e);
                 return false;
             }
         };
     }
 
-    static @Nullable SignatureValidator from(ServicesKeySet servicesKeySet, ServicesKeyType servicesKeyType) {
-        Collection<ServicesKeyInfo> collection = servicesKeySet.keys(servicesKeyType);
-        return collection.isEmpty() ? null : (signatureUpdater, bs) -> collection.stream().anyMatch(servicesKeyInfo -> {
-            Signature signature = servicesKeyInfo.signature();
+    static @Nullable SignatureValidator from(final ServicesKeySet keySet, final ServicesKeyType type) {
+        Collection<ServicesKeyInfo> keys = keySet.keys(type);
+        return keys.isEmpty() ? null : (updater, signature) -> keys.stream().anyMatch(key -> {
+            Signature verifier = key.signature();
 
             try {
-                return verifySignature(signatureUpdater, bs, signature);
-            } catch (SignatureException signatureException) {
-                LOGGER.error("Failed to verify Services signature", signatureException);
+                return verifySignature(updater, signature, verifier);
+            } catch (SignatureException e) {
+                LOGGER.error("Failed to verify Services signature", e);
                 return false;
             }
         });

@@ -25,28 +25,39 @@ public class BackupConfirmScreen extends Screen {
     protected int id;
     private Checkbox eraseCache;
 
-    public BackupConfirmScreen(Runnable runnable, BackupConfirmScreen.Listener listener, Component component, Component component2, boolean bl) {
-        this(runnable, listener, component, component2, BACKUP_AND_JOIN, bl);
+    public BackupConfirmScreen(
+        final Runnable onCancel,
+        final BackupConfirmScreen.Listener onProceed,
+        final Component title,
+        final Component description,
+        final boolean promptForCacheErase
+    ) {
+        this(onCancel, onProceed, title, description, BACKUP_AND_JOIN, promptForCacheErase);
     }
 
     public BackupConfirmScreen(
-        Runnable runnable, BackupConfirmScreen.Listener listener, Component component, Component component2, Component component3, boolean bl
+        final Runnable onCancel,
+        final BackupConfirmScreen.Listener onProceed,
+        final Component title,
+        final Component description,
+        final Component confirmation,
+        final boolean promptForCacheErase
     ) {
-        super(component);
-        this.onCancel = runnable;
-        this.onProceed = listener;
-        this.description = component2;
-        this.promptForCacheErase = bl;
-        this.confirmation = component3;
+        super(title);
+        this.onCancel = onCancel;
+        this.onProceed = onProceed;
+        this.description = description;
+        this.promptForCacheErase = promptForCacheErase;
+        this.confirmation = confirmation;
     }
 
     @Override
     protected void init() {
         super.init();
         this.message = MultiLineLabel.create(this.font, this.description, this.width - 50);
-        int i = (this.message.getLineCount() + 1) * 9;
+        int textSize = (this.message.getLineCount() + 1) * 9;
         this.eraseCache = Checkbox.builder(Component.translatable("selectWorld.backupEraseCache").withColor(-2039584), this.font)
-            .pos(this.width / 2 - 155 + 80, 76 + i)
+            .pos(this.width / 2 - 155 + 80, 76 + textSize)
             .build();
         if (this.promptForCacheErase) {
             this.addRenderableWidget(this.eraseCache);
@@ -54,25 +65,25 @@ public class BackupConfirmScreen extends Screen {
 
         this.addRenderableWidget(
             Button.builder(this.confirmation, button -> this.onProceed.proceed(true, this.eraseCache.selected()))
-                .bounds(this.width / 2 - 155, 100 + i, 150, 20)
+                .bounds(this.width / 2 - 155, 100 + textSize, 150, 20)
                 .build()
         );
         this.addRenderableWidget(
             Button.builder(SKIP_AND_JOIN, button -> this.onProceed.proceed(false, this.eraseCache.selected()))
-                .bounds(this.width / 2 - 155 + 160, 100 + i, 150, 20)
+                .bounds(this.width / 2 - 155 + 160, 100 + textSize, 150, 20)
                 .build()
         );
         this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_CANCEL, button -> this.onCancel.run()).bounds(this.width / 2 - 155 + 80, 124 + i, 150, 20).build()
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.onCancel.run()).bounds(this.width / 2 - 155 + 80, 124 + textSize, 150, 20).build()
         );
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 50, -1);
-        this.message.visitLines(TextAlignment.CENTER, this.width / 2, 70, 9, activeTextCollector);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        ActiveTextCollector textRenderer = graphics.textRenderer();
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 50, -1);
+        this.message.visitLines(TextAlignment.CENTER, this.width / 2, 70, 9, textRenderer);
     }
 
     @Override
@@ -81,18 +92,18 @@ public class BackupConfirmScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.key() == 256) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.key() == 256) {
             this.onCancel.run();
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface Listener {
-        void proceed(boolean bl, boolean bl2);
+        void proceed(final boolean backup, final boolean eraseCache);
     }
 }
 

@@ -11,42 +11,47 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class InteractWith {
     public static <T extends LivingEntity> BehaviorControl<LivingEntity> of(
-        EntityType<? extends T> entityType, int i, MemoryModuleType<T> memoryModuleType, float f, int j
+        final EntityType<? extends T> type,
+        final int interactionRange,
+        final MemoryModuleType<T> interactionTarget,
+        final float speedModifier,
+        final int stopDistance
     ) {
-        return of(entityType, i, livingEntity -> true, livingEntity -> true, memoryModuleType, f, j);
+        return of(type, interactionRange, mob -> true, mob -> true, interactionTarget, speedModifier, stopDistance);
     }
 
     public static <E extends LivingEntity, T extends LivingEntity> BehaviorControl<E> of(
-        EntityType<? extends T> entityType, int i, Predicate<E> predicate, Predicate<T> predicate2, MemoryModuleType<T> memoryModuleType, float f, int j
+        final EntityType<? extends T> type,
+        final int interactionRange,
+        final Predicate<E> selfFilter,
+        final Predicate<T> targetFilter,
+        final MemoryModuleType<T> interactionTarget,
+        final float speedModifier,
+        final int stopDistance
     ) {
-        int k = i * i;
-        Predicate<LivingEntity> predicate3 = livingEntity -> entityType.equals(livingEntity.getType()) && predicate2.test((T)livingEntity);
+        int interactionRangeSqr = interactionRange * interactionRange;
+        Predicate<LivingEntity> isTargetValid = mob -> type.equals(mob.getType()) && targetFilter.test((T)mob);
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.registered(memoryModuleType),
-                    instance.registered(MemoryModuleType.LOOK_TARGET),
-                    instance.absent(MemoryModuleType.WALK_TARGET),
-                    instance.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+            i -> i.group(
+                    i.registered(interactionTarget),
+                    i.registered(MemoryModuleType.LOOK_TARGET),
+                    i.absent(MemoryModuleType.WALK_TARGET),
+                    i.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                 )
-                .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> (serverLevel, livingEntity, l) -> {
-                        NearestVisibleLivingEntities nearestVisibleLivingEntities = instance.get(memoryAccessor4);
-                        if (predicate.test(livingEntity) && nearestVisibleLivingEntities.contains(predicate3)) {
-                            Optional<LivingEntity> optional = nearestVisibleLivingEntities.findClosest(
-                                livingEntity2 -> livingEntity2.distanceToSqr(livingEntity) <= k && predicate3.test(livingEntity2)
-                            );
-                            optional.ifPresent(livingEntityx -> {
-                                memoryAccessor.set(livingEntityx);
-                                memoryAccessor2.set(new EntityTracker(livingEntityx, true));
-                                memoryAccessor3.set(new WalkTarget(new EntityTracker(livingEntityx, false), f, j));
-                            });
-                            return true;
-                        } else {
-                            return false;
-                        }
+                .apply(i, (target, lookTarget, walkTarget, nearestEntities) -> (level, body, timestamp) -> {
+                    NearestVisibleLivingEntities entities = i.get(nearestEntities);
+                    if (selfFilter.test(body) && entities.contains(isTargetValid)) {
+                        Optional<LivingEntity> closest = entities.findClosest(mob -> mob.distanceToSqr(body) <= interactionRangeSqr && isTargetValid.test(mob));
+                        closest.ifPresent(mob -> {
+                            target.set(mob);
+                            lookTarget.set(new EntityTracker(mob, true));
+                            walkTarget.set(new WalkTarget(new EntityTracker(mob, false), speedModifier, stopDistance));
+                        });
+                        return true;
+                    } else {
+                        return false;
                     }
-                )
+                })
         );
     }
 }

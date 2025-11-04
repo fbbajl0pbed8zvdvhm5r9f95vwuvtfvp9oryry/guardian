@@ -8,21 +8,21 @@ import org.slf4j.Logger;
 public interface Signer {
     Logger LOGGER = LogUtils.getLogger();
 
-    byte[] sign(SignatureUpdater signatureUpdater);
+    byte[] sign(SignatureUpdater updater);
 
-    default byte[] sign(byte[] bs) {
-        return this.sign(output -> output.update(bs));
+    default byte[] sign(final byte[] payload) {
+        return this.sign(output -> output.update(payload));
     }
 
-    static Signer from(PrivateKey privateKey, String string) {
-        return signatureUpdater -> {
+    static Signer from(final PrivateKey privateKey, final String algorithm) {
+        return updater -> {
             try {
-                Signature signature = Signature.getInstance(string);
-                signature.initSign(privateKey);
-                signatureUpdater.update(signature::update);
-                return signature.sign();
-            } catch (Exception exception) {
-                throw new IllegalStateException("Failed to sign message", exception);
+                Signature signer = Signature.getInstance(algorithm);
+                signer.initSign(privateKey);
+                updater.update(signer::update);
+                return signer.sign();
+            } catch (Exception e) {
+                throw new IllegalStateException("Failed to sign message", e);
             }
         };
     }

@@ -25,24 +25,24 @@ public class PlayerSensor extends Sensor<LivingEntity> {
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        List<Player> list = serverLevel.players()
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
+        List<Player> players = level.players()
             .stream()
             .filter(EntitySelector.NO_SPECTATORS)
-            .filter(serverPlayer -> livingEntity.closerThan(serverPlayer, this.getFollowDistance(livingEntity)))
-            .sorted(Comparator.comparingDouble(livingEntity::distanceToSqr))
+            .filter(player -> body.closerThan(player, this.getFollowDistance(body)))
+            .sorted(Comparator.comparingDouble(body::distanceToSqr))
             .collect(Collectors.toList());
-        Brain<?> brain = livingEntity.getBrain();
-        brain.setMemory(MemoryModuleType.NEAREST_PLAYERS, list);
-        List<Player> list2 = list.stream().filter(player -> isEntityTargetable(serverLevel, livingEntity, player)).collect(Collectors.toList());
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER, list2.isEmpty() ? null : list2.get(0));
-        List<Player> list3 = list2.stream().filter(player -> isEntityAttackable(serverLevel, livingEntity, player)).toList();
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYERS, list3);
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, list3.isEmpty() ? null : list3.get(0));
+        Brain<?> brain = body.getBrain();
+        brain.setMemory(MemoryModuleType.NEAREST_PLAYERS, players);
+        List<Player> visiblePlayers = players.stream().filter(livingEntity -> isEntityTargetable(level, body, livingEntity)).collect(Collectors.toList());
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER, visiblePlayers.isEmpty() ? null : visiblePlayers.get(0));
+        List<Player> visibleAttackablePlayers = visiblePlayers.stream().filter(livingEntity -> isEntityAttackable(level, body, livingEntity)).toList();
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYERS, visibleAttackablePlayers);
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, visibleAttackablePlayers.isEmpty() ? null : visibleAttackablePlayers.get(0));
     }
 
-    protected double getFollowDistance(LivingEntity livingEntity) {
-        return livingEntity.getAttributeValue(Attributes.FOLLOW_RANGE);
+    protected double getFollowDistance(final LivingEntity body) {
+        return body.getAttributeValue(Attributes.FOLLOW_RANGE);
     }
 }
 

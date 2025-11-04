@@ -7,27 +7,27 @@ public record CircleGizmo(Vec3 pos, float radius, GizmoStyle style) implements G
     private static final float SEGMENT_SIZE_RADIANS = (float) (Math.PI / 10);
 
     @Override
-    public void emit(GizmoPrimitives gizmoPrimitives, float f) {
+    public void emit(final GizmoPrimitives primitives, final float alphaMultiplier) {
         if (this.style.hasStroke() || this.style.hasFill()) {
-            Vec3[] vec3s = new Vec3[21];
+            Vec3[] points = new Vec3[21];
 
             for (int i = 0; i < 20; i++) {
-                float g = i * (float) (Math.PI / 10);
-                Vec3 vec3 = this.pos.add((float)(this.radius * Math.cos(g)), 0.0, (float)(this.radius * Math.sin(g)));
-                vec3s[i] = vec3;
+                float theta = i * (float) (Math.PI / 10);
+                Vec3 point = this.pos.add((float)(this.radius * Math.cos(theta)), 0.0, (float)(this.radius * Math.sin(theta)));
+                points[i] = point;
             }
 
-            vec3s[20] = vec3s[0];
+            points[20] = points[0];
             if (this.style.hasFill()) {
-                int j = this.style.multipliedFill(f);
-                gizmoPrimitives.addTriangleFan(vec3s, j);
+                int color = this.style.multipliedFill(alphaMultiplier);
+                primitives.addTriangleFan(points, color);
             }
 
             if (this.style.hasStroke()) {
-                int k = this.style.multipliedStroke(f);
+                int color = this.style.multipliedStroke(alphaMultiplier);
 
-                for (int l = 0; l < 20; l++) {
-                    gizmoPrimitives.addLine(vec3s[l], vec3s[l + 1], k, this.style.strokeWidth());
+                for (int i = 0; i < 20; i++) {
+                    primitives.addLine(points[i], points[i + 1], color, this.style.strokeWidth());
                 }
             }
         }

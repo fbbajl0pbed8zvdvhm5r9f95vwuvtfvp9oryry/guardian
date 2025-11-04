@@ -17,29 +17,29 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class SmallFireball extends Fireball {
-    public SmallFireball(EntityType<? extends SmallFireball> entityType, Level level) {
-        super(entityType, level);
+    public SmallFireball(final EntityType<? extends SmallFireball> type, final Level level) {
+        super(type, level);
     }
 
-    public SmallFireball(Level level, LivingEntity livingEntity, Vec3 vec3) {
-        super(EntityType.SMALL_FIREBALL, livingEntity, vec3, level);
+    public SmallFireball(final Level level, final LivingEntity mob, final Vec3 direction) {
+        super(EntityType.SMALL_FIREBALL, mob, direction, level);
     }
 
-    public SmallFireball(Level level, double d, double e, double f, Vec3 vec3) {
-        super(EntityType.SMALL_FIREBALL, d, e, f, vec3, level);
+    public SmallFireball(final Level level, final double x, final double y, final double z, final Vec3 direction) {
+        super(EntityType.SMALL_FIREBALL, x, y, z, direction, level);
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
+    protected void onHitEntity(final EntityHitResult hitResult) {
+        super.onHitEntity(hitResult);
         if (this.level() instanceof ServerLevel serverLevel) {
-            Entity var7 = entityHitResult.getEntity();
-            Entity entity2 = this.getOwner();
-            int i = var7.getRemainingFireTicks();
+            Entity var7 = hitResult.getEntity();
+            Entity owner = this.getOwner();
+            int remainingFireTicks = var7.getRemainingFireTicks();
             var7.igniteForSeconds(5.0F);
-            DamageSource damageSource = this.damageSources().fireball(this, entity2);
+            DamageSource damageSource = this.damageSources().fireball(this, owner);
             if (!var7.hurtServer(serverLevel, damageSource, 5.0F)) {
-                var7.setRemainingFireTicks(i);
+                var7.setRemainingFireTicks(remainingFireTicks);
             } else {
                 EnchantmentHelper.doPostAttackEffects(serverLevel, var7, damageSource);
             }
@@ -47,21 +47,21 @@ public class SmallFireball extends Fireball {
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        super.onHitBlock(blockHitResult);
+    protected void onHitBlock(final BlockHitResult hitResult) {
+        super.onHitBlock(hitResult);
         if (this.level() instanceof ServerLevel serverLevel) {
-            Entity entity = this.getOwner();
-            if (!(entity instanceof Mob) || serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
-                BlockPos blockPos = blockHitResult.getBlockPos().relative(blockHitResult.getDirection());
-                if (this.level().isEmptyBlock(blockPos)) {
-                    this.level().setBlockAndUpdate(blockPos, BaseFireBlock.getState(this.level(), blockPos));
+            Entity owner = this.getOwner();
+            if (!(owner instanceof Mob) || serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
+                BlockPos pos = hitResult.getBlockPos().relative(hitResult.getDirection());
+                if (this.level().isEmptyBlock(pos)) {
+                    this.level().setBlockAndUpdate(pos, BaseFireBlock.getState(this.level(), pos));
                 }
             }
         }
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
         if (!this.level().isClientSide()) {
             this.discard();

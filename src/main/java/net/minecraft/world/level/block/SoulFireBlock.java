@@ -18,35 +18,35 @@ public class SoulFireBlock extends BaseFireBlock {
         return CODEC;
     }
 
-    public SoulFireBlock(BlockBehaviour.Properties properties) {
+    public SoulFireBlock(final BlockBehaviour.Properties properties) {
         super(properties, 2.0F);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return this.canSurvive(blockState, levelReader, blockPos) ? this.defaultBlockState() : Blocks.AIR.defaultBlockState();
+        return this.canSurvive(state, level, pos) ? this.defaultBlockState() : Blocks.AIR.defaultBlockState();
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return canSurviveOnBlock(levelReader.getBlockState(blockPos.below()));
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return canSurviveOnBlock(level.getBlockState(pos.below()));
     }
 
-    public static boolean canSurviveOnBlock(BlockState blockState) {
-        return blockState.is(BlockTags.SOUL_FIRE_BASE_BLOCKS);
+    public static boolean canSurviveOnBlock(final BlockState state) {
+        return state.is(BlockTags.SOUL_FIRE_BASE_BLOCKS);
     }
 
     @Override
-    protected boolean canBurn(BlockState blockState) {
+    protected boolean canBurn(final BlockState state) {
         return true;
     }
 }

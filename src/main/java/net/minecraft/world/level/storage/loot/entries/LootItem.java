@@ -14,15 +14,15 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class LootItem extends LootPoolSingletonContainer {
     public static final MapCodec<LootItem> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Item.CODEC.fieldOf("name").forGetter(lootItem -> lootItem.item))
-            .and(singletonFields(instance))
-            .apply(instance, LootItem::new)
+        i -> i.group(Item.CODEC.fieldOf("name").forGetter(e -> e.item)).and(singletonFields(i)).apply(i, LootItem::new)
     );
     private final Holder<Item> item;
 
-    private LootItem(Holder<Item> holder, int i, int j, List<LootItemCondition> list, List<LootItemFunction> list2) {
-        super(i, j, list, list2);
-        this.item = holder;
+    private LootItem(
+        final Holder<Item> item, final int weight, final int quality, final List<LootItemCondition> conditions, final List<LootItemFunction> functions
+    ) {
+        super(weight, quality, conditions, functions);
+        this.item = item;
     }
 
     @Override
@@ -31,12 +31,14 @@ public class LootItem extends LootPoolSingletonContainer {
     }
 
     @Override
-    public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
-        consumer.accept(new ItemStack(this.item));
+    public void createItemStack(final Consumer<ItemStack> output, final LootContext context) {
+        output.accept(new ItemStack(this.item));
     }
 
-    public static LootPoolSingletonContainer.Builder<?> lootTableItem(ItemLike itemLike) {
-        return simpleBuilder((i, j, list, list2) -> new LootItem(itemLike.asItem().builtInRegistryHolder(), i, j, list, list2));
+    public static LootPoolSingletonContainer.Builder<?> lootTableItem(final ItemLike item) {
+        return simpleBuilder(
+            (weight, quality, conditions, functions) -> new LootItem(item.asItem().builtInRegistryHolder(), weight, quality, conditions, functions)
+        );
     }
 }
 

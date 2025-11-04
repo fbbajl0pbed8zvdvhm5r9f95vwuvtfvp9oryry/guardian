@@ -11,7 +11,7 @@ public interface RuleBlockEntityModifier {
         .byNameCodec()
         .dispatch(RuleBlockEntityModifier::getType, RuleBlockEntityModifierType::codec);
 
-    @Nullable CompoundTag apply(RandomSource randomSource, @Nullable CompoundTag compoundTag);
+    @Nullable CompoundTag apply(final RandomSource random, final @Nullable CompoundTag existingTag);
 
     RuleBlockEntityModifierType<?> getType();
 }

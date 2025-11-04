@@ -49,63 +49,65 @@ public class HopperBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    public HopperBlock(BlockBehaviour.Properties properties) {
+    public HopperBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(ENABLED, true));
-        VoxelShape voxelShape = Block.column(12.0, 11.0, 16.0);
-        this.shapes = this.makeShapes(voxelShape);
+        VoxelShape inside = Block.column(12.0, 11.0, 16.0);
+        this.shapes = this.makeShapes(inside);
         this.interactionShapes = ImmutableMap.<Direction, VoxelShape>builderWithExpectedSize(5)
-            .putAll(Shapes.rotateHorizontal(Shapes.or(voxelShape, Block.boxZ(4.0, 8.0, 10.0, 0.0, 4.0))))
-            .put(Direction.DOWN, voxelShape)
+            .putAll(Shapes.rotateHorizontal(Shapes.or(inside, Block.boxZ(4.0, 8.0, 10.0, 0.0, 4.0))))
+            .put(Direction.DOWN, inside)
             .build();
     }
 
-    private Function<BlockState, VoxelShape> makeShapes(VoxelShape voxelShape) {
-        VoxelShape voxelShape2 = Shapes.or(Block.column(16.0, 10.0, 16.0), Block.column(8.0, 4.0, 10.0));
-        VoxelShape voxelShape3 = Shapes.join(voxelShape2, voxelShape, BooleanOp.ONLY_FIRST);
-        Map<Direction, VoxelShape> map = Shapes.rotateAll(Block.boxZ(4.0, 4.0, 8.0, 0.0, 8.0), new Vec3(8.0, 6.0, 8.0).scale(0.0625));
+    private Function<BlockState, VoxelShape> makeShapes(final VoxelShape inside) {
+        VoxelShape spoutlessHopperOutline = Shapes.or(Block.column(16.0, 10.0, 16.0), Block.column(8.0, 4.0, 10.0));
+        VoxelShape spoutlessHopper = Shapes.join(spoutlessHopperOutline, inside, BooleanOp.ONLY_FIRST);
+        Map<Direction, VoxelShape> spouts = Shapes.rotateAll(Block.boxZ(4.0, 4.0, 8.0, 0.0, 8.0), new Vec3(8.0, 6.0, 8.0).scale(0.0625));
         return this.getShapeForEachState(
-            blockState -> Shapes.or(voxelShape3, Shapes.join(map.get(blockState.getValue(FACING)), Shapes.block(), BooleanOp.AND)), ENABLED
+            state -> Shapes.or(spoutlessHopper, Shapes.join(spouts.get(state.getValue(FACING)), Shapes.block(), BooleanOp.AND)), ENABLED
         );
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 
     @Override
-    protected VoxelShape getInteractionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return this.interactionShapes.get(blockState.getValue(FACING));
+    protected VoxelShape getInteractionShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return this.interactionShapes.get(state.getValue(FACING));
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Direction direction = blockPlaceContext.getClickedFace().getOpposite();
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Direction direction = context.getClickedFace().getOpposite();
         return this.defaultBlockState().setValue(FACING, direction.getAxis() == Direction.Axis.Y ? Direction.DOWN : direction).setValue(ENABLED, true);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new HopperBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new HopperBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return level.isClientSide() ? null : createTickerHelper(blockEntityType, BlockEntityType.HOPPER, HopperBlockEntity::pushItemsTick);
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
+        return level.isClientSide() ? null : createTickerHelper(type, BlockEntityType.HOPPER, HopperBlockEntity::pushItemsTick);
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState2.is(blockState.getBlock())) {
-            this.checkPoweredState(level, blockPos, blockState);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (!oldState.is(state.getBlock())) {
+            this.checkPoweredState(level, pos, state);
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (!level.isClientSide() && level.getBlockEntity(blockPos) instanceof HopperBlockEntity hopperBlockEntity) {
-            player.openMenu(hopperBlockEntity);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof HopperBlockEntity hopper) {
+            player.openMenu(hopper);
             player.awardStat(Stats.INSPECT_HOPPER);
         }
 
@@ -113,59 +115,66 @@ public class HopperBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        this.checkPoweredState(level, blockPos, blockState);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        this.checkPoweredState(level, pos, state);
     }
 
-    private void checkPoweredState(Level level, BlockPos blockPos, BlockState blockState) {
-        boolean bl = !level.hasNeighborSignal(blockPos);
-        if (bl != blockState.getValue(ENABLED)) {
-            level.setBlock(blockPos, blockState.setValue(ENABLED, bl), 2);
+    private void checkPoweredState(final Level level, final BlockPos pos, final BlockState state) {
+        boolean shouldBeOn = !level.hasNeighborSignal(pos);
+        if (shouldBeOn != state.getValue(ENABLED)) {
+            level.setBlock(pos, state.setValue(ENABLED, shouldBeOn), 2);
         }
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        Containers.updateNeighboursAfterDestroy(blockState, serverLevel, blockPos);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(blockPos));
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, ENABLED);
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof HopperBlockEntity) {
-            HopperBlockEntity.entityInside(level, blockPos, blockState, entity, (HopperBlockEntity)blockEntity);
+            HopperBlockEntity.entityInside(level, pos, state, entity, (HopperBlockEntity)blockEntity);
         }
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

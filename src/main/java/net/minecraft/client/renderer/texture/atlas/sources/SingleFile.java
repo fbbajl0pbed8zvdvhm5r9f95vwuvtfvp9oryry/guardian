@@ -7,34 +7,34 @@ import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public record SingleFile(ResourceLocation resourceId, Optional<ResourceLocation> spriteId) implements SpriteSource {
+public record SingleFile(Identifier resourceId, Optional<Identifier> spriteId) implements SpriteSource {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<SingleFile> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("resource").forGetter(SingleFile::resourceId),
-                ResourceLocation.CODEC.optionalFieldOf("sprite").forGetter(SingleFile::spriteId)
+        i -> i.group(
+                Identifier.CODEC.fieldOf("resource").forGetter(SingleFile::resourceId),
+                Identifier.CODEC.optionalFieldOf("sprite").forGetter(SingleFile::spriteId)
             )
-            .apply(instance, SingleFile::new)
+            .apply(i, SingleFile::new)
     );
 
-    public SingleFile(ResourceLocation resourceLocation) {
-        this(resourceLocation, Optional.empty());
+    public SingleFile(final Identifier resourceId) {
+        this(resourceId, Optional.empty());
     }
 
     @Override
-    public void run(ResourceManager resourceManager, SpriteSource.Output output) {
-        ResourceLocation resourceLocation = TEXTURE_ID_CONVERTER.idToFile(this.resourceId);
-        Optional<Resource> optional = resourceManager.getResource(resourceLocation);
-        if (optional.isPresent()) {
-            output.add(this.spriteId.orElse(this.resourceId), optional.get());
+    public void run(final ResourceManager resourceManager, final SpriteSource.Output output) {
+        Identifier fullResourceId = TEXTURE_ID_CONVERTER.idToFile(this.resourceId);
+        Optional<Resource> resource = resourceManager.getResource(fullResourceId);
+        if (resource.isPresent()) {
+            output.add(this.spriteId.orElse(this.resourceId), resource.get());
         } else {
-            LOGGER.warn("Missing sprite: {}", resourceLocation);
+            LOGGER.warn("Missing sprite: {}", fullResourceId);
         }
     }
 

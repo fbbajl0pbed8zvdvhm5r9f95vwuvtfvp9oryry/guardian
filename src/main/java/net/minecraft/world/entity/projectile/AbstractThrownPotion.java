@@ -27,16 +27,18 @@ public abstract class AbstractThrownPotion extends ThrowableItemProjectile {
     protected static final double SPLASH_RANGE_SQ = 16.0;
     public static final Predicate<LivingEntity> WATER_SENSITIVE_OR_ON_FIRE = livingEntity -> livingEntity.isSensitiveToWater() || livingEntity.isOnFire();
 
-    public AbstractThrownPotion(EntityType<? extends AbstractThrownPotion> entityType, Level level) {
-        super(entityType, level);
+    public AbstractThrownPotion(final EntityType<? extends AbstractThrownPotion> type, final Level level) {
+        super(type, level);
     }
 
-    public AbstractThrownPotion(EntityType<? extends AbstractThrownPotion> entityType, Level level, LivingEntity livingEntity, ItemStack itemStack) {
-        super(entityType, livingEntity, level, itemStack);
+    public AbstractThrownPotion(final EntityType<? extends AbstractThrownPotion> type, final Level level, final LivingEntity owner, final ItemStack itemStack) {
+        super(type, owner, level, itemStack);
     }
 
-    public AbstractThrownPotion(EntityType<? extends AbstractThrownPotion> entityType, Level level, double d, double e, double f, ItemStack itemStack) {
-        super(entityType, d, e, f, level, itemStack);
+    public AbstractThrownPotion(
+        final EntityType<? extends AbstractThrownPotion> type, final Level level, final double x, final double y, final double z, final ItemStack itemStack
+    ) {
+        super(type, x, y, z, level, itemStack);
     }
 
     @Override
@@ -45,84 +47,84 @@ public abstract class AbstractThrownPotion extends ThrowableItemProjectile {
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        super.onHitBlock(blockHitResult);
+    protected void onHitBlock(final BlockHitResult hitResult) {
+        super.onHitBlock(hitResult);
         if (!this.level().isClientSide()) {
-            ItemStack itemStack = this.getItem();
-            Direction direction = blockHitResult.getDirection();
-            BlockPos blockPos = blockHitResult.getBlockPos();
-            BlockPos blockPos2 = blockPos.relative(direction);
-            PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-            if (potionContents.is(Potions.WATER)) {
-                this.dowseFire(blockPos2);
-                this.dowseFire(blockPos2.relative(direction.getOpposite()));
+            ItemStack potionItemStack = this.getItem();
+            Direction hitDirection = hitResult.getDirection();
+            BlockPos blockHitPos = hitResult.getBlockPos();
+            BlockPos blockEffectPos = blockHitPos.relative(hitDirection);
+            PotionContents potion = potionItemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+            if (potion.is(Potions.WATER)) {
+                this.dowseFire(blockEffectPos);
+                this.dowseFire(blockEffectPos.relative(hitDirection.getOpposite()));
 
-                for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-                    this.dowseFire(blockPos2.relative(direction2));
+                for (Direction direction : Direction.Plane.HORIZONTAL) {
+                    this.dowseFire(blockEffectPos.relative(direction));
                 }
             }
         }
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
-        if (this.level() instanceof ServerLevel serverLevel) {
-            ItemStack itemStack = this.getItem();
-            PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-            if (potionContents.is(Potions.WATER)) {
-                this.onHitAsWater(serverLevel);
-            } else if (potionContents.hasEffects()) {
-                this.onHitAsPotion(serverLevel, itemStack, hitResult);
+        if (this.level() instanceof ServerLevel level) {
+            ItemStack potionItemStack = this.getItem();
+            PotionContents potion = potionItemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+            if (potion.is(Potions.WATER)) {
+                this.onHitAsWater(level);
+            } else if (potion.hasEffects()) {
+                this.onHitAsPotion(level, potionItemStack, hitResult);
             }
 
-            int i = potionContents.potion().isPresent() && potionContents.potion().get().value().hasInstantEffects() ? 2007 : 2002;
-            serverLevel.levelEvent(i, this.blockPosition(), potionContents.getColor());
+            int type = potion.potion().isPresent() && potion.potion().get().value().hasInstantEffects() ? 2007 : 2002;
+            level.levelEvent(type, this.blockPosition(), potion.getColor());
             this.discard();
         }
     }
 
-    private void onHitAsWater(ServerLevel serverLevel) {
-        AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
+    private void onHitAsWater(final ServerLevel level) {
+        AABB aabb = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
 
-        for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, aABB, WATER_SENSITIVE_OR_ON_FIRE)) {
-            double d = this.distanceToSqr(livingEntity);
-            if (d < 16.0) {
-                if (livingEntity.isSensitiveToWater()) {
-                    livingEntity.hurtServer(serverLevel, this.damageSources().indirectMagic(this, this.getOwner()), 1.0F);
+        for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, aabb, WATER_SENSITIVE_OR_ON_FIRE)) {
+            double dist = this.distanceToSqr(entity);
+            if (dist < 16.0) {
+                if (entity.isSensitiveToWater()) {
+                    entity.hurtServer(level, this.damageSources().indirectMagic(this, this.getOwner()), 1.0F);
                 }
 
-                if (livingEntity.isOnFire() && livingEntity.isAlive()) {
-                    livingEntity.extinguishFire();
+                if (entity.isOnFire() && entity.isAlive()) {
+                    entity.extinguishFire();
                 }
             }
         }
 
-        for (Axolotl axolotl : this.level().getEntitiesOfClass(Axolotl.class, aABB)) {
+        for (Axolotl axolotl : this.level().getEntitiesOfClass(Axolotl.class, aabb)) {
             axolotl.rehydrate();
         }
     }
 
-    protected abstract void onHitAsPotion(ServerLevel serverLevel, ItemStack itemStack, HitResult hitResult);
+    protected abstract void onHitAsPotion(ServerLevel level, ItemStack potionItem, HitResult hitResult);
 
-    private void dowseFire(BlockPos blockPos) {
-        BlockState blockState = this.level().getBlockState(blockPos);
+    private void dowseFire(final BlockPos pos) {
+        BlockState blockState = this.level().getBlockState(pos);
         if (blockState.is(BlockTags.FIRE)) {
-            this.level().destroyBlock(blockPos, false, this);
+            this.level().destroyBlock(pos, false, this);
         } else if (AbstractCandleBlock.isLit(blockState)) {
-            AbstractCandleBlock.extinguish(null, blockState, this.level(), blockPos);
+            AbstractCandleBlock.extinguish(null, blockState, this.level(), pos);
         } else if (CampfireBlock.isLitCampfire(blockState)) {
-            this.level().levelEvent(null, 1009, blockPos, 0);
-            CampfireBlock.dowse(this.getOwner(), this.level(), blockPos, blockState);
-            this.level().setBlockAndUpdate(blockPos, blockState.setValue(CampfireBlock.LIT, false));
+            this.level().levelEvent(null, 1009, pos, 0);
+            CampfireBlock.dowse(this.getOwner(), this.level(), pos, blockState);
+            this.level().setBlockAndUpdate(pos, blockState.setValue(CampfireBlock.LIT, false));
         }
     }
 
     @Override
-    public DoubleDoubleImmutablePair calculateHorizontalHurtKnockbackDirection(LivingEntity livingEntity, DamageSource damageSource) {
-        double d = livingEntity.position().x - this.position().x;
-        double e = livingEntity.position().z - this.position().z;
-        return DoubleDoubleImmutablePair.of(d, e);
+    public DoubleDoubleImmutablePair calculateHorizontalHurtKnockbackDirection(final LivingEntity hurtEntity, final DamageSource damageSource) {
+        double dx = hurtEntity.position().x - this.position().x;
+        double dz = hurtEntity.position().z - this.position().z;
+        return DoubleDoubleImmutablePair.of(dx, dz);
     }
 }
 

@@ -9,21 +9,21 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 public class TellRawCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("tellraw")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
-                        .then(Commands.argument("message", ComponentArgument.textComponent(commandBuildContext)).executes(commandContext -> {
-                            int i = 0;
+                        .then(Commands.argument("message", ComponentArgument.textComponent(context)).executes(c -> {
+                            int result = 0;
 
-                            for (ServerPlayer serverPlayer : EntityArgument.getPlayers(commandContext, "targets")) {
-                                serverPlayer.sendSystemMessage(ComponentArgument.getResolvedComponent(commandContext, "message", serverPlayer), false);
-                                i++;
+                            for (ServerPlayer player : EntityArgument.getPlayers(c, "targets")) {
+                                player.sendSystemMessage(ComponentArgument.getResolvedComponent(c, "message", player), false);
+                                result++;
                             }
 
-                            return i;
+                            return result;
                         }))
                 )
         );

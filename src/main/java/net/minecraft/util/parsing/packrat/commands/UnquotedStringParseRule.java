@@ -11,20 +11,20 @@ public class UnquotedStringParseRule implements Rule<StringReader, String> {
     private final int minSize;
     private final DelayedException<CommandSyntaxException> error;
 
-    public UnquotedStringParseRule(int i, DelayedException<CommandSyntaxException> delayedException) {
-        this.minSize = i;
-        this.error = delayedException;
+    public UnquotedStringParseRule(final int minSize, final DelayedException<CommandSyntaxException> error) {
+        this.minSize = minSize;
+        this.error = error;
     }
 
-    public @Nullable String parse(ParseState<StringReader> parseState) {
-        parseState.input().skipWhitespace();
-        int i = parseState.mark();
-        String string = parseState.input().readUnquotedString();
-        if (string.length() < this.minSize) {
-            parseState.errorCollector().store(i, this.error);
+    public @Nullable String parse(final ParseState<StringReader> state) {
+        state.input().skipWhitespace();
+        int cursor = state.mark();
+        String value = state.input().readUnquotedString();
+        if (value.length() < this.minSize) {
+            state.errorCollector().store(cursor, this.error);
             return null;
         } else {
-            return string;
+            return value;
         }
     }
 }

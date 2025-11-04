@@ -5,11 +5,11 @@ import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.state.properties.CreakingHeartState;
@@ -17,11 +17,11 @@ import net.minecraft.world.level.block.state.properties.CreakingHeartState;
 public class CreakingHeartDecorator extends TreeDecorator {
     public static final MapCodec<CreakingHeartDecorator> CODEC = Codec.floatRange(0.0F, 1.0F)
         .fieldOf("probability")
-        .xmap(CreakingHeartDecorator::new, creakingHeartDecorator -> creakingHeartDecorator.probability);
+        .xmap(CreakingHeartDecorator::new, d -> d.probability);
     private final float probability;
 
-    public CreakingHeartDecorator(float f) {
-        this.probability = f;
+    public CreakingHeartDecorator(final float probability) {
+        this.probability = probability;
     }
 
     @Override
@@ -30,25 +30,25 @@ public class CreakingHeartDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(TreeDecorator.Context context) {
-        RandomSource randomSource = context.random();
-        List<BlockPos> list = context.logs();
-        if (!list.isEmpty()) {
-            if (!(randomSource.nextFloat() >= this.probability)) {
-                List<BlockPos> list2 = new ArrayList<>(list);
-                Util.shuffle(list2, randomSource);
-                Optional<BlockPos> optional = list2.stream().filter(blockPos -> {
-                    for (Direction direction : Direction.values()) {
-                        if (!context.checkBlock(blockPos.relative(direction), blockState -> blockState.is(BlockTags.LOGS))) {
+    public void place(final TreeDecorator.Context context) {
+        RandomSource random = context.random();
+        List<BlockPos> logs = context.logs();
+        if (!logs.isEmpty()) {
+            if (!(random.nextFloat() >= this.probability)) {
+                List<BlockPos> heartPlacements = new ArrayList<>(logs);
+                Util.shuffle(heartPlacements, random);
+                Optional<BlockPos> targetPos = heartPlacements.stream().filter(pos -> {
+                    for (Direction dir : Direction.values()) {
+                        if (!context.checkBlock(pos.relative(dir), state -> state.is(BlockTags.LOGS))) {
                             return false;
                         }
                     }
 
                     return true;
                 }).findFirst();
-                if (!optional.isEmpty()) {
+                if (!targetPos.isEmpty()) {
                     context.setBlock(
-                        optional.get(),
+                        targetPos.get(),
                         Blocks.CREAKING_HEART
                             .defaultBlockState()
                             .setValue(CreakingHeartBlock.STATE, CreakingHeartState.DORMANT)

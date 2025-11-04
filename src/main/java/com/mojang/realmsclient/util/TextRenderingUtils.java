@@ -15,75 +15,75 @@ public class TextRenderingUtils {
     }
 
     @VisibleForTesting
-    protected static List<String> lineBreak(String string) {
-        return Arrays.asList(string.split("\\n"));
+    protected static List<String> lineBreak(final String text) {
+        return Arrays.asList(text.split("\\n"));
     }
 
-    public static List<TextRenderingUtils.Line> decompose(String string, TextRenderingUtils.LineSegment... lineSegments) {
-        return decompose(string, Arrays.asList(lineSegments));
+    public static List<TextRenderingUtils.Line> decompose(final String text, final TextRenderingUtils.LineSegment... links) {
+        return decompose(text, Arrays.asList(links));
     }
 
-    private static List<TextRenderingUtils.Line> decompose(String string, List<TextRenderingUtils.LineSegment> list) {
-        List<String> list2 = lineBreak(string);
-        return insertLinks(list2, list);
+    private static List<TextRenderingUtils.Line> decompose(final String text, final List<TextRenderingUtils.LineSegment> links) {
+        List<String> brokenLines = lineBreak(text);
+        return insertLinks(brokenLines, links);
     }
 
-    private static List<TextRenderingUtils.Line> insertLinks(List<String> list, List<TextRenderingUtils.LineSegment> list2) {
-        int i = 0;
-        List<TextRenderingUtils.Line> list3 = Lists.newArrayList();
+    private static List<TextRenderingUtils.Line> insertLinks(final List<String> lines, final List<TextRenderingUtils.LineSegment> links) {
+        int linkCount = 0;
+        List<TextRenderingUtils.Line> processedLines = Lists.newArrayList();
 
-        for (String string : list) {
-            List<TextRenderingUtils.LineSegment> list4 = Lists.newArrayList();
+        for (String line : lines) {
+            List<TextRenderingUtils.LineSegment> segments = Lists.newArrayList();
 
-            for (String string2 : split(string, "%link")) {
-                if ("%link".equals(string2)) {
-                    list4.add(list2.get(i++));
+            for (String part : split(line, "%link")) {
+                if ("%link".equals(part)) {
+                    segments.add(links.get(linkCount++));
                 } else {
-                    list4.add(TextRenderingUtils.LineSegment.text(string2));
+                    segments.add(TextRenderingUtils.LineSegment.text(part));
                 }
             }
 
-            list3.add(new TextRenderingUtils.Line(list4));
+            processedLines.add(new TextRenderingUtils.Line(segments));
         }
 
-        return list3;
+        return processedLines;
     }
 
-    public static List<String> split(String string, String string2) {
-        if (string2.isEmpty()) {
+    public static List<String> split(final String line, final String delimiter) {
+        if (delimiter.isEmpty()) {
             throw new IllegalArgumentException("Delimiter cannot be the empty string");
         }
 
-        List<String> list = Lists.newArrayList();
-        int i = 0;
+        List<String> parts = Lists.newArrayList();
+        int searchStart = 0;
 
-        int j;
-        while ((j = string.indexOf(string2, i)) != -1) {
-            if (j > i) {
-                list.add(string.substring(i, j));
+        int matchIndex;
+        while ((matchIndex = line.indexOf(delimiter, searchStart)) != -1) {
+            if (matchIndex > searchStart) {
+                parts.add(line.substring(searchStart, matchIndex));
             }
 
-            list.add(string2);
-            i = j + string2.length();
+            parts.add(delimiter);
+            searchStart = matchIndex + delimiter.length();
         }
 
-        if (i < string.length()) {
-            list.add(string.substring(i));
+        if (searchStart < line.length()) {
+            parts.add(line.substring(searchStart));
         }
 
-        return list;
+        return parts;
     }
 
     @Environment(EnvType.CLIENT)
     public static class Line {
         public final List<TextRenderingUtils.LineSegment> segments;
 
-        Line(TextRenderingUtils.LineSegment... lineSegments) {
-            this(Arrays.asList(lineSegments));
+        Line(final TextRenderingUtils.LineSegment... segments) {
+            this(Arrays.asList(segments));
         }
 
-        Line(List<TextRenderingUtils.LineSegment> list) {
-            this.segments = list;
+        Line(final List<TextRenderingUtils.LineSegment> segments) {
+            this.segments = segments;
         }
 
         @Override
@@ -92,11 +92,11 @@ public class TextRenderingUtils {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(final Object o) {
+            if (this == o) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                TextRenderingUtils.Line line = (TextRenderingUtils.Line)object;
+            } else if (o != null && this.getClass() == o.getClass()) {
+                TextRenderingUtils.Line line = (TextRenderingUtils.Line)o;
                 return Objects.equals(this.segments, line.segments);
             } else {
                 return false;
@@ -115,27 +115,27 @@ public class TextRenderingUtils {
         private final @Nullable String linkTitle;
         private final @Nullable String linkUrl;
 
-        private LineSegment(String string) {
-            this.fullText = string;
+        private LineSegment(final String fullText) {
+            this.fullText = fullText;
             this.linkTitle = null;
             this.linkUrl = null;
         }
 
-        private LineSegment(String string, @Nullable String string2, @Nullable String string3) {
-            this.fullText = string;
-            this.linkTitle = string2;
-            this.linkUrl = string3;
+        private LineSegment(final String fullText, final @Nullable String linkTitle, final @Nullable String linkUrl) {
+            this.fullText = fullText;
+            this.linkTitle = linkTitle;
+            this.linkUrl = linkUrl;
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(final Object o) {
+            if (this == o) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                TextRenderingUtils.LineSegment lineSegment = (TextRenderingUtils.LineSegment)object;
-                return Objects.equals(this.fullText, lineSegment.fullText)
-                    && Objects.equals(this.linkTitle, lineSegment.linkTitle)
-                    && Objects.equals(this.linkUrl, lineSegment.linkUrl);
+            } else if (o != null && this.getClass() == o.getClass()) {
+                TextRenderingUtils.LineSegment segment = (TextRenderingUtils.LineSegment)o;
+                return Objects.equals(this.fullText, segment.fullText)
+                    && Objects.equals(this.linkTitle, segment.linkTitle)
+                    && Objects.equals(this.linkUrl, segment.linkUrl);
             } else {
                 return false;
             }
@@ -167,13 +167,13 @@ public class TextRenderingUtils {
             }
         }
 
-        public static TextRenderingUtils.LineSegment link(String string, String string2) {
-            return new TextRenderingUtils.LineSegment(null, string, string2);
+        public static TextRenderingUtils.LineSegment link(final String linkTitle, final String linkUrl) {
+            return new TextRenderingUtils.LineSegment(null, linkTitle, linkUrl);
         }
 
         @VisibleForTesting
-        protected static TextRenderingUtils.LineSegment text(String string) {
-            return new TextRenderingUtils.LineSegment(string);
+        protected static TextRenderingUtils.LineSegment text(final String fullText) {
+            return new TextRenderingUtils.LineSegment(fullText);
         }
     }
 }

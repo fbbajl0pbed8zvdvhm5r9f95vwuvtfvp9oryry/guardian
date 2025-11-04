@@ -14,32 +14,34 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 public class ItemFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
-    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource, OutlineBufferSource outlineBufferSource) {
-        for (SubmitNodeStorage.ItemSubmit itemSubmit : submitNodeCollection.getItemSubmits()) {
+    public void render(
+        final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final OutlineBufferSource outlineBufferSource
+    ) {
+        for (SubmitNodeStorage.ItemSubmit submit : nodeCollection.getItemSubmits()) {
             this.poseStack.pushPose();
-            this.poseStack.last().set(itemSubmit.pose());
+            this.poseStack.last().set(submit.pose());
             ItemRenderer.renderItem(
-                itemSubmit.displayContext(),
+                submit.displayContext(),
                 this.poseStack,
                 bufferSource,
-                itemSubmit.lightCoords(),
-                itemSubmit.overlayCoords(),
-                itemSubmit.tintLayers(),
-                itemSubmit.quads(),
-                itemSubmit.renderType(),
-                itemSubmit.foilType()
+                submit.lightCoords(),
+                submit.overlayCoords(),
+                submit.tintLayers(),
+                submit.quads(),
+                submit.renderType(),
+                submit.foilType()
             );
-            if (itemSubmit.outlineColor() != 0) {
-                outlineBufferSource.setColor(itemSubmit.outlineColor());
+            if (submit.outlineColor() != 0) {
+                outlineBufferSource.setColor(submit.outlineColor());
                 ItemRenderer.renderItem(
-                    itemSubmit.displayContext(),
+                    submit.displayContext(),
                     this.poseStack,
                     outlineBufferSource,
-                    itemSubmit.lightCoords(),
-                    itemSubmit.overlayCoords(),
-                    itemSubmit.tintLayers(),
-                    itemSubmit.quads(),
-                    itemSubmit.renderType(),
+                    submit.lightCoords(),
+                    submit.overlayCoords(),
+                    submit.tintLayers(),
+                    submit.quads(),
+                    submit.renderType(),
                     ItemStackRenderState.FoilType.NONE
                 );
             }

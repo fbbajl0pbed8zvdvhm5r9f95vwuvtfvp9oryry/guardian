@@ -33,87 +33,87 @@ public class PlayerChunkSender {
     private int unacknowledgedBatches;
     private int maxUnacknowledgedBatches = 1;
 
-    public PlayerChunkSender(boolean bl) {
-        this.memoryConnection = bl;
+    public PlayerChunkSender(final boolean memoryConnection) {
+        this.memoryConnection = memoryConnection;
     }
 
-    public void markChunkPendingToSend(LevelChunk levelChunk) {
-        this.pendingChunks.add(levelChunk.getPos().toLong());
+    public void markChunkPendingToSend(final LevelChunk chunk) {
+        this.pendingChunks.add(chunk.getPos().toLong());
     }
 
-    public void dropChunk(ServerPlayer serverPlayer, ChunkPos chunkPos) {
-        if (!this.pendingChunks.remove(chunkPos.toLong()) && serverPlayer.isAlive()) {
-            serverPlayer.connection.send(new ClientboundForgetLevelChunkPacket(chunkPos));
+    public void dropChunk(final ServerPlayer player, final ChunkPos pos) {
+        if (!this.pendingChunks.remove(pos.toLong()) && player.isAlive()) {
+            player.connection.send(new ClientboundForgetLevelChunkPacket(pos));
         }
     }
 
-    public void sendNextChunks(ServerPlayer serverPlayer) {
+    public void sendNextChunks(final ServerPlayer player) {
         if (this.unacknowledgedBatches < this.maxUnacknowledgedBatches) {
-            float f = Math.max(1.0F, this.desiredChunksPerTick);
-            this.batchQuota = Math.min(this.batchQuota + this.desiredChunksPerTick, f);
+            float maxBatchSize = Math.max(1.0F, this.desiredChunksPerTick);
+            this.batchQuota = Math.min(this.batchQuota + this.desiredChunksPerTick, maxBatchSize);
             if (!(this.batchQuota < 1.0F)) {
                 if (!this.pendingChunks.isEmpty()) {
-                    ServerLevel serverLevel = serverPlayer.level();
-                    ChunkMap chunkMap = serverLevel.getChunkSource().chunkMap;
-                    List<LevelChunk> list = this.collectChunksToSend(chunkMap, serverPlayer.chunkPosition());
-                    if (!list.isEmpty()) {
-                        ServerGamePacketListenerImpl serverGamePacketListenerImpl = serverPlayer.connection;
+                    ServerLevel level = player.level();
+                    ChunkMap chunkMap = level.getChunkSource().chunkMap;
+                    List<LevelChunk> chunksToSend = this.collectChunksToSend(chunkMap, player.chunkPosition());
+                    if (!chunksToSend.isEmpty()) {
+                        ServerGamePacketListenerImpl connection = player.connection;
                         this.unacknowledgedBatches++;
-                        serverGamePacketListenerImpl.send(ClientboundChunkBatchStartPacket.INSTANCE);
+                        connection.send(ClientboundChunkBatchStartPacket.INSTANCE);
 
-                        for (LevelChunk levelChunk : list) {
-                            sendChunk(serverGamePacketListenerImpl, serverLevel, levelChunk);
+                        for (LevelChunk chunk : chunksToSend) {
+                            sendChunk(connection, level, chunk);
                         }
 
-                        serverGamePacketListenerImpl.send(new ClientboundChunkBatchFinishedPacket(list.size()));
-                        this.batchQuota = this.batchQuota - list.size();
+                        connection.send(new ClientboundChunkBatchFinishedPacket(chunksToSend.size()));
+                        this.batchQuota = this.batchQuota - chunksToSend.size();
                     }
                 }
             }
         }
     }
 
-    private static void sendChunk(ServerGamePacketListenerImpl serverGamePacketListenerImpl, ServerLevel serverLevel, LevelChunk levelChunk) {
-        serverGamePacketListenerImpl.send(new ClientboundLevelChunkWithLightPacket(levelChunk, serverLevel.getLightEngine(), null, null));
-        ChunkPos chunkPos = levelChunk.getPos();
+    private static void sendChunk(final ServerGamePacketListenerImpl connection, final ServerLevel level, final LevelChunk chunk) {
+        connection.send(new ClientboundLevelChunkWithLightPacket(chunk, level.getLightEngine(), null, null));
+        ChunkPos pos = chunk.getPos();
         if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
-            LOGGER.debug("SEN {}", chunkPos);
+            LOGGER.debug("SEN {}", pos);
         }
 
-        serverLevel.debugSynchronizers().startTrackingChunk(serverGamePacketListenerImpl.player, levelChunk.getPos());
+        level.debugSynchronizers().startTrackingChunk(connection.player, chunk.getPos());
     }
 
-    private List<LevelChunk> collectChunksToSend(ChunkMap chunkMap, ChunkPos chunkPos) {
-        int i = Mth.floor(this.batchQuota);
-        List<LevelChunk> list2;
-        if (!this.memoryConnection && this.pendingChunks.size() > i) {
-            list2 = this.pendingChunks
+    private List<LevelChunk> collectChunksToSend(final ChunkMap chunkMap, final ChunkPos playerPos) {
+        int maxBatchSize = Mth.floor(this.batchQuota);
+        List<LevelChunk> chunks;
+        if (!this.memoryConnection && this.pendingChunks.size() > maxBatchSize) {
+            chunks = this.pendingChunks
                 .stream()
-                .collect(Comparators.least(i, Comparator.comparingInt(chunkPos::distanceSquared)))
+                .collect(Comparators.least(maxBatchSize, Comparator.comparingInt(playerPos::distanceSquared)))
                 .stream()
                 .mapToLong(Long::longValue)
                 .mapToObj(chunkMap::getChunkToSend)
                 .filter(Objects::nonNull)
                 .toList();
         } else {
-            list2 = this.pendingChunks
+            chunks = this.pendingChunks
                 .longStream()
                 .mapToObj(chunkMap::getChunkToSend)
                 .filter(Objects::nonNull)
-                .sorted(Comparator.comparingInt(levelChunkx -> chunkPos.distanceSquared(levelChunkx.getPos())))
+                .sorted(Comparator.comparingInt(chunkx -> playerPos.distanceSquared(chunkx.getPos())))
                 .toList();
         }
 
-        for (LevelChunk levelChunk : list2) {
-            this.pendingChunks.remove(levelChunk.getPos().toLong());
+        for (LevelChunk chunk : chunks) {
+            this.pendingChunks.remove(chunk.getPos().toLong());
         }
 
-        return list2;
+        return chunks;
     }
 
-    public void onChunkBatchReceivedByClient(float f) {
+    public void onChunkBatchReceivedByClient(final float desiredChunksPerTick) {
         this.unacknowledgedBatches--;
-        this.desiredChunksPerTick = Double.isNaN(f) ? 0.01F : Mth.clamp(f, 0.01F, 64.0F);
+        this.desiredChunksPerTick = Double.isNaN(desiredChunksPerTick) ? 0.01F : Mth.clamp(desiredChunksPerTick, 0.01F, 64.0F);
         if (this.unacknowledgedBatches == 0) {
             this.batchQuota = 1.0F;
         }
@@ -121,8 +121,8 @@ public class PlayerChunkSender {
         this.maxUnacknowledgedBatches = 10;
     }
 
-    public boolean isPending(long l) {
-        return this.pendingChunks.contains(l);
+    public boolean isPending(final long pos) {
+        return this.pendingChunks.contains(pos);
     }
 }
 

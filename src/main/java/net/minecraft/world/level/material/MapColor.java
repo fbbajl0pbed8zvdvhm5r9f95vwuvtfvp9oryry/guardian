@@ -71,36 +71,36 @@ public class MapColor {
     public final int col;
     public final int id;
 
-    private MapColor(int i, int j) {
-        if (i >= 0 && i <= 63) {
-            this.id = i;
-            this.col = j;
-            MATERIAL_COLORS[i] = this;
+    private MapColor(final int id, final int col) {
+        if (id >= 0 && id <= 63) {
+            this.id = id;
+            this.col = col;
+            MATERIAL_COLORS[id] = this;
         } else {
             throw new IndexOutOfBoundsException("Map colour ID must be between 0 and 63 (inclusive)");
         }
     }
 
-    public int calculateARGBColor(MapColor.Brightness brightness) {
+    public int calculateARGBColor(final MapColor.Brightness brightness) {
         return this == NONE ? 0 : ARGB.scaleRGB(ARGB.opaque(this.col), brightness.modifier);
     }
 
-    public static MapColor byId(int i) {
-        Preconditions.checkPositionIndex(i, MATERIAL_COLORS.length, "material id");
-        return byIdUnsafe(i);
+    public static MapColor byId(final int id) {
+        Preconditions.checkPositionIndex(id, MATERIAL_COLORS.length, "material id");
+        return byIdUnsafe(id);
     }
 
-    private static MapColor byIdUnsafe(int i) {
-        MapColor mapColor = MATERIAL_COLORS[i];
-        return mapColor != null ? mapColor : NONE;
+    private static MapColor byIdUnsafe(final int id) {
+        MapColor result = MATERIAL_COLORS[id];
+        return result != null ? result : NONE;
     }
 
-    public static int getColorFromPackedId(int i) {
-        int j = i & 0xFF;
-        return byIdUnsafe(j >> 2).calculateARGBColor(MapColor.Brightness.byIdUnsafe(j & 3));
+    public static int getColorFromPackedId(final int packedId) {
+        int val = packedId & 0xFF;
+        return byIdUnsafe(val >> 2).calculateARGBColor(MapColor.Brightness.byIdUnsafe(val & 3));
     }
 
-    public byte getPackedId(MapColor.Brightness brightness) {
+    public byte getPackedId(final MapColor.Brightness brightness) {
         return (byte)(this.id << 2 | brightness.id & 3);
     }
 
@@ -114,18 +114,18 @@ public class MapColor {
         public final int id;
         public final int modifier;
 
-        Brightness(final int i, final int j) {
-            this.id = i;
-            this.modifier = j;
+        Brightness(final int id, final int modifier) {
+            this.id = id;
+            this.modifier = modifier;
         }
 
-        public static MapColor.Brightness byId(int i) {
-            Preconditions.checkPositionIndex(i, VALUES.length, "brightness id");
-            return byIdUnsafe(i);
+        public static MapColor.Brightness byId(final int id) {
+            Preconditions.checkPositionIndex(id, VALUES.length, "brightness id");
+            return byIdUnsafe(id);
         }
 
-        static MapColor.Brightness byIdUnsafe(int i) {
-            return VALUES[i];
+        private static MapColor.Brightness byIdUnsafe(final int id) {
+            return VALUES[id];
         }
     }
 }

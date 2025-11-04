@@ -15,31 +15,29 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class ArrowModel extends EntityModel<ArrowRenderState> {
-    public ArrowModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entityCutout);
+    public ArrowModel(final ModelPart root) {
+        super(root, RenderTypes::entityCutout);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild(
             "back",
             CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, -2.5F, -2.5F, 0.0F, 5.0F, 5.0F),
             PartPose.offsetAndRotation(-11.0F, 0.0F, 0.0F, (float) (Math.PI / 4), 0.0F, 0.0F).withScale(0.8F)
         );
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create()
-            .texOffs(0, 0)
-            .addBox(-12.0F, -2.0F, 0.0F, 16.0F, 4.0F, 0.0F, CubeDeformation.NONE, 1.0F, 0.8F);
-        partDefinition.addOrReplaceChild("cross_1", cubeListBuilder, PartPose.rotation((float) (Math.PI / 4), 0.0F, 0.0F));
-        partDefinition.addOrReplaceChild("cross_2", cubeListBuilder, PartPose.rotation((float) (Math.PI * 3.0 / 4.0), 0.0F, 0.0F));
-        return LayerDefinition.create(meshDefinition.transformed(partPose -> partPose.scaled(0.9F)), 32, 32);
+        CubeListBuilder cross = CubeListBuilder.create().texOffs(0, 0).addBox(-12.0F, -2.0F, 0.0F, 16.0F, 4.0F, 0.0F, CubeDeformation.NONE, 1.0F, 0.8F);
+        root.addOrReplaceChild("cross_1", cross, PartPose.rotation((float) (Math.PI / 4), 0.0F, 0.0F));
+        root.addOrReplaceChild("cross_2", cross, PartPose.rotation((float) (Math.PI * 3.0 / 4.0), 0.0F, 0.0F));
+        return LayerDefinition.create(mesh.transformed(pose -> pose.scaled(0.9F)), 32, 32);
     }
 
-    public void setupAnim(ArrowRenderState arrowRenderState) {
-        super.setupAnim(arrowRenderState);
-        if (arrowRenderState.shake > 0.0F) {
-            float f = -Mth.sin(arrowRenderState.shake * 3.0F) * arrowRenderState.shake;
-            this.root.zRot += f * (float) (Math.PI / 180.0);
+    public void setupAnim(final ArrowRenderState state) {
+        super.setupAnim(state);
+        if (state.shake > 0.0F) {
+            float pow = -Mth.sin(state.shake * 3.0F) * state.shake;
+            this.root.zRot += pow * (float) (Math.PI / 180.0);
         }
     }
 }

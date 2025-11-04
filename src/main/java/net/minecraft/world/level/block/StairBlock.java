@@ -29,8 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class StairBlock extends Block implements SimpleWaterloggedBlock {
     public static final MapCodec<StairBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockState.CODEC.fieldOf("base_state").forGetter(stairBlock -> stairBlock.baseState), propertiesCodec())
-            .apply(instance, StairBlock::new)
+        i -> i.group(BlockState.CODEC.fieldOf("base_state").forGetter(b -> b.baseState), propertiesCodec()).apply(i, StairBlock::new)
     );
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
@@ -55,7 +54,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         return CODEC;
     }
 
-    protected StairBlock(BlockState blockState, BlockBehaviour.Properties properties) {
+    protected StairBlock(final BlockState baseState, final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition
@@ -65,30 +64,30 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
                 .setValue(SHAPE, StairsShape.STRAIGHT)
                 .setValue(WATERLOGGED, false)
         );
-        this.base = blockState.getBlock();
-        this.baseState = blockState;
+        this.base = baseState.getBlock();
+        this.baseState = baseState;
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState blockState) {
+    protected boolean useShapeForLightOcclusion(final BlockState state) {
         return true;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        boolean bl = blockState.getValue(HALF) == Half.BOTTOM;
-        Direction direction = blockState.getValue(FACING);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        boolean isBottom = state.getValue(HALF) == Half.BOTTOM;
+        Direction facing = state.getValue(FACING);
 
-        Map var10000 = switch ((StairsShape)blockState.getValue(SHAPE)) {
-            case STRAIGHT -> bl ? SHAPE_BOTTOM_STRAIGHT : SHAPE_TOP_STRAIGHT;
-            case OUTER_LEFT, OUTER_RIGHT -> bl ? SHAPE_BOTTOM_OUTER : SHAPE_TOP_OUTER;
-            case INNER_RIGHT, INNER_LEFT -> bl ? SHAPE_BOTTOM_INNER : SHAPE_TOP_INNER;
+        Map var10000 = switch ((StairsShape)state.getValue(SHAPE)) {
+            case STRAIGHT -> isBottom ? SHAPE_BOTTOM_STRAIGHT : SHAPE_TOP_STRAIGHT;
+            case OUTER_LEFT, OUTER_RIGHT -> isBottom ? SHAPE_BOTTOM_OUTER : SHAPE_TOP_OUTER;
+            case INNER_RIGHT, INNER_LEFT -> isBottom ? SHAPE_BOTTOM_INNER : SHAPE_TOP_INNER;
         };
 
-        return (VoxelShape)var10000.get(switch ((StairsShape)blockState.getValue(SHAPE)) {
-            case STRAIGHT, OUTER_LEFT, INNER_RIGHT -> direction;
-            case INNER_LEFT -> direction.getCounterClockWise();
-            case OUTER_RIGHT -> direction.getClockWise();
+        return (VoxelShape)var10000.get(switch ((StairsShape)state.getValue(SHAPE)) {
+            case STRAIGHT, OUTER_LEFT, INNER_RIGHT -> facing;
+            case INNER_LEFT -> facing.getCounterClockWise();
+            case OUTER_RIGHT -> facing.getClockWise();
         });
     }
 
@@ -98,49 +97,47 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Direction direction = blockPlaceContext.getClickedFace();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPos);
-        BlockState blockState = this.defaultBlockState()
-            .setValue(FACING, blockPlaceContext.getHorizontalDirection())
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Direction clickedFace = context.getClickedFace();
+        BlockPos pos = context.getClickedPos();
+        FluidState replacedFluidState = context.getLevel().getFluidState(pos);
+        BlockState state = this.defaultBlockState()
+            .setValue(FACING, context.getHorizontalDirection())
             .setValue(
                 HALF,
-                direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getClickLocation().y - blockPos.getY() > 0.5))
-                    ? Half.BOTTOM
-                    : Half.TOP
+                clickedFace != Direction.DOWN && (clickedFace == Direction.UP || !(context.getClickLocation().y - pos.getY() > 0.5)) ? Half.BOTTOM : Half.TOP
             )
-            .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
-        return blockState.setValue(SHAPE, getStairsShape(blockState, blockPlaceContext.getLevel(), blockPos));
+            .setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
+        return state.setValue(SHAPE, getStairsShape(state, context.getLevel(), pos));
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return direction.getAxis().isHorizontal()
-            ? blockState.setValue(SHAPE, getStairsShape(blockState, levelReader, blockPos))
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return directionToNeighbour.getAxis().isHorizontal()
+            ? state.setValue(SHAPE, getStairsShape(state, level, pos))
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
-    private static StairsShape getStairsShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        Direction direction = blockState.getValue(FACING);
-        BlockState blockState2 = blockGetter.getBlockState(blockPos.relative(direction));
-        if (isStairs(blockState2) && blockState.getValue(HALF) == blockState2.getValue(HALF)) {
-            Direction direction2 = blockState2.getValue(FACING);
-            if (direction2.getAxis() != blockState.getValue(FACING).getAxis() && canTakeShape(blockState, blockGetter, blockPos, direction2.getOpposite())) {
-                if (direction2 == direction.getCounterClockWise()) {
+    private static StairsShape getStairsShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        BlockState behindState = level.getBlockState(pos.relative(facing));
+        if (isStairs(behindState) && state.getValue(HALF) == behindState.getValue(HALF)) {
+            Direction behindFacing = behindState.getValue(FACING);
+            if (behindFacing.getAxis() != state.getValue(FACING).getAxis() && canTakeShape(state, level, pos, behindFacing.getOpposite())) {
+                if (behindFacing == facing.getCounterClockWise()) {
                     return StairsShape.OUTER_LEFT;
                 }
 
@@ -148,11 +145,11 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
             }
         }
 
-        BlockState blockState3 = blockGetter.getBlockState(blockPos.relative(direction.getOpposite()));
-        if (isStairs(blockState3) && blockState.getValue(HALF) == blockState3.getValue(HALF)) {
-            Direction direction3 = blockState3.getValue(FACING);
-            if (direction3.getAxis() != blockState.getValue(FACING).getAxis() && canTakeShape(blockState, blockGetter, blockPos, direction3)) {
-                if (direction3 == direction.getCounterClockWise()) {
+        BlockState frontState = level.getBlockState(pos.relative(facing.getOpposite()));
+        if (isStairs(frontState) && state.getValue(HALF) == frontState.getValue(HALF)) {
+            Direction frontFacing = frontState.getValue(FACING);
+            if (frontFacing.getAxis() != state.getValue(FACING).getAxis() && canTakeShape(state, level, pos, frontFacing)) {
+                if (frontFacing == facing.getCounterClockWise()) {
                     return StairsShape.INNER_LEFT;
                 }
 
@@ -163,73 +160,73 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         return StairsShape.STRAIGHT;
     }
 
-    private static boolean canTakeShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        BlockState blockState2 = blockGetter.getBlockState(blockPos.relative(direction));
-        return !isStairs(blockState2) || blockState2.getValue(FACING) != blockState.getValue(FACING) || blockState2.getValue(HALF) != blockState.getValue(HALF);
+    private static boolean canTakeShape(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction neighbour) {
+        BlockState neighborState = level.getBlockState(pos.relative(neighbour));
+        return !isStairs(neighborState) || neighborState.getValue(FACING) != state.getValue(FACING) || neighborState.getValue(HALF) != state.getValue(HALF);
     }
 
-    public static boolean isStairs(BlockState blockState) {
-        return blockState.getBlock() instanceof StairBlock;
-    }
-
-    @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    public static boolean isStairs(final BlockState state) {
+        return state.getBlock() instanceof StairBlock;
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        Direction direction = blockState.getValue(FACING);
-        StairsShape stairsShape = blockState.getValue(SHAPE);
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        Direction direction = state.getValue(FACING);
+        StairsShape shape = state.getValue(SHAPE);
         switch (mirror) {
             case LEFT_RIGHT:
                 if (direction.getAxis() == Direction.Axis.Z) {
-                    switch (stairsShape) {
+                    switch (shape) {
                         case OUTER_LEFT:
-                            return blockState.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.OUTER_RIGHT);
+                            return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.OUTER_RIGHT);
                         case INNER_RIGHT:
-                            return blockState.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.INNER_LEFT);
+                            return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.INNER_LEFT);
                         case INNER_LEFT:
-                            return blockState.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.INNER_RIGHT);
+                            return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.INNER_RIGHT);
                         case OUTER_RIGHT:
-                            return blockState.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.OUTER_LEFT);
+                            return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.OUTER_LEFT);
                         default:
-                            return blockState.rotate(Rotation.CLOCKWISE_180);
+                            return state.rotate(Rotation.CLOCKWISE_180);
                     }
                 }
                 break;
             case FRONT_BACK:
                 if (direction.getAxis() == Direction.Axis.X) {
-                    switch (stairsShape) {
+                    switch (shape) {
                         case STRAIGHT:
-                            return blockState.rotate(Rotation.CLOCKWISE_180);
+                            return state.rotate(Rotation.CLOCKWISE_180);
                         case OUTER_LEFT:
-                            return blockState.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.OUTER_RIGHT);
+                            return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.OUTER_RIGHT);
                         case INNER_RIGHT:
-                            return blockState.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.INNER_RIGHT);
+                            return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.INNER_RIGHT);
                         case INNER_LEFT:
-                            return blockState.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.INNER_LEFT);
+                            return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.INNER_LEFT);
                         case OUTER_RIGHT:
-                            return blockState.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.OUTER_LEFT);
+                            return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, StairsShape.OUTER_LEFT);
                     }
                 }
         }
 
-        return super.mirror(blockState, mirror);
+        return super.mirror(state, mirror);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, HALF, SHAPE, WATERLOGGED);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

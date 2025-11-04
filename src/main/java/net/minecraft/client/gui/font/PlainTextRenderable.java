@@ -12,19 +12,19 @@ public interface PlainTextRenderable extends TextRenderable.Styled {
     float DEFUAULT_ASCENT = 8.0F;
 
     @Override
-    default void render(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
-        float f = 0.0F;
+    default void render(final Matrix4f pose, final VertexConsumer buffer, final int packedLightCoords, final boolean flat) {
+        float frontDepth = 0.0F;
         if (this.shadowColor() != 0) {
-            this.renderSprite(matrix4f, vertexConsumer, i, this.shadowOffset(), this.shadowOffset(), 0.0F, this.shadowColor());
-            if (!bl) {
-                f += 0.03F;
+            this.renderSprite(pose, buffer, packedLightCoords, this.shadowOffset(), this.shadowOffset(), 0.0F, this.shadowColor());
+            if (!flat) {
+                frontDepth += 0.03F;
             }
         }
 
-        this.renderSprite(matrix4f, vertexConsumer, i, 0.0F, 0.0F, f, this.color());
+        this.renderSprite(pose, buffer, packedLightCoords, 0.0F, 0.0F, frontDepth, this.color());
     }
 
-    void renderSprite(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, float f, float g, float h, int j);
+    void renderSprite(Matrix4f pose, VertexConsumer buffer, int packedLightCoords, float offsetX, float offsetY, float z, int color);
 
     float x();
 

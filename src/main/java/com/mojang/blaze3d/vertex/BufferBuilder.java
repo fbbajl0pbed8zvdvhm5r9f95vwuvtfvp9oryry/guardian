@@ -28,38 +28,38 @@ public class BufferBuilder implements VertexConsumer {
     private int elementsToFill;
     private boolean building = true;
 
-    public BufferBuilder(ByteBufferBuilder byteBufferBuilder, VertexFormat.Mode mode, VertexFormat vertexFormat) {
-        if (!vertexFormat.contains(VertexFormatElement.POSITION)) {
+    public BufferBuilder(final ByteBufferBuilder buffer, final VertexFormat.Mode mode, final VertexFormat format) {
+        if (!format.contains(VertexFormatElement.POSITION)) {
             throw new IllegalArgumentException("Cannot build mesh with no position element");
         }
 
-        this.buffer = byteBufferBuilder;
+        this.buffer = buffer;
         this.mode = mode;
-        this.format = vertexFormat;
-        this.vertexSize = vertexFormat.getVertexSize();
-        this.initialElementsToFill = vertexFormat.getElementsMask() & ~VertexFormatElement.POSITION.mask();
-        this.offsetsByElement = vertexFormat.getOffsetsByElement();
-        boolean bl = vertexFormat == DefaultVertexFormat.NEW_ENTITY;
-        boolean bl2 = vertexFormat == DefaultVertexFormat.BLOCK;
-        this.fastFormat = bl || bl2;
-        this.fullFormat = bl;
+        this.format = format;
+        this.vertexSize = format.getVertexSize();
+        this.initialElementsToFill = format.getElementsMask() & ~VertexFormatElement.POSITION.mask();
+        this.offsetsByElement = format.getOffsetsByElement();
+        boolean isFullFormat = format == DefaultVertexFormat.NEW_ENTITY;
+        boolean isBlockFormat = format == DefaultVertexFormat.BLOCK;
+        this.fastFormat = isFullFormat || isBlockFormat;
+        this.fullFormat = isFullFormat;
     }
 
     public @Nullable MeshData build() {
         this.ensureBuilding();
         this.endLastVertex();
-        MeshData meshData = this.storeMesh();
+        MeshData mesh = this.storeMesh();
         this.building = false;
         this.vertexPointer = -1L;
-        return meshData;
+        return mesh;
     }
 
     public MeshData buildOrThrow() {
-        MeshData meshData = this.build();
-        if (meshData == null) {
+        MeshData buffer = this.build();
+        if (buffer == null) {
             throw new IllegalStateException("BufferBuilder was empty");
         } else {
-            return meshData;
+            return buffer;
         }
     }
 
@@ -74,14 +74,14 @@ public class BufferBuilder implements VertexConsumer {
             return null;
         }
 
-        ByteBufferBuilder.Result result = this.buffer.build();
-        if (result == null) {
+        ByteBufferBuilder.Result vertexBuffer = this.buffer.build();
+        if (vertexBuffer == null) {
             return null;
         }
 
-        int i = this.mode.indexCount(this.vertices);
+        int indices = this.mode.indexCount(this.vertices);
         VertexFormat.IndexType indexType = VertexFormat.IndexType.least(this.vertices);
-        return new MeshData(result, new MeshData.DrawState(this.format, this.vertices, i, this.mode, indexType));
+        return new MeshData(vertexBuffer, new MeshData.DrawState(this.format, this.vertices, indices, this.mode, indexType));
     }
 
     private long beginVertex() {
@@ -92,23 +92,23 @@ public class BufferBuilder implements VertexConsumer {
         }
 
         this.vertices++;
-        long l = this.buffer.reserve(this.vertexSize);
-        this.vertexPointer = l;
-        return l;
+        long pointer = this.buffer.reserve(this.vertexSize);
+        this.vertexPointer = pointer;
+        return pointer;
     }
 
-    private long beginElement(VertexFormatElement vertexFormatElement) {
-        int i = this.elementsToFill;
-        int j = i & ~vertexFormatElement.mask();
-        if (j == i) {
+    private long beginElement(final VertexFormatElement element) {
+        int oldElements = this.elementsToFill;
+        int newElements = oldElements & ~element.mask();
+        if (newElements == oldElements) {
             return -1L;
         } else {
-            this.elementsToFill = j;
-            long l = this.vertexPointer;
-            if (l == -1L) {
+            this.elementsToFill = newElements;
+            long vertexPointer = this.vertexPointer;
+            if (vertexPointer == -1L) {
                 throw new IllegalArgumentException("Not currently building vertex");
             } else {
-                return l + this.offsetsByElement[vertexFormatElement.id()];
+                return vertexPointer + this.offsetsByElement[element.id()];
             }
         }
     }
@@ -116,166 +116,180 @@ public class BufferBuilder implements VertexConsumer {
     private void endLastVertex() {
         if (this.vertices != 0) {
             if (this.elementsToFill != 0) {
-                String string = VertexFormatElement.elementsFromMask(this.elementsToFill).map(this.format::getElementName).collect(Collectors.joining(", "));
-                throw new IllegalStateException("Missing elements in vertex: " + string);
+                String missingElements = VertexFormatElement.elementsFromMask(this.elementsToFill)
+                    .map(this.format::getElementName)
+                    .collect(Collectors.joining(", "));
+                throw new IllegalStateException("Missing elements in vertex: " + missingElements);
             }
 
             if (this.mode == VertexFormat.Mode.LINES) {
-                long l = this.buffer.reserve(this.vertexSize);
-                MemoryUtil.memCopy(l - this.vertexSize, l, this.vertexSize);
+                long pointer = this.buffer.reserve(this.vertexSize);
+                MemoryUtil.memCopy(pointer - this.vertexSize, pointer, this.vertexSize);
                 this.vertices++;
             }
         }
     }
 
-    private static void putRgba(long l, int i) {
-        int j = ARGB.toABGR(i);
-        MemoryUtil.memPutInt(l, IS_LITTLE_ENDIAN ? j : Integer.reverseBytes(j));
+    private static void putRgba(final long pointer, final int argb) {
+        int abgr = ARGB.toABGR(argb);
+        MemoryUtil.memPutInt(pointer, IS_LITTLE_ENDIAN ? abgr : Integer.reverseBytes(abgr));
     }
 
-    private static void putPackedUv(long l, int i) {
+    private static void putPackedUv(final long pointer, final int packedUv) {
         if (IS_LITTLE_ENDIAN) {
-            MemoryUtil.memPutInt(l, i);
+            MemoryUtil.memPutInt(pointer, packedUv);
         } else {
-            MemoryUtil.memPutShort(l, (short)(i & 65535));
-            MemoryUtil.memPutShort(l + 2L, (short)(i >> 16 & 65535));
+            MemoryUtil.memPutShort(pointer, (short)(packedUv & 65535));
+            MemoryUtil.memPutShort(pointer + 2L, (short)(packedUv >> 16 & 65535));
         }
     }
 
     @Override
-    public VertexConsumer addVertex(float f, float g, float h) {
-        long l = this.beginVertex() + this.offsetsByElement[VertexFormatElement.POSITION.id()];
+    public VertexConsumer addVertex(final float x, final float y, final float z) {
+        long pointer = this.beginVertex() + this.offsetsByElement[VertexFormatElement.POSITION.id()];
         this.elementsToFill = this.initialElementsToFill;
-        MemoryUtil.memPutFloat(l, f);
-        MemoryUtil.memPutFloat(l + 4L, g);
-        MemoryUtil.memPutFloat(l + 8L, h);
+        MemoryUtil.memPutFloat(pointer, x);
+        MemoryUtil.memPutFloat(pointer + 4L, y);
+        MemoryUtil.memPutFloat(pointer + 8L, z);
         return this;
     }
 
     @Override
-    public VertexConsumer setColor(int i, int j, int k, int l) {
-        long m = this.beginElement(VertexFormatElement.COLOR);
-        if (m != -1L) {
-            MemoryUtil.memPutByte(m, (byte)i);
-            MemoryUtil.memPutByte(m + 1L, (byte)j);
-            MemoryUtil.memPutByte(m + 2L, (byte)k);
-            MemoryUtil.memPutByte(m + 3L, (byte)l);
+    public VertexConsumer setColor(final int r, final int g, final int b, final int a) {
+        long pointer = this.beginElement(VertexFormatElement.COLOR);
+        if (pointer != -1L) {
+            MemoryUtil.memPutByte(pointer, (byte)r);
+            MemoryUtil.memPutByte(pointer + 1L, (byte)g);
+            MemoryUtil.memPutByte(pointer + 2L, (byte)b);
+            MemoryUtil.memPutByte(pointer + 3L, (byte)a);
         }
 
         return this;
     }
 
     @Override
-    public VertexConsumer setColor(int i) {
-        long l = this.beginElement(VertexFormatElement.COLOR);
-        if (l != -1L) {
-            putRgba(l, i);
+    public VertexConsumer setColor(final int color) {
+        long pointer = this.beginElement(VertexFormatElement.COLOR);
+        if (pointer != -1L) {
+            putRgba(pointer, color);
         }
 
         return this;
     }
 
     @Override
-    public VertexConsumer setUv(float f, float g) {
-        long l = this.beginElement(VertexFormatElement.UV0);
-        if (l != -1L) {
-            MemoryUtil.memPutFloat(l, f);
-            MemoryUtil.memPutFloat(l + 4L, g);
+    public VertexConsumer setUv(final float u, final float v) {
+        long pointer = this.beginElement(VertexFormatElement.UV0);
+        if (pointer != -1L) {
+            MemoryUtil.memPutFloat(pointer, u);
+            MemoryUtil.memPutFloat(pointer + 4L, v);
         }
 
         return this;
     }
 
     @Override
-    public VertexConsumer setUv1(int i, int j) {
-        return this.uvShort((short)i, (short)j, VertexFormatElement.UV1);
+    public VertexConsumer setUv1(final int u, final int v) {
+        return this.uvShort((short)u, (short)v, VertexFormatElement.UV1);
     }
 
     @Override
-    public VertexConsumer setOverlay(int i) {
-        long l = this.beginElement(VertexFormatElement.UV1);
-        if (l != -1L) {
-            putPackedUv(l, i);
+    public VertexConsumer setOverlay(final int packedOverlayCoords) {
+        long pointer = this.beginElement(VertexFormatElement.UV1);
+        if (pointer != -1L) {
+            putPackedUv(pointer, packedOverlayCoords);
         }
 
         return this;
     }
 
     @Override
-    public VertexConsumer setUv2(int i, int j) {
-        return this.uvShort((short)i, (short)j, VertexFormatElement.UV2);
+    public VertexConsumer setUv2(final int u, final int v) {
+        return this.uvShort((short)u, (short)v, VertexFormatElement.UV2);
     }
 
     @Override
-    public VertexConsumer setLight(int i) {
-        long l = this.beginElement(VertexFormatElement.UV2);
-        if (l != -1L) {
-            putPackedUv(l, i);
+    public VertexConsumer setLight(final int packedLightCoords) {
+        long pointer = this.beginElement(VertexFormatElement.UV2);
+        if (pointer != -1L) {
+            putPackedUv(pointer, packedLightCoords);
         }
 
         return this;
     }
 
-    private VertexConsumer uvShort(short s, short t, VertexFormatElement vertexFormatElement) {
-        long l = this.beginElement(vertexFormatElement);
-        if (l != -1L) {
-            MemoryUtil.memPutShort(l, s);
-            MemoryUtil.memPutShort(l + 2L, t);
-        }
-
-        return this;
-    }
-
-    @Override
-    public VertexConsumer setNormal(float f, float g, float h) {
-        long l = this.beginElement(VertexFormatElement.NORMAL);
-        if (l != -1L) {
-            MemoryUtil.memPutByte(l, normalIntValue(f));
-            MemoryUtil.memPutByte(l + 1L, normalIntValue(g));
-            MemoryUtil.memPutByte(l + 2L, normalIntValue(h));
+    private VertexConsumer uvShort(final short u, final short v, final VertexFormatElement element) {
+        long pointer = this.beginElement(element);
+        if (pointer != -1L) {
+            MemoryUtil.memPutShort(pointer, u);
+            MemoryUtil.memPutShort(pointer + 2L, v);
         }
 
         return this;
     }
 
     @Override
-    public VertexConsumer setLineWidth(float f) {
-        long l = this.beginElement(VertexFormatElement.LINE_WIDTH);
-        if (l != -1L) {
-            MemoryUtil.memPutFloat(l, f);
+    public VertexConsumer setNormal(final float x, final float y, final float z) {
+        long pointer = this.beginElement(VertexFormatElement.NORMAL);
+        if (pointer != -1L) {
+            MemoryUtil.memPutByte(pointer, normalIntValue(x));
+            MemoryUtil.memPutByte(pointer + 1L, normalIntValue(y));
+            MemoryUtil.memPutByte(pointer + 2L, normalIntValue(z));
         }
 
         return this;
     }
 
-    private static byte normalIntValue(float f) {
-        return (byte)((int)(Mth.clamp(f, -1.0F, 1.0F) * 127.0F) & 0xFF);
+    @Override
+    public VertexConsumer setLineWidth(final float width) {
+        long pointer = this.beginElement(VertexFormatElement.LINE_WIDTH);
+        if (pointer != -1L) {
+            MemoryUtil.memPutFloat(pointer, width);
+        }
+
+        return this;
+    }
+
+    private static byte normalIntValue(final float c) {
+        return (byte)((int)(Mth.clamp(c, -1.0F, 1.0F) * 127.0F) & 0xFF);
     }
 
     @Override
-    public void addVertex(float f, float g, float h, int i, float j, float k, int l, int m, float n, float o, float p) {
+    public void addVertex(
+        final float x,
+        final float y,
+        final float z,
+        final int color,
+        final float u,
+        final float v,
+        final int overlayCoords,
+        final int lightCoords,
+        final float nx,
+        final float ny,
+        final float nz
+    ) {
         if (this.fastFormat) {
-            long q = this.beginVertex();
-            MemoryUtil.memPutFloat(q + 0L, f);
-            MemoryUtil.memPutFloat(q + 4L, g);
-            MemoryUtil.memPutFloat(q + 8L, h);
-            putRgba(q + 12L, i);
-            MemoryUtil.memPutFloat(q + 16L, j);
-            MemoryUtil.memPutFloat(q + 20L, k);
-            long r;
+            long pointer = this.beginVertex();
+            MemoryUtil.memPutFloat(pointer + 0L, x);
+            MemoryUtil.memPutFloat(pointer + 4L, y);
+            MemoryUtil.memPutFloat(pointer + 8L, z);
+            putRgba(pointer + 12L, color);
+            MemoryUtil.memPutFloat(pointer + 16L, u);
+            MemoryUtil.memPutFloat(pointer + 20L, v);
+            long lightStart;
             if (this.fullFormat) {
-                putPackedUv(q + 24L, l);
-                r = q + 28L;
+                putPackedUv(pointer + 24L, overlayCoords);
+                lightStart = pointer + 28L;
             } else {
-                r = q + 24L;
+                lightStart = pointer + 24L;
             }
 
-            putPackedUv(r + 0L, m);
-            MemoryUtil.memPutByte(r + 4L, normalIntValue(n));
-            MemoryUtil.memPutByte(r + 5L, normalIntValue(o));
-            MemoryUtil.memPutByte(r + 6L, normalIntValue(p));
+            putPackedUv(lightStart + 0L, lightCoords);
+            MemoryUtil.memPutByte(lightStart + 4L, normalIntValue(nx));
+            MemoryUtil.memPutByte(lightStart + 5L, normalIntValue(ny));
+            MemoryUtil.memPutByte(lightStart + 6L, normalIntValue(nz));
         } else {
-            VertexConsumer.super.addVertex(f, g, h, i, j, k, l, m, n, o, p);
+            VertexConsumer.super.addVertex(x, y, z, color, u, v, overlayCoords, lightCoords, nx, ny, nz);
         }
     }
 }

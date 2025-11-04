@@ -5,23 +5,23 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.critereon.ChangeDimensionTrigger;
-import net.minecraft.advancements.critereon.CuredZombieVillagerTrigger;
-import net.minecraft.advancements.critereon.DamagePredicate;
-import net.minecraft.advancements.critereon.DamageSourcePredicate;
-import net.minecraft.advancements.critereon.EnchantedItemTrigger;
-import net.minecraft.advancements.critereon.EntityHurtPlayerTrigger;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.advancements.critereon.PlayerTrigger;
-import net.minecraft.advancements.critereon.TagPredicate;
+import net.minecraft.advancements.criterion.ChangeDimensionTrigger;
+import net.minecraft.advancements.criterion.CuredZombieVillagerTrigger;
+import net.minecraft.advancements.criterion.DamagePredicate;
+import net.minecraft.advancements.criterion.DamageSourcePredicate;
+import net.minecraft.advancements.criterion.EnchantedItemTrigger;
+import net.minecraft.advancements.criterion.EntityHurtPlayerTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.PlayerTrigger;
+import net.minecraft.advancements.criterion.TagPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.advancements.AdvancementSubProvider;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
@@ -32,23 +32,23 @@ import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 
 public class VanillaStoryAdvancements implements AdvancementSubProvider {
     @Override
-    public void generate(HolderLookup.Provider provider, Consumer<AdvancementHolder> consumer) {
-        HolderGetter<Item> holderGetter = provider.lookupOrThrow(Registries.ITEM);
-        AdvancementHolder advancementHolder = Advancement.Builder.advancement()
+    public void generate(final HolderLookup.Provider registries, final Consumer<AdvancementHolder> output) {
+        HolderGetter<Item> items = registries.lookupOrThrow(Registries.ITEM);
+        AdvancementHolder root = Advancement.Builder.advancement()
             .display(
                 Blocks.GRASS_BLOCK,
                 Component.translatable("advancements.story.root.title"),
                 Component.translatable("advancements.story.root.description"),
-                ResourceLocation.withDefaultNamespace("gui/advancements/backgrounds/stone"),
+                Identifier.withDefaultNamespace("gui/advancements/backgrounds/stone"),
                 AdvancementType.TASK,
                 false,
                 false,
                 false
             )
             .addCriterion("crafting_table", InventoryChangeTrigger.TriggerInstance.hasItems(Blocks.CRAFTING_TABLE))
-            .save(consumer, "story/root");
-        AdvancementHolder advancementHolder2 = Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .save(output, "story/root");
+        AdvancementHolder mineStone = Advancement.Builder.advancement()
+            .parent(root)
             .display(
                 Items.WOODEN_PICKAXE,
                 Component.translatable("advancements.story.mine_stone.title"),
@@ -59,12 +59,10 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 true,
                 false
             )
-            .addCriterion(
-                "get_stone", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(holderGetter, ItemTags.STONE_TOOL_MATERIALS))
-            )
-            .save(consumer, "story/mine_stone");
-        AdvancementHolder advancementHolder3 = Advancement.Builder.advancement()
-            .parent(advancementHolder2)
+            .addCriterion("get_stone", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(items, ItemTags.STONE_TOOL_MATERIALS)))
+            .save(output, "story/mine_stone");
+        AdvancementHolder upgradeTools = Advancement.Builder.advancement()
+            .parent(mineStone)
             .display(
                 Items.STONE_PICKAXE,
                 Component.translatable("advancements.story.upgrade_tools.title"),
@@ -76,9 +74,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("stone_pickaxe", InventoryChangeTrigger.TriggerInstance.hasItems(Items.STONE_PICKAXE))
-            .save(consumer, "story/upgrade_tools");
-        AdvancementHolder advancementHolder4 = Advancement.Builder.advancement()
-            .parent(advancementHolder3)
+            .save(output, "story/upgrade_tools");
+        AdvancementHolder smeltIron = Advancement.Builder.advancement()
+            .parent(upgradeTools)
             .display(
                 Items.IRON_INGOT,
                 Component.translatable("advancements.story.smelt_iron.title"),
@@ -90,9 +88,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("iron", InventoryChangeTrigger.TriggerInstance.hasItems(Items.IRON_INGOT))
-            .save(consumer, "story/smelt_iron");
-        AdvancementHolder advancementHolder5 = Advancement.Builder.advancement()
-            .parent(advancementHolder4)
+            .save(output, "story/smelt_iron");
+        AdvancementHolder ironTools = Advancement.Builder.advancement()
+            .parent(smeltIron)
             .display(
                 Items.IRON_PICKAXE,
                 Component.translatable("advancements.story.iron_tools.title"),
@@ -104,9 +102,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("iron_pickaxe", InventoryChangeTrigger.TriggerInstance.hasItems(Items.IRON_PICKAXE))
-            .save(consumer, "story/iron_tools");
-        AdvancementHolder advancementHolder6 = Advancement.Builder.advancement()
-            .parent(advancementHolder5)
+            .save(output, "story/iron_tools");
+        AdvancementHolder mineDiamond = Advancement.Builder.advancement()
+            .parent(ironTools)
             .display(
                 Items.DIAMOND,
                 Component.translatable("advancements.story.mine_diamond.title"),
@@ -118,9 +116,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("diamond", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND))
-            .save(consumer, "story/mine_diamond");
-        AdvancementHolder advancementHolder7 = Advancement.Builder.advancement()
-            .parent(advancementHolder4)
+            .save(output, "story/mine_diamond");
+        AdvancementHolder lavaBucket = Advancement.Builder.advancement()
+            .parent(smeltIron)
             .display(
                 Items.LAVA_BUCKET,
                 Component.translatable("advancements.story.lava_bucket.title"),
@@ -132,9 +130,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("lava_bucket", InventoryChangeTrigger.TriggerInstance.hasItems(Items.LAVA_BUCKET))
-            .save(consumer, "story/lava_bucket");
-        AdvancementHolder advancementHolder8 = Advancement.Builder.advancement()
-            .parent(advancementHolder4)
+            .save(output, "story/lava_bucket");
+        AdvancementHolder obtainArmor = Advancement.Builder.advancement()
+            .parent(smeltIron)
             .display(
                 Items.IRON_CHESTPLATE,
                 Component.translatable("advancements.story.obtain_armor.title"),
@@ -150,9 +148,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
             .addCriterion("iron_chestplate", InventoryChangeTrigger.TriggerInstance.hasItems(Items.IRON_CHESTPLATE))
             .addCriterion("iron_leggings", InventoryChangeTrigger.TriggerInstance.hasItems(Items.IRON_LEGGINGS))
             .addCriterion("iron_boots", InventoryChangeTrigger.TriggerInstance.hasItems(Items.IRON_BOOTS))
-            .save(consumer, "story/obtain_armor");
+            .save(output, "story/obtain_armor");
         Advancement.Builder.advancement()
-            .parent(advancementHolder6)
+            .parent(mineDiamond)
             .display(
                 Items.ENCHANTED_BOOK,
                 Component.translatable("advancements.story.enchant_item.title"),
@@ -164,9 +162,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("enchanted_item", EnchantedItemTrigger.TriggerInstance.enchantedItem())
-            .save(consumer, "story/enchant_item");
-        AdvancementHolder advancementHolder9 = Advancement.Builder.advancement()
-            .parent(advancementHolder7)
+            .save(output, "story/enchant_item");
+        AdvancementHolder formObsidian = Advancement.Builder.advancement()
+            .parent(lavaBucket)
             .display(
                 Blocks.OBSIDIAN,
                 Component.translatable("advancements.story.form_obsidian.title"),
@@ -178,9 +176,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("obsidian", InventoryChangeTrigger.TriggerInstance.hasItems(Blocks.OBSIDIAN))
-            .save(consumer, "story/form_obsidian");
+            .save(output, "story/form_obsidian");
         Advancement.Builder.advancement()
-            .parent(advancementHolder8)
+            .parent(obtainArmor)
             .display(
                 Items.SHIELD,
                 Component.translatable("advancements.story.deflect_arrow.title"),
@@ -199,9 +197,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                         .blocked(true)
                 )
             )
-            .save(consumer, "story/deflect_arrow");
+            .save(output, "story/deflect_arrow");
         Advancement.Builder.advancement()
-            .parent(advancementHolder6)
+            .parent(mineDiamond)
             .display(
                 Items.DIAMOND_CHESTPLATE,
                 Component.translatable("advancements.story.shiny_gear.title"),
@@ -217,9 +215,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
             .addCriterion("diamond_chestplate", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND_CHESTPLATE))
             .addCriterion("diamond_leggings", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND_LEGGINGS))
             .addCriterion("diamond_boots", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIAMOND_BOOTS))
-            .save(consumer, "story/shiny_gear");
-        AdvancementHolder advancementHolder10 = Advancement.Builder.advancement()
-            .parent(advancementHolder9)
+            .save(output, "story/shiny_gear");
+        AdvancementHolder enterTheNether = Advancement.Builder.advancement()
+            .parent(formObsidian)
             .display(
                 Items.FLINT_AND_STEEL,
                 Component.translatable("advancements.story.enter_the_nether.title"),
@@ -231,9 +229,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("entered_nether", ChangeDimensionTrigger.TriggerInstance.changedDimensionTo(Level.NETHER))
-            .save(consumer, "story/enter_the_nether");
+            .save(output, "story/enter_the_nether");
         Advancement.Builder.advancement()
-            .parent(advancementHolder10)
+            .parent(enterTheNether)
             .display(
                 Items.GOLDEN_APPLE,
                 Component.translatable("advancements.story.cure_zombie_villager.title"),
@@ -245,9 +243,9 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("cured_zombie", CuredZombieVillagerTrigger.TriggerInstance.curedZombieVillager())
-            .save(consumer, "story/cure_zombie_villager");
-        AdvancementHolder advancementHolder11 = Advancement.Builder.advancement()
-            .parent(advancementHolder10)
+            .save(output, "story/cure_zombie_villager");
+        AdvancementHolder followEnderEye = Advancement.Builder.advancement()
+            .parent(enterTheNether)
             .display(
                 Items.ENDER_EYE,
                 Component.translatable("advancements.story.follow_ender_eye.title"),
@@ -261,12 +259,12 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "in_stronghold",
                 PlayerTrigger.TriggerInstance.located(
-                    LocationPredicate.Builder.inStructure(provider.lookupOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.STRONGHOLD))
+                    LocationPredicate.Builder.inStructure(registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.STRONGHOLD))
                 )
             )
-            .save(consumer, "story/follow_ender_eye");
+            .save(output, "story/follow_ender_eye");
         Advancement.Builder.advancement()
-            .parent(advancementHolder11)
+            .parent(followEnderEye)
             .display(
                 Blocks.END_STONE,
                 Component.translatable("advancements.story.enter_the_end.title"),
@@ -278,7 +276,7 @@ public class VanillaStoryAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("entered_end", ChangeDimensionTrigger.TriggerInstance.changedDimensionTo(Level.END))
-            .save(consumer, "story/enter_the_end");
+            .save(output, "story/enter_the_end");
     }
 }
 

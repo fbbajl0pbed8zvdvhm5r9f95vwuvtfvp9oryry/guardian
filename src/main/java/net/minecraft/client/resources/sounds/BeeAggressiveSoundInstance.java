@@ -8,7 +8,7 @@ import net.minecraft.world.entity.animal.Bee;
 
 @Environment(EnvType.CLIENT)
 public class BeeAggressiveSoundInstance extends BeeSoundInstance {
-    public BeeAggressiveSoundInstance(Bee bee) {
+    public BeeAggressiveSoundInstance(final Bee bee) {
         super(bee, SoundEvents.BEE_LOOP_AGGRESSIVE, SoundSource.NEUTRAL);
         this.delay = 0;
     }

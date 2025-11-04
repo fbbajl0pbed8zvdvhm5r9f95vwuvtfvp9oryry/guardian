@@ -17,17 +17,17 @@ public class TelemetryEventLog implements AutoCloseable {
     private final JsonEventLog<TelemetryEventInstance> log;
     private final ConsecutiveExecutor consecutiveExecutor;
 
-    public TelemetryEventLog(FileChannel fileChannel, Executor executor) {
-        this.log = new JsonEventLog<>(TelemetryEventInstance.CODEC, fileChannel);
+    public TelemetryEventLog(final FileChannel channel, final Executor executor) {
+        this.log = new JsonEventLog<>(TelemetryEventInstance.CODEC, channel);
         this.consecutiveExecutor = new ConsecutiveExecutor(executor, "telemetry-event-log");
     }
 
     public TelemetryEventLogger logger() {
-        return telemetryEventInstance -> this.consecutiveExecutor.schedule(() -> {
+        return event -> this.consecutiveExecutor.schedule(() -> {
             try {
-                this.log.write(telemetryEventInstance);
-            } catch (IOException iOException) {
-                LOGGER.error("Failed to write telemetry event to log", iOException);
+                this.log.write(event);
+            } catch (IOException e) {
+                LOGGER.error("Failed to write telemetry event to log", e);
             }
         });
     }

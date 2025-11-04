@@ -20,8 +20,8 @@ public class OfferFlowerGoal extends Goal {
     private @Nullable LivingEntity entity;
     private int tick;
 
-    public OfferFlowerGoal(IronGolem ironGolem) {
-        this.golem = ironGolem;
+    public OfferFlowerGoal(final IronGolem golem) {
+        this.golem = golem;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 

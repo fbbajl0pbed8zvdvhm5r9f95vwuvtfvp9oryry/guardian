@@ -16,9 +16,9 @@ public class RegionSelectionPreferenceDto implements ReflectionBasedSerializatio
     @JsonAdapter(RealmsRegion.RealmsRegionJsonAdapter.class)
     public @Nullable RealmsRegion preferredRegion;
 
-    public RegionSelectionPreferenceDto(RegionSelectionPreference regionSelectionPreference, @Nullable RealmsRegion realmsRegion) {
+    public RegionSelectionPreferenceDto(final RegionSelectionPreference regionSelectionPreference, final @Nullable RealmsRegion preferredRegion) {
         this.regionSelectionPreference = regionSelectionPreference;
-        this.preferredRegion = realmsRegion;
+        this.preferredRegion = preferredRegion;
     }
 
     public RegionSelectionPreferenceDto copy() {

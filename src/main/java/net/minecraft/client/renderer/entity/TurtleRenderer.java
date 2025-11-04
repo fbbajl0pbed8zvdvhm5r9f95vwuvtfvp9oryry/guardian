@@ -5,34 +5,34 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.TurtleModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.TurtleRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.Turtle;
 
 @Environment(EnvType.CLIENT)
 public class TurtleRenderer extends AgeableMobRenderer<Turtle, TurtleRenderState, TurtleModel> {
-    private static final ResourceLocation TURTLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/turtle/big_sea_turtle.png");
+    private static final Identifier TURTLE_LOCATION = Identifier.withDefaultNamespace("textures/entity/turtle/big_sea_turtle.png");
 
-    public TurtleRenderer(EntityRendererProvider.Context context) {
+    public TurtleRenderer(final EntityRendererProvider.Context context) {
         super(context, new TurtleModel(context.bakeLayer(ModelLayers.TURTLE)), new TurtleModel(context.bakeLayer(ModelLayers.TURTLE_BABY)), 0.7F);
     }
 
-    protected float getShadowRadius(TurtleRenderState turtleRenderState) {
-        float f = super.getShadowRadius(turtleRenderState);
-        return turtleRenderState.isBaby ? f * 0.83F : f;
+    protected float getShadowRadius(final TurtleRenderState state) {
+        float radius = super.getShadowRadius(state);
+        return state.isBaby ? radius * 0.83F : radius;
     }
 
     public TurtleRenderState createRenderState() {
         return new TurtleRenderState();
     }
 
-    public void extractRenderState(Turtle turtle, TurtleRenderState turtleRenderState, float f) {
-        super.extractRenderState(turtle, turtleRenderState, f);
-        turtleRenderState.isOnLand = !turtle.isInWater() && turtle.onGround();
-        turtleRenderState.isLayingEgg = turtle.isLayingEgg();
-        turtleRenderState.hasEgg = !turtle.isBaby() && turtle.hasEgg();
+    public void extractRenderState(final Turtle entity, final TurtleRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.isOnLand = !entity.isInWater() && entity.onGround();
+        state.isLayingEgg = entity.isLayingEgg();
+        state.hasEgg = !entity.isBaby() && entity.hasEgg();
     }
 
-    public ResourceLocation getTextureLocation(TurtleRenderState turtleRenderState) {
+    public Identifier getTextureLocation(final TurtleRenderState state) {
         return TURTLE_LOCATION;
     }
 }

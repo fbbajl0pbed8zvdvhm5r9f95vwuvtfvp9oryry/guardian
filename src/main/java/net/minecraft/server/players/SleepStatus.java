@@ -9,17 +9,17 @@ public class SleepStatus {
     private int activePlayers;
     private int sleepingPlayers;
 
-    public boolean areEnoughSleeping(int i) {
-        return this.sleepingPlayers >= this.sleepersNeeded(i);
+    public boolean areEnoughSleeping(final int sleepPercentageNeeded) {
+        return this.sleepingPlayers >= this.sleepersNeeded(sleepPercentageNeeded);
     }
 
-    public boolean areEnoughDeepSleeping(int i, List<ServerPlayer> list) {
-        int j = (int)list.stream().filter(Player::isSleepingLongEnough).count();
-        return j >= this.sleepersNeeded(i);
+    public boolean areEnoughDeepSleeping(final int sleepPercentageNeeded, final List<ServerPlayer> players) {
+        int deepSleepers = (int)players.stream().filter(Player::isSleepingLongEnough).count();
+        return deepSleepers >= this.sleepersNeeded(sleepPercentageNeeded);
     }
 
-    public int sleepersNeeded(int i) {
-        return Math.max(1, Mth.ceil(this.activePlayers * i / 100.0F));
+    public int sleepersNeeded(final int sleepPercentageNeeded) {
+        return Math.max(1, Mth.ceil(this.activePlayers * sleepPercentageNeeded / 100.0F));
     }
 
     public void removeAllSleepers() {
@@ -30,22 +30,22 @@ public class SleepStatus {
         return this.sleepingPlayers;
     }
 
-    public boolean update(List<ServerPlayer> list) {
-        int i = this.activePlayers;
-        int j = this.sleepingPlayers;
+    public boolean update(final List<ServerPlayer> players) {
+        int oldActivePlayers = this.activePlayers;
+        int oldSleepingPlayers = this.sleepingPlayers;
         this.activePlayers = 0;
         this.sleepingPlayers = 0;
 
-        for (ServerPlayer serverPlayer : list) {
-            if (!serverPlayer.isSpectator()) {
+        for (ServerPlayer player : players) {
+            if (!player.isSpectator()) {
                 this.activePlayers++;
-                if (serverPlayer.isSleeping()) {
+                if (player.isSleeping()) {
                     this.sleepingPlayers++;
                 }
             }
         }
 
-        return (j > 0 || this.sleepingPlayers > 0) && (i != this.activePlayers || j != this.sleepingPlayers);
+        return (oldSleepingPlayers > 0 || this.sleepingPlayers > 0) && (oldActivePlayers != this.activePlayers || oldSleepingPlayers != this.sleepingPlayers);
     }
 }
 

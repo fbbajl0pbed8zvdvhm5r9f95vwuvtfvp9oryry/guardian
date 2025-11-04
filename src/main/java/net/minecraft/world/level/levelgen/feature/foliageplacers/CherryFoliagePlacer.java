@@ -11,21 +11,17 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 
 public class CherryFoliagePlacer extends FoliagePlacer {
     public static final MapCodec<CherryFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> foliagePlacerParts(instance)
+        i -> foliagePlacerParts(i)
             .and(
-                instance.group(
-                    IntProvider.codec(4, 16).fieldOf("height").forGetter(cherryFoliagePlacer -> cherryFoliagePlacer.height),
-                    Codec.floatRange(0.0F, 1.0F)
-                        .fieldOf("wide_bottom_layer_hole_chance")
-                        .forGetter(cherryFoliagePlacer -> cherryFoliagePlacer.wideBottomLayerHoleChance),
-                    Codec.floatRange(0.0F, 1.0F).fieldOf("corner_hole_chance").forGetter(cherryFoliagePlacer -> cherryFoliagePlacer.wideBottomLayerHoleChance),
-                    Codec.floatRange(0.0F, 1.0F).fieldOf("hanging_leaves_chance").forGetter(cherryFoliagePlacer -> cherryFoliagePlacer.hangingLeavesChance),
-                    Codec.floatRange(0.0F, 1.0F)
-                        .fieldOf("hanging_leaves_extension_chance")
-                        .forGetter(cherryFoliagePlacer -> cherryFoliagePlacer.hangingLeavesExtensionChance)
+                i.group(
+                    IntProvider.codec(4, 16).fieldOf("height").forGetter(p -> p.height),
+                    Codec.floatRange(0.0F, 1.0F).fieldOf("wide_bottom_layer_hole_chance").forGetter(p -> p.wideBottomLayerHoleChance),
+                    Codec.floatRange(0.0F, 1.0F).fieldOf("corner_hole_chance").forGetter(p -> p.wideBottomLayerHoleChance),
+                    Codec.floatRange(0.0F, 1.0F).fieldOf("hanging_leaves_chance").forGetter(p -> p.hangingLeavesChance),
+                    Codec.floatRange(0.0F, 1.0F).fieldOf("hanging_leaves_extension_chance").forGetter(p -> p.hangingLeavesExtensionChance)
                 )
             )
-            .apply(instance, CherryFoliagePlacer::new)
+            .apply(i, CherryFoliagePlacer::new)
     );
     private final IntProvider height;
     private final float wideBottomLayerHoleChance;
@@ -33,13 +29,21 @@ public class CherryFoliagePlacer extends FoliagePlacer {
     private final float hangingLeavesChance;
     private final float hangingLeavesExtensionChance;
 
-    public CherryFoliagePlacer(IntProvider intProvider, IntProvider intProvider2, IntProvider intProvider3, float f, float g, float h, float i) {
-        super(intProvider, intProvider2);
-        this.height = intProvider3;
-        this.wideBottomLayerHoleChance = f;
-        this.cornerHoleChance = g;
-        this.hangingLeavesChance = h;
-        this.hangingLeavesExtensionChance = i;
+    public CherryFoliagePlacer(
+        final IntProvider radius,
+        final IntProvider offset,
+        final IntProvider height,
+        final float wideBottomLayerHoleChance,
+        final float cornerHoleChance,
+        final float hangingLeavesChance,
+        final float hangingLeavesExtensionChance
+    ) {
+        super(radius, offset);
+        this.height = height;
+        this.wideBottomLayerHoleChance = wideBottomLayerHoleChance;
+        this.cornerHoleChance = cornerHoleChance;
+        this.hangingLeavesChance = hangingLeavesChance;
+        this.hangingLeavesExtensionChance = hangingLeavesExtensionChance;
     }
 
     @Override
@@ -49,66 +53,50 @@ public class CherryFoliagePlacer extends FoliagePlacer {
 
     @Override
     protected void createFoliage(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final int treeHeight,
+        final FoliagePlacer.FoliageAttachment foliageAttachment,
+        final int foliageHeight,
+        final int leafRadius,
+        final int offset
     ) {
-        boolean bl = foliageAttachment.doubleTrunk();
-        BlockPos blockPos = foliageAttachment.pos().above(l);
-        int m = k + foliageAttachment.radiusOffset() - 1;
-        this.placeLeavesRow(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, blockPos, m - 2, j - 3, bl);
-        this.placeLeavesRow(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, blockPos, m - 1, j - 4, bl);
+        boolean doubleTrunk = foliageAttachment.doubleTrunk();
+        BlockPos foliagePos = foliageAttachment.pos().above(offset);
+        int currentRadius = leafRadius + foliageAttachment.radiusOffset() - 1;
+        this.placeLeavesRow(level, foliageSetter, random, config, foliagePos, currentRadius - 2, foliageHeight - 3, doubleTrunk);
+        this.placeLeavesRow(level, foliageSetter, random, config, foliagePos, currentRadius - 1, foliageHeight - 4, doubleTrunk);
 
-        for (int n = j - 5; n >= 0; n--) {
-            this.placeLeavesRow(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, blockPos, m, n, bl);
+        for (int y = foliageHeight - 5; y >= 0; y--) {
+            this.placeLeavesRow(level, foliageSetter, random, config, foliagePos, currentRadius, y, doubleTrunk);
         }
 
         this.placeLeavesRowWithHangingLeavesBelow(
-            levelSimulatedReader,
-            foliageSetter,
-            randomSource,
-            treeConfiguration,
-            blockPos,
-            m,
-            -1,
-            bl,
-            this.hangingLeavesChance,
-            this.hangingLeavesExtensionChance
+            level, foliageSetter, random, config, foliagePos, currentRadius, -1, doubleTrunk, this.hangingLeavesChance, this.hangingLeavesExtensionChance
         );
         this.placeLeavesRowWithHangingLeavesBelow(
-            levelSimulatedReader,
-            foliageSetter,
-            randomSource,
-            treeConfiguration,
-            blockPos,
-            m - 1,
-            -2,
-            bl,
-            this.hangingLeavesChance,
-            this.hangingLeavesExtensionChance
+            level, foliageSetter, random, config, foliagePos, currentRadius - 1, -2, doubleTrunk, this.hangingLeavesChance, this.hangingLeavesExtensionChance
         );
     }
 
     @Override
-    public int foliageHeight(RandomSource randomSource, int i, TreeConfiguration treeConfiguration) {
-        return this.height.sample(randomSource);
+    public int foliageHeight(final RandomSource random, final int treeHeight, final TreeConfiguration config) {
+        return this.height.sample(random);
     }
 
     @Override
-    protected boolean shouldSkipLocation(RandomSource randomSource, int i, int j, int k, int l, boolean bl) {
-        if (j == -1 && (i == l || k == l) && randomSource.nextFloat() < this.wideBottomLayerHoleChance) {
+    protected boolean shouldSkipLocation(final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk) {
+        if (y == -1 && (dx == currentRadius || dz == currentRadius) && random.nextFloat() < this.wideBottomLayerHoleChance) {
             return true;
         }
 
-        boolean bl2 = i == l && k == l;
-        boolean bl3 = l > 2;
-        return bl3 ? bl2 || i + k > l * 2 - 2 && randomSource.nextFloat() < this.cornerHoleChance : bl2 && randomSource.nextFloat() < this.cornerHoleChance;
+        boolean corner = dx == currentRadius && dz == currentRadius;
+        boolean wideLayer = currentRadius > 2;
+        return wideLayer
+            ? corner || dx + dz > currentRadius * 2 - 2 && random.nextFloat() < this.cornerHoleChance
+            : corner && random.nextFloat() < this.cornerHoleChance;
     }
 }
 

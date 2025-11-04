@@ -12,26 +12,21 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 public class SetWardenLookTarget {
     public static BehaviorControl<LivingEntity> create() {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.registered(MemoryModuleType.LOOK_TARGET),
-                    instance.registered(MemoryModuleType.DISTURBANCE_LOCATION),
-                    instance.registered(MemoryModuleType.ROAR_TARGET),
-                    instance.absent(MemoryModuleType.ATTACK_TARGET)
+            i -> i.group(
+                    i.registered(MemoryModuleType.LOOK_TARGET),
+                    i.registered(MemoryModuleType.DISTURBANCE_LOCATION),
+                    i.registered(MemoryModuleType.ROAR_TARGET),
+                    i.absent(MemoryModuleType.ATTACK_TARGET)
                 )
-                .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> (serverLevel, livingEntity, l) -> {
-                        Optional<BlockPos> optional = instance.<LivingEntity>tryGet(memoryAccessor3)
-                            .map(Entity::blockPosition)
-                            .or(() -> instance.tryGet(memoryAccessor2));
-                        if (optional.isEmpty()) {
-                            return false;
-                        }
-
-                        memoryAccessor.set(new BlockPosTracker(optional.get()));
-                        return true;
+                .apply(i, (lookTarget, disturbance, roarTarget, attackTarget) -> (level, body, timestamp) -> {
+                    Optional<BlockPos> target = i.<LivingEntity>tryGet(roarTarget).map(Entity::blockPosition).or(() -> i.tryGet(disturbance));
+                    if (target.isEmpty()) {
+                        return false;
                     }
-                )
+
+                    lookTarget.set(new BlockPosTracker(target.get()));
+                    return true;
+                })
         );
     }
 }

@@ -4,8 +4,8 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.animal.TemperatureVariants;
@@ -18,27 +18,27 @@ public interface FrogVariants {
     ResourceKey<FrogVariant> WARM = createKey(TemperatureVariants.WARM);
     ResourceKey<FrogVariant> COLD = createKey(TemperatureVariants.COLD);
 
-    private static ResourceKey<FrogVariant> createKey(ResourceLocation resourceLocation) {
-        return ResourceKey.create(Registries.FROG_VARIANT, resourceLocation);
+    private static ResourceKey<FrogVariant> createKey(final Identifier id) {
+        return ResourceKey.create(Registries.FROG_VARIANT, id);
     }
 
-    static void bootstrap(BootstrapContext<FrogVariant> bootstrapContext) {
-        register(bootstrapContext, TEMPERATE, "entity/frog/temperate_frog", SpawnPrioritySelectors.fallback(0));
-        register(bootstrapContext, WARM, "entity/frog/warm_frog", BiomeTags.SPAWNS_WARM_VARIANT_FROGS);
-        register(bootstrapContext, COLD, "entity/frog/cold_frog", BiomeTags.SPAWNS_COLD_VARIANT_FROGS);
-    }
-
-    private static void register(BootstrapContext<FrogVariant> bootstrapContext, ResourceKey<FrogVariant> resourceKey, String string, TagKey<Biome> tagKey) {
-        HolderSet<Biome> holderSet = bootstrapContext.lookup(Registries.BIOME).getOrThrow(tagKey);
-        register(bootstrapContext, resourceKey, string, SpawnPrioritySelectors.single(new BiomeCheck(holderSet), 1));
+    static void bootstrap(final BootstrapContext<FrogVariant> registry) {
+        register(registry, TEMPERATE, "entity/frog/temperate_frog", SpawnPrioritySelectors.fallback(0));
+        register(registry, WARM, "entity/frog/warm_frog", BiomeTags.SPAWNS_WARM_VARIANT_FROGS);
+        register(registry, COLD, "entity/frog/cold_frog", BiomeTags.SPAWNS_COLD_VARIANT_FROGS);
     }
 
     private static void register(
-        BootstrapContext<FrogVariant> bootstrapContext, ResourceKey<FrogVariant> resourceKey, String string, SpawnPrioritySelectors spawnPrioritySelectors
+        final BootstrapContext<FrogVariant> context, final ResourceKey<FrogVariant> name, final String assetId, final TagKey<Biome> limitToBiome
     ) {
-        bootstrapContext.register(
-            resourceKey, new FrogVariant(new ClientAsset.ResourceTexture(ResourceLocation.withDefaultNamespace(string)), spawnPrioritySelectors)
-        );
+        HolderSet<Biome> biomes = context.lookup(Registries.BIOME).getOrThrow(limitToBiome);
+        register(context, name, assetId, SpawnPrioritySelectors.single(new BiomeCheck(biomes), 1));
+    }
+
+    private static void register(
+        final BootstrapContext<FrogVariant> context, final ResourceKey<FrogVariant> name, final String assetId, final SpawnPrioritySelectors selectors
+    ) {
+        context.register(name, new FrogVariant(new ClientAsset.ResourceTexture(Identifier.withDefaultNamespace(assetId)), selectors));
     }
 }
 

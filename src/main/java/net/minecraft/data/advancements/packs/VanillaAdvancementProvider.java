@@ -7,10 +7,10 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.advancements.AdvancementProvider;
 
 public class VanillaAdvancementProvider {
-    public static AdvancementProvider create(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
+    public static AdvancementProvider create(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
         return new AdvancementProvider(
-            packOutput,
-            completableFuture,
+            output,
+            registries,
             List.of(
                 new VanillaTheEndAdvancements(),
                 new VanillaHusbandryAdvancements(),

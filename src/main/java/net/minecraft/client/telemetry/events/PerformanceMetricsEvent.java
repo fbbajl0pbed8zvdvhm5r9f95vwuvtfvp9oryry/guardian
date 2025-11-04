@@ -17,9 +17,9 @@ public final class PerformanceMetricsEvent extends AggregatedTelemetryEvent {
     private final LongList usedMemorySamples = new LongArrayList();
 
     @Override
-    public void tick(TelemetryEventSender telemetryEventSender) {
+    public void tick(final TelemetryEventSender eventSender) {
         if (Minecraft.getInstance().telemetryOptInExtra()) {
-            super.tick(telemetryEventSender);
+            super.tick(eventSender);
         }
     }
 
@@ -37,27 +37,27 @@ public final class PerformanceMetricsEvent extends AggregatedTelemetryEvent {
     }
 
     private void takeUsedMemorySample() {
-        long l = Runtime.getRuntime().totalMemory();
-        long m = Runtime.getRuntime().freeMemory();
-        long n = l - m;
-        this.usedMemorySamples.add(toKilobytes(n));
+        long totalMemory = Runtime.getRuntime().totalMemory();
+        long freeMemory = Runtime.getRuntime().freeMemory();
+        long usedMemorySample = totalMemory - freeMemory;
+        this.usedMemorySamples.add(toKilobytes(usedMemorySample));
     }
 
     @Override
-    public void sendEvent(TelemetryEventSender telemetryEventSender) {
-        telemetryEventSender.send(TelemetryEventType.PERFORMANCE_METRICS, builder -> {
-            builder.put(TelemetryProperty.FRAME_RATE_SAMPLES, new LongArrayList(this.fpsSamples));
-            builder.put(TelemetryProperty.RENDER_TIME_SAMPLES, new LongArrayList(this.frameTimeSamples));
-            builder.put(TelemetryProperty.USED_MEMORY_SAMPLES, new LongArrayList(this.usedMemorySamples));
-            builder.put(TelemetryProperty.NUMBER_OF_SAMPLES, this.getSampleCount());
-            builder.put(TelemetryProperty.RENDER_DISTANCE, Minecraft.getInstance().options.getEffectiveRenderDistance());
-            builder.put(TelemetryProperty.DEDICATED_MEMORY_KB, (int)DEDICATED_MEMORY_KB);
+    public void sendEvent(final TelemetryEventSender eventSender) {
+        eventSender.send(TelemetryEventType.PERFORMANCE_METRICS, properties -> {
+            properties.put(TelemetryProperty.FRAME_RATE_SAMPLES, new LongArrayList(this.fpsSamples));
+            properties.put(TelemetryProperty.RENDER_TIME_SAMPLES, new LongArrayList(this.frameTimeSamples));
+            properties.put(TelemetryProperty.USED_MEMORY_SAMPLES, new LongArrayList(this.usedMemorySamples));
+            properties.put(TelemetryProperty.NUMBER_OF_SAMPLES, this.getSampleCount());
+            properties.put(TelemetryProperty.RENDER_DISTANCE, Minecraft.getInstance().options.getEffectiveRenderDistance());
+            properties.put(TelemetryProperty.DEDICATED_MEMORY_KB, (int)DEDICATED_MEMORY_KB);
         });
         this.resetValues();
     }
 
-    private static long toKilobytes(long l) {
-        return l / 1000L;
+    private static long toKilobytes(final long bytes) {
+        return bytes / 1000L;
     }
 }
 

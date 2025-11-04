@@ -20,69 +20,69 @@ public class RealmsUploadWorldPacker {
     private final BooleanSupplier isCanceled;
     private final Path directoryToPack;
 
-    public static File pack(Path path, BooleanSupplier booleanSupplier) throws IOException {
-        return new RealmsUploadWorldPacker(path, booleanSupplier).tarGzipArchive();
+    public static File pack(final Path directoryToPack, final BooleanSupplier isCanceled) throws IOException {
+        return new RealmsUploadWorldPacker(directoryToPack, isCanceled).tarGzipArchive();
     }
 
-    private RealmsUploadWorldPacker(Path path, BooleanSupplier booleanSupplier) {
-        this.isCanceled = booleanSupplier;
-        this.directoryToPack = path;
+    private RealmsUploadWorldPacker(final Path directoryToPack, final BooleanSupplier isCanceled) {
+        this.isCanceled = isCanceled;
+        this.directoryToPack = directoryToPack;
     }
 
     private File tarGzipArchive() throws IOException {
-        TarArchiveOutputStream tarArchiveOutputStream = null;
+        TarArchiveOutputStream tar = null;
 
         File var3;
         try {
             File file = File.createTempFile("realms-upload-file", ".tar.gz");
-            tarArchiveOutputStream = new TarArchiveOutputStream(new GZIPOutputStream(new FileOutputStream(file)));
-            tarArchiveOutputStream.setLongFileMode(3);
-            this.addFileToTarGz(tarArchiveOutputStream, this.directoryToPack, "world", true);
+            tar = new TarArchiveOutputStream(new GZIPOutputStream(new FileOutputStream(file)));
+            tar.setLongFileMode(3);
+            this.addFileToTarGz(tar, this.directoryToPack, "world", true);
             if (this.isCanceled.getAsBoolean()) {
                 throw new RealmsUploadCanceledException();
             }
 
-            tarArchiveOutputStream.finish();
+            tar.finish();
             this.verifyBelowSizeLimit(file.length());
             var3 = file;
         } finally {
-            if (tarArchiveOutputStream != null) {
-                tarArchiveOutputStream.close();
+            if (tar != null) {
+                tar.close();
             }
         }
 
         return var3;
     }
 
-    private void addFileToTarGz(TarArchiveOutputStream tarArchiveOutputStream, Path path, String string, boolean bl) throws IOException {
+    private void addFileToTarGz(final TarArchiveOutputStream out, final Path path, final String base, final boolean root) throws IOException {
         if (this.isCanceled.getAsBoolean()) {
             throw new RealmsUploadCanceledException();
         }
 
-        this.verifyBelowSizeLimit(tarArchiveOutputStream.getBytesWritten());
+        this.verifyBelowSizeLimit(out.getBytesWritten());
         File file = path.toFile();
-        String string2 = bl ? string : string + file.getName();
-        TarArchiveEntry tarArchiveEntry = new TarArchiveEntry(file, string2);
-        tarArchiveOutputStream.putArchiveEntry(tarArchiveEntry);
+        String entryName = root ? base : base + file.getName();
+        TarArchiveEntry entry = new TarArchiveEntry(file, entryName);
+        out.putArchiveEntry(entry);
         if (file.isFile()) {
-            try (InputStream inputStream = new FileInputStream(file)) {
-                inputStream.transferTo(tarArchiveOutputStream);
+            try (InputStream is = new FileInputStream(file)) {
+                is.transferTo(out);
             }
 
-            tarArchiveOutputStream.closeArchiveEntry();
+            out.closeArchiveEntry();
         } else {
-            tarArchiveOutputStream.closeArchiveEntry();
-            File[] files = file.listFiles();
-            if (files != null) {
-                for (File file2 : files) {
-                    this.addFileToTarGz(tarArchiveOutputStream, file2.toPath(), string2 + "/", false);
+            out.closeArchiveEntry();
+            File[] children = file.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    this.addFileToTarGz(out, child.toPath(), entryName + "/", false);
                 }
             }
         }
     }
 
-    private void verifyBelowSizeLimit(long l) {
-        if (l > 5368709120L) {
+    private void verifyBelowSizeLimit(final long sizeInByte) {
+        if (sizeInByte > 5368709120L) {
             throw new RealmsUploadTooLargeException(5368709120L);
         }
     }

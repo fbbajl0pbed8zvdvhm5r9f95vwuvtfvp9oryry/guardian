@@ -20,46 +20,46 @@ public class WorkAtComposter extends WorkAtPoi {
     private static final List<Item> COMPOSTABLE_ITEMS = ImmutableList.of(Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS);
 
     @Override
-    protected void useWorkstation(ServerLevel serverLevel, Villager villager) {
-        Optional<GlobalPos> optional = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE);
-        if (!optional.isEmpty()) {
-            GlobalPos globalPos = optional.get();
-            BlockState blockState = serverLevel.getBlockState(globalPos.pos());
+    protected void useWorkstation(final ServerLevel level, final Villager body) {
+        Optional<GlobalPos> jobSiteMemory = body.getBrain().getMemory(MemoryModuleType.JOB_SITE);
+        if (!jobSiteMemory.isEmpty()) {
+            GlobalPos jobSitePos = jobSiteMemory.get();
+            BlockState blockState = level.getBlockState(jobSitePos.pos());
             if (blockState.is(Blocks.COMPOSTER)) {
-                this.makeBread(serverLevel, villager);
-                this.compostItems(serverLevel, villager, globalPos, blockState);
+                this.makeBread(level, body);
+                this.compostItems(level, body, jobSitePos, blockState);
             }
         }
     }
 
-    private void compostItems(ServerLevel serverLevel, Villager villager, GlobalPos globalPos, BlockState blockState) {
-        BlockPos blockPos = globalPos.pos();
+    private void compostItems(final ServerLevel level, final Villager body, final GlobalPos jobSitePos, BlockState blockState) {
+        BlockPos pos = jobSitePos.pos();
         if (blockState.getValue(ComposterBlock.LEVEL) == 8) {
-            blockState = ComposterBlock.extractProduce(villager, blockState, serverLevel, blockPos);
+            blockState = ComposterBlock.extractProduce(body, blockState, level, pos);
         }
 
-        int i = 20;
-        int j = 10;
-        int[] is = new int[COMPOSTABLE_ITEMS.size()];
-        SimpleContainer simpleContainer = villager.getInventory();
-        int k = simpleContainer.getContainerSize();
-        BlockState blockState2 = blockState;
+        int totalItemsToUse = 20;
+        int minStackSize = 10;
+        int[] itemsSeenSoFar = new int[COMPOSTABLE_ITEMS.size()];
+        SimpleContainer inventory = body.getInventory();
+        int containerSize = inventory.getContainerSize();
+        BlockState tempState = blockState;
 
-        for (int l = k - 1; l >= 0 && i > 0; l--) {
-            ItemStack itemStack = simpleContainer.getItem(l);
-            int m = COMPOSTABLE_ITEMS.indexOf(itemStack.getItem());
-            if (m != -1) {
-                int n = itemStack.getCount();
-                int o = is[m] + n;
-                is[m] = o;
-                int p = Math.min(Math.min(o - 10, i), n);
-                if (p > 0) {
-                    i -= p;
+        for (int i = containerSize - 1; i >= 0 && totalItemsToUse > 0; i--) {
+            ItemStack itemStack = inventory.getItem(i);
+            int itemIndex = COMPOSTABLE_ITEMS.indexOf(itemStack.getItem());
+            if (itemIndex != -1) {
+                int stackSize = itemStack.getCount();
+                int totalItemCount = itemsSeenSoFar[itemIndex] + stackSize;
+                itemsSeenSoFar[itemIndex] = totalItemCount;
+                int itemsToUse = Math.min(Math.min(totalItemCount - 10, totalItemsToUse), stackSize);
+                if (itemsToUse > 0) {
+                    totalItemsToUse -= itemsToUse;
 
-                    for (int q = 0; q < p; q++) {
-                        blockState2 = ComposterBlock.insertItem(villager, blockState2, serverLevel, itemStack, blockPos);
-                        if (blockState2.getValue(ComposterBlock.LEVEL) == 7) {
-                            this.spawnComposterFillEffects(serverLevel, blockState, blockPos, blockState2);
+                    for (int j = 0; j < itemsToUse; j++) {
+                        tempState = ComposterBlock.insertItem(body, tempState, level, itemStack, pos);
+                        if (tempState.getValue(ComposterBlock.LEVEL) == 7) {
+                            this.spawnComposterFillEffects(level, blockState, pos, tempState);
                             return;
                         }
                     }
@@ -67,26 +67,26 @@ public class WorkAtComposter extends WorkAtPoi {
             }
         }
 
-        this.spawnComposterFillEffects(serverLevel, blockState, blockPos, blockState2);
+        this.spawnComposterFillEffects(level, blockState, pos, tempState);
     }
 
-    private void spawnComposterFillEffects(ServerLevel serverLevel, BlockState blockState, BlockPos blockPos, BlockState blockState2) {
-        serverLevel.levelEvent(1500, blockPos, blockState2 != blockState ? 1 : 0);
+    private void spawnComposterFillEffects(final ServerLevel level, final BlockState blockState, final BlockPos pos, final BlockState newState) {
+        level.levelEvent(1500, pos, newState != blockState ? 1 : 0);
     }
 
-    private void makeBread(ServerLevel serverLevel, Villager villager) {
-        SimpleContainer simpleContainer = villager.getInventory();
-        if (simpleContainer.countItem(Items.BREAD) <= 36) {
-            int i = simpleContainer.countItem(Items.WHEAT);
-            int j = 3;
-            int k = 3;
-            int l = Math.min(3, i / 3);
-            if (l != 0) {
-                int m = l * 3;
-                simpleContainer.removeItemType(Items.WHEAT, m);
-                ItemStack itemStack = simpleContainer.addItem(new ItemStack(Items.BREAD, l));
-                if (!itemStack.isEmpty()) {
-                    villager.spawnAtLocation(serverLevel, itemStack, 0.5F);
+    private void makeBread(final ServerLevel level, final Villager body) {
+        SimpleContainer inventory = body.getInventory();
+        if (inventory.countItem(Items.BREAD) <= 36) {
+            int howMuchWheatIHave = inventory.countItem(Items.WHEAT);
+            int maxAmountOfBreadToMake = 3;
+            int amountOfWheatNeededToCraftOneBread = 3;
+            int howMuchBreadToMake = Math.min(3, howMuchWheatIHave / 3);
+            if (howMuchBreadToMake != 0) {
+                int howMuchWheatToUse = howMuchBreadToMake * 3;
+                inventory.removeItemType(Items.WHEAT, howMuchWheatToUse);
+                ItemStack breadICantCarry = inventory.addItem(new ItemStack(Items.BREAD, howMuchBreadToMake));
+                if (!breadICantCarry.isEmpty()) {
+                    body.spawnAtLocation(level, breadICantCarry, 0.5F);
                 }
             }
         }

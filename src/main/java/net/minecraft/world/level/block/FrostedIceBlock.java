@@ -31,30 +31,28 @@ public class FrostedIceBlock extends IceBlock {
         return CODEC;
     }
 
-    public FrostedIceBlock(BlockBehaviour.Properties properties) {
+    public FrostedIceBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
     @Override
-    public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        level.scheduleTick(blockPos, this, Mth.nextInt(level.getRandom(), 60, 120));
+    public void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        level.scheduleTick(pos, this, Mth.nextInt(level.getRandom(), 60, 120));
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(3) == 0 || this.fewerNeigboursThan(serverLevel, blockPos, 4)) {
-            int i = serverLevel.dimension() == Level.END
-                ? serverLevel.getBrightness(LightLayer.BLOCK, blockPos)
-                : serverLevel.getMaxLocalRawBrightness(blockPos);
-            if (i > 11 - blockState.getValue(AGE) - blockState.getLightBlock() && this.slightlyMelt(blockState, serverLevel, blockPos)) {
-                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (random.nextInt(3) == 0 || this.fewerNeigboursThan(level, pos, 4)) {
+            int brightness = level.dimension() == Level.END ? level.getBrightness(LightLayer.BLOCK, pos) : level.getMaxLocalRawBrightness(pos);
+            if (brightness > 11 - state.getValue(AGE) - state.getLightBlock() && this.slightlyMelt(state, level, pos)) {
+                BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
 
                 for (Direction direction : Direction.values()) {
-                    mutableBlockPos.setWithOffset(blockPos, direction);
-                    BlockState blockState2 = serverLevel.getBlockState(mutableBlockPos);
-                    if (blockState2.is(this) && !this.slightlyMelt(blockState2, serverLevel, mutableBlockPos)) {
-                        serverLevel.scheduleTick(mutableBlockPos, this, Mth.nextInt(randomSource, 20, 40));
+                    neighborPos.setWithOffset(pos, direction);
+                    BlockState neighbour = level.getBlockState(neighborPos);
+                    if (neighbour.is(this) && !this.slightlyMelt(neighbour, level, neighborPos)) {
+                        level.scheduleTick(neighborPos, this, Mth.nextInt(random, 20, 40));
                     }
                 }
 
@@ -62,37 +60,39 @@ public class FrostedIceBlock extends IceBlock {
             }
         }
 
-        serverLevel.scheduleTick(blockPos, this, Mth.nextInt(randomSource, 20, 40));
+        level.scheduleTick(pos, this, Mth.nextInt(random, 20, 40));
     }
 
-    private boolean slightlyMelt(BlockState blockState, Level level, BlockPos blockPos) {
-        int i = blockState.getValue(AGE);
-        if (i < 3) {
-            level.setBlock(blockPos, blockState.setValue(AGE, i + 1), 2);
+    private boolean slightlyMelt(final BlockState state, final Level level, final BlockPos pos) {
+        int age = state.getValue(AGE);
+        if (age < 3) {
+            level.setBlock(pos, state.setValue(AGE, age + 1), 2);
             return false;
         } else {
-            this.melt(blockState, level, blockPos);
+            this.melt(state, level, pos);
             return true;
         }
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (block.defaultBlockState().is(this) && this.fewerNeigboursThan(level, blockPos, 2)) {
-            this.melt(blockState, level, blockPos);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        if (block.defaultBlockState().is(this) && this.fewerNeigboursThan(level, pos, 2)) {
+            this.melt(state, level, pos);
         }
 
-        super.neighborChanged(blockState, level, blockPos, block, orientation, bl);
+        super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
     }
 
-    private boolean fewerNeigboursThan(BlockGetter blockGetter, BlockPos blockPos, int i) {
-        int j = 0;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    private boolean fewerNeigboursThan(final BlockGetter level, final BlockPos pos, final int limit) {
+        int result = 0;
+        BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
 
         for (Direction direction : Direction.values()) {
-            mutableBlockPos.setWithOffset(blockPos, direction);
-            if (blockGetter.getBlockState(mutableBlockPos).is(this)) {
-                if (++j >= i) {
+            neighborPos.setWithOffset(pos, direction);
+            if (level.getBlockState(neighborPos).is(this)) {
+                if (++result >= limit) {
                     return false;
                 }
             }
@@ -102,12 +102,12 @@ public class FrostedIceBlock extends IceBlock {
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return ItemStack.EMPTY;
     }
 }

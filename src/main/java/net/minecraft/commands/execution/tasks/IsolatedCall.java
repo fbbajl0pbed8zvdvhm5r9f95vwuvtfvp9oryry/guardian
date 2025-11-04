@@ -12,16 +12,16 @@ public class IsolatedCall<T extends ExecutionCommandSource<T>> implements EntryA
     private final Consumer<ExecutionControl<T>> taskProducer;
     private final CommandResultCallback output;
 
-    public IsolatedCall(Consumer<ExecutionControl<T>> consumer, CommandResultCallback commandResultCallback) {
-        this.taskProducer = consumer;
-        this.output = commandResultCallback;
+    public IsolatedCall(final Consumer<ExecutionControl<T>> taskOutput, final CommandResultCallback output) {
+        this.taskProducer = taskOutput;
+        this.output = output;
     }
 
     @Override
-    public void execute(ExecutionContext<T> executionContext, Frame frame) {
-        int i = frame.depth() + 1;
-        Frame frame2 = new Frame(i, this.output, executionContext.frameControlForDepth(i));
-        this.taskProducer.accept(ExecutionControl.create(executionContext, frame2));
+    public void execute(final ExecutionContext<T> context, final Frame frame) {
+        int newFrameDepth = frame.depth() + 1;
+        Frame newFrame = new Frame(newFrameDepth, this.output, context.frameControlForDepth(newFrameDepth));
+        this.taskProducer.accept(ExecutionControl.create(context, newFrame));
     }
 }
 

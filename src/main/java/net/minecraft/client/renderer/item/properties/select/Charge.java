@@ -22,13 +22,17 @@ public record Charge() implements SelectItemModelProperty<CrossbowItem.ChargeTyp
     );
 
     public CrossbowItem.ChargeType get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        ChargedProjectiles chargedProjectiles = itemStack.get(DataComponents.CHARGED_PROJECTILES);
-        if (chargedProjectiles == null || chargedProjectiles.isEmpty()) {
+        ChargedProjectiles projectiles = itemStack.get(DataComponents.CHARGED_PROJECTILES);
+        if (projectiles == null || projectiles.isEmpty()) {
             return CrossbowItem.ChargeType.NONE;
         } else {
-            return chargedProjectiles.contains(Items.FIREWORK_ROCKET) ? CrossbowItem.ChargeType.ROCKET : CrossbowItem.ChargeType.ARROW;
+            return projectiles.contains(Items.FIREWORK_ROCKET) ? CrossbowItem.ChargeType.ROCKET : CrossbowItem.ChargeType.ARROW;
         }
     }
 

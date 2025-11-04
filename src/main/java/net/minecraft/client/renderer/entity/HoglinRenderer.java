@@ -4,28 +4,28 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.HoglinRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 
 @Environment(EnvType.CLIENT)
 public class HoglinRenderer extends AbstractHoglinRenderer<Hoglin> {
-    private static final ResourceLocation HOGLIN_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/hoglin/hoglin.png");
+    private static final Identifier HOGLIN_LOCATION = Identifier.withDefaultNamespace("textures/entity/hoglin/hoglin.png");
 
-    public HoglinRenderer(EntityRendererProvider.Context context) {
+    public HoglinRenderer(final EntityRendererProvider.Context context) {
         super(context, ModelLayers.HOGLIN, ModelLayers.HOGLIN_BABY, 0.7F);
     }
 
-    public ResourceLocation getTextureLocation(HoglinRenderState hoglinRenderState) {
+    public Identifier getTextureLocation(final HoglinRenderState state) {
         return HOGLIN_LOCATION;
     }
 
-    public void extractRenderState(Hoglin hoglin, HoglinRenderState hoglinRenderState, float f) {
-        super.extractRenderState(hoglin, hoglinRenderState, f);
-        hoglinRenderState.isConverting = hoglin.isConverting();
+    public void extractRenderState(final Hoglin entity, final HoglinRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.isConverting = entity.isConverting();
     }
 
-    protected boolean isShaking(HoglinRenderState hoglinRenderState) {
-        return super.isShaking(hoglinRenderState) || hoglinRenderState.isConverting;
+    protected boolean isShaking(final HoglinRenderState state) {
+        return super.isShaking(state) || state.isConverting;
     }
 }
 

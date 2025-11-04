@@ -27,7 +27,7 @@ import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.thread.ParallelMapTransform;
 import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
@@ -39,89 +39,89 @@ public class ModelBakery {
     public static final Material LAVA_FLOW = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("lava_flow");
     public static final Material WATER_FLOW = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_flow");
     public static final Material WATER_OVERLAY = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_overlay");
-    public static final Material BANNER_BASE = new Material(Sheets.BANNER_SHEET, ResourceLocation.withDefaultNamespace("entity/banner_base"));
-    public static final Material SHIELD_BASE = new Material(Sheets.SHIELD_SHEET, ResourceLocation.withDefaultNamespace("entity/shield_base"));
-    public static final Material NO_PATTERN_SHIELD = new Material(Sheets.SHIELD_SHEET, ResourceLocation.withDefaultNamespace("entity/shield_base_nopattern"));
+    public static final Material BANNER_BASE = new Material(Sheets.BANNER_SHEET, Identifier.withDefaultNamespace("entity/banner_base"));
+    public static final Material SHIELD_BASE = new Material(Sheets.SHIELD_SHEET, Identifier.withDefaultNamespace("entity/shield_base"));
+    public static final Material NO_PATTERN_SHIELD = new Material(Sheets.SHIELD_SHEET, Identifier.withDefaultNamespace("entity/shield_base_nopattern"));
     public static final int DESTROY_STAGE_COUNT = 10;
-    public static final List<ResourceLocation> DESTROY_STAGES = IntStream.range(0, 10)
-        .mapToObj(i -> ResourceLocation.withDefaultNamespace("block/destroy_stage_" + i))
+    public static final List<Identifier> DESTROY_STAGES = IntStream.range(0, 10)
+        .mapToObj(i -> Identifier.withDefaultNamespace("block/destroy_stage_" + i))
         .collect(Collectors.toList());
-    public static final List<ResourceLocation> BREAKING_LOCATIONS = DESTROY_STAGES.stream()
-        .map(resourceLocation -> resourceLocation.withPath(string -> "textures/" + string + ".png"))
+    public static final List<Identifier> BREAKING_LOCATIONS = DESTROY_STAGES.stream()
+        .map(location -> location.withPath(path -> "textures/" + path + ".png"))
         .collect(Collectors.toList());
     public static final List<RenderType> DESTROY_TYPES = BREAKING_LOCATIONS.stream().map(RenderTypes::crumbling).collect(Collectors.toList());
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final EntityModelSet entityModelSet;
     private final MaterialSet materials;
     private final PlayerSkinRenderCache playerSkinRenderCache;
     private final Map<BlockState, BlockStateModel.UnbakedRoot> unbakedBlockStateModels;
-    private final Map<ResourceLocation, ClientItem> clientInfos;
-    final Map<ResourceLocation, ResolvedModel> resolvedModels;
-    final ResolvedModel missingModel;
+    private final Map<Identifier, ClientItem> clientInfos;
+    private final Map<Identifier, ResolvedModel> resolvedModels;
+    private final ResolvedModel missingModel;
 
     public ModelBakery(
-        EntityModelSet entityModelSet,
-        MaterialSet materialSet,
-        PlayerSkinRenderCache playerSkinRenderCache,
-        Map<BlockState, BlockStateModel.UnbakedRoot> map,
-        Map<ResourceLocation, ClientItem> map2,
-        Map<ResourceLocation, ResolvedModel> map3,
-        ResolvedModel resolvedModel
+        final EntityModelSet entityModelSet,
+        final MaterialSet materials,
+        final PlayerSkinRenderCache playerSkinRenderCache,
+        final Map<BlockState, BlockStateModel.UnbakedRoot> unbakedBlockStateModels,
+        final Map<Identifier, ClientItem> clientInfos,
+        final Map<Identifier, ResolvedModel> resolvedModels,
+        final ResolvedModel missingModel
     ) {
         this.entityModelSet = entityModelSet;
-        this.materials = materialSet;
+        this.materials = materials;
         this.playerSkinRenderCache = playerSkinRenderCache;
-        this.unbakedBlockStateModels = map;
-        this.clientInfos = map2;
-        this.resolvedModels = map3;
-        this.missingModel = resolvedModel;
+        this.unbakedBlockStateModels = unbakedBlockStateModels;
+        this.clientInfos = clientInfos;
+        this.resolvedModels = resolvedModels;
+        this.missingModel = missingModel;
     }
 
-    public CompletableFuture<ModelBakery.BakingResult> bakeModels(SpriteGetter spriteGetter, Executor executor) {
-        ModelBakery.MissingModels missingModels = ModelBakery.MissingModels.bake(this.missingModel, spriteGetter);
-        ModelBakery.ModelBakerImpl modelBakerImpl = new ModelBakery.ModelBakerImpl(spriteGetter);
-        CompletableFuture<Map<BlockState, BlockStateModel>> completableFuture = ParallelMapTransform.schedule(
-            this.unbakedBlockStateModels, (blockState, unbakedRoot) -> {
+    public CompletableFuture<ModelBakery.BakingResult> bakeModels(final SpriteGetter sprites, final Executor taskExecutor) {
+        ModelBakery.MissingModels missingModels = ModelBakery.MissingModels.bake(this.missingModel, sprites);
+        ModelBakery.ModelBakerImpl baker = new ModelBakery.ModelBakerImpl(sprites);
+        CompletableFuture<Map<BlockState, BlockStateModel>> bakedBlockStateModelFuture = ParallelMapTransform.schedule(
+            this.unbakedBlockStateModels, (blockState, model) -> {
                 try {
-                    return unbakedRoot.bake(blockState, modelBakerImpl);
-                } catch (Exception exception) {
-                    LOGGER.warn("Unable to bake model: '{}': {}", blockState, exception);
+                    return model.bake(blockState, baker);
+                } catch (Exception e) {
+                    LOGGER.warn("Unable to bake model: '{}': {}", blockState, e);
                     return null;
                 }
-            }, executor
+            }, taskExecutor
         );
-        CompletableFuture<Map<ResourceLocation, ItemModel>> completableFuture2 = ParallelMapTransform.schedule(
+        CompletableFuture<Map<Identifier, ItemModel>> bakedItemStackModelFuture = ParallelMapTransform.schedule(
             this.clientInfos,
-            (resourceLocation, clientItem) -> {
+            (location, clientInfo) -> {
                 try {
-                    return clientItem.model()
+                    return clientInfo.model()
                         .bake(
                             new ItemModel.BakingContext(
-                                modelBakerImpl,
-                                this.entityModelSet,
-                                this.materials,
-                                this.playerSkinRenderCache,
-                                missingModels.item,
-                                clientItem.registrySwapper()
+                                baker, this.entityModelSet, this.materials, this.playerSkinRenderCache, missingModels.item, clientInfo.registrySwapper()
                             )
                         );
-                } catch (Exception exception) {
-                    LOGGER.warn("Unable to bake item model: '{}'", resourceLocation, exception);
+                } catch (Exception e) {
+                    LOGGER.warn("Unable to bake item model: '{}'", location, e);
                     return null;
                 }
             },
-            executor
+            taskExecutor
         );
-        Map<ResourceLocation, ClientItem.Properties> map = new HashMap<>(this.clientInfos.size());
-        this.clientInfos.forEach((resourceLocation, clientItem) -> {
-            ClientItem.Properties properties = clientItem.properties();
+        Map<Identifier, ClientItem.Properties> itemStackModelProperties = new HashMap<>(this.clientInfos.size());
+        this.clientInfos.forEach((id, clientInfo) -> {
+            ClientItem.Properties properties = clientInfo.properties();
             if (!properties.equals(ClientItem.Properties.DEFAULT)) {
-                map.put(resourceLocation, properties);
+                itemStackModelProperties.put(id, properties);
             }
         });
-        return completableFuture.thenCombine(
-            completableFuture2,
-            (map2, map3) -> new ModelBakery.BakingResult(missingModels, (Map<BlockState, BlockStateModel>)map2, (Map<ResourceLocation, ItemModel>)map3, map)
+        return bakedBlockStateModelFuture.thenCombine(
+            bakedItemStackModelFuture,
+            (bakedBlockStateModels, bakedItemStateModels) -> new ModelBakery.BakingResult(
+                missingModels,
+                (Map<BlockState, BlockStateModel>)bakedBlockStateModels,
+                (Map<Identifier, ItemModel>)bakedItemStateModels,
+                itemStackModelProperties
+            )
         );
     }
 
@@ -129,50 +129,50 @@ public class ModelBakery {
     public record BakingResult(
         ModelBakery.MissingModels missingModels,
         Map<BlockState, BlockStateModel> blockStateModels,
-        Map<ResourceLocation, ItemModel> itemStackModels,
-        Map<ResourceLocation, ClientItem.Properties> itemProperties
+        Map<Identifier, ItemModel> itemStackModels,
+        Map<Identifier, ClientItem.Properties> itemProperties
     ) {
     }
 
     @Environment(EnvType.CLIENT)
     public record MissingModels(BlockStateModel block, ItemModel item) {
-        public static ModelBakery.MissingModels bake(ResolvedModel resolvedModel, final SpriteGetter spriteGetter) {
-            ModelBaker modelBaker = new ModelBaker() {
+        public static ModelBakery.MissingModels bake(final ResolvedModel unbaked, final SpriteGetter sprites) {
+            ModelBaker missingModelBakery = new ModelBaker() {
                 @Override
-                public ResolvedModel getModel(ResourceLocation resourceLocation) {
-                    throw new IllegalStateException("Missing model can't have dependencies, but asked for " + resourceLocation);
+                public ResolvedModel getModel(final Identifier location) {
+                    throw new IllegalStateException("Missing model can't have dependencies, but asked for " + location);
                 }
 
                 @Override
-                public <T> T compute(ModelBaker.SharedOperationKey<T> sharedOperationKey) {
-                    return sharedOperationKey.compute(this);
+                public <T> T compute(final ModelBaker.SharedOperationKey<T> key) {
+                    return key.compute(this);
                 }
 
                 @Override
                 public SpriteGetter sprites() {
-                    return spriteGetter;
+                    return sprites;
                 }
             };
-            TextureSlots textureSlots = resolvedModel.getTopTextureSlots();
-            boolean bl = resolvedModel.getTopAmbientOcclusion();
-            boolean bl2 = resolvedModel.getTopGuiLight().lightLikeBlock();
-            ItemTransforms itemTransforms = resolvedModel.getTopTransforms();
-            QuadCollection quadCollection = resolvedModel.bakeTopGeometry(textureSlots, modelBaker, BlockModelRotation.IDENTITY);
-            TextureAtlasSprite textureAtlasSprite = resolvedModel.resolveParticleSprite(textureSlots, modelBaker);
-            BlockStateModel blockStateModel = new SingleVariant(new SimpleModelWrapper(quadCollection, bl, textureAtlasSprite));
-            ItemModel itemModel = new MissingItemModel(quadCollection.getAll(), new ModelRenderProperties(bl2, textureAtlasSprite, itemTransforms));
-            return new ModelBakery.MissingModels(blockStateModel, itemModel);
+            TextureSlots textureSlots = unbaked.getTopTextureSlots();
+            boolean hasAmbientOcclusion = unbaked.getTopAmbientOcclusion();
+            boolean usesBlockLight = unbaked.getTopGuiLight().lightLikeBlock();
+            ItemTransforms transforms = unbaked.getTopTransforms();
+            QuadCollection geometry = unbaked.bakeTopGeometry(textureSlots, missingModelBakery, BlockModelRotation.IDENTITY);
+            TextureAtlasSprite particleSprite = unbaked.resolveParticleSprite(textureSlots, missingModelBakery);
+            BlockStateModel bakedBlockModel = new SingleVariant(new SimpleModelWrapper(geometry, hasAmbientOcclusion, particleSprite));
+            ItemModel bakedItemModel = new MissingItemModel(geometry.getAll(), new ModelRenderProperties(usesBlockLight, particleSprite, transforms));
+            return new ModelBakery.MissingModels(bakedBlockModel, bakedItemModel);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class ModelBakerImpl implements ModelBaker {
+    private class ModelBakerImpl implements ModelBaker {
         private final SpriteGetter sprites;
         private final Map<ModelBaker.SharedOperationKey<Object>, Object> operationCache = new ConcurrentHashMap<>();
-        private final Function<ModelBaker.SharedOperationKey<Object>, Object> cacheComputeFunction = sharedOperationKey -> sharedOperationKey.compute(this);
+        private final Function<ModelBaker.SharedOperationKey<Object>, Object> cacheComputeFunction = k -> k.compute(this);
 
-        ModelBakerImpl(final SpriteGetter spriteGetter) {
-            this.sprites = spriteGetter;
+        private ModelBakerImpl(final SpriteGetter textures) {
+            this.sprites = textures;
         }
 
         @Override
@@ -181,19 +181,19 @@ public class ModelBakery {
         }
 
         @Override
-        public ResolvedModel getModel(ResourceLocation resourceLocation) {
-            ResolvedModel resolvedModel = ModelBakery.this.resolvedModels.get(resourceLocation);
-            if (resolvedModel == null) {
-                ModelBakery.LOGGER.warn("Requested a model that was not discovered previously: {}", resourceLocation);
+        public ResolvedModel getModel(final Identifier location) {
+            ResolvedModel result = ModelBakery.this.resolvedModels.get(location);
+            if (result == null) {
+                ModelBakery.LOGGER.warn("Requested a model that was not discovered previously: {}", location);
                 return ModelBakery.this.missingModel;
             } else {
-                return resolvedModel;
+                return result;
             }
         }
 
         @Override
-        public <T> T compute(ModelBaker.SharedOperationKey<T> sharedOperationKey) {
-            return (T)this.operationCache.computeIfAbsent(sharedOperationKey, this.cacheComputeFunction);
+        public <T> T compute(final ModelBaker.SharedOperationKey<T> key) {
+            return (T)this.operationCache.computeIfAbsent(key, this.cacheComputeFunction);
         }
     }
 }

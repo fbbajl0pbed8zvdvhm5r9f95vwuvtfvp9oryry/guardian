@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class TooltipDisplayComponentFix extends DataFix {
     private static final List<String> CONVERTED_ADDITIONAL_TOOLTIP_TYPES = List.of(
@@ -38,57 +38,68 @@ public class TooltipDisplayComponentFix extends DataFix {
         "minecraft:written_book_content"
     );
 
-    public TooltipDisplayComponentFix(Schema schema) {
-        super(schema, true);
+    public TooltipDisplayComponentFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.DATA_COMPONENTS);
-        Type<?> type2 = this.getOutputSchema().getType(References.DATA_COMPONENTS);
-        OpticFinder<?> opticFinder = type.findField("minecraft:can_place_on");
-        OpticFinder<?> opticFinder2 = type.findField("minecraft:can_break");
-        Type<?> type3 = type2.findFieldType("minecraft:can_place_on");
-        Type<?> type4 = type2.findFieldType("minecraft:can_break");
-        return this.fixTypeEverywhereTyped("TooltipDisplayComponentFix", type, type2, typed -> fix(typed, opticFinder, opticFinder2, type3, type4));
+        Type<?> componentsType = this.getInputSchema().getType(References.DATA_COMPONENTS);
+        Type<?> newComponentsType = this.getOutputSchema().getType(References.DATA_COMPONENTS);
+        OpticFinder<?> canPlaceOnFinder = componentsType.findField("minecraft:can_place_on");
+        OpticFinder<?> canBreakFinder = componentsType.findField("minecraft:can_break");
+        Type<?> newCanPlaceOnType = newComponentsType.findFieldType("minecraft:can_place_on");
+        Type<?> newCanBreakType = newComponentsType.findFieldType("minecraft:can_break");
+        return this.fixTypeEverywhereTyped(
+            "TooltipDisplayComponentFix",
+            componentsType,
+            newComponentsType,
+            typed -> fix(typed, canPlaceOnFinder, canBreakFinder, newCanPlaceOnType, newCanBreakType)
+        );
     }
 
-    private static Typed<?> fix(Typed<?> typed, OpticFinder<?> opticFinder, OpticFinder<?> opticFinder2, Type<?> type, Type<?> type2) {
-        Set<String> set = new HashSet<>();
-        typed = fixAdventureModePredicate(typed, opticFinder, type, "minecraft:can_place_on", set);
-        typed = fixAdventureModePredicate(typed, opticFinder2, type2, "minecraft:can_break", set);
+    private static Typed<?> fix(
+        Typed<?> typed,
+        final OpticFinder<?> canPlaceOnFinder,
+        final OpticFinder<?> canBreakFinder,
+        final Type<?> newCanPlaceOnType,
+        final Type<?> newCanBreakType
+    ) {
+        Set<String> hiddenTooltips = new HashSet<>();
+        typed = fixAdventureModePredicate(typed, canPlaceOnFinder, newCanPlaceOnType, "minecraft:can_place_on", hiddenTooltips);
+        typed = fixAdventureModePredicate(typed, canBreakFinder, newCanBreakType, "minecraft:can_break", hiddenTooltips);
         return typed.update(
             DSL.remainderFinder(),
-            dynamic -> {
-                dynamic = fixSimpleComponent(dynamic, "minecraft:trim", set);
-                dynamic = fixSimpleComponent(dynamic, "minecraft:unbreakable", set);
-                dynamic = fixComponentAndUnwrap(dynamic, "minecraft:dyed_color", "rgb", set);
-                dynamic = fixComponentAndUnwrap(dynamic, "minecraft:attribute_modifiers", "modifiers", set);
-                dynamic = fixComponentAndUnwrap(dynamic, "minecraft:enchantments", "levels", set);
-                dynamic = fixComponentAndUnwrap(dynamic, "minecraft:stored_enchantments", "levels", set);
-                dynamic = fixComponentAndUnwrap(dynamic, "minecraft:jukebox_playable", "song", set);
-                boolean bl = dynamic.get("minecraft:hide_tooltip").result().isPresent();
-                dynamic = dynamic.remove("minecraft:hide_tooltip");
-                boolean bl2 = dynamic.get("minecraft:hide_additional_tooltip").result().isPresent();
-                dynamic = dynamic.remove("minecraft:hide_additional_tooltip");
-                if (bl2) {
-                    for (String string : CONVERTED_ADDITIONAL_TOOLTIP_TYPES) {
-                        if (dynamic.get(string).result().isPresent()) {
-                            set.add(string);
+            remainder -> {
+                remainder = fixSimpleComponent(remainder, "minecraft:trim", hiddenTooltips);
+                remainder = fixSimpleComponent(remainder, "minecraft:unbreakable", hiddenTooltips);
+                remainder = fixComponentAndUnwrap(remainder, "minecraft:dyed_color", "rgb", hiddenTooltips);
+                remainder = fixComponentAndUnwrap(remainder, "minecraft:attribute_modifiers", "modifiers", hiddenTooltips);
+                remainder = fixComponentAndUnwrap(remainder, "minecraft:enchantments", "levels", hiddenTooltips);
+                remainder = fixComponentAndUnwrap(remainder, "minecraft:stored_enchantments", "levels", hiddenTooltips);
+                remainder = fixComponentAndUnwrap(remainder, "minecraft:jukebox_playable", "song", hiddenTooltips);
+                boolean hideTooltip = remainder.get("minecraft:hide_tooltip").result().isPresent();
+                remainder = remainder.remove("minecraft:hide_tooltip");
+                boolean hideAdditionalTooltip = remainder.get("minecraft:hide_additional_tooltip").result().isPresent();
+                remainder = remainder.remove("minecraft:hide_additional_tooltip");
+                if (hideAdditionalTooltip) {
+                    for (String componentId : CONVERTED_ADDITIONAL_TOOLTIP_TYPES) {
+                        if (remainder.get(componentId).result().isPresent()) {
+                            hiddenTooltips.add(componentId);
                         }
                     }
                 }
 
-                return set.isEmpty() && !bl
-                    ? dynamic
-                    : dynamic.set(
+                return hiddenTooltips.isEmpty() && !hideTooltip
+                    ? remainder
+                    : remainder.set(
                         "minecraft:tooltip_display",
-                        dynamic.createMap(
+                        remainder.createMap(
                             Map.of(
-                                dynamic.createString("hide_tooltip"),
-                                dynamic.createBoolean(bl),
-                                dynamic.createString("hidden_components"),
-                                dynamic.createList(set.stream().map(dynamic::createString))
+                                remainder.createString("hide_tooltip"),
+                                remainder.createBoolean(hideTooltip),
+                                remainder.createString("hidden_components"),
+                                remainder.createList(hiddenTooltips.stream().map(remainder::createString))
                             )
                         )
                     );
@@ -96,38 +107,44 @@ public class TooltipDisplayComponentFix extends DataFix {
         );
     }
 
-    private static Dynamic<?> fixSimpleComponent(Dynamic<?> dynamic, String string, Set<String> set) {
-        return fixRemainderComponent(dynamic, string, set, UnaryOperator.identity());
+    private static Dynamic<?> fixSimpleComponent(final Dynamic<?> remainder, final String componentId, final Set<String> hiddenTooltips) {
+        return fixRemainderComponent(remainder, componentId, hiddenTooltips, UnaryOperator.identity());
     }
 
-    private static Dynamic<?> fixComponentAndUnwrap(Dynamic<?> dynamic, String string, String string2, Set<String> set) {
-        return fixRemainderComponent(dynamic, string, set, dynamicx -> DataFixUtils.orElse(dynamicx.get(string2).result(), dynamicx));
+    private static Dynamic<?> fixComponentAndUnwrap(
+        final Dynamic<?> remainder, final String componentId, final String fieldName, final Set<String> hiddenTooltips
+    ) {
+        return fixRemainderComponent(remainder, componentId, hiddenTooltips, component -> DataFixUtils.orElse(component.get(fieldName).result(), component));
     }
 
-    private static Dynamic<?> fixRemainderComponent(Dynamic<?> dynamic, String string, Set<String> set, UnaryOperator<Dynamic<?>> unaryOperator) {
-        return dynamic.update(string, dynamicx -> {
-            boolean bl = dynamicx.get("show_in_tooltip").asBoolean(true);
-            if (!bl) {
-                set.add(string);
+    private static Dynamic<?> fixRemainderComponent(
+        final Dynamic<?> remainder, final String componentId, final Set<String> hiddenTooltips, final UnaryOperator<Dynamic<?>> fixer
+    ) {
+        return remainder.update(componentId, component -> {
+            boolean showInTooltip = component.get("show_in_tooltip").asBoolean(true);
+            if (!showInTooltip) {
+                hiddenTooltips.add(componentId);
             }
 
-            return unaryOperator.apply(dynamicx.remove("show_in_tooltip"));
+            return fixer.apply(component.remove("show_in_tooltip"));
         });
     }
 
-    private static Typed<?> fixAdventureModePredicate(Typed<?> typed, OpticFinder<?> opticFinder, Type<?> type, String string, Set<String> set) {
-        return typed.updateTyped(opticFinder, type, typedx -> Util.writeAndReadTypedOrThrow(typedx, type, dynamic -> {
-            OptionalDynamic<?> optionalDynamic = dynamic.get("predicates");
-            if (optionalDynamic.result().isEmpty()) {
-                return dynamic;
+    private static Typed<?> fixAdventureModePredicate(
+        final Typed<?> typedComponents, final OpticFinder<?> componentFinder, final Type<?> newType, final String componentId, final Set<String> hiddenTooltips
+    ) {
+        return typedComponents.updateTyped(componentFinder, newType, typedComponent -> Util.writeAndReadTypedOrThrow(typedComponent, newType, component -> {
+            OptionalDynamic<?> predicates = component.get("predicates");
+            if (predicates.result().isEmpty()) {
+                return component;
             }
 
-            boolean bl = dynamic.get("show_in_tooltip").asBoolean(true);
-            if (!bl) {
-                set.add(string);
+            boolean showInTooltip = component.get("show_in_tooltip").asBoolean(true);
+            if (!showInTooltip) {
+                hiddenTooltips.add(componentId);
             }
 
-            return optionalDynamic.result().get();
+            return predicates.result().get();
         }));
     }
 }

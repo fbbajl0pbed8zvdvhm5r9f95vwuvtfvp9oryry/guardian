@@ -10,44 +10,44 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.Util;
 import net.minecraft.util.LenientJsonParser;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 public class UnflattenTextComponentFix extends DataFix {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public UnflattenTextComponentFix(Schema schema) {
-        super(schema, true);
+    public UnflattenTextComponentFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<Pair<String, String>> type = (Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT);
-        Type<?> type2 = this.getOutputSchema().getType(References.TEXT_COMPONENT);
-        return this.createFixer(type, type2);
+        Type<Pair<String, String>> textComponentType = (Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT);
+        Type<?> newTextComponentType = this.getOutputSchema().getType(References.TEXT_COMPONENT);
+        return this.createFixer(textComponentType, newTextComponentType);
     }
 
-    private <T> TypeRewriteRule createFixer(Type<Pair<String, String>> type, Type<T> type2) {
+    private <T> TypeRewriteRule createFixer(final Type<Pair<String, String>> textComponentType, final Type<T> newTextComponentType) {
         return this.fixTypeEverywhere(
             "UnflattenTextComponentFix",
-            type,
-            type2,
-            dynamicOps -> pair -> Util.readTypedOrThrow(type2, unflattenJson(dynamicOps, pair.getSecond()), true).getValue()
+            textComponentType,
+            newTextComponentType,
+            ops -> input -> Util.readTypedOrThrow(newTextComponentType, unflattenJson(ops, input.getSecond()), true).getValue()
         );
     }
 
-    private static <T> Dynamic<T> unflattenJson(DynamicOps<T> dynamicOps, String string) {
+    private static <T> Dynamic<T> unflattenJson(final DynamicOps<T> ops, final String jsonString) {
         try {
-            JsonElement jsonElement = LenientJsonParser.parse(string);
-            if (!jsonElement.isJsonNull()) {
-                return new Dynamic<>(dynamicOps, JsonOps.INSTANCE.convertTo(dynamicOps, jsonElement));
+            JsonElement json = LenientJsonParser.parse(jsonString);
+            if (!json.isJsonNull()) {
+                return new Dynamic<>(ops, JsonOps.INSTANCE.convertTo(ops, json));
             }
-        } catch (Exception exception) {
-            LOGGER.error("Failed to unflatten text component json: {}", string, exception);
+        } catch (Exception e) {
+            LOGGER.error("Failed to unflatten text component json: {}", jsonString, e);
         }
 
-        return new Dynamic<>(dynamicOps, dynamicOps.createString(string));
+        return new Dynamic<>(ops, ops.createString(jsonString));
     }
 }
 

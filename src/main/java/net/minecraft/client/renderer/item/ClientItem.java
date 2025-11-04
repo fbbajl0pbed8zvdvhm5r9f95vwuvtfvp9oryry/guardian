@@ -11,30 +11,28 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record ClientItem(ItemModel.Unbaked model, ClientItem.Properties properties, @Nullable RegistryContextSwapper registrySwapper) {
     public static final Codec<ClientItem> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ItemModels.CODEC.fieldOf("model").forGetter(ClientItem::model), ClientItem.Properties.MAP_CODEC.forGetter(ClientItem::properties)
-            )
-            .apply(instance, ClientItem::new)
+        i -> i.group(ItemModels.CODEC.fieldOf("model").forGetter(ClientItem::model), ClientItem.Properties.MAP_CODEC.forGetter(ClientItem::properties))
+            .apply(i, ClientItem::new)
     );
 
-    public ClientItem(ItemModel.Unbaked unbaked, ClientItem.Properties properties) {
-        this(unbaked, properties, null);
+    public ClientItem(final ItemModel.Unbaked model, final ClientItem.Properties properties) {
+        this(model, properties, null);
     }
 
-    public ClientItem withRegistrySwapper(RegistryContextSwapper registryContextSwapper) {
-        return new ClientItem(this.model, this.properties, registryContextSwapper);
+    public ClientItem withRegistrySwapper(final RegistryContextSwapper registrySwapper) {
+        return new ClientItem(this.model, this.properties, registrySwapper);
     }
 
     @Environment(EnvType.CLIENT)
     public record Properties(boolean handAnimationOnSwap, boolean oversizedInGui, float swapAnimationScale) {
         public static final ClientItem.Properties DEFAULT = new ClientItem.Properties(true, false, 1.0F);
         public static final MapCodec<ClientItem.Properties> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.BOOL.optionalFieldOf("hand_animation_on_swap", true).forGetter(ClientItem.Properties::handAnimationOnSwap),
                     Codec.BOOL.optionalFieldOf("oversized_in_gui", false).forGetter(ClientItem.Properties::oversizedInGui),
                     Codec.FLOAT.optionalFieldOf("swap_animation_scale", 1.0F).forGetter(ClientItem.Properties::swapAnimationScale)
                 )
-                .apply(instance, ClientItem.Properties::new)
+                .apply(i, ClientItem.Properties::new)
         );
     }
 }

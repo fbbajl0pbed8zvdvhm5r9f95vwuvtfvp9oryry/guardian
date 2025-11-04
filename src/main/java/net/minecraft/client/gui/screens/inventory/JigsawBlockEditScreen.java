@@ -15,7 +15,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
 import net.minecraft.network.protocol.game.ServerboundSetJigsawBlockPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
@@ -38,16 +38,16 @@ public class JigsawBlockEditScreen extends Screen {
     private EditBox finalStateEdit;
     private EditBox selectionPriorityEdit;
     private EditBox placementPriorityEdit;
-    int levels;
+    private int levels;
     private boolean keepJigsaws = true;
     private CycleButton<JigsawBlockEntity.JointType> jointButton;
     private Button doneButton;
     private Button generateButton;
     private JigsawBlockEntity.JointType joint;
 
-    public JigsawBlockEditScreen(JigsawBlockEntity jigsawBlockEntity) {
+    public JigsawBlockEditScreen(final JigsawBlockEntity jigsawEntity) {
         super(GameNarrator.NO_TITLE);
-        this.jigsawEntity = jigsawBlockEntity;
+        this.jigsawEntity = jigsawEntity;
     }
 
     private void onDone() {
@@ -65,9 +65,9 @@ public class JigsawBlockEditScreen extends Screen {
             .send(
                 new ServerboundSetJigsawBlockPacket(
                     this.jigsawEntity.getBlockPos(),
-                    ResourceLocation.parse(this.nameEdit.getValue()),
-                    ResourceLocation.parse(this.targetEdit.getValue()),
-                    ResourceLocation.parse(this.poolEdit.getValue()),
+                    Identifier.parse(this.nameEdit.getValue()),
+                    Identifier.parse(this.targetEdit.getValue()),
+                    Identifier.parse(this.poolEdit.getValue()),
                     this.finalStateEdit.getValue(),
                     this.joint,
                     this.parseAsInt(this.selectionPriorityEdit.getValue()),
@@ -76,10 +76,10 @@ public class JigsawBlockEditScreen extends Screen {
             );
     }
 
-    private int parseAsInt(String string) {
+    private int parseAsInt(final String value) {
         try {
-            return Integer.parseInt(string);
-        } catch (NumberFormatException numberFormatException) {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ignored) {
             return 0;
         }
     }
@@ -97,18 +97,18 @@ public class JigsawBlockEditScreen extends Screen {
     protected void init() {
         this.poolEdit = new EditBox(this.font, this.width / 2 - 153, 20, 300, 20, POOL_LABEL);
         this.poolEdit.setMaxLength(128);
-        this.poolEdit.setValue(this.jigsawEntity.getPool().location().toString());
-        this.poolEdit.setResponder(string -> this.updateValidity());
+        this.poolEdit.setValue(this.jigsawEntity.getPool().identifier().toString());
+        this.poolEdit.setResponder(value -> this.updateValidity());
         this.addWidget(this.poolEdit);
         this.nameEdit = new EditBox(this.font, this.width / 2 - 153, 55, 300, 20, NAME_LABEL);
         this.nameEdit.setMaxLength(128);
         this.nameEdit.setValue(this.jigsawEntity.getName().toString());
-        this.nameEdit.setResponder(string -> this.updateValidity());
+        this.nameEdit.setResponder(value -> this.updateValidity());
         this.addWidget(this.nameEdit);
         this.targetEdit = new EditBox(this.font, this.width / 2 - 153, 90, 300, 20, TARGET_LABEL);
         this.targetEdit.setMaxLength(128);
         this.targetEdit.setValue(this.jigsawEntity.getTarget().toString());
-        this.targetEdit.setResponder(string -> this.updateValidity());
+        this.targetEdit.setResponder(value -> this.updateValidity());
         this.addWidget(this.targetEdit);
         this.finalStateEdit = new EditBox(this.font, this.width / 2 - 153, 125, 300, 20, FINAL_STATE_LABEL);
         this.finalStateEdit.setMaxLength(256);
@@ -129,11 +129,11 @@ public class JigsawBlockEditScreen extends Screen {
             CycleButton.builder(JigsawBlockEntity.JointType::getTranslatedName, this.joint)
                 .withValues(JigsawBlockEntity.JointType.values())
                 .displayOnlyValue()
-                .create(this.width / 2 + 54, 160, 100, 20, JOINT_LABEL, (cycleButton, jointType) -> this.joint = jointType)
+                .create(this.width / 2 + 54, 160, 100, 20, JOINT_LABEL, (button, value) -> this.joint = value)
         );
-        boolean bl = JigsawBlock.getFrontFacing(this.jigsawEntity.getBlockState()).getAxis().isVertical();
-        this.jointButton.active = bl;
-        this.jointButton.visible = bl;
+        boolean vertical = JigsawBlock.getFrontFacing(this.jigsawEntity.getBlockState()).getAxis().isVertical();
+        this.jointButton.active = vertical;
+        this.jointButton.visible = vertical;
         this.addRenderableWidget(new AbstractSliderButton(this.width / 2 - 154, 185, 100, 20, CommonComponents.EMPTY, 0.0) {
             {
                 this.updateMessage();
@@ -146,19 +146,12 @@ public class JigsawBlockEditScreen extends Screen {
 
             @Override
             protected void applyValue() {
-                JigsawBlockEditScreen.this.levels = Mth.floor(Mth.clampedLerp(0.0, 20.0, this.value));
+                JigsawBlockEditScreen.this.levels = Mth.floor(Mth.clampedLerp(this.value, 0.0, 20.0));
             }
         });
         this.addRenderableWidget(
             CycleButton.onOffBuilder(this.keepJigsaws)
-                .create(
-                    this.width / 2 - 50,
-                    185,
-                    100,
-                    20,
-                    Component.translatable("jigsaw_block.keep_jigsaws"),
-                    (cycleButton, boolean_) -> this.keepJigsaws = boolean_
-                )
+                .create(this.width / 2 - 50, 185, 100, 20, Component.translatable("jigsaw_block.keep_jigsaws"), (button, value) -> this.keepJigsaws = value)
         );
         this.generateButton = this.addRenderableWidget(Button.builder(Component.translatable("jigsaw_block.generate"), button -> {
             this.onDone();
@@ -176,16 +169,16 @@ public class JigsawBlockEditScreen extends Screen {
         this.setInitialFocus(this.poolEdit);
     }
 
-    public static boolean isValidResourceLocation(String string) {
-        return ResourceLocation.tryParse(string) != null;
+    public static boolean isValidIdentifier(final String location) {
+        return Identifier.tryParse(location) != null;
     }
 
     private void updateValidity() {
-        boolean bl = isValidResourceLocation(this.nameEdit.getValue())
-            && isValidResourceLocation(this.targetEdit.getValue())
-            && isValidResourceLocation(this.poolEdit.getValue());
-        this.doneButton.active = bl;
-        this.generateButton.active = bl;
+        boolean isValid = isValidIdentifier(this.nameEdit.getValue())
+            && isValidIdentifier(this.targetEdit.getValue())
+            && isValidIdentifier(this.poolEdit.getValue());
+        this.doneButton.active = isValid;
+        this.generateButton.active = isValid;
     }
 
     @Override
@@ -194,32 +187,32 @@ public class JigsawBlockEditScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
-        String string = this.nameEdit.getValue();
-        String string2 = this.targetEdit.getValue();
-        String string3 = this.poolEdit.getValue();
-        String string4 = this.finalStateEdit.getValue();
-        String string5 = this.selectionPriorityEdit.getValue();
-        String string6 = this.placementPriorityEdit.getValue();
-        int k = this.levels;
-        JigsawBlockEntity.JointType jointType = this.joint;
-        this.init(i, j);
-        this.nameEdit.setValue(string);
-        this.targetEdit.setValue(string2);
-        this.poolEdit.setValue(string3);
-        this.finalStateEdit.setValue(string4);
-        this.levels = k;
-        this.joint = jointType;
-        this.jointButton.setValue(jointType);
-        this.selectionPriorityEdit.setValue(string5);
-        this.placementPriorityEdit.setValue(string6);
+    public void resize(final int width, final int height) {
+        String oldNameEdit = this.nameEdit.getValue();
+        String oldTargetEdit = this.targetEdit.getValue();
+        String oldPoolEdit = this.poolEdit.getValue();
+        String oldFinalStateEdit = this.finalStateEdit.getValue();
+        String oldSelectionPriorityEdit = this.selectionPriorityEdit.getValue();
+        String oldPlacementPriorityEdit = this.placementPriorityEdit.getValue();
+        int oldLevels = this.levels;
+        JigsawBlockEntity.JointType oldJointType = this.joint;
+        this.init(width, height);
+        this.nameEdit.setValue(oldNameEdit);
+        this.targetEdit.setValue(oldTargetEdit);
+        this.poolEdit.setValue(oldPoolEdit);
+        this.finalStateEdit.setValue(oldFinalStateEdit);
+        this.levels = oldLevels;
+        this.joint = oldJointType;
+        this.jointButton.setValue(oldJointType);
+        this.selectionPriorityEdit.setValue(oldSelectionPriorityEdit);
+        this.placementPriorityEdit.setValue(oldPlacementPriorityEdit);
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (super.keyPressed(keyEvent)) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (super.keyPressed(event)) {
             return true;
-        } else if (this.doneButton.active && keyEvent.isConfirmation()) {
+        } else if (this.doneButton.active && event.isConfirmation()) {
             this.onDone();
             return true;
         } else {
@@ -228,22 +221,22 @@ public class JigsawBlockEditScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, POOL_LABEL, this.width / 2 - 153, 10, -6250336);
-        this.poolEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 153, 45, -6250336);
-        this.nameEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, TARGET_LABEL, this.width / 2 - 153, 80, -6250336);
-        this.targetEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, FINAL_STATE_LABEL, this.width / 2 - 153, 115, -6250336);
-        this.finalStateEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, SELECTION_PRIORITY_LABEL, this.width / 2 - 153, 150, -6250336);
-        this.placementPriorityEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, PLACEMENT_PRIORITY_LABEL, this.width / 2 - 50, 150, -6250336);
-        this.selectionPriorityEdit.render(guiGraphics, i, j, f);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.drawString(this.font, POOL_LABEL, this.width / 2 - 153, 10, -6250336);
+        this.poolEdit.render(graphics, mouseX, mouseY, a);
+        graphics.drawString(this.font, NAME_LABEL, this.width / 2 - 153, 45, -6250336);
+        this.nameEdit.render(graphics, mouseX, mouseY, a);
+        graphics.drawString(this.font, TARGET_LABEL, this.width / 2 - 153, 80, -6250336);
+        this.targetEdit.render(graphics, mouseX, mouseY, a);
+        graphics.drawString(this.font, FINAL_STATE_LABEL, this.width / 2 - 153, 115, -6250336);
+        this.finalStateEdit.render(graphics, mouseX, mouseY, a);
+        graphics.drawString(this.font, SELECTION_PRIORITY_LABEL, this.width / 2 - 153, 150, -6250336);
+        this.placementPriorityEdit.render(graphics, mouseX, mouseY, a);
+        graphics.drawString(this.font, PLACEMENT_PRIORITY_LABEL, this.width / 2 - 50, 150, -6250336);
+        this.selectionPriorityEdit.render(graphics, mouseX, mouseY, a);
         if (JigsawBlock.getFrontFacing(this.jigsawEntity.getBlockState()).getAxis().isVertical()) {
-            guiGraphics.drawString(this.font, JOINT_LABEL, this.width / 2 + 53, 150, -6250336);
+            graphics.drawString(this.font, JOINT_LABEL, this.width / 2 + 53, 150, -6250336);
         }
     }
 }

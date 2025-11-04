@@ -24,8 +24,8 @@ public record ServerboundDebugSubscriptionRequestPacket(Set<DebugSubscription<?>
         return GamePacketTypes.SERVERBOUND_DEBUG_SUBSCRIPTION_REQUEST;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleDebugSubscriptionRequest(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleDebugSubscriptionRequest(this);
     }
 }
 

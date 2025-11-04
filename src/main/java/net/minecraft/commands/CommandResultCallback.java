@@ -4,7 +4,7 @@ package net.minecraft.commands;
 public interface CommandResultCallback {
     CommandResultCallback EMPTY = new CommandResultCallback() {
         @Override
-        public void onResult(boolean bl, int i) {
+        public void onResult(final boolean success, final int result) {
         }
 
         @Override
@@ -13,23 +13,23 @@ public interface CommandResultCallback {
         }
     };
 
-    void onResult(boolean bl, int i);
+    void onResult(boolean success, int result);
 
-    default void onSuccess(int i) {
-        this.onResult(true, i);
+    default void onSuccess(final int result) {
+        this.onResult(true, result);
     }
 
     default void onFailure() {
         this.onResult(false, 0);
     }
 
-    static CommandResultCallback chain(CommandResultCallback commandResultCallback, CommandResultCallback commandResultCallback2) {
-        if (commandResultCallback == EMPTY) {
-            return commandResultCallback2;
+    static CommandResultCallback chain(final CommandResultCallback first, final CommandResultCallback second) {
+        if (first == EMPTY) {
+            return second;
         } else {
-            return commandResultCallback2 == EMPTY ? commandResultCallback : (bl, i) -> {
-                commandResultCallback.onResult(bl, i);
-                commandResultCallback2.onResult(bl, i);
+            return second == EMPTY ? first : (success, result) -> {
+                first.onResult(success, result);
+                second.onResult(success, result);
             };
         }
     }

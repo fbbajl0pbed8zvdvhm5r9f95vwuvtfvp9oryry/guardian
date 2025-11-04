@@ -9,24 +9,26 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V4059 extends NamespacedSchema {
-    public V4059(int i, Schema schema) {
-        super(i, schema);
+    public V4059(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
-    public static SequencedMap<String, Supplier<TypeTemplate>> components(Schema schema) {
-        SequencedMap<String, Supplier<TypeTemplate>> sequencedMap = V3818_3.components(schema);
-        sequencedMap.remove("minecraft:food");
-        sequencedMap.put("minecraft:use_remainder", () -> References.ITEM_STACK.in(schema));
-        sequencedMap.put(
+    public static SequencedMap<String, Supplier<TypeTemplate>> components(final Schema schema) {
+        SequencedMap<String, Supplier<TypeTemplate>> components = V3818_3.components(schema);
+        components.remove("minecraft:food");
+        components.put("minecraft:use_remainder", () -> References.ITEM_STACK.in(schema));
+        components.put(
             "minecraft:equippable",
             () -> DSL.optionalFields("allowed_entities", DSL.or(References.ENTITY_NAME.in(schema), DSL.list(References.ENTITY_NAME.in(schema))))
         );
-        return sequencedMap;
+        return components;
     }
 
     @Override
-    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
-        super.registerTypes(schema, map, map2);
+    public void registerTypes(
+        final Schema schema, final Map<String, Supplier<TypeTemplate>> entityTypes, final Map<String, Supplier<TypeTemplate>> blockEntityTypes
+    ) {
+        super.registerTypes(schema, entityTypes, blockEntityTypes);
         schema.registerType(true, References.DATA_COMPONENTS, () -> DSL.optionalFieldsLazy(components(schema)));
     }
 }

@@ -28,11 +28,11 @@ public class DataComponentPredicates {
     public static final DataComponentPredicate.Type<TrimPredicate> ARMOR_TRIM = register("trim", TrimPredicate.CODEC);
     public static final DataComponentPredicate.Type<JukeboxPlayablePredicate> JUKEBOX_PLAYABLE = register("jukebox_playable", JukeboxPlayablePredicate.CODEC);
 
-    private static <T extends DataComponentPredicate> DataComponentPredicate.Type<T> register(String string, Codec<T> codec) {
-        return Registry.register(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, string, new DataComponentPredicate.ConcreteType<>(codec));
+    private static <T extends DataComponentPredicate> DataComponentPredicate.Type<T> register(final String id, final Codec<T> codec) {
+        return Registry.register(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, id, new DataComponentPredicate.ConcreteType<>(codec));
     }
 
-    public static DataComponentPredicate.Type<?> bootstrap(Registry<DataComponentPredicate.Type<?>> registry) {
+    public static DataComponentPredicate.Type<?> bootstrap(final Registry<DataComponentPredicate.Type<?>> registry) {
         return DAMAGE;
     }
 }

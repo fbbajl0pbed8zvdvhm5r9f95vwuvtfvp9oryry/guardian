@@ -16,17 +16,17 @@ import org.jspecify.annotations.Nullable;
 public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>> extends AbstractSelectionList<E> {
     private static final Component USAGE_NARRATION = Component.translatable("narration.selection.usage");
 
-    public ObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l) {
-        super(minecraft, i, j, k, l);
+    public ObjectSelectionList(final Minecraft minecraft, final int width, final int height, final int y, final int itemHeight) {
+        super(minecraft, width, height, y, itemHeight);
     }
 
     @Override
-    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(final FocusNavigationEvent navigationEvent) {
         if (this.getItemCount() == 0) {
             return null;
         }
 
-        if (this.isFocused() && focusNavigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation) {
+        if (this.isFocused() && navigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation) {
             E entry = this.nextEntry(arrowNavigation.direction());
             if (entry != null) {
                 return ComponentPath.path(this, ComponentPath.leaf(entry));
@@ -36,33 +36,33 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
             this.setSelected(null);
             return null;
         } else if (!this.isFocused()) {
-            E entry2 = this.getSelected();
-            if (entry2 == null) {
-                entry2 = this.nextEntry(focusNavigationEvent.getVerticalDirectionForInitialFocus());
+            E entry = this.getSelected();
+            if (entry == null) {
+                entry = this.nextEntry(navigationEvent.getVerticalDirectionForInitialFocus());
             }
 
-            return entry2 == null ? null : ComponentPath.path(this, ComponentPath.leaf(entry2));
+            return entry == null ? null : ComponentPath.path(this, ComponentPath.leaf(entry));
         } else {
             return null;
         }
     }
 
     @Override
-    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        E entry = this.getHovered();
-        if (entry != null) {
-            this.narrateListElementPosition(narrationElementOutput.nest(), entry);
-            entry.updateNarration(narrationElementOutput);
+    public void updateWidgetNarration(final NarrationElementOutput output) {
+        E hovered = this.getHovered();
+        if (hovered != null) {
+            this.narrateListElementPosition(output.nest(), hovered);
+            hovered.updateNarration(output);
         } else {
-            E entry2 = this.getSelected();
-            if (entry2 != null) {
-                this.narrateListElementPosition(narrationElementOutput.nest(), entry2);
-                entry2.updateNarration(narrationElementOutput);
+            E selected = this.getSelected();
+            if (selected != null) {
+                this.narrateListElementPosition(output.nest(), selected);
+                selected.updateNarration(output);
             }
         }
 
         if (this.isFocused()) {
-            narrationElementOutput.add(NarratedElementType.USAGE, USAGE_NARRATION);
+            output.add(NarratedElementType.USAGE, USAGE_NARRATION);
         }
     }
 
@@ -71,13 +71,13 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
         public abstract Component getNarration();
 
         @Override
-        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
             return true;
         }
 
         @Override
-        public void updateNarration(NarrationElementOutput narrationElementOutput) {
-            narrationElementOutput.add(NarratedElementType.TITLE, this.getNarration());
+        public void updateNarration(final NarrationElementOutput output) {
+            output.add(NarratedElementType.TITLE, this.getNarration());
         }
     }
 }

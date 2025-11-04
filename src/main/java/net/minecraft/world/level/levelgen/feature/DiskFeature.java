@@ -8,57 +8,62 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration;
 
 public class DiskFeature extends Feature<DiskConfiguration> {
-    public DiskFeature(Codec<DiskConfiguration> codec) {
+    public DiskFeature(final Codec<DiskConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<DiskConfiguration> featurePlaceContext) {
-        DiskConfiguration diskConfiguration = featurePlaceContext.config();
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        RandomSource randomSource = featurePlaceContext.random();
-        boolean bl = false;
-        int i = blockPos.getY();
-        int j = i + diskConfiguration.halfHeight();
-        int k = i - diskConfiguration.halfHeight() - 1;
-        int l = diskConfiguration.radius().sample(randomSource);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public boolean place(final FeaturePlaceContext<DiskConfiguration> context) {
+        DiskConfiguration config = context.config();
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        boolean placedAny = false;
+        int originY = origin.getY();
+        int top = originY + config.halfHeight();
+        int bottom = originY - config.halfHeight() - 1;
+        int r = config.radius().sample(random);
+        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-l, 0, -l), blockPos.offset(l, 0, l))) {
-            int m = blockPos2.getX() - blockPos.getX();
-            int n = blockPos2.getZ() - blockPos.getZ();
-            if (m * m + n * n <= l * l) {
-                bl |= this.placeColumn(diskConfiguration, worldGenLevel, randomSource, j, k, mutableBlockPos.set(blockPos2));
+        for (BlockPos columnPos : BlockPos.betweenClosed(origin.offset(-r, 0, -r), origin.offset(r, 0, r))) {
+            int xd = columnPos.getX() - origin.getX();
+            int zd = columnPos.getZ() - origin.getZ();
+            if (xd * xd + zd * zd <= r * r) {
+                placedAny |= this.placeColumn(config, level, random, top, bottom, mutablePos.set(columnPos));
             }
         }
 
-        return bl;
+        return placedAny;
     }
 
     protected boolean placeColumn(
-        DiskConfiguration diskConfiguration, WorldGenLevel worldGenLevel, RandomSource randomSource, int i, int j, BlockPos.MutableBlockPos mutableBlockPos
+        final DiskConfiguration config,
+        final WorldGenLevel level,
+        final RandomSource random,
+        final int top,
+        final int bottom,
+        final BlockPos.MutableBlockPos pos
     ) {
-        boolean bl = false;
-        boolean bl2 = false;
+        boolean placedAny = false;
+        boolean placedAbove = false;
 
-        for (int k = i; k > j; k--) {
-            mutableBlockPos.setY(k);
-            if (diskConfiguration.target().test(worldGenLevel, mutableBlockPos)) {
-                BlockState blockState = diskConfiguration.stateProvider().getState(worldGenLevel, randomSource, mutableBlockPos);
-                worldGenLevel.setBlock(mutableBlockPos, blockState, 2);
-                if (!bl2) {
-                    this.markAboveForPostProcessing(worldGenLevel, mutableBlockPos);
+        for (int y = top; y > bottom; y--) {
+            pos.setY(y);
+            if (config.target().test(level, pos)) {
+                BlockState state = config.stateProvider().getState(level, random, pos);
+                level.setBlock(pos, state, 2);
+                if (!placedAbove) {
+                    this.markAboveForPostProcessing(level, pos);
                 }
 
-                bl = true;
-                bl2 = true;
+                placedAny = true;
+                placedAbove = true;
             } else {
-                bl2 = false;
+                placedAbove = false;
             }
         }
 
-        return bl;
+        return placedAny;
     }
 }
 

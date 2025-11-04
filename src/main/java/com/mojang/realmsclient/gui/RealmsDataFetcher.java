@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class RealmsDataFetcher {
@@ -28,7 +28,7 @@ public class RealmsDataFetcher {
     public final DataFetcher.Task<RealmsServerPlayerLists> onlinePlayersTask;
     public final RealmsNewsManager newsManager = new RealmsNewsManager(new RealmsPersistence());
 
-    public RealmsDataFetcher(RealmsClient realmsClient) {
+    public RealmsDataFetcher(final RealmsClient realmsClient) {
         this.serverListUpdateTask = this.dataFetcher
             .createTask(
                 "server list",

@@ -31,78 +31,78 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     private static final RandomSource RANDOM = RandomSource.create();
     private @Nullable Component name;
 
-    public EnchantingTableBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.ENCHANTING_TABLE, blockPos, blockState);
+    public EnchantingTableBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.ENCHANTING_TABLE, worldPosition, blockState);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.name = parseCustomNameSafe(valueInput, "CustomName");
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.name = parseCustomNameSafe(input, "CustomName");
     }
 
-    public static void bookAnimationTick(Level level, BlockPos blockPos, BlockState blockState, EnchantingTableBlockEntity enchantingTableBlockEntity) {
-        enchantingTableBlockEntity.oOpen = enchantingTableBlockEntity.open;
-        enchantingTableBlockEntity.oRot = enchantingTableBlockEntity.rot;
-        Player player = level.getNearestPlayer(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 3.0, false);
+    public static void bookAnimationTick(final Level level, final BlockPos worldPosition, final BlockState state, final EnchantingTableBlockEntity entity) {
+        entity.oOpen = entity.open;
+        entity.oRot = entity.rot;
+        Player player = level.getNearestPlayer(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, 3.0, false);
         if (player != null) {
-            double d = player.getX() - (blockPos.getX() + 0.5);
-            double e = player.getZ() - (blockPos.getZ() + 0.5);
-            enchantingTableBlockEntity.tRot = (float)Mth.atan2(e, d);
-            enchantingTableBlockEntity.open += 0.1F;
-            if (enchantingTableBlockEntity.open < 0.5F || RANDOM.nextInt(40) == 0) {
-                float f = enchantingTableBlockEntity.flipT;
+            double xd = player.getX() - (worldPosition.getX() + 0.5);
+            double zd = player.getZ() - (worldPosition.getZ() + 0.5);
+            entity.tRot = (float)Mth.atan2(zd, xd);
+            entity.open += 0.1F;
+            if (entity.open < 0.5F || RANDOM.nextInt(40) == 0) {
+                float old = entity.flipT;
 
                 do {
-                    enchantingTableBlockEntity.flipT = enchantingTableBlockEntity.flipT + (RANDOM.nextInt(4) - RANDOM.nextInt(4));
-                } while (f == enchantingTableBlockEntity.flipT);
+                    entity.flipT = entity.flipT + (RANDOM.nextInt(4) - RANDOM.nextInt(4));
+                } while (old == entity.flipT);
             }
         } else {
-            enchantingTableBlockEntity.tRot += 0.02F;
-            enchantingTableBlockEntity.open -= 0.1F;
+            entity.tRot += 0.02F;
+            entity.open -= 0.1F;
         }
 
-        while (enchantingTableBlockEntity.rot >= (float) Math.PI) {
-            enchantingTableBlockEntity.rot -= (float) (Math.PI * 2);
+        while (entity.rot >= (float) Math.PI) {
+            entity.rot -= (float) (Math.PI * 2);
         }
 
-        while (enchantingTableBlockEntity.rot < (float) -Math.PI) {
-            enchantingTableBlockEntity.rot += (float) (Math.PI * 2);
+        while (entity.rot < (float) -Math.PI) {
+            entity.rot += (float) (Math.PI * 2);
         }
 
-        while (enchantingTableBlockEntity.tRot >= (float) Math.PI) {
-            enchantingTableBlockEntity.tRot -= (float) (Math.PI * 2);
+        while (entity.tRot >= (float) Math.PI) {
+            entity.tRot -= (float) (Math.PI * 2);
         }
 
-        while (enchantingTableBlockEntity.tRot < (float) -Math.PI) {
-            enchantingTableBlockEntity.tRot += (float) (Math.PI * 2);
+        while (entity.tRot < (float) -Math.PI) {
+            entity.tRot += (float) (Math.PI * 2);
         }
 
-        float g = enchantingTableBlockEntity.tRot - enchantingTableBlockEntity.rot;
+        float rotDir = entity.tRot - entity.rot;
 
-        while (g >= (float) Math.PI) {
-            g -= (float) (Math.PI * 2);
+        while (rotDir >= (float) Math.PI) {
+            rotDir -= (float) (Math.PI * 2);
         }
 
-        while (g < (float) -Math.PI) {
-            g += (float) (Math.PI * 2);
+        while (rotDir < (float) -Math.PI) {
+            rotDir += (float) (Math.PI * 2);
         }
 
-        enchantingTableBlockEntity.rot += g * 0.4F;
-        enchantingTableBlockEntity.open = Mth.clamp(enchantingTableBlockEntity.open, 0.0F, 1.0F);
-        enchantingTableBlockEntity.time++;
-        enchantingTableBlockEntity.oFlip = enchantingTableBlockEntity.flip;
-        float h = (enchantingTableBlockEntity.flipT - enchantingTableBlockEntity.flip) * 0.4F;
-        float i = 0.2F;
-        h = Mth.clamp(h, -0.2F, 0.2F);
-        enchantingTableBlockEntity.flipA = enchantingTableBlockEntity.flipA + (h - enchantingTableBlockEntity.flipA) * 0.9F;
-        enchantingTableBlockEntity.flip = enchantingTableBlockEntity.flip + enchantingTableBlockEntity.flipA;
+        entity.rot += rotDir * 0.4F;
+        entity.open = Mth.clamp(entity.open, 0.0F, 1.0F);
+        entity.time++;
+        entity.oFlip = entity.flip;
+        float diff = (entity.flipT - entity.flip) * 0.4F;
+        float max = 0.2F;
+        diff = Mth.clamp(diff, -0.2F, 0.2F);
+        entity.flipA = entity.flipA + (diff - entity.flipA) * 0.9F;
+        entity.flip = entity.flip + entity.flipA;
     }
 
     @Override
@@ -110,8 +110,8 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
         return this.name != null ? this.name : DEFAULT_NAME;
     }
 
-    public void setCustomName(@Nullable Component component) {
-        this.name = component;
+    public void setCustomName(final @Nullable Component name) {
+        this.name = name;
     }
 
     @Override
@@ -120,20 +120,20 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        this.name = dataComponentGetter.get(DataComponents.CUSTOM_NAME);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        this.name = components.get(DataComponents.CUSTOM_NAME);
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        builder.set(DataComponents.CUSTOM_NAME, this.name);
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CUSTOM_NAME, this.name);
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("CustomName");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        output.discard("CustomName");
     }
 }
 

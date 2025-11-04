@@ -20,7 +20,7 @@ public abstract class ProjectileWeaponItem extends Item {
     public static final Predicate<ItemStack> ARROW_ONLY = itemStack -> itemStack.is(ItemTags.ARROWS);
     public static final Predicate<ItemStack> ARROW_OR_FIREWORK = ARROW_ONLY.or(itemStack -> itemStack.is(Items.FIREWORK_ROCKET));
 
-    public ProjectileWeaponItem(Item.Properties properties) {
+    public ProjectileWeaponItem(final Item.Properties properties) {
         super(properties);
     }
 
@@ -30,111 +30,117 @@ public abstract class ProjectileWeaponItem extends Item {
 
     public abstract Predicate<ItemStack> getAllSupportedProjectiles();
 
-    public static ItemStack getHeldProjectile(LivingEntity livingEntity, Predicate<ItemStack> predicate) {
-        if (predicate.test(livingEntity.getItemInHand(InteractionHand.OFF_HAND))) {
-            return livingEntity.getItemInHand(InteractionHand.OFF_HAND);
+    public static ItemStack getHeldProjectile(final LivingEntity entity, final Predicate<ItemStack> valid) {
+        if (valid.test(entity.getItemInHand(InteractionHand.OFF_HAND))) {
+            return entity.getItemInHand(InteractionHand.OFF_HAND);
         } else {
-            return predicate.test(livingEntity.getItemInHand(InteractionHand.MAIN_HAND))
-                ? livingEntity.getItemInHand(InteractionHand.MAIN_HAND)
-                : ItemStack.EMPTY;
+            return valid.test(entity.getItemInHand(InteractionHand.MAIN_HAND)) ? entity.getItemInHand(InteractionHand.MAIN_HAND) : ItemStack.EMPTY;
         }
     }
 
     public abstract int getDefaultProjectileRange();
 
     protected void shoot(
-        ServerLevel serverLevel,
-        LivingEntity livingEntity,
-        InteractionHand interactionHand,
-        ItemStack itemStack,
-        List<ItemStack> list,
-        float f,
-        float g,
-        boolean bl,
-        @Nullable LivingEntity livingEntity2
+        final ServerLevel level,
+        final LivingEntity shooter,
+        final InteractionHand hand,
+        final ItemStack weapon,
+        final List<ItemStack> projectiles,
+        final float power,
+        final float uncertainty,
+        final boolean isCrit,
+        final @Nullable LivingEntity targetOverride
     ) {
-        float h = EnchantmentHelper.processProjectileSpread(serverLevel, itemStack, livingEntity, 0.0F);
-        float i = list.size() == 1 ? 0.0F : 2.0F * h / (list.size() - 1);
-        float j = (list.size() - 1) % 2 * i / 2.0F;
-        float k = 1.0F;
+        float maxAngle = EnchantmentHelper.processProjectileSpread(level, weapon, shooter, 0.0F);
+        float angleStep = projectiles.size() == 1 ? 0.0F : 2.0F * maxAngle / (projectiles.size() - 1);
+        float angleOffset = (projectiles.size() - 1) % 2 * angleStep / 2.0F;
+        float direction = 1.0F;
 
-        for (int l = 0; l < list.size(); l++) {
-            ItemStack itemStack2 = list.get(l);
-            if (!itemStack2.isEmpty()) {
-                float m = j + k * ((l + 1) / 2) * i;
-                k = -k;
-                int n = l;
+        for (int i = 0; i < projectiles.size(); i++) {
+            ItemStack projectile = projectiles.get(i);
+            if (!projectile.isEmpty()) {
+                float angle = angleOffset + direction * ((i + 1) / 2) * angleStep;
+                direction = -direction;
+                int index = i;
                 Projectile.spawnProjectile(
-                    this.createProjectile(serverLevel, livingEntity, itemStack, itemStack2, bl),
-                    serverLevel,
-                    itemStack2,
-                    projectile -> this.shootProjectile(livingEntity, projectile, n, f, g, m, livingEntity2)
+                    this.createProjectile(level, shooter, weapon, projectile, isCrit),
+                    level,
+                    projectile,
+                    projectileEntity -> this.shootProjectile(shooter, projectileEntity, index, power, uncertainty, angle, targetOverride)
                 );
-                itemStack.hurtAndBreak(this.getDurabilityUse(itemStack2), livingEntity, interactionHand.asEquipmentSlot());
-                if (itemStack.isEmpty()) {
+                weapon.hurtAndBreak(this.getDurabilityUse(projectile), shooter, hand.asEquipmentSlot());
+                if (weapon.isEmpty()) {
                     break;
                 }
             }
         }
     }
 
-    protected int getDurabilityUse(ItemStack itemStack) {
+    protected int getDurabilityUse(final ItemStack projectile) {
         return 1;
     }
 
     protected abstract void shootProjectile(
-        LivingEntity livingEntity, Projectile projectile, int i, float f, float g, float h, @Nullable LivingEntity livingEntity2
+        final LivingEntity shooter,
+        final Projectile projectileEntity,
+        final int index,
+        final float power,
+        final float uncertainty,
+        final float angle,
+        final @Nullable LivingEntity targetOverrride
     );
 
-    protected Projectile createProjectile(Level level, LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, boolean bl) {
-        ArrowItem arrowItem2 = itemStack2.getItem() instanceof ArrowItem arrowItem ? arrowItem : (ArrowItem)Items.ARROW;
-        AbstractArrow abstractArrow = arrowItem2.createArrow(level, itemStack2, livingEntity, itemStack);
-        if (bl) {
-            abstractArrow.setCritArrow(true);
+    protected Projectile createProjectile(
+        final Level level, final LivingEntity shooter, final ItemStack weapon, final ItemStack projectile, final boolean isCrit
+    ) {
+        ArrowItem arrowItem = projectile.getItem() instanceof ArrowItem arrow ? arrow : (ArrowItem)Items.ARROW;
+        AbstractArrow arrowx = arrowItem.createArrow(level, projectile, shooter, weapon);
+        if (isCrit) {
+            arrowx.setCritArrow(true);
         }
 
-        return abstractArrow;
+        return arrowx;
     }
 
-    protected static List<ItemStack> draw(ItemStack itemStack, ItemStack itemStack2, LivingEntity livingEntity) {
-        if (itemStack2.isEmpty()) {
+    protected static List<ItemStack> draw(final ItemStack weapon, final ItemStack projectile, final LivingEntity shooter) {
+        if (projectile.isEmpty()) {
             return List.of();
         }
 
-        int i = livingEntity.level() instanceof ServerLevel serverLevel ? EnchantmentHelper.processProjectileCount(serverLevel, itemStack, livingEntity, 1) : 1;
-        List<ItemStack> list = new ArrayList<>(i);
-        ItemStack itemStack3 = itemStack2.copy();
+        int numProjectiles = shooter.level() instanceof ServerLevel serverLevel ? EnchantmentHelper.processProjectileCount(serverLevel, weapon, shooter, 1) : 1;
+        List<ItemStack> drawn = new ArrayList<>(numProjectiles);
+        ItemStack projectileCopy = projectile.copy();
 
-        for (int j = 0; j < i; j++) {
-            ItemStack itemStack4 = useAmmo(itemStack, j == 0 ? itemStack2 : itemStack3, livingEntity, j > 0);
-            if (!itemStack4.isEmpty()) {
-                list.add(itemStack4);
+        for (int i = 0; i < numProjectiles; i++) {
+            ItemStack drawnStack = useAmmo(weapon, i == 0 ? projectile : projectileCopy, shooter, i > 0);
+            if (!drawnStack.isEmpty()) {
+                drawn.add(drawnStack);
             }
         }
 
-        return list;
+        return drawn;
     }
 
-    protected static ItemStack useAmmo(ItemStack itemStack, ItemStack itemStack2, LivingEntity livingEntity, boolean bl) {
-        int i = !bl && !livingEntity.hasInfiniteMaterials() && livingEntity.level() instanceof ServerLevel serverLevel
-            ? EnchantmentHelper.processAmmoUse(serverLevel, itemStack, itemStack2, 1)
+    protected static ItemStack useAmmo(final ItemStack weapon, final ItemStack projectile, final LivingEntity holder, final boolean forceInfinite) {
+        int ammoToUse = !forceInfinite && !holder.hasInfiniteMaterials() && holder.level() instanceof ServerLevel serverLevel
+            ? EnchantmentHelper.processAmmoUse(serverLevel, weapon, projectile, 1)
             : 0;
-        if (i > itemStack2.getCount()) {
+        if (ammoToUse > projectile.getCount()) {
             return ItemStack.EMPTY;
         }
 
-        if (i == 0) {
-            ItemStack itemStack3 = itemStack2.copyWithCount(1);
-            itemStack3.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
-            return itemStack3;
+        if (ammoToUse == 0) {
+            ItemStack copy = projectile.copyWithCount(1);
+            copy.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
+            return copy;
         }
 
-        ItemStack itemStack4 = itemStack2.split(i);
-        if (itemStack2.isEmpty() && livingEntity instanceof Player player) {
-            player.getInventory().removeItem(itemStack2);
+        ItemStack used = projectile.split(ammoToUse);
+        if (projectile.isEmpty() && holder instanceof Player player) {
+            player.getInventory().removeItem(projectile);
         }
 
-        return itemStack4;
+        return used;
     }
 }
 

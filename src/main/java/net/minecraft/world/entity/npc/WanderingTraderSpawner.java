@@ -36,7 +36,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
     private int spawnDelay;
     private int spawnChance;
 
-    public WanderingTraderSpawner(ServerLevelData serverLevelData) {
+    public WanderingTraderSpawner(final ServerLevelData serverLevelData) {
         this.serverLevelData = serverLevelData;
         this.tickDelay = 1200;
         this.spawnDelay = serverLevelData.getWanderingTraderSpawnDelay();
@@ -50,19 +50,19 @@ public class WanderingTraderSpawner implements CustomSpawner {
     }
 
     @Override
-    public void tick(ServerLevel serverLevel, boolean bl) {
-        if (serverLevel.getGameRules().get(GameRules.SPAWN_WANDERING_TRADERS)) {
+    public void tick(final ServerLevel level, final boolean spawnEnemies) {
+        if (level.getGameRules().get(GameRules.SPAWN_WANDERING_TRADERS)) {
             if (--this.tickDelay <= 0) {
                 this.tickDelay = 1200;
                 this.spawnDelay -= 1200;
                 this.serverLevelData.setWanderingTraderSpawnDelay(this.spawnDelay);
                 if (this.spawnDelay <= 0) {
                     this.spawnDelay = 24000;
-                    int i = this.spawnChance;
+                    int chanceToSpawn = this.spawnChance;
                     this.spawnChance = Mth.clamp(this.spawnChance + 25, 25, 75);
                     this.serverLevelData.setWanderingTraderSpawnChance(this.spawnChance);
-                    if (this.random.nextInt(100) <= i) {
-                        if (this.spawn(serverLevel)) {
+                    if (this.random.nextInt(100) <= chanceToSpawn) {
+                        if (this.spawn(level)) {
                             this.spawnChance = 25;
                         }
                     }
@@ -71,8 +71,8 @@ public class WanderingTraderSpawner implements CustomSpawner {
         }
     }
 
-    private boolean spawn(ServerLevel serverLevel) {
-        Player player = serverLevel.getRandomPlayer();
+    private boolean spawn(final ServerLevel level) {
+        Player player = level.getRandomPlayer();
         if (player == null) {
             return true;
         }
@@ -81,27 +81,27 @@ public class WanderingTraderSpawner implements CustomSpawner {
             return false;
         }
 
-        BlockPos blockPos = player.blockPosition();
-        int i = 48;
-        PoiManager poiManager = serverLevel.getPoiManager();
-        Optional<BlockPos> optional = poiManager.find(holder -> holder.is(PoiTypes.MEETING), blockPosx -> true, blockPos, 48, PoiManager.Occupancy.ANY);
-        BlockPos blockPos2 = optional.orElse(blockPos);
-        BlockPos blockPos3 = this.findSpawnPositionNear(serverLevel, blockPos2, 48);
-        if (blockPos3 != null && this.hasEnoughSpace(serverLevel, blockPos3)) {
-            if (serverLevel.getBiome(blockPos3).is(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS)) {
+        BlockPos playerPos = player.blockPosition();
+        int radius = 48;
+        PoiManager poiManager = level.getPoiManager();
+        Optional<BlockPos> poiPos = poiManager.find(p -> p.is(PoiTypes.MEETING), p -> true, playerPos, 48, PoiManager.Occupancy.ANY);
+        BlockPos referencePos = poiPos.orElse(playerPos);
+        BlockPos spawnPosition = this.findSpawnPositionNear(level, referencePos, 48);
+        if (spawnPosition != null && this.hasEnoughSpace(level, spawnPosition)) {
+            if (level.getBiome(spawnPosition).is(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS)) {
                 return false;
             }
 
-            WanderingTrader wanderingTrader = EntityType.WANDERING_TRADER.spawn(serverLevel, blockPos3, EntitySpawnReason.EVENT);
-            if (wanderingTrader != null) {
-                for (int j = 0; j < 2; j++) {
-                    this.tryToSpawnLlamaFor(serverLevel, wanderingTrader, 4);
+            WanderingTrader trader = EntityType.WANDERING_TRADER.spawn(level, spawnPosition, EntitySpawnReason.EVENT);
+            if (trader != null) {
+                for (int i = 0; i < 2; i++) {
+                    this.tryToSpawnLlamaFor(level, trader, 4);
                 }
 
-                this.serverLevelData.setWanderingTraderId(wanderingTrader.getUUID());
-                wanderingTrader.setDespawnDelay(48000);
-                wanderingTrader.setWanderTarget(blockPos2);
-                wanderingTrader.setHomeTo(blockPos2, 16);
+                this.serverLevelData.setWanderingTraderId(trader.getUUID());
+                trader.setDespawnDelay(48000);
+                trader.setWanderTarget(referencePos);
+                trader.setHomeTo(referencePos, 16);
                 return true;
             }
         }
@@ -109,37 +109,37 @@ public class WanderingTraderSpawner implements CustomSpawner {
         return false;
     }
 
-    private void tryToSpawnLlamaFor(ServerLevel serverLevel, WanderingTrader wanderingTrader, int i) {
-        BlockPos blockPos = this.findSpawnPositionNear(serverLevel, wanderingTrader.blockPosition(), i);
-        if (blockPos != null) {
-            TraderLlama traderLlama = EntityType.TRADER_LLAMA.spawn(serverLevel, blockPos, EntitySpawnReason.EVENT);
-            if (traderLlama != null) {
-                traderLlama.setLeashedTo(wanderingTrader, true);
+    private void tryToSpawnLlamaFor(final ServerLevel level, final WanderingTrader trader, final int radius) {
+        BlockPos spawnPosition = this.findSpawnPositionNear(level, trader.blockPosition(), radius);
+        if (spawnPosition != null) {
+            TraderLlama llama = EntityType.TRADER_LLAMA.spawn(level, spawnPosition, EntitySpawnReason.EVENT);
+            if (llama != null) {
+                llama.setLeashedTo(trader, true);
             }
         }
     }
 
-    private @Nullable BlockPos findSpawnPositionNear(LevelReader levelReader, BlockPos blockPos, int i) {
-        BlockPos blockPos2 = null;
-        SpawnPlacementType spawnPlacementType = SpawnPlacements.getPlacementType(EntityType.WANDERING_TRADER);
+    private @Nullable BlockPos findSpawnPositionNear(final LevelReader level, final BlockPos referencePosition, final int radius) {
+        BlockPos spawnPosition = null;
+        SpawnPlacementType wanderingTraderSpawnType = SpawnPlacements.getPlacementType(EntityType.WANDERING_TRADER);
 
-        for (int j = 0; j < 10; j++) {
-            int k = blockPos.getX() + this.random.nextInt(i * 2) - i;
-            int l = blockPos.getZ() + this.random.nextInt(i * 2) - i;
-            int m = levelReader.getHeight(Heightmap.Types.WORLD_SURFACE, k, l);
-            BlockPos blockPos3 = new BlockPos(k, m, l);
-            if (spawnPlacementType.isSpawnPositionOk(levelReader, blockPos3, EntityType.WANDERING_TRADER)) {
-                blockPos2 = blockPos3;
+        for (int i = 0; i < 10; i++) {
+            int xPosition = referencePosition.getX() + this.random.nextInt(radius * 2) - radius;
+            int zPosition = referencePosition.getZ() + this.random.nextInt(radius * 2) - radius;
+            int yPosition = level.getHeight(Heightmap.Types.WORLD_SURFACE, xPosition, zPosition);
+            BlockPos spawnPos = new BlockPos(xPosition, yPosition, zPosition);
+            if (wanderingTraderSpawnType.isSpawnPositionOk(level, spawnPos, EntityType.WANDERING_TRADER)) {
+                spawnPosition = spawnPos;
                 break;
             }
         }
 
-        return blockPos2;
+        return spawnPosition;
     }
 
-    private boolean hasEnoughSpace(BlockGetter blockGetter, BlockPos blockPos) {
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos, blockPos.offset(1, 2, 1))) {
-            if (!blockGetter.getBlockState(blockPos2).getCollisionShape(blockGetter, blockPos2).isEmpty()) {
+    private boolean hasEnoughSpace(final BlockGetter level, final BlockPos spawnPos) {
+        for (BlockPos pos : BlockPos.betweenClosed(spawnPos, spawnPos.offset(1, 2, 1))) {
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
                 return false;
             }
         }

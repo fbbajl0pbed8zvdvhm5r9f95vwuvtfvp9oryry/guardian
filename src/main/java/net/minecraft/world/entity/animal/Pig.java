@@ -62,8 +62,8 @@ public class Pig extends Animal implements ItemSteerable {
     private static final EntityDataAccessor<Holder<PigVariant>> DATA_VARIANT_ID = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.PIG_VARIANT);
     private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME);
 
-    public Pig(EntityType<? extends Pig> entityType, Level level) {
-        super(entityType, level);
+    public Pig(final EntityType<? extends Pig> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -71,8 +71,8 @@ public class Pig extends Animal implements ItemSteerable {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.25));
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, itemStack -> itemStack.is(Items.CARROT_ON_A_STICK), false));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, itemStack -> itemStack.is(ItemTags.PIG_FOOD), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, i -> i.is(Items.CARROT_ON_A_STICK), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, i -> i.is(ItemTags.PIG_FOOD), false));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -91,31 +91,31 @@ public class Pig extends Animal implements ItemSteerable {
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (DATA_BOOST_TIME.equals(entityDataAccessor) && this.level().isClientSide()) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (DATA_BOOST_TIME.equals(accessor) && this.level().isClientSide()) {
             this.steering.onSynced();
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_BOOST_TIME, 0);
-        builder.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), PigVariants.DEFAULT));
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_BOOST_TIME, 0);
+        entityData.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), PigVariants.DEFAULT));
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        VariantUtils.writeVariant(output, this.getVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        VariantUtils.readVariant(valueInput, Registries.PIG_VARIANT).ifPresent(this::setVariant);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        VariantUtils.readVariant(input, Registries.PIG_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
@@ -124,7 +124,7 @@ public class Pig extends Animal implements ItemSteerable {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.PIG_HURT;
     }
 
@@ -134,26 +134,24 @@ public class Pig extends Animal implements ItemSteerable {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.PIG_STEP, 0.15F, 1.0F);
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        boolean bl = this.isFood(player.getItemInHand(interactionHand));
-        if (!bl && this.isSaddled() && !this.isVehicle() && !player.isSecondaryUseActive()) {
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        boolean hasFood = this.isFood(player.getItemInHand(hand));
+        if (!hasFood && this.isSaddled() && !this.isVehicle() && !player.isSecondaryUseActive()) {
             if (!this.level().isClientSide()) {
                 player.startRiding(this);
             }
 
             return InteractionResult.SUCCESS;
         } else {
-            InteractionResult interactionResult = super.mobInteract(player, interactionHand);
+            InteractionResult interactionResult = super.mobInteract(player, hand);
             if (!interactionResult.consumesAction()) {
-                ItemStack itemStack = player.getItemInHand(interactionHand);
-                return this.isEquippableInSlot(itemStack, EquipmentSlot.SADDLE)
-                    ? itemStack.interactLivingEntity(player, this, interactionHand)
-                    : InteractionResult.PASS;
+                ItemStack itemStack = player.getItemInHand(hand);
+                return this.isEquippableInSlot(itemStack, EquipmentSlot.SADDLE) ? itemStack.interactLivingEntity(player, this, hand) : InteractionResult.PASS;
             } else {
                 return interactionResult;
             }
@@ -161,83 +159,83 @@ public class Pig extends Animal implements ItemSteerable {
     }
 
     @Override
-    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot != EquipmentSlot.SADDLE ? super.canUseSlot(equipmentSlot) : this.isAlive() && !this.isBaby();
+    public boolean canUseSlot(final EquipmentSlot slot) {
+        return slot != EquipmentSlot.SADDLE ? super.canUseSlot(slot) : this.isAlive() && !this.isBaby();
     }
 
     @Override
-    protected boolean canDispenserEquipIntoSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(equipmentSlot);
+    protected boolean canDispenserEquipIntoSlot(final EquipmentSlot slot) {
+        return slot == EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(slot);
     }
 
     @Override
-    protected Holder<SoundEvent> getEquipSound(EquipmentSlot equipmentSlot, ItemStack itemStack, Equippable equippable) {
-        return equipmentSlot == EquipmentSlot.SADDLE ? SoundEvents.PIG_SADDLE : super.getEquipSound(equipmentSlot, itemStack, equippable);
+    protected Holder<SoundEvent> getEquipSound(final EquipmentSlot slot, final ItemStack stack, final Equippable equippable) {
+        return slot == EquipmentSlot.SADDLE ? SoundEvents.PIG_SADDLE : super.getEquipSound(slot, stack, equippable);
     }
 
     @Override
-    public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
-        Direction direction = this.getMotionDirection();
-        if (direction.getAxis() == Direction.Axis.Y) {
-            return super.getDismountLocationForPassenger(livingEntity);
+    public Vec3 getDismountLocationForPassenger(final LivingEntity passenger) {
+        Direction forward = this.getMotionDirection();
+        if (forward.getAxis() == Direction.Axis.Y) {
+            return super.getDismountLocationForPassenger(passenger);
         }
 
-        int[][] is = DismountHelper.offsetsForDirection(direction);
-        BlockPos blockPos = this.blockPosition();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int[][] offsets = DismountHelper.offsetsForDirection(forward);
+        BlockPos vehicleBlockPos = this.blockPosition();
+        BlockPos.MutableBlockPos targetBlockPos = new BlockPos.MutableBlockPos();
 
-        for (Pose pose : livingEntity.getDismountPoses()) {
-            AABB aABB = livingEntity.getLocalBoundsForPose(pose);
+        for (Pose dismountPose : passenger.getDismountPoses()) {
+            AABB poseCollisionBox = passenger.getLocalBoundsForPose(dismountPose);
 
-            for (int[] js : is) {
-                mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
-                double d = this.level().getBlockFloorHeight(mutableBlockPos);
-                if (DismountHelper.isBlockFloorValid(d)) {
-                    Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
-                    if (DismountHelper.canDismountTo(this.level(), livingEntity, aABB.move(vec3))) {
-                        livingEntity.setPose(pose);
-                        return vec3;
+            for (int[] offsetXZ : offsets) {
+                targetBlockPos.set(vehicleBlockPos.getX() + offsetXZ[0], vehicleBlockPos.getY(), vehicleBlockPos.getZ() + offsetXZ[1]);
+                double blockFloorHeight = this.level().getBlockFloorHeight(targetBlockPos);
+                if (DismountHelper.isBlockFloorValid(blockFloorHeight)) {
+                    Vec3 location = Vec3.upFromBottomCenterOf(targetBlockPos, blockFloorHeight);
+                    if (DismountHelper.canDismountTo(this.level(), passenger, poseCollisionBox.move(location))) {
+                        passenger.setPose(dismountPose);
+                        return location;
                     }
                 }
             }
         }
 
-        return super.getDismountLocationForPassenger(livingEntity);
+        return super.getDismountLocationForPassenger(passenger);
     }
 
     @Override
-    public void thunderHit(ServerLevel serverLevel, LightningBolt lightningBolt) {
-        if (serverLevel.getDifficulty() != Difficulty.PEACEFUL) {
-            ZombifiedPiglin zombifiedPiglin = this.convertTo(EntityType.ZOMBIFIED_PIGLIN, ConversionParams.single(this, false, true), zombifiedPiglinx -> {
+    public void thunderHit(final ServerLevel level, final LightningBolt lightningBolt) {
+        if (level.getDifficulty() != Difficulty.PEACEFUL) {
+            ZombifiedPiglin zombifiedPiglin = this.convertTo(EntityType.ZOMBIFIED_PIGLIN, ConversionParams.single(this, false, true), zp -> {
                 if (this.getMainHandItem().isEmpty()) {
-                    zombifiedPiglinx.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+                    zp.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
                 }
 
-                zombifiedPiglinx.setPersistenceRequired();
+                zp.setPersistenceRequired();
             });
             if (zombifiedPiglin == null) {
-                super.thunderHit(serverLevel, lightningBolt);
+                super.thunderHit(level, lightningBolt);
             }
         } else {
-            super.thunderHit(serverLevel, lightningBolt);
+            super.thunderHit(level, lightningBolt);
         }
     }
 
     @Override
-    protected void tickRidden(Player player, Vec3 vec3) {
-        super.tickRidden(player, vec3);
-        this.setRot(player.getYRot(), player.getXRot() * 0.5F);
+    protected void tickRidden(final Player controller, final Vec3 riddenInput) {
+        super.tickRidden(controller, riddenInput);
+        this.setRot(controller.getYRot(), controller.getXRot() * 0.5F);
         this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
         this.steering.tickBoost();
     }
 
     @Override
-    protected Vec3 getRiddenInput(Player player, Vec3 vec3) {
+    protected Vec3 getRiddenInput(final Player controller, final Vec3 selfInput) {
         return new Vec3(0.0, 0.0, 1.0);
     }
 
     @Override
-    protected float getRiddenSpeed(Player player) {
+    protected float getRiddenSpeed(final Player controller) {
         return (float)(this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.225 * this.steering.boostFactor());
     }
 
@@ -246,17 +244,17 @@ public class Pig extends Animal implements ItemSteerable {
         return this.steering.boost(this.getRandom());
     }
 
-    public @Nullable Pig getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Pig pig = EntityType.PIG.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (pig != null && ageableMob instanceof Pig pig2) {
-            pig.setVariant(this.random.nextBoolean() ? this.getVariant() : pig2.getVariant());
+    public @Nullable Pig getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        Pig baby = EntityType.PIG.create(level, EntitySpawnReason.BREEDING);
+        if (baby != null && partner instanceof Pig partnerPig) {
+            baby.setVariant(this.random.nextBoolean() ? this.getVariant() : partnerPig.getVariant());
         }
 
-        return pig;
+        return baby;
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.PIG_FOOD);
     }
 
@@ -265,8 +263,8 @@ public class Pig extends Animal implements ItemSteerable {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
-    private void setVariant(Holder<PigVariant> holder) {
-        this.entityData.set(DATA_VARIANT_ID, holder);
+    private void setVariant(final Holder<PigVariant> variant) {
+        this.entityData.set(DATA_VARIANT_ID, variant);
     }
 
     public Holder<PigVariant> getVariant() {
@@ -274,37 +272,32 @@ public class Pig extends Animal implements ItemSteerable {
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.PIG_VARIANT
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.PIG_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.PIG_VARIANT);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.PIG_VARIANT);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.PIG_VARIANT) {
-            this.setVariant(castComponentValue(DataComponents.PIG_VARIANT, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.PIG_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.PIG_VARIANT, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        VariantUtils.selectVariantToSpawn(SpawnContext.create(serverLevelAccessor, this.blockPosition()), Registries.PIG_VARIANT).ifPresent(this::setVariant);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        VariantUtils.selectVariantToSpawn(SpawnContext.create(level, this.blockPosition()), Registries.PIG_VARIANT).ifPresent(this::setVariant);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 }
 

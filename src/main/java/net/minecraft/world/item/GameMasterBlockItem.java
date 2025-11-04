@@ -7,14 +7,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class GameMasterBlockItem extends BlockItem {
-    public GameMasterBlockItem(Block block, Item.Properties properties) {
+    public GameMasterBlockItem(final Block block, final Item.Properties properties) {
         super(block, properties);
     }
 
     @Override
-    protected @Nullable BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        Player player = blockPlaceContext.getPlayer();
-        return player != null && !player.canUseGameMasterBlocks() ? null : super.getPlacementState(blockPlaceContext);
+    protected @Nullable BlockState getPlacementState(final BlockPlaceContext context) {
+        Player player = context.getPlayer();
+        return player != null && !player.canUseGameMasterBlocks() ? null : super.getPlacementState(context);
     }
 }
 

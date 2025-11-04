@@ -24,31 +24,31 @@ public class TestBlockEntity extends BlockEntity {
     private boolean powered = false;
     private boolean triggered;
 
-    public TestBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.TEST_BLOCK, blockPos, blockState);
+    public TestBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.TEST_BLOCK, worldPosition, blockState);
         this.mode = blockState.getValue(TestBlock.MODE);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        valueOutput.store("mode", TestBlockMode.CODEC, this.mode);
-        valueOutput.putString("message", this.message);
-        valueOutput.putBoolean("powered", this.powered);
+    protected void saveAdditional(final ValueOutput output) {
+        output.store("mode", TestBlockMode.CODEC, this.mode);
+        output.putString("message", this.message);
+        output.putBoolean("powered", this.powered);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        this.mode = valueInput.read("mode", TestBlockMode.CODEC).orElse(TestBlockMode.FAIL);
-        this.message = valueInput.getStringOr("message", "");
-        this.powered = valueInput.getBooleanOr("powered", false);
+    protected void loadAdditional(final ValueInput input) {
+        this.mode = input.read("mode", TestBlockMode.CODEC).orElse(TestBlockMode.FAIL);
+        this.message = input.getStringOr("message", "");
+        this.powered = input.getBooleanOr("powered", false);
     }
 
     private void updateBlockState() {
         if (this.level != null) {
-            BlockPos blockPos = this.getBlockPos();
-            BlockState blockState = this.level.getBlockState(blockPos);
+            BlockPos pos = this.getBlockPos();
+            BlockState blockState = this.level.getBlockState(pos);
             if (blockState.is(Blocks.TEST_BLOCK)) {
-                this.level.setBlock(blockPos, blockState.setValue(TestBlock.MODE, this.mode), 2);
+                this.level.setBlock(pos, blockState.setValue(TestBlock.MODE, this.mode), 2);
             }
         }
     }
@@ -58,24 +58,24 @@ public class TestBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        return this.saveCustomOnly(provider);
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
     public boolean isPowered() {
         return this.powered;
     }
 
-    public void setPowered(boolean bl) {
-        this.powered = bl;
+    public void setPowered(final boolean powered) {
+        this.powered = powered;
     }
 
     public TestBlockMode getMode() {
         return this.mode;
     }
 
-    public void setMode(TestBlockMode testBlockMode) {
-        this.mode = testBlockMode;
+    public void setMode(final TestBlockMode mode) {
+        this.mode = mode;
         this.updateBlockState();
     }
 
@@ -94,9 +94,9 @@ public class TestBlockEntity extends BlockEntity {
     public void trigger() {
         if (this.mode == TestBlockMode.START && this.level != null) {
             this.setPowered(true);
-            BlockPos blockPos = this.getBlockPos();
-            this.level.updateNeighborsAt(blockPos, this.getBlockType());
-            this.level.getBlockTicks().willTickThisTick(blockPos, this.getBlockType());
+            BlockPos pos = this.getBlockPos();
+            this.level.updateNeighborsAt(pos, this.getBlockType());
+            this.level.getBlockTicks().willTickThisTick(pos, this.getBlockType());
             this.log();
         } else {
             if (this.mode == TestBlockMode.LOG) {
@@ -121,8 +121,8 @@ public class TestBlockEntity extends BlockEntity {
         return this.message;
     }
 
-    public void setMessage(String string) {
-        this.message = string;
+    public void setMessage(final String message) {
+        this.message = message;
     }
 }
 

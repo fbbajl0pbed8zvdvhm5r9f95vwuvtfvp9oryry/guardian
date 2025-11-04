@@ -28,28 +28,28 @@ public record ClientboundPlayerChatPacket(
         ClientboundPlayerChatPacket::write, ClientboundPlayerChatPacket::new
     );
 
-    private ClientboundPlayerChatPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+    private ClientboundPlayerChatPacket(final RegistryFriendlyByteBuf input) {
         this(
-            registryFriendlyByteBuf.readVarInt(),
-            registryFriendlyByteBuf.readUUID(),
-            registryFriendlyByteBuf.readVarInt(),
-            registryFriendlyByteBuf.readNullable(MessageSignature::read),
-            new SignedMessageBody.Packed(registryFriendlyByteBuf),
-            FriendlyByteBuf.readNullable(registryFriendlyByteBuf, ComponentSerialization.TRUSTED_STREAM_CODEC),
-            FilterMask.read(registryFriendlyByteBuf),
-            ChatType.Bound.STREAM_CODEC.decode(registryFriendlyByteBuf)
+            input.readVarInt(),
+            input.readUUID(),
+            input.readVarInt(),
+            input.readNullable(MessageSignature::read),
+            new SignedMessageBody.Packed(input),
+            FriendlyByteBuf.readNullable(input, ComponentSerialization.TRUSTED_STREAM_CODEC),
+            FilterMask.read(input),
+            ChatType.Bound.STREAM_CODEC.decode(input)
         );
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeVarInt(this.globalIndex);
-        registryFriendlyByteBuf.writeUUID(this.sender);
-        registryFriendlyByteBuf.writeVarInt(this.index);
-        registryFriendlyByteBuf.writeNullable(this.signature, MessageSignature::write);
-        this.body.write(registryFriendlyByteBuf);
-        FriendlyByteBuf.writeNullable(registryFriendlyByteBuf, this.unsignedContent, ComponentSerialization.TRUSTED_STREAM_CODEC);
-        FilterMask.write(registryFriendlyByteBuf, this.filterMask);
-        ChatType.Bound.STREAM_CODEC.encode(registryFriendlyByteBuf, this.chatType);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeVarInt(this.globalIndex);
+        output.writeUUID(this.sender);
+        output.writeVarInt(this.index);
+        output.writeNullable(this.signature, MessageSignature::write);
+        this.body.write(output);
+        FriendlyByteBuf.writeNullable(output, this.unsignedContent, ComponentSerialization.TRUSTED_STREAM_CODEC);
+        FilterMask.write(output, this.filterMask);
+        ChatType.Bound.STREAM_CODEC.encode(output, this.chatType);
     }
 
     @Override
@@ -57,8 +57,8 @@ public record ClientboundPlayerChatPacket(
         return GamePacketTypes.CLIENTBOUND_PLAYER_CHAT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handlePlayerChat(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handlePlayerChat(this);
     }
 
     @Override

@@ -6,16 +6,16 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class KeyframeAnimations {
-    public static Vector3f posVec(float f, float g, float h) {
-        return new Vector3f(f, -g, h);
+    public static Vector3f posVec(final float x, final float y, final float z) {
+        return new Vector3f(x, -y, z);
     }
 
-    public static Vector3f degreeVec(float f, float g, float h) {
-        return new Vector3f(f * (float) (Math.PI / 180.0), g * (float) (Math.PI / 180.0), h * (float) (Math.PI / 180.0));
+    public static Vector3f degreeVec(final float x, final float y, final float z) {
+        return new Vector3f(x * (float) (Math.PI / 180.0), y * (float) (Math.PI / 180.0), z * (float) (Math.PI / 180.0));
     }
 
-    public static Vector3f scaleVec(double d, double e, double f) {
-        return new Vector3f((float)(d - 1.0), (float)(e - 1.0), (float)(f - 1.0));
+    public static Vector3f scaleVec(final double x, final double y, final double z) {
+        return new Vector3f((float)(x - 1.0), (float)(y - 1.0), (float)(z - 1.0));
     }
 }
 

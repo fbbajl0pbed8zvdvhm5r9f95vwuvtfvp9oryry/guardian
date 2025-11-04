@@ -13,22 +13,22 @@ public class ClientboundSetExperiencePacket implements Packet<ClientGamePacketLi
     private final int totalExperience;
     private final int experienceLevel;
 
-    public ClientboundSetExperiencePacket(float f, int i, int j) {
-        this.experienceProgress = f;
-        this.totalExperience = i;
-        this.experienceLevel = j;
+    public ClientboundSetExperiencePacket(final float experienceProgress, final int totalExperience, final int experienceLevel) {
+        this.experienceProgress = experienceProgress;
+        this.totalExperience = totalExperience;
+        this.experienceLevel = experienceLevel;
     }
 
-    private ClientboundSetExperiencePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.experienceProgress = friendlyByteBuf.readFloat();
-        this.experienceLevel = friendlyByteBuf.readVarInt();
-        this.totalExperience = friendlyByteBuf.readVarInt();
+    private ClientboundSetExperiencePacket(final FriendlyByteBuf input) {
+        this.experienceProgress = input.readFloat();
+        this.experienceLevel = input.readVarInt();
+        this.totalExperience = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeFloat(this.experienceProgress);
-        friendlyByteBuf.writeVarInt(this.experienceLevel);
-        friendlyByteBuf.writeVarInt(this.totalExperience);
+    private void write(final FriendlyByteBuf output) {
+        output.writeFloat(this.experienceProgress);
+        output.writeVarInt(this.experienceLevel);
+        output.writeVarInt(this.totalExperience);
     }
 
     @Override
@@ -36,8 +36,8 @@ public class ClientboundSetExperiencePacket implements Packet<ClientGamePacketLi
         return GamePacketTypes.CLIENTBOUND_SET_EXPERIENCE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetExperience(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetExperience(this);
     }
 
     public float getExperienceProgress() {

@@ -52,61 +52,61 @@ public class AxeItem extends Item {
         .put(Blocks.BAMBOO_BLOCK, Blocks.STRIPPED_BAMBOO_BLOCK)
         .build();
 
-    public AxeItem(ToolMaterial toolMaterial, float f, float g, Item.Properties properties) {
-        super(properties.axe(toolMaterial, f, g));
+    public AxeItem(final ToolMaterial material, final float attackDamageBaseline, final float attackSpeedBaseline, final Item.Properties properties) {
+        super(properties.axe(material, attackDamageBaseline, attackSpeedBaseline));
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        Player player = useOnContext.getPlayer();
-        if (playerHasBlockingItemUseIntent(useOnContext)) {
+    public InteractionResult useOn(final UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Player player = context.getPlayer();
+        if (playerHasBlockingItemUseIntent(context)) {
             return InteractionResult.PASS;
         }
 
-        Optional<BlockState> optional = this.evaluateNewBlockState(level, blockPos, player, level.getBlockState(blockPos));
-        if (optional.isEmpty()) {
+        Optional<BlockState> newBlock = this.evaluateNewBlockState(level, pos, player, level.getBlockState(pos));
+        if (newBlock.isEmpty()) {
             return InteractionResult.PASS;
         }
 
-        ItemStack itemStack = useOnContext.getItemInHand();
+        ItemStack itemInHand = context.getItemInHand();
         if (player instanceof ServerPlayer) {
-            CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer)player, blockPos, itemStack);
+            CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer)player, pos, itemInHand);
         }
 
-        level.setBlock(blockPos, optional.get(), 11);
-        level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, optional.get()));
+        level.setBlock(pos, newBlock.get(), 11);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, newBlock.get()));
         if (player != null) {
-            itemStack.hurtAndBreak(1, player, useOnContext.getHand().asEquipmentSlot());
+            itemInHand.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
         }
 
         return InteractionResult.SUCCESS;
     }
 
-    private static boolean playerHasBlockingItemUseIntent(UseOnContext useOnContext) {
-        Player player = useOnContext.getPlayer();
-        return useOnContext.getHand().equals(InteractionHand.MAIN_HAND)
+    private static boolean playerHasBlockingItemUseIntent(final UseOnContext context) {
+        Player player = context.getPlayer();
+        return context.getHand().equals(InteractionHand.MAIN_HAND)
             && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
             && !player.isSecondaryUseActive();
     }
 
-    private Optional<BlockState> evaluateNewBlockState(Level level, BlockPos blockPos, @Nullable Player player, BlockState blockState) {
-        Optional<BlockState> optional = this.getStripped(blockState);
-        if (optional.isPresent()) {
-            level.playSound(player, blockPos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
-            return optional;
+    private Optional<BlockState> evaluateNewBlockState(final Level level, final BlockPos pos, final @Nullable Player player, final BlockState oldState) {
+        Optional<BlockState> strippedBlock = this.getStripped(oldState);
+        if (strippedBlock.isPresent()) {
+            level.playSound(player, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
+            return strippedBlock;
         } else {
-            Optional<BlockState> optional2 = WeatheringCopper.getPrevious(blockState);
-            if (optional2.isPresent()) {
-                spawnSoundAndParticle(level, blockPos, player, blockState, SoundEvents.AXE_SCRAPE, 3005);
-                return optional2;
+            Optional<BlockState> scrapedBlock = WeatheringCopper.getPrevious(oldState);
+            if (scrapedBlock.isPresent()) {
+                spawnSoundAndParticle(level, pos, player, oldState, SoundEvents.AXE_SCRAPE, 3005);
+                return scrapedBlock;
             } else {
-                Optional<BlockState> optional3 = Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(blockState.getBlock()))
-                    .map(block -> block.withPropertiesOf(blockState));
-                if (optional3.isPresent()) {
-                    spawnSoundAndParticle(level, blockPos, player, blockState, SoundEvents.AXE_WAX_OFF, 3004);
-                    return optional3;
+                Optional<BlockState> waxoffBlock = Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(oldState.getBlock()))
+                    .map(b -> b.withPropertiesOf(oldState));
+                if (waxoffBlock.isPresent()) {
+                    spawnSoundAndParticle(level, pos, player, oldState, SoundEvents.AXE_WAX_OFF, 3004);
+                    return waxoffBlock;
                 } else {
                     return Optional.empty();
                 }
@@ -114,19 +114,21 @@ public class AxeItem extends Item {
         }
     }
 
-    private static void spawnSoundAndParticle(Level level, BlockPos blockPos, @Nullable Player player, BlockState blockState, SoundEvent soundEvent, int i) {
-        level.playSound(player, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
-        level.levelEvent(player, i, blockPos, 0);
-        if (blockState.getBlock() instanceof ChestBlock && blockState.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-            BlockPos blockPos2 = ChestBlock.getConnectedBlockPos(blockPos, blockState);
-            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos2, GameEvent.Context.of(player, level.getBlockState(blockPos2)));
-            level.levelEvent(player, i, blockPos2, 0);
+    private static void spawnSoundAndParticle(
+        final Level level, final BlockPos pos, final @Nullable Player player, final BlockState oldState, final SoundEvent soundEvent, final int particle
+    ) {
+        level.playSound(player, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.levelEvent(player, particle, pos, 0);
+        if (oldState.getBlock() instanceof ChestBlock && oldState.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            BlockPos neighborPos = ChestBlock.getConnectedBlockPos(pos, oldState);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, neighborPos, GameEvent.Context.of(player, level.getBlockState(neighborPos)));
+            level.levelEvent(player, particle, neighborPos, 0);
         }
     }
 
-    private Optional<BlockState> getStripped(BlockState blockState) {
-        return Optional.ofNullable(STRIPPABLES.get(blockState.getBlock()))
-            .map(block -> block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, blockState.getValue(RotatedPillarBlock.AXIS)));
+    private Optional<BlockState> getStripped(final BlockState state) {
+        return Optional.ofNullable(STRIPPABLES.get(state.getBlock()))
+            .map(block -> block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS)));
     }
 }
 

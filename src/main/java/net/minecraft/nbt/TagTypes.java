@@ -17,8 +17,8 @@ public class TagTypes {
         LongArrayTag.TYPE
     };
 
-    public static TagType<?> getType(int i) {
-        return i >= 0 && i < TYPES.length ? TYPES[i] : TagType.createInvalid(i);
+    public static TagType<?> getType(final int typeId) {
+        return typeId >= 0 && typeId < TYPES.length ? TYPES[typeId] : TagType.createInvalid(typeId);
     }
 }
 

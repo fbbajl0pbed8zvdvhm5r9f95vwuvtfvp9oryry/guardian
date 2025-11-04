@@ -20,7 +20,7 @@ public class GhostSlots {
     private final Reference2ObjectMap<Slot, GhostSlots.GhostSlot> ingredients = new Reference2ObjectArrayMap<>();
     private final SlotSelectTime slotSelectTime;
 
-    public GhostSlots(SlotSelectTime slotSelectTime) {
+    public GhostSlots(final SlotSelectTime slotSelectTime) {
         this.slotSelectTime = slotSelectTime;
     }
 
@@ -28,57 +28,57 @@ public class GhostSlots {
         this.ingredients.clear();
     }
 
-    private void setSlot(Slot slot, ContextMap contextMap, SlotDisplay slotDisplay, boolean bl) {
-        List<ItemStack> list = slotDisplay.resolveForStacks(contextMap);
-        if (!list.isEmpty()) {
-            this.ingredients.put(slot, new GhostSlots.GhostSlot(list, bl));
+    private void setSlot(final Slot slot, final ContextMap context, final SlotDisplay contents, final boolean isResult) {
+        List<ItemStack> entries = contents.resolveForStacks(context);
+        if (!entries.isEmpty()) {
+            this.ingredients.put(slot, new GhostSlots.GhostSlot(entries, isResult));
         }
     }
 
-    protected void setInput(Slot slot, ContextMap contextMap, SlotDisplay slotDisplay) {
-        this.setSlot(slot, contextMap, slotDisplay, false);
+    protected void setInput(final Slot slot, final ContextMap context, final SlotDisplay contents) {
+        this.setSlot(slot, context, contents, false);
     }
 
-    protected void setResult(Slot slot, ContextMap contextMap, SlotDisplay slotDisplay) {
-        this.setSlot(slot, contextMap, slotDisplay, true);
+    protected void setResult(final Slot slot, final ContextMap context, final SlotDisplay contents) {
+        this.setSlot(slot, context, contents, true);
     }
 
-    public void render(GuiGraphics guiGraphics, Minecraft minecraft, boolean bl) {
-        this.ingredients.forEach((slot, ghostSlot) -> {
-            int i = slot.x;
-            int j = slot.y;
-            if (ghostSlot.isResultSlot && bl) {
-                guiGraphics.fill(i - 4, j - 4, i + 20, j + 20, 822018048);
+    public void render(final GuiGraphics graphics, final Minecraft minecraft, final boolean isResultSlotBig) {
+        this.ingredients.forEach((slot, ingredient) -> {
+            int x = slot.x;
+            int y = slot.y;
+            if (ingredient.isResultSlot && isResultSlotBig) {
+                graphics.fill(x - 4, y - 4, x + 20, y + 20, 822018048);
             } else {
-                guiGraphics.fill(i, j, i + 16, j + 16, 822018048);
+                graphics.fill(x, y, x + 16, y + 16, 822018048);
             }
 
-            ItemStack itemStack = ghostSlot.getItem(this.slotSelectTime.currentIndex());
-            guiGraphics.renderFakeItem(itemStack, i, j);
-            guiGraphics.fill(i, j, i + 16, j + 16, 822083583);
-            if (ghostSlot.isResultSlot) {
-                guiGraphics.renderItemDecorations(minecraft.font, itemStack, i, j);
+            ItemStack itemStack = ingredient.getItem(this.slotSelectTime.currentIndex());
+            graphics.renderFakeItem(itemStack, x, y);
+            graphics.fill(x, y, x + 16, y + 16, 822083583);
+            if (ingredient.isResultSlot) {
+                graphics.renderItemDecorations(minecraft.font, itemStack, x, y);
             }
         });
     }
 
-    public void renderTooltip(GuiGraphics guiGraphics, Minecraft minecraft, int i, int j, @Nullable Slot slot) {
-        if (slot != null) {
-            GhostSlots.GhostSlot ghostSlot = this.ingredients.get(slot);
-            if (ghostSlot != null) {
-                ItemStack itemStack = ghostSlot.getItem(this.slotSelectTime.currentIndex());
-                guiGraphics.setComponentTooltipForNextFrame(
-                    minecraft.font, Screen.getTooltipFromItem(minecraft, itemStack), i, j, itemStack.get(DataComponents.TOOLTIP_STYLE)
+    public void renderTooltip(final GuiGraphics graphics, final Minecraft minecraft, final int mouseX, final int mouseY, final @Nullable Slot hoveredSlot) {
+        if (hoveredSlot != null) {
+            GhostSlots.GhostSlot hoveredGhostSlot = this.ingredients.get(hoveredSlot);
+            if (hoveredGhostSlot != null) {
+                ItemStack hoveredItem = hoveredGhostSlot.getItem(this.slotSelectTime.currentIndex());
+                graphics.setComponentTooltipForNextFrame(
+                    minecraft.font, Screen.getTooltipFromItem(minecraft, hoveredItem), mouseX, mouseY, hoveredItem.get(DataComponents.TOOLTIP_STYLE)
                 );
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record GhostSlot(List<ItemStack> items, boolean isResultSlot) {
-        public ItemStack getItem(int i) {
-            int j = this.items.size();
-            return j == 0 ? ItemStack.EMPTY : this.items.get(i % j);
+    private record GhostSlot(List<ItemStack> items, boolean isResultSlot) {
+        public ItemStack getItem(final int itemIndex) {
+            int size = this.items.size();
+            return size == 0 ? ItemStack.EMPTY : this.items.get(itemIndex % size);
         }
     }
 }

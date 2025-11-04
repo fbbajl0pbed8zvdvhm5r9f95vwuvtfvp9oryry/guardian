@@ -24,7 +24,7 @@ public class CraftPlanksTutorialStep implements TutorialStepInstance {
     private @Nullable TutorialToast toast;
     private int timeWaiting;
 
-    public CraftPlanksTutorialStep(Tutorial tutorial) {
+    public CraftPlanksTutorialStep(final Tutorial tutorial) {
         this.tutorial = tutorial;
     }
 
@@ -36,14 +36,14 @@ public class CraftPlanksTutorialStep implements TutorialStepInstance {
         } else {
             Minecraft minecraft = this.tutorial.getMinecraft();
             if (this.timeWaiting == 1) {
-                LocalPlayer localPlayer = minecraft.player;
-                if (localPlayer != null) {
-                    if (localPlayer.getInventory().contains(ItemTags.PLANKS)) {
+                LocalPlayer player = minecraft.player;
+                if (player != null) {
+                    if (player.getInventory().contains(ItemTags.PLANKS)) {
                         this.tutorial.setStep(TutorialSteps.NONE);
                         return;
                     }
 
-                    if (hasCraftedPlanksPreviously(localPlayer, ItemTags.PLANKS)) {
+                    if (hasCraftedPlanksPreviously(player, ItemTags.PLANKS)) {
                         this.tutorial.setStep(TutorialSteps.NONE);
                         return;
                     }
@@ -66,15 +66,15 @@ public class CraftPlanksTutorialStep implements TutorialStepInstance {
     }
 
     @Override
-    public void onGetItem(ItemStack itemStack) {
+    public void onGetItem(final ItemStack itemStack) {
         if (itemStack.is(ItemTags.PLANKS)) {
             this.tutorial.setStep(TutorialSteps.NONE);
         }
     }
 
-    public static boolean hasCraftedPlanksPreviously(LocalPlayer localPlayer, TagKey<Item> tagKey) {
-        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tagKey)) {
-            if (localPlayer.getStats().getValue(Stats.ITEM_CRAFTED.get(holder.value())) > 0) {
+    public static boolean hasCraftedPlanksPreviously(final LocalPlayer player, final TagKey<Item> tag) {
+        for (Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
+            if (player.getStats().getValue(Stats.ITEM_CRAFTED.get(item.value())) > 0) {
                 return true;
             }
         }

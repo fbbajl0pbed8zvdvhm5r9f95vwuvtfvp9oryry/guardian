@@ -7,79 +7,79 @@ import net.minecraft.SuppressForbidden;
 public class DelegateDataOutput implements DataOutput {
     private final DataOutput parent;
 
-    public DelegateDataOutput(DataOutput dataOutput) {
-        this.parent = dataOutput;
+    public DelegateDataOutput(final DataOutput parent) {
+        this.parent = parent;
     }
 
     @Override
-    public void write(int i) throws IOException {
-        this.parent.write(i);
+    public void write(final int b) throws IOException {
+        this.parent.write(b);
     }
 
     @Override
-    public void write(byte[] bs) throws IOException {
-        this.parent.write(bs);
+    public void write(final byte[] b) throws IOException {
+        this.parent.write(b);
     }
 
     @Override
-    public void write(byte[] bs, int i, int j) throws IOException {
-        this.parent.write(bs, i, j);
+    public void write(final byte[] b, final int off, final int len) throws IOException {
+        this.parent.write(b, off, len);
     }
 
     @Override
-    public void writeBoolean(boolean bl) throws IOException {
-        this.parent.writeBoolean(bl);
+    public void writeBoolean(final boolean v) throws IOException {
+        this.parent.writeBoolean(v);
     }
 
     @Override
-    public void writeByte(int i) throws IOException {
-        this.parent.writeByte(i);
+    public void writeByte(final int v) throws IOException {
+        this.parent.writeByte(v);
     }
 
     @Override
-    public void writeShort(int i) throws IOException {
-        this.parent.writeShort(i);
+    public void writeShort(final int v) throws IOException {
+        this.parent.writeShort(v);
     }
 
     @Override
-    public void writeChar(int i) throws IOException {
-        this.parent.writeChar(i);
+    public void writeChar(final int v) throws IOException {
+        this.parent.writeChar(v);
     }
 
     @Override
-    public void writeInt(int i) throws IOException {
-        this.parent.writeInt(i);
+    public void writeInt(final int v) throws IOException {
+        this.parent.writeInt(v);
     }
 
     @Override
-    public void writeLong(long l) throws IOException {
-        this.parent.writeLong(l);
+    public void writeLong(final long v) throws IOException {
+        this.parent.writeLong(v);
     }
 
     @Override
-    public void writeFloat(float f) throws IOException {
-        this.parent.writeFloat(f);
+    public void writeFloat(final float v) throws IOException {
+        this.parent.writeFloat(v);
     }
 
     @Override
-    public void writeDouble(double d) throws IOException {
-        this.parent.writeDouble(d);
+    public void writeDouble(final double v) throws IOException {
+        this.parent.writeDouble(v);
     }
 
-    @SuppressForbidden(a = "Delegation is not use")
+    @SuppressForbidden(reason = "Delegation is not use")
     @Override
-    public void writeBytes(String string) throws IOException {
-        this.parent.writeBytes(string);
-    }
-
-    @Override
-    public void writeChars(String string) throws IOException {
-        this.parent.writeChars(string);
+    public void writeBytes(final String s) throws IOException {
+        this.parent.writeBytes(s);
     }
 
     @Override
-    public void writeUTF(String string) throws IOException {
-        this.parent.writeUTF(string);
+    public void writeChars(final String s) throws IOException {
+        this.parent.writeChars(s);
+    }
+
+    @Override
+    public void writeUTF(final String s) throws IOException {
+        this.parent.writeUTF(s);
     }
 }
 

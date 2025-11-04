@@ -11,28 +11,35 @@ public class LevelVersion {
     private final DataVersion minecraftVersion;
     private final boolean snapshot;
 
-    private LevelVersion(int i, long l, String string, int j, String string2, boolean bl) {
-        this.levelDataVersion = i;
-        this.lastPlayed = l;
-        this.minecraftVersionName = string;
-        this.minecraftVersion = new DataVersion(j, string2);
-        this.snapshot = bl;
+    private LevelVersion(
+        final int levelDataVersion,
+        final long lastPlayed,
+        final String minecraftVersionName,
+        final int minecraftVersion,
+        final String series,
+        final boolean snapshot
+    ) {
+        this.levelDataVersion = levelDataVersion;
+        this.lastPlayed = lastPlayed;
+        this.minecraftVersionName = minecraftVersionName;
+        this.minecraftVersion = new DataVersion(minecraftVersion, series);
+        this.snapshot = snapshot;
     }
 
-    public static LevelVersion parse(Dynamic<?> dynamic) {
-        int i = dynamic.get("version").asInt(0);
-        long l = dynamic.get("LastPlayed").asLong(0L);
-        OptionalDynamic<?> optionalDynamic = dynamic.get("Version");
-        return optionalDynamic.result().isPresent()
+    public static LevelVersion parse(final Dynamic<?> input) {
+        int levelDataVersion = input.get("version").asInt(0);
+        long lastPlayed = input.get("LastPlayed").asLong(0L);
+        OptionalDynamic<?> version = input.get("Version");
+        return version.result().isPresent()
             ? new LevelVersion(
-                i,
-                l,
-                optionalDynamic.get("Name").asString(SharedConstants.getCurrentVersion().name()),
-                optionalDynamic.get("Id").asInt(SharedConstants.getCurrentVersion().dataVersion().version()),
-                optionalDynamic.get("Series").asString("main"),
-                optionalDynamic.get("Snapshot").asBoolean(!SharedConstants.getCurrentVersion().stable())
+                levelDataVersion,
+                lastPlayed,
+                version.get("Name").asString(SharedConstants.getCurrentVersion().name()),
+                version.get("Id").asInt(SharedConstants.getCurrentVersion().dataVersion().version()),
+                version.get("Series").asString("main"),
+                version.get("Snapshot").asBoolean(!SharedConstants.getCurrentVersion().stable())
             )
-            : new LevelVersion(i, l, "", 0, "main", false);
+            : new LevelVersion(levelDataVersion, lastPlayed, "", 0, "main", false);
     }
 
     public int levelDataVersion() {

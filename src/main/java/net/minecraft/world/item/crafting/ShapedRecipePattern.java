@@ -12,11 +12,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 
 public final class ShapedRecipePattern {
@@ -25,15 +25,15 @@ public final class ShapedRecipePattern {
     public static final MapCodec<ShapedRecipePattern> MAP_CODEC = ShapedRecipePattern.Data.MAP_CODEC
         .flatXmap(
             ShapedRecipePattern::unpack,
-            shapedRecipePattern -> shapedRecipePattern.data.map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Cannot encode unpacked recipe"))
+            pattern -> pattern.data.map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Cannot encode unpacked recipe"))
         );
     public static final StreamCodec<RegistryFriendlyByteBuf, ShapedRecipePattern> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.VAR_INT,
-        shapedRecipePattern -> shapedRecipePattern.width,
+        e -> e.width,
         ByteBufCodecs.VAR_INT,
-        shapedRecipePattern -> shapedRecipePattern.height,
+        e -> e.height,
         Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()),
-        shapedRecipePattern -> shapedRecipePattern.ingredients,
+        e -> e.ingredients,
         ShapedRecipePattern::createFromNetwork
     );
     private final int width;
@@ -43,127 +43,127 @@ public final class ShapedRecipePattern {
     private final int ingredientCount;
     private final boolean symmetrical;
 
-    public ShapedRecipePattern(int i, int j, List<Optional<Ingredient>> list, Optional<ShapedRecipePattern.Data> optional) {
-        this.width = i;
-        this.height = j;
-        this.ingredients = list;
-        this.data = optional;
-        this.ingredientCount = (int)list.stream().flatMap(Optional::stream).count();
-        this.symmetrical = Util.isSymmetrical(i, j, list);
+    public ShapedRecipePattern(final int width, final int height, final List<Optional<Ingredient>> ingredients, final Optional<ShapedRecipePattern.Data> data) {
+        this.width = width;
+        this.height = height;
+        this.ingredients = ingredients;
+        this.data = data;
+        this.ingredientCount = (int)ingredients.stream().flatMap(Optional::stream).count();
+        this.symmetrical = Util.isSymmetrical(width, height, ingredients);
     }
 
-    private static ShapedRecipePattern createFromNetwork(Integer integer, Integer integer2, List<Optional<Ingredient>> list) {
-        return new ShapedRecipePattern(integer, integer2, list, Optional.empty());
+    private static ShapedRecipePattern createFromNetwork(final Integer width, final Integer height, final List<Optional<Ingredient>> ingredients) {
+        return new ShapedRecipePattern(width, height, ingredients, Optional.empty());
     }
 
-    public static ShapedRecipePattern of(Map<Character, Ingredient> map, String... strings) {
-        return of(map, List.of(strings));
+    public static ShapedRecipePattern of(final Map<Character, Ingredient> key, final String... pattern) {
+        return of(key, List.of(pattern));
     }
 
-    public static ShapedRecipePattern of(Map<Character, Ingredient> map, List<String> list) {
-        ShapedRecipePattern.Data data = new ShapedRecipePattern.Data(map, list);
+    public static ShapedRecipePattern of(final Map<Character, Ingredient> key, final List<String> pattern) {
+        ShapedRecipePattern.Data data = new ShapedRecipePattern.Data(key, pattern);
         return unpack(data).getOrThrow();
     }
 
-    private static DataResult<ShapedRecipePattern> unpack(ShapedRecipePattern.Data data) {
-        String[] strings = shrink(data.pattern);
-        int i = strings[0].length();
-        int j = strings.length;
-        List<Optional<Ingredient>> list = new ArrayList<>(i * j);
-        CharSet charSet = new CharArraySet(data.key.keySet());
+    private static DataResult<ShapedRecipePattern> unpack(final ShapedRecipePattern.Data data) {
+        String[] shrunkPattern = shrink(data.pattern);
+        int width = shrunkPattern[0].length();
+        int height = shrunkPattern.length;
+        List<Optional<Ingredient>> ingredients = new ArrayList<>(width * height);
+        CharSet unusedSymbols = new CharArraySet(data.key.keySet());
 
-        for (String string : strings) {
-            for (int k = 0; k < string.length(); k++) {
-                char c = string.charAt(k);
-                Optional<Ingredient> optional;
-                if (c == ' ') {
-                    optional = Optional.empty();
+        for (String line : shrunkPattern) {
+            for (int x = 0; x < line.length(); x++) {
+                char symbol = line.charAt(x);
+                Optional<Ingredient> ingredient;
+                if (symbol == ' ') {
+                    ingredient = Optional.empty();
                 } else {
-                    Ingredient ingredient = data.key.get(c);
-                    if (ingredient == null) {
-                        return DataResult.error(() -> "Pattern references symbol '" + c + "' but it's not defined in the key");
+                    Ingredient ingredientForSymbol = data.key.get(symbol);
+                    if (ingredientForSymbol == null) {
+                        return DataResult.error(() -> "Pattern references symbol '" + symbol + "' but it's not defined in the key");
                     }
 
-                    optional = Optional.of(ingredient);
+                    ingredient = Optional.of(ingredientForSymbol);
                 }
 
-                charSet.remove(c);
-                list.add(optional);
+                unusedSymbols.remove(symbol);
+                ingredients.add(ingredient);
             }
         }
 
-        return !charSet.isEmpty()
-            ? DataResult.error(() -> "Key defines symbols that aren't used in pattern: " + charSet)
-            : DataResult.success(new ShapedRecipePattern(i, j, list, Optional.of(data)));
+        return !unusedSymbols.isEmpty()
+            ? DataResult.error(() -> "Key defines symbols that aren't used in pattern: " + unusedSymbols)
+            : DataResult.success(new ShapedRecipePattern(width, height, ingredients, Optional.of(data)));
     }
 
     @VisibleForTesting
-    static String[] shrink(List<String> list) {
-        int i = Integer.MAX_VALUE;
-        int j = 0;
-        int k = 0;
-        int l = 0;
+    static String[] shrink(final List<String> pattern) {
+        int left = Integer.MAX_VALUE;
+        int right = 0;
+        int top = 0;
+        int bottom = 0;
 
-        for (int m = 0; m < list.size(); m++) {
-            String string = list.get(m);
-            i = Math.min(i, firstNonEmpty(string));
-            int n = lastNonEmpty(string);
-            j = Math.max(j, n);
-            if (n < 0) {
-                if (k == m) {
-                    k++;
+        for (int i = 0; i < pattern.size(); i++) {
+            String line = pattern.get(i);
+            left = Math.min(left, firstNonEmpty(line));
+            int lastNonSpace = lastNonEmpty(line);
+            right = Math.max(right, lastNonSpace);
+            if (lastNonSpace < 0) {
+                if (top == i) {
+                    top++;
                 }
 
-                l++;
+                bottom++;
             } else {
-                l = 0;
+                bottom = 0;
             }
         }
 
-        if (list.size() == l) {
+        if (pattern.size() == bottom) {
             return new String[0];
         }
 
-        String[] strings = new String[list.size() - l - k];
+        String[] result = new String[pattern.size() - bottom - top];
 
-        for (int o = 0; o < strings.length; o++) {
-            strings[o] = list.get(o + k).substring(i, j + 1);
+        for (int line = 0; line < result.length; line++) {
+            result[line] = pattern.get(line + top).substring(left, right + 1);
         }
 
-        return strings;
+        return result;
     }
 
-    private static int firstNonEmpty(String string) {
-        int i = 0;
+    private static int firstNonEmpty(final String line) {
+        int index = 0;
 
-        while (i < string.length() && string.charAt(i) == ' ') {
-            i++;
+        while (index < line.length() && line.charAt(index) == ' ') {
+            index++;
         }
 
-        return i;
+        return index;
     }
 
-    private static int lastNonEmpty(String string) {
-        int i = string.length() - 1;
+    private static int lastNonEmpty(final String line) {
+        int index = line.length() - 1;
 
-        while (i >= 0 && string.charAt(i) == ' ') {
-            i--;
+        while (index >= 0 && line.charAt(index) == ' ') {
+            index--;
         }
 
-        return i;
+        return index;
     }
 
-    public boolean matches(CraftingInput craftingInput) {
-        if (craftingInput.ingredientCount() != this.ingredientCount) {
+    public boolean matches(final CraftingInput input) {
+        if (input.ingredientCount() != this.ingredientCount) {
             return false;
         }
 
-        if (craftingInput.width() == this.width && craftingInput.height() == this.height) {
-            if (!this.symmetrical && this.matches(craftingInput, true)) {
+        if (input.width() == this.width && input.height() == this.height) {
+            if (!this.symmetrical && this.matches(input, true)) {
                 return true;
             }
 
-            if (this.matches(craftingInput, false)) {
+            if (this.matches(input, false)) {
                 return true;
             }
         }
@@ -171,18 +171,18 @@ public final class ShapedRecipePattern {
         return false;
     }
 
-    private boolean matches(CraftingInput craftingInput, boolean bl) {
-        for (int i = 0; i < this.height; i++) {
-            for (int j = 0; j < this.width; j++) {
-                Optional<Ingredient> optional;
-                if (bl) {
-                    optional = this.ingredients.get(this.width - j - 1 + i * this.width);
+    private boolean matches(final CraftingInput input, final boolean xFlip) {
+        for (int y = 0; y < this.height; y++) {
+            for (int x = 0; x < this.width; x++) {
+                Optional<Ingredient> expected;
+                if (xFlip) {
+                    expected = this.ingredients.get(this.width - x - 1 + y * this.width);
                 } else {
-                    optional = this.ingredients.get(j + i * this.width);
+                    expected = this.ingredients.get(x + y * this.width);
                 }
 
-                ItemStack itemStack = craftingInput.getItem(j, i);
-                if (!Ingredient.testOptionalIngredient(optional, itemStack)) {
+                ItemStack actual = input.getItem(x, y);
+                if (!Ingredient.testOptionalIngredient(expected, actual)) {
                     return false;
                 }
             }
@@ -204,42 +204,42 @@ public final class ShapedRecipePattern {
     }
 
     public record Data(Map<Character, Ingredient> key, List<String> pattern) {
-        private static final Codec<List<String>> PATTERN_CODEC = Codec.STRING.listOf().comapFlatMap(list -> {
-            if (list.size() > 3) {
+        private static final Codec<List<String>> PATTERN_CODEC = Codec.STRING.listOf().comapFlatMap(strings -> {
+            if (strings.size() > 3) {
                 return DataResult.error(() -> "Invalid pattern: too many rows, 3 is maximum");
             }
 
-            if (list.isEmpty()) {
+            if (strings.isEmpty()) {
                 return DataResult.error(() -> "Invalid pattern: empty pattern not allowed");
             }
 
-            int i = list.getFirst().length();
+            int firstLength = strings.getFirst().length();
 
-            for (String string : list) {
-                if (string.length() > 3) {
+            for (String line : strings) {
+                if (line.length() > 3) {
                     return DataResult.error(() -> "Invalid pattern: too many columns, 3 is maximum");
                 }
 
-                if (i != string.length()) {
+                if (firstLength != line.length()) {
                     return DataResult.error(() -> "Invalid pattern: each row must be the same width");
                 }
             }
 
-            return DataResult.success(list);
+            return DataResult.success(strings);
         }, Function.identity());
-        private static final Codec<Character> SYMBOL_CODEC = Codec.STRING.comapFlatMap(string -> {
-            if (string.length() != 1) {
-                return DataResult.error(() -> "Invalid key entry: '" + string + "' is an invalid symbol (must be 1 character only).");
+        private static final Codec<Character> SYMBOL_CODEC = Codec.STRING.comapFlatMap(symbol -> {
+            if (symbol.length() != 1) {
+                return DataResult.error(() -> "Invalid key entry: '" + symbol + "' is an invalid symbol (must be 1 character only).");
             } else {
-                return " ".equals(string) ? DataResult.error(() -> "Invalid key entry: ' ' is a reserved symbol.") : DataResult.success(string.charAt(0));
+                return " ".equals(symbol) ? DataResult.error(() -> "Invalid key entry: ' ' is a reserved symbol.") : DataResult.success(symbol.charAt(0));
             }
         }, String::valueOf);
         public static final MapCodec<ShapedRecipePattern.Data> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    ExtraCodecs.strictUnboundedMap(SYMBOL_CODEC, Ingredient.CODEC).fieldOf("key").forGetter(data -> data.key),
-                    PATTERN_CODEC.fieldOf("pattern").forGetter(data -> data.pattern)
+            i -> i.group(
+                    ExtraCodecs.strictUnboundedMap(SYMBOL_CODEC, Ingredient.CODEC).fieldOf("key").forGetter(d -> d.key),
+                    PATTERN_CODEC.fieldOf("pattern").forGetter(d -> d.pattern)
                 )
-                .apply(instance, ShapedRecipePattern.Data::new)
+                .apply(i, ShapedRecipePattern.Data::new)
         );
     }
 }

@@ -11,54 +11,54 @@ public interface SlotAccess {
 
     boolean set(ItemStack itemStack);
 
-    static SlotAccess of(final Supplier<ItemStack> supplier, final Consumer<ItemStack> consumer) {
+    static SlotAccess of(final Supplier<ItemStack> getter, final Consumer<ItemStack> setter) {
         return new SlotAccess() {
             @Override
             public ItemStack get() {
-                return supplier.get();
+                return getter.get();
             }
 
             @Override
-            public boolean set(ItemStack itemStack) {
-                consumer.accept(itemStack);
+            public boolean set(final ItemStack itemStack) {
+                setter.accept(itemStack);
                 return true;
             }
         };
     }
 
-    static SlotAccess forEquipmentSlot(final LivingEntity livingEntity, final EquipmentSlot equipmentSlot, final Predicate<ItemStack> predicate) {
+    static SlotAccess forEquipmentSlot(final LivingEntity entity, final EquipmentSlot slot, final Predicate<ItemStack> validator) {
         return new SlotAccess() {
             @Override
             public ItemStack get() {
-                return livingEntity.getItemBySlot(equipmentSlot);
+                return entity.getItemBySlot(slot);
             }
 
             @Override
-            public boolean set(ItemStack itemStack) {
-                if (!predicate.test(itemStack)) {
+            public boolean set(final ItemStack itemStack) {
+                if (!validator.test(itemStack)) {
                     return false;
                 }
 
-                livingEntity.setItemSlot(equipmentSlot, itemStack);
+                entity.setItemSlot(slot, itemStack);
                 return true;
             }
         };
     }
 
-    static SlotAccess forEquipmentSlot(LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
-        return forEquipmentSlot(livingEntity, equipmentSlot, itemStack -> true);
+    static SlotAccess forEquipmentSlot(final LivingEntity entity, final EquipmentSlot slot) {
+        return forEquipmentSlot(entity, slot, stack -> true);
     }
 
-    static SlotAccess forListElement(final List<ItemStack> list, final int i) {
+    static SlotAccess forListElement(final List<ItemStack> stacks, final int index) {
         return new SlotAccess() {
             @Override
             public ItemStack get() {
-                return list.get(i);
+                return stacks.get(index);
             }
 
             @Override
-            public boolean set(ItemStack itemStack) {
-                list.set(i, itemStack);
+            public boolean set(final ItemStack itemStack) {
+                stacks.set(index, itemStack);
                 return true;
             }
         };

@@ -27,79 +27,77 @@ public class AbstractPiglinModel<S extends HumanoidRenderState> extends Humanoid
     public final ModelPart rightEar = this.head.getChild("right_ear");
     public final ModelPart leftEar = this.head.getChild("left_ear");
 
-    public AbstractPiglinModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entityTranslucent);
+    public AbstractPiglinModel(final ModelPart root) {
+        super(root, RenderTypes::entityTranslucent);
     }
 
-    public static MeshDefinition createMesh(CubeDeformation cubeDeformation) {
-        MeshDefinition meshDefinition = PlayerModel.createMesh(cubeDeformation, false);
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild(
-            "body", CubeListBuilder.create().texOffs(16, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, cubeDeformation), PartPose.ZERO
-        );
-        PartDefinition partDefinition2 = addHead(cubeDeformation, meshDefinition);
-        partDefinition2.clearChild("hat");
-        return meshDefinition;
+    public static MeshDefinition createMesh(final CubeDeformation g) {
+        MeshDefinition mesh = PlayerModel.createMesh(g, false);
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(16, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, g), PartPose.ZERO);
+        PartDefinition head = addHead(g, mesh);
+        head.clearChild("hat");
+        return mesh;
     }
 
-    public static ArmorModelSet<MeshDefinition> createArmorMeshSet(CubeDeformation cubeDeformation, CubeDeformation cubeDeformation2) {
-        return PlayerModel.createArmorMeshSet(cubeDeformation, cubeDeformation2).map(meshDefinition -> {
-            PartDefinition partDefinition = meshDefinition.getRoot();
-            PartDefinition partDefinition2 = partDefinition.getChild("head");
-            partDefinition2.addOrReplaceChild("left_ear", CubeListBuilder.create(), PartPose.ZERO);
-            partDefinition2.addOrReplaceChild("right_ear", CubeListBuilder.create(), PartPose.ZERO);
-            return (MeshDefinition)meshDefinition;
+    public static ArmorModelSet<MeshDefinition> createArmorMeshSet(final CubeDeformation innerDeformation, final CubeDeformation outerDeformation) {
+        return PlayerModel.createArmorMeshSet(innerDeformation, outerDeformation).map(mesh -> {
+            PartDefinition root = mesh.getRoot();
+            PartDefinition head = root.getChild("head");
+            head.addOrReplaceChild("left_ear", CubeListBuilder.create(), PartPose.ZERO);
+            head.addOrReplaceChild("right_ear", CubeListBuilder.create(), PartPose.ZERO);
+            return (MeshDefinition)mesh;
         });
     }
 
-    public static PartDefinition addHead(CubeDeformation cubeDeformation, MeshDefinition meshDefinition) {
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+    public static PartDefinition addHead(final CubeDeformation g, final MeshDefinition mesh) {
+        PartDefinition root = mesh.getRoot();
+        PartDefinition head = root.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 0)
-                .addBox(-5.0F, -8.0F, -4.0F, 10.0F, 8.0F, 8.0F, cubeDeformation)
+                .addBox(-5.0F, -8.0F, -4.0F, 10.0F, 8.0F, 8.0F, g)
                 .texOffs(31, 1)
-                .addBox(-2.0F, -4.0F, -5.0F, 4.0F, 4.0F, 1.0F, cubeDeformation)
+                .addBox(-2.0F, -4.0F, -5.0F, 4.0F, 4.0F, 1.0F, g)
                 .texOffs(2, 4)
-                .addBox(2.0F, -2.0F, -5.0F, 1.0F, 2.0F, 1.0F, cubeDeformation)
+                .addBox(2.0F, -2.0F, -5.0F, 1.0F, 2.0F, 1.0F, g)
                 .texOffs(2, 0)
-                .addBox(-3.0F, -2.0F, -5.0F, 1.0F, 2.0F, 1.0F, cubeDeformation),
+                .addBox(-3.0F, -2.0F, -5.0F, 1.0F, 2.0F, 1.0F, g),
             PartPose.ZERO
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "left_ear",
-            CubeListBuilder.create().texOffs(51, 6).addBox(0.0F, 0.0F, -2.0F, 1.0F, 5.0F, 4.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(51, 6).addBox(0.0F, 0.0F, -2.0F, 1.0F, 5.0F, 4.0F, g),
             PartPose.offsetAndRotation(4.5F, -6.0F, 0.0F, 0.0F, 0.0F, (float) (-Math.PI / 6))
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "right_ear",
-            CubeListBuilder.create().texOffs(39, 6).addBox(-1.0F, 0.0F, -2.0F, 1.0F, 5.0F, 4.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(39, 6).addBox(-1.0F, 0.0F, -2.0F, 1.0F, 5.0F, 4.0F, g),
             PartPose.offsetAndRotation(-4.5F, -6.0F, 0.0F, 0.0F, 0.0F, (float) (Math.PI / 6))
         );
-        return partDefinition2;
+        return head;
     }
 
     @Override
-    public void setupAnim(S humanoidRenderState) {
-        super.setupAnim(humanoidRenderState);
-        float f = humanoidRenderState.walkAnimationPos;
-        float g = humanoidRenderState.walkAnimationSpeed;
-        float h = (float) (Math.PI / 6);
-        float i = humanoidRenderState.ageInTicks * 0.1F + f * 0.5F;
-        float j = 0.08F + g * 0.4F;
-        this.leftEar.zRot = (float) (-Math.PI / 6) - Mth.cos(i * 1.2F) * j;
-        this.rightEar.zRot = (float) (Math.PI / 6) + Mth.cos(i) * j;
+    public void setupAnim(final S state) {
+        super.setupAnim(state);
+        float animationPos = state.walkAnimationPos;
+        float animationSpeed = state.walkAnimationSpeed;
+        float defaultAngle = (float) (Math.PI / 6);
+        float frequency = state.ageInTicks * 0.1F + animationPos * 0.5F;
+        float amplitude = 0.08F + animationSpeed * 0.4F;
+        this.leftEar.zRot = (float) (-Math.PI / 6) - Mth.cos(frequency * 1.2F) * amplitude;
+        this.rightEar.zRot = (float) (Math.PI / 6) + Mth.cos(frequency) * amplitude;
     }
 
     @Override
-    public void setAllVisible(boolean bl) {
-        super.setAllVisible(bl);
-        this.leftSleeve.visible = bl;
-        this.rightSleeve.visible = bl;
-        this.leftPants.visible = bl;
-        this.rightPants.visible = bl;
-        this.jacket.visible = bl;
+    public void setAllVisible(final boolean visible) {
+        super.setAllVisible(visible);
+        this.leftSleeve.visible = visible;
+        this.rightSleeve.visible = visible;
+        this.leftPants.visible = visible;
+        this.rightPants.visible = visible;
+        this.jacket.visible = visible;
     }
 }
 

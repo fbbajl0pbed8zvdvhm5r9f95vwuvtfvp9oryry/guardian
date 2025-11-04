@@ -6,8 +6,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class OptionsAccessibilityOnboardFix extends DataFix {
-    public OptionsAccessibilityOnboardFix(Schema schema) {
-        super(schema, false);
+    public OptionsAccessibilityOnboardFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -15,7 +15,7 @@ public class OptionsAccessibilityOnboardFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "OptionsAccessibilityOnboardFix",
             this.getInputSchema().getType(References.OPTIONS),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("onboardAccessibility", dynamic.createString("false")))
+            typed -> typed.update(DSL.remainderFinder(), value -> value.set("onboardAccessibility", value.createString("false")))
         );
     }
 }

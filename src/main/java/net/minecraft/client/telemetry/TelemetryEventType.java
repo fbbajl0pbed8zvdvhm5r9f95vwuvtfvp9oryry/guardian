@@ -17,10 +17,10 @@ import net.minecraft.network.chat.MutableComponent;
 
 @Environment(EnvType.CLIENT)
 public class TelemetryEventType {
-    static final Map<String, TelemetryEventType> REGISTRY = new Object2ObjectLinkedOpenHashMap<>();
-    public static final Codec<TelemetryEventType> CODEC = Codec.STRING.comapFlatMap(string -> {
-        TelemetryEventType telemetryEventType = REGISTRY.get(string);
-        return telemetryEventType != null ? DataResult.success(telemetryEventType) : DataResult.error(() -> "No TelemetryEventType with key: '" + string + "'");
+    private static final Map<String, TelemetryEventType> REGISTRY = new Object2ObjectLinkedOpenHashMap<>();
+    public static final Codec<TelemetryEventType> CODEC = Codec.STRING.comapFlatMap(key -> {
+        TelemetryEventType type = REGISTRY.get(key);
+        return type != null ? DataResult.success(type) : DataResult.error(() -> "No TelemetryEventType with key: '" + key + "'");
     }, TelemetryEventType::id);
     private static final List<TelemetryProperty<?>> GLOBAL_PROPERTIES = List.of(
         TelemetryProperty.USER_ID,
@@ -84,17 +84,16 @@ public class TelemetryEventType {
     private final boolean isOptIn;
     private final MapCodec<TelemetryEventInstance> codec;
 
-    TelemetryEventType(String string, String string2, List<TelemetryProperty<?>> list, boolean bl) {
-        this.id = string;
-        this.exportKey = string2;
-        this.properties = list;
-        this.isOptIn = bl;
-        this.codec = TelemetryPropertyMap.createCodec(list)
-            .xmap(telemetryPropertyMap -> new TelemetryEventInstance(this, telemetryPropertyMap), TelemetryEventInstance::properties);
+    private TelemetryEventType(final String id, final String exportKey, final List<TelemetryProperty<?>> properties, final boolean isOptIn) {
+        this.id = id;
+        this.exportKey = exportKey;
+        this.properties = properties;
+        this.isOptIn = isOptIn;
+        this.codec = TelemetryPropertyMap.createCodec(properties).xmap(map -> new TelemetryEventInstance(this, map), TelemetryEventInstance::properties);
     }
 
-    public static TelemetryEventType.Builder builder(String string, String string2) {
-        return new TelemetryEventType.Builder(string, string2);
+    public static TelemetryEventType.Builder builder(final String id, final String exportKey) {
+        return new TelemetryEventType.Builder(id, exportKey);
     }
 
     public String id() {
@@ -113,18 +112,18 @@ public class TelemetryEventType {
         return this.isOptIn;
     }
 
-    public TelemetryEvent export(TelemetrySession telemetrySession, TelemetryPropertyMap telemetryPropertyMap) {
-        TelemetryEvent telemetryEvent = telemetrySession.createNewEvent(this.exportKey);
+    public TelemetryEvent export(final TelemetrySession session, final TelemetryPropertyMap input) {
+        TelemetryEvent output = session.createNewEvent(this.exportKey);
 
-        for (TelemetryProperty<?> telemetryProperty : this.properties) {
-            telemetryProperty.export(telemetryPropertyMap, telemetryEvent);
+        for (TelemetryProperty<?> property : this.properties) {
+            property.export(input, output);
         }
 
-        return telemetryEvent;
+        return output;
     }
 
-    public <T> boolean contains(TelemetryProperty<T> telemetryProperty) {
-        return this.properties.contains(telemetryProperty);
+    public <T> boolean contains(final TelemetryProperty<T> property) {
+        return this.properties.contains(property);
     }
 
     @Override
@@ -140,8 +139,8 @@ public class TelemetryEventType {
         return this.makeTranslation("description");
     }
 
-    private MutableComponent makeTranslation(String string) {
-        return Component.translatable("telemetry.event." + this.id + "." + string);
+    private MutableComponent makeTranslation(final String suffix) {
+        return Component.translatable("telemetry.event." + this.id + "." + suffix);
     }
 
     public static List<TelemetryEventType> values() {
@@ -155,18 +154,18 @@ public class TelemetryEventType {
         private final List<TelemetryProperty<?>> properties = new ArrayList<>();
         private boolean isOptIn;
 
-        Builder(String string, String string2) {
-            this.id = string;
-            this.exportKey = string2;
+        private Builder(final String id, final String exportKey) {
+            this.id = id;
+            this.exportKey = exportKey;
         }
 
-        public TelemetryEventType.Builder defineAll(List<TelemetryProperty<?>> list) {
-            this.properties.addAll(list);
+        public TelemetryEventType.Builder defineAll(final List<TelemetryProperty<?>> properties) {
+            this.properties.addAll(properties);
             return this;
         }
 
-        public <T> TelemetryEventType.Builder define(TelemetryProperty<T> telemetryProperty) {
-            this.properties.add(telemetryProperty);
+        public <T> TelemetryEventType.Builder define(final TelemetryProperty<T> property) {
+            this.properties.add(property);
             return this;
         }
 
@@ -176,11 +175,11 @@ public class TelemetryEventType {
         }
 
         public TelemetryEventType register() {
-            TelemetryEventType telemetryEventType = new TelemetryEventType(this.id, this.exportKey, List.copyOf(this.properties), this.isOptIn);
-            if (TelemetryEventType.REGISTRY.putIfAbsent(this.id, telemetryEventType) != null) {
+            TelemetryEventType type = new TelemetryEventType(this.id, this.exportKey, List.copyOf(this.properties), this.isOptIn);
+            if (TelemetryEventType.REGISTRY.putIfAbsent(this.id, type) != null) {
                 throw new IllegalStateException("Duplicate TelemetryEventType with key: '" + this.id + "'");
             } else {
-                return telemetryEventType;
+                return type;
             }
         }
     }

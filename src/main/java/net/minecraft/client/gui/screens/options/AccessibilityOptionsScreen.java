@@ -22,7 +22,7 @@ import net.minecraft.world.flag.FeatureFlags;
 public class AccessibilityOptionsScreen extends OptionsSubScreen {
     public static final Component TITLE = Component.translatable("options.accessibility.title");
 
-    private static OptionInstance<?>[] options(Options options) {
+    private static OptionInstance<?>[] options(final Options options) {
         return new OptionInstance[]{
             options.narrator(),
             options.showSubtitles(),
@@ -51,41 +51,41 @@ public class AccessibilityOptionsScreen extends OptionsSubScreen {
         };
     }
 
-    public AccessibilityOptionsScreen(Screen screen, Options options) {
-        super(screen, options, TITLE);
+    public AccessibilityOptionsScreen(final Screen lastScreen, final Options options) {
+        super(lastScreen, options, TITLE);
     }
 
     @Override
     protected void init() {
         super.init();
-        AbstractWidget abstractWidget = this.list.findOption(this.options.highContrast());
-        if (abstractWidget != null && !this.minecraft.getResourcePackRepository().getAvailableIds().contains("high_contrast")) {
-            abstractWidget.active = false;
-            abstractWidget.setTooltip(Tooltip.create(Component.translatable("options.accessibility.high_contrast.error.tooltip")));
+        AbstractWidget highContrast = this.list.findOption(this.options.highContrast());
+        if (highContrast != null && !this.minecraft.getResourcePackRepository().getAvailableIds().contains("high_contrast")) {
+            highContrast.active = false;
+            highContrast.setTooltip(Tooltip.create(Component.translatable("options.accessibility.high_contrast.error.tooltip")));
         }
 
-        AbstractWidget abstractWidget2 = this.list.findOption(this.options.rotateWithMinecart());
-        if (abstractWidget2 != null) {
-            abstractWidget2.active = this.isMinecartOptionEnabled();
+        AbstractWidget rotateWithMinecart = this.list.findOption(this.options.rotateWithMinecart());
+        if (rotateWithMinecart != null) {
+            rotateWithMinecart.active = this.isMinecartOptionEnabled();
         }
     }
 
     @Override
     protected void addOptions() {
-        OptionInstance<?>[] optionInstances = options(this.options);
-        Button button = Button.builder(OptionsScreen.CONTROLS, buttonx -> this.minecraft.setScreen(new ControlsScreen(this, this.options))).build();
-        OptionInstance<?> optionInstance = optionInstances[0];
-        this.list.addSmall(optionInstance.createButton(this.options), this.options.narrator(), button);
-        this.list.addSmall(Arrays.stream(optionInstances).filter(optionInstance2 -> optionInstance2 != optionInstance).toArray(OptionInstance[]::new));
+        OptionInstance<?>[] optionsInstances = options(this.options);
+        Button controlsLink = Button.builder(OptionsScreen.CONTROLS, button -> this.minecraft.setScreen(new ControlsScreen(this, this.options))).build();
+        OptionInstance<?> firstOptionInstance = optionsInstances[0];
+        this.list.addSmall(firstOptionInstance.createButton(this.options), this.options.narrator(), controlsLink);
+        this.list.addSmall(Arrays.stream(optionsInstances).filter(instance -> instance != firstOptionInstance).toArray(OptionInstance[]::new));
     }
 
     @Override
     protected void addFooter() {
-        LinearLayout linearLayout = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        linearLayout.addChild(
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        footer.addChild(
             Button.builder(Component.translatable("options.accessibility.link"), ConfirmLinkScreen.confirmLink(this, CommonLinks.ACCESSIBILITY_HELP)).build()
         );
-        linearLayout.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen)).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen)).build());
     }
 
     @Override

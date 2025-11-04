@@ -16,34 +16,34 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class AtlasGlyphProvider {
-    static final GlyphInfo GLYPH_INFO = GlyphInfo.simple(8.0F);
-    final TextureAtlas atlas;
-    final GlyphRenderTypes renderTypes;
+    private static final GlyphInfo GLYPH_INFO = GlyphInfo.simple(8.0F);
+    private final TextureAtlas atlas;
+    private final GlyphRenderTypes renderTypes;
     private final GlyphSource missingWrapper;
-    private final Map<ResourceLocation, GlyphSource> wrapperCache = new HashMap<>();
-    private final Function<ResourceLocation, GlyphSource> spriteResolver;
+    private final Map<Identifier, GlyphSource> wrapperCache = new HashMap<>();
+    private final Function<Identifier, GlyphSource> spriteResolver;
 
-    public AtlasGlyphProvider(TextureAtlas textureAtlas) {
-        this.atlas = textureAtlas;
-        this.renderTypes = GlyphRenderTypes.createForColorTexture(textureAtlas.location());
-        TextureAtlasSprite textureAtlasSprite = textureAtlas.missingSprite();
-        this.missingWrapper = this.createSprite(textureAtlasSprite);
-        this.spriteResolver = resourceLocation -> {
-            TextureAtlasSprite textureAtlasSprite2 = textureAtlas.getSprite(resourceLocation);
-            return textureAtlasSprite2 == textureAtlasSprite ? this.missingWrapper : this.createSprite(textureAtlasSprite2);
+    public AtlasGlyphProvider(final TextureAtlas atlas) {
+        this.atlas = atlas;
+        this.renderTypes = GlyphRenderTypes.createForColorTexture(atlas.location());
+        TextureAtlasSprite missingSprite = atlas.missingSprite();
+        this.missingWrapper = this.createSprite(missingSprite);
+        this.spriteResolver = id -> {
+            TextureAtlasSprite sprite = atlas.getSprite(id);
+            return sprite == missingSprite ? this.missingWrapper : this.createSprite(sprite);
         };
     }
 
-    public GlyphSource sourceForSprite(ResourceLocation resourceLocation) {
-        return this.wrapperCache.computeIfAbsent(resourceLocation, this.spriteResolver);
+    public GlyphSource sourceForSprite(final Identifier spriteId) {
+        return this.wrapperCache.computeIfAbsent(spriteId, this.spriteResolver);
     }
 
-    private GlyphSource createSprite(final TextureAtlasSprite textureAtlasSprite) {
+    private GlyphSource createSprite(final TextureAtlasSprite sprite) {
         return new SingleSpriteSource(
             new BakedGlyph() {
                 @Override
@@ -52,9 +52,19 @@ public class AtlasGlyphProvider {
                 }
 
                 @Override
-                public TextRenderable.Styled createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
+                public TextRenderable.Styled createGlyph(
+                    final float x, final float y, final int color, final int shadowColor, final Style style, final float boldOffset, final float shadowOffset
+                ) {
                     return new AtlasGlyphProvider.Instance(
-                        AtlasGlyphProvider.this.renderTypes, AtlasGlyphProvider.this.atlas.getTextureView(), textureAtlasSprite, f, g, i, j, k, style
+                        AtlasGlyphProvider.this.renderTypes,
+                        AtlasGlyphProvider.this.atlas.getTextureView(),
+                        sprite,
+                        x,
+                        y,
+                        color,
+                        shadowColor,
+                        shadowOffset,
+                        style
                     );
                 }
             }
@@ -62,7 +72,7 @@ public class AtlasGlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    record Instance(
+    private record Instance(
         GlyphRenderTypes renderTypes,
         GpuTextureView textureView,
         TextureAtlasSprite sprite,
@@ -74,19 +84,27 @@ public class AtlasGlyphProvider {
         Style style
     ) implements PlainTextRenderable {
         @Override
-        public void renderSprite(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, float f, float g, float h, int j) {
-            float k = f + this.left();
-            float l = f + this.right();
-            float m = g + this.top();
-            float n = g + this.bottom();
-            vertexConsumer.addVertex(matrix4f, k, m, h).setUv(this.sprite.getU0(), this.sprite.getV0()).setColor(j).setLight(i);
-            vertexConsumer.addVertex(matrix4f, k, n, h).setUv(this.sprite.getU0(), this.sprite.getV1()).setColor(j).setLight(i);
-            vertexConsumer.addVertex(matrix4f, l, n, h).setUv(this.sprite.getU1(), this.sprite.getV1()).setColor(j).setLight(i);
-            vertexConsumer.addVertex(matrix4f, l, m, h).setUv(this.sprite.getU1(), this.sprite.getV0()).setColor(j).setLight(i);
+        public void renderSprite(
+            final Matrix4f pose,
+            final VertexConsumer buffer,
+            final int packedLightCoords,
+            final float offsetX,
+            final float offsetY,
+            final float z,
+            final int color
+        ) {
+            float x0 = offsetX + this.left();
+            float x1 = offsetX + this.right();
+            float y0 = offsetY + this.top();
+            float y1 = offsetY + this.bottom();
+            buffer.addVertex(pose, x0, y0, z).setUv(this.sprite.getU0(), this.sprite.getV0()).setColor(color).setLight(packedLightCoords);
+            buffer.addVertex(pose, x0, y1, z).setUv(this.sprite.getU0(), this.sprite.getV1()).setColor(color).setLight(packedLightCoords);
+            buffer.addVertex(pose, x1, y1, z).setUv(this.sprite.getU1(), this.sprite.getV1()).setColor(color).setLight(packedLightCoords);
+            buffer.addVertex(pose, x1, y0, z).setUv(this.sprite.getU1(), this.sprite.getV0()).setColor(color).setLight(packedLightCoords);
         }
 
         @Override
-        public RenderType renderType(Font.DisplayMode displayMode) {
+        public RenderType renderType(final Font.DisplayMode displayMode) {
             return this.renderTypes.select(displayMode);
         }
 

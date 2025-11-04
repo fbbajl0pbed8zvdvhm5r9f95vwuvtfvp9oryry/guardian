@@ -13,69 +13,70 @@ public class PerlinSimplexNoise {
     private final double highestFreqValueFactor;
     private final double highestFreqInputFactor;
 
-    public PerlinSimplexNoise(RandomSource randomSource, List<Integer> list) {
-        this(randomSource, new IntRBTreeSet(list));
+    public PerlinSimplexNoise(final RandomSource random, final List<Integer> octaveSet) {
+        this(random, new IntRBTreeSet(octaveSet));
     }
 
-    private PerlinSimplexNoise(RandomSource randomSource, IntSortedSet intSortedSet) {
-        if (intSortedSet.isEmpty()) {
+    private PerlinSimplexNoise(final RandomSource random, final IntSortedSet octaveSet) {
+        if (octaveSet.isEmpty()) {
             throw new IllegalArgumentException("Need some octaves!");
         }
 
-        int i = -intSortedSet.firstInt();
-        int j = intSortedSet.lastInt();
-        int k = i + j + 1;
-        if (k < 1) {
+        int lowFreqOctaves = -octaveSet.firstInt();
+        int highFreqOctaves = octaveSet.lastInt();
+        int octaves = lowFreqOctaves + highFreqOctaves + 1;
+        if (octaves < 1) {
             throw new IllegalArgumentException("Total number of octaves needs to be >= 1");
         }
 
-        SimplexNoise simplexNoise = new SimplexNoise(randomSource);
-        int l = j;
-        this.noiseLevels = new SimplexNoise[k];
-        if (l >= 0 && l < k && intSortedSet.contains(0)) {
-            this.noiseLevels[l] = simplexNoise;
+        SimplexNoise zeroOctave = new SimplexNoise(random);
+        int zeroOctaveIndex = highFreqOctaves;
+        this.noiseLevels = new SimplexNoise[octaves];
+        if (zeroOctaveIndex >= 0 && zeroOctaveIndex < octaves && octaveSet.contains(0)) {
+            this.noiseLevels[zeroOctaveIndex] = zeroOctave;
         }
 
-        for (int m = l + 1; m < k; m++) {
-            if (m >= 0 && intSortedSet.contains(l - m)) {
-                this.noiseLevels[m] = new SimplexNoise(randomSource);
+        for (int i = zeroOctaveIndex + 1; i < octaves; i++) {
+            if (i >= 0 && octaveSet.contains(zeroOctaveIndex - i)) {
+                this.noiseLevels[i] = new SimplexNoise(random);
             } else {
-                randomSource.consumeCount(262);
+                random.consumeCount(262);
             }
         }
 
-        if (j > 0) {
-            long n = (long)(simplexNoise.getValue(simplexNoise.xo, simplexNoise.yo, simplexNoise.zo) * 9.223372E18F);
-            RandomSource randomSource2 = new WorldgenRandom(new LegacyRandomSource(n));
+        if (highFreqOctaves > 0) {
+            long positiveOctaveSeed = (long)(zeroOctave.getValue(zeroOctave.xo, zeroOctave.yo, zeroOctave.zo) * 9.223372E18F);
+            RandomSource highFreqRandom = new WorldgenRandom(new LegacyRandomSource(positiveOctaveSeed));
 
-            for (int o = l - 1; o >= 0; o--) {
-                if (o < k && intSortedSet.contains(l - o)) {
-                    this.noiseLevels[o] = new SimplexNoise(randomSource2);
+            for (int ix = zeroOctaveIndex - 1; ix >= 0; ix--) {
+                if (ix < octaves && octaveSet.contains(zeroOctaveIndex - ix)) {
+                    this.noiseLevels[ix] = new SimplexNoise(highFreqRandom);
                 } else {
-                    randomSource2.consumeCount(262);
+                    highFreqRandom.consumeCount(262);
                 }
             }
         }
 
-        this.highestFreqInputFactor = Math.pow(2.0, j);
-        this.highestFreqValueFactor = 1.0 / (Math.pow(2.0, k) - 1.0);
+        this.highestFreqInputFactor = Math.pow(2.0, highFreqOctaves);
+        this.highestFreqValueFactor = 1.0 / (Math.pow(2.0, octaves) - 1.0);
     }
 
-    public double getValue(double d, double e, boolean bl) {
-        double f = 0.0;
-        double g = this.highestFreqInputFactor;
-        double h = this.highestFreqValueFactor;
+    public double getValue(final double x, final double y, final boolean useNoiseStart) {
+        double value = 0.0;
+        double factor = this.highestFreqInputFactor;
+        double valueFactor = this.highestFreqValueFactor;
 
-        for (SimplexNoise simplexNoise : this.noiseLevels) {
-            if (simplexNoise != null) {
-                f += simplexNoise.getValue(d * g + (bl ? simplexNoise.xo : 0.0), e * g + (bl ? simplexNoise.yo : 0.0)) * h;
+        for (SimplexNoise noiseLevel : this.noiseLevels) {
+            if (noiseLevel != null) {
+                value += noiseLevel.getValue(x * factor + (useNoiseStart ? noiseLevel.xo : 0.0), y * factor + (useNoiseStart ? noiseLevel.yo : 0.0))
+                    * valueFactor;
             }
 
-            g /= 2.0;
-            h *= 2.0;
+            factor /= 2.0;
+            valueFactor *= 2.0;
         }
 
-        return f;
+        return value;
     }
 }
 

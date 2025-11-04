@@ -11,10 +11,10 @@ public class SoundEventRegistration {
     private final boolean replace;
     private final @Nullable String subtitle;
 
-    public SoundEventRegistration(List<Sound> list, boolean bl, @Nullable String string) {
-        this.sounds = list;
-        this.replace = bl;
-        this.subtitle = string;
+    public SoundEventRegistration(final List<Sound> sounds, final boolean replace, final @Nullable String subtitle) {
+        this.sounds = sounds;
+        this.replace = replace;
+        this.subtitle = subtitle;
     }
 
     public List<Sound> getSounds() {

@@ -38,28 +38,28 @@ public class GetServerDetailsTask extends LongRunningTask {
     private final RealmsServer server;
     private final Screen lastScreen;
 
-    public GetServerDetailsTask(Screen screen, RealmsServer realmsServer) {
-        this.lastScreen = screen;
-        this.server = realmsServer;
+    public GetServerDetailsTask(final Screen lastScreen, final RealmsServer server) {
+        this.lastScreen = lastScreen;
+        this.server = server;
     }
 
     @Override
     public void run() {
-        RealmsJoinInformation realmsJoinInformation;
+        RealmsJoinInformation address;
         try {
-            realmsJoinInformation = this.fetchServerAddress();
-        } catch (CancellationException cancellationException) {
+            address = this.fetchServerAddress();
+        } catch (CancellationException e) {
             LOGGER.info("User aborted connecting to realms");
             return;
-        } catch (RealmsServiceException realmsServiceException) {
-            switch (realmsServiceException.realmsError.errorCode()) {
+        } catch (RealmsServiceException ex) {
+            switch (ex.realmsError.errorCode()) {
                 case 6002:
                     setScreen(new RealmsTermsScreen(this.lastScreen, this.server));
                     return;
                 case 6006:
-                    boolean bl = Minecraft.getInstance().isLocalPlayer(this.server.ownerUUID);
+                    boolean isOwner = Minecraft.getInstance().isLocalPlayer(this.server.ownerUUID);
                     setScreen(
-                        bl
+                        isOwner
                             ? new RealmsBrokenWorldScreen(this.lastScreen, this.server.id, this.server.isMinigameActive())
                             : new RealmsGenericErrorScreen(
                                 Component.translatable("mco.brokenworld.nonowner.title"),
@@ -69,35 +69,35 @@ public class GetServerDetailsTask extends LongRunningTask {
                     );
                     return;
                 default:
-                    this.error(realmsServiceException);
-                    LOGGER.error("Couldn't connect to world", realmsServiceException);
+                    this.error(ex);
+                    LOGGER.error("Couldn't connect to world", ex);
                     return;
             }
-        } catch (TimeoutException timeoutException) {
+        } catch (TimeoutException exx) {
             this.error(Component.translatable("mco.errorMessage.connectionFailure"));
             return;
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't connect to world", exception);
-            this.error(exception);
+        } catch (Exception exxx) {
+            LOGGER.error("Couldn't connect to world", exxx);
+            this.error(exxx);
             return;
         }
 
-        if (realmsJoinInformation.address() == null) {
+        if (address.address() == null) {
             this.error(Component.translatable("mco.errorMessage.connectionFailure"));
         } else {
-            boolean bl2 = realmsJoinInformation.resourcePackUrl() != null && realmsJoinInformation.resourcePackHash() != null;
-            Screen screen = bl2
-                ? this.resourcePackDownloadConfirmationScreen(realmsJoinInformation, generatePackId(this.server), this::connectScreen)
-                : this.connectScreen(realmsJoinInformation);
-            setScreen(screen);
+            boolean requiresResourcePack = address.resourcePackUrl() != null && address.resourcePackHash() != null;
+            Screen nextScreen = requiresResourcePack
+                ? this.resourcePackDownloadConfirmationScreen(address, generatePackId(this.server), this::connectScreen)
+                : this.connectScreen(address);
+            setScreen(nextScreen);
         }
     }
 
-    private static UUID generatePackId(RealmsServer realmsServer) {
-        return realmsServer.minigameName != null
-            ? UUID.nameUUIDFromBytes(("minigame:" + realmsServer.minigameName).getBytes(StandardCharsets.UTF_8))
+    private static UUID generatePackId(final RealmsServer serverData) {
+        return serverData.minigameName != null
+            ? UUID.nameUUIDFromBytes(("minigame:" + serverData.minigameName).getBytes(StandardCharsets.UTF_8))
             : UUID.nameUUIDFromBytes(
-                ("realms:" + Objects.requireNonNullElse(realmsServer.name, "") + ":" + realmsServer.activeSlot).getBytes(StandardCharsets.UTF_8)
+                ("realms:" + Objects.requireNonNullElse(serverData.name, "") + ":" + serverData.activeSlot).getBytes(StandardCharsets.UTF_8)
             );
     }
 
@@ -107,7 +107,7 @@ public class GetServerDetailsTask extends LongRunningTask {
     }
 
     private RealmsJoinInformation fetchServerAddress() throws RealmsServiceException, TimeoutException, CancellationException {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+        RealmsClient client = RealmsClient.getOrCreate();
 
         for (int i = 0; i < 40; i++) {
             if (this.aborted()) {
@@ -115,59 +115,51 @@ public class GetServerDetailsTask extends LongRunningTask {
             }
 
             try {
-                return realmsClient.join(this.server.id);
-            } catch (RetryCallException retryCallException) {
-                pause(retryCallException.delaySeconds);
+                return client.join(this.server.id);
+            } catch (RetryCallException e) {
+                pause(e.delaySeconds);
             }
         }
 
         throw new TimeoutException();
     }
 
-    public RealmsLongRunningMcoTaskScreen connectScreen(RealmsJoinInformation realmsJoinInformation) {
-        return new RealmsLongRunningMcoConnectTaskScreen(
-            this.lastScreen, realmsJoinInformation, new ConnectTask(this.lastScreen, this.server, realmsJoinInformation)
-        );
+    public RealmsLongRunningMcoTaskScreen connectScreen(final RealmsJoinInformation address) {
+        return new RealmsLongRunningMcoConnectTaskScreen(this.lastScreen, address, new ConnectTask(this.lastScreen, this.server, address));
     }
 
     private PopupScreen resourcePackDownloadConfirmationScreen(
-        RealmsJoinInformation realmsJoinInformation, UUID uUID, Function<RealmsJoinInformation, Screen> function
+        final RealmsJoinInformation address, final UUID packId, final Function<RealmsJoinInformation, Screen> onCompletionScreen
     ) {
-        Component component = Component.translatable("mco.configure.world.resourcepack.question");
-        return RealmsPopups.infoPopupScreen(
-            this.lastScreen,
-            component,
-            popupScreen -> {
-                setScreen(new GenericMessageScreen(APPLYING_PACK_TEXT));
-                this.scheduleResourcePackDownload(realmsJoinInformation, uUID)
-                    .thenRun(() -> setScreen(function.apply(realmsJoinInformation)))
-                    .exceptionally(throwable -> {
-                        Minecraft.getInstance().getDownloadedPackSource().cleanupAfterDisconnect();
-                        LOGGER.error("Failed to download resource pack from {}", realmsJoinInformation, throwable);
-                        setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.download.resourcePack.fail"), this.lastScreen));
-                        return null;
-                    });
-            }
-        );
+        Component popupMessage = Component.translatable("mco.configure.world.resourcepack.question");
+        return RealmsPopups.infoPopupScreen(this.lastScreen, popupMessage, popupScreen -> {
+            setScreen(new GenericMessageScreen(APPLYING_PACK_TEXT));
+            this.scheduleResourcePackDownload(address, packId).thenRun(() -> setScreen(onCompletionScreen.apply(address))).exceptionally(e -> {
+                Minecraft.getInstance().getDownloadedPackSource().cleanupAfterDisconnect();
+                LOGGER.error("Failed to download resource pack from {}", address, e);
+                setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.download.resourcePack.fail"), this.lastScreen));
+                return null;
+            });
+        });
     }
 
-    private CompletableFuture<?> scheduleResourcePackDownload(RealmsJoinInformation realmsJoinInformation, UUID uUID) {
+    private CompletableFuture<?> scheduleResourcePackDownload(final RealmsJoinInformation address, final UUID packId) {
         try {
-            if (realmsJoinInformation.resourcePackUrl() == null) {
+            if (address.resourcePackUrl() == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackUrl was null"));
             }
 
-            if (realmsJoinInformation.resourcePackHash() == null) {
+            if (address.resourcePackHash() == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackHash was null"));
             }
 
-            DownloadedPackSource downloadedPackSource = Minecraft.getInstance().getDownloadedPackSource();
-            CompletableFuture<Void> completableFuture = downloadedPackSource.waitForPackFeedback(uUID);
-            downloadedPackSource.allowServerPacks();
-            downloadedPackSource.pushPack(uUID, new URL(realmsJoinInformation.resourcePackUrl()), realmsJoinInformation.resourcePackHash());
-            return completableFuture;
-        } catch (Exception exception) {
-            return CompletableFuture.failedFuture(exception);
+            DownloadedPackSource packSource = Minecraft.getInstance().getDownloadedPackSource();
+            CompletableFuture<Void> result = packSource.waitForPackFeedback(packId);
+            packSource.allowServerPacks();
+            packSource.pushPack(packId, new URL(address.resourcePackUrl()), address.resourcePackHash());
+            return result;
+        } catch (Exception e) {
+            return CompletableFuture.failedFuture(e);
         }
     }
 }

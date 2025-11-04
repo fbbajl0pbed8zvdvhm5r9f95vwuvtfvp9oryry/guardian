@@ -10,13 +10,13 @@ public record LocalCoordinates(double left, double up, double forwards) implemen
     public static final char PREFIX_LOCAL_COORDINATE = '^';
 
     @Override
-    public Vec3 getPosition(CommandSourceStack commandSourceStack) {
-        Vec3 vec3 = commandSourceStack.getAnchor().apply(commandSourceStack);
-        return Vec3.applyLocalCoordinatesToRotation(commandSourceStack.getRotation(), new Vec3(this.left, this.up, this.forwards)).add(vec3.x, vec3.y, vec3.z);
+    public Vec3 getPosition(final CommandSourceStack sender) {
+        Vec3 source = sender.getAnchor().apply(sender);
+        return Vec3.applyLocalCoordinatesToRotation(sender.getRotation(), new Vec3(this.left, this.up, this.forwards)).add(source.x, source.y, source.z);
     }
 
     @Override
-    public Vec2 getRotation(CommandSourceStack commandSourceStack) {
+    public Vec2 getRotation(final CommandSourceStack sender) {
         return Vec2.ZERO;
     }
 
@@ -35,35 +35,35 @@ public record LocalCoordinates(double left, double up, double forwards) implemen
         return true;
     }
 
-    public static LocalCoordinates parse(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        double d = readDouble(stringReader, i);
-        if (stringReader.canRead() && stringReader.peek() == ' ') {
-            stringReader.skip();
-            double e = readDouble(stringReader, i);
-            if (stringReader.canRead() && stringReader.peek() == ' ') {
-                stringReader.skip();
-                double f = readDouble(stringReader, i);
-                return new LocalCoordinates(d, e, f);
+    public static LocalCoordinates parse(final StringReader reader) throws CommandSyntaxException {
+        int start = reader.getCursor();
+        double left = readDouble(reader, start);
+        if (reader.canRead() && reader.peek() == ' ') {
+            reader.skip();
+            double up = readDouble(reader, start);
+            if (reader.canRead() && reader.peek() == ' ') {
+                reader.skip();
+                double forwards = readDouble(reader, start);
+                return new LocalCoordinates(left, up, forwards);
             } else {
-                stringReader.setCursor(i);
-                throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(stringReader);
+                reader.setCursor(start);
+                throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
             }
         } else {
-            stringReader.setCursor(i);
-            throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(stringReader);
+            reader.setCursor(start);
+            throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
         }
     }
 
-    private static double readDouble(StringReader stringReader, int i) throws CommandSyntaxException {
-        if (!stringReader.canRead()) {
-            throw WorldCoordinate.ERROR_EXPECTED_DOUBLE.createWithContext(stringReader);
-        } else if (stringReader.peek() != '^') {
-            stringReader.setCursor(i);
-            throw Vec3Argument.ERROR_MIXED_TYPE.createWithContext(stringReader);
+    private static double readDouble(final StringReader reader, final int start) throws CommandSyntaxException {
+        if (!reader.canRead()) {
+            throw WorldCoordinate.ERROR_EXPECTED_DOUBLE.createWithContext(reader);
+        } else if (reader.peek() != '^') {
+            reader.setCursor(start);
+            throw Vec3Argument.ERROR_MIXED_TYPE.createWithContext(reader);
         } else {
-            stringReader.skip();
-            return stringReader.canRead() && stringReader.peek() != ' ' ? stringReader.readDouble() : 0.0;
+            reader.skip();
+            return reader.canRead() && reader.peek() != ' ' ? reader.readDouble() : 0.0;
         }
     }
 }

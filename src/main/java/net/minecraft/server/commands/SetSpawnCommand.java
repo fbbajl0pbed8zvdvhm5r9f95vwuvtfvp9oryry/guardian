@@ -20,46 +20,46 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec2;
 
 public class SetSpawnCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("spawnpoint")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(
-                    commandContext -> setSpawn(
-                        commandContext.getSource(),
-                        Collections.singleton(commandContext.getSource().getPlayerOrException()),
-                        BlockPos.containing(commandContext.getSource().getPosition()),
+                    c -> setSpawn(
+                        c.getSource(),
+                        Collections.singleton(c.getSource().getPlayerOrException()),
+                        BlockPos.containing(c.getSource().getPosition()),
                         WorldCoordinates.ZERO_ROTATION
                     )
                 )
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .executes(
-                            commandContext -> setSpawn(
-                                commandContext.getSource(),
-                                EntityArgument.getPlayers(commandContext, "targets"),
-                                BlockPos.containing(commandContext.getSource().getPosition()),
+                            c -> setSpawn(
+                                c.getSource(),
+                                EntityArgument.getPlayers(c, "targets"),
+                                BlockPos.containing(c.getSource().getPosition()),
                                 WorldCoordinates.ZERO_ROTATION
                             )
                         )
                         .then(
                             Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(
-                                    commandContext -> setSpawn(
-                                        commandContext.getSource(),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                        BlockPosArgument.getSpawnablePos(commandContext, "pos"),
+                                    c -> setSpawn(
+                                        c.getSource(),
+                                        EntityArgument.getPlayers(c, "targets"),
+                                        BlockPosArgument.getSpawnablePos(c, "pos"),
                                         WorldCoordinates.ZERO_ROTATION
                                     )
                                 )
                                 .then(
                                     Commands.argument("rotation", RotationArgument.rotation())
                                         .executes(
-                                            commandContext -> setSpawn(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                BlockPosArgument.getSpawnablePos(commandContext, "pos"),
-                                                RotationArgument.getRotation(commandContext, "rotation")
+                                            c -> setSpawn(
+                                                c.getSource(),
+                                                EntityArgument.getPlayers(c, "targets"),
+                                                BlockPosArgument.getSpawnablePos(c, "pos"),
+                                                RotationArgument.getRotation(c, "rotation")
                                             )
                                         )
                                 )
@@ -68,41 +68,41 @@ public class SetSpawnCommand {
         );
     }
 
-    private static int setSpawn(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, BlockPos blockPos, Coordinates coordinates) {
-        ResourceKey<Level> resourceKey = commandSourceStack.getLevel().dimension();
-        Vec2 vec2 = coordinates.getRotation(commandSourceStack);
-        float f = Mth.wrapDegrees(vec2.y);
-        float g = Mth.clamp(vec2.x, -90.0F, 90.0F);
+    private static int setSpawn(final CommandSourceStack source, final Collection<ServerPlayer> targets, final BlockPos pos, final Coordinates rotation) {
+        ResourceKey<Level> dimension = source.getLevel().dimension();
+        Vec2 rotationVector = rotation.getRotation(source);
+        float yaw = Mth.wrapDegrees(rotationVector.y);
+        float pitch = Mth.clamp(rotationVector.x, -90.0F, 90.0F);
 
-        for (ServerPlayer serverPlayer : collection) {
-            serverPlayer.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(resourceKey, blockPos, f, g), true), false);
+        for (ServerPlayer target : targets) {
+            target.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(dimension, pos, yaw, pitch), true), false);
         }
 
-        String string = resourceKey.location().toString();
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
+        String dimensionName = dimension.identifier().toString();
+        if (targets.size() == 1) {
+            source.sendSuccess(
                 () -> Component.translatable(
                     "commands.spawnpoint.success.single",
-                    blockPos.getX(),
-                    blockPos.getY(),
-                    blockPos.getZ(),
-                    f,
-                    g,
-                    string,
-                    collection.iterator().next().getDisplayName()
+                    pos.getX(),
+                    pos.getY(),
+                    pos.getZ(),
+                    yaw,
+                    pitch,
+                    dimensionName,
+                    targets.iterator().next().getDisplayName()
                 ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.spawnpoint.success.multiple", blockPos.getX(), blockPos.getY(), blockPos.getZ(), f, g, string, collection.size()
+                    "commands.spawnpoint.success.multiple", pos.getX(), pos.getY(), pos.getZ(), yaw, pitch, dimensionName, targets.size()
                 ),
                 true
             );
         }
 
-        return collection.size();
+        return targets.size();
     }
 }
 

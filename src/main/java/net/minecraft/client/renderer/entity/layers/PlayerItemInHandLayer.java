@@ -22,44 +22,43 @@ public class PlayerItemInHandLayer<S extends AvatarRenderState, M extends Entity
     private static final float X_ROT_MIN = (float) (-Math.PI / 6);
     private static final float X_ROT_MAX = (float) (Math.PI / 2);
 
-    public PlayerItemInHandLayer(RenderLayerParent<S, M> renderLayerParent) {
-        super(renderLayerParent);
+    public PlayerItemInHandLayer(final RenderLayerParent<S, M> renderer) {
+        super(renderer);
     }
 
     protected void submitArmWithItem(
-        S avatarRenderState,
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        HumanoidArm humanoidArm,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i
+        final S state,
+        final ItemStackRenderState item,
+        final ItemStack itemStack,
+        final HumanoidArm arm,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords
     ) {
-        if (!itemStackRenderState.isEmpty()) {
-            InteractionHand interactionHand = humanoidArm == avatarRenderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-            if (avatarRenderState.isUsingItem
-                && avatarRenderState.useItemHand == interactionHand
-                && avatarRenderState.attackTime < 1.0E-5F
-                && !avatarRenderState.heldOnHead.isEmpty()) {
-                this.renderItemHeldToEye(avatarRenderState, humanoidArm, poseStack, submitNodeCollector, i);
+        if (!item.isEmpty()) {
+            InteractionHand currentHand = arm == state.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+            if (state.isUsingItem && state.useItemHand == currentHand && state.attackTime < 1.0E-5F && !state.heldOnHead.isEmpty()) {
+                this.renderItemHeldToEye(state, arm, poseStack, submitNodeCollector, lightCoords);
             } else {
-                super.submitArmWithItem(avatarRenderState, itemStackRenderState, itemStack, humanoidArm, poseStack, submitNodeCollector, i);
+                super.submitArmWithItem(state, item, itemStack, arm, poseStack, submitNodeCollector, lightCoords);
             }
         }
     }
 
-    private void renderItemHeldToEye(S avatarRenderState, HumanoidArm humanoidArm, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i) {
+    private void renderItemHeldToEye(
+        final S state, final HumanoidArm arm, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords
+    ) {
         poseStack.pushPose();
         this.getParentModel().root().translateAndRotate(poseStack);
-        ModelPart modelPart = this.getParentModel().getHead();
-        float f = modelPart.xRot;
-        modelPart.xRot = Mth.clamp(modelPart.xRot, (float) (-Math.PI / 6), (float) (Math.PI / 2));
-        modelPart.translateAndRotate(poseStack);
-        modelPart.xRot = f;
+        ModelPart head = this.getParentModel().getHead();
+        float previousXRot = head.xRot;
+        head.xRot = Mth.clamp(head.xRot, (float) (-Math.PI / 6), (float) (Math.PI / 2));
+        head.translateAndRotate(poseStack);
+        head.xRot = previousXRot;
         CustomHeadLayer.translateToHead(poseStack, CustomHeadLayer.Transforms.DEFAULT);
-        boolean bl = humanoidArm == HumanoidArm.LEFT;
-        poseStack.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
-        avatarRenderState.heldOnHead.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, avatarRenderState.outlineColor);
+        boolean isLeftHand = arm == HumanoidArm.LEFT;
+        poseStack.translate((isLeftHand ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
+        state.heldOnHead.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
     }
 }

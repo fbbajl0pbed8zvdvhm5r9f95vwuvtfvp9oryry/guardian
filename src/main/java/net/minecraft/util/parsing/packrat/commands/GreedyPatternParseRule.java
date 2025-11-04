@@ -12,20 +12,20 @@ public final class GreedyPatternParseRule implements Rule<StringReader, String> 
     private final Pattern pattern;
     private final DelayedException<CommandSyntaxException> error;
 
-    public GreedyPatternParseRule(Pattern pattern, DelayedException<CommandSyntaxException> delayedException) {
+    public GreedyPatternParseRule(final Pattern pattern, final DelayedException<CommandSyntaxException> error) {
         this.pattern = pattern;
-        this.error = delayedException;
+        this.error = error;
     }
 
-    public String parse(ParseState<StringReader> parseState) {
-        StringReader stringReader = parseState.input();
-        String string = stringReader.getString();
-        Matcher matcher = this.pattern.matcher(string).region(stringReader.getCursor(), string.length());
+    public String parse(final ParseState<StringReader> state) {
+        StringReader input = state.input();
+        String fullString = input.getString();
+        Matcher matcher = this.pattern.matcher(fullString).region(input.getCursor(), fullString.length());
         if (!matcher.lookingAt()) {
-            parseState.errorCollector().store(parseState.mark(), this.error);
+            state.errorCollector().store(state.mark(), this.error);
             return null;
         } else {
-            stringReader.setCursor(matcher.end());
+            input.setCursor(matcher.end());
             return matcher.group(0);
         }
     }

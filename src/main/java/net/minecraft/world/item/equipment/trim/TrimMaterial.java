@@ -13,11 +13,11 @@ import net.minecraft.resources.RegistryFileCodec;
 
 public record TrimMaterial(MaterialAssetGroup assets, Component description) {
     public static final Codec<TrimMaterial> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 MaterialAssetGroup.MAP_CODEC.forGetter(TrimMaterial::assets),
                 ComponentSerialization.CODEC.fieldOf("description").forGetter(TrimMaterial::description)
             )
-            .apply(instance, TrimMaterial::new)
+            .apply(i, TrimMaterial::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, TrimMaterial> DIRECT_STREAM_CODEC = StreamCodec.composite(
         MaterialAssetGroup.STREAM_CODEC, TrimMaterial::assets, ComponentSerialization.STREAM_CODEC, TrimMaterial::description, TrimMaterial::new

@@ -27,32 +27,32 @@ public record ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.
         ClientboundTrackedWaypointPacket::new
     );
 
-    public static ClientboundTrackedWaypointPacket removeWaypoint(UUID uUID) {
-        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.UNTRACK, TrackedWaypoint.empty(uUID));
+    public static ClientboundTrackedWaypointPacket removeWaypoint(final UUID identifier) {
+        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.UNTRACK, TrackedWaypoint.empty(identifier));
     }
 
-    public static ClientboundTrackedWaypointPacket addWaypointPosition(UUID uUID, Waypoint.Icon icon, Vec3i vec3i) {
-        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.TRACK, TrackedWaypoint.setPosition(uUID, icon, vec3i));
+    public static ClientboundTrackedWaypointPacket addWaypointPosition(final UUID identifier, final Waypoint.Icon icon, final Vec3i position) {
+        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.TRACK, TrackedWaypoint.setPosition(identifier, icon, position));
     }
 
-    public static ClientboundTrackedWaypointPacket updateWaypointPosition(UUID uUID, Waypoint.Icon icon, Vec3i vec3i) {
-        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.UPDATE, TrackedWaypoint.setPosition(uUID, icon, vec3i));
+    public static ClientboundTrackedWaypointPacket updateWaypointPosition(final UUID identifier, final Waypoint.Icon icon, final Vec3i position) {
+        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.UPDATE, TrackedWaypoint.setPosition(identifier, icon, position));
     }
 
-    public static ClientboundTrackedWaypointPacket addWaypointChunk(UUID uUID, Waypoint.Icon icon, ChunkPos chunkPos) {
-        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.TRACK, TrackedWaypoint.setChunk(uUID, icon, chunkPos));
+    public static ClientboundTrackedWaypointPacket addWaypointChunk(final UUID identifier, final Waypoint.Icon icon, final ChunkPos chunk) {
+        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.TRACK, TrackedWaypoint.setChunk(identifier, icon, chunk));
     }
 
-    public static ClientboundTrackedWaypointPacket updateWaypointChunk(UUID uUID, Waypoint.Icon icon, ChunkPos chunkPos) {
-        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.UPDATE, TrackedWaypoint.setChunk(uUID, icon, chunkPos));
+    public static ClientboundTrackedWaypointPacket updateWaypointChunk(final UUID identifier, final Waypoint.Icon icon, final ChunkPos chunk) {
+        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.UPDATE, TrackedWaypoint.setChunk(identifier, icon, chunk));
     }
 
-    public static ClientboundTrackedWaypointPacket addWaypointAzimuth(UUID uUID, Waypoint.Icon icon, float f) {
-        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.TRACK, TrackedWaypoint.setAzimuth(uUID, icon, f));
+    public static ClientboundTrackedWaypointPacket addWaypointAzimuth(final UUID identifier, final Waypoint.Icon icon, final float angle) {
+        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.TRACK, TrackedWaypoint.setAzimuth(identifier, icon, angle));
     }
 
-    public static ClientboundTrackedWaypointPacket updateWaypointAzimuth(UUID uUID, Waypoint.Icon icon, float f) {
-        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.UPDATE, TrackedWaypoint.setAzimuth(uUID, icon, f));
+    public static ClientboundTrackedWaypointPacket updateWaypointAzimuth(final UUID identifier, final Waypoint.Icon icon, final float angle) {
+        return new ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.Operation.UPDATE, TrackedWaypoint.setAzimuth(identifier, icon, angle));
     }
 
     @Override
@@ -60,27 +60,27 @@ public record ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.
         return GamePacketTypes.CLIENTBOUND_WAYPOINT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleWaypoint(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleWaypoint(this);
     }
 
-    public void apply(TrackedWaypointManager trackedWaypointManager) {
-        this.operation.action.accept(trackedWaypointManager, this.waypoint);
+    public void apply(final TrackedWaypointManager manager) {
+        this.operation.action.accept(manager, this.waypoint);
     }
 
-    enum Operation {
+    private enum Operation {
         TRACK(WaypointManager::trackWaypoint),
         UNTRACK(WaypointManager::untrackWaypoint),
         UPDATE(WaypointManager::updateWaypoint);
 
-        final BiConsumer<TrackedWaypointManager, TrackedWaypoint> action;
+        private final BiConsumer<TrackedWaypointManager, TrackedWaypoint> action;
         public static final IntFunction<ClientboundTrackedWaypointPacket.Operation> BY_ID = ByIdMap.continuous(
             Enum::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP
         );
         public static final StreamCodec<ByteBuf, ClientboundTrackedWaypointPacket.Operation> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Enum::ordinal);
 
-        Operation(final BiConsumer<TrackedWaypointManager, TrackedWaypoint> biConsumer) {
-            this.action = biConsumer;
+        Operation(final BiConsumer<TrackedWaypointManager, TrackedWaypoint> action) {
+            this.action = action;
         }
     }
 }

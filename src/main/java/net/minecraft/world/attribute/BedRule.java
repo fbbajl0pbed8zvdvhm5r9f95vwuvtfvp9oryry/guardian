@@ -15,20 +15,20 @@ public record BedRule(BedRule.Rule canSleep, BedRule.Rule canSetSpawn, boolean e
     );
     public static final BedRule EXPLODES = new BedRule(BedRule.Rule.NEVER, BedRule.Rule.NEVER, true, Optional.empty());
     public static final Codec<BedRule> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 BedRule.Rule.CODEC.fieldOf("can_sleep").forGetter(BedRule::canSleep),
                 BedRule.Rule.CODEC.fieldOf("can_set_spawn").forGetter(BedRule::canSetSpawn),
                 Codec.BOOL.optionalFieldOf("explodes", false).forGetter(BedRule::explodes),
                 ComponentSerialization.CODEC.optionalFieldOf("error_message").forGetter(BedRule::errorMessage)
             )
-            .apply(instance, BedRule::new)
+            .apply(i, BedRule::new)
     );
 
-    public boolean canSleep(Level level) {
+    public boolean canSleep(final Level level) {
         return this.canSleep.test(level);
     }
 
-    public boolean canSetSpawn(Level level) {
+    public boolean canSetSpawn(final Level level) {
         return this.canSetSpawn.test(level);
     }
 
@@ -44,11 +44,11 @@ public record BedRule(BedRule.Rule canSleep, BedRule.Rule canSetSpawn, boolean e
         public static final Codec<BedRule.Rule> CODEC = StringRepresentable.fromEnum(BedRule.Rule::values);
         private final String name;
 
-        Rule(final String string) {
-            this.name = string;
+        Rule(final String name) {
+            this.name = name;
         }
 
-        public boolean test(Level level) {
+        public boolean test(final Level level) {
             return switch (this) {
                 case ALWAYS -> true;
                 case WHEN_DARK -> level.isDarkOutside();

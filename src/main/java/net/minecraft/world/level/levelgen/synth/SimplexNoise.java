@@ -30,166 +30,166 @@ public class SimplexNoise {
     public final double yo;
     public final double zo;
 
-    public SimplexNoise(RandomSource randomSource) {
-        this.xo = randomSource.nextDouble() * 256.0;
-        this.yo = randomSource.nextDouble() * 256.0;
-        this.zo = randomSource.nextDouble() * 256.0;
+    public SimplexNoise(final RandomSource random) {
+        this.xo = random.nextDouble() * 256.0;
+        this.yo = random.nextDouble() * 256.0;
+        this.zo = random.nextDouble() * 256.0;
         int i = 0;
 
         while (i < 256) {
             this.p[i] = i++;
         }
 
-        for (int j = 0; j < 256; j++) {
-            int k = randomSource.nextInt(256 - j);
-            int l = this.p[j];
-            this.p[j] = this.p[k + j];
-            this.p[k + j] = l;
+        for (int ix = 0; ix < 256; ix++) {
+            int offset = random.nextInt(256 - ix);
+            int tmp = this.p[ix];
+            this.p[ix] = this.p[offset + ix];
+            this.p[offset + ix] = tmp;
         }
     }
 
-    private int p(int i) {
-        return this.p[i & 0xFF];
+    private int p(final int x) {
+        return this.p[x & 0xFF];
     }
 
-    protected static double dot(int[] is, double d, double e, double f) {
-        return is[0] * d + is[1] * e + is[2] * f;
+    protected static double dot(final int[] g, final double x, final double y, final double z) {
+        return g[0] * x + g[1] * y + g[2] * z;
     }
 
-    private double getCornerNoise3D(int i, double d, double e, double f, double g) {
-        double h = g - d * d - e * e - f * f;
-        double j;
-        if (h < 0.0) {
-            j = 0.0;
+    private double getCornerNoise3D(final int index, final double x, final double y, final double z, final double base) {
+        double t0 = base - x * x - y * y - z * z;
+        double n0;
+        if (t0 < 0.0) {
+            n0 = 0.0;
         } else {
-            h *= h;
-            j = h * h * dot(GRADIENT[i], d, e, f);
+            t0 *= t0;
+            n0 = t0 * t0 * dot(GRADIENT[index], x, y, z);
         }
 
-        return j;
+        return n0;
     }
 
-    public double getValue(double d, double e) {
-        double f = (d + e) * F2;
-        int i = Mth.floor(d + f);
-        int j = Mth.floor(e + f);
-        double g = (i + j) * G2;
-        double h = i - g;
-        double k = j - g;
-        double l = d - h;
-        double m = e - k;
-        int n;
-        int o;
-        if (l > m) {
-            n = 1;
-            o = 0;
+    public double getValue(final double xin, final double yin) {
+        double s = (xin + yin) * F2;
+        int i = Mth.floor(xin + s);
+        int j = Mth.floor(yin + s);
+        double t = (i + j) * G2;
+        double X0 = i - t;
+        double Y0 = j - t;
+        double x0 = xin - X0;
+        double y0 = yin - Y0;
+        int i1;
+        int j1;
+        if (x0 > y0) {
+            i1 = 1;
+            j1 = 0;
         } else {
-            n = 0;
-            o = 1;
+            i1 = 0;
+            j1 = 1;
         }
 
-        double r = l - n + G2;
-        double s = m - o + G2;
-        double t = l - 1.0 + 2.0 * G2;
-        double u = m - 1.0 + 2.0 * G2;
-        int v = i & 0xFF;
-        int w = j & 0xFF;
-        int x = this.p(v + this.p(w)) % 12;
-        int y = this.p(v + n + this.p(w + o)) % 12;
-        int z = this.p(v + 1 + this.p(w + 1)) % 12;
-        double ab = this.getCornerNoise3D(x, l, m, 0.0, 0.5);
-        double bb = this.getCornerNoise3D(y, r, s, 0.0, 0.5);
-        double cb = this.getCornerNoise3D(z, t, u, 0.0, 0.5);
-        return 70.0 * (ab + bb + cb);
+        double x1 = x0 - i1 + G2;
+        double y1 = y0 - j1 + G2;
+        double x2 = x0 - 1.0 + 2.0 * G2;
+        double y2 = y0 - 1.0 + 2.0 * G2;
+        int ii = i & 0xFF;
+        int jj = j & 0xFF;
+        int gi0 = this.p(ii + this.p(jj)) % 12;
+        int gi1 = this.p(ii + i1 + this.p(jj + j1)) % 12;
+        int gi2 = this.p(ii + 1 + this.p(jj + 1)) % 12;
+        double n0 = this.getCornerNoise3D(gi0, x0, y0, 0.0, 0.5);
+        double n1 = this.getCornerNoise3D(gi1, x1, y1, 0.0, 0.5);
+        double n2 = this.getCornerNoise3D(gi2, x2, y2, 0.0, 0.5);
+        return 70.0 * (n0 + n1 + n2);
     }
 
-    public double getValue(double d, double e, double f) {
-        double g = 0.3333333333333333;
-        double h = (d + e + f) * 0.3333333333333333;
-        int i = Mth.floor(d + h);
-        int j = Mth.floor(e + h);
-        int k = Mth.floor(f + h);
-        double l = 0.16666666666666666;
-        double m = (i + j + k) * 0.16666666666666666;
-        double n = i - m;
-        double o = j - m;
-        double p = k - m;
-        double q = d - n;
-        double r = e - o;
-        double s = f - p;
-        int t;
-        int u;
-        int v;
-        int w;
-        int x;
-        int y;
-        if (q >= r) {
-            if (r >= s) {
-                t = 1;
-                u = 0;
-                v = 0;
-                w = 1;
-                x = 1;
-                y = 0;
-            } else if (q >= s) {
-                t = 1;
-                u = 0;
-                v = 0;
-                w = 1;
-                x = 0;
-                y = 1;
+    public double getValue(final double xin, final double yin, final double zin) {
+        double F3 = 0.3333333333333333;
+        double s = (xin + yin + zin) * 0.3333333333333333;
+        int i = Mth.floor(xin + s);
+        int j = Mth.floor(yin + s);
+        int k = Mth.floor(zin + s);
+        double G3 = 0.16666666666666666;
+        double t = (i + j + k) * 0.16666666666666666;
+        double X0 = i - t;
+        double Y0 = j - t;
+        double Z0 = k - t;
+        double x0 = xin - X0;
+        double y0 = yin - Y0;
+        double z0 = zin - Z0;
+        int i1;
+        int j1;
+        int k1;
+        int i2;
+        int j2;
+        int k2;
+        if (x0 >= y0) {
+            if (y0 >= z0) {
+                i1 = 1;
+                j1 = 0;
+                k1 = 0;
+                i2 = 1;
+                j2 = 1;
+                k2 = 0;
+            } else if (x0 >= z0) {
+                i1 = 1;
+                j1 = 0;
+                k1 = 0;
+                i2 = 1;
+                j2 = 0;
+                k2 = 1;
             } else {
-                t = 0;
-                u = 0;
-                v = 1;
-                w = 1;
-                x = 0;
-                y = 1;
+                i1 = 0;
+                j1 = 0;
+                k1 = 1;
+                i2 = 1;
+                j2 = 0;
+                k2 = 1;
             }
-        } else if (r < s) {
-            t = 0;
-            u = 0;
-            v = 1;
-            w = 0;
-            x = 1;
-            y = 1;
-        } else if (q < s) {
-            t = 0;
-            u = 1;
-            v = 0;
-            w = 0;
-            x = 1;
-            y = 1;
+        } else if (y0 < z0) {
+            i1 = 0;
+            j1 = 0;
+            k1 = 1;
+            i2 = 0;
+            j2 = 1;
+            k2 = 1;
+        } else if (x0 < z0) {
+            i1 = 0;
+            j1 = 1;
+            k1 = 0;
+            i2 = 0;
+            j2 = 1;
+            k2 = 1;
         } else {
-            t = 0;
-            u = 1;
-            v = 0;
-            w = 1;
-            x = 1;
-            y = 0;
+            i1 = 0;
+            j1 = 1;
+            k1 = 0;
+            i2 = 1;
+            j2 = 1;
+            k2 = 0;
         }
 
-        double dc = q - t + 0.16666666666666666;
-        double ec = r - u + 0.16666666666666666;
-        double fc = s - v + 0.16666666666666666;
-        double gc = q - w + 0.3333333333333333;
-        double hc = r - x + 0.3333333333333333;
-        double ic = s - y + 0.3333333333333333;
-        double jc = q - 1.0 + 0.5;
-        double kc = r - 1.0 + 0.5;
-        double lc = s - 1.0 + 0.5;
-        int mc = i & 0xFF;
-        int nc = j & 0xFF;
-        int oc = k & 0xFF;
-        int pc = this.p(mc + this.p(nc + this.p(oc))) % 12;
-        int qc = this.p(mc + t + this.p(nc + u + this.p(oc + v))) % 12;
-        int rc = this.p(mc + w + this.p(nc + x + this.p(oc + y))) % 12;
-        int sc = this.p(mc + 1 + this.p(nc + 1 + this.p(oc + 1))) % 12;
-        double tc = this.getCornerNoise3D(pc, q, r, s, 0.6);
-        double uc = this.getCornerNoise3D(qc, dc, ec, fc, 0.6);
-        double vc = this.getCornerNoise3D(rc, gc, hc, ic, 0.6);
-        double wc = this.getCornerNoise3D(sc, jc, kc, lc, 0.6);
-        return 32.0 * (tc + uc + vc + wc);
+        double x1 = x0 - i1 + 0.16666666666666666;
+        double y1 = y0 - j1 + 0.16666666666666666;
+        double z1 = z0 - k1 + 0.16666666666666666;
+        double x2 = x0 - i2 + 0.3333333333333333;
+        double y2 = y0 - j2 + 0.3333333333333333;
+        double z2 = z0 - k2 + 0.3333333333333333;
+        double x3 = x0 - 1.0 + 0.5;
+        double y3 = y0 - 1.0 + 0.5;
+        double z3 = z0 - 1.0 + 0.5;
+        int ii = i & 0xFF;
+        int jj = j & 0xFF;
+        int kk = k & 0xFF;
+        int gi0 = this.p(ii + this.p(jj + this.p(kk))) % 12;
+        int gi1 = this.p(ii + i1 + this.p(jj + j1 + this.p(kk + k1))) % 12;
+        int gi2 = this.p(ii + i2 + this.p(jj + j2 + this.p(kk + k2))) % 12;
+        int gi3 = this.p(ii + 1 + this.p(jj + 1 + this.p(kk + 1))) % 12;
+        double n0 = this.getCornerNoise3D(gi0, x0, y0, z0, 0.6);
+        double n1 = this.getCornerNoise3D(gi1, x1, y1, z1, 0.6);
+        double n2 = this.getCornerNoise3D(gi2, x2, y2, z2, 0.6);
+        double n3 = this.getCornerNoise3D(gi3, x3, y3, z3, 0.6);
+        return 32.0 * (n0 + n1 + n2 + n3);
     }
 }
 

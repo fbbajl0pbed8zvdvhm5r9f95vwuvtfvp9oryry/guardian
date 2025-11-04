@@ -5,11 +5,11 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
 import java.util.function.ToIntFunction;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -40,17 +40,15 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
     public static final IntegerProperty CANDLES = BlockStateProperties.CANDLES;
     public static final BooleanProperty LIT = AbstractCandleBlock.LIT;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    public static final ToIntFunction<BlockState> LIGHT_EMISSION = blockState -> blockState.getValue(LIT) ? 3 * blockState.getValue(CANDLES) : 0;
+    public static final ToIntFunction<BlockState> LIGHT_EMISSION = state -> state.getValue(LIT) ? 3 * state.getValue(CANDLES) : 0;
     private static final Int2ObjectMap<List<Vec3>> PARTICLE_OFFSETS = Util.make(
         new Int2ObjectOpenHashMap<>(4),
-        int2ObjectOpenHashMap -> {
-            float f = 0.0625F;
-            int2ObjectOpenHashMap.put(1, List.of(new Vec3(8.0, 8.0, 8.0).scale(0.0625)));
-            int2ObjectOpenHashMap.put(2, List.of(new Vec3(6.0, 7.0, 8.0).scale(0.0625), new Vec3(10.0, 8.0, 7.0).scale(0.0625)));
-            int2ObjectOpenHashMap.put(
-                3, List.of(new Vec3(8.0, 5.0, 10.0).scale(0.0625), new Vec3(6.0, 7.0, 8.0).scale(0.0625), new Vec3(9.0, 8.0, 7.0).scale(0.0625))
-            );
-            int2ObjectOpenHashMap.put(
+        map -> {
+            float s = 0.0625F;
+            map.put(1, List.of(new Vec3(8.0, 8.0, 8.0).scale(0.0625)));
+            map.put(2, List.of(new Vec3(6.0, 7.0, 8.0).scale(0.0625), new Vec3(10.0, 8.0, 7.0).scale(0.0625)));
+            map.put(3, List.of(new Vec3(8.0, 5.0, 10.0).scale(0.0625), new Vec3(6.0, 7.0, 8.0).scale(0.0625), new Vec3(9.0, 8.0, 7.0).scale(0.0625)));
+            map.put(
                 4,
                 List.of(
                     new Vec3(7.0, 5.0, 9.0).scale(0.0625),
@@ -73,117 +71,115 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
         return CODEC;
     }
 
-    public CandleBlock(BlockBehaviour.Properties properties) {
+    public CandleBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(CANDLES, 1).setValue(LIT, false).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        if (itemStack.isEmpty() && player.getAbilities().mayBuild && blockState.getValue(LIT)) {
-            extinguish(player, blockState, level, blockPos);
+        if (itemStack.isEmpty() && player.getAbilities().mayBuild && state.getValue(LIT)) {
+            extinguish(player, state, level, pos);
             return InteractionResult.SUCCESS;
         } else {
-            return super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
+            return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
         }
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return !blockPlaceContext.isSecondaryUseActive() && blockPlaceContext.getItemInHand().getItem() == this.asItem() && blockState.getValue(CANDLES) < 4
+    protected boolean canBeReplaced(final BlockState state, final BlockPlaceContext context) {
+        return !context.isSecondaryUseActive() && context.getItemInHand().getItem() == this.asItem() && state.getValue(CANDLES) < 4
             ? true
-            : super.canBeReplaced(blockState, blockPlaceContext);
+            : super.canBeReplaced(state, context);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        if (blockState.is(this)) {
-            return blockState.cycle(CANDLES);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = context.getLevel().getBlockState(context.getClickedPos());
+        if (state.is(this)) {
+            return state.cycle(CANDLES);
         }
 
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        boolean bl = fluidState.getType() == Fluids.WATER;
-        return super.getStateForPlacement(blockPlaceContext).setValue(WATERLOGGED, bl);
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        boolean isWaterSource = replacedFluidState.getType() == Fluids.WATER;
+        return super.getStateForPlacement(context).setValue(WATERLOGGED, isWaterSource);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES[blockState.getValue(CANDLES) - 1];
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES[state.getValue(CANDLES) - 1];
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(CANDLES, LIT, WATERLOGGED);
     }
 
     @Override
-    public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.getValue(WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
-            BlockState blockState2 = blockState.setValue(WATERLOGGED, true);
-            if (blockState.getValue(LIT)) {
-                extinguish(null, blockState2, levelAccessor, blockPos);
+    public boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluidState) {
+        if (!state.getValue(WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
+            BlockState newState = state.setValue(WATERLOGGED, true);
+            if (state.getValue(LIT)) {
+                extinguish(null, newState, level, pos);
             } else {
-                levelAccessor.setBlock(blockPos, blockState2, 3);
+                level.setBlock(pos, newState, 3);
             }
 
-            levelAccessor.scheduleTick(blockPos, fluidState.getType(), fluidState.getType().getTickDelay(levelAccessor));
+            level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
             return true;
         } else {
             return false;
         }
     }
 
-    public static boolean canLight(BlockState blockState) {
-        return blockState.is(BlockTags.CANDLES, blockStateBase -> blockStateBase.hasProperty(LIT) && blockStateBase.hasProperty(WATERLOGGED))
-            && !blockState.getValue(LIT)
-            && !blockState.getValue(WATERLOGGED);
+    public static boolean canLight(final BlockState state) {
+        return state.is(BlockTags.CANDLES, s -> s.hasProperty(LIT) && s.hasProperty(WATERLOGGED)) && !state.getValue(LIT) && !state.getValue(WATERLOGGED);
     }
 
     @Override
-    protected Iterable<Vec3> getParticleOffsets(BlockState blockState) {
-        return PARTICLE_OFFSETS.get(blockState.getValue(CANDLES).intValue());
+    protected Iterable<Vec3> getParticleOffsets(final BlockState state) {
+        return PARTICLE_OFFSETS.get(state.getValue(CANDLES).intValue());
     }
 
     @Override
-    protected boolean canBeLit(BlockState blockState) {
-        return !blockState.getValue(WATERLOGGED) && super.canBeLit(blockState);
+    protected boolean canBeLit(final BlockState state) {
+        return !state.getValue(WATERLOGGED) && super.canBeLit(state);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return Block.canSupportCenter(levelReader, blockPos.below(), Direction.UP);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return Block.canSupportCenter(level, pos.below(), Direction.UP);
     }
 }
 

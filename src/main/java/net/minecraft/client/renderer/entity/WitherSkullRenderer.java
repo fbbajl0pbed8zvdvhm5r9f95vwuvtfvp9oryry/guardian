@@ -15,64 +15,64 @@ import net.minecraft.client.renderer.entity.state.WitherSkullRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.projectile.WitherSkull;
 
 @Environment(EnvType.CLIENT)
 public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkullRenderState> {
-    private static final ResourceLocation WITHER_INVULNERABLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither_invulnerable.png");
-    private static final ResourceLocation WITHER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither.png");
+    private static final Identifier WITHER_INVULNERABLE_LOCATION = Identifier.withDefaultNamespace("textures/entity/wither/wither_invulnerable.png");
+    private static final Identifier WITHER_LOCATION = Identifier.withDefaultNamespace("textures/entity/wither/wither.png");
     private final SkullModel model;
 
-    public WitherSkullRenderer(EntityRendererProvider.Context context) {
+    public WitherSkullRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.model = new SkullModel(context.bakeLayer(ModelLayers.WITHER_SKULL));
     }
 
     public static LayerDefinition createSkullLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 35).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), PartPose.ZERO);
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 35).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
-    protected int getBlockLightLevel(WitherSkull witherSkull, BlockPos blockPos) {
+    protected int getBlockLightLevel(final WitherSkull entity, final BlockPos blockPos) {
         return 15;
     }
 
     public void submit(
-        WitherSkullRenderState witherSkullRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final WitherSkullRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
         poseStack.pushPose();
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         submitNodeCollector.submitModel(
             this.model,
-            witherSkullRenderState.modelState,
+            state.modelState,
             poseStack,
-            this.model.renderType(this.getTextureLocation(witherSkullRenderState)),
-            witherSkullRenderState.lightCoords,
+            this.model.renderType(this.getTextureLocation(state)),
+            state.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            witherSkullRenderState.outlineColor,
+            state.outlineColor,
             null
         );
         poseStack.popPose();
-        super.submit(witherSkullRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 
-    private ResourceLocation getTextureLocation(WitherSkullRenderState witherSkullRenderState) {
-        return witherSkullRenderState.isDangerous ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
+    private Identifier getTextureLocation(final WitherSkullRenderState state) {
+        return state.isDangerous ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
     }
 
     public WitherSkullRenderState createRenderState() {
         return new WitherSkullRenderState();
     }
 
-    public void extractRenderState(WitherSkull witherSkull, WitherSkullRenderState witherSkullRenderState, float f) {
-        super.extractRenderState(witherSkull, witherSkullRenderState, f);
-        witherSkullRenderState.isDangerous = witherSkull.isDangerous();
-        witherSkullRenderState.modelState.animationPos = 0.0F;
-        witherSkullRenderState.modelState.yRot = witherSkull.getYRot(f);
-        witherSkullRenderState.modelState.xRot = witherSkull.getXRot(f);
+    public void extractRenderState(final WitherSkull entity, final WitherSkullRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.isDangerous = entity.isDangerous();
+        state.modelState.animationPos = 0.0F;
+        state.modelState.yRot = entity.getYRot(partialTicks);
+        state.modelState.xRot = entity.getXRot(partialTicks);
     }
 }
 

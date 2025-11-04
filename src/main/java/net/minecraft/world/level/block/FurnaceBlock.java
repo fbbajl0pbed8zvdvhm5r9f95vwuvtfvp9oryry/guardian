@@ -27,23 +27,23 @@ public class FurnaceBlock extends AbstractFurnaceBlock {
         return CODEC;
     }
 
-    protected FurnaceBlock(BlockBehaviour.Properties properties) {
+    protected FurnaceBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new FurnaceBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new FurnaceBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return createFurnaceTicker(level, blockEntityType, BlockEntityType.FURNACE);
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
+        return createFurnaceTicker(level, type, BlockEntityType.FURNACE);
     }
 
     @Override
-    protected void openContainer(Level level, BlockPos blockPos, Player player) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    protected void openContainer(final Level level, final BlockPos pos, final Player player) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof FurnaceBlockEntity) {
             player.openMenu((MenuProvider)blockEntity);
             player.awardStat(Stats.INTERACT_WITH_FURNACE);
@@ -51,24 +51,24 @@ public class FurnaceBlock extends AbstractFurnaceBlock {
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(LIT)) {
-            double d = blockPos.getX() + 0.5;
-            double e = blockPos.getY();
-            double f = blockPos.getZ() + 0.5;
-            if (randomSource.nextDouble() < 0.1) {
-                level.playLocalSound(d, e, f, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(LIT)) {
+            double x = pos.getX() + 0.5;
+            double y = pos.getY();
+            double z = pos.getZ() + 0.5;
+            if (random.nextDouble() < 0.1) {
+                level.playLocalSound(x, y, z, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
 
-            Direction direction = blockState.getValue(FACING);
+            Direction direction = state.getValue(FACING);
             Direction.Axis axis = direction.getAxis();
-            double g = 0.52;
-            double h = randomSource.nextDouble() * 0.6 - 0.3;
-            double i = axis == Direction.Axis.X ? direction.getStepX() * 0.52 : h;
-            double j = randomSource.nextDouble() * 6.0 / 16.0;
-            double k = axis == Direction.Axis.Z ? direction.getStepZ() * 0.52 : h;
-            level.addParticle(ParticleTypes.SMOKE, d + i, e + j, f + k, 0.0, 0.0, 0.0);
-            level.addParticle(ParticleTypes.FLAME, d + i, e + j, f + k, 0.0, 0.0, 0.0);
+            double r = 0.52;
+            double ss = random.nextDouble() * 0.6 - 0.3;
+            double dx = axis == Direction.Axis.X ? direction.getStepX() * 0.52 : ss;
+            double dy = random.nextDouble() * 6.0 / 16.0;
+            double dz = axis == Direction.Axis.Z ? direction.getStepZ() * 0.52 : ss;
+            level.addParticle(ParticleTypes.SMOKE, x + dx, y + dy, z + dz, 0.0, 0.0, 0.0);
+            level.addParticle(ParticleTypes.FLAME, x + dx, y + dy, z + dz, 0.0, 0.0, 0.0);
         }
     }
 }

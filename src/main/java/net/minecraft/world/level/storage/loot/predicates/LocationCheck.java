@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.advancements.critereon.LocationPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.context.ContextKey;
@@ -15,18 +15,16 @@ import net.minecraft.world.phys.Vec3;
 
 public record LocationCheck(Optional<LocationPredicate> predicate, BlockPos offset) implements LootItemCondition {
     private static final MapCodec<BlockPos> OFFSET_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.INT.optionalFieldOf("offsetX", 0).forGetter(Vec3i::getX),
                 Codec.INT.optionalFieldOf("offsetY", 0).forGetter(Vec3i::getY),
                 Codec.INT.optionalFieldOf("offsetZ", 0).forGetter(Vec3i::getZ)
             )
-            .apply(instance, BlockPos::new)
+            .apply(i, BlockPos::new)
     );
     public static final MapCodec<LocationCheck> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                LocationPredicate.CODEC.optionalFieldOf("predicate").forGetter(LocationCheck::predicate), OFFSET_CODEC.forGetter(LocationCheck::offset)
-            )
-            .apply(instance, LocationCheck::new)
+        i -> i.group(LocationPredicate.CODEC.optionalFieldOf("predicate").forGetter(LocationCheck::predicate), OFFSET_CODEC.forGetter(LocationCheck::offset))
+            .apply(i, LocationCheck::new)
     );
 
     @Override
@@ -34,14 +32,14 @@ public record LocationCheck(Optional<LocationPredicate> predicate, BlockPos offs
         return LootItemConditions.LOCATION_CHECK;
     }
 
-    public boolean test(LootContext lootContext) {
-        Vec3 vec3 = lootContext.getOptionalParameter(LootContextParams.ORIGIN);
-        return vec3 != null
+    public boolean test(final LootContext context) {
+        Vec3 pos = context.getOptionalParameter(LootContextParams.ORIGIN);
+        return pos != null
             && (
                 this.predicate.isEmpty()
                     || this.predicate
                         .get()
-                        .matches(lootContext.getLevel(), vec3.x() + this.offset.getX(), vec3.y() + this.offset.getY(), vec3.z() + this.offset.getZ())
+                        .matches(context.getLevel(), pos.x() + this.offset.getX(), pos.y() + this.offset.getY(), pos.z() + this.offset.getZ())
             );
     }
 
@@ -50,12 +48,12 @@ public record LocationCheck(Optional<LocationPredicate> predicate, BlockPos offs
         return Set.of(LootContextParams.ORIGIN);
     }
 
-    public static LootItemCondition.Builder checkLocation(LocationPredicate.Builder builder) {
-        return () -> new LocationCheck(Optional.of(builder.build()), BlockPos.ZERO);
+    public static LootItemCondition.Builder checkLocation(final LocationPredicate.Builder predicate) {
+        return () -> new LocationCheck(Optional.of(predicate.build()), BlockPos.ZERO);
     }
 
-    public static LootItemCondition.Builder checkLocation(LocationPredicate.Builder builder, BlockPos blockPos) {
-        return () -> new LocationCheck(Optional.of(builder.build()), blockPos);
+    public static LootItemCondition.Builder checkLocation(final LocationPredicate.Builder predicate, final BlockPos offset) {
+        return () -> new LocationCheck(Optional.of(predicate.build()), offset);
     }
 }
 

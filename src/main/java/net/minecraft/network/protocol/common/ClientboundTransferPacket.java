@@ -10,13 +10,13 @@ public record ClientboundTransferPacket(String host, int port) implements Packet
         ClientboundTransferPacket::write, ClientboundTransferPacket::new
     );
 
-    private ClientboundTransferPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readUtf(), friendlyByteBuf.readVarInt());
+    private ClientboundTransferPacket(final FriendlyByteBuf input) {
+        this(input.readUtf(), input.readVarInt());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.host);
-        friendlyByteBuf.writeVarInt(this.port);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.host);
+        output.writeVarInt(this.port);
     }
 
     @Override
@@ -24,8 +24,8 @@ public record ClientboundTransferPacket(String host, int port) implements Packet
         return CommonPacketTypes.CLIENTBOUND_TRANSFER;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handleTransfer(this);
+    public void handle(final ClientCommonPacketListener listener) {
+        listener.handleTransfer(this);
     }
 }
 

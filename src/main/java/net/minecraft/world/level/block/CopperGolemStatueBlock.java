@@ -43,10 +43,8 @@ import org.jspecify.annotations.Nullable;
 
 public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final MapCodec<CopperGolemStatueBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                WeatheringCopper.WeatherState.CODEC.fieldOf("weathering_state").forGetter(CopperGolemStatueBlock::getWeatheringState), propertiesCodec()
-            )
-            .apply(instance, CopperGolemStatueBlock::new)
+        i -> i.group(WeatheringCopper.WeatherState.CODEC.fieldOf("weathering_state").forGetter(CopperGolemStatueBlock::getWeatheringState), propertiesCodec())
+            .apply(i, CopperGolemStatueBlock::new)
     );
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<CopperGolemStatueBlock.Pose> POSE = BlockStateProperties.COPPER_GOLEM_POSE;
@@ -59,7 +57,7 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
         return CODEC;
     }
 
-    public CopperGolemStatueBlock(WeatheringCopper.WeatherState weatherState, BlockBehaviour.Properties properties) {
+    public CopperGolemStatueBlock(final WeatheringCopper.WeatherState weatherState, final BlockBehaviour.Properties properties) {
         super(properties);
         this.weatheringState = weatherState;
         this.registerDefaultState(
@@ -68,31 +66,31 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(FACING, POSE, WATERLOGGED);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState()
-            .setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite())
-            .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+            .setValue(FACING, context.getHorizontalDirection().getOpposite())
+            .setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
@@ -102,86 +100,86 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
         if (itemStack.is(ItemTags.AXES)) {
             return InteractionResult.PASS;
         }
 
-        this.updatePose(level, blockState, blockPos, player);
+        this.updatePose(level, state, pos, player);
         return InteractionResult.SUCCESS;
     }
 
-    void updatePose(Level level, BlockState blockState, BlockPos blockPos, Player player) {
-        level.playSound(null, blockPos, SoundEvents.COPPER_GOLEM_BECOME_STATUE, SoundSource.BLOCKS);
-        level.setBlock(blockPos, blockState.setValue(POSE, blockState.getValue(POSE).getNextPose()), 3);
-        level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+    void updatePose(final Level level, final BlockState state, final BlockPos pos, final Player player) {
+        level.playSound(null, pos, SoundEvents.COPPER_GOLEM_BECOME_STATUE, SoundSource.BLOCKS);
+        level.setBlock(pos, state.setValue(POSE, state.getValue(POSE).getNextPose()), 3);
+        level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
-        return pathComputationType == PathComputationType.WATER && blockState.getFluidState().is(FluidTags.WATER);
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
+        return type == PathComputationType.WATER && state.getFluidState().is(FluidTags.WATER);
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new CopperGolemStatueBlockEntity(blockPos, blockState);
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new CopperGolemStatueBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public boolean shouldChangedStateKeepBlockEntity(BlockState blockState) {
-        return blockState.is(BlockTags.COPPER_GOLEM_STATUES);
+    public boolean shouldChangedStateKeepBlockEntity(final BlockState oldState) {
+        return oldState.is(BlockTags.COPPER_GOLEM_STATUES);
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POSE).ordinal() + 1;
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POSE).ordinal() + 1;
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return levelReader.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity
-            ? copperGolemStatueBlockEntity.getItem(this.asItem().getDefaultInstance(), blockState.getValue(POSE))
-            : super.getCloneItemStack(levelReader, blockPos, blockState, bl);
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
+        return level.getBlockEntity(pos) instanceof CopperGolemStatueBlockEntity entity
+            ? entity.getItem(this.asItem().getDefaultInstance(), state.getValue(POSE))
+            : super.getCloneItemStack(level, pos, state, includeData);
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        serverLevel.updateNeighbourForOutputSignal(blockPos, blockState.getBlock());
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     public enum Pose implements StringRepresentable {
@@ -194,8 +192,8 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
         public static final Codec<CopperGolemStatueBlock.Pose> CODEC = StringRepresentable.fromEnum(CopperGolemStatueBlock.Pose::values);
         private final String name;
 
-        Pose(final String string) {
-            this.name = string;
+        Pose(final String name) {
+            this.name = name;
         }
 
         @Override

@@ -20,30 +20,23 @@ import net.minecraft.world.item.ItemStack;
 public class GiveCommand {
     public static final int MAX_ALLOWED_ITEMSTACKS = 100;
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("give")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .then(
-                            Commands.argument("item", ItemArgument.item(commandBuildContext))
-                                .executes(
-                                    commandContext -> giveItem(
-                                        commandContext.getSource(),
-                                        ItemArgument.getItem(commandContext, "item"),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                        1
-                                    )
-                                )
+                            Commands.argument("item", ItemArgument.item(context))
+                                .executes(c -> giveItem(c.getSource(), ItemArgument.getItem(c, "item"), EntityArgument.getPlayers(c, "targets"), 1))
                                 .then(
                                     Commands.argument("count", IntegerArgumentType.integer(1))
                                         .executes(
-                                            commandContext -> giveItem(
-                                                commandContext.getSource(),
-                                                ItemArgument.getItem(commandContext, "item"),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                IntegerArgumentType.getInteger(commandContext, "count")
+                                            c -> giveItem(
+                                                c.getSource(),
+                                                ItemArgument.getItem(c, "item"),
+                                                EntityArgument.getPlayers(c, "targets"),
+                                                IntegerArgumentType.getInteger(c, "count")
                                             )
                                         )
                                 )
@@ -52,61 +45,63 @@ public class GiveCommand {
         );
     }
 
-    private static int giveItem(CommandSourceStack commandSourceStack, ItemInput itemInput, Collection<ServerPlayer> collection, int i) throws CommandSyntaxException {
-        ItemStack itemStack = itemInput.createItemStack(1, false);
-        int j = itemStack.getMaxStackSize();
-        int k = j * 100;
-        if (i > k) {
-            commandSourceStack.sendFailure(Component.translatable("commands.give.failed.toomanyitems", k, itemStack.getDisplayName()));
+    private static int giveItem(final CommandSourceStack source, final ItemInput input, final Collection<ServerPlayer> players, final int count) throws CommandSyntaxException {
+        ItemStack displayItemStack = input.createItemStack(1, false);
+        int maxStackSize = displayItemStack.getMaxStackSize();
+        int maxAllowedCount = maxStackSize * 100;
+        if (count > maxAllowedCount) {
+            source.sendFailure(Component.translatable("commands.give.failed.toomanyitems", maxAllowedCount, displayItemStack.getDisplayName()));
             return 0;
         }
 
-        for (ServerPlayer serverPlayer : collection) {
-            int l = i;
+        for (ServerPlayer player : players) {
+            int remaining = count;
 
-            while (l > 0) {
-                int m = Math.min(j, l);
-                l -= m;
-                ItemStack itemStack2 = itemInput.createItemStack(m, false);
-                boolean bl = serverPlayer.getInventory().add(itemStack2);
-                if (bl && itemStack2.isEmpty()) {
-                    ItemEntity itemEntity2 = serverPlayer.drop(itemStack, false);
-                    if (itemEntity2 != null) {
-                        itemEntity2.makeFakeItem();
+            while (remaining > 0) {
+                int size = Math.min(maxStackSize, remaining);
+                remaining -= size;
+                ItemStack itemStack = input.createItemStack(size, false);
+                boolean added = player.getInventory().add(itemStack);
+                if (added && itemStack.isEmpty()) {
+                    ItemEntity drop = player.drop(displayItemStack, false);
+                    if (drop != null) {
+                        drop.makeFakeItem();
                     }
 
-                    serverPlayer.level()
+                    player.level()
                         .playSound(
                             null,
-                            serverPlayer.getX(),
-                            serverPlayer.getY(),
-                            serverPlayer.getZ(),
+                            player.getX(),
+                            player.getY(),
+                            player.getZ(),
                             SoundEvents.ITEM_PICKUP,
                             SoundSource.PLAYERS,
                             0.2F,
-                            ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
+                            ((player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
                         );
-                    serverPlayer.containerMenu.broadcastChanges();
+                    player.containerMenu.broadcastChanges();
                 } else {
-                    ItemEntity itemEntity = serverPlayer.drop(itemStack2, false);
-                    if (itemEntity != null) {
-                        itemEntity.setNoPickUpDelay();
-                        itemEntity.setTarget(serverPlayer.getUUID());
+                    ItemEntity drop = player.drop(itemStack, false);
+                    if (drop != null) {
+                        drop.setNoPickUpDelay();
+                        drop.setTarget(player.getUUID());
                     }
                 }
             }
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.give.success.single", i, itemStack.getDisplayName(), collection.iterator().next().getDisplayName()),
+        if (players.size() == 1) {
+            source.sendSuccess(
+                () -> Component.translatable(
+                    "commands.give.success.single", count, displayItemStack.getDisplayName(), players.iterator().next().getDisplayName()
+                ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.give.success.single", i, itemStack.getDisplayName(), collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.give.success.single", count, displayItemStack.getDisplayName(), players.size()), true);
         }
 
-        return collection.size();
+        return players.size();
     }
 }
 

@@ -16,13 +16,13 @@ public class DebugQueryHandler {
     private int transactionId = -1;
     private @Nullable Consumer<CompoundTag> callback;
 
-    public DebugQueryHandler(ClientPacketListener clientPacketListener) {
-        this.connection = clientPacketListener;
+    public DebugQueryHandler(final ClientPacketListener connection) {
+        this.connection = connection;
     }
 
-    public boolean handleResponse(int i, @Nullable CompoundTag compoundTag) {
-        if (this.transactionId == i && this.callback != null) {
-            this.callback.accept(compoundTag);
+    public boolean handleResponse(final int transactionId, final @Nullable CompoundTag tag) {
+        if (this.transactionId == transactionId && this.callback != null) {
+            this.callback.accept(tag);
             this.callback = null;
             return true;
         } else {
@@ -30,19 +30,19 @@ public class DebugQueryHandler {
         }
     }
 
-    private int startTransaction(Consumer<CompoundTag> consumer) {
-        this.callback = consumer;
+    private int startTransaction(final Consumer<CompoundTag> callback) {
+        this.callback = callback;
         return ++this.transactionId;
     }
 
-    public void queryEntityTag(int i, Consumer<CompoundTag> consumer) {
-        int j = this.startTransaction(consumer);
-        this.connection.send(new ServerboundEntityTagQueryPacket(j, i));
+    public void queryEntityTag(final int entityId, final Consumer<CompoundTag> callback) {
+        int transactionId = this.startTransaction(callback);
+        this.connection.send(new ServerboundEntityTagQueryPacket(transactionId, entityId));
     }
 
-    public void queryBlockEntityTag(BlockPos blockPos, Consumer<CompoundTag> consumer) {
-        int i = this.startTransaction(consumer);
-        this.connection.send(new ServerboundBlockEntityTagQueryPacket(i, blockPos));
+    public void queryBlockEntityTag(final BlockPos blockPos, final Consumer<CompoundTag> callback) {
+        int transactionId = this.startTransaction(callback);
+        this.connection.send(new ServerboundBlockEntityTagQueryPacket(transactionId, blockPos));
     }
 }
 

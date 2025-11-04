@@ -49,105 +49,105 @@ public class SystemReport {
         this.setDetail("Java VM Version", JAVA_VM_VERSION);
         this.setDetail("Memory", () -> {
             Runtime runtime = Runtime.getRuntime();
-            long l = runtime.maxMemory();
-            long m = runtime.totalMemory();
-            long n = runtime.freeMemory();
-            long o = l / 1048576L;
-            long p = m / 1048576L;
-            long q = n / 1048576L;
-            return n + " bytes (" + q + " MiB) / " + m + " bytes (" + p + " MiB) up to " + l + " bytes (" + o + " MiB)";
+            long max = runtime.maxMemory();
+            long total = runtime.totalMemory();
+            long free = runtime.freeMemory();
+            long maxMb = max / 1048576L;
+            long totalMb = total / 1048576L;
+            long freeMb = free / 1048576L;
+            return free + " bytes (" + freeMb + " MiB) / " + total + " bytes (" + totalMb + " MiB) up to " + max + " bytes (" + maxMb + " MiB)";
         });
         this.setDetail("CPUs", () -> String.valueOf(Runtime.getRuntime().availableProcessors()));
         this.ignoreErrors("hardware", () -> this.putHardware(new SystemInfo()));
-        this.setDetail("JVM Flags", () -> printJvmFlags(string -> string.startsWith("-X")));
-        this.setDetail("Debug Flags", () -> printJvmFlags(string -> string.startsWith("-DMC_DEBUG_")));
+        this.setDetail("JVM Flags", () -> printJvmFlags(arg -> arg.startsWith("-X")));
+        this.setDetail("Debug Flags", () -> printJvmFlags(arg -> arg.startsWith("-DMC_DEBUG_")));
     }
 
-    private static String printJvmFlags(Predicate<String> predicate) {
-        List<String> list = ManagementFactory.getRuntimeMXBean().getInputArguments();
-        List<String> list2 = list.stream().filter(predicate).toList();
-        return String.format(Locale.ROOT, "%d total; %s", list2.size(), String.join(" ", list2));
+    private static String printJvmFlags(final Predicate<String> selector) {
+        List<String> allArguments = ManagementFactory.getRuntimeMXBean().getInputArguments();
+        List<String> selectedArguments = allArguments.stream().filter(selector).toList();
+        return String.format(Locale.ROOT, "%d total; %s", selectedArguments.size(), String.join(" ", selectedArguments));
     }
 
-    public void setDetail(String string, String string2) {
-        this.entries.put(string, string2);
+    public void setDetail(final String key, final String value) {
+        this.entries.put(key, value);
     }
 
-    public void setDetail(String string, Supplier<String> supplier) {
+    public void setDetail(final String key, final Supplier<String> valueSupplier) {
         try {
-            this.setDetail(string, supplier.get());
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to get system info for {}", string, exception);
-            this.setDetail(string, "ERR");
+            this.setDetail(key, valueSupplier.get());
+        } catch (Exception e) {
+            LOGGER.warn("Failed to get system info for {}", key, e);
+            this.setDetail(key, "ERR");
         }
     }
 
-    private void putHardware(SystemInfo systemInfo) {
-        HardwareAbstractionLayer hardwareAbstractionLayer = systemInfo.getHardware();
-        this.ignoreErrors("processor", () -> this.putProcessor(hardwareAbstractionLayer.getProcessor()));
-        this.ignoreErrors("graphics", () -> this.putGraphics(hardwareAbstractionLayer.getGraphicsCards()));
-        this.ignoreErrors("memory", () -> this.putMemory(hardwareAbstractionLayer.getMemory()));
+    private void putHardware(final SystemInfo systemInfo) {
+        HardwareAbstractionLayer hardware = systemInfo.getHardware();
+        this.ignoreErrors("processor", () -> this.putProcessor(hardware.getProcessor()));
+        this.ignoreErrors("graphics", () -> this.putGraphics(hardware.getGraphicsCards()));
+        this.ignoreErrors("memory", () -> this.putMemory(hardware.getMemory()));
         this.ignoreErrors("storage", this::putStorage);
     }
 
-    private void ignoreErrors(String string, Runnable runnable) {
+    private void ignoreErrors(final String group, final Runnable action) {
         try {
-            runnable.run();
-        } catch (Throwable throwable) {
-            LOGGER.warn("Failed retrieving info for group {}", string, throwable);
+            action.run();
+        } catch (Throwable t) {
+            LOGGER.warn("Failed retrieving info for group {}", group, t);
         }
     }
 
-    public static float sizeInMiB(long l) {
-        return (float)l / 1048576.0F;
+    public static float sizeInMiB(final long bytes) {
+        return (float)bytes / 1048576.0F;
     }
 
-    private void putPhysicalMemory(List<PhysicalMemory> list) {
-        int i = 0;
+    private void putPhysicalMemory(final List<PhysicalMemory> memoryPackages) {
+        int memorySlot = 0;
 
-        for (PhysicalMemory physicalMemory : list) {
-            String string = String.format(Locale.ROOT, "Memory slot #%d ", i++);
-            this.setDetail(string + "capacity (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(physicalMemory.getCapacity())));
-            this.setDetail(string + "clockSpeed (GHz)", () -> String.format(Locale.ROOT, "%.2f", (float)physicalMemory.getClockSpeed() / 1.0E9F));
-            this.setDetail(string + "type", physicalMemory::getMemoryType);
+        for (PhysicalMemory physicalMemory : memoryPackages) {
+            String prefix = String.format(Locale.ROOT, "Memory slot #%d ", memorySlot++);
+            this.setDetail(prefix + "capacity (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(physicalMemory.getCapacity())));
+            this.setDetail(prefix + "clockSpeed (GHz)", () -> String.format(Locale.ROOT, "%.2f", (float)physicalMemory.getClockSpeed() / 1.0E9F));
+            this.setDetail(prefix + "type", physicalMemory::getMemoryType);
         }
     }
 
-    private void putVirtualMemory(VirtualMemory virtualMemory) {
+    private void putVirtualMemory(final VirtualMemory virtualMemory) {
         this.setDetail("Virtual memory max (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(virtualMemory.getVirtualMax())));
         this.setDetail("Virtual memory used (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(virtualMemory.getVirtualInUse())));
         this.setDetail("Swap memory total (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(virtualMemory.getSwapTotal())));
         this.setDetail("Swap memory used (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(virtualMemory.getSwapUsed())));
     }
 
-    private void putMemory(GlobalMemory globalMemory) {
-        this.ignoreErrors("physical memory", () -> this.putPhysicalMemory(globalMemory.getPhysicalMemory()));
-        this.ignoreErrors("virtual memory", () -> this.putVirtualMemory(globalMemory.getVirtualMemory()));
+    private void putMemory(final GlobalMemory memory) {
+        this.ignoreErrors("physical memory", () -> this.putPhysicalMemory(memory.getPhysicalMemory()));
+        this.ignoreErrors("virtual memory", () -> this.putVirtualMemory(memory.getVirtualMemory()));
     }
 
-    private void putGraphics(List<GraphicsCard> list) {
-        int i = 0;
+    private void putGraphics(final List<GraphicsCard> graphicsCards) {
+        int gpuIndex = 0;
 
-        for (GraphicsCard graphicsCard : list) {
-            String string = String.format(Locale.ROOT, "Graphics card #%d ", i++);
-            this.setDetail(string + "name", graphicsCard::getName);
-            this.setDetail(string + "vendor", graphicsCard::getVendor);
-            this.setDetail(string + "VRAM (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(graphicsCard.getVRam())));
-            this.setDetail(string + "deviceId", graphicsCard::getDeviceId);
-            this.setDetail(string + "versionInfo", graphicsCard::getVersionInfo);
+        for (GraphicsCard graphicsCard : graphicsCards) {
+            String prefix = String.format(Locale.ROOT, "Graphics card #%d ", gpuIndex++);
+            this.setDetail(prefix + "name", graphicsCard::getName);
+            this.setDetail(prefix + "vendor", graphicsCard::getVendor);
+            this.setDetail(prefix + "VRAM (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(graphicsCard.getVRam())));
+            this.setDetail(prefix + "deviceId", graphicsCard::getDeviceId);
+            this.setDetail(prefix + "versionInfo", graphicsCard::getVersionInfo);
         }
     }
 
-    private void putProcessor(CentralProcessor centralProcessor) {
-        ProcessorIdentifier processorIdentifier = centralProcessor.getProcessorIdentifier();
+    private void putProcessor(final CentralProcessor processor) {
+        ProcessorIdentifier processorIdentifier = processor.getProcessorIdentifier();
         this.setDetail("Processor Vendor", processorIdentifier::getVendor);
         this.setDetail("Processor Name", processorIdentifier::getName);
         this.setDetail("Identifier", processorIdentifier::getIdentifier);
         this.setDetail("Microarchitecture", processorIdentifier::getMicroarchitecture);
         this.setDetail("Frequency (GHz)", () -> String.format(Locale.ROOT, "%.2f", (float)processorIdentifier.getVendorFreq() / 1.0E9F));
-        this.setDetail("Number of physical packages", () -> String.valueOf(centralProcessor.getPhysicalPackageCount()));
-        this.setDetail("Number of physical CPUs", () -> String.valueOf(centralProcessor.getPhysicalProcessorCount()));
-        this.setDetail("Number of logical CPUs", () -> String.valueOf(centralProcessor.getLogicalProcessorCount()));
+        this.setDetail("Number of physical packages", () -> String.valueOf(processor.getPhysicalPackageCount()));
+        this.setDetail("Number of physical CPUs", () -> String.valueOf(processor.getPhysicalProcessorCount()));
+        this.setDetail("Number of logical CPUs", () -> String.valueOf(processor.getLogicalProcessorCount()));
     }
 
     private void putStorage() {
@@ -158,47 +158,44 @@ public class SystemReport {
         this.putSpaceForPath("workdir", () -> "");
     }
 
-    private void putSpaceForProperty(String string) {
-        this.putSpaceForPath(string, () -> System.getProperty(string));
+    private void putSpaceForProperty(final String env) {
+        this.putSpaceForPath(env, () -> System.getProperty(env));
     }
 
-    private void putSpaceForPath(String string, Supplier<@Nullable String> supplier) {
-        String string2 = "Space in storage for " + string + " (MiB)";
+    private void putSpaceForPath(final String id, final Supplier<@Nullable String> pathSupplier) {
+        String key = "Space in storage for " + id + " (MiB)";
 
         try {
-            String string3 = supplier.get();
-            if (string3 == null) {
-                this.setDetail(string2, "<path not set>");
+            String path = pathSupplier.get();
+            if (path == null) {
+                this.setDetail(key, "<path not set>");
                 return;
             }
 
-            FileStore fileStore = Files.getFileStore(Path.of(string3));
-            this.setDetail(
-                string2,
-                String.format(Locale.ROOT, "available: %.2f, total: %.2f", sizeInMiB(fileStore.getUsableSpace()), sizeInMiB(fileStore.getTotalSpace()))
-            );
-        } catch (InvalidPathException invalidPathException) {
-            LOGGER.warn("{} is not a path", string, invalidPathException);
-            this.setDetail(string2, "<invalid path>");
-        } catch (Exception exception) {
-            LOGGER.warn("Failed retrieving storage space for {}", string, exception);
-            this.setDetail(string2, "ERR");
+            FileStore store = Files.getFileStore(Path.of(path));
+            this.setDetail(key, String.format(Locale.ROOT, "available: %.2f, total: %.2f", sizeInMiB(store.getUsableSpace()), sizeInMiB(store.getTotalSpace())));
+        } catch (InvalidPathException e) {
+            LOGGER.warn("{} is not a path", id, e);
+            this.setDetail(key, "<invalid path>");
+        } catch (Exception ex) {
+            LOGGER.warn("Failed retrieving storage space for {}", id, ex);
+            this.setDetail(key, "ERR");
         }
     }
 
-    public void appendToCrashReportString(StringBuilder stringBuilder) {
-        stringBuilder.append("-- ").append("System Details").append(" --\n");
-        stringBuilder.append("Details:");
-        this.entries.forEach((string, string2) -> {
-            stringBuilder.append("\n\t");
-            stringBuilder.append(string);
-            stringBuilder.append(": ");
-            stringBuilder.append(string2);
+    public void appendToCrashReportString(final StringBuilder sb) {
+        sb.append("-- ").append("System Details").append(" --\n");
+        sb.append("Details:");
+        this.entries.forEach((key, value) -> {
+            sb.append("\n\t");
+            sb.append(key);
+            sb.append(": ");
+            sb.append(value);
         });
     }
 
     public String toLineSeparatedString() {
-        return this.entries.entrySet().stream().map(entry -> entry.getKey() + ": " + entry.getValue()).collect(Collectors.joining(System.lineSeparator()));
+        return this.entries.entrySet().stream().map(e -> e.getKey() + ": " + e.getValue()).collect(Collectors.joining(System.lineSeparator()));
     }
 }
 

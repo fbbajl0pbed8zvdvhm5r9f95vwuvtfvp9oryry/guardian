@@ -30,18 +30,18 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
     private final EnumSet<ClientboundPlayerInfoUpdatePacket.Action> actions;
     private final List<ClientboundPlayerInfoUpdatePacket.Entry> entries;
 
-    public ClientboundPlayerInfoUpdatePacket(EnumSet<ClientboundPlayerInfoUpdatePacket.Action> enumSet, Collection<ServerPlayer> collection) {
-        this.actions = enumSet;
-        this.entries = collection.stream().map(ClientboundPlayerInfoUpdatePacket.Entry::new).toList();
+    public ClientboundPlayerInfoUpdatePacket(final EnumSet<ClientboundPlayerInfoUpdatePacket.Action> actions, final Collection<ServerPlayer> players) {
+        this.actions = actions;
+        this.entries = players.stream().map(ClientboundPlayerInfoUpdatePacket.Entry::new).toList();
     }
 
-    public ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action action, ServerPlayer serverPlayer) {
+    public ClientboundPlayerInfoUpdatePacket(final ClientboundPlayerInfoUpdatePacket.Action action, final ServerPlayer player) {
         this.actions = EnumSet.of(action);
-        this.entries = List.of(new ClientboundPlayerInfoUpdatePacket.Entry(serverPlayer));
+        this.entries = List.of(new ClientboundPlayerInfoUpdatePacket.Entry(player));
     }
 
-    public static ClientboundPlayerInfoUpdatePacket createPlayerInitializing(Collection<ServerPlayer> collection) {
-        EnumSet<ClientboundPlayerInfoUpdatePacket.Action> enumSet = EnumSet.of(
+    public static ClientboundPlayerInfoUpdatePacket createPlayerInitializing(final Collection<ServerPlayer> players) {
+        EnumSet<ClientboundPlayerInfoUpdatePacket.Action> actions = EnumSet.of(
             ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER,
             ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT,
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE,
@@ -51,29 +51,29 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_HAT,
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LIST_ORDER
         );
-        return new ClientboundPlayerInfoUpdatePacket(enumSet, collection);
+        return new ClientboundPlayerInfoUpdatePacket(actions, players);
     }
 
-    private ClientboundPlayerInfoUpdatePacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.actions = registryFriendlyByteBuf.readEnumSet(ClientboundPlayerInfoUpdatePacket.Action.class);
-        this.entries = registryFriendlyByteBuf.readList(friendlyByteBuf -> {
-            ClientboundPlayerInfoUpdatePacket.EntryBuilder entryBuilder = new ClientboundPlayerInfoUpdatePacket.EntryBuilder(friendlyByteBuf.readUUID());
+    private ClientboundPlayerInfoUpdatePacket(final RegistryFriendlyByteBuf input) {
+        this.actions = input.readEnumSet(ClientboundPlayerInfoUpdatePacket.Action.class);
+        this.entries = input.readList(buf -> {
+            ClientboundPlayerInfoUpdatePacket.EntryBuilder builder = new ClientboundPlayerInfoUpdatePacket.EntryBuilder(buf.readUUID());
 
             for (ClientboundPlayerInfoUpdatePacket.Action action : this.actions) {
-                action.reader.read(entryBuilder, (RegistryFriendlyByteBuf)friendlyByteBuf);
+                action.reader.read(builder, (RegistryFriendlyByteBuf)buf);
             }
 
-            return entryBuilder.build();
+            return builder.build();
         });
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeEnumSet(this.actions, ClientboundPlayerInfoUpdatePacket.Action.class);
-        registryFriendlyByteBuf.writeCollection(this.entries, (friendlyByteBuf, entry) -> {
-            friendlyByteBuf.writeUUID(entry.profileId());
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeEnumSet(this.actions, ClientboundPlayerInfoUpdatePacket.Action.class);
+        output.writeCollection(this.entries, (buf, entry) -> {
+            buf.writeUUID(entry.profileId());
 
             for (ClientboundPlayerInfoUpdatePacket.Action action : this.actions) {
-                action.writer.write((RegistryFriendlyByteBuf)friendlyByteBuf, entry);
+                action.writer.write((RegistryFriendlyByteBuf)buf, entry);
             }
         });
     }
@@ -83,8 +83,8 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         return GamePacketTypes.CLIENTBOUND_PLAYER_INFO_UPDATE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handlePlayerInfoUpdate(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handlePlayerInfoUpdate(this);
     }
 
     public EnumSet<ClientboundPlayerInfoUpdatePacket.Action> actions() {
@@ -105,50 +105,31 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
     }
 
     public enum Action {
-        ADD_PLAYER((entryBuilder, registryFriendlyByteBuf) -> {
-            String string = ByteBufCodecs.PLAYER_NAME.decode(registryFriendlyByteBuf);
-            PropertyMap propertyMap = ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(registryFriendlyByteBuf);
-            entryBuilder.profile = new GameProfile(entryBuilder.profileId, string, propertyMap);
-        }, (registryFriendlyByteBuf, entry) -> {
-            GameProfile gameProfile = Objects.requireNonNull(entry.profile());
-            ByteBufCodecs.PLAYER_NAME.encode(registryFriendlyByteBuf, gameProfile.name());
-            ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(registryFriendlyByteBuf, gameProfile.properties());
+        ADD_PLAYER((entry, input) -> {
+            String name = ByteBufCodecs.PLAYER_NAME.decode(input);
+            PropertyMap properties = ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(input);
+            entry.profile = new GameProfile(entry.profileId, name, properties);
+        }, (output, entry) -> {
+            GameProfile profile = Objects.requireNonNull(entry.profile());
+            ByteBufCodecs.PLAYER_NAME.encode(output, profile.name());
+            ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(output, profile.properties());
         }),
         INITIALIZE_CHAT(
-            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.chatSession = registryFriendlyByteBuf.readNullable(RemoteChatSession.Data::read),
-            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeNullable(entry.chatSession, RemoteChatSession.Data::write)
+            (entry, input) -> entry.chatSession = input.readNullable(RemoteChatSession.Data::read),
+            (output, entry) -> output.writeNullable(entry.chatSession, RemoteChatSession.Data::write)
         ),
-        UPDATE_GAME_MODE(
-            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.gameMode = GameType.byId(registryFriendlyByteBuf.readVarInt()),
-            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeVarInt(entry.gameMode().getId())
-        ),
-        UPDATE_LISTED(
-            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.listed = registryFriendlyByteBuf.readBoolean(),
-            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeBoolean(entry.listed())
-        ),
-        UPDATE_LATENCY(
-            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.latency = registryFriendlyByteBuf.readVarInt(),
-            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeVarInt(entry.latency())
-        ),
+        UPDATE_GAME_MODE((entry, input) -> entry.gameMode = GameType.byId(input.readVarInt()), (output, entry) -> output.writeVarInt(entry.gameMode().getId())),
+        UPDATE_LISTED((entry, input) -> entry.listed = input.readBoolean(), (output, entry) -> output.writeBoolean(entry.listed())),
+        UPDATE_LATENCY((entry, input) -> entry.latency = input.readVarInt(), (output, entry) -> output.writeVarInt(entry.latency())),
         UPDATE_DISPLAY_NAME(
-            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.displayName = FriendlyByteBuf.readNullable(
-                registryFriendlyByteBuf, ComponentSerialization.TRUSTED_STREAM_CODEC
-            ),
-            (registryFriendlyByteBuf, entry) -> FriendlyByteBuf.writeNullable(
-                registryFriendlyByteBuf, entry.displayName(), ComponentSerialization.TRUSTED_STREAM_CODEC
-            )
+            (entry, input) -> entry.displayName = FriendlyByteBuf.readNullable(input, ComponentSerialization.TRUSTED_STREAM_CODEC),
+            (output, entry) -> FriendlyByteBuf.writeNullable(output, entry.displayName(), ComponentSerialization.TRUSTED_STREAM_CODEC)
         ),
-        UPDATE_LIST_ORDER(
-            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.listOrder = registryFriendlyByteBuf.readVarInt(),
-            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeVarInt(entry.listOrder)
-        ),
-        UPDATE_HAT(
-            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.showHat = registryFriendlyByteBuf.readBoolean(),
-            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeBoolean(entry.showHat)
-        );
+        UPDATE_LIST_ORDER((entry, input) -> entry.listOrder = input.readVarInt(), (output, entry) -> output.writeVarInt(entry.listOrder)),
+        UPDATE_HAT((entry, input) -> entry.showHat = input.readBoolean(), (output, entry) -> output.writeBoolean(entry.showHat));
 
-        final ClientboundPlayerInfoUpdatePacket.Action.Reader reader;
-        final ClientboundPlayerInfoUpdatePacket.Action.Writer writer;
+        private final ClientboundPlayerInfoUpdatePacket.Action.Reader reader;
+        private final ClientboundPlayerInfoUpdatePacket.Action.Writer writer;
 
         Action(final ClientboundPlayerInfoUpdatePacket.Action.Reader reader, final ClientboundPlayerInfoUpdatePacket.Action.Writer writer) {
             this.reader = reader;
@@ -156,11 +137,11 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         }
 
         public interface Reader {
-            void read(ClientboundPlayerInfoUpdatePacket.EntryBuilder entryBuilder, RegistryFriendlyByteBuf registryFriendlyByteBuf);
+            void read(ClientboundPlayerInfoUpdatePacket.EntryBuilder entry, RegistryFriendlyByteBuf input);
         }
 
         public interface Writer {
-            void write(RegistryFriendlyByteBuf registryFriendlyByteBuf, ClientboundPlayerInfoUpdatePacket.Entry entry);
+            void write(RegistryFriendlyByteBuf output, ClientboundPlayerInfoUpdatePacket.Entry entry);
         }
     }
 
@@ -175,37 +156,37 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         int listOrder,
         RemoteChatSession.@Nullable Data chatSession
     ) {
-        Entry(ServerPlayer serverPlayer) {
+        private Entry(final ServerPlayer player) {
             this(
-                serverPlayer.getUUID(),
-                serverPlayer.getGameProfile(),
+                player.getUUID(),
+                player.getGameProfile(),
                 true,
-                serverPlayer.connection.latency(),
-                serverPlayer.gameMode(),
-                serverPlayer.getTabListDisplayName(),
-                serverPlayer.isModelPartShown(PlayerModelPart.HAT),
-                serverPlayer.getTabListOrder(),
-                Optionull.map(serverPlayer.getChatSession(), RemoteChatSession::asData)
+                player.connection.latency(),
+                player.gameMode(),
+                player.getTabListDisplayName(),
+                player.isModelPartShown(PlayerModelPart.HAT),
+                player.getTabListOrder(),
+                Optionull.map(player.getChatSession(), RemoteChatSession::asData)
             );
         }
     }
 
-    static class EntryBuilder {
-        final UUID profileId;
-        @Nullable GameProfile profile;
-        boolean listed;
-        int latency;
-        GameType gameMode = GameType.DEFAULT_MODE;
-        @Nullable Component displayName;
-        boolean showHat;
-        int listOrder;
-        RemoteChatSession.@Nullable Data chatSession;
+    private static class EntryBuilder {
+        private final UUID profileId;
+        private @Nullable GameProfile profile;
+        private boolean listed;
+        private int latency;
+        private GameType gameMode = GameType.DEFAULT_MODE;
+        private @Nullable Component displayName;
+        private boolean showHat;
+        private int listOrder;
+        private RemoteChatSession.@Nullable Data chatSession;
 
-        EntryBuilder(UUID uUID) {
-            this.profileId = uUID;
+        private EntryBuilder(final UUID profileId) {
+            this.profileId = profileId;
         }
 
-        ClientboundPlayerInfoUpdatePacket.Entry build() {
+        private ClientboundPlayerInfoUpdatePacket.Entry build() {
             return new ClientboundPlayerInfoUpdatePacket.Entry(
                 this.profileId, this.profile, this.listed, this.latency, this.gameMode, this.displayName, this.showHat, this.listOrder, this.chatSession
             );

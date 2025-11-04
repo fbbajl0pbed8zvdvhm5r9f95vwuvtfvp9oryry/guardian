@@ -9,11 +9,10 @@ import net.minecraft.world.item.Item;
 
 public record FlatLevelGeneratorPreset(Holder<Item> displayItem, FlatLevelGeneratorSettings settings) {
     public static final Codec<FlatLevelGeneratorPreset> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Item.CODEC.fieldOf("display").forGetter(flatLevelGeneratorPreset -> flatLevelGeneratorPreset.displayItem),
-                FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(flatLevelGeneratorPreset -> flatLevelGeneratorPreset.settings)
+        i -> i.group(
+                Item.CODEC.fieldOf("display").forGetter(e -> e.displayItem), FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(e -> e.settings)
             )
-            .apply(instance, FlatLevelGeneratorPreset::new)
+            .apply(i, FlatLevelGeneratorPreset::new)
     );
     public static final Codec<Holder<FlatLevelGeneratorPreset>> CODEC = RegistryFileCodec.create(Registries.FLAT_LEVEL_GENERATOR_PRESET, DIRECT_CODEC);
 }

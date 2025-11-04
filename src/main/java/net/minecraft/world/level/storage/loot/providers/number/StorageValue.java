@@ -8,16 +8,16 @@ import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootContext;
 
-public record StorageValue(ResourceLocation storage, NbtPathArgument.NbtPath path) implements NumberProvider {
+public record StorageValue(Identifier storage, NbtPathArgument.NbtPath path) implements NumberProvider {
     public static final MapCodec<StorageValue> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("storage").forGetter(StorageValue::storage),
+        i -> i.group(
+                Identifier.CODEC.fieldOf("storage").forGetter(StorageValue::storage),
                 NbtPathArgument.NbtPath.CODEC.fieldOf("path").forGetter(StorageValue::path)
             )
-            .apply(instance, StorageValue::new)
+            .apply(i, StorageValue::new)
     );
 
     @Override
@@ -25,28 +25,28 @@ public record StorageValue(ResourceLocation storage, NbtPathArgument.NbtPath pat
         return NumberProviders.STORAGE;
     }
 
-    private Number getNumericTag(LootContext lootContext, Number number) {
-        CompoundTag compoundTag = lootContext.getLevel().getServer().getCommandStorage().get(this.storage);
+    private Number getNumericTag(final LootContext context, final Number _default) {
+        CompoundTag value = context.getLevel().getServer().getCommandStorage().get(this.storage);
 
         try {
-            List<Tag> list = this.path.get(compoundTag);
-            if (list.size() == 1 && list.getFirst() instanceof NumericTag numericTag) {
-                return numericTag.box();
+            List<Tag> selectedTags = this.path.get(value);
+            if (selectedTags.size() == 1 && selectedTags.getFirst() instanceof NumericTag result) {
+                return result.box();
             }
         } catch (CommandSyntaxException var7) {
         }
 
-        return number;
+        return _default;
     }
 
     @Override
-    public float getFloat(LootContext lootContext) {
-        return this.getNumericTag(lootContext, 0.0F).floatValue();
+    public float getFloat(final LootContext context) {
+        return this.getNumericTag(context, 0.0F).floatValue();
     }
 
     @Override
-    public int getInt(LootContext lootContext) {
-        return this.getNumericTag(lootContext, 0).intValue();
+    public int getInt(final LootContext context) {
+        return this.getNumericTag(context, 0).intValue();
     }
 }
 

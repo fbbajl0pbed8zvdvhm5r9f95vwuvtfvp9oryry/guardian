@@ -29,15 +29,15 @@ public class LoomMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_START = 31;
     private static final int USE_ROW_SLOT_END = 40;
     private final ContainerLevelAccess access;
-    final DataSlot selectedBannerPatternIndex = DataSlot.standalone();
+    private final DataSlot selectedBannerPatternIndex = DataSlot.standalone();
     private List<Holder<BannerPattern>> selectablePatterns = List.of();
-    Runnable slotUpdateListener = () -> {};
+    private Runnable slotUpdateListener = () -> {};
     private final HolderGetter<BannerPattern> patternGetter;
-    final Slot bannerSlot;
-    final Slot dyeSlot;
+    private final Slot bannerSlot;
+    private final Slot dyeSlot;
     private final Slot patternSlot;
     private final Slot resultSlot;
-    long lastSoundTime;
+    private long lastSoundTime;
     private final Container inputContainer = new SimpleContainer(3) {
         @Override
         public void setChanged() {
@@ -54,53 +54,53 @@ public class LoomMenu extends AbstractContainerMenu {
         }
     };
 
-    public LoomMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public LoomMenu(final int containerId, final Inventory inventory) {
+        this(containerId, inventory, ContainerLevelAccess.NULL);
     }
 
-    public LoomMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.LOOM, i);
-        this.access = containerLevelAccess;
+    public LoomMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access) {
+        super(MenuType.LOOM, containerId);
+        this.access = access;
         this.bannerSlot = this.addSlot(new Slot(this.inputContainer, 0, 13, 26) {
             @Override
-            public boolean mayPlace(ItemStack itemStack) {
+            public boolean mayPlace(final ItemStack itemStack) {
                 return itemStack.getItem() instanceof BannerItem;
             }
         });
         this.dyeSlot = this.addSlot(new Slot(this.inputContainer, 1, 33, 26) {
             @Override
-            public boolean mayPlace(ItemStack itemStack) {
+            public boolean mayPlace(final ItemStack itemStack) {
                 return itemStack.getItem() instanceof DyeItem;
             }
         });
         this.patternSlot = this.addSlot(new Slot(this.inputContainer, 2, 23, 45) {
             @Override
-            public boolean mayPlace(ItemStack itemStack) {
+            public boolean mayPlace(final ItemStack itemStack) {
                 return itemStack.has(DataComponents.PROVIDES_BANNER_PATTERNS);
             }
         });
         this.resultSlot = this.addSlot(new Slot(this.outputContainer, 0, 143, 57) {
             @Override
-            public boolean mayPlace(ItemStack itemStack) {
+            public boolean mayPlace(final ItemStack itemStack) {
                 return false;
             }
 
             @Override
-            public void onTake(Player player, ItemStack itemStack) {
+            public void onTake(final Player player, final ItemStack carried) {
                 LoomMenu.this.bannerSlot.remove(1);
                 LoomMenu.this.dyeSlot.remove(1);
                 if (!LoomMenu.this.bannerSlot.hasItem() || !LoomMenu.this.dyeSlot.hasItem()) {
                     LoomMenu.this.selectedBannerPatternIndex.set(-1);
                 }
 
-                containerLevelAccess.execute((level, blockPos) -> {
-                    long l = level.getGameTime();
-                    if (LoomMenu.this.lastSoundTime != l) {
-                        level.playSound(null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        LoomMenu.this.lastSoundTime = l;
+                access.execute((level, pos) -> {
+                    long gameTime = level.getGameTime();
+                    if (LoomMenu.this.lastSoundTime != gameTime) {
+                        level.playSound(null, pos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        LoomMenu.this.lastSoundTime = gameTime;
                     }
                 });
-                super.onTake(player, itemStack);
+                super.onTake(player, carried);
             }
         });
         this.addStandardInventorySlots(inventory, 8, 84);
@@ -109,71 +109,71 @@ public class LoomMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return stillValid(this.access, player, Blocks.LOOM);
     }
 
     @Override
-    public boolean clickMenuButton(Player player, int i) {
-        if (i >= 0 && i < this.selectablePatterns.size()) {
-            this.selectedBannerPatternIndex.set(i);
-            this.setupResultSlot(this.selectablePatterns.get(i));
+    public boolean clickMenuButton(final Player player, final int buttonId) {
+        if (buttonId >= 0 && buttonId < this.selectablePatterns.size()) {
+            this.selectedBannerPatternIndex.set(buttonId);
+            this.setupResultSlot(this.selectablePatterns.get(buttonId));
             return true;
         } else {
             return false;
         }
     }
 
-    private List<Holder<BannerPattern>> getSelectablePatterns(ItemStack itemStack) {
-        if (itemStack.isEmpty()) {
+    private List<Holder<BannerPattern>> getSelectablePatterns(final ItemStack patternStack) {
+        if (patternStack.isEmpty()) {
             return this.patternGetter.get(BannerPatternTags.NO_ITEM_REQUIRED).map(ImmutableList::copyOf).orElse(ImmutableList.of());
         }
 
-        TagKey<BannerPattern> tagKey = itemStack.get(DataComponents.PROVIDES_BANNER_PATTERNS);
-        return tagKey != null ? this.patternGetter.get(tagKey).map(ImmutableList::copyOf).orElse(ImmutableList.of()) : List.of();
+        TagKey<BannerPattern> providedPatterns = patternStack.get(DataComponents.PROVIDES_BANNER_PATTERNS);
+        return providedPatterns != null ? this.patternGetter.get(providedPatterns).map(ImmutableList::copyOf).orElse(ImmutableList.of()) : List.of();
     }
 
-    private boolean isValidPatternIndex(int i) {
-        return i >= 0 && i < this.selectablePatterns.size();
+    private boolean isValidPatternIndex(final int selectedPattern) {
+        return selectedPattern >= 0 && selectedPattern < this.selectablePatterns.size();
     }
 
     @Override
-    public void slotsChanged(Container container) {
-        ItemStack itemStack = this.bannerSlot.getItem();
-        ItemStack itemStack2 = this.dyeSlot.getItem();
-        ItemStack itemStack3 = this.patternSlot.getItem();
-        if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
-            int i = this.selectedBannerPatternIndex.get();
-            boolean bl = this.isValidPatternIndex(i);
-            List<Holder<BannerPattern>> list = this.selectablePatterns;
-            this.selectablePatterns = this.getSelectablePatterns(itemStack3);
-            Holder<BannerPattern> holder;
+    public void slotsChanged(final Container container) {
+        ItemStack bannerStack = this.bannerSlot.getItem();
+        ItemStack dyeStack = this.dyeSlot.getItem();
+        ItemStack patternStack = this.patternSlot.getItem();
+        if (!bannerStack.isEmpty() && !dyeStack.isEmpty()) {
+            int selectedPattern = this.selectedBannerPatternIndex.get();
+            boolean validPatternIndex = this.isValidPatternIndex(selectedPattern);
+            List<Holder<BannerPattern>> previousSelectablePatterns = this.selectablePatterns;
+            this.selectablePatterns = this.getSelectablePatterns(patternStack);
+            Holder<BannerPattern> patternToDisplay;
             if (this.selectablePatterns.size() == 1) {
                 this.selectedBannerPatternIndex.set(0);
-                holder = this.selectablePatterns.get(0);
-            } else if (!bl) {
+                patternToDisplay = this.selectablePatterns.get(0);
+            } else if (!validPatternIndex) {
                 this.selectedBannerPatternIndex.set(-1);
-                holder = null;
+                patternToDisplay = null;
             } else {
-                Holder<BannerPattern> holder3 = list.get(i);
-                int j = this.selectablePatterns.indexOf(holder3);
-                if (j != -1) {
-                    holder = holder3;
-                    this.selectedBannerPatternIndex.set(j);
+                Holder<BannerPattern> selectedValue = previousSelectablePatterns.get(selectedPattern);
+                int newSelectedIndex = this.selectablePatterns.indexOf(selectedValue);
+                if (newSelectedIndex != -1) {
+                    patternToDisplay = selectedValue;
+                    this.selectedBannerPatternIndex.set(newSelectedIndex);
                 } else {
-                    holder = null;
+                    patternToDisplay = null;
                     this.selectedBannerPatternIndex.set(-1);
                 }
             }
 
-            if (holder != null) {
-                BannerPatternLayers bannerPatternLayers = itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
-                boolean bl2 = bannerPatternLayers.layers().size() >= 6;
-                if (bl2) {
+            if (patternToDisplay != null) {
+                BannerPatternLayers patterns = bannerStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+                boolean hasMaxPatterns = patterns.layers().size() >= 6;
+                if (hasMaxPatterns) {
                     this.selectedBannerPatternIndex.set(-1);
                     this.resultSlot.set(ItemStack.EMPTY);
                 } else {
-                    this.setupResultSlot(holder);
+                    this.setupResultSlot(patternToDisplay);
                 }
             } else {
                 this.resultSlot.set(ItemStack.EMPTY);
@@ -195,85 +195,85 @@ public class LoomMenu extends AbstractContainerMenu {
         return this.selectedBannerPatternIndex.get();
     }
 
-    public void registerUpdateListener(Runnable runnable) {
-        this.slotUpdateListener = runnable;
+    public void registerUpdateListener(final Runnable slotUpdateListener) {
+        this.slotUpdateListener = slotUpdateListener;
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(i);
+    public ItemStack quickMoveStack(final Player player, final int slotIndex) {
+        ItemStack clicked = ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
         if (slot != null && slot.hasItem()) {
-            ItemStack itemStack2 = slot.getItem();
-            itemStack = itemStack2.copy();
-            if (i == this.resultSlot.index) {
-                if (!this.moveItemStackTo(itemStack2, 4, 40, true)) {
+            ItemStack stack = slot.getItem();
+            clicked = stack.copy();
+            if (slotIndex == this.resultSlot.index) {
+                if (!this.moveItemStackTo(stack, 4, 40, true)) {
                     return ItemStack.EMPTY;
                 }
 
-                slot.onQuickCraft(itemStack2, itemStack);
-            } else if (i != this.dyeSlot.index && i != this.bannerSlot.index && i != this.patternSlot.index) {
-                if (itemStack2.getItem() instanceof BannerItem) {
-                    if (!this.moveItemStackTo(itemStack2, this.bannerSlot.index, this.bannerSlot.index + 1, false)) {
+                slot.onQuickCraft(stack, clicked);
+            } else if (slotIndex != this.dyeSlot.index && slotIndex != this.bannerSlot.index && slotIndex != this.patternSlot.index) {
+                if (stack.getItem() instanceof BannerItem) {
+                    if (!this.moveItemStackTo(stack, this.bannerSlot.index, this.bannerSlot.index + 1, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (itemStack2.getItem() instanceof DyeItem) {
-                    if (!this.moveItemStackTo(itemStack2, this.dyeSlot.index, this.dyeSlot.index + 1, false)) {
+                } else if (stack.getItem() instanceof DyeItem) {
+                    if (!this.moveItemStackTo(stack, this.dyeSlot.index, this.dyeSlot.index + 1, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (itemStack2.has(DataComponents.PROVIDES_BANNER_PATTERNS)) {
-                    if (!this.moveItemStackTo(itemStack2, this.patternSlot.index, this.patternSlot.index + 1, false)) {
+                } else if (stack.has(DataComponents.PROVIDES_BANNER_PATTERNS)) {
+                    if (!this.moveItemStackTo(stack, this.patternSlot.index, this.patternSlot.index + 1, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (i >= 4 && i < 31) {
-                    if (!this.moveItemStackTo(itemStack2, 31, 40, false)) {
+                } else if (slotIndex >= 4 && slotIndex < 31) {
+                    if (!this.moveItemStackTo(stack, 31, 40, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (i >= 31 && i < 40 && !this.moveItemStackTo(itemStack2, 4, 31, false)) {
+                } else if (slotIndex >= 31 && slotIndex < 40 && !this.moveItemStackTo(stack, 4, 31, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemStack2, 4, 40, false)) {
+            } else if (!this.moveItemStackTo(stack, 4, 40, false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (itemStack2.isEmpty()) {
+            if (stack.isEmpty()) {
                 slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }
 
-            if (itemStack2.getCount() == itemStack.getCount()) {
+            if (stack.getCount() == clicked.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(player, itemStack2);
+            slot.onTake(player, stack);
         }
 
-        return itemStack;
+        return clicked;
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(final Player player) {
         super.removed(player);
-        this.access.execute((level, blockPos) -> this.clearContainer(player, this.inputContainer));
+        this.access.execute((level, pos) -> this.clearContainer(player, this.inputContainer));
     }
 
-    private void setupResultSlot(Holder<BannerPattern> holder) {
-        ItemStack itemStack = this.bannerSlot.getItem();
-        ItemStack itemStack2 = this.dyeSlot.getItem();
-        ItemStack itemStack3 = ItemStack.EMPTY;
-        if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
-            itemStack3 = itemStack.copyWithCount(1);
-            DyeColor dyeColor = ((DyeItem)itemStack2.getItem()).getDyeColor();
-            itemStack3.update(
+    private void setupResultSlot(final Holder<BannerPattern> pattern) {
+        ItemStack bannerStack = this.bannerSlot.getItem();
+        ItemStack dyeStack = this.dyeSlot.getItem();
+        ItemStack result = ItemStack.EMPTY;
+        if (!bannerStack.isEmpty() && !dyeStack.isEmpty()) {
+            result = bannerStack.copyWithCount(1);
+            DyeColor patternColor = ((DyeItem)dyeStack.getItem()).getDyeColor();
+            result.update(
                 DataComponents.BANNER_PATTERNS,
                 BannerPatternLayers.EMPTY,
-                bannerPatternLayers -> new BannerPatternLayers.Builder().addAll(bannerPatternLayers).add(holder, dyeColor).build()
+                layers -> new BannerPatternLayers.Builder().addAll(layers).add(pattern, patternColor).build()
             );
         }
 
-        if (!ItemStack.matches(itemStack3, this.resultSlot.getItem())) {
-            this.resultSlot.set(itemStack3);
+        if (!ItemStack.matches(result, this.resultSlot.getItem())) {
+            this.resultSlot.set(result);
         }
     }
 

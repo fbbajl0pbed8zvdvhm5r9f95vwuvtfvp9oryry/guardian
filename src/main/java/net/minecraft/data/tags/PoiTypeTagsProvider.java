@@ -9,12 +9,12 @@ import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 
 public class PoiTypeTagsProvider extends KeyTagProvider<PoiType> {
-    public PoiTypeTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.POINT_OF_INTEREST_TYPE, completableFuture);
+    public PoiTypeTagsProvider(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.POINT_OF_INTEREST_TYPE, lookupProvider);
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider) {
+    protected void addTags(final HolderLookup.Provider registries) {
         this.tag(PoiTypeTags.ACQUIRABLE_JOB_SITE)
             .add(
                 PoiTypes.ARMORER,

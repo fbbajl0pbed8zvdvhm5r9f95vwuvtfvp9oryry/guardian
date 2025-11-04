@@ -5,12 +5,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
@@ -27,23 +27,22 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 public class FlatLevelSource extends ChunkGenerator {
     public static final MapCodec<FlatLevelSource> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings))
-            .apply(instance, instance.stable(FlatLevelSource::new))
+        i -> i.group(FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings)).apply(i, i.stable(FlatLevelSource::new))
     );
     private final FlatLevelGeneratorSettings settings;
 
-    public FlatLevelSource(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
-        super(new FixedBiomeSource(flatLevelGeneratorSettings.getBiome()), Util.memoize(flatLevelGeneratorSettings::adjustGenerationSettings));
-        this.settings = flatLevelGeneratorSettings;
+    public FlatLevelSource(final FlatLevelGeneratorSettings generatorSettings) {
+        super(new FixedBiomeSource(generatorSettings.getBiome()), Util.memoize(generatorSettings::adjustGenerationSettings));
+        this.settings = generatorSettings;
     }
 
     @Override
-    public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> holderLookup, RandomState randomState, long l) {
-        Stream<Holder<StructureSet>> stream = this.settings
+    public ChunkGeneratorStructureState createState(final HolderLookup<StructureSet> structureSets, final RandomState randomState, final long levelSeed) {
+        Stream<Holder<StructureSet>> structures = this.settings
             .structureOverrides()
             .map(HolderSet::stream)
-            .orElseGet(() -> holderLookup.listElements().map(reference -> (Holder<StructureSet>)reference));
-        return ChunkGeneratorStructureState.createForFlat(randomState, l, this.biomeSource, stream);
+            .orElseGet(() -> structureSets.listElements().map(e -> (Holder<StructureSet>)e));
+        return ChunkGeneratorStructureState.createForFlat(randomState, levelSeed, this.biomeSource, structures);
     }
 
     @Override
@@ -56,78 +55,85 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public void buildSurface(WorldGenRegion worldGenRegion, StructureManager structureManager, RandomState randomState, ChunkAccess chunkAccess) {
+    public void buildSurface(final WorldGenRegion level, final StructureManager structureManager, final RandomState randomState, final ChunkAccess protoChunk) {
     }
 
     @Override
-    public int getSpawnHeight(LevelHeightAccessor levelHeightAccessor) {
-        return levelHeightAccessor.getMinY() + Math.min(levelHeightAccessor.getHeight(), this.settings.getLayers().size());
+    public int getSpawnHeight(final LevelHeightAccessor heightAccessor) {
+        return heightAccessor.getMinY() + Math.min(heightAccessor.getHeight(), this.settings.getLayers().size());
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunkAccess) {
-        List<BlockState> list = this.settings.getLayers();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        Heightmap heightmap = chunkAccess.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
-        Heightmap heightmap2 = chunkAccess.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
+    public CompletableFuture<ChunkAccess> fillFromNoise(
+        final Blender blender, final RandomState randomState, final StructureManager structureManager, final ChunkAccess centerChunk
+    ) {
+        List<BlockState> layers = this.settings.getLayers();
+        BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
+        Heightmap oceanFloor = centerChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
+        Heightmap worldSurface = centerChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
 
-        for (int i = 0; i < Math.min(chunkAccess.getHeight(), list.size()); i++) {
-            BlockState blockState = list.get(i);
+        for (int layerIndex = 0; layerIndex < Math.min(centerChunk.getHeight(), layers.size()); layerIndex++) {
+            BlockState blockState = layers.get(layerIndex);
             if (blockState != null) {
-                int j = chunkAccess.getMinY() + i;
+                int y = centerChunk.getMinY() + layerIndex;
 
-                for (int k = 0; k < 16; k++) {
-                    for (int l = 0; l < 16; l++) {
-                        chunkAccess.setBlockState(mutableBlockPos.set(k, j, l), blockState);
-                        heightmap.update(k, j, l, blockState);
-                        heightmap2.update(k, j, l, blockState);
+                for (int x = 0; x < 16; x++) {
+                    for (int z = 0; z < 16; z++) {
+                        centerChunk.setBlockState(blockPos.set(x, y, z), blockState);
+                        oceanFloor.update(x, y, z, blockState);
+                        worldSurface.update(x, y, z, blockState);
                     }
                 }
             }
         }
 
-        return CompletableFuture.completedFuture(chunkAccess);
+        return CompletableFuture.completedFuture(centerChunk);
     }
 
     @Override
-    public int getBaseHeight(int i, int j, Heightmap.Types types, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
-        List<BlockState> list = this.settings.getLayers();
+    public int getBaseHeight(final int x, final int z, final Heightmap.Types type, final LevelHeightAccessor heightAccessor, final RandomState randomState) {
+        List<BlockState> layers = this.settings.getLayers();
 
-        for (int k = Math.min(list.size() - 1, levelHeightAccessor.getMaxY()); k >= 0; k--) {
-            BlockState blockState = list.get(k);
-            if (blockState != null && types.isOpaque().test(blockState)) {
-                return levelHeightAccessor.getMinY() + k + 1;
+        for (int layerIndex = Math.min(layers.size() - 1, heightAccessor.getMaxY()); layerIndex >= 0; layerIndex--) {
+            BlockState state = layers.get(layerIndex);
+            if (state != null && type.isOpaque().test(state)) {
+                return heightAccessor.getMinY() + layerIndex + 1;
             }
         }
 
-        return levelHeightAccessor.getMinY();
+        return heightAccessor.getMinY();
     }
 
     @Override
-    public NoiseColumn getBaseColumn(int i, int j, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
+    public NoiseColumn getBaseColumn(final int x, final int z, final LevelHeightAccessor heightAccessor, final RandomState randomState) {
         return new NoiseColumn(
-            levelHeightAccessor.getMinY(),
+            heightAccessor.getMinY(),
             this.settings
                 .getLayers()
                 .stream()
-                .limit(levelHeightAccessor.getHeight())
-                .map(blockState -> blockState == null ? Blocks.AIR.defaultBlockState() : blockState)
+                .limit(heightAccessor.getHeight())
+                .map(state -> state == null ? Blocks.AIR.defaultBlockState() : state)
                 .toArray(BlockState[]::new)
         );
     }
 
     @Override
-    public void addDebugScreenInfo(List<String> list, RandomState randomState, BlockPos blockPos) {
+    public void addDebugScreenInfo(final List<String> result, final RandomState randomState, final BlockPos feetPos) {
     }
 
     @Override
     public void applyCarvers(
-        WorldGenRegion worldGenRegion, long l, RandomState randomState, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunkAccess
+        final WorldGenRegion region,
+        final long seed,
+        final RandomState randomState,
+        final BiomeManager biomeManager,
+        final StructureManager structureManager,
+        final ChunkAccess chunk
     ) {
     }
 
     @Override
-    public void spawnOriginalMobs(WorldGenRegion worldGenRegion) {
+    public void spawnOriginalMobs(final WorldGenRegion worldGenRegion) {
     }
 
     @Override

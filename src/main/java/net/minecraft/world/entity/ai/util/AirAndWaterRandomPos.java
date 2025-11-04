@@ -6,20 +6,41 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class AirAndWaterRandomPos {
-    public static @Nullable Vec3 getPos(PathfinderMob pathfinderMob, int i, int j, int k, double d, double e, double f) {
-        boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
-        return RandomPos.generateRandomPos(pathfinderMob, () -> generateRandomPos(pathfinderMob, i, j, k, d, e, f, bl));
+    public static @Nullable Vec3 getPos(
+        final PathfinderMob mob,
+        final int horizontalDist,
+        final int verticalDist,
+        final int flyingHeight,
+        final double xDir,
+        final double zDir,
+        final double maxXzRadiansDifference
+    ) {
+        boolean restrict = GoalUtils.mobRestricted(mob, horizontalDist);
+        return RandomPos.generateRandomPos(
+            mob, () -> generateRandomPos(mob, horizontalDist, verticalDist, flyingHeight, xDir, zDir, maxXzRadiansDifference, restrict)
+        );
     }
 
-    public static @Nullable BlockPos generateRandomPos(PathfinderMob pathfinderMob, int i, int j, int k, double d, double e, double f, boolean bl) {
-        BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), 0.0, i, j, k, d, e, f);
-        if (blockPos == null) {
+    public static @Nullable BlockPos generateRandomPos(
+        final PathfinderMob mob,
+        final int horizontalDist,
+        final int verticalDist,
+        final int flyingHeight,
+        final double xDir,
+        final double zDir,
+        final double maxXzRadiansDifference,
+        final boolean restrict
+    ) {
+        BlockPos direction = RandomPos.generateRandomDirectionWithinRadians(
+            mob.getRandom(), 0.0, horizontalDist, verticalDist, flyingHeight, xDir, zDir, maxXzRadiansDifference
+        );
+        if (direction == null) {
             return null;
         } else {
-            BlockPos blockPos2 = RandomPos.generateRandomPosTowardDirection(pathfinderMob, i, pathfinderMob.getRandom(), blockPos);
-            if (!GoalUtils.isOutsideLimits(blockPos2, pathfinderMob) && !GoalUtils.isRestricted(bl, pathfinderMob, blockPos2)) {
-                blockPos2 = RandomPos.moveUpOutOfSolid(blockPos2, pathfinderMob.level().getMaxY(), blockPosx -> GoalUtils.isSolid(pathfinderMob, blockPosx));
-                return GoalUtils.hasMalus(pathfinderMob, blockPos2) ? null : blockPos2;
+            BlockPos pos = RandomPos.generateRandomPosTowardDirection(mob, horizontalDist, mob.getRandom(), direction);
+            if (!GoalUtils.isOutsideLimits(pos, mob) && !GoalUtils.isRestricted(restrict, mob, pos)) {
+                pos = RandomPos.moveUpOutOfSolid(pos, mob.level().getMaxY(), blockPos -> GoalUtils.isSolid(mob, blockPos));
+                return GoalUtils.hasMalus(mob, pos) ? null : pos;
             } else {
                 return null;
             }

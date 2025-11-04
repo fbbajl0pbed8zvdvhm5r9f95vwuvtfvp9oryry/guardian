@@ -20,11 +20,11 @@ public class GameConfig {
     public final GameConfig.QuickPlayData quickPlay;
 
     public GameConfig(
-        GameConfig.UserData userData,
-        DisplayData displayData,
-        GameConfig.FolderData folderData,
-        GameConfig.GameData gameData,
-        GameConfig.QuickPlayData quickPlayData
+        final GameConfig.UserData userData,
+        final DisplayData displayData,
+        final GameConfig.FolderData folderData,
+        final GameConfig.GameData gameData,
+        final GameConfig.QuickPlayData quickPlayData
     ) {
         this.user = userData;
         this.display = displayData;
@@ -40,11 +40,11 @@ public class GameConfig {
         public final File assetDirectory;
         public final @Nullable String assetIndex;
 
-        public FolderData(File file, File file2, File file3, @Nullable String string) {
-            this.gameDirectory = file;
-            this.resourcePackDirectory = file2;
-            this.assetDirectory = file3;
-            this.assetIndex = string;
+        public FolderData(final File gameDirectory, final File resourcePackDirectory, final File assetDirectory, final @Nullable String assetIndex) {
+            this.gameDirectory = gameDirectory;
+            this.resourcePackDirectory = resourcePackDirectory;
+            this.assetDirectory = assetDirectory;
+            this.assetIndex = assetIndex;
         }
 
         public Path getExternalAssetSource() {
@@ -63,15 +63,24 @@ public class GameConfig {
         public final boolean renderDebugLabels;
         public final boolean offlineDeveloperMode;
 
-        public GameData(boolean bl, String string, String string2, boolean bl2, boolean bl3, boolean bl4, boolean bl5, boolean bl6) {
-            this.demo = bl;
-            this.launchVersion = string;
-            this.versionType = string2;
-            this.disableMultiplayer = bl2;
-            this.disableChat = bl3;
-            this.captureTracyImages = bl4;
-            this.renderDebugLabels = bl5;
-            this.offlineDeveloperMode = bl6;
+        public GameData(
+            final boolean demo,
+            final String launchVersion,
+            final String versionType,
+            final boolean disableMultiplayer,
+            final boolean disableChat,
+            final boolean captureTracyImages,
+            final boolean renderDebugLabels,
+            final boolean offlineDeveloperMode
+        ) {
+            this.demo = demo;
+            this.launchVersion = launchVersion;
+            this.versionType = versionType;
+            this.disableMultiplayer = disableMultiplayer;
+            this.disableChat = disableChat;
+            this.captureTracyImages = captureTracyImages;
+            this.renderDebugLabels = renderDebugLabels;
+            this.offlineDeveloperMode = offlineDeveloperMode;
         }
     }
 
@@ -130,7 +139,7 @@ public class GameConfig {
         public final User user;
         public final Proxy proxy;
 
-        public UserData(User user, Proxy proxy) {
+        public UserData(final User user, final Proxy proxy) {
             this.user = user;
             this.proxy = proxy;
         }

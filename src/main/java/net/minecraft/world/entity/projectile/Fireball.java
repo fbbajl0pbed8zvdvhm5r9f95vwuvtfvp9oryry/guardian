@@ -18,23 +18,23 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
     private static final float MIN_CAMERA_DISTANCE_SQUARED = 12.25F;
     private static final EntityDataAccessor<ItemStack> DATA_ITEM_STACK = SynchedEntityData.defineId(Fireball.class, EntityDataSerializers.ITEM_STACK);
 
-    public Fireball(EntityType<? extends Fireball> entityType, Level level) {
-        super(entityType, level);
+    public Fireball(final EntityType<? extends Fireball> type, final Level level) {
+        super(type, level);
     }
 
-    public Fireball(EntityType<? extends Fireball> entityType, double d, double e, double f, Vec3 vec3, Level level) {
-        super(entityType, d, e, f, vec3, level);
+    public Fireball(final EntityType<? extends Fireball> type, final double x, final double y, final double z, final Vec3 direction, final Level level) {
+        super(type, x, y, z, direction, level);
     }
 
-    public Fireball(EntityType<? extends Fireball> entityType, LivingEntity livingEntity, Vec3 vec3, Level level) {
-        super(entityType, livingEntity, vec3, level);
+    public Fireball(final EntityType<? extends Fireball> type, final LivingEntity mob, final Vec3 direction, final Level level) {
+        super(type, mob, direction, level);
     }
 
-    public void setItem(ItemStack itemStack) {
-        if (itemStack.isEmpty()) {
+    public void setItem(final ItemStack source) {
+        if (source.isEmpty()) {
             this.getEntityData().set(DATA_ITEM_STACK, this.getDefaultItem());
         } else {
-            this.getEntityData().set(DATA_ITEM_STACK, itemStack.copyWithCount(1));
+            this.getEntityData().set(DATA_ITEM_STACK, source.copyWithCount(1));
         }
     }
 
@@ -48,20 +48,20 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_ITEM_STACK, this.getDefaultItem());
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_ITEM_STACK, this.getDefaultItem());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("Item", ItemStack.CODEC, this.getItem());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("Item", ItemStack.CODEC, this.getItem());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setItem(valueInput.read("Item", ItemStack.CODEC).orElse(this.getDefaultItem()));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setItem(input.read("Item", ItemStack.CODEC).orElse(this.getDefaultItem()));
     }
 
     private ItemStack getDefaultItem() {
@@ -69,13 +69,13 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
     }
 
     @Override
-    public @Nullable SlotAccess getSlot(int i) {
-        return i == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(i);
+    public @Nullable SlotAccess getSlot(final int slot) {
+        return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        return this.tickCount < 2 && d < 12.25 ? false : super.shouldRenderAtSqrDistance(d);
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        return this.tickCount < 2 && distance < 12.25 ? false : super.shouldRenderAtSqrDistance(distance);
     }
 }
 

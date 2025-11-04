@@ -10,47 +10,47 @@ import org.jspecify.annotations.Nullable;
 public class ChunkTaskPriorityQueue {
     public static final int PRIORITY_LEVEL_COUNT = ChunkLevel.MAX_LEVEL + 2;
     private final List<Long2ObjectLinkedOpenHashMap<List<Runnable>>> queuesPerPriority = IntStream.range(0, PRIORITY_LEVEL_COUNT)
-        .mapToObj(i -> new Long2ObjectLinkedOpenHashMap<>())
+        .mapToObj(priority -> new Long2ObjectLinkedOpenHashMap<>())
         .toList();
     private volatile int topPriorityQueueIndex = PRIORITY_LEVEL_COUNT;
     private final String name;
 
-    public ChunkTaskPriorityQueue(String string) {
-        this.name = string;
+    public ChunkTaskPriorityQueue(final String name) {
+        this.name = name;
     }
 
-    protected void resortChunkTasks(int i, ChunkPos chunkPos, int j) {
-        if (i < PRIORITY_LEVEL_COUNT) {
-            Long2ObjectLinkedOpenHashMap<List<Runnable>> long2ObjectLinkedOpenHashMap = this.queuesPerPriority.get(i);
-            List<Runnable> list = long2ObjectLinkedOpenHashMap.remove(chunkPos.toLong());
-            if (i == this.topPriorityQueueIndex) {
+    protected void resortChunkTasks(final int oldPriority, final ChunkPos pos, final int newPriority) {
+        if (oldPriority < PRIORITY_LEVEL_COUNT) {
+            Long2ObjectLinkedOpenHashMap<List<Runnable>> oldQueue = this.queuesPerPriority.get(oldPriority);
+            List<Runnable> oldTasks = oldQueue.remove(pos.toLong());
+            if (oldPriority == this.topPriorityQueueIndex) {
                 while (this.hasWork() && this.queuesPerPriority.get(this.topPriorityQueueIndex).isEmpty()) {
                     this.topPriorityQueueIndex++;
                 }
             }
 
-            if (list != null && !list.isEmpty()) {
-                this.queuesPerPriority.get(j).computeIfAbsent(chunkPos.toLong(), l -> Lists.newArrayList()).addAll(list);
-                this.topPriorityQueueIndex = Math.min(this.topPriorityQueueIndex, j);
+            if (oldTasks != null && !oldTasks.isEmpty()) {
+                this.queuesPerPriority.get(newPriority).computeIfAbsent(pos.toLong(), k -> Lists.newArrayList()).addAll(oldTasks);
+                this.topPriorityQueueIndex = Math.min(this.topPriorityQueueIndex, newPriority);
             }
         }
     }
 
-    protected void submit(Runnable runnable, long l, int i) {
-        this.queuesPerPriority.get(i).computeIfAbsent(l, lx -> Lists.newArrayList()).add(runnable);
-        this.topPriorityQueueIndex = Math.min(this.topPriorityQueueIndex, i);
+    protected void submit(final Runnable task, final long chunkPos, final int level) {
+        this.queuesPerPriority.get(level).computeIfAbsent(chunkPos, p -> Lists.newArrayList()).add(task);
+        this.topPriorityQueueIndex = Math.min(this.topPriorityQueueIndex, level);
     }
 
-    protected void release(long l, boolean bl) {
-        for (Long2ObjectLinkedOpenHashMap<List<Runnable>> long2ObjectLinkedOpenHashMap : this.queuesPerPriority) {
-            List<Runnable> list = long2ObjectLinkedOpenHashMap.get(l);
-            if (list != null) {
-                if (bl) {
-                    list.clear();
+    protected void release(final long pos, final boolean unschedule) {
+        for (Long2ObjectLinkedOpenHashMap<List<Runnable>> queue : this.queuesPerPriority) {
+            List<Runnable> tasks = queue.get(pos);
+            if (tasks != null) {
+                if (unschedule) {
+                    tasks.clear();
                 }
 
-                if (list.isEmpty()) {
-                    long2ObjectLinkedOpenHashMap.remove(l);
+                if (tasks.isEmpty()) {
+                    queue.remove(pos);
                 }
             }
         }
@@ -65,16 +65,16 @@ public class ChunkTaskPriorityQueue {
             return null;
         }
 
-        int i = this.topPriorityQueueIndex;
-        Long2ObjectLinkedOpenHashMap<List<Runnable>> long2ObjectLinkedOpenHashMap = this.queuesPerPriority.get(i);
-        long l = long2ObjectLinkedOpenHashMap.firstLongKey();
-        List<Runnable> list = long2ObjectLinkedOpenHashMap.removeFirst();
+        int index = this.topPriorityQueueIndex;
+        Long2ObjectLinkedOpenHashMap<List<Runnable>> queue = this.queuesPerPriority.get(index);
+        long chunkPos = queue.firstLongKey();
+        List<Runnable> tasks = queue.removeFirst();
 
         while (this.hasWork() && this.queuesPerPriority.get(this.topPriorityQueueIndex).isEmpty()) {
             this.topPriorityQueueIndex++;
         }
 
-        return new ChunkTaskPriorityQueue.TasksForChunk(l, list);
+        return new ChunkTaskPriorityQueue.TasksForChunk(chunkPos, tasks);
     }
 
     public boolean hasWork() {

@@ -21,9 +21,15 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     public static final int MAX_AGE = 25;
     private final double growPerTickProbability;
 
-    protected GrowingPlantHeadBlock(BlockBehaviour.Properties properties, Direction direction, VoxelShape voxelShape, boolean bl, double d) {
-        super(properties, direction, voxelShape, bl);
-        this.growPerTickProbability = d;
+    protected GrowingPlantHeadBlock(
+        final BlockBehaviour.Properties properties,
+        final Direction growthDirection,
+        final VoxelShape shape,
+        final boolean scheduleFluidTicks,
+        final double growPerTickProbability
+    ) {
+        super(properties, growthDirection, shape, scheduleFluidTicks);
+        this.growPerTickProbability = growPerTickProbability;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
@@ -31,105 +37,105 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     protected abstract MapCodec<? extends GrowingPlantHeadBlock> codec();
 
     @Override
-    public BlockState getStateForPlacement(RandomSource randomSource) {
-        return this.defaultBlockState().setValue(AGE, randomSource.nextInt(25));
+    public BlockState getStateForPlacement(final RandomSource random) {
+        return this.defaultBlockState().setValue(AGE, random.nextInt(25));
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return blockState.getValue(AGE) < 25;
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return state.getValue(AGE) < 25;
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(AGE) < 25 && randomSource.nextDouble() < this.growPerTickProbability) {
-            BlockPos blockPos2 = blockPos.relative(this.growthDirection);
-            if (this.canGrowInto(serverLevel.getBlockState(blockPos2))) {
-                serverLevel.setBlockAndUpdate(blockPos2, this.getGrowIntoState(blockState, serverLevel.random));
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(AGE) < 25 && random.nextDouble() < this.growPerTickProbability) {
+            BlockPos growthPos = pos.relative(this.growthDirection);
+            if (this.canGrowInto(level.getBlockState(growthPos))) {
+                level.setBlockAndUpdate(growthPos, this.getGrowIntoState(state, level.random));
             }
         }
     }
 
-    protected BlockState getGrowIntoState(BlockState blockState, RandomSource randomSource) {
-        return blockState.cycle(AGE);
+    protected BlockState getGrowIntoState(final BlockState growFromState, final RandomSource random) {
+        return growFromState.cycle(AGE);
     }
 
-    public BlockState getMaxAgeState(BlockState blockState) {
-        return blockState.setValue(AGE, 25);
+    public BlockState getMaxAgeState(final BlockState fromState) {
+        return fromState.setValue(AGE, 25);
     }
 
-    public boolean isMaxAge(BlockState blockState) {
-        return blockState.getValue(AGE) == 25;
+    public boolean isMaxAge(final BlockState state) {
+        return state.getValue(AGE) == 25;
     }
 
-    protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
-        return blockState2;
+    protected BlockState updateBodyAfterConvertedFromHead(final BlockState headState, final BlockState bodyState) {
+        return bodyState;
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (direction == this.growthDirection.getOpposite()) {
-            if (!blockState.canSurvive(levelReader, blockPos)) {
-                scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        if (directionToNeighbour == this.growthDirection.getOpposite()) {
+            if (!state.canSurvive(level, pos)) {
+                ticks.scheduleTick(pos, this, 1);
             } else {
-                BlockState blockState3 = levelReader.getBlockState(blockPos.relative(this.growthDirection));
-                if (blockState3.is(this) || blockState3.is(this.getBodyBlock())) {
-                    return this.updateBodyAfterConvertedFromHead(blockState, this.getBodyBlock().defaultBlockState());
+                BlockState neighborInGrowthDirection = level.getBlockState(pos.relative(this.growthDirection));
+                if (neighborInGrowthDirection.is(this) || neighborInGrowthDirection.is(this.getBodyBlock())) {
+                    return this.updateBodyAfterConvertedFromHead(state, this.getBodyBlock().defaultBlockState());
                 }
             }
         }
 
-        if (direction != this.growthDirection || !blockState2.is(this) && !blockState2.is(this.getBodyBlock())) {
+        if (directionToNeighbour != this.growthDirection || !neighbourState.is(this) && !neighbourState.is(this.getBodyBlock())) {
             if (this.scheduleFluidTicks) {
-                scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+                ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
             }
 
-            return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
         } else {
-            return this.updateBodyAfterConvertedFromHead(blockState, this.getBodyBlock().defaultBlockState());
+            return this.updateBodyAfterConvertedFromHead(state, this.getBodyBlock().defaultBlockState());
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return this.canGrowInto(levelReader.getBlockState(blockPos.relative(this.growthDirection)));
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return this.canGrowInto(level.getBlockState(pos.relative(this.growthDirection)));
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BlockPos blockPos2 = blockPos.relative(this.growthDirection);
-        int i = Math.min(blockState.getValue(AGE) + 1, 25);
-        int j = this.getBlocksToGrowWhenBonemealed(randomSource);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        BlockPos forwardPos = pos.relative(this.growthDirection);
+        int nextAge = Math.min(state.getValue(AGE) + 1, 25);
+        int blocksToGrow = this.getBlocksToGrowWhenBonemealed(random);
 
-        for (int k = 0; k < j && this.canGrowInto(serverLevel.getBlockState(blockPos2)); k++) {
-            serverLevel.setBlockAndUpdate(blockPos2, blockState.setValue(AGE, i));
-            blockPos2 = blockPos2.relative(this.growthDirection);
-            i = Math.min(i + 1, 25);
+        for (int i = 0; i < blocksToGrow && this.canGrowInto(level.getBlockState(forwardPos)); i++) {
+            level.setBlockAndUpdate(forwardPos, state.setValue(AGE, nextAge));
+            forwardPos = forwardPos.relative(this.growthDirection);
+            nextAge = Math.min(nextAge + 1, 25);
         }
     }
 
-    protected abstract int getBlocksToGrowWhenBonemealed(RandomSource randomSource);
+    protected abstract int getBlocksToGrowWhenBonemealed(final RandomSource random);
 
-    protected abstract boolean canGrowInto(BlockState blockState);
+    protected abstract boolean canGrowInto(final BlockState state);
 
     @Override
     protected GrowingPlantHeadBlock getHeadBlock() {

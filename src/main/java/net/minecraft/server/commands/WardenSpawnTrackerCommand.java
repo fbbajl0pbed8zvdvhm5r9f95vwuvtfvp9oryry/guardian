@@ -11,25 +11,20 @@ import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.player.Player;
 
 public class WardenSpawnTrackerCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("warden_spawn_tracker")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(
-                    Commands.literal("clear")
-                        .executes(
-                            commandContext -> resetTracker(commandContext.getSource(), ImmutableList.of(commandContext.getSource().getPlayerOrException()))
-                        )
-                )
+                .then(Commands.literal("clear").executes(c -> resetTracker(c.getSource(), ImmutableList.of(c.getSource().getPlayerOrException()))))
                 .then(
                     Commands.literal("set")
                         .then(
                             Commands.argument("warning_level", IntegerArgumentType.integer(0, 4))
                                 .executes(
-                                    commandContext -> setWarningLevel(
-                                        commandContext.getSource(),
-                                        ImmutableList.of(commandContext.getSource().getPlayerOrException()),
-                                        IntegerArgumentType.getInteger(commandContext, "warning_level")
+                                    c -> setWarningLevel(
+                                        c.getSource(),
+                                        ImmutableList.of(c.getSource().getPlayerOrException()),
+                                        IntegerArgumentType.getInteger(c, "warning_level")
                                     )
                                 )
                         )
@@ -37,36 +32,36 @@ public class WardenSpawnTrackerCommand {
         );
     }
 
-    private static int setWarningLevel(CommandSourceStack commandSourceStack, Collection<? extends Player> collection, int i) {
-        for (Player player : collection) {
-            player.getWardenSpawnTracker().ifPresent(wardenSpawnTracker -> wardenSpawnTracker.setWarningLevel(i));
+    private static int setWarningLevel(final CommandSourceStack source, final Collection<? extends Player> players, final int warningLevel) {
+        for (Player player : players) {
+            player.getWardenSpawnTracker().ifPresent(wardenSpawnTracker -> wardenSpawnTracker.setWarningLevel(warningLevel));
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.warden_spawn_tracker.set.success.single", collection.iterator().next().getDisplayName()), true
+        if (players.size() == 1) {
+            source.sendSuccess(
+                () -> Component.translatable("commands.warden_spawn_tracker.set.success.single", players.iterator().next().getDisplayName()), true
             );
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.warden_spawn_tracker.set.success.multiple", collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.warden_spawn_tracker.set.success.multiple", players.size()), true);
         }
 
-        return collection.size();
+        return players.size();
     }
 
-    private static int resetTracker(CommandSourceStack commandSourceStack, Collection<? extends Player> collection) {
-        for (Player player : collection) {
+    private static int resetTracker(final CommandSourceStack source, final Collection<? extends Player> players) {
+        for (Player player : players) {
             player.getWardenSpawnTracker().ifPresent(WardenSpawnTracker::reset);
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.warden_spawn_tracker.clear.success.single", collection.iterator().next().getDisplayName()), true
+        if (players.size() == 1) {
+            source.sendSuccess(
+                () -> Component.translatable("commands.warden_spawn_tracker.clear.success.single", players.iterator().next().getDisplayName()), true
             );
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.warden_spawn_tracker.clear.success.multiple", collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.warden_spawn_tracker.clear.success.multiple", players.size()), true);
         }
 
-        return collection.size();
+        return players.size();
     }
 }
 

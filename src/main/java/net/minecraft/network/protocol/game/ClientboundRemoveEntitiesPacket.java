@@ -13,20 +13,20 @@ public class ClientboundRemoveEntitiesPacket implements Packet<ClientGamePacketL
     );
     private final IntList entityIds;
 
-    public ClientboundRemoveEntitiesPacket(IntList intList) {
-        this.entityIds = new IntArrayList(intList);
+    public ClientboundRemoveEntitiesPacket(final IntList ids) {
+        this.entityIds = new IntArrayList(ids);
     }
 
-    public ClientboundRemoveEntitiesPacket(int... is) {
-        this.entityIds = new IntArrayList(is);
+    public ClientboundRemoveEntitiesPacket(final int... ids) {
+        this.entityIds = new IntArrayList(ids);
     }
 
-    private ClientboundRemoveEntitiesPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.entityIds = friendlyByteBuf.readIntIdList();
+    private ClientboundRemoveEntitiesPacket(final FriendlyByteBuf input) {
+        this.entityIds = input.readIntIdList();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeIntIdList(this.entityIds);
+    private void write(final FriendlyByteBuf output) {
+        output.writeIntIdList(this.entityIds);
     }
 
     @Override
@@ -34,8 +34,8 @@ public class ClientboundRemoveEntitiesPacket implements Packet<ClientGamePacketL
         return GamePacketTypes.CLIENTBOUND_REMOVE_ENTITIES;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleRemoveEntities(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleRemoveEntities(this);
     }
 
     public IntList getEntityIds() {

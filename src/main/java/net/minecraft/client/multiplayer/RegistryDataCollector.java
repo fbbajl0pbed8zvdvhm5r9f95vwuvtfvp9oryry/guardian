@@ -30,151 +30,156 @@ public class RegistryDataCollector {
     private RegistryDataCollector.@Nullable ContentsCollector contentsCollector;
     private RegistryDataCollector.@Nullable TagCollector tagCollector;
 
-    public void appendContents(ResourceKey<? extends Registry<?>> resourceKey, List<RegistrySynchronization.PackedRegistryEntry> list) {
+    public void appendContents(final ResourceKey<? extends Registry<?>> registry, final List<RegistrySynchronization.PackedRegistryEntry> elementData) {
         if (this.contentsCollector == null) {
             this.contentsCollector = new RegistryDataCollector.ContentsCollector();
         }
 
-        this.contentsCollector.append(resourceKey, list);
+        this.contentsCollector.append(registry, elementData);
     }
 
-    public void appendTags(Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> map) {
+    public void appendTags(final Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> data) {
         if (this.tagCollector == null) {
             this.tagCollector = new RegistryDataCollector.TagCollector();
         }
 
-        map.forEach(this.tagCollector::append);
+        data.forEach(this.tagCollector::append);
     }
 
     private static <T> Registry.PendingTags<T> resolveRegistryTags(
-        RegistryAccess.Frozen frozen, ResourceKey<? extends Registry<? extends T>> resourceKey, TagNetworkSerialization.NetworkPayload networkPayload
+        final RegistryAccess.Frozen context, final ResourceKey<? extends Registry<? extends T>> registryKey, final TagNetworkSerialization.NetworkPayload tags
     ) {
-        Registry<T> registry = frozen.lookupOrThrow(resourceKey);
-        return registry.prepareTagReload(networkPayload.resolve(registry));
+        Registry<T> staticRegistry = context.lookupOrThrow(registryKey);
+        return staticRegistry.prepareTagReload(tags.resolve(staticRegistry));
     }
 
-    private RegistryAccess loadNewElementsAndTags(ResourceProvider resourceProvider, RegistryDataCollector.ContentsCollector contentsCollector, boolean bl) {
-        LayeredRegistryAccess<ClientRegistryLayer> layeredRegistryAccess = ClientRegistryLayer.createRegistryAccess();
-        RegistryAccess.Frozen frozen = layeredRegistryAccess.getAccessForLoading(ClientRegistryLayer.REMOTE);
-        Map<ResourceKey<? extends Registry<?>>, RegistryDataLoader.NetworkedRegistryData> map = new HashMap<>();
+    private RegistryAccess loadNewElementsAndTags(
+        final ResourceProvider knownDataSource,
+        final RegistryDataCollector.ContentsCollector contentsCollector,
+        final boolean tagsForSynchronizedRegistriesOnly
+    ) {
+        LayeredRegistryAccess<ClientRegistryLayer> base = ClientRegistryLayer.createRegistryAccess();
+        RegistryAccess.Frozen loadingContext = base.getAccessForLoading(ClientRegistryLayer.REMOTE);
+        Map<ResourceKey<? extends Registry<?>>, RegistryDataLoader.NetworkedRegistryData> entriesToLoad = new HashMap<>();
         contentsCollector.elements
             .forEach(
-                (resourceKey, listx) -> map.put(
-                    (ResourceKey<? extends Registry<?>>)resourceKey,
-                    new RegistryDataLoader.NetworkedRegistryData(listx, TagNetworkSerialization.NetworkPayload.EMPTY)
+                (registryKey, elements) -> entriesToLoad.put(
+                    (ResourceKey<? extends Registry<?>>)registryKey,
+                    new RegistryDataLoader.NetworkedRegistryData(
+                        (List<RegistrySynchronization.PackedRegistryEntry>)elements, TagNetworkSerialization.NetworkPayload.EMPTY
+                    )
                 )
             );
-        List<Registry.PendingTags<?>> list = new ArrayList<>();
+        List<Registry.PendingTags<?>> pendingStaticTags = new ArrayList<>();
         if (this.tagCollector != null) {
-            this.tagCollector
-                .forEach(
-                    (resourceKey, networkPayload) -> {
-                        if (!networkPayload.isEmpty()) {
-                            if (RegistrySynchronization.isNetworkable((ResourceKey<? extends Registry<?>>)resourceKey)) {
-                                map.compute(
-                                    (ResourceKey<? extends Registry<?>>)resourceKey,
-                                    (resourceKeyx, networkedRegistryData) -> {
-                                        List<RegistrySynchronization.PackedRegistryEntry> listxx = networkedRegistryData != null
-                                            ? networkedRegistryData.elements()
-                                            : List.of();
-                                        return new RegistryDataLoader.NetworkedRegistryData(listxx, networkPayload);
-                                    }
-                                );
-                            } else if (!bl) {
-                                list.add(resolveRegistryTags(frozen, (ResourceKey<? extends Registry<?>>)resourceKey, networkPayload));
-                            }
-                        }
+            this.tagCollector.forEach((registryKey, tags) -> {
+                if (!tags.isEmpty()) {
+                    if (RegistrySynchronization.isNetworkable((ResourceKey<? extends Registry<?>>)registryKey)) {
+                        entriesToLoad.compute((ResourceKey<? extends Registry<?>>)registryKey, (key, previousData) -> {
+                            List<RegistrySynchronization.PackedRegistryEntry> elements = previousData != null ? previousData.elements() : List.of();
+                            return new RegistryDataLoader.NetworkedRegistryData(elements, tags);
+                        });
+                    } else if (!tagsForSynchronizedRegistriesOnly) {
+                        pendingStaticTags.add(resolveRegistryTags(loadingContext, (ResourceKey<? extends Registry<?>>)registryKey, tags));
                     }
-                );
+                }
+            });
         }
 
-        List<HolderLookup.RegistryLookup<?>> list2 = TagLoader.buildUpdatedLookups(frozen, list);
+        List<HolderLookup.RegistryLookup<?>> contextRegistriesWithTags = TagLoader.buildUpdatedLookups(loadingContext, pendingStaticTags);
 
-        RegistryAccess.Frozen frozen2;
+        RegistryAccess.Frozen receivedRegistries;
         try {
-            frozen2 = RegistryDataLoader.load(map, resourceProvider, list2, RegistryDataLoader.SYNCHRONIZED_REGISTRIES).freeze();
-        } catch (Exception exception) {
-            CrashReport crashReport = CrashReport.forThrowable(exception, "Network Registry Load");
-            addCrashDetails(crashReport, map, list);
-            throw new ReportedException(crashReport);
+            receivedRegistries = RegistryDataLoader.load(entriesToLoad, knownDataSource, contextRegistriesWithTags, RegistryDataLoader.SYNCHRONIZED_REGISTRIES)
+                .freeze();
+        } catch (Exception e) {
+            CrashReport report = CrashReport.forThrowable(e, "Network Registry Load");
+            addCrashDetails(report, entriesToLoad, pendingStaticTags);
+            throw new ReportedException(report);
         }
 
-        RegistryAccess registryAccess = layeredRegistryAccess.replaceFrom(ClientRegistryLayer.REMOTE, frozen2).compositeAccess();
-        list.forEach(Registry.PendingTags::apply);
-        return registryAccess;
+        RegistryAccess registries = base.replaceFrom(ClientRegistryLayer.REMOTE, receivedRegistries).compositeAccess();
+        pendingStaticTags.forEach(Registry.PendingTags::apply);
+        return registries;
     }
 
     private static void addCrashDetails(
-        CrashReport crashReport, Map<ResourceKey<? extends Registry<?>>, RegistryDataLoader.NetworkedRegistryData> map, List<Registry.PendingTags<?>> list
+        final CrashReport report,
+        final Map<ResourceKey<? extends Registry<?>>, RegistryDataLoader.NetworkedRegistryData> dynamicRegistries,
+        final List<Registry.PendingTags<?>> staticRegistries
     ) {
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Received Elements and Tags");
-        crashReportCategory.setDetail(
+        CrashReportCategory details = report.addCategory("Received Elements and Tags");
+        details.setDetail(
             "Dynamic Registries",
-            () -> map.entrySet()
+            () -> dynamicRegistries.entrySet()
                 .stream()
-                .sorted(Comparator.comparing(entry -> entry.getKey().location()))
+                .sorted(Comparator.comparing(entry -> entry.getKey().identifier()))
                 .map(
                     entry -> String.format(
                         Locale.ROOT,
                         "\n\t\t%s: elements=%d tags=%d",
-                        entry.getKey().location(),
+                        entry.getKey().identifier(),
                         entry.getValue().elements().size(),
                         entry.getValue().tags().size()
                     )
                 )
                 .collect(Collectors.joining())
         );
-        crashReportCategory.setDetail(
+        details.setDetail(
             "Static Registries",
-            () -> list.stream()
-                .sorted(Comparator.comparing(pendingTags -> pendingTags.key().location()))
-                .map(pendingTags -> String.format(Locale.ROOT, "\n\t\t%s: tags=%d", pendingTags.key().location(), pendingTags.size()))
+            () -> staticRegistries.stream()
+                .sorted(Comparator.comparing(entry -> entry.key().identifier()))
+                .map(entry -> String.format(Locale.ROOT, "\n\t\t%s: tags=%d", entry.key().identifier(), entry.size()))
                 .collect(Collectors.joining())
         );
     }
 
-    private void loadOnlyTags(RegistryDataCollector.TagCollector tagCollector, RegistryAccess.Frozen frozen, boolean bl) {
-        tagCollector.forEach((resourceKey, networkPayload) -> {
-            if (bl || RegistrySynchronization.isNetworkable((ResourceKey<? extends Registry<?>>)resourceKey)) {
-                resolveRegistryTags(frozen, (ResourceKey<? extends Registry<?>>)resourceKey, networkPayload).apply();
+    private void loadOnlyTags(
+        final RegistryDataCollector.TagCollector tagCollector, final RegistryAccess.Frozen originalRegistries, final boolean includeSharedTags
+    ) {
+        tagCollector.forEach((registryKey, tags) -> {
+            if (includeSharedTags || RegistrySynchronization.isNetworkable((ResourceKey<? extends Registry<?>>)registryKey)) {
+                resolveRegistryTags(originalRegistries, (ResourceKey<? extends Registry<?>>)registryKey, tags).apply();
             }
         });
     }
 
-    public RegistryAccess.Frozen collectGameRegistries(ResourceProvider resourceProvider, RegistryAccess.Frozen frozen, boolean bl) {
-        RegistryAccess registryAccess;
+    public RegistryAccess.Frozen collectGameRegistries(
+        final ResourceProvider knownDataSource, final RegistryAccess.Frozen originalRegistries, final boolean tagsForSynchronizedRegistriesOnly
+    ) {
+        RegistryAccess registries;
         if (this.contentsCollector != null) {
-            registryAccess = this.loadNewElementsAndTags(resourceProvider, this.contentsCollector, bl);
+            registries = this.loadNewElementsAndTags(knownDataSource, this.contentsCollector, tagsForSynchronizedRegistriesOnly);
         } else {
             if (this.tagCollector != null) {
-                this.loadOnlyTags(this.tagCollector, frozen, !bl);
+                this.loadOnlyTags(this.tagCollector, originalRegistries, !tagsForSynchronizedRegistriesOnly);
             }
 
-            registryAccess = frozen;
+            registries = originalRegistries;
         }
 
-        return registryAccess.freeze();
+        return registries.freeze();
     }
 
     @Environment(EnvType.CLIENT)
-    static class ContentsCollector {
-        final Map<ResourceKey<? extends Registry<?>>, List<RegistrySynchronization.PackedRegistryEntry>> elements = new HashMap<>();
+    private static class ContentsCollector {
+        private final Map<ResourceKey<? extends Registry<?>>, List<RegistrySynchronization.PackedRegistryEntry>> elements = new HashMap<>();
 
-        public void append(ResourceKey<? extends Registry<?>> resourceKey, List<RegistrySynchronization.PackedRegistryEntry> list) {
-            this.elements.computeIfAbsent(resourceKey, resourceKeyx -> new ArrayList<>()).addAll(list);
+        public void append(final ResourceKey<? extends Registry<?>> registry, final List<RegistrySynchronization.PackedRegistryEntry> elementData) {
+            this.elements.computeIfAbsent(registry, ignore -> new ArrayList<>()).addAll(elementData);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class TagCollector {
+    private static class TagCollector {
         private final Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> tags = new HashMap<>();
 
-        public void append(ResourceKey<? extends Registry<?>> resourceKey, TagNetworkSerialization.NetworkPayload networkPayload) {
-            this.tags.put(resourceKey, networkPayload);
+        public void append(final ResourceKey<? extends Registry<?>> registry, final TagNetworkSerialization.NetworkPayload tagData) {
+            this.tags.put(registry, tagData);
         }
 
-        public void forEach(BiConsumer<? super ResourceKey<? extends Registry<?>>, ? super TagNetworkSerialization.NetworkPayload> biConsumer) {
-            this.tags.forEach(biConsumer);
+        public void forEach(final BiConsumer<? super ResourceKey<? extends Registry<?>>, ? super TagNetworkSerialization.NetworkPayload> action) {
+            this.tags.forEach(action);
         }
     }
 }

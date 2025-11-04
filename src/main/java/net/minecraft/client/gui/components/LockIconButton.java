@@ -7,14 +7,14 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class LockIconButton extends Button {
     private boolean locked;
 
-    public LockIconButton(int i, int j, Button.OnPress onPress) {
-        super(i, j, 20, 20, Component.translatable("narrator.button.difficulty_lock"), onPress, DEFAULT_NARRATION);
+    public LockIconButton(final int x, final int y, final Button.OnPress onPress) {
+        super(x, y, 20, 20, Component.translatable("narrator.button.difficulty_lock"), onPress, DEFAULT_NARRATION);
     }
 
     @Override
@@ -31,12 +31,12 @@ public class LockIconButton extends Button {
         return this.locked;
     }
 
-    public void setLocked(boolean bl) {
-        this.locked = bl;
+    public void setLocked(final boolean locked) {
+        this.locked = locked;
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         LockIconButton.Icon icon;
         if (!this.active) {
             icon = this.locked ? LockIconButton.Icon.LOCKED_DISABLED : LockIconButton.Icon.UNLOCKED_DISABLED;
@@ -46,22 +46,22 @@ public class LockIconButton extends Button {
             icon = this.locked ? LockIconButton.Icon.LOCKED : LockIconButton.Icon.UNLOCKED;
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon.sprite, this.getX(), this.getY(), this.width, this.height);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon.sprite, this.getX(), this.getY(), this.width, this.height);
     }
 
     @Environment(EnvType.CLIENT)
-    enum Icon {
-        LOCKED(ResourceLocation.withDefaultNamespace("widget/locked_button")),
-        LOCKED_HOVER(ResourceLocation.withDefaultNamespace("widget/locked_button_highlighted")),
-        LOCKED_DISABLED(ResourceLocation.withDefaultNamespace("widget/locked_button_disabled")),
-        UNLOCKED(ResourceLocation.withDefaultNamespace("widget/unlocked_button")),
-        UNLOCKED_HOVER(ResourceLocation.withDefaultNamespace("widget/unlocked_button_highlighted")),
-        UNLOCKED_DISABLED(ResourceLocation.withDefaultNamespace("widget/unlocked_button_disabled"));
+    private enum Icon {
+        LOCKED(Identifier.withDefaultNamespace("widget/locked_button")),
+        LOCKED_HOVER(Identifier.withDefaultNamespace("widget/locked_button_highlighted")),
+        LOCKED_DISABLED(Identifier.withDefaultNamespace("widget/locked_button_disabled")),
+        UNLOCKED(Identifier.withDefaultNamespace("widget/unlocked_button")),
+        UNLOCKED_HOVER(Identifier.withDefaultNamespace("widget/unlocked_button_highlighted")),
+        UNLOCKED_DISABLED(Identifier.withDefaultNamespace("widget/unlocked_button_disabled"));
 
-        final ResourceLocation sprite;
+        private final Identifier sprite;
 
-        Icon(final ResourceLocation resourceLocation) {
-            this.sprite = resourceLocation;
+        Icon(final Identifier sprite) {
+            this.sprite = sprite;
         }
     }
 }

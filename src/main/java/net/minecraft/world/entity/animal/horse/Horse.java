@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import net.minecraft.Util;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -11,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -43,36 +43,36 @@ public class Horse extends AbstractHorse {
         .scale(0.5F);
     private static final int DEFAULT_VARIANT = 0;
 
-    public Horse(EntityType<? extends Horse> entityType, Level level) {
-        super(entityType, level);
+    public Horse(final EntityType<? extends Horse> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    protected void randomizeAttributes(RandomSource randomSource) {
-        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(generateMaxHealth(randomSource::nextInt));
-        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(generateSpeed(randomSource::nextDouble));
-        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(generateJumpStrength(randomSource::nextDouble));
+    protected void randomizeAttributes(final RandomSource random) {
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(generateMaxHealth(random::nextInt));
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(generateSpeed(random::nextDouble));
+        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(generateJumpStrength(random::nextDouble));
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_ID_TYPE_VARIANT, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_ID_TYPE_VARIANT, 0);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Variant", this.getTypeVariant());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Variant", this.getTypeVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setTypeVariant(valueInput.getIntOr("Variant", 0));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setTypeVariant(input.getIntOr("Variant", 0));
     }
 
-    private void setTypeVariant(int i) {
+    private void setTypeVariant(final int i) {
         this.entityData.set(DATA_ID_TYPE_VARIANT, i);
     }
 
@@ -80,7 +80,7 @@ public class Horse extends AbstractHorse {
         return this.entityData.get(DATA_ID_TYPE_VARIANT);
     }
 
-    private void setVariantAndMarkings(Variant variant, Markings markings) {
+    private void setVariantAndMarkings(final Variant variant, final Markings markings) {
         this.setTypeVariant(variant.getId() & 0xFF | markings.getId() << 8 & 0xFF00);
     }
 
@@ -88,30 +88,28 @@ public class Horse extends AbstractHorse {
         return Variant.byId(this.getTypeVariant() & 0xFF);
     }
 
-    private void setVariant(Variant variant) {
+    private void setVariant(final Variant variant) {
         this.setTypeVariant(variant.getId() & 0xFF | this.getTypeVariant() & -256);
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.HORSE_VARIANT
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.HORSE_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.HORSE_VARIANT);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.HORSE_VARIANT);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.HORSE_VARIANT) {
-            this.setVariant(castComponentValue(DataComponents.HORSE_VARIANT, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.HORSE_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.HORSE_VARIANT, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
@@ -120,7 +118,7 @@ public class Horse extends AbstractHorse {
     }
 
     @Override
-    protected void playGallopSound(SoundType soundType) {
+    protected void playGallopSound(final SoundType soundType) {
         super.playGallopSound(soundType);
         if (this.random.nextInt(10) == 0) {
             this.playSound(SoundEvents.HORSE_BREATHE, soundType.getVolume() * 0.6F, soundType.getPitch());
@@ -143,7 +141,7 @@ public class Horse extends AbstractHorse {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.HORSE_HURT;
     }
 
@@ -153,10 +151,10 @@ public class Horse extends AbstractHorse {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        boolean bl = !this.isBaby() && this.isTamed() && player.isSecondaryUseActive();
-        if (!this.isVehicle() && !bl) {
-            ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        boolean shouldOpenInventory = !this.isBaby() && this.isTamed() && player.isSecondaryUseActive();
+        if (!this.isVehicle() && !shouldOpenInventory) {
+            ItemStack itemStack = player.getItemInHand(hand);
             if (!itemStack.isEmpty()) {
                 if (this.isFood(itemStack)) {
                     return this.fedFood(player, itemStack);
@@ -168,101 +166,98 @@ public class Horse extends AbstractHorse {
                 }
             }
 
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
     @Override
-    public boolean canMate(Animal animal) {
-        if (animal == this) {
+    public boolean canMate(final Animal partner) {
+        if (partner == this) {
             return false;
         } else {
-            return !(animal instanceof Donkey) && !(animal instanceof Horse) ? false : this.canParent() && ((AbstractHorse)animal).canParent();
+            return !(partner instanceof Donkey) && !(partner instanceof Horse) ? false : this.canParent() && ((AbstractHorse)partner).canParent();
         }
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        if (ageableMob instanceof Donkey) {
-            Mule mule = EntityType.MULE.create(serverLevel, EntitySpawnReason.BREEDING);
-            if (mule != null) {
-                this.setOffspringAttributes(ageableMob, mule);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        if (partner instanceof Donkey) {
+            Mule baby = EntityType.MULE.create(level, EntitySpawnReason.BREEDING);
+            if (baby != null) {
+                this.setOffspringAttributes(partner, baby);
             }
 
-            return mule;
+            return baby;
         } else {
-            Horse horse = (Horse)ageableMob;
-            Horse horse2 = EntityType.HORSE.create(serverLevel, EntitySpawnReason.BREEDING);
-            if (horse2 != null) {
-                int i = this.random.nextInt(9);
+            Horse horsePartner = (Horse)partner;
+            Horse baby = EntityType.HORSE.create(level, EntitySpawnReason.BREEDING);
+            if (baby != null) {
+                int selectSkin = this.random.nextInt(9);
                 Variant variant;
-                if (i < 4) {
+                if (selectSkin < 4) {
                     variant = this.getVariant();
-                } else if (i < 8) {
-                    variant = horse.getVariant();
+                } else if (selectSkin < 8) {
+                    variant = horsePartner.getVariant();
                 } else {
                     variant = Util.getRandom(Variant.values(), this.random);
                 }
 
-                int j = this.random.nextInt(5);
+                int selectMarking = this.random.nextInt(5);
                 Markings markings;
-                if (j < 2) {
+                if (selectMarking < 2) {
                     markings = this.getMarkings();
-                } else if (j < 4) {
-                    markings = horse.getMarkings();
+                } else if (selectMarking < 4) {
+                    markings = horsePartner.getMarkings();
                 } else {
                     markings = Util.getRandom(Markings.values(), this.random);
                 }
 
-                horse2.setVariantAndMarkings(variant, markings);
-                this.setOffspringAttributes(ageableMob, horse2);
+                baby.setVariantAndMarkings(variant, markings);
+                this.setOffspringAttributes(partner, baby);
             }
 
-            return horse2;
+            return baby;
         }
     }
 
     @Override
-    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
+    public boolean canUseSlot(final EquipmentSlot slot) {
         return true;
     }
 
     @Override
-    protected void hurtArmor(DamageSource damageSource, float f) {
-        this.doHurtEquipment(damageSource, f, EquipmentSlot.BODY);
+    protected void hurtArmor(final DamageSource damageSource, final float damage) {
+        this.doHurtEquipment(damageSource, damage, EquipmentSlot.BODY);
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        RandomSource randomSource = serverLevelAccessor.getRandom();
+        RandomSource random = level.getRandom();
         Variant variant;
-        if (spawnGroupData instanceof Horse.HorseGroupData) {
-            variant = ((Horse.HorseGroupData)spawnGroupData).variant;
+        if (groupData instanceof Horse.HorseGroupData) {
+            variant = ((Horse.HorseGroupData)groupData).variant;
         } else {
-            variant = Util.getRandom(Variant.values(), randomSource);
-            spawnGroupData = new Horse.HorseGroupData(variant);
+            variant = Util.getRandom(Variant.values(), random);
+            groupData = new Horse.HorseGroupData(variant);
         }
 
-        this.setVariantAndMarkings(variant, Util.getRandom(Markings.values(), randomSource));
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        this.setVariantAndMarkings(variant, Util.getRandom(Markings.values(), random));
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
     public static class HorseGroupData extends AgeableMob.AgeableMobGroupData {
         public final Variant variant;
 
-        public HorseGroupData(Variant variant) {
+        public HorseGroupData(final Variant variant) {
             super(true);
             this.variant = variant;
         }

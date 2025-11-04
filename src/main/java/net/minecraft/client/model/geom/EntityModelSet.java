@@ -11,16 +11,16 @@ public class EntityModelSet {
     public static final EntityModelSet EMPTY = new EntityModelSet(Map.of());
     private final Map<ModelLayerLocation, LayerDefinition> roots;
 
-    public EntityModelSet(Map<ModelLayerLocation, LayerDefinition> map) {
-        this.roots = map;
+    public EntityModelSet(final Map<ModelLayerLocation, LayerDefinition> roots) {
+        this.roots = roots;
     }
 
-    public ModelPart bakeLayer(ModelLayerLocation modelLayerLocation) {
-        LayerDefinition layerDefinition = this.roots.get(modelLayerLocation);
-        if (layerDefinition == null) {
-            throw new IllegalArgumentException("No model for layer " + modelLayerLocation);
+    public ModelPart bakeLayer(final ModelLayerLocation id) {
+        LayerDefinition result = this.roots.get(id);
+        if (result == null) {
+            throw new IllegalArgumentException("No model for layer " + id);
         } else {
-            return layerDefinition.bakeRoot();
+            return result.bakeRoot();
         }
     }
 

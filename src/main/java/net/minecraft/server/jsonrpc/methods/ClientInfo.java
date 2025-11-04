@@ -1,8 +1,8 @@
 package net.minecraft.server.jsonrpc.methods;
 
 public record ClientInfo(Integer connectionId) {
-    public static ClientInfo of(Integer integer) {
-        return new ClientInfo(integer);
+    public static ClientInfo of(final Integer connectionId) {
+        return new ClientInfo(connectionId);
     }
 }
 

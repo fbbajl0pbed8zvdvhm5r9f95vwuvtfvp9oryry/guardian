@@ -2,12 +2,12 @@ package net.minecraft.network.syncher;
 
 public record EntityDataAccessor<T>(int id, EntityDataSerializer<T> serializer) {
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            EntityDataAccessor<?> entityDataAccessor = (EntityDataAccessor<?>)object;
-            return this.id == entityDataAccessor.id;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            EntityDataAccessor<?> that = (EntityDataAccessor<?>)o;
+            return this.id == that.id;
         } else {
             return false;
         }

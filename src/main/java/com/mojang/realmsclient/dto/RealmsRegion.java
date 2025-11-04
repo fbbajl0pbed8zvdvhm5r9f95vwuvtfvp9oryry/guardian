@@ -40,15 +40,15 @@ public enum RealmsRegion {
     public final String nameId;
     public final String translationKey;
 
-    RealmsRegion(final String string, final String string2) {
-        this.nameId = string;
-        this.translationKey = string2;
+    RealmsRegion(final String nameId, final String translationKey) {
+        this.nameId = nameId;
+        this.translationKey = translationKey;
     }
 
-    public static @Nullable RealmsRegion findByNameId(String string) {
-        for (RealmsRegion realmsRegion : values()) {
-            if (realmsRegion.nameId.equals(string)) {
-                return realmsRegion;
+    public static @Nullable RealmsRegion findByNameId(final String nameIdStr) {
+        for (RealmsRegion value : values()) {
+            if (value.nameId.equals(nameIdStr)) {
+                return value;
             }
         }
 
@@ -59,15 +59,15 @@ public enum RealmsRegion {
     public static class RealmsRegionJsonAdapter extends TypeAdapter<RealmsRegion> {
         private static final Logger LOGGER = LogUtils.getLogger();
 
-        public void write(JsonWriter jsonWriter, RealmsRegion realmsRegion) throws IOException {
+        public void write(final JsonWriter jsonWriter, final RealmsRegion realmsRegion) throws IOException {
             jsonWriter.value(realmsRegion.nameId);
         }
 
-        public RealmsRegion read(JsonReader jsonReader) throws IOException {
-            String string = jsonReader.nextString();
-            RealmsRegion realmsRegion = RealmsRegion.findByNameId(string);
+        public RealmsRegion read(final JsonReader jsonReader) throws IOException {
+            String nameId = jsonReader.nextString();
+            RealmsRegion realmsRegion = RealmsRegion.findByNameId(nameId);
             if (realmsRegion == null) {
-                LOGGER.warn("Unsupported RealmsRegion {}", string);
+                LOGGER.warn("Unsupported RealmsRegion {}", nameId);
                 return RealmsRegion.INVALID_REGION;
             } else {
                 return realmsRegion;

@@ -9,20 +9,20 @@ import net.minecraft.world.level.levelgen.feature.configurations.SimpleRandomFea
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class SimpleRandomSelectorFeature extends Feature<SimpleRandomFeatureConfiguration> {
-    public SimpleRandomSelectorFeature(Codec<SimpleRandomFeatureConfiguration> codec) {
+    public SimpleRandomSelectorFeature(final Codec<SimpleRandomFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SimpleRandomFeatureConfiguration> featurePlaceContext) {
-        RandomSource randomSource = featurePlaceContext.random();
-        SimpleRandomFeatureConfiguration simpleRandomFeatureConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
-        int i = randomSource.nextInt(simpleRandomFeatureConfiguration.features.size());
-        PlacedFeature placedFeature = simpleRandomFeatureConfiguration.features.get(i).value();
-        return placedFeature.place(worldGenLevel, chunkGenerator, randomSource, blockPos);
+    public boolean place(final FeaturePlaceContext<SimpleRandomFeatureConfiguration> context) {
+        RandomSource random = context.random();
+        SimpleRandomFeatureConfiguration config = context.config();
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
+        int index = random.nextInt(config.features.size());
+        PlacedFeature feature = config.features.get(index).value();
+        return feature.place(level, chunkGenerator, random, origin);
     }
 }
 

@@ -15,111 +15,111 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final ServerInfo server;
 
-    public LegacyQueryHandler(ServerInfo serverInfo) {
-        this.server = serverInfo;
+    public LegacyQueryHandler(final ServerInfo server) {
+        this.server = server;
     }
 
     @Override
-    public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) {
-        ByteBuf byteBuf = (ByteBuf)object;
-        byteBuf.markReaderIndex();
-        boolean bl = true;
+    public void channelRead(final ChannelHandlerContext ctx, final Object msg) {
+        ByteBuf in = (ByteBuf)msg;
+        in.markReaderIndex();
+        boolean connectNormally = true;
 
         try {
             try {
-                if (byteBuf.readUnsignedByte() != 254) {
+                if (in.readUnsignedByte() != 254) {
                     return;
                 }
 
-                SocketAddress socketAddress = channelHandlerContext.channel().remoteAddress();
-                int i = byteBuf.readableBytes();
-                if (i == 0) {
-                    LOGGER.debug("Ping: (<1.3.x) from {}", socketAddress);
-                    String string = createVersion0Response(this.server);
-                    sendFlushAndClose(channelHandlerContext, createLegacyDisconnectPacket(channelHandlerContext.alloc(), string));
+                SocketAddress socket = ctx.channel().remoteAddress();
+                int length = in.readableBytes();
+                if (length == 0) {
+                    LOGGER.debug("Ping: (<1.3.x) from {}", socket);
+                    String body = createVersion0Response(this.server);
+                    sendFlushAndClose(ctx, createLegacyDisconnectPacket(ctx.alloc(), body));
                 } else {
-                    if (byteBuf.readUnsignedByte() != 1) {
+                    if (in.readUnsignedByte() != 1) {
                         return;
                     }
 
-                    if (byteBuf.isReadable()) {
-                        if (!readCustomPayloadPacket(byteBuf)) {
+                    if (in.isReadable()) {
+                        if (!readCustomPayloadPacket(in)) {
                             return;
                         }
 
-                        LOGGER.debug("Ping: (1.6) from {}", socketAddress);
+                        LOGGER.debug("Ping: (1.6) from {}", socket);
                     } else {
-                        LOGGER.debug("Ping: (1.4-1.5.x) from {}", socketAddress);
+                        LOGGER.debug("Ping: (1.4-1.5.x) from {}", socket);
                     }
 
-                    String string2 = createVersion1Response(this.server);
-                    sendFlushAndClose(channelHandlerContext, createLegacyDisconnectPacket(channelHandlerContext.alloc(), string2));
+                    String body = createVersion1Response(this.server);
+                    sendFlushAndClose(ctx, createLegacyDisconnectPacket(ctx.alloc(), body));
                 }
 
-                byteBuf.release();
-                bl = false;
+                in.release();
+                connectNormally = false;
             } catch (RuntimeException var11) {
             }
         } finally {
-            if (bl) {
-                byteBuf.resetReaderIndex();
-                channelHandlerContext.channel().pipeline().remove(this);
-                channelHandlerContext.fireChannelRead(object);
+            if (connectNormally) {
+                in.resetReaderIndex();
+                ctx.channel().pipeline().remove(this);
+                ctx.fireChannelRead(msg);
             }
         }
     }
 
-    private static boolean readCustomPayloadPacket(ByteBuf byteBuf) {
-        short s = byteBuf.readUnsignedByte();
-        if (s != 250) {
+    private static boolean readCustomPayloadPacket(final ByteBuf in) {
+        short packetId = in.readUnsignedByte();
+        if (packetId != 250) {
             return false;
         }
 
-        String string = LegacyProtocolUtils.readLegacyString(byteBuf);
-        if (!"MC|PingHost".equals(string)) {
+        String channelId = LegacyProtocolUtils.readLegacyString(in);
+        if (!"MC|PingHost".equals(channelId)) {
             return false;
         }
 
-        int i = byteBuf.readUnsignedShort();
-        if (byteBuf.readableBytes() != i) {
+        int payloadSize = in.readUnsignedShort();
+        if (in.readableBytes() != payloadSize) {
             return false;
         }
 
-        short t = byteBuf.readUnsignedByte();
-        if (t < 73) {
+        short protocolVersion = in.readUnsignedByte();
+        if (protocolVersion < 73) {
             return false;
         }
 
-        String string2 = LegacyProtocolUtils.readLegacyString(byteBuf);
-        int j = byteBuf.readInt();
-        return j <= 65535;
+        String host = LegacyProtocolUtils.readLegacyString(in);
+        int port = in.readInt();
+        return port <= 65535;
     }
 
-    private static String createVersion0Response(ServerInfo serverInfo) {
-        return String.format(Locale.ROOT, "%s§%d§%d", serverInfo.getMotd(), serverInfo.getPlayerCount(), serverInfo.getMaxPlayers());
+    private static String createVersion0Response(final ServerInfo server) {
+        return String.format(Locale.ROOT, "%s§%d§%d", server.getMotd(), server.getPlayerCount(), server.getMaxPlayers());
     }
 
-    private static String createVersion1Response(ServerInfo serverInfo) {
+    private static String createVersion1Response(final ServerInfo server) {
         return String.format(
             Locale.ROOT,
             "§1\u0000%d\u0000%s\u0000%s\u0000%d\u0000%d",
             127,
-            serverInfo.getServerVersion(),
-            serverInfo.getMotd(),
-            serverInfo.getPlayerCount(),
-            serverInfo.getMaxPlayers()
+            server.getServerVersion(),
+            server.getMotd(),
+            server.getPlayerCount(),
+            server.getMaxPlayers()
         );
     }
 
-    private static void sendFlushAndClose(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) {
-        channelHandlerContext.pipeline().firstContext().writeAndFlush(byteBuf).addListener(ChannelFutureListener.CLOSE);
+    private static void sendFlushAndClose(final ChannelHandlerContext ctx, final ByteBuf out) {
+        ctx.pipeline().firstContext().writeAndFlush(out).addListener(ChannelFutureListener.CLOSE);
     }
 
-    private static ByteBuf createLegacyDisconnectPacket(ByteBufAllocator byteBufAllocator, String string) {
-        ByteBuf byteBuf = byteBufAllocator.buffer();
-        byteBuf.writeByte(255);
-        LegacyProtocolUtils.writeLegacyString(byteBuf, string);
-        return byteBuf;
+    private static ByteBuf createLegacyDisconnectPacket(final ByteBufAllocator alloc, final String reason) {
+        ByteBuf out = alloc.buffer();
+        out.writeByte(255);
+        LegacyProtocolUtils.writeLegacyString(out, reason);
+        return out;
     }
 }
 

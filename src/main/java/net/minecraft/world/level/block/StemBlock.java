@@ -28,17 +28,17 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class StemBlock extends VegetationBlock implements BonemealableBlock {
     public static final MapCodec<StemBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ResourceKey.codec(Registries.BLOCK).fieldOf("fruit").forGetter(stemBlock -> stemBlock.fruit),
-                ResourceKey.codec(Registries.BLOCK).fieldOf("attached_stem").forGetter(stemBlock -> stemBlock.attachedStem),
-                ResourceKey.codec(Registries.ITEM).fieldOf("seed").forGetter(stemBlock -> stemBlock.seed),
+        i -> i.group(
+                ResourceKey.codec(Registries.BLOCK).fieldOf("fruit").forGetter(b -> b.fruit),
+                ResourceKey.codec(Registries.BLOCK).fieldOf("attached_stem").forGetter(b -> b.attachedStem),
+                ResourceKey.codec(Registries.ITEM).fieldOf("seed").forGetter(b -> b.seed),
                 propertiesCodec()
             )
-            .apply(instance, StemBlock::new)
+            .apply(i, StemBlock::new)
     );
     public static final int MAX_AGE = 7;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
-    private static final VoxelShape[] SHAPES = Block.boxes(7, i -> Block.column(2.0, 0.0, 2 + i * 2));
+    private static final VoxelShape[] SHAPES = Block.boxes(7, age -> Block.column(2.0, 0.0, 2 + age * 2));
     private final ResourceKey<Block> fruit;
     private final ResourceKey<Block> attachedStem;
     private final ResourceKey<Item> seed;
@@ -48,44 +48,46 @@ public class StemBlock extends VegetationBlock implements BonemealableBlock {
         return CODEC;
     }
 
-    protected StemBlock(ResourceKey<Block> resourceKey, ResourceKey<Block> resourceKey2, ResourceKey<Item> resourceKey3, BlockBehaviour.Properties properties) {
+    protected StemBlock(
+        final ResourceKey<Block> fruit, final ResourceKey<Block> attachedStem, final ResourceKey<Item> seed, final BlockBehaviour.Properties properties
+    ) {
         super(properties);
-        this.fruit = resourceKey;
-        this.attachedStem = resourceKey2;
-        this.seed = resourceKey3;
+        this.fruit = fruit;
+        this.attachedStem = attachedStem;
+        this.seed = seed;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES[blockState.getValue(AGE)];
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES[state.getValue(AGE)];
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.is(Blocks.FARMLAND);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.is(Blocks.FARMLAND);
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.getRawBrightness(blockPos, 0) >= 9) {
-            float f = CropBlock.getGrowthSpeed(this, serverLevel, blockPos);
-            if (randomSource.nextInt((int)(25.0F / f) + 1) == 0) {
-                int i = blockState.getValue(AGE);
-                if (i < 7) {
-                    blockState = blockState.setValue(AGE, i + 1);
-                    serverLevel.setBlock(blockPos, blockState, 2);
+    protected void randomTick(BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (level.getRawBrightness(pos, 0) >= 9) {
+            float growthSpeed = CropBlock.getGrowthSpeed(this, level, pos);
+            if (random.nextInt((int)(25.0F / growthSpeed) + 1) == 0) {
+                int age = state.getValue(AGE);
+                if (age < 7) {
+                    state = state.setValue(AGE, age + 1);
+                    level.setBlock(pos, state, 2);
                 } else {
-                    Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-                    BlockPos blockPos2 = blockPos.relative(direction);
-                    BlockState blockState2 = serverLevel.getBlockState(blockPos2.below());
-                    if (serverLevel.getBlockState(blockPos2).isAir() && (blockState2.is(Blocks.FARMLAND) || blockState2.is(BlockTags.DIRT))) {
-                        Registry<Block> registry = serverLevel.registryAccess().lookupOrThrow(Registries.BLOCK);
-                        Optional<Block> optional = registry.getOptional(this.fruit);
-                        Optional<Block> optional2 = registry.getOptional(this.attachedStem);
-                        if (optional.isPresent() && optional2.isPresent()) {
-                            serverLevel.setBlockAndUpdate(blockPos2, optional.get().defaultBlockState());
-                            serverLevel.setBlockAndUpdate(blockPos, optional2.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction));
+                    Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+                    BlockPos relative = pos.relative(direction);
+                    BlockState stateBelow = level.getBlockState(relative.below());
+                    if (level.getBlockState(relative).isAir() && (stateBelow.is(Blocks.FARMLAND) || stateBelow.is(BlockTags.DIRT))) {
+                        Registry<Block> blocks = level.registryAccess().lookupOrThrow(Registries.BLOCK);
+                        Optional<Block> fruit = blocks.getOptional(this.fruit);
+                        Optional<Block> stem = blocks.getOptional(this.attachedStem);
+                        if (fruit.isPresent() && stem.isPresent()) {
+                            level.setBlockAndUpdate(relative, fruit.get().defaultBlockState());
+                            level.setBlockAndUpdate(pos, stem.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction));
                         }
                     }
                 }
@@ -94,32 +96,32 @@ public class StemBlock extends VegetationBlock implements BonemealableBlock {
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return new ItemStack(DataFixUtils.orElse(levelReader.registryAccess().lookupOrThrow(Registries.ITEM).getOptional(this.seed), this));
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
+        return new ItemStack(DataFixUtils.orElse(level.registryAccess().lookupOrThrow(Registries.ITEM).getOptional(this.seed), this));
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return blockState.getValue(AGE) != 7;
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return state.getValue(AGE) != 7;
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        int i = Math.min(7, blockState.getValue(AGE) + Mth.nextInt(serverLevel.random, 2, 5));
-        BlockState blockState2 = blockState.setValue(AGE, i);
-        serverLevel.setBlock(blockPos, blockState2, 2);
-        if (i == 7) {
-            blockState2.randomTick(serverLevel, blockPos, serverLevel.random);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        int age = Math.min(7, state.getValue(AGE) + Mth.nextInt(level.random, 2, 5));
+        BlockState newState = state.setValue(AGE, age);
+        level.setBlock(pos, newState, 2);
+        if (age == 7) {
+            newState.randomTick(level, pos, level.random);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
     }
 }

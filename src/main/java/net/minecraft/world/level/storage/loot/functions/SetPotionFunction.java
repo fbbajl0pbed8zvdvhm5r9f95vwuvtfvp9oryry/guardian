@@ -13,15 +13,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetPotionFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetPotionFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(Potion.CODEC.fieldOf("id").forGetter(setPotionFunction -> setPotionFunction.potion))
-            .apply(instance, SetPotionFunction::new)
+        i -> commonFields(i).and(Potion.CODEC.fieldOf("id").forGetter(f -> f.potion)).apply(i, SetPotionFunction::new)
     );
     private final Holder<Potion> potion;
 
-    private SetPotionFunction(List<LootItemCondition> list, Holder<Potion> holder) {
-        super(list);
-        this.potion = holder;
+    private SetPotionFunction(final List<LootItemCondition> predicates, final Holder<Potion> potion) {
+        super(predicates);
+        this.potion = potion;
     }
 
     @Override
@@ -30,13 +28,13 @@ public class SetPotionFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         itemStack.update(DataComponents.POTION_CONTENTS, PotionContents.EMPTY, this.potion, PotionContents::withPotion);
         return itemStack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> setPotion(Holder<Potion> holder) {
-        return simpleBuilder(list -> new SetPotionFunction(list, holder));
+    public static LootItemConditionalFunction.Builder<?> setPotion(final Holder<Potion> value) {
+        return simpleBuilder(conditions -> new SetPotionFunction(conditions, value));
     }
 }
 

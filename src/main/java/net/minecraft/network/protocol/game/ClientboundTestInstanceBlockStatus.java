@@ -24,8 +24,8 @@ public record ClientboundTestInstanceBlockStatus(Component status, Optional<Vec3
         return GamePacketTypes.CLIENTBOUND_TEST_INSTANCE_BLOCK_STATUS;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleTestInstanceBlockStatus(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleTestInstanceBlockStatus(this);
     }
 }
 

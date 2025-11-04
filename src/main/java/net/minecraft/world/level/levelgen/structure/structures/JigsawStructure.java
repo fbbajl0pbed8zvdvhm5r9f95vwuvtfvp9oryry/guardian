@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -34,28 +34,24 @@ public final class JigsawStructure extends Structure {
     public static final int MIN_DEPTH = 0;
     public static final int MAX_DEPTH = 20;
     public static final MapCodec<JigsawStructure> CODEC = RecordCodecBuilder.<JigsawStructure>mapCodec(
-            instance -> instance.group(
-                    settingsCodec(instance),
-                    StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(jigsawStructure -> jigsawStructure.startPool),
-                    ResourceLocation.CODEC.optionalFieldOf("start_jigsaw_name").forGetter(jigsawStructure -> jigsawStructure.startJigsawName),
-                    Codec.intRange(0, 20).fieldOf("size").forGetter(jigsawStructure -> jigsawStructure.maxDepth),
-                    HeightProvider.CODEC.fieldOf("start_height").forGetter(jigsawStructure -> jigsawStructure.startHeight),
-                    Codec.BOOL.fieldOf("use_expansion_hack").forGetter(jigsawStructure -> jigsawStructure.useExpansionHack),
-                    Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter(jigsawStructure -> jigsawStructure.projectStartToHeightmap),
-                    JigsawStructure.MaxDistance.CODEC.fieldOf("max_distance_from_center").forGetter(jigsawStructure -> jigsawStructure.maxDistanceFromCenter),
-                    Codec.list(PoolAliasBinding.CODEC).optionalFieldOf("pool_aliases", List.of()).forGetter(jigsawStructure -> jigsawStructure.poolAliases),
-                    DimensionPadding.CODEC
-                        .optionalFieldOf("dimension_padding", DEFAULT_DIMENSION_PADDING)
-                        .forGetter(jigsawStructure -> jigsawStructure.dimensionPadding),
-                    LiquidSettings.CODEC
-                        .optionalFieldOf("liquid_settings", DEFAULT_LIQUID_SETTINGS)
-                        .forGetter(jigsawStructure -> jigsawStructure.liquidSettings)
+            i -> i.group(
+                    settingsCodec(i),
+                    StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(j -> j.startPool),
+                    Identifier.CODEC.optionalFieldOf("start_jigsaw_name").forGetter(j -> j.startJigsawName),
+                    Codec.intRange(0, 20).fieldOf("size").forGetter(j -> j.maxDepth),
+                    HeightProvider.CODEC.fieldOf("start_height").forGetter(j -> j.startHeight),
+                    Codec.BOOL.fieldOf("use_expansion_hack").forGetter(j -> j.useExpansionHack),
+                    Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter(j -> j.projectStartToHeightmap),
+                    JigsawStructure.MaxDistance.CODEC.fieldOf("max_distance_from_center").forGetter(j -> j.maxDistanceFromCenter),
+                    Codec.list(PoolAliasBinding.CODEC).optionalFieldOf("pool_aliases", List.of()).forGetter(j -> j.poolAliases),
+                    DimensionPadding.CODEC.optionalFieldOf("dimension_padding", DEFAULT_DIMENSION_PADDING).forGetter(j -> j.dimensionPadding),
+                    LiquidSettings.CODEC.optionalFieldOf("liquid_settings", DEFAULT_LIQUID_SETTINGS).forGetter(j -> j.liquidSettings)
                 )
-                .apply(instance, JigsawStructure::new)
+                .apply(i, JigsawStructure::new)
         )
         .validate(JigsawStructure::verifyRange);
     private final Holder<StructureTemplatePool> startPool;
-    private final Optional<ResourceLocation> startJigsawName;
+    private final Optional<Identifier> startJigsawName;
     private final int maxDepth;
     private final HeightProvider startHeight;
     private final boolean useExpansionHack;
@@ -65,58 +61,58 @@ public final class JigsawStructure extends Structure {
     private final DimensionPadding dimensionPadding;
     private final LiquidSettings liquidSettings;
 
-    private static DataResult<JigsawStructure> verifyRange(JigsawStructure jigsawStructure) {
-        int i = switch (jigsawStructure.terrainAdaptation()) {
+    private static DataResult<JigsawStructure> verifyRange(final JigsawStructure structure) {
+        int edgeNeeded = switch (structure.terrainAdaptation()) {
             case NONE -> 0;
             case BURY, BEARD_THIN, BEARD_BOX, ENCAPSULATE -> 12;
         };
-        return jigsawStructure.maxDistanceFromCenter.horizontal() + i > 128
+        return structure.maxDistanceFromCenter.horizontal() + edgeNeeded > 128
             ? DataResult.error(() -> "Horizontal structure size including terrain adaptation must not exceed 128")
-            : DataResult.success(jigsawStructure);
+            : DataResult.success(structure);
     }
 
     public JigsawStructure(
-        Structure.StructureSettings structureSettings,
-        Holder<StructureTemplatePool> holder,
-        Optional<ResourceLocation> optional,
-        int i,
-        HeightProvider heightProvider,
-        boolean bl,
-        Optional<Heightmap.Types> optional2,
-        JigsawStructure.MaxDistance maxDistance,
-        List<PoolAliasBinding> list,
-        DimensionPadding dimensionPadding,
-        LiquidSettings liquidSettings
+        final Structure.StructureSettings settings,
+        final Holder<StructureTemplatePool> startPool,
+        final Optional<Identifier> startJigsawName,
+        final int maxDepth,
+        final HeightProvider startHeight,
+        final boolean useExpansionHack,
+        final Optional<Heightmap.Types> projectStartToHeightmap,
+        final JigsawStructure.MaxDistance maxDistanceFromCenter,
+        final List<PoolAliasBinding> poolAliases,
+        final DimensionPadding dimensionPadding,
+        final LiquidSettings liquidSettings
     ) {
-        super(structureSettings);
-        this.startPool = holder;
-        this.startJigsawName = optional;
-        this.maxDepth = i;
-        this.startHeight = heightProvider;
-        this.useExpansionHack = bl;
-        this.projectStartToHeightmap = optional2;
-        this.maxDistanceFromCenter = maxDistance;
-        this.poolAliases = list;
+        super(settings);
+        this.startPool = startPool;
+        this.startJigsawName = startJigsawName;
+        this.maxDepth = maxDepth;
+        this.startHeight = startHeight;
+        this.useExpansionHack = useExpansionHack;
+        this.projectStartToHeightmap = projectStartToHeightmap;
+        this.maxDistanceFromCenter = maxDistanceFromCenter;
+        this.poolAliases = poolAliases;
         this.dimensionPadding = dimensionPadding;
         this.liquidSettings = liquidSettings;
     }
 
     public JigsawStructure(
-        Structure.StructureSettings structureSettings,
-        Holder<StructureTemplatePool> holder,
-        int i,
-        HeightProvider heightProvider,
-        boolean bl,
-        Heightmap.Types types
+        final Structure.StructureSettings settings,
+        final Holder<StructureTemplatePool> startPool,
+        final int maxDepth,
+        final HeightProvider startHeight,
+        final boolean useExpansionHack,
+        final Heightmap.Types projectStartToHeightmap
     ) {
         this(
-            structureSettings,
-            holder,
+            settings,
+            startPool,
             Optional.empty(),
-            i,
-            heightProvider,
-            bl,
-            Optional.of(types),
+            maxDepth,
+            startHeight,
+            useExpansionHack,
+            Optional.of(projectStartToHeightmap),
             new JigsawStructure.MaxDistance(80),
             List.of(),
             DEFAULT_DIMENSION_PADDING,
@@ -125,15 +121,19 @@ public final class JigsawStructure extends Structure {
     }
 
     public JigsawStructure(
-        Structure.StructureSettings structureSettings, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl
+        final Structure.StructureSettings settings,
+        final Holder<StructureTemplatePool> startPool,
+        final int maxDepth,
+        final HeightProvider startHeight,
+        final boolean useExpansionHack
     ) {
         this(
-            structureSettings,
-            holder,
+            settings,
+            startPool,
             Optional.empty(),
-            i,
-            heightProvider,
-            bl,
+            maxDepth,
+            startHeight,
+            useExpansionHack,
             Optional.empty(),
             new JigsawStructure.MaxDistance(80),
             List.of(),
@@ -143,21 +143,20 @@ public final class JigsawStructure extends Structure {
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        ChunkPos chunkPos = generationContext.chunkPos();
-        int i = this.startHeight
-            .sample(generationContext.random(), new WorldGenerationContext(generationContext.chunkGenerator(), generationContext.heightAccessor()));
-        BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), i, chunkPos.getMinBlockZ());
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        ChunkPos chunkPos = context.chunkPos();
+        int height = this.startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
+        BlockPos startPos = new BlockPos(chunkPos.getMinBlockX(), height, chunkPos.getMinBlockZ());
         return JigsawPlacement.addPieces(
-            generationContext,
+            context,
             this.startPool,
             this.startJigsawName,
             this.maxDepth,
-            blockPos,
+            startPos,
             this.useExpansionHack,
             this.projectStartToHeightmap,
             this.maxDistanceFromCenter,
-            PoolAliasLookup.create(this.poolAliases, blockPos, generationContext.seed()),
+            PoolAliasLookup.create(this.poolAliases, startPos, context.seed()),
             this.dimensionPadding,
             this.liquidSettings
         );
@@ -181,22 +180,22 @@ public final class JigsawStructure extends Structure {
     public record MaxDistance(int horizontal, int vertical) {
         private static final Codec<Integer> HORIZONTAL_VALUE_CODEC = Codec.intRange(1, 128);
         private static final Codec<JigsawStructure.MaxDistance> FULL_CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     HORIZONTAL_VALUE_CODEC.fieldOf("horizontal").forGetter(JigsawStructure.MaxDistance::horizontal),
                     ExtraCodecs.intRange(1, DimensionType.Y_SIZE)
                         .optionalFieldOf("vertical", DimensionType.Y_SIZE)
                         .forGetter(JigsawStructure.MaxDistance::vertical)
                 )
-                .apply(instance, JigsawStructure.MaxDistance::new)
+                .apply(i, JigsawStructure.MaxDistance::new)
         );
         public static final Codec<JigsawStructure.MaxDistance> CODEC = Codec.either(FULL_CODEC, HORIZONTAL_VALUE_CODEC)
             .xmap(
                 either -> either.map(Function.identity(), JigsawStructure.MaxDistance::new),
-                maxDistance -> maxDistance.horizontal == maxDistance.vertical ? Either.right(maxDistance.horizontal) : Either.left(maxDistance)
+                distance -> distance.horizontal == distance.vertical ? Either.right(distance.horizontal) : Either.left(distance)
             );
 
-        public MaxDistance(int i) {
-            this(i, i);
+        public MaxDistance(final int value) {
+            this(value, value);
         }
     }
 }

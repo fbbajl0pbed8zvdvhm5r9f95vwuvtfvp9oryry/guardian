@@ -14,39 +14,39 @@ public class ChunkLevel {
     public static final int RADIUS_AROUND_FULL_CHUNK = FULL_CHUNK_STEP.accumulatedDependencies().getRadius();
     public static final int MAX_LEVEL = 33 + RADIUS_AROUND_FULL_CHUNK;
 
-    public static @Nullable ChunkStatus generationStatus(int i) {
-        return getStatusAroundFullChunk(i - 33, null);
+    public static @Nullable ChunkStatus generationStatus(final int level) {
+        return getStatusAroundFullChunk(level - 33, null);
     }
 
     @Contract("_,!null->!null;_,_->_")
-    public static @Nullable ChunkStatus getStatusAroundFullChunk(int i, @Nullable ChunkStatus chunkStatus) {
-        if (i > RADIUS_AROUND_FULL_CHUNK) {
-            return chunkStatus;
+    public static @Nullable ChunkStatus getStatusAroundFullChunk(final int distanceToFullChunk, final @Nullable ChunkStatus defaultValue) {
+        if (distanceToFullChunk > RADIUS_AROUND_FULL_CHUNK) {
+            return defaultValue;
         } else {
-            return i <= 0 ? ChunkStatus.FULL : FULL_CHUNK_STEP.accumulatedDependencies().get(i);
+            return distanceToFullChunk <= 0 ? ChunkStatus.FULL : FULL_CHUNK_STEP.accumulatedDependencies().get(distanceToFullChunk);
         }
     }
 
-    public static ChunkStatus getStatusAroundFullChunk(int i) {
-        return getStatusAroundFullChunk(i, ChunkStatus.EMPTY);
+    public static ChunkStatus getStatusAroundFullChunk(final int distanceToFullChunk) {
+        return getStatusAroundFullChunk(distanceToFullChunk, ChunkStatus.EMPTY);
     }
 
-    public static int byStatus(ChunkStatus chunkStatus) {
-        return 33 + FULL_CHUNK_STEP.getAccumulatedRadiusOf(chunkStatus);
+    public static int byStatus(final ChunkStatus status) {
+        return 33 + FULL_CHUNK_STEP.getAccumulatedRadiusOf(status);
     }
 
-    public static FullChunkStatus fullStatus(int i) {
-        if (i <= 31) {
+    public static FullChunkStatus fullStatus(final int level) {
+        if (level <= 31) {
             return FullChunkStatus.ENTITY_TICKING;
-        } else if (i <= 32) {
+        } else if (level <= 32) {
             return FullChunkStatus.BLOCK_TICKING;
         } else {
-            return i <= 33 ? FullChunkStatus.FULL : FullChunkStatus.INACCESSIBLE;
+            return level <= 33 ? FullChunkStatus.FULL : FullChunkStatus.INACCESSIBLE;
         }
     }
 
-    public static int byStatus(FullChunkStatus fullChunkStatus) {
-        return switch (fullChunkStatus) {
+    public static int byStatus(final FullChunkStatus status) {
+        return switch (status) {
             case INACCESSIBLE -> MAX_LEVEL;
             case FULL -> 33;
             case BLOCK_TICKING -> 32;
@@ -54,16 +54,16 @@ public class ChunkLevel {
         };
     }
 
-    public static boolean isEntityTicking(int i) {
-        return i <= 31;
+    public static boolean isEntityTicking(final int level) {
+        return level <= 31;
     }
 
-    public static boolean isBlockTicking(int i) {
-        return i <= 32;
+    public static boolean isBlockTicking(final int level) {
+        return level <= 32;
     }
 
-    public static boolean isLoaded(int i) {
-        return i <= MAX_LEVEL;
+    public static boolean isLoaded(final int level) {
+        return level <= MAX_LEVEL;
     }
 }
 

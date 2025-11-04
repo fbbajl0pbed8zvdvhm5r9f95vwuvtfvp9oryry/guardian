@@ -11,6 +11,6 @@ import org.jspecify.annotations.Nullable;
 public interface BakedGlyph {
     GlyphInfo info();
 
-    TextRenderable.@Nullable Styled createGlyph(float f, float g, int i, int j, Style style, float h, float k);
+    TextRenderable.@Nullable Styled createGlyph(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset);
 }
 

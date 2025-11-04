@@ -34,7 +34,7 @@ public class LivingEntityRenderState extends EntityRenderState {
     public SkullBlock.@Nullable Type wornHeadType;
     public @Nullable ResolvableProfile wornHeadProfile;
 
-    public boolean hasPose(Pose pose) {
+    public boolean hasPose(final Pose pose) {
         return this.pose == pose;
     }
 }

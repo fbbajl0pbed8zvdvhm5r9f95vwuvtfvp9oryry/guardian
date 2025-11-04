@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record Firework(int defaultColor) implements ItemTintSource {
     public static final MapCodec<Firework> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("default").forGetter(Firework::defaultColor)).apply(instance, Firework::new)
+        i -> i.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("default").forGetter(Firework::defaultColor)).apply(i, Firework::new)
     );
 
     public Firework() {
@@ -25,30 +25,30 @@ public record Firework(int defaultColor) implements ItemTintSource {
     }
 
     @Override
-    public int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
-        FireworkExplosion fireworkExplosion = itemStack.get(DataComponents.FIREWORK_EXPLOSION);
-        IntList intList = fireworkExplosion != null ? fireworkExplosion.colors() : IntList.of();
-        int i = intList.size();
-        if (i == 0) {
+    public int calculate(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable LivingEntity owner) {
+        FireworkExplosion explosion = itemStack.get(DataComponents.FIREWORK_EXPLOSION);
+        IntList explosionColors = explosion != null ? explosion.colors() : IntList.of();
+        int colorCount = explosionColors.size();
+        if (colorCount == 0) {
             return this.defaultColor;
         }
 
-        if (i == 1) {
-            return ARGB.opaque(intList.getInt(0));
+        if (colorCount == 1) {
+            return ARGB.opaque(explosionColors.getInt(0));
         }
 
-        int j = 0;
-        int k = 0;
-        int l = 0;
+        int totalRed = 0;
+        int totalGreen = 0;
+        int totalBlue = 0;
 
-        for (int m = 0; m < i; m++) {
-            int n = intList.getInt(m);
-            j += ARGB.red(n);
-            k += ARGB.green(n);
-            l += ARGB.blue(n);
+        for (int i = 0; i < colorCount; i++) {
+            int color = explosionColors.getInt(i);
+            totalRed += ARGB.red(color);
+            totalGreen += ARGB.green(color);
+            totalBlue += ARGB.blue(color);
         }
 
-        return ARGB.color(j / i, k / i, l / i);
+        return ARGB.color(totalRed / colorCount, totalGreen / colorCount, totalBlue / colorCount);
     }
 
     @Override

@@ -10,43 +10,43 @@ public abstract class BaseAshSmokeParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
     protected BaseAshSmokeParticle(
-        ClientLevel clientLevel,
-        double d,
-        double e,
-        double f,
-        float g,
-        float h,
-        float i,
-        double j,
-        double k,
-        double l,
-        float m,
-        SpriteSet spriteSet,
-        float n,
-        int o,
-        float p,
-        boolean bl
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final float dirX,
+        final float dirY,
+        final float dirZ,
+        final double xa,
+        final double ya,
+        final double za,
+        final float scale,
+        final SpriteSet sprites,
+        final float colorRandom,
+        final int maxLifetime,
+        final float gravity,
+        final boolean hasPhysics
     ) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, spriteSet.first());
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprites.first());
         this.friction = 0.96F;
-        this.gravity = p;
+        this.gravity = gravity;
         this.speedUpWhenYMotionIsBlocked = true;
-        this.sprites = spriteSet;
-        this.xd *= g;
-        this.yd *= h;
-        this.zd *= i;
-        this.xd += j;
-        this.yd += k;
-        this.zd += l;
-        float q = this.random.nextFloat() * n;
-        this.rCol = q;
-        this.gCol = q;
-        this.bCol = q;
-        this.quadSize *= 0.75F * m;
-        this.lifetime = (int)(o / (this.random.nextFloat() * 0.8 + 0.2) * m);
+        this.sprites = sprites;
+        this.xd *= dirX;
+        this.yd *= dirY;
+        this.zd *= dirZ;
+        this.xd += xa;
+        this.yd += ya;
+        this.zd += za;
+        float col = this.random.nextFloat() * colorRandom;
+        this.rCol = col;
+        this.gCol = col;
+        this.bCol = col;
+        this.quadSize *= 0.75F * scale;
+        this.lifetime = (int)(maxLifetime / (this.random.nextFloat() * 0.8 + 0.2) * scale);
         this.lifetime = Math.max(this.lifetime, 1);
-        this.setSpriteFromAge(spriteSet);
-        this.hasPhysics = bl;
+        this.setSpriteFromAge(sprites);
+        this.hasPhysics = hasPhysics;
     }
 
     @Override
@@ -55,8 +55,8 @@ public abstract class BaseAshSmokeParticle extends SingleQuadParticle {
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Override

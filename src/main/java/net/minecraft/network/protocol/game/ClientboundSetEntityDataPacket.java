@@ -14,32 +14,32 @@ public record ClientboundSetEntityDataPacket(int id, List<SynchedEntityData.Data
     );
     public static final int EOF_MARKER = 255;
 
-    private ClientboundSetEntityDataPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this(registryFriendlyByteBuf.readVarInt(), unpack(registryFriendlyByteBuf));
+    private ClientboundSetEntityDataPacket(final RegistryFriendlyByteBuf input) {
+        this(input.readVarInt(), unpack(input));
     }
 
-    private static void pack(List<SynchedEntityData.DataValue<?>> list, RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        for (SynchedEntityData.DataValue<?> dataValue : list) {
-            dataValue.write(registryFriendlyByteBuf);
+    private static void pack(final List<SynchedEntityData.DataValue<?>> items, final RegistryFriendlyByteBuf output) {
+        for (SynchedEntityData.DataValue<?> item : items) {
+            item.write(output);
         }
 
-        registryFriendlyByteBuf.writeByte(255);
+        output.writeByte(255);
     }
 
-    private static List<SynchedEntityData.DataValue<?>> unpack(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        List<SynchedEntityData.DataValue<?>> list = new ArrayList<>();
+    private static List<SynchedEntityData.DataValue<?>> unpack(final RegistryFriendlyByteBuf input) {
+        List<SynchedEntityData.DataValue<?>> result = new ArrayList<>();
 
-        int i;
-        while ((i = registryFriendlyByteBuf.readUnsignedByte()) != 255) {
-            list.add(SynchedEntityData.DataValue.read(registryFriendlyByteBuf, i));
+        int id;
+        while ((id = input.readUnsignedByte()) != 255) {
+            result.add(SynchedEntityData.DataValue.read(input, id));
         }
 
-        return list;
+        return result;
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeVarInt(this.id);
-        pack(this.packedItems, registryFriendlyByteBuf);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeVarInt(this.id);
+        pack(this.packedItems, output);
     }
 
     @Override
@@ -47,8 +47,8 @@ public record ClientboundSetEntityDataPacket(int id, List<SynchedEntityData.Data
         return GamePacketTypes.CLIENTBOUND_SET_ENTITY_DATA;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetEntityData(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetEntityData(this);
     }
 }
 

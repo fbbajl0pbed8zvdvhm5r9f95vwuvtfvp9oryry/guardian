@@ -19,9 +19,13 @@ public record MainHand() implements SelectItemModelProperty<HumanoidArm> {
     );
 
     public @Nullable HumanoidArm get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        return livingEntity == null ? null : livingEntity.getMainArm();
+        return owner == null ? null : owner.getMainArm();
     }
 
     @Override

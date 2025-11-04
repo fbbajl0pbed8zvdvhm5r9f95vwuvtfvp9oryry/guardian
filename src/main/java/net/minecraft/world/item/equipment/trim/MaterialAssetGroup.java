@@ -9,8 +9,8 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
@@ -18,13 +18,13 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 public record MaterialAssetGroup(MaterialAssetGroup.AssetInfo base, Map<ResourceKey<EquipmentAsset>, MaterialAssetGroup.AssetInfo> overrides) {
     public static final String SEPARATOR = "_";
     public static final MapCodec<MaterialAssetGroup> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 MaterialAssetGroup.AssetInfo.CODEC.fieldOf("asset_name").forGetter(MaterialAssetGroup::base),
                 Codec.unboundedMap(ResourceKey.codec(EquipmentAssets.ROOT_ID), MaterialAssetGroup.AssetInfo.CODEC)
                     .optionalFieldOf("override_armor_assets", Map.of())
                     .forGetter(MaterialAssetGroup::overrides)
             )
-            .apply(instance, MaterialAssetGroup::new)
+            .apply(i, MaterialAssetGroup::new)
     );
     public static final StreamCodec<ByteBuf, MaterialAssetGroup> STREAM_CODEC = StreamCodec.composite(
         MaterialAssetGroup.AssetInfo.STREAM_CODEC,
@@ -45,16 +45,16 @@ public record MaterialAssetGroup(MaterialAssetGroup.AssetInfo base, Map<Resource
     public static final MaterialAssetGroup AMETHYST = create("amethyst");
     public static final MaterialAssetGroup RESIN = create("resin");
 
-    public static MaterialAssetGroup create(String string) {
-        return new MaterialAssetGroup(new MaterialAssetGroup.AssetInfo(string), Map.of());
+    public static MaterialAssetGroup create(final String base) {
+        return new MaterialAssetGroup(new MaterialAssetGroup.AssetInfo(base), Map.of());
     }
 
-    public static MaterialAssetGroup create(String string, Map<ResourceKey<EquipmentAsset>, String> map) {
-        return new MaterialAssetGroup(new MaterialAssetGroup.AssetInfo(string), Map.copyOf(Maps.transformValues(map, MaterialAssetGroup.AssetInfo::new)));
+    public static MaterialAssetGroup create(final String base, final Map<ResourceKey<EquipmentAsset>, String> overrides) {
+        return new MaterialAssetGroup(new MaterialAssetGroup.AssetInfo(base), Map.copyOf(Maps.transformValues(overrides, MaterialAssetGroup.AssetInfo::new)));
     }
 
-    public MaterialAssetGroup.AssetInfo assetId(ResourceKey<EquipmentAsset> resourceKey) {
-        return this.overrides.getOrDefault(resourceKey, this.base);
+    public MaterialAssetGroup.AssetInfo assetId(final ResourceKey<EquipmentAsset> equipmentAssetId) {
+        return this.overrides.getOrDefault(equipmentAssetId, this.base);
     }
 
     public record AssetInfo(String suffix) {
@@ -64,7 +64,7 @@ public record MaterialAssetGroup(MaterialAssetGroup.AssetInfo base, Map<Resource
             .map(MaterialAssetGroup.AssetInfo::new, MaterialAssetGroup.AssetInfo::suffix);
 
         public AssetInfo {
-            if (!ResourceLocation.isValidPath(suffix)) {
+            if (!Identifier.isValidPath(suffix)) {
                 throw new IllegalArgumentException("Invalid string to use as a resource path element: " + suffix);
             }
         }

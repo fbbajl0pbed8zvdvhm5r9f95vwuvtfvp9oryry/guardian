@@ -28,29 +28,29 @@ public class CommandBlockEntity extends BlockEntity {
     private boolean conditionMet = false;
     private final BaseCommandBlock commandBlock = new BaseCommandBlock() {
         @Override
-        public void setCommand(String string) {
-            super.setCommand(string);
+        public void setCommand(final String command) {
+            super.setCommand(command);
             CommandBlockEntity.this.setChanged();
         }
 
         @Override
-        public void onUpdated(ServerLevel serverLevel) {
-            BlockState blockState = serverLevel.getBlockState(CommandBlockEntity.this.worldPosition);
-            serverLevel.sendBlockUpdated(CommandBlockEntity.this.worldPosition, blockState, blockState, 3);
+        public void onUpdated(final ServerLevel level) {
+            BlockState state = level.getBlockState(CommandBlockEntity.this.worldPosition);
+            level.sendBlockUpdated(CommandBlockEntity.this.worldPosition, state, state, 3);
         }
 
         @Override
-        public CommandSourceStack createCommandSourceStack(ServerLevel serverLevel, CommandSource commandSource) {
-            Direction direction = CommandBlockEntity.this.getBlockState().getValue(CommandBlock.FACING);
+        public CommandSourceStack createCommandSourceStack(final ServerLevel level, final CommandSource source) {
+            Direction facing = CommandBlockEntity.this.getBlockState().getValue(CommandBlock.FACING);
             return new CommandSourceStack(
-                commandSource,
+                source,
                 Vec3.atCenterOf(CommandBlockEntity.this.worldPosition),
-                new Vec2(0.0F, direction.toYRot()),
-                serverLevel,
+                new Vec2(0.0F, facing.toYRot()),
+                level,
                 LevelBasedPermissionSet.GAMEMASTER,
                 this.getName().getString(),
                 this.getName(),
-                serverLevel.getServer(),
+                level.getServer(),
                 null
             );
         }
@@ -61,34 +61,34 @@ public class CommandBlockEntity extends BlockEntity {
         }
     };
 
-    public CommandBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.COMMAND_BLOCK, blockPos, blockState);
+    public CommandBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.COMMAND_BLOCK, worldPosition, blockState);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        this.commandBlock.save(valueOutput);
-        valueOutput.putBoolean("powered", this.isPowered());
-        valueOutput.putBoolean("conditionMet", this.wasConditionMet());
-        valueOutput.putBoolean("auto", this.isAutomatic());
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        this.commandBlock.save(output);
+        output.putBoolean("powered", this.isPowered());
+        output.putBoolean("conditionMet", this.wasConditionMet());
+        output.putBoolean("auto", this.isAutomatic());
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.commandBlock.load(valueInput);
-        this.powered = valueInput.getBooleanOr("powered", false);
-        this.conditionMet = valueInput.getBooleanOr("conditionMet", false);
-        this.setAutomatic(valueInput.getBooleanOr("auto", false));
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.commandBlock.load(input);
+        this.powered = input.getBooleanOr("powered", false);
+        this.conditionMet = input.getBooleanOr("conditionMet", false);
+        this.setAutomatic(input.getBooleanOr("auto", false));
     }
 
     public BaseCommandBlock getCommandBlock() {
         return this.commandBlock;
     }
 
-    public void setPowered(boolean bl) {
-        this.powered = bl;
+    public void setPowered(final boolean powered) {
+        this.powered = powered;
     }
 
     public boolean isPowered() {
@@ -99,26 +99,26 @@ public class CommandBlockEntity extends BlockEntity {
         return this.auto;
     }
 
-    public void setAutomatic(boolean bl) {
-        boolean bl2 = this.auto;
-        this.auto = bl;
-        if (!bl2 && bl && !this.powered && this.level != null && this.getMode() != CommandBlockEntity.Mode.SEQUENCE) {
+    public void setAutomatic(final boolean auto) {
+        boolean previousAuto = this.auto;
+        this.auto = auto;
+        if (!previousAuto && auto && !this.powered && this.level != null && this.getMode() != CommandBlockEntity.Mode.SEQUENCE) {
             this.scheduleTick();
         }
     }
 
     public void onModeSwitch() {
-        CommandBlockEntity.Mode mode = this.getMode();
-        if (mode == CommandBlockEntity.Mode.AUTO && (this.powered || this.auto) && this.level != null) {
+        CommandBlockEntity.Mode newMode = this.getMode();
+        if (newMode == CommandBlockEntity.Mode.AUTO && (this.powered || this.auto) && this.level != null) {
             this.scheduleTick();
         }
     }
 
     private void scheduleTick() {
-        Block block = this.getBlockState().getBlock();
-        if (block instanceof CommandBlock) {
+        Block commandBlock = this.getBlockState().getBlock();
+        if (commandBlock instanceof CommandBlock) {
             this.markConditionMet();
-            this.level.scheduleTick(this.worldPosition, block, 1);
+            this.level.scheduleTick(this.worldPosition, commandBlock, 1);
         }
     }
 
@@ -129,10 +129,11 @@ public class CommandBlockEntity extends BlockEntity {
     public boolean markConditionMet() {
         this.conditionMet = true;
         if (this.isConditional()) {
-            BlockPos blockPos = this.worldPosition.relative(this.level.getBlockState(this.worldPosition).getValue(CommandBlock.FACING).getOpposite());
-            if (this.level.getBlockState(blockPos).getBlock() instanceof CommandBlock) {
-                BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
-                this.conditionMet = blockEntity instanceof CommandBlockEntity && ((CommandBlockEntity)blockEntity).getCommandBlock().getSuccessCount() > 0;
+            BlockPos relative = this.worldPosition.relative(this.level.getBlockState(this.worldPosition).getValue(CommandBlock.FACING).getOpposite());
+            if (this.level.getBlockState(relative).getBlock() instanceof CommandBlock) {
+                BlockEntity backsideCommandBlock = this.level.getBlockEntity(relative);
+                this.conditionMet = backsideCommandBlock instanceof CommandBlockEntity
+                    && ((CommandBlockEntity)backsideCommandBlock).getCommandBlock().getSuccessCount() > 0;
             } else {
                 this.conditionMet = false;
             }
@@ -142,13 +143,13 @@ public class CommandBlockEntity extends BlockEntity {
     }
 
     public CommandBlockEntity.Mode getMode() {
-        BlockState blockState = this.getBlockState();
-        if (blockState.is(Blocks.COMMAND_BLOCK)) {
+        BlockState state = this.getBlockState();
+        if (state.is(Blocks.COMMAND_BLOCK)) {
             return CommandBlockEntity.Mode.REDSTONE;
-        } else if (blockState.is(Blocks.REPEATING_COMMAND_BLOCK)) {
+        } else if (state.is(Blocks.REPEATING_COMMAND_BLOCK)) {
             return CommandBlockEntity.Mode.AUTO;
         } else {
-            return blockState.is(Blocks.CHAIN_COMMAND_BLOCK) ? CommandBlockEntity.Mode.SEQUENCE : CommandBlockEntity.Mode.REDSTONE;
+            return state.is(Blocks.CHAIN_COMMAND_BLOCK) ? CommandBlockEntity.Mode.SEQUENCE : CommandBlockEntity.Mode.REDSTONE;
         }
     }
 
@@ -158,23 +159,23 @@ public class CommandBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        this.commandBlock.setCustomName(dataComponentGetter.get(DataComponents.CUSTOM_NAME));
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        this.commandBlock.setCustomName(components.get(DataComponents.CUSTOM_NAME));
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        builder.set(DataComponents.CUSTOM_NAME, this.commandBlock.getCustomName());
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CUSTOM_NAME, this.commandBlock.getCustomName());
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        super.removeComponentsFromTag(valueOutput);
-        valueOutput.discard("CustomName");
-        valueOutput.discard("conditionMet");
-        valueOutput.discard("powered");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        output.discard("CustomName");
+        output.discard("conditionMet");
+        output.discard("powered");
     }
 
     public enum Mode {

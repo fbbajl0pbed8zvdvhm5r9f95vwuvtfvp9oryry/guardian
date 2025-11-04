@@ -15,14 +15,14 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SlotLoot extends LootPoolSingletonContainer {
     public static final MapCodec<SlotLoot> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(SlotSources.CODEC.fieldOf("slot_source").forGetter(slotLoot -> slotLoot.slotSource))
-            .and(singletonFields(instance))
-            .apply(instance, SlotLoot::new)
+        i -> i.group(SlotSources.CODEC.fieldOf("slot_source").forGetter(t -> t.slotSource)).and(singletonFields(i)).apply(i, SlotLoot::new)
     );
     private final SlotSource slotSource;
 
-    private SlotLoot(SlotSource slotSource, int i, int j, List<LootItemCondition> list, List<LootItemFunction> list2) {
-        super(i, j, list, list2);
+    private SlotLoot(
+        final SlotSource slotSource, final int weight, final int quality, final List<LootItemCondition> conditions, final List<LootItemFunction> functions
+    ) {
+        super(weight, quality, conditions, functions);
         this.slotSource = slotSource;
     }
 
@@ -32,14 +32,14 @@ public class SlotLoot extends LootPoolSingletonContainer {
     }
 
     @Override
-    public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
-        this.slotSource.provide(lootContext).itemCopies().filter(itemStack -> !itemStack.isEmpty()).forEach(consumer);
+    public void createItemStack(final Consumer<ItemStack> output, final LootContext context) {
+        this.slotSource.provide(context).itemCopies().filter(stack -> !stack.isEmpty()).forEach(output);
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        super.validate(validationContext);
-        this.slotSource.validate(validationContext.forChild(new ProblemReporter.FieldPathElement("slot_source")));
+    public void validate(final ValidationContext context) {
+        super.validate(context);
+        this.slotSource.validate(context.forChild(new ProblemReporter.FieldPathElement("slot_source")));
     }
 }
 

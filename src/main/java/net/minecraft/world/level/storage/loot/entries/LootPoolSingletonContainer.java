@@ -24,63 +24,55 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
     protected final int weight;
     protected final int quality;
     protected final List<LootItemFunction> functions;
-    final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
+    private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
     private final LootPoolEntry entry = new LootPoolSingletonContainer.EntryBase() {
         @Override
-        public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
+        public void createItemStack(final Consumer<ItemStack> output, final LootContext context) {
             LootPoolSingletonContainer.this.createItemStack(
-                LootItemFunction.decorate(LootPoolSingletonContainer.this.compositeFunction, consumer, lootContext), lootContext
+                LootItemFunction.decorate(LootPoolSingletonContainer.this.compositeFunction, output, context), context
             );
         }
     };
 
-    protected LootPoolSingletonContainer(int i, int j, List<LootItemCondition> list, List<LootItemFunction> list2) {
-        super(list);
-        this.weight = i;
-        this.quality = j;
-        this.functions = list2;
-        this.compositeFunction = LootItemFunctions.compose(list2);
+    protected LootPoolSingletonContainer(final int weight, final int quality, final List<LootItemCondition> conditions, final List<LootItemFunction> functions) {
+        super(conditions);
+        this.weight = weight;
+        this.quality = quality;
+        this.functions = functions;
+        this.compositeFunction = LootItemFunctions.compose(functions);
     }
 
     protected static <T extends LootPoolSingletonContainer> P4<Mu<T>, Integer, Integer, List<LootItemCondition>, List<LootItemFunction>> singletonFields(
-        Instance<T> instance
+        final Instance<T> i
     ) {
-        return instance.group(
-                Codec.INT.optionalFieldOf("weight", 1).forGetter(lootPoolSingletonContainer -> lootPoolSingletonContainer.weight),
-                Codec.INT.optionalFieldOf("quality", 0).forGetter(lootPoolSingletonContainer -> lootPoolSingletonContainer.quality)
-            )
-            .and(commonFields(instance).t1())
-            .and(
-                LootItemFunctions.ROOT_CODEC
-                    .listOf()
-                    .optionalFieldOf("functions", List.of())
-                    .forGetter(lootPoolSingletonContainer -> lootPoolSingletonContainer.functions)
-            );
+        return i.group(Codec.INT.optionalFieldOf("weight", 1).forGetter(e -> e.weight), Codec.INT.optionalFieldOf("quality", 0).forGetter(e -> e.quality))
+            .and(commonFields(i).t1())
+            .and(LootItemFunctions.ROOT_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(e -> e.functions));
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        super.validate(validationContext);
+    public void validate(final ValidationContext context) {
+        super.validate(context);
 
         for (int i = 0; i < this.functions.size(); i++) {
-            this.functions.get(i).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("functions", i)));
+            this.functions.get(i).validate(context.forChild(new ProblemReporter.IndexedFieldPathElement("functions", i)));
         }
     }
 
-    protected abstract void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext);
+    protected abstract void createItemStack(Consumer<ItemStack> output, LootContext context);
 
     @Override
-    public boolean expand(LootContext lootContext, Consumer<LootPoolEntry> consumer) {
-        if (this.canRun(lootContext)) {
-            consumer.accept(this.entry);
+    public boolean expand(final LootContext context, final Consumer<LootPoolEntry> output) {
+        if (this.canRun(context)) {
+            output.accept(this.entry);
             return true;
         } else {
             return false;
         }
     }
 
-    public static LootPoolSingletonContainer.Builder<?> simpleBuilder(LootPoolSingletonContainer.EntryConstructor entryConstructor) {
-        return new LootPoolSingletonContainer.DummyBuilder(entryConstructor);
+    public static LootPoolSingletonContainer.Builder<?> simpleBuilder(final LootPoolSingletonContainer.EntryConstructor constructor) {
+        return new LootPoolSingletonContainer.DummyBuilder(constructor);
     }
 
     public abstract static class Builder<T extends LootPoolSingletonContainer.Builder<T>>
@@ -90,8 +82,8 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         protected int quality = 0;
         private final ImmutableList.Builder<LootItemFunction> functions = ImmutableList.builder();
 
-        public T apply(LootItemFunction.Builder builder) {
-            this.functions.add(builder.build());
+        public T apply(final LootItemFunction.Builder function) {
+            this.functions.add(function.build());
             return this.getThis();
         }
 
@@ -99,22 +91,22 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
             return this.functions.build();
         }
 
-        public T setWeight(int i) {
-            this.weight = i;
+        public T setWeight(final int weight) {
+            this.weight = weight;
             return this.getThis();
         }
 
-        public T setQuality(int i) {
-            this.quality = i;
+        public T setQuality(final int quality) {
+            this.quality = quality;
             return this.getThis();
         }
     }
 
-    static class DummyBuilder extends LootPoolSingletonContainer.Builder<LootPoolSingletonContainer.DummyBuilder> {
+    private static class DummyBuilder extends LootPoolSingletonContainer.Builder<LootPoolSingletonContainer.DummyBuilder> {
         private final LootPoolSingletonContainer.EntryConstructor constructor;
 
-        public DummyBuilder(LootPoolSingletonContainer.EntryConstructor entryConstructor) {
-            this.constructor = entryConstructor;
+        public DummyBuilder(final LootPoolSingletonContainer.EntryConstructor constructor) {
+            this.constructor = constructor;
         }
 
         protected LootPoolSingletonContainer.DummyBuilder getThis() {
@@ -129,14 +121,14 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
 
     protected abstract class EntryBase implements LootPoolEntry {
         @Override
-        public int getWeight(float f) {
-            return Math.max(Mth.floor(LootPoolSingletonContainer.this.weight + LootPoolSingletonContainer.this.quality * f), 0);
+        public int getWeight(final float luck) {
+            return Math.max(Mth.floor(LootPoolSingletonContainer.this.weight + LootPoolSingletonContainer.this.quality * luck), 0);
         }
     }
 
     @FunctionalInterface
     protected interface EntryConstructor {
-        LootPoolSingletonContainer build(int i, int j, List<LootItemCondition> list, List<LootItemFunction> list2);
+        LootPoolSingletonContainer build(int weight, int quality, List<LootItemCondition> conditions, List<LootItemFunction> functions);
     }
 }
 

@@ -15,22 +15,22 @@ public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListen
     private final InteractionHand hand;
     private final int sequence;
 
-    public ServerboundUseItemOnPacket(InteractionHand interactionHand, BlockHitResult blockHitResult, int i) {
-        this.hand = interactionHand;
-        this.blockHit = blockHitResult;
-        this.sequence = i;
+    public ServerboundUseItemOnPacket(final InteractionHand hand, final BlockHitResult blockHit, final int sequence) {
+        this.hand = hand;
+        this.blockHit = blockHit;
+        this.sequence = sequence;
     }
 
-    private ServerboundUseItemOnPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.hand = friendlyByteBuf.readEnum(InteractionHand.class);
-        this.blockHit = friendlyByteBuf.readBlockHitResult();
-        this.sequence = friendlyByteBuf.readVarInt();
+    private ServerboundUseItemOnPacket(final FriendlyByteBuf input) {
+        this.hand = input.readEnum(InteractionHand.class);
+        this.blockHit = input.readBlockHitResult();
+        this.sequence = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.hand);
-        friendlyByteBuf.writeBlockHitResult(this.blockHit);
-        friendlyByteBuf.writeVarInt(this.sequence);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.hand);
+        output.writeBlockHitResult(this.blockHit);
+        output.writeVarInt(this.sequence);
     }
 
     @Override
@@ -38,8 +38,8 @@ public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListen
         return GamePacketTypes.SERVERBOUND_USE_ITEM_ON;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleUseItemOn(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleUseItemOn(this);
     }
 
     public InteractionHand getHand() {

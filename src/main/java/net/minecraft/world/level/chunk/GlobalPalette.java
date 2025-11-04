@@ -7,41 +7,41 @@ import net.minecraft.network.FriendlyByteBuf;
 public class GlobalPalette<T> implements Palette<T> {
     private final IdMap<T> registry;
 
-    public GlobalPalette(IdMap<T> idMap) {
-        this.registry = idMap;
+    public GlobalPalette(final IdMap<T> registry) {
+        this.registry = registry;
     }
 
     @Override
-    public int idFor(T object, PaletteResize<T> paletteResize) {
-        int i = this.registry.getId(object);
-        return i == -1 ? 0 : i;
+    public int idFor(final T value, final PaletteResize<T> resizeHandler) {
+        int id = this.registry.getId(value);
+        return id == -1 ? 0 : id;
     }
 
     @Override
-    public boolean maybeHas(Predicate<T> predicate) {
+    public boolean maybeHas(final Predicate<T> predicate) {
         return true;
     }
 
     @Override
-    public T valueFor(int i) {
-        T object = this.registry.byId(i);
-        if (object == null) {
-            throw new MissingPaletteEntryException(i);
+    public T valueFor(final int index) {
+        T value = this.registry.byId(index);
+        if (value == null) {
+            throw new MissingPaletteEntryException(index);
         } else {
-            return object;
+            return value;
         }
     }
 
     @Override
-    public void read(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
+    public void read(final FriendlyByteBuf buffer, final IdMap<T> globalMap) {
     }
 
     @Override
-    public void write(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
+    public void write(final FriendlyByteBuf buffer, final IdMap<T> globalMap) {
     }
 
     @Override
-    public int getSerializedSize(IdMap<T> idMap) {
+    public int getSerializedSize(final IdMap<T> globalMap) {
         return 0;
     }
 

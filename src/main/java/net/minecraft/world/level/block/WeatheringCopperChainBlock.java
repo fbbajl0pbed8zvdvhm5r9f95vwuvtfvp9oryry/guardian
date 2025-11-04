@@ -10,10 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class WeatheringCopperChainBlock extends ChainBlock implements WeatheringCopper {
     public static final MapCodec<WeatheringCopperChainBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                WeatheringCopper.WeatherState.CODEC.fieldOf("weathering_state").forGetter(WeatheringCopperChainBlock::getAge), propertiesCodec()
-            )
-            .apply(instance, WeatheringCopperChainBlock::new)
+        i -> i.group(WeatheringCopper.WeatherState.CODEC.fieldOf("weathering_state").forGetter(WeatheringCopperChainBlock::getAge), propertiesCodec())
+            .apply(i, WeatheringCopperChainBlock::new)
     );
     private final WeatheringCopper.WeatherState weatherState;
 
@@ -22,19 +20,19 @@ public class WeatheringCopperChainBlock extends ChainBlock implements Weathering
         return CODEC;
     }
 
-    protected WeatheringCopperChainBlock(WeatheringCopper.WeatherState weatherState, BlockBehaviour.Properties properties) {
+    protected WeatheringCopperChainBlock(final WeatheringCopper.WeatherState weatherState, final BlockBehaviour.Properties properties) {
         super(properties);
         this.weatherState = weatherState;
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.changeOverTime(blockState, serverLevel, blockPos, randomSource);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        this.changeOverTime(state, level, pos, random);
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return WeatheringCopper.getNext(blockState.getBlock()).isPresent();
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return WeatheringCopper.getNext(state.getBlock()).isPresent();
     }
 
     public WeatheringCopper.WeatherState getAge() {

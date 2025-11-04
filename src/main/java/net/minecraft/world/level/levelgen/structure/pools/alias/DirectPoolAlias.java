@@ -11,16 +11,18 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public record DirectPoolAlias(ResourceKey<StructureTemplatePool> alias, ResourceKey<StructureTemplatePool> target) implements PoolAliasBinding {
     static MapCodec<DirectPoolAlias> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 ResourceKey.codec(Registries.TEMPLATE_POOL).fieldOf("alias").forGetter(DirectPoolAlias::alias),
                 ResourceKey.codec(Registries.TEMPLATE_POOL).fieldOf("target").forGetter(DirectPoolAlias::target)
             )
-            .apply(instance, DirectPoolAlias::new)
+            .apply(i, DirectPoolAlias::new)
     );
 
     @Override
-    public void forEachResolved(RandomSource randomSource, BiConsumer<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> biConsumer) {
-        biConsumer.accept(this.alias, this.target);
+    public void forEachResolved(
+        final RandomSource random, final BiConsumer<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> aliasAndTargetConsumer
+    ) {
+        aliasAndTargetConsumer.accept(this.alias, this.target);
     }
 
     @Override

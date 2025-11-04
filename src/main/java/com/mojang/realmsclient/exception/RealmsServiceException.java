@@ -8,8 +8,8 @@ import net.fabricmc.api.Environment;
 public class RealmsServiceException extends Exception {
     public final RealmsError realmsError;
 
-    public RealmsServiceException(RealmsError realmsError) {
-        this.realmsError = realmsError;
+    public RealmsServiceException(final RealmsError error) {
+        this.realmsError = error;
     }
 
     @Override

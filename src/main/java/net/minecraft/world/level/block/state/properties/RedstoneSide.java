@@ -9,8 +9,8 @@ public enum RedstoneSide implements StringRepresentable {
 
     private final String name;
 
-    RedstoneSide(final String string) {
-        this.name = string;
+    RedstoneSide(final String name) {
+        this.name = name;
     }
 
     @Override

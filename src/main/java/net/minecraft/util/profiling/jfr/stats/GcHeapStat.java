@@ -8,32 +8,34 @@ import java.util.stream.Collectors;
 import jdk.jfr.consumer.RecordedEvent;
 
 public record GcHeapStat(Instant timestamp, long heapUsed, GcHeapStat.Timing timing) {
-    public static GcHeapStat from(RecordedEvent recordedEvent) {
+    public static GcHeapStat from(final RecordedEvent event) {
         return new GcHeapStat(
-            recordedEvent.getStartTime(),
-            recordedEvent.getLong("heapUsed"),
-            recordedEvent.getString("when").equalsIgnoreCase("before gc") ? GcHeapStat.Timing.BEFORE_GC : GcHeapStat.Timing.AFTER_GC
+            event.getStartTime(),
+            event.getLong("heapUsed"),
+            event.getString("when").equalsIgnoreCase("before gc") ? GcHeapStat.Timing.BEFORE_GC : GcHeapStat.Timing.AFTER_GC
         );
     }
 
-    public static GcHeapStat.Summary summary(Duration duration, List<GcHeapStat> list, Duration duration2, int i) {
-        return new GcHeapStat.Summary(duration, duration2, i, calculateAllocationRatePerSecond(list));
+    public static GcHeapStat.Summary summary(
+        final Duration recordingDuration, final List<GcHeapStat> heapStats, final Duration gcTotalDuration, final int totalGCs
+    ) {
+        return new GcHeapStat.Summary(recordingDuration, gcTotalDuration, totalGCs, calculateAllocationRatePerSecond(heapStats));
     }
 
-    private static double calculateAllocationRatePerSecond(List<GcHeapStat> list) {
-        long l = 0L;
-        Map<GcHeapStat.Timing, List<GcHeapStat>> map = list.stream().collect(Collectors.groupingBy(gcHeapStatx -> gcHeapStatx.timing));
-        List<GcHeapStat> list2 = map.get(GcHeapStat.Timing.BEFORE_GC);
-        List<GcHeapStat> list3 = map.get(GcHeapStat.Timing.AFTER_GC);
+    private static double calculateAllocationRatePerSecond(final List<GcHeapStat> heapStats) {
+        long totalAllocations = 0L;
+        Map<GcHeapStat.Timing, List<GcHeapStat>> byTiming = heapStats.stream().collect(Collectors.groupingBy(it -> it.timing));
+        List<GcHeapStat> beforeGcs = byTiming.get(GcHeapStat.Timing.BEFORE_GC);
+        List<GcHeapStat> afterGcs = byTiming.get(GcHeapStat.Timing.AFTER_GC);
 
-        for (int i = 1; i < list2.size(); i++) {
-            GcHeapStat gcHeapStat = list2.get(i);
-            GcHeapStat gcHeapStat2 = list3.get(i - 1);
-            l += gcHeapStat.heapUsed - gcHeapStat2.heapUsed;
+        for (int i = 1; i < beforeGcs.size(); i++) {
+            GcHeapStat beforeGC = beforeGcs.get(i);
+            GcHeapStat previousGC = afterGcs.get(i - 1);
+            totalAllocations += beforeGC.heapUsed - previousGC.heapUsed;
         }
 
-        Duration duration = Duration.between(list.get(1).timestamp, list.get(list.size() - 1).timestamp);
-        return (double)l / duration.getSeconds();
+        Duration totalDuration = Duration.between(heapStats.get(1).timestamp, heapStats.get(heapStats.size() - 1).timestamp);
+        return (double)totalAllocations / totalDuration.getSeconds();
     }
 
     public record Summary(Duration duration, Duration gcTotalDuration, int totalGCs, double allocationRateBytesPerSecond) {

@@ -2,7 +2,7 @@ package net.minecraft.tags;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class TagBuilder {
     private final List<TagEntry> entries = new ArrayList<>();
@@ -15,25 +15,25 @@ public class TagBuilder {
         return List.copyOf(this.entries);
     }
 
-    public TagBuilder add(TagEntry tagEntry) {
-        this.entries.add(tagEntry);
+    public TagBuilder add(final TagEntry entry) {
+        this.entries.add(entry);
         return this;
     }
 
-    public TagBuilder addElement(ResourceLocation resourceLocation) {
-        return this.add(TagEntry.element(resourceLocation));
+    public TagBuilder addElement(final Identifier id) {
+        return this.add(TagEntry.element(id));
     }
 
-    public TagBuilder addOptionalElement(ResourceLocation resourceLocation) {
-        return this.add(TagEntry.optionalElement(resourceLocation));
+    public TagBuilder addOptionalElement(final Identifier id) {
+        return this.add(TagEntry.optionalElement(id));
     }
 
-    public TagBuilder addTag(ResourceLocation resourceLocation) {
-        return this.add(TagEntry.tag(resourceLocation));
+    public TagBuilder addTag(final Identifier id) {
+        return this.add(TagEntry.tag(id));
     }
 
-    public TagBuilder addOptionalTag(ResourceLocation resourceLocation) {
-        return this.add(TagEntry.optionalTag(resourceLocation));
+    public TagBuilder addOptionalTag(final Identifier id) {
+        return this.add(TagEntry.optionalTag(id));
     }
 }
 

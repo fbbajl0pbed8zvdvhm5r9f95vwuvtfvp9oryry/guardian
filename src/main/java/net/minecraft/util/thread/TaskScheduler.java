@@ -7,40 +7,40 @@ import java.util.function.Consumer;
 public interface TaskScheduler<R extends Runnable> extends AutoCloseable {
     String name();
 
-    void schedule(R runnable);
+    void schedule(final R r);
 
     @Override
     default void close() {
     }
 
-    R wrapRunnable(Runnable runnable);
+    R wrapRunnable(final Runnable runnable);
 
-    default <Source> CompletableFuture<Source> scheduleWithResult(Consumer<CompletableFuture<Source>> consumer) {
-        CompletableFuture<Source> completableFuture = new CompletableFuture<>();
-        this.schedule(this.wrapRunnable(() -> consumer.accept(completableFuture)));
-        return completableFuture;
+    default <Source> CompletableFuture<Source> scheduleWithResult(final Consumer<CompletableFuture<Source>> futureConsumer) {
+        CompletableFuture<Source> future = new CompletableFuture<>();
+        this.schedule(this.wrapRunnable(() -> futureConsumer.accept(future)));
+        return future;
     }
 
-    static TaskScheduler<Runnable> wrapExecutor(final String string, final Executor executor) {
+    static TaskScheduler<Runnable> wrapExecutor(final String name, final Executor executor) {
         return new TaskScheduler<Runnable>() {
             @Override
             public String name() {
-                return string;
+                return name;
             }
 
             @Override
-            public void schedule(Runnable runnable) {
+            public void schedule(final Runnable runnable) {
                 executor.execute(runnable);
             }
 
             @Override
-            public Runnable wrapRunnable(Runnable runnable) {
+            public Runnable wrapRunnable(final Runnable runnable) {
                 return runnable;
             }
 
             @Override
             public String toString() {
-                return string;
+                return name;
             }
         };
     }

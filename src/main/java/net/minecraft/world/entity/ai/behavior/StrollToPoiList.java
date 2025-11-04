@@ -10,32 +10,39 @@ import org.apache.commons.lang3.mutable.MutableLong;
 
 public class StrollToPoiList {
     public static BehaviorControl<Villager> create(
-        MemoryModuleType<List<GlobalPos>> memoryModuleType, float f, int i, int j, MemoryModuleType<GlobalPos> memoryModuleType2
+        final MemoryModuleType<List<GlobalPos>> strollToMemoryType,
+        final float speedModifier,
+        final int closeEnoughDist,
+        final int maxDistanceFromPoi,
+        final MemoryModuleType<GlobalPos> mustBeCloseToMemoryType
     ) {
-        MutableLong mutableLong = new MutableLong(0L);
+        MutableLong nextOkStartTime = new MutableLong(0L);
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.registered(MemoryModuleType.WALK_TARGET), instance.present(memoryModuleType), instance.present(memoryModuleType2)
-                )
-                .apply(instance, (memoryAccessor, memoryAccessor2, memoryAccessor3) -> (serverLevel, villager, l) -> {
-                    List<GlobalPos> list = instance.get(memoryAccessor2);
-                    GlobalPos globalPos = instance.get(memoryAccessor3);
-                    if (list.isEmpty()) {
-                        return false;
-                    }
-
-                    GlobalPos globalPos2 = list.get(serverLevel.getRandom().nextInt(list.size()));
-                    if (globalPos2 != null && serverLevel.dimension() == globalPos2.dimension() && globalPos.pos().closerToCenterThan(villager.position(), j)) {
-                        if (l > mutableLong.longValue()) {
-                            memoryAccessor.set(new WalkTarget(globalPos2.pos(), f, i));
-                            mutableLong.setValue(l + 100L);
+            i -> i.group(i.registered(MemoryModuleType.WALK_TARGET), i.present(strollToMemoryType), i.present(mustBeCloseToMemoryType))
+                .apply(
+                    i,
+                    (walkTarget, strollToMemory, mustBeCloseToMemory) -> (level, body, timestamp) -> {
+                        List<GlobalPos> strollTo = i.get(strollToMemory);
+                        GlobalPos stayCloseTo = i.get(mustBeCloseToMemory);
+                        if (strollTo.isEmpty()) {
+                            return false;
                         }
 
-                        return true;
-                    } else {
-                        return false;
+                        GlobalPos targetPos = strollTo.get(level.getRandom().nextInt(strollTo.size()));
+                        if (targetPos != null
+                            && level.dimension() == targetPos.dimension()
+                            && stayCloseTo.pos().closerToCenterThan(body.position(), maxDistanceFromPoi)) {
+                            if (timestamp > nextOkStartTime.longValue()) {
+                                walkTarget.set(new WalkTarget(targetPos.pos(), speedModifier, closeEnoughDist));
+                                nextOkStartTime.setValue(timestamp + 100L);
+                            }
+
+                            return true;
+                        } else {
+                            return false;
+                        }
                     }
-                })
+                )
         );
     }
 }

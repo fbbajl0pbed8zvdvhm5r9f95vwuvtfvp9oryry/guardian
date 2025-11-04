@@ -15,67 +15,59 @@ public class SuppressedExceptionCollector {
         return System.currentTimeMillis();
     }
 
-    public synchronized void addEntry(String string, Throwable throwable) {
-        long l = currentTimeMs();
-        String string2 = throwable.getMessage();
-        this.latestEntries.add(new SuppressedExceptionCollector.LongEntry(l, string, (Class<? extends Throwable>)throwable.getClass(), string2));
+    public synchronized void addEntry(final String location, final Throwable throwable) {
+        long now = currentTimeMs();
+        String message = throwable.getMessage();
+        this.latestEntries.add(new SuppressedExceptionCollector.LongEntry(now, location, (Class<? extends Throwable>)throwable.getClass(), message));
 
         while (this.latestEntries.size() > 8) {
             this.latestEntries.remove();
         }
 
-        SuppressedExceptionCollector.ShortEntry shortEntry = new SuppressedExceptionCollector.ShortEntry(
-            string, (Class<? extends Throwable>)throwable.getClass()
-        );
-        int i = this.entryCounts.getInt(shortEntry);
-        this.entryCounts.putAndMoveToFirst(shortEntry, i + 1);
+        SuppressedExceptionCollector.ShortEntry key = new SuppressedExceptionCollector.ShortEntry(location, (Class<? extends Throwable>)throwable.getClass());
+        int currentValue = this.entryCounts.getInt(key);
+        this.entryCounts.putAndMoveToFirst(key, currentValue + 1);
     }
 
     public synchronized String dump() {
-        long l = currentTimeMs();
-        StringBuilder stringBuilder = new StringBuilder();
+        long current = currentTimeMs();
+        StringBuilder result = new StringBuilder();
         if (!this.latestEntries.isEmpty()) {
-            stringBuilder.append("\n\t\tLatest entries:\n");
+            result.append("\n\t\tLatest entries:\n");
 
-            for (SuppressedExceptionCollector.LongEntry longEntry : this.latestEntries) {
-                stringBuilder.append("\t\t\t")
-                    .append(longEntry.location)
+            for (SuppressedExceptionCollector.LongEntry e : this.latestEntries) {
+                result.append("\t\t\t")
+                    .append(e.location)
                     .append(":")
-                    .append(longEntry.cls)
+                    .append(e.cls)
                     .append(": ")
-                    .append(longEntry.message)
+                    .append(e.message)
                     .append(" (")
-                    .append(l - longEntry.timestampMs)
+                    .append(current - e.timestampMs)
                     .append("ms ago)")
                     .append("\n");
             }
         }
 
         if (!this.entryCounts.isEmpty()) {
-            if (stringBuilder.isEmpty()) {
-                stringBuilder.append("\n");
+            if (result.isEmpty()) {
+                result.append("\n");
             }
 
-            stringBuilder.append("\t\tEntry counts:\n");
+            result.append("\t\tEntry counts:\n");
 
-            for (Entry<SuppressedExceptionCollector.ShortEntry> entry : Object2IntMaps.fastIterable(this.entryCounts)) {
-                stringBuilder.append("\t\t\t")
-                    .append(entry.getKey().location)
-                    .append(":")
-                    .append(entry.getKey().cls)
-                    .append(" x ")
-                    .append(entry.getIntValue())
-                    .append("\n");
+            for (Entry<SuppressedExceptionCollector.ShortEntry> e : Object2IntMaps.fastIterable(this.entryCounts)) {
+                result.append("\t\t\t").append(e.getKey().location).append(":").append(e.getKey().cls).append(" x ").append(e.getIntValue()).append("\n");
             }
         }
 
-        return stringBuilder.isEmpty() ? "~~NONE~~" : stringBuilder.toString();
+        return result.isEmpty() ? "~~NONE~~" : result.toString();
     }
 
-    record LongEntry(long timestampMs, String location, Class<? extends Throwable> cls, String message) {
+    private record LongEntry(long timestampMs, String location, Class<? extends Throwable> cls, String message) {
     }
 
-    record ShortEntry(String location, Class<? extends Throwable> cls) {
+    private record ShortEntry(String location, Class<? extends Throwable> cls) {
     }
 }
 

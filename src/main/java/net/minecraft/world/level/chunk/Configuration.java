@@ -9,7 +9,7 @@ public interface Configuration {
 
     int bitsInStorage();
 
-    <T> Palette<T> createPalette(Strategy<T> strategy, List<T> list);
+    <T> Palette<T> createPalette(Strategy<T> strategy, List<T> paletteEntries);
 
     record Global(int bitsInMemory, int bitsInStorage) implements Configuration {
         @Override
@@ -18,7 +18,7 @@ public interface Configuration {
         }
 
         @Override
-        public <T> Palette<T> createPalette(Strategy<T> strategy, List<T> list) {
+        public <T> Palette<T> createPalette(final Strategy<T> strategy, final List<T> paletteEntries) {
             return strategy.globalPalette();
         }
     }
@@ -30,8 +30,8 @@ public interface Configuration {
         }
 
         @Override
-        public <T> Palette<T> createPalette(Strategy<T> strategy, List<T> list) {
-            return this.factory.create(this.bits, list);
+        public <T> Palette<T> createPalette(final Strategy<T> strategy, final List<T> paletteEntries) {
+            return this.factory.create(this.bits, paletteEntries);
         }
 
         @Override

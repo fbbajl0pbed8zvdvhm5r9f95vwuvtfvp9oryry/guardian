@@ -27,175 +27,173 @@ public class DrawableGizmoPrimitives implements GizmoPrimitives {
     private final List<DrawableGizmoPrimitives.Point> points = new ArrayList<>();
 
     @Override
-    public void addPoint(Vec3 vec3, int i, float f) {
-        this.points.add(new DrawableGizmoPrimitives.Point(vec3, i, f));
+    public void addPoint(final Vec3 pos, final int color, final float size) {
+        this.points.add(new DrawableGizmoPrimitives.Point(pos, color, size));
     }
 
     @Override
-    public void addLine(Vec3 vec3, Vec3 vec32, int i, float f) {
-        this.lines.add(new DrawableGizmoPrimitives.Line(vec3, vec32, i, f));
+    public void addLine(final Vec3 start, final Vec3 end, final int color, final float width) {
+        this.lines.add(new DrawableGizmoPrimitives.Line(start, end, color, width));
     }
 
     @Override
-    public void addTriangleFan(Vec3[] vec3s, int i) {
-        this.triangleFans.add(new DrawableGizmoPrimitives.TriangleFan(vec3s, i));
+    public void addTriangleFan(final Vec3[] points, final int color) {
+        this.triangleFans.add(new DrawableGizmoPrimitives.TriangleFan(points, color));
     }
 
     @Override
-    public void addQuad(Vec3 vec3, Vec3 vec32, Vec3 vec33, Vec3 vec34, int i) {
-        this.quads.add(new DrawableGizmoPrimitives.Quad(vec3, vec32, vec33, vec34, i));
+    public void addQuad(final Vec3 a, final Vec3 b, final Vec3 c, final Vec3 d, final int color) {
+        this.quads.add(new DrawableGizmoPrimitives.Quad(a, b, c, d, color));
     }
 
     @Override
-    public void addText(Vec3 vec3, String string, TextGizmo.Style style) {
-        this.texts.add(new DrawableGizmoPrimitives.Text(vec3, string, style));
+    public void addText(final Vec3 pos, final String text, final TextGizmo.Style style) {
+        this.texts.add(new DrawableGizmoPrimitives.Text(pos, text, style));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, CameraRenderState cameraRenderState, Matrix4f matrix4f) {
-        this.renderQuads(poseStack, multiBufferSource, cameraRenderState);
-        this.renderTriangleFans(poseStack, multiBufferSource, cameraRenderState);
-        this.renderLines(poseStack, multiBufferSource, cameraRenderState, matrix4f);
-        this.renderTexts(poseStack, multiBufferSource, cameraRenderState);
-        this.renderPoints(poseStack, multiBufferSource, cameraRenderState);
+    public void render(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera, final Matrix4f modelViewMatrix) {
+        this.renderQuads(poseStack, bufferSource, camera);
+        this.renderTriangleFans(poseStack, bufferSource, camera);
+        this.renderLines(poseStack, bufferSource, camera, modelViewMatrix);
+        this.renderTexts(poseStack, bufferSource, camera);
+        this.renderPoints(poseStack, bufferSource, camera);
     }
 
-    private void renderTexts(PoseStack poseStack, MultiBufferSource multiBufferSource, CameraRenderState cameraRenderState) {
+    private void renderTexts(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera) {
         Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
-        if (cameraRenderState.initialized) {
-            double d = cameraRenderState.pos.x();
-            double e = cameraRenderState.pos.y();
-            double f = cameraRenderState.pos.z();
+        if (camera.initialized) {
+            double camX = camera.pos.x();
+            double camY = camera.pos.y();
+            double camZ = camera.pos.z();
 
             for (DrawableGizmoPrimitives.Text text : this.texts) {
                 poseStack.pushPose();
-                poseStack.translate((float)(text.pos().x() - d), (float)(text.pos().y() - e), (float)(text.pos().z() - f));
-                poseStack.mulPose(cameraRenderState.orientation);
+                poseStack.translate((float)(text.pos().x() - camX), (float)(text.pos().y() - camY), (float)(text.pos().z() - camZ));
+                poseStack.mulPose(camera.orientation);
                 poseStack.scale(text.style.scale() / 16.0F, -text.style.scale() / 16.0F, text.style.scale() / 16.0F);
-                float g;
+                float fontX;
                 if (text.style.adjustLeft().isEmpty()) {
-                    g = -font.width(text.text) / 2.0F;
+                    fontX = -font.width(text.text) / 2.0F;
                 } else {
-                    g = (float)(-text.style.adjustLeft().getAsDouble()) / text.style.scale();
+                    fontX = (float)(-text.style.adjustLeft().getAsDouble()) / text.style.scale();
                 }
 
-                font.drawInBatch(
-                    text.text, g, 0.0F, text.style.color(), false, poseStack.last().pose(), multiBufferSource, Font.DisplayMode.NORMAL, 0, 15728880
-                );
+                font.drawInBatch(text.text, fontX, 0.0F, text.style.color(), false, poseStack.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
                 poseStack.popPose();
             }
         }
     }
 
-    private void renderLines(PoseStack poseStack, MultiBufferSource multiBufferSource, CameraRenderState cameraRenderState, Matrix4f matrix4f) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.lines());
+    private void renderLines(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera, final Matrix4f modelViewMatrix) {
+        VertexConsumer builder = bufferSource.getBuffer(RenderTypes.lines());
         PoseStack.Pose pose = poseStack.last();
-        Vector4f vector4f = new Vector4f();
-        Vector4f vector4f2 = new Vector4f();
-        Vector4f vector4f3 = new Vector4f();
-        Vector4f vector4f4 = new Vector4f();
-        Vector4f vector4f5 = new Vector4f();
-        double d = cameraRenderState.pos.x();
-        double e = cameraRenderState.pos.y();
-        double f = cameraRenderState.pos.z();
+        Vector4f start = new Vector4f();
+        Vector4f end = new Vector4f();
+        Vector4f startViewSpace = new Vector4f();
+        Vector4f endViewSpace = new Vector4f();
+        Vector4f intersectionInWorld = new Vector4f();
+        double camX = camera.pos.x();
+        double camY = camera.pos.y();
+        double camZ = camera.pos.z();
 
         for (DrawableGizmoPrimitives.Line line : this.lines) {
-            vector4f.set(line.start().x() - d, line.start().y() - e, line.start().z() - f, 1.0);
-            vector4f2.set(line.end().x() - d, line.end().y() - e, line.end().z() - f, 1.0);
-            vector4f.mul(matrix4f, vector4f3);
-            vector4f2.mul(matrix4f, vector4f4);
-            boolean bl = vector4f3.z > -0.05F;
-            boolean bl2 = vector4f4.z > -0.05F;
-            if (!bl || !bl2) {
-                if (bl || bl2) {
-                    float g = vector4f4.z - vector4f3.z;
-                    if (Math.abs(g) < 1.0E-9F) {
+            start.set(line.start().x() - camX, line.start().y() - camY, line.start().z() - camZ, 1.0);
+            end.set(line.end().x() - camX, line.end().y() - camY, line.end().z() - camZ, 1.0);
+            start.mul(modelViewMatrix, startViewSpace);
+            end.mul(modelViewMatrix, endViewSpace);
+            boolean startIsBehindCamera = startViewSpace.z > -0.05F;
+            boolean endIsBehindCamera = endViewSpace.z > -0.05F;
+            if (!startIsBehindCamera || !endIsBehindCamera) {
+                if (startIsBehindCamera || endIsBehindCamera) {
+                    float denom = endViewSpace.z - startViewSpace.z;
+                    if (Math.abs(denom) < 1.0E-9F) {
                         continue;
                     }
 
-                    float h = Mth.clamp((-0.05F - vector4f3.z) / g, 0.0F, 1.0F);
-                    vector4f.lerp(vector4f2, h, vector4f5);
-                    if (bl) {
-                        vector4f.set(vector4f5);
+                    float intersection = Mth.clamp((-0.05F - startViewSpace.z) / denom, 0.0F, 1.0F);
+                    start.lerp(end, intersection, intersectionInWorld);
+                    if (startIsBehindCamera) {
+                        start.set(intersectionInWorld);
                     } else {
-                        vector4f2.set(vector4f5);
+                        end.set(intersectionInWorld);
                     }
                 }
 
-                vertexConsumer.addVertex(pose, vector4f.x, vector4f.y, vector4f.z)
-                    .setNormal(pose, vector4f2.x - vector4f.x, vector4f2.y - vector4f.y, vector4f2.z - vector4f.z)
+                builder.addVertex(pose, start.x, start.y, start.z)
+                    .setNormal(pose, end.x - start.x, end.y - start.y, end.z - start.z)
                     .setColor(line.color())
                     .setLineWidth(line.width());
-                vertexConsumer.addVertex(pose, vector4f2.x, vector4f2.y, vector4f2.z)
-                    .setNormal(pose, vector4f2.x - vector4f.x, vector4f2.y - vector4f.y, vector4f2.z - vector4f.z)
+                builder.addVertex(pose, end.x, end.y, end.z)
+                    .setNormal(pose, end.x - start.x, end.y - start.y, end.z - start.z)
                     .setColor(line.color())
                     .setLineWidth(line.width());
             }
         }
     }
 
-    private void renderTriangleFans(PoseStack poseStack, MultiBufferSource multiBufferSource, CameraRenderState cameraRenderState) {
+    private void renderTriangleFans(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera) {
         PoseStack.Pose pose = poseStack.last();
-        double d = cameraRenderState.pos.x();
-        double e = cameraRenderState.pos.y();
-        double f = cameraRenderState.pos.z();
+        double camX = camera.pos.x();
+        double camY = camera.pos.y();
+        double camZ = camera.pos.z();
 
         for (DrawableGizmoPrimitives.TriangleFan triangleFan : this.triangleFans) {
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.debugTriangleFan());
+            VertexConsumer builder = bufferSource.getBuffer(RenderTypes.debugTriangleFan());
 
-            for (Vec3 vec3 : triangleFan.points()) {
-                vertexConsumer.addVertex(pose, (float)(vec3.x() - d), (float)(vec3.y() - e), (float)(vec3.z() - f)).setColor(triangleFan.color());
+            for (Vec3 point : triangleFan.points()) {
+                builder.addVertex(pose, (float)(point.x() - camX), (float)(point.y() - camY), (float)(point.z() - camZ)).setColor(triangleFan.color());
             }
         }
     }
 
-    private void renderQuads(PoseStack poseStack, MultiBufferSource multiBufferSource, CameraRenderState cameraRenderState) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.debugFilledBox());
+    private void renderQuads(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera) {
+        VertexConsumer builder = bufferSource.getBuffer(RenderTypes.debugFilledBox());
         PoseStack.Pose pose = poseStack.last();
-        double d = cameraRenderState.pos.x();
-        double e = cameraRenderState.pos.y();
-        double f = cameraRenderState.pos.z();
+        double camX = camera.pos.x();
+        double camY = camera.pos.y();
+        double camZ = camera.pos.z();
 
         for (DrawableGizmoPrimitives.Quad quad : this.quads) {
-            vertexConsumer.addVertex(pose, (float)(quad.a().x() - d), (float)(quad.a().y() - e), (float)(quad.a().z() - f)).setColor(quad.color());
-            vertexConsumer.addVertex(pose, (float)(quad.b().x() - d), (float)(quad.b().y() - e), (float)(quad.b().z() - f)).setColor(quad.color());
-            vertexConsumer.addVertex(pose, (float)(quad.c().x() - d), (float)(quad.c().y() - e), (float)(quad.c().z() - f)).setColor(quad.color());
-            vertexConsumer.addVertex(pose, (float)(quad.d().x() - d), (float)(quad.d().y() - e), (float)(quad.d().z() - f)).setColor(quad.color());
+            builder.addVertex(pose, (float)(quad.a().x() - camX), (float)(quad.a().y() - camY), (float)(quad.a().z() - camZ)).setColor(quad.color());
+            builder.addVertex(pose, (float)(quad.b().x() - camX), (float)(quad.b().y() - camY), (float)(quad.b().z() - camZ)).setColor(quad.color());
+            builder.addVertex(pose, (float)(quad.c().x() - camX), (float)(quad.c().y() - camY), (float)(quad.c().z() - camZ)).setColor(quad.color());
+            builder.addVertex(pose, (float)(quad.d().x() - camX), (float)(quad.d().y() - camY), (float)(quad.d().z() - camZ)).setColor(quad.color());
         }
     }
 
-    private void renderPoints(PoseStack poseStack, MultiBufferSource multiBufferSource, CameraRenderState cameraRenderState) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.debugPoint());
+    private void renderPoints(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera) {
+        VertexConsumer builder = bufferSource.getBuffer(RenderTypes.debugPoint());
         PoseStack.Pose pose = poseStack.last();
-        double d = cameraRenderState.pos.x();
-        double e = cameraRenderState.pos.y();
-        double f = cameraRenderState.pos.z();
+        double camX = camera.pos.x();
+        double camY = camera.pos.y();
+        double camZ = camera.pos.z();
 
         for (DrawableGizmoPrimitives.Point point : this.points) {
-            vertexConsumer.addVertex(pose, (float)(point.pos.x() - d), (float)(point.pos.y() - e), (float)(point.pos.z() - f))
+            builder.addVertex(pose, (float)(point.pos.x() - camX), (float)(point.pos.y() - camY), (float)(point.pos.z() - camZ))
                 .setColor(point.color())
                 .setLineWidth(point.size());
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record Line(Vec3 start, Vec3 end, int color, float width) {
+    private record Line(Vec3 start, Vec3 end, int color, float width) {
     }
 
     @Environment(EnvType.CLIENT)
-    record Point(Vec3 pos, int color, float size) {
+    private record Point(Vec3 pos, int color, float size) {
     }
 
     @Environment(EnvType.CLIENT)
-    record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {
+    private record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {
     }
 
     @Environment(EnvType.CLIENT)
-    record Text(Vec3 pos, String text, TextGizmo.Style style) {
+    private record Text(Vec3 pos, String text, TextGizmo.Style style) {
     }
 
     @Environment(EnvType.CLIENT)
-    record TriangleFan(Vec3[] points, int color) {
+    private record TriangleFan(Vec3[] points, int color) {
     }
 }
 

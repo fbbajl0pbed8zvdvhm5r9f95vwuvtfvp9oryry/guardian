@@ -11,8 +11,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class WaterDropParticle extends SingleQuadParticle {
-    protected WaterDropParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
+    protected WaterDropParticle(final ClientLevel level, final double x, final double y, final double z, final TextureAtlasSprite sprite) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.xd *= 0.3F;
         this.yd = Math.random() * 0.2F + 0.1F;
         this.zd *= 0.3F;
@@ -48,15 +48,12 @@ public class WaterDropParticle extends SingleQuadParticle {
                 this.zd *= 0.7F;
             }
 
-            BlockPos blockPos = BlockPos.containing(this.x, this.y, this.z);
-            double d = Math.max(
-                this.level
-                    .getBlockState(blockPos)
-                    .getCollisionShape(this.level, blockPos)
-                    .max(Direction.Axis.Y, this.x - blockPos.getX(), this.z - blockPos.getZ()),
-                this.level.getFluidState(blockPos).getHeight(this.level, blockPos)
+            BlockPos pos = BlockPos.containing(this.x, this.y, this.z);
+            double offset = Math.max(
+                this.level.getBlockState(pos).getCollisionShape(this.level, pos).max(Direction.Axis.Y, this.x - pos.getX(), this.z - pos.getZ()),
+                this.level.getFluidState(pos).getHeight(this.level, pos)
             );
-            if (d > 0.0 && this.y < blockPos.getY() + d) {
+            if (offset > 0.0 && this.y < pos.getY() + offset) {
                 this.remove();
             }
         }
@@ -66,22 +63,22 @@ public class WaterDropParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new WaterDropParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
+            return new WaterDropParticle(level, x, y, z, this.sprite.get(random));
         }
     }
 }

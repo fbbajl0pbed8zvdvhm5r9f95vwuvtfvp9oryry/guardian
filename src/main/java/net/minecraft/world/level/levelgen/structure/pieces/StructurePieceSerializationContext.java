@@ -9,11 +9,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 public record StructurePieceSerializationContext(
     ResourceManager resourceManager, RegistryAccess registryAccess, StructureTemplateManager structureTemplateManager
 ) {
-    public static StructurePieceSerializationContext fromLevel(ServerLevel serverLevel) {
-        MinecraftServer minecraftServer = serverLevel.getServer();
-        return new StructurePieceSerializationContext(
-            minecraftServer.getResourceManager(), minecraftServer.registryAccess(), minecraftServer.getStructureManager()
-        );
+    public static StructurePieceSerializationContext fromLevel(final ServerLevel level) {
+        MinecraftServer server = level.getServer();
+        return new StructurePieceSerializationContext(server.getResourceManager(), server.registryAccess(), server.getStructureManager());
     }
 }
 

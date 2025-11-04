@@ -8,15 +8,15 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V702 extends Schema {
-    public V702(int i, Schema schema) {
-        super(i, schema);
+    public V702(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         schema.register(
-            map, "ZombieVillager", string -> DSL.optionalFields("Offers", DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))))
+            map, "ZombieVillager", name -> DSL.optionalFields("Offers", DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))))
         );
         schema.registerSimple(map, "Husk");
         return map;

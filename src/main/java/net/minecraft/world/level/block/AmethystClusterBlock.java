@@ -27,12 +27,8 @@ import org.jspecify.annotations.Nullable;
 
 public class AmethystClusterBlock extends AmethystBlock implements SimpleWaterloggedBlock {
     public static final MapCodec<AmethystClusterBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.FLOAT.fieldOf("height").forGetter(amethystClusterBlock -> amethystClusterBlock.height),
-                Codec.FLOAT.fieldOf("width").forGetter(amethystClusterBlock -> amethystClusterBlock.width),
-                propertiesCodec()
-            )
-            .apply(instance, AmethystClusterBlock::new)
+        i -> i.group(Codec.FLOAT.fieldOf("height").forGetter(b -> b.height), Codec.FLOAT.fieldOf("width").forGetter(b -> b.width), propertiesCodec())
+            .apply(i, AmethystClusterBlock::new)
     );
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
@@ -45,72 +41,70 @@ public class AmethystClusterBlock extends AmethystBlock implements SimpleWaterlo
         return CODEC;
     }
 
-    public AmethystClusterBlock(float f, float g, BlockBehaviour.Properties properties) {
-        super(properties);
+    public AmethystClusterBlock(final float height, final float width, final BlockBehaviour.Properties props) {
+        super(props);
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false).setValue(FACING, Direction.UP));
-        this.shapes = Shapes.rotateAll(Block.boxZ(g, 16.0F - f, 16.0));
-        this.height = f;
-        this.width = g;
+        this.shapes = Shapes.rotateAll(Block.boxZ(width, 16.0F - height, 16.0));
+        this.height = height;
+        this.width = width;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.get(blockState.getValue(FACING));
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.get(state.getValue(FACING));
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        Direction direction = blockState.getValue(FACING);
-        BlockPos blockPos2 = blockPos.relative(direction.getOpposite());
-        return levelReader.getBlockState(blockPos2).isFaceSturdy(levelReader, blockPos2, direction);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        Direction direction = state.getValue(FACING);
+        BlockPos adjacentPos = pos.relative(direction.getOpposite());
+        return level.getBlockState(adjacentPos).isFaceSturdy(level, adjacentPos, direction);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return direction == blockState.getValue(FACING).getOpposite() && !blockState.canSurvive(levelReader, blockPos)
+        return directionToNeighbour == state.getValue(FACING).getOpposite() && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        LevelAccessor levelAccessor = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        return this.defaultBlockState()
-            .setValue(WATERLOGGED, levelAccessor.getFluidState(blockPos).getType() == Fluids.WATER)
-            .setValue(FACING, blockPlaceContext.getClickedFace());
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        LevelAccessor level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        return this.defaultBlockState().setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER).setValue(FACING, context.getClickedFace());
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(WATERLOGGED, FACING);
     }
 }

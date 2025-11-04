@@ -33,16 +33,16 @@ public class SmithingMenu extends ItemCombinerMenu {
     private final RecipePropertySet additionItemTest;
     private final DataSlot hasRecipeError = DataSlot.standalone();
 
-    public SmithingMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public SmithingMenu(final int containerId, final Inventory inventory) {
+        this(containerId, inventory, ContainerLevelAccess.NULL);
     }
 
-    public SmithingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
-        this(i, inventory, containerLevelAccess, inventory.player.level());
+    public SmithingMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access) {
+        this(containerId, inventory, access, inventory.player.level());
     }
 
-    private SmithingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess, Level level) {
-        super(MenuType.SMITHING, i, inventory, containerLevelAccess, createInputSlotDefinitions(level.recipeAccess()));
+    private SmithingMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access, final Level level) {
+        super(MenuType.SMITHING, containerId, inventory, access, createInputSlotDefinitions(level.recipeAccess()));
         this.level = level;
         this.baseItemTest = level.recipeAccess().propertySet(RecipePropertySet.SMITHING_BASE);
         this.templateItemTest = level.recipeAccess().propertySet(RecipePropertySet.SMITHING_TEMPLATE);
@@ -50,31 +50,31 @@ public class SmithingMenu extends ItemCombinerMenu {
         this.addDataSlot(this.hasRecipeError).set(0);
     }
 
-    private static ItemCombinerMenuSlotDefinition createInputSlotDefinitions(RecipeAccess recipeAccess) {
-        RecipePropertySet recipePropertySet = recipeAccess.propertySet(RecipePropertySet.SMITHING_BASE);
-        RecipePropertySet recipePropertySet2 = recipeAccess.propertySet(RecipePropertySet.SMITHING_TEMPLATE);
-        RecipePropertySet recipePropertySet3 = recipeAccess.propertySet(RecipePropertySet.SMITHING_ADDITION);
+    private static ItemCombinerMenuSlotDefinition createInputSlotDefinitions(final RecipeAccess recipes) {
+        RecipePropertySet baseItemTest = recipes.propertySet(RecipePropertySet.SMITHING_BASE);
+        RecipePropertySet templateItemTest = recipes.propertySet(RecipePropertySet.SMITHING_TEMPLATE);
+        RecipePropertySet additionItemTest = recipes.propertySet(RecipePropertySet.SMITHING_ADDITION);
         return ItemCombinerMenuSlotDefinition.create()
-            .withSlot(0, 8, 48, recipePropertySet2::test)
-            .withSlot(1, 26, 48, recipePropertySet::test)
-            .withSlot(2, 44, 48, recipePropertySet3::test)
+            .withSlot(0, 8, 48, templateItemTest::test)
+            .withSlot(1, 26, 48, baseItemTest::test)
+            .withSlot(2, 44, 48, additionItemTest::test)
             .withResultSlot(3, 98, 48)
             .build();
     }
 
     @Override
-    protected boolean isValidBlock(BlockState blockState) {
-        return blockState.is(Blocks.SMITHING_TABLE);
+    protected boolean isValidBlock(final BlockState state) {
+        return state.is(Blocks.SMITHING_TABLE);
     }
 
     @Override
-    protected void onTake(Player player, ItemStack itemStack) {
-        itemStack.onCraftedBy(player, itemStack.getCount());
+    protected void onTake(final Player player, final ItemStack carried) {
+        carried.onCraftedBy(player, carried.getCount());
         this.resultSlots.awardUsedRecipes(player, this.getRelevantItems());
         this.shrinkStackInSlot(0);
         this.shrinkStackInSlot(1);
         this.shrinkStackInSlot(2);
-        this.access.execute((level, blockPos) -> level.levelEvent(1044, blockPos, 0));
+        this.access.execute((level, pos) -> level.levelEvent(1044, pos, 0));
     }
 
     private List<ItemStack> getRelevantItems() {
@@ -85,37 +85,40 @@ public class SmithingMenu extends ItemCombinerMenu {
         return new SmithingRecipeInput(this.inputSlots.getItem(0), this.inputSlots.getItem(1), this.inputSlots.getItem(2));
     }
 
-    private void shrinkStackInSlot(int i) {
-        ItemStack itemStack = this.inputSlots.getItem(i);
-        if (!itemStack.isEmpty()) {
-            itemStack.shrink(1);
-            this.inputSlots.setItem(i, itemStack);
+    private void shrinkStackInSlot(final int slot) {
+        ItemStack stack = this.inputSlots.getItem(slot);
+        if (!stack.isEmpty()) {
+            stack.shrink(1);
+            this.inputSlots.setItem(slot, stack);
         }
     }
 
     @Override
-    public void slotsChanged(Container container) {
+    public void slotsChanged(final Container container) {
         super.slotsChanged(container);
         if (this.level instanceof ServerLevel) {
-            boolean bl = this.getSlot(0).hasItem() && this.getSlot(1).hasItem() && this.getSlot(2).hasItem() && !this.getSlot(this.getResultSlot()).hasItem();
-            this.hasRecipeError.set(bl ? 1 : 0);
+            boolean hasRecipeError = this.getSlot(0).hasItem()
+                && this.getSlot(1).hasItem()
+                && this.getSlot(2).hasItem()
+                && !this.getSlot(this.getResultSlot()).hasItem();
+            this.hasRecipeError.set(hasRecipeError ? 1 : 0);
         }
     }
 
     @Override
     public void createResult() {
-        SmithingRecipeInput smithingRecipeInput = this.createRecipeInput();
-        Optional<RecipeHolder<SmithingRecipe>> optional;
+        SmithingRecipeInput input = this.createRecipeInput();
+        Optional<RecipeHolder<SmithingRecipe>> foundRecipe;
         if (this.level instanceof ServerLevel serverLevel) {
-            optional = serverLevel.recipeAccess().getRecipeFor(RecipeType.SMITHING, smithingRecipeInput, serverLevel);
+            foundRecipe = serverLevel.recipeAccess().getRecipeFor(RecipeType.SMITHING, input, serverLevel);
         } else {
-            optional = Optional.empty();
+            foundRecipe = Optional.empty();
         }
 
-        optional.ifPresentOrElse(recipeHolder -> {
-            ItemStack itemStack = recipeHolder.value().assemble(smithingRecipeInput, this.level.registryAccess());
-            this.resultSlots.setRecipeUsed((RecipeHolder<?>)recipeHolder);
-            this.resultSlots.setItem(0, itemStack);
+        foundRecipe.ifPresentOrElse(recipe -> {
+            ItemStack result = recipe.value().assemble(input, this.level.registryAccess());
+            this.resultSlots.setRecipeUsed((RecipeHolder<?>)recipe);
+            this.resultSlots.setItem(0, result);
         }, () -> {
             this.resultSlots.setRecipeUsed(null);
             this.resultSlots.setItem(0, ItemStack.EMPTY);
@@ -123,16 +126,16 @@ public class SmithingMenu extends ItemCombinerMenu {
     }
 
     @Override
-    public boolean canTakeItemForPickAll(ItemStack itemStack, Slot slot) {
-        return slot.container != this.resultSlots && super.canTakeItemForPickAll(itemStack, slot);
+    public boolean canTakeItemForPickAll(final ItemStack carried, final Slot target) {
+        return target.container != this.resultSlots && super.canTakeItemForPickAll(carried, target);
     }
 
     @Override
-    public boolean canMoveIntoInputSlots(ItemStack itemStack) {
-        if (this.templateItemTest.test(itemStack) && !this.getSlot(0).hasItem()) {
+    public boolean canMoveIntoInputSlots(final ItemStack stack) {
+        if (this.templateItemTest.test(stack) && !this.getSlot(0).hasItem()) {
             return true;
         } else {
-            return this.baseItemTest.test(itemStack) && !this.getSlot(1).hasItem() ? true : this.additionItemTest.test(itemStack) && !this.getSlot(2).hasItem();
+            return this.baseItemTest.test(stack) && !this.getSlot(1).hasItem() ? true : this.additionItemTest.test(stack) && !this.getSlot(2).hasItem();
         }
     }
 

@@ -16,18 +16,18 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ClientTelemetryManager implements AutoCloseable {
     private static final AtomicInteger THREAD_COUNT = new AtomicInteger(1);
-    private static final Executor EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable);
-        thread.setName("Telemetry-Sender-#" + THREAD_COUNT.getAndIncrement());
-        return thread;
+    private static final Executor EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread result = new Thread(r);
+        result.setName("Telemetry-Sender-#" + THREAD_COUNT.getAndIncrement());
+        return result;
     });
     private final Minecraft minecraft;
     private final UserApiService userApiService;
@@ -36,25 +36,27 @@ public class ClientTelemetryManager implements AutoCloseable {
     private final CompletableFuture<Optional<TelemetryLogManager>> logManager;
     private final Supplier<TelemetryEventSender> outsideSessionSender = Suppliers.memoize(this::createEventSender);
 
-    public ClientTelemetryManager(Minecraft minecraft, UserApiService userApiService, User user) {
+    public ClientTelemetryManager(final Minecraft minecraft, final UserApiService userApiService, final User user) {
         this.minecraft = minecraft;
         this.userApiService = userApiService;
-        TelemetryPropertyMap.Builder builder = TelemetryPropertyMap.builder();
-        user.getXuid().ifPresent(string -> builder.put(TelemetryProperty.USER_ID, string));
-        user.getClientId().ifPresent(string -> builder.put(TelemetryProperty.CLIENT_ID, string));
-        builder.put(TelemetryProperty.MINECRAFT_SESSION_ID, UUID.randomUUID());
-        builder.put(TelemetryProperty.GAME_VERSION, SharedConstants.getCurrentVersion().id());
-        builder.put(TelemetryProperty.OPERATING_SYSTEM, Util.getPlatform().telemetryName());
-        builder.put(TelemetryProperty.PLATFORM, System.getProperty("os.name"));
-        builder.put(TelemetryProperty.CLIENT_MODDED, Minecraft.checkModStatus().shouldReportAsModified());
-        builder.putIfNotNull(TelemetryProperty.LAUNCHER_NAME, Minecraft.getLauncherBrand());
-        this.deviceSessionProperties = builder.build();
+        TelemetryPropertyMap.Builder properties = TelemetryPropertyMap.builder();
+        user.getXuid().ifPresent(id -> properties.put(TelemetryProperty.USER_ID, id));
+        user.getClientId().ifPresent(id -> properties.put(TelemetryProperty.CLIENT_ID, id));
+        properties.put(TelemetryProperty.MINECRAFT_SESSION_ID, UUID.randomUUID());
+        properties.put(TelemetryProperty.GAME_VERSION, SharedConstants.getCurrentVersion().id());
+        properties.put(TelemetryProperty.OPERATING_SYSTEM, Util.getPlatform().telemetryName());
+        properties.put(TelemetryProperty.PLATFORM, System.getProperty("os.name"));
+        properties.put(TelemetryProperty.CLIENT_MODDED, Minecraft.checkModStatus().shouldReportAsModified());
+        properties.putIfNotNull(TelemetryProperty.LAUNCHER_NAME, Minecraft.getLauncherBrand());
+        this.deviceSessionProperties = properties.build();
         this.logDirectory = minecraft.gameDirectory.toPath().resolve("logs/telemetry");
         this.logManager = TelemetryLogManager.open(this.logDirectory);
     }
 
-    public WorldSessionTelemetryManager createWorldSessionManager(boolean bl, @Nullable Duration duration, @Nullable String string) {
-        return new WorldSessionTelemetryManager(this.createEventSender(), bl, duration, string);
+    public WorldSessionTelemetryManager createWorldSessionManager(
+        final boolean newWorld, final @Nullable Duration worldLoadDuration, final @Nullable String minigameName
+    ) {
+        return new WorldSessionTelemetryManager(this.createEventSender(), newWorld, worldLoadDuration, minigameName);
     }
 
     public TelemetryEventSender getOutsideSessionSender() {
@@ -71,21 +73,21 @@ public class ClientTelemetryManager implements AutoCloseable {
             return TelemetryEventSender.DISABLED;
         }
 
-        CompletableFuture<Optional<TelemetryEventLogger>> completableFuture = this.logManager
-            .thenCompose(optional -> optional.map(TelemetryLogManager::openLogger).orElseGet(() -> CompletableFuture.completedFuture(Optional.empty())));
-        return (telemetryEventType, consumer) -> {
-            if (!telemetryEventType.isOptIn() || Minecraft.getInstance().telemetryOptInExtra()) {
-                TelemetryPropertyMap.Builder builder = TelemetryPropertyMap.builder();
-                builder.putAll(this.deviceSessionProperties);
-                builder.put(TelemetryProperty.EVENT_TIMESTAMP_UTC, Instant.now());
-                builder.put(TelemetryProperty.OPT_IN, telemetryEventType.isOptIn());
-                consumer.accept(builder);
-                TelemetryEventInstance telemetryEventInstance = new TelemetryEventInstance(telemetryEventType, builder.build());
-                completableFuture.thenAccept(optional -> {
-                    if (!optional.isEmpty()) {
-                        optional.get().log(telemetryEventInstance);
+        CompletableFuture<Optional<TelemetryEventLogger>> loggerFuture = this.logManager
+            .thenCompose(manager -> manager.map(TelemetryLogManager::openLogger).orElseGet(() -> CompletableFuture.completedFuture(Optional.empty())));
+        return (type, buildFunction) -> {
+            if (!type.isOptIn() || Minecraft.getInstance().telemetryOptInExtra()) {
+                TelemetryPropertyMap.Builder properties = TelemetryPropertyMap.builder();
+                properties.putAll(this.deviceSessionProperties);
+                properties.put(TelemetryProperty.EVENT_TIMESTAMP_UTC, Instant.now());
+                properties.put(TelemetryProperty.OPT_IN, type.isOptIn());
+                buildFunction.accept(properties);
+                TelemetryEventInstance event = new TelemetryEventInstance(type, properties.build());
+                loggerFuture.thenAccept(logger -> {
+                    if (!logger.isEmpty()) {
+                        logger.get().log(event);
                         if (!SharedConstants.IS_RUNNING_IN_IDE || !SharedConstants.DEBUG_DONT_SEND_TELEMETRY_TO_BACKEND) {
-                            telemetryEventInstance.export(telemetrySession).send();
+                            event.export(telemetrySession).send();
                         }
                     }
                 });
@@ -99,7 +101,7 @@ public class ClientTelemetryManager implements AutoCloseable {
 
     @Override
     public void close() {
-        this.logManager.thenAccept(optional -> optional.ifPresent(TelemetryLogManager::close));
+        this.logManager.thenAccept(manager -> manager.ifPresent(TelemetryLogManager::close));
     }
 }
 

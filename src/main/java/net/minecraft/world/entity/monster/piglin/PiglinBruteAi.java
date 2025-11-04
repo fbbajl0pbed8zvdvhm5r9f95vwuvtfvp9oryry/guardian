@@ -41,22 +41,22 @@ public class PiglinBruteAi {
     private static final int HOME_TOO_FAR_DISTANCE = 100;
     private static final int HOME_STROLL_AROUND_DISTANCE = 5;
 
-    protected static Brain<?> makeBrain(PiglinBrute piglinBrute, Brain<PiglinBrute> brain) {
-        initCoreActivity(piglinBrute, brain);
-        initIdleActivity(piglinBrute, brain);
-        initFightActivity(piglinBrute, brain);
+    protected static Brain<?> makeBrain(final PiglinBrute piglin, final Brain<PiglinBrute> brain) {
+        initCoreActivity(piglin, brain);
+        initIdleActivity(piglin, brain);
+        initFightActivity(piglin, brain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.useDefaultActivity();
         return brain;
     }
 
-    protected static void initMemories(PiglinBrute piglinBrute) {
-        GlobalPos globalPos = GlobalPos.of(piglinBrute.level().dimension(), piglinBrute.blockPosition());
-        piglinBrute.getBrain().setMemory(MemoryModuleType.HOME, globalPos);
+    protected static void initMemories(final PiglinBrute body) {
+        GlobalPos currentGlobalPos = GlobalPos.of(body.level().dimension(), body.blockPosition());
+        body.getBrain().setMemory(MemoryModuleType.HOME, currentGlobalPos);
     }
 
-    private static void initCoreActivity(PiglinBrute piglinBrute, Brain<PiglinBrute> brain) {
+    private static void initCoreActivity(final PiglinBrute body, final Brain<PiglinBrute> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -64,7 +64,7 @@ public class PiglinBruteAi {
         );
     }
 
-    private static void initIdleActivity(PiglinBrute piglinBrute, Brain<PiglinBrute> brain) {
+    private static void initIdleActivity(final PiglinBrute body, final Brain<PiglinBrute> brain) {
         brain.addActivity(
             Activity.IDLE,
             10,
@@ -77,12 +77,12 @@ public class PiglinBruteAi {
         );
     }
 
-    private static void initFightActivity(PiglinBrute piglinBrute, Brain<PiglinBrute> brain) {
+    private static void initFightActivity(final PiglinBrute body, final Brain<PiglinBrute> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(
             Activity.FIGHT,
             10,
             ImmutableList.of(
-                StopAttackingIfTargetInvalid.create((serverLevel, livingEntity) -> !isNearestValidAttackTarget(serverLevel, piglinBrute, livingEntity)),
+                StopAttackingIfTargetInvalid.create((level, target) -> !isNearestValidAttackTarget(level, body, target)),
                 SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.0F),
                 MeleeAttack.create(20)
             ),
@@ -115,53 +115,53 @@ public class PiglinBruteAi {
         );
     }
 
-    protected static void updateActivity(PiglinBrute piglinBrute) {
-        Brain<PiglinBrute> brain = piglinBrute.getBrain();
-        Activity activity = brain.getActiveNonCoreActivity().orElse(null);
+    protected static void updateActivity(final PiglinBrute body) {
+        Brain<PiglinBrute> brain = body.getBrain();
+        Activity oldActivity = brain.getActiveNonCoreActivity().orElse(null);
         brain.setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.IDLE));
-        Activity activity2 = brain.getActiveNonCoreActivity().orElse(null);
-        if (activity != activity2) {
-            playActivitySound(piglinBrute);
+        Activity newActivity = brain.getActiveNonCoreActivity().orElse(null);
+        if (oldActivity != newActivity) {
+            playActivitySound(body);
         }
 
-        piglinBrute.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
+        body.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
     }
 
-    private static boolean isNearestValidAttackTarget(ServerLevel serverLevel, AbstractPiglin abstractPiglin, LivingEntity livingEntity) {
-        return findNearestValidAttackTarget(serverLevel, abstractPiglin).filter(livingEntity2 -> livingEntity2 == livingEntity).isPresent();
+    private static boolean isNearestValidAttackTarget(final ServerLevel level, final AbstractPiglin body, final LivingEntity target) {
+        return findNearestValidAttackTarget(level, body).filter(nearestValidTarget -> nearestValidTarget == target).isPresent();
     }
 
-    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(ServerLevel serverLevel, AbstractPiglin abstractPiglin) {
-        Optional<LivingEntity> optional = BehaviorUtils.getLivingEntityFromUUIDMemory(abstractPiglin, MemoryModuleType.ANGRY_AT);
-        if (optional.isPresent() && Sensor.isEntityAttackableIgnoringLineOfSight(serverLevel, abstractPiglin, optional.get())) {
-            return optional;
+    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level, final AbstractPiglin body) {
+        Optional<LivingEntity> angryAt = BehaviorUtils.getLivingEntityFromUUIDMemory(body, MemoryModuleType.ANGRY_AT);
+        if (angryAt.isPresent() && Sensor.isEntityAttackableIgnoringLineOfSight(level, body, angryAt.get())) {
+            return angryAt;
         }
 
-        Optional<? extends LivingEntity> optional2 = abstractPiglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER);
-        return optional2.isPresent() ? optional2 : abstractPiglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS);
+        Optional<? extends LivingEntity> player = body.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER);
+        return player.isPresent() ? player : body.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS);
     }
 
-    protected static void wasHurtBy(ServerLevel serverLevel, PiglinBrute piglinBrute, LivingEntity livingEntity) {
-        if (!(livingEntity instanceof AbstractPiglin)) {
-            PiglinAi.maybeRetaliate(serverLevel, piglinBrute, livingEntity);
-        }
-    }
-
-    protected static void setAngerTarget(PiglinBrute piglinBrute, LivingEntity livingEntity) {
-        piglinBrute.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        piglinBrute.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, livingEntity.getUUID(), 600L);
-    }
-
-    protected static void maybePlayActivitySound(PiglinBrute piglinBrute) {
-        if (piglinBrute.level().random.nextFloat() < 0.0125) {
-            playActivitySound(piglinBrute);
+    protected static void wasHurtBy(final ServerLevel level, final PiglinBrute body, final LivingEntity attacker) {
+        if (!(attacker instanceof AbstractPiglin)) {
+            PiglinAi.maybeRetaliate(level, body, attacker);
         }
     }
 
-    private static void playActivitySound(PiglinBrute piglinBrute) {
-        piglinBrute.getBrain().getActiveNonCoreActivity().ifPresent(activity -> {
+    protected static void setAngerTarget(final PiglinBrute body, final LivingEntity target) {
+        body.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+        body.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, target.getUUID(), 600L);
+    }
+
+    protected static void maybePlayActivitySound(final PiglinBrute body) {
+        if (body.level().random.nextFloat() < 0.0125) {
+            playActivitySound(body);
+        }
+    }
+
+    private static void playActivitySound(final PiglinBrute body) {
+        body.getBrain().getActiveNonCoreActivity().ifPresent(activity -> {
             if (activity == Activity.FIGHT) {
-                piglinBrute.playAngrySound();
+                body.playAngrySound();
             }
         });
     }

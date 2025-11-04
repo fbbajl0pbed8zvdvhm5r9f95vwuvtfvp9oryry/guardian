@@ -7,14 +7,14 @@ public class RemoteSampleLogger extends AbstractSampleLogger {
     private final ServerDebugSubscribers subscribers;
     private final RemoteDebugSampleType sampleType;
 
-    public RemoteSampleLogger(int i, ServerDebugSubscribers serverDebugSubscribers, RemoteDebugSampleType remoteDebugSampleType) {
-        this(i, serverDebugSubscribers, remoteDebugSampleType, new long[i]);
+    public RemoteSampleLogger(final int dimensions, final ServerDebugSubscribers subscribers, final RemoteDebugSampleType sampleType) {
+        this(dimensions, subscribers, sampleType, new long[dimensions]);
     }
 
-    public RemoteSampleLogger(int i, ServerDebugSubscribers serverDebugSubscribers, RemoteDebugSampleType remoteDebugSampleType, long[] ls) {
-        super(i, ls);
-        this.subscribers = serverDebugSubscribers;
-        this.sampleType = remoteDebugSampleType;
+    public RemoteSampleLogger(final int dimensions, final ServerDebugSubscribers subscribers, final RemoteDebugSampleType sampleType, final long[] defaults) {
+        super(dimensions, defaults);
+        this.subscribers = subscribers;
+        this.sampleType = sampleType;
     }
 
     @Override

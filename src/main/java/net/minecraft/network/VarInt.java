@@ -8,44 +8,44 @@ public class VarInt {
     private static final int CONTINUATION_BIT_MASK = 128;
     private static final int DATA_BITS_PER_BYTE = 7;
 
-    public static int getByteSize(int i) {
-        for (int j = 1; j < 5; j++) {
-            if ((i & -1 << j * 7) == 0) {
-                return j;
+    public static int getByteSize(final int value) {
+        for (int i = 1; i < 5; i++) {
+            if ((value & -1 << i * 7) == 0) {
+                return i;
             }
         }
 
         return 5;
     }
 
-    public static boolean hasContinuationBit(byte b) {
-        return (b & 128) == 128;
+    public static boolean hasContinuationBit(final byte in) {
+        return (in & 128) == 128;
     }
 
-    public static int read(ByteBuf byteBuf) {
-        int i = 0;
-        int j = 0;
+    public static int read(final ByteBuf input) {
+        int out = 0;
+        int bytes = 0;
 
-        byte b;
+        byte in;
         do {
-            b = byteBuf.readByte();
-            i |= (b & 127) << j++ * 7;
-            if (j > 5) {
+            in = input.readByte();
+            out |= (in & 127) << bytes++ * 7;
+            if (bytes > 5) {
                 throw new RuntimeException("VarInt too big");
             }
-        } while (hasContinuationBit(b));
+        } while (hasContinuationBit(in));
 
-        return i;
+        return out;
     }
 
-    public static ByteBuf write(ByteBuf byteBuf, int i) {
-        while ((i & -128) != 0) {
-            byteBuf.writeByte(i & 127 | 128);
-            i >>>= 7;
+    public static ByteBuf write(final ByteBuf output, int value) {
+        while ((value & -128) != 0) {
+            output.writeByte(value & 127 | 128);
+            value >>>= 7;
         }
 
-        byteBuf.writeByte(i);
-        return byteBuf;
+        output.writeByte(value);
+        return output;
     }
 }
 

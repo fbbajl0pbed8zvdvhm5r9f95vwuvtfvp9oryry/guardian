@@ -8,35 +8,35 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.network.FriendlyByteBuf;
 
 public class StringArgumentSerializer implements ArgumentTypeInfo<StringArgumentType, StringArgumentSerializer.Template> {
-    public void serializeToNetwork(StringArgumentSerializer.Template template, FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(template.type);
+    public void serializeToNetwork(final StringArgumentSerializer.Template template, final FriendlyByteBuf out) {
+        out.writeEnum(template.type);
     }
 
-    public StringArgumentSerializer.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-        StringType stringType = friendlyByteBuf.readEnum(StringType.class);
-        return new StringArgumentSerializer.Template(stringType);
+    public StringArgumentSerializer.Template deserializeFromNetwork(final FriendlyByteBuf in) {
+        StringType type = in.readEnum(StringType.class);
+        return new StringArgumentSerializer.Template(type);
     }
 
-    public void serializeToJson(StringArgumentSerializer.Template template, JsonObject jsonObject) {
-        jsonObject.addProperty("type", switch (template.type) {
+    public void serializeToJson(final StringArgumentSerializer.Template template, final JsonObject out) {
+        out.addProperty("type", switch (template.type) {
             case SINGLE_WORD -> "word";
             case QUOTABLE_PHRASE -> "phrase";
             case GREEDY_PHRASE -> "greedy";
         });
     }
 
-    public StringArgumentSerializer.Template unpack(StringArgumentType stringArgumentType) {
-        return new StringArgumentSerializer.Template(stringArgumentType.getType());
+    public StringArgumentSerializer.Template unpack(final StringArgumentType argument) {
+        return new StringArgumentSerializer.Template(argument.getType());
     }
 
     public final class Template implements ArgumentTypeInfo.Template<StringArgumentType> {
-        final StringType type;
+        private final StringType type;
 
-        public Template(final StringType stringType) {
-            this.type = stringType;
+        public Template(final StringType type) {
+            this.type = type;
         }
 
-        public StringArgumentType instantiate(CommandBuildContext commandBuildContext) {
+        public StringArgumentType instantiate(final CommandBuildContext context) {
             return switch (this.type) {
                 case SINGLE_WORD -> StringArgumentType.word();
                 case QUOTABLE_PHRASE -> StringArgumentType.string();

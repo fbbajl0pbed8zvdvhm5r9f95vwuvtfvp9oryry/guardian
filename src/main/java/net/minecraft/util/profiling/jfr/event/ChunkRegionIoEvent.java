@@ -48,18 +48,18 @@ public abstract class ChunkRegionIoEvent extends Event {
     @Label("Bytes")
     public final int bytes;
 
-    public ChunkRegionIoEvent(RegionStorageInfo regionStorageInfo, ChunkPos chunkPos, RegionFileVersion regionFileVersion, int i) {
+    protected ChunkRegionIoEvent(final RegionStorageInfo info, final ChunkPos chunkPos, final RegionFileVersion version, final int bytes) {
         this.regionPosX = chunkPos.getRegionX();
         this.regionPosZ = chunkPos.getRegionZ();
         this.localChunkPosX = chunkPos.getRegionLocalX();
         this.localChunkPosZ = chunkPos.getRegionLocalZ();
         this.chunkPosX = chunkPos.x;
         this.chunkPosZ = chunkPos.z;
-        this.levelId = regionStorageInfo.level();
-        this.dimension = regionStorageInfo.dimension().location().toString();
-        this.type = regionStorageInfo.type();
-        this.compression = "standard:" + regionFileVersion.getId();
-        this.bytes = i;
+        this.levelId = info.level();
+        this.dimension = info.dimension().identifier().toString();
+        this.type = info.type();
+        this.compression = "standard:" + version.getId();
+        this.bytes = bytes;
     }
 
     public static class Fields {

@@ -17,12 +17,12 @@ public class BaseCoralFanBlock extends BaseCoralPlantTypeBlock {
         return CODEC;
     }
 
-    protected BaseCoralFanBlock(BlockBehaviour.Properties properties) {
+    protected BaseCoralFanBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 }

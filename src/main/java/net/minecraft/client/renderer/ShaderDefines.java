@@ -15,49 +15,49 @@ import net.fabricmc.api.Environment;
 public record ShaderDefines(Map<String, String> values, Set<String> flags) {
     public static final ShaderDefines EMPTY = new ShaderDefines(Map.of(), Set.of());
     public static final Codec<ShaderDefines> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("values", Map.of()).forGetter(ShaderDefines::values),
                 Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf).optionalFieldOf("flags", Set.of()).forGetter(ShaderDefines::flags)
             )
-            .apply(instance, ShaderDefines::new)
+            .apply(i, ShaderDefines::new)
     );
 
     public static ShaderDefines.Builder builder() {
         return new ShaderDefines.Builder();
     }
 
-    public ShaderDefines withOverrides(ShaderDefines shaderDefines) {
+    public ShaderDefines withOverrides(final ShaderDefines defines) {
         if (this.isEmpty()) {
-            return shaderDefines;
+            return defines;
         }
 
-        if (shaderDefines.isEmpty()) {
+        if (defines.isEmpty()) {
             return this;
         }
 
-        ImmutableMap.Builder<String, String> builder = ImmutableMap.builderWithExpectedSize(this.values.size() + shaderDefines.values.size());
-        builder.putAll(this.values);
-        builder.putAll(shaderDefines.values);
-        ImmutableSet.Builder<String> builder2 = ImmutableSet.builderWithExpectedSize(this.flags.size() + shaderDefines.flags.size());
-        builder2.addAll(this.flags);
-        builder2.addAll(shaderDefines.flags);
-        return new ShaderDefines(builder.buildKeepingLast(), builder2.build());
+        ImmutableMap.Builder<String, String> newValues = ImmutableMap.builderWithExpectedSize(this.values.size() + defines.values.size());
+        newValues.putAll(this.values);
+        newValues.putAll(defines.values);
+        ImmutableSet.Builder<String> newFlags = ImmutableSet.builderWithExpectedSize(this.flags.size() + defines.flags.size());
+        newFlags.addAll(this.flags);
+        newFlags.addAll(defines.flags);
+        return new ShaderDefines(newValues.buildKeepingLast(), newFlags.build());
     }
 
     public String asSourceDirectives() {
-        StringBuilder stringBuilder = new StringBuilder();
+        StringBuilder directives = new StringBuilder();
 
         for (Entry<String, String> entry : this.values.entrySet()) {
-            String string = entry.getKey();
-            String string2 = entry.getValue();
-            stringBuilder.append("#define ").append(string).append(" ").append(string2).append('\n');
+            String key = entry.getKey();
+            String value = entry.getValue();
+            directives.append("#define ").append(key).append(" ").append(value).append('\n');
         }
 
-        for (String string3 : this.flags) {
-            stringBuilder.append("#define ").append(string3).append('\n');
+        for (String flag : this.flags) {
+            directives.append("#define ").append(flag).append('\n');
         }
 
-        return stringBuilder.toString();
+        return directives.toString();
     }
 
     public boolean isEmpty() {
@@ -69,34 +69,34 @@ public record ShaderDefines(Map<String, String> values, Set<String> flags) {
         private final ImmutableMap.Builder<String, String> values = ImmutableMap.builder();
         private final ImmutableSet.Builder<String> flags = ImmutableSet.builder();
 
-        Builder() {
+        private Builder() {
         }
 
-        public ShaderDefines.Builder define(String string, String string2) {
-            if (string2.isBlank()) {
+        public ShaderDefines.Builder define(final String key, final String value) {
+            if (value.isBlank()) {
                 throw new IllegalArgumentException("Cannot define empty string");
             }
 
-            this.values.put(string, escapeNewLines(string2));
+            this.values.put(key, escapeNewLines(value));
             return this;
         }
 
-        private static String escapeNewLines(String string) {
-            return string.replaceAll("\n", "\\\\\n");
+        private static String escapeNewLines(final String value) {
+            return value.replaceAll("\n", "\\\\\n");
         }
 
-        public ShaderDefines.Builder define(String string, float f) {
-            this.values.put(string, String.valueOf(f));
+        public ShaderDefines.Builder define(final String key, final float value) {
+            this.values.put(key, String.valueOf(value));
             return this;
         }
 
-        public ShaderDefines.Builder define(String string, int i) {
-            this.values.put(string, String.valueOf(i));
+        public ShaderDefines.Builder define(final String key, final int value) {
+            this.values.put(key, String.valueOf(value));
             return this;
         }
 
-        public ShaderDefines.Builder define(String string) {
-            this.flags.add(string);
+        public ShaderDefines.Builder define(final String key) {
+            this.flags.add(key);
             return this;
         }
 

@@ -9,7 +9,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
 
@@ -18,39 +18,39 @@ public class WeighedSoundEvents implements Weighted<Sound> {
     private final List<Weighted<Sound>> list = Lists.newArrayList();
     private final @Nullable Component subtitle;
 
-    public WeighedSoundEvents(ResourceLocation resourceLocation, @Nullable String string) {
+    public WeighedSoundEvents(final Identifier location, final @Nullable String subtitle) {
         if (SharedConstants.DEBUG_SUBTITLES) {
-            MutableComponent mutableComponent = Component.literal(resourceLocation.getPath());
-            if ("FOR THE DEBUG!".equals(string)) {
-                mutableComponent = mutableComponent.append(Component.literal(" missing").withStyle(ChatFormatting.RED));
+            MutableComponent components = Component.literal(location.getPath());
+            if ("FOR THE DEBUG!".equals(subtitle)) {
+                components = components.append(Component.literal(" missing").withStyle(ChatFormatting.RED));
             }
 
-            this.subtitle = mutableComponent;
+            this.subtitle = components;
         } else {
-            this.subtitle = string == null ? null : Component.translatable(string);
+            this.subtitle = subtitle == null ? null : Component.translatable(subtitle);
         }
     }
 
     @Override
     public int getWeight() {
-        int i = 0;
+        int sum = 0;
 
-        for (Weighted<Sound> weighted : this.list) {
-            i += weighted.getWeight();
+        for (Weighted<Sound> sound : this.list) {
+            sum += sound.getWeight();
         }
 
-        return i;
+        return sum;
     }
 
-    public Sound getSound(RandomSource randomSource) {
-        int i = this.getWeight();
-        if (!this.list.isEmpty() && i != 0) {
-            int j = randomSource.nextInt(i);
+    public Sound getSound(final RandomSource random) {
+        int weight = this.getWeight();
+        if (!this.list.isEmpty() && weight != 0) {
+            int index = random.nextInt(weight);
 
             for (Weighted<Sound> weighted : this.list) {
-                j -= weighted.getWeight();
-                if (j < 0) {
-                    return weighted.getSound(randomSource);
+                index -= weighted.getWeight();
+                if (index < 0) {
+                    return weighted.getSound(random);
                 }
             }
 
@@ -60,8 +60,8 @@ public class WeighedSoundEvents implements Weighted<Sound> {
         }
     }
 
-    public void addSound(Weighted<Sound> weighted) {
-        this.list.add(weighted);
+    public void addSound(final Weighted<Sound> sound) {
+        this.list.add(sound);
     }
 
     public @Nullable Component getSubtitle() {
@@ -69,7 +69,7 @@ public class WeighedSoundEvents implements Weighted<Sound> {
     }
 
     @Override
-    public void preloadIfRequired(SoundEngine soundEngine) {
+    public void preloadIfRequired(final SoundEngine soundEngine) {
         for (Weighted<Sound> weighted : this.list) {
             weighted.preloadIfRequired(soundEngine);
         }

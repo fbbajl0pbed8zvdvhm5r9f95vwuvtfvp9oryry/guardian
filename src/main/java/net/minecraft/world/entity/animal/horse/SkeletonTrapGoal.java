@@ -19,8 +19,8 @@ import org.jspecify.annotations.Nullable;
 public class SkeletonTrapGoal extends Goal {
     private final SkeletonHorse horse;
 
-    public SkeletonTrapGoal(SkeletonHorse skeletonHorse) {
-        this.horse = skeletonHorse;
+    public SkeletonTrapGoal(final SkeletonHorse horse) {
+        this.horse = horse;
     }
 
     @Override
@@ -30,29 +30,29 @@ public class SkeletonTrapGoal extends Goal {
 
     @Override
     public void tick() {
-        ServerLevel serverLevel = (ServerLevel)this.horse.level();
-        DifficultyInstance difficultyInstance = serverLevel.getCurrentDifficultyAt(this.horse.blockPosition());
+        ServerLevel level = (ServerLevel)this.horse.level();
+        DifficultyInstance difficulty = level.getCurrentDifficultyAt(this.horse.blockPosition());
         this.horse.setTrap(false);
         this.horse.setTamed(true);
         this.horse.setAge(0);
-        LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.TRIGGERED);
-        if (lightningBolt != null) {
-            lightningBolt.snapTo(this.horse.getX(), this.horse.getY(), this.horse.getZ());
-            lightningBolt.setVisualOnly(true);
-            serverLevel.addFreshEntity(lightningBolt);
-            Skeleton skeleton = this.createSkeleton(difficultyInstance, this.horse);
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+        if (bolt != null) {
+            bolt.snapTo(this.horse.getX(), this.horse.getY(), this.horse.getZ());
+            bolt.setVisualOnly(true);
+            level.addFreshEntity(bolt);
+            Skeleton skeleton = this.createSkeleton(difficulty, this.horse);
             if (skeleton != null) {
                 skeleton.startRiding(this.horse);
-                serverLevel.addFreshEntityWithPassengers(skeleton);
+                level.addFreshEntityWithPassengers(skeleton);
 
                 for (int i = 0; i < 3; i++) {
-                    AbstractHorse abstractHorse = this.createHorse(difficultyInstance);
-                    if (abstractHorse != null) {
-                        Skeleton skeleton2 = this.createSkeleton(difficultyInstance, abstractHorse);
-                        if (skeleton2 != null) {
-                            skeleton2.startRiding(abstractHorse);
-                            abstractHorse.push(this.horse.getRandom().triangle(0.0, 1.1485), 0.0, this.horse.getRandom().triangle(0.0, 1.1485));
-                            serverLevel.addFreshEntityWithPassengers(abstractHorse);
+                    AbstractHorse otherHorse = this.createHorse(difficulty);
+                    if (otherHorse != null) {
+                        Skeleton otherSkeleton = this.createSkeleton(difficulty, otherHorse);
+                        if (otherSkeleton != null) {
+                            otherSkeleton.startRiding(otherHorse);
+                            otherHorse.push(this.horse.getRandom().triangle(0.0, 1.1485), 0.0, this.horse.getRandom().triangle(0.0, 1.1485));
+                            level.addFreshEntityWithPassengers(otherHorse);
                         }
                     }
                 }
@@ -60,45 +60,45 @@ public class SkeletonTrapGoal extends Goal {
         }
     }
 
-    private @Nullable AbstractHorse createHorse(DifficultyInstance difficultyInstance) {
-        SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(this.horse.level(), EntitySpawnReason.TRIGGERED);
-        if (skeletonHorse != null) {
-            skeletonHorse.finalizeSpawn((ServerLevel)this.horse.level(), difficultyInstance, EntitySpawnReason.TRIGGERED, null);
-            skeletonHorse.setPos(this.horse.getX(), this.horse.getY(), this.horse.getZ());
-            skeletonHorse.invulnerableTime = 60;
-            skeletonHorse.setPersistenceRequired();
-            skeletonHorse.setTamed(true);
-            skeletonHorse.setAge(0);
+    private @Nullable AbstractHorse createHorse(final DifficultyInstance difficulty) {
+        SkeletonHorse horse = EntityType.SKELETON_HORSE.create(this.horse.level(), EntitySpawnReason.TRIGGERED);
+        if (horse != null) {
+            horse.finalizeSpawn((ServerLevel)this.horse.level(), difficulty, EntitySpawnReason.TRIGGERED, null);
+            horse.setPos(this.horse.getX(), this.horse.getY(), this.horse.getZ());
+            horse.invulnerableTime = 60;
+            horse.setPersistenceRequired();
+            horse.setTamed(true);
+            horse.setAge(0);
         }
 
-        return skeletonHorse;
+        return horse;
     }
 
-    private @Nullable Skeleton createSkeleton(DifficultyInstance difficultyInstance, AbstractHorse abstractHorse) {
-        Skeleton skeleton = EntityType.SKELETON.create(abstractHorse.level(), EntitySpawnReason.TRIGGERED);
+    private @Nullable Skeleton createSkeleton(final DifficultyInstance difficulty, final AbstractHorse horse) {
+        Skeleton skeleton = EntityType.SKELETON.create(horse.level(), EntitySpawnReason.TRIGGERED);
         if (skeleton != null) {
-            skeleton.finalizeSpawn((ServerLevel)abstractHorse.level(), difficultyInstance, EntitySpawnReason.TRIGGERED, null);
-            skeleton.setPos(abstractHorse.getX(), abstractHorse.getY(), abstractHorse.getZ());
+            skeleton.finalizeSpawn((ServerLevel)horse.level(), difficulty, EntitySpawnReason.TRIGGERED, null);
+            skeleton.setPos(horse.getX(), horse.getY(), horse.getZ());
             skeleton.invulnerableTime = 60;
             skeleton.setPersistenceRequired();
             if (skeleton.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
                 skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
             }
 
-            this.enchant(skeleton, EquipmentSlot.MAINHAND, difficultyInstance);
-            this.enchant(skeleton, EquipmentSlot.HEAD, difficultyInstance);
+            this.enchant(skeleton, EquipmentSlot.MAINHAND, difficulty);
+            this.enchant(skeleton, EquipmentSlot.HEAD, difficulty);
         }
 
         return skeleton;
     }
 
-    private void enchant(Skeleton skeleton, EquipmentSlot equipmentSlot, DifficultyInstance difficultyInstance) {
-        ItemStack itemStack = skeleton.getItemBySlot(equipmentSlot);
-        itemStack.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+    private void enchant(final Skeleton skeleton, final EquipmentSlot slot, final DifficultyInstance difficulty) {
+        ItemStack stack = skeleton.getItemBySlot(slot);
+        stack.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         EnchantmentHelper.enchantItemFromProvider(
-            itemStack, skeleton.level().registryAccess(), VanillaEnchantmentProviders.MOB_SPAWN_EQUIPMENT, difficultyInstance, skeleton.getRandom()
+            stack, skeleton.level().registryAccess(), VanillaEnchantmentProviders.MOB_SPAWN_EQUIPMENT, difficulty, skeleton.getRandom()
         );
-        skeleton.setItemSlot(equipmentSlot, itemStack);
+        skeleton.setItemSlot(slot, stack);
     }
 }
 

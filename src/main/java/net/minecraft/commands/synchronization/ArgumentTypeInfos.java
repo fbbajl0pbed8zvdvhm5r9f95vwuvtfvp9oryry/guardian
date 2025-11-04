@@ -21,6 +21,7 @@ import net.minecraft.commands.arguments.GameModeArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.HeightmapTypeArgument;
 import net.minecraft.commands.arguments.HexColorArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.NbtTagArgument;
@@ -31,7 +32,6 @@ import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.commands.arguments.RangeArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceKeyArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.ResourceOrIdArgument;
 import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
@@ -68,13 +68,13 @@ public class ArgumentTypeInfos {
     private static final Map<Class<?>, ArgumentTypeInfo<?, ?>> BY_CLASS = Maps.newHashMap();
 
     private static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> ArgumentTypeInfo<A, T> register(
-        Registry<ArgumentTypeInfo<?, ?>> registry, String string, Class<? extends A> class_, ArgumentTypeInfo<A, T> argumentTypeInfo
+        final Registry<ArgumentTypeInfo<?, ?>> registry, final String id, final Class<? extends A> brigadierType, final ArgumentTypeInfo<A, T> info
     ) {
-        BY_CLASS.put(class_, argumentTypeInfo);
-        return Registry.register(registry, string, argumentTypeInfo);
+        BY_CLASS.put(brigadierType, info);
+        return Registry.register(registry, id, info);
     }
 
-    public static ArgumentTypeInfo<?, ?> bootstrap(Registry<ArgumentTypeInfo<?, ?>> registry) {
+    public static ArgumentTypeInfo<?, ?> bootstrap(final Registry<ArgumentTypeInfo<?, ?>> registry) {
         register(registry, "brigadier:bool", BoolArgumentType.class, SingletonArgumentInfo.contextFree(BoolArgumentType::bool));
         register(registry, "brigadier:float", FloatArgumentType.class, new FloatArgumentInfo());
         register(registry, "brigadier:double", DoubleArgumentType.class, new DoubleArgumentInfo());
@@ -111,7 +111,7 @@ public class ArgumentTypeInfos {
         register(registry, "team", TeamArgument.class, SingletonArgumentInfo.contextFree(TeamArgument::team));
         register(registry, "item_slot", SlotArgument.class, SingletonArgumentInfo.contextFree(SlotArgument::slot));
         register(registry, "item_slots", SlotsArgument.class, SingletonArgumentInfo.contextFree(SlotsArgument::slots));
-        register(registry, "resource_location", ResourceLocationArgument.class, SingletonArgumentInfo.contextFree(ResourceLocationArgument::id));
+        register(registry, "resource_location", IdentifierArgument.class, SingletonArgumentInfo.contextFree(IdentifierArgument::id));
         register(registry, "function", FunctionArgument.class, SingletonArgumentInfo.contextFree(FunctionArgument::functions));
         register(registry, "entity_anchor", EntityAnchorArgument.class, SingletonArgumentInfo.contextFree(EntityAnchorArgument::anchor));
         register(registry, "int_range", RangeArgument.Ints.class, SingletonArgumentInfo.contextFree(RangeArgument::intRange));
@@ -141,24 +141,24 @@ public class ArgumentTypeInfos {
         return register(registry, "uuid", UuidArgument.class, SingletonArgumentInfo.contextFree(UuidArgument::uuid));
     }
 
-    private static <T extends ArgumentType<?>> Class<T> fixClassType(Class<? super T> class_) {
-        return (Class<T>)class_;
+    private static <T extends ArgumentType<?>> Class<T> fixClassType(final Class<? super T> cls) {
+        return (Class<T>)cls;
     }
 
-    public static boolean isClassRecognized(Class<?> class_) {
-        return BY_CLASS.containsKey(class_);
+    public static boolean isClassRecognized(final Class<?> cls) {
+        return BY_CLASS.containsKey(cls);
     }
 
-    public static <A extends ArgumentType<?>> ArgumentTypeInfo<A, ?> byClass(A argumentType) {
-        ArgumentTypeInfo<?, ?> argumentTypeInfo = BY_CLASS.get(argumentType.getClass());
-        if (argumentTypeInfo == null) {
+    public static <A extends ArgumentType<?>> ArgumentTypeInfo<A, ?> byClass(final A argumentType) {
+        ArgumentTypeInfo<?, ?> result = BY_CLASS.get(argumentType.getClass());
+        if (result == null) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "Unrecognized argument type %s (%s)", argumentType, argumentType.getClass()));
         } else {
-            return (ArgumentTypeInfo<A, ?>)argumentTypeInfo;
+            return (ArgumentTypeInfo<A, ?>)result;
         }
     }
 
-    public static <A extends ArgumentType<?>> ArgumentTypeInfo.Template<A> unpack(A argumentType) {
+    public static <A extends ArgumentType<?>> ArgumentTypeInfo.Template<A> unpack(final A argumentType) {
         return byClass(argumentType).unpack(argumentType);
     }
 }

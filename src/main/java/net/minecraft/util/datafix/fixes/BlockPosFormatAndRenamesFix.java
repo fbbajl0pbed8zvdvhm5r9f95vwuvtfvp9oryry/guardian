@@ -20,88 +20,88 @@ public class BlockPosFormatAndRenamesFix extends DataFix {
         "minecraft:witch", "minecraft:ravager", "minecraft:pillager", "minecraft:illusioner", "minecraft:evoker", "minecraft:vindicator"
     );
 
-    public BlockPosFormatAndRenamesFix(Schema schema) {
-        super(schema, true);
+    public BlockPosFormatAndRenamesFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
-    private Typed<?> fixFields(Typed<?> typed, Map<String, String> map) {
-        return typed.update(DSL.remainderFinder(), dynamic -> {
-            for (Entry<String, String> entry : map.entrySet()) {
-                dynamic = dynamic.renameAndFixField(entry.getKey(), entry.getValue(), ExtraDataFixUtils::fixBlockPos);
+    private Typed<?> fixFields(final Typed<?> typed, final Map<String, String> fields) {
+        return typed.update(DSL.remainderFinder(), tag -> {
+            for (Entry<String, String> entry : fields.entrySet()) {
+                tag = tag.renameAndFixField(entry.getKey(), entry.getValue(), ExtraDataFixUtils::fixBlockPos);
             }
 
-            return dynamic;
+            return tag;
         });
     }
 
-    private <T> Dynamic<T> fixMapSavedData(Dynamic<T> dynamic) {
-        return dynamic.update("frames", dynamicx -> dynamicx.createList(dynamicx.asStream().map(dynamicxx -> {
-            dynamicxx = dynamicxx.renameAndFixField("Pos", "pos", ExtraDataFixUtils::fixBlockPos);
-            dynamicxx = dynamicxx.renameField("Rotation", "rotation");
-            return dynamicxx.renameField("EntityId", "entity_id");
-        }))).update("banners", dynamicx -> dynamicx.createList(dynamicx.asStream().map(dynamicxx -> {
-            dynamicxx = dynamicxx.renameField("Pos", "pos");
-            dynamicxx = dynamicxx.renameField("Color", "color");
-            return dynamicxx.renameField("Name", "name");
+    private <T> Dynamic<T> fixMapSavedData(final Dynamic<T> data) {
+        return data.update("frames", frames -> frames.createList(frames.asStream().map(frame -> {
+            frame = frame.renameAndFixField("Pos", "pos", ExtraDataFixUtils::fixBlockPos);
+            frame = frame.renameField("Rotation", "rotation");
+            return frame.renameField("EntityId", "entity_id");
+        }))).update("banners", banners -> banners.createList(banners.asStream().map(banner -> {
+            banner = banner.renameField("Pos", "pos");
+            banner = banner.renameField("Color", "color");
+            return banner.renameField("Name", "name");
         })));
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        List<TypeRewriteRule> list = new ArrayList<>();
-        this.addEntityRules(list);
-        this.addBlockEntityRules(list);
-        list.add(
+        List<TypeRewriteRule> rules = new ArrayList<>();
+        this.addEntityRules(rules);
+        this.addBlockEntityRules(rules);
+        rules.add(
             this.writeFixAndRead(
                 "BlockPos format for map frames",
                 this.getInputSchema().getType(References.SAVED_DATA_MAP_DATA),
                 this.getOutputSchema().getType(References.SAVED_DATA_MAP_DATA),
-                dynamic -> dynamic.update("data", this::fixMapSavedData)
+                input -> input.update("data", this::fixMapSavedData)
             )
         );
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        list.add(
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        rules.add(
             this.fixTypeEverywhereTyped(
                 "BlockPos format for compass target",
-                type,
+                itemStackType,
                 ItemStackTagFix.createFixer(
-                    type,
+                    itemStackType,
                     "minecraft:compass"::equals,
-                    typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.update("LodestonePos", ExtraDataFixUtils::fixBlockPos))
+                    typed -> typed.update(DSL.remainderFinder(), tag -> tag.update("LodestonePos", ExtraDataFixUtils::fixBlockPos))
                 )
             )
         );
-        return TypeRewriteRule.seq(list);
+        return TypeRewriteRule.seq(rules);
     }
 
-    private void addEntityRules(List<TypeRewriteRule> list) {
-        list.add(this.createEntityFixer(References.ENTITY, "minecraft:bee", Map.of("HivePos", "hive_pos", "FlowerPos", "flower_pos")));
-        list.add(this.createEntityFixer(References.ENTITY, "minecraft:end_crystal", Map.of("BeamTarget", "beam_target")));
-        list.add(this.createEntityFixer(References.ENTITY, "minecraft:wandering_trader", Map.of("WanderTarget", "wander_target")));
+    private void addEntityRules(final List<TypeRewriteRule> rules) {
+        rules.add(this.createEntityFixer(References.ENTITY, "minecraft:bee", Map.of("HivePos", "hive_pos", "FlowerPos", "flower_pos")));
+        rules.add(this.createEntityFixer(References.ENTITY, "minecraft:end_crystal", Map.of("BeamTarget", "beam_target")));
+        rules.add(this.createEntityFixer(References.ENTITY, "minecraft:wandering_trader", Map.of("WanderTarget", "wander_target")));
 
-        for (String string : PATROLLING_MOBS) {
-            list.add(this.createEntityFixer(References.ENTITY, string, Map.of("PatrolTarget", "patrol_target")));
+        for (String patrollingMob : PATROLLING_MOBS) {
+            rules.add(this.createEntityFixer(References.ENTITY, patrollingMob, Map.of("PatrolTarget", "patrol_target")));
         }
 
-        list.add(
+        rules.add(
             this.fixTypeEverywhereTyped(
                 "BlockPos format in Leash for mobs",
                 this.getInputSchema().getType(References.ENTITY),
-                typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.renameAndFixField("Leash", "leash", ExtraDataFixUtils::fixBlockPos))
+                input -> input.update(DSL.remainderFinder(), tag -> tag.renameAndFixField("Leash", "leash", ExtraDataFixUtils::fixBlockPos))
             )
         );
     }
 
-    private void addBlockEntityRules(List<TypeRewriteRule> list) {
-        list.add(this.createEntityFixer(References.BLOCK_ENTITY, "minecraft:beehive", Map.of("FlowerPos", "flower_pos")));
-        list.add(this.createEntityFixer(References.BLOCK_ENTITY, "minecraft:end_gateway", Map.of("ExitPortal", "exit_portal")));
+    private void addBlockEntityRules(final List<TypeRewriteRule> rules) {
+        rules.add(this.createEntityFixer(References.BLOCK_ENTITY, "minecraft:beehive", Map.of("FlowerPos", "flower_pos")));
+        rules.add(this.createEntityFixer(References.BLOCK_ENTITY, "minecraft:end_gateway", Map.of("ExitPortal", "exit_portal")));
     }
 
-    private TypeRewriteRule createEntityFixer(TypeReference typeReference, String string, Map<String, String> map) {
-        String string2 = "BlockPos format in " + map.keySet() + " for " + string + " (" + typeReference.typeName() + ")";
-        OpticFinder<?> opticFinder = DSL.namedChoice(string, this.getInputSchema().getChoiceType(typeReference, string));
+    private TypeRewriteRule createEntityFixer(final TypeReference type, final String entityName, final Map<String, String> fields) {
+        String name = "BlockPos format in " + fields.keySet() + " for " + entityName + " (" + type.typeName() + ")";
+        OpticFinder<?> entityF = DSL.namedChoice(entityName, this.getInputSchema().getChoiceType(type, entityName));
         return this.fixTypeEverywhereTyped(
-            string2, this.getInputSchema().getType(typeReference), typed -> typed.updateTyped(opticFinder, typedx -> this.fixFields(typedx, map))
+            name, this.getInputSchema().getType(type), input -> input.updateTyped(entityF, entity -> this.fixFields(entity, fields))
         );
     }
 }

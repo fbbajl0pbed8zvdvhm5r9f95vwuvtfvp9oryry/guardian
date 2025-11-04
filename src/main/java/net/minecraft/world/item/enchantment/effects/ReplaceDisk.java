@@ -26,7 +26,7 @@ public record ReplaceDisk(
     Optional<Holder<GameEvent>> triggerGameEvent
 ) implements EnchantmentEntityEffect {
     public static final MapCodec<ReplaceDisk> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 LevelBasedValue.CODEC.fieldOf("radius").forGetter(ReplaceDisk::radius),
                 LevelBasedValue.CODEC.fieldOf("height").forGetter(ReplaceDisk::height),
                 Vec3i.CODEC.optionalFieldOf("offset", Vec3i.ZERO).forGetter(ReplaceDisk::offset),
@@ -34,21 +34,21 @@ public record ReplaceDisk(
                 BlockStateProvider.CODEC.fieldOf("block_state").forGetter(ReplaceDisk::blockState),
                 GameEvent.CODEC.optionalFieldOf("trigger_game_event").forGetter(ReplaceDisk::triggerGameEvent)
             )
-            .apply(instance, ReplaceDisk::new)
+            .apply(i, ReplaceDisk::new)
     );
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        BlockPos blockPos = BlockPos.containing(vec3).offset(this.offset);
-        RandomSource randomSource = entity.getRandom();
-        int j = (int)this.radius.calculate(i);
-        int k = (int)this.height.calculate(i);
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        BlockPos centerBlock = BlockPos.containing(position).offset(this.offset);
+        RandomSource random = entity.getRandom();
+        int dist = (int)this.radius.calculate(enchantmentLevel);
+        int height = (int)this.height.calculate(enchantmentLevel);
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-j, 0, -j), blockPos.offset(j, Math.min(k - 1, 0), j))) {
-            if (blockPos2.distToCenterSqr(vec3.x(), blockPos2.getY() + 0.5, vec3.z()) < Mth.square(j)
-                && this.predicate.map(blockPredicate -> blockPredicate.test(serverLevel, blockPos2)).orElse(true)
-                && serverLevel.setBlockAndUpdate(blockPos2, this.blockState.getState(randomSource, blockPos2))) {
-                this.triggerGameEvent.ifPresent(holder -> serverLevel.gameEvent(entity, (Holder<GameEvent>)holder, blockPos2));
+        for (BlockPos pos : BlockPos.betweenClosed(centerBlock.offset(-dist, 0, -dist), centerBlock.offset(dist, Math.min(height - 1, 0), dist))) {
+            if (pos.distToCenterSqr(position.x(), pos.getY() + 0.5, position.z()) < Mth.square(dist)
+                && this.predicate.map(p -> p.test(serverLevel, pos)).orElse(true)
+                && serverLevel.setBlockAndUpdate(pos, this.blockState.getState(random, pos))) {
+                this.triggerGameEvent.ifPresent(event -> serverLevel.gameEvent(entity, (Holder<GameEvent>)event, pos));
             }
         }
     }

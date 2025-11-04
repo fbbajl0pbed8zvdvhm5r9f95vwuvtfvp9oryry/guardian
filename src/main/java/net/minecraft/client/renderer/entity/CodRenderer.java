@@ -7,20 +7,20 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CodModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Cod;
 
 @Environment(EnvType.CLIENT)
 public class CodRenderer extends MobRenderer<Cod, LivingEntityRenderState, CodModel> {
-    private static final ResourceLocation COD_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/fish/cod.png");
+    private static final Identifier COD_LOCATION = Identifier.withDefaultNamespace("textures/entity/fish/cod.png");
 
-    public CodRenderer(EntityRendererProvider.Context context) {
+    public CodRenderer(final EntityRendererProvider.Context context) {
         super(context, new CodModel(context.bakeLayer(ModelLayers.COD)), 0.3F);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(LivingEntityRenderState livingEntityRenderState) {
+    public Identifier getTextureLocation(final LivingEntityRenderState state) {
         return COD_LOCATION;
     }
 
@@ -29,11 +29,11 @@ public class CodRenderer extends MobRenderer<Cod, LivingEntityRenderState, CodMo
     }
 
     @Override
-    protected void setupRotations(LivingEntityRenderState livingEntityRenderState, PoseStack poseStack, float f, float g) {
-        super.setupRotations(livingEntityRenderState, poseStack, f, g);
-        float h = 4.3F * Mth.sin(0.6F * livingEntityRenderState.ageInTicks);
-        poseStack.mulPose(Axis.YP.rotationDegrees(h));
-        if (!livingEntityRenderState.isInWater) {
+    protected void setupRotations(final LivingEntityRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+        float bodyZRot = 4.3F * Mth.sin(0.6F * state.ageInTicks);
+        poseStack.mulPose(Axis.YP.rotationDegrees(bodyZRot));
+        if (!state.isInWater) {
             poseStack.translate(0.1F, 0.1F, -0.1F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         }

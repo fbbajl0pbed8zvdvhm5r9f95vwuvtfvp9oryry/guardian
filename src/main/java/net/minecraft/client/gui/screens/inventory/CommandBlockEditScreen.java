@@ -18,8 +18,8 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     private boolean conditional;
     private boolean autoexec;
 
-    public CommandBlockEditScreen(CommandBlockEntity commandBlockEntity) {
-        this.autoCommandBlock = commandBlockEntity;
+    public CommandBlockEditScreen(final CommandBlockEntity commandBlock) {
+        this.autoCommandBlock = commandBlock;
     }
 
     @Override
@@ -50,52 +50,50 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
                 }, this.mode)
                 .withValues(CommandBlockEntity.Mode.values())
                 .displayOnlyValue()
-                .create(this.width / 2 - 50 - 100 - 4, 165, 100, 20, Component.translatable("advMode.mode"), (cycleButton, mode) -> this.mode = mode)
+                .create(this.width / 2 - 50 - 100 - 4, 165, 100, 20, Component.translatable("advMode.mode"), (button, value) -> this.mode = value)
         );
         this.conditionalButton = this.addRenderableWidget(
             CycleButton.booleanBuilder(
                     Component.translatable("advMode.mode.conditional"), Component.translatable("advMode.mode.unconditional"), this.conditional
                 )
                 .displayOnlyValue()
-                .create(this.width / 2 - 50, 165, 100, 20, Component.translatable("advMode.type"), (cycleButton, boolean_) -> this.conditional = boolean_)
+                .create(this.width / 2 - 50, 165, 100, 20, Component.translatable("advMode.type"), (button, value) -> this.conditional = value)
         );
         this.autoexecButton = this.addRenderableWidget(
             CycleButton.booleanBuilder(
                     Component.translatable("advMode.mode.autoexec.bat"), Component.translatable("advMode.mode.redstoneTriggered"), this.autoexec
                 )
                 .displayOnlyValue()
-                .create(
-                    this.width / 2 + 50 + 4, 165, 100, 20, Component.translatable("advMode.triggering"), (cycleButton, boolean_) -> this.autoexec = boolean_
-                )
+                .create(this.width / 2 + 50 + 4, 165, 100, 20, Component.translatable("advMode.triggering"), (button, value) -> this.autoexec = value)
         );
     }
 
-    private void enableControls(boolean bl) {
-        this.doneButton.active = bl;
-        this.outputButton.active = bl;
-        this.modeButton.active = bl;
-        this.conditionalButton.active = bl;
-        this.autoexecButton.active = bl;
+    private void enableControls(final boolean state) {
+        this.doneButton.active = state;
+        this.outputButton.active = state;
+        this.modeButton.active = state;
+        this.conditionalButton.active = state;
+        this.autoexecButton.active = state;
     }
 
     public void updateGui() {
-        BaseCommandBlock baseCommandBlock = this.autoCommandBlock.getCommandBlock();
-        this.commandEdit.setValue(baseCommandBlock.getCommand());
-        boolean bl = baseCommandBlock.isTrackOutput();
+        BaseCommandBlock commandBlock = this.autoCommandBlock.getCommandBlock();
+        this.commandEdit.setValue(commandBlock.getCommand());
+        boolean trackOutput = commandBlock.isTrackOutput();
         this.mode = this.autoCommandBlock.getMode();
         this.conditional = this.autoCommandBlock.isConditional();
         this.autoexec = this.autoCommandBlock.isAutomatic();
-        this.outputButton.setValue(bl);
+        this.outputButton.setValue(trackOutput);
         this.modeButton.setValue(this.mode);
         this.conditionalButton.setValue(this.conditional);
         this.autoexecButton.setValue(this.autoexec);
-        this.updatePreviousOutput(bl);
+        this.updatePreviousOutput(trackOutput);
         this.enableControls(true);
     }
 
     @Override
-    public void resize(int i, int j) {
-        super.resize(i, j);
+    public void resize(final int width, final int height) {
+        super.resize(width, height);
         this.enableControls(true);
     }
 

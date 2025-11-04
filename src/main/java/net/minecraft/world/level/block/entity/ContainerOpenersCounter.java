@@ -17,79 +17,81 @@ public abstract class ContainerOpenersCounter {
     private int openCount;
     private double maxInteractionRange;
 
-    protected abstract void onOpen(Level level, BlockPos blockPos, BlockState blockState);
+    protected abstract void onOpen(final Level level, final BlockPos pos, final BlockState blockState);
 
-    protected abstract void onClose(Level level, BlockPos blockPos, BlockState blockState);
+    protected abstract void onClose(final Level level, final BlockPos pos, final BlockState blockState);
 
-    protected abstract void openerCountChanged(Level level, BlockPos blockPos, BlockState blockState, int i, int j);
+    protected abstract void openerCountChanged(final Level level, final BlockPos pos, final BlockState blockState, int previous, int current);
 
-    public abstract boolean isOwnContainer(Player player);
+    public abstract boolean isOwnContainer(final Player player);
 
-    public void incrementOpeners(LivingEntity livingEntity, Level level, BlockPos blockPos, BlockState blockState, double d) {
-        int i = this.openCount++;
-        if (i == 0) {
-            this.onOpen(level, blockPos, blockState);
-            level.gameEvent(livingEntity, GameEvent.CONTAINER_OPEN, blockPos);
-            scheduleRecheck(level, blockPos, blockState);
+    public void incrementOpeners(
+        final LivingEntity entity, final Level level, final BlockPos pos, final BlockState blockState, final double maxInteractionRange
+    ) {
+        int previous = this.openCount++;
+        if (previous == 0) {
+            this.onOpen(level, pos, blockState);
+            level.gameEvent(entity, GameEvent.CONTAINER_OPEN, pos);
+            scheduleRecheck(level, pos, blockState);
         }
 
-        this.openerCountChanged(level, blockPos, blockState, i, this.openCount);
-        this.maxInteractionRange = Math.max(d, this.maxInteractionRange);
+        this.openerCountChanged(level, pos, blockState, previous, this.openCount);
+        this.maxInteractionRange = Math.max(maxInteractionRange, this.maxInteractionRange);
     }
 
-    public void decrementOpeners(LivingEntity livingEntity, Level level, BlockPos blockPos, BlockState blockState) {
-        int i = this.openCount--;
+    public void decrementOpeners(final LivingEntity entity, final Level level, final BlockPos pos, final BlockState blockState) {
+        int previous = this.openCount--;
         if (this.openCount == 0) {
-            this.onClose(level, blockPos, blockState);
-            level.gameEvent(livingEntity, GameEvent.CONTAINER_CLOSE, blockPos);
+            this.onClose(level, pos, blockState);
+            level.gameEvent(entity, GameEvent.CONTAINER_CLOSE, pos);
             this.maxInteractionRange = 0.0;
         }
 
-        this.openerCountChanged(level, blockPos, blockState, i, this.openCount);
+        this.openerCountChanged(level, pos, blockState, previous, this.openCount);
     }
 
-    public List<ContainerUser> getEntitiesWithContainerOpen(Level level, BlockPos blockPos) {
-        double d = this.maxInteractionRange + 4.0;
-        AABB aABB = new AABB(blockPos).inflate(d);
-        return level.getEntities((Entity)null, aABB, entity -> this.hasContainerOpen(entity, blockPos))
+    public List<ContainerUser> getEntitiesWithContainerOpen(final Level level, final BlockPos pos) {
+        double range = this.maxInteractionRange + 4.0;
+        AABB searchBox = new AABB(pos).inflate(range);
+        return level.getEntities((Entity)null, searchBox, entity -> this.hasContainerOpen(entity, pos))
             .stream()
             .map(entity -> (ContainerUser)entity)
             .collect(Collectors.toList());
     }
 
-    private boolean hasContainerOpen(Entity entity, BlockPos blockPos) {
+    private boolean hasContainerOpen(final Entity entity, final BlockPos blockPos) {
         return entity instanceof ContainerUser containerUser && !containerUser.getLivingEntity().isSpectator()
             ? containerUser.hasContainerOpen(this, blockPos)
             : false;
     }
 
-    public void recheckOpeners(Level level, BlockPos blockPos, BlockState blockState) {
-        List<ContainerUser> list = this.getEntitiesWithContainerOpen(level, blockPos);
+    public void recheckOpeners(final Level level, final BlockPos pos, final BlockState blockState) {
+        List<ContainerUser> containerUsers = this.getEntitiesWithContainerOpen(level, pos);
         this.maxInteractionRange = 0.0;
 
-        for (ContainerUser containerUser : list) {
+        for (ContainerUser containerUser : containerUsers) {
             this.maxInteractionRange = Math.max(containerUser.getContainerInteractionRange(), this.maxInteractionRange);
         }
 
-        int i = list.size();
-        int j = this.openCount;
-        if (j != i) {
-            boolean bl = i != 0;
-            boolean bl2 = j != 0;
-            if (bl && !bl2) {
-                this.onOpen(level, blockPos, blockState);
-                level.gameEvent(null, GameEvent.CONTAINER_OPEN, blockPos);
-            } else if (!bl) {
-                this.onClose(level, blockPos, blockState);
-                level.gameEvent(null, GameEvent.CONTAINER_CLOSE, blockPos);
+        int openCount = containerUsers.size();
+        int prevCount = this.openCount;
+        if (prevCount != openCount) {
+            boolean isOpen = openCount != 0;
+            boolean wasOpen = prevCount != 0;
+            if (isOpen && !wasOpen) {
+                this.onOpen(level, pos, blockState);
+                level.gameEvent(null, GameEvent.CONTAINER_OPEN, pos);
+            } else if (!isOpen) {
+                this.onClose(level, pos, blockState);
+                level.gameEvent(null, GameEvent.CONTAINER_CLOSE, pos);
             }
 
-            this.openCount = i;
+            this.openCount = openCount;
         }
 
-        this.openerCountChanged(level, blockPos, blockState, j, i);
-        if (i > 0) {
-            scheduleRecheck(level, blockPos, blockState);
+        this.openerCountChanged(level, pos, blockState, prevCount, openCount);
+        if (openCount > 0) {
+            scheduleRecheck(level, pos, blockState);
         }
     }
 
@@ -97,7 +99,7 @@ public abstract class ContainerOpenersCounter {
         return this.openCount;
     }
 
-    private static void scheduleRecheck(Level level, BlockPos blockPos, BlockState blockState) {
+    private static void scheduleRecheck(final Level level, final BlockPos blockPos, final BlockState blockState) {
         level.scheduleTick(blockPos, blockState.getBlock(), 5);
     }
 }

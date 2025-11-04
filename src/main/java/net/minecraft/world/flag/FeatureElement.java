@@ -12,8 +12,8 @@ public interface FeatureElement {
 
     FeatureFlagSet requiredFeatures();
 
-    default boolean isEnabled(FeatureFlagSet featureFlagSet) {
-        return this.requiredFeatures().isSubsetOf(featureFlagSet);
+    default boolean isEnabled(final FeatureFlagSet enabledFeatures) {
+        return this.requiredFeatures().isSubsetOf(enabledFeatures);
     }
 }
 

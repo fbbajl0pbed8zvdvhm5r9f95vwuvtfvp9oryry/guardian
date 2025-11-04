@@ -15,9 +15,9 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jspecify.annotations.Nullable;
@@ -25,25 +25,25 @@ import org.jspecify.annotations.Nullable;
 public class RegistrySetBuilder {
     private final List<RegistrySetBuilder.RegistryStub<?>> entries = new ArrayList<>();
 
-    static <T> HolderGetter<T> wrapContextLookup(final HolderLookup.RegistryLookup<T> registryLookup) {
-        return new RegistrySetBuilder.EmptyTagLookup<T>(registryLookup) {
+    private static <T> HolderGetter<T> wrapContextLookup(final HolderLookup.RegistryLookup<T> original) {
+        return new RegistrySetBuilder.EmptyTagLookup<T>(original) {
             @Override
-            public Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey) {
-                return registryLookup.get(resourceKey);
+            public Optional<Holder.Reference<T>> get(final ResourceKey<T> id) {
+                return original.get(id);
             }
         };
     }
 
-    static <T> HolderLookup.RegistryLookup<T> lookupFromMap(
-        final ResourceKey<? extends Registry<? extends T>> resourceKey,
+    private static <T> HolderLookup.RegistryLookup<T> lookupFromMap(
+        final ResourceKey<? extends Registry<? extends T>> key,
         final Lifecycle lifecycle,
-        HolderOwner<T> holderOwner,
-        final Map<ResourceKey<T>, Holder.Reference<T>> map
+        final HolderOwner<T> owner,
+        final Map<ResourceKey<T>, Holder.Reference<T>> entries
     ) {
-        return new RegistrySetBuilder.EmptyTagRegistryLookup<T>(holderOwner) {
+        return new RegistrySetBuilder.EmptyTagRegistryLookup<T>(owner) {
             @Override
             public ResourceKey<? extends Registry<? extends T>> key() {
-                return resourceKey;
+                return key;
             }
 
             @Override
@@ -52,261 +52,267 @@ public class RegistrySetBuilder {
             }
 
             @Override
-            public Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKeyx) {
-                return Optional.ofNullable(map.get(resourceKey));
+            public Optional<Holder.Reference<T>> get(final ResourceKey<T> id) {
+                return Optional.ofNullable(entries.get(id));
             }
 
             @Override
             public Stream<Holder.Reference<T>> listElements() {
-                return map.values().stream();
+                return entries.values().stream();
             }
         };
     }
 
     public <T> RegistrySetBuilder add(
-        ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, RegistrySetBuilder.RegistryBootstrap<T> registryBootstrap
+        final ResourceKey<? extends Registry<T>> key, final Lifecycle lifecycle, final RegistrySetBuilder.RegistryBootstrap<T> bootstrap
     ) {
-        this.entries.add(new RegistrySetBuilder.RegistryStub<>(resourceKey, lifecycle, registryBootstrap));
+        this.entries.add(new RegistrySetBuilder.RegistryStub<>(key, lifecycle, bootstrap));
         return this;
     }
 
-    public <T> RegistrySetBuilder add(ResourceKey<? extends Registry<T>> resourceKey, RegistrySetBuilder.RegistryBootstrap<T> registryBootstrap) {
-        return this.add(resourceKey, Lifecycle.stable(), registryBootstrap);
+    public <T> RegistrySetBuilder add(final ResourceKey<? extends Registry<T>> key, final RegistrySetBuilder.RegistryBootstrap<T> bootstrap) {
+        return this.add(key, Lifecycle.stable(), bootstrap);
     }
 
-    private RegistrySetBuilder.BuildState createState(RegistryAccess registryAccess) {
-        RegistrySetBuilder.BuildState buildState = RegistrySetBuilder.BuildState.create(
-            registryAccess, this.entries.stream().map(RegistrySetBuilder.RegistryStub::key)
-        );
-        this.entries.forEach(registryStub -> registryStub.apply(buildState));
-        return buildState;
+    private RegistrySetBuilder.BuildState createState(final RegistryAccess context) {
+        RegistrySetBuilder.BuildState state = RegistrySetBuilder.BuildState.create(context, this.entries.stream().map(RegistrySetBuilder.RegistryStub::key));
+        this.entries.forEach(e -> e.apply(state));
+        return state;
     }
 
     private static HolderLookup.Provider buildProviderWithContext(
-        RegistrySetBuilder.UniversalOwner universalOwner, RegistryAccess registryAccess, Stream<HolderLookup.RegistryLookup<?>> stream
+        final RegistrySetBuilder.UniversalOwner owner, final RegistryAccess context, final Stream<HolderLookup.RegistryLookup<?>> newRegistries
     ) {
         record Entry<T>(HolderLookup.RegistryLookup<T> lookup, RegistryOps.RegistryInfo<T> opsInfo) {
-            public static <T> Entry<T> createForContextRegistry(HolderLookup.RegistryLookup<T> registryLookup) {
+            public static <T> Entry<T> createForContextRegistry(final HolderLookup.RegistryLookup<T> registryLookup) {
                 return new Entry<>(
                     new RegistrySetBuilder.EmptyTagLookupWrapper<>(registryLookup, registryLookup), RegistryOps.RegistryInfo.fromRegistryLookup(registryLookup)
                 );
             }
 
-            public static <T> Entry<T> createForNewRegistry(RegistrySetBuilder.UniversalOwner universalOwner, HolderLookup.RegistryLookup<T> registryLookup) {
+            public static <T> Entry<T> createForNewRegistry(final RegistrySetBuilder.UniversalOwner owner, final HolderLookup.RegistryLookup<T> registryLookup) {
                 return new Entry<>(
-                    new RegistrySetBuilder.EmptyTagLookupWrapper<>(universalOwner.cast(), registryLookup),
-                    new RegistryOps.RegistryInfo<>(universalOwner.cast(), registryLookup, registryLookup.registryLifecycle())
+                    new RegistrySetBuilder.EmptyTagLookupWrapper<>(owner.cast(), registryLookup),
+                    new RegistryOps.RegistryInfo<>(owner.cast(), registryLookup, registryLookup.registryLifecycle())
                 );
             }
         }
 
-        final Map<ResourceKey<? extends Registry<?>>, Entry<?>> map = new HashMap<>();
-        registryAccess.registries().forEach(registryEntry -> map.put(registryEntry.key(), Entry.createForContextRegistry(registryEntry.value())));
-        stream.forEach(registryLookup -> map.put(registryLookup.key(), Entry.createForNewRegistry(universalOwner, registryLookup)));
+        final Map<ResourceKey<? extends Registry<?>>, Entry<?>> lookups = new HashMap<>();
+        context.registries().forEach(contextRegistry -> lookups.put(contextRegistry.key(), Entry.createForContextRegistry(contextRegistry.value())));
+        newRegistries.forEach(newRegistry -> lookups.put(newRegistry.key(), Entry.createForNewRegistry(owner, newRegistry)));
         return new HolderLookup.Provider() {
             @Override
             public Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys() {
-                return map.keySet().stream();
+                return lookups.keySet().stream();
             }
 
-            <T> Optional<Entry<T>> getEntry(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-                return Optional.ofNullable((Entry<T>)map.get(resourceKey));
-            }
-
-            @Override
-            public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-                return this.getEntry(resourceKey).map(Entry::lookup);
+            private <T> Optional<Entry<T>> getEntry(final ResourceKey<? extends Registry<? extends T>> key) {
+                return Optional.ofNullable((Entry<T>)lookups.get(key));
             }
 
             @Override
-            public <V> RegistryOps<V> createSerializationContext(DynamicOps<V> dynamicOps) {
-                return RegistryOps.create(dynamicOps, new RegistryOps.RegistryInfoLookup() {
+            public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(final ResourceKey<? extends Registry<? extends T>> key) {
+                return this.getEntry(key).map(Entry::lookup);
+            }
+
+            @Override
+            public <V> RegistryOps<V> createSerializationContext(final DynamicOps<V> parent) {
+                return RegistryOps.create(parent, new RegistryOps.RegistryInfoLookup() {
                     @Override
-                    public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-                        return getEntry(resourceKey).map(Entry::opsInfo);
+                    public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(final ResourceKey<? extends Registry<? extends T>> registryKey) {
+                        return getEntry(registryKey).map(Entry::opsInfo);
                     }
                 });
             }
         };
     }
 
-    public HolderLookup.Provider build(RegistryAccess registryAccess) {
-        RegistrySetBuilder.BuildState buildState = this.createState(registryAccess);
-        Stream<HolderLookup.RegistryLookup<?>> stream = this.entries
+    public HolderLookup.Provider build(final RegistryAccess context) {
+        RegistrySetBuilder.BuildState state = this.createState(context);
+        Stream<HolderLookup.RegistryLookup<?>> newRegistries = this.entries
             .stream()
-            .map(registryStub -> registryStub.collectRegisteredValues(buildState).buildAsLookup(buildState.owner));
-        HolderLookup.Provider provider = buildProviderWithContext(buildState.owner, registryAccess, stream);
-        buildState.reportNotCollectedHolders();
-        buildState.reportUnclaimedRegisteredValues();
-        buildState.throwOnError();
-        return provider;
+            .map(stub -> stub.collectRegisteredValues(state).buildAsLookup(state.owner));
+        HolderLookup.Provider result = buildProviderWithContext(state.owner, context, newRegistries);
+        state.reportNotCollectedHolders();
+        state.reportUnclaimedRegisteredValues();
+        state.throwOnError();
+        return result;
     }
 
     private HolderLookup.Provider createLazyFullPatchedRegistries(
-        RegistryAccess registryAccess,
-        HolderLookup.Provider provider,
-        Cloner.Factory factory,
-        Map<ResourceKey<? extends Registry<?>>, RegistrySetBuilder.RegistryContents<?>> map,
-        HolderLookup.Provider provider2
+        final RegistryAccess context,
+        final HolderLookup.Provider fallbackProvider,
+        final Cloner.Factory clonerFactory,
+        final Map<ResourceKey<? extends Registry<?>>, RegistrySetBuilder.RegistryContents<?>> newRegistries,
+        final HolderLookup.Provider patchOnlyRegistries
     ) {
-        RegistrySetBuilder.UniversalOwner universalOwner = new RegistrySetBuilder.UniversalOwner();
-        MutableObject<HolderLookup.Provider> mutableObject = new MutableObject<>();
-        List<HolderLookup.RegistryLookup<?>> list = map.keySet()
+        RegistrySetBuilder.UniversalOwner fullPatchedOwner = new RegistrySetBuilder.UniversalOwner();
+        MutableObject<HolderLookup.Provider> resultReference = new MutableObject<>();
+        List<HolderLookup.RegistryLookup<?>> lazyFullRegistries = newRegistries.keySet()
             .stream()
             .map(
-                resourceKey -> this.createLazyFullPatchedRegistries(
-                    universalOwner, factory, (ResourceKey<? extends Registry<? extends Object>>)resourceKey, provider2, provider, mutableObject
+                registryKey -> this.createLazyFullPatchedRegistries(
+                    fullPatchedOwner,
+                    clonerFactory,
+                    (ResourceKey<? extends Registry<? extends Object>>)registryKey,
+                    patchOnlyRegistries,
+                    fallbackProvider,
+                    resultReference
                 )
             )
             .collect(Collectors.toUnmodifiableList());
-        HolderLookup.Provider provider3 = buildProviderWithContext(universalOwner, registryAccess, list.stream());
-        mutableObject.setValue(provider3);
-        return provider3;
+        HolderLookup.Provider result = buildProviderWithContext(fullPatchedOwner, context, lazyFullRegistries.stream());
+        resultReference.setValue(result);
+        return result;
     }
 
     private <T> HolderLookup.RegistryLookup<T> createLazyFullPatchedRegistries(
-        HolderOwner<T> holderOwner,
-        Cloner.Factory factory,
-        ResourceKey<? extends Registry<? extends T>> resourceKey,
-        HolderLookup.Provider provider,
-        HolderLookup.Provider provider2,
-        MutableObject<HolderLookup.Provider> mutableObject
+        final HolderOwner<T> owner,
+        final Cloner.Factory clonerFactory,
+        final ResourceKey<? extends Registry<? extends T>> registryKey,
+        final HolderLookup.Provider patchProvider,
+        final HolderLookup.Provider fallbackProvider,
+        final MutableObject<HolderLookup.Provider> targetProvider
     ) {
-        Cloner<T> cloner = factory.cloner(resourceKey);
+        Cloner<T> cloner = clonerFactory.cloner(registryKey);
         if (cloner == null) {
-            throw new NullPointerException("No cloner for " + resourceKey.location());
+            throw new NullPointerException("No cloner for " + registryKey.identifier());
         }
 
-        Map<ResourceKey<T>, Holder.Reference<T>> map = new HashMap<>();
-        HolderLookup.RegistryLookup<T> registryLookup = provider.lookupOrThrow(resourceKey);
-        registryLookup.listElements().forEach(reference -> {
-            ResourceKey<T> resourceKeyx = reference.key();
-            RegistrySetBuilder.LazyHolder<T> lazyHolder = new RegistrySetBuilder.LazyHolder<>(holderOwner, resourceKeyx);
-            lazyHolder.supplier = () -> cloner.clone((T)reference.value(), provider, mutableObject.get());
-            map.put(resourceKeyx, lazyHolder);
+        Map<ResourceKey<T>, Holder.Reference<T>> entries = new HashMap<>();
+        HolderLookup.RegistryLookup<T> patchContents = patchProvider.lookupOrThrow(registryKey);
+        patchContents.listElements().forEach(elementHolder -> {
+            ResourceKey<T> elementKey = elementHolder.key();
+            RegistrySetBuilder.LazyHolder<T> holder = new RegistrySetBuilder.LazyHolder<>(owner, elementKey);
+            holder.supplier = () -> cloner.clone((T)elementHolder.value(), patchProvider, targetProvider.get());
+            entries.put(elementKey, holder);
         });
-        HolderLookup.RegistryLookup<T> registryLookup2 = provider2.lookupOrThrow(resourceKey);
-        registryLookup2.listElements().forEach(reference -> {
-            ResourceKey<T> resourceKeyx = reference.key();
-            map.computeIfAbsent(resourceKeyx, resourceKey2 -> {
-                RegistrySetBuilder.LazyHolder<T> lazyHolder = new RegistrySetBuilder.LazyHolder<>(holderOwner, resourceKeyx);
-                lazyHolder.supplier = () -> cloner.clone((T)reference.value(), provider2, mutableObject.get());
-                return lazyHolder;
+        HolderLookup.RegistryLookup<T> fallbackContents = fallbackProvider.lookupOrThrow(registryKey);
+        fallbackContents.listElements().forEach(elementHolder -> {
+            ResourceKey<T> elementKey = elementHolder.key();
+            entries.computeIfAbsent(elementKey, key -> {
+                RegistrySetBuilder.LazyHolder<T> holder = new RegistrySetBuilder.LazyHolder<>(owner, elementKey);
+                holder.supplier = () -> cloner.clone((T)elementHolder.value(), fallbackProvider, targetProvider.get());
+                return holder;
             });
         });
-        Lifecycle lifecycle = registryLookup.registryLifecycle().add(registryLookup2.registryLifecycle());
-        return lookupFromMap(resourceKey, lifecycle, holderOwner, map);
+        Lifecycle lifecycle = patchContents.registryLifecycle().add(fallbackContents.registryLifecycle());
+        return lookupFromMap(registryKey, lifecycle, owner, entries);
     }
 
-    public RegistrySetBuilder.PatchedRegistries buildPatch(RegistryAccess registryAccess, HolderLookup.Provider provider, Cloner.Factory factory) {
-        RegistrySetBuilder.BuildState buildState = this.createState(registryAccess);
-        Map<ResourceKey<? extends Registry<?>>, RegistrySetBuilder.RegistryContents<?>> map = new HashMap<>();
+    public RegistrySetBuilder.PatchedRegistries buildPatch(
+        final RegistryAccess context, final HolderLookup.Provider fallbackProvider, final Cloner.Factory clonerFactory
+    ) {
+        RegistrySetBuilder.BuildState state = this.createState(context);
+        Map<ResourceKey<? extends Registry<?>>, RegistrySetBuilder.RegistryContents<?>> newRegistries = new HashMap<>();
         this.entries
             .stream()
-            .map(registryStub -> registryStub.collectRegisteredValues(buildState))
-            .forEach(registryContents -> map.put(registryContents.key, (RegistrySetBuilder.RegistryContents<?>)registryContents));
-        Set<ResourceKey<? extends Registry<?>>> set = registryAccess.listRegistryKeys().collect(Collectors.toUnmodifiableSet());
-        provider.listRegistryKeys()
-            .filter(resourceKey -> !set.contains(resourceKey))
+            .map(stub -> stub.collectRegisteredValues(state))
+            .forEach(e -> newRegistries.put(e.key, (RegistrySetBuilder.RegistryContents<?>)e));
+        Set<ResourceKey<? extends Registry<?>>> contextRegistries = context.listRegistryKeys().collect(Collectors.toUnmodifiableSet());
+        fallbackProvider.listRegistryKeys()
+            .filter(k -> !contextRegistries.contains(k))
             .forEach(
-                resourceKey -> map.putIfAbsent(
+                resourceKey -> newRegistries.putIfAbsent(
                     (ResourceKey<? extends Registry<?>>)resourceKey,
                     new RegistrySetBuilder.RegistryContents<>((ResourceKey<? extends Registry<?>>)resourceKey, Lifecycle.stable(), Map.of())
                 )
             );
-        Stream<HolderLookup.RegistryLookup<?>> stream = map.values().stream().map(registryContents -> registryContents.buildAsLookup(buildState.owner));
-        HolderLookup.Provider provider2 = buildProviderWithContext(buildState.owner, registryAccess, stream);
-        buildState.reportUnclaimedRegisteredValues();
-        buildState.throwOnError();
-        HolderLookup.Provider provider3 = this.createLazyFullPatchedRegistries(registryAccess, provider, factory, map, provider2);
-        return new RegistrySetBuilder.PatchedRegistries(provider3, provider2);
+        Stream<HolderLookup.RegistryLookup<?>> dynamicRegistries = newRegistries.values()
+            .stream()
+            .map(registryContents -> registryContents.buildAsLookup(state.owner));
+        HolderLookup.Provider patchOnlyRegistries = buildProviderWithContext(state.owner, context, dynamicRegistries);
+        state.reportUnclaimedRegisteredValues();
+        state.throwOnError();
+        HolderLookup.Provider fullPatchedRegistries = this.createLazyFullPatchedRegistries(
+            context, fallbackProvider, clonerFactory, newRegistries, patchOnlyRegistries
+        );
+        return new RegistrySetBuilder.PatchedRegistries(fullPatchedRegistries, patchOnlyRegistries);
     }
 
-    record BuildState(
+    private record BuildState(
         RegistrySetBuilder.UniversalOwner owner,
         RegistrySetBuilder.UniversalLookup lookup,
-        Map<ResourceLocation, HolderGetter<?>> registries,
+        Map<Identifier, HolderGetter<?>> registries,
         Map<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>> registeredValues,
         List<RuntimeException> errors
     ) {
-        public static RegistrySetBuilder.BuildState create(RegistryAccess registryAccess, Stream<ResourceKey<? extends Registry<?>>> stream) {
-            RegistrySetBuilder.UniversalOwner universalOwner = new RegistrySetBuilder.UniversalOwner();
-            List<RuntimeException> list = new ArrayList<>();
-            RegistrySetBuilder.UniversalLookup universalLookup = new RegistrySetBuilder.UniversalLookup(universalOwner);
-            Builder<ResourceLocation, HolderGetter<?>> builder = ImmutableMap.builder();
-            registryAccess.registries()
-                .forEach(registryEntry -> builder.put(registryEntry.key().location(), RegistrySetBuilder.wrapContextLookup(registryEntry.value())));
-            stream.forEach(resourceKey -> builder.put(resourceKey.location(), universalLookup));
-            return new RegistrySetBuilder.BuildState(universalOwner, universalLookup, builder.build(), new HashMap<>(), list);
+        public static RegistrySetBuilder.BuildState create(final RegistryAccess context, final Stream<ResourceKey<? extends Registry<?>>> newRegistries) {
+            RegistrySetBuilder.UniversalOwner owner = new RegistrySetBuilder.UniversalOwner();
+            List<RuntimeException> errors = new ArrayList<>();
+            RegistrySetBuilder.UniversalLookup lookup = new RegistrySetBuilder.UniversalLookup(owner);
+            Builder<Identifier, HolderGetter<?>> registries = ImmutableMap.builder();
+            context.registries()
+                .forEach(contextRegistry -> registries.put(contextRegistry.key().identifier(), RegistrySetBuilder.wrapContextLookup(contextRegistry.value())));
+            newRegistries.forEach(newRegistry -> registries.put(newRegistry.identifier(), lookup));
+            return new RegistrySetBuilder.BuildState(owner, lookup, registries.build(), new HashMap<>(), errors);
         }
 
         public <T> BootstrapContext<T> bootstrapContext() {
             return new BootstrapContext<T>() {
                 @Override
-                public Holder.Reference<T> register(ResourceKey<T> resourceKey, T object, Lifecycle lifecycle) {
-                    RegistrySetBuilder.RegisteredValue<?> registeredValue = BuildState.this.registeredValues
-                        .put(resourceKey, new RegistrySetBuilder.RegisteredValue(object, lifecycle));
-                    if (registeredValue != null) {
+                public Holder.Reference<T> register(final ResourceKey<T> key, final T value, final Lifecycle lifecycle) {
+                    RegistrySetBuilder.RegisteredValue<?> previousValue = BuildState.this.registeredValues
+                        .put(key, new RegistrySetBuilder.RegisteredValue(value, lifecycle));
+                    if (previousValue != null) {
                         BuildState.this.errors
-                            .add(new IllegalStateException("Duplicate registration for " + resourceKey + ", new=" + object + ", old=" + registeredValue.value));
+                            .add(new IllegalStateException("Duplicate registration for " + key + ", new=" + value + ", old=" + previousValue.value));
                     }
 
-                    return BuildState.this.lookup.getOrCreate(resourceKey);
+                    return BuildState.this.lookup.getOrCreate(key);
                 }
 
                 @Override
-                public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> resourceKey) {
-                    return (HolderGetter<S>)BuildState.this.registries.getOrDefault(resourceKey.location(), BuildState.this.lookup);
+                public <S> HolderGetter<S> lookup(final ResourceKey<? extends Registry<? extends S>> key) {
+                    return (HolderGetter<S>)BuildState.this.registries.getOrDefault(key.identifier(), BuildState.this.lookup);
                 }
             };
         }
 
         public void reportUnclaimedRegisteredValues() {
             this.registeredValues
-                .forEach(
-                    (resourceKey, registeredValue) -> this.errors
-                        .add(new IllegalStateException("Orpaned value " + registeredValue.value + " for key " + resourceKey))
-                );
+                .forEach((key, registeredValue) -> this.errors.add(new IllegalStateException("Orpaned value " + registeredValue.value + " for key " + key)));
         }
 
         public void reportNotCollectedHolders() {
-            for (ResourceKey<Object> resourceKey : this.lookup.holders.keySet()) {
-                this.errors.add(new IllegalStateException("Unreferenced key: " + resourceKey));
+            for (ResourceKey<Object> key : this.lookup.holders.keySet()) {
+                this.errors.add(new IllegalStateException("Unreferenced key: " + key));
             }
         }
 
         public void throwOnError() {
             if (!this.errors.isEmpty()) {
-                IllegalStateException illegalStateException = new IllegalStateException("Errors during registry creation");
+                IllegalStateException result = new IllegalStateException("Errors during registry creation");
 
-                for (RuntimeException runtimeException : this.errors) {
-                    illegalStateException.addSuppressed(runtimeException);
+                for (RuntimeException error : this.errors) {
+                    result.addSuppressed(error);
                 }
 
-                throw illegalStateException;
+                throw result;
             }
         }
     }
 
-    abstract static class EmptyTagLookup<T> implements HolderGetter<T> {
+    private abstract static class EmptyTagLookup<T> implements HolderGetter<T> {
         protected final HolderOwner<T> owner;
 
-        protected EmptyTagLookup(HolderOwner<T> holderOwner) {
-            this.owner = holderOwner;
+        protected EmptyTagLookup(final HolderOwner<T> owner) {
+            this.owner = owner;
         }
 
         @Override
-        public Optional<HolderSet.Named<T>> get(TagKey<T> tagKey) {
-            return Optional.of(HolderSet.emptyNamed(this.owner, tagKey));
+        public Optional<HolderSet.Named<T>> get(final TagKey<T> id) {
+            return Optional.of(HolderSet.emptyNamed(this.owner, id));
         }
     }
 
-    static class EmptyTagLookupWrapper<T> extends RegistrySetBuilder.EmptyTagRegistryLookup<T> implements HolderLookup.RegistryLookup.Delegate<T> {
+    private static class EmptyTagLookupWrapper<T> extends RegistrySetBuilder.EmptyTagRegistryLookup<T> implements HolderLookup.RegistryLookup.Delegate<T> {
         private final HolderLookup.RegistryLookup<T> parent;
 
-        EmptyTagLookupWrapper(HolderOwner<T> holderOwner, HolderLookup.RegistryLookup<T> registryLookup) {
-            super(holderOwner);
-            this.parent = registryLookup;
+        private EmptyTagLookupWrapper(final HolderOwner<T> owner, final HolderLookup.RegistryLookup<T> parent) {
+            super(owner);
+            this.parent = parent;
         }
 
         @Override
@@ -315,9 +321,9 @@ public class RegistrySetBuilder {
         }
     }
 
-    abstract static class EmptyTagRegistryLookup<T> extends RegistrySetBuilder.EmptyTagLookup<T> implements HolderLookup.RegistryLookup<T> {
-        protected EmptyTagRegistryLookup(HolderOwner<T> holderOwner) {
-            super(holderOwner);
+    private abstract static class EmptyTagRegistryLookup<T> extends RegistrySetBuilder.EmptyTagLookup<T> implements HolderLookup.RegistryLookup<T> {
+        protected EmptyTagRegistryLookup(final HolderOwner<T> owner) {
+            super(owner);
         }
 
         @Override
@@ -326,16 +332,16 @@ public class RegistrySetBuilder {
         }
     }
 
-    static class LazyHolder<T> extends Holder.Reference<T> {
-        @Nullable Supplier<T> supplier;
+    private static class LazyHolder<T> extends Holder.Reference<T> {
+        private @Nullable Supplier<T> supplier;
 
-        protected LazyHolder(HolderOwner<T> holderOwner, @Nullable ResourceKey<T> resourceKey) {
-            super(Holder.Reference.Type.STAND_ALONE, holderOwner, resourceKey, null);
+        protected LazyHolder(final HolderOwner<T> owner, final @Nullable ResourceKey<T> key) {
+            super(Holder.Reference.Type.STAND_ALONE, owner, key, null);
         }
 
         @Override
-        protected void bindValue(T object) {
-            super.bindValue(object);
+        protected void bindValue(final T value) {
+            super.bindValue(value);
             this.supplier = null;
         }
 
@@ -352,86 +358,80 @@ public class RegistrySetBuilder {
     public record PatchedRegistries(HolderLookup.Provider full, HolderLookup.Provider patches) {
     }
 
-    record RegisteredValue<T>(T value, Lifecycle lifecycle) {
+    private record RegisteredValue<T>(T value, Lifecycle lifecycle) {
     }
 
     @FunctionalInterface
     public interface RegistryBootstrap<T> {
-        void run(BootstrapContext<T> bootstrapContext);
+        void run(BootstrapContext<T> registry);
     }
 
-    record RegistryContents<T>(
+    private record RegistryContents<T>(
         ResourceKey<? extends Registry<? extends T>> key, Lifecycle lifecycle, Map<ResourceKey<T>, RegistrySetBuilder.ValueAndHolder<T>> values
     ) {
-        public HolderLookup.RegistryLookup<T> buildAsLookup(RegistrySetBuilder.UniversalOwner universalOwner) {
-            Map<ResourceKey<T>, Holder.Reference<T>> map = this.values
+        public HolderLookup.RegistryLookup<T> buildAsLookup(final RegistrySetBuilder.UniversalOwner owner) {
+            Map<ResourceKey<T>, Holder.Reference<T>> entries = this.values
                 .entrySet()
                 .stream()
-                .collect(
-                    Collectors.toUnmodifiableMap(
-                        java.util.Map.Entry::getKey,
-                        entry -> {
-                            RegistrySetBuilder.ValueAndHolder<T> valueAndHolder = entry.getValue();
-                            Holder.Reference<T> reference = valueAndHolder.holder()
-                                .orElseGet(() -> Holder.Reference.createStandAlone(universalOwner.cast(), entry.getKey()));
-                            reference.bindValue(valueAndHolder.value().value());
-                            return reference;
-                        }
-                    )
-                );
-            return RegistrySetBuilder.lookupFromMap(this.key, this.lifecycle, universalOwner.cast(), map);
+                .collect(Collectors.toUnmodifiableMap(java.util.Map.Entry::getKey, e -> {
+                    RegistrySetBuilder.ValueAndHolder<T> entry = e.getValue();
+                    Holder.Reference<T> holder = entry.holder().orElseGet(() -> Holder.Reference.createStandAlone(owner.cast(), e.getKey()));
+                    holder.bindValue(entry.value().value());
+                    return holder;
+                }));
+            return RegistrySetBuilder.lookupFromMap(this.key, this.lifecycle, owner.cast(), entries);
         }
     }
 
-    record RegistryStub<T>(ResourceKey<? extends Registry<T>> key, Lifecycle lifecycle, RegistrySetBuilder.RegistryBootstrap<T> bootstrap) {
-        void apply(RegistrySetBuilder.BuildState buildState) {
-            this.bootstrap.run(buildState.bootstrapContext());
+    private record RegistryStub<T>(ResourceKey<? extends Registry<T>> key, Lifecycle lifecycle, RegistrySetBuilder.RegistryBootstrap<T> bootstrap) {
+        private void apply(final RegistrySetBuilder.BuildState state) {
+            this.bootstrap.run(state.bootstrapContext());
         }
 
-        public RegistrySetBuilder.RegistryContents<T> collectRegisteredValues(RegistrySetBuilder.BuildState buildState) {
-            Map<ResourceKey<T>, RegistrySetBuilder.ValueAndHolder<T>> map = new HashMap<>();
-            Iterator<java.util.Map.Entry<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>>> iterator = buildState.registeredValues.entrySet().iterator();
+        public RegistrySetBuilder.RegistryContents<T> collectRegisteredValues(final RegistrySetBuilder.BuildState state) {
+            Map<ResourceKey<T>, RegistrySetBuilder.ValueAndHolder<T>> result = new HashMap<>();
+            Iterator<java.util.Map.Entry<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>>> iterator = state.registeredValues.entrySet().iterator();
 
             while (iterator.hasNext()) {
                 java.util.Map.Entry<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>> entry = iterator.next();
-                ResourceKey<?> resourceKey = entry.getKey();
-                if (resourceKey.isFor(this.key)) {
-                    ResourceKey<T> resourceKey2 = (ResourceKey<T>)resourceKey;
-                    RegistrySetBuilder.RegisteredValue<T> registeredValue = (RegistrySetBuilder.RegisteredValue<T>)entry.getValue();
-                    Holder.Reference<T> reference = (Holder.Reference<T>)buildState.lookup.holders.remove(resourceKey);
-                    map.put(resourceKey2, new RegistrySetBuilder.ValueAndHolder<>(registeredValue, Optional.ofNullable(reference)));
+                ResourceKey<?> key = entry.getKey();
+                if (key.isFor(this.key)) {
+                    ResourceKey<T> castKey = (ResourceKey<T>)key;
+                    RegistrySetBuilder.RegisteredValue<T> value = (RegistrySetBuilder.RegisteredValue<T>)entry.getValue();
+                    Holder.Reference<T> holder = (Holder.Reference<T>)state.lookup.holders.remove(key);
+                    result.put(castKey, new RegistrySetBuilder.ValueAndHolder<>(value, Optional.ofNullable(holder)));
                     iterator.remove();
                 }
             }
 
-            return new RegistrySetBuilder.RegistryContents<>(this.key, this.lifecycle, map);
+            return new RegistrySetBuilder.RegistryContents<>(this.key, this.lifecycle, result);
         }
     }
 
-    static class UniversalLookup extends RegistrySetBuilder.EmptyTagLookup<Object> {
-        final Map<ResourceKey<Object>, Holder.Reference<Object>> holders = new HashMap<>();
+    private static class UniversalLookup extends RegistrySetBuilder.EmptyTagLookup<Object> {
+        private final Map<ResourceKey<Object>, Holder.Reference<Object>> holders = new HashMap<>();
 
-        public UniversalLookup(HolderOwner<Object> holderOwner) {
-            super(holderOwner);
+        public UniversalLookup(final HolderOwner<Object> owner) {
+            super(owner);
         }
 
         @Override
-        public Optional<Holder.Reference<Object>> get(ResourceKey<Object> resourceKey) {
-            return Optional.of(this.getOrCreate(resourceKey));
+        public Optional<Holder.Reference<Object>> get(final ResourceKey<Object> id) {
+            return Optional.of(this.getOrCreate(id));
         }
 
-        <T> Holder.Reference<T> getOrCreate(ResourceKey<T> resourceKey) {
-            return (Holder.Reference<T>)this.holders.computeIfAbsent(resourceKey, resourceKeyx -> Holder.Reference.createStandAlone(this.owner, resourceKeyx));
+        private <T> Holder.Reference<T> getOrCreate(final ResourceKey<T> id) {
+            return (Holder.Reference<T>)this.holders.computeIfAbsent(id, k -> Holder.Reference.createStandAlone(this.owner, (ResourceKey<Object>)k));
         }
     }
 
-    static class UniversalOwner implements HolderOwner<Object> {
+    private static class UniversalOwner implements HolderOwner<Object> {
         public <T> HolderOwner<T> cast() {
             return this;
         }
     }
 
-    record ValueAndHolder<T>(RegistrySetBuilder.RegisteredValue<T> value, Optional<Holder.Reference<T>> holder) {
+    private record ValueAndHolder<T>(RegistrySetBuilder.RegisteredValue<T> value, Optional<Holder.Reference<T>> holder) {
     }
 }
 

@@ -7,7 +7,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import org.jspecify.annotations.Nullable;
 
 public interface NbtProvider {
-    @Nullable Tag get(LootContext lootContext);
+    @Nullable Tag get(LootContext context);
 
     Set<ContextKey<?>> getReferencedContextParams();
 

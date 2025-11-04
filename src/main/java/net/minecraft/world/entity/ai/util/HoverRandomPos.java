@@ -6,28 +6,39 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class HoverRandomPos {
-    public static @Nullable Vec3 getPos(PathfinderMob pathfinderMob, int i, int j, double d, double e, float f, int k, int l) {
-        boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
+    public static @Nullable Vec3 getPos(
+        final PathfinderMob mob,
+        final int horizontalDist,
+        final int verticalDist,
+        final double xDir,
+        final double zDir,
+        final float maxXzRadiansDifference,
+        final int hoverMaxHeight,
+        final int hoverMinHeight
+    ) {
+        boolean restrict = GoalUtils.mobRestricted(mob, horizontalDist);
         return RandomPos.generateRandomPos(
-            pathfinderMob,
+            mob,
             () -> {
-                BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), 0.0, i, j, 0, d, e, f);
-                if (blockPos == null) {
-                    return null;
-                }
-
-                BlockPos blockPos2 = LandRandomPos.generateRandomPosTowardDirection(pathfinderMob, i, bl, blockPos);
-                if (blockPos2 == null) {
-                    return null;
-                }
-
-                blockPos2 = RandomPos.moveUpToAboveSolid(
-                    blockPos2,
-                    pathfinderMob.getRandom().nextInt(k - l + 1) + l,
-                    pathfinderMob.level().getMaxY(),
-                    blockPosx -> GoalUtils.isSolid(pathfinderMob, blockPosx)
+                BlockPos direction = RandomPos.generateRandomDirectionWithinRadians(
+                    mob.getRandom(), 0.0, horizontalDist, verticalDist, 0, xDir, zDir, maxXzRadiansDifference
                 );
-                return !GoalUtils.isWater(pathfinderMob, blockPos2) && !GoalUtils.hasMalus(pathfinderMob, blockPos2) ? blockPos2 : null;
+                if (direction == null) {
+                    return null;
+                }
+
+                BlockPos pos = LandRandomPos.generateRandomPosTowardDirection(mob, horizontalDist, restrict, direction);
+                if (pos == null) {
+                    return null;
+                }
+
+                pos = RandomPos.moveUpToAboveSolid(
+                    pos,
+                    mob.getRandom().nextInt(hoverMaxHeight - hoverMinHeight + 1) + hoverMinHeight,
+                    mob.level().getMaxY(),
+                    blockPos -> GoalUtils.isSolid(mob, blockPos)
+                );
+                return !GoalUtils.isWater(mob, pos) && !GoalUtils.hasMalus(mob, pos) ? pos : null;
             }
         );
     }

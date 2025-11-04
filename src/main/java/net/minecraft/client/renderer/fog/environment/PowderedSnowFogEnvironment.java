@@ -15,26 +15,26 @@ public class PowderedSnowFogEnvironment extends FogEnvironment {
     private static final int COLOR = -6308916;
 
     @Override
-    public int getBaseColor(ClientLevel clientLevel, Camera camera, int i, float f) {
+    public int getBaseColor(final ClientLevel level, final Camera camera, final int renderDistance, final float partialTicks) {
         return -6308916;
     }
 
     @Override
-    public void setupFog(FogData fogData, Camera camera, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+    public void setupFog(final FogData fog, final Camera camera, final ClientLevel level, final float renderDistance, final DeltaTracker deltaTracker) {
         if (camera.entity().isSpectator()) {
-            fogData.environmentalStart = -8.0F;
-            fogData.environmentalEnd = f * 0.5F;
+            fog.environmentalStart = -8.0F;
+            fog.environmentalEnd = renderDistance * 0.5F;
         } else {
-            fogData.environmentalStart = 0.0F;
-            fogData.environmentalEnd = 2.0F;
+            fog.environmentalStart = 0.0F;
+            fog.environmentalEnd = 2.0F;
         }
 
-        fogData.skyEnd = fogData.environmentalEnd;
-        fogData.cloudEnd = fogData.environmentalEnd;
+        fog.skyEnd = fog.environmentalEnd;
+        fog.cloudEnd = fog.environmentalEnd;
     }
 
     @Override
-    public boolean isApplicable(@Nullable FogType fogType, Entity entity) {
+    public boolean isApplicable(final @Nullable FogType fogType, final Entity entity) {
         return fogType == FogType.POWDER_SNOW;
     }
 }

@@ -6,17 +6,17 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class EntityArmorStandSilentFix extends NamedEntityFix {
-    public EntityArmorStandSilentFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityArmorStandSilentFix", References.ENTITY, "ArmorStand");
+    public EntityArmorStandSilentFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "EntityArmorStandSilentFix", References.ENTITY, "ArmorStand");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.get("Silent").asBoolean(false) && !dynamic.get("Marker").asBoolean(false) ? dynamic.remove("Silent") : dynamic;
+    public Dynamic<?> fixTag(final Dynamic<?> input) {
+        return input.get("Silent").asBoolean(false) && !input.get("Marker").asBoolean(false) ? input.remove("Silent") : input;
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixTag);
     }
 }
 

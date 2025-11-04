@@ -17,6 +17,6 @@ public interface ServerInterface extends ServerInfo {
 
     String getPluginNames();
 
-    String runCommand(String string);
+    String runCommand(String command);
 }
 

@@ -19,17 +19,17 @@ public record ProvidesTrimMaterial(EitherHolder<TrimMaterial> material) {
         )
         .map(ProvidesTrimMaterial::new, ProvidesTrimMaterial::material);
 
-    public ProvidesTrimMaterial(Holder<TrimMaterial> holder) {
-        this(new EitherHolder<>(holder));
+    public ProvidesTrimMaterial(final Holder<TrimMaterial> material) {
+        this(new EitherHolder<>(material));
     }
 
     @Deprecated
-    public ProvidesTrimMaterial(ResourceKey<TrimMaterial> resourceKey) {
-        this(new EitherHolder<>(resourceKey));
+    public ProvidesTrimMaterial(final ResourceKey<TrimMaterial> material) {
+        this(new EitherHolder<>(material));
     }
 
-    public Optional<Holder<TrimMaterial>> unwrap(HolderLookup.Provider provider) {
-        return this.material.unwrap(provider);
+    public Optional<Holder<TrimMaterial>> unwrap(final HolderLookup.Provider registries) {
+        return this.material.unwrap(registries);
     }
 }
 

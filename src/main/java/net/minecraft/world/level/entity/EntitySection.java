@@ -14,22 +14,22 @@ public class EntitySection<T extends EntityAccess> {
     private final ClassInstanceMultiMap<T> storage;
     private Visibility chunkStatus;
 
-    public EntitySection(Class<T> class_, Visibility visibility) {
-        this.chunkStatus = visibility;
-        this.storage = new ClassInstanceMultiMap<>(class_);
+    public EntitySection(final Class<T> entityClass, final Visibility chunkStatus) {
+        this.chunkStatus = chunkStatus;
+        this.storage = new ClassInstanceMultiMap<>(entityClass);
     }
 
-    public void add(T entityAccess) {
-        this.storage.add(entityAccess);
+    public void add(final T entity) {
+        this.storage.add(entity);
     }
 
-    public boolean remove(T entityAccess) {
-        return this.storage.remove(entityAccess);
+    public boolean remove(final T entity) {
+        return this.storage.remove(entity);
     }
 
-    public AbortableIterationConsumer.Continuation getEntities(AABB aABB, AbortableIterationConsumer<T> abortableIterationConsumer) {
-        for (T entityAccess : this.storage) {
-            if (entityAccess.getBoundingBox().intersects(aABB) && abortableIterationConsumer.accept(entityAccess).shouldAbort()) {
+    public AbortableIterationConsumer.Continuation getEntities(final AABB bb, final AbortableIterationConsumer<T> entities) {
+        for (T entity : this.storage) {
+            if (entity.getBoundingBox().intersects(bb) && entities.accept(entity).shouldAbort()) {
                 return AbortableIterationConsumer.Continuation.ABORT;
             }
         }
@@ -38,16 +38,16 @@ public class EntitySection<T extends EntityAccess> {
     }
 
     public <U extends T> AbortableIterationConsumer.Continuation getEntities(
-        EntityTypeTest<T, U> entityTypeTest, AABB aABB, AbortableIterationConsumer<? super U> abortableIterationConsumer
+        final EntityTypeTest<T, U> type, final AABB bb, final AbortableIterationConsumer<? super U> consumer
     ) {
-        Collection<? extends T> collection = this.storage.find(entityTypeTest.getBaseClass());
-        if (collection.isEmpty()) {
+        Collection<? extends T> foundEntities = this.storage.find(type.getBaseClass());
+        if (foundEntities.isEmpty()) {
             return AbortableIterationConsumer.Continuation.CONTINUE;
         }
 
-        for (T entityAccess : collection) {
-            U entityAccess2 = (U)entityTypeTest.tryCast(entityAccess);
-            if (entityAccess2 != null && entityAccess.getBoundingBox().intersects(aABB) && abortableIterationConsumer.accept(entityAccess2).shouldAbort()) {
+        for (T entity : foundEntities) {
+            U maybeEntity = (U)type.tryCast(entity);
+            if (maybeEntity != null && entity.getBoundingBox().intersects(bb) && consumer.accept(maybeEntity).shouldAbort()) {
                 return AbortableIterationConsumer.Continuation.ABORT;
             }
         }
@@ -67,10 +67,10 @@ public class EntitySection<T extends EntityAccess> {
         return this.chunkStatus;
     }
 
-    public Visibility updateChunkStatus(Visibility visibility) {
-        Visibility visibility2 = this.chunkStatus;
-        this.chunkStatus = visibility;
-        return visibility2;
+    public Visibility updateChunkStatus(final Visibility chunkStatus) {
+        Visibility prev = this.chunkStatus;
+        this.chunkStatus = chunkStatus;
+        return prev;
     }
 
     @VisibleForDebug

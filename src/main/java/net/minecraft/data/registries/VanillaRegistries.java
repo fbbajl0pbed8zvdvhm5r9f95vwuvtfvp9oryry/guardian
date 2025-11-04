@@ -1,7 +1,6 @@
 package net.minecraft.data.registries;
 
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
@@ -23,14 +22,16 @@ import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.gametest.framework.GameTestEnvironments;
 import net.minecraft.gametest.framework.GameTestInstances;
 import net.minecraft.network.chat.ChatType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.dialog.Dialogs;
+import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.animal.CatVariants;
 import net.minecraft.world.entity.animal.ChickenVariants;
 import net.minecraft.world.entity.animal.CowVariants;
 import net.minecraft.world.entity.animal.PigVariants;
+import net.minecraft.world.entity.animal.ZombieNautilusVariants;
 import net.minecraft.world.entity.animal.frog.FrogVariants;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariants;
 import net.minecraft.world.entity.animal.wolf.WolfVariants;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPresets;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.timeline.Timelines;
 
 public class VanillaRegistries {
     private static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
@@ -85,42 +87,44 @@ public class VanillaRegistries {
         .add(Registries.PIG_VARIANT, PigVariants::bootstrap)
         .add(Registries.COW_VARIANT, CowVariants::bootstrap)
         .add(Registries.CHICKEN_VARIANT, ChickenVariants::bootstrap)
+        .add(Registries.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariants::bootstrap)
         .add(Registries.TEST_ENVIRONMENT, GameTestEnvironments::bootstrap)
         .add(Registries.TEST_INSTANCE, GameTestInstances::bootstrap)
         .add(Registries.FROG_VARIANT, FrogVariants::bootstrap)
         .add(Registries.CAT_VARIANT, CatVariants::bootstrap)
-        .add(Registries.DIALOG, Dialogs::bootstrap);
+        .add(Registries.DIALOG, Dialogs::bootstrap)
+        .add(Registries.TIMELINE, Timelines::bootstrap);
 
-    private static void validateThatAllBiomeFeaturesHaveBiomeFilter(HolderLookup.Provider provider) {
+    private static void validateThatAllBiomeFeaturesHaveBiomeFilter(final HolderLookup.Provider provider) {
         validateThatAllBiomeFeaturesHaveBiomeFilter(provider.lookupOrThrow(Registries.PLACED_FEATURE), provider.lookupOrThrow(Registries.BIOME));
     }
 
-    public static void validateThatAllBiomeFeaturesHaveBiomeFilter(HolderGetter<PlacedFeature> holderGetter, HolderLookup<Biome> holderLookup) {
-        holderLookup.listElements().forEach(reference -> {
-            ResourceLocation resourceLocation = reference.key().location();
-            List<HolderSet<PlacedFeature>> list = reference.value().getGenerationSettings().features();
-            list.stream().flatMap(HolderSet::stream).forEach(holder -> holder.unwrap().ifLeft(resourceKey -> {
-                Holder.Reference<PlacedFeature> referencexx = holderGetter.getOrThrow((ResourceKey<PlacedFeature>)resourceKey);
-                if (!validatePlacedFeature(referencexx.value())) {
-                    Util.logAndPauseIfInIde("Placed feature " + resourceKey.location() + " in biome " + resourceLocation + " is missing BiomeFilter.biome()");
+    public static void validateThatAllBiomeFeaturesHaveBiomeFilter(final HolderGetter<PlacedFeature> placedFeatures, final HolderLookup<Biome> biomes) {
+        biomes.listElements().forEach(biome -> {
+            Identifier biomeKey = biome.key().identifier();
+            List<HolderSet<PlacedFeature>> biomeFeatures = biome.value().getGenerationSettings().features();
+            biomeFeatures.stream().flatMap(HolderSet::stream).forEach(feature -> feature.unwrap().ifLeft(key -> {
+                Holder.Reference<PlacedFeature> value = placedFeatures.getOrThrow((ResourceKey<PlacedFeature>)key);
+                if (!validatePlacedFeature(value.value())) {
+                    Util.logAndPauseIfInIde("Placed feature " + key.identifier() + " in biome " + biomeKey + " is missing BiomeFilter.biome()");
                 }
-            }).ifRight(placedFeature -> {
-                if (!validatePlacedFeature(placedFeature)) {
-                    Util.logAndPauseIfInIde("Placed inline feature in biome " + reference + " is missing BiomeFilter.biome()");
+            }).ifRight(value -> {
+                if (!validatePlacedFeature(value)) {
+                    Util.logAndPauseIfInIde("Placed inline feature in biome " + biome + " is missing BiomeFilter.biome()");
                 }
             }));
         });
     }
 
-    private static boolean validatePlacedFeature(PlacedFeature placedFeature) {
-        return placedFeature.placement().contains(BiomeFilter.biome());
+    private static boolean validatePlacedFeature(final PlacedFeature value) {
+        return value.placement().contains(BiomeFilter.biome());
     }
 
     public static HolderLookup.Provider createLookup() {
-        RegistryAccess.Frozen frozen = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
-        HolderLookup.Provider provider = BUILDER.build(frozen);
-        validateThatAllBiomeFeaturesHaveBiomeFilter(provider);
-        return provider;
+        RegistryAccess.Frozen staticRegistries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        HolderLookup.Provider newRegistries = BUILDER.build(staticRegistries);
+        validateThatAllBiomeFeaturesHaveBiomeFilter(newRegistries);
+        return newRegistries;
     }
 }
 

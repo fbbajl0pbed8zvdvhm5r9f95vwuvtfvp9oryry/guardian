@@ -19,11 +19,11 @@ public enum PlayerModelPart implements StringRepresentable {
     private final String id;
     private final Component name;
 
-    PlayerModelPart(final int i, final String string) {
-        this.bit = i;
-        this.mask = 1 << i;
-        this.id = string;
-        this.name = Component.translatable("options.modelPart." + string);
+    PlayerModelPart(final int bit, final String name) {
+        this.bit = bit;
+        this.mask = 1 << bit;
+        this.id = name;
+        this.name = Component.translatable("options.modelPart." + name);
     }
 
     public int getMask() {

@@ -21,30 +21,30 @@ import net.minecraft.world.phys.Vec3;
 
 public record SummonEntityEffect(HolderSet<EntityType<?>> entityTypes, boolean joinTeam) implements EnchantmentEntityEffect {
     public static final MapCodec<SummonEntityEffect> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 RegistryCodecs.homogeneousList(Registries.ENTITY_TYPE).fieldOf("entity").forGetter(SummonEntityEffect::entityTypes),
                 Codec.BOOL.optionalFieldOf("join_team", false).forGetter(SummonEntityEffect::joinTeam)
             )
-            .apply(instance, SummonEntityEffect::new)
+            .apply(i, SummonEntityEffect::new)
     );
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        BlockPos blockPos = BlockPos.containing(vec3);
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        BlockPos blockPos = BlockPos.containing(position);
         if (Level.isInSpawnableBounds(blockPos)) {
-            Optional<Holder<EntityType<?>>> optional = this.entityTypes().getRandomElement(serverLevel.getRandom());
-            if (!optional.isEmpty()) {
-                Entity entity2 = optional.get().value().spawn(serverLevel, blockPos, EntitySpawnReason.TRIGGERED);
-                if (entity2 != null) {
-                    if (entity2 instanceof LightningBolt lightningBolt && enchantedItemInUse.owner() instanceof ServerPlayer serverPlayer) {
-                        lightningBolt.setCause(serverPlayer);
+            Optional<Holder<EntityType<?>>> entityType = this.entityTypes().getRandomElement(serverLevel.getRandom());
+            if (!entityType.isEmpty()) {
+                Entity spawned = entityType.get().value().spawn(serverLevel, blockPos, EntitySpawnReason.TRIGGERED);
+                if (spawned != null) {
+                    if (spawned instanceof LightningBolt lightningBolt && item.owner() instanceof ServerPlayer player) {
+                        lightningBolt.setCause(player);
                     }
 
                     if (this.joinTeam && entity.getTeam() != null) {
-                        serverLevel.getScoreboard().addPlayerToTeam(entity2.getScoreboardName(), entity.getTeam());
+                        serverLevel.getScoreboard().addPlayerToTeam(spawned.getScoreboardName(), entity.getTeam());
                     }
 
-                    entity2.snapTo(vec3.x, vec3.y, vec3.z, entity2.getYRot(), entity2.getXRot());
+                    spawned.snapTo(position.x, position.y, position.z, spawned.getYRot(), spawned.getXRot());
                 }
             }
         }

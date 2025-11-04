@@ -16,10 +16,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public class AdvancementProgress implements Comparable<AdvancementProgress> {
@@ -31,36 +31,36 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
             map -> Util.mapValues((Map<String, Instant>)map, CriterionProgress::new),
             map -> map.entrySet()
                 .stream()
-                .filter(entry -> entry.getValue().isDone())
-                .collect(Collectors.toMap(Entry::getKey, entry -> Objects.requireNonNull(entry.getValue().getObtained())))
+                .filter(e -> e.getValue().isDone())
+                .collect(Collectors.toMap(Entry::getKey, e -> Objects.requireNonNull(e.getValue().getObtained())))
         );
     public static final Codec<AdvancementProgress> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                CRITERIA_CODEC.optionalFieldOf("criteria", Map.of()).forGetter(advancementProgress -> advancementProgress.criteria),
+        i -> i.group(
+                CRITERIA_CODEC.optionalFieldOf("criteria", Map.of()).forGetter(a -> a.criteria),
                 Codec.BOOL.fieldOf("done").orElse(true).forGetter(AdvancementProgress::isDone)
             )
-            .apply(instance, (map, boolean_) -> new AdvancementProgress(new HashMap<>(map)))
+            .apply(i, (criteria, done) -> new AdvancementProgress(new HashMap<>(criteria)))
     );
     private final Map<String, CriterionProgress> criteria;
     private AdvancementRequirements requirements = AdvancementRequirements.EMPTY;
 
-    private AdvancementProgress(Map<String, CriterionProgress> map) {
-        this.criteria = map;
+    private AdvancementProgress(final Map<String, CriterionProgress> criteria) {
+        this.criteria = criteria;
     }
 
     public AdvancementProgress() {
         this.criteria = Maps.newHashMap();
     }
 
-    public void update(AdvancementRequirements advancementRequirements) {
-        Set<String> set = advancementRequirements.names();
-        this.criteria.entrySet().removeIf(entry -> !set.contains(entry.getKey()));
+    public void update(final AdvancementRequirements requirements) {
+        Set<String> names = requirements.names();
+        this.criteria.entrySet().removeIf(entry -> !names.contains(entry.getKey()));
 
-        for (String string : set) {
-            this.criteria.putIfAbsent(string, new CriterionProgress());
+        for (String name : names) {
+            this.criteria.putIfAbsent(name, new CriterionProgress());
         }
 
-        this.requirements = advancementRequirements;
+        this.requirements = requirements;
     }
 
     public boolean isDone() {
@@ -68,8 +68,8 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     public boolean hasProgress() {
-        for (CriterionProgress criterionProgress : this.criteria.values()) {
-            if (criterionProgress.isDone()) {
+        for (CriterionProgress progress : this.criteria.values()) {
+            if (progress.isDone()) {
                 return true;
             }
         }
@@ -77,20 +77,20 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return false;
     }
 
-    public boolean grantProgress(String string) {
-        CriterionProgress criterionProgress = this.criteria.get(string);
-        if (criterionProgress != null && !criterionProgress.isDone()) {
-            criterionProgress.grant();
+    public boolean grantProgress(final String name) {
+        CriterionProgress progress = this.criteria.get(name);
+        if (progress != null && !progress.isDone()) {
+            progress.grant();
             return true;
         } else {
             return false;
         }
     }
 
-    public boolean revokeProgress(String string) {
-        CriterionProgress criterionProgress = this.criteria.get(string);
-        if (criterionProgress != null && criterionProgress.isDone()) {
-            criterionProgress.revoke();
+    public boolean revokeProgress(final String name) {
+        CriterionProgress progress = this.criteria.get(name);
+        if (progress != null && progress.isDone()) {
+            progress.revoke();
             return true;
         } else {
             return false;
@@ -102,24 +102,22 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return "AdvancementProgress{criteria=" + this.criteria + ", requirements=" + this.requirements + "}";
     }
 
-    public void serializeToNetwork(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeMap(
-            this.criteria, FriendlyByteBuf::writeUtf, (friendlyByteBufx, criterionProgress) -> criterionProgress.serializeToNetwork(friendlyByteBufx)
-        );
+    public void serializeToNetwork(final FriendlyByteBuf output) {
+        output.writeMap(this.criteria, FriendlyByteBuf::writeUtf, (b, v) -> v.serializeToNetwork(b));
     }
 
-    public static AdvancementProgress fromNetwork(FriendlyByteBuf friendlyByteBuf) {
-        Map<String, CriterionProgress> map = friendlyByteBuf.readMap(FriendlyByteBuf::readUtf, CriterionProgress::fromNetwork);
-        return new AdvancementProgress(map);
+    public static AdvancementProgress fromNetwork(final FriendlyByteBuf input) {
+        Map<String, CriterionProgress> criteria = input.readMap(FriendlyByteBuf::readUtf, CriterionProgress::fromNetwork);
+        return new AdvancementProgress(criteria);
     }
 
-    public @Nullable CriterionProgress getCriterion(String string) {
-        return this.criteria.get(string);
+    public @Nullable CriterionProgress getCriterion(final String id) {
+        return this.criteria.get(id);
     }
 
-    private boolean isCriterionDone(String string) {
-        CriterionProgress criterionProgress = this.getCriterion(string);
-        return criterionProgress != null && criterionProgress.isDone();
+    private boolean isCriterionDone(final String criterion) {
+        CriterionProgress progress = this.getCriterion(criterion);
+        return progress != null && progress.isDone();
     }
 
     public float getPercent() {
@@ -127,9 +125,9 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
             return 0.0F;
         }
 
-        float f = this.requirements.size();
-        float g = this.countCompletedRequirements();
-        return g / f;
+        float total = this.requirements.size();
+        float complete = this.countCompletedRequirements();
+        return complete / total;
     }
 
     public @Nullable Component getProgressText() {
@@ -137,13 +135,13 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
             return null;
         }
 
-        int i = this.requirements.size();
-        if (i <= 1) {
+        int total = this.requirements.size();
+        if (total <= 1) {
             return null;
         }
 
-        int j = this.countCompletedRequirements();
-        return Component.translatable("advancements.progress", j, i);
+        int complete = this.countCompletedRequirements();
+        return Component.translatable("advancements.progress", complete, total);
     }
 
     private int countCompletedRequirements() {
@@ -151,42 +149,42 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     public Iterable<String> getRemainingCriteria() {
-        List<String> list = Lists.newArrayList();
+        List<String> remaining = Lists.newArrayList();
 
         for (Entry<String, CriterionProgress> entry : this.criteria.entrySet()) {
             if (!entry.getValue().isDone()) {
-                list.add(entry.getKey());
+                remaining.add(entry.getKey());
             }
         }
 
-        return list;
+        return remaining;
     }
 
     public Iterable<String> getCompletedCriteria() {
-        List<String> list = Lists.newArrayList();
+        List<String> completed = Lists.newArrayList();
 
         for (Entry<String, CriterionProgress> entry : this.criteria.entrySet()) {
             if (entry.getValue().isDone()) {
-                list.add(entry.getKey());
+                completed.add(entry.getKey());
             }
         }
 
-        return list;
+        return completed;
     }
 
     public @Nullable Instant getFirstProgressDate() {
         return this.criteria.values().stream().map(CriterionProgress::getObtained).filter(Objects::nonNull).min(Comparator.naturalOrder()).orElse(null);
     }
 
-    public int compareTo(AdvancementProgress advancementProgress) {
-        Instant instant = this.getFirstProgressDate();
-        Instant instant2 = advancementProgress.getFirstProgressDate();
-        if (instant == null && instant2 != null) {
+    public int compareTo(final AdvancementProgress o) {
+        Instant ourSmallestDate = this.getFirstProgressDate();
+        Instant theirSmallestDate = o.getFirstProgressDate();
+        if (ourSmallestDate == null && theirSmallestDate != null) {
             return 1;
-        } else if (instant != null && instant2 == null) {
+        } else if (ourSmallestDate != null && theirSmallestDate == null) {
             return -1;
         } else {
-            return instant == null && instant2 == null ? 0 : instant.compareTo(instant2);
+            return ourSmallestDate == null && theirSmallestDate == null ? 0 : ourSmallestDate.compareTo(theirSmallestDate);
         }
     }
 }

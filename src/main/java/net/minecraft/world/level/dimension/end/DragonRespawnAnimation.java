@@ -14,101 +14,99 @@ import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfigurat
 public enum DragonRespawnAnimation {
     START {
         @Override
-        public void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos) {
-            BlockPos blockPos2 = new BlockPos(0, 128, 0);
+        public void tick(final ServerLevel level, final EndDragonFight fight, final List<EndCrystal> crystals, final int time, final BlockPos portal) {
+            BlockPos beamPos = new BlockPos(0, 128, 0);
 
-            for (EndCrystal endCrystal : list) {
-                endCrystal.setBeamTarget(blockPos2);
+            for (EndCrystal respawnCrystal : crystals) {
+                respawnCrystal.setBeamTarget(beamPos);
             }
 
-            endDragonFight.setRespawnStage(PREPARING_TO_SUMMON_PILLARS);
+            fight.setRespawnStage(PREPARING_TO_SUMMON_PILLARS);
         }
     },
     PREPARING_TO_SUMMON_PILLARS {
         @Override
-        public void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos) {
-            if (i < 100) {
-                if (i == 0 || i == 50 || i == 51 || i == 52 || i >= 95) {
-                    serverLevel.levelEvent(3001, new BlockPos(0, 128, 0), 0);
+        public void tick(final ServerLevel level, final EndDragonFight fight, final List<EndCrystal> crystals, final int time, final BlockPos portal) {
+            if (time < 100) {
+                if (time == 0 || time == 50 || time == 51 || time == 52 || time >= 95) {
+                    level.levelEvent(3001, new BlockPos(0, 128, 0), 0);
                 }
             } else {
-                endDragonFight.setRespawnStage(SUMMONING_PILLARS);
+                fight.setRespawnStage(SUMMONING_PILLARS);
             }
         }
     },
     SUMMONING_PILLARS {
         @Override
-        public void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos) {
-            int j = 40;
-            boolean bl = i % 40 == 0;
-            boolean bl2 = i % 40 == 39;
-            if (bl || bl2) {
-                List<SpikeFeature.EndSpike> list2 = SpikeFeature.getSpikesForLevel(serverLevel);
-                int k = i / 40;
-                if (k < list2.size()) {
-                    SpikeFeature.EndSpike endSpike = list2.get(k);
-                    if (bl) {
-                        for (EndCrystal endCrystal : list) {
-                            endCrystal.setBeamTarget(new BlockPos(endSpike.getCenterX(), endSpike.getHeight() + 1, endSpike.getCenterZ()));
+        public void tick(final ServerLevel level, final EndDragonFight fight, final List<EndCrystal> crystals, final int time, final BlockPos portal) {
+            int interval = 40;
+            boolean startOfBeam = time % 40 == 0;
+            boolean endOfBeam = time % 40 == 39;
+            if (startOfBeam || endOfBeam) {
+                List<SpikeFeature.EndSpike> spikes = SpikeFeature.getSpikesForLevel(level);
+                int index = time / 40;
+                if (index < spikes.size()) {
+                    SpikeFeature.EndSpike spike = spikes.get(index);
+                    if (startOfBeam) {
+                        for (EndCrystal respawnCrystal : crystals) {
+                            respawnCrystal.setBeamTarget(new BlockPos(spike.getCenterX(), spike.getHeight() + 1, spike.getCenterZ()));
                         }
                     } else {
-                        int l = 10;
+                        int radius = 10;
 
-                        for (BlockPos blockPos2 : BlockPos.betweenClosed(
-                            new BlockPos(endSpike.getCenterX() - 10, endSpike.getHeight() - 10, endSpike.getCenterZ() - 10),
-                            new BlockPos(endSpike.getCenterX() + 10, endSpike.getHeight() + 10, endSpike.getCenterZ() + 10)
+                        for (BlockPos pos : BlockPos.betweenClosed(
+                            new BlockPos(spike.getCenterX() - 10, spike.getHeight() - 10, spike.getCenterZ() - 10),
+                            new BlockPos(spike.getCenterX() + 10, spike.getHeight() + 10, spike.getCenterZ() + 10)
                         )) {
-                            serverLevel.removeBlock(blockPos2, false);
+                            level.removeBlock(pos, false);
                         }
 
-                        serverLevel.explode(
-                            null, endSpike.getCenterX() + 0.5F, endSpike.getHeight(), endSpike.getCenterZ() + 0.5F, 5.0F, Level.ExplosionInteraction.BLOCK
-                        );
-                        SpikeConfiguration spikeConfiguration = new SpikeConfiguration(true, ImmutableList.of(endSpike), new BlockPos(0, 128, 0));
+                        level.explode(null, spike.getCenterX() + 0.5F, spike.getHeight(), spike.getCenterZ() + 0.5F, 5.0F, Level.ExplosionInteraction.BLOCK);
+                        SpikeConfiguration configuration = new SpikeConfiguration(true, ImmutableList.of(spike), new BlockPos(0, 128, 0));
                         Feature.END_SPIKE
                             .place(
-                                spikeConfiguration,
-                                serverLevel,
-                                serverLevel.getChunkSource().getGenerator(),
+                                configuration,
+                                level,
+                                level.getChunkSource().getGenerator(),
                                 RandomSource.create(),
-                                new BlockPos(endSpike.getCenterX(), 45, endSpike.getCenterZ())
+                                new BlockPos(spike.getCenterX(), 45, spike.getCenterZ())
                             );
                     }
-                } else if (bl) {
-                    endDragonFight.setRespawnStage(SUMMONING_DRAGON);
+                } else if (startOfBeam) {
+                    fight.setRespawnStage(SUMMONING_DRAGON);
                 }
             }
         }
     },
     SUMMONING_DRAGON {
         @Override
-        public void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos) {
-            if (i >= 100) {
-                endDragonFight.setRespawnStage(END);
-                endDragonFight.resetSpikeCrystals();
+        public void tick(final ServerLevel level, final EndDragonFight fight, final List<EndCrystal> crystals, final int time, final BlockPos portal) {
+            if (time >= 100) {
+                fight.setRespawnStage(END);
+                fight.resetSpikeCrystals();
 
-                for (EndCrystal endCrystal : list) {
-                    endCrystal.setBeamTarget(null);
-                    serverLevel.explode(endCrystal, endCrystal.getX(), endCrystal.getY(), endCrystal.getZ(), 6.0F, Level.ExplosionInteraction.NONE);
-                    endCrystal.discard();
+                for (EndCrystal crystal : crystals) {
+                    crystal.setBeamTarget(null);
+                    level.explode(crystal, crystal.getX(), crystal.getY(), crystal.getZ(), 6.0F, Level.ExplosionInteraction.NONE);
+                    crystal.discard();
                 }
-            } else if (i >= 80) {
-                serverLevel.levelEvent(3001, new BlockPos(0, 128, 0), 0);
-            } else if (i == 0) {
-                for (EndCrystal endCrystal2 : list) {
-                    endCrystal2.setBeamTarget(new BlockPos(0, 128, 0));
+            } else if (time >= 80) {
+                level.levelEvent(3001, new BlockPos(0, 128, 0), 0);
+            } else if (time == 0) {
+                for (EndCrystal crystal : crystals) {
+                    crystal.setBeamTarget(new BlockPos(0, 128, 0));
                 }
-            } else if (i < 5) {
-                serverLevel.levelEvent(3001, new BlockPos(0, 128, 0), 0);
+            } else if (time < 5) {
+                level.levelEvent(3001, new BlockPos(0, 128, 0), 0);
             }
         }
     },
     END {
         @Override
-        public void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos) {
+        public void tick(final ServerLevel level, final EndDragonFight fight, final List<EndCrystal> crystals, final int time, final BlockPos portal) {
         }
     };
 
-    public abstract void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos);
+    public abstract void tick(ServerLevel level, EndDragonFight fight, List<EndCrystal> crystals, int time, BlockPos portal);
 }
 

@@ -44,12 +44,12 @@ public class AnvilMenu extends ItemCombinerMenu {
     private static final int RESULT_SLOT_X_PLACEMENT = 134;
     private static final int SLOT_Y_PLACEMENT = 47;
 
-    public AnvilMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public AnvilMenu(final int containerId, final Inventory inventory) {
+        this(containerId, inventory, ContainerLevelAccess.NULL);
     }
 
-    public AnvilMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.ANVIL, i, inventory, containerLevelAccess, createInputSlotDefinitions());
+    public AnvilMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access) {
+        super(MenuType.ANVIL, containerId, inventory, access, createInputSlotDefinitions());
         this.addDataSlot(this.cost);
     }
 
@@ -62,26 +62,26 @@ public class AnvilMenu extends ItemCombinerMenu {
     }
 
     @Override
-    protected boolean isValidBlock(BlockState blockState) {
-        return blockState.is(BlockTags.ANVIL);
+    protected boolean isValidBlock(final BlockState state) {
+        return state.is(BlockTags.ANVIL);
     }
 
     @Override
-    protected boolean mayPickup(Player player, boolean bl) {
+    protected boolean mayPickup(final Player player, final boolean hasItem) {
         return (player.hasInfiniteMaterials() || player.experienceLevel >= this.cost.get()) && this.cost.get() > 0;
     }
 
     @Override
-    protected void onTake(Player player, ItemStack itemStack) {
+    protected void onTake(final Player player, final ItemStack carried) {
         if (!player.hasInfiniteMaterials()) {
             player.giveExperienceLevels(-this.cost.get());
         }
 
         if (this.repairItemCountCost > 0) {
-            ItemStack itemStack2 = this.inputSlots.getItem(1);
-            if (!itemStack2.isEmpty() && itemStack2.getCount() > this.repairItemCountCost) {
-                itemStack2.shrink(this.repairItemCountCost);
-                this.inputSlots.setItem(1, itemStack2);
+            ItemStack addition = this.inputSlots.getItem(1);
+            if (!addition.isEmpty() && addition.getCount() > this.repairItemCountCost) {
+                addition.shrink(this.repairItemCountCost);
+                this.inputSlots.setItem(1, addition);
             } else {
                 this.inputSlots.setItem(1, ItemStack.EMPTY);
             }
@@ -97,123 +97,123 @@ public class AnvilMenu extends ItemCombinerMenu {
         }
 
         this.inputSlots.setItem(0, ItemStack.EMPTY);
-        this.access.execute((level, blockPos) -> {
-            BlockState blockState = level.getBlockState(blockPos);
-            if (!player.hasInfiniteMaterials() && blockState.is(BlockTags.ANVIL) && player.getRandom().nextFloat() < 0.12F) {
-                BlockState blockState2 = AnvilBlock.damage(blockState);
-                if (blockState2 == null) {
-                    level.removeBlock(blockPos, false);
-                    level.levelEvent(1029, blockPos, 0);
+        this.access.execute((level, pos) -> {
+            BlockState state = level.getBlockState(pos);
+            if (!player.hasInfiniteMaterials() && state.is(BlockTags.ANVIL) && player.getRandom().nextFloat() < 0.12F) {
+                BlockState newBlockState = AnvilBlock.damage(state);
+                if (newBlockState == null) {
+                    level.removeBlock(pos, false);
+                    level.levelEvent(1029, pos, 0);
                 } else {
-                    level.setBlock(blockPos, blockState2, 2);
-                    level.levelEvent(1030, blockPos, 0);
+                    level.setBlock(pos, newBlockState, 2);
+                    level.levelEvent(1030, pos, 0);
                 }
             } else {
-                level.levelEvent(1030, blockPos, 0);
+                level.levelEvent(1030, pos, 0);
             }
         });
     }
 
     @Override
     public void createResult() {
-        ItemStack itemStack = this.inputSlots.getItem(0);
+        ItemStack input = this.inputSlots.getItem(0);
         this.onlyRenaming = false;
         this.cost.set(1);
-        int i = 0;
-        long l = 0L;
-        int j = 0;
-        if (!itemStack.isEmpty() && EnchantmentHelper.canStoreEnchantments(itemStack)) {
-            ItemStack itemStack2 = itemStack.copy();
-            ItemStack itemStack3 = this.inputSlots.getItem(1);
-            ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(itemStack2));
-            l += (long)itemStack.getOrDefault(DataComponents.REPAIR_COST, 0).intValue() + itemStack3.getOrDefault(DataComponents.REPAIR_COST, 0).intValue();
+        int price = 0;
+        long tax = 0L;
+        int namingCost = 0;
+        if (!input.isEmpty() && EnchantmentHelper.canStoreEnchantments(input)) {
+            ItemStack result = input.copy();
+            ItemStack addition = this.inputSlots.getItem(1);
+            ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(result));
+            tax += (long)input.getOrDefault(DataComponents.REPAIR_COST, 0).intValue() + addition.getOrDefault(DataComponents.REPAIR_COST, 0).intValue();
             this.repairItemCountCost = 0;
-            if (!itemStack3.isEmpty()) {
-                boolean bl = itemStack3.has(DataComponents.STORED_ENCHANTMENTS);
-                if (itemStack2.isDamageableItem() && itemStack.isValidRepairItem(itemStack3)) {
-                    int k = Math.min(itemStack2.getDamageValue(), itemStack2.getMaxDamage() / 4);
-                    if (k <= 0) {
+            if (!addition.isEmpty()) {
+                boolean usingBook = addition.has(DataComponents.STORED_ENCHANTMENTS);
+                if (result.isDamageableItem() && input.isValidRepairItem(addition)) {
+                    int repairAmount = Math.min(result.getDamageValue(), result.getMaxDamage() / 4);
+                    if (repairAmount <= 0) {
                         this.resultSlots.setItem(0, ItemStack.EMPTY);
                         this.cost.set(0);
                         return;
                     }
 
-                    int m;
-                    for (m = 0; k > 0 && m < itemStack3.getCount(); m++) {
-                        int n = itemStack2.getDamageValue() - k;
-                        itemStack2.setDamageValue(n);
-                        i++;
-                        k = Math.min(itemStack2.getDamageValue(), itemStack2.getMaxDamage() / 4);
+                    int count;
+                    for (count = 0; repairAmount > 0 && count < addition.getCount(); count++) {
+                        int resultDamage = result.getDamageValue() - repairAmount;
+                        result.setDamageValue(resultDamage);
+                        price++;
+                        repairAmount = Math.min(result.getDamageValue(), result.getMaxDamage() / 4);
                     }
 
-                    this.repairItemCountCost = m;
+                    this.repairItemCountCost = count;
                 } else {
-                    if (!bl && (!itemStack2.is(itemStack3.getItem()) || !itemStack2.isDamageableItem())) {
+                    if (!usingBook && (!result.is(addition.getItem()) || !result.isDamageableItem())) {
                         this.resultSlots.setItem(0, ItemStack.EMPTY);
                         this.cost.set(0);
                         return;
                     }
 
-                    if (itemStack2.isDamageableItem() && !bl) {
-                        int o = itemStack.getMaxDamage() - itemStack.getDamageValue();
-                        int p = itemStack3.getMaxDamage() - itemStack3.getDamageValue();
-                        int q = p + itemStack2.getMaxDamage() * 12 / 100;
-                        int r = o + q;
-                        int s = itemStack2.getMaxDamage() - r;
-                        if (s < 0) {
-                            s = 0;
+                    if (result.isDamageableItem() && !usingBook) {
+                        int remaining1 = input.getMaxDamage() - input.getDamageValue();
+                        int remaining2 = addition.getMaxDamage() - addition.getDamageValue();
+                        int additional = remaining2 + result.getMaxDamage() * 12 / 100;
+                        int remaining = remaining1 + additional;
+                        int resultDamage = result.getMaxDamage() - remaining;
+                        if (resultDamage < 0) {
+                            resultDamage = 0;
                         }
 
-                        if (s < itemStack2.getDamageValue()) {
-                            itemStack2.setDamageValue(s);
-                            i += 2;
+                        if (resultDamage < result.getDamageValue()) {
+                            result.setDamageValue(resultDamage);
+                            price += 2;
                         }
                     }
 
-                    ItemEnchantments itemEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(itemStack3);
-                    boolean bl2 = false;
-                    boolean bl3 = false;
+                    ItemEnchantments additionalEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(addition);
+                    boolean isAnyEnchantmentCompatible = false;
+                    boolean isAnyEnchantmentNotCompatible = false;
 
-                    for (Entry<Holder<Enchantment>> entry : itemEnchantments.entrySet()) {
-                        Holder<Enchantment> holder = entry.getKey();
-                        int t = mutable.getLevel(holder);
-                        int u = entry.getIntValue();
-                        u = t == u ? u + 1 : Math.max(u, t);
-                        Enchantment enchantment = holder.value();
-                        boolean bl4 = enchantment.canEnchant(itemStack);
-                        if (this.player.hasInfiniteMaterials() || itemStack.is(Items.ENCHANTED_BOOK)) {
-                            bl4 = true;
+                    for (Entry<Holder<Enchantment>> entry : additionalEnchantments.entrySet()) {
+                        Holder<Enchantment> enchantmentHolder = entry.getKey();
+                        int current = enchantments.getLevel(enchantmentHolder);
+                        int level = entry.getIntValue();
+                        level = current == level ? level + 1 : Math.max(level, current);
+                        Enchantment enchantment = enchantmentHolder.value();
+                        boolean compatible = enchantment.canEnchant(input);
+                        if (this.player.hasInfiniteMaterials() || input.is(Items.ENCHANTED_BOOK)) {
+                            compatible = true;
                         }
 
-                        for (Holder<Enchantment> holder2 : mutable.keySet()) {
-                            if (!holder2.equals(holder) && !Enchantment.areCompatible(holder, holder2)) {
-                                bl4 = false;
-                                i++;
+                        for (Holder<Enchantment> other : enchantments.keySet()) {
+                            if (!other.equals(enchantmentHolder) && !Enchantment.areCompatible(enchantmentHolder, other)) {
+                                compatible = false;
+                                price++;
                             }
                         }
 
-                        if (!bl4) {
-                            bl3 = true;
+                        if (!compatible) {
+                            isAnyEnchantmentNotCompatible = true;
                         } else {
-                            bl2 = true;
-                            if (u > enchantment.getMaxLevel()) {
-                                u = enchantment.getMaxLevel();
+                            isAnyEnchantmentCompatible = true;
+                            if (level > enchantment.getMaxLevel()) {
+                                level = enchantment.getMaxLevel();
                             }
 
-                            mutable.set(holder, u);
-                            int v = enchantment.getAnvilCost();
-                            if (bl) {
-                                v = Math.max(1, v / 2);
+                            enchantments.set(enchantmentHolder, level);
+                            int fee = enchantment.getAnvilCost();
+                            if (usingBook) {
+                                fee = Math.max(1, fee / 2);
                             }
 
-                            i += v * u;
-                            if (itemStack.getCount() > 1) {
-                                i = 40;
+                            price += fee * level;
+                            if (input.getCount() > 1) {
+                                price = 40;
                             }
                         }
                     }
 
-                    if (bl3 && !bl2) {
+                    if (isAnyEnchantmentNotCompatible && !isAnyEnchantmentCompatible) {
                         this.resultSlots.setItem(0, ItemStack.EMPTY);
                         this.cost.set(0);
                         return;
@@ -222,24 +222,24 @@ public class AnvilMenu extends ItemCombinerMenu {
             }
 
             if (this.itemName != null && !StringUtil.isBlank(this.itemName)) {
-                if (!this.itemName.equals(itemStack.getHoverName().getString())) {
-                    j = 1;
-                    i += j;
-                    itemStack2.set(DataComponents.CUSTOM_NAME, Component.literal(this.itemName));
+                if (!this.itemName.equals(input.getHoverName().getString())) {
+                    namingCost = 1;
+                    price += namingCost;
+                    result.set(DataComponents.CUSTOM_NAME, Component.literal(this.itemName));
                 }
-            } else if (itemStack.has(DataComponents.CUSTOM_NAME)) {
-                j = 1;
-                i += j;
-                itemStack2.remove(DataComponents.CUSTOM_NAME);
+            } else if (input.has(DataComponents.CUSTOM_NAME)) {
+                namingCost = 1;
+                price += namingCost;
+                result.remove(DataComponents.CUSTOM_NAME);
             }
 
-            int w = i <= 0 ? 0 : (int)Mth.clamp(l + i, 0L, 2147483647L);
-            this.cost.set(w);
-            if (i <= 0) {
-                itemStack2 = ItemStack.EMPTY;
+            int finalPrice = price <= 0 ? 0 : (int)Mth.clamp(tax + price, 0L, 2147483647L);
+            this.cost.set(finalPrice);
+            if (price <= 0) {
+                result = ItemStack.EMPTY;
             }
 
-            if (j == i && j > 0) {
+            if (namingCost == price && namingCost > 0) {
                 if (this.cost.get() >= 40) {
                     this.cost.set(39);
                 }
@@ -248,24 +248,24 @@ public class AnvilMenu extends ItemCombinerMenu {
             }
 
             if (this.cost.get() >= 40 && !this.player.hasInfiniteMaterials()) {
-                itemStack2 = ItemStack.EMPTY;
+                result = ItemStack.EMPTY;
             }
 
-            if (!itemStack2.isEmpty()) {
-                int x = itemStack2.getOrDefault(DataComponents.REPAIR_COST, 0);
-                if (x < itemStack3.getOrDefault(DataComponents.REPAIR_COST, 0)) {
-                    x = itemStack3.getOrDefault(DataComponents.REPAIR_COST, 0);
+            if (!result.isEmpty()) {
+                int baseCost = result.getOrDefault(DataComponents.REPAIR_COST, 0);
+                if (baseCost < addition.getOrDefault(DataComponents.REPAIR_COST, 0)) {
+                    baseCost = addition.getOrDefault(DataComponents.REPAIR_COST, 0);
                 }
 
-                if (j != i || j == 0) {
-                    x = calculateIncreasedRepairCost(x);
+                if (namingCost != price || namingCost == 0) {
+                    baseCost = calculateIncreasedRepairCost(baseCost);
                 }
 
-                itemStack2.set(DataComponents.REPAIR_COST, x);
-                EnchantmentHelper.setEnchantments(itemStack2, mutable.toImmutable());
+                result.set(DataComponents.REPAIR_COST, baseCost);
+                EnchantmentHelper.setEnchantments(result, enchantments.toImmutable());
             }
 
-            this.resultSlots.setItem(0, itemStack2);
+            this.resultSlots.setItem(0, result);
             this.broadcastChanges();
         } else {
             this.resultSlots.setItem(0, ItemStack.EMPTY);
@@ -273,20 +273,20 @@ public class AnvilMenu extends ItemCombinerMenu {
         }
     }
 
-    public static int calculateIncreasedRepairCost(int i) {
-        return (int)Math.min(i * 2L + 1L, 2147483647L);
+    public static int calculateIncreasedRepairCost(final int baseCost) {
+        return (int)Math.min(baseCost * 2L + 1L, 2147483647L);
     }
 
-    public boolean setItemName(String string) {
-        String string2 = validateName(string);
-        if (string2 != null && !string2.equals(this.itemName)) {
-            this.itemName = string2;
+    public boolean setItemName(final String name) {
+        String validatedName = validateName(name);
+        if (validatedName != null && !validatedName.equals(this.itemName)) {
+            this.itemName = validatedName;
             if (this.getSlot(2).hasItem()) {
                 ItemStack itemStack = this.getSlot(2).getItem();
-                if (StringUtil.isBlank(string2)) {
+                if (StringUtil.isBlank(validatedName)) {
                     itemStack.remove(DataComponents.CUSTOM_NAME);
                 } else {
-                    itemStack.set(DataComponents.CUSTOM_NAME, Component.literal(string2));
+                    itemStack.set(DataComponents.CUSTOM_NAME, Component.literal(validatedName));
                 }
             }
 
@@ -297,9 +297,9 @@ public class AnvilMenu extends ItemCombinerMenu {
         }
     }
 
-    private static @Nullable String validateName(String string) {
-        String string2 = StringUtil.filterText(string);
-        return string2.length() <= 50 ? string2 : null;
+    private static @Nullable String validateName(final String name) {
+        String filteredName = StringUtil.filterText(name);
+        return filteredName.length() <= 50 ? filteredName : null;
     }
 
     public int getCost() {

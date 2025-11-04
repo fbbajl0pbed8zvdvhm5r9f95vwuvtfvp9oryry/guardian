@@ -10,8 +10,8 @@ public class Passthrough implements RuleBlockEntityModifier {
     public static final MapCodec<Passthrough> CODEC = MapCodec.unit(INSTANCE);
 
     @Override
-    public @Nullable CompoundTag apply(RandomSource randomSource, @Nullable CompoundTag compoundTag) {
-        return compoundTag;
+    public @Nullable CompoundTag apply(final RandomSource random, final @Nullable CompoundTag existingTag) {
+        return existingTag;
     }
 
     @Override

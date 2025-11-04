@@ -21,39 +21,41 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
     private final short[] positions;
     private final BlockState[] states;
 
-    public ClientboundSectionBlocksUpdatePacket(SectionPos sectionPos, ShortSet shortSet, LevelChunkSection levelChunkSection) {
+    public ClientboundSectionBlocksUpdatePacket(final SectionPos sectionPos, final ShortSet changes, final LevelChunkSection section) {
         this.sectionPos = sectionPos;
-        int i = shortSet.size();
-        this.positions = new short[i];
-        this.states = new BlockState[i];
-        int j = 0;
+        int count = changes.size();
+        this.positions = new short[count];
+        this.states = new BlockState[count];
+        int i = 0;
 
-        for (short s : shortSet) {
-            this.positions[j] = s;
-            this.states[j] = levelChunkSection.getBlockState(SectionPos.sectionRelativeX(s), SectionPos.sectionRelativeY(s), SectionPos.sectionRelativeZ(s));
-            j++;
+        for (short packedPos : changes) {
+            this.positions[i] = packedPos;
+            this.states[i] = section.getBlockState(
+                SectionPos.sectionRelativeX(packedPos), SectionPos.sectionRelativeY(packedPos), SectionPos.sectionRelativeZ(packedPos)
+            );
+            i++;
         }
     }
 
-    private ClientboundSectionBlocksUpdatePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.sectionPos = SectionPos.STREAM_CODEC.decode(friendlyByteBuf);
-        int i = friendlyByteBuf.readVarInt();
-        this.positions = new short[i];
-        this.states = new BlockState[i];
+    private ClientboundSectionBlocksUpdatePacket(final FriendlyByteBuf input) {
+        this.sectionPos = SectionPos.STREAM_CODEC.decode(input);
+        int count = input.readVarInt();
+        this.positions = new short[count];
+        this.states = new BlockState[count];
 
-        for (int j = 0; j < i; j++) {
-            long l = friendlyByteBuf.readVarLong();
-            this.positions[j] = (short)(l & 4095L);
-            this.states[j] = Block.BLOCK_STATE_REGISTRY.byId((int)(l >>> 12));
+        for (int i = 0; i < count; i++) {
+            long packedChange = input.readVarLong();
+            this.positions[i] = (short)(packedChange & 4095L);
+            this.states[i] = Block.BLOCK_STATE_REGISTRY.byId((int)(packedChange >>> 12));
         }
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        SectionPos.STREAM_CODEC.encode(friendlyByteBuf, this.sectionPos);
-        friendlyByteBuf.writeVarInt(this.positions.length);
+    private void write(final FriendlyByteBuf output) {
+        SectionPos.STREAM_CODEC.encode(output, this.sectionPos);
+        output.writeVarInt(this.positions.length);
 
         for (int i = 0; i < this.positions.length; i++) {
-            friendlyByteBuf.writeVarLong((long)Block.getId(this.states[i]) << 12 | this.positions[i]);
+            output.writeVarLong((long)Block.getId(this.states[i]) << 12 | this.positions[i]);
         }
     }
 
@@ -62,17 +64,17 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
         return GamePacketTypes.CLIENTBOUND_SECTION_BLOCKS_UPDATE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleChunkBlocksUpdate(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleChunkBlocksUpdate(this);
     }
 
-    public void runUpdates(BiConsumer<BlockPos, BlockState> biConsumer) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public void runUpdates(final BiConsumer<BlockPos, BlockState> updateFunction) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < this.positions.length; i++) {
-            short s = this.positions[i];
-            mutableBlockPos.set(this.sectionPos.relativeToBlockX(s), this.sectionPos.relativeToBlockY(s), this.sectionPos.relativeToBlockZ(s));
-            biConsumer.accept(mutableBlockPos, this.states[i]);
+            short packedPos = this.positions[i];
+            cursor.set(this.sectionPos.relativeToBlockX(packedPos), this.sectionPos.relativeToBlockY(packedPos), this.sectionPos.relativeToBlockZ(packedPos));
+            updateFunction.accept(cursor, this.states[i]);
         }
     }
 }

@@ -37,7 +37,7 @@ public class NetherBiomes {
             .specialEffects(new BiomeSpecialEffects.Builder().waterColor(4159204).build());
     }
 
-    public static Biome netherWastes(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
+    public static Biome netherWastes(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.MONSTER, 50, new MobSpawnSettings.SpawnerData(EntityType.GHAST, 4, 4))
             .addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIFIED_PIGLIN, 4, 4))
@@ -46,11 +46,11 @@ public class NetherBiomes {
             .addSpawn(MobCategory.MONSTER, 15, new MobSpawnSettings.SpawnerData(EntityType.PIGLIN, 4, 4))
             .addSpawn(MobCategory.CREATURE, 60, new MobSpawnSettings.SpawnerData(EntityType.STRIDER, 1, 2))
             .build();
-        BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(holderGetter, holderGetter2)
+        BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(placedFeatures, carvers)
             .addCarver(Carvers.NETHER_CAVE)
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, MiscOverworldPlacements.SPRING_LAVA);
-        BiomeDefaultFeatures.addDefaultMushrooms(builder);
-        builder.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.SPRING_OPEN)
+        BiomeDefaultFeatures.addDefaultMushrooms(generation);
+        generation.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.SPRING_OPEN)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.PATCH_FIRE)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.PATCH_SOUL_FIRE)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.GLOWSTONE_EXTRA)
@@ -59,7 +59,7 @@ public class NetherBiomes {
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, VegetationPlacements.RED_MUSHROOM_NETHER)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, OrePlacements.ORE_MAGMA)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.SPRING_CLOSED);
-        BiomeDefaultFeatures.addNetherDefaultOres(builder);
+        BiomeDefaultFeatures.addNetherDefaultOres(generation);
         return baseBiome()
             .setAttribute(EnvironmentAttributes.FOG_COLOR, -13432824)
             .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_BIOME_NETHER_WASTES))
@@ -72,13 +72,13 @@ public class NetherBiomes {
                 )
             )
             .mobSpawnSettings(mobSpawnSettings)
-            .generationSettings(builder.build())
+            .generationSettings(generation.build())
             .build();
     }
 
-    public static Biome soulSandValley(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
-        double d = 0.7;
-        double e = 0.15;
+    public static Biome soulSandValley(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
+        double unitCharge = 0.7;
+        double energyBudget = 0.15;
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.MONSTER, 20, new MobSpawnSettings.SpawnerData(EntityType.SKELETON, 5, 5))
             .addSpawn(MobCategory.MONSTER, 50, new MobSpawnSettings.SpawnerData(EntityType.GHAST, 4, 4))
@@ -89,7 +89,7 @@ public class NetherBiomes {
             .addMobCharge(EntityType.ENDERMAN, 0.7, 0.15)
             .addMobCharge(EntityType.STRIDER, 0.7, 0.15)
             .build();
-        BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(holderGetter, holderGetter2)
+        BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(placedFeatures, carvers)
             .addCarver(Carvers.NETHER_CAVE)
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, MiscOverworldPlacements.SPRING_LAVA)
             .addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, NetherPlacements.BASALT_PILLAR)
@@ -102,7 +102,7 @@ public class NetherBiomes {
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, OrePlacements.ORE_MAGMA)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.SPRING_CLOSED)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, OrePlacements.ORE_SOUL_SAND);
-        BiomeDefaultFeatures.addNetherDefaultOres(builder);
+        BiomeDefaultFeatures.addNetherDefaultOres(generation);
         return baseBiome()
             .setAttribute(EnvironmentAttributes.FOG_COLOR, -14989499)
             .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_BIOME_SOUL_SAND_VALLEY))
@@ -116,17 +116,17 @@ public class NetherBiomes {
                 )
             )
             .mobSpawnSettings(mobSpawnSettings)
-            .generationSettings(builder.build())
+            .generationSettings(generation.build())
             .build();
     }
 
-    public static Biome basaltDeltas(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
+    public static Biome basaltDeltas(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.MONSTER, 40, new MobSpawnSettings.SpawnerData(EntityType.GHAST, 1, 1))
             .addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityType.MAGMA_CUBE, 2, 5))
             .addSpawn(MobCategory.CREATURE, 60, new MobSpawnSettings.SpawnerData(EntityType.STRIDER, 1, 2))
             .build();
-        BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(holderGetter, holderGetter2)
+        BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(placedFeatures, carvers)
             .addCarver(Carvers.NETHER_CAVE)
             .addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, NetherPlacements.DELTA)
             .addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, NetherPlacements.SMALL_BASALT_COLUMNS)
@@ -144,7 +144,7 @@ public class NetherBiomes {
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.SPRING_CLOSED_DOUBLE)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, OrePlacements.ORE_GOLD_DELTAS)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, OrePlacements.ORE_QUARTZ_DELTAS);
-        BiomeDefaultFeatures.addAncientDebris(builder);
+        BiomeDefaultFeatures.addAncientDebris(generation);
         return baseBiome()
             .setAttribute(EnvironmentAttributes.FOG_COLOR, -9937040)
             .setAttribute(EnvironmentAttributes.AMBIENT_PARTICLES, AmbientParticle.of(ParticleTypes.WHITE_ASH, 0.118093334F))
@@ -159,22 +159,22 @@ public class NetherBiomes {
                 )
             )
             .mobSpawnSettings(mobSpawnSettings)
-            .generationSettings(builder.build())
+            .generationSettings(generation.build())
             .build();
     }
 
-    public static Biome crimsonForest(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
+    public static Biome crimsonForest(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.MONSTER, 1, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIFIED_PIGLIN, 2, 4))
             .addSpawn(MobCategory.MONSTER, 9, new MobSpawnSettings.SpawnerData(EntityType.HOGLIN, 3, 4))
             .addSpawn(MobCategory.MONSTER, 5, new MobSpawnSettings.SpawnerData(EntityType.PIGLIN, 3, 4))
             .addSpawn(MobCategory.CREATURE, 60, new MobSpawnSettings.SpawnerData(EntityType.STRIDER, 1, 2))
             .build();
-        BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(holderGetter, holderGetter2)
+        BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(placedFeatures, carvers)
             .addCarver(Carvers.NETHER_CAVE)
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, MiscOverworldPlacements.SPRING_LAVA);
-        BiomeDefaultFeatures.addDefaultMushrooms(builder);
-        builder.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.SPRING_OPEN)
+        BiomeDefaultFeatures.addDefaultMushrooms(generation);
+        generation.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.SPRING_OPEN)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.PATCH_FIRE)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.GLOWSTONE_EXTRA)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.GLOWSTONE)
@@ -183,7 +183,7 @@ public class NetherBiomes {
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, NetherPlacements.WEEPING_VINES)
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, TreePlacements.CRIMSON_FUNGI)
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, NetherPlacements.CRIMSON_FOREST_VEGETATION);
-        BiomeDefaultFeatures.addNetherDefaultOres(builder);
+        BiomeDefaultFeatures.addNetherDefaultOres(generation);
         return baseBiome()
             .setAttribute(EnvironmentAttributes.FOG_COLOR, -13434109)
             .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_BIOME_CRIMSON_FOREST))
@@ -197,21 +197,21 @@ public class NetherBiomes {
                 )
             )
             .mobSpawnSettings(mobSpawnSettings)
-            .generationSettings(builder.build())
+            .generationSettings(generation.build())
             .build();
     }
 
-    public static Biome warpedForest(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
+    public static Biome warpedForest(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.MONSTER, 1, new MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 4, 4))
             .addSpawn(MobCategory.CREATURE, 60, new MobSpawnSettings.SpawnerData(EntityType.STRIDER, 1, 2))
             .addMobCharge(EntityType.ENDERMAN, 1.0, 0.12)
             .build();
-        BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(holderGetter, holderGetter2)
+        BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(placedFeatures, carvers)
             .addCarver(Carvers.NETHER_CAVE)
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, MiscOverworldPlacements.SPRING_LAVA);
-        BiomeDefaultFeatures.addDefaultMushrooms(builder);
-        builder.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.SPRING_OPEN)
+        BiomeDefaultFeatures.addDefaultMushrooms(generation);
+        generation.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.SPRING_OPEN)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.PATCH_FIRE)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.PATCH_SOUL_FIRE)
             .addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, NetherPlacements.GLOWSTONE_EXTRA)
@@ -222,7 +222,7 @@ public class NetherBiomes {
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, NetherPlacements.WARPED_FOREST_VEGETATION)
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, NetherPlacements.NETHER_SPROUTS)
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, NetherPlacements.TWISTING_VINES);
-        BiomeDefaultFeatures.addNetherDefaultOres(builder);
+        BiomeDefaultFeatures.addNetherDefaultOres(generation);
         return baseBiome()
             .setAttribute(EnvironmentAttributes.FOG_COLOR, -15071974)
             .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_BIOME_WARPED_FOREST))
@@ -236,7 +236,7 @@ public class NetherBiomes {
                 )
             )
             .mobSpawnSettings(mobSpawnSettings)
-            .generationSettings(builder.build())
+            .generationSettings(generation.build())
             .build();
     }
 }

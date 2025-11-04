@@ -23,13 +23,13 @@ public abstract class NodeEvaluator {
     protected boolean canFloat;
     protected boolean canWalkOverFences;
 
-    public void prepare(PathNavigationRegion pathNavigationRegion, Mob mob) {
-        this.currentContext = new PathfindingContext(pathNavigationRegion, mob);
-        this.mob = mob;
+    public void prepare(final PathNavigationRegion level, final Mob entity) {
+        this.currentContext = new PathfindingContext(level, entity);
+        this.mob = entity;
         this.nodes.clear();
-        this.entityWidth = Mth.floor(mob.getBbWidth() + 1.0F);
-        this.entityHeight = Mth.floor(mob.getBbHeight() + 1.0F);
-        this.entityDepth = Mth.floor(mob.getBbWidth() + 1.0F);
+        this.entityWidth = Mth.floor(entity.getBbWidth() + 1.0F);
+        this.entityHeight = Mth.floor(entity.getBbHeight() + 1.0F);
+        this.entityDepth = Mth.floor(entity.getBbWidth() + 1.0F);
     }
 
     public void done() {
@@ -37,46 +37,46 @@ public abstract class NodeEvaluator {
         this.mob = null;
     }
 
-    protected Node getNode(BlockPos blockPos) {
-        return this.getNode(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    protected Node getNode(final BlockPos pos) {
+        return this.getNode(pos.getX(), pos.getY(), pos.getZ());
     }
 
-    protected Node getNode(int i, int j, int k) {
-        return this.nodes.computeIfAbsent(Node.createHash(i, j, k), l -> new Node(i, j, k));
+    protected Node getNode(final int x, final int y, final int z) {
+        return this.nodes.computeIfAbsent(Node.createHash(x, y, z), k -> new Node(x, y, z));
     }
 
     public abstract Node getStart();
 
-    public abstract Target getTarget(double d, double e, double f);
+    public abstract Target getTarget(double x, double y, double z);
 
-    protected Target getTargetNodeAt(double d, double e, double f) {
-        return new Target(this.getNode(Mth.floor(d), Mth.floor(e), Mth.floor(f)));
+    protected Target getTargetNodeAt(final double x, final double y, final double z) {
+        return new Target(this.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
     }
 
-    public abstract int getNeighbors(Node[] nodes, Node node);
+    public abstract int getNeighbors(Node[] neighbors, Node pos);
 
-    public abstract PathType getPathTypeOfMob(PathfindingContext pathfindingContext, int i, int j, int k, Mob mob);
+    public abstract PathType getPathTypeOfMob(PathfindingContext context, int x, int y, int z, Mob mob);
 
-    public abstract PathType getPathType(PathfindingContext pathfindingContext, int i, int j, int k);
+    public abstract PathType getPathType(PathfindingContext context, int x, int y, int z);
 
-    public PathType getPathType(Mob mob, BlockPos blockPos) {
-        return this.getPathType(new PathfindingContext(mob.level(), mob), blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    public PathType getPathType(final Mob mob, final BlockPos pos) {
+        return this.getPathType(new PathfindingContext(mob.level(), mob), pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public void setCanPassDoors(boolean bl) {
-        this.canPassDoors = bl;
+    public void setCanPassDoors(final boolean canPassDoors) {
+        this.canPassDoors = canPassDoors;
     }
 
-    public void setCanOpenDoors(boolean bl) {
-        this.canOpenDoors = bl;
+    public void setCanOpenDoors(final boolean canOpenDoors) {
+        this.canOpenDoors = canOpenDoors;
     }
 
-    public void setCanFloat(boolean bl) {
-        this.canFloat = bl;
+    public void setCanFloat(final boolean canFloat) {
+        this.canFloat = canFloat;
     }
 
-    public void setCanWalkOverFences(boolean bl) {
-        this.canWalkOverFences = bl;
+    public void setCanWalkOverFences(final boolean canWalkOverFences) {
+        this.canWalkOverFences = canWalkOverFences;
     }
 
     public boolean canPassDoors() {
@@ -95,7 +95,7 @@ public abstract class NodeEvaluator {
         return this.canWalkOverFences;
     }
 
-    public static boolean isBurningBlock(BlockState blockState) {
+    public static boolean isBurningBlock(final BlockState blockState) {
         return blockState.is(BlockTags.FIRE)
             || blockState.is(Blocks.LAVA)
             || blockState.is(Blocks.MAGMA_BLOCK)

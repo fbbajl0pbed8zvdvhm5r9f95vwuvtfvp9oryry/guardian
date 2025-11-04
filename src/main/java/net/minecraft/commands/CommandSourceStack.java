@@ -30,8 +30,8 @@ import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.OutgoingChatMessage;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class CommandSourceStack implements ExecutionCommandSource<CommandSourceStack>, SharedSuggestionProvider {
+public class CommandSourceStack implements SharedSuggestionProvider, ExecutionCommandSource<CommandSourceStack> {
     public static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(Component.translatable("permissions.requires.player"));
     public static final SimpleCommandExceptionType ERROR_NOT_ENTITY = new SimpleCommandExceptionType(Component.translatable("permissions.requires.entity"));
     private final CommandSource source;
@@ -67,71 +67,71 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     private final TaskChainer chatMessageChainer;
 
     public CommandSourceStack(
-        CommandSource commandSource,
-        Vec3 vec3,
-        Vec2 vec2,
-        ServerLevel serverLevel,
-        PermissionSet permissionSet,
-        String string,
-        Component component,
-        MinecraftServer minecraftServer,
-        @Nullable Entity entity
+        final CommandSource source,
+        final Vec3 position,
+        final Vec2 rotation,
+        final ServerLevel level,
+        final PermissionSet permissions,
+        final String textName,
+        final Component displayName,
+        final MinecraftServer server,
+        final @Nullable Entity entity
     ) {
         this(
-            commandSource,
-            vec3,
-            vec2,
-            serverLevel,
-            permissionSet,
-            string,
-            component,
-            minecraftServer,
+            source,
+            position,
+            rotation,
+            level,
+            permissions,
+            textName,
+            displayName,
+            server,
             entity,
             false,
             CommandResultCallback.EMPTY,
             EntityAnchorArgument.Anchor.FEET,
             CommandSigningContext.ANONYMOUS,
-            TaskChainer.immediate(minecraftServer)
+            TaskChainer.immediate(server)
         );
     }
 
     private CommandSourceStack(
-        CommandSource commandSource,
-        Vec3 vec3,
-        Vec2 vec2,
-        ServerLevel serverLevel,
-        PermissionSet permissionSet,
-        String string,
-        Component component,
-        MinecraftServer minecraftServer,
-        @Nullable Entity entity,
-        boolean bl,
-        CommandResultCallback commandResultCallback,
-        EntityAnchorArgument.Anchor anchor,
-        CommandSigningContext commandSigningContext,
-        TaskChainer taskChainer
+        final CommandSource source,
+        final Vec3 position,
+        final Vec2 rotation,
+        final ServerLevel level,
+        final PermissionSet permissions,
+        final String textName,
+        final Component displayName,
+        final MinecraftServer server,
+        final @Nullable Entity entity,
+        final boolean silent,
+        final CommandResultCallback resultCallback,
+        final EntityAnchorArgument.Anchor anchor,
+        final CommandSigningContext signingContext,
+        final TaskChainer chatMessageChainer
     ) {
-        this.source = commandSource;
-        this.worldPosition = vec3;
-        this.level = serverLevel;
-        this.silent = bl;
+        this.source = source;
+        this.worldPosition = position;
+        this.level = level;
+        this.silent = silent;
         this.entity = entity;
-        this.permissions = permissionSet;
-        this.textName = string;
-        this.displayName = component;
-        this.server = minecraftServer;
-        this.resultCallback = commandResultCallback;
+        this.permissions = permissions;
+        this.textName = textName;
+        this.displayName = displayName;
+        this.server = server;
+        this.resultCallback = resultCallback;
         this.anchor = anchor;
-        this.rotation = vec2;
-        this.signingContext = commandSigningContext;
-        this.chatMessageChainer = taskChainer;
+        this.rotation = rotation;
+        this.signingContext = signingContext;
+        this.chatMessageChainer = chatMessageChainer;
     }
 
-    public CommandSourceStack withSource(CommandSource commandSource) {
-        return this.source == commandSource
+    public CommandSourceStack withSource(final CommandSource source) {
+        return this.source == source
             ? this
             : new CommandSourceStack(
-                commandSource,
+                source,
                 this.worldPosition,
                 this.rotation,
                 this.level,
@@ -148,7 +148,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             );
     }
 
-    public CommandSourceStack withEntity(Entity entity) {
+    public CommandSourceStack withEntity(final Entity entity) {
         return this.entity == entity
             ? this
             : new CommandSourceStack(
@@ -169,12 +169,12 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             );
     }
 
-    public CommandSourceStack withPosition(Vec3 vec3) {
-        return this.worldPosition.equals(vec3)
+    public CommandSourceStack withPosition(final Vec3 pos) {
+        return this.worldPosition.equals(pos)
             ? this
             : new CommandSourceStack(
                 this.source,
-                vec3,
+                pos,
                 this.rotation,
                 this.level,
                 this.permissions,
@@ -190,13 +190,13 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             );
     }
 
-    public CommandSourceStack withRotation(Vec2 vec2) {
-        return this.rotation.equals(vec2)
+    public CommandSourceStack withRotation(final Vec2 rotation) {
+        return this.rotation.equals(rotation)
             ? this
             : new CommandSourceStack(
                 this.source,
                 this.worldPosition,
-                vec2,
+                rotation,
                 this.level,
                 this.permissions,
                 this.textName,
@@ -211,8 +211,8 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             );
     }
 
-    public CommandSourceStack withCallback(CommandResultCallback commandResultCallback) {
-        return Objects.equals(this.resultCallback, commandResultCallback)
+    public CommandSourceStack withCallback(final CommandResultCallback resultCallback) {
+        return Objects.equals(this.resultCallback, resultCallback)
             ? this
             : new CommandSourceStack(
                 this.source,
@@ -225,16 +225,16 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.server,
                 this.entity,
                 this.silent,
-                commandResultCallback,
+                resultCallback,
                 this.anchor,
                 this.signingContext,
                 this.chatMessageChainer
             );
     }
 
-    public CommandSourceStack withCallback(CommandResultCallback commandResultCallback, BinaryOperator<CommandResultCallback> binaryOperator) {
-        CommandResultCallback commandResultCallback2 = binaryOperator.apply(this.resultCallback, commandResultCallback);
-        return this.withCallback(commandResultCallback2);
+    public CommandSourceStack withCallback(final CommandResultCallback newCallback, final BinaryOperator<CommandResultCallback> combiner) {
+        CommandResultCallback newCompositeCallback = combiner.apply(this.resultCallback, newCallback);
+        return this.withCallback(newCompositeCallback);
     }
 
     public CommandSourceStack withSuppressedOutput() {
@@ -258,15 +258,15 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             : this;
     }
 
-    public CommandSourceStack withPermission(PermissionSet permissionSet) {
-        return permissionSet == this.permissions
+    public CommandSourceStack withPermission(final PermissionSet permissions) {
+        return permissions == this.permissions
             ? this
             : new CommandSourceStack(
                 this.source,
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                permissionSet,
+                permissions,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -279,11 +279,11 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             );
     }
 
-    public CommandSourceStack withMaximumPermission(PermissionSet permissionSet) {
-        return this.withPermission(this.permissions.union(permissionSet));
+    public CommandSourceStack withMaximumPermission(final PermissionSet newPermissions) {
+        return this.withPermission(this.permissions.union(newPermissions));
     }
 
-    public CommandSourceStack withAnchor(EntityAnchorArgument.Anchor anchor) {
+    public CommandSourceStack withAnchor(final EntityAnchorArgument.Anchor anchor) {
         return anchor == this.anchor
             ? this
             : new CommandSourceStack(
@@ -304,18 +304,18 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             );
     }
 
-    public CommandSourceStack withLevel(ServerLevel serverLevel) {
-        if (serverLevel == this.level) {
+    public CommandSourceStack withLevel(final ServerLevel level) {
+        if (level == this.level) {
             return this;
         }
 
-        double d = DimensionType.getTeleportationScale(this.level.dimensionType(), serverLevel.dimensionType());
-        Vec3 vec3 = new Vec3(this.worldPosition.x * d, this.worldPosition.y, this.worldPosition.z * d);
+        double scale = DimensionType.getTeleportationScale(this.level.dimensionType(), level.dimensionType());
+        Vec3 pos = new Vec3(this.worldPosition.x * scale, this.worldPosition.y, this.worldPosition.z * scale);
         return new CommandSourceStack(
             this.source,
-            vec3,
+            pos,
             this.rotation,
-            serverLevel,
+            level,
             this.permissions,
             this.textName,
             this.displayName,
@@ -329,23 +329,23 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         );
     }
 
-    public CommandSourceStack facing(Entity entity, EntityAnchorArgument.Anchor anchor) {
+    public CommandSourceStack facing(final Entity entity, final EntityAnchorArgument.Anchor anchor) {
         return this.facing(anchor.apply(entity));
     }
 
-    public CommandSourceStack facing(Vec3 vec3) {
-        Vec3 vec32 = this.anchor.apply(this);
-        double d = vec3.x - vec32.x;
-        double e = vec3.y - vec32.y;
-        double f = vec3.z - vec32.z;
-        double g = Math.sqrt(d * d + f * f);
-        float h = Mth.wrapDegrees((float)(-(Mth.atan2(e, g) * 180.0F / (float)Math.PI)));
-        float i = Mth.wrapDegrees((float)(Mth.atan2(f, d) * 180.0F / (float)Math.PI) - 90.0F);
-        return this.withRotation(new Vec2(h, i));
+    public CommandSourceStack facing(final Vec3 pos) {
+        Vec3 from = this.anchor.apply(this);
+        double xd = pos.x - from.x;
+        double yd = pos.y - from.y;
+        double zd = pos.z - from.z;
+        double sd = Math.sqrt(xd * xd + zd * zd);
+        float xRot = Mth.wrapDegrees((float)(-(Mth.atan2(yd, sd) * 180.0F / (float)Math.PI)));
+        float yRot = Mth.wrapDegrees((float)(Mth.atan2(zd, xd) * 180.0F / (float)Math.PI) - 90.0F);
+        return this.withRotation(new Vec2(xRot, yRot));
     }
 
-    public CommandSourceStack withSigningContext(CommandSigningContext commandSigningContext, TaskChainer taskChainer) {
-        return commandSigningContext == this.signingContext && taskChainer == this.chatMessageChainer
+    public CommandSourceStack withSigningContext(final CommandSigningContext signingContext, final TaskChainer chatMessageChainer) {
+        return signingContext == this.signingContext && chatMessageChainer == this.chatMessageChainer
             ? this
             : new CommandSourceStack(
                 this.source,
@@ -360,8 +360,8 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.silent,
                 this.resultCallback,
                 this.anchor,
-                commandSigningContext,
-                taskChainer
+                signingContext,
+                chatMessageChainer
             );
     }
 
@@ -399,15 +399,15 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     }
 
     public ServerPlayer getPlayerOrException() throws CommandSyntaxException {
-        if (this.entity instanceof ServerPlayer serverPlayer) {
-            return serverPlayer;
+        if (this.entity instanceof ServerPlayer player) {
+            return player;
         } else {
             throw ERROR_NOT_PLAYER.create();
         }
     }
 
     public @Nullable ServerPlayer getPlayer() {
-        return this.entity instanceof ServerPlayer serverPlayer ? serverPlayer : null;
+        return this.entity instanceof ServerPlayer player ? player : null;
     }
 
     public boolean isPlayer() {
@@ -434,68 +434,67 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         return this.chatMessageChainer;
     }
 
-    public boolean shouldFilterMessageTo(ServerPlayer serverPlayer) {
-        ServerPlayer serverPlayer2 = this.getPlayer();
-        return serverPlayer == serverPlayer2 ? false : serverPlayer2 != null && serverPlayer2.isTextFilteringEnabled() || serverPlayer.isTextFilteringEnabled();
+    public boolean shouldFilterMessageTo(final ServerPlayer receiver) {
+        ServerPlayer player = this.getPlayer();
+        return receiver == player ? false : player != null && player.isTextFilteringEnabled() || receiver.isTextFilteringEnabled();
     }
 
-    public void sendChatMessage(OutgoingChatMessage outgoingChatMessage, boolean bl, ChatType.Bound bound) {
+    public void sendChatMessage(final OutgoingChatMessage message, final boolean filtered, final ChatType.Bound chatType) {
         if (!this.silent) {
-            ServerPlayer serverPlayer = this.getPlayer();
-            if (serverPlayer != null) {
-                serverPlayer.sendChatMessage(outgoingChatMessage, bl, bound);
+            ServerPlayer player = this.getPlayer();
+            if (player != null) {
+                player.sendChatMessage(message, filtered, chatType);
             } else {
-                this.source.sendSystemMessage(bound.decorate(outgoingChatMessage.content()));
+                this.source.sendSystemMessage(chatType.decorate(message.content()));
             }
         }
     }
 
-    public void sendSystemMessage(Component component) {
+    public void sendSystemMessage(final Component message) {
         if (!this.silent) {
-            ServerPlayer serverPlayer = this.getPlayer();
-            if (serverPlayer != null) {
-                serverPlayer.sendSystemMessage(component);
+            ServerPlayer player = this.getPlayer();
+            if (player != null) {
+                player.sendSystemMessage(message);
             } else {
-                this.source.sendSystemMessage(component);
+                this.source.sendSystemMessage(message);
             }
         }
     }
 
-    public void sendSuccess(Supplier<Component> supplier, boolean bl) {
-        boolean bl2 = this.source.acceptsSuccess() && !this.silent;
-        boolean bl3 = bl && this.source.shouldInformAdmins() && !this.silent;
-        if (bl2 || bl3) {
-            Component component = supplier.get();
-            if (bl2) {
-                this.source.sendSystemMessage(component);
+    public void sendSuccess(final Supplier<Component> messageSupplier, final boolean broadcast) {
+        boolean shouldSendSystemMessage = this.source.acceptsSuccess() && !this.silent;
+        boolean shouldBroadcast = broadcast && this.source.shouldInformAdmins() && !this.silent;
+        if (shouldSendSystemMessage || shouldBroadcast) {
+            Component message = messageSupplier.get();
+            if (shouldSendSystemMessage) {
+                this.source.sendSystemMessage(message);
             }
 
-            if (bl3) {
-                this.broadcastToAdmins(component);
+            if (shouldBroadcast) {
+                this.broadcastToAdmins(message);
             }
         }
     }
 
-    private void broadcastToAdmins(Component component) {
-        Component component2 = Component.translatable("chat.type.admin", this.getDisplayName(), component)
-            .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+    private void broadcastToAdmins(final Component message) {
+        Component broadcast = Component.translatable("chat.type.admin", this.getDisplayName(), message).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         GameRules gameRules = this.level.getGameRules();
         if (gameRules.get(GameRules.SEND_COMMAND_FEEDBACK)) {
-            for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
-                if (serverPlayer.commandSource() != this.source && this.server.getPlayerList().isOp(serverPlayer.nameAndId())) {
-                    serverPlayer.sendSystemMessage(component2);
+            for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
+                if (player.commandSource() != this.source && this.server.getPlayerList().isOp(player.nameAndId())) {
+                    player.sendSystemMessage(broadcast);
                 }
             }
         }
 
         if (this.source != this.server && gameRules.get(GameRules.LOG_ADMIN_COMMANDS)) {
-            this.server.sendSystemMessage(component2);
+            this.server.sendSystemMessage(broadcast);
         }
     }
 
-    public void sendFailure(Component component) {
+    public void sendFailure(final Component message) {
         if (this.source.acceptsFailure() && !this.silent) {
-            this.source.sendSystemMessage(Component.empty().append(component).withStyle(ChatFormatting.RED));
+            this.source.sendSystemMessage(Component.empty().append(message).withStyle(ChatFormatting.RED));
         }
     }
 
@@ -515,40 +514,38 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     }
 
     @Override
-    public Stream<ResourceLocation> getAvailableSounds() {
+    public Stream<Identifier> getAvailableSounds() {
         return BuiltInRegistries.SOUND_EVENT.stream().map(SoundEvent::location);
     }
 
     @Override
-    public CompletableFuture<Suggestions> customSuggestion(CommandContext<?> commandContext) {
+    public CompletableFuture<Suggestions> customSuggestion(final CommandContext<?> context) {
         return Suggestions.empty();
     }
 
     @Override
     public CompletableFuture<Suggestions> suggestRegistryElements(
-        ResourceKey<? extends Registry<?>> resourceKey,
-        SharedSuggestionProvider.ElementSuggestionType elementSuggestionType,
-        SuggestionsBuilder suggestionsBuilder,
-        CommandContext<?> commandContext
+        final ResourceKey<? extends Registry<?>> key,
+        final SharedSuggestionProvider.ElementSuggestionType elements,
+        final SuggestionsBuilder builder,
+        final CommandContext<?> context
     ) {
-        if (resourceKey == Registries.RECIPE) {
-            return SharedSuggestionProvider.suggestResource(
-                this.server.getRecipeManager().getRecipes().stream().map(recipeHolder -> recipeHolder.id().location()), suggestionsBuilder
-            );
-        } else if (resourceKey == Registries.ADVANCEMENT) {
-            Collection<AdvancementHolder> collection = this.server.getAdvancements().getAllAdvancements();
-            return SharedSuggestionProvider.suggestResource(collection.stream().map(AdvancementHolder::id), suggestionsBuilder);
+        if (key == Registries.RECIPE) {
+            return SharedSuggestionProvider.suggestResource(this.server.getRecipeManager().getRecipes().stream().map(e -> e.id().identifier()), builder);
+        } else if (key == Registries.ADVANCEMENT) {
+            Collection<AdvancementHolder> advancements = this.server.getAdvancements().getAllAdvancements();
+            return SharedSuggestionProvider.suggestResource(advancements.stream().map(AdvancementHolder::id), builder);
         } else {
-            return this.getLookup(resourceKey).map(holderLookup -> {
-                this.suggestRegistryElements((HolderLookup<?>)holderLookup, elementSuggestionType, suggestionsBuilder);
-                return suggestionsBuilder.buildFuture();
+            return this.getLookup(key).map(registry -> {
+                this.suggestRegistryElements((HolderLookup<?>)registry, elements, builder);
+                return builder.buildFuture();
             }).orElseGet(Suggestions::empty);
         }
     }
 
-    private Optional<? extends HolderLookup<?>> getLookup(ResourceKey<? extends Registry<?>> resourceKey) {
-        Optional<? extends Registry<?>> optional = this.registryAccess().lookup(resourceKey);
-        return optional.isPresent() ? optional : this.server.reloadableRegistries().lookup().lookup(resourceKey);
+    private Optional<? extends HolderLookup<?>> getLookup(final ResourceKey<? extends Registry<?>> key) {
+        Optional<? extends Registry<?>> lookup = this.registryAccess().lookup(key);
+        return lookup.isPresent() ? lookup : this.server.reloadableRegistries().lookup().lookup(key);
     }
 
     @Override
@@ -572,12 +569,12 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     }
 
     @Override
-    public void handleError(CommandExceptionType commandExceptionType, Message message, boolean bl, @Nullable TraceCallbacks traceCallbacks) {
-        if (traceCallbacks != null) {
-            traceCallbacks.onError(message.getString());
+    public void handleError(final CommandExceptionType type, final Message message, final boolean forked, final @Nullable TraceCallbacks tracer) {
+        if (tracer != null) {
+            tracer.onError(message.getString());
         }
 
-        if (!bl) {
+        if (!forked) {
             this.sendFailure(ComponentUtils.fromMessage(message));
         }
     }

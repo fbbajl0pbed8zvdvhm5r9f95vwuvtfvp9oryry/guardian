@@ -7,9 +7,9 @@ import java.util.function.LongSupplier;
 public interface TimeSource {
     long get(TimeUnit timeUnit);
 
-    interface NanoTimeSource extends TimeSource, LongSupplier {
+    interface NanoTimeSource extends LongSupplier, TimeSource {
         @Override
-        default long get(TimeUnit timeUnit) {
+        default long get(final TimeUnit timeUnit) {
             return timeUnit.convert(this.getAsLong(), TimeUnit.NANOSECONDS);
         }
     }

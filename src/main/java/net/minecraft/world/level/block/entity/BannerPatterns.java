@@ -2,8 +2,8 @@ package net.minecraft.world.level.block.entity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public class BannerPatterns {
     public static final ResourceKey<BannerPattern> BASE = create("base");
@@ -50,60 +50,58 @@ public class BannerPatterns {
     public static final ResourceKey<BannerPattern> FLOW = create("flow");
     public static final ResourceKey<BannerPattern> GUSTER = create("guster");
 
-    private static ResourceKey<BannerPattern> create(String string) {
-        return ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<BannerPattern> create(final String id) {
+        return ResourceKey.create(Registries.BANNER_PATTERN, Identifier.withDefaultNamespace(id));
     }
 
-    public static void bootstrap(BootstrapContext<BannerPattern> bootstrapContext) {
-        register(bootstrapContext, BASE);
-        register(bootstrapContext, SQUARE_BOTTOM_LEFT);
-        register(bootstrapContext, SQUARE_BOTTOM_RIGHT);
-        register(bootstrapContext, SQUARE_TOP_LEFT);
-        register(bootstrapContext, SQUARE_TOP_RIGHT);
-        register(bootstrapContext, STRIPE_BOTTOM);
-        register(bootstrapContext, STRIPE_TOP);
-        register(bootstrapContext, STRIPE_LEFT);
-        register(bootstrapContext, STRIPE_RIGHT);
-        register(bootstrapContext, STRIPE_CENTER);
-        register(bootstrapContext, STRIPE_MIDDLE);
-        register(bootstrapContext, STRIPE_DOWNRIGHT);
-        register(bootstrapContext, STRIPE_DOWNLEFT);
-        register(bootstrapContext, STRIPE_SMALL);
-        register(bootstrapContext, CROSS);
-        register(bootstrapContext, STRAIGHT_CROSS);
-        register(bootstrapContext, TRIANGLE_BOTTOM);
-        register(bootstrapContext, TRIANGLE_TOP);
-        register(bootstrapContext, TRIANGLES_BOTTOM);
-        register(bootstrapContext, TRIANGLES_TOP);
-        register(bootstrapContext, DIAGONAL_LEFT);
-        register(bootstrapContext, DIAGONAL_RIGHT);
-        register(bootstrapContext, DIAGONAL_LEFT_MIRROR);
-        register(bootstrapContext, DIAGONAL_RIGHT_MIRROR);
-        register(bootstrapContext, CIRCLE_MIDDLE);
-        register(bootstrapContext, RHOMBUS_MIDDLE);
-        register(bootstrapContext, HALF_VERTICAL);
-        register(bootstrapContext, HALF_HORIZONTAL);
-        register(bootstrapContext, HALF_VERTICAL_MIRROR);
-        register(bootstrapContext, HALF_HORIZONTAL_MIRROR);
-        register(bootstrapContext, BORDER);
-        register(bootstrapContext, GRADIENT);
-        register(bootstrapContext, GRADIENT_UP);
-        register(bootstrapContext, BRICKS);
-        register(bootstrapContext, CURLY_BORDER);
-        register(bootstrapContext, GLOBE);
-        register(bootstrapContext, CREEPER);
-        register(bootstrapContext, SKULL);
-        register(bootstrapContext, FLOWER);
-        register(bootstrapContext, MOJANG);
-        register(bootstrapContext, PIGLIN);
-        register(bootstrapContext, FLOW);
-        register(bootstrapContext, GUSTER);
+    public static void bootstrap(final BootstrapContext<BannerPattern> context) {
+        register(context, BASE);
+        register(context, SQUARE_BOTTOM_LEFT);
+        register(context, SQUARE_BOTTOM_RIGHT);
+        register(context, SQUARE_TOP_LEFT);
+        register(context, SQUARE_TOP_RIGHT);
+        register(context, STRIPE_BOTTOM);
+        register(context, STRIPE_TOP);
+        register(context, STRIPE_LEFT);
+        register(context, STRIPE_RIGHT);
+        register(context, STRIPE_CENTER);
+        register(context, STRIPE_MIDDLE);
+        register(context, STRIPE_DOWNRIGHT);
+        register(context, STRIPE_DOWNLEFT);
+        register(context, STRIPE_SMALL);
+        register(context, CROSS);
+        register(context, STRAIGHT_CROSS);
+        register(context, TRIANGLE_BOTTOM);
+        register(context, TRIANGLE_TOP);
+        register(context, TRIANGLES_BOTTOM);
+        register(context, TRIANGLES_TOP);
+        register(context, DIAGONAL_LEFT);
+        register(context, DIAGONAL_RIGHT);
+        register(context, DIAGONAL_LEFT_MIRROR);
+        register(context, DIAGONAL_RIGHT_MIRROR);
+        register(context, CIRCLE_MIDDLE);
+        register(context, RHOMBUS_MIDDLE);
+        register(context, HALF_VERTICAL);
+        register(context, HALF_HORIZONTAL);
+        register(context, HALF_VERTICAL_MIRROR);
+        register(context, HALF_HORIZONTAL_MIRROR);
+        register(context, BORDER);
+        register(context, GRADIENT);
+        register(context, GRADIENT_UP);
+        register(context, BRICKS);
+        register(context, CURLY_BORDER);
+        register(context, GLOBE);
+        register(context, CREEPER);
+        register(context, SKULL);
+        register(context, FLOWER);
+        register(context, MOJANG);
+        register(context, PIGLIN);
+        register(context, FLOW);
+        register(context, GUSTER);
     }
 
-    public static void register(BootstrapContext<BannerPattern> bootstrapContext, ResourceKey<BannerPattern> resourceKey) {
-        bootstrapContext.register(
-            resourceKey, new BannerPattern(resourceKey.location(), "block.minecraft.banner." + resourceKey.location().toShortLanguageKey())
-        );
+    public static void register(final BootstrapContext<BannerPattern> context, final ResourceKey<BannerPattern> key) {
+        context.register(key, new BannerPattern(key.identifier(), "block.minecraft.banner." + key.identifier().toShortLanguageKey()));
     }
 }
 

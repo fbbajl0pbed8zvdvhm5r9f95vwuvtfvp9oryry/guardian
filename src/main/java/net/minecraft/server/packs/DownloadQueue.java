@@ -19,11 +19,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.FileUtil;
-import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.eventlog.JsonEventLog;
 import net.minecraft.util.thread.ConsecutiveExecutor;
 import org.jspecify.annotations.Nullable;
@@ -36,69 +36,64 @@ public class DownloadQueue implements AutoCloseable {
     private final JsonEventLog<DownloadQueue.LogEntry> eventLog;
     private final ConsecutiveExecutor tasks = new ConsecutiveExecutor(Util.nonCriticalIoPool(), "download-queue");
 
-    public DownloadQueue(Path path) throws IOException {
-        this.cacheDir = path;
-        FileUtil.createDirectoriesSafe(path);
-        this.eventLog = JsonEventLog.open(DownloadQueue.LogEntry.CODEC, path.resolve("log.json"));
-        DownloadCacheCleaner.vacuumCacheDir(path, 20);
+    public DownloadQueue(final Path cacheDir) throws IOException {
+        this.cacheDir = cacheDir;
+        FileUtil.createDirectoriesSafe(cacheDir);
+        this.eventLog = JsonEventLog.open(DownloadQueue.LogEntry.CODEC, cacheDir.resolve("log.json"));
+        DownloadCacheCleaner.vacuumCacheDir(cacheDir, 20);
     }
 
-    private DownloadQueue.BatchResult runDownload(DownloadQueue.BatchConfig batchConfig, Map<UUID, DownloadQueue.DownloadRequest> map) {
-        DownloadQueue.BatchResult batchResult = new DownloadQueue.BatchResult();
-        map.forEach(
-            (uUID, downloadRequest) -> {
-                Path path = this.cacheDir.resolve(uUID.toString());
-                Path path2 = null;
+    private DownloadQueue.BatchResult runDownload(final DownloadQueue.BatchConfig config, final Map<UUID, DownloadQueue.DownloadRequest> requests) {
+        DownloadQueue.BatchResult result = new DownloadQueue.BatchResult();
+        requests.forEach(
+            (id, request) -> {
+                Path targetDir = this.cacheDir.resolve(id.toString());
+                Path downloadedFile = null;
 
                 try {
-                    path2 = HttpUtil.downloadFile(
-                        path,
-                        downloadRequest.url,
-                        batchConfig.headers,
-                        batchConfig.hashFunction,
-                        downloadRequest.hash,
-                        batchConfig.maxSize,
-                        batchConfig.proxy,
-                        batchConfig.listener
+                    downloadedFile = HttpUtil.downloadFile(
+                        targetDir, request.url, config.headers, config.hashFunction, request.hash, config.maxSize, config.proxy, config.listener
                     );
-                    batchResult.downloaded.put(uUID, path2);
-                } catch (Exception exception) {
-                    LOGGER.error("Failed to download {}", downloadRequest.url, exception);
-                    batchResult.failed.add(uUID);
+                    result.downloaded.put(id, downloadedFile);
+                } catch (Exception e) {
+                    LOGGER.error("Failed to download {}", request.url, e);
+                    result.failed.add(id);
                 }
 
                 try {
                     this.eventLog
                         .write(
                             new DownloadQueue.LogEntry(
-                                uUID,
-                                downloadRequest.url.toString(),
+                                id,
+                                request.url.toString(),
                                 Instant.now(),
-                                Optional.ofNullable(downloadRequest.hash).map(HashCode::toString),
-                                path2 != null ? this.getFileInfo(path2) : Either.left("download_failed")
+                                Optional.ofNullable(request.hash).map(HashCode::toString),
+                                downloadedFile != null ? this.getFileInfo(downloadedFile) : Either.left("download_failed")
                             )
                         );
-                } catch (Exception exception2) {
-                    LOGGER.error("Failed to log download of {}", downloadRequest.url, exception2);
+                } catch (Exception e) {
+                    LOGGER.error("Failed to log download of {}", request.url, e);
                 }
             }
         );
-        return batchResult;
+        return result;
     }
 
-    private Either<String, DownloadQueue.FileInfoEntry> getFileInfo(Path path) {
+    private Either<String, DownloadQueue.FileInfoEntry> getFileInfo(final Path downloadedFile) {
         try {
-            long l = Files.size(path);
-            Path path2 = this.cacheDir.relativize(path);
-            return Either.right(new DownloadQueue.FileInfoEntry(path2.toString(), l));
-        } catch (IOException iOException) {
-            LOGGER.error("Failed to get file size of {}", path, iOException);
+            long size = Files.size(downloadedFile);
+            Path relativePath = this.cacheDir.relativize(downloadedFile);
+            return Either.right(new DownloadQueue.FileInfoEntry(relativePath.toString(), size));
+        } catch (IOException e) {
+            LOGGER.error("Failed to get file size of {}", downloadedFile, e);
             return Either.left("no_access");
         }
     }
 
-    public CompletableFuture<DownloadQueue.BatchResult> downloadBatch(DownloadQueue.BatchConfig batchConfig, Map<UUID, DownloadQueue.DownloadRequest> map) {
-        return CompletableFuture.supplyAsync(() -> this.runDownload(batchConfig, map), this.tasks::schedule);
+    public CompletableFuture<DownloadQueue.BatchResult> downloadBatch(
+        final DownloadQueue.BatchConfig config, final Map<UUID, DownloadQueue.DownloadRequest> requests
+    ) {
+        return CompletableFuture.supplyAsync(() -> this.runDownload(config, requests), this.tasks::schedule);
     }
 
     @Override
@@ -119,19 +114,19 @@ public class DownloadQueue implements AutoCloseable {
     public record DownloadRequest(URL url, @Nullable HashCode hash) {
     }
 
-    record FileInfoEntry(String name, long size) {
+    private record FileInfoEntry(String name, long size) {
         public static final Codec<DownloadQueue.FileInfoEntry> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.STRING.fieldOf("name").forGetter(DownloadQueue.FileInfoEntry::name),
                     Codec.LONG.fieldOf("size").forGetter(DownloadQueue.FileInfoEntry::size)
                 )
-                .apply(instance, DownloadQueue.FileInfoEntry::new)
+                .apply(i, DownloadQueue.FileInfoEntry::new)
         );
     }
 
-    record LogEntry(UUID id, String url, Instant time, Optional<String> hash, Either<String, DownloadQueue.FileInfoEntry> errorOrFileInfo) {
+    private record LogEntry(UUID id, String url, Instant time, Optional<String> hash, Either<String, DownloadQueue.FileInfoEntry> errorOrFileInfo) {
         public static final Codec<DownloadQueue.LogEntry> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     UUIDUtil.STRING_CODEC.fieldOf("id").forGetter(DownloadQueue.LogEntry::id),
                     Codec.STRING.fieldOf("url").forGetter(DownloadQueue.LogEntry::url),
                     ExtraCodecs.INSTANT_ISO8601.fieldOf("time").forGetter(DownloadQueue.LogEntry::time),
@@ -139,7 +134,7 @@ public class DownloadQueue implements AutoCloseable {
                     Codec.mapEither(Codec.STRING.fieldOf("error"), DownloadQueue.FileInfoEntry.CODEC.fieldOf("file"))
                         .forGetter(DownloadQueue.LogEntry::errorOrFileInfo)
                 )
-                .apply(instance, DownloadQueue.LogEntry::new)
+                .apply(i, DownloadQueue.LogEntry::new)
         );
     }
 }

@@ -31,15 +31,15 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
     private final boolean showExtraEars;
     private final ClientAvatarState clientAvatarState = new ClientAvatarState();
 
-    public AbstractClientPlayer(ClientLevel clientLevel, GameProfile gameProfile) {
-        super(clientLevel, gameProfile);
+    public AbstractClientPlayer(final ClientLevel level, final GameProfile gameProfile) {
+        super(level, gameProfile);
         this.showExtraEars = "deadmau5".equals(this.getGameProfile().name());
     }
 
     @Override
     public @Nullable GameType gameMode() {
-        PlayerInfo playerInfo = this.getPlayerInfo();
-        return playerInfo != null ? playerInfo.getGameMode() : null;
+        PlayerInfo info = this.getPlayerInfo();
+        return info != null ? info.getGameMode() : null;
     }
 
     protected @Nullable PlayerInfo getPlayerInfo() {
@@ -56,8 +56,8 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
         super.tick();
     }
 
-    protected void addWalkedDistance(float f) {
-        this.clientAvatarState.addWalkDistance(f);
+    protected void addWalkedDistance(final float distance) {
+        this.clientAvatarState.addWalkDistance(distance);
     }
 
     @Override
@@ -70,9 +70,9 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
         Scoreboard scoreboard = this.level().getScoreboard();
         Objective objective = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
         if (objective != null) {
-            ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(this, objective);
-            Component component = ReadOnlyScoreInfo.safeFormatValue(readOnlyScoreInfo, objective.numberFormatOrDefault(StyledFormat.NO_STYLE));
-            return Component.empty().append(component).append(CommonComponents.SPACE).append(objective.getDisplayName());
+            ReadOnlyScoreInfo score = scoreboard.getPlayerScoreInfo(this, objective);
+            Component formattedValue = ReadOnlyScoreInfo.safeFormatValue(score, objective.numberFormatOrDefault(StyledFormat.NO_STYLE));
+            return Component.empty().append(formattedValue).append(CommonComponents.SPACE).append(objective.getDisplayName());
         } else {
             return null;
         }
@@ -80,13 +80,13 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
 
     @Override
     public PlayerSkin getSkin() {
-        PlayerInfo playerInfo = this.getPlayerInfo();
-        return playerInfo == null ? DefaultPlayerSkin.get(this.getUUID()) : playerInfo.getSkin();
+        PlayerInfo info = this.getPlayerInfo();
+        return info == null ? DefaultPlayerSkin.get(this.getUUID()) : info.getSkin();
     }
 
     @Override
-    public Parrot.@Nullable Variant getParrotVariantOnShoulder(boolean bl) {
-        return (bl ? this.getShoulderParrotLeft() : this.getShoulderParrotRight()).orElse(null);
+    public Parrot.@Nullable Variant getParrotVariantOnShoulder(final boolean left) {
+        return (left ? this.getShoulderParrotLeft() : this.getShoulderParrotRight()).orElse(null);
     }
 
     @Override
@@ -102,38 +102,38 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
     }
 
     protected void updateBob() {
-        float g;
+        float tBob;
         if (this.onGround() && !this.isDeadOrDying() && !this.isSwimming()) {
-            g = Math.min(0.1F, (float)this.getDeltaMovement().horizontalDistance());
+            tBob = Math.min(0.1F, (float)this.getDeltaMovement().horizontalDistance());
         } else {
-            g = 0.0F;
+            tBob = 0.0F;
         }
 
-        this.avatarState().updateBob(g);
+        this.avatarState().updateBob(tBob);
     }
 
-    public float getFieldOfViewModifier(boolean bl, float f) {
-        float g = 1.0F;
+    public float getFieldOfViewModifier(final boolean firstPerson, final float effectScale) {
+        float modifier = 1.0F;
         if (this.getAbilities().flying) {
-            g *= 1.1F;
+            modifier *= 1.1F;
         }
 
-        float h = this.getAbilities().getWalkingSpeed();
-        if (h != 0.0F) {
-            float i = (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / h;
-            g *= (i + 1.0F) / 2.0F;
+        float walkingSpeed = this.getAbilities().getWalkingSpeed();
+        if (walkingSpeed != 0.0F) {
+            float speedFactor = (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / walkingSpeed;
+            modifier *= (speedFactor + 1.0F) / 2.0F;
         }
 
         if (this.isUsingItem()) {
             if (this.getUseItem().is(Items.BOW)) {
-                float j = Math.min(this.getTicksUsingItem() / 20.0F, 1.0F);
-                g *= 1.0F - Mth.square(j) * 0.15F;
-            } else if (bl && this.isScoping()) {
+                float scale = Math.min(this.getTicksUsingItem() / 20.0F, 1.0F);
+                modifier *= 1.0F - Mth.square(scale) * 0.15F;
+            } else if (firstPerson && this.isScoping()) {
                 return 0.1F;
             }
         }
 
-        return Mth.lerp(f, 1.0F, g);
+        return Mth.lerp(effectScale, 1.0F, modifier);
     }
 
     @Override

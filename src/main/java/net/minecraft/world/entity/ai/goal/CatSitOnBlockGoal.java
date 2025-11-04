@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 public class CatSitOnBlockGoal extends MoveToBlockGoal {
     private final Cat cat;
 
-    public CatSitOnBlockGoal(Cat cat, double d) {
-        super(cat, d, 8);
+    public CatSitOnBlockGoal(final Cat cat, final double speedModifier) {
+        super(cat, speedModifier, 8);
         this.cat = cat;
     }
 
@@ -43,19 +43,17 @@ public class CatSitOnBlockGoal extends MoveToBlockGoal {
     }
 
     @Override
-    protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-        if (!levelReader.isEmptyBlock(blockPos.above())) {
+    protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
+        if (!level.isEmptyBlock(pos.above())) {
             return false;
         } else {
-            BlockState blockState = levelReader.getBlockState(blockPos);
+            BlockState blockState = level.getBlockState(pos);
             if (blockState.is(Blocks.CHEST)) {
-                return ChestBlockEntity.getOpenCount(levelReader, blockPos) < 1;
+                return ChestBlockEntity.getOpenCount(level, pos) < 1;
             } else {
                 return blockState.is(Blocks.FURNACE) && blockState.getValue(FurnaceBlock.LIT)
                     ? true
-                    : blockState.is(
-                        BlockTags.BEDS, blockStateBase -> blockStateBase.getOptionalValue(BedBlock.PART).map(bedPart -> bedPart != BedPart.HEAD).orElse(true)
-                    );
+                    : blockState.is(BlockTags.BEDS, s -> s.getOptionalValue(BedBlock.PART).map(v -> v != BedPart.HEAD).orElse(true));
             }
         }
     }

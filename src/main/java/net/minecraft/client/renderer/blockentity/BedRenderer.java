@@ -41,52 +41,52 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
     private final Model.Simple headModel;
     private final Model.Simple footModel;
 
-    public BedRenderer(BlockEntityRendererProvider.Context context) {
+    public BedRenderer(final BlockEntityRendererProvider.Context context) {
         this(context.materials(), context.entityModelSet());
     }
 
-    public BedRenderer(SpecialModelRenderer.BakingContext bakingContext) {
-        this(bakingContext.materials(), bakingContext.entityModelSet());
+    public BedRenderer(final SpecialModelRenderer.BakingContext context) {
+        this(context.materials(), context.entityModelSet());
     }
 
-    public BedRenderer(MaterialSet materialSet, EntityModelSet entityModelSet) {
-        this.materials = materialSet;
+    public BedRenderer(final MaterialSet materials, final EntityModelSet entityModelSet) {
+        this.materials = materials;
         this.headModel = new Model.Simple(entityModelSet.bakeLayer(ModelLayers.BED_HEAD), RenderTypes::entitySolid);
         this.footModel = new Model.Simple(entityModelSet.bakeLayer(ModelLayers.BED_FOOT), RenderTypes::entitySolid);
     }
 
     public static LayerDefinition createHeadLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F), PartPose.ZERO);
-        partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F), PartPose.ZERO);
+        root.addOrReplaceChild(
             "left_leg",
             CubeListBuilder.create().texOffs(50, 6).addBox(0.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F),
             PartPose.rotation((float) (Math.PI / 2), 0.0F, (float) (Math.PI / 2))
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_leg",
             CubeListBuilder.create().texOffs(50, 18).addBox(-16.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F),
             PartPose.rotation((float) (Math.PI / 2), 0.0F, (float) Math.PI)
         );
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public static LayerDefinition createFootLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 22).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F), PartPose.ZERO);
-        partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 22).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F), PartPose.ZERO);
+        root.addOrReplaceChild(
             "left_leg",
             CubeListBuilder.create().texOffs(50, 0).addBox(0.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F),
             PartPose.rotation((float) (Math.PI / 2), 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_leg",
             CubeListBuilder.create().texOffs(50, 12).addBox(-16.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F),
             PartPose.rotation((float) (Math.PI / 2), 0.0F, (float) (Math.PI * 3.0 / 2.0))
         );
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public BedRenderState createRenderState() {
@@ -94,83 +94,103 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
     }
 
     public void extractRenderState(
-        BedBlockEntity bedBlockEntity, BedRenderState bedRenderState, float f, Vec3 vec3, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final BedBlockEntity blockEntity,
+        final BedRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(bedBlockEntity, bedRenderState, f, vec3, crumblingOverlay);
-        bedRenderState.color = bedBlockEntity.getColor();
-        bedRenderState.facing = bedBlockEntity.getBlockState().getValue(BedBlock.FACING);
-        bedRenderState.isHead = bedBlockEntity.getBlockState().getValue(BedBlock.PART) == BedPart.HEAD;
-        if (bedBlockEntity.getLevel() != null) {
-            DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborCombineResult = DoubleBlockCombiner.combineWithNeigbour(
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.color = blockEntity.getColor();
+        state.facing = blockEntity.getBlockState().getValue(BedBlock.FACING);
+        state.isHead = blockEntity.getBlockState().getValue(BedBlock.PART) == BedPart.HEAD;
+        if (blockEntity.getLevel() != null) {
+            DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> combineResult = DoubleBlockCombiner.combineWithNeigbour(
                 BlockEntityType.BED,
                 BedBlock::getBlockType,
                 BedBlock::getConnectedDirection,
                 ChestBlock.FACING,
-                bedBlockEntity.getBlockState(),
-                bedBlockEntity.getLevel(),
-                bedBlockEntity.getBlockPos(),
+                blockEntity.getBlockState(),
+                blockEntity.getLevel(),
+                blockEntity.getBlockPos(),
                 (levelAccessor, blockPos) -> false
             );
-            bedRenderState.lightCoords = neighborCombineResult.apply(new BrightnessCombiner<>()).get(bedRenderState.lightCoords);
+            state.lightCoords = combineResult.apply(new BrightnessCombiner<>()).get(state.lightCoords);
         }
     }
 
-    public void submit(BedRenderState bedRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        Material material = Sheets.getBedMaterial(bedRenderState.color);
+    public void submit(final BedRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        Material material = Sheets.getBedMaterial(state.color);
         this.submitPiece(
             poseStack,
             submitNodeCollector,
-            bedRenderState.isHead ? this.headModel : this.footModel,
-            bedRenderState.facing,
+            state.isHead ? this.headModel : this.footModel,
+            state.facing,
             material,
-            bedRenderState.lightCoords,
+            state.lightCoords,
             OverlayTexture.NO_OVERLAY,
             false,
-            bedRenderState.breakProgress,
+            state.breakProgress,
             0
         );
     }
 
-    public void submitSpecial(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, Material material, int k) {
-        this.submitPiece(poseStack, submitNodeCollector, this.headModel, Direction.SOUTH, material, i, j, false, null, k);
-        this.submitPiece(poseStack, submitNodeCollector, this.footModel, Direction.SOUTH, material, i, j, true, null, k);
+    public void submitSpecial(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final Material material,
+        final int outlineColor
+    ) {
+        this.submitPiece(poseStack, submitNodeCollector, this.headModel, Direction.SOUTH, material, lightCoords, overlayCoords, false, null, outlineColor);
+        this.submitPiece(poseStack, submitNodeCollector, this.footModel, Direction.SOUTH, material, lightCoords, overlayCoords, true, null, outlineColor);
     }
 
     private void submitPiece(
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        Model.Simple simple,
-        Direction direction,
-        Material material,
-        int i,
-        int j,
-        boolean bl,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
-        int k
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final Model.Simple model,
+        final Direction direction,
+        final Material material,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean translateZ,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress,
+        final int outlineColor
     ) {
         poseStack.pushPose();
-        preparePose(poseStack, bl, direction);
+        preparePose(poseStack, translateZ, direction);
         submitNodeCollector.submitModel(
-            simple, Unit.INSTANCE, poseStack, material.renderType(RenderTypes::entitySolid), i, j, -1, this.materials.get(material), k, crumblingOverlay
+            model,
+            Unit.INSTANCE,
+            poseStack,
+            material.renderType(RenderTypes::entitySolid),
+            lightCoords,
+            overlayCoords,
+            -1,
+            this.materials.get(material),
+            outlineColor,
+            breakProgress
         );
         poseStack.popPose();
     }
 
-    private static void preparePose(PoseStack poseStack, boolean bl, Direction direction) {
-        poseStack.translate(0.0F, 0.5625F, bl ? -1.0F : 0.0F);
+    private static void preparePose(final PoseStack poseStack, final boolean translateZ, final Direction direction) {
+        poseStack.translate(0.0F, 0.5625F, translateZ ? -1.0F : 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         poseStack.translate(0.5F, 0.5F, 0.5F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F + direction.toYRot()));
         poseStack.translate(-0.5F, -0.5F, -0.5F);
     }
 
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(final Set<Vector3f> result) {
         PoseStack poseStack = new PoseStack();
         preparePose(poseStack, false, Direction.SOUTH);
-        this.headModel.root().getExtentsForGui(poseStack, set);
+        this.headModel.root().getExtentsForGui(poseStack, result);
         poseStack.setIdentity();
         preparePose(poseStack, true, Direction.SOUTH);
-        this.footModel.root().getExtentsForGui(poseStack, set);
+        this.footModel.root().getExtentsForGui(poseStack, result);
     }
 }
 

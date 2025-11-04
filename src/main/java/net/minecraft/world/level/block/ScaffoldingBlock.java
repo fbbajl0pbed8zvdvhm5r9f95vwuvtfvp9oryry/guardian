@@ -44,138 +44,138 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
         return CODEC;
     }
 
-    protected ScaffoldingBlock(BlockBehaviour.Properties properties) {
+    protected ScaffoldingBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, 7).setValue(WATERLOGGED, false).setValue(BOTTOM, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(DISTANCE, WATERLOGGED, BOTTOM);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        if (!collisionContext.isHoldingItem(blockState.getBlock().asItem())) {
-            return blockState.getValue(BOTTOM) ? SHAPE_UNSTABLE : SHAPE_STABLE;
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        if (!context.isHoldingItem(state.getBlock().asItem())) {
+            return state.getValue(BOTTOM) ? SHAPE_UNSTABLE : SHAPE_STABLE;
         } else {
             return Shapes.block();
         }
     }
 
     @Override
-    protected VoxelShape getInteractionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    protected VoxelShape getInteractionShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return Shapes.block();
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return blockPlaceContext.getItemInHand().is(this.asItem());
+    protected boolean canBeReplaced(final BlockState state, final BlockPlaceContext context) {
+        return context.getItemInHand().is(this.asItem());
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        Level level = blockPlaceContext.getLevel();
-        int i = getDistance(level, blockPos);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        Level level = context.getLevel();
+        int distance = getDistance(level, pos);
         return this.defaultBlockState()
-            .setValue(WATERLOGGED, level.getFluidState(blockPos).getType() == Fluids.WATER)
-            .setValue(DISTANCE, i)
-            .setValue(BOTTOM, this.isBottom(level, blockPos, i));
+            .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER)
+            .setValue(DISTANCE, distance)
+            .setValue(BOTTOM, this.isBottom(level, pos, distance));
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
         if (!level.isClientSide()) {
-            level.scheduleTick(blockPos, this, 1);
+            level.scheduleTick(pos, this, 1);
         }
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        if (!levelReader.isClientSide()) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        if (!level.isClientSide()) {
+            ticks.scheduleTick(pos, this, 1);
         }
 
-        return blockState;
+        return state;
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        int i = getDistance(serverLevel, blockPos);
-        BlockState blockState2 = blockState.setValue(DISTANCE, i).setValue(BOTTOM, this.isBottom(serverLevel, blockPos, i));
-        if (blockState2.getValue(DISTANCE) == 7) {
-            if (blockState.getValue(DISTANCE) == 7) {
-                FallingBlockEntity.fall(serverLevel, blockPos, blockState2);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        int distance = getDistance(level, pos);
+        BlockState newState = state.setValue(DISTANCE, distance).setValue(BOTTOM, this.isBottom(level, pos, distance));
+        if (newState.getValue(DISTANCE) == 7) {
+            if (state.getValue(DISTANCE) == 7) {
+                FallingBlockEntity.fall(level, pos, newState);
             } else {
-                serverLevel.destroyBlock(blockPos, true);
+                level.destroyBlock(pos, true);
             }
-        } else if (blockState != blockState2) {
-            serverLevel.setBlock(blockPos, blockState2, 3);
+        } else if (state != newState) {
+            level.setBlock(pos, newState, 3);
         }
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return getDistance(levelReader, blockPos) < 7;
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return getDistance(level, pos) < 7;
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        if (collisionContext.isPlacement()) {
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        if (context.isPlacement()) {
             return Shapes.empty();
-        } else if (collisionContext.isAbove(Shapes.block(), blockPos, true) && !collisionContext.isDescending()) {
+        } else if (context.isAbove(Shapes.block(), pos, true) && !context.isDescending()) {
             return SHAPE_STABLE;
         } else {
-            return blockState.getValue(DISTANCE) != 0 && blockState.getValue(BOTTOM) && collisionContext.isAbove(SHAPE_BELOW_BLOCK, blockPos, true)
+            return state.getValue(DISTANCE) != 0 && state.getValue(BOTTOM) && context.isAbove(SHAPE_BELOW_BLOCK, pos, true)
                 ? SHAPE_UNSTABLE_BOTTOM
                 : Shapes.empty();
         }
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
-    private boolean isBottom(BlockGetter blockGetter, BlockPos blockPos, int i) {
-        return i > 0 && !blockGetter.getBlockState(blockPos.below()).is(this);
+    private boolean isBottom(final BlockGetter level, final BlockPos pos, final int distance) {
+        return distance > 0 && !level.getBlockState(pos.below()).is(this);
     }
 
-    public static int getDistance(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(Direction.DOWN);
-        BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
-        int i = 7;
-        if (blockState.is(Blocks.SCAFFOLDING)) {
-            i = blockState.getValue(DISTANCE);
-        } else if (blockState.isFaceSturdy(blockGetter, mutableBlockPos, Direction.UP)) {
+    public static int getDistance(final BlockGetter level, final BlockPos pos) {
+        BlockPos.MutableBlockPos relativePos = pos.mutable().move(Direction.DOWN);
+        BlockState belowState = level.getBlockState(relativePos);
+        int distance = 7;
+        if (belowState.is(Blocks.SCAFFOLDING)) {
+            distance = belowState.getValue(DISTANCE);
+        } else if (belowState.isFaceSturdy(level, relativePos, Direction.UP)) {
             return 0;
         }
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockState blockState2 = blockGetter.getBlockState(mutableBlockPos.setWithOffset(blockPos, direction));
-            if (blockState2.is(Blocks.SCAFFOLDING)) {
-                i = Math.min(i, blockState2.getValue(DISTANCE) + 1);
-                if (i == 1) {
+            BlockState relativeState = level.getBlockState(relativePos.setWithOffset(pos, direction));
+            if (relativeState.is(Blocks.SCAFFOLDING)) {
+                distance = Math.min(distance, relativeState.getValue(DISTANCE) + 1);
+                if (distance == 1) {
                     break;
                 }
             }
         }
 
-        return i;
+        return distance;
     }
 }
 

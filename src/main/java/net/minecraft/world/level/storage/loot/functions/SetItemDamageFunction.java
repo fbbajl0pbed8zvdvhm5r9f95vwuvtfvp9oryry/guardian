@@ -18,22 +18,17 @@ import org.slf4j.Logger;
 public class SetItemDamageFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<SetItemDamageFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(
-                instance.group(
-                    NumberProviders.CODEC.fieldOf("damage").forGetter(setItemDamageFunction -> setItemDamageFunction.damage),
-                    Codec.BOOL.fieldOf("add").orElse(false).forGetter(setItemDamageFunction -> setItemDamageFunction.add)
-                )
-            )
-            .apply(instance, SetItemDamageFunction::new)
+        i -> commonFields(i)
+            .and(i.group(NumberProviders.CODEC.fieldOf("damage").forGetter(f -> f.damage), Codec.BOOL.fieldOf("add").orElse(false).forGetter(f -> f.add)))
+            .apply(i, SetItemDamageFunction::new)
     );
     private final NumberProvider damage;
     private final boolean add;
 
-    private SetItemDamageFunction(List<LootItemCondition> list, NumberProvider numberProvider, boolean bl) {
-        super(list);
-        this.damage = numberProvider;
-        this.add = bl;
+    private SetItemDamageFunction(final List<LootItemCondition> predicates, final NumberProvider damage, final boolean add) {
+        super(predicates);
+        this.damage = damage;
+        this.add = add;
     }
 
     @Override
@@ -47,12 +42,12 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         if (itemStack.isDamageableItem()) {
-            int i = itemStack.getMaxDamage();
-            float f = this.add ? 1.0F - (float)itemStack.getDamageValue() / i : 0.0F;
-            float g = 1.0F - Mth.clamp(this.damage.getFloat(lootContext) + f, 0.0F, 1.0F);
-            itemStack.setDamageValue(Mth.floor(g * i));
+            int maxDamage = itemStack.getMaxDamage();
+            float base = this.add ? 1.0F - (float)itemStack.getDamageValue() / maxDamage : 0.0F;
+            float pct = 1.0F - Mth.clamp(this.damage.getFloat(context) + base, 0.0F, 1.0F);
+            itemStack.setDamageValue(Mth.floor(pct * maxDamage));
         } else {
             LOGGER.warn("Couldn't set damage of loot item {}", itemStack);
         }
@@ -60,12 +55,12 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
         return itemStack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> setDamage(NumberProvider numberProvider) {
-        return simpleBuilder(list -> new SetItemDamageFunction(list, numberProvider, false));
+    public static LootItemConditionalFunction.Builder<?> setDamage(final NumberProvider value) {
+        return simpleBuilder(conditions -> new SetItemDamageFunction(conditions, value, false));
     }
 
-    public static LootItemConditionalFunction.Builder<?> setDamage(NumberProvider numberProvider, boolean bl) {
-        return simpleBuilder(list -> new SetItemDamageFunction(list, numberProvider, bl));
+    public static LootItemConditionalFunction.Builder<?> setDamage(final NumberProvider value, final boolean add) {
+        return simpleBuilder(conditions -> new SetItemDamageFunction(conditions, value, add));
     }
 }
 

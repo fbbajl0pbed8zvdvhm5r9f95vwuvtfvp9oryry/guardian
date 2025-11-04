@@ -14,34 +14,34 @@ public class BlockPlaceContext extends UseOnContext {
     private final BlockPos relativePos;
     protected boolean replaceClicked = true;
 
-    public BlockPlaceContext(Player player, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult) {
-        this(player.level(), player, interactionHand, itemStack, blockHitResult);
+    public BlockPlaceContext(final Player player, final InteractionHand hand, final ItemStack itemInHand, final BlockHitResult hitResult) {
+        this(player.level(), player, hand, itemInHand, hitResult);
     }
 
-    public BlockPlaceContext(UseOnContext useOnContext) {
-        this(useOnContext.getLevel(), useOnContext.getPlayer(), useOnContext.getHand(), useOnContext.getItemInHand(), useOnContext.getHitResult());
+    public BlockPlaceContext(final UseOnContext context) {
+        this(context.getLevel(), context.getPlayer(), context.getHand(), context.getItemInHand(), context.getHitResult());
     }
 
-    protected BlockPlaceContext(Level level, @Nullable Player player, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult) {
-        super(level, player, interactionHand, itemStack, blockHitResult);
-        this.relativePos = blockHitResult.getBlockPos().relative(blockHitResult.getDirection());
-        this.replaceClicked = level.getBlockState(blockHitResult.getBlockPos()).canBeReplaced(this);
+    protected BlockPlaceContext(
+        final Level level, final @Nullable Player player, final InteractionHand hand, final ItemStack itemStackInHand, final BlockHitResult hitResult
+    ) {
+        super(level, player, hand, itemStackInHand, hitResult);
+        this.relativePos = hitResult.getBlockPos().relative(hitResult.getDirection());
+        this.replaceClicked = level.getBlockState(hitResult.getBlockPos()).canBeReplaced(this);
     }
 
-    public static BlockPlaceContext at(BlockPlaceContext blockPlaceContext, BlockPos blockPos, Direction direction) {
+    public static BlockPlaceContext at(final BlockPlaceContext context, final BlockPos pos, final Direction direction) {
         return new BlockPlaceContext(
-            blockPlaceContext.getLevel(),
-            blockPlaceContext.getPlayer(),
-            blockPlaceContext.getHand(),
-            blockPlaceContext.getItemInHand(),
+            context.getLevel(),
+            context.getPlayer(),
+            context.getHand(),
+            context.getItemInHand(),
             new BlockHitResult(
                 new Vec3(
-                    blockPos.getX() + 0.5 + direction.getStepX() * 0.5,
-                    blockPos.getY() + 0.5 + direction.getStepY() * 0.5,
-                    blockPos.getZ() + 0.5 + direction.getStepZ() * 0.5
+                    pos.getX() + 0.5 + direction.getStepX() * 0.5, pos.getY() + 0.5 + direction.getStepY() * 0.5, pos.getZ() + 0.5 + direction.getStepZ() * 0.5
                 ),
                 direction,
-                blockPos,
+                pos,
                 false
             )
         );
@@ -74,16 +74,16 @@ public class BlockPlaceContext extends UseOnContext {
             return directions;
         }
 
-        Direction direction = this.getClickedFace();
-        int i = 0;
+        Direction clickedFace = this.getClickedFace();
+        int index = 0;
 
-        while (i < directions.length && directions[i] != direction.getOpposite()) {
-            i++;
+        while (index < directions.length && directions[index] != clickedFace.getOpposite()) {
+            index++;
         }
 
-        if (i > 0) {
-            System.arraycopy(directions, 0, directions, 1, i);
-            directions[0] = direction.getOpposite();
+        if (index > 0) {
+            System.arraycopy(directions, 0, directions, 1, index);
+            directions[0] = clickedFace.getOpposite();
         }
 
         return directions;

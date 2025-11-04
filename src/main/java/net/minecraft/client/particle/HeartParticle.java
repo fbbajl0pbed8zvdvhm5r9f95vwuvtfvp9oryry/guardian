@@ -10,8 +10,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class HeartParticle extends SingleQuadParticle {
-    HeartParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
+    private HeartParticle(final ClientLevel level, final double x, final double y, final double z, final TextureAtlasSprite sprite) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.speedUpWhenYMotionIsBlocked = true;
         this.friction = 0.86F;
         this.xd *= 0.01F;
@@ -29,32 +29,32 @@ public class HeartParticle extends SingleQuadParticle {
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     public static class AngryVillagerProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public AngryVillagerProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public AngryVillagerProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            HeartParticle heartParticle = new HeartParticle(clientLevel, d, e + 0.5, f, this.sprite.get(randomSource));
-            heartParticle.setColor(1.0F, 1.0F, 1.0F);
-            return heartParticle;
+            HeartParticle particle = new HeartParticle(level, x, y + 0.5, z, this.sprite.get(random));
+            particle.setColor(1.0F, 1.0F, 1.0F);
+            return particle;
         }
     }
 
@@ -62,22 +62,22 @@ public class HeartParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new HeartParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
+            return new HeartParticle(level, x, y, z, this.sprite.get(random));
         }
     }
 }

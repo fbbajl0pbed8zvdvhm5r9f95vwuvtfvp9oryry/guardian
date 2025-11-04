@@ -17,22 +17,22 @@ public interface TutorialStepInstance {
     default void tick() {
     }
 
-    default void onInput(ClientInput clientInput) {
+    default void onInput(final ClientInput input) {
     }
 
-    default void onMouse(double d, double e) {
+    default void onMouse(final double xd, final double yd) {
     }
 
-    default void onLookAt(ClientLevel clientLevel, HitResult hitResult) {
+    default void onLookAt(final ClientLevel level, final HitResult hit) {
     }
 
-    default void onDestroyBlock(ClientLevel clientLevel, BlockPos blockPos, BlockState blockState, float f) {
+    default void onDestroyBlock(final ClientLevel level, final BlockPos pos, final BlockState state, final float percent) {
     }
 
     default void onOpenInventory() {
     }
 
-    default void onGetItem(ItemStack itemStack) {
+    default void onGetItem(final ItemStack itemStack) {
     }
 }
 

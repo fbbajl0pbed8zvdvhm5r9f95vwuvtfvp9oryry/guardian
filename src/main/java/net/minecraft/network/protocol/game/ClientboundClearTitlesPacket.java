@@ -11,16 +11,16 @@ public class ClientboundClearTitlesPacket implements Packet<ClientGamePacketList
     );
     private final boolean resetTimes;
 
-    public ClientboundClearTitlesPacket(boolean bl) {
-        this.resetTimes = bl;
+    public ClientboundClearTitlesPacket(final boolean resetTimes) {
+        this.resetTimes = resetTimes;
     }
 
-    private ClientboundClearTitlesPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.resetTimes = friendlyByteBuf.readBoolean();
+    private ClientboundClearTitlesPacket(final FriendlyByteBuf input) {
+        this.resetTimes = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBoolean(this.resetTimes);
+    private void write(final FriendlyByteBuf output) {
+        output.writeBoolean(this.resetTimes);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ClientboundClearTitlesPacket implements Packet<ClientGamePacketList
         return GamePacketTypes.CLIENTBOUND_CLEAR_TITLES;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleTitlesClear(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleTitlesClear(this);
     }
 
     public boolean shouldResetTimes() {

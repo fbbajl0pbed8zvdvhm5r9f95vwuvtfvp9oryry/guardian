@@ -8,62 +8,62 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class VillagerDataFix extends NamedEntityFix {
-    public VillagerDataFix(Schema schema, String string) {
-        super(schema, false, "Villager profession data fix (" + string + ")", References.ENTITY, string);
+    public VillagerDataFix(final Schema schema, final String entityType) {
+        super(schema, false, "Villager profession data fix (" + entityType + ")", References.ENTITY, entityType);
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-        return typed.set(
+    protected Typed<?> fix(final Typed<?> entity) {
+        Dynamic<?> remainder = entity.get(DSL.remainderFinder());
+        return entity.set(
             DSL.remainderFinder(),
-            dynamic.remove("Profession")
+            remainder.remove("Profession")
                 .remove("Career")
                 .remove("CareerLevel")
                 .set(
                     "VillagerData",
-                    dynamic.createMap(
+                    remainder.createMap(
                         ImmutableMap.of(
-                            dynamic.createString("type"),
-                            dynamic.createString("minecraft:plains"),
-                            dynamic.createString("profession"),
-                            dynamic.createString(upgradeData(dynamic.get("Profession").asInt(0), dynamic.get("Career").asInt(0))),
-                            dynamic.createString("level"),
-                            DataFixUtils.orElse(dynamic.get("CareerLevel").result(), dynamic.createInt(1))
+                            remainder.createString("type"),
+                            remainder.createString("minecraft:plains"),
+                            remainder.createString("profession"),
+                            remainder.createString(upgradeData(remainder.get("Profession").asInt(0), remainder.get("Career").asInt(0))),
+                            remainder.createString("level"),
+                            DataFixUtils.orElse(remainder.get("CareerLevel").result(), remainder.createInt(1))
                         )
                     )
                 )
         );
     }
 
-    private static String upgradeData(int i, int j) {
-        if (i == 0) {
-            if (j == 2) {
+    private static String upgradeData(final int profession, final int career) {
+        if (profession == 0) {
+            if (career == 2) {
                 return "minecraft:fisherman";
-            } else if (j == 3) {
+            } else if (career == 3) {
                 return "minecraft:shepherd";
             } else {
-                return j == 4 ? "minecraft:fletcher" : "minecraft:farmer";
+                return career == 4 ? "minecraft:fletcher" : "minecraft:farmer";
             }
         } else {
-            if (i == 1) {
-                return j == 2 ? "minecraft:cartographer" : "minecraft:librarian";
+            if (profession == 1) {
+                return career == 2 ? "minecraft:cartographer" : "minecraft:librarian";
             }
 
-            if (i == 2) {
+            if (profession == 2) {
                 return "minecraft:cleric";
             }
 
-            if (i == 3) {
-                if (j == 2) {
+            if (profession == 3) {
+                if (career == 2) {
                     return "minecraft:weaponsmith";
                 } else {
-                    return j == 3 ? "minecraft:toolsmith" : "minecraft:armorer";
+                    return career == 3 ? "minecraft:toolsmith" : "minecraft:armorer";
                 }
-            } else if (i == 4) {
-                return j == 2 ? "minecraft:leatherworker" : "minecraft:butcher";
+            } else if (profession == 4) {
+                return career == 2 ? "minecraft:leatherworker" : "minecraft:butcher";
             } else {
-                return i == 5 ? "minecraft:nitwit" : "minecraft:none";
+                return profession == 5 ? "minecraft:nitwit" : "minecraft:none";
             }
         }
     }

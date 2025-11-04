@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -28,6 +27,7 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -76,8 +76,8 @@ public class VillagerTrades {
     private static final float HIGH_TIER_PRICE_MULTIPLIER = 0.2F;
     public static final Map<ResourceKey<VillagerProfession>, Int2ObjectMap<VillagerTrades.ItemListing[]>> TRADES = Util.make(
         Maps.newHashMap(),
-        hashMap -> {
-            hashMap.put(
+        map -> {
+            map.put(
                 VillagerProfession.FARMER,
                 toIntMap(
                     ImmutableMap.of(
@@ -117,7 +117,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.FISHERMAN,
                 toIntMap(
                     ImmutableMap.of(
@@ -162,7 +162,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.SHEPHERD,
                 toIntMap(
                     ImmutableMap.of(
@@ -268,7 +268,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.FLETCHER,
                 toIntMap(
                     ImmutableMap.of(
@@ -299,7 +299,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.LIBRARIAN,
                 toIntMap(
                     ImmutableMap.<Integer, VillagerTrades.ItemListing[]>builder()
@@ -340,7 +340,7 @@ public class VillagerTrades {
                         .build()
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.CARTOGRAPHER,
                 toIntMap(
                     ImmutableMap.of(
@@ -479,7 +479,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.CLERIC,
                 toIntMap(
                     ImmutableMap.of(
@@ -510,7 +510,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.ARMORER,
                 toIntMap(
                     ImmutableMap.of(
@@ -550,7 +550,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.WEAPONSMITH,
                 toIntMap(
                     ImmutableMap.of(
@@ -577,7 +577,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.TOOLSMITH,
                 toIntMap(
                     ImmutableMap.of(
@@ -613,7 +613,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.BUTCHER,
                 toIntMap(
                     ImmutableMap.of(
@@ -641,7 +641,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.LEATHERWORKER,
                 toIntMap(
                     ImmutableMap.of(
@@ -675,7 +675,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.MASON,
                 toIntMap(
                     ImmutableMap.of(
@@ -1268,16 +1268,16 @@ public class VillagerTrades {
         )
     );
 
-    private static VillagerTrades.ItemListing commonBooks(int i) {
+    private static VillagerTrades.ItemListing commonBooks(final int villagerXP) {
         return new VillagerTrades.TypeSpecificTrade(
             ImmutableMap.<ResourceKey<VillagerType>, VillagerTrades.ItemListing>builder()
-                .put(VillagerType.DESERT, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_DESERT_COMMON))
-                .put(VillagerType.JUNGLE, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_JUNGLE_COMMON))
-                .put(VillagerType.PLAINS, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_PLAINS_COMMON))
-                .put(VillagerType.SAVANNA, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_SAVANNA_COMMON))
-                .put(VillagerType.SNOW, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_SNOW_COMMON))
-                .put(VillagerType.SWAMP, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_SWAMP_COMMON))
-                .put(VillagerType.TAIGA, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_TAIGA_COMMON))
+                .put(VillagerType.DESERT, new VillagerTrades.EnchantBookForEmeralds(villagerXP, EnchantmentTags.TRADES_DESERT_COMMON))
+                .put(VillagerType.JUNGLE, new VillagerTrades.EnchantBookForEmeralds(villagerXP, EnchantmentTags.TRADES_JUNGLE_COMMON))
+                .put(VillagerType.PLAINS, new VillagerTrades.EnchantBookForEmeralds(villagerXP, EnchantmentTags.TRADES_PLAINS_COMMON))
+                .put(VillagerType.SAVANNA, new VillagerTrades.EnchantBookForEmeralds(villagerXP, EnchantmentTags.TRADES_SAVANNA_COMMON))
+                .put(VillagerType.SNOW, new VillagerTrades.EnchantBookForEmeralds(villagerXP, EnchantmentTags.TRADES_SNOW_COMMON))
+                .put(VillagerType.SWAMP, new VillagerTrades.EnchantBookForEmeralds(villagerXP, EnchantmentTags.TRADES_SWAMP_COMMON))
+                .put(VillagerType.TAIGA, new VillagerTrades.EnchantBookForEmeralds(villagerXP, EnchantmentTags.TRADES_TAIGA_COMMON))
                 .build()
         );
     }
@@ -1296,216 +1296,213 @@ public class VillagerTrades {
         );
     }
 
-    private static Int2ObjectMap<VillagerTrades.ItemListing[]> toIntMap(ImmutableMap<Integer, VillagerTrades.ItemListing[]> immutableMap) {
-        return new Int2ObjectOpenHashMap<>(immutableMap);
+    private static Int2ObjectMap<VillagerTrades.ItemListing[]> toIntMap(final ImmutableMap<Integer, VillagerTrades.ItemListing[]> source) {
+        return new Int2ObjectOpenHashMap<>(source);
     }
 
-    private static ItemCost potionCost(Holder<Potion> holder) {
-        return new ItemCost(Items.POTION).withComponents(builder -> builder.expect(DataComponents.POTION_CONTENTS, new PotionContents(holder)));
+    private static ItemCost potionCost(final Holder<Potion> potion) {
+        return new ItemCost(Items.POTION).withComponents(b -> b.expect(DataComponents.POTION_CONTENTS, new PotionContents(potion)));
     }
 
-    private static ItemStack potion(Holder<Potion> holder) {
-        return PotionContents.createItemStack(Items.POTION, holder);
+    private static ItemStack potion(final Holder<Potion> potion) {
+        return PotionContents.createItemStack(Items.POTION, potion);
     }
 
-    static class DyedArmorForEmeralds implements VillagerTrades.ItemListing {
+    private static class DyedArmorForEmeralds implements VillagerTrades.ItemListing {
         private final Item item;
         private final int value;
         private final int maxUses;
         private final int villagerXp;
 
-        public DyedArmorForEmeralds(Item item, int i) {
-            this(item, i, 12, 1);
+        public DyedArmorForEmeralds(final Item item, final int value) {
+            this(item, value, 12, 1);
         }
 
-        public DyedArmorForEmeralds(Item item, int i, int j, int k) {
+        public DyedArmorForEmeralds(final Item item, final int value, final int maxUses, final int villagerXp) {
             this.item = item;
-            this.value = i;
-            this.maxUses = j;
-            this.villagerXp = k;
+            this.value = value;
+            this.maxUses = maxUses;
+            this.villagerXp = villagerXp;
         }
 
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            ItemCost itemCost = new ItemCost(Items.EMERALD, this.value);
-            ItemStack itemStack = new ItemStack(this.item);
-            if (itemStack.is(ItemTags.DYEABLE)) {
-                List<DyeItem> list = Lists.newArrayList();
-                list.add(getRandomDye(randomSource));
-                if (randomSource.nextFloat() > 0.7F) {
-                    list.add(getRandomDye(randomSource));
+        public MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            ItemCost emeraldCost = new ItemCost(Items.EMERALD, this.value);
+            ItemStack resultItemStack = new ItemStack(this.item);
+            if (resultItemStack.is(ItemTags.DYEABLE)) {
+                List<DyeItem> dyes = Lists.newArrayList();
+                dyes.add(getRandomDye(random));
+                if (random.nextFloat() > 0.7F) {
+                    dyes.add(getRandomDye(random));
                 }
 
-                if (randomSource.nextFloat() > 0.8F) {
-                    list.add(getRandomDye(randomSource));
+                if (random.nextFloat() > 0.8F) {
+                    dyes.add(getRandomDye(random));
                 }
 
-                itemStack = DyedItemColor.applyDyes(itemStack, list);
+                resultItemStack = DyedItemColor.applyDyes(resultItemStack, dyes);
             }
 
-            return new MerchantOffer(itemCost, itemStack, this.maxUses, this.villagerXp, 0.2F);
+            return new MerchantOffer(emeraldCost, resultItemStack, this.maxUses, this.villagerXp, 0.2F);
         }
 
-        private static DyeItem getRandomDye(RandomSource randomSource) {
-            return DyeItem.byColor(DyeColor.byId(randomSource.nextInt(16)));
+        private static DyeItem getRandomDye(final RandomSource random) {
+            return DyeItem.byColor(DyeColor.byId(random.nextInt(16)));
         }
     }
 
-    static class EmeraldForItems implements VillagerTrades.ItemListing {
+    private static class EmeraldForItems implements VillagerTrades.ItemListing {
         private final ItemCost itemStack;
         private final int maxUses;
         private final int villagerXp;
         private final int emeraldAmount;
         private final float priceMultiplier;
 
-        public EmeraldForItems(ItemLike itemLike, int i, int j, int k) {
-            this(itemLike, i, j, k, 1);
+        public EmeraldForItems(final ItemLike item, final int itemAmount, final int maxUses, final int villagerXp) {
+            this(item, itemAmount, maxUses, villagerXp, 1);
         }
 
-        public EmeraldForItems(ItemLike itemLike, int i, int j, int k, int l) {
-            this(new ItemCost(itemLike.asItem(), i), j, k, l);
+        public EmeraldForItems(final ItemLike item, final int itemAmount, final int maxUses, final int villagerXp, final int emeraldAmount) {
+            this(new ItemCost(item.asItem(), itemAmount), maxUses, villagerXp, emeraldAmount);
         }
 
-        public EmeraldForItems(ItemCost itemCost, int i, int j, int k) {
-            this.itemStack = itemCost;
-            this.maxUses = i;
-            this.villagerXp = j;
-            this.emeraldAmount = k;
+        public EmeraldForItems(final ItemCost itemStack, final int maxUses, final int villagerXp, final int emeraldAmount) {
+            this.itemStack = itemStack;
+            this.maxUses = maxUses;
+            this.villagerXp = villagerXp;
+            this.emeraldAmount = emeraldAmount;
             this.priceMultiplier = 0.05F;
         }
 
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
             return new MerchantOffer(this.itemStack, new ItemStack(Items.EMERALD, this.emeraldAmount), this.maxUses, this.villagerXp, this.priceMultiplier);
         }
     }
 
-    static class EmeraldsForVillagerTypeItem implements VillagerTrades.ItemListing {
+    private static class EmeraldsForVillagerTypeItem implements VillagerTrades.ItemListing {
         private final Map<ResourceKey<VillagerType>, Item> trades;
         private final int cost;
         private final int maxUses;
         private final int villagerXp;
 
-        public EmeraldsForVillagerTypeItem(int i, int j, int k, Map<ResourceKey<VillagerType>, Item> map) {
-            BuiltInRegistries.VILLAGER_TYPE.registryKeySet().stream().filter(resourceKey -> !map.containsKey(resourceKey)).findAny().ifPresent(resourceKey -> {
-                throw new IllegalStateException("Missing trade for villager type: " + resourceKey);
+        public EmeraldsForVillagerTypeItem(final int cost, final int maxUses, final int villagerXp, final Map<ResourceKey<VillagerType>, Item> trades) {
+            BuiltInRegistries.VILLAGER_TYPE.registryKeySet().stream().filter(t -> !trades.containsKey(t)).findAny().ifPresent(t -> {
+                throw new IllegalStateException("Missing trade for villager type: " + t);
             });
-            this.trades = map;
-            this.cost = i;
-            this.maxUses = j;
-            this.villagerXp = k;
+            this.trades = trades;
+            this.cost = cost;
+            this.maxUses = maxUses;
+            this.villagerXp = villagerXp;
         }
 
         @Override
-        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            if (entity instanceof VillagerDataHolder villagerDataHolder) {
-                ResourceKey<VillagerType> resourceKey = villagerDataHolder.getVillagerData().type().unwrapKey().orElse(null);
-                if (resourceKey == null) {
+        public @Nullable MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            if (merchant instanceof VillagerDataHolder holder) {
+                ResourceKey<VillagerType> type = holder.getVillagerData().type().unwrapKey().orElse(null);
+                if (type == null) {
                     return null;
                 }
 
-                ItemCost itemCost = new ItemCost(this.trades.get(resourceKey), this.cost);
-                return new MerchantOffer(itemCost, new ItemStack(Items.EMERALD), this.maxUses, this.villagerXp, 0.05F);
+                ItemCost cost = new ItemCost(this.trades.get(type), this.cost);
+                return new MerchantOffer(cost, new ItemStack(Items.EMERALD), this.maxUses, this.villagerXp, 0.05F);
             } else {
                 return null;
             }
         }
     }
 
-    static class EnchantBookForEmeralds implements VillagerTrades.ItemListing {
+    private static class EnchantBookForEmeralds implements VillagerTrades.ItemListing {
         private final int villagerXp;
         private final TagKey<Enchantment> tradeableEnchantments;
         private final int minLevel;
         private final int maxLevel;
 
-        public EnchantBookForEmeralds(int i, TagKey<Enchantment> tagKey) {
-            this(i, 0, Integer.MAX_VALUE, tagKey);
+        public EnchantBookForEmeralds(final int villagerXp, final TagKey<Enchantment> enchantments) {
+            this(villagerXp, 0, Integer.MAX_VALUE, enchantments);
         }
 
-        public EnchantBookForEmeralds(int i, int j, int k, TagKey<Enchantment> tagKey) {
-            this.minLevel = j;
-            this.maxLevel = k;
-            this.villagerXp = i;
-            this.tradeableEnchantments = tagKey;
+        public EnchantBookForEmeralds(final int villagerXp, final int minLevel, final int maxLevel, final TagKey<Enchantment> enchantments) {
+            this.minLevel = minLevel;
+            this.maxLevel = maxLevel;
+            this.villagerXp = villagerXp;
+            this.tradeableEnchantments = enchantments;
         }
 
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            Optional<Holder<Enchantment>> optional = serverLevel.registryAccess()
+        public MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            Optional<Holder<Enchantment>> selected = serverLevel.registryAccess()
                 .lookupOrThrow(Registries.ENCHANTMENT)
-                .getRandomElementOf(this.tradeableEnchantments, randomSource);
-            int l;
-            ItemStack itemStack;
-            if (!optional.isEmpty()) {
-                Holder<Enchantment> holder = optional.get();
+                .getRandomElementOf(this.tradeableEnchantments, random);
+            int cost;
+            ItemStack book;
+            if (!selected.isEmpty()) {
+                Holder<Enchantment> holder = selected.get();
                 Enchantment enchantment = holder.value();
-                int i = Math.max(enchantment.getMinLevel(), this.minLevel);
-                int j = Math.min(enchantment.getMaxLevel(), this.maxLevel);
-                int k = Mth.nextInt(randomSource, i, j);
-                itemStack = EnchantmentHelper.createBook(new EnchantmentInstance(holder, k));
-                l = 2 + randomSource.nextInt(5 + k * 10) + 3 * k;
+                int min = Math.max(enchantment.getMinLevel(), this.minLevel);
+                int max = Math.min(enchantment.getMaxLevel(), this.maxLevel);
+                int level = Mth.nextInt(random, min, max);
+                book = EnchantmentHelper.createBook(new EnchantmentInstance(holder, level));
+                cost = 2 + random.nextInt(5 + level * 10) + 3 * level;
                 if (holder.is(EnchantmentTags.DOUBLE_TRADE_PRICE)) {
-                    l *= 2;
+                    cost *= 2;
                 }
 
-                if (l > 64) {
-                    l = 64;
+                if (cost > 64) {
+                    cost = 64;
                 }
             } else {
-                l = 1;
-                itemStack = new ItemStack(Items.BOOK);
+                cost = 1;
+                book = new ItemStack(Items.BOOK);
             }
 
-            return new MerchantOffer(new ItemCost(Items.EMERALD, l), Optional.of(new ItemCost(Items.BOOK)), itemStack, 12, this.villagerXp, 0.2F);
+            return new MerchantOffer(new ItemCost(Items.EMERALD, cost), Optional.of(new ItemCost(Items.BOOK)), book, 12, this.villagerXp, 0.2F);
         }
     }
 
-    static class EnchantedItemForEmeralds implements VillagerTrades.ItemListing {
+    private static class EnchantedItemForEmeralds implements VillagerTrades.ItemListing {
         private final ItemStack itemStack;
         private final int baseEmeraldCost;
         private final int maxUses;
         private final int villagerXp;
         private final float priceMultiplier;
 
-        public EnchantedItemForEmeralds(Item item, int i, int j, int k) {
-            this(item, i, j, k, 0.05F);
+        public EnchantedItemForEmeralds(final Item item, final int baseEmeraldCost, final int maxUses, final int villagerXp) {
+            this(item, baseEmeraldCost, maxUses, villagerXp, 0.05F);
         }
 
-        public EnchantedItemForEmeralds(Item item, int i, int j, int k, float f) {
+        public EnchantedItemForEmeralds(final Item item, final int baseEmeraldCost, final int maxUses, final int villagerXp, final float priceMultiplier) {
             this.itemStack = new ItemStack(item);
-            this.baseEmeraldCost = i;
-            this.maxUses = j;
-            this.villagerXp = k;
-            this.priceMultiplier = f;
+            this.baseEmeraldCost = baseEmeraldCost;
+            this.maxUses = maxUses;
+            this.villagerXp = villagerXp;
+            this.priceMultiplier = priceMultiplier;
         }
 
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            int i = 5 + randomSource.nextInt(15);
+        public MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            int enchantmentCost = 5 + random.nextInt(15);
             RegistryAccess registryAccess = serverLevel.registryAccess();
-            Optional<HolderSet.Named<Enchantment>> optional = registryAccess.lookupOrThrow(Registries.ENCHANTMENT).get(EnchantmentTags.ON_TRADED_EQUIPMENT);
-            ItemStack itemStack = EnchantmentHelper.enchantItem(randomSource, new ItemStack(this.itemStack.getItem()), i, registryAccess, optional);
-            int j = Math.min(this.baseEmeraldCost + i, 64);
-            ItemCost itemCost = new ItemCost(Items.EMERALD, j);
-            return new MerchantOffer(itemCost, itemStack, this.maxUses, this.villagerXp, this.priceMultiplier);
+            Optional<HolderSet.Named<Enchantment>> tag = registryAccess.lookupOrThrow(Registries.ENCHANTMENT).get(EnchantmentTags.ON_TRADED_EQUIPMENT);
+            ItemStack resultItemStack = EnchantmentHelper.enchantItem(random, new ItemStack(this.itemStack.getItem()), enchantmentCost, registryAccess, tag);
+            int totalCost = Math.min(this.baseEmeraldCost + enchantmentCost, 64);
+            ItemCost emeraldCost = new ItemCost(Items.EMERALD, totalCost);
+            return new MerchantOffer(emeraldCost, resultItemStack, this.maxUses, this.villagerXp, this.priceMultiplier);
         }
     }
 
-    static class FailureItemListing implements VillagerTrades.ItemListing {
-        private FailureItemListing() {
-        }
-
+    private static class FailureItemListing implements VillagerTrades.ItemListing {
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
             return null;
         }
     }
 
     public interface ItemListing {
-        @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource);
+        @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity merchant, RandomSource random);
     }
 
-    static class ItemsAndEmeraldsToItems implements VillagerTrades.ItemListing {
+    private static class ItemsAndEmeraldsToItems implements VillagerTrades.ItemListing {
         private final ItemCost fromItem;
         private final int emeraldCost;
         private final ItemStack toItem;
@@ -1514,50 +1511,92 @@ public class VillagerTrades {
         private final float priceMultiplier;
         private final Optional<ResourceKey<EnchantmentProvider>> enchantmentProvider;
 
-        public ItemsAndEmeraldsToItems(ItemLike itemLike, int i, int j, Item item, int k, int l, int m, float f) {
-            this(itemLike, i, j, new ItemStack(item), k, l, m, f);
+        public ItemsAndEmeraldsToItems(
+            final ItemLike fromItem,
+            final int fromCount,
+            final int emeraldCost,
+            final Item toItem,
+            final int toCount,
+            final int maxUses,
+            final int villagerXp,
+            final float priceMultiplier
+        ) {
+            this(fromItem, fromCount, emeraldCost, new ItemStack(toItem), toCount, maxUses, villagerXp, priceMultiplier);
         }
 
-        private ItemsAndEmeraldsToItems(ItemLike itemLike, int i, int j, ItemStack itemStack, int k, int l, int m, float f) {
-            this(new ItemCost(itemLike, i), j, itemStack.copyWithCount(k), l, m, f, Optional.empty());
+        private ItemsAndEmeraldsToItems(
+            final ItemLike fromItem,
+            final int fromCount,
+            final int emeraldCost,
+            final ItemStack toItem,
+            final int toCount,
+            final int maxUses,
+            final int villagerXp,
+            final float priceMultiplier
+        ) {
+            this(new ItemCost(fromItem, fromCount), emeraldCost, toItem.copyWithCount(toCount), maxUses, villagerXp, priceMultiplier, Optional.empty());
         }
 
-        ItemsAndEmeraldsToItems(ItemLike itemLike, int i, int j, ItemLike itemLike2, int k, int l, int m, float f, ResourceKey<EnchantmentProvider> resourceKey) {
-            this(new ItemCost(itemLike, i), j, new ItemStack(itemLike2, k), l, m, f, Optional.of(resourceKey));
+        private ItemsAndEmeraldsToItems(
+            final ItemLike fromItem,
+            final int fromCount,
+            final int emeraldCost,
+            final ItemLike toItem,
+            final int toCount,
+            final int maxUses,
+            final int villagerXp,
+            final float priceMultiplier,
+            final ResourceKey<EnchantmentProvider> enchantmentProvider
+        ) {
+            this(
+                new ItemCost(fromItem, fromCount),
+                emeraldCost,
+                new ItemStack(toItem, toCount),
+                maxUses,
+                villagerXp,
+                priceMultiplier,
+                Optional.of(enchantmentProvider)
+            );
         }
 
         public ItemsAndEmeraldsToItems(
-            ItemCost itemCost, int i, ItemStack itemStack, int j, int k, float f, Optional<ResourceKey<EnchantmentProvider>> optional
+            final ItemCost fromItem,
+            final int emeraldCost,
+            final ItemStack toItem,
+            final int maxUses,
+            final int villagerXp,
+            final float priceMultiplier,
+            final Optional<ResourceKey<EnchantmentProvider>> enchantmentProvider
         ) {
-            this.fromItem = itemCost;
-            this.emeraldCost = i;
-            this.toItem = itemStack;
-            this.maxUses = j;
-            this.villagerXp = k;
-            this.priceMultiplier = f;
-            this.enchantmentProvider = optional;
+            this.fromItem = fromItem;
+            this.emeraldCost = emeraldCost;
+            this.toItem = toItem;
+            this.maxUses = maxUses;
+            this.villagerXp = villagerXp;
+            this.priceMultiplier = priceMultiplier;
+            this.enchantmentProvider = enchantmentProvider;
         }
 
         @Override
-        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            ItemStack itemStack = this.toItem.copy();
+        public @Nullable MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            ItemStack item = this.toItem.copy();
             this.enchantmentProvider
                 .ifPresent(
-                    resourceKey -> EnchantmentHelper.enchantItemFromProvider(
-                        itemStack,
+                    provider -> EnchantmentHelper.enchantItemFromProvider(
+                        item,
                         serverLevel.registryAccess(),
-                        (ResourceKey<EnchantmentProvider>)resourceKey,
-                        serverLevel.getCurrentDifficultyAt(entity.blockPosition()),
-                        randomSource
+                        (ResourceKey<EnchantmentProvider>)provider,
+                        serverLevel.getCurrentDifficultyAt(merchant.blockPosition()),
+                        random
                     )
                 );
             return new MerchantOffer(
-                new ItemCost(Items.EMERALD, this.emeraldCost), Optional.of(this.fromItem), itemStack, 0, this.maxUses, this.villagerXp, this.priceMultiplier
+                new ItemCost(Items.EMERALD, this.emeraldCost), Optional.of(this.fromItem), item, 0, this.maxUses, this.villagerXp, this.priceMultiplier
             );
         }
     }
 
-    static class ItemsForEmeralds implements VillagerTrades.ItemListing {
+    private static class ItemsForEmeralds implements VillagerTrades.ItemListing {
         private final ItemStack itemStack;
         private final int emeraldCost;
         private final int maxUses;
@@ -1565,85 +1604,105 @@ public class VillagerTrades {
         private final float priceMultiplier;
         private final Optional<ResourceKey<EnchantmentProvider>> enchantmentProvider;
 
-        public ItemsForEmeralds(Block block, int i, int j, int k, int l) {
-            this(new ItemStack(block), i, j, k, l);
+        public ItemsForEmeralds(final Block block, final int emeraldCost, final int numberOfItems, final int maxUses, final int villagerXp) {
+            this(new ItemStack(block), emeraldCost, numberOfItems, maxUses, villagerXp);
         }
 
-        public ItemsForEmeralds(Item item, int i, int j, int k) {
-            this(new ItemStack(item), i, j, 12, k);
+        public ItemsForEmeralds(final Item item, final int emeraldCost, final int numberOfItems, final int villagerXp) {
+            this(new ItemStack(item), emeraldCost, numberOfItems, 12, villagerXp);
         }
 
-        public ItemsForEmeralds(Item item, int i, int j, int k, int l) {
-            this(new ItemStack(item), i, j, k, l);
+        public ItemsForEmeralds(final Item item, final int emeraldCost, final int numberOfItems, final int maxUses, final int villagerXp) {
+            this(new ItemStack(item), emeraldCost, numberOfItems, maxUses, villagerXp);
         }
 
-        public ItemsForEmeralds(ItemStack itemStack, int i, int j, int k, int l) {
-            this(itemStack, i, j, k, l, 0.05F);
+        public ItemsForEmeralds(final ItemStack itemStack, final int emeraldCost, final int numberOfItems, final int maxUses, final int villagerXp) {
+            this(itemStack, emeraldCost, numberOfItems, maxUses, villagerXp, 0.05F);
         }
 
-        public ItemsForEmeralds(Item item, int i, int j, int k, int l, float f) {
-            this(new ItemStack(item), i, j, k, l, f);
+        public ItemsForEmeralds(
+            final Item item, final int emeraldCost, final int numberOfItems, final int maxUses, final int villagerXp, final float priceMultiplier
+        ) {
+            this(new ItemStack(item), emeraldCost, numberOfItems, maxUses, villagerXp, priceMultiplier);
         }
 
-        public ItemsForEmeralds(Item item, int i, int j, int k, int l, float f, ResourceKey<EnchantmentProvider> resourceKey) {
-            this(new ItemStack(item), i, j, k, l, f, Optional.of(resourceKey));
+        public ItemsForEmeralds(
+            final Item item,
+            final int emeraldCost,
+            final int numberOfItems,
+            final int maxUses,
+            final int villagerXp,
+            final float priceMultiplier,
+            final ResourceKey<EnchantmentProvider> enchantmentProvider
+        ) {
+            this(new ItemStack(item), emeraldCost, numberOfItems, maxUses, villagerXp, priceMultiplier, Optional.of(enchantmentProvider));
         }
 
-        public ItemsForEmeralds(ItemStack itemStack, int i, int j, int k, int l, float f) {
-            this(itemStack, i, j, k, l, f, Optional.empty());
+        public ItemsForEmeralds(
+            final ItemStack itemStack, final int emeraldCost, final int numberOfItems, final int maxUses, final int villagerXp, final float priceMultiplier
+        ) {
+            this(itemStack, emeraldCost, numberOfItems, maxUses, villagerXp, priceMultiplier, Optional.empty());
         }
 
-        public ItemsForEmeralds(ItemStack itemStack, int i, int j, int k, int l, float f, Optional<ResourceKey<EnchantmentProvider>> optional) {
+        public ItemsForEmeralds(
+            final ItemStack itemStack,
+            final int emeraldCost,
+            final int numberOfItems,
+            final int maxUses,
+            final int villagerXp,
+            final float priceMultiplier,
+            final Optional<ResourceKey<EnchantmentProvider>> enchantmentProvider
+        ) {
             this.itemStack = itemStack;
-            this.emeraldCost = i;
-            this.itemStack.setCount(j);
-            this.maxUses = k;
-            this.villagerXp = l;
-            this.priceMultiplier = f;
-            this.enchantmentProvider = optional;
+            this.emeraldCost = emeraldCost;
+            this.itemStack.setCount(numberOfItems);
+            this.maxUses = maxUses;
+            this.villagerXp = villagerXp;
+            this.priceMultiplier = priceMultiplier;
+            this.enchantmentProvider = enchantmentProvider;
         }
 
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            ItemStack itemStack = this.itemStack.copy();
+        public MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            ItemStack item = this.itemStack.copy();
             this.enchantmentProvider
                 .ifPresent(
-                    resourceKey -> EnchantmentHelper.enchantItemFromProvider(
-                        itemStack,
+                    provider -> EnchantmentHelper.enchantItemFromProvider(
+                        item,
                         serverLevel.registryAccess(),
-                        (ResourceKey<EnchantmentProvider>)resourceKey,
-                        serverLevel.getCurrentDifficultyAt(entity.blockPosition()),
-                        randomSource
+                        (ResourceKey<EnchantmentProvider>)provider,
+                        serverLevel.getCurrentDifficultyAt(merchant.blockPosition()),
+                        random
                     )
                 );
-            return new MerchantOffer(new ItemCost(Items.EMERALD, this.emeraldCost), itemStack, this.maxUses, this.villagerXp, this.priceMultiplier);
+            return new MerchantOffer(new ItemCost(Items.EMERALD, this.emeraldCost), item, this.maxUses, this.villagerXp, this.priceMultiplier);
         }
     }
 
-    static class SuspiciousStewForEmerald implements VillagerTrades.ItemListing {
+    private static class SuspiciousStewForEmerald implements VillagerTrades.ItemListing {
         private final SuspiciousStewEffects effects;
         private final int xp;
         private final float priceMultiplier;
 
-        public SuspiciousStewForEmerald(Holder<MobEffect> holder, int i, int j) {
-            this(new SuspiciousStewEffects(List.of(new SuspiciousStewEffects.Entry(holder, i))), j, 0.05F);
+        public SuspiciousStewForEmerald(final Holder<MobEffect> effect, final int duration, final int xp) {
+            this(new SuspiciousStewEffects(List.of(new SuspiciousStewEffects.Entry(effect, duration))), xp, 0.05F);
         }
 
-        public SuspiciousStewForEmerald(SuspiciousStewEffects suspiciousStewEffects, int i, float f) {
-            this.effects = suspiciousStewEffects;
-            this.xp = i;
-            this.priceMultiplier = f;
+        public SuspiciousStewForEmerald(final SuspiciousStewEffects effects, final int xp, final float priceMultiplier) {
+            this.effects = effects;
+            this.xp = xp;
+            this.priceMultiplier = priceMultiplier;
         }
 
         @Override
-        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
-            itemStack.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, this.effects);
-            return new MerchantOffer(new ItemCost(Items.EMERALD), itemStack, 12, this.xp, this.priceMultiplier);
+        public @Nullable MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            ItemStack stew = new ItemStack(Items.SUSPICIOUS_STEW, 1);
+            stew.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, this.effects);
+            return new MerchantOffer(new ItemCost(Items.EMERALD), stew, 12, this.xp, this.priceMultiplier);
         }
     }
 
-    static class TippedArrowForItemsAndEmeralds implements VillagerTrades.ItemListing {
+    private static class TippedArrowForItemsAndEmeralds implements VillagerTrades.ItemListing {
         private final ItemStack toItem;
         private final int toCount;
         private final int emeraldCost;
@@ -1653,34 +1712,36 @@ public class VillagerTrades {
         private final int fromCount;
         private final float priceMultiplier;
 
-        public TippedArrowForItemsAndEmeralds(Item item, int i, Item item2, int j, int k, int l, int m) {
-            this.toItem = new ItemStack(item2);
-            this.emeraldCost = k;
-            this.maxUses = l;
-            this.villagerXp = m;
-            this.fromItem = item;
-            this.fromCount = i;
-            this.toCount = j;
+        public TippedArrowForItemsAndEmeralds(
+            final Item fromItem, final int fromCount, final Item toItem, final int toCount, final int emeraldCost, final int maxUses, final int villagerXp
+        ) {
+            this.toItem = new ItemStack(toItem);
+            this.emeraldCost = emeraldCost;
+            this.maxUses = maxUses;
+            this.villagerXp = villagerXp;
+            this.fromItem = fromItem;
+            this.fromCount = fromCount;
+            this.toCount = toCount;
             this.priceMultiplier = 0.05F;
         }
 
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            ItemCost itemCost = new ItemCost(Items.EMERALD, this.emeraldCost);
-            List<Holder<Potion>> list = BuiltInRegistries.POTION
+        public MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            ItemCost emeralds = new ItemCost(Items.EMERALD, this.emeraldCost);
+            List<Holder<Potion>> potions = BuiltInRegistries.POTION
                 .listElements()
-                .filter(reference -> !reference.value().getEffects().isEmpty() && serverLevel.potionBrewing().isBrewablePotion(reference))
+                .filter(potionx -> !((Potion)potionx.value()).getEffects().isEmpty() && serverLevel.potionBrewing().isBrewablePotion(potionx))
                 .collect(Collectors.toList());
-            Holder<Potion> holder = Util.getRandom(list, randomSource);
-            ItemStack itemStack = new ItemStack(this.toItem.getItem(), this.toCount);
-            itemStack.set(DataComponents.POTION_CONTENTS, new PotionContents(holder));
+            Holder<Potion> potion = Util.getRandom(potions, random);
+            ItemStack resultItemStack = new ItemStack(this.toItem.getItem(), this.toCount);
+            resultItemStack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
             return new MerchantOffer(
-                itemCost, Optional.of(new ItemCost(this.fromItem, this.fromCount)), itemStack, this.maxUses, this.villagerXp, this.priceMultiplier
+                emeralds, Optional.of(new ItemCost(this.fromItem, this.fromCount)), resultItemStack, this.maxUses, this.villagerXp, this.priceMultiplier
             );
         }
     }
 
-    static class TreasureMapForEmeralds implements VillagerTrades.ItemListing {
+    private static class TreasureMapForEmeralds implements VillagerTrades.ItemListing {
         private final int emeraldCost;
         private final TagKey<Structure> destination;
         private final String displayName;
@@ -1688,25 +1749,32 @@ public class VillagerTrades {
         private final int maxUses;
         private final int villagerXp;
 
-        public TreasureMapForEmeralds(int i, TagKey<Structure> tagKey, String string, Holder<MapDecorationType> holder, int j, int k) {
-            this.emeraldCost = i;
-            this.destination = tagKey;
-            this.displayName = string;
-            this.destinationType = holder;
-            this.maxUses = j;
-            this.villagerXp = k;
+        public TreasureMapForEmeralds(
+            final int value,
+            final TagKey<Structure> destination,
+            final String displayName,
+            final Holder<MapDecorationType> destinationType,
+            final int maxUses,
+            final int villagerXp
+        ) {
+            this.emeraldCost = value;
+            this.destination = destination;
+            this.displayName = displayName;
+            this.destinationType = destinationType;
+            this.maxUses = maxUses;
+            this.villagerXp = villagerXp;
         }
 
         @Override
-        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            BlockPos blockPos = serverLevel.findNearestMapStructure(this.destination, entity.blockPosition(), 100, true);
-            if (blockPos != null) {
-                ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
-                MapItem.renderBiomePreviewMap(serverLevel, itemStack);
-                MapItemSavedData.addTargetDecoration(itemStack, blockPos, "+", this.destinationType);
-                itemStack.set(DataComponents.ITEM_NAME, Component.translatable(this.displayName));
+        public @Nullable MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            BlockPos nearest = serverLevel.findNearestMapStructure(this.destination, merchant.blockPosition(), 100, true);
+            if (nearest != null) {
+                ItemStack map = MapItem.create(serverLevel, nearest.getX(), nearest.getZ(), (byte)2, true, true);
+                MapItem.renderBiomePreviewMap(serverLevel, map);
+                MapItemSavedData.addTargetDecoration(map, nearest, "+", this.destinationType);
+                map.set(DataComponents.ITEM_NAME, Component.translatable(this.displayName));
                 return new MerchantOffer(
-                    new ItemCost(Items.EMERALD, this.emeraldCost), Optional.of(new ItemCost(Items.COMPASS)), itemStack, this.maxUses, this.villagerXp, 0.2F
+                    new ItemCost(Items.EMERALD, this.emeraldCost), Optional.of(new ItemCost(Items.COMPASS)), map, this.maxUses, this.villagerXp, 0.2F
                 );
             } else {
                 return null;
@@ -1714,24 +1782,22 @@ public class VillagerTrades {
         }
     }
 
-    record TypeSpecificTrade(Map<ResourceKey<VillagerType>, VillagerTrades.ItemListing> trades) implements VillagerTrades.ItemListing {
+    private record TypeSpecificTrade(Map<ResourceKey<VillagerType>, VillagerTrades.ItemListing> trades) implements VillagerTrades.ItemListing {
         @SafeVarargs
-        public static VillagerTrades.TypeSpecificTrade oneTradeInBiomes(VillagerTrades.ItemListing itemListing, ResourceKey<VillagerType>... resourceKeys) {
-            return new VillagerTrades.TypeSpecificTrade(
-                Arrays.stream(resourceKeys).collect(Collectors.toMap(resourceKey -> resourceKey, resourceKey -> itemListing))
-            );
+        public static VillagerTrades.TypeSpecificTrade oneTradeInBiomes(final VillagerTrades.ItemListing trade, final ResourceKey<VillagerType>... villageTypes) {
+            return new VillagerTrades.TypeSpecificTrade(Arrays.stream(villageTypes).collect(Collectors.toMap(villageType -> villageType, villageType -> trade)));
         }
 
         @Override
-        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
-            if (entity instanceof VillagerDataHolder villagerDataHolder) {
-                ResourceKey<VillagerType> resourceKey = villagerDataHolder.getVillagerData().type().unwrapKey().orElse(null);
-                if (resourceKey == null) {
+        public @Nullable MerchantOffer getOffer(final ServerLevel serverLevel, final Entity merchant, final RandomSource random) {
+            if (merchant instanceof VillagerDataHolder holder) {
+                ResourceKey<VillagerType> typeKey = holder.getVillagerData().type().unwrapKey().orElse(null);
+                if (typeKey == null) {
                     return null;
                 }
 
-                VillagerTrades.ItemListing itemListing = this.trades.get(resourceKey);
-                return itemListing == null ? null : itemListing.getOffer(serverLevel, entity, randomSource);
+                VillagerTrades.ItemListing itemListing = this.trades.get(typeKey);
+                return itemListing == null ? null : itemListing.getOffer(serverLevel, merchant, random);
             } else {
                 return null;
             }

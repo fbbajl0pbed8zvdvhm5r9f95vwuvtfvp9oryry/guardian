@@ -25,24 +25,16 @@ public class SetCustomModelDataFunction extends LootItemConditionalFunction {
         NumberProviders.CODEC, ExtraCodecs.RGB_COLOR_CODEC, ConstantValue::new
     );
     public static final MapCodec<SetCustomModelDataFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    ListOperation.StandAlone.codec(NumberProviders.CODEC, Integer.MAX_VALUE)
-                        .optionalFieldOf("floats")
-                        .forGetter(setCustomModelDataFunction -> setCustomModelDataFunction.floats),
-                    ListOperation.StandAlone.codec(Codec.BOOL, Integer.MAX_VALUE)
-                        .optionalFieldOf("flags")
-                        .forGetter(setCustomModelDataFunction -> setCustomModelDataFunction.flags),
-                    ListOperation.StandAlone.codec(Codec.STRING, Integer.MAX_VALUE)
-                        .optionalFieldOf("strings")
-                        .forGetter(setCustomModelDataFunction -> setCustomModelDataFunction.strings),
-                    ListOperation.StandAlone.codec(COLOR_PROVIDER_CODEC, Integer.MAX_VALUE)
-                        .optionalFieldOf("colors")
-                        .forGetter(setCustomModelDataFunction -> setCustomModelDataFunction.colors)
+                i.group(
+                    ListOperation.StandAlone.codec(NumberProviders.CODEC, Integer.MAX_VALUE).optionalFieldOf("floats").forGetter(o -> o.floats),
+                    ListOperation.StandAlone.codec(Codec.BOOL, Integer.MAX_VALUE).optionalFieldOf("flags").forGetter(o -> o.flags),
+                    ListOperation.StandAlone.codec(Codec.STRING, Integer.MAX_VALUE).optionalFieldOf("strings").forGetter(o -> o.strings),
+                    ListOperation.StandAlone.codec(COLOR_PROVIDER_CODEC, Integer.MAX_VALUE).optionalFieldOf("colors").forGetter(o -> o.colors)
                 )
             )
-            .apply(instance, SetCustomModelDataFunction::new)
+            .apply(i, SetCustomModelDataFunction::new)
     );
     private final Optional<ListOperation.StandAlone<NumberProvider>> floats;
     private final Optional<ListOperation.StandAlone<Boolean>> flags;
@@ -50,24 +42,24 @@ public class SetCustomModelDataFunction extends LootItemConditionalFunction {
     private final Optional<ListOperation.StandAlone<NumberProvider>> colors;
 
     public SetCustomModelDataFunction(
-        List<LootItemCondition> list,
-        Optional<ListOperation.StandAlone<NumberProvider>> optional,
-        Optional<ListOperation.StandAlone<Boolean>> optional2,
-        Optional<ListOperation.StandAlone<String>> optional3,
-        Optional<ListOperation.StandAlone<NumberProvider>> optional4
+        final List<LootItemCondition> predicates,
+        final Optional<ListOperation.StandAlone<NumberProvider>> floats,
+        final Optional<ListOperation.StandAlone<Boolean>> flags,
+        final Optional<ListOperation.StandAlone<String>> strings,
+        final Optional<ListOperation.StandAlone<NumberProvider>> colors
     ) {
-        super(list);
-        this.floats = optional;
-        this.flags = optional2;
-        this.strings = optional3;
-        this.colors = optional4;
+        super(predicates);
+        this.floats = floats;
+        this.flags = flags;
+        this.strings = strings;
+        this.colors = colors;
     }
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Stream.concat(this.floats.stream(), this.colors.stream())
-            .flatMap(standAlone -> standAlone.value().stream())
-            .flatMap(numberProvider -> numberProvider.getReferencedContextParams().stream())
+            .flatMap(l -> l.value().stream())
+            .flatMap(e -> e.getReferencedContextParams().stream())
             .collect(Collectors.toSet());
     }
 
@@ -76,27 +68,27 @@ public class SetCustomModelDataFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_CUSTOM_MODEL_DATA;
     }
 
-    private static <T> List<T> apply(Optional<ListOperation.StandAlone<T>> optional, List<T> list) {
-        return optional.<List<T>>map(standAlone -> standAlone.apply(list)).orElse(list);
+    private static <T> List<T> apply(final Optional<ListOperation.StandAlone<T>> operation, final List<T> current) {
+        return operation.<List<T>>map(o -> o.apply(current)).orElse(current);
     }
 
-    private static <T, E> List<E> apply(Optional<ListOperation.StandAlone<T>> optional, List<E> list, Function<T, E> function) {
-        return optional.<List<E>>map(standAlone -> {
-            List<E> list2 = standAlone.value().stream().map(function).toList();
-            return standAlone.operation().apply(list, list2);
-        }).orElse(list);
+    private static <T, E> List<E> apply(final Optional<ListOperation.StandAlone<T>> operation, final List<E> current, final Function<T, E> mapper) {
+        return operation.<List<E>>map(o -> {
+            List<E> transformedReplacement = o.value().stream().map(mapper).toList();
+            return o.operation().apply(current, transformedReplacement);
+        }).orElse(current);
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        CustomModelData customModelData = itemStack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.EMPTY);
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        CustomModelData component = itemStack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.EMPTY);
         itemStack.set(
             DataComponents.CUSTOM_MODEL_DATA,
             new CustomModelData(
-                apply(this.floats, customModelData.floats(), numberProvider -> numberProvider.getFloat(lootContext)),
-                apply(this.flags, customModelData.flags()),
-                apply(this.strings, customModelData.strings()),
-                apply(this.colors, customModelData.colors(), numberProvider -> numberProvider.getInt(lootContext))
+                apply(this.floats, component.floats(), provider -> provider.getFloat(context)),
+                apply(this.flags, component.flags()),
+                apply(this.strings, component.strings()),
+                apply(this.colors, component.colors(), provider -> provider.getInt(context))
             )
         );
         return itemStack;

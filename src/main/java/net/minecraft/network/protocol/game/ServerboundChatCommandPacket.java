@@ -10,12 +10,12 @@ public record ServerboundChatCommandPacket(String command) implements Packet<Ser
         ServerboundChatCommandPacket::write, ServerboundChatCommandPacket::new
     );
 
-    private ServerboundChatCommandPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readUtf());
+    private ServerboundChatCommandPacket(final FriendlyByteBuf input) {
+        this(input.readUtf());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.command);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.command);
     }
 
     @Override
@@ -23,8 +23,8 @@ public record ServerboundChatCommandPacket(String command) implements Packet<Ser
         return GamePacketTypes.SERVERBOUND_CHAT_COMMAND;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleChatCommand(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleChatCommand(this);
     }
 }
 

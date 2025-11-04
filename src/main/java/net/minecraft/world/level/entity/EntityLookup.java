@@ -16,10 +16,10 @@ public class EntityLookup<T extends EntityAccess> {
     private final Int2ObjectMap<T> byId = new Int2ObjectLinkedOpenHashMap<>();
     private final Map<UUID, T> byUuid = Maps.newHashMap();
 
-    public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, AbortableIterationConsumer<U> abortableIterationConsumer) {
-        for (T entityAccess : this.byId.values()) {
-            U entityAccess2 = (U)entityTypeTest.tryCast(entityAccess);
-            if (entityAccess2 != null && abortableIterationConsumer.accept(entityAccess2).shouldAbort()) {
+    public <U extends T> void getEntities(final EntityTypeTest<T, U> type, final AbortableIterationConsumer<U> consumer) {
+        for (T entity : this.byId.values()) {
+            U maybeEntity = (U)type.tryCast(entity);
+            if (maybeEntity != null && consumer.accept(maybeEntity).shouldAbort()) {
                 return;
             }
         }
@@ -29,27 +29,27 @@ public class EntityLookup<T extends EntityAccess> {
         return Iterables.unmodifiableIterable(this.byId.values());
     }
 
-    public void add(T entityAccess) {
-        UUID uUID = entityAccess.getUUID();
-        if (this.byUuid.containsKey(uUID)) {
-            LOGGER.warn("Duplicate entity UUID {}: {}", uUID, entityAccess);
+    public void add(final T entity) {
+        UUID uuid = entity.getUUID();
+        if (this.byUuid.containsKey(uuid)) {
+            LOGGER.warn("Duplicate entity UUID {}: {}", uuid, entity);
         } else {
-            this.byUuid.put(uUID, entityAccess);
-            this.byId.put(entityAccess.getId(), entityAccess);
+            this.byUuid.put(uuid, entity);
+            this.byId.put(entity.getId(), entity);
         }
     }
 
-    public void remove(T entityAccess) {
-        this.byUuid.remove(entityAccess.getUUID());
-        this.byId.remove(entityAccess.getId());
+    public void remove(final T entity) {
+        this.byUuid.remove(entity.getUUID());
+        this.byId.remove(entity.getId());
     }
 
-    public @Nullable T getEntity(int i) {
-        return this.byId.get(i);
+    public @Nullable T getEntity(final int id) {
+        return this.byId.get(id);
     }
 
-    public @Nullable T getEntity(UUID uUID) {
-        return this.byUuid.get(uUID);
+    public @Nullable T getEntity(final UUID id) {
+        return this.byUuid.get(id);
     }
 
     public int count() {

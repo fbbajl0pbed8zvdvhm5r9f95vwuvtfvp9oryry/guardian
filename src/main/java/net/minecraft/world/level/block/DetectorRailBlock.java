@@ -37,97 +37,102 @@ public class DetectorRailBlock extends BaseRailBlock {
         return CODEC;
     }
 
-    public DetectorRailBlock(BlockBehaviour.Properties properties) {
+    public DetectorRailBlock(final BlockBehaviour.Properties properties) {
         super(true, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(POWERED, false).setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(WATERLOGGED, false));
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (!level.isClientSide()) {
-            if (!blockState.getValue(POWERED)) {
-                this.checkPressed(level, blockPos, blockState);
+            if (!state.getValue(POWERED)) {
+                this.checkPressed(level, pos, state);
             }
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(POWERED)) {
-            this.checkPressed(serverLevel, blockPos, blockState);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(POWERED)) {
+            this.checkPressed(level, pos, state);
         }
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POWERED) ? 15 : 0;
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        if (!blockState.getValue(POWERED)) {
+    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        if (!state.getValue(POWERED)) {
             return 0;
         } else {
             return direction == Direction.UP ? 15 : 0;
         }
     }
 
-    private void checkPressed(Level level, BlockPos blockPos, BlockState blockState) {
-        if (this.canSurvive(blockState, level, blockPos)) {
-            boolean bl = blockState.getValue(POWERED);
-            boolean bl2 = false;
-            List<AbstractMinecart> list = this.getInteractingMinecartOfType(level, blockPos, AbstractMinecart.class, entity -> true);
-            if (!list.isEmpty()) {
-                bl2 = true;
+    private void checkPressed(final Level level, final BlockPos pos, final BlockState state) {
+        if (this.canSurvive(state, level, pos)) {
+            boolean wasPressed = state.getValue(POWERED);
+            boolean shouldBePressed = false;
+            List<AbstractMinecart> entities = this.getInteractingMinecartOfType(level, pos, AbstractMinecart.class, e -> true);
+            if (!entities.isEmpty()) {
+                shouldBePressed = true;
             }
 
-            if (bl2 && !bl) {
-                BlockState blockState2 = blockState.setValue(POWERED, true);
-                level.setBlock(blockPos, blockState2, 3);
-                this.updatePowerToConnected(level, blockPos, blockState2, true);
-                level.updateNeighborsAt(blockPos, this);
-                level.updateNeighborsAt(blockPos.below(), this);
-                level.setBlocksDirty(blockPos, blockState, blockState2);
+            if (shouldBePressed && !wasPressed) {
+                BlockState newState = state.setValue(POWERED, true);
+                level.setBlock(pos, newState, 3);
+                this.updatePowerToConnected(level, pos, newState, true);
+                level.updateNeighborsAt(pos, this);
+                level.updateNeighborsAt(pos.below(), this);
+                level.setBlocksDirty(pos, state, newState);
             }
 
-            if (!bl2 && bl) {
-                BlockState blockState3 = blockState.setValue(POWERED, false);
-                level.setBlock(blockPos, blockState3, 3);
-                this.updatePowerToConnected(level, blockPos, blockState3, false);
-                level.updateNeighborsAt(blockPos, this);
-                level.updateNeighborsAt(blockPos.below(), this);
-                level.setBlocksDirty(blockPos, blockState, blockState3);
+            if (!shouldBePressed && wasPressed) {
+                BlockState newState = state.setValue(POWERED, false);
+                level.setBlock(pos, newState, 3);
+                this.updatePowerToConnected(level, pos, newState, false);
+                level.updateNeighborsAt(pos, this);
+                level.updateNeighborsAt(pos.below(), this);
+                level.setBlocksDirty(pos, state, newState);
             }
 
-            if (bl2) {
-                level.scheduleTick(blockPos, this, 20);
+            if (shouldBePressed) {
+                level.scheduleTick(pos, this, 20);
             }
 
-            level.updateNeighbourForOutputSignal(blockPos, this);
+            level.updateNeighbourForOutputSignal(pos, this);
         }
     }
 
-    protected void updatePowerToConnected(Level level, BlockPos blockPos, BlockState blockState, boolean bl) {
-        RailState railState = new RailState(level, blockPos, blockState);
+    protected void updatePowerToConnected(final Level level, final BlockPos pos, final BlockState state, final boolean powered) {
+        RailState rail = new RailState(level, pos, state);
 
-        for (BlockPos blockPos2 : railState.getConnections()) {
-            BlockState blockState2 = level.getBlockState(blockPos2);
-            level.neighborChanged(blockState2, blockPos2, blockState2.getBlock(), null, false);
+        for (BlockPos connectionPos : rail.getConnections()) {
+            BlockState connectionState = level.getBlockState(connectionPos);
+            level.neighborChanged(connectionState, connectionPos, connectionState.getBlock(), null, false);
         }
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState2.is(blockState.getBlock())) {
-            BlockState blockState3 = this.updateState(blockState, level, blockPos, bl);
-            this.checkPressed(level, blockPos, blockState3);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (!oldState.is(state.getBlock())) {
+            BlockState updatedState = this.updateState(state, level, pos, movedByPiston);
+            this.checkPressed(level, pos, updatedState);
         }
     }
 
@@ -137,54 +142,54 @@ public class DetectorRailBlock extends BaseRailBlock {
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        if (blockState.getValue(POWERED)) {
-            List<MinecartCommandBlock> list = this.getInteractingMinecartOfType(level, blockPos, MinecartCommandBlock.class, entity -> true);
-            if (!list.isEmpty()) {
-                return list.get(0).getCommandBlock().getSuccessCount();
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        if (state.getValue(POWERED)) {
+            List<MinecartCommandBlock> commandBlocks = this.getInteractingMinecartOfType(level, pos, MinecartCommandBlock.class, e -> true);
+            if (!commandBlocks.isEmpty()) {
+                return commandBlocks.get(0).getCommandBlock().getSuccessCount();
             }
 
-            List<AbstractMinecart> list2 = this.getInteractingMinecartOfType(level, blockPos, AbstractMinecart.class, EntitySelector.CONTAINER_ENTITY_SELECTOR);
-            if (!list2.isEmpty()) {
-                return AbstractContainerMenu.getRedstoneSignalFromContainer((Container)list2.get(0));
+            List<AbstractMinecart> entities = this.getInteractingMinecartOfType(level, pos, AbstractMinecart.class, EntitySelector.CONTAINER_ENTITY_SELECTOR);
+            if (!entities.isEmpty()) {
+                return AbstractContainerMenu.getRedstoneSignalFromContainer((Container)entities.get(0));
             }
         }
 
         return 0;
     }
 
-    private <T extends AbstractMinecart> List<T> getInteractingMinecartOfType(Level level, BlockPos blockPos, Class<T> class_, Predicate<Entity> predicate) {
-        return level.getEntitiesOfClass(class_, this.getSearchBB(blockPos), predicate);
+    private <T extends AbstractMinecart> List<T> getInteractingMinecartOfType(
+        final Level level, final BlockPos pos, final Class<T> type, final Predicate<Entity> containerEntitySelector
+    ) {
+        return level.getEntitiesOfClass(type, this.getSearchBB(pos), containerEntitySelector);
     }
 
-    private AABB getSearchBB(BlockPos blockPos) {
-        double d = 0.2;
-        return new AABB(
-            blockPos.getX() + 0.2, blockPos.getY(), blockPos.getZ() + 0.2, blockPos.getX() + 1 - 0.2, blockPos.getY() + 1 - 0.2, blockPos.getZ() + 1 - 0.2
-        );
-    }
-
-    @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        RailShape railShape = blockState.getValue(SHAPE);
-        RailShape railShape2 = this.rotate(railShape, rotation);
-        return blockState.setValue(SHAPE, railShape2);
+    private AABB getSearchBB(final BlockPos pos) {
+        double b = 0.2;
+        return new AABB(pos.getX() + 0.2, pos.getY(), pos.getZ() + 0.2, pos.getX() + 1 - 0.2, pos.getY() + 1 - 0.2, pos.getZ() + 1 - 0.2);
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        RailShape railShape = blockState.getValue(SHAPE);
-        RailShape railShape2 = this.mirror(railShape, mirror);
-        return blockState.setValue(SHAPE, railShape2);
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        RailShape currentShape = state.getValue(SHAPE);
+        RailShape newShape = this.rotate(currentShape, rotation);
+        return state.setValue(SHAPE, newShape);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        RailShape currentShape = state.getValue(SHAPE);
+        RailShape newShape = this.mirror(currentShape, mirror);
+        return state.setValue(SHAPE, newShape);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SHAPE, POWERED, WATERLOGGED);
     }
 }

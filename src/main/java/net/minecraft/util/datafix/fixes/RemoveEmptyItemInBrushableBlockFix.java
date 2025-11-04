@@ -6,20 +6,20 @@ import java.util.Optional;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class RemoveEmptyItemInBrushableBlockFix extends NamedEntityWriteReadFix {
-    public RemoveEmptyItemInBrushableBlockFix(Schema schema) {
-        super(schema, false, "RemoveEmptyItemInSuspiciousBlockFix", References.BLOCK_ENTITY, "minecraft:brushable_block");
+    public RemoveEmptyItemInBrushableBlockFix(final Schema outputSchema) {
+        super(outputSchema, false, "RemoveEmptyItemInSuspiciousBlockFix", References.BLOCK_ENTITY, "minecraft:brushable_block");
     }
 
     @Override
-    protected <T> Dynamic<T> fix(Dynamic<T> dynamic) {
-        Optional<Dynamic<T>> optional = dynamic.get("item").result();
-        return optional.isPresent() && isEmptyStack(optional.get()) ? dynamic.remove("item") : dynamic;
+    protected <T> Dynamic<T> fix(final Dynamic<T> input) {
+        Optional<Dynamic<T>> item = input.get("item").result();
+        return item.isPresent() && isEmptyStack(item.get()) ? input.remove("item") : input;
     }
 
-    private static boolean isEmptyStack(Dynamic<?> dynamic) {
-        String string = NamespacedSchema.ensureNamespaced(dynamic.get("id").asString("minecraft:air"));
-        int i = dynamic.get("count").asInt(0);
-        return string.equals("minecraft:air") || i == 0;
+    private static boolean isEmptyStack(final Dynamic<?> item) {
+        String id = NamespacedSchema.ensureNamespaced(item.get("id").asString("minecraft:air"));
+        int count = item.get("count").asInt(0);
+        return id.equals("minecraft:air") || count == 0;
     }
 }
 

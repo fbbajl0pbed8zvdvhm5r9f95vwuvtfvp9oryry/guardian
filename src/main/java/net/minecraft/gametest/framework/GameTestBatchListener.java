@@ -1,8 +1,8 @@
 package net.minecraft.gametest.framework;
 
 public interface GameTestBatchListener {
-    void testBatchStarting(GameTestBatch gameTestBatch);
+    void testBatchStarting(final GameTestBatch batch);
 
-    void testBatchFinished(GameTestBatch gameTestBatch);
+    void testBatchFinished(final GameTestBatch batch);
 }
 

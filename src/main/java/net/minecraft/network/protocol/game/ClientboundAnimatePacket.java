@@ -18,19 +18,19 @@ public class ClientboundAnimatePacket implements Packet<ClientGamePacketListener
     private final int id;
     private final int action;
 
-    public ClientboundAnimatePacket(Entity entity, int i) {
+    public ClientboundAnimatePacket(final Entity entity, final int action) {
         this.id = entity.getId();
-        this.action = i;
+        this.action = action;
     }
 
-    private ClientboundAnimatePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readVarInt();
-        this.action = friendlyByteBuf.readUnsignedByte();
+    private ClientboundAnimatePacket(final FriendlyByteBuf input) {
+        this.id = input.readVarInt();
+        this.action = input.readUnsignedByte();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.id);
-        friendlyByteBuf.writeByte(this.action);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.id);
+        output.writeByte(this.action);
     }
 
     @Override
@@ -38,8 +38,8 @@ public class ClientboundAnimatePacket implements Packet<ClientGamePacketListener
         return GamePacketTypes.CLIENTBOUND_ANIMATE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleAnimate(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleAnimate(this);
     }
 
     public int getId() {

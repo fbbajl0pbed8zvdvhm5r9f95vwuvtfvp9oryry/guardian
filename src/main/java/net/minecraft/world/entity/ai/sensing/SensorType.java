@@ -3,7 +3,7 @@ package net.minecraft.world.entity.ai.sensing;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
@@ -47,16 +47,16 @@ public class SensorType<U extends Sensor<?>> {
     );
     private final Supplier<U> factory;
 
-    private SensorType(Supplier<U> supplier) {
-        this.factory = supplier;
+    private SensorType(final Supplier<U> factory) {
+        this.factory = factory;
     }
 
     public U create() {
         return this.factory.get();
     }
 
-    private static <U extends Sensor<?>> SensorType<U> register(String string, Supplier<U> supplier) {
-        return Registry.register(BuiltInRegistries.SENSOR_TYPE, ResourceLocation.withDefaultNamespace(string), new SensorType<>(supplier));
+    private static <U extends Sensor<?>> SensorType<U> register(final String name, final Supplier<U> factory) {
+        return Registry.register(BuiltInRegistries.SENSOR_TYPE, Identifier.withDefaultNamespace(name), new SensorType<>(factory));
     }
 }
 

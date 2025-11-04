@@ -21,37 +21,37 @@ public interface ScoreHolder {
     }
 
     default Component getFeedbackDisplayName() {
-        Component component = this.getDisplayName();
-        return component != null
-            ? component.copy().withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(Component.literal(this.getScoreboardName()))))
+        Component displayName = this.getDisplayName();
+        return displayName != null
+            ? displayName.copy().withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(Component.literal(this.getScoreboardName()))))
             : Component.literal(this.getScoreboardName());
     }
 
-    static ScoreHolder forNameOnly(final String string) {
-        if (string.equals("*")) {
+    static ScoreHolder forNameOnly(final String name) {
+        if (name.equals("*")) {
             return WILDCARD;
         }
 
-        final Component component = Component.literal(string);
+        final Component feedbackName = Component.literal(name);
         return new ScoreHolder() {
             @Override
             public String getScoreboardName() {
-                return string;
+                return name;
             }
 
             @Override
             public Component getFeedbackDisplayName() {
-                return component;
+                return feedbackName;
             }
         };
     }
 
-    static ScoreHolder fromGameProfile(GameProfile gameProfile) {
-        final String string = gameProfile.name();
+    static ScoreHolder fromGameProfile(final GameProfile profile) {
+        final String name = profile.name();
         return new ScoreHolder() {
             @Override
             public String getScoreboardName() {
-                return string;
+                return name;
             }
         };
     }

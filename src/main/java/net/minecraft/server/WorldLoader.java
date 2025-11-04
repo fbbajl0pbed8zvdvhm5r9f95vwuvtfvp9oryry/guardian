@@ -27,53 +27,58 @@ public class WorldLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static <D, R> CompletableFuture<R> load(
-        WorldLoader.InitConfig initConfig,
-        WorldLoader.WorldDataSupplier<D> worldDataSupplier,
-        WorldLoader.ResultFactory<D, R> resultFactory,
-        Executor executor,
-        Executor executor2
+        final WorldLoader.InitConfig config,
+        final WorldLoader.WorldDataSupplier<D> worldDataSupplier,
+        final WorldLoader.ResultFactory<D, R> resultFactory,
+        final Executor backgroundExecutor,
+        final Executor mainThreadExecutor
     ) {
         try {
-            Pair<WorldDataConfiguration, CloseableResourceManager> pair = initConfig.packConfig.createResourceManager();
-            CloseableResourceManager closeableResourceManager = pair.getSecond();
-            LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess = RegistryLayer.createRegistryAccess();
-            List<Registry.PendingTags<?>> list = TagLoader.loadTagsForExistingRegistries(
-                closeableResourceManager, layeredRegistryAccess.getLayer(RegistryLayer.STATIC)
+            Pair<WorldDataConfiguration, CloseableResourceManager> packsAndResourceManager = config.packConfig.createResourceManager();
+            CloseableResourceManager resources = packsAndResourceManager.getSecond();
+            LayeredRegistryAccess<RegistryLayer> initialLayers = RegistryLayer.createRegistryAccess();
+            List<Registry.PendingTags<?>> staticLayerTags = TagLoader.loadTagsForExistingRegistries(resources, initialLayers.getLayer(RegistryLayer.STATIC));
+            RegistryAccess.Frozen worldgenLoadContext = initialLayers.getAccessForLoading(RegistryLayer.WORLDGEN);
+            List<HolderLookup.RegistryLookup<?>> worldgenContextRegistries = TagLoader.buildUpdatedLookups(worldgenLoadContext, staticLayerTags);
+            RegistryAccess.Frozen loadedWorldgenRegistries = RegistryDataLoader.load(
+                resources, worldgenContextRegistries, RegistryDataLoader.WORLDGEN_REGISTRIES
             );
-            RegistryAccess.Frozen frozen = layeredRegistryAccess.getAccessForLoading(RegistryLayer.WORLDGEN);
-            List<HolderLookup.RegistryLookup<?>> list2 = TagLoader.buildUpdatedLookups(frozen, list);
-            RegistryAccess.Frozen frozen2 = RegistryDataLoader.load(closeableResourceManager, list2, RegistryDataLoader.WORLDGEN_REGISTRIES);
-            List<HolderLookup.RegistryLookup<?>> list3 = Stream.concat(list2.stream(), frozen2.listRegistries()).toList();
-            RegistryAccess.Frozen frozen3 = RegistryDataLoader.load(closeableResourceManager, list3, RegistryDataLoader.DIMENSION_REGISTRIES);
-            WorldDataConfiguration worldDataConfiguration = pair.getFirst();
-            HolderLookup.Provider provider = HolderLookup.Provider.create(list3.stream());
-            WorldLoader.DataLoadOutput<D> dataLoadOutput = worldDataSupplier.get(
-                new WorldLoader.DataLoadContext(closeableResourceManager, worldDataConfiguration, provider, frozen3)
+            List<HolderLookup.RegistryLookup<?>> dimensionContextRegistries = Stream.concat(
+                    worldgenContextRegistries.stream(), loadedWorldgenRegistries.listRegistries()
+                )
+                .toList();
+            RegistryAccess.Frozen initialWorldgenDimensions = RegistryDataLoader.load(
+                resources, dimensionContextRegistries, RegistryDataLoader.DIMENSION_REGISTRIES
             );
-            LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess2 = layeredRegistryAccess.replaceFrom(
-                RegistryLayer.WORLDGEN, frozen2, dataLoadOutput.finalDimensions
+            WorldDataConfiguration worldDataConfiguration = packsAndResourceManager.getFirst();
+            HolderLookup.Provider dimensionContextProvider = HolderLookup.Provider.create(dimensionContextRegistries.stream());
+            WorldLoader.DataLoadOutput<D> worldDataAndRegistries = worldDataSupplier.get(
+                new WorldLoader.DataLoadContext(resources, worldDataConfiguration, dimensionContextProvider, initialWorldgenDimensions)
+            );
+            LayeredRegistryAccess<RegistryLayer> resourcesLoadContext = initialLayers.replaceFrom(
+                RegistryLayer.WORLDGEN, loadedWorldgenRegistries, worldDataAndRegistries.finalDimensions
             );
             return ReloadableServerResources.loadResources(
-                    closeableResourceManager,
-                    layeredRegistryAccess2,
-                    list,
+                    resources,
+                    resourcesLoadContext,
+                    staticLayerTags,
                     worldDataConfiguration.enabledFeatures(),
-                    initConfig.commandSelection(),
-                    initConfig.functionCompilationPermissions(),
-                    executor,
-                    executor2
+                    config.commandSelection(),
+                    config.functionCompilationPermissions(),
+                    backgroundExecutor,
+                    mainThreadExecutor
                 )
-                .whenComplete((reloadableServerResources, throwable) -> {
+                .whenComplete((managers, throwable) -> {
                     if (throwable != null) {
-                        closeableResourceManager.close();
+                        resources.close();
                     }
                 })
-                .thenApplyAsync(reloadableServerResources -> {
-                    reloadableServerResources.updateStaticRegistryTags();
-                    return resultFactory.create(closeableResourceManager, reloadableServerResources, layeredRegistryAccess2, dataLoadOutput.cookie);
-                }, executor2);
-        } catch (Exception exception) {
-            return CompletableFuture.failedFuture(exception);
+                .thenApplyAsync(managers -> {
+                    managers.updateStaticRegistryTags();
+                    return resultFactory.create(resources, managers, resourcesLoadContext, worldDataAndRegistries.cookie);
+                }, mainThreadExecutor);
+        } catch (Exception e) {
+            return CompletableFuture.failedFuture(e);
         }
     }
 
@@ -90,28 +95,23 @@ public class WorldLoader {
 
     public record PackConfig(PackRepository packRepository, WorldDataConfiguration initialDataConfig, boolean safeMode, boolean initMode) {
         public Pair<WorldDataConfiguration, CloseableResourceManager> createResourceManager() {
-            WorldDataConfiguration worldDataConfiguration = MinecraftServer.configurePackRepository(
+            WorldDataConfiguration newPackConfig = MinecraftServer.configurePackRepository(
                 this.packRepository, this.initialDataConfig, this.initMode, this.safeMode
             );
-            List<PackResources> list = this.packRepository.openAllSelected();
-            CloseableResourceManager closeableResourceManager = new MultiPackResourceManager(PackType.SERVER_DATA, list);
-            return Pair.of(worldDataConfiguration, closeableResourceManager);
+            List<PackResources> openedPacks = this.packRepository.openAllSelected();
+            CloseableResourceManager resources = new MultiPackResourceManager(PackType.SERVER_DATA, openedPacks);
+            return Pair.of(newPackConfig, resources);
         }
     }
 
     @FunctionalInterface
     public interface ResultFactory<D, R> {
-        R create(
-            CloseableResourceManager closeableResourceManager,
-            ReloadableServerResources reloadableServerResources,
-            LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
-            D object
-        );
+        R create(CloseableResourceManager resources, ReloadableServerResources managers, LayeredRegistryAccess<RegistryLayer> registries, D cookie);
     }
 
     @FunctionalInterface
     public interface WorldDataSupplier<D> {
-        WorldLoader.DataLoadOutput<D> get(WorldLoader.DataLoadContext dataLoadContext);
+        WorldLoader.DataLoadOutput<D> get(WorldLoader.DataLoadContext context);
     }
 }
 

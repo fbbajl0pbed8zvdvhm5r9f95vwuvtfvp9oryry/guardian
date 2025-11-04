@@ -25,10 +25,10 @@ public class LanServerPinger extends Thread {
     private boolean isRunning = true;
     private final String serverAddress;
 
-    public LanServerPinger(String string, String string2) throws IOException {
+    public LanServerPinger(final String motd, final String serverAddress) throws IOException {
         super("LanServerPinger #" + UNIQUE_THREAD_ID.incrementAndGet());
-        this.motd = string;
-        this.serverAddress = string2;
+        this.motd = motd;
+        this.serverAddress = serverAddress;
         this.setDaemon(true);
         this.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         this.socket = new DatagramSocket();
@@ -36,16 +36,16 @@ public class LanServerPinger extends Thread {
 
     @Override
     public void run() {
-        String string = createPingString(this.motd, this.serverAddress);
-        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
+        String pingString = createPingString(this.motd, this.serverAddress);
+        byte[] ping = pingString.getBytes(StandardCharsets.UTF_8);
 
         while (!this.isInterrupted() && this.isRunning) {
             try {
-                InetAddress inetAddress = InetAddress.getByName("224.0.2.60");
-                DatagramPacket datagramPacket = new DatagramPacket(bs, bs.length, inetAddress, 4445);
-                this.socket.send(datagramPacket);
-            } catch (IOException iOException) {
-                LOGGER.warn("LanServerPinger: {}", iOException.getMessage());
+                InetAddress group = InetAddress.getByName("224.0.2.60");
+                DatagramPacket packet = new DatagramPacket(ping, ping.length, group, 4445);
+                this.socket.send(packet);
+            } catch (IOException e) {
+                LOGGER.warn("LanServerPinger: {}", e.getMessage());
                 break;
             }
 
@@ -62,38 +62,38 @@ public class LanServerPinger extends Thread {
         this.isRunning = false;
     }
 
-    public static String createPingString(String string, String string2) {
-        return "[MOTD]" + string + "[/MOTD][AD]" + string2 + "[/AD]";
+    public static String createPingString(final String motd, final String address) {
+        return "[MOTD]" + motd + "[/MOTD][AD]" + address + "[/AD]";
     }
 
-    public static String parseMotd(String string) {
-        int i = string.indexOf("[MOTD]");
-        if (i < 0) {
+    public static String parseMotd(final String pingString) {
+        int startIndex = pingString.indexOf("[MOTD]");
+        if (startIndex < 0) {
             return "missing no";
         }
 
-        int j = string.indexOf("[/MOTD]", i + "[MOTD]".length());
-        return j < i ? "missing no" : string.substring(i + "[MOTD]".length(), j);
+        int endIndex = pingString.indexOf("[/MOTD]", startIndex + "[MOTD]".length());
+        return endIndex < startIndex ? "missing no" : pingString.substring(startIndex + "[MOTD]".length(), endIndex);
     }
 
-    public static @Nullable String parseAddress(String string) {
-        int i = string.indexOf("[/MOTD]");
-        if (i < 0) {
+    public static @Nullable String parseAddress(final String pingString) {
+        int endMotdIndex = pingString.indexOf("[/MOTD]");
+        if (endMotdIndex < 0) {
             return null;
         }
 
-        int j = string.indexOf("[/MOTD]", i + "[/MOTD]".length());
-        if (j >= 0) {
+        int secondEndMotdIndex = pingString.indexOf("[/MOTD]", endMotdIndex + "[/MOTD]".length());
+        if (secondEndMotdIndex >= 0) {
             return null;
         }
 
-        int k = string.indexOf("[AD]", i + "[/MOTD]".length());
-        if (k < 0) {
+        int startIndex = pingString.indexOf("[AD]", endMotdIndex + "[/MOTD]".length());
+        if (startIndex < 0) {
             return null;
         }
 
-        int l = string.indexOf("[/AD]", k + "[AD]".length());
-        return l < k ? null : string.substring(k + "[AD]".length(), l);
+        int endIndex = pingString.indexOf("[/AD]", startIndex + "[AD]".length());
+        return endIndex < startIndex ? null : pingString.substring(startIndex + "[AD]".length(), endIndex);
     }
 }
 

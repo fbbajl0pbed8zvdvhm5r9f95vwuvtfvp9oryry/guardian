@@ -43,8 +43,7 @@ import org.jspecify.annotations.Nullable;
 
 public class CeilingHangingSignBlock extends SignBlock {
     public static final MapCodec<CeilingHangingSignBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec())
-            .apply(instance, CeilingHangingSignBlock::new)
+        i -> i.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec()).apply(i, CeilingHangingSignBlock::new)
     );
     public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
     public static final BooleanProperty ATTACHED = BlockStateProperties.ATTACHED;
@@ -52,126 +51,133 @@ public class CeilingHangingSignBlock extends SignBlock {
     private static final Map<Integer, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.column(14.0, 2.0, 0.0, 10.0))
         .entrySet()
         .stream()
-        .collect(Collectors.toMap(entry -> RotationSegment.convertToSegment(entry.getKey()), Entry::getValue));
+        .collect(Collectors.toMap(e -> RotationSegment.convertToSegment(e.getKey()), Entry::getValue));
 
     @Override
     public MapCodec<CeilingHangingSignBlock> codec() {
         return CODEC;
     }
 
-    public CeilingHangingSignBlock(WoodType woodType, BlockBehaviour.Properties properties) {
-        super(woodType, properties.sound(woodType.hangingSignSoundType()));
+    public CeilingHangingSignBlock(final WoodType type, final BlockBehaviour.Properties properties) {
+        super(type, properties.sound(type.hangingSignSoundType()));
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0).setValue(ATTACHED, false).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        return level.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity
-                && this.shouldTryToChainAnotherHangingSign(player, blockHitResult, signBlockEntity, itemStack)
+        return level.getBlockEntity(pos) instanceof SignBlockEntity signEntity
+                && this.shouldTryToChainAnotherHangingSign(player, hitResult, signEntity, itemStack)
             ? InteractionResult.PASS
-            : super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
+            : super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
     }
 
-    private boolean shouldTryToChainAnotherHangingSign(Player player, BlockHitResult blockHitResult, SignBlockEntity signBlockEntity, ItemStack itemStack) {
-        return !signBlockEntity.canExecuteClickCommands(signBlockEntity.isFacingFrontText(player), player)
+    private boolean shouldTryToChainAnotherHangingSign(
+        final Player player, final BlockHitResult hitResult, final SignBlockEntity signEntity, final ItemStack itemStack
+    ) {
+        return !signEntity.canExecuteClickCommands(signEntity.isFacingFrontText(player), player)
             && itemStack.getItem() instanceof HangingSignItem
-            && blockHitResult.getDirection().equals(Direction.DOWN);
+            && hitResult.getDirection().equals(Direction.DOWN);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return levelReader.getBlockState(blockPos.above()).isFaceSturdy(levelReader, blockPos.above(), Direction.DOWN, SupportType.CENTER);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return level.getBlockState(pos.above()).isFaceSturdy(level, pos.above(), Direction.DOWN, SupportType.CENTER);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Level level = blockPlaceContext.getLevel();
-        FluidState fluidState = level.getFluidState(blockPlaceContext.getClickedPos());
-        BlockPos blockPos = blockPlaceContext.getClickedPos().above();
-        BlockState blockState = level.getBlockState(blockPos);
-        boolean bl = blockState.is(BlockTags.ALL_HANGING_SIGNS);
-        Direction direction = Direction.fromYRot(blockPlaceContext.getRotation());
-        boolean bl2 = !Block.isFaceFull(blockState.getCollisionShape(level, blockPos), Direction.DOWN) || blockPlaceContext.isSecondaryUseActive();
-        if (bl && !blockPlaceContext.isSecondaryUseActive()) {
-            if (blockState.hasProperty(WallHangingSignBlock.FACING)) {
-                Direction direction2 = blockState.getValue(WallHangingSignBlock.FACING);
-                if (direction2.getAxis().test(direction)) {
-                    bl2 = false;
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Level level = context.getLevel();
+        FluidState replacedFluidState = level.getFluidState(context.getClickedPos());
+        BlockPos above = context.getClickedPos().above();
+        BlockState stateAbove = level.getBlockState(above);
+        boolean isBelowHangingSign = stateAbove.is(BlockTags.ALL_HANGING_SIGNS);
+        Direction direction = Direction.fromYRot(context.getRotation());
+        boolean attachedToMiddle = !Block.isFaceFull(stateAbove.getCollisionShape(level, above), Direction.DOWN) || context.isSecondaryUseActive();
+        if (isBelowHangingSign && !context.isSecondaryUseActive()) {
+            if (stateAbove.hasProperty(WallHangingSignBlock.FACING)) {
+                Direction aboveDirection = stateAbove.getValue(WallHangingSignBlock.FACING);
+                if (aboveDirection.getAxis().test(direction)) {
+                    attachedToMiddle = false;
                 }
-            } else if (blockState.hasProperty(ROTATION)) {
-                Optional<Direction> optional = RotationSegment.convertToDirection(blockState.getValue(ROTATION));
-                if (optional.isPresent() && optional.get().getAxis().test(direction)) {
-                    bl2 = false;
+            } else if (stateAbove.hasProperty(ROTATION)) {
+                Optional<Direction> aboveDirection = RotationSegment.convertToDirection(stateAbove.getValue(ROTATION));
+                if (aboveDirection.isPresent() && aboveDirection.get().getAxis().test(direction)) {
+                    attachedToMiddle = false;
                 }
             }
         }
 
-        int i = !bl2 ? RotationSegment.convertToSegment(direction.getOpposite()) : RotationSegment.convertToSegment(blockPlaceContext.getRotation() + 180.0F);
-        return this.defaultBlockState().setValue(ATTACHED, bl2).setValue(ROTATION, i).setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+        int rotationSegment = !attachedToMiddle
+            ? RotationSegment.convertToSegment(direction.getOpposite())
+            : RotationSegment.convertToSegment(context.getRotation() + 180.0F);
+        return this.defaultBlockState()
+            .setValue(ATTACHED, attachedToMiddle)
+            .setValue(ROTATION, rotationSegment)
+            .setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES.getOrDefault(blockState.getValue(ROTATION), SHAPE_DEFAULT);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES.getOrDefault(state.getValue(ROTATION), SHAPE_DEFAULT);
     }
 
     @Override
-    protected VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getShape(blockState, blockGetter, blockPos, CollisionContext.empty());
+    protected VoxelShape getBlockSupportShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return this.getShape(state, level, pos, CollisionContext.empty());
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.UP && !this.canSurvive(blockState, levelReader, blockPos)
+        return directionToNeighbour == Direction.UP && !this.canSurvive(state, level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public float getYRotationDegrees(BlockState blockState) {
-        return RotationSegment.convertToDegrees(blockState.getValue(ROTATION));
+    public float getYRotationDegrees(final BlockState state) {
+        return RotationSegment.convertToDegrees(state.getValue(ROTATION));
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(ROTATION, rotation.rotate(blockState.getValue(ROTATION), 16));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(ROTATION, rotation.rotate(state.getValue(ROTATION), 16));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.setValue(ROTATION, mirror.mirror(blockState.getValue(ROTATION), 16));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.setValue(ROTATION, mirror.mirror(state.getValue(ROTATION), 16));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ROTATION, ATTACHED, WATERLOGGED);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new HangingSignBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new HangingSignBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return createTickerHelper(blockEntityType, BlockEntityType.HANGING_SIGN, SignBlockEntity::tick);
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
+        return createTickerHelper(type, BlockEntityType.HANGING_SIGN, SignBlockEntity::tick);
     }
 }
 

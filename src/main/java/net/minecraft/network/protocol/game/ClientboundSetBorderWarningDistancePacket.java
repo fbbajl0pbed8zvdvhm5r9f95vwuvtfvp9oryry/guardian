@@ -12,16 +12,16 @@ public class ClientboundSetBorderWarningDistancePacket implements Packet<ClientG
     );
     private final int warningBlocks;
 
-    public ClientboundSetBorderWarningDistancePacket(WorldBorder worldBorder) {
-        this.warningBlocks = worldBorder.getWarningBlocks();
+    public ClientboundSetBorderWarningDistancePacket(final WorldBorder border) {
+        this.warningBlocks = border.getWarningBlocks();
     }
 
-    private ClientboundSetBorderWarningDistancePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.warningBlocks = friendlyByteBuf.readVarInt();
+    private ClientboundSetBorderWarningDistancePacket(final FriendlyByteBuf input) {
+        this.warningBlocks = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.warningBlocks);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.warningBlocks);
     }
 
     @Override
@@ -29,8 +29,8 @@ public class ClientboundSetBorderWarningDistancePacket implements Packet<ClientG
         return GamePacketTypes.CLIENTBOUND_SET_BORDER_WARNING_DISTANCE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetBorderWarningDistance(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetBorderWarningDistance(this);
     }
 
     public int getWarningBlocks() {

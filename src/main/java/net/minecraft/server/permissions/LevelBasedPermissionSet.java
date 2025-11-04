@@ -11,16 +11,16 @@ public interface LevelBasedPermissionSet extends PermissionSet {
     PermissionLevel level();
 
     @Override
-    default boolean hasPermission(Permission permission) {
-        if (permission instanceof Permission.HasCommandLevel hasCommandLevel) {
-            return this.level().isEqualOrHigherThan(hasCommandLevel.level());
+    default boolean hasPermission(final Permission permission) {
+        if (permission instanceof Permission.HasCommandLevel levelCheck) {
+            return this.level().isEqualOrHigherThan(levelCheck.level());
         } else {
             return permission.equals(Permissions.COMMANDS_ENTITY_SELECTORS) ? this.level().isEqualOrHigherThan(PermissionLevel.GAMEMASTERS) : false;
         }
     }
 
-    static LevelBasedPermissionSet forLevel(PermissionLevel permissionLevel) {
-        return switch (permissionLevel) {
+    static LevelBasedPermissionSet forLevel(final PermissionLevel level) {
+        return switch (level) {
             case ALL -> ALL;
             case MODERATORS -> MODERATOR;
             case GAMEMASTERS -> GAMEMASTER;
@@ -29,16 +29,16 @@ public interface LevelBasedPermissionSet extends PermissionSet {
         };
     }
 
-    private static LevelBasedPermissionSet create(final PermissionLevel permissionLevel) {
+    private static LevelBasedPermissionSet create(final PermissionLevel level) {
         return new LevelBasedPermissionSet() {
             @Override
             public PermissionLevel level() {
-                return permissionLevel;
+                return level;
             }
 
             @Override
             public String toString() {
-                return "permission level: " + permissionLevel.name();
+                return "permission level: " + level.name();
             }
         };
     }

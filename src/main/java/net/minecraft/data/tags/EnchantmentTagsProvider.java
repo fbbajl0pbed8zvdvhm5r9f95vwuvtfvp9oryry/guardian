@@ -13,20 +13,20 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 public abstract class EnchantmentTagsProvider extends KeyTagProvider<Enchantment> {
-    public EnchantmentTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.ENCHANTMENT, completableFuture);
+    public EnchantmentTagsProvider(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.ENCHANTMENT, lookupProvider);
     }
 
-    protected void tooltipOrder(HolderLookup.Provider provider, ResourceKey<Enchantment>... resourceKeys) {
-        this.tag(EnchantmentTags.TOOLTIP_ORDER).add(resourceKeys);
-        Set<ResourceKey<Enchantment>> set = Set.of(resourceKeys);
-        List<String> list = provider.lookupOrThrow(Registries.ENCHANTMENT)
+    protected void tooltipOrder(final HolderLookup.Provider registries, final ResourceKey<Enchantment>... order) {
+        this.tag(EnchantmentTags.TOOLTIP_ORDER).add(order);
+        Set<ResourceKey<Enchantment>> set = Set.of(order);
+        List<String> unlisted = registries.lookupOrThrow(Registries.ENCHANTMENT)
             .listElements()
-            .filter(reference -> !set.contains(reference.unwrapKey().get()))
+            .filter(e -> !set.contains(e.unwrapKey().get()))
             .map(Holder::getRegisteredName)
             .collect(Collectors.toList());
-        if (!list.isEmpty()) {
-            throw new IllegalStateException("Not all enchantments were registered for tooltip ordering. Missing: " + String.join(", ", list));
+        if (!unlisted.isEmpty()) {
+            throw new IllegalStateException("Not all enchantments were registered for tooltip ordering. Missing: " + String.join(", ", unlisted));
         }
     }
 }

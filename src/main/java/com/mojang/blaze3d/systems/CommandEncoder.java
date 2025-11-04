@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.systems;
 
-import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
@@ -16,52 +15,53 @@ import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public interface CommandEncoder {
-    RenderPass createRenderPass(Supplier<String> supplier, GpuTextureView gpuTextureView, OptionalInt optionalInt);
+    RenderPass createRenderPass(Supplier<String> label, GpuTextureView colorTexture, OptionalInt clearColor);
 
     RenderPass createRenderPass(
-        Supplier<String> supplier,
-        GpuTextureView gpuTextureView,
-        OptionalInt optionalInt,
-        @Nullable GpuTextureView gpuTextureView2,
-        OptionalDouble optionalDouble
+        Supplier<String> label, GpuTextureView colorTexture, OptionalInt clearColor, @Nullable GpuTextureView depthTexture, OptionalDouble clearDepth
     );
 
-    void clearColorTexture(GpuTexture gpuTexture, int i);
+    void clearColorTexture(GpuTexture colorTexture, int clearColor);
 
-    void clearColorAndDepthTextures(GpuTexture gpuTexture, int i, GpuTexture gpuTexture2, double d);
+    void clearColorAndDepthTextures(GpuTexture colorTexture, int clearColor, GpuTexture depthTexture, double clearDepth);
 
-    void clearColorAndDepthTextures(GpuTexture gpuTexture, int i, GpuTexture gpuTexture2, double d, int j, int k, int l, int m);
+    void clearColorAndDepthTextures(
+        GpuTexture colorTexture, int clearColor, GpuTexture depthTexture, double clearDepth, int regionX, int regionY, int regionWidth, int regionHeight
+    );
 
-    void clearDepthTexture(GpuTexture gpuTexture, double d);
+    void clearDepthTexture(GpuTexture depthTexture, double clearDepth);
 
-    void writeToBuffer(GpuBufferSlice gpuBufferSlice, ByteBuffer byteBuffer);
+    void writeToBuffer(GpuBufferSlice destination, ByteBuffer data);
 
-    GpuBuffer.MappedView mapBuffer(GpuBuffer gpuBuffer, boolean bl, boolean bl2);
+    GpuBuffer.MappedView mapBuffer(GpuBuffer buffer, boolean read, boolean write);
 
-    GpuBuffer.MappedView mapBuffer(GpuBufferSlice gpuBufferSlice, boolean bl, boolean bl2);
+    GpuBuffer.MappedView mapBuffer(GpuBufferSlice buffer, boolean read, boolean write);
 
-    void copyToBuffer(GpuBufferSlice gpuBufferSlice, GpuBufferSlice gpuBufferSlice2);
+    void copyToBuffer(GpuBufferSlice source, GpuBufferSlice target);
 
-    void writeToTexture(GpuTexture gpuTexture, NativeImage nativeImage);
+    void writeToTexture(GpuTexture destination, NativeImage source);
 
-    void writeToTexture(GpuTexture gpuTexture, NativeImage nativeImage, int i, int j, int k, int l, int m, int n, int o, int p);
+    void writeToTexture(
+        GpuTexture destination, NativeImage source, int mipLevel, int depthOrLayer, int destX, int destY, int width, int height, int sourceX, int sourceY
+    );
 
-    void writeToTexture(GpuTexture gpuTexture, ByteBuffer byteBuffer, NativeImage.Format format, int i, int j, int k, int l, int m, int n);
+    void writeToTexture(
+        GpuTexture destination, ByteBuffer source, NativeImage.Format format, int mipLevel, int depthOrLayer, int destX, int destY, int width, int height
+    );
 
-    void copyTextureToBuffer(GpuTexture gpuTexture, GpuBuffer gpuBuffer, int i, Runnable runnable, int j);
+    void copyTextureToBuffer(GpuTexture source, GpuBuffer destination, int offset, Runnable callback, int mipLevel);
 
-    void copyTextureToBuffer(GpuTexture gpuTexture, GpuBuffer gpuBuffer, int i, Runnable runnable, int j, int k, int l, int m, int n);
+    void copyTextureToBuffer(GpuTexture source, GpuBuffer destination, int offset, Runnable callback, int mipLevel, int x, int y, int width, int height);
 
-    void copyTextureToTexture(GpuTexture gpuTexture, GpuTexture gpuTexture2, int i, int j, int k, int l, int m, int n, int o);
+    void copyTextureToTexture(GpuTexture source, GpuTexture destination, int mipLevel, int destX, int destY, int sourceX, int sourceY, int width, int height);
 
-    void presentTexture(GpuTextureView gpuTextureView);
+    void presentTexture(GpuTextureView texture);
 
     GpuFence createFence();
 
     GpuQuery timerQueryBegin();
 
-    void timerQueryEnd(GpuQuery gpuQuery);
+    void timerQueryEnd(GpuQuery query);
 }
 

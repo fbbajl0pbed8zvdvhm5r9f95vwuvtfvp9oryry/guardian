@@ -24,7 +24,7 @@ public abstract class BaseCoralPlantTypeBlock extends Block implements SimpleWat
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 4.0);
 
-    protected BaseCoralPlantTypeBlock(BlockBehaviour.Properties properties) {
+    protected BaseCoralPlantTypeBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, true));
     }
@@ -33,20 +33,20 @@ public abstract class BaseCoralPlantTypeBlock extends Block implements SimpleWat
     protected abstract MapCodec<? extends BaseCoralPlantTypeBlock> codec();
 
     protected void tryScheduleDieTick(
-        BlockState blockState, BlockGetter blockGetter, ScheduledTickAccess scheduledTickAccess, RandomSource randomSource, BlockPos blockPos
+        final BlockState state, final BlockGetter level, final ScheduledTickAccess ticks, final RandomSource random, final BlockPos pos
     ) {
-        if (!scanForWater(blockState, blockGetter, blockPos)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 60 + randomSource.nextInt(40));
+        if (!scanForWater(state, level, pos)) {
+            ticks.scheduleTick(pos, this, 60 + random.nextInt(40));
         }
     }
 
-    protected static boolean scanForWater(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        if (blockState.getValue(WATERLOGGED)) {
+    protected static boolean scanForWater(final BlockState state, final BlockGetter level, final BlockPos blockPos) {
+        if (state.getValue(WATERLOGGED)) {
             return true;
         }
 
         for (Direction direction : Direction.values()) {
-            if (blockGetter.getFluidState(blockPos.relative(direction)).is(FluidTags.WATER)) {
+            if (level.getFluidState(blockPos.relative(direction)).is(FluidTags.WATER)) {
                 return true;
             }
         }
@@ -55,50 +55,50 @@ public abstract class BaseCoralPlantTypeBlock extends Block implements SimpleWat
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState().setValue(WATERLOGGED, fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return direction == Direction.DOWN && !this.canSurvive(blockState, levelReader, blockPos)
+        return directionToNeighbour == Direction.DOWN && !this.canSurvive(state, level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.below();
-        return levelReader.getBlockState(blockPos2).isFaceSturdy(levelReader, blockPos2, Direction.UP);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos below = pos.below();
+        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(WATERLOGGED);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 }
 

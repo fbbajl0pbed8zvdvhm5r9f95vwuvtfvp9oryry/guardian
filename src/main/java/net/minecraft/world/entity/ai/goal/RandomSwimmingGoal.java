@@ -6,8 +6,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class RandomSwimmingGoal extends RandomStrollGoal {
-    public RandomSwimmingGoal(PathfinderMob pathfinderMob, double d, int i) {
-        super(pathfinderMob, d, i);
+    public RandomSwimmingGoal(final PathfinderMob mob, final double speedModifier, final int interval) {
+        super(mob, speedModifier, interval);
     }
 
     @Override

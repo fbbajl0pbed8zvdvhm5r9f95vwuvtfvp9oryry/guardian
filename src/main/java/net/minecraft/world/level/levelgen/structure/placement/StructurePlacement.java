@@ -32,9 +32,9 @@ public abstract class StructurePlacement {
     private final Optional<StructurePlacement.ExclusionZone> exclusionZone;
 
     protected static <S extends StructurePlacement> P5<Mu<S>, Vec3i, StructurePlacement.FrequencyReductionMethod, Float, Integer, Optional<StructurePlacement.ExclusionZone>> placementCodec(
-        Instance<S> instance
+        final Instance<S> i
     ) {
-        return instance.group(
+        return i.group(
             Vec3i.offsetCodec(16).optionalFieldOf("locate_offset", Vec3i.ZERO).forGetter(StructurePlacement::locateOffset),
             StructurePlacement.FrequencyReductionMethod.CODEC
                 .optionalFieldOf("frequency_reduction_method", StructurePlacement.FrequencyReductionMethod.DEFAULT)
@@ -46,13 +46,17 @@ public abstract class StructurePlacement {
     }
 
     protected StructurePlacement(
-        Vec3i vec3i, StructurePlacement.FrequencyReductionMethod frequencyReductionMethod, float f, int i, Optional<StructurePlacement.ExclusionZone> optional
+        final Vec3i locateOffset,
+        final StructurePlacement.FrequencyReductionMethod frequencyReductionMethod,
+        final float frequency,
+        final int salt,
+        final Optional<StructurePlacement.ExclusionZone> exclusionZone
     ) {
-        this.locateOffset = vec3i;
+        this.locateOffset = locateOffset;
         this.frequencyReductionMethod = frequencyReductionMethod;
-        this.frequency = f;
-        this.salt = i;
-        this.exclusionZone = optional;
+        this.frequency = frequency;
+        this.salt = salt;
+        this.exclusionZone = exclusionZone;
     }
 
     protected Vec3i locateOffset() {
@@ -75,75 +79,75 @@ public abstract class StructurePlacement {
         return this.exclusionZone;
     }
 
-    public boolean isStructureChunk(ChunkGeneratorStructureState chunkGeneratorStructureState, int i, int j) {
-        return this.isPlacementChunk(chunkGeneratorStructureState, i, j)
-            && this.applyAdditionalChunkRestrictions(i, j, chunkGeneratorStructureState.getLevelSeed())
-            && this.applyInteractionsWithOtherStructures(chunkGeneratorStructureState, i, j);
+    public boolean isStructureChunk(final ChunkGeneratorStructureState state, final int sourceX, final int sourceZ) {
+        return this.isPlacementChunk(state, sourceX, sourceZ)
+            && this.applyAdditionalChunkRestrictions(sourceX, sourceZ, state.getLevelSeed())
+            && this.applyInteractionsWithOtherStructures(state, sourceX, sourceZ);
     }
 
-    public boolean applyAdditionalChunkRestrictions(int i, int j, long l) {
-        return !(this.frequency < 1.0F) || this.frequencyReductionMethod.shouldGenerate(l, this.salt, i, j, this.frequency);
+    public boolean applyAdditionalChunkRestrictions(final int sourceX, final int sourceZ, final long levelSeed) {
+        return !(this.frequency < 1.0F) || this.frequencyReductionMethod.shouldGenerate(levelSeed, this.salt, sourceX, sourceZ, this.frequency);
     }
 
-    public boolean applyInteractionsWithOtherStructures(ChunkGeneratorStructureState chunkGeneratorStructureState, int i, int j) {
-        return !this.exclusionZone.isPresent() || !this.exclusionZone.get().isPlacementForbidden(chunkGeneratorStructureState, i, j);
+    public boolean applyInteractionsWithOtherStructures(final ChunkGeneratorStructureState state, final int sourceX, final int sourceZ) {
+        return !this.exclusionZone.isPresent() || !this.exclusionZone.get().isPlacementForbidden(state, sourceX, sourceZ);
     }
 
-    protected abstract boolean isPlacementChunk(ChunkGeneratorStructureState chunkGeneratorStructureState, int i, int j);
+    protected abstract boolean isPlacementChunk(final ChunkGeneratorStructureState state, final int sourceX, final int sourceZ);
 
-    public BlockPos getLocatePos(ChunkPos chunkPos) {
+    public BlockPos getLocatePos(final ChunkPos chunkPos) {
         return new BlockPos(chunkPos.getMinBlockX(), 0, chunkPos.getMinBlockZ()).offset(this.locateOffset());
     }
 
     public abstract StructurePlacementType<?> type();
 
-    private static boolean probabilityReducer(long l, int i, int j, int k, float f) {
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenRandom.setLargeFeatureWithSalt(l, i, j, k);
-        return worldgenRandom.nextFloat() < f;
+    private static boolean probabilityReducer(final long seed, final int salt, final int sourceX, final int sourceZ, final float probability) {
+        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
+        random.setLargeFeatureWithSalt(seed, salt, sourceX, sourceZ);
+        return random.nextFloat() < probability;
     }
 
-    private static boolean legacyProbabilityReducerWithDouble(long l, int i, int j, int k, float f) {
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenRandom.setLargeFeatureSeed(l, j, k);
-        return worldgenRandom.nextDouble() < f;
+    private static boolean legacyProbabilityReducerWithDouble(final long seed, final int salt, final int sourceX, final int sourceZ, final float probability) {
+        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
+        random.setLargeFeatureSeed(seed, sourceX, sourceZ);
+        return random.nextDouble() < probability;
     }
 
-    private static boolean legacyArbitrarySaltProbabilityReducer(long l, int i, int j, int k, float f) {
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenRandom.setLargeFeatureWithSalt(l, j, k, 10387320);
-        return worldgenRandom.nextFloat() < f;
+    private static boolean legacyArbitrarySaltProbabilityReducer(final long seed, final int salt, final int sourceX, final int sourceZ, final float probability) {
+        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
+        random.setLargeFeatureWithSalt(seed, sourceX, sourceZ, 10387320);
+        return random.nextFloat() < probability;
     }
 
-    private static boolean legacyPillagerOutpostReducer(long l, int i, int j, int k, float f) {
-        int m = j >> 4;
-        int n = k >> 4;
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenRandom.setSeed(m ^ n << 4 ^ l);
-        worldgenRandom.nextInt();
-        return worldgenRandom.nextInt((int)(1.0F / f)) == 0;
+    private static boolean legacyPillagerOutpostReducer(final long seed, final int salt, final int sourceX, final int sourceZ, final float probability) {
+        int cx = sourceX >> 4;
+        int cz = sourceZ >> 4;
+        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
+        random.setSeed(cx ^ cz << 4 ^ seed);
+        random.nextInt();
+        return random.nextInt((int)(1.0F / probability)) == 0;
     }
 
     @Deprecated
     public record ExclusionZone(Holder<StructureSet> otherSet, int chunkCount) {
         public static final Codec<StructurePlacement.ExclusionZone> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     RegistryFileCodec.create(Registries.STRUCTURE_SET, StructureSet.DIRECT_CODEC, false)
                         .fieldOf("other_set")
                         .forGetter(StructurePlacement.ExclusionZone::otherSet),
                     Codec.intRange(1, 16).fieldOf("chunk_count").forGetter(StructurePlacement.ExclusionZone::chunkCount)
                 )
-                .apply(instance, StructurePlacement.ExclusionZone::new)
+                .apply(i, StructurePlacement.ExclusionZone::new)
         );
 
-        boolean isPlacementForbidden(ChunkGeneratorStructureState chunkGeneratorStructureState, int i, int j) {
-            return chunkGeneratorStructureState.hasStructureChunkInRange(this.otherSet, i, j, this.chunkCount);
+        private boolean isPlacementForbidden(final ChunkGeneratorStructureState state, final int sourceX, final int sourceZ) {
+            return state.hasStructureChunkInRange(this.otherSet, sourceX, sourceZ, this.chunkCount);
         }
     }
 
     @FunctionalInterface
     public interface FrequencyReducer {
-        boolean shouldGenerate(long l, int i, int j, int k, float f);
+        boolean shouldGenerate(long seed, final int salt, final int sourceX, final int sourceZ, float probability);
     }
 
     public enum FrequencyReductionMethod implements StringRepresentable {
@@ -158,13 +162,13 @@ public abstract class StructurePlacement {
         private final String name;
         private final StructurePlacement.FrequencyReducer reducer;
 
-        FrequencyReductionMethod(final String string, final StructurePlacement.FrequencyReducer frequencyReducer) {
-            this.name = string;
-            this.reducer = frequencyReducer;
+        FrequencyReductionMethod(final String name, final StructurePlacement.FrequencyReducer reducer) {
+            this.name = name;
+            this.reducer = reducer;
         }
 
-        public boolean shouldGenerate(long l, int i, int j, int k, float f) {
-            return this.reducer.shouldGenerate(l, i, j, k, f);
+        public boolean shouldGenerate(final long seed, final int salt, final int sourceX, final int sourceZ, final float probability) {
+            return this.reducer.shouldGenerate(seed, salt, sourceX, sourceZ, probability);
         }
 
         @Override

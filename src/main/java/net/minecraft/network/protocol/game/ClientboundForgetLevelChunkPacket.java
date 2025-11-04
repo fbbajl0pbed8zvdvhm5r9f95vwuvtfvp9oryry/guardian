@@ -11,12 +11,12 @@ public record ClientboundForgetLevelChunkPacket(ChunkPos pos) implements Packet<
         ClientboundForgetLevelChunkPacket::write, ClientboundForgetLevelChunkPacket::new
     );
 
-    private ClientboundForgetLevelChunkPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readChunkPos());
+    private ClientboundForgetLevelChunkPacket(final FriendlyByteBuf input) {
+        this(input.readChunkPos());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeChunkPos(this.pos);
+    private void write(final FriendlyByteBuf output) {
+        output.writeChunkPos(this.pos);
     }
 
     @Override
@@ -24,8 +24,8 @@ public record ClientboundForgetLevelChunkPacket(ChunkPos pos) implements Packet<
         return GamePacketTypes.CLIENTBOUND_FORGET_LEVEL_CHUNK;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleForgetLevelChunk(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleForgetLevelChunk(this);
     }
 }
 

@@ -1,7 +1,7 @@
 package net.minecraft.tags;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 
 public final class FluidTags {
@@ -11,8 +11,8 @@ public final class FluidTags {
     private FluidTags() {
     }
 
-    private static TagKey<Fluid> create(String string) {
-        return TagKey.create(Registries.FLUID, ResourceLocation.withDefaultNamespace(string));
+    private static TagKey<Fluid> create(final String name) {
+        return TagKey.create(Registries.FLUID, Identifier.withDefaultNamespace(name));
     }
 }
 

@@ -13,44 +13,44 @@ import org.jspecify.annotations.Nullable;
 public class DragonLandingPhase extends AbstractDragonPhaseInstance {
     private @Nullable Vec3 targetLocation;
 
-    public DragonLandingPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonLandingPhase(final EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override
     public void doClientTick() {
-        Vec3 vec3 = this.dragon.getHeadLookVector(1.0F).normalize();
-        vec3.yRot((float) (-Math.PI / 4));
-        double d = this.dragon.head.getX();
-        double e = this.dragon.head.getY(0.5);
-        double f = this.dragon.head.getZ();
+        Vec3 look = this.dragon.getHeadLookVector(1.0F).normalize();
+        look.yRot((float) (-Math.PI / 4));
+        double particleX = this.dragon.head.getX();
+        double particleY = this.dragon.head.getY(0.5);
+        double particleZ = this.dragon.head.getZ();
 
         for (int i = 0; i < 8; i++) {
-            RandomSource randomSource = this.dragon.getRandom();
-            double g = d + randomSource.nextGaussian() / 2.0;
-            double h = e + randomSource.nextGaussian() / 2.0;
-            double j = f + randomSource.nextGaussian() / 2.0;
-            Vec3 vec32 = this.dragon.getDeltaMovement();
+            RandomSource random = this.dragon.getRandom();
+            double px = particleX + random.nextGaussian() / 2.0;
+            double py = particleY + random.nextGaussian() / 2.0;
+            double pz = particleZ + random.nextGaussian() / 2.0;
+            Vec3 movement = this.dragon.getDeltaMovement();
             this.dragon
                 .level()
                 .addParticle(
                     PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F),
-                    g,
-                    h,
-                    j,
-                    -vec3.x * 0.08F + vec32.x,
-                    -vec3.y * 0.3F + vec32.y,
-                    -vec3.z * 0.08F + vec32.z
+                    px,
+                    py,
+                    pz,
+                    -look.x * 0.08F + movement.x,
+                    -look.y * 0.3F + movement.y,
+                    -look.z * 0.08F + movement.z
                 );
-            vec3.yRot((float) (Math.PI / 16));
+            look.yRot((float) (Math.PI / 16));
         }
     }
 
     @Override
-    public void doServerTick(ServerLevel serverLevel) {
+    public void doServerTick(final ServerLevel level) {
         if (this.targetLocation == null) {
             this.targetLocation = Vec3.atBottomCenterOf(
-                serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.dragon.getFightOrigin()))
+                level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.dragon.getFightOrigin()))
             );
         }
 
@@ -67,9 +67,9 @@ public class DragonLandingPhase extends AbstractDragonPhaseInstance {
 
     @Override
     public float getTurnSpeed() {
-        float f = (float)this.dragon.getDeltaMovement().horizontalDistance() + 1.0F;
-        float g = Math.min(f, 40.0F);
-        return g / f;
+        float rotSpeed = (float)this.dragon.getDeltaMovement().horizontalDistance() + 1.0F;
+        float dist = Math.min(rotSpeed, 40.0F);
+        return dist / rotSpeed;
     }
 
     @Override

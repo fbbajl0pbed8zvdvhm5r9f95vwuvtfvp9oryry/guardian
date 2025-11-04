@@ -53,7 +53,7 @@ public class HappyGhastAi {
         return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
     }
 
-    protected static Brain<?> makeBrain(Brain<HappyGhast> brain) {
+    protected static Brain<?> makeBrain(final Brain<HappyGhast> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initPanicActivity(brain);
@@ -63,7 +63,7 @@ public class HappyGhastAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<HappyGhast> brain) {
+    private static void initCoreActivity(final Brain<HappyGhast> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -77,24 +77,24 @@ public class HappyGhastAi {
         );
     }
 
-    private static void initIdleActivity(Brain<HappyGhast> brain) {
+    private static void initIdleActivity(final Brain<HappyGhast> brain) {
         brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
-                Pair.of(1, new FollowTemptation(livingEntity -> 1.25F, livingEntity -> 3.0, true)),
-                Pair.of(2, BabyFollowAdult.create(ADULT_FOLLOW_RANGE, livingEntity -> 1.1F, MemoryModuleType.NEAREST_VISIBLE_PLAYER, true)),
-                Pair.of(3, BabyFollowAdult.create(ADULT_FOLLOW_RANGE, livingEntity -> 1.1F, MemoryModuleType.NEAREST_VISIBLE_ADULT, true)),
+                Pair.of(1, new FollowTemptation(mob -> 1.25F, mob -> 3.0, true)),
+                Pair.of(2, BabyFollowAdult.create(ADULT_FOLLOW_RANGE, mob -> 1.1F, MemoryModuleType.NEAREST_VISIBLE_PLAYER, true)),
+                Pair.of(3, BabyFollowAdult.create(ADULT_FOLLOW_RANGE, mob -> 1.1F, MemoryModuleType.NEAREST_VISIBLE_ADULT, true)),
                 Pair.of(4, new RunOne<>(ImmutableList.of(Pair.of(RandomStroll.fly(1.0F), 1), Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 1))))
             )
         );
     }
 
-    private static void initPanicActivity(Brain<HappyGhast> brain) {
+    private static void initPanicActivity(final Brain<HappyGhast> brain) {
         brain.addActivityWithConditions(Activity.PANIC, ImmutableList.of(), Set.of(Pair.of(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_PRESENT)));
     }
 
-    public static void updateActivity(HappyGhast happyGhast) {
-        happyGhast.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.PANIC, Activity.IDLE));
+    public static void updateActivity(final HappyGhast body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.PANIC, Activity.IDLE));
     }
 }
 

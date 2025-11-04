@@ -8,50 +8,50 @@ import net.minecraft.commands.synchronization.ArgumentUtils;
 import net.minecraft.network.FriendlyByteBuf;
 
 public class LongArgumentInfo implements ArgumentTypeInfo<LongArgumentType, LongArgumentInfo.Template> {
-    public void serializeToNetwork(LongArgumentInfo.Template template, FriendlyByteBuf friendlyByteBuf) {
-        boolean bl = template.min != Long.MIN_VALUE;
-        boolean bl2 = template.max != Long.MAX_VALUE;
-        friendlyByteBuf.writeByte(ArgumentUtils.createNumberFlags(bl, bl2));
-        if (bl) {
-            friendlyByteBuf.writeLong(template.min);
+    public void serializeToNetwork(final LongArgumentInfo.Template template, final FriendlyByteBuf out) {
+        boolean hasMin = template.min != Long.MIN_VALUE;
+        boolean hasMax = template.max != Long.MAX_VALUE;
+        out.writeByte(ArgumentUtils.createNumberFlags(hasMin, hasMax));
+        if (hasMin) {
+            out.writeLong(template.min);
         }
 
-        if (bl2) {
-            friendlyByteBuf.writeLong(template.max);
+        if (hasMax) {
+            out.writeLong(template.max);
         }
     }
 
-    public LongArgumentInfo.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-        byte b = friendlyByteBuf.readByte();
-        long l = ArgumentUtils.numberHasMin(b) ? friendlyByteBuf.readLong() : Long.MIN_VALUE;
-        long m = ArgumentUtils.numberHasMax(b) ? friendlyByteBuf.readLong() : Long.MAX_VALUE;
-        return new LongArgumentInfo.Template(l, m);
+    public LongArgumentInfo.Template deserializeFromNetwork(final FriendlyByteBuf in) {
+        byte flags = in.readByte();
+        long min = ArgumentUtils.numberHasMin(flags) ? in.readLong() : Long.MIN_VALUE;
+        long max = ArgumentUtils.numberHasMax(flags) ? in.readLong() : Long.MAX_VALUE;
+        return new LongArgumentInfo.Template(min, max);
     }
 
-    public void serializeToJson(LongArgumentInfo.Template template, JsonObject jsonObject) {
+    public void serializeToJson(final LongArgumentInfo.Template template, final JsonObject out) {
         if (template.min != Long.MIN_VALUE) {
-            jsonObject.addProperty("min", template.min);
+            out.addProperty("min", template.min);
         }
 
         if (template.max != Long.MAX_VALUE) {
-            jsonObject.addProperty("max", template.max);
+            out.addProperty("max", template.max);
         }
     }
 
-    public LongArgumentInfo.Template unpack(LongArgumentType longArgumentType) {
-        return new LongArgumentInfo.Template(longArgumentType.getMinimum(), longArgumentType.getMaximum());
+    public LongArgumentInfo.Template unpack(final LongArgumentType argument) {
+        return new LongArgumentInfo.Template(argument.getMinimum(), argument.getMaximum());
     }
 
     public final class Template implements ArgumentTypeInfo.Template<LongArgumentType> {
-        final long min;
-        final long max;
+        private final long min;
+        private final long max;
 
-        Template(final long l, final long m) {
-            this.min = l;
-            this.max = m;
+        private Template(final long min, final long max) {
+            this.min = min;
+            this.max = max;
         }
 
-        public LongArgumentType instantiate(CommandBuildContext commandBuildContext) {
+        public LongArgumentType instantiate(final CommandBuildContext context) {
             return LongArgumentType.longArg(this.min, this.max);
         }
 

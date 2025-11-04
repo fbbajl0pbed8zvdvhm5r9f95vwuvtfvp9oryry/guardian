@@ -23,9 +23,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.jsonrpc.security.SecurityConfig;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DedicatedServerProperties extends Settings<DedicatedServerProperties> {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     private static final Splitter COMMA_SPLITTER = Splitter.on(',').trimResults();
     public static final String MANAGEMENT_SERVER_TLS_ENABLED_KEY = "management-server-tls-enabled";
@@ -105,14 +105,14 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final int networkCompressionThreshold = this.get("network-compression-threshold", 256);
     public final boolean broadcastRconToOps = this.get("broadcast-rcon-to-ops", true);
     public final boolean broadcastConsoleToOps = this.get("broadcast-console-to-ops", true);
-    public final int maxWorldSize = this.get("max-world-size", integer -> Mth.clamp(integer, 1, 29999984), 29999984);
+    public final int maxWorldSize = this.get("max-world-size", v -> Mth.clamp(v, 1, 29999984), 29999984);
     public final boolean syncChunkWrites = this.get("sync-chunk-writes", true);
     public final String regionFileComression = this.get("region-file-compression", "deflate");
     public final boolean enableJmxMonitoring = this.get("enable-jmx-monitoring", false);
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> enableStatus = this.getMutable("enable-status", true);
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> hideOnlinePlayers = this.getMutable("hide-online-players", false);
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> entityBroadcastRangePercentage = this.getMutable(
-        "entity-broadcast-range-percentage", stringx -> Mth.clamp(Integer.parseInt(stringx), 10, 1000), 100
+        "entity-broadcast-range-percentage", v -> Mth.clamp(Integer.parseInt(v), 10, 1000), 100
     );
     public final String textFilteringConfig = this.get("text-filtering-config", "");
     public final int textFilteringVersion = this.get("text-filtering-version", 0);
@@ -128,15 +128,15 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final WorldOptions worldOptions;
     public Settings<DedicatedServerProperties>.MutableValue<Boolean> acceptsTransfers = this.getMutable("accepts-transfers", false);
 
-    public DedicatedServerProperties(Properties properties) {
-        super(properties);
-        String string = this.get("level-seed", "");
-        boolean bl = this.get("generate-structures", true);
-        long l = WorldOptions.parseSeed(string).orElse(WorldOptions.randomSeed());
-        this.worldOptions = new WorldOptions(l, bl, false);
+    public DedicatedServerProperties(final Properties settings) {
+        super(settings);
+        String levelSeed = this.get("level-seed", "");
+        boolean generateStructures = this.get("generate-structures", true);
+        long seed = WorldOptions.parseSeed(levelSeed).orElse(WorldOptions.randomSeed());
+        this.worldOptions = new WorldOptions(seed, generateStructures, false);
         this.worldDimensionData = new DedicatedServerProperties.WorldDimensionData(
-            this.get("generator-settings", stringx -> GsonHelper.parse(!stringx.isEmpty() ? stringx : "{}"), new JsonObject()),
-            this.get("level-type", stringx -> stringx.toLowerCase(Locale.ROOT), WorldPresets.NORMAL.location().toString())
+            this.get("generator-settings", s -> GsonHelper.parse(!s.isEmpty() ? s : "{}"), new JsonObject()),
+            this.get("level-type", v -> v.toLowerCase(Locale.ROOT), WorldPresets.NORMAL.identifier().toString())
         );
         this.serverResourcePackInfo = getServerPackInfo(
             this.get("resource-pack-id", ""),
@@ -152,24 +152,24 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         );
     }
 
-    public static DedicatedServerProperties fromFile(Path path) {
-        return new DedicatedServerProperties(loadFromFile(path));
+    public static DedicatedServerProperties fromFile(final Path file) {
+        return new DedicatedServerProperties(loadFromFile(file));
     }
 
-    protected DedicatedServerProperties reload(RegistryAccess registryAccess, Properties properties) {
+    protected DedicatedServerProperties reload(final RegistryAccess registryAccess, final Properties properties) {
         return new DedicatedServerProperties(properties);
     }
 
-    private static @Nullable Component parseResourcePackPrompt(String string) {
-        if (!Strings.isNullOrEmpty(string)) {
+    private static @Nullable Component parseResourcePackPrompt(final String prompt) {
+        if (!Strings.isNullOrEmpty(prompt)) {
             try {
-                JsonElement jsonElement = StrictJsonParser.parse(string);
+                JsonElement element = StrictJsonParser.parse(prompt);
                 return ComponentSerialization.CODEC
-                    .parse(RegistryAccess.EMPTY.createSerializationContext(JsonOps.INSTANCE), jsonElement)
-                    .resultOrPartial(string2 -> LOGGER.warn("Failed to parse resource pack prompt '{}': {}", string, string2))
+                    .parse(RegistryAccess.EMPTY.createSerializationContext(JsonOps.INSTANCE), element)
+                    .resultOrPartial(msg -> LOGGER.warn("Failed to parse resource pack prompt '{}': {}", prompt, msg))
                     .orElse(null);
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to parse resource pack prompt '{}'", string, exception);
+            } catch (Exception e) {
+                LOGGER.warn("Failed to parse resource pack prompt '{}'", prompt, e);
             }
         }
 
@@ -177,99 +177,104 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     }
 
     private static Optional<MinecraftServer.ServerResourcePackInfo> getServerPackInfo(
-        String string, String string2, String string3, @Nullable String string4, boolean bl, String string5
+        final String id,
+        final String url,
+        final String resourcePackSha1,
+        final @Nullable String resourcePackHash,
+        final boolean requireResourcePack,
+        final String resourcePackPrompt
     ) {
-        if (string2.isEmpty()) {
+        if (url.isEmpty()) {
             return Optional.empty();
         }
 
-        String string6;
-        if (!string3.isEmpty()) {
-            string6 = string3;
-            if (!Strings.isNullOrEmpty(string4)) {
+        String hash;
+        if (!resourcePackSha1.isEmpty()) {
+            hash = resourcePackSha1;
+            if (!Strings.isNullOrEmpty(resourcePackHash)) {
                 LOGGER.warn("resource-pack-hash is deprecated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
             }
-        } else if (!Strings.isNullOrEmpty(string4)) {
+        } else if (!Strings.isNullOrEmpty(resourcePackHash)) {
             LOGGER.warn("resource-pack-hash is deprecated. Please use resource-pack-sha1 instead.");
-            string6 = string4;
+            hash = resourcePackHash;
         } else {
-            string6 = "";
+            hash = "";
         }
 
-        if (string6.isEmpty()) {
+        if (hash.isEmpty()) {
             LOGGER.warn(
                 "You specified a resource pack without providing a sha1 hash. Pack will be updated on the client only if you change the name of the pack."
             );
-        } else if (!SHA1.matcher(string6).matches()) {
+        } else if (!SHA1.matcher(hash).matches()) {
             LOGGER.warn("Invalid sha1 for resource-pack-sha1");
         }
 
-        Component component = parseResourcePackPrompt(string5);
-        UUID uUID;
-        if (string.isEmpty()) {
-            uUID = UUID.nameUUIDFromBytes(string2.getBytes(StandardCharsets.UTF_8));
-            LOGGER.warn("resource-pack-id missing, using default of {}", uUID);
+        Component prompt = parseResourcePackPrompt(resourcePackPrompt);
+        UUID parsedId;
+        if (id.isEmpty()) {
+            parsedId = UUID.nameUUIDFromBytes(url.getBytes(StandardCharsets.UTF_8));
+            LOGGER.warn("resource-pack-id missing, using default of {}", parsedId);
         } else {
             try {
-                uUID = UUID.fromString(string);
-            } catch (IllegalArgumentException illegalArgumentException) {
-                LOGGER.warn("Failed to parse '{}' into UUID", string);
+                parsedId = UUID.fromString(id);
+            } catch (IllegalArgumentException e) {
+                LOGGER.warn("Failed to parse '{}' into UUID", id);
                 return Optional.empty();
             }
         }
 
-        return Optional.of(new MinecraftServer.ServerResourcePackInfo(uUID, string2, string6, bl, component));
+        return Optional.of(new MinecraftServer.ServerResourcePackInfo(parsedId, url, hash, requireResourcePack, prompt));
     }
 
-    private static DataPackConfig getDatapackConfig(String string, String string2) {
-        List<String> list = COMMA_SPLITTER.splitToList(string);
-        List<String> list2 = COMMA_SPLITTER.splitToList(string2);
-        return new DataPackConfig(list, list2);
+    private static DataPackConfig getDatapackConfig(final String enabledPacks, final String disabledPacks) {
+        List<String> enabledPacksIds = COMMA_SPLITTER.splitToList(enabledPacks);
+        List<String> disabledPacksIds = COMMA_SPLITTER.splitToList(disabledPacks);
+        return new DataPackConfig(enabledPacksIds, disabledPacksIds);
     }
 
-    public static @Nullable LevelBasedPermissionSet deserializePermission(String string) {
+    public static @Nullable LevelBasedPermissionSet deserializePermission(final String value) {
         try {
-            PermissionLevel permissionLevel = PermissionLevel.byId(Integer.parseInt(string));
+            PermissionLevel permissionLevel = PermissionLevel.byId(Integer.parseInt(value));
             return LevelBasedPermissionSet.forLevel(permissionLevel);
-        } catch (NumberFormatException numberFormatException) {
+        } catch (NumberFormatException e) {
             return null;
         }
     }
 
-    public static String serializePermission(LevelBasedPermissionSet levelBasedPermissionSet) {
-        return Integer.toString(levelBasedPermissionSet.level().id());
+    public static String serializePermission(final LevelBasedPermissionSet permission) {
+        return Integer.toString(permission.level().id());
     }
 
-    public WorldDimensions createDimensions(HolderLookup.Provider provider) {
-        return this.worldDimensionData.create(provider);
+    public WorldDimensions createDimensions(final HolderLookup.Provider registries) {
+        return this.worldDimensionData.create(registries);
     }
 
-    record WorldDimensionData(JsonObject generatorSettings, String levelType) {
+    private record WorldDimensionData(JsonObject generatorSettings, String levelType) {
         private static final Map<String, ResourceKey<WorldPreset>> LEGACY_PRESET_NAMES = Map.of(
             "default", WorldPresets.NORMAL, "largebiomes", WorldPresets.LARGE_BIOMES
         );
 
-        public WorldDimensions create(HolderLookup.Provider provider) {
-            HolderLookup<WorldPreset> holderLookup = provider.lookupOrThrow(Registries.WORLD_PRESET);
-            Holder.Reference<WorldPreset> reference = holderLookup.get(WorldPresets.NORMAL)
-                .or(() -> holderLookup.listElements().findAny())
+        public WorldDimensions create(final HolderLookup.Provider registries) {
+            HolderLookup<WorldPreset> worldPresets = registries.lookupOrThrow(Registries.WORLD_PRESET);
+            Holder.Reference<WorldPreset> defaultHolder = worldPresets.get(WorldPresets.NORMAL)
+                .or(() -> worldPresets.listElements().findAny())
                 .orElseThrow(() -> new IllegalStateException("Invalid datapack contents: can't find default preset"));
-            Holder<WorldPreset> holder = Optional.ofNullable(ResourceLocation.tryParse(this.levelType))
-                .map(resourceLocation -> ResourceKey.create(Registries.WORLD_PRESET, resourceLocation))
+            Holder<WorldPreset> worldPreset = Optional.ofNullable(Identifier.tryParse(this.levelType))
+                .map(id -> ResourceKey.create(Registries.WORLD_PRESET, id))
                 .or(() -> Optional.ofNullable(LEGACY_PRESET_NAMES.get(this.levelType)))
-                .flatMap(holderLookup::get)
+                .flatMap(worldPresets::get)
                 .orElseGet(() -> {
-                    DedicatedServerProperties.LOGGER.warn("Failed to parse level-type {}, defaulting to {}", this.levelType, reference.key().location());
-                    return reference;
+                    DedicatedServerProperties.LOGGER.warn("Failed to parse level-type {}, defaulting to {}", this.levelType, defaultHolder.key().identifier());
+                    return defaultHolder;
                 });
-            WorldDimensions worldDimensions = holder.value().createWorldDimensions();
-            if (holder.is(WorldPresets.FLAT)) {
-                RegistryOps<JsonElement> registryOps = provider.createSerializationContext(JsonOps.INSTANCE);
-                Optional<FlatLevelGeneratorSettings> optional = FlatLevelGeneratorSettings.CODEC
-                    .parse(new Dynamic<>(registryOps, this.generatorSettings()))
+            WorldDimensions worldDimensions = worldPreset.value().createWorldDimensions();
+            if (worldPreset.is(WorldPresets.FLAT)) {
+                RegistryOps<JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
+                Optional<FlatLevelGeneratorSettings> parsedSettings = FlatLevelGeneratorSettings.CODEC
+                    .parse(new Dynamic<>(ops, this.generatorSettings()))
                     .resultOrPartial(DedicatedServerProperties.LOGGER::error);
-                if (optional.isPresent()) {
-                    return worldDimensions.replaceOverworldGenerator(provider, new FlatLevelSource(optional.get()));
+                if (parsedSettings.isPresent()) {
+                    return worldDimensions.replaceOverworldGenerator(registries, new FlatLevelSource(parsedSettings.get()));
                 }
             }
 

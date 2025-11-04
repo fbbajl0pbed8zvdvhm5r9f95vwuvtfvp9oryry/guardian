@@ -17,20 +17,20 @@ public final class TextColor {
     public static final Codec<TextColor> CODEC = Codec.STRING.comapFlatMap(TextColor::parseColor, TextColor::serialize);
     private static final Map<ChatFormatting, TextColor> LEGACY_FORMAT_TO_COLOR = Stream.of(ChatFormatting.values())
         .filter(ChatFormatting::isColor)
-        .collect(ImmutableMap.toImmutableMap(Function.identity(), chatFormatting -> new TextColor(chatFormatting.getColor(), chatFormatting.getName())));
+        .collect(ImmutableMap.toImmutableMap(Function.identity(), f -> new TextColor(f.getColor(), f.getName())));
     private static final Map<String, TextColor> NAMED_COLORS = LEGACY_FORMAT_TO_COLOR.values()
         .stream()
-        .collect(ImmutableMap.toImmutableMap(textColor -> textColor.name, Function.identity()));
+        .collect(ImmutableMap.toImmutableMap(e -> e.name, Function.identity()));
     private final int value;
     private final @Nullable String name;
 
-    private TextColor(int i, String string) {
-        this.value = i & 16777215;
-        this.name = string;
+    private TextColor(final int value, final String name) {
+        this.value = value & 16777215;
+        this.name = name;
     }
 
-    private TextColor(int i) {
-        this.value = i & 16777215;
+    private TextColor(final int value) {
+        this.value = value & 16777215;
         this.name = null;
     }
 
@@ -47,12 +47,12 @@ public final class TextColor {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            TextColor textColor = (TextColor)object;
-            return this.value == textColor.value;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            TextColor other = (TextColor)o;
+            return this.value == other.value;
         } else {
             return false;
         }
@@ -68,27 +68,27 @@ public final class TextColor {
         return this.serialize();
     }
 
-    public static @Nullable TextColor fromLegacyFormat(ChatFormatting chatFormatting) {
-        return LEGACY_FORMAT_TO_COLOR.get(chatFormatting);
+    public static @Nullable TextColor fromLegacyFormat(final ChatFormatting format) {
+        return LEGACY_FORMAT_TO_COLOR.get(format);
     }
 
-    public static TextColor fromRgb(int i) {
-        return new TextColor(i);
+    public static TextColor fromRgb(final int rgb) {
+        return new TextColor(rgb);
     }
 
-    public static DataResult<TextColor> parseColor(String string) {
-        if (string.startsWith("#")) {
+    public static DataResult<TextColor> parseColor(final String color) {
+        if (color.startsWith("#")) {
             try {
-                int i = Integer.parseInt(string.substring(1), 16);
-                return i >= 0 && i <= 16777215
-                    ? DataResult.success(fromRgb(i), Lifecycle.stable())
-                    : DataResult.error(() -> "Color value out of range: " + string);
-            } catch (NumberFormatException numberFormatException) {
-                return DataResult.error(() -> "Invalid color value: " + string);
+                int value = Integer.parseInt(color.substring(1), 16);
+                return value >= 0 && value <= 16777215
+                    ? DataResult.success(fromRgb(value), Lifecycle.stable())
+                    : DataResult.error(() -> "Color value out of range: " + color);
+            } catch (NumberFormatException e) {
+                return DataResult.error(() -> "Invalid color value: " + color);
             }
         } else {
-            TextColor textColor = NAMED_COLORS.get(string);
-            return textColor == null ? DataResult.error(() -> "Invalid color name: " + string) : DataResult.success(textColor, Lifecycle.stable());
+            TextColor predefinedColor = NAMED_COLORS.get(color);
+            return predefinedColor == null ? DataResult.error(() -> "Invalid color name: " + color) : DataResult.success(predefinedColor, Lifecycle.stable());
         }
     }
 }

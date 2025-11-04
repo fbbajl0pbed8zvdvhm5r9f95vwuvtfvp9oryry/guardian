@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlockEntity, SpawnerRenderState> {
     private final EntityRenderDispatcher entityRenderer;
 
-    public TrialSpawnerRenderer(BlockEntityRendererProvider.Context context) {
+    public TrialSpawnerRenderer(final BlockEntityRendererProvider.Context context) {
         this.entityRenderer = context.entityRenderer();
     }
 
@@ -29,47 +29,44 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
     }
 
     public void extractRenderState(
-        TrialSpawnerBlockEntity trialSpawnerBlockEntity,
-        SpawnerRenderState spawnerRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final TrialSpawnerBlockEntity blockEntity,
+        final SpawnerRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(trialSpawnerBlockEntity, spawnerRenderState, f, vec3, crumblingOverlay);
-        if (trialSpawnerBlockEntity.getLevel() != null) {
-            TrialSpawner trialSpawner = trialSpawnerBlockEntity.getTrialSpawner();
-            TrialSpawnerStateData trialSpawnerStateData = trialSpawner.getStateData();
-            Entity entity = trialSpawnerStateData.getOrCreateDisplayEntity(trialSpawner, trialSpawnerBlockEntity.getLevel(), trialSpawner.getState());
-            extractSpawnerData(spawnerRenderState, f, entity, this.entityRenderer, trialSpawnerStateData.getOSpin(), trialSpawnerStateData.getSpin());
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        if (blockEntity.getLevel() != null) {
+            TrialSpawner spawner = blockEntity.getTrialSpawner();
+            TrialSpawnerStateData data = spawner.getStateData();
+            Entity displayEntity = data.getOrCreateDisplayEntity(spawner, blockEntity.getLevel(), spawner.getState());
+            extractSpawnerData(state, partialTicks, displayEntity, this.entityRenderer, data.getOSpin(), data.getSpin());
         }
     }
 
     static void extractSpawnerData(
-        SpawnerRenderState spawnerRenderState, float f, @Nullable Entity entity, EntityRenderDispatcher entityRenderDispatcher, double d, double e
+        final SpawnerRenderState state,
+        final float partialTicks,
+        final @Nullable Entity displayEntity,
+        final EntityRenderDispatcher entityRenderer,
+        final double oSpin,
+        final double spin
     ) {
-        if (entity != null) {
-            spawnerRenderState.displayEntity = entityRenderDispatcher.extractEntity(entity, f);
-            spawnerRenderState.displayEntity.lightCoords = spawnerRenderState.lightCoords;
-            spawnerRenderState.spin = (float)Mth.lerp(f, d, e) * 10.0F;
-            spawnerRenderState.scale = 0.53125F;
-            float g = Math.max(entity.getBbWidth(), entity.getBbHeight());
-            if (g > 1.0) {
-                spawnerRenderState.scale /= g;
+        if (displayEntity != null) {
+            state.displayEntity = entityRenderer.extractEntity(displayEntity, partialTicks);
+            state.displayEntity.lightCoords = state.lightCoords;
+            state.spin = (float)Mth.lerp(partialTicks, oSpin, spin) * 10.0F;
+            state.scale = 0.53125F;
+            float maxLength = Math.max(displayEntity.getBbWidth(), displayEntity.getBbHeight());
+            if (maxLength > 1.0) {
+                state.scale /= maxLength;
             }
         }
     }
 
-    public void submit(SpawnerRenderState spawnerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        if (spawnerRenderState.displayEntity != null) {
-            SpawnerRenderer.submitEntityInSpawner(
-                poseStack,
-                submitNodeCollector,
-                spawnerRenderState.displayEntity,
-                this.entityRenderer,
-                spawnerRenderState.spin,
-                spawnerRenderState.scale,
-                cameraRenderState
-            );
+    public void submit(final SpawnerRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        if (state.displayEntity != null) {
+            SpawnerRenderer.submitEntityInSpawner(poseStack, submitNodeCollector, state.displayEntity, this.entityRenderer, state.spin, state.scale, camera);
         }
     }
 }

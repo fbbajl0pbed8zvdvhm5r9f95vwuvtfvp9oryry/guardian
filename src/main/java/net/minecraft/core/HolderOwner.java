@@ -1,8 +1,8 @@
 package net.minecraft.core;
 
 public interface HolderOwner<T> {
-    default boolean canSerializeIn(HolderOwner<T> holderOwner) {
-        return holderOwner == this;
+    default boolean canSerializeIn(final HolderOwner<T> context) {
+        return context == this;
     }
 }
 

@@ -16,11 +16,11 @@ public class RealmsConfirmScreen extends RealmsScreen {
     private final Component title1;
     private final Component title2;
 
-    public RealmsConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2) {
+    public RealmsConfirmScreen(final BooleanConsumer callback, final Component title1, final Component title2) {
         super(GameNarrator.NO_TITLE);
-        this.callback = booleanConsumer;
-        this.title1 = component;
-        this.title2 = component2;
+        this.callback = callback;
+        this.title1 = title1;
+        this.title2 = title2;
     }
 
     @Override
@@ -34,10 +34,10 @@ public class RealmsConfirmScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title1, this.width / 2, row(3), -1);
-        guiGraphics.drawCenteredString(this.font, this.title2, this.width / 2, row(5), -1);
+    public void render(final GuiGraphics graphics, final int xm, final int ym, final float a) {
+        super.render(graphics, xm, ym, a);
+        graphics.drawCenteredString(this.font, this.title1, this.width / 2, row(3), -1);
+        graphics.drawCenteredString(this.font, this.title2, this.width / 2, row(5), -1);
     }
 }
 

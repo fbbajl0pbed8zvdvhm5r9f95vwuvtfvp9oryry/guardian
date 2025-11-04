@@ -16,15 +16,15 @@ public interface Merchant {
 
     MerchantOffers getOffers();
 
-    void overrideOffers(MerchantOffers merchantOffers);
+    void overrideOffers(MerchantOffers offers);
 
-    void notifyTrade(MerchantOffer merchantOffer);
+    void notifyTrade(MerchantOffer offer);
 
     void notifyTradeUpdated(ItemStack itemStack);
 
     int getVillagerXp();
 
-    void overrideXp(int i);
+    void overrideXp(final int xp);
 
     boolean showProgressBar();
 
@@ -34,12 +34,12 @@ public interface Merchant {
         return false;
     }
 
-    default void openTradingScreen(Player player, Component component, int i) {
-        OptionalInt optionalInt = player.openMenu(new SimpleMenuProvider((ix, inventory, playerx) -> new MerchantMenu(ix, inventory, this), component));
-        if (optionalInt.isPresent()) {
-            MerchantOffers merchantOffers = this.getOffers();
-            if (!merchantOffers.isEmpty()) {
-                player.sendMerchantOffers(optionalInt.getAsInt(), merchantOffers, i, this.getVillagerXp(), this.showProgressBar(), this.canRestock());
+    default void openTradingScreen(final Player player, final Component title, final int level) {
+        OptionalInt containerId = player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new MerchantMenu(id, inventory, this), title));
+        if (containerId.isPresent()) {
+            MerchantOffers offers = this.getOffers();
+            if (!offers.isEmpty()) {
+                player.sendMerchantOffers(containerId.getAsInt(), offers, level, this.getVillagerXp(), this.showProgressBar(), this.canRestock());
             }
         }
     }

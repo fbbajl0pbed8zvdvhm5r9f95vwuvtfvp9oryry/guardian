@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class FallingBlock extends Block implements Fallable {
-    public FallingBlock(BlockBehaviour.Properties properties) {
+    public FallingBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -26,54 +26,54 @@ public abstract class FallingBlock extends Block implements Fallable {
     protected abstract MapCodec<? extends FallingBlock> codec();
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        level.scheduleTick(blockPos, this, this.getDelayAfterPlace());
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        level.scheduleTick(pos, this, this.getDelayAfterPlace());
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        scheduledTickAccess.scheduleTick(blockPos, this, this.getDelayAfterPlace());
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        ticks.scheduleTick(pos, this, this.getDelayAfterPlace());
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (isFree(serverLevel.getBlockState(blockPos.below())) && blockPos.getY() >= serverLevel.getMinY()) {
-            FallingBlockEntity fallingBlockEntity = FallingBlockEntity.fall(serverLevel, blockPos, blockState);
-            this.falling(fallingBlockEntity);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (isFree(level.getBlockState(pos.below())) && pos.getY() >= level.getMinY()) {
+            FallingBlockEntity entity = FallingBlockEntity.fall(level, pos, state);
+            this.falling(entity);
         }
     }
 
-    protected void falling(FallingBlockEntity fallingBlockEntity) {
+    protected void falling(final FallingBlockEntity entity) {
     }
 
     protected int getDelayAfterPlace() {
         return 2;
     }
 
-    public static boolean isFree(BlockState blockState) {
-        return blockState.isAir() || blockState.is(BlockTags.FIRE) || blockState.liquid() || blockState.canBeReplaced();
+    public static boolean isFree(final BlockState state) {
+        return state.isAir() || state.is(BlockTags.FIRE) || state.liquid() || state.canBeReplaced();
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(16) == 0) {
-            BlockPos blockPos2 = blockPos.below();
-            if (isFree(level.getBlockState(blockPos2))) {
-                ParticleUtils.spawnParticleBelow(level, blockPos, randomSource, new BlockParticleOption(ParticleTypes.FALLING_DUST, blockState));
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (random.nextInt(16) == 0) {
+            BlockPos below = pos.below();
+            if (isFree(level.getBlockState(below))) {
+                ParticleUtils.spawnParticleBelow(level, pos, random, new BlockParticleOption(ParticleTypes.FALLING_DUST, state));
             }
         }
     }
 
-    public abstract int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos);
+    public abstract int getDustColor(BlockState blockState, BlockGetter level, BlockPos pos);
 }
 

@@ -22,142 +22,146 @@ public class ComponentUtils {
     public static final Component DEFAULT_NO_STYLE_SEPARATOR = Component.literal(", ");
 
     @CheckReturnValue
-    public static MutableComponent mergeStyles(MutableComponent mutableComponent, Style style) {
+    public static MutableComponent mergeStyles(final MutableComponent component, final Style style) {
         if (style.isEmpty()) {
-            return mutableComponent;
+            return component;
         } else {
-            Style style2 = mutableComponent.getStyle();
-            if (style2.isEmpty()) {
-                return mutableComponent.setStyle(style);
+            Style inner = component.getStyle();
+            if (inner.isEmpty()) {
+                return component.setStyle(style);
             } else {
-                return style2.equals(style) ? mutableComponent : mutableComponent.setStyle(style2.applyTo(style));
+                return inner.equals(style) ? component : component.setStyle(inner.applyTo(style));
             }
         }
     }
 
     @CheckReturnValue
-    public static Component mergeStyles(Component component, Style style) {
+    public static Component mergeStyles(final Component component, final Style style) {
         if (style.isEmpty()) {
             return component;
         } else {
-            Style style2 = component.getStyle();
-            if (style2.isEmpty()) {
+            Style inner = component.getStyle();
+            if (inner.isEmpty()) {
                 return component.copy().setStyle(style);
             } else {
-                return style2.equals(style) ? component : component.copy().setStyle(style2.applyTo(style));
+                return inner.equals(style) ? component : component.copy().setStyle(inner.applyTo(style));
             }
         }
     }
 
     public static Optional<MutableComponent> updateForEntity(
-        @Nullable CommandSourceStack commandSourceStack, Optional<Component> optional, @Nullable Entity entity, int i
+        final @Nullable CommandSourceStack source, final Optional<Component> component, final @Nullable Entity entity, final int recursionDepth
     ) throws CommandSyntaxException {
-        return optional.isPresent() ? Optional.of(updateForEntity(commandSourceStack, optional.get(), entity, i)) : Optional.empty();
+        return component.isPresent() ? Optional.of(updateForEntity(source, component.get(), entity, recursionDepth)) : Optional.empty();
     }
 
-    public static MutableComponent updateForEntity(@Nullable CommandSourceStack commandSourceStack, Component component, @Nullable Entity entity, int i) throws CommandSyntaxException {
-        if (i > 100) {
+    public static MutableComponent updateForEntity(
+        final @Nullable CommandSourceStack source, final Component component, final @Nullable Entity entity, final int recursionDepth
+    ) throws CommandSyntaxException {
+        if (recursionDepth > 100) {
             return component.copy();
         }
 
-        MutableComponent mutableComponent = component.getContents().resolve(commandSourceStack, entity, i + 1);
+        MutableComponent result = component.getContents().resolve(source, entity, recursionDepth + 1);
 
-        for (Component component2 : component.getSiblings()) {
-            mutableComponent.append(updateForEntity(commandSourceStack, component2, entity, i + 1));
+        for (Component sibling : component.getSiblings()) {
+            result.append(updateForEntity(source, sibling, entity, recursionDepth + 1));
         }
 
-        return mutableComponent.withStyle(resolveStyle(commandSourceStack, component.getStyle(), entity, i));
+        return result.withStyle(resolveStyle(source, component.getStyle(), entity, recursionDepth));
     }
 
-    private static Style resolveStyle(@Nullable CommandSourceStack commandSourceStack, Style style, @Nullable Entity entity, int i) throws CommandSyntaxException {
-        if (style.getHoverEvent() instanceof HoverEvent.ShowText(Component component)) {
-            HoverEvent hoverEvent2 = new HoverEvent.ShowText(updateForEntity(commandSourceStack, component, entity, i + 1));
-            return style.withHoverEvent(hoverEvent2);
+    private static Style resolveStyle(final @Nullable CommandSourceStack source, final Style style, final @Nullable Entity entity, final int recursionDepth) throws CommandSyntaxException {
+        if (style.getHoverEvent() instanceof HoverEvent.ShowText(Component text)) {
+            HoverEvent resolved = new HoverEvent.ShowText(updateForEntity(source, text, entity, recursionDepth + 1));
+            return style.withHoverEvent(resolved);
         } else {
             return style;
         }
     }
 
-    public static Component formatList(Collection<String> collection) {
-        return formatAndSortList(collection, string -> Component.literal(string).withStyle(ChatFormatting.GREEN));
+    public static Component formatList(final Collection<String> values) {
+        return formatAndSortList(values, v -> Component.literal(v).withStyle(ChatFormatting.GREEN));
     }
 
-    public static <T extends Comparable<T>> Component formatAndSortList(Collection<T> collection, Function<T, Component> function) {
-        if (collection.isEmpty()) {
+    public static <T extends Comparable<T>> Component formatAndSortList(final Collection<T> values, final Function<T, Component> formatter) {
+        if (values.isEmpty()) {
             return CommonComponents.EMPTY;
         }
 
-        if (collection.size() == 1) {
-            return function.apply(collection.iterator().next());
+        if (values.size() == 1) {
+            return formatter.apply(values.iterator().next());
         }
 
-        List<T> list = Lists.newArrayList(collection);
-        list.sort(Comparable::compareTo);
-        return formatList(list, function);
+        List<T> sorted = Lists.newArrayList(values);
+        sorted.sort(Comparable::compareTo);
+        return formatList(sorted, formatter);
     }
 
-    public static <T> Component formatList(Collection<? extends T> collection, Function<T, Component> function) {
-        return formatList(collection, DEFAULT_SEPARATOR, function);
+    public static <T> Component formatList(final Collection<? extends T> values, final Function<T, Component> formatter) {
+        return formatList(values, DEFAULT_SEPARATOR, formatter);
     }
 
-    public static <T> MutableComponent formatList(Collection<? extends T> collection, Optional<? extends Component> optional, Function<T, Component> function) {
-        return formatList(collection, DataFixUtils.orElse(optional, DEFAULT_SEPARATOR), function);
+    public static <T> MutableComponent formatList(
+        final Collection<? extends T> values, final Optional<? extends Component> separator, final Function<T, Component> formatter
+    ) {
+        return formatList(values, DataFixUtils.orElse(separator, DEFAULT_SEPARATOR), formatter);
     }
 
-    public static Component formatList(Collection<? extends Component> collection, Component component) {
-        return formatList(collection, component, Function.identity());
+    public static Component formatList(final Collection<? extends Component> values, final Component separator) {
+        return formatList(values, separator, Function.identity());
     }
 
-    public static <T> MutableComponent formatList(Collection<? extends T> collection, Component component, Function<T, Component> function) {
-        if (collection.isEmpty()) {
+    public static <T> MutableComponent formatList(final Collection<? extends T> values, final Component separator, final Function<T, Component> formatter) {
+        if (values.isEmpty()) {
             return Component.empty();
         }
 
-        if (collection.size() == 1) {
-            return function.apply((T)collection.iterator().next()).copy();
+        if (values.size() == 1) {
+            return formatter.apply((T)values.iterator().next()).copy();
         }
 
-        MutableComponent mutableComponent = Component.empty();
-        boolean bl = true;
+        MutableComponent result = Component.empty();
+        boolean first = true;
 
-        for (T object : collection) {
-            if (!bl) {
-                mutableComponent.append(component);
+        for (T value : values) {
+            if (!first) {
+                result.append(separator);
             }
 
-            mutableComponent.append(function.apply(object));
-            bl = false;
+            result.append(formatter.apply(value));
+            first = false;
         }
 
-        return mutableComponent;
+        return result;
     }
 
-    public static MutableComponent wrapInSquareBrackets(Component component) {
-        return Component.translatable("chat.square_brackets", component);
+    public static MutableComponent wrapInSquareBrackets(final Component inner) {
+        return Component.translatable("chat.square_brackets", inner);
     }
 
-    public static Component fromMessage(Message message) {
+    public static Component fromMessage(final Message message) {
         return message instanceof Component component ? component : Component.literal(message.getString());
     }
 
-    public static boolean isTranslationResolvable(@Nullable Component component) {
-        if (component != null && component.getContents() instanceof TranslatableContents translatableContents) {
-            String string = translatableContents.getKey();
-            String string2 = translatableContents.getFallback();
-            return string2 != null || Language.getInstance().has(string);
+    public static boolean isTranslationResolvable(final @Nullable Component component) {
+        if (component != null && component.getContents() instanceof TranslatableContents translatable) {
+            String key = translatable.getKey();
+            String fallback = translatable.getFallback();
+            return fallback != null || Language.getInstance().has(key);
         } else {
             return true;
         }
     }
 
-    public static MutableComponent copyOnClickText(String string) {
+    public static MutableComponent copyOnClickText(final String text) {
         return wrapInSquareBrackets(
-            Component.literal(string)
+            Component.literal(text)
                 .withStyle(
-                    style -> style.withColor(ChatFormatting.GREEN)
-                        .withClickEvent(new ClickEvent.CopyToClipboard(string))
+                    s -> s.withColor(ChatFormatting.GREEN)
+                        .withClickEvent(new ClickEvent.CopyToClipboard(text))
                         .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.copy.click")))
-                        .withInsertion(string)
+                        .withInsertion(text)
                 )
         );
     }

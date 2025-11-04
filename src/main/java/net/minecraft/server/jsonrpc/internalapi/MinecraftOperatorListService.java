@@ -10,7 +10,7 @@ import net.minecraft.server.players.ServerOpListEntry;
 public interface MinecraftOperatorListService {
     Collection<ServerOpListEntry> getEntries();
 
-    void op(NameAndId nameAndId, Optional<PermissionLevel> optional, Optional<Boolean> optional2, ClientInfo clientInfo);
+    void op(NameAndId nameAndId, Optional<PermissionLevel> permissionLevel, Optional<Boolean> canBypassPlayerLimit, ClientInfo clientInfo);
 
     void op(NameAndId nameAndId, ClientInfo clientInfo);
 

@@ -16,19 +16,17 @@ public class BlockParticleOption implements ParticleOptions {
     private final ParticleType<BlockParticleOption> type;
     private final BlockState state;
 
-    public static MapCodec<BlockParticleOption> codec(ParticleType<BlockParticleOption> particleType) {
-        return BLOCK_STATE_CODEC.xmap(blockState -> new BlockParticleOption(particleType, blockState), blockParticleOption -> blockParticleOption.state)
-            .fieldOf("block_state");
+    public static MapCodec<BlockParticleOption> codec(final ParticleType<BlockParticleOption> type) {
+        return BLOCK_STATE_CODEC.xmap(state -> new BlockParticleOption(type, state), o -> o.state).fieldOf("block_state");
     }
 
-    public static StreamCodec<? super RegistryFriendlyByteBuf, BlockParticleOption> streamCodec(ParticleType<BlockParticleOption> particleType) {
-        return ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY)
-            .map(blockState -> new BlockParticleOption(particleType, blockState), blockParticleOption -> blockParticleOption.state);
+    public static StreamCodec<? super RegistryFriendlyByteBuf, BlockParticleOption> streamCodec(final ParticleType<BlockParticleOption> type) {
+        return ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY).map(state -> new BlockParticleOption(type, state), o -> o.state);
     }
 
-    public BlockParticleOption(ParticleType<BlockParticleOption> particleType, BlockState blockState) {
-        this.type = particleType;
-        this.state = blockState;
+    public BlockParticleOption(final ParticleType<BlockParticleOption> type, final BlockState state) {
+        this.type = type;
+        this.state = state;
     }
 
     @Override

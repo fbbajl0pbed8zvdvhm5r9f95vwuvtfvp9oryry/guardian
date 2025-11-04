@@ -66,14 +66,20 @@ public final class Window implements AutoCloseable {
     private boolean allowCursorChanges;
     private CursorType currentCursor = CursorType.DEFAULT;
 
-    public Window(WindowEventHandler windowEventHandler, ScreenManager screenManager, DisplayData displayData, @Nullable String string, String string2) {
+    public Window(
+        final WindowEventHandler eventHandler,
+        final ScreenManager screenManager,
+        final DisplayData displayData,
+        final @Nullable String fullscreenVideoModeString,
+        final String title
+    ) {
         this.screenManager = screenManager;
         this.setBootErrorCallback();
         this.setErrorSection("Pre startup");
-        this.eventHandler = windowEventHandler;
-        Optional<VideoMode> optional = VideoMode.read(string);
-        if (optional.isPresent()) {
-            this.preferredFullscreenVideoMode = optional;
+        this.eventHandler = eventHandler;
+        Optional<VideoMode> optionsMode = VideoMode.read(fullscreenVideoModeString);
+        if (optionsMode.isPresent()) {
+            this.preferredFullscreenVideoMode = optionsMode;
         } else if (displayData.fullscreenWidth().isPresent() && displayData.fullscreenHeight().isPresent()) {
             this.preferredFullscreenVideoMode = Optional.of(
                 new VideoMode(displayData.fullscreenWidth().getAsInt(), displayData.fullscreenHeight().getAsInt(), 8, 8, 8, 60)
@@ -83,7 +89,7 @@ public final class Window implements AutoCloseable {
         }
 
         this.actuallyFullscreen = this.fullscreen = displayData.isFullscreen();
-        Monitor monitor = screenManager.getMonitor(GLFW.glfwGetPrimaryMonitor());
+        Monitor initialMonitor = screenManager.getMonitor(GLFW.glfwGetPrimaryMonitor());
         this.windowedWidth = this.width = Math.max(displayData.width(), 1);
         this.windowedHeight = this.height = Math.max(displayData.height(), 1);
         GLFW.glfwDefaultWindowHints();
@@ -93,17 +99,17 @@ public final class Window implements AutoCloseable {
         GLFW.glfwWindowHint(139267, 3);
         GLFW.glfwWindowHint(139272, 204801);
         GLFW.glfwWindowHint(139270, 1);
-        this.handle = GLFW.glfwCreateWindow(this.width, this.height, string2, this.fullscreen && monitor != null ? monitor.getMonitor() : 0L, 0L);
-        if (monitor != null) {
-            VideoMode videoMode = monitor.getPreferredVidMode(this.fullscreen ? this.preferredFullscreenVideoMode : Optional.empty());
-            this.windowedX = this.x = monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
-            this.windowedY = this.y = monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
+        this.handle = GLFW.glfwCreateWindow(this.width, this.height, title, this.fullscreen && initialMonitor != null ? initialMonitor.getMonitor() : 0L, 0L);
+        if (initialMonitor != null) {
+            VideoMode mode = initialMonitor.getPreferredVidMode(this.fullscreen ? this.preferredFullscreenVideoMode : Optional.empty());
+            this.windowedX = this.x = initialMonitor.getX() + mode.getWidth() / 2 - this.width / 2;
+            this.windowedY = this.y = initialMonitor.getY() + mode.getHeight() / 2 - this.height / 2;
         } else {
-            int[] is = new int[1];
-            int[] js = new int[1];
-            GLFW.glfwGetWindowPos(this.handle, is, js);
-            this.windowedX = this.x = is[0];
-            this.windowedY = this.y = js[0];
+            int[] actualX = new int[1];
+            int[] actualY = new int[1];
+            GLFW.glfwGetWindowPos(this.handle, actualX, actualY);
+            this.windowedX = this.x = actualX[0];
+            this.windowedY = this.y = actualY[0];
         }
 
         this.setMode();
@@ -117,16 +123,16 @@ public final class Window implements AutoCloseable {
     }
 
     public static String getPlatform() {
-        int i = GLFW.glfwGetPlatform();
+        int platform = GLFW.glfwGetPlatform();
 
-        return switch (i) {
+        return switch (platform) {
             case 0 -> "<error>";
             case 393217 -> "win32";
             case 393218 -> "cocoa";
             case 393219 -> "wayland";
             case 393220 -> "x11";
             case 393221 -> "null";
-            default -> String.format(Locale.ROOT, "unknown (%08X)", i);
+            default -> String.format(Locale.ROOT, "unknown (%08X)", platform);
         };
     }
 
@@ -139,57 +145,57 @@ public final class Window implements AutoCloseable {
         return GLX._shouldClose(this);
     }
 
-    public static void checkGlfwError(BiConsumer<Integer, String> biConsumer) {
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
-            int i = GLFW.glfwGetError(pointerBuffer);
-            if (i != 0) {
-                long l = pointerBuffer.get();
-                String string = l == 0L ? "" : MemoryUtil.memUTF8(l);
-                biConsumer.accept(i, string);
+    public static void checkGlfwError(final BiConsumer<Integer, String> errorConsumer) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            PointerBuffer errorDescription = stack.mallocPointer(1);
+            int errorCode = GLFW.glfwGetError(errorDescription);
+            if (errorCode != 0) {
+                long errorDescriptionAddress = errorDescription.get();
+                String errorMessage = errorDescriptionAddress == 0L ? "" : MemoryUtil.memUTF8(errorDescriptionAddress);
+                errorConsumer.accept(errorCode, errorMessage);
             }
         }
     }
 
-    public void setIcon(PackResources packResources, IconSet iconSet) throws IOException {
-        int i = GLFW.glfwGetPlatform();
-        switch (i) {
+    public void setIcon(final PackResources resources, final IconSet iconSet) throws IOException {
+        int platform = GLFW.glfwGetPlatform();
+        switch (platform) {
             case 393217:
             case 393220:
-                List<IoSupplier<InputStream>> list = iconSet.getStandardIcons(packResources);
-                List<ByteBuffer> list2 = new ArrayList<>(list.size());
+                List<IoSupplier<InputStream>> iconStreams = iconSet.getStandardIcons(resources);
+                List<ByteBuffer> allocatedBuffers = new ArrayList<>(iconStreams.size());
 
-                try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                    Buffer buffer = GLFWImage.malloc(list.size(), memoryStack);
+                try (MemoryStack stack = MemoryStack.stackPush()) {
+                    Buffer icons = GLFWImage.malloc(iconStreams.size(), stack);
 
-                    for (int j = 0; j < list.size(); j++) {
-                        try (NativeImage nativeImage = NativeImage.read(list.get(j).get())) {
-                            ByteBuffer byteBuffer = MemoryUtil.memAlloc(nativeImage.getWidth() * nativeImage.getHeight() * 4);
-                            list2.add(byteBuffer);
-                            byteBuffer.asIntBuffer().put(nativeImage.getPixelsABGR());
-                            buffer.position(j);
-                            buffer.width(nativeImage.getWidth());
-                            buffer.height(nativeImage.getHeight());
-                            buffer.pixels(byteBuffer);
+                    for (int i = 0; i < iconStreams.size(); i++) {
+                        try (NativeImage image = NativeImage.read(iconStreams.get(i).get())) {
+                            ByteBuffer pixels = MemoryUtil.memAlloc(image.getWidth() * image.getHeight() * 4);
+                            allocatedBuffers.add(pixels);
+                            pixels.asIntBuffer().put(image.getPixelsABGR());
+                            icons.position(i);
+                            icons.width(image.getWidth());
+                            icons.height(image.getHeight());
+                            icons.pixels(pixels);
                         }
                     }
 
-                    GLFW.glfwSetWindowIcon(this.handle, buffer.position(0));
+                    GLFW.glfwSetWindowIcon(this.handle, icons.position(0));
                     break;
                 } finally {
-                    list2.forEach(MemoryUtil::memFree);
+                    allocatedBuffers.forEach(MemoryUtil::memFree);
                 }
             case 393218:
-                MacosUtil.loadIcon(iconSet.getMacIcon(packResources));
+                MacosUtil.loadIcon(iconSet.getMacIcon(resources));
             case 393219:
             case 393221:
                 break;
             default:
-                LOGGER.warn("Not setting icon for unrecognized platform: {}", i);
+                LOGGER.warn("Not setting icon for unrecognized platform: {}", platform);
         }
     }
 
-    public void setErrorSection(String string) {
+    public void setErrorSection(final String string) {
         this.errorSection = string;
     }
 
@@ -197,33 +203,33 @@ public final class Window implements AutoCloseable {
         GLFW.glfwSetErrorCallback(Window::bootCrash);
     }
 
-    private static void bootCrash(int i, long l) {
-        String string = "GLFW error " + i + ": " + MemoryUtil.memUTF8(l);
+    private static void bootCrash(final int error, final long description) {
+        String message = "GLFW error " + error + ": " + MemoryUtil.memUTF8(description);
         TinyFileDialogs.tinyfd_messageBox(
-            "Minecraft", string + ".\n\nPlease make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).", "ok", "error", false
+            "Minecraft", message + ".\n\nPlease make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).", "ok", "error", false
         );
-        throw new Window.WindowInitFailed(string);
+        throw new Window.WindowInitFailed(message);
     }
 
-    public void defaultErrorCallback(int i, long l) {
+    public void defaultErrorCallback(final int errorCode, final long description) {
         RenderSystem.assertOnRenderThread();
-        String string = MemoryUtil.memUTF8(l);
+        String errorString = MemoryUtil.memUTF8(description);
         LOGGER.error("########## GL ERROR ##########");
         LOGGER.error("@ {}", this.errorSection);
-        LOGGER.error("{}: {}", i, string);
+        LOGGER.error("{}: {}", errorCode, errorString);
     }
 
     public void setDefaultErrorCallback() {
-        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(this.defaultErrorCallback);
-        if (gLFWErrorCallback != null) {
-            gLFWErrorCallback.free();
+        GLFWErrorCallback previousCallback = GLFW.glfwSetErrorCallback(this.defaultErrorCallback);
+        if (previousCallback != null) {
+            previousCallback.free();
         }
     }
 
-    public void updateVsync(boolean bl) {
+    public void updateVsync(final boolean enableVsync) {
         RenderSystem.assertOnRenderThread();
-        this.vsync = bl;
-        GLFW.glfwSwapInterval(bl ? 1 : 0);
+        this.vsync = enableVsync;
+        GLFW.glfwSwapInterval(enableVsync ? 1 : 0);
     }
 
     @Override
@@ -235,28 +241,28 @@ public final class Window implements AutoCloseable {
         GLFW.glfwTerminate();
     }
 
-    private void onMove(long l, int i, int j) {
-        this.x = i;
-        this.y = j;
+    private void onMove(final long handle, final int x, final int y) {
+        this.x = x;
+        this.y = y;
     }
 
-    private void onFramebufferResize(long l, int i, int j) {
-        if (l == this.handle) {
-            int k = this.getWidth();
-            int m = this.getHeight();
-            if (i != 0 && j != 0) {
+    private void onFramebufferResize(final long handle, final int newWidth, final int newHeight) {
+        if (handle == this.handle) {
+            int oldWidth = this.getWidth();
+            int oldHeight = this.getHeight();
+            if (newWidth != 0 && newHeight != 0) {
                 this.minimized = false;
-                this.framebufferWidth = i;
-                this.framebufferHeight = j;
-                if (this.getWidth() != k || this.getHeight() != m) {
+                this.framebufferWidth = newWidth;
+                this.framebufferHeight = newHeight;
+                if (this.getWidth() != oldWidth || this.getHeight() != oldHeight) {
                     try {
                         this.eventHandler.resizeDisplay();
-                    } catch (Exception exception) {
-                        CrashReport crashReport = CrashReport.forThrowable(exception, "Window resize");
-                        CrashReportCategory crashReportCategory = crashReport.addCategory("Window Dimensions");
-                        crashReportCategory.setDetail("Old", k + "x" + m);
-                        crashReportCategory.setDetail("New", i + "x" + j);
-                        throw new ReportedException(crashReport);
+                    } catch (Exception e) {
+                        CrashReport report = CrashReport.forThrowable(e, "Window resize");
+                        CrashReportCategory windowSizeDetails = report.addCategory("Window Dimensions");
+                        windowSizeDetails.setDetail("Old", oldWidth + "x" + oldHeight);
+                        windowSizeDetails.setDetail("New", newWidth + "x" + newHeight);
+                        throw new ReportedException(report);
                     }
                 }
             } else {
@@ -266,35 +272,35 @@ public final class Window implements AutoCloseable {
     }
 
     private void refreshFramebufferSize() {
-        int[] is = new int[1];
-        int[] js = new int[1];
-        GLFW.glfwGetFramebufferSize(this.handle, is, js);
-        this.framebufferWidth = is[0] > 0 ? is[0] : 1;
-        this.framebufferHeight = js[0] > 0 ? js[0] : 1;
+        int[] outWidth = new int[1];
+        int[] outHeight = new int[1];
+        GLFW.glfwGetFramebufferSize(this.handle, outWidth, outHeight);
+        this.framebufferWidth = outWidth[0] > 0 ? outWidth[0] : 1;
+        this.framebufferHeight = outHeight[0] > 0 ? outHeight[0] : 1;
     }
 
-    private void onResize(long l, int i, int j) {
-        this.width = i;
-        this.height = j;
+    private void onResize(final long handle, final int newWidth, final int newHeight) {
+        this.width = newWidth;
+        this.height = newHeight;
     }
 
-    private void onFocus(long l, boolean bl) {
-        if (l == this.handle) {
-            this.eventHandler.setWindowActive(bl);
+    private void onFocus(final long handle, final boolean focused) {
+        if (handle == this.handle) {
+            this.eventHandler.setWindowActive(focused);
         }
     }
 
-    private void onEnter(long l, boolean bl) {
-        if (bl) {
+    private void onEnter(final long handle, final boolean entered) {
+        if (entered) {
             this.eventHandler.cursorEntered();
         }
     }
 
-    private void onIconify(long l, boolean bl) {
-        this.iconified = bl;
+    private void onIconify(final long handle, final boolean iconified) {
+        this.iconified = iconified;
     }
 
-    public void updateDisplay(@Nullable TracyFrameCapture tracyFrameCapture) {
+    public void updateDisplay(final @Nullable TracyFrameCapture tracyFrameCapture) {
         RenderSystem.flipFrame(this, tracyFrameCapture);
         if (this.fullscreen != this.actuallyFullscreen) {
             this.actuallyFullscreen = this.fullscreen;
@@ -306,10 +312,10 @@ public final class Window implements AutoCloseable {
         return this.preferredFullscreenVideoMode;
     }
 
-    public void setPreferredFullscreenVideoMode(Optional<VideoMode> optional) {
-        boolean bl = !optional.equals(this.preferredFullscreenVideoMode);
-        this.preferredFullscreenVideoMode = optional;
-        if (bl) {
+    public void setPreferredFullscreenVideoMode(final Optional<VideoMode> preferredFullscreenVideoMode) {
+        boolean changed = !preferredFullscreenVideoMode.equals(this.preferredFullscreenVideoMode);
+        this.preferredFullscreenVideoMode = preferredFullscreenVideoMode;
+        if (changed) {
             this.dirty = true;
         }
     }
@@ -323,7 +329,7 @@ public final class Window implements AutoCloseable {
     }
 
     private void setMode() {
-        boolean bl = GLFW.glfwGetWindowMonitor(this.handle) != 0L;
+        boolean wasFullscreen = GLFW.glfwGetWindowMonitor(this.handle) != 0L;
         if (this.fullscreen) {
             Monitor monitor = this.screenManager.findBestMonitor(this);
             if (monitor == null) {
@@ -334,8 +340,8 @@ public final class Window implements AutoCloseable {
                     MacosUtil.exitNativeFullscreen(this);
                 }
 
-                VideoMode videoMode = monitor.getPreferredVidMode(this.preferredFullscreenVideoMode);
-                if (!bl) {
+                VideoMode mode = monitor.getPreferredVidMode(this.preferredFullscreenVideoMode);
+                if (!wasFullscreen) {
                     this.windowedX = this.x;
                     this.windowedY = this.y;
                     this.windowedWidth = this.width;
@@ -344,9 +350,9 @@ public final class Window implements AutoCloseable {
 
                 this.x = 0;
                 this.y = 0;
-                this.width = videoMode.getWidth();
-                this.height = videoMode.getHeight();
-                GLFW.glfwSetWindowMonitor(this.handle, monitor.getMonitor(), this.x, this.y, this.width, this.height, videoMode.getRefreshRate());
+                this.width = mode.getWidth();
+                this.height = mode.getHeight();
+                GLFW.glfwSetWindowMonitor(this.handle, monitor.getMonitor(), this.x, this.y, this.width, this.height, mode.getRefreshRate());
                 if (MacosUtil.IS_MACOS) {
                     MacosUtil.clearResizableBit(this);
                 }
@@ -364,57 +370,57 @@ public final class Window implements AutoCloseable {
         this.fullscreen = !this.fullscreen;
     }
 
-    public void setWindowed(int i, int j) {
-        this.windowedWidth = i;
-        this.windowedHeight = j;
+    public void setWindowed(final int width, final int height) {
+        this.windowedWidth = width;
+        this.windowedHeight = height;
         this.fullscreen = false;
         this.setMode();
     }
 
-    private void updateFullscreen(boolean bl, @Nullable TracyFrameCapture tracyFrameCapture) {
+    private void updateFullscreen(final boolean enableVsync, final @Nullable TracyFrameCapture tracyFrameCapture) {
         RenderSystem.assertOnRenderThread();
 
         try {
             this.setMode();
             this.eventHandler.resizeDisplay();
-            this.updateVsync(bl);
+            this.updateVsync(enableVsync);
             this.updateDisplay(tracyFrameCapture);
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't toggle fullscreen", exception);
+        } catch (Exception e) {
+            LOGGER.error("Couldn't toggle fullscreen", e);
         }
     }
 
-    public int calculateScale(int i, boolean bl) {
-        int j = 1;
+    public int calculateScale(final int maxScale, final boolean enforceUnicode) {
+        int scale = 1;
 
         while (
-            j != i
-                && j < this.framebufferWidth
-                && j < this.framebufferHeight
-                && this.framebufferWidth / (j + 1) >= 320
-                && this.framebufferHeight / (j + 1) >= 240
+            scale != maxScale
+                && scale < this.framebufferWidth
+                && scale < this.framebufferHeight
+                && this.framebufferWidth / (scale + 1) >= 320
+                && this.framebufferHeight / (scale + 1) >= 240
         ) {
-            j++;
+            scale++;
         }
 
-        if (bl && j % 2 != 0) {
-            j++;
+        if (enforceUnicode && scale % 2 != 0) {
+            scale++;
         }
 
-        return j;
+        return scale;
     }
 
-    public void setGuiScale(int i) {
-        this.guiScale = i;
-        double d = i;
-        int j = (int)(this.framebufferWidth / d);
-        this.guiScaledWidth = this.framebufferWidth / d > j ? j + 1 : j;
-        int k = (int)(this.framebufferHeight / d);
-        this.guiScaledHeight = this.framebufferHeight / d > k ? k + 1 : k;
+    public void setGuiScale(final int guiScale) {
+        this.guiScale = guiScale;
+        double doubleGuiScale = guiScale;
+        int width = (int)(this.framebufferWidth / doubleGuiScale);
+        this.guiScaledWidth = this.framebufferWidth / doubleGuiScale > width ? width + 1 : width;
+        int height = (int)(this.framebufferHeight / doubleGuiScale);
+        this.guiScaledHeight = this.framebufferHeight / doubleGuiScale > height ? height + 1 : height;
     }
 
-    public void setTitle(String string) {
-        GLFW.glfwSetWindowTitle(this.handle, string);
+    public void setTitle(final String title) {
+        GLFW.glfwSetWindowTitle(this.handle, title);
     }
 
     public long handle() {
@@ -437,12 +443,12 @@ public final class Window implements AutoCloseable {
         return this.framebufferHeight;
     }
 
-    public void setWidth(int i) {
-        this.framebufferWidth = i;
+    public void setWidth(final int width) {
+        this.framebufferWidth = width;
     }
 
-    public void setHeight(int i) {
-        this.framebufferHeight = i;
+    public void setHeight(final int height) {
+        this.framebufferHeight = height;
     }
 
     public int getScreenWidth() {
@@ -477,14 +483,14 @@ public final class Window implements AutoCloseable {
         return this.screenManager.findBestMonitor(this);
     }
 
-    public void updateRawMouseInput(boolean bl) {
-        InputConstants.updateRawMouseInput(this, bl);
+    public void updateRawMouseInput(final boolean value) {
+        InputConstants.updateRawMouseInput(this, value);
     }
 
-    public void setWindowCloseCallback(Runnable runnable) {
-        GLFWWindowCloseCallback gLFWWindowCloseCallback = GLFW.glfwSetWindowCloseCallback(this.handle, l -> runnable.run());
-        if (gLFWWindowCloseCallback != null) {
-            gLFWWindowCloseCallback.free();
+    public void setWindowCloseCallback(final Runnable task) {
+        GLFWWindowCloseCallback prev = GLFW.glfwSetWindowCloseCallback(this.handle, id -> task.run());
+        if (prev != null) {
+            prev.free();
         }
     }
 
@@ -492,15 +498,15 @@ public final class Window implements AutoCloseable {
         return this.minimized;
     }
 
-    public void setAllowCursorChanges(boolean bl) {
-        this.allowCursorChanges = bl;
+    public void setAllowCursorChanges(final boolean value) {
+        this.allowCursorChanges = value;
     }
 
-    public void selectCursor(CursorType cursorType) {
-        CursorType cursorType2 = this.allowCursorChanges ? cursorType : CursorType.DEFAULT;
-        if (this.currentCursor != cursorType2) {
-            this.currentCursor = cursorType2;
-            cursorType2.select(this);
+    public void selectCursor(final CursorType cursor) {
+        CursorType effectiveCursor = this.allowCursorChanges ? cursor : CursorType.DEFAULT;
+        if (this.currentCursor != effectiveCursor) {
+            this.currentCursor = effectiveCursor;
+            effectiveCursor.select(this);
         }
     }
 
@@ -510,8 +516,8 @@ public final class Window implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public static class WindowInitFailed extends SilentInitException {
-        WindowInitFailed(String string) {
-            super(string);
+        private WindowInitFailed(final String message) {
+            super(message);
         }
     }
 }

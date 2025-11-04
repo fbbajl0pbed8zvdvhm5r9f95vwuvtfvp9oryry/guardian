@@ -16,15 +16,15 @@ public class BreedGoal extends Goal {
     private int loveTime;
     private final double speedModifier;
 
-    public BreedGoal(Animal animal, double d) {
-        this(animal, d, (Class<? extends Animal>)animal.getClass());
+    public BreedGoal(final Animal animal, final double speedModifier) {
+        this(animal, speedModifier, (Class<? extends Animal>)animal.getClass());
     }
 
-    public BreedGoal(Animal animal, double d, Class<? extends Animal> class_) {
+    public BreedGoal(final Animal animal, final double speedModifier, final Class<? extends Animal> clazz) {
         this.animal = animal;
         this.level = getServerLevel(animal);
-        this.partnerClass = class_;
-        this.speedModifier = d;
+        this.partnerClass = clazz;
+        this.speedModifier = speedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 
@@ -60,19 +60,19 @@ public class BreedGoal extends Goal {
     }
 
     private @Nullable Animal getFreePartner() {
-        List<? extends Animal> list = this.level
+        List<? extends Animal> animals = this.level
             .getNearbyEntities(this.partnerClass, PARTNER_TARGETING, this.animal, this.animal.getBoundingBox().inflate(8.0));
-        double d = Double.MAX_VALUE;
-        Animal animal = null;
+        double dist = Double.MAX_VALUE;
+        Animal partner = null;
 
-        for (Animal animal2 : list) {
-            if (this.animal.canMate(animal2) && !animal2.isPanicking() && this.animal.distanceToSqr(animal2) < d) {
-                animal = animal2;
-                d = this.animal.distanceToSqr(animal2);
+        for (Animal potentialPartner : animals) {
+            if (this.animal.canMate(potentialPartner) && !potentialPartner.isPanicking() && this.animal.distanceToSqr(potentialPartner) < dist) {
+                partner = potentialPartner;
+                dist = this.animal.distanceToSqr(potentialPartner);
             }
         }
 
-        return animal;
+        return partner;
     }
 
     protected void breed() {

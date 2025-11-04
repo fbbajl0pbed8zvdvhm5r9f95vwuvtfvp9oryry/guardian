@@ -15,9 +15,9 @@ public class DolphinJumpGoal extends JumpGoal {
     private final int interval;
     private boolean breached;
 
-    public DolphinJumpGoal(Dolphin dolphin, int i) {
+    public DolphinJumpGoal(final Dolphin dolphin, final int interval) {
         this.dolphin = dolphin;
-        this.interval = reducedTickDelay(i);
+        this.interval = reducedTickDelay(interval);
     }
 
     @Override
@@ -26,13 +26,13 @@ public class DolphinJumpGoal extends JumpGoal {
             return false;
         }
 
-        Direction direction = this.dolphin.getMotionDirection();
-        int i = direction.getStepX();
-        int j = direction.getStepZ();
-        BlockPos blockPos = this.dolphin.blockPosition();
+        Direction motion = this.dolphin.getMotionDirection();
+        int stepX = motion.getStepX();
+        int stepZ = motion.getStepZ();
+        BlockPos dolphinPos = this.dolphin.blockPosition();
 
-        for (int k : STEPS_TO_CHECK) {
-            if (!this.waterIsClear(blockPos, i, j, k) || !this.surfaceIsClear(blockPos, i, j, k)) {
+        for (int i : STEPS_TO_CHECK) {
+            if (!this.waterIsClear(dolphinPos, stepX, stepZ, i) || !this.surfaceIsClear(dolphinPos, stepX, stepZ, i)) {
                 return false;
             }
         }
@@ -40,20 +40,20 @@ public class DolphinJumpGoal extends JumpGoal {
         return true;
     }
 
-    private boolean waterIsClear(BlockPos blockPos, int i, int j, int k) {
-        BlockPos blockPos2 = blockPos.offset(i * k, 0, j * k);
-        return this.dolphin.level().getFluidState(blockPos2).is(FluidTags.WATER) && !this.dolphin.level().getBlockState(blockPos2).blocksMotion();
+    private boolean waterIsClear(final BlockPos dolphinPos, final int stepX, final int stepZ, final int currentStep) {
+        BlockPos nextPos = dolphinPos.offset(stepX * currentStep, 0, stepZ * currentStep);
+        return this.dolphin.level().getFluidState(nextPos).is(FluidTags.WATER) && !this.dolphin.level().getBlockState(nextPos).blocksMotion();
     }
 
-    private boolean surfaceIsClear(BlockPos blockPos, int i, int j, int k) {
-        return this.dolphin.level().getBlockState(blockPos.offset(i * k, 1, j * k)).isAir()
-            && this.dolphin.level().getBlockState(blockPos.offset(i * k, 2, j * k)).isAir();
+    private boolean surfaceIsClear(final BlockPos dolphinPos, final int stepX, final int stepZ, final int currentStep) {
+        return this.dolphin.level().getBlockState(dolphinPos.offset(stepX * currentStep, 1, stepZ * currentStep)).isAir()
+            && this.dolphin.level().getBlockState(dolphinPos.offset(stepX * currentStep, 2, stepZ * currentStep)).isAir();
     }
 
     @Override
     public boolean canContinueToUse() {
-        double d = this.dolphin.getDeltaMovement().y;
-        return (!(d * d < 0.03F) || this.dolphin.getXRot() == 0.0F || !(Math.abs(this.dolphin.getXRot()) < 10.0F) || !this.dolphin.isInWater())
+        double yd = this.dolphin.getDeltaMovement().y;
+        return (!(yd * yd < 0.03F) || this.dolphin.getXRot() == 0.0F || !(Math.abs(this.dolphin.getXRot()) < 10.0F) || !this.dolphin.isInWater())
             && !this.dolphin.onGround();
     }
 
@@ -76,23 +76,23 @@ public class DolphinJumpGoal extends JumpGoal {
 
     @Override
     public void tick() {
-        boolean bl = this.breached;
-        if (!bl) {
+        boolean alreadyBreached = this.breached;
+        if (!alreadyBreached) {
             FluidState fluidState = this.dolphin.level().getFluidState(this.dolphin.blockPosition());
             this.breached = fluidState.is(FluidTags.WATER);
         }
 
-        if (this.breached && !bl) {
+        if (this.breached && !alreadyBreached) {
             this.dolphin.playSound(SoundEvents.DOLPHIN_JUMP, 1.0F, 1.0F);
         }
 
-        Vec3 vec3 = this.dolphin.getDeltaMovement();
-        if (vec3.y * vec3.y < 0.03F && this.dolphin.getXRot() != 0.0F) {
+        Vec3 movement = this.dolphin.getDeltaMovement();
+        if (movement.y * movement.y < 0.03F && this.dolphin.getXRot() != 0.0F) {
             this.dolphin.setXRot(Mth.rotLerp(0.2F, this.dolphin.getXRot(), 0.0F));
-        } else if (vec3.length() > 1.0E-5F) {
-            double d = vec3.horizontalDistance();
-            double e = Math.atan2(-vec3.y, d) * 180.0F / (float)Math.PI;
-            this.dolphin.setXRot((float)e);
+        } else if (movement.length() > 1.0E-5F) {
+            double horizontalDistance = movement.horizontalDistance();
+            double rotation = Math.atan2(-movement.y, horizontalDistance) * 180.0F / (float)Math.PI;
+            this.dolphin.setXRot((float)rotation);
         }
     }
 }

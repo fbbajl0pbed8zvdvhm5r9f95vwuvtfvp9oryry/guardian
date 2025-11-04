@@ -29,8 +29,8 @@ import net.minecraft.world.level.pathfinder.PathType;
 import org.jspecify.annotations.Nullable;
 
 public class WitherSkeleton extends AbstractSkeleton {
-    public WitherSkeleton(EntityType<? extends WitherSkeleton> entityType, Level level) {
-        super(entityType, level);
+    public WitherSkeleton(final EntityType<? extends WitherSkeleton> type, final Level level) {
+        super(type, level);
         this.setPathfindingMalus(PathType.LAVA, 8.0F);
     }
 
@@ -46,7 +46,7 @@ public class WitherSkeleton extends AbstractSkeleton {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.WITHER_SKELETON_HURT;
     }
 
@@ -66,57 +66,52 @@ public class WitherSkeleton extends AbstractSkeleton {
     }
 
     @Override
-    public boolean canHoldItem(ItemStack itemStack) {
+    public boolean canHoldItem(final ItemStack itemStack) {
         return !itemStack.is(ItemTags.WITHER_SKELETON_DISLIKED_WEAPONS) && super.canHoldItem(itemStack);
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
     }
 
     @Override
-    protected void populateDefaultEquipmentEnchantments(
-        ServerLevelAccessor serverLevelAccessor, RandomSource randomSource, DifficultyInstance difficultyInstance
-    ) {
+    protected void populateDefaultEquipmentEnchantments(final ServerLevelAccessor level, final RandomSource random, final DifficultyInstance localDifficulty) {
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        SpawnGroupData spawnGroupData2 = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        SpawnGroupData spawnGroupData = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
         this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(4.0);
         this.reassessWeaponGoal();
-        return spawnGroupData2;
+        return spawnGroupData;
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel serverLevel, Entity entity) {
-        if (!super.doHurtTarget(serverLevel, entity)) {
+    public boolean doHurtTarget(final ServerLevel level, final Entity target) {
+        if (!super.doHurtTarget(level, target)) {
             return false;
         }
 
-        if (entity instanceof LivingEntity) {
-            ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WITHER, 200), this);
+        if (target instanceof LivingEntity) {
+            ((LivingEntity)target).addEffect(new MobEffectInstance(MobEffects.WITHER, 200), this);
         }
 
         return true;
     }
 
     @Override
-    protected AbstractArrow getArrow(ItemStack itemStack, float f, @Nullable ItemStack itemStack2) {
-        AbstractArrow abstractArrow = super.getArrow(itemStack, f, itemStack2);
-        abstractArrow.igniteForSeconds(100.0F);
-        return abstractArrow;
+    protected AbstractArrow getArrow(final ItemStack projectile, final float power, final @Nullable ItemStack firingWeapon) {
+        AbstractArrow arrow = super.getArrow(projectile, power, firingWeapon);
+        arrow.igniteForSeconds(100.0F);
+        return arrow;
     }
 
     @Override
-    public boolean canBeAffected(MobEffectInstance mobEffectInstance) {
-        return mobEffectInstance.is(MobEffects.WITHER) ? false : super.canBeAffected(mobEffectInstance);
+    public boolean canBeAffected(final MobEffectInstance newEffect) {
+        return newEffect.is(MobEffects.WITHER) ? false : super.canBeAffected(newEffect);
     }
 }
 

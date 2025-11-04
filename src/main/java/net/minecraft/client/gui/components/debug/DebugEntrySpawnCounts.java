@@ -18,22 +18,27 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntrySpawnCounts implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.getCameraEntity();
-        ServerLevel serverLevel = level instanceof ServerLevel ? (ServerLevel)level : null;
+        ServerLevel serverLevel = serverOrClientLevel instanceof ServerLevel ? (ServerLevel)serverOrClientLevel : null;
         if (entity != null && serverLevel != null) {
-            ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
-            NaturalSpawner.SpawnState spawnState = serverChunkCache.getLastSpawnState();
-            if (spawnState != null) {
-                Object2IntMap<MobCategory> object2IntMap = spawnState.getMobCategoryCounts();
-                int i = spawnState.getSpawnableChunkCount();
-                debugScreenDisplayer.addLine(
+            ServerChunkCache chunkSource = serverLevel.getChunkSource();
+            NaturalSpawner.SpawnState lastSpawnState = chunkSource.getLastSpawnState();
+            if (lastSpawnState != null) {
+                Object2IntMap<MobCategory> mobCategoryCounts = lastSpawnState.getMobCategoryCounts();
+                int chunkCount = lastSpawnState.getSpawnableChunkCount();
+                displayer.addLine(
                     "SC: "
-                        + i
+                        + chunkCount
                         + ", "
                         + Stream.of(MobCategory.values())
-                            .map(mobCategory -> Character.toUpperCase(mobCategory.getName().charAt(0)) + ": " + object2IntMap.getInt(mobCategory))
+                            .map(c -> Character.toUpperCase(c.getName().charAt(0)) + ": " + mobCategoryCounts.getInt(c))
                             .collect(Collectors.joining(", "))
                 );
             }

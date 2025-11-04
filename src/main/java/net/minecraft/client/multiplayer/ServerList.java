@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.util.Util;
 import net.minecraft.util.thread.ConsecutiveExecutor;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -26,7 +26,7 @@ public class ServerList {
     private final List<ServerData> serverList = Lists.newArrayList();
     private final List<ServerData> hiddenServerList = Lists.newArrayList();
 
-    public ServerList(Minecraft minecraft) {
+    public ServerList(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
@@ -34,77 +34,77 @@ public class ServerList {
         try {
             this.serverList.clear();
             this.hiddenServerList.clear();
-            CompoundTag compoundTag = NbtIo.read(this.minecraft.gameDirectory.toPath().resolve("servers.dat"));
-            if (compoundTag == null) {
+            CompoundTag tag = NbtIo.read(this.minecraft.gameDirectory.toPath().resolve("servers.dat"));
+            if (tag == null) {
                 return;
             }
 
-            compoundTag.getListOrEmpty("servers").compoundStream().forEach(compoundTagx -> {
-                ServerData serverData = ServerData.read(compoundTagx);
-                if (compoundTagx.getBooleanOr("hidden", false)) {
+            tag.getListOrEmpty("servers").compoundStream().forEach(serverTag -> {
+                ServerData serverData = ServerData.read(serverTag);
+                if (serverTag.getBooleanOr("hidden", false)) {
                     this.hiddenServerList.add(serverData);
                 } else {
                     this.serverList.add(serverData);
                 }
             });
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't load server list", exception);
+        } catch (Exception e) {
+            LOGGER.error("Couldn't load server list", e);
         }
     }
 
     public void save() {
         try {
-            ListTag listTag = new ListTag();
+            ListTag serverTags = new ListTag();
 
-            for (ServerData serverData : this.serverList) {
-                CompoundTag compoundTag = serverData.write();
-                compoundTag.putBoolean("hidden", false);
-                listTag.add(compoundTag);
+            for (ServerData server : this.serverList) {
+                CompoundTag serverTag = server.write();
+                serverTag.putBoolean("hidden", false);
+                serverTags.add(serverTag);
             }
 
-            for (ServerData serverData2 : this.hiddenServerList) {
-                CompoundTag compoundTag2 = serverData2.write();
-                compoundTag2.putBoolean("hidden", true);
-                listTag.add(compoundTag2);
+            for (ServerData server : this.hiddenServerList) {
+                CompoundTag serverTag = server.write();
+                serverTag.putBoolean("hidden", true);
+                serverTags.add(serverTag);
             }
 
-            CompoundTag compoundTag3 = new CompoundTag();
-            compoundTag3.put("servers", listTag);
-            Path path = this.minecraft.gameDirectory.toPath();
-            Path path2 = Files.createTempFile(path, "servers", ".dat");
-            NbtIo.write(compoundTag3, path2);
-            Path path3 = path.resolve("servers.dat_old");
-            Path path4 = path.resolve("servers.dat");
-            Util.safeReplaceFile(path4, path2, path3);
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't save server list", exception);
+            CompoundTag tag = new CompoundTag();
+            tag.put("servers", serverTags);
+            Path gameDirectoryPath = this.minecraft.gameDirectory.toPath();
+            Path newFile = Files.createTempFile(gameDirectoryPath, "servers", ".dat");
+            NbtIo.write(tag, newFile);
+            Path oldFile = gameDirectoryPath.resolve("servers.dat_old");
+            Path currentFile = gameDirectoryPath.resolve("servers.dat");
+            Util.safeReplaceFile(currentFile, newFile, oldFile);
+        } catch (Exception e) {
+            LOGGER.error("Couldn't save server list", e);
         }
     }
 
-    public ServerData get(int i) {
-        return this.serverList.get(i);
+    public ServerData get(final int index) {
+        return this.serverList.get(index);
     }
 
-    public @Nullable ServerData get(String string) {
+    public @Nullable ServerData get(final String ip) {
         for (ServerData serverData : this.serverList) {
-            if (serverData.ip.equals(string)) {
+            if (serverData.ip.equals(ip)) {
                 return serverData;
             }
         }
 
-        for (ServerData serverData2 : this.hiddenServerList) {
-            if (serverData2.ip.equals(string)) {
-                return serverData2;
+        for (ServerData serverDatax : this.hiddenServerList) {
+            if (serverDatax.ip.equals(ip)) {
+                return serverDatax;
             }
         }
 
         return null;
     }
 
-    public @Nullable ServerData unhide(String string) {
+    public @Nullable ServerData unhide(final String ip) {
         for (int i = 0; i < this.hiddenServerList.size(); i++) {
             ServerData serverData = this.hiddenServerList.get(i);
-            if (serverData.ip.equals(string)) {
+            if (serverData.ip.equals(ip)) {
                 this.hiddenServerList.remove(i);
                 this.serverList.add(serverData);
                 return serverData;
@@ -114,21 +114,21 @@ public class ServerList {
         return null;
     }
 
-    public void remove(ServerData serverData) {
-        if (!this.serverList.remove(serverData)) {
-            this.hiddenServerList.remove(serverData);
+    public void remove(final ServerData thing) {
+        if (!this.serverList.remove(thing)) {
+            this.hiddenServerList.remove(thing);
         }
     }
 
-    public void add(ServerData serverData, boolean bl) {
-        if (bl) {
-            this.hiddenServerList.add(0, serverData);
+    public void add(final ServerData server, final boolean hidden) {
+        if (hidden) {
+            this.hiddenServerList.add(0, server);
 
             while (this.hiddenServerList.size() > 16) {
                 this.hiddenServerList.remove(this.hiddenServerList.size() - 1);
             }
         } else {
-            this.serverList.add(serverData);
+            this.serverList.add(server);
         }
     }
 
@@ -136,22 +136,22 @@ public class ServerList {
         return this.serverList.size();
     }
 
-    public void swap(int i, int j) {
-        ServerData serverData = this.get(i);
-        this.serverList.set(i, this.get(j));
-        this.serverList.set(j, serverData);
+    public void swap(final int a, final int b) {
+        ServerData swap = this.get(a);
+        this.serverList.set(a, this.get(b));
+        this.serverList.set(b, swap);
         this.save();
     }
 
-    public void replace(int i, ServerData serverData) {
-        this.serverList.set(i, serverData);
+    public void replace(final int id, final ServerData data) {
+        this.serverList.set(id, data);
     }
 
-    private static boolean set(ServerData serverData, List<ServerData> list) {
+    private static boolean set(final ServerData data, final List<ServerData> list) {
         for (int i = 0; i < list.size(); i++) {
-            ServerData serverData2 = list.get(i);
-            if (Objects.equals(serverData2.name, serverData.name) && serverData2.ip.equals(serverData.ip)) {
-                list.set(i, serverData);
+            ServerData target = list.get(i);
+            if (Objects.equals(target.name, data.name) && target.ip.equals(data.ip)) {
+                list.set(i, data);
                 return true;
             }
         }
@@ -159,15 +159,15 @@ public class ServerList {
         return false;
     }
 
-    public static void saveSingleServer(ServerData serverData) {
+    public static void saveSingleServer(final ServerData data) {
         IO_EXECUTOR.schedule(() -> {
-            ServerList serverList = new ServerList(Minecraft.getInstance());
-            serverList.load();
-            if (!set(serverData, serverList.serverList)) {
-                set(serverData, serverList.hiddenServerList);
+            ServerList list = new ServerList(Minecraft.getInstance());
+            list.load();
+            if (!set(data, list.serverList)) {
+                set(data, list.hiddenServerList);
             }
 
-            serverList.save();
+            list.save();
         });
     }
 }

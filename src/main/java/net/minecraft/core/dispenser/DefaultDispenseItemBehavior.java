@@ -11,74 +11,74 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
     private static final int DEFAULT_ACCURACY = 6;
 
     @Override
-    public final ItemStack dispense(BlockSource blockSource, ItemStack itemStack) {
-        ItemStack itemStack2 = this.execute(blockSource, itemStack);
-        this.playSound(blockSource);
-        this.playAnimation(blockSource, blockSource.state().getValue(DispenserBlock.FACING));
-        return itemStack2;
+    public final ItemStack dispense(final BlockSource source, final ItemStack dispensed) {
+        ItemStack result = this.execute(source, dispensed);
+        this.playSound(source);
+        this.playAnimation(source, source.state().getValue(DispenserBlock.FACING));
+        return result;
     }
 
-    protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-        Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
-        Position position = DispenserBlock.getDispensePosition(blockSource);
-        ItemStack itemStack2 = itemStack.split(1);
-        spawnItem(blockSource.level(), itemStack2, 6, direction, position);
-        return itemStack;
+    protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+        Direction direction = source.state().getValue(DispenserBlock.FACING);
+        Position position = DispenserBlock.getDispensePosition(source);
+        ItemStack itemStack = dispensed.split(1);
+        spawnItem(source.level(), itemStack, 6, direction, position);
+        return dispensed;
     }
 
-    public static void spawnItem(Level level, ItemStack itemStack, int i, Direction direction, Position position) {
-        double d = position.x();
-        double e = position.y();
-        double f = position.z();
+    public static void spawnItem(final Level level, final ItemStack itemStack, final int accuracy, final Direction direction, final Position position) {
+        double spawnX = position.x();
+        double spawnY = position.y();
+        double spawnZ = position.z();
         if (direction.getAxis() == Direction.Axis.Y) {
-            e -= 0.125;
+            spawnY -= 0.125;
         } else {
-            e -= 0.15625;
+            spawnY -= 0.15625;
         }
 
-        ItemEntity itemEntity = new ItemEntity(level, d, e, f, itemStack);
-        double g = level.random.nextDouble() * 0.1 + 0.2;
+        ItemEntity itemEntity = new ItemEntity(level, spawnX, spawnY, spawnZ, itemStack);
+        double pow = level.random.nextDouble() * 0.1 + 0.2;
         itemEntity.setDeltaMovement(
-            level.random.triangle(direction.getStepX() * g, 0.0172275 * i),
-            level.random.triangle(0.2, 0.0172275 * i),
-            level.random.triangle(direction.getStepZ() * g, 0.0172275 * i)
+            level.random.triangle(direction.getStepX() * pow, 0.0172275 * accuracy),
+            level.random.triangle(0.2, 0.0172275 * accuracy),
+            level.random.triangle(direction.getStepZ() * pow, 0.0172275 * accuracy)
         );
         level.addFreshEntity(itemEntity);
     }
 
-    protected void playSound(BlockSource blockSource) {
-        playDefaultSound(blockSource);
+    protected void playSound(final BlockSource source) {
+        playDefaultSound(source);
     }
 
-    protected void playAnimation(BlockSource blockSource, Direction direction) {
-        playDefaultAnimation(blockSource, direction);
+    protected void playAnimation(final BlockSource source, final Direction direction) {
+        playDefaultAnimation(source, direction);
     }
 
-    private static void playDefaultSound(BlockSource blockSource) {
-        blockSource.level().levelEvent(1000, blockSource.pos(), 0);
+    private static void playDefaultSound(final BlockSource source) {
+        source.level().levelEvent(1000, source.pos(), 0);
     }
 
-    private static void playDefaultAnimation(BlockSource blockSource, Direction direction) {
-        blockSource.level().levelEvent(2000, blockSource.pos(), direction.get3DDataValue());
+    private static void playDefaultAnimation(final BlockSource source, final Direction direction) {
+        source.level().levelEvent(2000, source.pos(), direction.get3DDataValue());
     }
 
-    protected ItemStack consumeWithRemainder(BlockSource blockSource, ItemStack itemStack, ItemStack itemStack2) {
-        itemStack.shrink(1);
-        if (itemStack.isEmpty()) {
-            return itemStack2;
+    protected ItemStack consumeWithRemainder(final BlockSource source, final ItemStack dispensed, final ItemStack remainder) {
+        dispensed.shrink(1);
+        if (dispensed.isEmpty()) {
+            return remainder;
         }
 
-        this.addToInventoryOrDispense(blockSource, itemStack2);
-        return itemStack;
+        this.addToInventoryOrDispense(source, remainder);
+        return dispensed;
     }
 
-    private void addToInventoryOrDispense(BlockSource blockSource, ItemStack itemStack) {
-        ItemStack itemStack2 = blockSource.blockEntity().insertItem(itemStack);
-        if (!itemStack2.isEmpty()) {
-            Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
-            spawnItem(blockSource.level(), itemStack2, 6, direction, DispenserBlock.getDispensePosition(blockSource));
-            playDefaultSound(blockSource);
-            playDefaultAnimation(blockSource, direction);
+    private void addToInventoryOrDispense(final BlockSource source, final ItemStack itemStack) {
+        ItemStack remainder = source.blockEntity().insertItem(itemStack);
+        if (!remainder.isEmpty()) {
+            Direction direction = source.state().getValue(DispenserBlock.FACING);
+            spawnItem(source.level(), remainder, 6, direction, DispenserBlock.getDispensePosition(source));
+            playDefaultSound(source);
+            playDefaultAnimation(source, direction);
         }
     }
 }

@@ -40,18 +40,18 @@ public class Crypt {
     private static final String RSA_PUBLIC_KEY_FOOTER = "-----END RSA PUBLIC KEY-----";
     public static final String MIME_LINE_SEPARATOR = "\n";
     public static final Encoder MIME_ENCODER = Base64.getMimeEncoder(76, "\n".getBytes(StandardCharsets.UTF_8));
-    public static final Codec<PublicKey> PUBLIC_KEY_CODEC = Codec.STRING.comapFlatMap(string -> {
+    public static final Codec<PublicKey> PUBLIC_KEY_CODEC = Codec.STRING.comapFlatMap(rsaString -> {
         try {
-            return DataResult.success(stringToRsaPublicKey(string));
-        } catch (CryptException cryptException) {
-            return DataResult.error(cryptException::getMessage);
+            return DataResult.success(stringToRsaPublicKey(rsaString));
+        } catch (CryptException e) {
+            return DataResult.error(e::getMessage);
         }
     }, Crypt::rsaPublicKeyToString);
-    public static final Codec<PrivateKey> PRIVATE_KEY_CODEC = Codec.STRING.comapFlatMap(string -> {
+    public static final Codec<PrivateKey> PRIVATE_KEY_CODEC = Codec.STRING.comapFlatMap(rsaString -> {
         try {
-            return DataResult.success(stringToPemRsaPrivateKey(string));
-        } catch (CryptException cryptException) {
-            return DataResult.error(cryptException::getMessage);
+            return DataResult.success(stringToPemRsaPrivateKey(rsaString));
+        } catch (CryptException e) {
+            return DataResult.error(e::getMessage);
         }
     }, Crypt::pemRsaPrivateKeyToString);
 
@@ -60,63 +60,65 @@ public class Crypt {
             KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
             keyGenerator.init(128);
             return keyGenerator.generateKey();
-        } catch (Exception exception) {
-            throw new CryptException(exception);
+        } catch (Exception e) {
+            throw new CryptException(e);
         }
     }
 
     public static KeyPair generateKeyPair() throws CryptException {
         try {
-            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-            keyPairGenerator.initialize(1024);
-            return keyPairGenerator.generateKeyPair();
-        } catch (Exception exception) {
-            throw new CryptException(exception);
+            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(1024);
+            return generator.generateKeyPair();
+        } catch (Exception e) {
+            throw new CryptException(e);
         }
     }
 
-    public static byte[] digestData(String string, PublicKey publicKey, SecretKey secretKey) throws CryptException {
+    public static byte[] digestData(final String serverId, final PublicKey publicKey, final SecretKey sharedKey) throws CryptException {
         try {
-            return digestData(string.getBytes("ISO_8859_1"), secretKey.getEncoded(), publicKey.getEncoded());
-        } catch (Exception exception) {
-            throw new CryptException(exception);
+            return digestData(serverId.getBytes("ISO_8859_1"), sharedKey.getEncoded(), publicKey.getEncoded());
+        } catch (Exception e) {
+            throw new CryptException(e);
         }
     }
 
-    private static byte[] digestData(byte[]... bs) throws Exception {
+    private static byte[] digestData(final byte[]... inputs) throws Exception {
         MessageDigest messageDigest = MessageDigest.getInstance("SHA-1");
 
-        for (byte[] cs : bs) {
-            messageDigest.update(cs);
+        for (byte[] input : inputs) {
+            messageDigest.update(input);
         }
 
         return messageDigest.digest();
     }
 
-    private static <T extends Key> T rsaStringToKey(String string, String string2, String string3, Crypt.ByteArrayToKeyFunction<T> byteArrayToKeyFunction) throws CryptException {
-        int i = string.indexOf(string2);
-        if (i != -1) {
-            i += string2.length();
-            int j = string.indexOf(string3, i);
-            string = string.substring(i, j + 1);
+    private static <T extends Key> T rsaStringToKey(
+        String input, final String header, final String footer, final Crypt.ByteArrayToKeyFunction<T> byteArrayToKey
+    ) throws CryptException {
+        int begin = input.indexOf(header);
+        if (begin != -1) {
+            begin += header.length();
+            int end = input.indexOf(footer, begin);
+            input = input.substring(begin, end + 1);
         }
 
         try {
-            return byteArrayToKeyFunction.apply(Base64.getMimeDecoder().decode(string));
-        } catch (IllegalArgumentException illegalArgumentException) {
-            throw new CryptException(illegalArgumentException);
+            return byteArrayToKey.apply(Base64.getMimeDecoder().decode(input));
+        } catch (IllegalArgumentException e) {
+            throw new CryptException(e);
         }
     }
 
-    public static PrivateKey stringToPemRsaPrivateKey(String string) throws CryptException {
-        return rsaStringToKey(string, "-----BEGIN RSA PRIVATE KEY-----", "-----END RSA PRIVATE KEY-----", Crypt::byteToPrivateKey);
+    public static PrivateKey stringToPemRsaPrivateKey(final String rsaString) throws CryptException {
+        return rsaStringToKey(rsaString, "-----BEGIN RSA PRIVATE KEY-----", "-----END RSA PRIVATE KEY-----", Crypt::byteToPrivateKey);
     }
 
-    public static PublicKey stringToRsaPublicKey(String string) throws CryptException {
-        return rsaStringToKey(string, "-----BEGIN RSA PUBLIC KEY-----", "-----END RSA PUBLIC KEY-----", Crypt::byteToPublicKey);
+    public static PublicKey stringToRsaPublicKey(final String rsaString) throws CryptException {
+        return rsaStringToKey(rsaString, "-----BEGIN RSA PUBLIC KEY-----", "-----END RSA PUBLIC KEY-----", Crypt::byteToPublicKey);
     }
 
-    public static String rsaPublicKeyToString(PublicKey publicKey) {
+    public static String rsaPublicKeyToString(final PublicKey publicKey) {
         if (!"RSA".equals(publicKey.getAlgorithm())) {
             throw new IllegalArgumentException("Public key must be RSA");
         } else {
@@ -124,7 +126,7 @@ public class Crypt {
         }
     }
 
-    public static String pemRsaPrivateKeyToString(PrivateKey privateKey) {
+    public static String pemRsaPrivateKeyToString(final PrivateKey privateKey) {
         if (!"RSA".equals(privateKey.getAlgorithm())) {
             throw new IllegalArgumentException("Private key must be RSA");
         } else {
@@ -132,86 +134,86 @@ public class Crypt {
         }
     }
 
-    private static PrivateKey byteToPrivateKey(byte[] bs) throws CryptException {
+    private static PrivateKey byteToPrivateKey(final byte[] keyData) throws CryptException {
         try {
-            EncodedKeySpec encodedKeySpec = new PKCS8EncodedKeySpec(bs);
+            EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(keyData);
             KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            return keyFactory.generatePrivate(encodedKeySpec);
-        } catch (Exception exception) {
-            throw new CryptException(exception);
+            return keyFactory.generatePrivate(keySpec);
+        } catch (Exception e) {
+            throw new CryptException(e);
         }
     }
 
-    public static PublicKey byteToPublicKey(byte[] bs) throws CryptException {
+    public static PublicKey byteToPublicKey(final byte[] keyData) throws CryptException {
         try {
-            EncodedKeySpec encodedKeySpec = new X509EncodedKeySpec(bs);
+            EncodedKeySpec keySpec = new X509EncodedKeySpec(keyData);
             KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            return keyFactory.generatePublic(encodedKeySpec);
-        } catch (Exception exception) {
-            throw new CryptException(exception);
+            return keyFactory.generatePublic(keySpec);
+        } catch (Exception e) {
+            throw new CryptException(e);
         }
     }
 
-    public static SecretKey decryptByteToSecretKey(PrivateKey privateKey, byte[] bs) throws CryptException {
-        byte[] cs = decryptUsingKey(privateKey, bs);
+    public static SecretKey decryptByteToSecretKey(final PrivateKey privateKey, final byte[] keyData) throws CryptException {
+        byte[] key = decryptUsingKey(privateKey, keyData);
 
         try {
-            return new SecretKeySpec(cs, "AES");
-        } catch (Exception exception) {
-            throw new CryptException(exception);
+            return new SecretKeySpec(key, "AES");
+        } catch (Exception e) {
+            throw new CryptException(e);
         }
     }
 
-    public static byte[] encryptUsingKey(Key key, byte[] bs) throws CryptException {
-        return cipherData(1, key, bs);
+    public static byte[] encryptUsingKey(final Key key, final byte[] input) throws CryptException {
+        return cipherData(1, key, input);
     }
 
-    public static byte[] decryptUsingKey(Key key, byte[] bs) throws CryptException {
-        return cipherData(2, key, bs);
+    public static byte[] decryptUsingKey(final Key key, final byte[] input) throws CryptException {
+        return cipherData(2, key, input);
     }
 
-    private static byte[] cipherData(int i, Key key, byte[] bs) throws CryptException {
+    private static byte[] cipherData(final int cipherOpMode, final Key key, final byte[] input) throws CryptException {
         try {
-            return setupCipher(i, key.getAlgorithm(), key).doFinal(bs);
-        } catch (Exception exception) {
-            throw new CryptException(exception);
+            return setupCipher(cipherOpMode, key.getAlgorithm(), key).doFinal(input);
+        } catch (Exception e) {
+            throw new CryptException(e);
         }
     }
 
-    private static Cipher setupCipher(int i, String string, Key key) throws Exception {
-        Cipher cipher = Cipher.getInstance(string);
-        cipher.init(i, key);
+    private static Cipher setupCipher(final int cipherOpMode, final String algorithm, final Key key) throws Exception {
+        Cipher cipher = Cipher.getInstance(algorithm);
+        cipher.init(cipherOpMode, key);
         return cipher;
     }
 
-    public static Cipher getCipher(int i, Key key) throws CryptException {
+    public static Cipher getCipher(final int opMode, final Key key) throws CryptException {
         try {
-            Cipher cipher = Cipher.getInstance("AES/CFB8/NoPadding");
-            cipher.init(i, key, new IvParameterSpec(key.getEncoded()));
-            return cipher;
-        } catch (Exception exception) {
-            throw new CryptException(exception);
+            Cipher cip = Cipher.getInstance("AES/CFB8/NoPadding");
+            cip.init(opMode, key, new IvParameterSpec(key.getEncoded()));
+            return cip;
+        } catch (Exception e) {
+            throw new CryptException(e);
         }
     }
 
-    interface ByteArrayToKeyFunction<T extends Key> {
-        T apply(byte[] bs) throws CryptException;
+    private interface ByteArrayToKeyFunction<T extends Key> {
+        T apply(final byte[] input) throws CryptException;
     }
 
     public record SaltSignaturePair(long salt, byte[] signature) {
         public static final Crypt.SaltSignaturePair EMPTY = new Crypt.SaltSignaturePair(0L, ByteArrays.EMPTY_ARRAY);
 
-        public SaltSignaturePair(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readLong(), friendlyByteBuf.readByteArray());
+        public SaltSignaturePair(final FriendlyByteBuf input) {
+            this(input.readLong(), input.readByteArray());
         }
 
         public boolean isValid() {
             return this.signature.length > 0;
         }
 
-        public static void write(FriendlyByteBuf friendlyByteBuf, Crypt.SaltSignaturePair saltSignaturePair) {
-            friendlyByteBuf.writeLong(saltSignaturePair.salt);
-            friendlyByteBuf.writeByteArray(saltSignaturePair.signature);
+        public static void write(final FriendlyByteBuf output, final Crypt.SaltSignaturePair saltSignaturePair) {
+            output.writeLong(saltSignaturePair.salt);
+            output.writeByteArray(saltSignaturePair.signature);
         }
 
         public byte[] saltAsBytes() {

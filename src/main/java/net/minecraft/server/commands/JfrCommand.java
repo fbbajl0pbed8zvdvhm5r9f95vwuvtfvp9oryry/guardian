@@ -19,45 +19,45 @@ import net.minecraft.util.profiling.jfr.JvmProfiler;
 public class JfrCommand {
     private static final SimpleCommandExceptionType START_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.jfr.start.failed"));
     private static final DynamicCommandExceptionType DUMP_FAILED = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.jfr.dump.failed", object)
+        message -> Component.translatableEscape("commands.jfr.dump.failed", message)
     );
 
     private JfrCommand() {
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("jfr")
                 .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
-                .then(Commands.literal("start").executes(commandContext -> startJfr(commandContext.getSource())))
-                .then(Commands.literal("stop").executes(commandContext -> stopJfr(commandContext.getSource())))
+                .then(Commands.literal("start").executes(c -> startJfr(c.getSource())))
+                .then(Commands.literal("stop").executes(c -> stopJfr(c.getSource())))
         );
     }
 
-    private static int startJfr(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        Environment environment = Environment.from(commandSourceStack.getServer());
-        if (!JvmProfiler.INSTANCE.start(environment)) {
+    private static int startJfr(final CommandSourceStack source) throws CommandSyntaxException {
+        Environment env = Environment.from(source.getServer());
+        if (!JvmProfiler.INSTANCE.start(env)) {
             throw START_FAILED.create();
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.jfr.started"), false);
+        source.sendSuccess(() -> Component.translatable("commands.jfr.started"), false);
         return 1;
     }
 
-    private static int stopJfr(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+    private static int stopJfr(final CommandSourceStack source) throws CommandSyntaxException {
         try {
-            Path path = Paths.get(".").relativize(JvmProfiler.INSTANCE.stop().normalize());
-            Path path2 = commandSourceStack.getServer().isPublished() && !SharedConstants.IS_RUNNING_IN_IDE ? path : path.toAbsolutePath();
-            Component component = Component.literal(path.toString())
+            Path savedRecording = Paths.get(".").relativize(JvmProfiler.INSTANCE.stop().normalize());
+            Path clipboardPath = source.getServer().isPublished() && !SharedConstants.IS_RUNNING_IN_IDE ? savedRecording : savedRecording.toAbsolutePath();
+            Component fileText = Component.literal(savedRecording.toString())
                 .withStyle(ChatFormatting.UNDERLINE)
                 .withStyle(
-                    style -> style.withClickEvent(new ClickEvent.CopyToClipboard(path2.toString()))
+                    style -> style.withClickEvent(new ClickEvent.CopyToClipboard(clipboardPath.toString()))
                         .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.copy.click")))
                 );
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.jfr.stopped", component), false);
+            source.sendSuccess(() -> Component.translatable("commands.jfr.stopped", fileText), false);
             return 1;
-        } catch (Throwable throwable) {
-            throw DUMP_FAILED.create(throwable.getMessage());
+        } catch (Throwable t) {
+            throw DUMP_FAILED.create(t.getMessage());
         }
     }
 }

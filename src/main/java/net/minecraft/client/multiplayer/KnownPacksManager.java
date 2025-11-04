@@ -23,33 +23,33 @@ public class KnownPacksManager {
 
     public KnownPacksManager() {
         this.repository.reload();
-        Builder<KnownPack, String> builder = ImmutableMap.builder();
+        Builder<KnownPack, String> knownPacks = ImmutableMap.builder();
         this.repository.getAvailablePacks().forEach(pack -> {
-            PackLocationInfo packLocationInfo = pack.location();
-            packLocationInfo.knownPackInfo().ifPresent(knownPack -> builder.put(knownPack, packLocationInfo.id()));
+            PackLocationInfo location = pack.location();
+            location.knownPackInfo().ifPresent(knownPack -> knownPacks.put(knownPack, location.id()));
         });
-        this.knownPackToId = builder.build();
+        this.knownPackToId = knownPacks.build();
     }
 
-    public List<KnownPack> trySelectingPacks(List<KnownPack> list) {
-        List<KnownPack> list2 = new ArrayList<>(list.size());
-        List<String> list3 = new ArrayList<>(list.size());
+    public List<KnownPack> trySelectingPacks(final List<KnownPack> packsToSelect) {
+        List<KnownPack> response = new ArrayList<>(packsToSelect.size());
+        List<String> selectedPacks = new ArrayList<>(packsToSelect.size());
 
-        for (KnownPack knownPack : list) {
-            String string = this.knownPackToId.get(knownPack);
-            if (string != null) {
-                list3.add(string);
-                list2.add(knownPack);
+        for (KnownPack knownPack : packsToSelect) {
+            String knownPackId = this.knownPackToId.get(knownPack);
+            if (knownPackId != null) {
+                selectedPacks.add(knownPackId);
+                response.add(knownPack);
             }
         }
 
-        this.repository.setSelected(list3);
-        return list2;
+        this.repository.setSelected(selectedPacks);
+        return response;
     }
 
     public CloseableResourceManager createResourceManager() {
-        List<PackResources> list = this.repository.openAllSelected();
-        return new MultiPackResourceManager(PackType.SERVER_DATA, list);
+        List<PackResources> openedPacks = this.repository.openAllSelected();
+        return new MultiPackResourceManager(PackType.SERVER_DATA, openedPacks);
     }
 }
 

@@ -17,22 +17,22 @@ public interface HashedStack {
         }
 
         @Override
-        public boolean matches(ItemStack itemStack, HashedPatchMap.HashGenerator hashGenerator) {
-            return itemStack.isEmpty();
+        public boolean matches(final ItemStack stack, final HashedPatchMap.HashGenerator hasher) {
+            return stack.isEmpty();
         }
     };
     StreamCodec<RegistryFriendlyByteBuf, HashedStack> STREAM_CODEC = ByteBufCodecs.optional(HashedStack.ActualItem.STREAM_CODEC)
         .map(
-            optional -> DataFixUtils.orElse((Optional<? extends HashedStack>)optional, EMPTY),
+            actualItem -> DataFixUtils.orElse((Optional<? extends HashedStack>)actualItem, EMPTY),
             hashedStack -> hashedStack instanceof HashedStack.ActualItem actualItem ? Optional.of(actualItem) : Optional.empty()
         );
 
-    boolean matches(ItemStack itemStack, HashedPatchMap.HashGenerator hashGenerator);
+    boolean matches(ItemStack stack, HashedPatchMap.HashGenerator hasher);
 
-    static HashedStack create(ItemStack itemStack, HashedPatchMap.HashGenerator hashGenerator) {
+    static HashedStack create(final ItemStack itemStack, final HashedPatchMap.HashGenerator hasher) {
         return itemStack.isEmpty()
             ? EMPTY
-            : new HashedStack.ActualItem(itemStack.getItemHolder(), itemStack.getCount(), HashedPatchMap.create(itemStack.getComponentsPatch(), hashGenerator));
+            : new HashedStack.ActualItem(itemStack.getItemHolder(), itemStack.getCount(), HashedPatchMap.create(itemStack.getComponentsPatch(), hasher));
     }
 
     record ActualItem(Holder<Item> item, int count, HashedPatchMap components) implements HashedStack {
@@ -47,11 +47,11 @@ public interface HashedStack {
         );
 
         @Override
-        public boolean matches(ItemStack itemStack, HashedPatchMap.HashGenerator hashGenerator) {
+        public boolean matches(final ItemStack itemStack, final HashedPatchMap.HashGenerator hasher) {
             if (this.count != itemStack.getCount()) {
                 return false;
             } else {
-                return !this.item.equals(itemStack.getItemHolder()) ? false : this.components.matches(itemStack.getComponentsPatch(), hashGenerator);
+                return !this.item.equals(itemStack.getItemHolder()) ? false : this.components.matches(itemStack.getComponentsPatch(), hasher);
             }
         }
     }

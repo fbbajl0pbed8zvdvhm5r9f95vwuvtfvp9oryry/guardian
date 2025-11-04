@@ -12,16 +12,16 @@ public class ClientboundOpenBookPacket implements Packet<ClientGamePacketListene
     );
     private final InteractionHand hand;
 
-    public ClientboundOpenBookPacket(InteractionHand interactionHand) {
-        this.hand = interactionHand;
+    public ClientboundOpenBookPacket(final InteractionHand hand) {
+        this.hand = hand;
     }
 
-    private ClientboundOpenBookPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.hand = friendlyByteBuf.readEnum(InteractionHand.class);
+    private ClientboundOpenBookPacket(final FriendlyByteBuf input) {
+        this.hand = input.readEnum(InteractionHand.class);
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.hand);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.hand);
     }
 
     @Override
@@ -29,8 +29,8 @@ public class ClientboundOpenBookPacket implements Packet<ClientGamePacketListene
         return GamePacketTypes.CLIENTBOUND_OPEN_BOOK;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleOpenBook(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleOpenBook(this);
     }
 
     public InteractionHand getHand() {

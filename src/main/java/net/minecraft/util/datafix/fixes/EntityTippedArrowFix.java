@@ -4,13 +4,13 @@ import com.mojang.datafixers.schemas.Schema;
 import java.util.Objects;
 
 public class EntityTippedArrowFix extends SimplestEntityRenameFix {
-    public EntityTippedArrowFix(Schema schema, boolean bl) {
-        super("EntityTippedArrowFix", schema, bl);
+    public EntityTippedArrowFix(final Schema outputSchema, final boolean changesType) {
+        super("EntityTippedArrowFix", outputSchema, changesType);
     }
 
     @Override
-    protected String rename(String string) {
-        return Objects.equals(string, "TippedArrow") ? "Arrow" : string;
+    protected String rename(final String name) {
+        return Objects.equals(name, "TippedArrow") ? "Arrow" : name;
     }
 }
 

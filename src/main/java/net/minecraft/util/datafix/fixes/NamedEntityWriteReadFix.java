@@ -9,7 +9,7 @@ import com.mojang.datafixers.DSL.TypeReference;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 
 public abstract class NamedEntityWriteReadFix extends DataFix {
@@ -17,34 +17,36 @@ public abstract class NamedEntityWriteReadFix extends DataFix {
     private final String entityName;
     private final TypeReference type;
 
-    public NamedEntityWriteReadFix(Schema schema, boolean bl, String string, TypeReference typeReference, String string2) {
-        super(schema, bl);
-        this.name = string;
-        this.type = typeReference;
-        this.entityName = string2;
+    public NamedEntityWriteReadFix(final Schema outputSchema, final boolean changesType, final String name, final TypeReference type, final String entityName) {
+        super(outputSchema, changesType);
+        this.name = name;
+        this.type = type;
+        this.entityName = entityName;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(this.type);
-        Type<?> type2 = this.getInputSchema().getChoiceType(this.type, this.entityName);
-        Type<?> type3 = this.getOutputSchema().getType(this.type);
-        OpticFinder<?> opticFinder = DSL.namedChoice(this.entityName, type2);
-        Type<?> type4 = ExtraDataFixUtils.patchSubType(type, type, type3);
-        return this.fix(type, type3, type4, opticFinder);
+        Type<?> inputEntityType = this.getInputSchema().getType(this.type);
+        Type<?> inputEntityChoiceType = this.getInputSchema().getChoiceType(this.type, this.entityName);
+        Type<?> outputEntityType = this.getOutputSchema().getType(this.type);
+        OpticFinder<?> entityF = DSL.namedChoice(this.entityName, inputEntityChoiceType);
+        Type<?> patchedEntityType = ExtraDataFixUtils.patchSubType(inputEntityType, inputEntityType, outputEntityType);
+        return this.fix(inputEntityType, outputEntityType, patchedEntityType, entityF);
     }
 
-    private <S, T, A> TypeRewriteRule fix(Type<S> type, Type<T> type2, Type<?> type3, OpticFinder<A> opticFinder) {
-        return this.fixTypeEverywhereTyped(this.name, type, type2, typed -> {
-            if (typed.getOptional(opticFinder).isEmpty()) {
-                return ExtraDataFixUtils.cast(type2, typed);
+    private <S, T, A> TypeRewriteRule fix(
+        final Type<S> inputEntityType, final Type<T> outputEntityType, final Type<?> patchedEntityType, final OpticFinder<A> choiceFinder
+    ) {
+        return this.fixTypeEverywhereTyped(this.name, inputEntityType, outputEntityType, typed -> {
+            if (typed.getOptional(choiceFinder).isEmpty()) {
+                return ExtraDataFixUtils.cast(outputEntityType, typed);
             }
 
-            Typed<?> typed2 = ExtraDataFixUtils.cast(type3, typed);
-            return Util.writeAndReadTypedOrThrow(typed2, type2, this::fix);
+            Typed<?> fakeTyped = ExtraDataFixUtils.cast(patchedEntityType, typed);
+            return Util.writeAndReadTypedOrThrow(fakeTyped, outputEntityType, this::fix);
         });
     }
 
-    protected abstract <T> Dynamic<T> fix(Dynamic<T> dynamic);
+    protected abstract <T> Dynamic<T> fix(final Dynamic<T> input);
 }
 

@@ -27,27 +27,25 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry> {
-    private static final ResourceLocation DRAFT_REPORT_SPRITE = ResourceLocation.withDefaultNamespace("icon/draft_report");
+    private static final Identifier DRAFT_REPORT_SPRITE = Identifier.withDefaultNamespace("icon/draft_report");
     private static final Duration TOOLTIP_DELAY = Duration.ofMillis(500L);
     private static final WidgetSprites REPORT_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("social_interactions/report_button"),
-        ResourceLocation.withDefaultNamespace("social_interactions/report_button_disabled"),
-        ResourceLocation.withDefaultNamespace("social_interactions/report_button_highlighted")
+        Identifier.withDefaultNamespace("social_interactions/report_button"),
+        Identifier.withDefaultNamespace("social_interactions/report_button_disabled"),
+        Identifier.withDefaultNamespace("social_interactions/report_button_highlighted")
     );
     private static final WidgetSprites MUTE_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("social_interactions/mute_button"),
-        ResourceLocation.withDefaultNamespace("social_interactions/mute_button_highlighted")
+        Identifier.withDefaultNamespace("social_interactions/mute_button"), Identifier.withDefaultNamespace("social_interactions/mute_button_highlighted")
     );
     private static final WidgetSprites UNMUTE_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("social_interactions/unmute_button"),
-        ResourceLocation.withDefaultNamespace("social_interactions/unmute_button_highlighted")
+        Identifier.withDefaultNamespace("social_interactions/unmute_button"), Identifier.withDefaultNamespace("social_interactions/unmute_button_highlighted")
     );
     private final Minecraft minecraft;
     private final List<AbstractWidget> children;
@@ -82,22 +80,27 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     public static final int PLAYER_STATUS_COLOR = ARGB.color(140, 255, 255, 255);
 
     public PlayerEntry(
-        Minecraft minecraft, SocialInteractionsScreen socialInteractionsScreen, UUID uUID, String string, Supplier<PlayerSkin> supplier, boolean bl
+        final Minecraft minecraft,
+        final SocialInteractionsScreen socialInteractionsScreen,
+        final UUID id,
+        final String playerName,
+        final Supplier<PlayerSkin> skinGetter,
+        final boolean chatReportable
     ) {
         this.minecraft = minecraft;
-        this.id = uUID;
-        this.playerName = string;
-        this.skinGetter = supplier;
+        this.id = id;
+        this.playerName = playerName;
+        this.skinGetter = skinGetter;
         ReportingContext reportingContext = minecraft.getReportingContext();
         this.reportingEnabled = reportingContext.sender().isEnabled();
-        this.chatReportable = bl;
+        this.chatReportable = chatReportable;
         this.refreshHasDraftReport(reportingContext);
-        Component component = Component.translatable("gui.socialInteractions.narration.hide", string);
-        Component component2 = Component.translatable("gui.socialInteractions.narration.show", string);
-        PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
-        boolean bl2 = minecraft.getChatStatus().isChatAllowed(minecraft.isLocalServer());
-        boolean bl3 = !minecraft.player.getUUID().equals(uUID);
-        if (!SharedConstants.DEBUG_SOCIAL_INTERACTIONS && (!bl3 || !bl2 || playerSocialManager.isBlocked(uUID))) {
+        Component hideNarration = Component.translatable("gui.socialInteractions.narration.hide", playerName);
+        Component showNarration = Component.translatable("gui.socialInteractions.narration.show", playerName);
+        PlayerSocialManager socialManager = minecraft.getPlayerSocialManager();
+        boolean chatAllowed = minecraft.getChatStatus().isChatAllowed(minecraft.isLocalServer());
+        boolean notLocalPlayer = !minecraft.player.getUUID().equals(id);
+        if (!SharedConstants.DEBUG_SOCIAL_INTERACTIONS && (!notLocalPlayer || !chatAllowed || socialManager.isBlocked(id))) {
             this.children = ImmutableList.of();
         } else {
             this.reportButton = new ImageButton(
@@ -123,35 +126,35 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
             this.reportButton.setTooltip(this.createReportButtonTooltip());
             this.reportButton.setTooltipDelay(TOOLTIP_DELAY);
             this.hideButton = new ImageButton(0, 0, 20, 20, MUTE_BUTTON_SPRITES, button -> {
-                playerSocialManager.hidePlayer(uUID);
-                this.onHiddenOrShown(true, Component.translatable("gui.socialInteractions.hidden_in_chat", string));
+                socialManager.hidePlayer(id);
+                this.onHiddenOrShown(true, Component.translatable("gui.socialInteractions.hidden_in_chat", playerName));
             }, Component.translatable("gui.socialInteractions.hide")) {
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
-            this.hideButton.setTooltip(Tooltip.create(HIDE_TEXT_TOOLTIP, component));
+            this.hideButton.setTooltip(Tooltip.create(HIDE_TEXT_TOOLTIP, hideNarration));
             this.hideButton.setTooltipDelay(TOOLTIP_DELAY);
             this.showButton = new ImageButton(0, 0, 20, 20, UNMUTE_BUTTON_SPRITES, button -> {
-                playerSocialManager.showPlayer(uUID);
-                this.onHiddenOrShown(false, Component.translatable("gui.socialInteractions.shown_in_chat", string));
+                socialManager.showPlayer(id);
+                this.onHiddenOrShown(false, Component.translatable("gui.socialInteractions.shown_in_chat", playerName));
             }, Component.translatable("gui.socialInteractions.show")) {
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
-            this.showButton.setTooltip(Tooltip.create(SHOW_TEXT_TOOLTIP, component2));
+            this.showButton.setTooltip(Tooltip.create(SHOW_TEXT_TOOLTIP, showNarration));
             this.showButton.setTooltipDelay(TOOLTIP_DELAY);
             this.children = new ArrayList<>();
             this.children.add(this.hideButton);
             this.children.add(this.reportButton);
-            this.updateHideAndShowButton(playerSocialManager.isHidden(this.id));
+            this.updateHideAndShowButton(socialManager.isHidden(this.id));
         }
     }
 
-    public void refreshHasDraftReport(ReportingContext reportingContext) {
+    public void refreshHasDraftReport(final ReportingContext reportingContext) {
         this.hasDraftReport = reportingContext.hasDraftReportFor(this.id);
     }
 
@@ -162,45 +165,45 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     }
 
     @Override
-    public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-        int k = this.getContentX() + 4;
-        int l = this.getContentY() + (this.getContentHeight() - 24) / 2;
-        int m = k + 24 + 4;
-        Component component = this.getStatusComponent();
-        int n;
-        if (component == CommonComponents.EMPTY) {
-            guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentRight(), this.getContentBottom(), BG_FILL);
-            n = this.getContentY() + (this.getContentHeight() - 9) / 2;
+    public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+        int skinX = this.getContentX() + 4;
+        int skinY = this.getContentY() + (this.getContentHeight() - 24) / 2;
+        int textStartX = skinX + 24 + 4;
+        Component status = this.getStatusComponent();
+        int textStartY;
+        if (status == CommonComponents.EMPTY) {
+            graphics.fill(this.getContentX(), this.getContentY(), this.getContentRight(), this.getContentBottom(), BG_FILL);
+            textStartY = this.getContentY() + (this.getContentHeight() - 9) / 2;
         } else {
-            guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentRight(), this.getContentBottom(), BG_FILL_REMOVED);
-            n = this.getContentY() + (this.getContentHeight() - (9 + 9)) / 2;
-            guiGraphics.drawString(this.minecraft.font, component, m, n + 12, PLAYER_STATUS_COLOR);
+            graphics.fill(this.getContentX(), this.getContentY(), this.getContentRight(), this.getContentBottom(), BG_FILL_REMOVED);
+            textStartY = this.getContentY() + (this.getContentHeight() - (9 + 9)) / 2;
+            graphics.drawString(this.minecraft.font, status, textStartX, textStartY + 12, PLAYER_STATUS_COLOR);
         }
 
-        PlayerFaceRenderer.draw(guiGraphics, this.skinGetter.get(), k, l, 24);
-        guiGraphics.drawString(this.minecraft.font, this.playerName, m, n, PLAYERNAME_COLOR);
+        PlayerFaceRenderer.draw(graphics, this.skinGetter.get(), skinX, skinY, 24);
+        graphics.drawString(this.minecraft.font, this.playerName, textStartX, textStartY, PLAYERNAME_COLOR);
         if (this.isRemoved) {
-            guiGraphics.fill(k, l, k + 24, l + 24, SKIN_SHADE);
+            graphics.fill(skinX, skinY, skinX + 24, skinY + 24, SKIN_SHADE);
         }
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
-            float g = this.tooltipHoverTime;
+            float lastHoverTime = this.tooltipHoverTime;
             this.hideButton.setX(this.getContentX() + (this.getContentWidth() - this.hideButton.getWidth() - 4) - 20 - 4);
             this.hideButton.setY(this.getContentY() + (this.getContentHeight() - this.hideButton.getHeight()) / 2);
-            this.hideButton.render(guiGraphics, i, j, f);
+            this.hideButton.render(graphics, mouseX, mouseY, a);
             this.showButton.setX(this.getContentX() + (this.getContentWidth() - this.showButton.getWidth() - 4) - 20 - 4);
             this.showButton.setY(this.getContentY() + (this.getContentHeight() - this.showButton.getHeight()) / 2);
-            this.showButton.render(guiGraphics, i, j, f);
+            this.showButton.render(graphics, mouseX, mouseY, a);
             this.reportButton.setX(this.getContentX() + (this.getContentWidth() - this.showButton.getWidth() - 4));
             this.reportButton.setY(this.getContentY() + (this.getContentHeight() - this.showButton.getHeight()) / 2);
-            this.reportButton.render(guiGraphics, i, j, f);
-            if (g == this.tooltipHoverTime) {
+            this.reportButton.render(graphics, mouseX, mouseY, a);
+            if (lastHoverTime == this.tooltipHoverTime) {
                 this.tooltipHoverTime = 0.0F;
             }
         }
 
         if (this.hasDraftReport && this.reportButton != null) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DRAFT_REPORT_SPRITE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DRAFT_REPORT_SPRITE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
         }
     }
 
@@ -226,16 +229,16 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         return this.skinGetter;
     }
 
-    public void setRemoved(boolean bl) {
-        this.isRemoved = bl;
+    public void setRemoved(final boolean isRemoved) {
+        this.isRemoved = isRemoved;
     }
 
     public boolean isRemoved() {
         return this.isRemoved;
     }
 
-    public void setHasRecentMessages(boolean bl) {
-        this.hasRecentMessages = bl;
+    public void setHasRecentMessages(final boolean hasRecentMessages) {
+        this.hasRecentMessages = hasRecentMessages;
     }
 
     public boolean hasRecentMessages() {
@@ -246,35 +249,35 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         return this.chatReportable;
     }
 
-    private void onHiddenOrShown(boolean bl, Component component) {
-        this.updateHideAndShowButton(bl);
-        this.minecraft.gui.getChat().addMessage(component);
-        this.minecraft.getNarrator().saySystemNow(component);
+    private void onHiddenOrShown(final boolean isHidden, final Component message) {
+        this.updateHideAndShowButton(isHidden);
+        this.minecraft.gui.getChat().addMessage(message);
+        this.minecraft.getNarrator().saySystemNow(message);
     }
 
-    private void updateHideAndShowButton(boolean bl) {
-        this.showButton.visible = bl;
-        this.hideButton.visible = !bl;
-        this.children.set(0, bl ? this.showButton : this.hideButton);
+    private void updateHideAndShowButton(final boolean isHidden) {
+        this.showButton.visible = isHidden;
+        this.hideButton.visible = !isHidden;
+        this.children.set(0, isHidden ? this.showButton : this.hideButton);
     }
 
-    MutableComponent getEntryNarationMessage(MutableComponent mutableComponent) {
-        Component component = this.getStatusComponent();
-        return component == CommonComponents.EMPTY
-            ? Component.literal(this.playerName).append(", ").append(mutableComponent)
-            : Component.literal(this.playerName).append(", ").append(component).append(", ").append(mutableComponent);
+    private MutableComponent getEntryNarationMessage(final MutableComponent buttonNarrationMessage) {
+        Component status = this.getStatusComponent();
+        return status == CommonComponents.EMPTY
+            ? Component.literal(this.playerName).append(", ").append(buttonNarrationMessage)
+            : Component.literal(this.playerName).append(", ").append(status).append(", ").append(buttonNarrationMessage);
     }
 
     private Component getStatusComponent() {
-        boolean bl = this.minecraft.getPlayerSocialManager().isHidden(this.id);
-        boolean bl2 = this.minecraft.getPlayerSocialManager().isBlocked(this.id);
-        if (bl2 && this.isRemoved) {
+        boolean isHidden = this.minecraft.getPlayerSocialManager().isHidden(this.id);
+        boolean isBlocked = this.minecraft.getPlayerSocialManager().isBlocked(this.id);
+        if (isBlocked && this.isRemoved) {
             return BLOCKED_OFFLINE;
-        } else if (bl && this.isRemoved) {
+        } else if (isHidden && this.isRemoved) {
             return HIDDEN_OFFLINE;
-        } else if (bl2) {
+        } else if (isBlocked) {
             return BLOCKED;
-        } else if (bl) {
+        } else if (isHidden) {
             return HIDDEN;
         } else {
             return this.isRemoved ? OFFLINE : CommonComponents.EMPTY;

@@ -52,26 +52,24 @@ public abstract class BaseSpawner {
     private int requiredPlayerRange = 16;
     private int spawnRange = 4;
 
-    public void setEntityId(EntityType<?> entityType, @Nullable Level level, RandomSource randomSource, BlockPos blockPos) {
-        this.getOrCreateNextSpawnData(level, randomSource, blockPos)
-            .getEntityToSpawn()
-            .putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entityType).toString());
+    public void setEntityId(final EntityType<?> type, final @Nullable Level level, final RandomSource random, final BlockPos pos) {
+        this.getOrCreateNextSpawnData(level, random, pos).getEntityToSpawn().putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
     }
 
-    private boolean isNearPlayer(Level level, BlockPos blockPos) {
-        return level.hasNearbyAlivePlayer(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, this.requiredPlayerRange);
+    private boolean isNearPlayer(final Level level, final BlockPos pos) {
+        return level.hasNearbyAlivePlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, this.requiredPlayerRange);
     }
 
-    public void clientTick(Level level, BlockPos blockPos) {
-        if (!this.isNearPlayer(level, blockPos)) {
+    public void clientTick(final Level level, final BlockPos pos) {
+        if (!this.isNearPlayer(level, pos)) {
             this.oSpin = this.spin;
         } else if (this.displayEntity != null) {
-            RandomSource randomSource = level.getRandom();
-            double d = blockPos.getX() + randomSource.nextDouble();
-            double e = blockPos.getY() + randomSource.nextDouble();
-            double f = blockPos.getZ() + randomSource.nextDouble();
-            level.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
-            level.addParticle(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
+            RandomSource random = level.getRandom();
+            double xP = pos.getX() + random.nextDouble();
+            double yP = pos.getY() + random.nextDouble();
+            double zP = pos.getZ() + random.nextDouble();
+            level.addParticle(ParticleTypes.SMOKE, xP, yP, zP, 0.0, 0.0, 0.0);
+            level.addParticle(ParticleTypes.FLAME, xP, yP, zP, 0.0, 0.0, 0.0);
             if (this.spawnDelay > 0) {
                 this.spawnDelay--;
             }
@@ -81,108 +79,105 @@ public abstract class BaseSpawner {
         }
     }
 
-    public void serverTick(ServerLevel serverLevel, BlockPos blockPos) {
-        if (this.isNearPlayer(serverLevel, blockPos) && serverLevel.isSpawnerBlockEnabled()) {
+    public void serverTick(final ServerLevel level, final BlockPos pos) {
+        if (this.isNearPlayer(level, pos) && level.isSpawnerBlockEnabled()) {
             if (this.spawnDelay == -1) {
-                this.delay(serverLevel, blockPos);
+                this.delay(level, pos);
             }
 
             if (this.spawnDelay > 0) {
                 this.spawnDelay--;
             } else {
-                boolean bl = false;
-                RandomSource randomSource = serverLevel.getRandom();
-                SpawnData spawnData = this.getOrCreateNextSpawnData(serverLevel, randomSource, blockPos);
+                boolean delay = false;
+                RandomSource random = level.getRandom();
+                SpawnData nextSpawnData = this.getOrCreateNextSpawnData(level, random, pos);
 
-                for (int i = 0; i < this.spawnCount; i++) {
-                    try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this::toString, LOGGER)) {
-                        ValueInput valueInput = TagValueInput.create(scopedCollector, serverLevel.registryAccess(), spawnData.getEntityToSpawn());
-                        Optional<EntityType<?>> optional = EntityType.by(valueInput);
-                        if (optional.isEmpty()) {
-                            this.delay(serverLevel, blockPos);
+                for (int c = 0; c < this.spawnCount; c++) {
+                    try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this::toString, LOGGER)) {
+                        ValueInput input = TagValueInput.create(reporter, level.registryAccess(), nextSpawnData.getEntityToSpawn());
+                        Optional<EntityType<?>> entityType = EntityType.by(input);
+                        if (entityType.isEmpty()) {
+                            this.delay(level, pos);
                             return;
                         }
 
-                        Vec3 vec3 = valueInput.read("Pos", Vec3.CODEC)
+                        Vec3 spawnPos = input.read("Pos", Vec3.CODEC)
                             .orElseGet(
                                 () -> new Vec3(
-                                    blockPos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5,
-                                    blockPos.getY() + randomSource.nextInt(3) - 1,
-                                    blockPos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5
+                                    pos.getX() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5,
+                                    pos.getY() + random.nextInt(3) - 1,
+                                    pos.getZ() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5
                                 )
                             );
-                        if (serverLevel.noCollision(optional.get().getSpawnAABB(vec3.x, vec3.y, vec3.z))) {
-                            BlockPos blockPos2 = BlockPos.containing(vec3);
-                            if (spawnData.getCustomSpawnRules().isPresent()) {
-                                if (!optional.get().getCategory().isFriendly() && serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
+                        if (level.noCollision(entityType.get().getSpawnAABB(spawnPos.x, spawnPos.y, spawnPos.z))) {
+                            BlockPos spawnBlockPos = BlockPos.containing(spawnPos);
+                            if (nextSpawnData.getCustomSpawnRules().isPresent()) {
+                                if (!entityType.get().getCategory().isFriendly() && level.getDifficulty() == Difficulty.PEACEFUL) {
                                     continue;
                                 }
 
-                                SpawnData.CustomSpawnRules customSpawnRules = spawnData.getCustomSpawnRules().get();
-                                if (!customSpawnRules.isValidPosition(blockPos2, serverLevel)) {
+                                SpawnData.CustomSpawnRules customSpawnRules = nextSpawnData.getCustomSpawnRules().get();
+                                if (!customSpawnRules.isValidPosition(spawnBlockPos, level)) {
                                     continue;
                                 }
-                            } else if (!SpawnPlacements.checkSpawnRules(
-                                optional.get(), serverLevel, EntitySpawnReason.SPAWNER, blockPos2, serverLevel.getRandom()
-                            )) {
+                            } else if (!SpawnPlacements.checkSpawnRules(entityType.get(), level, EntitySpawnReason.SPAWNER, spawnBlockPos, level.getRandom())) {
                                 continue;
                             }
 
-                            Entity entity = EntityType.loadEntityRecursive(valueInput, serverLevel, EntitySpawnReason.SPAWNER, entityx -> {
-                                entityx.snapTo(vec3.x, vec3.y, vec3.z, entityx.getYRot(), entityx.getXRot());
-                                return entityx;
+                            Entity entity = EntityType.loadEntityRecursive(input, level, EntitySpawnReason.SPAWNER, e -> {
+                                e.snapTo(spawnPos.x, spawnPos.y, spawnPos.z, e.getYRot(), e.getXRot());
+                                return e;
                             });
                             if (entity == null) {
-                                this.delay(serverLevel, blockPos);
+                                this.delay(level, pos);
                                 return;
                             }
 
-                            int j = serverLevel.getEntities(
+                            int nearBy = level.getEntities(
                                     EntityTypeTest.forExactClass(entity.getClass()),
-                                    new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
-                                        .inflate(this.spawnRange),
+                                    new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(this.spawnRange),
                                     EntitySelector.NO_SPECTATORS
                                 )
                                 .size();
-                            if (j >= this.maxNearbyEntities) {
-                                this.delay(serverLevel, blockPos);
+                            if (nearBy >= this.maxNearbyEntities) {
+                                this.delay(level, pos);
                                 return;
                             }
 
-                            entity.snapTo(entity.getX(), entity.getY(), entity.getZ(), randomSource.nextFloat() * 360.0F, 0.0F);
+                            entity.snapTo(entity.getX(), entity.getY(), entity.getZ(), random.nextFloat() * 360.0F, 0.0F);
                             if (entity instanceof Mob mob) {
-                                if (spawnData.getCustomSpawnRules().isEmpty() && !mob.checkSpawnRules(serverLevel, EntitySpawnReason.SPAWNER)
-                                    || !mob.checkSpawnObstruction(serverLevel)) {
+                                if (nextSpawnData.getCustomSpawnRules().isEmpty() && !mob.checkSpawnRules(level, EntitySpawnReason.SPAWNER)
+                                    || !mob.checkSpawnObstruction(level)) {
                                     continue;
                                 }
 
-                                boolean bl2 = spawnData.getEntityToSpawn().size() == 1 && spawnData.getEntityToSpawn().getString("id").isPresent();
-                                if (bl2) {
-                                    ((Mob)entity)
-                                        .finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null);
+                                boolean hasNoConfiguration = nextSpawnData.getEntityToSpawn().size() == 1
+                                    && nextSpawnData.getEntityToSpawn().getString("id").isPresent();
+                                if (hasNoConfiguration) {
+                                    ((Mob)entity).finalizeSpawn(level, level.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null);
                                 }
 
-                                spawnData.getEquipment().ifPresent(mob::equip);
+                                nextSpawnData.getEquipment().ifPresent(mob::equip);
                             }
 
-                            if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {
-                                this.delay(serverLevel, blockPos);
+                            if (!level.tryAddFreshEntityWithPassengers(entity)) {
+                                this.delay(level, pos);
                                 return;
                             }
 
-                            serverLevel.levelEvent(2004, blockPos, 0);
-                            serverLevel.gameEvent(entity, GameEvent.ENTITY_PLACE, blockPos2);
+                            level.levelEvent(2004, pos, 0);
+                            level.gameEvent(entity, GameEvent.ENTITY_PLACE, spawnBlockPos);
                             if (entity instanceof Mob) {
                                 ((Mob)entity).spawnAnim();
                             }
 
-                            bl = true;
+                            delay = true;
                         }
                     }
                 }
 
-                if (bl) {
-                    this.delay(serverLevel, blockPos);
+                if (delay) {
+                    this.delay(level, pos);
                 }
 
                 return;
@@ -190,61 +185,61 @@ public abstract class BaseSpawner {
         }
     }
 
-    private void delay(Level level, BlockPos blockPos) {
-        RandomSource randomSource = level.random;
+    private void delay(final Level level, final BlockPos pos) {
+        RandomSource random = level.random;
         if (this.maxSpawnDelay <= this.minSpawnDelay) {
             this.spawnDelay = this.minSpawnDelay;
         } else {
-            this.spawnDelay = this.minSpawnDelay + randomSource.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
+            this.spawnDelay = this.minSpawnDelay + random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        this.spawnPotentials.getRandom(randomSource).ifPresent(spawnData -> this.setNextSpawnData(level, blockPos, spawnData));
-        this.broadcastEvent(level, blockPos, 1);
+        this.spawnPotentials.getRandom(random).ifPresent(entry -> this.setNextSpawnData(level, pos, entry));
+        this.broadcastEvent(level, pos, 1);
     }
 
-    public void load(@Nullable Level level, BlockPos blockPos, ValueInput valueInput) {
-        this.spawnDelay = valueInput.getShortOr("Delay", (short)20);
-        valueInput.read("SpawnData", SpawnData.CODEC).ifPresent(spawnData -> this.setNextSpawnData(level, blockPos, spawnData));
-        this.spawnPotentials = valueInput.read("SpawnPotentials", SpawnData.LIST_CODEC)
+    public void load(final @Nullable Level level, final BlockPos pos, final ValueInput input) {
+        this.spawnDelay = input.getShortOr("Delay", (short)20);
+        input.read("SpawnData", SpawnData.CODEC).ifPresent(nextSpawnData -> this.setNextSpawnData(level, pos, nextSpawnData));
+        this.spawnPotentials = input.read("SpawnPotentials", SpawnData.LIST_CODEC)
             .orElseGet(() -> WeightedList.of(this.nextSpawnData != null ? this.nextSpawnData : new SpawnData()));
-        this.minSpawnDelay = valueInput.getIntOr("MinSpawnDelay", 200);
-        this.maxSpawnDelay = valueInput.getIntOr("MaxSpawnDelay", 800);
-        this.spawnCount = valueInput.getIntOr("SpawnCount", 4);
-        this.maxNearbyEntities = valueInput.getIntOr("MaxNearbyEntities", 6);
-        this.requiredPlayerRange = valueInput.getIntOr("RequiredPlayerRange", 16);
-        this.spawnRange = valueInput.getIntOr("SpawnRange", 4);
+        this.minSpawnDelay = input.getIntOr("MinSpawnDelay", 200);
+        this.maxSpawnDelay = input.getIntOr("MaxSpawnDelay", 800);
+        this.spawnCount = input.getIntOr("SpawnCount", 4);
+        this.maxNearbyEntities = input.getIntOr("MaxNearbyEntities", 6);
+        this.requiredPlayerRange = input.getIntOr("RequiredPlayerRange", 16);
+        this.spawnRange = input.getIntOr("SpawnRange", 4);
         this.displayEntity = null;
     }
 
-    public void save(ValueOutput valueOutput) {
-        valueOutput.putShort("Delay", (short)this.spawnDelay);
-        valueOutput.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
-        valueOutput.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
-        valueOutput.putShort("SpawnCount", (short)this.spawnCount);
-        valueOutput.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
-        valueOutput.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
-        valueOutput.putShort("SpawnRange", (short)this.spawnRange);
-        valueOutput.storeNullable("SpawnData", SpawnData.CODEC, this.nextSpawnData);
-        valueOutput.store("SpawnPotentials", SpawnData.LIST_CODEC, this.spawnPotentials);
+    public void save(final ValueOutput output) {
+        output.putShort("Delay", (short)this.spawnDelay);
+        output.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+        output.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+        output.putShort("SpawnCount", (short)this.spawnCount);
+        output.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+        output.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+        output.putShort("SpawnRange", (short)this.spawnRange);
+        output.storeNullable("SpawnData", SpawnData.CODEC, this.nextSpawnData);
+        output.store("SpawnPotentials", SpawnData.LIST_CODEC, this.spawnPotentials);
     }
 
-    public @Nullable Entity getOrCreateDisplayEntity(Level level, BlockPos blockPos) {
+    public @Nullable Entity getOrCreateDisplayEntity(final Level level, final BlockPos pos) {
         if (this.displayEntity == null) {
-            CompoundTag compoundTag = this.getOrCreateNextSpawnData(level, level.getRandom(), blockPos).getEntityToSpawn();
-            if (compoundTag.getString("id").isEmpty()) {
+            CompoundTag entityToSpawn = this.getOrCreateNextSpawnData(level, level.getRandom(), pos).getEntityToSpawn();
+            if (entityToSpawn.getString("id").isEmpty()) {
                 return null;
             }
 
-            this.displayEntity = EntityType.loadEntityRecursive(compoundTag, level, EntitySpawnReason.SPAWNER, EntityProcessor.NOP);
-            if (compoundTag.size() == 1 && this.displayEntity instanceof Mob) {
+            this.displayEntity = EntityType.loadEntityRecursive(entityToSpawn, level, EntitySpawnReason.SPAWNER, EntityProcessor.NOP);
+            if (entityToSpawn.size() == 1 && this.displayEntity instanceof Mob) {
             }
         }
 
         return this.displayEntity;
     }
 
-    public boolean onEventTriggered(Level level, int i) {
-        if (i == 1) {
+    public boolean onEventTriggered(final Level level, final int id) {
+        if (id == 1) {
             if (level.isClientSide()) {
                 this.spawnDelay = this.minSpawnDelay;
             }
@@ -255,20 +250,20 @@ public abstract class BaseSpawner {
         }
     }
 
-    protected void setNextSpawnData(@Nullable Level level, BlockPos blockPos, SpawnData spawnData) {
-        this.nextSpawnData = spawnData;
+    protected void setNextSpawnData(final @Nullable Level level, final BlockPos pos, final SpawnData nextSpawnData) {
+        this.nextSpawnData = nextSpawnData;
     }
 
-    private SpawnData getOrCreateNextSpawnData(@Nullable Level level, RandomSource randomSource, BlockPos blockPos) {
+    private SpawnData getOrCreateNextSpawnData(final @Nullable Level level, final RandomSource random, final BlockPos pos) {
         if (this.nextSpawnData != null) {
             return this.nextSpawnData;
         }
 
-        this.setNextSpawnData(level, blockPos, this.spawnPotentials.getRandom(randomSource).orElseGet(SpawnData::new));
+        this.setNextSpawnData(level, pos, this.spawnPotentials.getRandom(random).orElseGet(SpawnData::new));
         return this.nextSpawnData;
     }
 
-    public abstract void broadcastEvent(Level level, BlockPos blockPos, int i);
+    public abstract void broadcastEvent(final Level level, final BlockPos pos, int id);
 
     public double getSpin() {
         return this.spin;

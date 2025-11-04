@@ -11,15 +11,13 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 
 public class MegaPineFoliagePlacer extends FoliagePlacer {
     public static final MapCodec<MegaPineFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> foliagePlacerParts(instance)
-            .and(IntProvider.codec(0, 24).fieldOf("crown_height").forGetter(megaPineFoliagePlacer -> megaPineFoliagePlacer.crownHeight))
-            .apply(instance, MegaPineFoliagePlacer::new)
+        i -> foliagePlacerParts(i).and(IntProvider.codec(0, 24).fieldOf("crown_height").forGetter(p -> p.crownHeight)).apply(i, MegaPineFoliagePlacer::new)
     );
     private final IntProvider crownHeight;
 
-    public MegaPineFoliagePlacer(IntProvider intProvider, IntProvider intProvider2, IntProvider intProvider3) {
-        super(intProvider, intProvider2);
-        this.crownHeight = intProvider3;
+    public MegaPineFoliagePlacer(final IntProvider radius, final IntProvider offset, final IntProvider crownHeight) {
+        super(radius, offset);
+        this.crownHeight = crownHeight;
     }
 
     @Override
@@ -29,51 +27,44 @@ public class MegaPineFoliagePlacer extends FoliagePlacer {
 
     @Override
     protected void createFoliage(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final int treeHeight,
+        final FoliagePlacer.FoliageAttachment foliageAttachment,
+        final int foliageHeight,
+        final int leafRadius,
+        final int offset
     ) {
-        BlockPos blockPos = foliageAttachment.pos();
-        int m = 0;
+        BlockPos foliagePos = foliageAttachment.pos();
+        int prevRadius = 0;
 
-        for (int n = blockPos.getY() - j + l; n <= blockPos.getY() + l; n++) {
-            int o = blockPos.getY() - n;
-            int p = k + foliageAttachment.radiusOffset() + Mth.floor((float)o / j * 3.5F);
-            int q;
-            if (o > 0 && p == m && (n & 1) == 0) {
-                q = p + 1;
+        for (int yy = foliagePos.getY() - foliageHeight + offset; yy <= foliagePos.getY() + offset; yy++) {
+            int yo = foliagePos.getY() - yy;
+            int smoothRadius = leafRadius + foliageAttachment.radiusOffset() + Mth.floor((float)yo / foliageHeight * 3.5F);
+            int jaggedRadius;
+            if (yo > 0 && smoothRadius == prevRadius && (yy & 1) == 0) {
+                jaggedRadius = smoothRadius + 1;
             } else {
-                q = p;
+                jaggedRadius = smoothRadius;
             }
 
             this.placeLeavesRow(
-                levelSimulatedReader,
-                foliageSetter,
-                randomSource,
-                treeConfiguration,
-                new BlockPos(blockPos.getX(), n, blockPos.getZ()),
-                q,
-                0,
-                foliageAttachment.doubleTrunk()
+                level, foliageSetter, random, config, new BlockPos(foliagePos.getX(), yy, foliagePos.getZ()), jaggedRadius, 0, foliageAttachment.doubleTrunk()
             );
-            m = p;
+            prevRadius = smoothRadius;
         }
     }
 
     @Override
-    public int foliageHeight(RandomSource randomSource, int i, TreeConfiguration treeConfiguration) {
-        return this.crownHeight.sample(randomSource);
+    public int foliageHeight(final RandomSource random, final int treeHeight, final TreeConfiguration config) {
+        return this.crownHeight.sample(random);
     }
 
     @Override
-    protected boolean shouldSkipLocation(RandomSource randomSource, int i, int j, int k, int l, boolean bl) {
-        return i + k >= 7 ? true : i * i + k * k > l * l;
+    protected boolean shouldSkipLocation(final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk) {
+        return dx + dz >= 7 ? true : dx * dx + dz * dz > currentRadius * currentRadius;
     }
 }
 

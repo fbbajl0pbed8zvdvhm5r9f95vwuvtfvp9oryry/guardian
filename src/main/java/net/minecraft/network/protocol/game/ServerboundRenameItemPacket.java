@@ -11,16 +11,16 @@ public class ServerboundRenameItemPacket implements Packet<ServerGamePacketListe
     );
     private final String name;
 
-    public ServerboundRenameItemPacket(String string) {
-        this.name = string;
+    public ServerboundRenameItemPacket(final String name) {
+        this.name = name;
     }
 
-    private ServerboundRenameItemPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.name = friendlyByteBuf.readUtf();
+    private ServerboundRenameItemPacket(final FriendlyByteBuf input) {
+        this.name = input.readUtf();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.name);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.name);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ServerboundRenameItemPacket implements Packet<ServerGamePacketListe
         return GamePacketTypes.SERVERBOUND_RENAME_ITEM;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleRenameItem(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleRenameItem(this);
     }
 
     public String getName() {

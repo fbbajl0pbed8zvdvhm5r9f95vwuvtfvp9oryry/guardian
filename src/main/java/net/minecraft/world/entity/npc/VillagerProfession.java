@@ -6,8 +6,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.PoiTypeTags;
@@ -44,61 +44,64 @@ public record VillagerProfession(
     public static final ResourceKey<VillagerProfession> TOOLSMITH = createKey("toolsmith");
     public static final ResourceKey<VillagerProfession> WEAPONSMITH = createKey("weaponsmith");
 
-    private static ResourceKey<VillagerProfession> createKey(String string) {
-        return ResourceKey.create(Registries.VILLAGER_PROFESSION, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<VillagerProfession> createKey(final String name) {
+        return ResourceKey.create(Registries.VILLAGER_PROFESSION, Identifier.withDefaultNamespace(name));
     }
 
     private static VillagerProfession register(
-        Registry<VillagerProfession> registry, ResourceKey<VillagerProfession> resourceKey, ResourceKey<PoiType> resourceKey2, @Nullable SoundEvent soundEvent
+        final Registry<VillagerProfession> registry,
+        final ResourceKey<VillagerProfession> name,
+        final ResourceKey<PoiType> jobSite,
+        final @Nullable SoundEvent workSound
     ) {
-        return register(registry, resourceKey, holder -> holder.is(resourceKey2), holder -> holder.is(resourceKey2), soundEvent);
+        return register(registry, name, poiType -> poiType.is(jobSite), poiType -> poiType.is(jobSite), workSound);
     }
 
     private static VillagerProfession register(
-        Registry<VillagerProfession> registry,
-        ResourceKey<VillagerProfession> resourceKey,
-        Predicate<Holder<PoiType>> predicate,
-        Predicate<Holder<PoiType>> predicate2,
-        @Nullable SoundEvent soundEvent
+        final Registry<VillagerProfession> registry,
+        final ResourceKey<VillagerProfession> name,
+        final Predicate<Holder<PoiType>> heldJobSite,
+        final Predicate<Holder<PoiType>> acquirableJobSite,
+        final @Nullable SoundEvent workSound
     ) {
-        return register(registry, resourceKey, predicate, predicate2, ImmutableSet.of(), ImmutableSet.of(), soundEvent);
+        return register(registry, name, heldJobSite, acquirableJobSite, ImmutableSet.of(), ImmutableSet.of(), workSound);
     }
 
     private static VillagerProfession register(
-        Registry<VillagerProfession> registry,
-        ResourceKey<VillagerProfession> resourceKey,
-        ResourceKey<PoiType> resourceKey2,
-        ImmutableSet<Item> immutableSet,
-        ImmutableSet<Block> immutableSet2,
-        @Nullable SoundEvent soundEvent
+        final Registry<VillagerProfession> registry,
+        final ResourceKey<VillagerProfession> name,
+        final ResourceKey<PoiType> jobSite,
+        final ImmutableSet<Item> requestedItems,
+        final ImmutableSet<Block> secondaryPoi,
+        final @Nullable SoundEvent workSound
     ) {
-        return register(registry, resourceKey, holder -> holder.is(resourceKey2), holder -> holder.is(resourceKey2), immutableSet, immutableSet2, soundEvent);
+        return register(registry, name, poiType -> poiType.is(jobSite), poiType -> poiType.is(jobSite), requestedItems, secondaryPoi, workSound);
     }
 
     private static VillagerProfession register(
-        Registry<VillagerProfession> registry,
-        ResourceKey<VillagerProfession> resourceKey,
-        Predicate<Holder<PoiType>> predicate,
-        Predicate<Holder<PoiType>> predicate2,
-        ImmutableSet<Item> immutableSet,
-        ImmutableSet<Block> immutableSet2,
-        @Nullable SoundEvent soundEvent
+        final Registry<VillagerProfession> registry,
+        final ResourceKey<VillagerProfession> name,
+        final Predicate<Holder<PoiType>> heldJobSite,
+        final Predicate<Holder<PoiType>> acquirableJobSite,
+        final ImmutableSet<Item> requestedItems,
+        final ImmutableSet<Block> secondaryPoi,
+        final @Nullable SoundEvent workSound
     ) {
         return Registry.register(
             registry,
-            resourceKey,
+            name,
             new VillagerProfession(
-                Component.translatable("entity." + resourceKey.location().getNamespace() + ".villager." + resourceKey.location().getPath()),
-                predicate,
-                predicate2,
-                immutableSet,
-                immutableSet2,
-                soundEvent
+                Component.translatable("entity." + name.identifier().getNamespace() + ".villager." + name.identifier().getPath()),
+                heldJobSite,
+                acquirableJobSite,
+                requestedItems,
+                secondaryPoi,
+                workSound
             )
         );
     }
 
-    public static VillagerProfession bootstrap(Registry<VillagerProfession> registry) {
+    public static VillagerProfession bootstrap(final Registry<VillagerProfession> registry) {
         register(registry, NONE, PoiType.NONE, ALL_ACQUIRABLE_JOBS, null);
         register(registry, ARMORER, PoiTypes.ARMORER, SoundEvents.VILLAGER_WORK_ARMORER);
         register(registry, BUTCHER, PoiTypes.BUTCHER, SoundEvents.VILLAGER_WORK_BUTCHER);

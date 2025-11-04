@@ -11,22 +11,22 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 
 public interface PriorityProvider<Context, Condition extends PriorityProvider.SelectorCondition<Context>> {
     List<PriorityProvider.Selector<Context, Condition>> selectors();
 
-    static <C, T> Stream<T> select(Stream<T> stream, Function<T, PriorityProvider<C, ?>> function, C object) {
-        List<PriorityProvider.UnpackedEntry<C, T>> list = new ArrayList<>();
-        stream.forEach(
-            objectx -> {
-                PriorityProvider<C, ?> priorityProvider = function.apply((T)objectx);
+    static <C, T> Stream<T> select(final Stream<T> entries, final Function<T, PriorityProvider<C, ?>> extractor, final C context) {
+        List<PriorityProvider.UnpackedEntry<C, T>> unpackedEntries = new ArrayList<>();
+        entries.forEach(
+            entryx -> {
+                PriorityProvider<C, ?> provider = extractor.apply((T)entryx);
 
-                for (PriorityProvider.Selector<C, ?> selector : priorityProvider.selectors()) {
-                    list.add(
+                for (PriorityProvider.Selector<C, ?> selector : provider.selectors()) {
+                    unpackedEntries.add(
                         new PriorityProvider.UnpackedEntry<>(
-                            (T)objectx,
+                            (T)entryx,
                             selector.priority(),
                             DataFixUtils.orElseGet(
                                 (Optional<? extends PriorityProvider.SelectorCondition<C>>)selector.condition(), PriorityProvider.SelectorCondition::alwaysTrue
@@ -36,57 +36,61 @@ public interface PriorityProvider<Context, Condition extends PriorityProvider.Se
                 }
             }
         );
-        list.sort(PriorityProvider.UnpackedEntry.HIGHEST_PRIORITY_FIRST);
-        Iterator<PriorityProvider.UnpackedEntry<C, T>> iterator = list.iterator();
-        int i = Integer.MIN_VALUE;
+        unpackedEntries.sort(PriorityProvider.UnpackedEntry.HIGHEST_PRIORITY_FIRST);
+        Iterator<PriorityProvider.UnpackedEntry<C, T>> iterator = unpackedEntries.iterator();
+        int highestMatchedPriority = Integer.MIN_VALUE;
 
         while (iterator.hasNext()) {
-            PriorityProvider.UnpackedEntry<C, T> unpackedEntry = iterator.next();
-            if (unpackedEntry.priority < i) {
+            PriorityProvider.UnpackedEntry<C, T> entry = iterator.next();
+            if (entry.priority < highestMatchedPriority) {
                 iterator.remove();
-            } else if (unpackedEntry.condition.test(object)) {
-                i = unpackedEntry.priority;
+            } else if (entry.condition.test(context)) {
+                highestMatchedPriority = entry.priority;
             } else {
                 iterator.remove();
             }
         }
 
-        return list.stream().map(PriorityProvider.UnpackedEntry::entry);
+        return unpackedEntries.stream().map(PriorityProvider.UnpackedEntry::entry);
     }
 
-    static <C, T> Optional<T> pick(Stream<T> stream, Function<T, PriorityProvider<C, ?>> function, RandomSource randomSource, C object) {
-        List<T> list = select(stream, function, object).toList();
-        return Util.getRandomSafe(list, randomSource);
+    static <C, T> Optional<T> pick(
+        final Stream<T> entries, final Function<T, PriorityProvider<C, ?>> extractor, final RandomSource randomSource, final C context
+    ) {
+        List<T> selected = select(entries, extractor, context).toList();
+        return Util.getRandomSafe(selected, randomSource);
     }
 
     static <Context, Condition extends PriorityProvider.SelectorCondition<Context>> List<PriorityProvider.Selector<Context, Condition>> single(
-        Condition selectorCondition, int i
+        final Condition check, final int priority
     ) {
-        return List.of(new PriorityProvider.Selector<>(selectorCondition, i));
+        return List.of(new PriorityProvider.Selector<>(check, priority));
     }
 
-    static <Context, Condition extends PriorityProvider.SelectorCondition<Context>> List<PriorityProvider.Selector<Context, Condition>> alwaysTrue(int i) {
-        return List.of(new PriorityProvider.Selector<>(Optional.empty(), i));
+    static <Context, Condition extends PriorityProvider.SelectorCondition<Context>> List<PriorityProvider.Selector<Context, Condition>> alwaysTrue(
+        final int priority
+    ) {
+        return List.of(new PriorityProvider.Selector<>(Optional.empty(), priority));
     }
 
     record Selector<Context, Condition extends PriorityProvider.SelectorCondition<Context>>(Optional<Condition> condition, int priority) {
-        public Selector(Condition selectorCondition, int i) {
-            this(Optional.of(selectorCondition), i);
+        public Selector(final Condition condition, final int priority) {
+            this(Optional.of(condition), priority);
         }
 
-        public Selector(int i) {
-            this(Optional.empty(), i);
+        public Selector(final int priority) {
+            this(Optional.empty(), priority);
         }
 
         public static <Context, Condition extends PriorityProvider.SelectorCondition<Context>> Codec<PriorityProvider.Selector<Context, Condition>> codec(
-            Codec<Condition> codec
+            final Codec<Condition> conditionCodec
         ) {
             return RecordCodecBuilder.create(
-                instance -> instance.group(
-                        codec.optionalFieldOf("condition").forGetter(PriorityProvider.Selector::condition),
+                i -> i.group(
+                        conditionCodec.optionalFieldOf("condition").forGetter(PriorityProvider.Selector::condition),
                         Codec.INT.fieldOf("priority").forGetter(PriorityProvider.Selector::priority)
                     )
-                    .apply(instance, PriorityProvider.Selector::new)
+                    .apply(i, PriorityProvider.Selector::new)
             );
         }
     }
@@ -94,7 +98,7 @@ public interface PriorityProvider<Context, Condition extends PriorityProvider.Se
     @FunctionalInterface
     interface SelectorCondition<C> extends Predicate<C> {
         static <C> PriorityProvider.SelectorCondition<C> alwaysTrue() {
-            return object -> true;
+            return context -> true;
         }
     }
 

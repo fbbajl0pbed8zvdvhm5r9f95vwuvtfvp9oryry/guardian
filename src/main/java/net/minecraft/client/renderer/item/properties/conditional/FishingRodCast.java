@@ -18,11 +18,15 @@ public record FishingRodCast() implements ConditionalItemModelProperty {
 
     @Override
     public boolean get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        if (livingEntity instanceof Player player && player.fishing != null) {
-            HumanoidArm humanoidArm = FishingHookRenderer.getHoldingArm(player);
-            return livingEntity.getItemHeldByArm(humanoidArm) == itemStack;
+        if (owner instanceof Player player && player.fishing != null) {
+            HumanoidArm holdingArm = FishingHookRenderer.getHoldingArm(player);
+            return owner.getItemHeldByArm(holdingArm) == itemStack;
         } else {
             return false;
         }

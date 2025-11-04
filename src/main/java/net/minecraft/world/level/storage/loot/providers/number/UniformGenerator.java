@@ -10,10 +10,10 @@ import net.minecraft.world.level.storage.loot.LootContext;
 
 public record UniformGenerator(NumberProvider min, NumberProvider max) implements NumberProvider {
     public static final MapCodec<UniformGenerator> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 NumberProviders.CODEC.fieldOf("min").forGetter(UniformGenerator::min), NumberProviders.CODEC.fieldOf("max").forGetter(UniformGenerator::max)
             )
-            .apply(instance, UniformGenerator::new)
+            .apply(i, UniformGenerator::new)
     );
 
     @Override
@@ -21,18 +21,18 @@ public record UniformGenerator(NumberProvider min, NumberProvider max) implement
         return NumberProviders.UNIFORM;
     }
 
-    public static UniformGenerator between(float f, float g) {
-        return new UniformGenerator(ConstantValue.exactly(f), ConstantValue.exactly(g));
+    public static UniformGenerator between(final float min, final float max) {
+        return new UniformGenerator(ConstantValue.exactly(min), ConstantValue.exactly(max));
     }
 
     @Override
-    public int getInt(LootContext lootContext) {
-        return Mth.nextInt(lootContext.getRandom(), this.min.getInt(lootContext), this.max.getInt(lootContext));
+    public int getInt(final LootContext context) {
+        return Mth.nextInt(context.getRandom(), this.min.getInt(context), this.max.getInt(context));
     }
 
     @Override
-    public float getFloat(LootContext lootContext) {
-        return Mth.nextFloat(lootContext.getRandom(), this.min.getFloat(lootContext), this.max.getFloat(lootContext));
+    public float getFloat(final LootContext context) {
+        return Mth.nextFloat(context.getRandom(), this.min.getFloat(context), this.max.getFloat(context));
     }
 
     @Override

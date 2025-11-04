@@ -7,38 +7,38 @@ import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 
 public class AreaEffectCloudPotionFix extends NamedEntityFix {
-    public AreaEffectCloudPotionFix(Schema schema) {
-        super(schema, false, "AreaEffectCloudPotionFix", References.ENTITY, "minecraft:area_effect_cloud");
+    public AreaEffectCloudPotionFix(final Schema outputSchema) {
+        super(outputSchema, false, "AreaEffectCloudPotionFix", References.ENTITY, "minecraft:area_effect_cloud");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fix);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fix);
     }
 
-    private <T> Dynamic<T> fix(Dynamic<T> dynamic) {
-        Optional<Dynamic<T>> optional = dynamic.get("Color").result();
-        Optional<Dynamic<T>> optional2 = dynamic.get("effects").result();
-        Optional<Dynamic<T>> optional3 = dynamic.get("Potion").result();
-        dynamic = dynamic.remove("Color").remove("effects").remove("Potion");
-        if (optional.isEmpty() && optional2.isEmpty() && optional3.isEmpty()) {
-            return dynamic;
+    private <T> Dynamic<T> fix(Dynamic<T> entity) {
+        Optional<Dynamic<T>> color = entity.get("Color").result();
+        Optional<Dynamic<T>> effects = entity.get("effects").result();
+        Optional<Dynamic<T>> potion = entity.get("Potion").result();
+        entity = entity.remove("Color").remove("effects").remove("Potion");
+        if (color.isEmpty() && effects.isEmpty() && potion.isEmpty()) {
+            return entity;
         }
 
-        Dynamic<T> dynamic2 = dynamic.emptyMap();
-        if (optional.isPresent()) {
-            dynamic2 = dynamic2.set("custom_color", optional.get());
+        Dynamic<T> potionContents = entity.emptyMap();
+        if (color.isPresent()) {
+            potionContents = potionContents.set("custom_color", color.get());
         }
 
-        if (optional2.isPresent()) {
-            dynamic2 = dynamic2.set("custom_effects", optional2.get());
+        if (effects.isPresent()) {
+            potionContents = potionContents.set("custom_effects", effects.get());
         }
 
-        if (optional3.isPresent()) {
-            dynamic2 = dynamic2.set("potion", optional3.get());
+        if (potion.isPresent()) {
+            potionContents = potionContents.set("potion", potion.get());
         }
 
-        return dynamic.set("potion_contents", dynamic2);
+        return entity.set("potion_contents", potionContents);
     }
 }
 

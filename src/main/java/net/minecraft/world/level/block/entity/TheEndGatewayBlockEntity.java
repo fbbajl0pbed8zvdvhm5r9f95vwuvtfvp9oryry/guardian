@@ -40,47 +40,47 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     private @Nullable BlockPos exitPortal;
     private boolean exactTeleport = false;
 
-    public TheEndGatewayBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.END_GATEWAY, blockPos, blockState);
+    public TheEndGatewayBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.END_GATEWAY, worldPosition, blockState);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putLong("Age", this.age);
-        valueOutput.storeNullable("exit_portal", BlockPos.CODEC, this.exitPortal);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        output.putLong("Age", this.age);
+        output.storeNullable("exit_portal", BlockPos.CODEC, this.exitPortal);
         if (this.exactTeleport) {
-            valueOutput.putBoolean("ExactTeleport", true);
+            output.putBoolean("ExactTeleport", true);
         }
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.age = valueInput.getLongOr("Age", 0L);
-        this.exitPortal = valueInput.read("exit_portal", BlockPos.CODEC).filter(Level::isInSpawnableBounds).orElse(null);
-        this.exactTeleport = valueInput.getBooleanOr("ExactTeleport", false);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.age = input.getLongOr("Age", 0L);
+        this.exitPortal = input.read("exit_portal", BlockPos.CODEC).filter(Level::isInSpawnableBounds).orElse(null);
+        this.exactTeleport = input.getBooleanOr("ExactTeleport", false);
     }
 
-    public static void beamAnimationTick(Level level, BlockPos blockPos, BlockState blockState, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
-        theEndGatewayBlockEntity.age++;
-        if (theEndGatewayBlockEntity.isCoolingDown()) {
-            theEndGatewayBlockEntity.teleportCooldown--;
+    public static void beamAnimationTick(final Level level, final BlockPos pos, final BlockState state, final TheEndGatewayBlockEntity entity) {
+        entity.age++;
+        if (entity.isCoolingDown()) {
+            entity.teleportCooldown--;
         }
     }
 
-    public static void portalTick(Level level, BlockPos blockPos, BlockState blockState, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
-        boolean bl = theEndGatewayBlockEntity.isSpawning();
-        boolean bl2 = theEndGatewayBlockEntity.isCoolingDown();
-        theEndGatewayBlockEntity.age++;
-        if (bl2) {
-            theEndGatewayBlockEntity.teleportCooldown--;
-        } else if (theEndGatewayBlockEntity.age % 2400L == 0L) {
-            triggerCooldown(level, blockPos, blockState, theEndGatewayBlockEntity);
+    public static void portalTick(final Level level, final BlockPos pos, final BlockState state, final TheEndGatewayBlockEntity entity) {
+        boolean spawning = entity.isSpawning();
+        boolean coolingDown = entity.isCoolingDown();
+        entity.age++;
+        if (coolingDown) {
+            entity.teleportCooldown--;
+        } else if (entity.age % 2400L == 0L) {
+            triggerCooldown(level, pos, state, entity);
         }
 
-        if (bl != theEndGatewayBlockEntity.isSpawning() || bl2 != theEndGatewayBlockEntity.isCoolingDown()) {
-            setChanged(level, blockPos, blockState);
+        if (spawning != entity.isSpawning() || coolingDown != entity.isCoolingDown()) {
+            setChanged(level, pos, state);
         }
     }
 
@@ -92,12 +92,12 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return this.teleportCooldown > 0;
     }
 
-    public float getSpawnPercent(float f) {
-        return Mth.clamp(((float)this.age + f) / 200.0F, 0.0F, 1.0F);
+    public float getSpawnPercent(final float a) {
+        return Mth.clamp(((float)this.age + a) / 200.0F, 0.0F, 1.0F);
     }
 
-    public float getCooldownPercent(float f) {
-        return 1.0F - Mth.clamp((this.teleportCooldown - f) / 40.0F, 0.0F, 1.0F);
+    public float getCooldownPercent(final float a) {
+        return 1.0F - Mth.clamp((this.teleportCooldown - a) / 40.0F, 0.0F, 1.0F);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -105,105 +105,111 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        return this.saveCustomOnly(provider);
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
-    public static void triggerCooldown(Level level, BlockPos blockPos, BlockState blockState, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
+    public static void triggerCooldown(final Level level, final BlockPos pos, final BlockState blockState, final TheEndGatewayBlockEntity entity) {
         if (!level.isClientSide()) {
-            theEndGatewayBlockEntity.teleportCooldown = 40;
-            level.blockEvent(blockPos, blockState.getBlock(), 1, 0);
-            setChanged(level, blockPos, blockState);
+            entity.teleportCooldown = 40;
+            level.blockEvent(pos, blockState.getBlock(), 1, 0);
+            setChanged(level, pos, blockState);
         }
     }
 
     @Override
-    public boolean triggerEvent(int i, int j) {
-        if (i == 1) {
+    public boolean triggerEvent(final int b0, final int b1) {
+        if (b0 == 1) {
             this.teleportCooldown = 40;
             return true;
         } else {
-            return super.triggerEvent(i, j);
+            return super.triggerEvent(b0, b1);
         }
     }
 
-    public @Nullable Vec3 getPortalPosition(ServerLevel serverLevel, BlockPos blockPos) {
-        if (this.exitPortal == null && serverLevel.dimension() == Level.END) {
-            BlockPos blockPos2 = findOrCreateValidTeleportPos(serverLevel, blockPos);
-            blockPos2 = blockPos2.above(10);
-            LOGGER.debug("Creating portal at {}", blockPos2);
-            spawnGatewayPortal(serverLevel, blockPos2, EndGatewayConfiguration.knownExit(blockPos, false));
-            this.setExitPosition(blockPos2, this.exactTeleport);
+    public @Nullable Vec3 getPortalPosition(final ServerLevel currentLevel, final BlockPos portalEntryPos) {
+        if (this.exitPortal == null && currentLevel.dimension() == Level.END) {
+            BlockPos exitPortalPos = findOrCreateValidTeleportPos(currentLevel, portalEntryPos);
+            exitPortalPos = exitPortalPos.above(10);
+            LOGGER.debug("Creating portal at {}", exitPortalPos);
+            spawnGatewayPortal(currentLevel, exitPortalPos, EndGatewayConfiguration.knownExit(portalEntryPos, false));
+            this.setExitPosition(exitPortalPos, this.exactTeleport);
         }
 
         if (this.exitPortal != null) {
-            BlockPos blockPos3 = this.exactTeleport ? this.exitPortal : findExitPosition(serverLevel, this.exitPortal);
-            return blockPos3.getBottomCenter();
+            BlockPos pos = this.exactTeleport ? this.exitPortal : findExitPosition(currentLevel, this.exitPortal);
+            return pos.getBottomCenter();
         } else {
             return null;
         }
     }
 
-    private static BlockPos findExitPosition(Level level, BlockPos blockPos) {
-        BlockPos blockPos2 = findTallestBlock(level, blockPos.offset(0, 2, 0), 5, false);
-        LOGGER.debug("Best exit position for portal at {} is {}", blockPos, blockPos2);
-        return blockPos2.above();
+    private static BlockPos findExitPosition(final Level level, final BlockPos exitPortal) {
+        BlockPos pos = findTallestBlock(level, exitPortal.offset(0, 2, 0), 5, false);
+        LOGGER.debug("Best exit position for portal at {} is {}", exitPortal, pos);
+        return pos.above();
     }
 
-    private static BlockPos findOrCreateValidTeleportPos(ServerLevel serverLevel, BlockPos blockPos) {
-        Vec3 vec3 = findExitPortalXZPosTentative(serverLevel, blockPos);
-        LevelChunk levelChunk = getChunk(serverLevel, vec3);
-        BlockPos blockPos2 = findValidSpawnInChunk(levelChunk);
-        if (blockPos2 == null) {
-            BlockPos blockPos3 = BlockPos.containing(vec3.x + 0.5, 75.0, vec3.z + 0.5);
-            LOGGER.debug("Failed to find a suitable block to teleport to, spawning an island on {}", blockPos3);
-            serverLevel.registryAccess()
+    private static BlockPos findOrCreateValidTeleportPos(final ServerLevel level, final BlockPos endGatewayPos) {
+        Vec3 exitPortalXZPosTentative = findExitPortalXZPosTentative(level, endGatewayPos);
+        LevelChunk exitPortalChunk = getChunk(level, exitPortalXZPosTentative);
+        BlockPos exitPortalPos = findValidSpawnInChunk(exitPortalChunk);
+        if (exitPortalPos == null) {
+            BlockPos newExitPortalPos = BlockPos.containing(exitPortalXZPosTentative.x + 0.5, 75.0, exitPortalXZPosTentative.z + 0.5);
+            LOGGER.debug("Failed to find a suitable block to teleport to, spawning an island on {}", newExitPortalPos);
+            level.registryAccess()
                 .lookup(Registries.CONFIGURED_FEATURE)
                 .flatMap(registry -> registry.get(EndFeatures.END_ISLAND))
                 .ifPresent(
-                    reference -> reference.value()
-                        .place(serverLevel, serverLevel.getChunkSource().getGenerator(), RandomSource.create(blockPos3.asLong()), blockPos3)
+                    endIsland -> endIsland.value()
+                        .place(level, level.getChunkSource().getGenerator(), RandomSource.create(newExitPortalPos.asLong()), newExitPortalPos)
                 );
-            blockPos2 = blockPos3;
+            exitPortalPos = newExitPortalPos;
         } else {
-            LOGGER.debug("Found suitable block to teleport to: {}", blockPos2);
+            LOGGER.debug("Found suitable block to teleport to: {}", exitPortalPos);
         }
 
-        return findTallestBlock(serverLevel, blockPos2, 16, true);
+        return findTallestBlock(level, exitPortalPos, 16, true);
     }
 
-    private static Vec3 findExitPortalXZPosTentative(ServerLevel serverLevel, BlockPos blockPos) {
-        Vec3 vec3 = new Vec3(blockPos.getX(), 0.0, blockPos.getZ()).normalize();
-        int i = 1024;
-        Vec3 vec32 = vec3.scale(1024.0);
+    private static Vec3 findExitPortalXZPosTentative(final ServerLevel level, final BlockPos endGatewayPos) {
+        Vec3 teleportXZDirectionVector = new Vec3(endGatewayPos.getX(), 0.0, endGatewayPos.getZ()).normalize();
+        int teleportDistance = 1024;
+        Vec3 exitPortalXZPosTentative = teleportXZDirectionVector.scale(1024.0);
 
-        for (int j = 16; !isChunkEmpty(serverLevel, vec32) && j-- > 0; vec32 = vec32.add(vec3.scale(-16.0))) {
-            LOGGER.debug("Skipping backwards past nonempty chunk at {}", vec32);
+        for (int chunkLimit = 16;
+            !isChunkEmpty(level, exitPortalXZPosTentative) && chunkLimit-- > 0;
+            exitPortalXZPosTentative = exitPortalXZPosTentative.add(teleportXZDirectionVector.scale(-16.0))
+        ) {
+            LOGGER.debug("Skipping backwards past nonempty chunk at {}", exitPortalXZPosTentative);
         }
 
-        for (int var6 = 16; isChunkEmpty(serverLevel, vec32) && var6-- > 0; vec32 = vec32.add(vec3.scale(16.0))) {
-            LOGGER.debug("Skipping forward past empty chunk at {}", vec32);
+        for (int var6 = 16;
+            isChunkEmpty(level, exitPortalXZPosTentative) && var6-- > 0;
+            exitPortalXZPosTentative = exitPortalXZPosTentative.add(teleportXZDirectionVector.scale(16.0))
+        ) {
+            LOGGER.debug("Skipping forward past empty chunk at {}", exitPortalXZPosTentative);
         }
 
-        LOGGER.debug("Found chunk at {}", vec32);
-        return vec32;
+        LOGGER.debug("Found chunk at {}", exitPortalXZPosTentative);
+        return exitPortalXZPosTentative;
     }
 
-    private static boolean isChunkEmpty(ServerLevel serverLevel, Vec3 vec3) {
-        return getChunk(serverLevel, vec3).getHighestFilledSectionIndex() == -1;
+    private static boolean isChunkEmpty(final ServerLevel level, final Vec3 xzPos) {
+        return getChunk(level, xzPos).getHighestFilledSectionIndex() == -1;
     }
 
-    private static BlockPos findTallestBlock(BlockGetter blockGetter, BlockPos blockPos, int i, boolean bl) {
-        BlockPos blockPos2 = null;
+    private static BlockPos findTallestBlock(final BlockGetter level, final BlockPos around, final int dist, final boolean allowBedrock) {
+        BlockPos tallest = null;
 
-        for (int j = -i; j <= i; j++) {
-            for (int k = -i; k <= i; k++) {
-                if (j != 0 || k != 0 || bl) {
-                    for (int l = blockGetter.getMaxY(); l > (blockPos2 == null ? blockGetter.getMinY() : blockPos2.getY()); l--) {
-                        BlockPos blockPos3 = new BlockPos(blockPos.getX() + j, l, blockPos.getZ() + k);
-                        BlockState blockState = blockGetter.getBlockState(blockPos3);
-                        if (blockState.isCollisionShapeFullBlock(blockGetter, blockPos3) && (bl || !blockState.is(Blocks.BEDROCK))) {
-                            blockPos2 = blockPos3;
+        for (int xd = -dist; xd <= dist; xd++) {
+            for (int zd = -dist; zd <= dist; zd++) {
+                if (xd != 0 || zd != 0 || allowBedrock) {
+                    for (int y = level.getMaxY(); y > (tallest == null ? level.getMinY() : tallest.getY()); y--) {
+                        BlockPos pos = new BlockPos(around.getX() + xd, y, around.getZ() + zd);
+                        BlockState state = level.getBlockState(pos);
+                        if (state.isCollisionShapeFullBlock(level, pos) && (allowBedrock || !state.is(Blocks.BEDROCK))) {
+                            tallest = pos;
                             break;
                         }
                     }
@@ -211,61 +217,61 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
             }
         }
 
-        return blockPos2 == null ? blockPos : blockPos2;
+        return tallest == null ? around : tallest;
     }
 
-    private static LevelChunk getChunk(Level level, Vec3 vec3) {
-        return level.getChunk(Mth.floor(vec3.x / 16.0), Mth.floor(vec3.z / 16.0));
+    private static LevelChunk getChunk(final Level level, final Vec3 pos) {
+        return level.getChunk(Mth.floor(pos.x / 16.0), Mth.floor(pos.z / 16.0));
     }
 
-    private static @Nullable BlockPos findValidSpawnInChunk(LevelChunk levelChunk) {
-        ChunkPos chunkPos = levelChunk.getPos();
-        BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), 30, chunkPos.getMinBlockZ());
-        int i = levelChunk.getHighestSectionPosition() + 16 - 1;
-        BlockPos blockPos2 = new BlockPos(chunkPos.getMaxBlockX(), i, chunkPos.getMaxBlockZ());
-        BlockPos blockPos3 = null;
-        double d = 0.0;
+    private static @Nullable BlockPos findValidSpawnInChunk(final LevelChunk chunk) {
+        ChunkPos chunkPos = chunk.getPos();
+        BlockPos start = new BlockPos(chunkPos.getMinBlockX(), 30, chunkPos.getMinBlockZ());
+        int maxY = chunk.getHighestSectionPosition() + 16 - 1;
+        BlockPos end = new BlockPos(chunkPos.getMaxBlockX(), maxY, chunkPos.getMaxBlockZ());
+        BlockPos closest = null;
+        double closestDist = 0.0;
 
-        for (BlockPos blockPos4 : BlockPos.betweenClosed(blockPos, blockPos2)) {
-            BlockState blockState = levelChunk.getBlockState(blockPos4);
-            BlockPos blockPos5 = blockPos4.above();
-            BlockPos blockPos6 = blockPos4.above(2);
-            if (blockState.is(Blocks.END_STONE)
-                && !levelChunk.getBlockState(blockPos5).isCollisionShapeFullBlock(levelChunk, blockPos5)
-                && !levelChunk.getBlockState(blockPos6).isCollisionShapeFullBlock(levelChunk, blockPos6)) {
-                double e = blockPos4.distToCenterSqr(0.0, 0.0, 0.0);
-                if (blockPos3 == null || e < d) {
-                    blockPos3 = blockPos4;
-                    d = e;
+        for (BlockPos pos : BlockPos.betweenClosed(start, end)) {
+            BlockState state = chunk.getBlockState(pos);
+            BlockPos above = pos.above();
+            BlockPos above2 = pos.above(2);
+            if (state.is(Blocks.END_STONE)
+                && !chunk.getBlockState(above).isCollisionShapeFullBlock(chunk, above)
+                && !chunk.getBlockState(above2).isCollisionShapeFullBlock(chunk, above2)) {
+                double dist = pos.distToCenterSqr(0.0, 0.0, 0.0);
+                if (closest == null || dist < closestDist) {
+                    closest = pos;
+                    closestDist = dist;
                 }
             }
         }
 
-        return blockPos3;
+        return closest;
     }
 
-    private static void spawnGatewayPortal(ServerLevel serverLevel, BlockPos blockPos, EndGatewayConfiguration endGatewayConfiguration) {
-        Feature.END_GATEWAY.place(endGatewayConfiguration, serverLevel, serverLevel.getChunkSource().getGenerator(), RandomSource.create(), blockPos);
+    private static void spawnGatewayPortal(final ServerLevel level, final BlockPos portalPos, final EndGatewayConfiguration config) {
+        Feature.END_GATEWAY.place(config, level, level.getChunkSource().getGenerator(), RandomSource.create(), portalPos);
     }
 
     @Override
-    public boolean shouldRenderFace(Direction direction) {
+    public boolean shouldRenderFace(final Direction direction) {
         return Block.shouldRenderFace(this.getBlockState(), this.level.getBlockState(this.getBlockPos().relative(direction)), direction);
     }
 
     public int getParticleAmount() {
-        int i = 0;
+        int count = 0;
 
         for (Direction direction : Direction.values()) {
-            i += this.shouldRenderFace(direction) ? 1 : 0;
+            count += this.shouldRenderFace(direction) ? 1 : 0;
         }
 
-        return i;
+        return count;
     }
 
-    public void setExitPosition(BlockPos blockPos, boolean bl) {
-        this.exactTeleport = bl;
-        this.exitPortal = blockPos;
+    public void setExitPosition(final BlockPos exactPosition, final boolean exact) {
+        this.exactTeleport = exact;
+        this.exitPortal = exactPosition;
         this.setChanged();
     }
 }

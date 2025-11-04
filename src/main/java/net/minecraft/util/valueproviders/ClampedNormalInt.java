@@ -9,42 +9,42 @@ import net.minecraft.util.RandomSource;
 
 public class ClampedNormalInt extends IntProvider {
     public static final MapCodec<ClampedNormalInt> CODEC = RecordCodecBuilder.<ClampedNormalInt>mapCodec(
-            instance -> instance.group(
-                    Codec.FLOAT.fieldOf("mean").forGetter(clampedNormalInt -> clampedNormalInt.mean),
-                    Codec.FLOAT.fieldOf("deviation").forGetter(clampedNormalInt -> clampedNormalInt.deviation),
-                    Codec.INT.fieldOf("min_inclusive").forGetter(clampedNormalInt -> clampedNormalInt.minInclusive),
-                    Codec.INT.fieldOf("max_inclusive").forGetter(clampedNormalInt -> clampedNormalInt.maxInclusive)
+            i -> i.group(
+                    Codec.FLOAT.fieldOf("mean").forGetter(c -> c.mean),
+                    Codec.FLOAT.fieldOf("deviation").forGetter(c -> c.deviation),
+                    Codec.INT.fieldOf("min_inclusive").forGetter(c -> c.minInclusive),
+                    Codec.INT.fieldOf("max_inclusive").forGetter(c -> c.maxInclusive)
                 )
-                .apply(instance, ClampedNormalInt::new)
+                .apply(i, ClampedNormalInt::new)
         )
         .validate(
-            clampedNormalInt -> clampedNormalInt.maxInclusive < clampedNormalInt.minInclusive
-                ? DataResult.error(() -> "Max must be larger than min: [" + clampedNormalInt.minInclusive + ", " + clampedNormalInt.maxInclusive + "]")
-                : DataResult.success(clampedNormalInt)
+            c -> c.maxInclusive < c.minInclusive
+                ? DataResult.error(() -> "Max must be larger than min: [" + c.minInclusive + ", " + c.maxInclusive + "]")
+                : DataResult.success(c)
         );
     private final float mean;
     private final float deviation;
     private final int minInclusive;
     private final int maxInclusive;
 
-    public static ClampedNormalInt of(float f, float g, int i, int j) {
-        return new ClampedNormalInt(f, g, i, j);
+    public static ClampedNormalInt of(final float mean, final float deviation, final int min_inclusive, final int max_inclusive) {
+        return new ClampedNormalInt(mean, deviation, min_inclusive, max_inclusive);
     }
 
-    private ClampedNormalInt(float f, float g, int i, int j) {
-        this.mean = f;
-        this.deviation = g;
-        this.minInclusive = i;
-        this.maxInclusive = j;
+    private ClampedNormalInt(final float mean, final float deviation, final int minInclusive, final int maxInclusive) {
+        this.mean = mean;
+        this.deviation = deviation;
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
     @Override
-    public int sample(RandomSource randomSource) {
-        return sample(randomSource, this.mean, this.deviation, this.minInclusive, this.maxInclusive);
+    public int sample(final RandomSource random) {
+        return sample(random, this.mean, this.deviation, this.minInclusive, this.maxInclusive);
     }
 
-    public static int sample(RandomSource randomSource, float f, float g, float h, float i) {
-        return (int)Mth.clamp(Mth.normal(randomSource, f, g), h, i);
+    public static int sample(final RandomSource random, final float mean, final float deviation, final float min_inclusive, final float max_inclusive) {
+        return (int)Mth.clamp(Mth.normal(random, mean, deviation), min_inclusive, max_inclusive);
     }
 
     @Override

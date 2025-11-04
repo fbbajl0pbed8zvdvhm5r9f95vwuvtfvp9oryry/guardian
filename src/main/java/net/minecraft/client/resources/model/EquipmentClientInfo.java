@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 
@@ -20,45 +20,45 @@ import net.minecraft.util.StringRepresentable;
 public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<EquipmentClientInfo.Layer>> layers) {
     private static final Codec<List<EquipmentClientInfo.Layer>> LAYER_LIST_CODEC = ExtraCodecs.nonEmptyList(EquipmentClientInfo.Layer.CODEC.listOf());
     public static final Codec<EquipmentClientInfo> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ExtraCodecs.nonEmptyMap(Codec.unboundedMap(EquipmentClientInfo.LayerType.CODEC, LAYER_LIST_CODEC))
                     .fieldOf("layers")
                     .forGetter(EquipmentClientInfo::layers)
             )
-            .apply(instance, EquipmentClientInfo::new)
+            .apply(i, EquipmentClientInfo::new)
     );
 
     public static EquipmentClientInfo.Builder builder() {
         return new EquipmentClientInfo.Builder();
     }
 
-    public List<EquipmentClientInfo.Layer> getLayers(EquipmentClientInfo.LayerType layerType) {
-        return this.layers.getOrDefault(layerType, List.of());
+    public List<EquipmentClientInfo.Layer> getLayers(final EquipmentClientInfo.LayerType type) {
+        return this.layers.getOrDefault(type, List.of());
     }
 
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final Map<EquipmentClientInfo.LayerType, List<EquipmentClientInfo.Layer>> layersByType = new EnumMap<>(EquipmentClientInfo.LayerType.class);
 
-        Builder() {
+        private Builder() {
         }
 
-        public EquipmentClientInfo.Builder addHumanoidLayers(ResourceLocation resourceLocation) {
-            return this.addHumanoidLayers(resourceLocation, false);
+        public EquipmentClientInfo.Builder addHumanoidLayers(final Identifier textureId) {
+            return this.addHumanoidLayers(textureId, false);
         }
 
-        public EquipmentClientInfo.Builder addHumanoidLayers(ResourceLocation resourceLocation, boolean bl) {
-            this.addLayers(EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS, EquipmentClientInfo.Layer.leatherDyeable(resourceLocation, bl));
-            this.addMainHumanoidLayer(resourceLocation, bl);
+        public EquipmentClientInfo.Builder addHumanoidLayers(final Identifier textureId, final boolean dyeable) {
+            this.addLayers(EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS, EquipmentClientInfo.Layer.leatherDyeable(textureId, dyeable));
+            this.addMainHumanoidLayer(textureId, dyeable);
             return this;
         }
 
-        public EquipmentClientInfo.Builder addMainHumanoidLayer(ResourceLocation resourceLocation, boolean bl) {
-            return this.addLayers(EquipmentClientInfo.LayerType.HUMANOID, EquipmentClientInfo.Layer.leatherDyeable(resourceLocation, bl));
+        public EquipmentClientInfo.Builder addMainHumanoidLayer(final Identifier textureId, final boolean dyeable) {
+            return this.addLayers(EquipmentClientInfo.LayerType.HUMANOID, EquipmentClientInfo.Layer.leatherDyeable(textureId, dyeable));
         }
 
-        public EquipmentClientInfo.Builder addLayers(EquipmentClientInfo.LayerType layerType, EquipmentClientInfo.Layer... layers) {
-            Collections.addAll(this.layersByType.computeIfAbsent(layerType, layerTypex -> new ArrayList<>()), layers);
+        public EquipmentClientInfo.Builder addLayers(final EquipmentClientInfo.LayerType type, final EquipmentClientInfo.Layer... layers) {
+            Collections.addAll(this.layersByType.computeIfAbsent(type, t -> new ArrayList<>()), layers);
             return this;
         }
 
@@ -72,40 +72,38 @@ public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<Equipm
     @Environment(EnvType.CLIENT)
     public record Dyeable(Optional<Integer> colorWhenUndyed) {
         public static final Codec<EquipmentClientInfo.Dyeable> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(ExtraCodecs.RGB_COLOR_CODEC.optionalFieldOf("color_when_undyed").forGetter(EquipmentClientInfo.Dyeable::colorWhenUndyed))
-                .apply(instance, EquipmentClientInfo.Dyeable::new)
+            i -> i.group(ExtraCodecs.RGB_COLOR_CODEC.optionalFieldOf("color_when_undyed").forGetter(EquipmentClientInfo.Dyeable::colorWhenUndyed))
+                .apply(i, EquipmentClientInfo.Dyeable::new)
         );
     }
 
     @Environment(EnvType.CLIENT)
-    public record Layer(ResourceLocation textureId, Optional<EquipmentClientInfo.Dyeable> dyeable, boolean usePlayerTexture) {
+    public record Layer(Identifier textureId, Optional<EquipmentClientInfo.Dyeable> dyeable, boolean usePlayerTexture) {
         public static final Codec<EquipmentClientInfo.Layer> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("texture").forGetter(EquipmentClientInfo.Layer::textureId),
+            i -> i.group(
+                    Identifier.CODEC.fieldOf("texture").forGetter(EquipmentClientInfo.Layer::textureId),
                     EquipmentClientInfo.Dyeable.CODEC.optionalFieldOf("dyeable").forGetter(EquipmentClientInfo.Layer::dyeable),
                     Codec.BOOL.optionalFieldOf("use_player_texture", false).forGetter(EquipmentClientInfo.Layer::usePlayerTexture)
                 )
-                .apply(instance, EquipmentClientInfo.Layer::new)
+                .apply(i, EquipmentClientInfo.Layer::new)
         );
 
-        public Layer(ResourceLocation resourceLocation) {
-            this(resourceLocation, Optional.empty(), false);
+        public Layer(final Identifier textureId) {
+            this(textureId, Optional.empty(), false);
         }
 
-        public static EquipmentClientInfo.Layer leatherDyeable(ResourceLocation resourceLocation, boolean bl) {
+        public static EquipmentClientInfo.Layer leatherDyeable(final Identifier textureId, final boolean dyeable) {
             return new EquipmentClientInfo.Layer(
-                resourceLocation, bl ? Optional.of(new EquipmentClientInfo.Dyeable(Optional.of(-6265536))) : Optional.empty(), false
+                textureId, dyeable ? Optional.of(new EquipmentClientInfo.Dyeable(Optional.of(-6265536))) : Optional.empty(), false
             );
         }
 
-        public static EquipmentClientInfo.Layer onlyIfDyed(ResourceLocation resourceLocation, boolean bl) {
-            return new EquipmentClientInfo.Layer(
-                resourceLocation, bl ? Optional.of(new EquipmentClientInfo.Dyeable(Optional.empty())) : Optional.empty(), false
-            );
+        public static EquipmentClientInfo.Layer onlyIfDyed(final Identifier textureId, final boolean dyeable) {
+            return new EquipmentClientInfo.Layer(textureId, dyeable ? Optional.of(new EquipmentClientInfo.Dyeable(Optional.empty())) : Optional.empty(), false);
         }
 
-        public ResourceLocation getTextureLocation(EquipmentClientInfo.LayerType layerType) {
-            return this.textureId.withPath(string -> "textures/entity/equipment/" + layerType.getSerializedName() + "/" + string + ".png");
+        public Identifier getTextureLocation(final EquipmentClientInfo.LayerType type) {
+            return this.textureId.withPath(path -> "textures/entity/equipment/" + type.getSerializedName() + "/" + path + ".png");
         }
     }
 
@@ -133,8 +131,8 @@ public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<Equipm
         public static final Codec<EquipmentClientInfo.LayerType> CODEC = StringRepresentable.fromEnum(EquipmentClientInfo.LayerType::values);
         private final String id;
 
-        LayerType(final String string) {
-            this.id = string;
+        LayerType(final String id) {
+            this.id = id;
         }
 
         @Override

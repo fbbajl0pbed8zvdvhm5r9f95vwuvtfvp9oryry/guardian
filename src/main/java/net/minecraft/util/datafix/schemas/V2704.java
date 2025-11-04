@@ -6,12 +6,12 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class V2704 extends NamespacedSchema {
-    public V2704(int i, Schema schema) {
-        super(i, schema);
+    public V2704(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         schema.registerSimple(map, "minecraft:goat");
         return map;

@@ -10,59 +10,54 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 
 public class SuggestionProviders {
-    private static final Map<ResourceLocation, SuggestionProvider<SharedSuggestionProvider>> PROVIDERS_BY_NAME = new HashMap<>();
-    private static final ResourceLocation ID_ASK_SERVER = ResourceLocation.withDefaultNamespace("ask_server");
-    public static final SuggestionProvider<SharedSuggestionProvider> ASK_SERVER = register(
-        ID_ASK_SERVER, (commandContext, suggestionsBuilder) -> commandContext.getSource().customSuggestion(commandContext)
-    );
+    private static final Map<Identifier, SuggestionProvider<SharedSuggestionProvider>> PROVIDERS_BY_NAME = new HashMap<>();
+    private static final Identifier ID_ASK_SERVER = Identifier.withDefaultNamespace("ask_server");
+    public static final SuggestionProvider<SharedSuggestionProvider> ASK_SERVER = register(ID_ASK_SERVER, (c, p) -> c.getSource().customSuggestion(c));
     public static final SuggestionProvider<SharedSuggestionProvider> AVAILABLE_SOUNDS = register(
-        ResourceLocation.withDefaultNamespace("available_sounds"),
-        (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(commandContext.getSource().getAvailableSounds(), suggestionsBuilder)
+        Identifier.withDefaultNamespace("available_sounds"), (c, p) -> SharedSuggestionProvider.suggestResource(c.getSource().getAvailableSounds(), p)
     );
     public static final SuggestionProvider<SharedSuggestionProvider> SUMMONABLE_ENTITIES = register(
-        ResourceLocation.withDefaultNamespace("summonable_entities"),
-        (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
-            BuiltInRegistries.ENTITY_TYPE
-                .stream()
-                .filter(entityType -> entityType.isEnabled(commandContext.getSource().enabledFeatures()) && entityType.canSummon()),
-            suggestionsBuilder,
+        Identifier.withDefaultNamespace("summonable_entities"),
+        (c, p) -> SharedSuggestionProvider.suggestResource(
+            BuiltInRegistries.ENTITY_TYPE.stream().filter(entityType -> entityType.isEnabled(c.getSource().enabledFeatures()) && entityType.canSummon()),
+            p,
             EntityType::getKey,
             EntityType::getDescription
         )
     );
 
     public static <S extends SharedSuggestionProvider> SuggestionProvider<S> register(
-        ResourceLocation resourceLocation, SuggestionProvider<SharedSuggestionProvider> suggestionProvider
+        final Identifier name, final SuggestionProvider<SharedSuggestionProvider> provider
     ) {
-        SuggestionProvider<SharedSuggestionProvider> suggestionProvider2 = PROVIDERS_BY_NAME.putIfAbsent(resourceLocation, suggestionProvider);
-        if (suggestionProvider2 != null) {
-            throw new IllegalArgumentException("A command suggestion provider is already registered with the name '" + resourceLocation + "'");
+        SuggestionProvider<SharedSuggestionProvider> previous = PROVIDERS_BY_NAME.putIfAbsent(name, provider);
+        if (previous != null) {
+            throw new IllegalArgumentException("A command suggestion provider is already registered with the name '" + name + "'");
         } else {
-            return new SuggestionProviders.RegisteredSuggestion(resourceLocation, suggestionProvider);
+            return new SuggestionProviders.RegisteredSuggestion(name, provider);
         }
     }
 
-    public static <S extends SharedSuggestionProvider> SuggestionProvider<S> cast(SuggestionProvider<SharedSuggestionProvider> suggestionProvider) {
-        return (SuggestionProvider<S>)suggestionProvider;
+    public static <S extends SharedSuggestionProvider> SuggestionProvider<S> cast(final SuggestionProvider<SharedSuggestionProvider> provider) {
+        return (SuggestionProvider<S>)provider;
     }
 
-    public static <S extends SharedSuggestionProvider> SuggestionProvider<S> getProvider(ResourceLocation resourceLocation) {
-        return cast(PROVIDERS_BY_NAME.getOrDefault(resourceLocation, ASK_SERVER));
+    public static <S extends SharedSuggestionProvider> SuggestionProvider<S> getProvider(final Identifier name) {
+        return cast(PROVIDERS_BY_NAME.getOrDefault(name, ASK_SERVER));
     }
 
-    public static ResourceLocation getName(SuggestionProvider<?> suggestionProvider) {
-        return suggestionProvider instanceof SuggestionProviders.RegisteredSuggestion registeredSuggestion ? registeredSuggestion.name : ID_ASK_SERVER;
+    public static Identifier getName(final SuggestionProvider<?> provider) {
+        return provider instanceof SuggestionProviders.RegisteredSuggestion registeredProvider ? registeredProvider.name : ID_ASK_SERVER;
     }
 
-    record RegisteredSuggestion(ResourceLocation name, SuggestionProvider<SharedSuggestionProvider> delegate)
+    private record RegisteredSuggestion(Identifier name, SuggestionProvider<SharedSuggestionProvider> delegate)
         implements SuggestionProvider<SharedSuggestionProvider> {
         @Override
-        public CompletableFuture<Suggestions> getSuggestions(CommandContext<SharedSuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder) throws CommandSyntaxException {
-            return this.delegate.getSuggestions(commandContext, suggestionsBuilder);
+        public CompletableFuture<Suggestions> getSuggestions(final CommandContext<SharedSuggestionProvider> context, final SuggestionsBuilder builder) throws CommandSyntaxException {
+            return this.delegate.getSuggestions(context, builder);
         }
     }
 }

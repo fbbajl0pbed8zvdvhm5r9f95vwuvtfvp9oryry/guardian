@@ -6,38 +6,38 @@ import net.minecraft.client.model.ZombifiedPiglinModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.ZombifiedPiglinRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.ZombifiedPiglin;
 
 @Environment(EnvType.CLIENT)
 public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin, ZombifiedPiglinRenderState, ZombifiedPiglinModel> {
-    private static final ResourceLocation ZOMBIFIED_PIGLIN_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/piglin/zombified_piglin.png");
+    private static final Identifier ZOMBIFIED_PIGLIN_LOCATION = Identifier.withDefaultNamespace("textures/entity/piglin/zombified_piglin.png");
 
     public ZombifiedPiglinRenderer(
-        EntityRendererProvider.Context context,
-        ModelLayerLocation modelLayerLocation,
-        ModelLayerLocation modelLayerLocation2,
-        ArmorModelSet<ModelLayerLocation> armorModelSet,
-        ArmorModelSet<ModelLayerLocation> armorModelSet2
+        final EntityRendererProvider.Context context,
+        final ModelLayerLocation body,
+        final ModelLayerLocation babyBody,
+        final ArmorModelSet<ModelLayerLocation> armorSet,
+        final ArmorModelSet<ModelLayerLocation> babyArmorSet
     ) {
         super(
             context,
-            new ZombifiedPiglinModel(context.bakeLayer(modelLayerLocation)),
-            new ZombifiedPiglinModel(context.bakeLayer(modelLayerLocation2)),
+            new ZombifiedPiglinModel(context.bakeLayer(body)),
+            new ZombifiedPiglinModel(context.bakeLayer(babyBody)),
             0.5F,
             PiglinRenderer.PIGLIN_CUSTOM_HEAD_TRANSFORMS
         );
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,
-                ArmorModelSet.bake(armorModelSet, context.getModelSet(), ZombifiedPiglinModel::new),
-                ArmorModelSet.bake(armorModelSet2, context.getModelSet(), ZombifiedPiglinModel::new),
+                ArmorModelSet.bake(armorSet, context.getModelSet(), ZombifiedPiglinModel::new),
+                ArmorModelSet.bake(babyArmorSet, context.getModelSet(), ZombifiedPiglinModel::new),
                 context.getEquipmentRenderer()
             )
         );
     }
 
-    public ResourceLocation getTextureLocation(ZombifiedPiglinRenderState zombifiedPiglinRenderState) {
+    public Identifier getTextureLocation(final ZombifiedPiglinRenderState state) {
         return ZOMBIFIED_PIGLIN_LOCATION;
     }
 
@@ -45,9 +45,9 @@ public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin
         return new ZombifiedPiglinRenderState();
     }
 
-    public void extractRenderState(ZombifiedPiglin zombifiedPiglin, ZombifiedPiglinRenderState zombifiedPiglinRenderState, float f) {
-        super.extractRenderState(zombifiedPiglin, zombifiedPiglinRenderState, f);
-        zombifiedPiglinRenderState.isAggressive = zombifiedPiglin.isAggressive();
+    public void extractRenderState(final ZombifiedPiglin entity, final ZombifiedPiglinRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.isAggressive = entity.isAggressive();
     }
 }
 

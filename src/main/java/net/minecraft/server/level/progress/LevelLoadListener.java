@@ -5,41 +5,41 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 public interface LevelLoadListener {
-    static LevelLoadListener compose(final LevelLoadListener levelLoadListener, final LevelLoadListener levelLoadListener2) {
+    static LevelLoadListener compose(final LevelLoadListener first, final LevelLoadListener second) {
         return new LevelLoadListener() {
             @Override
-            public void start(LevelLoadListener.Stage stage, int i) {
-                levelLoadListener.start(stage, i);
-                levelLoadListener2.start(stage, i);
+            public void start(final LevelLoadListener.Stage stage, final int totalChunks) {
+                first.start(stage, totalChunks);
+                second.start(stage, totalChunks);
             }
 
             @Override
-            public void update(LevelLoadListener.Stage stage, int i, int j) {
-                levelLoadListener.update(stage, i, j);
-                levelLoadListener2.update(stage, i, j);
+            public void update(final LevelLoadListener.Stage stage, final int currentChunks, final int totalChunks) {
+                first.update(stage, currentChunks, totalChunks);
+                second.update(stage, currentChunks, totalChunks);
             }
 
             @Override
-            public void finish(LevelLoadListener.Stage stage) {
-                levelLoadListener.finish(stage);
-                levelLoadListener2.finish(stage);
+            public void finish(final LevelLoadListener.Stage stage) {
+                first.finish(stage);
+                second.finish(stage);
             }
 
             @Override
-            public void updateFocus(ResourceKey<Level> resourceKey, ChunkPos chunkPos) {
-                levelLoadListener.updateFocus(resourceKey, chunkPos);
-                levelLoadListener2.updateFocus(resourceKey, chunkPos);
+            public void updateFocus(final ResourceKey<Level> dimension, final ChunkPos chunkPos) {
+                first.updateFocus(dimension, chunkPos);
+                second.updateFocus(dimension, chunkPos);
             }
         };
     }
 
-    void start(LevelLoadListener.Stage stage, int i);
+    void start(LevelLoadListener.Stage stage, int totalChunks);
 
-    void update(LevelLoadListener.Stage stage, int i, int j);
+    void update(LevelLoadListener.Stage stage, int currentChunks, int totalChunks);
 
     void finish(LevelLoadListener.Stage stage);
 
-    void updateFocus(ResourceKey<Level> resourceKey, ChunkPos chunkPos);
+    void updateFocus(ResourceKey<Level> dimension, ChunkPos chunkPos);
 
     enum Stage {
         START_SERVER,

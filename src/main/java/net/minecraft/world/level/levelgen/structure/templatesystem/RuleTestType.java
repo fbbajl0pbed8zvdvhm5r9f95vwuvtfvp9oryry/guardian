@@ -14,8 +14,8 @@ public interface RuleTestType<P extends RuleTest> {
 
     MapCodec<P> codec();
 
-    static <P extends RuleTest> RuleTestType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.RULE_TEST, string, () -> mapCodec);
+    static <P extends RuleTest> RuleTestType<P> register(final String id, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.RULE_TEST, id, () -> codec);
     }
 }
 

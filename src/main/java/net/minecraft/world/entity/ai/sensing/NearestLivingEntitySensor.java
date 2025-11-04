@@ -14,16 +14,14 @@ import net.minecraft.world.phys.AABB;
 
 public class NearestLivingEntitySensor<T extends LivingEntity> extends Sensor<T> {
     @Override
-    protected void doTick(ServerLevel serverLevel, T livingEntity) {
-        double d = livingEntity.getAttributeValue(Attributes.FOLLOW_RANGE);
-        AABB aABB = livingEntity.getBoundingBox().inflate(d, d, d);
-        List<LivingEntity> list = serverLevel.getEntitiesOfClass(
-            LivingEntity.class, aABB, livingEntity2 -> livingEntity2 != livingEntity && livingEntity2.isAlive()
-        );
-        list.sort(Comparator.comparingDouble(livingEntity::distanceToSqr));
-        Brain<?> brain = livingEntity.getBrain();
-        brain.setMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES, list);
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, new NearestVisibleLivingEntities(serverLevel, livingEntity, list));
+    protected void doTick(final ServerLevel level, final T body) {
+        double followRange = body.getAttributeValue(Attributes.FOLLOW_RANGE);
+        AABB boundingBox = body.getBoundingBox().inflate(followRange, followRange, followRange);
+        List<LivingEntity> livingEntities = level.getEntitiesOfClass(LivingEntity.class, boundingBox, mob -> mob != body && mob.isAlive());
+        livingEntities.sort(Comparator.comparingDouble(body::distanceToSqr));
+        Brain<?> brain = body.getBrain();
+        brain.setMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES, livingEntities);
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, new NearestVisibleLivingEntities(level, body, livingEntities));
     }
 
     @Override

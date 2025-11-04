@@ -9,14 +9,12 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface ParticleProvider<T extends ParticleOptions> {
-    @Nullable Particle createParticle(
-        T particleOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, RandomSource randomSource
-    );
+    @Nullable Particle createParticle(T options, ClientLevel level, double x, double y, double z, double xAux, double yAux, double zAux, RandomSource random);
 
     @Environment(EnvType.CLIENT)
     interface Sprite<T extends ParticleOptions> {
         @Nullable SingleQuadParticle createParticle(
-            T particleOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, RandomSource randomSource
+            T options, ClientLevel level, double x, double y, double z, double xAux, double yAux, double zAux, RandomSource random
         );
     }
 }

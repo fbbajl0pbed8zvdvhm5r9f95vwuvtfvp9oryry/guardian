@@ -12,37 +12,37 @@ import org.jspecify.annotations.Nullable;
 public abstract class NeedleDirectionHelper {
     private final boolean wobble;
 
-    protected NeedleDirectionHelper(boolean bl) {
-        this.wobble = bl;
+    protected NeedleDirectionHelper(final boolean wobble) {
+        this.wobble = wobble;
     }
 
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
-        if (itemOwner == null) {
-            itemOwner = itemStack.getEntityRepresentation();
+    public float get(final ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner owner, final int seed) {
+        if (owner == null) {
+            owner = itemStack.getEntityRepresentation();
         }
 
-        if (itemOwner == null) {
+        if (owner == null) {
             return 0.0F;
         }
 
-        if (clientLevel == null && itemOwner != null && itemOwner.level() instanceof ClientLevel clientLevel2) {
-            clientLevel = clientLevel2;
+        if (clientLevel == null && owner.level() instanceof ClientLevel level) {
+            clientLevel = level;
         }
 
-        return clientLevel == null ? 0.0F : this.calculate(itemStack, clientLevel, i, itemOwner);
+        return clientLevel == null ? 0.0F : this.calculate(itemStack, clientLevel, seed, owner);
     }
 
-    protected abstract float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, ItemOwner itemOwner);
+    protected abstract float calculate(final ItemStack itemStack, final ClientLevel level, final int seed, final ItemOwner owner);
 
     protected boolean wobble() {
         return this.wobble;
     }
 
-    protected NeedleDirectionHelper.Wobbler newWobbler(float f) {
-        return this.wobble ? standardWobbler(f) : nonWobbler();
+    protected NeedleDirectionHelper.Wobbler newWobbler(final float factor) {
+        return this.wobble ? standardWobbler(factor) : nonWobbler();
     }
 
-    public static NeedleDirectionHelper.Wobbler standardWobbler(final float f) {
+    public static NeedleDirectionHelper.Wobbler standardWobbler(final float factor) {
         return new NeedleDirectionHelper.Wobbler() {
             private float rotation;
             private float deltaRotation;
@@ -54,16 +54,16 @@ public abstract class NeedleDirectionHelper {
             }
 
             @Override
-            public boolean shouldUpdate(long l) {
-                return this.lastUpdateTick != l;
+            public boolean shouldUpdate(final long tick) {
+                return this.lastUpdateTick != tick;
             }
 
             @Override
-            public void update(long l, float fx) {
-                this.lastUpdateTick = l;
-                float g = Mth.positiveModulo(f - this.rotation + 0.5F, 1.0F) - 0.5F;
-                this.deltaRotation += g * 0.1F;
-                this.deltaRotation = this.deltaRotation * f;
+            public void update(final long tick, final float targetRotation) {
+                this.lastUpdateTick = tick;
+                float tempDeltaRotation = Mth.positiveModulo(targetRotation - this.rotation + 0.5F, 1.0F) - 0.5F;
+                this.deltaRotation += tempDeltaRotation * 0.1F;
+                this.deltaRotation = this.deltaRotation * factor;
                 this.rotation = Mth.positiveModulo(this.rotation + this.deltaRotation, 1.0F);
             }
         };
@@ -79,13 +79,13 @@ public abstract class NeedleDirectionHelper {
             }
 
             @Override
-            public boolean shouldUpdate(long l) {
+            public boolean shouldUpdate(final long tick) {
                 return true;
             }
 
             @Override
-            public void update(long l, float f) {
-                this.targetValue = f;
+            public void update(final long tick, final float targetRotation) {
+                this.targetValue = targetRotation;
             }
         };
     }
@@ -94,9 +94,9 @@ public abstract class NeedleDirectionHelper {
     public interface Wobbler {
         float rotation();
 
-        boolean shouldUpdate(long l);
+        boolean shouldUpdate(long tick);
 
-        void update(long l, float f);
+        void update(long tick, float targetRotation);
     }
 }
 

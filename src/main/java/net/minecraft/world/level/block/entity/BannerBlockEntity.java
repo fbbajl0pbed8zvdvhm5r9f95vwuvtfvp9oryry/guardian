@@ -27,13 +27,13 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     private final DyeColor baseColor;
     private BannerPatternLayers patterns = BannerPatternLayers.EMPTY;
 
-    public BannerBlockEntity(BlockPos blockPos, BlockState blockState) {
-        this(blockPos, blockState, ((AbstractBannerBlock)blockState.getBlock()).getColor());
+    public BannerBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        this(worldPosition, blockState, ((AbstractBannerBlock)blockState.getBlock()).getColor());
     }
 
-    public BannerBlockEntity(BlockPos blockPos, BlockState blockState, DyeColor dyeColor) {
-        super(BlockEntityType.BANNER, blockPos, blockState);
-        this.baseColor = dyeColor;
+    public BannerBlockEntity(final BlockPos worldPosition, final BlockState blockState, final DyeColor color) {
+        super(BlockEntityType.BANNER, worldPosition, blockState);
+        this.baseColor = color;
     }
 
     @Override
@@ -47,20 +47,20 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
         if (!this.patterns.equals(BannerPatternLayers.EMPTY)) {
-            valueOutput.store("patterns", BannerPatternLayers.CODEC, this.patterns);
+            output.store("patterns", BannerPatternLayers.CODEC, this.patterns);
         }
 
-        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
+        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.name = parseCustomNameSafe(valueInput, "CustomName");
-        this.patterns = valueInput.read("patterns", BannerPatternLayers.CODEC).orElse(BannerPatternLayers.EMPTY);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.name = parseCustomNameSafe(input, "CustomName");
+        this.patterns = input.read("patterns", BannerPatternLayers.CODEC).orElse(BannerPatternLayers.EMPTY);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -68,8 +68,8 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        return this.saveWithoutMetadata(provider);
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     public BannerPatternLayers getPatterns() {
@@ -87,23 +87,23 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        this.patterns = dataComponentGetter.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
-        this.name = dataComponentGetter.get(DataComponents.CUSTOM_NAME);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        this.patterns = components.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+        this.name = components.get(DataComponents.CUSTOM_NAME);
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        builder.set(DataComponents.BANNER_PATTERNS, this.patterns);
-        builder.set(DataComponents.CUSTOM_NAME, this.name);
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.BANNER_PATTERNS, this.patterns);
+        components.set(DataComponents.CUSTOM_NAME, this.name);
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("patterns");
-        valueOutput.discard("CustomName");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        output.discard("patterns");
+        output.discard("CustomName");
     }
 }
 

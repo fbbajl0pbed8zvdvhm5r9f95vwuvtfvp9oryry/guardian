@@ -41,30 +41,30 @@ import org.jspecify.annotations.Nullable;
 
 public class SnbtGrammar {
     private static final DynamicCommandExceptionType ERROR_NUMBER_PARSE_FAILURE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("snbt.parser.number_parse_failure", object)
+        message -> Component.translatableEscape("snbt.parser.number_parse_failure", message)
     );
-    static final DynamicCommandExceptionType ERROR_EXPECTED_HEX_ESCAPE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("snbt.parser.expected_hex_escape", object)
+    private static final DynamicCommandExceptionType ERROR_EXPECTED_HEX_ESCAPE = new DynamicCommandExceptionType(
+        length -> Component.translatableEscape("snbt.parser.expected_hex_escape", length)
     );
     private static final DynamicCommandExceptionType ERROR_INVALID_CODEPOINT = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("snbt.parser.invalid_codepoint", object)
+        codepoint -> Component.translatableEscape("snbt.parser.invalid_codepoint", codepoint)
     );
     private static final DynamicCommandExceptionType ERROR_NO_SUCH_OPERATION = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("snbt.parser.no_such_operation", object)
+        operation -> Component.translatableEscape("snbt.parser.no_such_operation", operation)
     );
-    static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_INTEGER_TYPE = DelayedException.create(
+    private static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_INTEGER_TYPE = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.expected_integer_type"))
     );
     private static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_FLOAT_TYPE = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.expected_float_type"))
     );
-    static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_NON_NEGATIVE_NUMBER = DelayedException.create(
+    private static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_NON_NEGATIVE_NUMBER = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.expected_non_negative_number"))
     );
     private static final DelayedException<CommandSyntaxException> ERROR_INVALID_CHARACTER_NAME = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.invalid_character_name"))
     );
-    static final DelayedException<CommandSyntaxException> ERROR_INVALID_ARRAY_ELEMENT_TYPE = DelayedException.create(
+    private static final DelayedException<CommandSyntaxException> ERROR_INVALID_ARRAY_ELEMENT_TYPE = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.invalid_array_element_type"))
     );
     private static final DelayedException<CommandSyntaxException> ERROR_INVALID_UNQUOTED_START = DelayedException.create(
@@ -100,7 +100,7 @@ public class SnbtGrammar {
     private static final HexFormat HEX_ESCAPE = HexFormat.of().withUpperCase();
     private static final NumberRunParseRule BINARY_NUMERAL = new NumberRunParseRule(ERROR_EXPECTED_BINARY_NUMERAL, ERROR_UNDESCORE_NOT_ALLOWED) {
         @Override
-        protected boolean isAccepted(char c) {
+        protected boolean isAccepted(final char c) {
             return switch (c) {
                 case '0', '1', '_' -> true;
                 default -> false;
@@ -109,7 +109,7 @@ public class SnbtGrammar {
     };
     private static final NumberRunParseRule DECIMAL_NUMERAL = new NumberRunParseRule(ERROR_EXPECTED_DECIMAL_NUMERAL, ERROR_UNDESCORE_NOT_ALLOWED) {
         @Override
-        protected boolean isAccepted(char c) {
+        protected boolean isAccepted(final char c) {
             return switch (c) {
                 case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '_' -> true;
                 default -> false;
@@ -118,7 +118,7 @@ public class SnbtGrammar {
     };
     private static final NumberRunParseRule HEX_NUMERAL = new NumberRunParseRule(ERROR_EXPECTED_HEX_NUMERAL, ERROR_UNDESCORE_NOT_ALLOWED) {
         @Override
-        protected boolean isAccepted(char c) {
+        protected boolean isAccepted(final char c) {
             return switch (c) {
                 case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', '_', 'a', 'b', 'c', 'd', 'e', 'f' -> true;
                 default -> false;
@@ -127,7 +127,7 @@ public class SnbtGrammar {
     };
     private static final GreedyPredicateParseRule PLAIN_STRING_CHUNK = new GreedyPredicateParseRule(1, ERROR_INVALID_STRING_CONTENTS) {
         @Override
-        protected boolean isAccepted(char c) {
+        protected boolean isAccepted(final char c) {
             return switch (c) {
                 case '"', '\'', '\\' -> false;
                 default -> true;
@@ -136,17 +136,17 @@ public class SnbtGrammar {
     };
     private static final StringReaderTerms.TerminalCharacters NUMBER_LOOKEAHEAD = new StringReaderTerms.TerminalCharacters(CharList.of()) {
         @Override
-        protected boolean isAccepted(char c) {
+        protected boolean isAccepted(final char c) {
             return SnbtGrammar.canStartNumber(c);
         }
     };
     private static final Pattern UNICODE_NAME = Pattern.compile("[-a-zA-Z0-9 ]+");
 
-    static DelayedException<CommandSyntaxException> createNumberParseError(NumberFormatException numberFormatException) {
-        return DelayedException.create(ERROR_NUMBER_PARSE_FAILURE, numberFormatException.getMessage());
+    private static DelayedException<CommandSyntaxException> createNumberParseError(final NumberFormatException ex) {
+        return DelayedException.create(ERROR_NUMBER_PARSE_FAILURE, ex.getMessage());
     }
 
-    public static @Nullable String escapeControlCharacters(char c) {
+    public static @Nullable String escapeControlCharacters(final char c) {
         return switch (c) {
             case '\b' -> "b";
             case '\t' -> "t";
@@ -157,111 +157,111 @@ public class SnbtGrammar {
         };
     }
 
-    private static boolean isAllowedToStartUnquotedString(char c) {
+    private static boolean isAllowedToStartUnquotedString(final char c) {
         return !canStartNumber(c);
     }
 
-    static boolean canStartNumber(char c) {
+    private static boolean canStartNumber(final char c) {
         return switch (c) {
             case '+', '-', '.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' -> true;
             default -> false;
         };
     }
 
-    static boolean needsUnderscoreRemoval(String string) {
-        return string.indexOf(95) != -1;
+    private static boolean needsUnderscoreRemoval(final String contents) {
+        return contents.indexOf(95) != -1;
     }
 
-    private static void cleanAndAppend(StringBuilder stringBuilder, String string) {
-        cleanAndAppend(stringBuilder, string, needsUnderscoreRemoval(string));
+    private static void cleanAndAppend(final StringBuilder output, final String contents) {
+        cleanAndAppend(output, contents, needsUnderscoreRemoval(contents));
     }
 
-    static void cleanAndAppend(StringBuilder stringBuilder, String string, boolean bl) {
-        if (bl) {
-            for (char c : string.toCharArray()) {
+    private static void cleanAndAppend(final StringBuilder output, final String contents, final boolean needsUnderscoreRemoval) {
+        if (needsUnderscoreRemoval) {
+            for (char c : contents.toCharArray()) {
                 if (c != '_') {
-                    stringBuilder.append(c);
+                    output.append(c);
                 }
             }
         } else {
-            stringBuilder.append(string);
+            output.append(contents);
         }
     }
 
-    static short parseUnsignedShort(String string, int i) {
-        int j = Integer.parseInt(string, i);
-        if (j >> 16 == 0) {
-            return (short)j;
+    private static short parseUnsignedShort(final String string, final int radix) {
+        int parse = Integer.parseInt(string, radix);
+        if (parse >> 16 == 0) {
+            return (short)parse;
         } else {
-            throw new NumberFormatException("out of range: " + j);
+            throw new NumberFormatException("out of range: " + parse);
         }
     }
 
     private static <T> @Nullable T createFloat(
-        DynamicOps<T> dynamicOps,
-        SnbtGrammar.Sign sign,
-        @Nullable String string,
-        @Nullable String string2,
-        SnbtGrammar.@Nullable Signed<String> signed,
-        SnbtGrammar.@Nullable TypeSuffix typeSuffix,
-        ParseState<?> parseState
+        final DynamicOps<T> ops,
+        final SnbtGrammar.Sign sign,
+        final @Nullable String whole,
+        final @Nullable String fraction,
+        final SnbtGrammar.@Nullable Signed<String> exponent,
+        final SnbtGrammar.@Nullable TypeSuffix typeSuffix,
+        final ParseState<?> state
     ) {
-        StringBuilder stringBuilder = new StringBuilder();
-        sign.append(stringBuilder);
-        if (string != null) {
-            cleanAndAppend(stringBuilder, string);
+        StringBuilder result = new StringBuilder();
+        sign.append(result);
+        if (whole != null) {
+            cleanAndAppend(result, whole);
         }
 
-        if (string2 != null) {
-            stringBuilder.append('.');
-            cleanAndAppend(stringBuilder, string2);
+        if (fraction != null) {
+            result.append('.');
+            cleanAndAppend(result, fraction);
         }
 
-        if (signed != null) {
-            stringBuilder.append('e');
-            signed.sign().append(stringBuilder);
-            cleanAndAppend(stringBuilder, signed.value);
+        if (exponent != null) {
+            result.append('e');
+            exponent.sign().append(result);
+            cleanAndAppend(result, exponent.value);
         }
 
         try {
-            String string3 = stringBuilder.toString();
+            String contents = result.toString();
 
             return (T)(switch (typeSuffix) {
-                case null -> (Object)convertDouble(dynamicOps, parseState, string3);
-                case FLOAT -> (Object)convertFloat(dynamicOps, parseState, string3);
-                case DOUBLE -> (Object)convertDouble(dynamicOps, parseState, string3);
+                case null -> (Object)convertDouble(ops, state, contents);
+                case FLOAT -> (Object)convertFloat(ops, state, contents);
+                case DOUBLE -> (Object)convertDouble(ops, state, contents);
                 default -> {
-                    parseState.errorCollector().store(parseState.mark(), ERROR_EXPECTED_FLOAT_TYPE);
+                    state.errorCollector().store(state.mark(), ERROR_EXPECTED_FLOAT_TYPE);
                     yield null;
                 }
             });
-        } catch (NumberFormatException numberFormatException) {
-            parseState.errorCollector().store(parseState.mark(), createNumberParseError(numberFormatException));
+        } catch (NumberFormatException e) {
+            state.errorCollector().store(state.mark(), createNumberParseError(e));
             return null;
         }
     }
 
-    private static <T> @Nullable T convertFloat(DynamicOps<T> dynamicOps, ParseState<?> parseState, String string) {
-        float f = Float.parseFloat(string);
-        if (!Float.isFinite(f)) {
-            parseState.errorCollector().store(parseState.mark(), ERROR_INFINITY_NOT_ALLOWED);
-            return null;
-        } else {
-            return dynamicOps.createFloat(f);
-        }
-    }
-
-    private static <T> @Nullable T convertDouble(DynamicOps<T> dynamicOps, ParseState<?> parseState, String string) {
-        double d = Double.parseDouble(string);
-        if (!Double.isFinite(d)) {
-            parseState.errorCollector().store(parseState.mark(), ERROR_INFINITY_NOT_ALLOWED);
+    private static <T> @Nullable T convertFloat(final DynamicOps<T> ops, final ParseState<?> state, final String contents) {
+        float value = Float.parseFloat(contents);
+        if (!Float.isFinite(value)) {
+            state.errorCollector().store(state.mark(), ERROR_INFINITY_NOT_ALLOWED);
             return null;
         } else {
-            return dynamicOps.createDouble(d);
+            return ops.createFloat(value);
         }
     }
 
-    private static String joinList(List<String> list) {
+    private static <T> @Nullable T convertDouble(final DynamicOps<T> ops, final ParseState<?> state, final String contents) {
+        double value = Double.parseDouble(contents);
+        if (!Double.isFinite(value)) {
+            state.errorCollector().store(state.mark(), ERROR_INFINITY_NOT_ALLOWED);
+            return null;
+        } else {
+            return ops.createDouble(value);
+        }
+    }
+
+    private static String joinList(final List<String> list) {
         return switch (list.size()) {
             case 0 -> "";
             case 1 -> (String)list.getFirst();
@@ -269,43 +269,43 @@ public class SnbtGrammar {
         };
     }
 
-    public static <T> Grammar<T> createParser(DynamicOps<T> dynamicOps) {
-        T object = dynamicOps.createBoolean(true);
-        T object2 = dynamicOps.createBoolean(false);
-        T object3 = dynamicOps.emptyMap();
-        T object4 = dynamicOps.emptyList();
-        Dictionary<StringReader> dictionary = new Dictionary<>();
-        Atom<SnbtGrammar.Sign> atom = Atom.of("sign");
-        dictionary.put(
-            atom,
+    public static <T> Grammar<T> createParser(final DynamicOps<T> ops) {
+        T trueValue = ops.createBoolean(true);
+        T falseValue = ops.createBoolean(false);
+        T emptyMapValue = ops.emptyMap();
+        T emptyList = ops.emptyList();
+        Dictionary<StringReader> rules = new Dictionary<>();
+        Atom<SnbtGrammar.Sign> sign = Atom.of("sign");
+        rules.put(
+            sign,
             Term.alternative(
-                Term.sequence(StringReaderTerms.character('+'), Term.marker(atom, SnbtGrammar.Sign.PLUS)),
-                Term.sequence(StringReaderTerms.character('-'), Term.marker(atom, SnbtGrammar.Sign.MINUS))
+                Term.sequence(StringReaderTerms.character('+'), Term.marker(sign, SnbtGrammar.Sign.PLUS)),
+                Term.sequence(StringReaderTerms.character('-'), Term.marker(sign, SnbtGrammar.Sign.MINUS))
             ),
-            scope -> scope.getOrThrow(atom)
+            scope -> scope.getOrThrow(sign)
         );
-        Atom<SnbtGrammar.IntegerSuffix> atom2 = Atom.of("integer_suffix");
-        dictionary.put(
-            atom2,
+        Atom<SnbtGrammar.IntegerSuffix> integerSuffix = Atom.of("integer_suffix");
+        rules.put(
+            integerSuffix,
             Term.alternative(
                 Term.sequence(
                     StringReaderTerms.characters('u', 'U'),
                     Term.alternative(
                         Term.sequence(
                             StringReaderTerms.characters('b', 'B'),
-                            Term.marker(atom2, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.UNSIGNED, SnbtGrammar.TypeSuffix.BYTE))
+                            Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.UNSIGNED, SnbtGrammar.TypeSuffix.BYTE))
                         ),
                         Term.sequence(
                             StringReaderTerms.characters('s', 'S'),
-                            Term.marker(atom2, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.UNSIGNED, SnbtGrammar.TypeSuffix.SHORT))
+                            Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.UNSIGNED, SnbtGrammar.TypeSuffix.SHORT))
                         ),
                         Term.sequence(
                             StringReaderTerms.characters('i', 'I'),
-                            Term.marker(atom2, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.UNSIGNED, SnbtGrammar.TypeSuffix.INT))
+                            Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.UNSIGNED, SnbtGrammar.TypeSuffix.INT))
                         ),
                         Term.sequence(
                             StringReaderTerms.characters('l', 'L'),
-                            Term.marker(atom2, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.UNSIGNED, SnbtGrammar.TypeSuffix.LONG))
+                            Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.UNSIGNED, SnbtGrammar.TypeSuffix.LONG))
                         )
                     )
                 ),
@@ -314,465 +314,507 @@ public class SnbtGrammar {
                     Term.alternative(
                         Term.sequence(
                             StringReaderTerms.characters('b', 'B'),
-                            Term.marker(atom2, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.SIGNED, SnbtGrammar.TypeSuffix.BYTE))
+                            Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.SIGNED, SnbtGrammar.TypeSuffix.BYTE))
                         ),
                         Term.sequence(
                             StringReaderTerms.characters('s', 'S'),
-                            Term.marker(atom2, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.SIGNED, SnbtGrammar.TypeSuffix.SHORT))
+                            Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.SIGNED, SnbtGrammar.TypeSuffix.SHORT))
                         ),
                         Term.sequence(
                             StringReaderTerms.characters('i', 'I'),
-                            Term.marker(atom2, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.SIGNED, SnbtGrammar.TypeSuffix.INT))
+                            Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.SIGNED, SnbtGrammar.TypeSuffix.INT))
                         ),
                         Term.sequence(
                             StringReaderTerms.characters('l', 'L'),
-                            Term.marker(atom2, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.SIGNED, SnbtGrammar.TypeSuffix.LONG))
+                            Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(SnbtGrammar.SignedPrefix.SIGNED, SnbtGrammar.TypeSuffix.LONG))
                         )
                     )
                 ),
-                Term.sequence(StringReaderTerms.characters('b', 'B'), Term.marker(atom2, new SnbtGrammar.IntegerSuffix(null, SnbtGrammar.TypeSuffix.BYTE))),
-                Term.sequence(StringReaderTerms.characters('s', 'S'), Term.marker(atom2, new SnbtGrammar.IntegerSuffix(null, SnbtGrammar.TypeSuffix.SHORT))),
-                Term.sequence(StringReaderTerms.characters('i', 'I'), Term.marker(atom2, new SnbtGrammar.IntegerSuffix(null, SnbtGrammar.TypeSuffix.INT))),
-                Term.sequence(StringReaderTerms.characters('l', 'L'), Term.marker(atom2, new SnbtGrammar.IntegerSuffix(null, SnbtGrammar.TypeSuffix.LONG)))
+                Term.sequence(
+                    StringReaderTerms.characters('b', 'B'), Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(null, SnbtGrammar.TypeSuffix.BYTE))
+                ),
+                Term.sequence(
+                    StringReaderTerms.characters('s', 'S'), Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(null, SnbtGrammar.TypeSuffix.SHORT))
+                ),
+                Term.sequence(
+                    StringReaderTerms.characters('i', 'I'), Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(null, SnbtGrammar.TypeSuffix.INT))
+                ),
+                Term.sequence(
+                    StringReaderTerms.characters('l', 'L'), Term.marker(integerSuffix, new SnbtGrammar.IntegerSuffix(null, SnbtGrammar.TypeSuffix.LONG))
+                )
             ),
-            scope -> scope.getOrThrow(atom2)
+            scope -> scope.getOrThrow(integerSuffix)
         );
-        Atom<String> atom3 = Atom.of("binary_numeral");
-        dictionary.put(atom3, BINARY_NUMERAL);
-        Atom<String> atom4 = Atom.of("decimal_numeral");
-        dictionary.put(atom4, DECIMAL_NUMERAL);
-        Atom<String> atom5 = Atom.of("hex_numeral");
-        dictionary.put(atom5, HEX_NUMERAL);
-        Atom<SnbtGrammar.IntegerLiteral> atom6 = Atom.of("integer_literal");
-        NamedRule<StringReader, SnbtGrammar.IntegerLiteral> namedRule = dictionary.put(
-            atom6,
+        Atom<String> binaryNumeral = Atom.of("binary_numeral");
+        rules.put(binaryNumeral, BINARY_NUMERAL);
+        Atom<String> decimalNumeral = Atom.of("decimal_numeral");
+        rules.put(decimalNumeral, DECIMAL_NUMERAL);
+        Atom<String> hexNumeral = Atom.of("hex_numeral");
+        rules.put(hexNumeral, HEX_NUMERAL);
+        Atom<SnbtGrammar.IntegerLiteral> integerLiteral = Atom.of("integer_literal");
+        NamedRule<StringReader, SnbtGrammar.IntegerLiteral> integerLiteralRule = rules.put(
+            integerLiteral,
             Term.sequence(
-                Term.optional(dictionary.named(atom)),
+                Term.optional(rules.named(sign)),
                 Term.alternative(
                     Term.sequence(
                         StringReaderTerms.character('0'),
                         Term.cut(),
                         Term.alternative(
-                            Term.sequence(StringReaderTerms.characters('x', 'X'), Term.cut(), dictionary.named(atom5)),
-                            Term.sequence(StringReaderTerms.characters('b', 'B'), dictionary.named(atom3)),
-                            Term.sequence(dictionary.named(atom4), Term.cut(), Term.fail(ERROR_LEADING_ZERO_NOT_ALLOWED)),
-                            Term.marker(atom4, "0")
+                            Term.sequence(StringReaderTerms.characters('x', 'X'), Term.cut(), rules.named(hexNumeral)),
+                            Term.sequence(StringReaderTerms.characters('b', 'B'), rules.named(binaryNumeral)),
+                            Term.sequence(rules.named(decimalNumeral), Term.cut(), Term.fail(ERROR_LEADING_ZERO_NOT_ALLOWED)),
+                            Term.marker(decimalNumeral, "0")
                         )
                     ),
-                    dictionary.named(atom4)
+                    rules.named(decimalNumeral)
                 ),
-                Term.optional(dictionary.named(atom2))
+                Term.optional(rules.named(integerSuffix))
             ),
             scope -> {
-                SnbtGrammar.IntegerSuffix integerSuffix = scope.getOrDefault(atom2, SnbtGrammar.IntegerSuffix.EMPTY);
-                SnbtGrammar.Sign sign = scope.getOrDefault(atom, SnbtGrammar.Sign.PLUS);
-                String string = scope.get(atom4);
-                if (string != null) {
-                    return new SnbtGrammar.IntegerLiteral(sign, SnbtGrammar.Base.DECIMAL, string, integerSuffix);
+                SnbtGrammar.IntegerSuffix suffix = scope.getOrDefault(integerSuffix, SnbtGrammar.IntegerSuffix.EMPTY);
+                SnbtGrammar.Sign signValue = scope.getOrDefault(sign, SnbtGrammar.Sign.PLUS);
+                String decimalContents = scope.get(decimalNumeral);
+                if (decimalContents != null) {
+                    return new SnbtGrammar.IntegerLiteral(signValue, SnbtGrammar.Base.DECIMAL, decimalContents, suffix);
                 }
 
-                String string2 = scope.get(atom5);
-                if (string2 != null) {
-                    return new SnbtGrammar.IntegerLiteral(sign, SnbtGrammar.Base.HEX, string2, integerSuffix);
+                String hexContents = scope.get(hexNumeral);
+                if (hexContents != null) {
+                    return new SnbtGrammar.IntegerLiteral(signValue, SnbtGrammar.Base.HEX, hexContents, suffix);
                 }
 
-                String string3 = scope.getOrThrow(atom3);
-                return new SnbtGrammar.IntegerLiteral(sign, SnbtGrammar.Base.BINARY, string3, integerSuffix);
+                String binaryContents = scope.getOrThrow(binaryNumeral);
+                return new SnbtGrammar.IntegerLiteral(signValue, SnbtGrammar.Base.BINARY, binaryContents, suffix);
             }
         );
-        Atom<SnbtGrammar.TypeSuffix> atom7 = Atom.of("float_type_suffix");
-        dictionary.put(
-            atom7,
+        Atom<SnbtGrammar.TypeSuffix> floatTypeSuffix = Atom.of("float_type_suffix");
+        rules.put(
+            floatTypeSuffix,
             Term.alternative(
-                Term.sequence(StringReaderTerms.characters('f', 'F'), Term.marker(atom7, SnbtGrammar.TypeSuffix.FLOAT)),
-                Term.sequence(StringReaderTerms.characters('d', 'D'), Term.marker(atom7, SnbtGrammar.TypeSuffix.DOUBLE))
+                Term.sequence(StringReaderTerms.characters('f', 'F'), Term.marker(floatTypeSuffix, SnbtGrammar.TypeSuffix.FLOAT)),
+                Term.sequence(StringReaderTerms.characters('d', 'D'), Term.marker(floatTypeSuffix, SnbtGrammar.TypeSuffix.DOUBLE))
             ),
-            scope -> scope.getOrThrow(atom7)
+            scope -> scope.getOrThrow(floatTypeSuffix)
         );
-        Atom<SnbtGrammar.Signed<String>> atom8 = Atom.of("float_exponent_part");
-        dictionary.put(
-            atom8,
-            Term.sequence(StringReaderTerms.characters('e', 'E'), Term.optional(dictionary.named(atom)), dictionary.named(atom4)),
-            scope -> new SnbtGrammar.Signed<>(scope.getOrDefault(atom, SnbtGrammar.Sign.PLUS), scope.getOrThrow(atom4))
+        Atom<SnbtGrammar.Signed<String>> floatExponentPart = Atom.of("float_exponent_part");
+        rules.put(
+            floatExponentPart,
+            Term.sequence(StringReaderTerms.characters('e', 'E'), Term.optional(rules.named(sign)), rules.named(decimalNumeral)),
+            scope -> new SnbtGrammar.Signed<>(scope.getOrDefault(sign, SnbtGrammar.Sign.PLUS), scope.getOrThrow(decimalNumeral))
         );
-        Atom<String> atom9 = Atom.of("float_whole_part");
-        Atom<String> atom10 = Atom.of("float_fraction_part");
-        Atom<T> atom11 = Atom.of("float_literal");
-        dictionary.putComplex(
-            atom11,
+        Atom<String> floatWholePart = Atom.of("float_whole_part");
+        Atom<String> floatFractionPart = Atom.of("float_fraction_part");
+        Atom<T> floatLiteral = Atom.of("float_literal");
+        rules.putComplex(
+            floatLiteral,
             Term.sequence(
-                Term.optional(dictionary.named(atom)),
+                Term.optional(rules.named(sign)),
                 Term.alternative(
                     Term.sequence(
-                        dictionary.namedWithAlias(atom4, atom9),
+                        rules.namedWithAlias(decimalNumeral, floatWholePart),
                         StringReaderTerms.character('.'),
                         Term.cut(),
-                        Term.optional(dictionary.namedWithAlias(atom4, atom10)),
-                        Term.optional(dictionary.named(atom8)),
-                        Term.optional(dictionary.named(atom7))
+                        Term.optional(rules.namedWithAlias(decimalNumeral, floatFractionPart)),
+                        Term.optional(rules.named(floatExponentPart)),
+                        Term.optional(rules.named(floatTypeSuffix))
                     ),
                     Term.sequence(
                         StringReaderTerms.character('.'),
                         Term.cut(),
-                        dictionary.namedWithAlias(atom4, atom10),
-                        Term.optional(dictionary.named(atom8)),
-                        Term.optional(dictionary.named(atom7))
+                        rules.namedWithAlias(decimalNumeral, floatFractionPart),
+                        Term.optional(rules.named(floatExponentPart)),
+                        Term.optional(rules.named(floatTypeSuffix))
                     ),
-                    Term.sequence(dictionary.namedWithAlias(atom4, atom9), dictionary.named(atom8), Term.cut(), Term.optional(dictionary.named(atom7))),
-                    Term.sequence(dictionary.namedWithAlias(atom4, atom9), Term.optional(dictionary.named(atom8)), dictionary.named(atom7))
+                    Term.sequence(
+                        rules.namedWithAlias(decimalNumeral, floatWholePart),
+                        rules.named(floatExponentPart),
+                        Term.cut(),
+                        Term.optional(rules.named(floatTypeSuffix))
+                    ),
+                    Term.sequence(
+                        rules.namedWithAlias(decimalNumeral, floatWholePart), Term.optional(rules.named(floatExponentPart)), rules.named(floatTypeSuffix)
+                    )
                 )
             ),
-            parseState -> {
-                Scope scope = parseState.scope();
-                SnbtGrammar.Sign sign = scope.getOrDefault(atom, SnbtGrammar.Sign.PLUS);
-                String string = scope.get(atom9);
-                String string2 = scope.get(atom10);
-                SnbtGrammar.Signed<String> signed = scope.get(atom8);
-                SnbtGrammar.TypeSuffix typeSuffix = scope.get(atom7);
-                return createFloat(dynamicOps, sign, string, string2, signed, typeSuffix, parseState);
+            state -> {
+                Scope scope = state.scope();
+                SnbtGrammar.Sign wholeSign = scope.getOrDefault(sign, SnbtGrammar.Sign.PLUS);
+                String whole = scope.get(floatWholePart);
+                String fraction = scope.get(floatFractionPart);
+                SnbtGrammar.Signed<String> exponent = scope.get(floatExponentPart);
+                SnbtGrammar.TypeSuffix typeSuffix = scope.get(floatTypeSuffix);
+                return createFloat(ops, wholeSign, whole, fraction, exponent, typeSuffix, state);
             }
         );
-        Atom<String> atom12 = Atom.of("string_hex_2");
-        dictionary.put(atom12, new SnbtGrammar.SimpleHexLiteralParseRule(2));
-        Atom<String> atom13 = Atom.of("string_hex_4");
-        dictionary.put(atom13, new SnbtGrammar.SimpleHexLiteralParseRule(4));
-        Atom<String> atom14 = Atom.of("string_hex_8");
-        dictionary.put(atom14, new SnbtGrammar.SimpleHexLiteralParseRule(8));
-        Atom<String> atom15 = Atom.of("string_unicode_name");
-        dictionary.put(atom15, new GreedyPatternParseRule(UNICODE_NAME, ERROR_INVALID_CHARACTER_NAME));
-        Atom<String> atom16 = Atom.of("string_escape_sequence");
-        dictionary.putComplex(
-            atom16,
+        Atom<String> stringHex2 = Atom.of("string_hex_2");
+        rules.put(stringHex2, new SnbtGrammar.SimpleHexLiteralParseRule(2));
+        Atom<String> stringHex4 = Atom.of("string_hex_4");
+        rules.put(stringHex4, new SnbtGrammar.SimpleHexLiteralParseRule(4));
+        Atom<String> stringHex8 = Atom.of("string_hex_8");
+        rules.put(stringHex8, new SnbtGrammar.SimpleHexLiteralParseRule(8));
+        Atom<String> stringUnicodeName = Atom.of("string_unicode_name");
+        rules.put(stringUnicodeName, new GreedyPatternParseRule(UNICODE_NAME, ERROR_INVALID_CHARACTER_NAME));
+        Atom<String> stringEscapeSequence = Atom.of("string_escape_sequence");
+        rules.putComplex(
+            stringEscapeSequence,
             Term.alternative(
-                Term.sequence(StringReaderTerms.character('b'), Term.marker(atom16, "\b")),
-                Term.sequence(StringReaderTerms.character('s'), Term.marker(atom16, " ")),
-                Term.sequence(StringReaderTerms.character('t'), Term.marker(atom16, "\t")),
-                Term.sequence(StringReaderTerms.character('n'), Term.marker(atom16, "\n")),
-                Term.sequence(StringReaderTerms.character('f'), Term.marker(atom16, "\f")),
-                Term.sequence(StringReaderTerms.character('r'), Term.marker(atom16, "\r")),
-                Term.sequence(StringReaderTerms.character('\\'), Term.marker(atom16, "\\")),
-                Term.sequence(StringReaderTerms.character('\''), Term.marker(atom16, "'")),
-                Term.sequence(StringReaderTerms.character('"'), Term.marker(atom16, "\"")),
-                Term.sequence(StringReaderTerms.character('x'), dictionary.named(atom12)),
-                Term.sequence(StringReaderTerms.character('u'), dictionary.named(atom13)),
-                Term.sequence(StringReaderTerms.character('U'), dictionary.named(atom14)),
-                Term.sequence(StringReaderTerms.character('N'), StringReaderTerms.character('{'), dictionary.named(atom15), StringReaderTerms.character('}'))
+                Term.sequence(StringReaderTerms.character('b'), Term.marker(stringEscapeSequence, "\b")),
+                Term.sequence(StringReaderTerms.character('s'), Term.marker(stringEscapeSequence, " ")),
+                Term.sequence(StringReaderTerms.character('t'), Term.marker(stringEscapeSequence, "\t")),
+                Term.sequence(StringReaderTerms.character('n'), Term.marker(stringEscapeSequence, "\n")),
+                Term.sequence(StringReaderTerms.character('f'), Term.marker(stringEscapeSequence, "\f")),
+                Term.sequence(StringReaderTerms.character('r'), Term.marker(stringEscapeSequence, "\r")),
+                Term.sequence(StringReaderTerms.character('\\'), Term.marker(stringEscapeSequence, "\\")),
+                Term.sequence(StringReaderTerms.character('\''), Term.marker(stringEscapeSequence, "'")),
+                Term.sequence(StringReaderTerms.character('"'), Term.marker(stringEscapeSequence, "\"")),
+                Term.sequence(StringReaderTerms.character('x'), rules.named(stringHex2)),
+                Term.sequence(StringReaderTerms.character('u'), rules.named(stringHex4)),
+                Term.sequence(StringReaderTerms.character('U'), rules.named(stringHex8)),
+                Term.sequence(
+                    StringReaderTerms.character('N'), StringReaderTerms.character('{'), rules.named(stringUnicodeName), StringReaderTerms.character('}')
+                )
             ),
-            parseState -> {
-                Scope scope = parseState.scope();
-                String string = scope.getAny(atom16);
-                if (string != null) {
-                    return string;
+            state -> {
+                Scope scope = state.scope();
+                String plainEscape = scope.getAny(stringEscapeSequence);
+                if (plainEscape != null) {
+                    return plainEscape;
                 }
 
-                String string2 = scope.getAny(atom12, atom13, atom14);
-                if (string2 != null) {
-                    int i = HexFormat.fromHexDigits(string2);
-                    if (!Character.isValidCodePoint(i)) {
-                        parseState.errorCollector()
-                            .store(parseState.mark(), DelayedException.create(ERROR_INVALID_CODEPOINT, String.format(Locale.ROOT, "U+%08X", i)));
+                String hexEscape = scope.getAny(stringHex2, stringHex4, stringHex8);
+                if (hexEscape != null) {
+                    int codePoint = HexFormat.fromHexDigits(hexEscape);
+                    if (!Character.isValidCodePoint(codePoint)) {
+                        state.errorCollector()
+                            .store(state.mark(), DelayedException.create(ERROR_INVALID_CODEPOINT, String.format(Locale.ROOT, "U+%08X", codePoint)));
                         return null;
                     } else {
-                        return Character.toString(i);
+                        return Character.toString(codePoint);
                     }
                 } else {
-                    String string3 = scope.getOrThrow(atom15);
+                    String character = scope.getOrThrow(stringUnicodeName);
 
-                    int j;
+                    int codePoint;
                     try {
-                        j = Character.codePointOf(string3);
-                    } catch (IllegalArgumentException illegalArgumentException) {
-                        parseState.errorCollector().store(parseState.mark(), ERROR_INVALID_CHARACTER_NAME);
+                        codePoint = Character.codePointOf(character);
+                    } catch (IllegalArgumentException e) {
+                        state.errorCollector().store(state.mark(), ERROR_INVALID_CHARACTER_NAME);
                         return null;
                     }
 
-                    return Character.toString(j);
+                    return Character.toString(codePoint);
                 }
             }
         );
-        Atom<String> atom17 = Atom.of("string_plain_contents");
-        dictionary.put(atom17, PLAIN_STRING_CHUNK);
-        Atom<List<String>> atom18 = Atom.of("string_chunks");
-        Atom<String> atom19 = Atom.of("string_contents");
-        Atom<String> atom20 = Atom.of("single_quoted_string_chunk");
-        NamedRule<StringReader, String> namedRule2 = dictionary.put(
-            atom20,
+        Atom<String> stringPlainContents = Atom.of("string_plain_contents");
+        rules.put(stringPlainContents, PLAIN_STRING_CHUNK);
+        Atom<List<String>> stringChunks = Atom.of("string_chunks");
+        Atom<String> stringContents = Atom.of("string_contents");
+        Atom<String> singleQuotedStringChunk = Atom.of("single_quoted_string_chunk");
+        NamedRule<StringReader, String> singleQuotedStringChunkRule = rules.put(
+            singleQuotedStringChunk,
             Term.alternative(
-                dictionary.namedWithAlias(atom17, atom19),
-                Term.sequence(StringReaderTerms.character('\\'), dictionary.namedWithAlias(atom16, atom19)),
-                Term.sequence(StringReaderTerms.character('"'), Term.marker(atom19, "\""))
+                rules.namedWithAlias(stringPlainContents, stringContents),
+                Term.sequence(StringReaderTerms.character('\\'), rules.namedWithAlias(stringEscapeSequence, stringContents)),
+                Term.sequence(StringReaderTerms.character('"'), Term.marker(stringContents, "\""))
             ),
-            scope -> scope.getOrThrow(atom19)
+            scope -> scope.getOrThrow(stringContents)
         );
-        Atom<String> atom21 = Atom.of("single_quoted_string_contents");
-        dictionary.put(atom21, Term.repeated(namedRule2, atom18), scope -> joinList(scope.getOrThrow(atom18)));
-        Atom<String> atom22 = Atom.of("double_quoted_string_chunk");
-        NamedRule<StringReader, String> namedRule3 = dictionary.put(
-            atom22,
+        Atom<String> singleQuotedStringContents = Atom.of("single_quoted_string_contents");
+        rules.put(singleQuotedStringContents, Term.repeated(singleQuotedStringChunkRule, stringChunks), scope -> joinList(scope.getOrThrow(stringChunks)));
+        Atom<String> doubleQuotedStringChunk = Atom.of("double_quoted_string_chunk");
+        NamedRule<StringReader, String> doubleQuotedStringChunkRule = rules.put(
+            doubleQuotedStringChunk,
             Term.alternative(
-                dictionary.namedWithAlias(atom17, atom19),
-                Term.sequence(StringReaderTerms.character('\\'), dictionary.namedWithAlias(atom16, atom19)),
-                Term.sequence(StringReaderTerms.character('\''), Term.marker(atom19, "'"))
+                rules.namedWithAlias(stringPlainContents, stringContents),
+                Term.sequence(StringReaderTerms.character('\\'), rules.namedWithAlias(stringEscapeSequence, stringContents)),
+                Term.sequence(StringReaderTerms.character('\''), Term.marker(stringContents, "'"))
             ),
-            scope -> scope.getOrThrow(atom19)
+            scope -> scope.getOrThrow(stringContents)
         );
-        Atom<String> atom23 = Atom.of("double_quoted_string_contents");
-        dictionary.put(atom23, Term.repeated(namedRule3, atom18), scope -> joinList(scope.getOrThrow(atom18)));
-        Atom<String> atom24 = Atom.of("quoted_string_literal");
-        dictionary.put(
-            atom24,
+        Atom<String> doubleQuotedStringContents = Atom.of("double_quoted_string_contents");
+        rules.put(doubleQuotedStringContents, Term.repeated(doubleQuotedStringChunkRule, stringChunks), scope -> joinList(scope.getOrThrow(stringChunks)));
+        Atom<String> quotedStringLiteral = Atom.of("quoted_string_literal");
+        rules.put(
+            quotedStringLiteral,
             Term.alternative(
                 Term.sequence(
-                    StringReaderTerms.character('"'), Term.cut(), Term.optional(dictionary.namedWithAlias(atom23, atom19)), StringReaderTerms.character('"')
+                    StringReaderTerms.character('"'),
+                    Term.cut(),
+                    Term.optional(rules.namedWithAlias(doubleQuotedStringContents, stringContents)),
+                    StringReaderTerms.character('"')
                 ),
-                Term.sequence(StringReaderTerms.character('\''), Term.optional(dictionary.namedWithAlias(atom21, atom19)), StringReaderTerms.character('\''))
+                Term.sequence(
+                    StringReaderTerms.character('\''),
+                    Term.optional(rules.namedWithAlias(singleQuotedStringContents, stringContents)),
+                    StringReaderTerms.character('\'')
+                )
             ),
-            scope -> scope.getOrThrow(atom19)
+            scope -> scope.getOrThrow(stringContents)
         );
-        Atom<String> atom25 = Atom.of("unquoted_string");
-        dictionary.put(atom25, new UnquotedStringParseRule(1, ERROR_EXPECTED_UNQUOTED_STRING));
-        Atom<T> atom26 = Atom.of("literal");
-        Atom<List<T>> atom27 = Atom.of("arguments");
-        dictionary.put(
-            atom27, Term.repeatedWithTrailingSeparator(dictionary.forward(atom26), atom27, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom27)
+        Atom<String> unquotedString = Atom.of("unquoted_string");
+        rules.put(unquotedString, new UnquotedStringParseRule(1, ERROR_EXPECTED_UNQUOTED_STRING));
+        Atom<T> literal = Atom.of("literal");
+        Atom<List<T>> argumentList = Atom.of("arguments");
+        rules.put(
+            argumentList,
+            Term.repeatedWithTrailingSeparator(rules.forward(literal), argumentList, StringReaderTerms.character(',')),
+            scope -> scope.getOrThrow(argumentList)
         );
-        Atom<T> atom28 = Atom.of("unquoted_string_or_builtin");
-        dictionary.putComplex(
-            atom28,
+        Atom<T> unquotedStringOrBuiltIn = Atom.of("unquoted_string_or_builtin");
+        rules.putComplex(
+            unquotedStringOrBuiltIn,
             Term.sequence(
-                dictionary.named(atom25),
-                Term.optional(Term.sequence(StringReaderTerms.character('('), dictionary.named(atom27), StringReaderTerms.character(')')))
+                rules.named(unquotedString),
+                Term.optional(Term.sequence(StringReaderTerms.character('('), rules.named(argumentList), StringReaderTerms.character(')')))
             ),
-            parseState -> {
-                Scope scope = parseState.scope();
-                String string = scope.getOrThrow(atom25);
-                if (!string.isEmpty() && isAllowedToStartUnquotedString(string.charAt(0))) {
-                    List<T> list = scope.get(atom27);
-                    if (list != null) {
-                        SnbtOperations.BuiltinKey builtinKey = new SnbtOperations.BuiltinKey(string, list.size());
-                        SnbtOperations.BuiltinOperation builtinOperation = SnbtOperations.BUILTIN_OPERATIONS.get(builtinKey);
-                        if (builtinOperation != null) {
-                            return builtinOperation.run(dynamicOps, list, parseState);
+            state -> {
+                Scope scope = state.scope();
+                String contents = scope.getOrThrow(unquotedString);
+                if (!contents.isEmpty() && isAllowedToStartUnquotedString(contents.charAt(0))) {
+                    List<T> arguments = scope.get(argumentList);
+                    if (arguments != null) {
+                        SnbtOperations.BuiltinKey key = new SnbtOperations.BuiltinKey(contents, arguments.size());
+                        SnbtOperations.BuiltinOperation operation = SnbtOperations.BUILTIN_OPERATIONS.get(key);
+                        if (operation != null) {
+                            return operation.run(ops, arguments, state);
                         }
 
-                        parseState.errorCollector().store(parseState.mark(), DelayedException.create(ERROR_NO_SUCH_OPERATION, builtinKey.toString()));
+                        state.errorCollector().store(state.mark(), DelayedException.create(ERROR_NO_SUCH_OPERATION, key.toString()));
                         return null;
-                    } else if (string.equalsIgnoreCase("true")) {
-                        return object;
+                    } else if (contents.equalsIgnoreCase("true")) {
+                        return trueValue;
                     } else {
-                        return string.equalsIgnoreCase("false") ? object2 : dynamicOps.createString(string);
+                        return contents.equalsIgnoreCase("false") ? falseValue : ops.createString(contents);
                     }
                 } else {
-                    parseState.errorCollector().store(parseState.mark(), SnbtOperations.BUILTIN_IDS, ERROR_INVALID_UNQUOTED_START);
+                    state.errorCollector().store(state.mark(), SnbtOperations.BUILTIN_IDS, ERROR_INVALID_UNQUOTED_START);
                     return null;
                 }
             }
         );
-        Atom<String> atom29 = Atom.of("map_key");
-        dictionary.put(atom29, Term.alternative(dictionary.named(atom24), dictionary.named(atom25)), scope -> scope.getAnyOrThrow(atom24, atom25));
-        Atom<Entry<String, T>> atom30 = Atom.of("map_entry");
-        NamedRule<StringReader, Entry<String, T>> namedRule4 = dictionary.putComplex(
-            atom30, Term.sequence(dictionary.named(atom29), StringReaderTerms.character(':'), dictionary.named(atom26)), parseState -> {
-                Scope scope = parseState.scope();
-                String string = scope.getOrThrow(atom29);
-                if (string.isEmpty()) {
-                    parseState.errorCollector().store(parseState.mark(), ERROR_EMPTY_KEY);
+        Atom<String> mapKey = Atom.of("map_key");
+        rules.put(
+            mapKey,
+            Term.alternative(rules.named(quotedStringLiteral), rules.named(unquotedString)),
+            scope -> scope.getAnyOrThrow(quotedStringLiteral, unquotedString)
+        );
+        Atom<Entry<String, T>> mapEntry = Atom.of("map_entry");
+        NamedRule<StringReader, Entry<String, T>> mapEntryRule = rules.putComplex(
+            mapEntry, Term.sequence(rules.named(mapKey), StringReaderTerms.character(':'), rules.named(literal)), state -> {
+                Scope scope = state.scope();
+                String key = scope.getOrThrow(mapKey);
+                if (key.isEmpty()) {
+                    state.errorCollector().store(state.mark(), ERROR_EMPTY_KEY);
                     return null;
                 } else {
-                    T objectx = scope.getOrThrow(atom26);
-                    return Map.entry(string, objectx);
+                    T value = scope.getOrThrow(literal);
+                    return Map.entry(key, value);
                 }
             }
         );
-        Atom<List<Entry<String, T>>> atom31 = Atom.of("map_entries");
-        dictionary.put(atom31, Term.repeatedWithTrailingSeparator(namedRule4, atom31, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom31));
-        Atom<T> atom32 = Atom.of("map_literal");
-        dictionary.put(atom32, Term.sequence(StringReaderTerms.character('{'), dictionary.named(atom31), StringReaderTerms.character('}')), scope -> {
-            List<Entry<String, T>> list = scope.getOrThrow(atom31);
-            if (list.isEmpty()) {
-                return object3;
+        Atom<List<Entry<String, T>>> mapEntries = Atom.of("map_entries");
+        rules.put(
+            mapEntries, Term.repeatedWithTrailingSeparator(mapEntryRule, mapEntries, StringReaderTerms.character(',')), scope -> scope.getOrThrow(mapEntries)
+        );
+        Atom<T> mapLiteral = Atom.of("map_literal");
+        rules.put(mapLiteral, Term.sequence(StringReaderTerms.character('{'), rules.named(mapEntries), StringReaderTerms.character('}')), scope -> {
+            List<Entry<String, T>> entries = scope.getOrThrow(mapEntries);
+            if (entries.isEmpty()) {
+                return emptyMapValue;
             }
 
-            Builder<T, T> builder = ImmutableMap.builderWithExpectedSize(list.size());
+            Builder<T, T> builder = ImmutableMap.builderWithExpectedSize(entries.size());
 
-            for (Entry<String, T> entry : list) {
-                builder.put(dynamicOps.createString(entry.getKey()), entry.getValue());
+            for (Entry<String, T> e : entries) {
+                builder.put(ops.createString(e.getKey()), e.getValue());
             }
 
-            return dynamicOps.createMap(builder.buildKeepingLast());
+            return ops.createMap(builder.buildKeepingLast());
         });
-        Atom<List<T>> atom33 = Atom.of("list_entries");
-        dictionary.put(
-            atom33, Term.repeatedWithTrailingSeparator(dictionary.forward(atom26), atom33, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom33)
+        Atom<List<T>> listEntries = Atom.of("list_entries");
+        rules.put(
+            listEntries,
+            Term.repeatedWithTrailingSeparator(rules.forward(literal), listEntries, StringReaderTerms.character(',')),
+            scope -> scope.getOrThrow(listEntries)
         );
-        Atom<SnbtGrammar.ArrayPrefix> atom34 = Atom.of("array_prefix");
-        dictionary.put(
-            atom34,
+        Atom<SnbtGrammar.ArrayPrefix> arrayPrefix = Atom.of("array_prefix");
+        rules.put(
+            arrayPrefix,
             Term.alternative(
-                Term.sequence(StringReaderTerms.character('B'), Term.marker(atom34, SnbtGrammar.ArrayPrefix.BYTE)),
-                Term.sequence(StringReaderTerms.character('L'), Term.marker(atom34, SnbtGrammar.ArrayPrefix.LONG)),
-                Term.sequence(StringReaderTerms.character('I'), Term.marker(atom34, SnbtGrammar.ArrayPrefix.INT))
+                Term.sequence(StringReaderTerms.character('B'), Term.marker(arrayPrefix, SnbtGrammar.ArrayPrefix.BYTE)),
+                Term.sequence(StringReaderTerms.character('L'), Term.marker(arrayPrefix, SnbtGrammar.ArrayPrefix.LONG)),
+                Term.sequence(StringReaderTerms.character('I'), Term.marker(arrayPrefix, SnbtGrammar.ArrayPrefix.INT))
             ),
-            scope -> scope.getOrThrow(atom34)
+            scope -> scope.getOrThrow(arrayPrefix)
         );
-        Atom<List<SnbtGrammar.IntegerLiteral>> atom35 = Atom.of("int_array_entries");
-        dictionary.put(atom35, Term.repeatedWithTrailingSeparator(namedRule, atom35, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom35));
-        Atom<T> atom36 = Atom.of("list_literal");
-        dictionary.putComplex(
-            atom36,
+        Atom<List<SnbtGrammar.IntegerLiteral>> intArrayEntries = Atom.of("int_array_entries");
+        rules.put(
+            intArrayEntries,
+            Term.repeatedWithTrailingSeparator(integerLiteralRule, intArrayEntries, StringReaderTerms.character(',')),
+            scope -> scope.getOrThrow(intArrayEntries)
+        );
+        Atom<T> listLiteral = Atom.of("list_literal");
+        rules.putComplex(
+            listLiteral,
             Term.sequence(
                 StringReaderTerms.character('['),
-                Term.alternative(Term.sequence(dictionary.named(atom34), StringReaderTerms.character(';'), dictionary.named(atom35)), dictionary.named(atom33)),
+                Term.alternative(
+                    Term.sequence(rules.named(arrayPrefix), StringReaderTerms.character(';'), rules.named(intArrayEntries)), rules.named(listEntries)
+                ),
                 StringReaderTerms.character(']')
             ),
-            parseState -> {
-                Scope scope = parseState.scope();
-                SnbtGrammar.ArrayPrefix arrayPrefix = scope.get(atom34);
-                if (arrayPrefix != null) {
-                    List<SnbtGrammar.IntegerLiteral> list = scope.getOrThrow(atom35);
-                    return list.isEmpty() ? arrayPrefix.create(dynamicOps) : arrayPrefix.create(dynamicOps, list, parseState);
+            state -> {
+                Scope scope = state.scope();
+                SnbtGrammar.ArrayPrefix arrayType = scope.get(arrayPrefix);
+                if (arrayType != null) {
+                    List<SnbtGrammar.IntegerLiteral> entries = scope.getOrThrow(intArrayEntries);
+                    return entries.isEmpty() ? arrayType.create(ops) : arrayType.create(ops, entries, state);
                 } else {
-                    List<T> list2 = scope.getOrThrow(atom33);
-                    return list2.isEmpty() ? object4 : dynamicOps.createList(list2.stream());
+                    List<T> entries = scope.getOrThrow(listEntries);
+                    return entries.isEmpty() ? emptyList : ops.createList(entries.stream());
                 }
             }
         );
-        NamedRule<StringReader, T> namedRule5 = dictionary.putComplex(
-            atom26,
+        NamedRule<StringReader, T> literalRule = rules.putComplex(
+            literal,
             Term.alternative(
-                Term.sequence(Term.positiveLookahead(NUMBER_LOOKEAHEAD), Term.alternative(dictionary.namedWithAlias(atom11, atom26), dictionary.named(atom6))),
-                Term.sequence(Term.positiveLookahead(StringReaderTerms.characters('"', '\'')), Term.cut(), dictionary.named(atom24)),
-                Term.sequence(Term.positiveLookahead(StringReaderTerms.character('{')), Term.cut(), dictionary.namedWithAlias(atom32, atom26)),
-                Term.sequence(Term.positiveLookahead(StringReaderTerms.character('[')), Term.cut(), dictionary.namedWithAlias(atom36, atom26)),
-                dictionary.namedWithAlias(atom28, atom26)
+                Term.sequence(
+                    Term.positiveLookahead(NUMBER_LOOKEAHEAD), Term.alternative(rules.namedWithAlias(floatLiteral, literal), rules.named(integerLiteral))
+                ),
+                Term.sequence(Term.positiveLookahead(StringReaderTerms.characters('"', '\'')), Term.cut(), rules.named(quotedStringLiteral)),
+                Term.sequence(Term.positiveLookahead(StringReaderTerms.character('{')), Term.cut(), rules.namedWithAlias(mapLiteral, literal)),
+                Term.sequence(Term.positiveLookahead(StringReaderTerms.character('[')), Term.cut(), rules.namedWithAlias(listLiteral, literal)),
+                rules.namedWithAlias(unquotedStringOrBuiltIn, literal)
             ),
-            parseState -> {
-                Scope scope = parseState.scope();
-                String string = scope.get(atom24);
-                if (string != null) {
-                    return dynamicOps.createString(string);
+            state -> {
+                Scope scope = state.scope();
+                String quotedString = scope.get(quotedStringLiteral);
+                if (quotedString != null) {
+                    return ops.createString(quotedString);
                 }
 
-                SnbtGrammar.IntegerLiteral integerLiteral = scope.get(atom6);
-                return integerLiteral != null ? integerLiteral.create(dynamicOps, parseState) : scope.getOrThrow(atom26);
+                SnbtGrammar.IntegerLiteral integer = scope.get(integerLiteral);
+                return integer != null ? integer.create(ops, state) : scope.getOrThrow(literal);
             }
         );
-        return new Grammar<>(dictionary, namedRule5);
+        return new Grammar<>(rules, literalRule);
     }
 
-    enum ArrayPrefix {
+    private enum ArrayPrefix {
         BYTE(SnbtGrammar.TypeSuffix.BYTE) {
             private static final ByteBuffer EMPTY_BUFFER = ByteBuffer.wrap(new byte[0]);
 
             @Override
-            public <T> T create(DynamicOps<T> dynamicOps) {
-                return dynamicOps.createByteList(EMPTY_BUFFER);
+            public <T> T create(final DynamicOps<T> ops) {
+                return ops.createByteList(EMPTY_BUFFER);
             }
 
             @Override
-            public <T> @Nullable T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState) {
-                ByteList byteList = new ByteArrayList();
+            public <T> @Nullable T create(final DynamicOps<T> ops, final List<SnbtGrammar.IntegerLiteral> entries, final ParseState<?> state) {
+                ByteList result = new ByteArrayList();
 
-                for (SnbtGrammar.IntegerLiteral integerLiteral : list) {
-                    Number number = this.buildNumber(integerLiteral, parseState);
-                    if (number == null) {
+                for (SnbtGrammar.IntegerLiteral entry : entries) {
+                    Number parsedNumber = this.buildNumber(entry, state);
+                    if (parsedNumber == null) {
                         return null;
                     }
 
-                    byteList.add(number.byteValue());
+                    result.add(parsedNumber.byteValue());
                 }
 
-                return dynamicOps.createByteList(ByteBuffer.wrap(byteList.toByteArray()));
+                return ops.createByteList(ByteBuffer.wrap(result.toByteArray()));
             }
         },
         INT(SnbtGrammar.TypeSuffix.INT, SnbtGrammar.TypeSuffix.BYTE, SnbtGrammar.TypeSuffix.SHORT) {
             @Override
-            public <T> T create(DynamicOps<T> dynamicOps) {
-                return dynamicOps.createIntList(IntStream.empty());
+            public <T> T create(final DynamicOps<T> ops) {
+                return ops.createIntList(IntStream.empty());
             }
 
             @Override
-            public <T> @Nullable T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState) {
-                java.util.stream.IntStream.Builder builder = IntStream.builder();
+            public <T> @Nullable T create(final DynamicOps<T> ops, final List<SnbtGrammar.IntegerLiteral> entries, final ParseState<?> state) {
+                java.util.stream.IntStream.Builder result = IntStream.builder();
 
-                for (SnbtGrammar.IntegerLiteral integerLiteral : list) {
-                    Number number = this.buildNumber(integerLiteral, parseState);
-                    if (number == null) {
+                for (SnbtGrammar.IntegerLiteral entry : entries) {
+                    Number parsedNumber = this.buildNumber(entry, state);
+                    if (parsedNumber == null) {
                         return null;
                     }
 
-                    builder.add(number.intValue());
+                    result.add(parsedNumber.intValue());
                 }
 
-                return dynamicOps.createIntList(builder.build());
+                return ops.createIntList(result.build());
             }
         },
         LONG(SnbtGrammar.TypeSuffix.LONG, SnbtGrammar.TypeSuffix.BYTE, SnbtGrammar.TypeSuffix.SHORT, SnbtGrammar.TypeSuffix.INT) {
             @Override
-            public <T> T create(DynamicOps<T> dynamicOps) {
-                return dynamicOps.createLongList(LongStream.empty());
+            public <T> T create(final DynamicOps<T> ops) {
+                return ops.createLongList(LongStream.empty());
             }
 
             @Override
-            public <T> @Nullable T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState) {
-                java.util.stream.LongStream.Builder builder = LongStream.builder();
+            public <T> @Nullable T create(final DynamicOps<T> ops, final List<SnbtGrammar.IntegerLiteral> entries, final ParseState<?> state) {
+                java.util.stream.LongStream.Builder result = LongStream.builder();
 
-                for (SnbtGrammar.IntegerLiteral integerLiteral : list) {
-                    Number number = this.buildNumber(integerLiteral, parseState);
-                    if (number == null) {
+                for (SnbtGrammar.IntegerLiteral entry : entries) {
+                    Number parsedNumber = this.buildNumber(entry, state);
+                    if (parsedNumber == null) {
                         return null;
                     }
 
-                    builder.add(number.longValue());
+                    result.add(parsedNumber.longValue());
                 }
 
-                return dynamicOps.createLongList(builder.build());
+                return ops.createLongList(result.build());
             }
         };
 
         private final SnbtGrammar.TypeSuffix defaultType;
         private final Set<SnbtGrammar.TypeSuffix> additionalTypes;
 
-        ArrayPrefix(final SnbtGrammar.TypeSuffix typeSuffix, final SnbtGrammar.TypeSuffix... typeSuffixs) {
-            this.additionalTypes = Set.of(typeSuffixs);
-            this.defaultType = typeSuffix;
+        ArrayPrefix(final SnbtGrammar.TypeSuffix defaultType, final SnbtGrammar.TypeSuffix... additionalTypes) {
+            this.additionalTypes = Set.of(additionalTypes);
+            this.defaultType = defaultType;
         }
 
-        public boolean isAllowed(SnbtGrammar.TypeSuffix typeSuffix) {
-            return typeSuffix == this.defaultType || this.additionalTypes.contains(typeSuffix);
+        public boolean isAllowed(final SnbtGrammar.TypeSuffix type) {
+            return type == this.defaultType || this.additionalTypes.contains(type);
         }
 
-        public abstract <T> T create(DynamicOps<T> dynamicOps);
+        public abstract <T> T create(DynamicOps<T> ops);
 
-        public abstract <T> @Nullable T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState);
+        public abstract <T> @Nullable T create(DynamicOps<T> ops, List<SnbtGrammar.IntegerLiteral> entries, ParseState<?> state);
 
-        protected @Nullable Number buildNumber(SnbtGrammar.IntegerLiteral integerLiteral, ParseState<?> parseState) {
-            SnbtGrammar.TypeSuffix typeSuffix = this.computeType(integerLiteral.suffix);
-            if (typeSuffix == null) {
-                parseState.errorCollector().store(parseState.mark(), SnbtGrammar.ERROR_INVALID_ARRAY_ELEMENT_TYPE);
+        protected @Nullable Number buildNumber(final SnbtGrammar.IntegerLiteral entry, final ParseState<?> state) {
+            SnbtGrammar.TypeSuffix actualType = this.computeType(entry.suffix);
+            if (actualType == null) {
+                state.errorCollector().store(state.mark(), SnbtGrammar.ERROR_INVALID_ARRAY_ELEMENT_TYPE);
                 return null;
             } else {
-                return (Number)integerLiteral.create(JavaOps.INSTANCE, typeSuffix, parseState);
+                return (Number)entry.create(JavaOps.INSTANCE, actualType, state);
             }
         }
 
-        private SnbtGrammar.@Nullable TypeSuffix computeType(SnbtGrammar.IntegerSuffix integerSuffix) {
-            SnbtGrammar.TypeSuffix typeSuffix = integerSuffix.type();
-            if (typeSuffix == null) {
+        private SnbtGrammar.@Nullable TypeSuffix computeType(final SnbtGrammar.IntegerSuffix value) {
+            SnbtGrammar.TypeSuffix type = value.type();
+            if (type == null) {
                 return this.defaultType;
             } else {
-                return !this.isAllowed(typeSuffix) ? null : typeSuffix;
+                return !this.isAllowed(type) ? null : type;
             }
         }
     }
 
-    enum Base {
+    private enum Base {
         BINARY,
         DECIMAL,
         HEX;
     }
 
-    record IntegerLiteral(SnbtGrammar.Sign sign, SnbtGrammar.Base base, String digits, SnbtGrammar.IntegerSuffix suffix) {
+    private record IntegerLiteral(SnbtGrammar.Sign sign, SnbtGrammar.Base base, String digits, SnbtGrammar.IntegerSuffix suffix) {
         private SnbtGrammar.SignedPrefix signedOrDefault() {
             if (this.suffix.signed != null) {
                 return this.suffix.signed;
@@ -784,98 +826,98 @@ public class SnbtGrammar {
             };
         }
 
-        private String cleanupDigits(SnbtGrammar.Sign sign) {
-            boolean bl = SnbtGrammar.needsUnderscoreRemoval(this.digits);
-            if (sign != SnbtGrammar.Sign.MINUS && !bl) {
+        private String cleanupDigits(final SnbtGrammar.Sign sign) {
+            boolean needsUnderscoreRemoval = SnbtGrammar.needsUnderscoreRemoval(this.digits);
+            if (sign != SnbtGrammar.Sign.MINUS && !needsUnderscoreRemoval) {
                 return this.digits;
             }
 
-            StringBuilder stringBuilder = new StringBuilder();
-            sign.append(stringBuilder);
-            SnbtGrammar.cleanAndAppend(stringBuilder, this.digits, bl);
-            return stringBuilder.toString();
+            StringBuilder result = new StringBuilder();
+            sign.append(result);
+            SnbtGrammar.cleanAndAppend(result, this.digits, needsUnderscoreRemoval);
+            return result.toString();
         }
 
-        public <T> @Nullable T create(DynamicOps<T> dynamicOps, ParseState<?> parseState) {
-            return this.create(dynamicOps, Objects.requireNonNullElse(this.suffix.type, SnbtGrammar.TypeSuffix.INT), parseState);
+        public <T> @Nullable T create(final DynamicOps<T> ops, final ParseState<?> state) {
+            return this.create(ops, Objects.requireNonNullElse(this.suffix.type, SnbtGrammar.TypeSuffix.INT), state);
         }
 
-        public <T> @Nullable T create(DynamicOps<T> dynamicOps, SnbtGrammar.TypeSuffix typeSuffix, ParseState<?> parseState) {
-            boolean bl = this.signedOrDefault() == SnbtGrammar.SignedPrefix.SIGNED;
-            if (!bl && this.sign == SnbtGrammar.Sign.MINUS) {
-                parseState.errorCollector().store(parseState.mark(), SnbtGrammar.ERROR_EXPECTED_NON_NEGATIVE_NUMBER);
+        public <T> @Nullable T create(final DynamicOps<T> ops, final SnbtGrammar.TypeSuffix type, final ParseState<?> state) {
+            boolean isSigned = this.signedOrDefault() == SnbtGrammar.SignedPrefix.SIGNED;
+            if (!isSigned && this.sign == SnbtGrammar.Sign.MINUS) {
+                state.errorCollector().store(state.mark(), SnbtGrammar.ERROR_EXPECTED_NON_NEGATIVE_NUMBER);
                 return null;
             }
 
-            String string = this.cleanupDigits(this.sign);
+            String fixedDigits = this.cleanupDigits(this.sign);
 
-            int i = switch (this.base) {
+            int radix = switch (this.base) {
                 case BINARY -> 2;
                 case DECIMAL -> 10;
                 case HEX -> 16;
             };
 
             try {
-                if (bl) {
-                    return (T)(switch (typeSuffix) {
-                        case BYTE -> (Object)dynamicOps.createByte(Byte.parseByte(string, i));
-                        case SHORT -> (Object)dynamicOps.createShort(Short.parseShort(string, i));
-                        case INT -> (Object)dynamicOps.createInt(Integer.parseInt(string, i));
-                        case LONG -> (Object)dynamicOps.createLong(Long.parseLong(string, i));
+                if (isSigned) {
+                    return (T)(switch (type) {
+                        case BYTE -> (Object)ops.createByte(Byte.parseByte(fixedDigits, radix));
+                        case SHORT -> (Object)ops.createShort(Short.parseShort(fixedDigits, radix));
+                        case INT -> (Object)ops.createInt(Integer.parseInt(fixedDigits, radix));
+                        case LONG -> (Object)ops.createLong(Long.parseLong(fixedDigits, radix));
                         default -> {
-                            parseState.errorCollector().store(parseState.mark(), SnbtGrammar.ERROR_EXPECTED_INTEGER_TYPE);
+                            state.errorCollector().store(state.mark(), SnbtGrammar.ERROR_EXPECTED_INTEGER_TYPE);
                             yield null;
                         }
                     });
                 } else {
-                    return (T)(switch (typeSuffix) {
-                        case BYTE -> (Object)dynamicOps.createByte(UnsignedBytes.parseUnsignedByte(string, i));
-                        case SHORT -> (Object)dynamicOps.createShort(SnbtGrammar.parseUnsignedShort(string, i));
-                        case INT -> (Object)dynamicOps.createInt(Integer.parseUnsignedInt(string, i));
-                        case LONG -> (Object)dynamicOps.createLong(Long.parseUnsignedLong(string, i));
+                    return (T)(switch (type) {
+                        case BYTE -> (Object)ops.createByte(UnsignedBytes.parseUnsignedByte(fixedDigits, radix));
+                        case SHORT -> (Object)ops.createShort(SnbtGrammar.parseUnsignedShort(fixedDigits, radix));
+                        case INT -> (Object)ops.createInt(Integer.parseUnsignedInt(fixedDigits, radix));
+                        case LONG -> (Object)ops.createLong(Long.parseUnsignedLong(fixedDigits, radix));
                         default -> {
-                            parseState.errorCollector().store(parseState.mark(), SnbtGrammar.ERROR_EXPECTED_INTEGER_TYPE);
+                            state.errorCollector().store(state.mark(), SnbtGrammar.ERROR_EXPECTED_INTEGER_TYPE);
                             yield null;
                         }
                     });
                 }
-            } catch (NumberFormatException numberFormatException) {
-                parseState.errorCollector().store(parseState.mark(), SnbtGrammar.createNumberParseError(numberFormatException));
+            } catch (NumberFormatException e) {
+                state.errorCollector().store(state.mark(), SnbtGrammar.createNumberParseError(e));
                 return null;
             }
         }
     }
 
-    record IntegerSuffix(SnbtGrammar.@Nullable SignedPrefix signed, SnbtGrammar.@Nullable TypeSuffix type) {
+    private record IntegerSuffix(SnbtGrammar.@Nullable SignedPrefix signed, SnbtGrammar.@Nullable TypeSuffix type) {
         public static final SnbtGrammar.IntegerSuffix EMPTY = new SnbtGrammar.IntegerSuffix(null, null);
     }
 
-    enum Sign {
+    private enum Sign {
         PLUS,
         MINUS;
 
-        public void append(StringBuilder stringBuilder) {
+        public void append(final StringBuilder output) {
             if (this == MINUS) {
-                stringBuilder.append("-");
+                output.append("-");
             }
         }
     }
 
-    record Signed<T>(SnbtGrammar.Sign sign, T value) {
+    private record Signed<T>(SnbtGrammar.Sign sign, T value) {
     }
 
-    enum SignedPrefix {
+    private enum SignedPrefix {
         SIGNED,
         UNSIGNED;
     }
 
-    static class SimpleHexLiteralParseRule extends GreedyPredicateParseRule {
-        public SimpleHexLiteralParseRule(int i) {
-            super(i, i, DelayedException.create(SnbtGrammar.ERROR_EXPECTED_HEX_ESCAPE, String.valueOf(i)));
+    private static class SimpleHexLiteralParseRule extends GreedyPredicateParseRule {
+        public SimpleHexLiteralParseRule(final int size) {
+            super(size, size, DelayedException.create(SnbtGrammar.ERROR_EXPECTED_HEX_ESCAPE, String.valueOf(size)));
         }
 
         @Override
-        protected boolean isAccepted(char c) {
+        protected boolean isAccepted(final char c) {
             return switch (c) {
                 case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'a', 'b', 'c', 'd', 'e', 'f' -> true;
                 default -> false;
@@ -883,7 +925,7 @@ public class SnbtGrammar {
         }
     }
 
-    enum TypeSuffix {
+    private enum TypeSuffix {
         FLOAT,
         DOUBLE,
         BYTE,

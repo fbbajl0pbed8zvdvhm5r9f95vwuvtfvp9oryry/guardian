@@ -11,14 +11,23 @@ public class ToggleKeyMapping extends KeyMapping {
     private boolean releasedByScreenWhenDown;
     private final boolean shouldRestore;
 
-    public ToggleKeyMapping(String string, int i, KeyMapping.Category category, BooleanSupplier booleanSupplier, boolean bl) {
-        this(string, InputConstants.Type.KEYSYM, i, category, booleanSupplier, bl);
+    public ToggleKeyMapping(
+        final String name, final int value, final KeyMapping.Category category, final BooleanSupplier needsToggle, final boolean shouldRestore
+    ) {
+        this(name, InputConstants.Type.KEYSYM, value, category, needsToggle, shouldRestore);
     }
 
-    public ToggleKeyMapping(String string, InputConstants.Type type, int i, KeyMapping.Category category, BooleanSupplier booleanSupplier, boolean bl) {
-        super(string, type, i, category);
-        this.needsToggle = booleanSupplier;
-        this.shouldRestore = bl;
+    public ToggleKeyMapping(
+        final String name,
+        final InputConstants.Type type,
+        final int value,
+        final KeyMapping.Category category,
+        final BooleanSupplier needsToggle,
+        final boolean shouldRestore
+    ) {
+        super(name, type, value, category);
+        this.needsToggle = needsToggle;
+        this.shouldRestore = shouldRestore;
     }
 
     @Override
@@ -27,13 +36,13 @@ public class ToggleKeyMapping extends KeyMapping {
     }
 
     @Override
-    public void setDown(boolean bl) {
+    public void setDown(final boolean down) {
         if (this.needsToggle.getAsBoolean()) {
-            if (bl) {
+            if (down) {
                 super.setDown(!this.isDown());
             }
         } else {
-            super.setDown(bl);
+            super.setDown(down);
         }
     }
 
@@ -47,9 +56,12 @@ public class ToggleKeyMapping extends KeyMapping {
     }
 
     public boolean shouldRestoreStateOnScreenClosed() {
-        boolean bl = this.shouldRestore && this.needsToggle.getAsBoolean() && this.key.getType() == InputConstants.Type.KEYSYM && this.releasedByScreenWhenDown;
+        boolean shouldRestore = this.shouldRestore
+            && this.needsToggle.getAsBoolean()
+            && this.key.getType() == InputConstants.Type.KEYSYM
+            && this.releasedByScreenWhenDown;
         this.releasedByScreenWhenDown = false;
-        return bl;
+        return shouldRestore;
     }
 
     protected void reset() {

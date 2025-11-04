@@ -21,25 +21,25 @@ public class RavagerModel extends EntityModel<RavagerRenderState> {
     private final ModelPart leftFrontLeg;
     private final ModelPart neck;
 
-    public RavagerModel(ModelPart modelPart) {
-        super(modelPart);
-        this.neck = modelPart.getChild("neck");
+    public RavagerModel(final ModelPart root) {
+        super(root);
+        this.neck = root.getChild("neck");
         this.head = this.neck.getChild("head");
         this.mouth = this.head.getChild("mouth");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        int i = 16;
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        int legSize = 16;
+        PartDefinition neck = root.addOrReplaceChild(
             "neck", CubeListBuilder.create().texOffs(68, 73).addBox(-5.0F, -1.0F, -18.0F, 10.0F, 10.0F, 18.0F), PartPose.offset(0.0F, -7.0F, 5.5F)
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        PartDefinition head = neck.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -48,20 +48,20 @@ public class RavagerModel extends EntityModel<RavagerRenderState> {
                 .addBox(-2.0F, -6.0F, -18.0F, 4.0F, 8.0F, 4.0F),
             PartPose.offset(0.0F, 16.0F, -17.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        head.addOrReplaceChild(
             "right_horn",
             CubeListBuilder.create().texOffs(74, 55).addBox(0.0F, -14.0F, -2.0F, 2.0F, 14.0F, 4.0F),
             PartPose.offsetAndRotation(-10.0F, -14.0F, -8.0F, 1.0995574F, 0.0F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        head.addOrReplaceChild(
             "left_horn",
             CubeListBuilder.create().texOffs(74, 55).mirror().addBox(0.0F, -14.0F, -2.0F, 2.0F, 14.0F, 4.0F),
             PartPose.offsetAndRotation(8.0F, -14.0F, -8.0F, 1.0995574F, 0.0F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        head.addOrReplaceChild(
             "mouth", CubeListBuilder.create().texOffs(0, 36).addBox(-8.0F, 0.0F, -16.0F, 16.0F, 3.0F, 16.0F), PartPose.offset(0.0F, -2.0F, 2.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "body",
             CubeListBuilder.create()
                 .texOffs(0, 55)
@@ -70,68 +70,68 @@ public class RavagerModel extends EntityModel<RavagerRenderState> {
                 .addBox(-6.0F, 6.0F, -7.0F, 12.0F, 13.0F, 18.0F),
             PartPose.offsetAndRotation(0.0F, 1.0F, 2.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_hind_leg", CubeListBuilder.create().texOffs(96, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 37.0F, 8.0F), PartPose.offset(-8.0F, -13.0F, 18.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_hind_leg",
             CubeListBuilder.create().texOffs(96, 0).mirror().addBox(-4.0F, 0.0F, -4.0F, 8.0F, 37.0F, 8.0F),
             PartPose.offset(8.0F, -13.0F, 18.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_front_leg", CubeListBuilder.create().texOffs(64, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 37.0F, 8.0F), PartPose.offset(-8.0F, -13.0F, -5.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_front_leg",
             CubeListBuilder.create().texOffs(64, 0).mirror().addBox(-4.0F, 0.0F, -4.0F, 8.0F, 37.0F, 8.0F),
             PartPose.offset(8.0F, -13.0F, -5.0F)
         );
-        return LayerDefinition.create(meshDefinition, 128, 128);
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
-    public void setupAnim(RavagerRenderState ravagerRenderState) {
-        super.setupAnim(ravagerRenderState);
-        float f = ravagerRenderState.stunnedTicksRemaining;
-        float g = ravagerRenderState.attackTicksRemaining;
-        int i = 10;
-        if (g > 0.0F) {
-            float h = Mth.triangleWave(g, 10.0F);
-            float j = (1.0F + h) * 0.5F;
-            float k = j * j * j * 12.0F;
-            float l = k * Mth.sin(this.neck.xRot);
-            this.neck.z = -6.5F + k;
-            this.neck.y = -7.0F - l;
-            if (g > 5.0F) {
-                this.mouth.xRot = Mth.sin((-4.0F + g) / 4.0F) * (float) Math.PI * 0.4F;
+    public void setupAnim(final RavagerRenderState state) {
+        super.setupAnim(state);
+        float stunnedTick = state.stunnedTicksRemaining;
+        float attackTick = state.attackTicksRemaining;
+        int attackTime = 10;
+        if (attackTick > 0.0F) {
+            float headAnim = Mth.triangleWave(attackTick, 10.0F);
+            float scaled = (1.0F + headAnim) * 0.5F;
+            float headPos = scaled * scaled * scaled * 12.0F;
+            float yOffset = headPos * Mth.sin(this.neck.xRot);
+            this.neck.z = -6.5F + headPos;
+            this.neck.y = -7.0F - yOffset;
+            if (attackTick > 5.0F) {
+                this.mouth.xRot = Mth.sin((-4.0F + attackTick) / 4.0F) * (float) Math.PI * 0.4F;
             } else {
-                this.mouth.xRot = (float) (Math.PI / 20) * Mth.sin((float) Math.PI * g / 10.0F);
+                this.mouth.xRot = (float) (Math.PI / 20) * Mth.sin((float) Math.PI * attackTick / 10.0F);
             }
         } else {
-            float m = -1.0F;
-            float n = -1.0F * Mth.sin(this.neck.xRot);
+            float headPos = -1.0F;
+            float yOffset = -1.0F * Mth.sin(this.neck.xRot);
             this.neck.x = 0.0F;
-            this.neck.y = -7.0F - n;
+            this.neck.y = -7.0F - yOffset;
             this.neck.z = 5.5F;
-            boolean bl = f > 0.0F;
-            this.neck.xRot = bl ? 0.21991149F : 0.0F;
-            this.mouth.xRot = (float) Math.PI * (bl ? 0.05F : 0.01F);
-            if (bl) {
-                double d = f / 40.0;
-                this.neck.x = (float)Math.sin(d * 10.0) * 3.0F;
-            } else if (ravagerRenderState.roarAnimation > 0.0) {
-                float o = Mth.sin(ravagerRenderState.roarAnimation * (float) Math.PI * 0.25F);
-                this.mouth.xRot = (float) (Math.PI / 2) * o;
+            boolean isStunned = stunnedTick > 0.0F;
+            this.neck.xRot = isStunned ? 0.21991149F : 0.0F;
+            this.mouth.xRot = (float) Math.PI * (isStunned ? 0.05F : 0.01F);
+            if (isStunned) {
+                double speed = stunnedTick / 40.0;
+                this.neck.x = (float)Math.sin(speed * 10.0) * 3.0F;
+            } else if (state.roarAnimation > 0.0) {
+                float mouthAnim = Mth.sin(state.roarAnimation * (float) Math.PI * 0.25F);
+                this.mouth.xRot = (float) (Math.PI / 2) * mouthAnim;
             }
         }
 
-        this.head.xRot = ravagerRenderState.xRot * (float) (Math.PI / 180.0);
-        this.head.yRot = ravagerRenderState.yRot * (float) (Math.PI / 180.0);
-        float p = ravagerRenderState.walkAnimationPos;
-        float q = 0.4F * ravagerRenderState.walkAnimationSpeed;
-        this.rightHindLeg.xRot = Mth.cos(p * 0.6662F) * q;
-        this.leftHindLeg.xRot = Mth.cos(p * 0.6662F + (float) Math.PI) * q;
-        this.rightFrontLeg.xRot = Mth.cos(p * 0.6662F + (float) Math.PI) * q;
-        this.leftFrontLeg.xRot = Mth.cos(p * 0.6662F) * q;
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        float animationPos = state.walkAnimationPos;
+        float legRot = 0.4F * state.walkAnimationSpeed;
+        this.rightHindLeg.xRot = Mth.cos(animationPos * 0.6662F) * legRot;
+        this.leftHindLeg.xRot = Mth.cos(animationPos * 0.6662F + (float) Math.PI) * legRot;
+        this.rightFrontLeg.xRot = Mth.cos(animationPos * 0.6662F + (float) Math.PI) * legRot;
+        this.leftFrontLeg.xRot = Mth.cos(animationPos * 0.6662F) * legRot;
     }
 }
 

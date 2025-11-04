@@ -13,24 +13,24 @@ public abstract class NamedEntityFix extends DataFix {
     protected final String entityName;
     protected final TypeReference type;
 
-    public NamedEntityFix(Schema schema, boolean bl, String string, TypeReference typeReference, String string2) {
-        super(schema, bl);
-        this.name = string;
-        this.type = typeReference;
-        this.entityName = string2;
+    public NamedEntityFix(final Schema outputSchema, final boolean changesType, final String name, final TypeReference type, final String entityName) {
+        super(outputSchema, changesType);
+        this.name = name;
+        this.type = type;
+        this.entityName = entityName;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        OpticFinder<?> opticFinder = DSL.namedChoice(this.entityName, this.getInputSchema().getChoiceType(this.type, this.entityName));
+        OpticFinder<?> entityF = DSL.namedChoice(this.entityName, this.getInputSchema().getChoiceType(this.type, this.entityName));
         return this.fixTypeEverywhereTyped(
             this.name,
             this.getInputSchema().getType(this.type),
             this.getOutputSchema().getType(this.type),
-            typed -> typed.updateTyped(opticFinder, this.getOutputSchema().getChoiceType(this.type, this.entityName), this::fix)
+            input -> input.updateTyped(entityF, this.getOutputSchema().getChoiceType(this.type, this.entityName), this::fix)
         );
     }
 
-    protected abstract Typed<?> fix(Typed<?> typed);
+    protected abstract Typed<?> fix(final Typed<?> entity);
 }
 

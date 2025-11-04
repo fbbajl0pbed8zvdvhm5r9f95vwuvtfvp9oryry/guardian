@@ -27,30 +27,30 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBackedContainer {
+public class ShelfBlockEntity extends BlockEntity implements ListBackedContainer, ItemOwner {
     public static final int MAX_ITEMS = 3;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String ALIGN_ITEMS_TO_BOTTOM_TAG = "align_items_to_bottom";
     private final NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
     private boolean alignItemsToBottom;
 
-    public ShelfBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SHELF, blockPos, blockState);
+    public ShelfBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.SHELF, worldPosition, blockState);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
         this.items.clear();
-        ContainerHelper.loadAllItems(valueInput, this.items);
-        this.alignItemsToBottom = valueInput.getBooleanOr("align_items_to_bottom", false);
+        ContainerHelper.loadAllItems(input, this.items);
+        this.alignItemsToBottom = input.getBooleanOr("align_items_to_bottom", false);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        ContainerHelper.saveAllItems(valueOutput, this.items, true);
-        valueOutput.putBoolean("align_items_to_bottom", this.alignItemsToBottom);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.items, true);
+        output.putBoolean("align_items_to_bottom", this.alignItemsToBottom);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -58,13 +58,13 @@ public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBack
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
         CompoundTag var4;
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
-            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, provider);
-            ContainerHelper.saveAllItems(tagValueOutput, this.items, true);
-            tagValueOutput.putBoolean("align_items_to_bottom", this.alignItemsToBottom);
-            var4 = tagValueOutput.buildResult();
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+            ContainerHelper.saveAllItems(output, this.items, true);
+            output.putBoolean("align_items_to_bottom", this.alignItemsToBottom);
+            var4 = output.buildResult();
         }
 
         return var4;
@@ -76,20 +76,20 @@ public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBack
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return Container.stillValidBlockEntity(this, player);
     }
 
-    public ItemStack swapItemNoUpdate(int i, ItemStack itemStack) {
-        ItemStack itemStack2 = this.removeItemNoUpdate(i);
-        this.setItemNoUpdate(i, itemStack);
-        return itemStack2;
+    public ItemStack swapItemNoUpdate(final int slot, final ItemStack heldItemStack) {
+        ItemStack retrievedItem = this.removeItemNoUpdate(slot);
+        this.setItemNoUpdate(slot, heldItemStack);
+        return retrievedItem;
     }
 
-    public void setChanged(Holder.Reference<GameEvent> reference) {
+    public void setChanged(final Holder.Reference<GameEvent> event) {
         super.setChanged();
         if (this.level != null) {
-            this.level.gameEvent(reference, this.worldPosition, GameEvent.Context.of(this.getBlockState()));
+            this.level.gameEvent(event, this.worldPosition, GameEvent.Context.of(this.getBlockState()));
             this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
         }
     }
@@ -100,20 +100,20 @@ public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBack
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        dataComponentGetter.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.items));
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.items));
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("Items");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        output.discard("Items");
     }
 
     @Override

@@ -10,8 +10,8 @@ public class ChunkTicketUnpackPosFix extends DataFix {
     private static final long CHUNK_COORD_BITS = 32L;
     private static final long CHUNK_COORD_MASK = 4294967295L;
 
-    public ChunkTicketUnpackPosFix(Schema schema) {
-        super(schema, false);
+    public ChunkTicketUnpackPosFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -19,18 +19,16 @@ public class ChunkTicketUnpackPosFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "ChunkTicketUnpackPosFix",
             this.getInputSchema().getType(References.SAVED_DATA_TICKETS),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> dynamic.update(
+                remainder -> remainder.update(
                     "data",
-                    dynamicx -> dynamicx.update(
-                        "tickets", dynamicxx -> dynamicxx.createList(dynamicxx.asStream().map(dynamicxxx -> dynamicxxx.update("chunk_pos", dynamicxxxx -> {
-                            long l = dynamicxxxx.asLong(0L);
-                            int i = (int)(l & 4294967295L);
-                            int j = (int)(l >>> 32 & 4294967295L);
-                            return dynamicxxxx.createIntList(IntStream.of(i, j));
-                        })))
-                    )
+                    data -> data.update("tickets", tickets -> tickets.createList(tickets.asStream().map(ticket -> ticket.update("chunk_pos", chunkPos -> {
+                        long key = chunkPos.asLong(0L);
+                        int x = (int)(key & 4294967295L);
+                        int z = (int)(key >>> 32 & 4294967295L);
+                        return chunkPos.createIntList(IntStream.of(x, z));
+                    }))))
                 )
             )
         );

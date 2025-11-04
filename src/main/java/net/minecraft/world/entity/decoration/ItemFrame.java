@@ -55,30 +55,30 @@ public class ItemFrame extends HangingEntity {
     private float dropChance = 1.0F;
     private boolean fixed = false;
 
-    public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level) {
-        super(entityType, level);
+    public ItemFrame(final EntityType<? extends ItemFrame> type, final Level level) {
+        super(type, level);
         this.setInvisible(false);
     }
 
-    public ItemFrame(Level level, BlockPos blockPos, Direction direction) {
-        this(EntityType.ITEM_FRAME, level, blockPos, direction);
+    public ItemFrame(final Level level, final BlockPos pos, final Direction direction) {
+        this(EntityType.ITEM_FRAME, level, pos, direction);
     }
 
-    public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level, BlockPos blockPos, Direction direction) {
-        super(entityType, level, blockPos);
+    public ItemFrame(final EntityType<? extends ItemFrame> type, final Level level, final BlockPos pos, final Direction direction) {
+        super(type, level, pos);
         this.setDirection(direction);
         this.setInvisible(false);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_ITEM, ItemStack.EMPTY);
-        builder.define(DATA_ROTATION, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_ITEM, ItemStack.EMPTY);
+        entityData.define(DATA_ROTATION, 0);
     }
 
     @Override
-    protected void setDirection(Direction direction) {
+    protected void setDirection(final Direction direction) {
         Objects.requireNonNull(direction);
         super.setDirectionRaw(direction);
         if (direction.getAxis().isHorizontal()) {
@@ -101,7 +101,7 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    protected AABB calculateBoundingBox(BlockPos blockPos, Direction direction) {
+    protected AABB calculateBoundingBox(final BlockPos blockPos, final Direction direction) {
         return this.createBoundingBox(blockPos, direction, this.hasFramedMap());
     }
 
@@ -110,16 +110,16 @@ public class ItemFrame extends HangingEntity {
         return this.createBoundingBox(this.pos, this.getDirection(), false);
     }
 
-    private AABB createBoundingBox(BlockPos blockPos, Direction direction, boolean bl) {
-        float f = 0.46875F;
-        Vec3 vec3 = Vec3.atCenterOf(blockPos).relative(direction, -0.46875);
-        float g = bl ? 1.0F : 0.75F;
-        float h = bl ? 1.0F : 0.75F;
+    private AABB createBoundingBox(final BlockPos blockPos, final Direction direction, final boolean hasFramedMap) {
+        float shiftToBlockWall = 0.46875F;
+        Vec3 position = Vec3.atCenterOf(blockPos).relative(direction, -0.46875);
+        float width = hasFramedMap ? 1.0F : 0.75F;
+        float height = hasFramedMap ? 1.0F : 0.75F;
         Direction.Axis axis = direction.getAxis();
-        double d = axis == Direction.Axis.X ? 0.0625 : g;
-        double e = axis == Direction.Axis.Y ? 0.0625 : h;
-        double i = axis == Direction.Axis.Z ? 0.0625 : g;
-        return AABB.ofSize(vec3, d, e, i);
+        double xSize = axis == Direction.Axis.X ? 0.0625 : width;
+        double ySize = axis == Direction.Axis.Y ? 0.0625 : height;
+        double zSize = axis == Direction.Axis.Z ? 0.0625 : width;
+        return AABB.ofSize(position, xSize, ySize, zSize);
     }
 
     @Override
@@ -132,58 +132,58 @@ public class ItemFrame extends HangingEntity {
             return false;
         }
 
-        BlockState blockState = this.level().getBlockState(this.pos.relative(this.getDirection().getOpposite()));
-        return blockState.isSolid() || this.getDirection().getAxis().isHorizontal() && DiodeBlock.isDiode(blockState) ? this.canCoexist(true) : false;
+        BlockState state = this.level().getBlockState(this.pos.relative(this.getDirection().getOpposite()));
+        return state.isSolid() || this.getDirection().getAxis().isHorizontal() && DiodeBlock.isDiode(state) ? this.canCoexist(true) : false;
     }
 
     @Override
-    public void move(MoverType moverType, Vec3 vec3) {
+    public void move(final MoverType moverType, final Vec3 delta) {
         if (!this.fixed) {
-            super.move(moverType, vec3);
+            super.move(moverType, delta);
         }
     }
 
     @Override
-    public void push(double d, double e, double f) {
+    public void push(final double xa, final double ya, final double za) {
         if (!this.fixed) {
-            super.push(d, e, f);
+            super.push(xa, ya, za);
         }
     }
 
     @Override
-    public void kill(ServerLevel serverLevel) {
+    public void kill(final ServerLevel level) {
         this.removeFramedMap(this.getItem());
-        super.kill(serverLevel);
+        super.kill(level);
     }
 
-    private boolean shouldDamageDropItem(DamageSource damageSource) {
-        return !damageSource.is(DamageTypeTags.IS_EXPLOSION) && !this.getItem().isEmpty();
+    private boolean shouldDamageDropItem(final DamageSource source) {
+        return !source.is(DamageTypeTags.IS_EXPLOSION) && !this.getItem().isEmpty();
     }
 
-    private static boolean canHurtWhenFixed(DamageSource damageSource) {
-        return damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || damageSource.isCreativePlayer();
-    }
-
-    @Override
-    public boolean hurtClient(DamageSource damageSource) {
-        return this.fixed && !canHurtWhenFixed(damageSource) ? false : !this.isInvulnerableToBase(damageSource);
+    private static boolean canHurtWhenFixed(final DamageSource source) {
+        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.isCreativePlayer();
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public boolean hurtClient(final DamageSource source) {
+        return this.fixed && !canHurtWhenFixed(source) ? false : !this.isInvulnerableToBase(source);
+    }
+
+    @Override
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         if (!this.fixed) {
-            if (this.isInvulnerableToBase(damageSource)) {
+            if (this.isInvulnerableToBase(source)) {
                 return false;
-            } else if (this.shouldDamageDropItem(damageSource)) {
-                this.dropItem(serverLevel, damageSource.getEntity(), false);
-                this.gameEvent(GameEvent.BLOCK_CHANGE, damageSource.getEntity());
+            } else if (this.shouldDamageDropItem(source)) {
+                this.dropItem(level, source.getEntity(), false);
+                this.gameEvent(GameEvent.BLOCK_CHANGE, source.getEntity());
                 this.playSound(this.getRemoveItemSound(), 1.0F, 1.0F);
                 return true;
             } else {
-                return super.hurtServer(serverLevel, damageSource, f);
+                return super.hurtServer(level, source, damage);
             }
         } else {
-            return canHurtWhenFixed(damageSource) && super.hurtServer(serverLevel, damageSource, f);
+            return canHurtWhenFixed(source) && super.hurtServer(level, source, damage);
         }
     }
 
@@ -192,17 +192,17 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        double e = 16.0;
-        e *= 64.0 * getViewScale();
-        return d < e * e;
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        double size = 16.0;
+        size *= 64.0 * getViewScale();
+        return distance < size * size;
     }
 
     @Override
-    public void dropItem(ServerLevel serverLevel, @Nullable Entity entity) {
+    public void dropItem(final ServerLevel level, final @Nullable Entity causedBy) {
         this.playSound(this.getBreakSound(), 1.0F, 1.0F);
-        this.dropItem(serverLevel, entity, true);
-        this.gameEvent(GameEvent.BLOCK_CHANGE, entity);
+        this.dropItem(level, causedBy, true);
+        this.gameEvent(GameEvent.BLOCK_CHANGE, causedBy);
     }
 
     public SoundEvent getBreakSound() {
@@ -218,33 +218,33 @@ public class ItemFrame extends HangingEntity {
         return SoundEvents.ITEM_FRAME_PLACE;
     }
 
-    private void dropItem(ServerLevel serverLevel, @Nullable Entity entity, boolean bl) {
+    private void dropItem(final ServerLevel level, final @Nullable Entity causedBy, final boolean withFrame) {
         if (!this.fixed) {
             ItemStack itemStack = this.getItem();
             this.setItem(ItemStack.EMPTY);
-            if (!serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
-                if (entity == null) {
+            if (!level.getGameRules().get(GameRules.ENTITY_DROPS)) {
+                if (causedBy == null) {
                     this.removeFramedMap(itemStack);
                 }
-            } else if (entity instanceof Player player && player.hasInfiniteMaterials()) {
+            } else if (causedBy instanceof Player player && player.hasInfiniteMaterials()) {
                 this.removeFramedMap(itemStack);
             } else {
-                if (bl) {
-                    this.spawnAtLocation(serverLevel, this.getFrameItemStack());
+                if (withFrame) {
+                    this.spawnAtLocation(level, this.getFrameItemStack());
                 }
 
                 if (!itemStack.isEmpty()) {
                     itemStack = itemStack.copy();
                     this.removeFramedMap(itemStack);
                     if (this.random.nextFloat() < this.dropChance) {
-                        this.spawnAtLocation(serverLevel, itemStack);
+                        this.spawnAtLocation(level, itemStack);
                     }
                 }
             }
         }
     }
 
-    private void removeFramedMap(ItemStack itemStack) {
+    private void removeFramedMap(final ItemStack itemStack) {
         MapId mapId = this.getFramedMapId(itemStack);
         if (mapId != null) {
             MapItemSavedData mapItemSavedData = MapItem.getSavedData(mapId, this.level());
@@ -260,7 +260,7 @@ public class ItemFrame extends HangingEntity {
         return this.getEntityData().get(DATA_ITEM);
     }
 
-    public @Nullable MapId getFramedMapId(ItemStack itemStack) {
+    public @Nullable MapId getFramedMapId(final ItemStack itemStack) {
         return itemStack.get(DataComponents.MAP_ID);
     }
 
@@ -268,11 +268,11 @@ public class ItemFrame extends HangingEntity {
         return this.getItem().has(DataComponents.MAP_ID);
     }
 
-    public void setItem(ItemStack itemStack) {
+    public void setItem(final ItemStack itemStack) {
         this.setItem(itemStack, true);
     }
 
-    public void setItem(ItemStack itemStack, boolean bl) {
+    public void setItem(ItemStack itemStack, final boolean updateNeighbours) {
         if (!itemStack.isEmpty()) {
             itemStack = itemStack.copyWithCount(1);
         }
@@ -283,7 +283,7 @@ public class ItemFrame extends HangingEntity {
             this.playSound(this.getAddItemSound(), 1.0F, 1.0F);
         }
 
-        if (bl && this.pos != null) {
+        if (updateNeighbours && this.pos != null) {
             this.level().updateNeighbourForOutputSignal(this.pos, Blocks.AIR);
         }
     }
@@ -293,21 +293,21 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public @Nullable SlotAccess getSlot(int i) {
-        return i == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(i);
+    public @Nullable SlotAccess getSlot(final int slot) {
+        return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (entityDataAccessor.equals(DATA_ITEM)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (accessor.equals(DATA_ITEM)) {
             this.onItemChanged(this.getItem());
         }
     }
 
-    private void onItemChanged(ItemStack itemStack) {
-        if (!itemStack.isEmpty() && itemStack.getFrame() != this) {
-            itemStack.setEntityRepresentation(this);
+    private void onItemChanged(final ItemStack item) {
+        if (!item.isEmpty() && item.getFrame() != this) {
+            item.setEntityRepresentation(this);
         }
 
         this.recalculateBoundingBox();
@@ -317,63 +317,63 @@ public class ItemFrame extends HangingEntity {
         return this.getEntityData().get(DATA_ROTATION);
     }
 
-    public void setRotation(int i) {
-        this.setRotation(i, true);
+    public void setRotation(final int rotation) {
+        this.setRotation(rotation, true);
     }
 
-    private void setRotation(int i, boolean bl) {
-        this.getEntityData().set(DATA_ROTATION, i % 8);
-        if (bl && this.pos != null) {
+    private void setRotation(final int rotation, final boolean updateNeighbours) {
+        this.getEntityData().set(DATA_ROTATION, rotation % 8);
+        if (updateNeighbours && this.pos != null) {
             this.level().updateNeighbourForOutputSignal(this.pos, Blocks.AIR);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        ItemStack itemStack = this.getItem();
-        if (!itemStack.isEmpty()) {
-            valueOutput.store("Item", ItemStack.CODEC, itemStack);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        ItemStack currentItem = this.getItem();
+        if (!currentItem.isEmpty()) {
+            output.store("Item", ItemStack.CODEC, currentItem);
         }
 
-        valueOutput.putByte("ItemRotation", (byte)this.getRotation());
-        valueOutput.putFloat("ItemDropChance", this.dropChance);
-        valueOutput.store("Facing", Direction.LEGACY_ID_CODEC, this.getDirection());
-        valueOutput.putBoolean("Invisible", this.isInvisible());
-        valueOutput.putBoolean("Fixed", this.fixed);
+        output.putByte("ItemRotation", (byte)this.getRotation());
+        output.putFloat("ItemDropChance", this.dropChance);
+        output.store("Facing", Direction.LEGACY_ID_CODEC, this.getDirection());
+        output.putBoolean("Invisible", this.isInvisible());
+        output.putBoolean("Fixed", this.fixed);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        ItemStack itemStack = valueInput.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        ItemStack itemStack2 = this.getItem();
-        if (!itemStack2.isEmpty() && !ItemStack.matches(itemStack, itemStack2)) {
-            this.removeFramedMap(itemStack2);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        ItemStack itemStack = input.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        ItemStack currentItem = this.getItem();
+        if (!currentItem.isEmpty() && !ItemStack.matches(itemStack, currentItem)) {
+            this.removeFramedMap(currentItem);
         }
 
         this.setItem(itemStack, false);
-        this.setRotation(valueInput.getByteOr("ItemRotation", (byte)0), false);
-        this.dropChance = valueInput.getFloatOr("ItemDropChance", 1.0F);
-        this.setDirection(valueInput.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
-        this.setInvisible(valueInput.getBooleanOr("Invisible", false));
-        this.fixed = valueInput.getBooleanOr("Fixed", false);
+        this.setRotation(input.getByteOr("ItemRotation", (byte)0), false);
+        this.dropChance = input.getFloatOr("ItemDropChance", 1.0F);
+        this.setDirection(input.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
+        this.setInvisible(input.getBooleanOr("Invisible", false));
+        this.fixed = input.getBooleanOr("Fixed", false);
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        boolean bl = !this.getItem().isEmpty();
-        boolean bl2 = !itemStack.isEmpty();
+    public InteractionResult interact(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        boolean frameHasItem = !this.getItem().isEmpty();
+        boolean hasHeldItem = !itemStack.isEmpty();
         if (this.fixed) {
             return InteractionResult.PASS;
         }
 
         if (!player.level().isClientSide()) {
-            if (!bl) {
-                if (bl2 && !this.isRemoved()) {
-                    MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, this.level());
-                    if (mapItemSavedData != null && mapItemSavedData.isTrackedCountOverLimit(256)) {
+            if (!frameHasItem) {
+                if (hasHeldItem && !this.isRemoved()) {
+                    MapItemSavedData data = MapItem.getSavedData(itemStack, this.level());
+                    if (data != null && data.isTrackedCountOverLimit(256)) {
                         return InteractionResult.FAIL;
                     }
 
@@ -391,7 +391,7 @@ public class ItemFrame extends HangingEntity {
                 return InteractionResult.SUCCESS;
             }
         } else {
-            return !bl && !bl2 ? InteractionResult.PASS : InteractionResult.SUCCESS;
+            return !frameHasItem && !hasHeldItem ? InteractionResult.PASS : InteractionResult.SUCCESS;
         }
     }
 
@@ -404,20 +404,20 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity serverEntity) {
         return new ClientboundAddEntityPacket(this, this.getDirection().get3DDataValue(), this.getPos());
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        this.setDirection(Direction.from3DDataValue(clientboundAddEntityPacket.getData()));
+    public void recreateFromPacket(final ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.setDirection(Direction.from3DDataValue(packet.getData()));
     }
 
     @Override
     public ItemStack getPickResult() {
-        ItemStack itemStack = this.getItem();
-        return itemStack.isEmpty() ? this.getFrameItemStack() : itemStack.copy();
+        ItemStack framedStack = this.getItem();
+        return framedStack.isEmpty() ? this.getFrameItemStack() : framedStack.copy();
     }
 
     protected ItemStack getFrameItemStack() {
@@ -426,9 +426,9 @@ public class ItemFrame extends HangingEntity {
 
     @Override
     public float getVisualRotationYInDegrees() {
-        Direction direction = this.getDirection();
-        int i = direction.getAxis().isVertical() ? 90 * direction.getAxisDirection().getStep() : 0;
-        return Mth.wrapDegrees(180 + direction.get2DDataValue() * 90 + this.getRotation() * 45 + i);
+        Direction frameDirection = this.getDirection();
+        int rotationCorrection = frameDirection.getAxis().isVertical() ? 90 * frameDirection.getAxisDirection().getStep() : 0;
+        return Mth.wrapDegrees(180 + frameDirection.get2DDataValue() * 90 + this.getRotation() * 45 + rotationCorrection);
     }
 }
 

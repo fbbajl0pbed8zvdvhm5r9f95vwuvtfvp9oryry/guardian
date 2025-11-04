@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface NarrationSupplier {
-    void updateNarration(NarrationElementOutput narrationElementOutput);
+    void updateNarration(final NarrationElementOutput output);
 }
 

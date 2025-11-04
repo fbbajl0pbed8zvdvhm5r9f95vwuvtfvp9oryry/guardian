@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.item.ItemStack;
@@ -19,92 +19,100 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CartographyTableScreen extends AbstractContainerScreen<CartographyTableMenu> {
-    private static final ResourceLocation ERROR_SPRITE = ResourceLocation.withDefaultNamespace("container/cartography_table/error");
-    private static final ResourceLocation SCALED_MAP_SPRITE = ResourceLocation.withDefaultNamespace("container/cartography_table/scaled_map");
-    private static final ResourceLocation DUPLICATED_MAP_SPRITE = ResourceLocation.withDefaultNamespace("container/cartography_table/duplicated_map");
-    private static final ResourceLocation MAP_SPRITE = ResourceLocation.withDefaultNamespace("container/cartography_table/map");
-    private static final ResourceLocation LOCKED_SPRITE = ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
-    private static final ResourceLocation BG_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/cartography_table.png");
+    private static final Identifier ERROR_SPRITE = Identifier.withDefaultNamespace("container/cartography_table/error");
+    private static final Identifier SCALED_MAP_SPRITE = Identifier.withDefaultNamespace("container/cartography_table/scaled_map");
+    private static final Identifier DUPLICATED_MAP_SPRITE = Identifier.withDefaultNamespace("container/cartography_table/duplicated_map");
+    private static final Identifier MAP_SPRITE = Identifier.withDefaultNamespace("container/cartography_table/map");
+    private static final Identifier LOCKED_SPRITE = Identifier.withDefaultNamespace("container/cartography_table/locked");
+    private static final Identifier BG_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/cartography_table.png");
     private final MapRenderState mapRenderState = new MapRenderState();
 
-    public CartographyTableScreen(CartographyTableMenu cartographyTableMenu, Inventory inventory, Component component) {
-        super(cartographyTableMenu, inventory, component);
+    public CartographyTableScreen(final CartographyTableMenu menu, final Inventory inventory, final Component title) {
+        super(menu, inventory, title);
         this.titleLabelY -= 2;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        this.renderTooltip(guiGraphics, i, j);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-        int k = this.leftPos;
-        int l = this.topPos;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        ItemStack itemStack = this.menu.getSlot(1).getItem();
-        boolean bl = itemStack.is(Items.MAP);
-        boolean bl2 = itemStack.is(Items.PAPER);
-        boolean bl3 = itemStack.is(Items.GLASS_PANE);
-        ItemStack itemStack2 = this.menu.getSlot(0).getItem();
-        MapId mapId = itemStack2.get(DataComponents.MAP_ID);
-        boolean bl4 = false;
-        MapItemSavedData mapItemSavedData;
+    protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
+        int xo = this.leftPos;
+        int yo = this.topPos;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        ItemStack additionalItem = this.menu.getSlot(1).getItem();
+        boolean isDuplication = additionalItem.is(Items.MAP);
+        boolean isScaling = additionalItem.is(Items.PAPER);
+        boolean isLocking = additionalItem.is(Items.GLASS_PANE);
+        ItemStack map = this.menu.getSlot(0).getItem();
+        MapId mapId = map.get(DataComponents.MAP_ID);
+        boolean locked = false;
+        MapItemSavedData mapData;
         if (mapId != null) {
-            mapItemSavedData = MapItem.getSavedData(mapId, this.minecraft.level);
-            if (mapItemSavedData != null) {
-                if (mapItemSavedData.locked) {
-                    bl4 = true;
-                    if (bl2 || bl3) {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, k + 35, l + 31, 28, 21);
+            mapData = MapItem.getSavedData(mapId, this.minecraft.level);
+            if (mapData != null) {
+                if (mapData.locked) {
+                    locked = true;
+                    if (isScaling || isLocking) {
+                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, xo + 35, yo + 31, 28, 21);
                     }
                 }
 
-                if (bl2 && mapItemSavedData.scale >= 4) {
-                    bl4 = true;
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, k + 35, l + 31, 28, 21);
+                if (isScaling && mapData.scale >= 4) {
+                    locked = true;
+                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, xo + 35, yo + 31, 28, 21);
                 }
             }
         } else {
-            mapItemSavedData = null;
+            mapData = null;
         }
 
-        this.renderResultingMap(guiGraphics, mapId, mapItemSavedData, bl, bl2, bl3, bl4);
+        this.renderResultingMap(graphics, mapId, mapData, isDuplication, isScaling, isLocking, locked);
     }
 
     private void renderResultingMap(
-        GuiGraphics guiGraphics, @Nullable MapId mapId, @Nullable MapItemSavedData mapItemSavedData, boolean bl, boolean bl2, boolean bl3, boolean bl4
+        final GuiGraphics graphics,
+        final @Nullable MapId id,
+        final @Nullable MapItemSavedData data,
+        final boolean isDuplication,
+        final boolean isScaling,
+        final boolean isLocking,
+        final boolean locked
     ) {
-        int i = this.leftPos;
-        int j = this.topPos;
-        if (bl2 && !bl4) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCALED_MAP_SPRITE, i + 67, j + 13, 66, 66);
-            this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 85, j + 31, 0.226F);
-        } else if (bl) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_SPRITE, i + 67 + 16, j + 13, 50, 66);
-            this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 86, j + 16, 0.34F);
-            guiGraphics.nextStratum();
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_SPRITE, i + 67, j + 13 + 16, 50, 66);
-            this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 70, j + 32, 0.34F);
-        } else if (bl3) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, MAP_SPRITE, i + 67, j + 13, 66, 66);
-            this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 71, j + 17, 0.45F);
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCKED_SPRITE, i + 118, j + 60, 10, 14);
+        int xo = this.leftPos;
+        int yo = this.topPos;
+        if (isScaling && !locked) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCALED_MAP_SPRITE, xo + 67, yo + 13, 66, 66);
+            this.renderMap(graphics, id, data, xo + 85, yo + 31, 0.226F);
+        } else if (isDuplication) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_SPRITE, xo + 67 + 16, yo + 13, 50, 66);
+            this.renderMap(graphics, id, data, xo + 86, yo + 16, 0.34F);
+            graphics.nextStratum();
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_SPRITE, xo + 67, yo + 13 + 16, 50, 66);
+            this.renderMap(graphics, id, data, xo + 70, yo + 32, 0.34F);
+        } else if (isLocking) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MAP_SPRITE, xo + 67, yo + 13, 66, 66);
+            this.renderMap(graphics, id, data, xo + 71, yo + 17, 0.45F);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCKED_SPRITE, xo + 118, yo + 60, 10, 14);
         } else {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, MAP_SPRITE, i + 67, j + 13, 66, 66);
-            this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 71, j + 17, 0.45F);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MAP_SPRITE, xo + 67, yo + 13, 66, 66);
+            this.renderMap(graphics, id, data, xo + 71, yo + 17, 0.45F);
         }
     }
 
-    private void renderMap(GuiGraphics guiGraphics, @Nullable MapId mapId, @Nullable MapItemSavedData mapItemSavedData, int i, int j, float f) {
-        if (mapId != null && mapItemSavedData != null) {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(i, j);
-            guiGraphics.pose().scale(f, f);
-            this.minecraft.getMapRenderer().extractRenderState(mapId, mapItemSavedData, this.mapRenderState);
-            guiGraphics.submitMapRenderState(this.mapRenderState);
-            guiGraphics.pose().popMatrix();
+    private void renderMap(
+        final GuiGraphics graphics, final @Nullable MapId id, final @Nullable MapItemSavedData data, final int x, final int y, final float scale
+    ) {
+        if (id != null && data != null) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(x, y);
+            graphics.pose().scale(scale, scale);
+            this.minecraft.getMapRenderer().extractRenderState(id, data, this.mapRenderState);
+            graphics.submitMapRenderState(this.mapRenderState);
+            graphics.pose().popMatrix();
         }
     }
 }

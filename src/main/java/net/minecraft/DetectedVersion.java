@@ -19,45 +19,45 @@ public class DetectedVersion {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final WorldVersion BUILT_IN = createBuiltIn(UUID.randomUUID().toString().replaceAll("-", ""), "Development Version");
 
-    public static WorldVersion createBuiltIn(String string, String string2) {
-        return createBuiltIn(string, string2, false);
+    public static WorldVersion createBuiltIn(final String id, final String name) {
+        return createBuiltIn(id, name, false);
     }
 
-    public static WorldVersion createBuiltIn(String string, String string2, boolean bl) {
+    public static WorldVersion createBuiltIn(final String id, final String name, final boolean stable) {
         return new WorldVersion.Simple(
-            string, string2, new DataVersion(4659, "main"), SharedConstants.getProtocolVersion(), PackFormat.of(72, 0), PackFormat.of(92, 0), new Date(), bl
+            id, name, new DataVersion(4660, "main"), SharedConstants.getProtocolVersion(), PackFormat.of(73, 0), PackFormat.of(93, 0), new Date(), stable
         );
     }
 
-    private static WorldVersion createFromJson(JsonObject jsonObject) {
-        JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "pack_version");
+    private static WorldVersion createFromJson(final JsonObject root) {
+        JsonObject packVersion = GsonHelper.getAsJsonObject(root, "pack_version");
         return new WorldVersion.Simple(
-            GsonHelper.getAsString(jsonObject, "id"),
-            GsonHelper.getAsString(jsonObject, "name"),
-            new DataVersion(GsonHelper.getAsInt(jsonObject, "world_version"), GsonHelper.getAsString(jsonObject, "series_id", "main")),
-            GsonHelper.getAsInt(jsonObject, "protocol_version"),
-            PackFormat.of(GsonHelper.getAsInt(jsonObject2, "resource_major"), GsonHelper.getAsInt(jsonObject2, "resource_minor")),
-            PackFormat.of(GsonHelper.getAsInt(jsonObject2, "data_major"), GsonHelper.getAsInt(jsonObject2, "data_minor")),
-            Date.from(ZonedDateTime.parse(GsonHelper.getAsString(jsonObject, "build_time")).toInstant()),
-            GsonHelper.getAsBoolean(jsonObject, "stable")
+            GsonHelper.getAsString(root, "id"),
+            GsonHelper.getAsString(root, "name"),
+            new DataVersion(GsonHelper.getAsInt(root, "world_version"), GsonHelper.getAsString(root, "series_id", "main")),
+            GsonHelper.getAsInt(root, "protocol_version"),
+            PackFormat.of(GsonHelper.getAsInt(packVersion, "resource_major"), GsonHelper.getAsInt(packVersion, "resource_minor")),
+            PackFormat.of(GsonHelper.getAsInt(packVersion, "data_major"), GsonHelper.getAsInt(packVersion, "data_minor")),
+            Date.from(ZonedDateTime.parse(GsonHelper.getAsString(root, "build_time")).toInstant()),
+            GsonHelper.getAsBoolean(root, "stable")
         );
     }
 
     public static WorldVersion tryDetectVersion() {
-        try (InputStream inputStream = DetectedVersion.class.getResourceAsStream("/version.json")) {
-            if (inputStream == null) {
+        try (InputStream stream = DetectedVersion.class.getResourceAsStream("/version.json")) {
+            if (stream == null) {
                 LOGGER.warn("Missing version information!");
                 return BUILT_IN;
             }
 
             WorldVersion var2;
-            try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
-                var2 = createFromJson(GsonHelper.parse(inputStreamReader));
+            try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+                var2 = createFromJson(GsonHelper.parse(reader));
             }
 
             return var2;
-        } catch (IOException | JsonParseException exception) {
-            throw new IllegalStateException("Game version information is corrupt", exception);
+        } catch (IOException | JsonParseException e) {
+            throw new IllegalStateException("Game version information is corrupt", e);
         }
     }
 }

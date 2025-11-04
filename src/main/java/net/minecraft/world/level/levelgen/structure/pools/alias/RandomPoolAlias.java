@@ -13,16 +13,18 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public record RandomPoolAlias(ResourceKey<StructureTemplatePool> alias, WeightedList<ResourceKey<StructureTemplatePool>> targets) implements PoolAliasBinding {
     static MapCodec<RandomPoolAlias> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 ResourceKey.codec(Registries.TEMPLATE_POOL).fieldOf("alias").forGetter(RandomPoolAlias::alias),
                 WeightedList.nonEmptyCodec(ResourceKey.codec(Registries.TEMPLATE_POOL)).fieldOf("targets").forGetter(RandomPoolAlias::targets)
             )
-            .apply(instance, RandomPoolAlias::new)
+            .apply(i, RandomPoolAlias::new)
     );
 
     @Override
-    public void forEachResolved(RandomSource randomSource, BiConsumer<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> biConsumer) {
-        this.targets.getRandom(randomSource).ifPresent(resourceKey -> biConsumer.accept(this.alias, (ResourceKey<StructureTemplatePool>)resourceKey));
+    public void forEachResolved(
+        final RandomSource random, final BiConsumer<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> aliasAndTargetConsumer
+    ) {
+        this.targets.getRandom(random).ifPresent(target -> aliasAndTargetConsumer.accept(this.alias, (ResourceKey<StructureTemplatePool>)target));
     }
 
     @Override

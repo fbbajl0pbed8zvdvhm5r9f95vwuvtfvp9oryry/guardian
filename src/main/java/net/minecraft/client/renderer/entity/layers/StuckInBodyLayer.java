@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
@@ -19,74 +19,91 @@ import net.minecraft.util.RandomSource;
 public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderLayer<AvatarRenderState, M> {
     private final Model<S> model;
     private final S modelState;
-    private final ResourceLocation texture;
+    private final Identifier texture;
     private final StuckInBodyLayer.PlacementStyle placementStyle;
 
     public StuckInBodyLayer(
-        LivingEntityRenderer<?, AvatarRenderState, M> livingEntityRenderer,
-        Model<S> model,
-        S object,
-        ResourceLocation resourceLocation,
-        StuckInBodyLayer.PlacementStyle placementStyle
+        final LivingEntityRenderer<?, AvatarRenderState, M> renderer,
+        final Model<S> model,
+        final S modelState,
+        final Identifier texture,
+        final StuckInBodyLayer.PlacementStyle placementStyle
     ) {
-        super(livingEntityRenderer);
+        super(renderer);
         this.model = model;
-        this.modelState = object;
-        this.texture = resourceLocation;
+        this.modelState = modelState;
+        this.texture = texture;
         this.placementStyle = placementStyle;
     }
 
-    protected abstract int numStuck(AvatarRenderState avatarRenderState);
+    protected abstract int numStuck(final AvatarRenderState state);
 
-    private void submitStuckItem(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f, float g, float h, int j) {
-        float k = Mth.sqrt(f * f + h * h);
-        float l = (float)(Math.atan2(f, h) * 180.0F / (float)Math.PI);
-        float m = (float)(Math.atan2(g, k) * 180.0F / (float)Math.PI);
-        poseStack.mulPose(Axis.YP.rotationDegrees(l - 90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(m));
-        submitNodeCollector.submitModel(this.model, this.modelState, poseStack, this.model.renderType(this.texture), i, OverlayTexture.NO_OVERLAY, j, null);
+    private void submitStuckItem(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final float directionX,
+        final float directionY,
+        final float directionZ,
+        final int outlineColor
+    ) {
+        float directionXZ = Mth.sqrt(directionX * directionX + directionZ * directionZ);
+        float yRot = (float)(Math.atan2(directionX, directionZ) * 180.0F / (float)Math.PI);
+        float xRot = (float)(Math.atan2(directionY, directionXZ) * 180.0F / (float)Math.PI);
+        poseStack.mulPose(Axis.YP.rotationDegrees(yRot - 90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(xRot));
+        submitNodeCollector.submitModel(
+            this.model, this.modelState, poseStack, this.model.renderType(this.texture), lightCoords, OverlayTexture.NO_OVERLAY, outlineColor, null
+        );
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
-        int j = this.numStuck(avatarRenderState);
-        if (j > 0) {
-            RandomSource randomSource = RandomSource.create(avatarRenderState.id);
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final AvatarRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        int count = this.numStuck(state);
+        if (count > 0) {
+            RandomSource random = RandomSource.create(state.id);
 
-            for (int k = 0; k < j; k++) {
+            for (int i = 0; i < count; i++) {
                 poseStack.pushPose();
-                ModelPart modelPart = this.getParentModel().getRandomBodyPart(randomSource);
-                ModelPart.Cube cube = modelPart.getRandomCube(randomSource);
+                ModelPart modelPart = this.getParentModel().getRandomBodyPart(random);
+                ModelPart.Cube cube = modelPart.getRandomCube(random);
                 modelPart.translateAndRotate(poseStack);
-                float h = randomSource.nextFloat();
-                float l = randomSource.nextFloat();
-                float m = randomSource.nextFloat();
+                float midX = random.nextFloat();
+                float midY = random.nextFloat();
+                float midZ = random.nextFloat();
                 if (this.placementStyle == StuckInBodyLayer.PlacementStyle.ON_SURFACE) {
-                    int n = randomSource.nextInt(3);
-                    switch (n) {
+                    int plane = random.nextInt(3);
+                    switch (plane) {
                         case 0:
-                            h = snapToFace(h);
+                            midX = snapToFace(midX);
                             break;
                         case 1:
-                            l = snapToFace(l);
+                            midY = snapToFace(midY);
                             break;
                         default:
-                            m = snapToFace(m);
+                            midZ = snapToFace(midZ);
                     }
                 }
 
                 poseStack.translate(
-                    Mth.lerp(h, cube.minX, cube.maxX) / 16.0F, Mth.lerp(l, cube.minY, cube.maxY) / 16.0F, Mth.lerp(m, cube.minZ, cube.maxZ) / 16.0F
+                    Mth.lerp(midX, cube.minX, cube.maxX) / 16.0F, Mth.lerp(midY, cube.minY, cube.maxY) / 16.0F, Mth.lerp(midZ, cube.minZ, cube.maxZ) / 16.0F
                 );
                 this.submitStuckItem(
-                    poseStack, submitNodeCollector, i, -(h * 2.0F - 1.0F), -(l * 2.0F - 1.0F), -(m * 2.0F - 1.0F), avatarRenderState.outlineColor
+                    poseStack, submitNodeCollector, lightCoords, -(midX * 2.0F - 1.0F), -(midY * 2.0F - 1.0F), -(midZ * 2.0F - 1.0F), state.outlineColor
                 );
                 poseStack.popPose();
             }
         }
     }
 
-    private static float snapToFace(float f) {
-        return f > 0.5F ? 1.0F : 0.5F;
+    private static float snapToFace(final float value) {
+        return value > 0.5F ? 1.0F : 0.5F;
     }
 
     @Environment(EnvType.CLIENT)

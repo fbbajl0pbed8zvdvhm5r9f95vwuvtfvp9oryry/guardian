@@ -15,9 +15,9 @@ public class CrossbowPull implements RangeSelectItemModelProperty {
     public static final MapCodec<CrossbowPull> MAP_CODEC = MapCodec.unit(new CrossbowPull());
 
     @Override
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
-        LivingEntity livingEntity = itemOwner == null ? null : itemOwner.asLivingEntity();
-        if (livingEntity == null) {
+    public float get(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
+        LivingEntity entity = owner == null ? null : owner.asLivingEntity();
+        if (entity == null) {
             return 0.0F;
         }
 
@@ -25,8 +25,8 @@ public class CrossbowPull implements RangeSelectItemModelProperty {
             return 0.0F;
         }
 
-        int j = CrossbowItem.getChargeDuration(itemStack, livingEntity);
-        return (float)UseDuration.useDuration(itemStack, livingEntity) / j;
+        int chargeDuration = CrossbowItem.getChargeDuration(itemStack, entity);
+        return (float)UseDuration.useDuration(itemStack, entity) / chargeDuration;
     }
 
     @Override

@@ -28,64 +28,64 @@ public final class ItemContainerContents implements TooltipProvider {
         .xmap(ItemContainerContents::fromSlots, ItemContainerContents::asSlots);
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemContainerContents> STREAM_CODEC = ItemStack.OPTIONAL_STREAM_CODEC
         .apply(ByteBufCodecs.list(256))
-        .map(ItemContainerContents::new, itemContainerContents -> itemContainerContents.items);
+        .map(ItemContainerContents::new, c -> c.items);
     private final NonNullList<ItemStack> items;
     private final int hashCode;
 
-    private ItemContainerContents(NonNullList<ItemStack> nonNullList) {
-        if (nonNullList.size() > 256) {
-            throw new IllegalArgumentException("Got " + nonNullList.size() + " items, but maximum is 256");
+    private ItemContainerContents(final NonNullList<ItemStack> items) {
+        if (items.size() > 256) {
+            throw new IllegalArgumentException("Got " + items.size() + " items, but maximum is 256");
         }
 
-        this.items = nonNullList;
-        this.hashCode = ItemStack.hashStackList(nonNullList);
+        this.items = items;
+        this.hashCode = ItemStack.hashStackList(items);
     }
 
-    private ItemContainerContents(int i) {
-        this(NonNullList.withSize(i, ItemStack.EMPTY));
+    private ItemContainerContents(final int size) {
+        this(NonNullList.withSize(size, ItemStack.EMPTY));
     }
 
-    private ItemContainerContents(List<ItemStack> list) {
-        this(list.size());
+    private ItemContainerContents(final List<ItemStack> items) {
+        this(items.size());
 
-        for (int i = 0; i < list.size(); i++) {
-            this.items.set(i, list.get(i));
+        for (int i = 0; i < items.size(); i++) {
+            this.items.set(i, items.get(i));
         }
     }
 
-    private static ItemContainerContents fromSlots(List<ItemContainerContents.Slot> list) {
-        OptionalInt optionalInt = list.stream().mapToInt(ItemContainerContents.Slot::index).max();
-        if (optionalInt.isEmpty()) {
+    private static ItemContainerContents fromSlots(final List<ItemContainerContents.Slot> slots) {
+        OptionalInt maxSlotIndex = slots.stream().mapToInt(ItemContainerContents.Slot::index).max();
+        if (maxSlotIndex.isEmpty()) {
             return EMPTY;
         }
 
-        ItemContainerContents itemContainerContents = new ItemContainerContents(optionalInt.getAsInt() + 1);
+        ItemContainerContents contents = new ItemContainerContents(maxSlotIndex.getAsInt() + 1);
 
-        for (ItemContainerContents.Slot slot : list) {
-            itemContainerContents.items.set(slot.index(), slot.item());
+        for (ItemContainerContents.Slot slot : slots) {
+            contents.items.set(slot.index(), slot.item());
         }
 
-        return itemContainerContents;
+        return contents;
     }
 
-    public static ItemContainerContents fromItems(List<ItemStack> list) {
-        int i = findLastNonEmptySlot(list);
-        if (i == -1) {
+    public static ItemContainerContents fromItems(final List<ItemStack> itemStacks) {
+        int lastNonEmptySlot = findLastNonEmptySlot(itemStacks);
+        if (lastNonEmptySlot == -1) {
             return EMPTY;
         }
 
-        ItemContainerContents itemContainerContents = new ItemContainerContents(i + 1);
+        ItemContainerContents contents = new ItemContainerContents(lastNonEmptySlot + 1);
 
-        for (int j = 0; j <= i; j++) {
-            itemContainerContents.items.set(j, list.get(j).copy());
+        for (int i = 0; i <= lastNonEmptySlot; i++) {
+            contents.items.set(i, itemStacks.get(i).copy());
         }
 
-        return itemContainerContents;
+        return contents;
     }
 
-    private static int findLastNonEmptySlot(List<ItemStack> list) {
-        for (int i = list.size() - 1; i >= 0; i--) {
-            if (!list.get(i).isEmpty()) {
+    private static int findLastNonEmptySlot(final List<ItemStack> itemStacks) {
+        for (int i = itemStacks.size() - 1; i >= 0; i--) {
+            if (!itemStacks.get(i).isEmpty()) {
                 return i;
             }
         }
@@ -94,22 +94,22 @@ public final class ItemContainerContents implements TooltipProvider {
     }
 
     private List<ItemContainerContents.Slot> asSlots() {
-        List<ItemContainerContents.Slot> list = new ArrayList<>();
+        List<ItemContainerContents.Slot> slots = new ArrayList<>();
 
         for (int i = 0; i < this.items.size(); i++) {
-            ItemStack itemStack = this.items.get(i);
-            if (!itemStack.isEmpty()) {
-                list.add(new ItemContainerContents.Slot(i, itemStack));
+            ItemStack item = this.items.get(i);
+            if (!item.isEmpty()) {
+                slots.add(new ItemContainerContents.Slot(i, item));
             }
         }
 
-        return list;
+        return slots;
     }
 
-    public void copyInto(NonNullList<ItemStack> nonNullList) {
-        for (int i = 0; i < nonNullList.size(); i++) {
-            ItemStack itemStack = i < this.items.size() ? this.items.get(i) : ItemStack.EMPTY;
-            nonNullList.set(i, itemStack.copy());
+    public void copyInto(final NonNullList<ItemStack> destination) {
+        for (int i = 0; i < destination.size(); i++) {
+            ItemStack item = i < this.items.size() ? this.items.get(i) : ItemStack.EMPTY;
+            destination.set(i, item.copy());
         }
     }
 
@@ -134,10 +134,8 @@ public final class ItemContainerContents implements TooltipProvider {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object
-            ? true
-            : object instanceof ItemContainerContents itemContainerContents && ItemStack.listMatches(this.items, itemContainerContents.items);
+    public boolean equals(final Object obj) {
+        return this == obj ? true : obj instanceof ItemContainerContents contents && ItemStack.listMatches(this.items, contents.items);
     }
 
     @Override
@@ -146,30 +144,32 @@ public final class ItemContainerContents implements TooltipProvider {
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        int i = 0;
-        int j = 0;
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        int lineCount = 0;
+        int itemCount = 0;
 
-        for (ItemStack itemStack : this.nonEmptyItems()) {
-            j++;
-            if (i <= 4) {
-                i++;
-                consumer.accept(Component.translatable("item.container.item_count", itemStack.getHoverName(), itemStack.getCount()));
+        for (ItemStack stack : this.nonEmptyItems()) {
+            itemCount++;
+            if (lineCount <= 4) {
+                lineCount++;
+                consumer.accept(Component.translatable("item.container.item_count", stack.getHoverName(), stack.getCount()));
             }
         }
 
-        if (j - i > 0) {
-            consumer.accept(Component.translatable("item.container.more_items", j - i).withStyle(ChatFormatting.ITALIC));
+        if (itemCount - lineCount > 0) {
+            consumer.accept(Component.translatable("item.container.more_items", itemCount - lineCount).withStyle(ChatFormatting.ITALIC));
         }
     }
 
-    record Slot(int index, ItemStack item) {
+    private record Slot(int index, ItemStack item) {
         public static final Codec<ItemContainerContents.Slot> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.intRange(0, 255).fieldOf("slot").forGetter(ItemContainerContents.Slot::index),
                     ItemStack.CODEC.fieldOf("item").forGetter(ItemContainerContents.Slot::item)
                 )
-                .apply(instance, ItemContainerContents.Slot::new)
+                .apply(i, ItemContainerContents.Slot::new)
         );
     }
 }

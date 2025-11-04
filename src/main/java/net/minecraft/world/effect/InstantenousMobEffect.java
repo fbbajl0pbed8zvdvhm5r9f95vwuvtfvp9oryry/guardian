@@ -1,8 +1,8 @@
 package net.minecraft.world.effect;
 
 public class InstantenousMobEffect extends MobEffect {
-    public InstantenousMobEffect(MobEffectCategory mobEffectCategory, int i) {
-        super(mobEffectCategory, i);
+    public InstantenousMobEffect(final MobEffectCategory category, final int color) {
+        super(category, color);
     }
 
     @Override
@@ -11,8 +11,8 @@ public class InstantenousMobEffect extends MobEffect {
     }
 
     @Override
-    public boolean shouldApplyEffectTickThisTick(int i, int j) {
-        return i >= 1;
+    public boolean shouldApplyEffectTickThisTick(final int remainingDuration, final int amplification) {
+        return remainingDuration >= 1;
     }
 }
 

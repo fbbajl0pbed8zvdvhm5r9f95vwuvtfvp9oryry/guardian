@@ -8,10 +8,10 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
     private final DoubleList upper;
     private final boolean swap;
 
-    protected NonOverlappingMerger(DoubleList doubleList, DoubleList doubleList2, boolean bl) {
-        this.lower = doubleList;
-        this.upper = doubleList2;
-        this.swap = bl;
+    protected NonOverlappingMerger(final DoubleList lower, final DoubleList upper, final boolean swap) {
+        this.lower = lower;
+        this.upper = upper;
+        this.swap = swap;
     }
 
     @Override
@@ -20,23 +20,25 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
     }
 
     @Override
-    public boolean forMergedIndexes(IndexMerger.IndexConsumer indexConsumer) {
-        return this.swap ? this.forNonSwappedIndexes((i, j, k) -> indexConsumer.merge(j, i, k)) : this.forNonSwappedIndexes(indexConsumer);
+    public boolean forMergedIndexes(final IndexMerger.IndexConsumer consumer) {
+        return this.swap
+            ? this.forNonSwappedIndexes((firstIndex, secondIndex, resultIndex) -> consumer.merge(secondIndex, firstIndex, resultIndex))
+            : this.forNonSwappedIndexes(consumer);
     }
 
-    private boolean forNonSwappedIndexes(IndexMerger.IndexConsumer indexConsumer) {
-        int i = this.lower.size();
+    private boolean forNonSwappedIndexes(final IndexMerger.IndexConsumer consumer) {
+        int lowerSize = this.lower.size();
 
-        for (int j = 0; j < i; j++) {
-            if (!indexConsumer.merge(j, -1, j)) {
+        for (int i = 0; i < lowerSize; i++) {
+            if (!consumer.merge(i, -1, i)) {
                 return false;
             }
         }
 
-        int k = this.upper.size() - 1;
+        int upperSize = this.upper.size() - 1;
 
-        for (int l = 0; l < k; l++) {
-            if (!indexConsumer.merge(i - 1, l, i + l)) {
+        for (int ix = 0; ix < upperSize; ix++) {
+            if (!consumer.merge(lowerSize - 1, ix, lowerSize + ix)) {
                 return false;
             }
         }
@@ -45,8 +47,8 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
     }
 
     @Override
-    public double getDouble(int i) {
-        return i < this.lower.size() ? this.lower.getDouble(i) : this.upper.getDouble(i - this.lower.size());
+    public double getDouble(final int index) {
+        return index < this.lower.size() ? this.lower.getDouble(index) : this.upper.getDouble(index - this.lower.size());
     }
 
     @Override

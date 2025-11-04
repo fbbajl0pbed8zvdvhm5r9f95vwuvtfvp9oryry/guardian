@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.eventlog.EventLogDirectory;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -23,18 +23,18 @@ public class TelemetryLogManager implements AutoCloseable {
     private final EventLogDirectory directory;
     private @Nullable CompletableFuture<Optional<TelemetryEventLog>> sessionLog;
 
-    private TelemetryLogManager(EventLogDirectory eventLogDirectory) {
-        this.directory = eventLogDirectory;
+    private TelemetryLogManager(final EventLogDirectory directory) {
+        this.directory = directory;
     }
 
-    public static CompletableFuture<Optional<TelemetryLogManager>> open(Path path) {
+    public static CompletableFuture<Optional<TelemetryLogManager>> open(final Path root) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                EventLogDirectory eventLogDirectory = EventLogDirectory.open(path, ".json");
-                eventLogDirectory.listFiles().prune(LocalDate.now(Clock.systemDefaultZone()), 7).compressAll();
-                return Optional.of(new TelemetryLogManager(eventLogDirectory));
-            } catch (Exception exception) {
-                LOGGER.error("Failed to create telemetry log manager", exception);
+                EventLogDirectory directory = EventLogDirectory.open(root, ".json");
+                directory.listFiles().prune(LocalDate.now(Clock.systemDefaultZone()), 7).compressAll();
+                return Optional.of(new TelemetryLogManager(directory));
+            } catch (Exception e) {
+                LOGGER.error("Failed to create telemetry log manager", e);
                 return Optional.empty();
             }
         }, Util.backgroundExecutor());
@@ -44,23 +44,23 @@ public class TelemetryLogManager implements AutoCloseable {
         if (this.sessionLog == null) {
             this.sessionLog = CompletableFuture.supplyAsync(() -> {
                 try {
-                    EventLogDirectory.RawFile rawFile = this.directory.createNewFile(LocalDate.now(Clock.systemDefaultZone()));
-                    FileChannel fileChannel = rawFile.openChannel();
-                    return Optional.of(new TelemetryEventLog(fileChannel, Util.backgroundExecutor()));
-                } catch (IOException iOException) {
-                    LOGGER.error("Failed to open channel for telemetry event log", iOException);
+                    EventLogDirectory.RawFile file = this.directory.createNewFile(LocalDate.now(Clock.systemDefaultZone()));
+                    FileChannel channel = file.openChannel();
+                    return Optional.of(new TelemetryEventLog(channel, Util.backgroundExecutor()));
+                } catch (IOException e) {
+                    LOGGER.error("Failed to open channel for telemetry event log", e);
                     return Optional.empty();
                 }
             }, Util.backgroundExecutor());
         }
 
-        return this.sessionLog.thenApply(optional -> optional.map(TelemetryEventLog::logger));
+        return this.sessionLog.thenApply(log -> log.map(TelemetryEventLog::logger));
     }
 
     @Override
     public void close() {
         if (this.sessionLog != null) {
-            this.sessionLog.thenAccept(optional -> optional.ifPresent(TelemetryEventLog::close));
+            this.sessionLog.thenAccept(log -> log.ifPresent(TelemetryEventLog::close));
         }
     }
 }

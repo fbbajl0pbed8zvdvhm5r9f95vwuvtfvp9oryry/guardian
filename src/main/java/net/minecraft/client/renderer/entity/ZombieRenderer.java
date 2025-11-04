@@ -10,7 +10,7 @@ import net.minecraft.world.entity.monster.Zombie;
 
 @Environment(EnvType.CLIENT)
 public class ZombieRenderer extends AbstractZombieRenderer<Zombie, ZombieRenderState, ZombieModel<ZombieRenderState>> {
-    public ZombieRenderer(EntityRendererProvider.Context context) {
+    public ZombieRenderer(final EntityRendererProvider.Context context) {
         this(context, ModelLayers.ZOMBIE, ModelLayers.ZOMBIE_BABY, ModelLayers.ZOMBIE_ARMOR, ModelLayers.ZOMBIE_BABY_ARMOR);
     }
 
@@ -19,18 +19,18 @@ public class ZombieRenderer extends AbstractZombieRenderer<Zombie, ZombieRenderS
     }
 
     public ZombieRenderer(
-        EntityRendererProvider.Context context,
-        ModelLayerLocation modelLayerLocation,
-        ModelLayerLocation modelLayerLocation2,
-        ArmorModelSet<ModelLayerLocation> armorModelSet,
-        ArmorModelSet<ModelLayerLocation> armorModelSet2
+        final EntityRendererProvider.Context context,
+        final ModelLayerLocation body,
+        final ModelLayerLocation babyBody,
+        final ArmorModelSet<ModelLayerLocation> armorSet,
+        final ArmorModelSet<ModelLayerLocation> babyArmorSet
     ) {
         super(
             context,
-            new ZombieModel<>(context.bakeLayer(modelLayerLocation)),
-            new ZombieModel<>(context.bakeLayer(modelLayerLocation2)),
-            ArmorModelSet.bake(armorModelSet, context.getModelSet(), ZombieModel::new),
-            ArmorModelSet.bake(armorModelSet2, context.getModelSet(), ZombieModel::new)
+            new ZombieModel<>(context.bakeLayer(body)),
+            new ZombieModel<>(context.bakeLayer(babyBody)),
+            ArmorModelSet.bake(armorSet, context.getModelSet(), ZombieModel::new),
+            ArmorModelSet.bake(babyArmorSet, context.getModelSet(), ZombieModel::new)
         );
     }
 }

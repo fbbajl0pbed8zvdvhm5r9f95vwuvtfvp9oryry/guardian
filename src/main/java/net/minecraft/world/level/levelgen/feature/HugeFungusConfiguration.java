@@ -8,15 +8,15 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 
 public class HugeFungusConfiguration implements FeatureConfiguration {
     public static final Codec<HugeFungusConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                BlockState.CODEC.fieldOf("valid_base_block").forGetter(hugeFungusConfiguration -> hugeFungusConfiguration.validBaseState),
-                BlockState.CODEC.fieldOf("stem_state").forGetter(hugeFungusConfiguration -> hugeFungusConfiguration.stemState),
-                BlockState.CODEC.fieldOf("hat_state").forGetter(hugeFungusConfiguration -> hugeFungusConfiguration.hatState),
-                BlockState.CODEC.fieldOf("decor_state").forGetter(hugeFungusConfiguration -> hugeFungusConfiguration.decorState),
-                BlockPredicate.CODEC.fieldOf("replaceable_blocks").forGetter(hugeFungusConfiguration -> hugeFungusConfiguration.replaceableBlocks),
-                Codec.BOOL.fieldOf("planted").orElse(false).forGetter(hugeFungusConfiguration -> hugeFungusConfiguration.planted)
+        i -> i.group(
+                BlockState.CODEC.fieldOf("valid_base_block").forGetter(c -> c.validBaseState),
+                BlockState.CODEC.fieldOf("stem_state").forGetter(c -> c.stemState),
+                BlockState.CODEC.fieldOf("hat_state").forGetter(c -> c.hatState),
+                BlockState.CODEC.fieldOf("decor_state").forGetter(c -> c.decorState),
+                BlockPredicate.CODEC.fieldOf("replaceable_blocks").forGetter(c -> c.replaceableBlocks),
+                Codec.BOOL.fieldOf("planted").orElse(false).forGetter(c -> c.planted)
             )
-            .apply(instance, HugeFungusConfiguration::new)
+            .apply(i, HugeFungusConfiguration::new)
     );
     public final BlockState validBaseState;
     public final BlockState stemState;
@@ -26,14 +26,19 @@ public class HugeFungusConfiguration implements FeatureConfiguration {
     public final boolean planted;
 
     public HugeFungusConfiguration(
-        BlockState blockState, BlockState blockState2, BlockState blockState3, BlockState blockState4, BlockPredicate blockPredicate, boolean bl
+        final BlockState validBaseState,
+        final BlockState stemState,
+        final BlockState hatState,
+        final BlockState decorState,
+        final BlockPredicate replaceableBlocks,
+        final boolean planted
     ) {
-        this.validBaseState = blockState;
-        this.stemState = blockState2;
-        this.hatState = blockState3;
-        this.decorState = blockState4;
-        this.replaceableBlocks = blockPredicate;
-        this.planted = bl;
+        this.validBaseState = validBaseState;
+        this.stemState = stemState;
+        this.hatState = hatState;
+        this.decorState = decorState;
+        this.replaceableBlocks = replaceableBlocks;
+        this.planted = planted;
     }
 }
 

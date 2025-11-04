@@ -13,20 +13,20 @@ public class DefaultTooltipPositioner implements ClientTooltipPositioner {
     }
 
     @Override
-    public Vector2ic positionTooltip(int i, int j, int k, int l, int m, int n) {
-        Vector2i vector2i = new Vector2i(k, l).add(12, -12);
-        this.positionTooltip(i, j, vector2i, m, n);
-        return vector2i;
+    public Vector2ic positionTooltip(final int screenWidth, final int screenHeight, final int x, final int y, final int tooltipWidth, final int tooltipHeight) {
+        Vector2i result = new Vector2i(x, y).add(12, -12);
+        this.positionTooltip(screenWidth, screenHeight, result, tooltipWidth, tooltipHeight);
+        return result;
     }
 
-    private void positionTooltip(int i, int j, Vector2i vector2i, int k, int l) {
-        if (vector2i.x + k > i) {
-            vector2i.x = Math.max(vector2i.x - 24 - k, 4);
+    private void positionTooltip(final int screenWidth, final int screenHeight, final Vector2i result, final int tooltipWidth, final int tooltipHeight) {
+        if (result.x + tooltipWidth > screenWidth) {
+            result.x = Math.max(result.x - 24 - tooltipWidth, 4);
         }
 
-        int m = l + 3;
-        if (vector2i.y + m > j) {
-            vector2i.y = j - m;
+        int paddedHeight = tooltipHeight + 3;
+        if (result.y + paddedHeight > screenHeight) {
+            result.y = screenHeight - paddedHeight;
         }
     }
 }

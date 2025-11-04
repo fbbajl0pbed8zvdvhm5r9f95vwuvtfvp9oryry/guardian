@@ -7,24 +7,24 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class TippedArrowRecipe extends CustomRecipe {
-    public TippedArrowRecipe(CraftingBookCategory craftingBookCategory) {
-        super(craftingBookCategory);
+    public TippedArrowRecipe(final CraftingBookCategory category) {
+        super(category);
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        if (craftingInput.width() == 3 && craftingInput.height() == 3 && craftingInput.ingredientCount() == 9) {
-            for (int i = 0; i < craftingInput.height(); i++) {
-                for (int j = 0; j < craftingInput.width(); j++) {
-                    ItemStack itemStack = craftingInput.getItem(j, i);
-                    if (itemStack.isEmpty()) {
+    public boolean matches(final CraftingInput input, final Level level) {
+        if (input.width() == 3 && input.height() == 3 && input.ingredientCount() == 9) {
+            for (int y = 0; y < input.height(); y++) {
+                for (int x = 0; x < input.width(); x++) {
+                    ItemStack ingredient = input.getItem(x, y);
+                    if (ingredient.isEmpty()) {
                         return false;
                     }
 
-                    if (j == 1 && i == 1) {
-                        if (!itemStack.is(Items.LINGERING_POTION)) {
+                    if (x == 1 && y == 1) {
+                        if (!ingredient.is(Items.LINGERING_POTION)) {
                             return false;
                         }
-                    } else if (!itemStack.is(Items.ARROW)) {
+                    } else if (!ingredient.is(Items.ARROW)) {
                         return false;
                     }
                 }
@@ -36,15 +36,15 @@ public class TippedArrowRecipe extends CustomRecipe {
         }
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        ItemStack itemStack = craftingInput.getItem(1, 1);
-        if (!itemStack.is(Items.LINGERING_POTION)) {
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+        ItemStack potion = input.getItem(1, 1);
+        if (!potion.is(Items.LINGERING_POTION)) {
             return ItemStack.EMPTY;
         }
 
-        ItemStack itemStack2 = new ItemStack(Items.TIPPED_ARROW, 8);
-        itemStack2.set(DataComponents.POTION_CONTENTS, itemStack.get(DataComponents.POTION_CONTENTS));
-        return itemStack2;
+        ItemStack result = new ItemStack(Items.TIPPED_ARROW, 8);
+        result.set(DataComponents.POTION_CONTENTS, potion.get(DataComponents.POTION_CONTENTS));
+        return result;
     }
 
     @Override

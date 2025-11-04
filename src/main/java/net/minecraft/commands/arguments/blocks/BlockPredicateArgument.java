@@ -31,33 +31,33 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
     private final HolderLookup<Block> blocks;
 
-    public BlockPredicateArgument(CommandBuildContext commandBuildContext) {
-        this.blocks = commandBuildContext.lookupOrThrow(Registries.BLOCK);
+    public BlockPredicateArgument(final CommandBuildContext context) {
+        this.blocks = context.lookupOrThrow(Registries.BLOCK);
     }
 
-    public static BlockPredicateArgument blockPredicate(CommandBuildContext commandBuildContext) {
-        return new BlockPredicateArgument(commandBuildContext);
+    public static BlockPredicateArgument blockPredicate(final CommandBuildContext context) {
+        return new BlockPredicateArgument(context);
     }
 
-    public BlockPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
-        return parse(this.blocks, stringReader);
+    public BlockPredicateArgument.Result parse(final StringReader reader) throws CommandSyntaxException {
+        return parse(this.blocks, reader);
     }
 
-    public static BlockPredicateArgument.Result parse(HolderLookup<Block> holderLookup, StringReader stringReader) throws CommandSyntaxException {
-        return BlockStateParser.parseForTesting(holderLookup, stringReader, true)
+    public static BlockPredicateArgument.Result parse(final HolderLookup<Block> blocks, final StringReader reader) throws CommandSyntaxException {
+        return BlockStateParser.parseForTesting(blocks, reader, true)
             .map(
-                blockResult -> new BlockPredicateArgument.BlockPredicate(blockResult.blockState(), blockResult.properties().keySet(), blockResult.nbt()),
-                tagResult -> new BlockPredicateArgument.TagPredicate(tagResult.tag(), tagResult.vagueProperties(), tagResult.nbt())
+                block -> new BlockPredicateArgument.BlockPredicate(block.blockState(), block.properties().keySet(), block.nbt()),
+                tag -> new BlockPredicateArgument.TagPredicate(tag.tag(), tag.vagueProperties(), tag.nbt())
             );
     }
 
-    public static Predicate<BlockInWorld> getBlockPredicate(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return commandContext.getArgument(string, BlockPredicateArgument.Result.class);
+    public static Predicate<BlockInWorld> getBlockPredicate(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        return context.getArgument(name, BlockPredicateArgument.Result.class);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return BlockStateParser.fillSuggestions(this.blocks, suggestionsBuilder, true, true);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return BlockStateParser.fillSuggestions(this.blocks, builder, true, true);
     }
 
     @Override
@@ -65,25 +65,25 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         return EXAMPLES;
     }
 
-    static class BlockPredicate implements BlockPredicateArgument.Result {
+    private static class BlockPredicate implements BlockPredicateArgument.Result {
         private final BlockState state;
         private final Set<Property<?>> properties;
         private final @Nullable CompoundTag nbt;
 
-        public BlockPredicate(BlockState blockState, Set<Property<?>> set, @Nullable CompoundTag compoundTag) {
-            this.state = blockState;
-            this.properties = set;
-            this.nbt = compoundTag;
+        public BlockPredicate(final BlockState state, final Set<Property<?>> properties, final @Nullable CompoundTag nbt) {
+            this.state = state;
+            this.properties = properties;
+            this.nbt = nbt;
         }
 
-        public boolean test(BlockInWorld blockInWorld) {
-            BlockState blockState = blockInWorld.getState();
-            if (!blockState.is(this.state.getBlock())) {
+        public boolean test(final BlockInWorld blockInWorld) {
+            BlockState state = blockInWorld.getState();
+            if (!state.is(this.state.getBlock())) {
                 return false;
             }
 
             for (Property<?> property : this.properties) {
-                if (blockState.getValue(property) != this.state.getValue(property)) {
+                if (state.getValue(property) != this.state.getValue(property)) {
                     return false;
                 }
             }
@@ -92,8 +92,8 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
                 return true;
             }
 
-            BlockEntity blockEntity = blockInWorld.getEntity();
-            return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(blockInWorld.getLevel().registryAccess()), true);
+            BlockEntity entity = blockInWorld.getEntity();
+            return entity != null && NbtUtils.compareNbt(this.nbt, entity.saveWithFullMetadata(blockInWorld.getLevel().registryAccess()), true);
         }
 
         @Override
@@ -106,35 +106,35 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         boolean requiresNbt();
     }
 
-    static class TagPredicate implements BlockPredicateArgument.Result {
+    private static class TagPredicate implements BlockPredicateArgument.Result {
         private final HolderSet<Block> tag;
         private final @Nullable CompoundTag nbt;
         private final Map<String, String> vagueProperties;
 
-        TagPredicate(HolderSet<Block> holderSet, Map<String, String> map, @Nullable CompoundTag compoundTag) {
-            this.tag = holderSet;
-            this.vagueProperties = map;
-            this.nbt = compoundTag;
+        private TagPredicate(final HolderSet<Block> tag, final Map<String, String> vagueProperties, final @Nullable CompoundTag nbt) {
+            this.tag = tag;
+            this.vagueProperties = vagueProperties;
+            this.nbt = nbt;
         }
 
-        public boolean test(BlockInWorld blockInWorld) {
-            BlockState blockState = blockInWorld.getState();
-            if (!blockState.is(this.tag)) {
+        public boolean test(final BlockInWorld blockInWorld) {
+            BlockState state = blockInWorld.getState();
+            if (!state.is(this.tag)) {
                 return false;
             }
 
             for (Entry<String, String> entry : this.vagueProperties.entrySet()) {
-                Property<?> property = blockState.getBlock().getStateDefinition().getProperty(entry.getKey());
+                Property<?> property = state.getBlock().getStateDefinition().getProperty(entry.getKey());
                 if (property == null) {
                     return false;
                 }
 
-                Comparable<?> comparable = (Comparable<?>)property.getValue(entry.getValue()).orElse(null);
-                if (comparable == null) {
+                Comparable<?> value = (Comparable<?>)property.getValue(entry.getValue()).orElse(null);
+                if (value == null) {
                     return false;
                 }
 
-                if (blockState.getValue(property) != comparable) {
+                if (state.getValue(property) != value) {
                     return false;
                 }
             }
@@ -143,8 +143,8 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
                 return true;
             }
 
-            BlockEntity blockEntity = blockInWorld.getEntity();
-            return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(blockInWorld.getLevel().registryAccess()), true);
+            BlockEntity entity = blockInWorld.getEntity();
+            return entity != null && NbtUtils.compareNbt(this.nbt, entity.saveWithFullMetadata(blockInWorld.getLevel().registryAccess()), true);
         }
 
         @Override

@@ -12,12 +12,12 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -27,44 +27,41 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 public class AttributeCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_LIVING_ENTITY = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.attribute.failed.entity", object)
+        target -> Component.translatableEscape("commands.attribute.failed.entity", target)
     );
     private static final Dynamic2CommandExceptionType ERROR_NO_SUCH_ATTRIBUTE = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("commands.attribute.failed.no_attribute", object, object2)
+        (target, attribute) -> Component.translatableEscape("commands.attribute.failed.no_attribute", target, attribute)
     );
     private static final Dynamic3CommandExceptionType ERROR_NO_SUCH_MODIFIER = new Dynamic3CommandExceptionType(
-        (object, object2, object3) -> Component.translatableEscape("commands.attribute.failed.no_modifier", object2, object, object3)
+        (target, attribute, modifier) -> Component.translatableEscape("commands.attribute.failed.no_modifier", attribute, target, modifier)
     );
     private static final Dynamic3CommandExceptionType ERROR_MODIFIER_ALREADY_PRESENT = new Dynamic3CommandExceptionType(
-        (object, object2, object3) -> Component.translatableEscape("commands.attribute.failed.modifier_already_present", object3, object2, object)
+        (target, attribute, modifier) -> Component.translatableEscape("commands.attribute.failed.modifier_already_present", modifier, attribute, target)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("attribute")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .then(
-                            Commands.argument("attribute", ResourceArgument.resource(commandBuildContext, Registries.ATTRIBUTE))
+                            Commands.argument("attribute", ResourceArgument.resource(context, Registries.ATTRIBUTE))
                                 .then(
                                     Commands.literal("get")
                                         .executes(
-                                            commandContext -> getAttributeValue(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntity(commandContext, "target"),
-                                                ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                1.0
+                                            c -> getAttributeValue(
+                                                c.getSource(), EntityArgument.getEntity(c, "target"), ResourceArgument.getAttribute(c, "attribute"), 1.0
                                             )
                                         )
                                         .then(
                                             Commands.argument("scale", DoubleArgumentType.doubleArg())
                                                 .executes(
-                                                    commandContext -> getAttributeValue(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getEntity(commandContext, "target"),
-                                                        ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                        DoubleArgumentType.getDouble(commandContext, "scale")
+                                                    c -> getAttributeValue(
+                                                        c.getSource(),
+                                                        EntityArgument.getEntity(c, "target"),
+                                                        ResourceArgument.getAttribute(c, "attribute"),
+                                                        DoubleArgumentType.getDouble(c, "scale")
                                                     )
                                                 )
                                         )
@@ -76,11 +73,11 @@ public class AttributeCommand {
                                                 .then(
                                                     Commands.argument("value", DoubleArgumentType.doubleArg())
                                                         .executes(
-                                                            commandContext -> setAttributeBase(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                DoubleArgumentType.getDouble(commandContext, "value")
+                                                            c -> setAttributeBase(
+                                                                c.getSource(),
+                                                                EntityArgument.getEntity(c, "target"),
+                                                                ResourceArgument.getAttribute(c, "attribute"),
+                                                                DoubleArgumentType.getDouble(c, "value")
                                                             )
                                                         )
                                                 )
@@ -88,21 +85,21 @@ public class AttributeCommand {
                                         .then(
                                             Commands.literal("get")
                                                 .executes(
-                                                    commandContext -> getAttributeBase(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getEntity(commandContext, "target"),
-                                                        ResourceArgument.getAttribute(commandContext, "attribute"),
+                                                    c -> getAttributeBase(
+                                                        c.getSource(),
+                                                        EntityArgument.getEntity(c, "target"),
+                                                        ResourceArgument.getAttribute(c, "attribute"),
                                                         1.0
                                                     )
                                                 )
                                                 .then(
                                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                                         .executes(
-                                                            commandContext -> getAttributeBase(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                DoubleArgumentType.getDouble(commandContext, "scale")
+                                                            c -> getAttributeBase(
+                                                                c.getSource(),
+                                                                EntityArgument.getEntity(c, "target"),
+                                                                ResourceArgument.getAttribute(c, "attribute"),
+                                                                DoubleArgumentType.getDouble(c, "scale")
                                                             )
                                                         )
                                                 )
@@ -110,10 +107,8 @@ public class AttributeCommand {
                                         .then(
                                             Commands.literal("reset")
                                                 .executes(
-                                                    commandContext -> resetAttributeBase(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getEntity(commandContext, "target"),
-                                                        ResourceArgument.getAttribute(commandContext, "attribute")
+                                                    c -> resetAttributeBase(
+                                                        c.getSource(), EntityArgument.getEntity(c, "target"), ResourceArgument.getAttribute(c, "attribute")
                                                     )
                                                 )
                                         )
@@ -123,18 +118,18 @@ public class AttributeCommand {
                                         .then(
                                             Commands.literal("add")
                                                 .then(
-                                                    Commands.argument("id", ResourceLocationArgument.id())
+                                                    Commands.argument("id", IdentifierArgument.id())
                                                         .then(
                                                             Commands.argument("value", DoubleArgumentType.doubleArg())
                                                                 .then(
                                                                     Commands.literal("add_value")
                                                                         .executes(
-                                                                            commandContext -> addModifier(
-                                                                                commandContext.getSource(),
-                                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                                ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                                ResourceLocationArgument.getId(commandContext, "id"),
-                                                                                DoubleArgumentType.getDouble(commandContext, "value"),
+                                                                            c -> addModifier(
+                                                                                c.getSource(),
+                                                                                EntityArgument.getEntity(c, "target"),
+                                                                                ResourceArgument.getAttribute(c, "attribute"),
+                                                                                IdentifierArgument.getId(c, "id"),
+                                                                                DoubleArgumentType.getDouble(c, "value"),
                                                                                 AttributeModifier.Operation.ADD_VALUE
                                                                             )
                                                                         )
@@ -142,12 +137,12 @@ public class AttributeCommand {
                                                                 .then(
                                                                     Commands.literal("add_multiplied_base")
                                                                         .executes(
-                                                                            commandContext -> addModifier(
-                                                                                commandContext.getSource(),
-                                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                                ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                                ResourceLocationArgument.getId(commandContext, "id"),
-                                                                                DoubleArgumentType.getDouble(commandContext, "value"),
+                                                                            c -> addModifier(
+                                                                                c.getSource(),
+                                                                                EntityArgument.getEntity(c, "target"),
+                                                                                ResourceArgument.getAttribute(c, "attribute"),
+                                                                                IdentifierArgument.getId(c, "id"),
+                                                                                DoubleArgumentType.getDouble(c, "value"),
                                                                                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE
                                                                             )
                                                                         )
@@ -155,12 +150,12 @@ public class AttributeCommand {
                                                                 .then(
                                                                     Commands.literal("add_multiplied_total")
                                                                         .executes(
-                                                                            commandContext -> addModifier(
-                                                                                commandContext.getSource(),
-                                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                                ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                                ResourceLocationArgument.getId(commandContext, "id"),
-                                                                                DoubleArgumentType.getDouble(commandContext, "value"),
+                                                                            c -> addModifier(
+                                                                                c.getSource(),
+                                                                                EntityArgument.getEntity(c, "target"),
+                                                                                ResourceArgument.getAttribute(c, "attribute"),
+                                                                                IdentifierArgument.getId(c, "id"),
+                                                                                DoubleArgumentType.getDouble(c, "value"),
                                                                                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
                                                                             )
                                                                         )
@@ -171,22 +166,21 @@ public class AttributeCommand {
                                         .then(
                                             Commands.literal("remove")
                                                 .then(
-                                                    Commands.argument("id", ResourceLocationArgument.id())
+                                                    Commands.argument("id", IdentifierArgument.id())
                                                         .suggests(
-                                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
+                                                            (c, p) -> SharedSuggestionProvider.suggestResource(
                                                                 getAttributeModifiers(
-                                                                    EntityArgument.getEntity(commandContext, "target"),
-                                                                    ResourceArgument.getAttribute(commandContext, "attribute")
+                                                                    EntityArgument.getEntity(c, "target"), ResourceArgument.getAttribute(c, "attribute")
                                                                 ),
-                                                                suggestionsBuilder
+                                                                p
                                                             )
                                                         )
                                                         .executes(
-                                                            commandContext -> removeModifier(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                ResourceLocationArgument.getId(commandContext, "id")
+                                                            c -> removeModifier(
+                                                                c.getSource(),
+                                                                EntityArgument.getEntity(c, "target"),
+                                                                ResourceArgument.getAttribute(c, "attribute"),
+                                                                IdentifierArgument.getId(c, "id")
                                                             )
                                                         )
                                                 )
@@ -196,34 +190,34 @@ public class AttributeCommand {
                                                 .then(
                                                     Commands.literal("get")
                                                         .then(
-                                                            Commands.argument("id", ResourceLocationArgument.id())
+                                                            Commands.argument("id", IdentifierArgument.id())
                                                                 .suggests(
-                                                                    (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
+                                                                    (c, p) -> SharedSuggestionProvider.suggestResource(
                                                                         getAttributeModifiers(
-                                                                            EntityArgument.getEntity(commandContext, "target"),
-                                                                            ResourceArgument.getAttribute(commandContext, "attribute")
+                                                                            EntityArgument.getEntity(c, "target"),
+                                                                            ResourceArgument.getAttribute(c, "attribute")
                                                                         ),
-                                                                        suggestionsBuilder
+                                                                        p
                                                                     )
                                                                 )
                                                                 .executes(
-                                                                    commandContext -> getAttributeModifier(
-                                                                        commandContext.getSource(),
-                                                                        EntityArgument.getEntity(commandContext, "target"),
-                                                                        ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                        ResourceLocationArgument.getId(commandContext, "id"),
+                                                                    c -> getAttributeModifier(
+                                                                        c.getSource(),
+                                                                        EntityArgument.getEntity(c, "target"),
+                                                                        ResourceArgument.getAttribute(c, "attribute"),
+                                                                        IdentifierArgument.getId(c, "id"),
                                                                         1.0
                                                                     )
                                                                 )
                                                                 .then(
                                                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                                                         .executes(
-                                                                            commandContext -> getAttributeModifier(
-                                                                                commandContext.getSource(),
-                                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                                ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                                ResourceLocationArgument.getId(commandContext, "id"),
-                                                                                DoubleArgumentType.getDouble(commandContext, "scale")
+                                                                            c -> getAttributeModifier(
+                                                                                c.getSource(),
+                                                                                EntityArgument.getEntity(c, "target"),
+                                                                                ResourceArgument.getAttribute(c, "attribute"),
+                                                                                IdentifierArgument.getId(c, "id"),
+                                                                                DoubleArgumentType.getDouble(c, "scale")
                                                                             )
                                                                         )
                                                                 )
@@ -236,140 +230,136 @@ public class AttributeCommand {
         );
     }
 
-    private static AttributeInstance getAttributeInstance(Entity entity, Holder<Attribute> holder) throws CommandSyntaxException {
-        AttributeInstance attributeInstance = getLivingEntity(entity).getAttributes().getInstance(holder);
+    private static AttributeInstance getAttributeInstance(final Entity target, final Holder<Attribute> attribute) throws CommandSyntaxException {
+        AttributeInstance attributeInstance = getLivingEntity(target).getAttributes().getInstance(attribute);
         if (attributeInstance == null) {
-            throw ERROR_NO_SUCH_ATTRIBUTE.create(entity.getName(), getAttributeDescription(holder));
+            throw ERROR_NO_SUCH_ATTRIBUTE.create(target.getName(), getAttributeDescription(attribute));
         } else {
             return attributeInstance;
         }
     }
 
-    private static LivingEntity getLivingEntity(Entity entity) throws CommandSyntaxException {
-        if (!(entity instanceof LivingEntity)) {
-            throw ERROR_NOT_LIVING_ENTITY.create(entity.getName());
+    private static LivingEntity getLivingEntity(final Entity target) throws CommandSyntaxException {
+        if (!(target instanceof LivingEntity)) {
+            throw ERROR_NOT_LIVING_ENTITY.create(target.getName());
         } else {
-            return (LivingEntity)entity;
+            return (LivingEntity)target;
         }
     }
 
-    private static LivingEntity getEntityWithAttribute(Entity entity, Holder<Attribute> holder) throws CommandSyntaxException {
-        LivingEntity livingEntity = getLivingEntity(entity);
-        if (!livingEntity.getAttributes().hasAttribute(holder)) {
-            throw ERROR_NO_SUCH_ATTRIBUTE.create(entity.getName(), getAttributeDescription(holder));
+    private static LivingEntity getEntityWithAttribute(final Entity target, final Holder<Attribute> attribute) throws CommandSyntaxException {
+        LivingEntity livingEntity = getLivingEntity(target);
+        if (!livingEntity.getAttributes().hasAttribute(attribute)) {
+            throw ERROR_NO_SUCH_ATTRIBUTE.create(target.getName(), getAttributeDescription(attribute));
         } else {
             return livingEntity;
         }
     }
 
-    private static int getAttributeValue(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, double d) throws CommandSyntaxException {
-        LivingEntity livingEntity = getEntityWithAttribute(entity, holder);
-        double e = livingEntity.getAttributeValue(holder);
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.attribute.value.get.success", getAttributeDescription(holder), entity.getName(), e), false
+    private static int getAttributeValue(final CommandSourceStack source, final Entity target, final Holder<Attribute> attribute, final double scale) throws CommandSyntaxException {
+        LivingEntity livingEntity = getEntityWithAttribute(target, attribute);
+        double result = livingEntity.getAttributeValue(attribute);
+        source.sendSuccess(
+            () -> Component.translatable("commands.attribute.value.get.success", getAttributeDescription(attribute), target.getName(), result), false
         );
-        return (int)(e * d);
+        return (int)(result * scale);
     }
 
-    private static int getAttributeBase(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, double d) throws CommandSyntaxException {
-        LivingEntity livingEntity = getEntityWithAttribute(entity, holder);
-        double e = livingEntity.getAttributeBaseValue(holder);
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.attribute.base_value.get.success", getAttributeDescription(holder), entity.getName(), e), false
+    private static int getAttributeBase(final CommandSourceStack source, final Entity target, final Holder<Attribute> attribute, final double scale) throws CommandSyntaxException {
+        LivingEntity livingEntity = getEntityWithAttribute(target, attribute);
+        double result = livingEntity.getAttributeBaseValue(attribute);
+        source.sendSuccess(
+            () -> Component.translatable("commands.attribute.base_value.get.success", getAttributeDescription(attribute), target.getName(), result), false
         );
-        return (int)(e * d);
+        return (int)(result * scale);
     }
 
     private static int getAttributeModifier(
-        CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, ResourceLocation resourceLocation, double d
+        final CommandSourceStack source, final Entity target, final Holder<Attribute> attribute, final Identifier id, final double scale
     ) throws CommandSyntaxException {
-        LivingEntity livingEntity = getEntityWithAttribute(entity, holder);
-        AttributeMap attributeMap = livingEntity.getAttributes();
-        if (!attributeMap.hasModifier(holder, resourceLocation)) {
-            throw ERROR_NO_SUCH_MODIFIER.create(entity.getName(), getAttributeDescription(holder), resourceLocation);
+        LivingEntity livingEntity = getEntityWithAttribute(target, attribute);
+        AttributeMap attributes = livingEntity.getAttributes();
+        if (!attributes.hasModifier(attribute, id)) {
+            throw ERROR_NO_SUCH_MODIFIER.create(target.getName(), getAttributeDescription(attribute), id);
         }
 
-        double e = attributeMap.getModifierValue(holder, resourceLocation);
-        commandSourceStack.sendSuccess(
+        double result = attributes.getModifierValue(attribute, id);
+        source.sendSuccess(
             () -> Component.translatable(
-                "commands.attribute.modifier.value.get.success",
-                Component.translationArg(resourceLocation),
-                getAttributeDescription(holder),
-                entity.getName(),
-                e
+                "commands.attribute.modifier.value.get.success", Component.translationArg(id), getAttributeDescription(attribute), target.getName(), result
             ),
             false
         );
-        return (int)(e * d);
+        return (int)(result * scale);
     }
 
-    private static Stream<ResourceLocation> getAttributeModifiers(Entity entity, Holder<Attribute> holder) throws CommandSyntaxException {
-        AttributeInstance attributeInstance = getAttributeInstance(entity, holder);
+    private static Stream<Identifier> getAttributeModifiers(final Entity target, final Holder<Attribute> attribute) throws CommandSyntaxException {
+        AttributeInstance attributeInstance = getAttributeInstance(target, attribute);
         return attributeInstance.getModifiers().stream().map(AttributeModifier::id);
     }
 
-    private static int setAttributeBase(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, double d) throws CommandSyntaxException {
-        getAttributeInstance(entity, holder).setBaseValue(d);
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.attribute.base_value.set.success", getAttributeDescription(holder), entity.getName(), d), false
+    private static int setAttributeBase(final CommandSourceStack source, final Entity target, final Holder<Attribute> attribute, final double value) throws CommandSyntaxException {
+        getAttributeInstance(target, attribute).setBaseValue(value);
+        source.sendSuccess(
+            () -> Component.translatable("commands.attribute.base_value.set.success", getAttributeDescription(attribute), target.getName(), value), false
         );
         return 1;
     }
 
-    private static int resetAttributeBase(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder) throws CommandSyntaxException {
-        LivingEntity livingEntity = getLivingEntity(entity);
-        if (!livingEntity.getAttributes().resetBaseValue(holder)) {
-            throw ERROR_NO_SUCH_ATTRIBUTE.create(entity.getName(), getAttributeDescription(holder));
+    private static int resetAttributeBase(final CommandSourceStack source, final Entity target, final Holder<Attribute> attribute) throws CommandSyntaxException {
+        LivingEntity livingTarget = getLivingEntity(target);
+        if (!livingTarget.getAttributes().resetBaseValue(attribute)) {
+            throw ERROR_NO_SUCH_ATTRIBUTE.create(target.getName(), getAttributeDescription(attribute));
         }
 
-        double d = livingEntity.getAttributeBaseValue(holder);
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.attribute.base_value.reset.success", getAttributeDescription(holder), entity.getName(), d), false
+        double value = livingTarget.getAttributeBaseValue(attribute);
+        source.sendSuccess(
+            () -> Component.translatable("commands.attribute.base_value.reset.success", getAttributeDescription(attribute), target.getName(), value), false
         );
         return 1;
     }
 
     private static int addModifier(
-        CommandSourceStack commandSourceStack,
-        Entity entity,
-        Holder<Attribute> holder,
-        ResourceLocation resourceLocation,
-        double d,
-        AttributeModifier.Operation operation
+        final CommandSourceStack source,
+        final Entity target,
+        final Holder<Attribute> attribute,
+        final Identifier id,
+        final double value,
+        final AttributeModifier.Operation operation
     ) throws CommandSyntaxException {
-        AttributeInstance attributeInstance = getAttributeInstance(entity, holder);
-        AttributeModifier attributeModifier = new AttributeModifier(resourceLocation, d, operation);
-        if (attributeInstance.hasModifier(resourceLocation)) {
-            throw ERROR_MODIFIER_ALREADY_PRESENT.create(entity.getName(), getAttributeDescription(holder), resourceLocation);
+        AttributeInstance attributeInstance = getAttributeInstance(target, attribute);
+        AttributeModifier modifier = new AttributeModifier(id, value, operation);
+        if (attributeInstance.hasModifier(id)) {
+            throw ERROR_MODIFIER_ALREADY_PRESENT.create(target.getName(), getAttributeDescription(attribute), id);
         }
 
-        attributeInstance.addPermanentModifier(attributeModifier);
-        commandSourceStack.sendSuccess(
+        attributeInstance.addPermanentModifier(modifier);
+        source.sendSuccess(
             () -> Component.translatable(
-                "commands.attribute.modifier.add.success", Component.translationArg(resourceLocation), getAttributeDescription(holder), entity.getName()
+                "commands.attribute.modifier.add.success", Component.translationArg(id), getAttributeDescription(attribute), target.getName()
             ),
             false
         );
         return 1;
     }
 
-    private static int removeModifier(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, ResourceLocation resourceLocation) throws CommandSyntaxException {
-        AttributeInstance attributeInstance = getAttributeInstance(entity, holder);
-        if (attributeInstance.removeModifier(resourceLocation)) {
-            commandSourceStack.sendSuccess(
+    private static int removeModifier(final CommandSourceStack source, final Entity target, final Holder<Attribute> attribute, final Identifier id) throws CommandSyntaxException {
+        AttributeInstance attributeInstance = getAttributeInstance(target, attribute);
+        if (attributeInstance.removeModifier(id)) {
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.attribute.modifier.remove.success", Component.translationArg(resourceLocation), getAttributeDescription(holder), entity.getName()
+                    "commands.attribute.modifier.remove.success", Component.translationArg(id), getAttributeDescription(attribute), target.getName()
                 ),
                 false
             );
             return 1;
         } else {
-            throw ERROR_NO_SUCH_MODIFIER.create(entity.getName(), getAttributeDescription(holder), resourceLocation);
+            throw ERROR_NO_SUCH_MODIFIER.create(target.getName(), getAttributeDescription(attribute), id);
         }
     }
 
-    private static Component getAttributeDescription(Holder<Attribute> holder) {
-        return Component.translatable(holder.value().getDescriptionId());
+    private static Component getAttributeDescription(final Holder<Attribute> attribute) {
+        return Component.translatable(attribute.value().getDescriptionId());
     }
 }
 

@@ -6,12 +6,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MapRenderState {
-    public @Nullable ResourceLocation texture;
+    public @Nullable Identifier texture;
     public final List<MapRenderState.MapDecorationRenderState> decorations = new ArrayList<>();
 
     @Environment(EnvType.CLIENT)

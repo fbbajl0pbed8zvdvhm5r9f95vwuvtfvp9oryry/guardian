@@ -10,37 +10,37 @@ public class CipherBase {
     private byte[] heapIn = new byte[0];
     private byte[] heapOut = new byte[0];
 
-    protected CipherBase(Cipher cipher) {
+    protected CipherBase(final Cipher cipher) {
         this.cipher = cipher;
     }
 
-    private byte[] bufToByte(ByteBuf byteBuf) {
-        int i = byteBuf.readableBytes();
-        if (this.heapIn.length < i) {
-            this.heapIn = new byte[i];
+    private byte[] bufToByte(final ByteBuf in) {
+        int readableBytes = in.readableBytes();
+        if (this.heapIn.length < readableBytes) {
+            this.heapIn = new byte[readableBytes];
         }
 
-        byteBuf.readBytes(this.heapIn, 0, i);
+        in.readBytes(this.heapIn, 0, readableBytes);
         return this.heapIn;
     }
 
-    protected ByteBuf decipher(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) throws ShortBufferException {
-        int i = byteBuf.readableBytes();
-        byte[] bs = this.bufToByte(byteBuf);
-        ByteBuf byteBuf2 = channelHandlerContext.alloc().heapBuffer(this.cipher.getOutputSize(i));
-        byteBuf2.writerIndex(this.cipher.update(bs, 0, i, byteBuf2.array(), byteBuf2.arrayOffset()));
-        return byteBuf2;
+    protected ByteBuf decipher(final ChannelHandlerContext ctx, final ByteBuf in) throws ShortBufferException {
+        int readableBytes = in.readableBytes();
+        byte[] heapIn = this.bufToByte(in);
+        ByteBuf heapOut = ctx.alloc().heapBuffer(this.cipher.getOutputSize(readableBytes));
+        heapOut.writerIndex(this.cipher.update(heapIn, 0, readableBytes, heapOut.array(), heapOut.arrayOffset()));
+        return heapOut;
     }
 
-    protected void encipher(ByteBuf byteBuf, ByteBuf byteBuf2) throws ShortBufferException {
-        int i = byteBuf.readableBytes();
-        byte[] bs = this.bufToByte(byteBuf);
-        int j = this.cipher.getOutputSize(i);
-        if (this.heapOut.length < j) {
-            this.heapOut = new byte[j];
+    protected void encipher(final ByteBuf in, final ByteBuf out) throws ShortBufferException {
+        int readableBytes = in.readableBytes();
+        byte[] heapIn = this.bufToByte(in);
+        int outputSize = this.cipher.getOutputSize(readableBytes);
+        if (this.heapOut.length < outputSize) {
+            this.heapOut = new byte[outputSize];
         }
 
-        byteBuf2.writeBytes(this.heapOut, 0, this.cipher.update(bs, 0, i, this.heapOut));
+        out.writeBytes(this.heapOut, 0, this.cipher.update(heapIn, 0, readableBytes, this.heapOut));
     }
 }
 

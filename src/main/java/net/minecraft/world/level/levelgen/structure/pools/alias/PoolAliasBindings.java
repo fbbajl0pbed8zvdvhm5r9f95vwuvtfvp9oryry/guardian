@@ -11,23 +11,23 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public class PoolAliasBindings {
-    public static MapCodec<? extends PoolAliasBinding> bootstrap(Registry<MapCodec<? extends PoolAliasBinding>> registry) {
+    public static MapCodec<? extends PoolAliasBinding> bootstrap(final Registry<MapCodec<? extends PoolAliasBinding>> registry) {
         Registry.register(registry, "random", RandomPoolAlias.CODEC);
         Registry.register(registry, "random_group", RandomGroupPoolAlias.CODEC);
         return Registry.register(registry, "direct", DirectPoolAlias.CODEC);
     }
 
     public static void registerTargetsAsPools(
-        BootstrapContext<StructureTemplatePool> bootstrapContext, Holder<StructureTemplatePool> holder, List<PoolAliasBinding> list
+        final BootstrapContext<StructureTemplatePool> context, final Holder<StructureTemplatePool> emptyPool, final List<PoolAliasBinding> aliasBindings
     ) {
-        list.stream()
+        aliasBindings.stream()
             .flatMap(PoolAliasBinding::allTargets)
-            .map(resourceKey -> resourceKey.location().getPath())
+            .map(key -> key.identifier().getPath())
             .forEach(
-                string -> Pools.register(
-                    bootstrapContext,
-                    string,
-                    new StructureTemplatePool(holder, List.of(Pair.of(StructurePoolElement.single(string), 1)), StructureTemplatePool.Projection.RIGID)
+                path -> Pools.register(
+                    context,
+                    path,
+                    new StructureTemplatePool(emptyPool, List.of(Pair.of(StructurePoolElement.single(path), 1)), StructureTemplatePool.Projection.RIGID)
                 )
             );
     }

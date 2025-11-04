@@ -17,13 +17,13 @@ public class WitherWallSkullBlock extends WallSkullBlock {
         return CODEC;
     }
 
-    protected WitherWallSkullBlock(BlockBehaviour.Properties properties) {
+    protected WitherWallSkullBlock(final BlockBehaviour.Properties properties) {
         super(SkullBlock.Types.WITHER_SKELETON, properties);
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        WitherSkullBlock.checkSpawn(level, blockPos);
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
+        WitherSkullBlock.checkSpawn(level, pos);
     }
 }
 

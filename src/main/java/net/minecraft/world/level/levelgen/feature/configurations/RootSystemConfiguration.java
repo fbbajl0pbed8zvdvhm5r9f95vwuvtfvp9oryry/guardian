@@ -12,32 +12,22 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class RootSystemConfiguration implements FeatureConfiguration {
     public static final Codec<RootSystemConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                PlacedFeature.CODEC.fieldOf("feature").forGetter(rootSystemConfiguration -> rootSystemConfiguration.treeFeature),
-                Codec.intRange(1, 64)
-                    .fieldOf("required_vertical_space_for_tree")
-                    .forGetter(rootSystemConfiguration -> rootSystemConfiguration.requiredVerticalSpaceForTree),
-                Codec.intRange(1, 64).fieldOf("root_radius").forGetter(rootSystemConfiguration -> rootSystemConfiguration.rootRadius),
-                TagKey.hashedCodec(Registries.BLOCK).fieldOf("root_replaceable").forGetter(rootSystemConfiguration -> rootSystemConfiguration.rootReplaceable),
-                BlockStateProvider.CODEC.fieldOf("root_state_provider").forGetter(rootSystemConfiguration -> rootSystemConfiguration.rootStateProvider),
-                Codec.intRange(1, 256).fieldOf("root_placement_attempts").forGetter(rootSystemConfiguration -> rootSystemConfiguration.rootPlacementAttempts),
-                Codec.intRange(1, 4096).fieldOf("root_column_max_height").forGetter(rootSystemConfiguration -> rootSystemConfiguration.rootColumnMaxHeight),
-                Codec.intRange(1, 64).fieldOf("hanging_root_radius").forGetter(rootSystemConfiguration -> rootSystemConfiguration.hangingRootRadius),
-                Codec.intRange(1, 16)
-                    .fieldOf("hanging_roots_vertical_span")
-                    .forGetter(rootSystemConfiguration -> rootSystemConfiguration.hangingRootsVerticalSpan),
-                BlockStateProvider.CODEC
-                    .fieldOf("hanging_root_state_provider")
-                    .forGetter(rootSystemConfiguration -> rootSystemConfiguration.hangingRootStateProvider),
-                Codec.intRange(1, 256)
-                    .fieldOf("hanging_root_placement_attempts")
-                    .forGetter(rootSystemConfiguration -> rootSystemConfiguration.hangingRootPlacementAttempts),
-                Codec.intRange(1, 64)
-                    .fieldOf("allowed_vertical_water_for_tree")
-                    .forGetter(rootSystemConfiguration -> rootSystemConfiguration.allowedVerticalWaterForTree),
-                BlockPredicate.CODEC.fieldOf("allowed_tree_position").forGetter(rootSystemConfiguration -> rootSystemConfiguration.allowedTreePosition)
+        i -> i.group(
+                PlacedFeature.CODEC.fieldOf("feature").forGetter(c -> c.treeFeature),
+                Codec.intRange(1, 64).fieldOf("required_vertical_space_for_tree").forGetter(c -> c.requiredVerticalSpaceForTree),
+                Codec.intRange(1, 64).fieldOf("root_radius").forGetter(c -> c.rootRadius),
+                TagKey.hashedCodec(Registries.BLOCK).fieldOf("root_replaceable").forGetter(c -> c.rootReplaceable),
+                BlockStateProvider.CODEC.fieldOf("root_state_provider").forGetter(c -> c.rootStateProvider),
+                Codec.intRange(1, 256).fieldOf("root_placement_attempts").forGetter(c -> c.rootPlacementAttempts),
+                Codec.intRange(1, 4096).fieldOf("root_column_max_height").forGetter(c -> c.rootColumnMaxHeight),
+                Codec.intRange(1, 64).fieldOf("hanging_root_radius").forGetter(c -> c.hangingRootRadius),
+                Codec.intRange(1, 16).fieldOf("hanging_roots_vertical_span").forGetter(c -> c.hangingRootsVerticalSpan),
+                BlockStateProvider.CODEC.fieldOf("hanging_root_state_provider").forGetter(c -> c.hangingRootStateProvider),
+                Codec.intRange(1, 256).fieldOf("hanging_root_placement_attempts").forGetter(c -> c.hangingRootPlacementAttempts),
+                Codec.intRange(1, 64).fieldOf("allowed_vertical_water_for_tree").forGetter(c -> c.allowedVerticalWaterForTree),
+                BlockPredicate.CODEC.fieldOf("allowed_tree_position").forGetter(c -> c.allowedTreePosition)
             )
-            .apply(instance, RootSystemConfiguration::new)
+            .apply(i, RootSystemConfiguration::new)
     );
     public final Holder<PlacedFeature> treeFeature;
     public final int requiredVerticalSpaceForTree;
@@ -54,33 +44,33 @@ public class RootSystemConfiguration implements FeatureConfiguration {
     public final BlockPredicate allowedTreePosition;
 
     public RootSystemConfiguration(
-        Holder<PlacedFeature> holder,
-        int i,
-        int j,
-        TagKey<Block> tagKey,
-        BlockStateProvider blockStateProvider,
-        int k,
-        int l,
-        int m,
-        int n,
-        BlockStateProvider blockStateProvider2,
-        int o,
-        int p,
-        BlockPredicate blockPredicate
+        final Holder<PlacedFeature> treeFeature,
+        final int requiredVerticalSpaceForTree,
+        final int rootRadius,
+        final TagKey<Block> rootReplaceable,
+        final BlockStateProvider rootStateProvider,
+        final int rootPlacementAttempts,
+        final int rootColumnMaxHeight,
+        final int hangingRootRadius,
+        final int hangingRootsVerticalSpan,
+        final BlockStateProvider hangingRootStateProvider,
+        final int hangingRootPlacementAttempts,
+        final int allowedVerticalWaterForTree,
+        final BlockPredicate allowedTreePosition
     ) {
-        this.treeFeature = holder;
-        this.requiredVerticalSpaceForTree = i;
-        this.rootRadius = j;
-        this.rootReplaceable = tagKey;
-        this.rootStateProvider = blockStateProvider;
-        this.rootPlacementAttempts = k;
-        this.rootColumnMaxHeight = l;
-        this.hangingRootRadius = m;
-        this.hangingRootsVerticalSpan = n;
-        this.hangingRootStateProvider = blockStateProvider2;
-        this.hangingRootPlacementAttempts = o;
-        this.allowedVerticalWaterForTree = p;
-        this.allowedTreePosition = blockPredicate;
+        this.treeFeature = treeFeature;
+        this.requiredVerticalSpaceForTree = requiredVerticalSpaceForTree;
+        this.rootRadius = rootRadius;
+        this.rootReplaceable = rootReplaceable;
+        this.rootStateProvider = rootStateProvider;
+        this.rootPlacementAttempts = rootPlacementAttempts;
+        this.rootColumnMaxHeight = rootColumnMaxHeight;
+        this.hangingRootRadius = hangingRootRadius;
+        this.hangingRootsVerticalSpan = hangingRootsVerticalSpan;
+        this.hangingRootStateProvider = hangingRootStateProvider;
+        this.hangingRootPlacementAttempts = hangingRootPlacementAttempts;
+        this.allowedVerticalWaterForTree = allowedVerticalWaterForTree;
+        this.allowedTreePosition = allowedTreePosition;
     }
 }
 

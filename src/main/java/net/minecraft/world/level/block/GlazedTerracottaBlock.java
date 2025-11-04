@@ -14,18 +14,18 @@ public class GlazedTerracottaBlock extends HorizontalDirectionalBlock {
         return CODEC;
     }
 
-    public GlazedTerracottaBlock(BlockBehaviour.Properties properties) {
+    public GlazedTerracottaBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 }
 

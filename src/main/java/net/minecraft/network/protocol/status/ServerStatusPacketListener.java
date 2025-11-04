@@ -10,6 +10,6 @@ public interface ServerStatusPacketListener extends ServerPacketListener, Server
         return ConnectionProtocol.STATUS;
     }
 
-    void handleStatusRequest(ServerboundStatusRequestPacket serverboundStatusRequestPacket);
+    void handleStatusRequest(ServerboundStatusRequestPacket packet);
 }
 

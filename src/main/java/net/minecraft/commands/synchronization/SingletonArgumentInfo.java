@@ -10,42 +10,42 @@ import net.minecraft.network.FriendlyByteBuf;
 public class SingletonArgumentInfo<A extends ArgumentType<?>> implements ArgumentTypeInfo<A, SingletonArgumentInfo<A>.Template> {
     private final SingletonArgumentInfo<A>.Template template;
 
-    private SingletonArgumentInfo(Function<CommandBuildContext, A> function) {
-        this.template = new SingletonArgumentInfo.Template(function);
+    private SingletonArgumentInfo(final Function<CommandBuildContext, A> constructor) {
+        this.template = new SingletonArgumentInfo.Template(constructor);
     }
 
-    public static <T extends ArgumentType<?>> SingletonArgumentInfo<T> contextFree(Supplier<T> supplier) {
-        return new SingletonArgumentInfo<>(commandBuildContext -> supplier.get());
+    public static <T extends ArgumentType<?>> SingletonArgumentInfo<T> contextFree(final Supplier<T> constructor) {
+        return new SingletonArgumentInfo<>(context -> constructor.get());
     }
 
-    public static <T extends ArgumentType<?>> SingletonArgumentInfo<T> contextAware(Function<CommandBuildContext, T> function) {
-        return new SingletonArgumentInfo<>(function);
+    public static <T extends ArgumentType<?>> SingletonArgumentInfo<T> contextAware(final Function<CommandBuildContext, T> constructor) {
+        return new SingletonArgumentInfo<>(constructor);
     }
 
-    public void serializeToNetwork(SingletonArgumentInfo<A>.Template template, FriendlyByteBuf friendlyByteBuf) {
+    public void serializeToNetwork(final SingletonArgumentInfo<A>.Template template, final FriendlyByteBuf out) {
     }
 
-    public void serializeToJson(SingletonArgumentInfo<A>.Template template, JsonObject jsonObject) {
+    public void serializeToJson(final SingletonArgumentInfo<A>.Template template, final JsonObject out) {
     }
 
-    public SingletonArgumentInfo<A>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
+    public SingletonArgumentInfo<A>.Template deserializeFromNetwork(final FriendlyByteBuf in) {
         return this.template;
     }
 
-    public SingletonArgumentInfo<A>.Template unpack(A argumentType) {
+    public SingletonArgumentInfo<A>.Template unpack(final A argument) {
         return this.template;
     }
 
     public final class Template implements ArgumentTypeInfo.Template<A> {
         private final Function<CommandBuildContext, A> constructor;
 
-        public Template(final Function<CommandBuildContext, A> function) {
-            this.constructor = function;
+        public Template(final Function<CommandBuildContext, A> constructor) {
+            this.constructor = constructor;
         }
 
         @Override
-        public A instantiate(CommandBuildContext commandBuildContext) {
-            return this.constructor.apply(commandBuildContext);
+        public A instantiate(final CommandBuildContext context) {
+            return this.constructor.apply(context);
         }
 
         @Override

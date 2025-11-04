@@ -26,15 +26,15 @@ public class PlayerInfo {
     private SignedMessageValidator messageValidator;
     private int tabListOrder;
 
-    public PlayerInfo(GameProfile gameProfile, boolean bl) {
-        this.profile = gameProfile;
-        this.messageValidator = fallbackMessageValidator(bl);
+    public PlayerInfo(final GameProfile profile, final boolean enforcesSecureChat) {
+        this.profile = profile;
+        this.messageValidator = fallbackMessageValidator(enforcesSecureChat);
     }
 
-    private static Supplier<PlayerSkin> createSkinLookup(GameProfile gameProfile) {
+    private static Supplier<PlayerSkin> createSkinLookup(final GameProfile profile) {
         Minecraft minecraft = Minecraft.getInstance();
-        boolean bl = !minecraft.isLocalPlayer(gameProfile.id());
-        return minecraft.getSkinManager().createLookup(gameProfile, bl);
+        boolean requireSecure = !minecraft.isLocalPlayer(profile.id());
+        return minecraft.getSkinManager().createLookup(profile, requireSecure);
     }
 
     public GameProfile getProfile() {
@@ -53,34 +53,34 @@ public class PlayerInfo {
         return this.chatSession != null;
     }
 
-    protected void setChatSession(RemoteChatSession remoteChatSession) {
-        this.chatSession = remoteChatSession;
-        this.messageValidator = remoteChatSession.createMessageValidator(ProfilePublicKey.EXPIRY_GRACE_PERIOD);
+    protected void setChatSession(final RemoteChatSession chatSession) {
+        this.chatSession = chatSession;
+        this.messageValidator = chatSession.createMessageValidator(ProfilePublicKey.EXPIRY_GRACE_PERIOD);
     }
 
-    protected void clearChatSession(boolean bl) {
+    protected void clearChatSession(final boolean enforcesSecureChat) {
         this.chatSession = null;
-        this.messageValidator = fallbackMessageValidator(bl);
+        this.messageValidator = fallbackMessageValidator(enforcesSecureChat);
     }
 
-    private static SignedMessageValidator fallbackMessageValidator(boolean bl) {
-        return bl ? SignedMessageValidator.REJECT_ALL : SignedMessageValidator.ACCEPT_UNSIGNED;
+    private static SignedMessageValidator fallbackMessageValidator(final boolean enforcesSecureChat) {
+        return enforcesSecureChat ? SignedMessageValidator.REJECT_ALL : SignedMessageValidator.ACCEPT_UNSIGNED;
     }
 
     public GameType getGameMode() {
         return this.gameMode;
     }
 
-    protected void setGameMode(GameType gameType) {
-        this.gameMode = gameType;
+    protected void setGameMode(final GameType gameMode) {
+        this.gameMode = gameMode;
     }
 
     public int getLatency() {
         return this.latency;
     }
 
-    protected void setLatency(int i) {
-        this.latency = i;
+    protected void setLatency(final int latency) {
+        this.latency = latency;
     }
 
     public PlayerSkin getSkin() {
@@ -95,24 +95,24 @@ public class PlayerInfo {
         return Minecraft.getInstance().level.getScoreboard().getPlayersTeam(this.getProfile().name());
     }
 
-    public void setTabListDisplayName(@Nullable Component component) {
-        this.tabListDisplayName = component;
+    public void setTabListDisplayName(final @Nullable Component tabListDisplayName) {
+        this.tabListDisplayName = tabListDisplayName;
     }
 
     public @Nullable Component getTabListDisplayName() {
         return this.tabListDisplayName;
     }
 
-    public void setShowHat(boolean bl) {
-        this.showHat = bl;
+    public void setShowHat(final boolean showHat) {
+        this.showHat = showHat;
     }
 
     public boolean showHat() {
         return this.showHat;
     }
 
-    public void setTabListOrder(int i) {
-        this.tabListOrder = i;
+    public void setTabListOrder(final int tabListOrder) {
+        this.tabListOrder = tabListOrder;
     }
 
     public int getTabListOrder() {

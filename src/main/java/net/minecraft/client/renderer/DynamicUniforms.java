@@ -34,25 +34,27 @@ public class DynamicUniforms implements AutoCloseable {
         this.chunkSections.close();
     }
 
-    public GpuBufferSlice writeTransform(Matrix4fc matrix4fc, Vector4fc vector4fc, Vector3fc vector3fc, Matrix4fc matrix4fc2) {
+    public GpuBufferSlice writeTransform(final Matrix4fc modelView, final Vector4fc colorModulator, final Vector3fc modelOffset, final Matrix4fc textureMatrix) {
         return this.transforms
-            .writeUniform(new DynamicUniforms.Transform(new Matrix4f(matrix4fc), new Vector4f(vector4fc), new Vector3f(vector3fc), new Matrix4f(matrix4fc2)));
+            .writeUniform(
+                new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(colorModulator), new Vector3f(modelOffset), new Matrix4f(textureMatrix))
+            );
     }
 
-    public GpuBufferSlice[] writeTransforms(DynamicUniforms.Transform... transforms) {
+    public GpuBufferSlice[] writeTransforms(final DynamicUniforms.Transform... transforms) {
         return this.transforms.writeUniforms(transforms);
     }
 
-    public GpuBufferSlice[] writeChunkSections(DynamicUniforms.ChunkSectionInfo... chunkSectionInfos) {
-        return this.chunkSections.writeUniforms(chunkSectionInfos);
+    public GpuBufferSlice[] writeChunkSections(final DynamicUniforms.ChunkSectionInfo... infos) {
+        return this.chunkSections.writeUniforms(infos);
     }
 
     @Environment(EnvType.CLIENT)
     public record ChunkSectionInfo(Matrix4fc modelView, int x, int y, int z, float visibility, int textureAtlasWidth, int textureAtlasHeight)
         implements DynamicUniformStorage.DynamicUniform {
         @Override
-        public void write(ByteBuffer byteBuffer) {
-            Std140Builder.intoBuffer(byteBuffer)
+        public void write(final ByteBuffer buffer) {
+            Std140Builder.intoBuffer(buffer)
                 .putMat4f(this.modelView)
                 .putFloat(this.visibility)
                 .putIVec2(this.textureAtlasWidth, this.textureAtlasHeight)
@@ -64,8 +66,8 @@ public class DynamicUniforms implements AutoCloseable {
     public record Transform(Matrix4fc modelView, Vector4fc colorModulator, Vector3fc modelOffset, Matrix4fc textureMatrix)
         implements DynamicUniformStorage.DynamicUniform {
         @Override
-        public void write(ByteBuffer byteBuffer) {
-            Std140Builder.intoBuffer(byteBuffer).putMat4f(this.modelView).putVec4(this.colorModulator).putVec3(this.modelOffset).putMat4f(this.textureMatrix);
+        public void write(final ByteBuffer buffer) {
+            Std140Builder.intoBuffer(buffer).putMat4f(this.modelView).putVec4(this.colorModulator).putVec3(this.modelOffset).putMat4f(this.textureMatrix);
         }
     }
 }

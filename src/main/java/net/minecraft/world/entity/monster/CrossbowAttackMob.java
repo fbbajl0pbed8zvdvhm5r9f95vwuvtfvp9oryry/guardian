@@ -9,19 +9,17 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 public interface CrossbowAttackMob extends RangedAttackMob {
-    void setChargingCrossbow(boolean bl);
+    void setChargingCrossbow(final boolean isCharging);
 
     @Nullable LivingEntity getTarget();
 
     void onCrossbowAttackPerformed();
 
-    default void performCrossbowAttack(LivingEntity livingEntity, float f) {
-        InteractionHand interactionHand = ProjectileUtil.getWeaponHoldingHand(livingEntity, Items.CROSSBOW);
-        ItemStack itemStack = livingEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() instanceof CrossbowItem crossbowItem) {
-            crossbowItem.performShooting(
-                livingEntity.level(), livingEntity, interactionHand, itemStack, f, 14 - livingEntity.level().getDifficulty().getId() * 4, this.getTarget()
-            );
+    default void performCrossbowAttack(final LivingEntity body, final float crossbowPower) {
+        InteractionHand hand = ProjectileUtil.getWeaponHoldingHand(body, Items.CROSSBOW);
+        ItemStack usedItem = body.getItemInHand(hand);
+        if (usedItem.getItem() instanceof CrossbowItem crossbow) {
+            crossbow.performShooting(body.level(), body, hand, usedItem, crossbowPower, 14 - body.level().getDifficulty().getId() * 4, this.getTarget());
         }
 
         this.onCrossbowAttackPerformed();

@@ -14,11 +14,11 @@ import net.minecraft.network.chat.Style;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
+public class BakedSheetGlyph implements EffectGlyph, BakedGlyph {
     public static final float Z_FIGHTER = 0.001F;
-    final GlyphInfo info;
-    final GlyphRenderTypes renderTypes;
-    final GpuTextureView textureView;
+    private final GlyphInfo info;
+    private final GlyphRenderTypes renderTypes;
+    private final GpuTextureView textureView;
     private final float u0;
     private final float u1;
     private final float v0;
@@ -29,107 +29,119 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
     private final float down;
 
     public BakedSheetGlyph(
-        GlyphInfo glyphInfo,
-        GlyphRenderTypes glyphRenderTypes,
-        GpuTextureView gpuTextureView,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        float l,
-        float m
+        final GlyphInfo info,
+        final GlyphRenderTypes renderTypes,
+        final GpuTextureView textureView,
+        final float u0,
+        final float u1,
+        final float v0,
+        final float v1,
+        final float left,
+        final float right,
+        final float up,
+        final float down
     ) {
-        this.info = glyphInfo;
-        this.renderTypes = glyphRenderTypes;
-        this.textureView = gpuTextureView;
-        this.u0 = f;
-        this.u1 = g;
-        this.v0 = h;
-        this.v1 = i;
-        this.left = j;
-        this.right = k;
-        this.up = l;
-        this.down = m;
+        this.info = info;
+        this.renderTypes = renderTypes;
+        this.textureView = textureView;
+        this.u0 = u0;
+        this.u1 = u1;
+        this.v0 = v0;
+        this.v1 = v1;
+        this.left = left;
+        this.right = right;
+        this.up = up;
+        this.down = down;
     }
 
-    float left(BakedSheetGlyph.GlyphInstance glyphInstance) {
-        return glyphInstance.x
+    private float left(final BakedSheetGlyph.GlyphInstance instance) {
+        return instance.x
             + this.left
-            + (glyphInstance.style.isItalic() ? Math.min(this.shearTop(), this.shearBottom()) : 0.0F)
-            - extraThickness(glyphInstance.style.isBold());
+            + (instance.style.isItalic() ? Math.min(this.shearTop(), this.shearBottom()) : 0.0F)
+            - extraThickness(instance.style.isBold());
     }
 
-    float top(BakedSheetGlyph.GlyphInstance glyphInstance) {
-        return glyphInstance.y + this.up - extraThickness(glyphInstance.style.isBold());
+    private float top(final BakedSheetGlyph.GlyphInstance instance) {
+        return instance.y + this.up - extraThickness(instance.style.isBold());
     }
 
-    float right(BakedSheetGlyph.GlyphInstance glyphInstance) {
-        return glyphInstance.x
+    private float right(final BakedSheetGlyph.GlyphInstance instance) {
+        return instance.x
             + this.right
-            + (glyphInstance.hasShadow() ? glyphInstance.shadowOffset : 0.0F)
-            + (glyphInstance.style.isItalic() ? Math.max(this.shearTop(), this.shearBottom()) : 0.0F)
-            + extraThickness(glyphInstance.style.isBold());
+            + (instance.hasShadow() ? instance.shadowOffset : 0.0F)
+            + (instance.style.isItalic() ? Math.max(this.shearTop(), this.shearBottom()) : 0.0F)
+            + extraThickness(instance.style.isBold());
     }
 
-    float bottom(BakedSheetGlyph.GlyphInstance glyphInstance) {
-        return glyphInstance.y + this.down + (glyphInstance.hasShadow() ? glyphInstance.shadowOffset : 0.0F) + extraThickness(glyphInstance.style.isBold());
+    private float bottom(final BakedSheetGlyph.GlyphInstance instance) {
+        return instance.y + this.down + (instance.hasShadow() ? instance.shadowOffset : 0.0F) + extraThickness(instance.style.isBold());
     }
 
-    void renderChar(BakedSheetGlyph.GlyphInstance glyphInstance, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
+    private void renderChar(
+        final BakedSheetGlyph.GlyphInstance glyphInstance, final Matrix4f pose, final VertexConsumer buffer, final int packedLightCoords, final boolean flat
+    ) {
         Style style = glyphInstance.style();
-        boolean bl2 = style.isItalic();
-        float f = glyphInstance.x();
-        float g = glyphInstance.y();
-        int j = glyphInstance.color();
-        boolean bl3 = style.isBold();
-        float h = bl ? 0.0F : 0.001F;
-        float l;
+        boolean italic = style.isItalic();
+        float x = glyphInstance.x();
+        float y = glyphInstance.y();
+        int color = glyphInstance.color();
+        boolean bold = style.isBold();
+        float zFighter = flat ? 0.0F : 0.001F;
+        float depth;
         if (glyphInstance.hasShadow()) {
-            int k = glyphInstance.shadowColor();
-            this.render(bl2, f + glyphInstance.shadowOffset(), g + glyphInstance.shadowOffset(), 0.0F, matrix4f, vertexConsumer, k, bl3, i);
-            if (bl3) {
+            int shadowColor = glyphInstance.shadowColor();
+            this.render(italic, x + glyphInstance.shadowOffset(), y + glyphInstance.shadowOffset(), 0.0F, pose, buffer, shadowColor, bold, packedLightCoords);
+            if (bold) {
                 this.render(
-                    bl2,
-                    f + glyphInstance.boldOffset() + glyphInstance.shadowOffset(),
-                    g + glyphInstance.shadowOffset(),
-                    h,
-                    matrix4f,
-                    vertexConsumer,
-                    k,
+                    italic,
+                    x + glyphInstance.boldOffset() + glyphInstance.shadowOffset(),
+                    y + glyphInstance.shadowOffset(),
+                    zFighter,
+                    pose,
+                    buffer,
+                    shadowColor,
                     true,
-                    i
+                    packedLightCoords
                 );
             }
 
-            l = bl ? 0.0F : 0.03F;
+            depth = flat ? 0.0F : 0.03F;
         } else {
-            l = 0.0F;
+            depth = 0.0F;
         }
 
-        this.render(bl2, f, g, l, matrix4f, vertexConsumer, j, bl3, i);
-        if (bl3) {
-            this.render(bl2, f + glyphInstance.boldOffset(), g, l + h, matrix4f, vertexConsumer, j, true, i);
+        this.render(italic, x, y, depth, pose, buffer, color, bold, packedLightCoords);
+        if (bold) {
+            this.render(italic, x + glyphInstance.boldOffset(), y, depth + zFighter, pose, buffer, color, true, packedLightCoords);
         }
     }
 
-    private void render(boolean bl, float f, float g, float h, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl2, int j) {
-        float k = f + this.left;
-        float l = f + this.right;
-        float m = g + this.up;
-        float n = g + this.down;
-        float o = bl ? this.shearTop() : 0.0F;
-        float p = bl ? this.shearBottom() : 0.0F;
-        float q = extraThickness(bl2);
-        vertexConsumer.addVertex(matrix4f, k + o - q, m - q, h).setColor(i).setUv(this.u0, this.v0).setLight(j);
-        vertexConsumer.addVertex(matrix4f, k + p - q, n + q, h).setColor(i).setUv(this.u0, this.v1).setLight(j);
-        vertexConsumer.addVertex(matrix4f, l + p + q, n + q, h).setColor(i).setUv(this.u1, this.v1).setLight(j);
-        vertexConsumer.addVertex(matrix4f, l + o + q, m - q, h).setColor(i).setUv(this.u1, this.v0).setLight(j);
+    private void render(
+        final boolean italic,
+        final float x,
+        final float y,
+        final float z,
+        final Matrix4f pose,
+        final VertexConsumer builder,
+        final int color,
+        final boolean bold,
+        final int packedLightCoords
+    ) {
+        float x0 = x + this.left;
+        float x1 = x + this.right;
+        float y0 = y + this.up;
+        float y1 = y + this.down;
+        float shearY0 = italic ? this.shearTop() : 0.0F;
+        float shearY1 = italic ? this.shearBottom() : 0.0F;
+        float extraThickness = extraThickness(bold);
+        builder.addVertex(pose, x0 + shearY0 - extraThickness, y0 - extraThickness, z).setColor(color).setUv(this.u0, this.v0).setLight(packedLightCoords);
+        builder.addVertex(pose, x0 + shearY1 - extraThickness, y1 + extraThickness, z).setColor(color).setUv(this.u0, this.v1).setLight(packedLightCoords);
+        builder.addVertex(pose, x1 + shearY1 + extraThickness, y1 + extraThickness, z).setColor(color).setUv(this.u1, this.v1).setLight(packedLightCoords);
+        builder.addVertex(pose, x1 + shearY0 + extraThickness, y0 - extraThickness, z).setColor(color).setUv(this.u1, this.v0).setLight(packedLightCoords);
     }
 
-    private static float extraThickness(boolean bl) {
-        return bl ? 0.1F : 0.0F;
+    private static float extraThickness(final boolean bold) {
+        return bold ? 0.1F : 0.0F;
     }
 
     private float shearBottom() {
@@ -140,21 +152,31 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
         return 1.0F - 0.25F * this.up;
     }
 
-    void renderEffect(BakedSheetGlyph.EffectInstance effectInstance, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
-        float f = bl ? 0.0F : effectInstance.depth;
-        if (effectInstance.hasShadow()) {
-            this.buildEffect(effectInstance, effectInstance.shadowOffset(), f, effectInstance.shadowColor(), vertexConsumer, i, matrix4f);
-            f += bl ? 0.0F : 0.03F;
+    private void renderEffect(
+        final BakedSheetGlyph.EffectInstance effect, final Matrix4f pose, final VertexConsumer buffer, final int packedLightCoords, final boolean flat
+    ) {
+        float depth = flat ? 0.0F : effect.depth;
+        if (effect.hasShadow()) {
+            this.buildEffect(effect, effect.shadowOffset(), depth, effect.shadowColor(), buffer, packedLightCoords, pose);
+            depth += flat ? 0.0F : 0.03F;
         }
 
-        this.buildEffect(effectInstance, 0.0F, f, effectInstance.color, vertexConsumer, i, matrix4f);
+        this.buildEffect(effect, 0.0F, depth, effect.color, buffer, packedLightCoords, pose);
     }
 
-    private void buildEffect(BakedSheetGlyph.EffectInstance effectInstance, float f, float g, int i, VertexConsumer vertexConsumer, int j, Matrix4f matrix4f) {
-        vertexConsumer.addVertex(matrix4f, effectInstance.x0 + f, effectInstance.y1 + f, g).setColor(i).setUv(this.u0, this.v0).setLight(j);
-        vertexConsumer.addVertex(matrix4f, effectInstance.x1 + f, effectInstance.y1 + f, g).setColor(i).setUv(this.u0, this.v1).setLight(j);
-        vertexConsumer.addVertex(matrix4f, effectInstance.x1 + f, effectInstance.y0 + f, g).setColor(i).setUv(this.u1, this.v1).setLight(j);
-        vertexConsumer.addVertex(matrix4f, effectInstance.x0 + f, effectInstance.y0 + f, g).setColor(i).setUv(this.u1, this.v0).setLight(j);
+    private void buildEffect(
+        final BakedSheetGlyph.EffectInstance effect,
+        final float offset,
+        final float z,
+        final int color,
+        final VertexConsumer buffer,
+        final int packedLightCoords,
+        final Matrix4f pose
+    ) {
+        buffer.addVertex(pose, effect.x0 + offset, effect.y1 + offset, z).setColor(color).setUv(this.u0, this.v0).setLight(packedLightCoords);
+        buffer.addVertex(pose, effect.x1 + offset, effect.y1 + offset, z).setColor(color).setUv(this.u0, this.v1).setLight(packedLightCoords);
+        buffer.addVertex(pose, effect.x1 + offset, effect.y0 + offset, z).setColor(color).setUv(this.u1, this.v1).setLight(packedLightCoords);
+        buffer.addVertex(pose, effect.x0 + offset, effect.y0 + offset, z).setColor(color).setUv(this.u1, this.v0).setLight(packedLightCoords);
     }
 
     @Override
@@ -163,17 +185,21 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
     }
 
     @Override
-    public TextRenderable.Styled createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
-        return new BakedSheetGlyph.GlyphInstance(f, g, i, j, this, style, h, k);
+    public TextRenderable.Styled createGlyph(
+        final float x, final float y, final int color, final int shadowColor, final Style style, final float boldOffset, final float shadowOffset
+    ) {
+        return new BakedSheetGlyph.GlyphInstance(x, y, color, shadowColor, this, style, boldOffset, shadowOffset);
     }
 
     @Override
-    public TextRenderable createEffect(float f, float g, float h, float i, float j, int k, int l, float m) {
-        return new BakedSheetGlyph.EffectInstance(this, f, g, h, i, j, k, l, m);
+    public TextRenderable createEffect(
+        final float x0, final float y0, final float x1, final float y1, final float depth, final int color, final int shadowColor, final float shadowOffset
+    ) {
+        return new BakedSheetGlyph.EffectInstance(this, x0, y0, x1, y1, depth, color, shadowColor, shadowOffset);
     }
 
     @Environment(EnvType.CLIENT)
-    record EffectInstance(BakedSheetGlyph glyph, float x0, float y0, float x1, float y1, float depth, int color, int shadowColor, float shadowOffset)
+    private record EffectInstance(BakedSheetGlyph glyph, float x0, float y0, float x1, float y1, float depth, int color, int shadowColor, float shadowOffset)
         implements TextRenderable {
         @Override
         public float left() {
@@ -195,17 +221,17 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
             return this.y1 + (this.hasShadow() ? this.shadowOffset : 0.0F);
         }
 
-        boolean hasShadow() {
+        private boolean hasShadow() {
             return this.shadowColor() != 0;
         }
 
         @Override
-        public void render(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
-            this.glyph.renderEffect(this, matrix4f, vertexConsumer, i, false);
+        public void render(final Matrix4f pose, final VertexConsumer buffer, final int packedLightCoords, final boolean flat) {
+            this.glyph.renderEffect(this, pose, buffer, packedLightCoords, false);
         }
 
         @Override
-        public RenderType renderType(Font.DisplayMode displayMode) {
+        public RenderType renderType(final Font.DisplayMode displayMode) {
             return this.glyph.renderTypes.select(displayMode);
         }
 
@@ -221,7 +247,7 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
     }
 
     @Environment(EnvType.CLIENT)
-    record GlyphInstance(float x, float y, int color, int shadowColor, BakedSheetGlyph glyph, Style style, float boldOffset, float shadowOffset)
+    private record GlyphInstance(float x, float y, int color, int shadowColor, BakedSheetGlyph glyph, Style style, float boldOffset, float shadowOffset)
         implements TextRenderable.Styled {
         @Override
         public float left() {
@@ -248,17 +274,17 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
             return this.glyph.bottom(this);
         }
 
-        boolean hasShadow() {
+        private boolean hasShadow() {
             return this.shadowColor() != 0;
         }
 
         @Override
-        public void render(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
-            this.glyph.renderChar(this, matrix4f, vertexConsumer, i, bl);
+        public void render(final Matrix4f pose, final VertexConsumer buffer, final int packedLightCoords, final boolean flat) {
+            this.glyph.renderChar(this, pose, buffer, packedLightCoords, flat);
         }
 
         @Override
-        public RenderType renderType(Font.DisplayMode displayMode) {
+        public RenderType renderType(final Font.DisplayMode displayMode) {
             return this.glyph.renderTypes.select(displayMode);
         }
 

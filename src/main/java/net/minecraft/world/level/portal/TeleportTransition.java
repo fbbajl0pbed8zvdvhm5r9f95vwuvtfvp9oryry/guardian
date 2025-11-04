@@ -26,33 +26,44 @@ public record TeleportTransition(
     public static final TeleportTransition.PostTeleportTransition PLACE_PORTAL_TICKET = TeleportTransition::placePortalTicket;
 
     public TeleportTransition(
-        ServerLevel serverLevel, Vec3 vec3, Vec3 vec32, float f, float g, TeleportTransition.PostTeleportTransition postTeleportTransition
+        final ServerLevel newLevel,
+        final Vec3 pos,
+        final Vec3 speed,
+        final float yRot,
+        final float xRot,
+        final TeleportTransition.PostTeleportTransition postTeleportTransition
     ) {
-        this(serverLevel, vec3, vec32, f, g, Set.of(), postTeleportTransition);
+        this(newLevel, pos, speed, yRot, xRot, Set.of(), postTeleportTransition);
     }
 
     public TeleportTransition(
-        ServerLevel serverLevel, Vec3 vec3, Vec3 vec32, float f, float g, Set<Relative> set, TeleportTransition.PostTeleportTransition postTeleportTransition
+        final ServerLevel newLevel,
+        final Vec3 pos,
+        final Vec3 speed,
+        final float yRot,
+        final float xRot,
+        final Set<Relative> relatives,
+        final TeleportTransition.PostTeleportTransition postTeleportTransition
     ) {
-        this(serverLevel, vec3, vec32, f, g, false, false, set, postTeleportTransition);
+        this(newLevel, pos, speed, yRot, xRot, false, false, relatives, postTeleportTransition);
     }
 
-    private static void playPortalSound(Entity entity) {
-        if (entity instanceof ServerPlayer serverPlayer) {
-            serverPlayer.connection.send(new ClientboundLevelEventPacket(1032, BlockPos.ZERO, 0, false));
+    private static void playPortalSound(final Entity entity) {
+        if (entity instanceof ServerPlayer player) {
+            player.connection.send(new ClientboundLevelEventPacket(1032, BlockPos.ZERO, 0, false));
         }
     }
 
-    private static void placePortalTicket(Entity entity) {
+    private static void placePortalTicket(final Entity entity) {
         entity.placePortalTicket(BlockPos.containing(entity.position()));
     }
 
-    public static TeleportTransition createDefault(ServerPlayer serverPlayer, TeleportTransition.PostTeleportTransition postTeleportTransition) {
-        ServerLevel serverLevel = serverPlayer.level().getServer().findRespawnDimension();
-        LevelData.RespawnData respawnData = serverLevel.getRespawnData();
+    public static TeleportTransition createDefault(final ServerPlayer player, final TeleportTransition.PostTeleportTransition postTeleportTransition) {
+        ServerLevel newLevel = player.level().getServer().findRespawnDimension();
+        LevelData.RespawnData respawnData = newLevel.getRespawnData();
         return new TeleportTransition(
-            serverLevel,
-            findAdjustedSharedSpawnPos(serverLevel, serverPlayer),
+            newLevel,
+            findAdjustedSharedSpawnPos(newLevel, player),
             Vec3.ZERO,
             respawnData.yaw(),
             respawnData.pitch(),
@@ -63,12 +74,12 @@ public record TeleportTransition(
         );
     }
 
-    public static TeleportTransition missingRespawnBlock(ServerPlayer serverPlayer, TeleportTransition.PostTeleportTransition postTeleportTransition) {
-        ServerLevel serverLevel = serverPlayer.level().getServer().findRespawnDimension();
-        LevelData.RespawnData respawnData = serverLevel.getRespawnData();
+    public static TeleportTransition missingRespawnBlock(final ServerPlayer player, final TeleportTransition.PostTeleportTransition postTeleportTransition) {
+        ServerLevel newLevel = player.level().getServer().findRespawnDimension();
+        LevelData.RespawnData respawnData = newLevel.getRespawnData();
         return new TeleportTransition(
-            serverLevel,
-            findAdjustedSharedSpawnPos(serverLevel, serverPlayer),
+            newLevel,
+            findAdjustedSharedSpawnPos(newLevel, player),
             Vec3.ZERO,
             respawnData.yaw(),
             respawnData.pitch(),
@@ -79,17 +90,17 @@ public record TeleportTransition(
         );
     }
 
-    private static Vec3 findAdjustedSharedSpawnPos(ServerLevel serverLevel, Entity entity) {
-        return entity.adjustSpawnLocation(serverLevel, serverLevel.getRespawnData().pos()).getBottomCenter();
+    private static Vec3 findAdjustedSharedSpawnPos(final ServerLevel newLevel, final Entity entity) {
+        return entity.adjustSpawnLocation(newLevel, newLevel.getRespawnData().pos()).getBottomCenter();
     }
 
-    public TeleportTransition withRotation(float f, float g) {
+    public TeleportTransition withRotation(final float yRot, final float xRot) {
         return new TeleportTransition(
             this.newLevel(),
             this.position(),
             this.deltaMovement(),
-            f,
-            g,
+            yRot,
+            xRot,
             this.missingRespawnBlock(),
             this.asPassenger(),
             this.relatives(),
@@ -97,10 +108,10 @@ public record TeleportTransition(
         );
     }
 
-    public TeleportTransition withPosition(Vec3 vec3) {
+    public TeleportTransition withPosition(final Vec3 position) {
         return new TeleportTransition(
             this.newLevel(),
-            vec3,
+            position,
             this.deltaMovement(),
             this.yRot(),
             this.xRot(),
@@ -127,9 +138,9 @@ public record TeleportTransition(
 
     @FunctionalInterface
     public interface PostTeleportTransition {
-        void onTransition(Entity entity);
+        void onTransition(final Entity entity);
 
-        default TeleportTransition.PostTeleportTransition then(TeleportTransition.PostTeleportTransition postTeleportTransition) {
+        default TeleportTransition.PostTeleportTransition then(final TeleportTransition.PostTeleportTransition postTeleportTransition) {
             return entity -> {
                 this.onTransition(entity);
                 postTeleportTransition.onTransition(entity);

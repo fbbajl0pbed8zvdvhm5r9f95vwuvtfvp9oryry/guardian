@@ -17,26 +17,26 @@ import org.slf4j.Logger;
 public interface ListOperation {
     MapCodec<ListOperation> UNLIMITED_CODEC = codec(Integer.MAX_VALUE);
 
-    static MapCodec<ListOperation> codec(int i) {
-        return ListOperation.Type.CODEC.<ListOperation>dispatchMap("mode", ListOperation::mode, type -> type.mapCodec).validate(listOperation -> {
-            if (listOperation instanceof ListOperation.ReplaceSection replaceSection && replaceSection.size().isPresent()) {
-                int j = replaceSection.size().get();
-                if (j > i) {
-                    return DataResult.error(() -> "Size value too large: " + j + ", max size is " + i);
+    static MapCodec<ListOperation> codec(final int maxSize) {
+        return ListOperation.Type.CODEC.<ListOperation>dispatchMap("mode", ListOperation::mode, e -> e.mapCodec).validate(op -> {
+            if (op instanceof ListOperation.ReplaceSection section && section.size().isPresent()) {
+                int size = section.size().get();
+                if (size > maxSize) {
+                    return DataResult.error(() -> "Size value too large: " + size + ", max size is " + maxSize);
                 }
             }
 
-            return DataResult.success(listOperation);
+            return DataResult.success(op);
         });
     }
 
     ListOperation.Type mode();
 
-    default <T> List<T> apply(List<T> list, List<T> list2) {
-        return this.apply(list, list2, Integer.MAX_VALUE);
+    default <T> List<T> apply(final List<T> original, final List<T> replacement) {
+        return this.apply(original, replacement, Integer.MAX_VALUE);
     }
 
-    <T> List<T> apply(List<T> list, List<T> list2, int i);
+    <T> List<T> apply(List<T> original, List<T> replacement, int maxSize);
 
     class Append implements ListOperation {
         private static final Logger LOGGER = LogUtils.getLogger();
@@ -52,12 +52,12 @@ public interface ListOperation {
         }
 
         @Override
-        public <T> List<T> apply(List<T> list, List<T> list2, int i) {
-            if (list.size() + list2.size() > i) {
+        public <T> List<T> apply(final List<T> original, final List<T> replacement, final int maxSize) {
+            if (original.size() + replacement.size() > maxSize) {
                 LOGGER.error("Contents overflow in section append");
-                return list;
+                return original;
             } else {
-                return Stream.concat(list.stream(), list2.stream()).toList();
+                return Stream.concat(original.stream(), replacement.stream()).toList();
             }
         }
     }
@@ -65,8 +65,7 @@ public interface ListOperation {
     record Insert(int offset) implements ListOperation {
         private static final Logger LOGGER = LogUtils.getLogger();
         public static final MapCodec<ListOperation.Insert> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("offset", 0).forGetter(ListOperation.Insert::offset))
-                .apply(instance, ListOperation.Insert::new)
+            i -> i.group(ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("offset", 0).forGetter(ListOperation.Insert::offset)).apply(i, ListOperation.Insert::new)
         );
 
         @Override
@@ -75,20 +74,20 @@ public interface ListOperation {
         }
 
         @Override
-        public <T> List<T> apply(List<T> list, List<T> list2, int i) {
-            int j = list.size();
-            if (this.offset > j) {
+        public <T> List<T> apply(final List<T> original, final List<T> replacement, final int maxSize) {
+            int originalSize = original.size();
+            if (this.offset > originalSize) {
                 LOGGER.error("Cannot insert when offset is out of bounds");
-                return list;
-            } else if (j + list2.size() > i) {
+                return original;
+            } else if (originalSize + replacement.size() > maxSize) {
                 LOGGER.error("Contents overflow in section insertion");
-                return list;
+                return original;
             } else {
-                Builder<T> builder = ImmutableList.builder();
-                builder.addAll(list.subList(0, this.offset));
-                builder.addAll(list2);
-                builder.addAll(list.subList(this.offset, j));
-                return builder.build();
+                Builder<T> newList = ImmutableList.builder();
+                newList.addAll(original.subList(0, this.offset));
+                newList.addAll(replacement);
+                newList.addAll(original.subList(this.offset, originalSize));
+                return newList.build();
             }
         }
     }
@@ -106,23 +105,23 @@ public interface ListOperation {
         }
 
         @Override
-        public <T> List<T> apply(List<T> list, List<T> list2, int i) {
-            return list2;
+        public <T> List<T> apply(final List<T> original, final List<T> replacement, final int maxSize) {
+            return replacement;
         }
     }
 
     record ReplaceSection(int offset, Optional<Integer> size) implements ListOperation {
         private static final Logger LOGGER = LogUtils.getLogger();
         public static final MapCodec<ListOperation.ReplaceSection> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("offset", 0).forGetter(ListOperation.ReplaceSection::offset),
                     ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("size").forGetter(ListOperation.ReplaceSection::size)
                 )
-                .apply(instance, ListOperation.ReplaceSection::new)
+                .apply(i, ListOperation.ReplaceSection::new)
         );
 
-        public ReplaceSection(int i) {
-            this(i, Optional.empty());
+        public ReplaceSection(final int offset) {
+            this(offset, Optional.empty());
         }
 
         @Override
@@ -131,44 +130,44 @@ public interface ListOperation {
         }
 
         @Override
-        public <T> List<T> apply(List<T> list, List<T> list2, int i) {
-            int j = list.size();
-            if (this.offset > j) {
+        public <T> List<T> apply(final List<T> original, final List<T> replacement, final int maxSize) {
+            int originalSize = original.size();
+            if (this.offset > originalSize) {
                 LOGGER.error("Cannot replace when offset is out of bounds");
-                return list;
+                return original;
             }
 
-            Builder<T> builder = ImmutableList.builder();
-            builder.addAll(list.subList(0, this.offset));
-            builder.addAll(list2);
-            int k = this.offset + this.size.orElse(list2.size());
-            if (k < j) {
-                builder.addAll(list.subList(k, j));
+            Builder<T> newList = ImmutableList.builder();
+            newList.addAll(original.subList(0, this.offset));
+            newList.addAll(replacement);
+            int resumeIndex = this.offset + this.size.orElse(replacement.size());
+            if (resumeIndex < originalSize) {
+                newList.addAll(original.subList(resumeIndex, originalSize));
             }
 
-            List<T> list3 = builder.build();
-            if (list3.size() > i) {
+            List<T> result = newList.build();
+            if (result.size() > maxSize) {
                 LOGGER.error("Contents overflow in section replacement");
-                return list;
+                return original;
             } else {
-                return list3;
+                return result;
             }
         }
     }
 
     record StandAlone<T>(List<T> value, ListOperation operation) {
-        public static <T> Codec<ListOperation.StandAlone<T>> codec(Codec<T> codec, int i) {
+        public static <T> Codec<ListOperation.StandAlone<T>> codec(final Codec<T> valueCodec, final int maxSize) {
             return RecordCodecBuilder.create(
-                instance -> instance.group(
-                        codec.sizeLimitedListOf(i).fieldOf("values").forGetter(standAlone -> standAlone.value),
-                        ListOperation.codec(i).forGetter(standAlone -> standAlone.operation)
+                i -> i.group(
+                        valueCodec.sizeLimitedListOf(maxSize).fieldOf("values").forGetter(f -> f.value),
+                        ListOperation.codec(maxSize).forGetter(f -> f.operation)
                     )
-                    .apply(instance, ListOperation.StandAlone::new)
+                    .apply(i, ListOperation.StandAlone::new)
             );
         }
 
-        public List<T> apply(List<T> list) {
-            return this.operation.apply(list, this.value);
+        public List<T> apply(final List<T> input) {
+            return this.operation.apply(input, this.value);
         }
     }
 
@@ -180,10 +179,10 @@ public interface ListOperation {
 
         public static final Codec<ListOperation.Type> CODEC = StringRepresentable.fromEnum(ListOperation.Type::values);
         private final String id;
-        final MapCodec<? extends ListOperation> mapCodec;
+        private final MapCodec<? extends ListOperation> mapCodec;
 
-        Type(final String string, final MapCodec<? extends ListOperation> mapCodec) {
-            this.id = string;
+        Type(final String id, final MapCodec<? extends ListOperation> mapCodec) {
+            this.id = id;
             this.mapCodec = mapCodec;
         }
 

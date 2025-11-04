@@ -23,53 +23,55 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
     public static final Direction[] DIRECTIONS = Direction.values();
     private final Minecraft minecraft;
 
-    public ChunkCullingDebugRenderer(Minecraft minecraft) {
+    public ChunkCullingDebugRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
         LevelRenderer levelRenderer = this.minecraft.levelRenderer;
-        boolean bl = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_PATHS);
-        boolean bl2 = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
-        if (bl || bl2) {
+        boolean sectionPath = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_PATHS);
+        boolean sectionVisibility = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
+        if (sectionPath || sectionVisibility) {
             SectionOcclusionGraph sectionOcclusionGraph = levelRenderer.getSectionOcclusionGraph();
 
-            for (SectionRenderDispatcher.RenderSection renderSection : levelRenderer.getVisibleSections()) {
-                SectionOcclusionGraph.Node node = sectionOcclusionGraph.getNode(renderSection);
+            for (SectionRenderDispatcher.RenderSection section : levelRenderer.getVisibleSections()) {
+                SectionOcclusionGraph.Node node = sectionOcclusionGraph.getNode(section);
                 if (node != null) {
-                    BlockPos blockPos = renderSection.getRenderOrigin();
-                    if (bl) {
-                        int i = node.step == 0 ? 0 : Mth.hsvToRgb(node.step / 50.0F, 0.9F, 0.9F);
+                    BlockPos renderOffset = section.getRenderOrigin();
+                    if (sectionPath) {
+                        int color = node.step == 0 ? 0 : Mth.hsvToRgb(node.step / 50.0F, 0.9F, 0.9F);
 
-                        for (int j = 0; j < DIRECTIONS.length; j++) {
-                            if (node.hasSourceDirection(j)) {
-                                Direction direction = DIRECTIONS[j];
+                        for (int i = 0; i < DIRECTIONS.length; i++) {
+                            if (node.hasSourceDirection(i)) {
+                                Direction direction = DIRECTIONS[i];
                                 Gizmos.line(
-                                    Vec3.atLowerCornerWithOffset(blockPos, 8.0, 8.0, 8.0),
+                                    Vec3.atLowerCornerWithOffset(renderOffset, 8.0, 8.0, 8.0),
                                     Vec3.atLowerCornerWithOffset(
-                                        blockPos, 8 - 16 * direction.getStepX(), 8 - 16 * direction.getStepY(), 8 - 16 * direction.getStepZ()
+                                        renderOffset, 8 - 16 * direction.getStepX(), 8 - 16 * direction.getStepY(), 8 - 16 * direction.getStepZ()
                                     ),
-                                    ARGB.opaque(i)
+                                    ARGB.opaque(color)
                                 );
                             }
                         }
                     }
 
-                    if (bl2 && renderSection.getSectionMesh().hasRenderableLayers()) {
-                        int k = 0;
+                    if (sectionVisibility && section.getSectionMesh().hasRenderableLayers()) {
+                        int c = 0;
 
-                        for (Direction direction2 : DIRECTIONS) {
-                            for (Direction direction3 : DIRECTIONS) {
-                                boolean bl3 = renderSection.getSectionMesh().facesCanSeeEachother(direction2, direction3);
-                                if (!bl3) {
-                                    k++;
+                        for (Direction direction1 : DIRECTIONS) {
+                            for (Direction direction2 : DIRECTIONS) {
+                                boolean b = section.getSectionMesh().facesCanSeeEachother(direction1, direction2);
+                                if (!b) {
+                                    c++;
                                     Gizmos.line(
                                         Vec3.atLowerCornerWithOffset(
-                                            blockPos, 8 + 8 * direction2.getStepX(), 8 + 8 * direction2.getStepY(), 8 + 8 * direction2.getStepZ()
+                                            renderOffset, 8 + 8 * direction1.getStepX(), 8 + 8 * direction1.getStepY(), 8 + 8 * direction1.getStepZ()
                                         ),
                                         Vec3.atLowerCornerWithOffset(
-                                            blockPos, 8 + 8 * direction3.getStepX(), 8 + 8 * direction3.getStepY(), 8 + 8 * direction3.getStepZ()
+                                            renderOffset, 8 + 8 * direction2.getStepX(), 8 + 8 * direction2.getStepY(), 8 + 8 * direction2.getStepZ()
                                         ),
                                         ARGB.color(255, 255, 0, 0)
                                     );
@@ -77,57 +79,55 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
                             }
                         }
 
-                        if (k > 0) {
-                            float h = 0.5F;
-                            float l = 0.2F;
-                            Gizmos.cuboid(renderSection.getBoundingBox().deflate(0.5), GizmoStyle.fill(ARGB.colorFromFloat(0.2F, 0.9F, 0.9F, 0.0F)));
+                        if (c > 0) {
+                            float delta = 0.5F;
+                            float a = 0.2F;
+                            Gizmos.cuboid(section.getBoundingBox().deflate(0.5), GizmoStyle.fill(ARGB.colorFromFloat(0.2F, 0.9F, 0.9F, 0.0F)));
                         }
                     }
                 }
             }
         }
 
-        Frustum frustum2 = levelRenderer.getCapturedFrustum();
-        if (frustum2 != null) {
-            Vec3 vec3 = new Vec3(frustum2.getCamX(), frustum2.getCamY(), frustum2.getCamZ());
-            Vector4f[] vector4fs = frustum2.getFrustumPoints();
-            this.addFrustumQuad(vec3, vector4fs, 0, 1, 2, 3, 0, 1, 1);
-            this.addFrustumQuad(vec3, vector4fs, 4, 5, 6, 7, 1, 0, 0);
-            this.addFrustumQuad(vec3, vector4fs, 0, 1, 5, 4, 1, 1, 0);
-            this.addFrustumQuad(vec3, vector4fs, 2, 3, 7, 6, 0, 0, 1);
-            this.addFrustumQuad(vec3, vector4fs, 0, 4, 7, 3, 0, 1, 0);
-            this.addFrustumQuad(vec3, vector4fs, 1, 5, 6, 2, 1, 0, 1);
-            this.addFrustumLine(vec3, vector4fs[0], vector4fs[1]);
-            this.addFrustumLine(vec3, vector4fs[1], vector4fs[2]);
-            this.addFrustumLine(vec3, vector4fs[2], vector4fs[3]);
-            this.addFrustumLine(vec3, vector4fs[3], vector4fs[0]);
-            this.addFrustumLine(vec3, vector4fs[4], vector4fs[5]);
-            this.addFrustumLine(vec3, vector4fs[5], vector4fs[6]);
-            this.addFrustumLine(vec3, vector4fs[6], vector4fs[7]);
-            this.addFrustumLine(vec3, vector4fs[7], vector4fs[4]);
-            this.addFrustumLine(vec3, vector4fs[0], vector4fs[4]);
-            this.addFrustumLine(vec3, vector4fs[1], vector4fs[5]);
-            this.addFrustumLine(vec3, vector4fs[2], vector4fs[6]);
-            this.addFrustumLine(vec3, vector4fs[3], vector4fs[7]);
+        Frustum capturedFrustum = levelRenderer.getCapturedFrustum();
+        if (capturedFrustum != null) {
+            Vec3 offset = new Vec3(capturedFrustum.getCamX(), capturedFrustum.getCamY(), capturedFrustum.getCamZ());
+            Vector4f[] frustumPoints = capturedFrustum.getFrustumPoints();
+            this.addFrustumQuad(offset, frustumPoints, 0, 1, 2, 3, 0, 1, 1);
+            this.addFrustumQuad(offset, frustumPoints, 4, 5, 6, 7, 1, 0, 0);
+            this.addFrustumQuad(offset, frustumPoints, 0, 1, 5, 4, 1, 1, 0);
+            this.addFrustumQuad(offset, frustumPoints, 2, 3, 7, 6, 0, 0, 1);
+            this.addFrustumQuad(offset, frustumPoints, 0, 4, 7, 3, 0, 1, 0);
+            this.addFrustumQuad(offset, frustumPoints, 1, 5, 6, 2, 1, 0, 1);
+            this.addFrustumLine(offset, frustumPoints[0], frustumPoints[1]);
+            this.addFrustumLine(offset, frustumPoints[1], frustumPoints[2]);
+            this.addFrustumLine(offset, frustumPoints[2], frustumPoints[3]);
+            this.addFrustumLine(offset, frustumPoints[3], frustumPoints[0]);
+            this.addFrustumLine(offset, frustumPoints[4], frustumPoints[5]);
+            this.addFrustumLine(offset, frustumPoints[5], frustumPoints[6]);
+            this.addFrustumLine(offset, frustumPoints[6], frustumPoints[7]);
+            this.addFrustumLine(offset, frustumPoints[7], frustumPoints[4]);
+            this.addFrustumLine(offset, frustumPoints[0], frustumPoints[4]);
+            this.addFrustumLine(offset, frustumPoints[1], frustumPoints[5]);
+            this.addFrustumLine(offset, frustumPoints[2], frustumPoints[6]);
+            this.addFrustumLine(offset, frustumPoints[3], frustumPoints[7]);
         }
     }
 
-    private void addFrustumLine(Vec3 vec3, Vector4f vector4f, Vector4f vector4f2) {
-        Gizmos.line(
-            new Vec3(vec3.x + vector4f.x, vec3.y + vector4f.y, vec3.z + vector4f.z),
-            new Vec3(vec3.x + vector4f2.x, vec3.y + vector4f2.y, vec3.z + vector4f2.z),
-            -16777216
-        );
+    private void addFrustumLine(final Vec3 offset, final Vector4f a, final Vector4f b) {
+        Gizmos.line(new Vec3(offset.x + a.x, offset.y + a.y, offset.z + a.z), new Vec3(offset.x + b.x, offset.y + b.y, offset.z + b.z), -16777216);
     }
 
-    private void addFrustumQuad(Vec3 vec3, Vector4f[] vector4fs, int i, int j, int k, int l, int m, int n, int o) {
-        float f = 0.25F;
+    private void addFrustumQuad(
+        final Vec3 offset, final Vector4f[] frustumPoints, final int i0, final int i1, final int i2, final int i3, final int r, final int g, final int b
+    ) {
+        float a = 0.25F;
         Gizmos.rect(
-            new Vec3(vector4fs[i].x(), vector4fs[i].y(), vector4fs[i].z()).add(vec3),
-            new Vec3(vector4fs[j].x(), vector4fs[j].y(), vector4fs[j].z()).add(vec3),
-            new Vec3(vector4fs[k].x(), vector4fs[k].y(), vector4fs[k].z()).add(vec3),
-            new Vec3(vector4fs[l].x(), vector4fs[l].y(), vector4fs[l].z()).add(vec3),
-            GizmoStyle.fill(ARGB.colorFromFloat(0.25F, m, n, o))
+            new Vec3(frustumPoints[i0].x(), frustumPoints[i0].y(), frustumPoints[i0].z()).add(offset),
+            new Vec3(frustumPoints[i1].x(), frustumPoints[i1].y(), frustumPoints[i1].z()).add(offset),
+            new Vec3(frustumPoints[i2].x(), frustumPoints[i2].y(), frustumPoints[i2].z()).add(offset),
+            new Vec3(frustumPoints[i3].x(), frustumPoints[i3].y(), frustumPoints[i3].z()).add(offset),
+            GizmoStyle.fill(ARGB.colorFromFloat(0.25F, r, g, b))
         );
     }
 }

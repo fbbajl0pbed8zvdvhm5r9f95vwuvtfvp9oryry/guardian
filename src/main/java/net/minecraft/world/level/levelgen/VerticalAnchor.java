@@ -11,16 +11,16 @@ public interface VerticalAnchor {
     VerticalAnchor BOTTOM = aboveBottom(0);
     VerticalAnchor TOP = belowTop(0);
 
-    static VerticalAnchor absolute(int i) {
-        return new VerticalAnchor.Absolute(i);
+    static VerticalAnchor absolute(final int value) {
+        return new VerticalAnchor.Absolute(value);
     }
 
-    static VerticalAnchor aboveBottom(int i) {
-        return new VerticalAnchor.AboveBottom(i);
+    static VerticalAnchor aboveBottom(final int offset) {
+        return new VerticalAnchor.AboveBottom(offset);
     }
 
-    static VerticalAnchor belowTop(int i) {
-        return new VerticalAnchor.BelowTop(i);
+    static VerticalAnchor belowTop(final int offset) {
+        return new VerticalAnchor.BelowTop(offset);
     }
 
     static VerticalAnchor bottom() {
@@ -31,21 +31,19 @@ public interface VerticalAnchor {
         return TOP;
     }
 
-    private static VerticalAnchor merge(Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> either) {
+    private static VerticalAnchor merge(final Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> either) {
         return either.map(Function.identity(), Either::unwrap);
     }
 
-    private static Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> split(VerticalAnchor verticalAnchor) {
-        return verticalAnchor instanceof VerticalAnchor.Absolute
-            ? Either.left((VerticalAnchor.Absolute)verticalAnchor)
+    private static Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> split(final VerticalAnchor anchor) {
+        return anchor instanceof VerticalAnchor.Absolute
+            ? Either.left((VerticalAnchor.Absolute)anchor)
             : Either.right(
-                verticalAnchor instanceof VerticalAnchor.AboveBottom
-                    ? Either.left((VerticalAnchor.AboveBottom)verticalAnchor)
-                    : Either.right((VerticalAnchor.BelowTop)verticalAnchor)
+                anchor instanceof VerticalAnchor.AboveBottom ? Either.left((VerticalAnchor.AboveBottom)anchor) : Either.right((VerticalAnchor.BelowTop)anchor)
             );
     }
 
-    int resolveY(WorldGenerationContext worldGenerationContext);
+    int resolveY(final WorldGenerationContext heightAccessor);
 
     record AboveBottom(int offset) implements VerticalAnchor {
         public static final Codec<VerticalAnchor.AboveBottom> CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y)
@@ -54,8 +52,8 @@ public interface VerticalAnchor {
             .codec();
 
         @Override
-        public int resolveY(WorldGenerationContext worldGenerationContext) {
-            return worldGenerationContext.getMinGenY() + this.offset;
+        public int resolveY(final WorldGenerationContext heightAccessor) {
+            return heightAccessor.getMinGenY() + this.offset;
         }
 
         @Override
@@ -71,7 +69,7 @@ public interface VerticalAnchor {
             .codec();
 
         @Override
-        public int resolveY(WorldGenerationContext worldGenerationContext) {
+        public int resolveY(final WorldGenerationContext heightAccessor) {
             return this.y;
         }
 
@@ -88,8 +86,8 @@ public interface VerticalAnchor {
             .codec();
 
         @Override
-        public int resolveY(WorldGenerationContext worldGenerationContext) {
-            return worldGenerationContext.getGenDepth() - 1 + worldGenerationContext.getMinGenY() - this.offset;
+        public int resolveY(final WorldGenerationContext heightAccessor) {
+            return heightAccessor.getGenDepth() - 1 + heightAccessor.getMinGenY() - this.offset;
         }
 
         @Override

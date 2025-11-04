@@ -14,147 +14,153 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 import org.jspecify.annotations.Nullable;
 
 public class TextComponentHoverAndClickEventFix extends DataFix {
-    public TextComponentHoverAndClickEventFix(Schema schema) {
-        super(schema, true);
+    public TextComponentHoverAndClickEventFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<? extends Pair<String, ?>> type = (Type<? extends Pair<String, ?>>)this.getInputSchema()
+        Type<? extends Pair<String, ?>> hoverEventType = (Type<? extends Pair<String, ?>>)this.getInputSchema()
             .getType(References.TEXT_COMPONENT)
             .findFieldType("hoverEvent");
-        return this.createFixer(this.getInputSchema().getTypeRaw(References.TEXT_COMPONENT), this.getOutputSchema().getType(References.TEXT_COMPONENT), type);
+        return this.createFixer(
+            this.getInputSchema().getTypeRaw(References.TEXT_COMPONENT), this.getOutputSchema().getType(References.TEXT_COMPONENT), hoverEventType
+        );
     }
 
-    private <C1, C2, H extends Pair<String, ?>> TypeRewriteRule createFixer(Type<C1> type, Type<C2> type2, Type<H> type3) {
-        Type<Pair<String, Either<Either<String, List<C1>>, Pair<Either<List<C1>, Unit>, Pair<Either<C1, Unit>, Pair<Either<H, Unit>, Dynamic<?>>>>>>> type4 = DSL.named(
+    private <C1, C2, H extends Pair<String, ?>> TypeRewriteRule createFixer(
+        final Type<C1> oldRawTextComponentType, final Type<C2> newTextComponentType, final Type<H> hoverEventType
+    ) {
+        Type<Pair<String, Either<Either<String, List<C1>>, Pair<Either<List<C1>, Unit>, Pair<Either<C1, Unit>, Pair<Either<H, Unit>, Dynamic<?>>>>>>> oldTextComponentType = DSL.named(
             References.TEXT_COMPONENT.typeName(),
             DSL.or(
-                DSL.or(DSL.string(), DSL.list(type)),
+                DSL.or(DSL.string(), DSL.list(oldRawTextComponentType)),
                 DSL.and(
-                    DSL.optional(DSL.field("extra", DSL.list(type))),
-                    DSL.optional(DSL.field("separator", type)),
-                    DSL.optional(DSL.field("hoverEvent", type3)),
+                    DSL.optional(DSL.field("extra", DSL.list(oldRawTextComponentType))),
+                    DSL.optional(DSL.field("separator", oldRawTextComponentType)),
+                    DSL.optional(DSL.field("hoverEvent", hoverEventType)),
                     DSL.remainderType()
                 )
             )
         );
-        if (!type4.equals(this.getInputSchema().getType(References.TEXT_COMPONENT))) {
+        if (!oldTextComponentType.equals(this.getInputSchema().getType(References.TEXT_COMPONENT))) {
             throw new IllegalStateException(
-                "Text component type did not match, expected " + type4 + " but got " + this.getInputSchema().getType(References.TEXT_COMPONENT)
+                "Text component type did not match, expected " + oldTextComponentType + " but got " + this.getInputSchema().getType(References.TEXT_COMPONENT)
             );
         }
 
-        Type<?> type5 = ExtraDataFixUtils.patchSubType(type4, type4, type2);
+        Type<?> patchedInputType = ExtraDataFixUtils.patchSubType(oldTextComponentType, oldTextComponentType, newTextComponentType);
         return this.fixTypeEverywhere(
             "TextComponentHoverAndClickEventFix",
-            type4,
-            type2,
-            dynamicOps -> pair -> {
-                boolean bl = pair.getSecond().map(either -> false, pairx -> {
-                    Pair<Either<H, Unit>, Dynamic<?>> pair2 = (Pair<Either<H, Unit>, Dynamic<?>>)((Pair)pairx.getSecond()).getSecond();
-                    boolean blx = pair2.getFirst().left().isPresent();
-                    boolean bl2 = pair2.getSecond().get("clickEvent").result().isPresent();
-                    return blx || bl2;
+            oldTextComponentType,
+            newTextComponentType,
+            ops -> textComponent -> {
+                boolean hasHoverOrClick = textComponent.getSecond().map(simple -> false, full -> {
+                    Pair<Either<H, Unit>, Dynamic<?>> hoverAndRemainder = full.getSecond().getSecond();
+                    boolean hasHover = hoverAndRemainder.getFirst().left().isPresent();
+                    boolean hasClick = hoverAndRemainder.getSecond().get("clickEvent").result().isPresent();
+                    return hasHover || hasClick;
                 });
-                return (C2)(!bl
-                    ? pair
+                return (C2)(!hasHoverOrClick
+                    ? textComponent
                     : Util.writeAndReadTypedOrThrow(
-                            ExtraDataFixUtils.cast(type5, pair, dynamicOps), type2, TextComponentHoverAndClickEventFix::fixTextComponent
+                            ExtraDataFixUtils.cast(patchedInputType, textComponent, ops),
+                            newTextComponentType,
+                            TextComponentHoverAndClickEventFix::fixTextComponent
                         )
                         .getValue());
             }
         );
     }
 
-    private static Dynamic<?> fixTextComponent(Dynamic<?> dynamic) {
+    private static Dynamic<?> fixTextComponent(final Dynamic<?> dynamic) {
         return dynamic.renameAndFixField("hoverEvent", "hover_event", TextComponentHoverAndClickEventFix::fixHoverEvent)
             .renameAndFixField("clickEvent", "click_event", TextComponentHoverAndClickEventFix::fixClickEvent);
     }
 
-    private static Dynamic<?> copyFields(Dynamic<?> dynamic, Dynamic<?> dynamic2, String... strings) {
-        for (String string : strings) {
-            dynamic = Dynamic.copyField(dynamic2, string, dynamic, string);
+    private static Dynamic<?> copyFields(Dynamic<?> target, final Dynamic<?> source, final String... fields) {
+        for (String field : fields) {
+            target = Dynamic.copyField(source, field, target, field);
         }
 
-        return dynamic;
+        return target;
     }
 
-    private static Dynamic<?> fixHoverEvent(Dynamic<?> dynamic) {
-        String string = dynamic.get("action").asString("");
+    private static Dynamic<?> fixHoverEvent(final Dynamic<?> dynamic) {
+        String action = dynamic.get("action").asString("");
 
-        return switch (string) {
+        return switch (action) {
             case "show_text" -> dynamic.renameField("contents", "value");
             case "show_item" -> {
-                Dynamic<?> dynamic2 = dynamic.get("contents").orElseEmptyMap();
-                Optional<String> optional = dynamic2.asString().result();
-                yield optional.isPresent()
+                Dynamic<?> contents = dynamic.get("contents").orElseEmptyMap();
+                Optional<String> simpleId = contents.asString().result();
+                yield simpleId.isPresent()
                     ? dynamic.renameField("contents", "id")
-                    : copyFields(dynamic.remove("contents"), dynamic2, "id", "count", "components");
+                    : copyFields(dynamic.remove("contents"), contents, "id", "count", "components");
             }
             case "show_entity" -> {
-                Dynamic<?> dynamic3 = dynamic.get("contents").orElseEmptyMap();
-                yield copyFields(dynamic.remove("contents"), dynamic3, "id", "type", "name").renameField("id", "uuid").renameField("type", "id");
+                Dynamic<?> contents = dynamic.get("contents").orElseEmptyMap();
+                yield copyFields(dynamic.remove("contents"), contents, "id", "type", "name").renameField("id", "uuid").renameField("type", "id");
             }
             default -> dynamic;
         };
     }
 
-    private static <T> @Nullable Dynamic<T> fixClickEvent(Dynamic<T> dynamic) {
-        String string = dynamic.get("action").asString("");
-        String string2 = dynamic.get("value").asString("");
+    private static <T> @Nullable Dynamic<T> fixClickEvent(final Dynamic<T> dynamic) {
+        String action = dynamic.get("action").asString("");
+        String value = dynamic.get("value").asString("");
 
-        return switch (string) {
-            case "open_url" -> !validateUri(string2) ? null : dynamic.renameField("value", "url");
+        return switch (action) {
+            case "open_url" -> !validateUri(value) ? null : dynamic.renameField("value", "url");
             case "open_file" -> dynamic.renameField("value", "path");
-            case "run_command", "suggest_command" -> !validateChat(string2) ? null : dynamic.renameField("value", "command");
+            case "run_command", "suggest_command" -> !validateChat(value) ? null : dynamic.renameField("value", "command");
             case "change_page" -> {
-                Integer integer = dynamic.get("value").result().map(TextComponentHoverAndClickEventFix::parseOldPage).orElse(null);
-                if (integer == null) {
+                Integer oldPage = dynamic.get("value").result().map(TextComponentHoverAndClickEventFix::parseOldPage).orElse(null);
+                if (oldPage == null) {
                     yield null;
                 } else {
-                    int i = Math.max(integer, 1);
-                    yield dynamic.remove("value").set("page", dynamic.createInt(i));
+                    int page = Math.max(oldPage, 1);
+                    yield dynamic.remove("value").set("page", dynamic.createInt(page));
                 }
             }
             default -> dynamic;
         };
     }
 
-    private static @Nullable Integer parseOldPage(Dynamic<?> dynamic) {
-        Optional<Number> optional = dynamic.asNumber().result();
-        if (optional.isPresent()) {
-            return optional.get().intValue();
+    private static @Nullable Integer parseOldPage(final Dynamic<?> value) {
+        Optional<Number> numberValue = value.asNumber().result();
+        if (numberValue.isPresent()) {
+            return numberValue.get().intValue();
         }
 
         try {
-            return Integer.parseInt(dynamic.asString(""));
-        } catch (Exception exception) {
+            return Integer.parseInt(value.asString(""));
+        } catch (Exception ignored) {
             return null;
         }
     }
 
-    private static boolean validateUri(String string) {
+    private static boolean validateUri(final String uri) {
         try {
-            URI uRI = new URI(string);
-            String string2 = uRI.getScheme();
-            if (string2 == null) {
+            URI parsedUri = new URI(uri);
+            String scheme = parsedUri.getScheme();
+            if (scheme == null) {
                 return false;
             }
 
-            String string3 = string2.toLowerCase(Locale.ROOT);
-            return "http".equals(string3) || "https".equals(string3);
-        } catch (URISyntaxException uRISyntaxException) {
+            String protocol = scheme.toLowerCase(Locale.ROOT);
+            return "http".equals(protocol) || "https".equals(protocol);
+        } catch (URISyntaxException e) {
             return false;
         }
     }
 
-    private static boolean validateChat(String string) {
+    private static boolean validateChat(final String string) {
         for (int i = 0; i < string.length(); i++) {
             char c = string.charAt(i);
             if (c == 167 || c < ' ' || c == 127) {

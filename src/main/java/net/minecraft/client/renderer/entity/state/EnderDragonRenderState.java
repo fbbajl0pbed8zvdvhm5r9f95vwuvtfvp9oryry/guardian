@@ -18,23 +18,23 @@ public class EnderDragonRenderState extends EntityRenderState {
     public float partialTicks;
     public final DragonFlightHistory flightHistory = new DragonFlightHistory();
 
-    public DragonFlightHistory.Sample getHistoricalPos(int i) {
-        return this.flightHistory.get(i, this.partialTicks);
+    public DragonFlightHistory.Sample getHistoricalPos(final int delay) {
+        return this.flightHistory.get(delay, this.partialTicks);
     }
 
-    public float getHeadPartYOffset(int i, DragonFlightHistory.Sample sample, DragonFlightHistory.Sample sample2) {
-        double d;
+    public float getHeadPartYOffset(final int part, final DragonFlightHistory.Sample bodyPos, final DragonFlightHistory.Sample partPos) {
+        double result;
         if (this.isLandingOrTakingOff) {
-            d = i / Math.max(this.distanceToEgg / 4.0, 1.0);
+            result = part / Math.max(this.distanceToEgg / 4.0, 1.0);
         } else if (this.isSitting) {
-            d = i;
-        } else if (i == 6) {
-            d = 0.0;
+            result = part;
+        } else if (part == 6) {
+            result = 0.0;
         } else {
-            d = sample2.y() - sample.y();
+            result = partPos.y() - bodyPos.y();
         }
 
-        return (float)d;
+        return (float)result;
     }
 }
 

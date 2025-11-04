@@ -7,13 +7,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 public class Raft extends AbstractBoat {
-    public Raft(EntityType<? extends Raft> entityType, Level level, Supplier<Item> supplier) {
-        super(entityType, level, supplier);
+    public Raft(final EntityType<? extends Raft> type, final Level level, final Supplier<Item> dropItem) {
+        super(type, level, dropItem);
     }
 
     @Override
-    protected double rideHeight(EntityDimensions entityDimensions) {
-        return entityDimensions.height() * 0.8888889F;
+    protected double rideHeight(final EntityDimensions dimensions) {
+        return dimensions.height() * 0.8888889F;
     }
 }
 

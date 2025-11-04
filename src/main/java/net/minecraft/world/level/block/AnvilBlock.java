@@ -44,20 +44,22 @@ public class AnvilBlock extends FallingBlock {
         return CODEC;
     }
 
-    public AnvilBlock(BlockBehaviour.Properties properties) {
+    public AnvilBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getClockWise());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getClockWise());
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
         if (!level.isClientSide()) {
-            player.openMenu(blockState.getMenuProvider(level, blockPos));
+            player.openMenu(state.getMenuProvider(level, pos));
             player.awardStat(Stats.INTERACT_WITH_ANVIL);
         }
 
@@ -65,40 +67,42 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    protected @Nullable MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-        return new SimpleMenuProvider((i, inventory, player) -> new AnvilMenu(i, inventory, ContainerLevelAccess.create(level, blockPos)), CONTAINER_TITLE);
+    protected @Nullable MenuProvider getMenuProvider(final BlockState state, final Level level, final BlockPos pos) {
+        return new SimpleMenuProvider(
+            (containerId, inventory, player) -> new AnvilMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)), CONTAINER_TITLE
+        );
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES.get(blockState.getValue(FACING).getAxis());
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING).getAxis());
     }
 
     @Override
-    protected void falling(FallingBlockEntity fallingBlockEntity) {
-        fallingBlockEntity.setHurtsEntities(2.0F, 40);
+    protected void falling(final FallingBlockEntity entity) {
+        entity.setHurtsEntities(2.0F, 40);
     }
 
     @Override
-    public void onLand(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState2, FallingBlockEntity fallingBlockEntity) {
-        if (!fallingBlockEntity.isSilent()) {
-            level.levelEvent(1031, blockPos, 0);
+    public void onLand(final Level level, final BlockPos pos, final BlockState state, final BlockState replacedBlock, final FallingBlockEntity entity) {
+        if (!entity.isSilent()) {
+            level.levelEvent(1031, pos, 0);
         }
     }
 
     @Override
-    public void onBrokenAfterFall(Level level, BlockPos blockPos, FallingBlockEntity fallingBlockEntity) {
-        if (!fallingBlockEntity.isSilent()) {
-            level.levelEvent(1029, blockPos, 0);
+    public void onBrokenAfterFall(final Level level, final BlockPos pos, final FallingBlockEntity entity) {
+        if (!entity.isSilent()) {
+            level.levelEvent(1029, pos, 0);
         }
     }
 
     @Override
-    public DamageSource getFallDamageSource(Entity entity) {
+    public DamageSource getFallDamageSource(final Entity entity) {
         return entity.damageSources().anvil(entity);
     }
 
-    public static @Nullable BlockState damage(BlockState blockState) {
+    public static @Nullable BlockState damage(final BlockState blockState) {
         if (blockState.is(Blocks.ANVIL)) {
             return Blocks.CHIPPED_ANVIL.defaultBlockState().setValue(FACING, blockState.getValue(FACING));
         } else {
@@ -107,23 +111,23 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
     @Override
-    public int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.getMapColor(blockGetter, blockPos).col;
+    public int getDustColor(final BlockState blockState, final BlockGetter level, final BlockPos pos) {
+        return blockState.getMapColor(level, pos).col;
     }
 }
 

@@ -8,27 +8,27 @@ import net.minecraft.commands.BrigadierExceptions;
 import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
 
-@SuppressForbidden(a = "System.out needed before bootstrap")
+@SuppressForbidden(reason = "System.out needed before bootstrap")
 public class SharedConstants {
     @Deprecated
     public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4659;
+    public static final int WORLD_VERSION = 4660;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 774;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 276;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 277;
     public static final int SNBT_NAG_VERSION = 4650;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean CRASH_EAGERLY = true;
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT_MAJOR = 72;
+    public static final int RESOURCE_PACK_FORMAT_MAJOR = 73;
     @Deprecated
     public static final int RESOURCE_PACK_FORMAT_MINOR = 0;
     @Deprecated
-    public static final int DATA_PACK_FORMAT_MAJOR = 92;
+    public static final int DATA_PACK_FORMAT_MAJOR = 93;
     @Deprecated
     public static final int DATA_PACK_FORMAT_MINOR = 0;
     public static final String RPC_MANAGEMENT_SERVER_API_VERSION = "2.0.0";
@@ -144,45 +144,45 @@ public class SharedConstants {
     public static final int WORLD_ICON_SIZE = 64;
     private static @Nullable WorldVersion CURRENT_VERSION;
 
-    private static String prefixDebugFlagName(String string) {
-        return "MC_DEBUG_" + string;
+    private static String prefixDebugFlagName(final String name) {
+        return "MC_DEBUG_" + name;
     }
 
-    private static boolean booleanProperty(String string) {
-        String string2 = System.getProperty(string);
-        return string2 != null && (string2.isEmpty() || Boolean.parseBoolean(string2));
+    private static boolean booleanProperty(final String name) {
+        String value = System.getProperty(name);
+        return value != null && (value.isEmpty() || Boolean.parseBoolean(value));
     }
 
-    private static boolean debugFlag(String string) {
+    private static boolean debugFlag(final String name) {
         if (!DEBUG_ENABLED) {
             return false;
         }
 
-        String string2 = prefixDebugFlagName(string);
+        String prefixedName = prefixDebugFlagName(name);
         if (DEBUG_PRINT_PROPERTIES) {
-            System.out.println("Debug property available: " + string2 + ": bool");
+            System.out.println("Debug property available: " + prefixedName + ": bool");
         }
 
-        return booleanProperty(string2);
+        return booleanProperty(prefixedName);
     }
 
-    private static int debugIntValue(String string) {
+    private static int debugIntValue(final String name) {
         if (!DEBUG_ENABLED) {
             return 0;
         }
 
-        String string2 = prefixDebugFlagName(string);
+        String prefixedName = prefixDebugFlagName(name);
         if (DEBUG_PRINT_PROPERTIES) {
-            System.out.println("Debug property available: " + string2 + ": int");
+            System.out.println("Debug property available: " + prefixedName + ": int");
         }
 
-        return Integer.parseInt(System.getProperty(string2, "0"));
+        return Integer.parseInt(System.getProperty(prefixedName, "0"));
     }
 
-    public static void setVersion(WorldVersion worldVersion) {
+    public static void setVersion(final WorldVersion version) {
         if (CURRENT_VERSION == null) {
-            CURRENT_VERSION = worldVersion;
-        } else if (worldVersion != CURRENT_VERSION) {
+            CURRENT_VERSION = version;
+        } else if (version != CURRENT_VERSION) {
             throw new IllegalStateException("Cannot override the current game version!");
         }
     }
@@ -202,16 +202,16 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742100;
+        return 1073742101;
     }
 
-    public static boolean debugVoidTerrain(ChunkPos chunkPos) {
-        int i = chunkPos.getMinBlockX();
-        int j = chunkPos.getMinBlockZ();
+    public static boolean debugVoidTerrain(final ChunkPos pos) {
+        int posX = pos.getMinBlockX();
+        int posZ = pos.getMinBlockZ();
         if (DEBUG_ONLY_GENERATE_HALF_THE_WORLD) {
-            return j < 0;
+            return posZ < 0;
         } else {
-            return !debugGenerateSquareTerrainWithoutNoise ? false : i > 8192 || i < 0 || j > 1024 || j < 0;
+            return !debugGenerateSquareTerrainWithoutNoise ? false : posX > 8192 || posX < 0 || posZ > 1024 || posZ < 0;
         }
     }
 

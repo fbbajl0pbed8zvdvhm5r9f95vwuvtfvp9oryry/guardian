@@ -21,8 +21,8 @@ public record ClientboundPlaceGhostRecipePacket(int containerId, RecipeDisplay r
         return GamePacketTypes.CLIENTBOUND_PLACE_GHOST_RECIPE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handlePlaceRecipe(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handlePlaceRecipe(this);
     }
 }
 

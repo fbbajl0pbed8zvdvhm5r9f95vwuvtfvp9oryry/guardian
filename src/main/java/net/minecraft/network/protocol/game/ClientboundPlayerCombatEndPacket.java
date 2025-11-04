@@ -12,20 +12,20 @@ public class ClientboundPlayerCombatEndPacket implements Packet<ClientGamePacket
     );
     private final int duration;
 
-    public ClientboundPlayerCombatEndPacket(CombatTracker combatTracker) {
-        this(combatTracker.getCombatDuration());
+    public ClientboundPlayerCombatEndPacket(final CombatTracker tracker) {
+        this(tracker.getCombatDuration());
     }
 
-    public ClientboundPlayerCombatEndPacket(int i) {
-        this.duration = i;
+    public ClientboundPlayerCombatEndPacket(final int duration) {
+        this.duration = duration;
     }
 
-    private ClientboundPlayerCombatEndPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.duration = friendlyByteBuf.readVarInt();
+    private ClientboundPlayerCombatEndPacket(final FriendlyByteBuf input) {
+        this.duration = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.duration);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.duration);
     }
 
     @Override
@@ -33,8 +33,8 @@ public class ClientboundPlayerCombatEndPacket implements Packet<ClientGamePacket
         return GamePacketTypes.CLIENTBOUND_PLAYER_COMBAT_END;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handlePlayerCombatEnd(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handlePlayerCombatEnd(this);
     }
 }
 

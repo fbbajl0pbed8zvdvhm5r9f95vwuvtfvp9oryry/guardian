@@ -10,31 +10,33 @@ public interface AttributeRange<Value> {
     static <Value> AttributeRange<Value> any() {
         return new AttributeRange<Value>() {
             @Override
-            public DataResult<Value> validate(Value object) {
-                return DataResult.success(object);
+            public DataResult<Value> validate(final Value value) {
+                return DataResult.success(value);
             }
 
             @Override
-            public Value sanitize(Value object) {
-                return object;
+            public Value sanitize(final Value value) {
+                return value;
             }
         };
     }
 
-    static AttributeRange<Float> ofFloat(final float f, final float g) {
+    static AttributeRange<Float> ofFloat(final float minValue, final float maxValue) {
         return new AttributeRange<Float>() {
-            public DataResult<Float> validate(Float float_) {
-                return float_ >= f && float_ <= g ? DataResult.success(float_) : DataResult.error(() -> float_ + " is not in range [" + f + "; " + g + "]");
+            public DataResult<Float> validate(final Float value) {
+                return value >= minValue && value <= maxValue
+                    ? DataResult.success(value)
+                    : DataResult.error(() -> value + " is not in range [" + minValue + "; " + maxValue + "]");
             }
 
-            public Float sanitize(Float float_) {
-                return float_ >= f && float_ <= g ? float_ : Mth.clamp(float_, f, g);
+            public Float sanitize(final Float value) {
+                return value >= minValue && value <= maxValue ? value : Mth.clamp(value, minValue, maxValue);
             }
         };
     }
 
-    DataResult<Value> validate(Value object);
+    DataResult<Value> validate(Value value);
 
-    Value sanitize(Value object);
+    Value sanitize(Value value);
 }
 

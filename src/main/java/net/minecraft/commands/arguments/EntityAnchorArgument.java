@@ -13,10 +13,10 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -24,32 +24,32 @@ import org.jspecify.annotations.Nullable;
 public class EntityAnchorArgument implements ArgumentType<EntityAnchorArgument.Anchor> {
     private static final Collection<String> EXAMPLES = Arrays.asList("eyes", "feet");
     private static final DynamicCommandExceptionType ERROR_INVALID = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("argument.anchor.invalid", object)
+        name -> Component.translatableEscape("argument.anchor.invalid", name)
     );
 
-    public static EntityAnchorArgument.Anchor getAnchor(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, EntityAnchorArgument.Anchor.class);
+    public static EntityAnchorArgument.Anchor getAnchor(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, EntityAnchorArgument.Anchor.class);
     }
 
     public static EntityAnchorArgument anchor() {
         return new EntityAnchorArgument();
     }
 
-    public EntityAnchorArgument.Anchor parse(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        String string = stringReader.readUnquotedString();
-        EntityAnchorArgument.Anchor anchor = EntityAnchorArgument.Anchor.getByName(string);
+    public EntityAnchorArgument.Anchor parse(final StringReader reader) throws CommandSyntaxException {
+        int start = reader.getCursor();
+        String name = reader.readUnquotedString();
+        EntityAnchorArgument.Anchor anchor = EntityAnchorArgument.Anchor.getByName(name);
         if (anchor == null) {
-            stringReader.setCursor(i);
-            throw ERROR_INVALID.createWithContext(stringReader, string);
+            reader.setCursor(start);
+            throw ERROR_INVALID.createWithContext(reader, name);
         } else {
             return anchor;
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(EntityAnchorArgument.Anchor.BY_NAME.keySet(), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(EntityAnchorArgument.Anchor.BY_NAME.keySet(), builder);
     }
 
     @Override
@@ -58,33 +58,33 @@ public class EntityAnchorArgument implements ArgumentType<EntityAnchorArgument.A
     }
 
     public enum Anchor {
-        FEET("feet", (vec3, entity) -> vec3),
-        EYES("eyes", (vec3, entity) -> new Vec3(vec3.x, vec3.y + entity.getEyeHeight(), vec3.z));
+        FEET("feet", (p, e) -> p),
+        EYES("eyes", (p, e) -> new Vec3(p.x, p.y + e.getEyeHeight(), p.z));
 
-        static final Map<String, EntityAnchorArgument.Anchor> BY_NAME = Util.make(Maps.newHashMap(), hashMap -> {
+        private static final Map<String, EntityAnchorArgument.Anchor> BY_NAME = Util.make(Maps.newHashMap(), map -> {
             for (EntityAnchorArgument.Anchor anchor : values()) {
-                hashMap.put(anchor.name, anchor);
+                map.put(anchor.name, anchor);
             }
         });
         private final String name;
         private final BiFunction<Vec3, Entity, Vec3> transform;
 
-        Anchor(final String string, final BiFunction<Vec3, Entity, Vec3> biFunction) {
-            this.name = string;
-            this.transform = biFunction;
+        Anchor(final String name, final BiFunction<Vec3, Entity, Vec3> transform) {
+            this.name = name;
+            this.transform = transform;
         }
 
-        public static EntityAnchorArgument.@Nullable Anchor getByName(String string) {
-            return BY_NAME.get(string);
+        public static EntityAnchorArgument.@Nullable Anchor getByName(final String name) {
+            return BY_NAME.get(name);
         }
 
-        public Vec3 apply(Entity entity) {
+        public Vec3 apply(final Entity entity) {
             return this.transform.apply(entity.position(), entity);
         }
 
-        public Vec3 apply(CommandSourceStack commandSourceStack) {
-            Entity entity = commandSourceStack.getEntity();
-            return entity == null ? commandSourceStack.getPosition() : this.transform.apply(commandSourceStack.getPosition(), entity);
+        public Vec3 apply(final CommandSourceStack source) {
+            Entity entity = source.getEntity();
+            return entity == null ? source.getPosition() : this.transform.apply(source.getPosition(), entity);
         }
     }
 }

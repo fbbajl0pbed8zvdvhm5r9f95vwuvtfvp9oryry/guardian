@@ -9,10 +9,10 @@ public interface ServerConfigurationPacketListener extends ServerCommonPacketLis
         return ConnectionProtocol.CONFIGURATION;
     }
 
-    void handleConfigurationFinished(ServerboundFinishConfigurationPacket serverboundFinishConfigurationPacket);
+    void handleConfigurationFinished(ServerboundFinishConfigurationPacket packet);
 
-    void handleSelectKnownPacks(ServerboundSelectKnownPacks serverboundSelectKnownPacks);
+    void handleSelectKnownPacks(ServerboundSelectKnownPacks packet);
 
-    void handleAcceptCodeOfConduct(ServerboundAcceptCodeOfConductPacket serverboundAcceptCodeOfConductPacket);
+    void handleAcceptCodeOfConduct(ServerboundAcceptCodeOfConductPacket packet);
 }
 

@@ -30,14 +30,16 @@ public class CommonLinks {
     public static final String INTENTIONAL_GAME_DESIGN_BUG_ID = "MCPE-28723";
     public static final URI INTENTIONAL_GAME_DESIGN_BUG = URI.create("https://bugs.mojang.com/browse/MCPE-28723");
 
-    public static String extendRealms(@Nullable String string, UUID uUID, boolean bl) {
-        return string == null ? "https://aka.ms/ExtendJavaRealms" : extendRealms(string, uUID) + "&ref=" + (bl ? "expiredTrial" : "expiredRealm");
+    public static String extendRealms(final @Nullable String subscriptionId, final UUID profileId, final boolean trial) {
+        return subscriptionId == null
+            ? "https://aka.ms/ExtendJavaRealms"
+            : extendRealms(subscriptionId, profileId) + "&ref=" + (trial ? "expiredTrial" : "expiredRealm");
     }
 
-    public static String extendRealms(@Nullable String string, UUID uUID) {
-        return string == null
+    public static String extendRealms(final @Nullable String subscriptionId, final UUID profileId) {
+        return subscriptionId == null
             ? "https://aka.ms/ExtendJavaRealms"
-            : "https://aka.ms/ExtendJavaRealms?subscriptionId=" + string + "&profileId=" + UndashedUuid.toString(uUID);
+            : "https://aka.ms/ExtendJavaRealms?subscriptionId=" + subscriptionId + "&profileId=" + UndashedUuid.toString(profileId);
     }
 }
 

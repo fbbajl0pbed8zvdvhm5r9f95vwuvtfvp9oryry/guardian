@@ -12,28 +12,28 @@ public record Input(boolean forward, boolean backward, boolean left, boolean rig
     private static final byte FLAG_SHIFT = 32;
     private static final byte FLAG_SPRINT = 64;
     public static final StreamCodec<FriendlyByteBuf, Input> STREAM_CODEC = new StreamCodec<FriendlyByteBuf, Input>() {
-        public void encode(FriendlyByteBuf friendlyByteBuf, Input input) {
-            byte b = 0;
-            b = (byte)(b | (input.forward() ? 1 : 0));
-            b = (byte)(b | (input.backward() ? 2 : 0));
-            b = (byte)(b | (input.left() ? 4 : 0));
-            b = (byte)(b | (input.right() ? 8 : 0));
-            b = (byte)(b | (input.jump() ? 16 : 0));
-            b = (byte)(b | (input.shift() ? 32 : 0));
-            b = (byte)(b | (input.sprint() ? 64 : 0));
-            friendlyByteBuf.writeByte(b);
+        public void encode(final FriendlyByteBuf output, final Input value) {
+            byte flags = 0;
+            flags = (byte)(flags | (value.forward() ? 1 : 0));
+            flags = (byte)(flags | (value.backward() ? 2 : 0));
+            flags = (byte)(flags | (value.left() ? 4 : 0));
+            flags = (byte)(flags | (value.right() ? 8 : 0));
+            flags = (byte)(flags | (value.jump() ? 16 : 0));
+            flags = (byte)(flags | (value.shift() ? 32 : 0));
+            flags = (byte)(flags | (value.sprint() ? 64 : 0));
+            output.writeByte(flags);
         }
 
-        public Input decode(FriendlyByteBuf friendlyByteBuf) {
-            byte b = friendlyByteBuf.readByte();
-            boolean bl = (b & 1) != 0;
-            boolean bl2 = (b & 2) != 0;
-            boolean bl3 = (b & 4) != 0;
-            boolean bl4 = (b & 8) != 0;
-            boolean bl5 = (b & 16) != 0;
-            boolean bl6 = (b & 32) != 0;
-            boolean bl7 = (b & 64) != 0;
-            return new Input(bl, bl2, bl3, bl4, bl5, bl6, bl7);
+        public Input decode(final FriendlyByteBuf input) {
+            byte flags = input.readByte();
+            boolean forward = (flags & 1) != 0;
+            boolean backward = (flags & 2) != 0;
+            boolean left = (flags & 4) != 0;
+            boolean right = (flags & 8) != 0;
+            boolean jump = (flags & 16) != 0;
+            boolean shift = (flags & 32) != 0;
+            boolean sprint = (flags & 64) != 0;
+            return new Input(forward, backward, left, right, jump, shift, sprint);
         }
     };
     public static Input EMPTY = new Input(false, false, false, false, false, false, false);

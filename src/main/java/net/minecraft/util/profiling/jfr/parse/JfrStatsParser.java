@@ -50,11 +50,11 @@ public class JfrStatsParser {
     private final List<TickTimeStat> serverTickTimes = new ArrayList<>();
     private @Nullable Duration worldCreationDuration = null;
 
-    private JfrStatsParser(Stream<RecordedEvent> stream) {
-        this.capture(stream);
+    private JfrStatsParser(final Stream<RecordedEvent> events) {
+        this.capture(events);
     }
 
-    public static JfrStatsResult parse(Path path) {
+    public static JfrStatsResult parse(final Path path) {
         try (final RecordingFile recordingFile = new RecordingFile(path)) {
             Iterator<RecordedEvent> iterator = new Iterator<RecordedEvent>() {
                 @Override
@@ -69,124 +69,127 @@ public class JfrStatsParser {
 
                     try {
                         return recordingFile.readEvent();
-                    } catch (IOException iOExceptionx) {
-                        throw new UncheckedIOException(iOExceptionx);
+                    } catch (IOException ex) {
+                        throw new UncheckedIOException(ex);
                     }
                 }
             };
-            Stream<RecordedEvent> stream = StreamSupport.stream(Spliterators.spliteratorUnknownSize(iterator, 1297), false);
-            return new JfrStatsParser(stream).results();
-        } catch (IOException iOException) {
-            throw new UncheckedIOException(iOException);
+            Stream<RecordedEvent> events = StreamSupport.stream(Spliterators.spliteratorUnknownSize(iterator, 1297), false);
+            return new JfrStatsParser(events).results();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
     private JfrStatsResult results() {
-        Duration duration = Duration.between(this.recordingStarted, this.recordingEnded);
+        Duration recordingDuration = Duration.between(this.recordingStarted, this.recordingEnded);
         return new JfrStatsResult(
             this.recordingStarted,
             this.recordingEnded,
-            duration,
+            recordingDuration,
             this.worldCreationDuration,
             this.fps,
             this.serverTickTimes,
             this.cpuLoadStat,
-            GcHeapStat.summary(duration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections),
+            GcHeapStat.summary(recordingDuration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections),
             ThreadAllocationStat.summary(this.threadAllocationStats),
-            collectIoStats(duration, this.receivedPackets),
-            collectIoStats(duration, this.sentPackets),
-            collectIoStats(duration, this.writtenChunks),
-            collectIoStats(duration, this.readChunks),
-            FileIOStat.summary(duration, this.fileWrites),
-            FileIOStat.summary(duration, this.fileReads),
+            collectIoStats(recordingDuration, this.receivedPackets),
+            collectIoStats(recordingDuration, this.sentPackets),
+            collectIoStats(recordingDuration, this.writtenChunks),
+            collectIoStats(recordingDuration, this.readChunks),
+            FileIOStat.summary(recordingDuration, this.fileWrites),
+            FileIOStat.summary(recordingDuration, this.fileReads),
             this.chunkGenStats,
             this.structureGenStats
         );
     }
 
-    private void capture(Stream<RecordedEvent> stream) {
-        stream.forEach(recordedEvent -> {
-            if (recordedEvent.getEndTime().isAfter(this.recordingEnded) || this.recordingEnded.equals(Instant.EPOCH)) {
-                this.recordingEnded = recordedEvent.getEndTime();
+    private void capture(final Stream<RecordedEvent> events) {
+        events.forEach(event -> {
+            if (event.getEndTime().isAfter(this.recordingEnded) || this.recordingEnded.equals(Instant.EPOCH)) {
+                this.recordingEnded = event.getEndTime();
             }
 
-            if (recordedEvent.getStartTime().isBefore(this.recordingStarted) || this.recordingStarted.equals(Instant.EPOCH)) {
-                this.recordingStarted = recordedEvent.getStartTime();
+            if (event.getStartTime().isBefore(this.recordingStarted) || this.recordingStarted.equals(Instant.EPOCH)) {
+                this.recordingStarted = event.getStartTime();
             }
 
-            switch (recordedEvent.getEventType().getName()) {
+            switch (event.getEventType().getName()) {
                 case "minecraft.ChunkGeneration":
-                    this.chunkGenStats.add(ChunkGenStat.from(recordedEvent));
+                    this.chunkGenStats.add(ChunkGenStat.from(event));
                     break;
                 case "minecraft.StructureGeneration":
-                    this.structureGenStats.add(StructureGenStat.from(recordedEvent));
+                    this.structureGenStats.add(StructureGenStat.from(event));
                     break;
                 case "minecraft.LoadWorld":
-                    this.worldCreationDuration = recordedEvent.getDuration();
+                    this.worldCreationDuration = event.getDuration();
                     break;
                 case "minecraft.ClientFps":
-                    this.fps.add(FpsStat.from(recordedEvent, "fps"));
+                    this.fps.add(FpsStat.from(event, "fps"));
                     break;
                 case "minecraft.ServerTickTime":
-                    this.serverTickTimes.add(TickTimeStat.from(recordedEvent));
+                    this.serverTickTimes.add(TickTimeStat.from(event));
                     break;
                 case "minecraft.PacketReceived":
-                    this.incrementPacket(recordedEvent, recordedEvent.getInt("bytes"), this.receivedPackets);
+                    this.incrementPacket(event, event.getInt("bytes"), this.receivedPackets);
                     break;
                 case "minecraft.PacketSent":
-                    this.incrementPacket(recordedEvent, recordedEvent.getInt("bytes"), this.sentPackets);
+                    this.incrementPacket(event, event.getInt("bytes"), this.sentPackets);
                     break;
                 case "minecraft.ChunkRegionRead":
-                    this.incrementChunk(recordedEvent, recordedEvent.getInt("bytes"), this.readChunks);
+                    this.incrementChunk(event, event.getInt("bytes"), this.readChunks);
                     break;
                 case "minecraft.ChunkRegionWrite":
-                    this.incrementChunk(recordedEvent, recordedEvent.getInt("bytes"), this.writtenChunks);
+                    this.incrementChunk(event, event.getInt("bytes"), this.writtenChunks);
                     break;
                 case "jdk.ThreadAllocationStatistics":
-                    this.threadAllocationStats.add(ThreadAllocationStat.from(recordedEvent));
+                    this.threadAllocationStats.add(ThreadAllocationStat.from(event));
                     break;
                 case "jdk.GCHeapSummary":
-                    this.gcHeapStats.add(GcHeapStat.from(recordedEvent));
+                    this.gcHeapStats.add(GcHeapStat.from(event));
                     break;
                 case "jdk.CPULoad":
-                    this.cpuLoadStat.add(CpuLoadStat.from(recordedEvent));
+                    this.cpuLoadStat.add(CpuLoadStat.from(event));
                     break;
                 case "jdk.FileWrite":
-                    this.appendFileIO(recordedEvent, this.fileWrites, "bytesWritten");
+                    this.appendFileIO(event, this.fileWrites, "bytesWritten");
                     break;
                 case "jdk.FileRead":
-                    this.appendFileIO(recordedEvent, this.fileReads, "bytesRead");
+                    this.appendFileIO(event, this.fileReads, "bytesRead");
                     break;
                 case "jdk.GarbageCollection":
                     this.garbageCollections++;
-                    this.gcTotalDuration = this.gcTotalDuration.plus(recordedEvent.getDuration());
+                    this.gcTotalDuration = this.gcTotalDuration.plus(event.getDuration());
             }
         });
     }
 
-    private void incrementPacket(RecordedEvent recordedEvent, int i, Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> map) {
-        map.computeIfAbsent(PacketIdentification.from(recordedEvent), packetIdentification -> new JfrStatsParser.MutableCountAndSize()).increment(i);
+    private void incrementPacket(final RecordedEvent event, final int packetSize, final Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> packets) {
+        packets.computeIfAbsent(PacketIdentification.from(event), ignored -> new JfrStatsParser.MutableCountAndSize()).increment(packetSize);
     }
 
-    private void incrementChunk(RecordedEvent recordedEvent, int i, Map<ChunkIdentification, JfrStatsParser.MutableCountAndSize> map) {
-        map.computeIfAbsent(ChunkIdentification.from(recordedEvent), chunkIdentification -> new JfrStatsParser.MutableCountAndSize()).increment(i);
+    private void incrementChunk(final RecordedEvent event, final int chunkSize, final Map<ChunkIdentification, JfrStatsParser.MutableCountAndSize> packets) {
+        packets.computeIfAbsent(ChunkIdentification.from(event), ignored -> new JfrStatsParser.MutableCountAndSize()).increment(chunkSize);
     }
 
-    private void appendFileIO(RecordedEvent recordedEvent, List<FileIOStat> list, String string) {
-        list.add(new FileIOStat(recordedEvent.getDuration(), recordedEvent.getString("path"), recordedEvent.getLong(string)));
+    private void appendFileIO(final RecordedEvent event, final List<FileIOStat> stats, final String sizeField) {
+        stats.add(new FileIOStat(event.getDuration(), event.getString("path"), event.getLong(sizeField)));
     }
 
-    private static <T> IoSummary<T> collectIoStats(Duration duration, Map<T, JfrStatsParser.MutableCountAndSize> map) {
-        List<Pair<T, IoSummary.CountAndSize>> list = map.entrySet().stream().map(entry -> Pair.of(entry.getKey(), entry.getValue().toCountAndSize())).toList();
-        return new IoSummary<>(duration, list);
+    private static <T> IoSummary<T> collectIoStats(final Duration recordingDuration, final Map<T, JfrStatsParser.MutableCountAndSize> packetStats) {
+        List<Pair<T, IoSummary.CountAndSize>> summaryStats = packetStats.entrySet()
+            .stream()
+            .map(e -> Pair.of(e.getKey(), e.getValue().toCountAndSize()))
+            .toList();
+        return new IoSummary<>(recordingDuration, summaryStats);
     }
 
     public static final class MutableCountAndSize {
         private long count;
         private long totalSize;
 
-        public void increment(int i) {
-            this.totalSize += i;
+        public void increment(final int bytes) {
+            this.totalSize += bytes;
             this.count++;
         }
 

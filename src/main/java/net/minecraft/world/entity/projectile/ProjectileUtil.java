@@ -26,199 +26,255 @@ import org.jspecify.annotations.Nullable;
 public final class ProjectileUtil {
     public static final float DEFAULT_ENTITY_HIT_RESULT_MARGIN = 0.3F;
 
-    public static HitResult getHitResultOnMoveVector(Entity entity, Predicate<Entity> predicate) {
-        Vec3 vec3 = entity.getDeltaMovement();
-        Level level = entity.level();
-        Vec3 vec32 = entity.position();
-        return getHitResult(vec32, entity, predicate, vec3, level, computeMargin(entity), ClipContext.Block.COLLIDER);
+    public static HitResult getHitResultOnMoveVector(final Entity source, final Predicate<Entity> matching) {
+        Vec3 movement = source.getDeltaMovement();
+        Level level = source.level();
+        Vec3 from = source.position();
+        return getHitResult(from, source, matching, movement, level, computeMargin(source), ClipContext.Block.COLLIDER);
     }
 
-    public static Collection<EntityHitResult> getHitEntitiesAlong(LivingEntity livingEntity, float f, float g, float h, Predicate<Entity> predicate) {
-        Vec3 vec3 = livingEntity.getHeadLookAngle();
-        Vec3 vec32 = livingEntity.getEyePosition();
-        Vec3 vec33 = vec32.add(vec3.scale(f));
-        double d = livingEntity.getKnownMovement().dot(vec3);
-        Vec3 vec34 = vec32.add(vec3.scale(g + Math.max(0.0, d)));
-        return getHitEntitiesAlong(livingEntity, vec32, vec33, predicate, vec34, h, ClipContext.Block.COLLIDER)
-            .map(blockHitResult -> List.of(), collection -> collection);
+    public static Collection<EntityHitResult> getHitEntitiesAlong(
+        final LivingEntity jabber, final float minReach, final float maxReach, final float margin, final Predicate<Entity> matching
+    ) {
+        Vec3 look = jabber.getHeadLookAngle();
+        Vec3 eyePosition = jabber.getEyePosition();
+        Vec3 from = eyePosition.add(look.scale(minReach));
+        double movementComponent = jabber.getKnownMovement().dot(look);
+        Vec3 to = eyePosition.add(look.scale(maxReach + Math.max(0.0, movementComponent)));
+        return getHitEntitiesAlong(jabber, eyePosition, from, matching, to, margin, ClipContext.Block.COLLIDER).map(a -> List.of(), e -> e);
     }
 
-    public static HitResult getHitResultOnMoveVector(Entity entity, Predicate<Entity> predicate, ClipContext.Block block) {
-        Vec3 vec3 = entity.getDeltaMovement();
-        Level level = entity.level();
-        Vec3 vec32 = entity.position();
-        return getHitResult(vec32, entity, predicate, vec3, level, computeMargin(entity), block);
+    public static HitResult getHitResultOnMoveVector(final Entity source, final Predicate<Entity> matching, final ClipContext.Block clipType) {
+        Vec3 movement = source.getDeltaMovement();
+        Level level = source.level();
+        Vec3 from = source.position();
+        return getHitResult(from, source, matching, movement, level, computeMargin(source), clipType);
     }
 
-    public static HitResult getHitResultOnViewVector(Entity entity, Predicate<Entity> predicate, double d) {
-        Vec3 vec3 = entity.getViewVector(0.0F).scale(d);
-        Level level = entity.level();
-        Vec3 vec32 = entity.getEyePosition();
-        return getHitResult(vec32, entity, predicate, vec3, level, 0.0F, ClipContext.Block.COLLIDER);
+    public static HitResult getHitResultOnViewVector(final Entity source, final Predicate<Entity> matching, final double distance) {
+        Vec3 viewVector = source.getViewVector(0.0F).scale(distance);
+        Level level = source.level();
+        Vec3 from = source.getEyePosition();
+        return getHitResult(from, source, matching, viewVector, level, 0.0F, ClipContext.Block.COLLIDER);
     }
 
-    private static HitResult getHitResult(Vec3 vec3, Entity entity, Predicate<Entity> predicate, Vec3 vec32, Level level, float f, ClipContext.Block block) {
-        Vec3 vec33 = vec3.add(vec32);
-        HitResult hitResult = level.clipIncludingBorder(new ClipContext(vec3, vec33, block, ClipContext.Fluid.NONE, entity));
+    private static HitResult getHitResult(
+        final Vec3 from,
+        final Entity source,
+        final Predicate<Entity> matching,
+        final Vec3 delta,
+        final Level level,
+        final float entityMargin,
+        final ClipContext.Block clipType
+    ) {
+        Vec3 to = from.add(delta);
+        HitResult hitResult = level.clipIncludingBorder(new ClipContext(from, to, clipType, ClipContext.Fluid.NONE, source));
         if (hitResult.getType() != HitResult.Type.MISS) {
-            vec33 = hitResult.getLocation();
+            to = hitResult.getLocation();
         }
 
-        HitResult hitResult2 = getEntityHitResult(level, entity, vec3, vec33, entity.getBoundingBox().expandTowards(vec32).inflate(1.0), predicate, f);
-        if (hitResult2 != null) {
-            hitResult = hitResult2;
+        HitResult entityHit = getEntityHitResult(level, source, from, to, source.getBoundingBox().expandTowards(delta).inflate(1.0), matching, entityMargin);
+        if (entityHit != null) {
+            hitResult = entityHit;
         }
 
         return hitResult;
     }
 
     private static Either<BlockHitResult, Collection<EntityHitResult>> getHitEntitiesAlong(
-        Entity entity, Vec3 vec3, Vec3 vec32, Predicate<Entity> predicate, Vec3 vec33, float f, ClipContext.Block block
+        final Entity source,
+        final Vec3 origin,
+        final Vec3 from,
+        final Predicate<Entity> matching,
+        Vec3 to,
+        final float entityMargin,
+        final ClipContext.Block clipType
     ) {
-        Level level = entity.level();
-        BlockHitResult blockHitResult = level.clipIncludingBorder(new ClipContext(vec3, vec33, block, ClipContext.Fluid.NONE, entity));
-        if (blockHitResult.getType() != HitResult.Type.MISS) {
-            vec33 = blockHitResult.getLocation();
-            if (vec3.distanceToSqr(vec33) < vec3.distanceToSqr(vec32)) {
-                return Either.left(blockHitResult);
+        Level level = source.level();
+        BlockHitResult hitResult = level.clipIncludingBorder(new ClipContext(origin, to, clipType, ClipContext.Fluid.NONE, source));
+        if (hitResult.getType() != HitResult.Type.MISS) {
+            to = hitResult.getLocation();
+            if (origin.distanceToSqr(to) < origin.distanceToSqr(from)) {
+                return Either.left(hitResult);
             }
         }
 
-        AABB aABB = AABB.ofSize(vec32, f, f, f).expandTowards(vec33.subtract(vec32)).inflate(1.0);
-        Collection<EntityHitResult> collection = getManyEntityHitResult(level, entity, vec32, vec33, aABB, predicate, f, true);
-        return !collection.isEmpty() ? Either.right(collection) : Either.left(blockHitResult);
+        AABB searchArea = AABB.ofSize(from, entityMargin, entityMargin, entityMargin).expandTowards(to.subtract(from)).inflate(1.0);
+        Collection<EntityHitResult> entityHit = getManyEntityHitResult(level, source, from, to, searchArea, matching, entityMargin, clipType, true);
+        return !entityHit.isEmpty() ? Either.right(entityHit) : Either.left(hitResult);
     }
 
-    public static @Nullable EntityHitResult getEntityHitResult(Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, double d) {
-        Level level = entity.level();
-        double e = d;
-        Entity entity2 = null;
-        Vec3 vec33 = null;
+    public static @Nullable EntityHitResult getEntityHitResult(
+        final Entity except, final Vec3 from, final Vec3 to, final AABB box, final Predicate<Entity> matching, final double maxValue
+    ) {
+        Level level = except.level();
+        double nearest = maxValue;
+        Entity hovered = null;
+        Vec3 hoveredPos = null;
 
-        for (Entity entity3 : level.getEntities(entity, aABB, predicate)) {
-            AABB aABB2 = entity3.getBoundingBox().inflate(entity3.getPickRadius());
-            Optional<Vec3> optional = aABB2.clip(vec3, vec32);
-            if (aABB2.contains(vec3)) {
-                if (e >= 0.0) {
-                    entity2 = entity3;
-                    vec33 = optional.orElse(vec3);
-                    e = 0.0;
+        for (Entity entity : level.getEntities(except, box, matching)) {
+            AABB bb = entity.getBoundingBox().inflate(entity.getPickRadius());
+            Optional<Vec3> clipPoint = bb.clip(from, to);
+            if (bb.contains(from)) {
+                if (nearest >= 0.0) {
+                    hovered = entity;
+                    hoveredPos = clipPoint.orElse(from);
+                    nearest = 0.0;
                 }
-            } else if (optional.isPresent()) {
-                Vec3 vec34 = optional.get();
-                double f = vec3.distanceToSqr(vec34);
-                if (f < e || e == 0.0) {
-                    if (entity3.getRootVehicle() == entity.getRootVehicle()) {
-                        if (e == 0.0) {
-                            entity2 = entity3;
-                            vec33 = vec34;
+            } else if (clipPoint.isPresent()) {
+                Vec3 location = clipPoint.get();
+                double dd = from.distanceToSqr(location);
+                if (dd < nearest || nearest == 0.0) {
+                    if (entity.getRootVehicle() == except.getRootVehicle()) {
+                        if (nearest == 0.0) {
+                            hovered = entity;
+                            hoveredPos = location;
                         }
                     } else {
-                        entity2 = entity3;
-                        vec33 = vec34;
-                        e = f;
+                        hovered = entity;
+                        hoveredPos = location;
+                        nearest = dd;
                     }
                 }
             }
         }
 
-        return entity2 == null ? null : new EntityHitResult(entity2, vec33);
+        return hovered == null ? null : new EntityHitResult(hovered, hoveredPos);
     }
 
     public static @Nullable EntityHitResult getEntityHitResult(
-        Level level, Projectile projectile, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate
+        final Level level, final Projectile source, final Vec3 from, final Vec3 to, final AABB targetSearchArea, final Predicate<Entity> matching
     ) {
-        return getEntityHitResult(level, projectile, vec3, vec32, aABB, predicate, computeMargin(projectile));
+        return getEntityHitResult(level, source, from, to, targetSearchArea, matching, computeMargin(source));
     }
 
-    public static float computeMargin(Entity entity) {
-        return Math.max(0.0F, Math.min(0.3F, (entity.tickCount - 2) / 20.0F));
+    public static float computeMargin(final Entity source) {
+        return Math.max(0.0F, Math.min(0.3F, (source.tickCount - 2) / 20.0F));
     }
 
     public static @Nullable EntityHitResult getEntityHitResult(
-        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f
+        final Level level,
+        final Entity source,
+        final Vec3 from,
+        final Vec3 to,
+        final AABB targetSearchArea,
+        final Predicate<Entity> matching,
+        final float entityMargin
     ) {
-        double d = Double.MAX_VALUE;
-        Optional<Vec3> optional = Optional.empty();
-        Entity entity2 = null;
+        double nearest = Double.MAX_VALUE;
+        Optional<Vec3> nearestLocation = Optional.empty();
+        Entity hitEntity = null;
 
-        for (Entity entity3 : level.getEntities(entity, aABB, predicate)) {
-            AABB aABB2 = entity3.getBoundingBox().inflate(f);
-            Optional<Vec3> optional2 = aABB2.clip(vec3, vec32);
-            if (optional2.isPresent()) {
-                double e = vec3.distanceToSqr(optional2.get());
-                if (e < d) {
-                    entity2 = entity3;
-                    d = e;
-                    optional = optional2;
+        for (Entity entity : level.getEntities(source, targetSearchArea, matching)) {
+            AABB bb = entity.getBoundingBox().inflate(entityMargin);
+            Optional<Vec3> location = bb.clip(from, to);
+            if (location.isPresent()) {
+                double dd = from.distanceToSqr(location.get());
+                if (dd < nearest) {
+                    hitEntity = entity;
+                    nearest = dd;
+                    nearestLocation = location;
                 }
             }
         }
 
-        return entity2 == null ? null : new EntityHitResult(entity2, optional.get());
+        return hitEntity == null ? null : new EntityHitResult(hitEntity, nearestLocation.get());
     }
 
     public static Collection<EntityHitResult> getManyEntityHitResult(
-        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, boolean bl
+        final Level level,
+        final Entity source,
+        final Vec3 from,
+        final Vec3 to,
+        final AABB targetSearchArea,
+        final Predicate<Entity> matching,
+        final boolean includeFromEntity
     ) {
-        return getManyEntityHitResult(level, entity, vec3, vec32, aABB, predicate, computeMargin(entity), bl);
+        return getManyEntityHitResult(level, source, from, to, targetSearchArea, matching, computeMargin(source), ClipContext.Block.COLLIDER, includeFromEntity);
     }
 
     public static Collection<EntityHitResult> getManyEntityHitResult(
-        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f, boolean bl
+        final Level level,
+        final Entity source,
+        final Vec3 from,
+        final Vec3 to,
+        final AABB targetSearchArea,
+        final Predicate<Entity> matching,
+        final float entityMargin,
+        final ClipContext.Block clipType,
+        final boolean includeFromEntity
     ) {
-        List<EntityHitResult> list = new ArrayList<>();
+        List<EntityHitResult> collector = new ArrayList<>();
 
-        for (Entity entity2 : level.getEntities(entity, aABB, predicate)) {
-            AABB aABB2 = entity2.getBoundingBox().inflate(f);
-            if (bl && aABB2.contains(vec3)) {
-                list.add(new EntityHitResult(entity2, vec3));
+        for (Entity entity : level.getEntities(source, targetSearchArea, matching)) {
+            AABB entityBB = entity.getBoundingBox();
+            if (includeFromEntity && entityBB.contains(from)) {
+                collector.add(new EntityHitResult(entity, from));
             } else {
-                Optional<Vec3> optional = aABB2.clip(vec3, vec32);
-                optional.ifPresent(vec3x -> list.add(new EntityHitResult(entity2, vec3x)));
+                Optional<Vec3> exactHit = entityBB.clip(from, to);
+                if (exactHit.isPresent()) {
+                    collector.add(new EntityHitResult(entity, exactHit.get()));
+                } else if (!(entityMargin <= 0.0)) {
+                    Optional<Vec3> outsideHit = entityBB.inflate(entityMargin).clip(from, to);
+                    if (!outsideHit.isEmpty()) {
+                        Vec3 outsideHitPosition = outsideHit.get();
+                        Vec3 towardsTarget = entityBB.getCenter();
+                        BlockHitResult hitResult = level.clipIncludingBorder(
+                            new ClipContext(outsideHitPosition, towardsTarget, clipType, ClipContext.Fluid.NONE, source)
+                        );
+                        if (hitResult.getType() != HitResult.Type.MISS) {
+                            towardsTarget = hitResult.getLocation();
+                        }
+
+                        Optional<Vec3> surfaceHit = entity.getBoundingBox().clip(outsideHitPosition, towardsTarget);
+                        if (surfaceHit.isPresent()) {
+                            collector.add(new EntityHitResult(entity, surfaceHit.get()));
+                        }
+                    }
+                }
             }
         }
 
-        return list;
+        return collector;
     }
 
-    public static void rotateTowardsMovement(Entity entity, float f) {
-        Vec3 vec3 = entity.getDeltaMovement();
-        if (vec3.lengthSqr() != 0.0) {
-            double d = vec3.horizontalDistance();
-            entity.setYRot((float)(Mth.atan2(vec3.z, vec3.x) * 180.0F / (float)Math.PI) + 90.0F);
-            entity.setXRot((float)(Mth.atan2(d, vec3.y) * 180.0F / (float)Math.PI) - 90.0F);
+    public static void rotateTowardsMovement(final Entity projectile, final float rotationSpeed) {
+        Vec3 movement = projectile.getDeltaMovement();
+        if (movement.lengthSqr() != 0.0) {
+            double sd = movement.horizontalDistance();
+            projectile.setYRot((float)(Mth.atan2(movement.z, movement.x) * 180.0F / (float)Math.PI) + 90.0F);
+            projectile.setXRot((float)(Mth.atan2(sd, movement.y) * 180.0F / (float)Math.PI) - 90.0F);
 
-            while (entity.getXRot() - entity.xRotO < -180.0F) {
-                entity.xRotO -= 360.0F;
+            while (projectile.getXRot() - projectile.xRotO < -180.0F) {
+                projectile.xRotO -= 360.0F;
             }
 
-            while (entity.getXRot() - entity.xRotO >= 180.0F) {
-                entity.xRotO += 360.0F;
+            while (projectile.getXRot() - projectile.xRotO >= 180.0F) {
+                projectile.xRotO += 360.0F;
             }
 
-            while (entity.getYRot() - entity.yRotO < -180.0F) {
-                entity.yRotO -= 360.0F;
+            while (projectile.getYRot() - projectile.yRotO < -180.0F) {
+                projectile.yRotO -= 360.0F;
             }
 
-            while (entity.getYRot() - entity.yRotO >= 180.0F) {
-                entity.yRotO += 360.0F;
+            while (projectile.getYRot() - projectile.yRotO >= 180.0F) {
+                projectile.yRotO += 360.0F;
             }
 
-            entity.setXRot(Mth.lerp(f, entity.xRotO, entity.getXRot()));
-            entity.setYRot(Mth.lerp(f, entity.yRotO, entity.getYRot()));
+            projectile.setXRot(Mth.lerp(rotationSpeed, projectile.xRotO, projectile.getXRot()));
+            projectile.setYRot(Mth.lerp(rotationSpeed, projectile.yRotO, projectile.getYRot()));
         }
     }
 
-    public static InteractionHand getWeaponHoldingHand(LivingEntity livingEntity, Item item) {
-        return livingEntity.getMainHandItem().is(item) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+    public static InteractionHand getWeaponHoldingHand(final LivingEntity mob, final Item weaponItem) {
+        return mob.getMainHandItem().is(weaponItem) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
     }
 
-    public static AbstractArrow getMobArrow(LivingEntity livingEntity, ItemStack itemStack, float f, @Nullable ItemStack itemStack2) {
-        ArrowItem arrowItem = (ArrowItem)(itemStack.getItem() instanceof ArrowItem ? itemStack.getItem() : Items.ARROW);
-        AbstractArrow abstractArrow = arrowItem.createArrow(livingEntity.level(), itemStack, livingEntity, itemStack2);
-        abstractArrow.setBaseDamageFromMob(f);
-        return abstractArrow;
+    public static AbstractArrow getMobArrow(final LivingEntity mob, final ItemStack projectile, final float power, final @Nullable ItemStack firedFromWeapon) {
+        ArrowItem arrowItem = (ArrowItem)(projectile.getItem() instanceof ArrowItem ? projectile.getItem() : Items.ARROW);
+        AbstractArrow arrow = arrowItem.createArrow(mob.level(), projectile, mob, firedFromWeapon);
+        arrow.setBaseDamageFromMob(power);
+        return arrow;
     }
 }
 

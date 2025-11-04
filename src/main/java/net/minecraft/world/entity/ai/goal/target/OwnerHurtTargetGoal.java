@@ -11,25 +11,25 @@ public class OwnerHurtTargetGoal extends TargetGoal {
     private LivingEntity ownerLastHurt;
     private int timestamp;
 
-    public OwnerHurtTargetGoal(TamableAnimal tamableAnimal) {
-        super(tamableAnimal, false);
-        this.tameAnimal = tamableAnimal;
+    public OwnerHurtTargetGoal(final TamableAnimal tameAnimal) {
+        super(tameAnimal, false);
+        this.tameAnimal = tameAnimal;
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
     }
 
     @Override
     public boolean canUse() {
         if (this.tameAnimal.isTame() && !this.tameAnimal.isOrderedToSit()) {
-            LivingEntity livingEntity = this.tameAnimal.getOwner();
-            if (livingEntity == null) {
+            LivingEntity owner = this.tameAnimal.getOwner();
+            if (owner == null) {
                 return false;
             }
 
-            this.ownerLastHurt = livingEntity.getLastHurtMob();
-            int i = livingEntity.getLastHurtMobTimestamp();
-            return i != this.timestamp
+            this.ownerLastHurt = owner.getLastHurtMob();
+            int ts = owner.getLastHurtMobTimestamp();
+            return ts != this.timestamp
                 && this.canAttack(this.ownerLastHurt, TargetingConditions.DEFAULT)
-                && this.tameAnimal.wantsToAttack(this.ownerLastHurt, livingEntity);
+                && this.tameAnimal.wantsToAttack(this.ownerLastHurt, owner);
         } else {
             return false;
         }
@@ -38,9 +38,9 @@ public class OwnerHurtTargetGoal extends TargetGoal {
     @Override
     public void start() {
         this.mob.setTarget(this.ownerLastHurt);
-        LivingEntity livingEntity = this.tameAnimal.getOwner();
-        if (livingEntity != null) {
-            this.timestamp = livingEntity.getLastHurtMobTimestamp();
+        LivingEntity owner = this.tameAnimal.getOwner();
+        if (owner != null) {
+            this.timestamp = owner.getLastHurtMobTimestamp();
         }
 
         super.start();

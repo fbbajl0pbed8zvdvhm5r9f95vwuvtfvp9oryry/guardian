@@ -22,7 +22,7 @@ public interface WorldData {
 
     WorldDataConfiguration getDataConfiguration();
 
-    void setDataConfiguration(WorldDataConfiguration worldDataConfiguration);
+    void setDataConfiguration(final WorldDataConfiguration dataConfiguration);
 
     boolean wasModded();
 
@@ -30,20 +30,20 @@ public interface WorldData {
 
     Set<String> getRemovedFeatureFlags();
 
-    void setModdedInfo(String string, boolean bl);
+    void setModdedInfo(final String serverBrand, final boolean isModded);
 
-    default void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("Known server brands", () -> String.join(", ", this.getKnownServerBrands()));
-        crashReportCategory.setDetail("Removed feature flags", () -> String.join(", ", this.getRemovedFeatureFlags()));
-        crashReportCategory.setDetail("Level was modded", () -> Boolean.toString(this.wasModded()));
-        crashReportCategory.setDetail("Level storage version", () -> {
-            int i = this.getVersion();
-            return String.format(Locale.ROOT, "0x%05X - %s", i, this.getStorageVersionName(i));
+    default void fillCrashReportCategory(final CrashReportCategory category) {
+        category.setDetail("Known server brands", () -> String.join(", ", this.getKnownServerBrands()));
+        category.setDetail("Removed feature flags", () -> String.join(", ", this.getRemovedFeatureFlags()));
+        category.setDetail("Level was modded", () -> Boolean.toString(this.wasModded()));
+        category.setDetail("Level storage version", () -> {
+            int version = this.getVersion();
+            return String.format(Locale.ROOT, "0x%05X - %s", version, this.getStorageVersionName(version));
         });
     }
 
-    default String getStorageVersionName(int i) {
-        switch (i) {
+    default String getStorageVersionName(final int version) {
+        switch (version) {
             case 19132:
                 return "McRegion";
             case 19133:
@@ -55,13 +55,13 @@ public interface WorldData {
 
     @Nullable CompoundTag getCustomBossEvents();
 
-    void setCustomBossEvents(@Nullable CompoundTag compoundTag);
+    void setCustomBossEvents(@Nullable CompoundTag customBossEvents);
 
     ServerLevelData overworldData();
 
     LevelSettings getLevelSettings();
 
-    CompoundTag createTag(RegistryAccess registryAccess, @Nullable CompoundTag compoundTag);
+    CompoundTag createTag(final RegistryAccess registryAccess, @Nullable CompoundTag playerData);
 
     boolean isHardcore();
 
@@ -77,11 +77,11 @@ public interface WorldData {
 
     Difficulty getDifficulty();
 
-    void setDifficulty(Difficulty difficulty);
+    void setDifficulty(final Difficulty difficulty);
 
     boolean isDifficultyLocked();
 
-    void setDifficultyLocked(boolean bl);
+    void setDifficultyLocked(final boolean difficultyLocked);
 
     GameRules getGameRules();
 

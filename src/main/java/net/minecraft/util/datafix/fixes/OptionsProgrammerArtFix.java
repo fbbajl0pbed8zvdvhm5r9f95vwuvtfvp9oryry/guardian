@@ -7,8 +7,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class OptionsProgrammerArtFix extends DataFix {
-    public OptionsProgrammerArtFix(Schema schema) {
-        super(schema, false);
+    public OptionsProgrammerArtFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -16,14 +16,12 @@ public class OptionsProgrammerArtFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "OptionsProgrammerArtFix",
             this.getInputSchema().getType(References.OPTIONS),
-            typed -> typed.update(
-                DSL.remainderFinder(), dynamic -> dynamic.update("resourcePacks", this::fixList).update("incompatibleResourcePacks", this::fixList)
-            )
+            input -> input.update(DSL.remainderFinder(), tag -> tag.update("resourcePacks", this::fixList).update("incompatibleResourcePacks", this::fixList))
         );
     }
 
-    private <T> Dynamic<T> fixList(Dynamic<T> dynamic) {
-        return dynamic.asString().result().map(string -> dynamic.createString(string.replace("\"programer_art\"", "\"programmer_art\""))).orElse(dynamic);
+    private <T> Dynamic<T> fixList(final Dynamic<T> entry) {
+        return entry.asString().result().map(s -> entry.createString(s.replace("\"programer_art\"", "\"programmer_art\""))).orElse(entry);
     }
 }
 

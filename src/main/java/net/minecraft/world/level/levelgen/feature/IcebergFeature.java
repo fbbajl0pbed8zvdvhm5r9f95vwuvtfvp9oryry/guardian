@@ -12,112 +12,151 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 
 public class IcebergFeature extends Feature<BlockStateConfiguration> {
-    public IcebergFeature(Codec<BlockStateConfiguration> codec) {
+    public IcebergFeature(final Codec<BlockStateConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        blockPos = new BlockPos(blockPos.getX(), featurePlaceContext.chunkGenerator().getSeaLevel(), blockPos.getZ());
-        RandomSource randomSource = featurePlaceContext.random();
-        boolean bl = randomSource.nextDouble() > 0.7;
-        BlockState blockState = featurePlaceContext.config().state;
-        double d = randomSource.nextDouble() * 2.0 * Math.PI;
-        int i = 11 - randomSource.nextInt(5);
-        int j = 3 + randomSource.nextInt(3);
-        boolean bl2 = randomSource.nextDouble() > 0.7;
-        int k = 11;
-        int l = bl2 ? randomSource.nextInt(6) + 6 : randomSource.nextInt(15) + 3;
-        if (!bl2 && randomSource.nextDouble() > 0.9) {
-            l += randomSource.nextInt(19) + 7;
+    public boolean place(final FeaturePlaceContext<BlockStateConfiguration> context) {
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        origin = new BlockPos(origin.getX(), context.chunkGenerator().getSeaLevel(), origin.getZ());
+        RandomSource random = context.random();
+        boolean snowOnTop = random.nextDouble() > 0.7;
+        BlockState mainBlockState = context.config().state;
+        double shapeAngle = random.nextDouble() * 2.0 * Math.PI;
+        int shapeEllipseA = 11 - random.nextInt(5);
+        int shapeEllipseC = 3 + random.nextInt(3);
+        boolean isEllipse = random.nextDouble() > 0.7;
+        int maxWidthRoundIceberg = 11;
+        int overWaterHeight = isEllipse ? random.nextInt(6) + 6 : random.nextInt(15) + 3;
+        if (!isEllipse && random.nextDouble() > 0.9) {
+            overWaterHeight += random.nextInt(19) + 7;
         }
 
-        int m = Math.min(l + randomSource.nextInt(11), 18);
-        int n = Math.min(l + randomSource.nextInt(7) - randomSource.nextInt(5), 11);
-        int o = bl2 ? i : 11;
+        int underWaterHeight = Math.min(overWaterHeight + random.nextInt(11), 18);
+        int width = Math.min(overWaterHeight + random.nextInt(7) - random.nextInt(5), 11);
+        int a = isEllipse ? shapeEllipseA : 11;
 
-        for (int p = -o; p < o; p++) {
-            for (int q = -o; q < o; q++) {
-                for (int r = 0; r < l; r++) {
-                    int s = bl2 ? this.heightDependentRadiusEllipse(r, l, n) : this.heightDependentRadiusRound(randomSource, r, l, n);
-                    if (bl2 || p < s) {
-                        this.generateIcebergBlock(worldGenLevel, randomSource, blockPos, l, p, r, q, s, o, bl2, j, d, bl, blockState);
+        for (int xo = -a; xo < a; xo++) {
+            for (int zo = -a; zo < a; zo++) {
+                for (int yOff = 0; yOff < overWaterHeight; yOff++) {
+                    int radius = isEllipse
+                        ? this.heightDependentRadiusEllipse(yOff, overWaterHeight, width)
+                        : this.heightDependentRadiusRound(random, yOff, overWaterHeight, width);
+                    if (isEllipse || xo < radius) {
+                        this.generateIcebergBlock(
+                            level, random, origin, overWaterHeight, xo, yOff, zo, radius, a, isEllipse, shapeEllipseC, shapeAngle, snowOnTop, mainBlockState
+                        );
                     }
                 }
             }
         }
 
-        this.smooth(worldGenLevel, blockPos, n, l, bl2, i);
+        this.smooth(level, origin, width, overWaterHeight, isEllipse, shapeEllipseA);
 
-        for (int t = -o; t < o; t++) {
-            for (int u = -o; u < o; u++) {
-                for (int v = -1; v > -m; v--) {
-                    int w = bl2 ? Mth.ceil(o * (1.0F - (float)Math.pow(v, 2.0) / (m * 8.0F))) : o;
-                    int x = this.heightDependentRadiusSteep(randomSource, -v, m, n);
-                    if (t < x) {
-                        this.generateIcebergBlock(worldGenLevel, randomSource, blockPos, m, t, v, u, x, w, bl2, j, d, bl, blockState);
+        for (int xo = -a; xo < a; xo++) {
+            for (int zo = -a; zo < a; zo++) {
+                for (int yOffx = -1; yOffx > -underWaterHeight; yOffx--) {
+                    int newA = isEllipse ? Mth.ceil(a * (1.0F - (float)Math.pow(yOffx, 2.0) / (underWaterHeight * 8.0F))) : a;
+                    int radius = this.heightDependentRadiusSteep(random, -yOffx, underWaterHeight, width);
+                    if (xo < radius) {
+                        this.generateIcebergBlock(
+                            level,
+                            random,
+                            origin,
+                            underWaterHeight,
+                            xo,
+                            yOffx,
+                            zo,
+                            radius,
+                            newA,
+                            isEllipse,
+                            shapeEllipseC,
+                            shapeAngle,
+                            snowOnTop,
+                            mainBlockState
+                        );
                     }
                 }
             }
         }
 
-        boolean bl3 = bl2 ? randomSource.nextDouble() > 0.1 : randomSource.nextDouble() > 0.7;
-        if (bl3) {
-            this.generateCutOut(randomSource, worldGenLevel, n, l, blockPos, bl2, i, d, j);
+        boolean doCutOut = isEllipse ? random.nextDouble() > 0.1 : random.nextDouble() > 0.7;
+        if (doCutOut) {
+            this.generateCutOut(random, level, width, overWaterHeight, origin, isEllipse, shapeEllipseA, shapeAngle, shapeEllipseC);
         }
 
         return true;
     }
 
-    private void generateCutOut(RandomSource randomSource, LevelAccessor levelAccessor, int i, int j, BlockPos blockPos, boolean bl, int k, double d, int l) {
-        int m = randomSource.nextBoolean() ? -1 : 1;
-        int n = randomSource.nextBoolean() ? -1 : 1;
-        int o = randomSource.nextInt(Math.max(i / 2 - 2, 1));
-        if (randomSource.nextBoolean()) {
-            o = i / 2 + 1 - randomSource.nextInt(Math.max(i - i / 2 - 1, 1));
+    private void generateCutOut(
+        final RandomSource random,
+        final LevelAccessor level,
+        final int width,
+        final int height,
+        final BlockPos globalOrigin,
+        final boolean isEllipse,
+        final int shapeEllipseA,
+        final double shapeAngle,
+        final int shapeEllipseC
+    ) {
+        int randomSignX = random.nextBoolean() ? -1 : 1;
+        int randomSignZ = random.nextBoolean() ? -1 : 1;
+        int xOff = random.nextInt(Math.max(width / 2 - 2, 1));
+        if (random.nextBoolean()) {
+            xOff = width / 2 + 1 - random.nextInt(Math.max(width - width / 2 - 1, 1));
         }
 
-        int p = randomSource.nextInt(Math.max(i / 2 - 2, 1));
-        if (randomSource.nextBoolean()) {
-            p = i / 2 + 1 - randomSource.nextInt(Math.max(i - i / 2 - 1, 1));
+        int zOff = random.nextInt(Math.max(width / 2 - 2, 1));
+        if (random.nextBoolean()) {
+            zOff = width / 2 + 1 - random.nextInt(Math.max(width - width / 2 - 1, 1));
         }
 
-        if (bl) {
-            o = p = randomSource.nextInt(Math.max(k - 5, 1));
+        if (isEllipse) {
+            xOff = zOff = random.nextInt(Math.max(shapeEllipseA - 5, 1));
         }
 
-        BlockPos blockPos2 = new BlockPos(m * o, 0, n * p);
-        double e = bl ? d + (Math.PI / 2) : randomSource.nextDouble() * 2.0 * Math.PI;
+        BlockPos localOrigin = new BlockPos(randomSignX * xOff, 0, randomSignZ * zOff);
+        double angle = isEllipse ? shapeAngle + (Math.PI / 2) : random.nextDouble() * 2.0 * Math.PI;
 
-        for (int q = 0; q < j - 3; q++) {
-            int r = this.heightDependentRadiusRound(randomSource, q, j, i);
-            this.carve(r, q, blockPos, levelAccessor, false, e, blockPos2, k, l);
+        for (int yOff = 0; yOff < height - 3; yOff++) {
+            int radius = this.heightDependentRadiusRound(random, yOff, height, width);
+            this.carve(radius, yOff, globalOrigin, level, false, angle, localOrigin, shapeEllipseA, shapeEllipseC);
         }
 
-        for (int s = -1; s > -j + randomSource.nextInt(5); s--) {
-            int t = this.heightDependentRadiusSteep(randomSource, -s, j, i);
-            this.carve(t, s, blockPos, levelAccessor, true, e, blockPos2, k, l);
+        for (int yOff = -1; yOff > -height + random.nextInt(5); yOff--) {
+            int radius = this.heightDependentRadiusSteep(random, -yOff, height, width);
+            this.carve(radius, yOff, globalOrigin, level, true, angle, localOrigin, shapeEllipseA, shapeEllipseC);
         }
     }
 
-    private void carve(int i, int j, BlockPos blockPos, LevelAccessor levelAccessor, boolean bl, double d, BlockPos blockPos2, int k, int l) {
-        int m = i + 1 + k / 3;
-        int n = Math.min(i - 3, 3) + l / 2 - 1;
+    private void carve(
+        final int radius,
+        final int yOff,
+        final BlockPos globalOrigin,
+        final LevelAccessor level,
+        final boolean underWater,
+        final double angle,
+        final BlockPos localOrigin,
+        final int shapeEllipseA,
+        final int shapeEllipseC
+    ) {
+        int a = radius + 1 + shapeEllipseA / 3;
+        int c = Math.min(radius - 3, 3) + shapeEllipseC / 2 - 1;
 
-        for (int o = -m; o < m; o++) {
-            for (int p = -m; p < m; p++) {
-                double e = this.signedDistanceEllipse(o, p, blockPos2, m, n, d);
-                if (e < 0.0) {
-                    BlockPos blockPos3 = blockPos.offset(o, j, p);
-                    BlockState blockState = levelAccessor.getBlockState(blockPos3);
-                    if (isIcebergState(blockState) || blockState.is(Blocks.SNOW_BLOCK)) {
-                        if (bl) {
-                            this.setBlock(levelAccessor, blockPos3, Blocks.WATER.defaultBlockState());
+        for (int xo = -a; xo < a; xo++) {
+            for (int zo = -a; zo < a; zo++) {
+                double signedDist = this.signedDistanceEllipse(xo, zo, localOrigin, a, c, angle);
+                if (signedDist < 0.0) {
+                    BlockPos pos = globalOrigin.offset(xo, yOff, zo);
+                    BlockState state = level.getBlockState(pos);
+                    if (isIcebergState(state) || state.is(Blocks.SNOW_BLOCK)) {
+                        if (underWater) {
+                            this.setBlock(level, pos, Blocks.WATER.defaultBlockState());
                         } else {
-                            this.setBlock(levelAccessor, blockPos3, Blocks.AIR.defaultBlockState());
-                            this.removeFloatingSnowLayer(levelAccessor, blockPos3);
+                            this.setBlock(level, pos, Blocks.AIR.defaultBlockState());
+                            this.removeFloatingSnowLayer(level, pos);
                         }
                     }
                 }
@@ -125,137 +164,144 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
         }
     }
 
-    private void removeFloatingSnowLayer(LevelAccessor levelAccessor, BlockPos blockPos) {
-        if (levelAccessor.getBlockState(blockPos.above()).is(Blocks.SNOW)) {
-            this.setBlock(levelAccessor, blockPos.above(), Blocks.AIR.defaultBlockState());
+    private void removeFloatingSnowLayer(final LevelAccessor level, final BlockPos pos) {
+        if (level.getBlockState(pos.above()).is(Blocks.SNOW)) {
+            this.setBlock(level, pos.above(), Blocks.AIR.defaultBlockState());
         }
     }
 
     private void generateIcebergBlock(
-        LevelAccessor levelAccessor,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        int n,
-        boolean bl,
-        int o,
-        double d,
-        boolean bl2,
-        BlockState blockState
+        final LevelAccessor level,
+        final RandomSource random,
+        final BlockPos origin,
+        final int height,
+        final int xo,
+        final int yOff,
+        final int zo,
+        final int radius,
+        final int a,
+        final boolean isEllipse,
+        final int shapeEllipseC,
+        final double shapeAngle,
+        final boolean snowOnTop,
+        final BlockState mainBlockState
     ) {
-        double e = bl
-            ? this.signedDistanceEllipse(j, l, BlockPos.ZERO, n, this.getEllipseC(k, i, o), d)
-            : this.signedDistanceCircle(j, l, BlockPos.ZERO, m, randomSource);
-        if (e < 0.0) {
-            BlockPos blockPos2 = blockPos.offset(j, k, l);
-            double f = bl ? -0.5 : -6 - randomSource.nextInt(3);
-            if (e > f && randomSource.nextDouble() > 0.9) {
+        double signedDist = isEllipse
+            ? this.signedDistanceEllipse(xo, zo, BlockPos.ZERO, a, this.getEllipseC(yOff, height, shapeEllipseC), shapeAngle)
+            : this.signedDistanceCircle(xo, zo, BlockPos.ZERO, radius, random);
+        if (signedDist < 0.0) {
+            BlockPos pos = origin.offset(xo, yOff, zo);
+            double compareVal = isEllipse ? -0.5 : -6 - random.nextInt(3);
+            if (signedDist > compareVal && random.nextDouble() > 0.9) {
                 return;
             }
 
-            this.setIcebergBlock(blockPos2, levelAccessor, randomSource, i - k, i, bl, bl2, blockState);
+            this.setIcebergBlock(pos, level, random, height - yOff, height, isEllipse, snowOnTop, mainBlockState);
         }
     }
 
     private void setIcebergBlock(
-        BlockPos blockPos, LevelAccessor levelAccessor, RandomSource randomSource, int i, int j, boolean bl, boolean bl2, BlockState blockState
+        final BlockPos pos,
+        final LevelAccessor level,
+        final RandomSource random,
+        final int hDiff,
+        final int height,
+        final boolean isEllipse,
+        final boolean snowOnTop,
+        final BlockState mainBlockState
     ) {
-        BlockState blockState2 = levelAccessor.getBlockState(blockPos);
-        if (blockState2.isAir() || blockState2.is(Blocks.SNOW_BLOCK) || blockState2.is(Blocks.ICE) || blockState2.is(Blocks.WATER)) {
-            boolean bl3 = !bl || randomSource.nextDouble() > 0.05;
-            int k = bl ? 3 : 2;
-            if (bl2 && !blockState2.is(Blocks.WATER) && i <= randomSource.nextInt(Math.max(1, j / k)) + j * 0.6 && bl3) {
-                this.setBlock(levelAccessor, blockPos, Blocks.SNOW_BLOCK.defaultBlockState());
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.ICE) || state.is(Blocks.WATER)) {
+            boolean randomness = !isEllipse || random.nextDouble() > 0.05;
+            int divisor = isEllipse ? 3 : 2;
+            if (snowOnTop && !state.is(Blocks.WATER) && hDiff <= random.nextInt(Math.max(1, height / divisor)) + height * 0.6 && randomness) {
+                this.setBlock(level, pos, Blocks.SNOW_BLOCK.defaultBlockState());
             } else {
-                this.setBlock(levelAccessor, blockPos, blockState);
+                this.setBlock(level, pos, mainBlockState);
             }
         }
     }
 
-    private int getEllipseC(int i, int j, int k) {
-        int l = k;
-        if (i > 0 && j - i <= 3) {
-            l -= 4 - (j - i);
+    private int getEllipseC(final int yOff, final int height, final int shapeEllipseC) {
+        int c = shapeEllipseC;
+        if (yOff > 0 && height - yOff <= 3) {
+            c -= 4 - (height - yOff);
         }
 
-        return l;
+        return c;
     }
 
-    private double signedDistanceCircle(int i, int j, BlockPos blockPos, int k, RandomSource randomSource) {
-        float f = 10.0F * Mth.clamp(randomSource.nextFloat(), 0.2F, 0.8F) / k;
-        return f + Math.pow(i - blockPos.getX(), 2.0) + Math.pow(j - blockPos.getZ(), 2.0) - Math.pow(k, 2.0);
+    private double signedDistanceCircle(final int xo, final int zo, final BlockPos origin, final int radius, final RandomSource random) {
+        float off = 10.0F * Mth.clamp(random.nextFloat(), 0.2F, 0.8F) / radius;
+        return off + Math.pow(xo - origin.getX(), 2.0) + Math.pow(zo - origin.getZ(), 2.0) - Math.pow(radius, 2.0);
     }
 
-    private double signedDistanceEllipse(int i, int j, BlockPos blockPos, int k, int l, double d) {
-        return Math.pow(((i - blockPos.getX()) * Math.cos(d) - (j - blockPos.getZ()) * Math.sin(d)) / k, 2.0)
-            + Math.pow(((i - blockPos.getX()) * Math.sin(d) + (j - blockPos.getZ()) * Math.cos(d)) / l, 2.0)
+    private double signedDistanceEllipse(final int xo, final int zo, final BlockPos origin, final int a, final int c, final double angle) {
+        return Math.pow(((xo - origin.getX()) * Math.cos(angle) - (zo - origin.getZ()) * Math.sin(angle)) / a, 2.0)
+            + Math.pow(((xo - origin.getX()) * Math.sin(angle) + (zo - origin.getZ()) * Math.cos(angle)) / c, 2.0)
             - 1.0;
     }
 
-    private int heightDependentRadiusRound(RandomSource randomSource, int i, int j, int k) {
-        float f = 3.5F - randomSource.nextFloat();
-        float g = (1.0F - (float)Math.pow(i, 2.0) / (j * f)) * k;
-        if (j > 15 + randomSource.nextInt(5)) {
-            int l = i < 3 + randomSource.nextInt(6) ? i / 2 : i;
-            g = (1.0F - l / (j * f * 0.4F)) * k;
+    private int heightDependentRadiusRound(final RandomSource random, final int yOff, final int height, final int width) {
+        float k = 3.5F - random.nextFloat();
+        float scale = (1.0F - (float)Math.pow(yOff, 2.0) / (height * k)) * width;
+        if (height > 15 + random.nextInt(5)) {
+            int tempYOff = yOff < 3 + random.nextInt(6) ? yOff / 2 : yOff;
+            scale = (1.0F - tempYOff / (height * k * 0.4F)) * width;
         }
 
-        return Mth.ceil(g / 2.0F);
+        return Mth.ceil(scale / 2.0F);
     }
 
-    private int heightDependentRadiusEllipse(int i, int j, int k) {
-        float f = 1.0F;
-        float g = (1.0F - (float)Math.pow(i, 2.0) / (j * 1.0F)) * k;
-        return Mth.ceil(g / 2.0F);
+    private int heightDependentRadiusEllipse(final int yOff, final int height, final int width) {
+        float k = 1.0F;
+        float scale = (1.0F - (float)Math.pow(yOff, 2.0) / (height * 1.0F)) * width;
+        return Mth.ceil(scale / 2.0F);
     }
 
-    private int heightDependentRadiusSteep(RandomSource randomSource, int i, int j, int k) {
-        float f = 1.0F + randomSource.nextFloat() / 2.0F;
-        float g = (1.0F - i / (j * f)) * k;
-        return Mth.ceil(g / 2.0F);
+    private int heightDependentRadiusSteep(final RandomSource random, final int yOff, final int height, final int width) {
+        float k = 1.0F + random.nextFloat() / 2.0F;
+        float scale = (1.0F - yOff / (height * k)) * width;
+        return Mth.ceil(scale / 2.0F);
     }
 
-    private static boolean isIcebergState(BlockState blockState) {
-        return blockState.is(Blocks.PACKED_ICE) || blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.BLUE_ICE);
+    private static boolean isIcebergState(final BlockState state) {
+        return state.is(Blocks.PACKED_ICE) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.BLUE_ICE);
     }
 
-    private boolean belowIsAir(BlockGetter blockGetter, BlockPos blockPos) {
-        return blockGetter.getBlockState(blockPos.below()).isAir();
+    private boolean belowIsAir(final BlockGetter level, final BlockPos pos) {
+        return level.getBlockState(pos.below()).isAir();
     }
 
-    private void smooth(LevelAccessor levelAccessor, BlockPos blockPos, int i, int j, boolean bl, int k) {
-        int l = bl ? k : i / 2;
+    private void smooth(final LevelAccessor level, final BlockPos origin, final int width, final int height, final boolean isEllipse, final int shapeEllipseA) {
+        int a = isEllipse ? shapeEllipseA : width / 2;
 
-        for (int m = -l; m <= l; m++) {
-            for (int n = -l; n <= l; n++) {
-                for (int o = 0; o <= j; o++) {
-                    BlockPos blockPos2 = blockPos.offset(m, o, n);
-                    BlockState blockState = levelAccessor.getBlockState(blockPos2);
-                    if (isIcebergState(blockState) || blockState.is(Blocks.SNOW)) {
-                        if (this.belowIsAir(levelAccessor, blockPos2)) {
-                            this.setBlock(levelAccessor, blockPos2, Blocks.AIR.defaultBlockState());
-                            this.setBlock(levelAccessor, blockPos2.above(), Blocks.AIR.defaultBlockState());
-                        } else if (isIcebergState(blockState)) {
-                            BlockState[] blockStates = new BlockState[]{
-                                levelAccessor.getBlockState(blockPos2.west()),
-                                levelAccessor.getBlockState(blockPos2.east()),
-                                levelAccessor.getBlockState(blockPos2.north()),
-                                levelAccessor.getBlockState(blockPos2.south())
+        for (int x = -a; x <= a; x++) {
+            for (int z = -a; z <= a; z++) {
+                for (int yOff = 0; yOff <= height; yOff++) {
+                    BlockPos pos = origin.offset(x, yOff, z);
+                    BlockState state = level.getBlockState(pos);
+                    if (isIcebergState(state) || state.is(Blocks.SNOW)) {
+                        if (this.belowIsAir(level, pos)) {
+                            this.setBlock(level, pos, Blocks.AIR.defaultBlockState());
+                            this.setBlock(level, pos.above(), Blocks.AIR.defaultBlockState());
+                        } else if (isIcebergState(state)) {
+                            BlockState[] sides = new BlockState[]{
+                                level.getBlockState(pos.west()),
+                                level.getBlockState(pos.east()),
+                                level.getBlockState(pos.north()),
+                                level.getBlockState(pos.south())
                             };
-                            int p = 0;
+                            int counter = 0;
 
-                            for (BlockState blockState2 : blockStates) {
-                                if (!isIcebergState(blockState2)) {
-                                    p++;
+                            for (BlockState side : sides) {
+                                if (!isIcebergState(side)) {
+                                    counter++;
                                 }
                             }
 
-                            if (p >= 3) {
-                                this.setBlock(levelAccessor, blockPos2, Blocks.AIR.defaultBlockState());
+                            if (counter >= 3) {
+                                this.setBlock(level, pos, Blocks.AIR.defaultBlockState());
                             }
                         }
                     }

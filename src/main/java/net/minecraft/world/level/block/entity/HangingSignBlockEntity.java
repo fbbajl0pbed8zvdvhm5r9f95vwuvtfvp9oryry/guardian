@@ -9,8 +9,8 @@ public class HangingSignBlockEntity extends SignBlockEntity {
     private static final int MAX_TEXT_LINE_WIDTH = 60;
     private static final int TEXT_LINE_HEIGHT = 9;
 
-    public HangingSignBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.HANGING_SIGN, blockPos, blockState);
+    public HangingSignBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.HANGING_SIGN, worldPosition, blockState);
     }
 
     @Override

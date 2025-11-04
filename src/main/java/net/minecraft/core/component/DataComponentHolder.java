@@ -7,25 +7,25 @@ public interface DataComponentHolder extends DataComponentGetter {
     DataComponentMap getComponents();
 
     @Override
-    default <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return this.getComponents().get(dataComponentType);
+    default <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return this.getComponents().get(type);
     }
 
-    default <T> Stream<T> getAllOfType(Class<? extends T> class_) {
+    default <T> Stream<T> getAllOfType(final Class<? extends T> valueClass) {
         return this.getComponents()
             .stream()
             .map(TypedDataComponent::value)
-            .filter(object -> class_.isAssignableFrom(object.getClass()))
-            .map(object -> (T)object);
+            .filter(value -> valueClass.isAssignableFrom(value.getClass()))
+            .map(value -> (T)value);
     }
 
     @Override
-    default <T> T getOrDefault(DataComponentType<? extends T> dataComponentType, T object) {
-        return this.getComponents().getOrDefault(dataComponentType, object);
+    default <T> T getOrDefault(final DataComponentType<? extends T> type, final T defaultValue) {
+        return this.getComponents().getOrDefault(type, defaultValue);
     }
 
-    default boolean has(DataComponentType<?> dataComponentType) {
-        return this.getComponents().has(dataComponentType);
+    default boolean has(final DataComponentType<?> type) {
+        return this.getComponents().has(type);
     }
 }
 

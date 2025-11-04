@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class LootPoolEntries {
     public static final Codec<LootPoolEntryContainer> CODEC = BuiltInRegistries.LOOT_POOL_ENTRY_TYPE
@@ -20,8 +20,8 @@ public class LootPoolEntries {
     public static final LootPoolEntryType SEQUENCE = register("sequence", SequentialEntry.CODEC);
     public static final LootPoolEntryType GROUP = register("group", EntryGroup.CODEC);
 
-    private static LootPoolEntryType register(String string, MapCodec<? extends LootPoolEntryContainer> mapCodec) {
-        return Registry.register(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE, ResourceLocation.withDefaultNamespace(string), new LootPoolEntryType(mapCodec));
+    private static LootPoolEntryType register(final String name, final MapCodec<? extends LootPoolEntryContainer> codec) {
+        return Registry.register(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE, Identifier.withDefaultNamespace(name), new LootPoolEntryType(codec));
     }
 }
 

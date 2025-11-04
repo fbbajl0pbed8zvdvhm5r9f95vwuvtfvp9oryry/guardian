@@ -8,14 +8,14 @@ import net.minecraft.server.level.ServerPlayer;
 public interface MinecraftServerStateService {
     boolean isReady();
 
-    boolean saveEverything(boolean bl, boolean bl2, boolean bl3, ClientInfo clientInfo);
+    boolean saveEverything(boolean suppressLogs, boolean flush, boolean force, ClientInfo clientInfo);
 
-    void halt(boolean bl, ClientInfo clientInfo);
+    void halt(boolean waitForShutdown, ClientInfo clientInfo);
 
-    void sendSystemMessage(Component component, ClientInfo clientInfo);
+    void sendSystemMessage(Component message, ClientInfo clientInfo);
 
-    void sendSystemMessage(Component component, boolean bl, Collection<ServerPlayer> collection, ClientInfo clientInfo);
+    void sendSystemMessage(Component message, boolean overlay, Collection<ServerPlayer> players, ClientInfo clientInfo);
 
-    void broadcastSystemMessage(Component component, boolean bl, ClientInfo clientInfo);
+    void broadcastSystemMessage(Component message, boolean overlay, ClientInfo clientInfo);
 }
 

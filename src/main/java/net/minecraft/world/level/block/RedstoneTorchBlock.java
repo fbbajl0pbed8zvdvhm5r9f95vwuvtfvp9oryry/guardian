@@ -35,105 +35,107 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
         return CODEC;
     }
 
-    protected RedstoneTorchBlock(BlockBehaviour.Properties properties) {
+    protected RedstoneTorchBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, true));
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        this.notifyNeighbors(level, blockPos, blockState);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        this.notifyNeighbors(level, pos, state);
     }
 
-    private void notifyNeighbors(Level level, BlockPos blockPos, BlockState blockState) {
-        Orientation orientation = this.randomOrientation(level, blockState);
+    private void notifyNeighbors(final Level level, final BlockPos pos, final BlockState state) {
+        Orientation orientation = this.randomOrientation(level, state);
 
         for (Direction direction : Direction.values()) {
-            level.updateNeighborsAt(blockPos.relative(direction), this, ExperimentalRedstoneUtils.withFront(orientation, direction));
+            level.updateNeighborsAt(pos.relative(direction), this, ExperimentalRedstoneUtils.withFront(orientation, direction));
         }
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (!bl) {
-            this.notifyNeighbors(serverLevel, blockPos, blockState);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (!movedByPiston) {
+            this.notifyNeighbors(level, pos, state);
         }
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(LIT) && Direction.UP != direction ? 15 : 0;
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(LIT) && Direction.UP != direction ? 15 : 0;
     }
 
-    protected boolean hasNeighborSignal(Level level, BlockPos blockPos, BlockState blockState) {
-        return level.hasSignal(blockPos.below(), Direction.DOWN);
+    protected boolean hasNeighborSignal(final Level level, final BlockPos pos, final BlockState state) {
+        return level.hasSignal(pos.below(), Direction.DOWN);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        boolean bl = this.hasNeighborSignal(serverLevel, blockPos, blockState);
-        List<RedstoneTorchBlock.Toggle> list = RECENT_TOGGLES.get(serverLevel);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        boolean neighborSignal = this.hasNeighborSignal(level, pos, state);
+        List<RedstoneTorchBlock.Toggle> toggles = RECENT_TOGGLES.get(level);
 
-        while (list != null && !list.isEmpty() && serverLevel.getGameTime() - list.get(0).when > 60L) {
-            list.remove(0);
+        while (toggles != null && !toggles.isEmpty() && level.getGameTime() - toggles.get(0).when > 60L) {
+            toggles.remove(0);
         }
 
-        if (blockState.getValue(LIT)) {
-            if (bl) {
-                serverLevel.setBlock(blockPos, blockState.setValue(LIT, false), 3);
-                if (isToggledTooFrequently(serverLevel, blockPos, true)) {
-                    serverLevel.levelEvent(1502, blockPos, 0);
-                    serverLevel.scheduleTick(blockPos, serverLevel.getBlockState(blockPos).getBlock(), 160);
+        if (state.getValue(LIT)) {
+            if (neighborSignal) {
+                level.setBlock(pos, state.setValue(LIT, false), 3);
+                if (isToggledTooFrequently(level, pos, true)) {
+                    level.levelEvent(1502, pos, 0);
+                    level.scheduleTick(pos, level.getBlockState(pos).getBlock(), 160);
                 }
             }
-        } else if (!bl && !isToggledTooFrequently(serverLevel, blockPos, false)) {
-            serverLevel.setBlock(blockPos, blockState.setValue(LIT, true), 3);
+        } else if (!neighborSignal && !isToggledTooFrequently(level, pos, false)) {
+            level.setBlock(pos, state.setValue(LIT, true), 3);
         }
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (blockState.getValue(LIT) == this.hasNeighborSignal(level, blockPos, blockState) && !level.getBlockTicks().willTickThisTick(blockPos, this)) {
-            level.scheduleTick(blockPos, this, 2);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        if (state.getValue(LIT) == this.hasNeighborSignal(level, pos, state) && !level.getBlockTicks().willTickThisTick(pos, this)) {
+            level.scheduleTick(pos, this, 2);
         }
     }
 
     @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? blockState.getSignal(blockGetter, blockPos, direction) : 0;
+    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return direction == Direction.DOWN ? state.getSignal(level, pos, direction) : 0;
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(LIT)) {
-            double d = blockPos.getX() + 0.5 + (randomSource.nextDouble() - 0.5) * 0.2;
-            double e = blockPos.getY() + 0.7 + (randomSource.nextDouble() - 0.5) * 0.2;
-            double f = blockPos.getZ() + 0.5 + (randomSource.nextDouble() - 0.5) * 0.2;
-            level.addParticle(DustParticleOptions.REDSTONE, d, e, f, 0.0, 0.0, 0.0);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(LIT)) {
+            double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
+            double y = pos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2;
+            double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
+            level.addParticle(DustParticleOptions.REDSTONE, x, y, z, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
     }
 
-    private static boolean isToggledTooFrequently(Level level, BlockPos blockPos, boolean bl) {
-        List<RedstoneTorchBlock.Toggle> list = RECENT_TOGGLES.computeIfAbsent(level, blockGetter -> Lists.newArrayList());
-        if (bl) {
-            list.add(new RedstoneTorchBlock.Toggle(blockPos.immutable(), level.getGameTime()));
+    private static boolean isToggledTooFrequently(final Level level, final BlockPos pos, final boolean add) {
+        List<RedstoneTorchBlock.Toggle> toggles = RECENT_TOGGLES.computeIfAbsent(level, k -> Lists.newArrayList());
+        if (add) {
+            toggles.add(new RedstoneTorchBlock.Toggle(pos.immutable(), level.getGameTime()));
         }
 
-        int i = 0;
+        int count = 0;
 
-        for (RedstoneTorchBlock.Toggle toggle : list) {
-            if (toggle.pos.equals(blockPos)) {
-                if (++i >= 8) {
+        for (RedstoneTorchBlock.Toggle toggle : toggles) {
+            if (toggle.pos.equals(pos)) {
+                if (++count >= 8) {
                     return true;
                 }
             }
@@ -142,17 +144,17 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
         return false;
     }
 
-    protected @Nullable Orientation randomOrientation(Level level, BlockState blockState) {
+    protected @Nullable Orientation randomOrientation(final Level level, final BlockState state) {
         return ExperimentalRedstoneUtils.initialOrientation(level, null, Direction.UP);
     }
 
     public static class Toggle {
-        final BlockPos pos;
-        final long when;
+        private final BlockPos pos;
+        private final long when;
 
-        public Toggle(BlockPos blockPos, long l) {
-            this.pos = blockPos;
-            this.when = l;
+        public Toggle(final BlockPos pos, final long when) {
+            this.pos = pos;
+            this.when = when;
         }
     }
 }

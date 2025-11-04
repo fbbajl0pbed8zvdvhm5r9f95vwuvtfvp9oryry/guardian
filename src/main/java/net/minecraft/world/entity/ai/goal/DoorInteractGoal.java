@@ -16,7 +16,7 @@ public abstract class DoorInteractGoal extends Goal {
     private float doorOpenDirX;
     private float doorOpenDirZ;
 
-    public DoorInteractGoal(Mob mob) {
+    public DoorInteractGoal(final Mob mob) {
         this.mob = mob;
         if (!GoalUtils.hasGroundPathNavigation(mob)) {
             throw new IllegalArgumentException("Unsupported mob type for DoorInteractGoal");
@@ -37,11 +37,11 @@ public abstract class DoorInteractGoal extends Goal {
         }
     }
 
-    protected void setOpen(boolean bl) {
+    protected void setOpen(final boolean open) {
         if (this.hasDoor) {
             BlockState blockState = this.mob.level().getBlockState(this.doorPos);
             if (blockState.getBlock() instanceof DoorBlock) {
-                ((DoorBlock)blockState.getBlock()).setOpen(this.mob, this.mob.level(), blockState, this.doorPos, bl);
+                ((DoorBlock)blockState.getBlock()).setOpen(this.mob, this.mob.level(), blockState, this.doorPos, open);
             }
         }
     }
@@ -96,10 +96,10 @@ public abstract class DoorInteractGoal extends Goal {
 
     @Override
     public void tick() {
-        float f = (float)(this.doorPos.getX() + 0.5 - this.mob.getX());
-        float g = (float)(this.doorPos.getZ() + 0.5 - this.mob.getZ());
-        float h = this.doorOpenDirX * f + this.doorOpenDirZ * g;
-        if (h < 0.0F) {
+        float newDoorDirX = (float)(this.doorPos.getX() + 0.5 - this.mob.getX());
+        float newDoorDirZ = (float)(this.doorPos.getZ() + 0.5 - this.mob.getZ());
+        float dot = this.doorOpenDirX * newDoorDirX + this.doorOpenDirZ * newDoorDirZ;
+        if (dot < 0.0F) {
             this.passed = true;
         }
     }

@@ -16,11 +16,11 @@ public interface SuspiciousEffectHolder {
         return BuiltInRegistries.ITEM.stream().map(SuspiciousEffectHolder::tryGet).filter(Objects::nonNull).collect(Collectors.toList());
     }
 
-    static @Nullable SuspiciousEffectHolder tryGet(ItemLike itemLike) {
-        if (itemLike.asItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof SuspiciousEffectHolder suspiciousEffectHolder) {
-            return suspiciousEffectHolder;
+    static @Nullable SuspiciousEffectHolder tryGet(final ItemLike item) {
+        if (item.asItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof SuspiciousEffectHolder effectHolder) {
+            return effectHolder;
         } else {
-            return itemLike.asItem() instanceof SuspiciousEffectHolder suspiciousEffectHolder2 ? suspiciousEffectHolder2 : null;
+            return item.asItem() instanceof SuspiciousEffectHolder effectHolder ? effectHolder : null;
         }
     }
 }

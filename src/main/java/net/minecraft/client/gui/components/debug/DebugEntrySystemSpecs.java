@@ -8,19 +8,24 @@ import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntrySystemSpecs implements DebugScreenEntry {
-    private static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("system");
+    private static final Identifier GROUP = Identifier.withDefaultNamespace("system");
 
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        debugScreenDisplayer.addToGroup(
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
+        GpuDevice device = RenderSystem.getDevice();
+        displayer.addToGroup(
             GROUP,
             List.of(
                 String.format(Locale.ROOT, "Java: %s", System.getProperty("java.version")),
@@ -30,16 +35,16 @@ public class DebugEntrySystemSpecs implements DebugScreenEntry {
                     "Display: %dx%d (%s)",
                     Minecraft.getInstance().getWindow().getWidth(),
                     Minecraft.getInstance().getWindow().getHeight(),
-                    gpuDevice.getVendor()
+                    device.getVendor()
                 ),
-                gpuDevice.getRenderer(),
-                String.format(Locale.ROOT, "%s %s", gpuDevice.getBackendName(), gpuDevice.getVersion())
+                device.getRenderer(),
+                String.format(Locale.ROOT, "%s %s", device.getBackendName(), device.getVersion())
             )
         );
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

@@ -11,22 +11,19 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class WeightedPlacedFeature {
     public static final Codec<WeightedPlacedFeature> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                PlacedFeature.CODEC.fieldOf("feature").forGetter(weightedPlacedFeature -> weightedPlacedFeature.feature),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(weightedPlacedFeature -> weightedPlacedFeature.chance)
-            )
-            .apply(instance, WeightedPlacedFeature::new)
+        i -> i.group(PlacedFeature.CODEC.fieldOf("feature").forGetter(f -> f.feature), Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(f -> f.chance))
+            .apply(i, WeightedPlacedFeature::new)
     );
     public final Holder<PlacedFeature> feature;
     public final float chance;
 
-    public WeightedPlacedFeature(Holder<PlacedFeature> holder, float f) {
-        this.feature = holder;
-        this.chance = f;
+    public WeightedPlacedFeature(final Holder<PlacedFeature> feature, final float chance) {
+        this.feature = feature;
+        this.chance = chance;
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos blockPos) {
-        return this.feature.value().place(worldGenLevel, chunkGenerator, randomSource, blockPos);
+    public boolean place(final WorldGenLevel level, final ChunkGenerator chunkGenerator, final RandomSource random, final BlockPos origin) {
+        return this.feature.value().place(level, chunkGenerator, random, origin);
     }
 }
 

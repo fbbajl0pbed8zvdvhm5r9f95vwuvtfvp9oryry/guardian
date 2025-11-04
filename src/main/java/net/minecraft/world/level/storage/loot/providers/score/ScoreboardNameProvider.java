@@ -7,7 +7,7 @@ import net.minecraft.world.scores.ScoreHolder;
 import org.jspecify.annotations.Nullable;
 
 public interface ScoreboardNameProvider {
-    @Nullable ScoreHolder getScoreHolder(LootContext lootContext);
+    @Nullable ScoreHolder getScoreHolder(final LootContext context);
 
     LootScoreProviderType getType();
 

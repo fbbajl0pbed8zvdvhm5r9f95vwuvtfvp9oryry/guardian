@@ -7,18 +7,18 @@ import java.io.IOException;
 public record LongTag(long value) implements NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 16;
     public static final TagType<LongTag> TYPE = new TagType.StaticSize<LongTag>() {
-        public LongTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            return LongTag.valueOf(readAccounted(dataInput, nbtAccounter));
+        public LongTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            return LongTag.valueOf(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            return streamTagVisitor.visit(readAccounted(dataInput, nbtAccounter));
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            return output.visit(readAccounted(input, accounter));
         }
 
-        private static long readAccounted(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(16L);
-            return dataInput.readLong();
+        private static long readAccounted(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(16L);
+            return input.readLong();
         }
 
         @Override
@@ -41,13 +41,13 @@ public record LongTag(long value) implements NumericTag {
     public LongTag {
     }
 
-    public static LongTag valueOf(long l) {
-        return l >= -128L && l <= 1024L ? LongTag.Cache.cache[(int)l - -128] : new LongTag(l);
+    public static LongTag valueOf(final long i) {
+        return i >= -128L && i <= 1024L ? LongTag.Cache.cache[(int)i - -128] : new LongTag(i);
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        dataOutput.writeLong(this.value);
+    public void write(final DataOutput output) throws IOException {
+        output.writeLong(this.value);
     }
 
     @Override
@@ -70,8 +70,8 @@ public record LongTag(long value) implements NumericTag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitLong(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitLong(this);
     }
 
     @Override
@@ -110,24 +110,21 @@ public record LongTag(long value) implements NumericTag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.value);
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        return visitor.visit(this.value);
     }
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitLong(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitLong(this);
+        return visitor.build();
     }
 
-    static class Cache {
+    private static class Cache {
         private static final int HIGH = 1024;
         private static final int LOW = -128;
         static final LongTag[] cache = new LongTag[1153];
-
-        private Cache() {
-        }
 
         static {
             for (int i = 0; i < cache.length; i++) {

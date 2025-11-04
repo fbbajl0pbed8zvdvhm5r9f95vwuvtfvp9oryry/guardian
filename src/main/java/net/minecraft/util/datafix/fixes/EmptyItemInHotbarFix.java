@@ -13,23 +13,25 @@ import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 
 public class EmptyItemInHotbarFix extends DataFix {
-    public EmptyItemInHotbarFix(Schema schema) {
-        super(schema, false);
+    public EmptyItemInHotbarFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        OpticFinder<Pair<String, Pair<Either<Pair<String, String>, Unit>, Pair<Either<?, Unit>, Dynamic<?>>>>> opticFinder = DSL.typeFinder(
+        OpticFinder<Pair<String, Pair<Either<Pair<String, String>, Unit>, Pair<Either<?, Unit>, Dynamic<?>>>>> itemStackF = DSL.typeFinder(
             (Type<Pair<String, Pair<Either<Pair<String, String>, Unit>, Pair<Either<?, Unit>, Dynamic<?>>>>>)this.getInputSchema()
                 .getType(References.ITEM_STACK)
         );
         return this.fixTypeEverywhereTyped(
-            "EmptyItemInHotbarFix", this.getInputSchema().getType(References.HOTBAR), typed -> typed.update(opticFinder, pair -> pair.mapSecond(pairx -> {
-                Optional<String> optional = ((Either)pairx.getFirst()).left().map(Pair::getSecond);
-                Dynamic<?> dynamic = (Dynamic<?>)((Pair)pairx.getSecond()).getSecond();
-                boolean bl = optional.isEmpty() || optional.get().equals("minecraft:air");
-                boolean bl2 = dynamic.get("Count").asInt(0) <= 0;
-                return !bl && !bl2 ? pairx : Pair.of(Either.right(Unit.INSTANCE), Pair.of(Either.right(Unit.INSTANCE), dynamic.emptyMap()));
+            "EmptyItemInHotbarFix",
+            this.getInputSchema().getType(References.HOTBAR),
+            input -> input.update(itemStackF, namedStack -> namedStack.mapSecond(itemStack -> {
+                Optional<String> id = itemStack.getFirst().left().map(Pair::getSecond);
+                Dynamic<?> remainder = itemStack.getSecond().getSecond();
+                boolean isAir = id.isEmpty() || id.get().equals("minecraft:air");
+                boolean isEmpty = remainder.get("Count").asInt(0) <= 0;
+                return !isAir && !isEmpty ? itemStack : Pair.of(Either.right(Unit.INSTANCE), Pair.of(Either.right(Unit.INSTANCE), remainder.emptyMap()));
             }))
         );
     }

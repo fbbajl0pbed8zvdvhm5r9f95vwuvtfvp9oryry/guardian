@@ -11,9 +11,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     private final DedicatedServer server;
     private final JsonRpcLogger jsonrpcLogger;
 
-    public MinecraftServerSettingsServiceImpl(DedicatedServer dedicatedServer, JsonRpcLogger jsonRpcLogger) {
-        this.server = dedicatedServer;
-        this.jsonrpcLogger = jsonRpcLogger;
+    public MinecraftServerSettingsServiceImpl(final DedicatedServer server, final JsonRpcLogger jsonrpcLogger) {
+        this.server = server;
+        this.jsonrpcLogger = jsonrpcLogger;
     }
 
     @Override
@@ -22,9 +22,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public boolean setAutoSave(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update autosave from {} to {}", this.isAutoSave(), bl);
-        this.server.setAutoSave(bl);
+    public boolean setAutoSave(final boolean enabled, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update autosave from {} to {}", this.isAutoSave(), enabled);
+        this.server.setAutoSave(enabled);
         return this.isAutoSave();
     }
 
@@ -34,7 +34,7 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public Difficulty setDifficulty(Difficulty difficulty, ClientInfo clientInfo) {
+    public Difficulty setDifficulty(final Difficulty difficulty, final ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Update difficulty from '{}' to '{}'", this.getDifficulty(), difficulty);
         this.server.setDifficulty(difficulty);
         return this.getDifficulty();
@@ -46,9 +46,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public boolean setEnforceWhitelist(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update enforce allowlist from {} to {}", this.isEnforceWhitelist(), bl);
-        this.server.setEnforceWhitelist(bl);
+    public boolean setEnforceWhitelist(final boolean enforce, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update enforce allowlist from {} to {}", this.isEnforceWhitelist(), enforce);
+        this.server.setEnforceWhitelist(enforce);
         this.server.kickUnlistedPlayers();
         return this.isEnforceWhitelist();
     }
@@ -59,9 +59,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public boolean setUsingWhitelist(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update using allowlist from {} to {}", this.isUsingWhitelist(), bl);
-        this.server.setUsingWhitelist(bl);
+    public boolean setUsingWhitelist(final boolean use, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update using allowlist from {} to {}", this.isUsingWhitelist(), use);
+        this.server.setUsingWhitelist(use);
         this.server.kickUnlistedPlayers();
         return this.isUsingWhitelist();
     }
@@ -72,9 +72,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public int setMaxPlayers(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update max players from {} to {}", this.getMaxPlayers(), i);
-        this.server.setMaxPlayers(i);
+    public int setMaxPlayers(final int maxPlayers, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update max players from {} to {}", this.getMaxPlayers(), maxPlayers);
+        this.server.setMaxPlayers(maxPlayers);
         return this.getMaxPlayers();
     }
 
@@ -84,9 +84,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public int setPauseWhenEmptySeconds(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update pause when empty from {} seconds to {} seconds", this.getPauseWhenEmptySeconds(), i);
-        this.server.setPauseWhenEmptySeconds(i);
+    public int setPauseWhenEmptySeconds(final int emptySeconds, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update pause when empty from {} seconds to {} seconds", this.getPauseWhenEmptySeconds(), emptySeconds);
+        this.server.setPauseWhenEmptySeconds(emptySeconds);
         return this.getPauseWhenEmptySeconds();
     }
 
@@ -96,9 +96,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public int setPlayerIdleTimeout(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update player idle timeout from {} minutes to {} minutes", this.getPlayerIdleTimeout(), i);
-        this.server.setPlayerIdleTimeout(i);
+    public int setPlayerIdleTimeout(final int idleTime, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update player idle timeout from {} minutes to {} minutes", this.getPlayerIdleTimeout(), idleTime);
+        this.server.setPlayerIdleTimeout(idleTime);
         return this.getPlayerIdleTimeout();
     }
 
@@ -108,9 +108,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public boolean setAllowFlight(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update allow flight from {} to {}", this.allowFlight(), bl);
-        this.server.setAllowFlight(bl);
+    public boolean setAllowFlight(final boolean allow, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update allow flight from {} to {}", this.allowFlight(), allow);
+        this.server.setAllowFlight(allow);
         return this.allowFlight();
     }
 
@@ -120,9 +120,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public int setSpawnProtectionRadius(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update spawn protection radius from {} to {}", this.getSpawnProtectionRadius(), i);
-        this.server.setSpawnProtectionRadius(i);
+    public int setSpawnProtectionRadius(final int spawnProtection, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update spawn protection radius from {} to {}", this.getSpawnProtectionRadius(), spawnProtection);
+        this.server.setSpawnProtectionRadius(spawnProtection);
         return this.getSpawnProtectionRadius();
     }
 
@@ -132,9 +132,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public String setMotd(String string, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update MOTD from '{}' to '{}'", this.getMotd(), string);
-        this.server.setMotd(string);
+    public String setMotd(final String motd, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update MOTD from '{}' to '{}'", this.getMotd(), motd);
+        this.server.setMotd(motd);
         return this.getMotd();
     }
 
@@ -144,9 +144,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public boolean setForceGameMode(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update force game mode from {} to {}", this.forceGameMode(), bl);
-        this.server.setForceGameMode(bl);
+    public boolean setForceGameMode(final boolean force, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update force game mode from {} to {}", this.forceGameMode(), force);
+        this.server.setForceGameMode(force);
         return this.forceGameMode();
     }
 
@@ -156,9 +156,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public GameType setGameMode(GameType gameType, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update game mode from '{}' to '{}'", this.getGameMode(), gameType);
-        this.server.setGameMode(gameType);
+    public GameType setGameMode(final GameType gameMode, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update game mode from '{}' to '{}'", this.getGameMode(), gameMode);
+        this.server.setGameMode(gameMode);
         return this.getGameMode();
     }
 
@@ -168,9 +168,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public int setViewDistance(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update view distance from {} to {}", this.getViewDistance(), i);
-        this.server.setViewDistance(i);
+    public int setViewDistance(final int viewDistance, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update view distance from {} to {}", this.getViewDistance(), viewDistance);
+        this.server.setViewDistance(viewDistance);
         return this.getViewDistance();
     }
 
@@ -180,9 +180,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public int setSimulationDistance(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update simulation distance from {} to {}", this.getSimulationDistance(), i);
-        this.server.setSimulationDistance(i);
+    public int setSimulationDistance(final int simulationDistance, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update simulation distance from {} to {}", this.getSimulationDistance(), simulationDistance);
+        this.server.setSimulationDistance(simulationDistance);
         return this.getSimulationDistance();
     }
 
@@ -192,9 +192,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public boolean setAcceptsTransfers(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update accepts transfers from {} to {}", this.acceptsTransfers(), bl);
-        this.server.setAcceptsTransfers(bl);
+    public boolean setAcceptsTransfers(final boolean accept, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update accepts transfers from {} to {}", this.acceptsTransfers(), accept);
+        this.server.setAcceptsTransfers(accept);
         return this.acceptsTransfers();
     }
 
@@ -204,9 +204,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public int setStatusHeartbeatInterval(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update status heartbeat interval from {} to {}", this.getStatusHeartbeatInterval(), i);
-        this.server.setStatusHeartbeatInterval(i);
+    public int setStatusHeartbeatInterval(final int statusHeartbeatInterval, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update status heartbeat interval from {} to {}", this.getStatusHeartbeatInterval(), statusHeartbeatInterval);
+        this.server.setStatusHeartbeatInterval(statusHeartbeatInterval);
         return this.getStatusHeartbeatInterval();
     }
 
@@ -216,10 +216,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public LevelBasedPermissionSet setOperatorUserPermissions(LevelBasedPermissionSet levelBasedPermissionSet, ClientInfo clientInfo) {
-        this.jsonrpcLogger
-            .log(clientInfo, "Update operator user permission level from {} to {}", this.getOperatorUserPermissions(), levelBasedPermissionSet.level());
-        this.server.setOperatorUserPermissions(levelBasedPermissionSet);
+    public LevelBasedPermissionSet setOperatorUserPermissions(final LevelBasedPermissionSet permissions, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update operator user permission level from {} to {}", this.getOperatorUserPermissions(), permissions.level());
+        this.server.setOperatorUserPermissions(permissions);
         return this.getOperatorUserPermissions();
     }
 
@@ -229,9 +228,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public boolean setHidesOnlinePlayers(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update hides online players from {} to {}", this.hidesOnlinePlayers(), bl);
-        this.server.setHidesOnlinePlayers(bl);
+    public boolean setHidesOnlinePlayers(final boolean hide, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update hides online players from {} to {}", this.hidesOnlinePlayers(), hide);
+        this.server.setHidesOnlinePlayers(hide);
         return this.hidesOnlinePlayers();
     }
 
@@ -241,9 +240,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public boolean setRepliesToStatus(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update replies to status from {} to {}", this.repliesToStatus(), bl);
-        this.server.setRepliesToStatus(bl);
+    public boolean setRepliesToStatus(final boolean enable, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update replies to status from {} to {}", this.repliesToStatus(), enable);
+        this.server.setRepliesToStatus(enable);
         return this.repliesToStatus();
     }
 
@@ -253,9 +252,9 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public int setEntityBroadcastRangePercentage(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update entity broadcast range percentage from {}% to {}%", this.getEntityBroadcastRangePercentage(), i);
-        this.server.setEntityBroadcastRangePercentage(i);
+    public int setEntityBroadcastRangePercentage(final int percentage, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Update entity broadcast range percentage from {}% to {}%", this.getEntityBroadcastRangePercentage(), percentage);
+        this.server.setEntityBroadcastRangePercentage(percentage);
         return this.getEntityBroadcastRangePercentage();
     }
 }

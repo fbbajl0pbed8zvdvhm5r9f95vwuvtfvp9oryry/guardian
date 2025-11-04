@@ -12,16 +12,16 @@ public class ClientboundSetBorderSizePacket implements Packet<ClientGamePacketLi
     );
     private final double size;
 
-    public ClientboundSetBorderSizePacket(WorldBorder worldBorder) {
-        this.size = worldBorder.getLerpTarget();
+    public ClientboundSetBorderSizePacket(final WorldBorder border) {
+        this.size = border.getLerpTarget();
     }
 
-    private ClientboundSetBorderSizePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.size = friendlyByteBuf.readDouble();
+    private ClientboundSetBorderSizePacket(final FriendlyByteBuf input) {
+        this.size = input.readDouble();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeDouble(this.size);
+    private void write(final FriendlyByteBuf output) {
+        output.writeDouble(this.size);
     }
 
     @Override
@@ -29,8 +29,8 @@ public class ClientboundSetBorderSizePacket implements Packet<ClientGamePacketLi
         return GamePacketTypes.CLIENTBOUND_SET_BORDER_SIZE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetBorderSize(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetBorderSize(this);
     }
 
     public double getSize() {

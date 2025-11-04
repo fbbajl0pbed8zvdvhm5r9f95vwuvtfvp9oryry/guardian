@@ -23,22 +23,17 @@ import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
 import org.jspecify.annotations.Nullable;
 
-public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, ScheduledTickAccess {
-    @Override
-    default long dayTime() {
-        return this.getLevelData().getDayTime();
-    }
-
+public interface LevelAccessor extends CommonLevelAccessor, LevelReader, ScheduledTickAccess {
     long nextSubTickCount();
 
     @Override
-    default <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i, TickPriority tickPriority) {
-        return new ScheduledTick<>(object, blockPos, this.getGameTime() + i, tickPriority, this.nextSubTickCount());
+    default <T> ScheduledTick<T> createTick(final BlockPos pos, final T type, final int tickDelay, final TickPriority priority) {
+        return new ScheduledTick<>(type, pos, this.getGameTime() + tickDelay, priority, this.nextSubTickCount());
     }
 
     @Override
-    default <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i) {
-        return new ScheduledTick<>(object, blockPos, this.getGameTime() + i, this.nextSubTickCount());
+    default <T> ScheduledTick<T> createTick(final BlockPos pos, final T type, final int tickDelay) {
+        return new ScheduledTick<>(type, pos, this.getGameTime() + tickDelay, this.nextSubTickCount());
     }
 
     LevelData getLevelData();
@@ -56,49 +51,56 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, Sch
     ChunkSource getChunkSource();
 
     @Override
-    default boolean hasChunk(int i, int j) {
-        return this.getChunkSource().hasChunk(i, j);
+    default boolean hasChunk(final int chunkX, final int chunkZ) {
+        return this.getChunkSource().hasChunk(chunkX, chunkZ);
     }
 
     RandomSource getRandom();
 
-    default void updateNeighborsAt(BlockPos blockPos, Block block) {
+    default void updateNeighborsAt(final BlockPos pos, final Block sourceBlock) {
     }
 
-    default void neighborShapeChanged(Direction direction, BlockPos blockPos, BlockPos blockPos2, BlockState blockState, @Block.UpdateFlags int i, int j) {
-        NeighborUpdater.executeShapeUpdate(this, direction, blockPos, blockPos2, blockState, i, j - 1);
+    default void neighborShapeChanged(
+        final Direction direction,
+        final BlockPos pos,
+        final BlockPos neighborPos,
+        final BlockState neighborState,
+        @Block.UpdateFlags final int updateFlags,
+        final int updateLimit
+    ) {
+        NeighborUpdater.executeShapeUpdate(this, direction, pos, neighborPos, neighborState, updateFlags, updateLimit - 1);
     }
 
-    default void playSound(@Nullable Entity entity, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource) {
-        this.playSound(entity, blockPos, soundEvent, soundSource, 1.0F, 1.0F);
+    default void playSound(final @Nullable Entity except, final BlockPos pos, final SoundEvent soundEvent, final SoundSource source) {
+        this.playSound(except, pos, soundEvent, source, 1.0F, 1.0F);
     }
 
-    void playSound(@Nullable Entity entity, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g);
+    void playSound(final @Nullable Entity except, final BlockPos pos, final SoundEvent sound, final SoundSource source, final float volume, final float pitch);
 
-    void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i);
+    void addParticle(final ParticleOptions particle, final double x, final double y, final double z, final double xd, final double yd, final double zd);
 
-    void levelEvent(@Nullable Entity entity, int i, BlockPos blockPos, int j);
+    void levelEvent(final @Nullable Entity source, final int type, final BlockPos pos, final int data);
 
-    default void levelEvent(int i, BlockPos blockPos, int j) {
-        this.levelEvent(null, i, blockPos, j);
+    default void levelEvent(final int type, final BlockPos pos, final int data) {
+        this.levelEvent(null, type, pos, data);
     }
 
-    void gameEvent(Holder<GameEvent> holder, Vec3 vec3, GameEvent.Context context);
+    void gameEvent(Holder<GameEvent> gameEvent, Vec3 position, GameEvent.Context context);
 
-    default void gameEvent(@Nullable Entity entity, Holder<GameEvent> holder, Vec3 vec3) {
-        this.gameEvent(holder, vec3, new GameEvent.Context(entity, null));
+    default void gameEvent(final @Nullable Entity sourceEntity, final Holder<GameEvent> gameEvent, final Vec3 pos) {
+        this.gameEvent(gameEvent, pos, new GameEvent.Context(sourceEntity, null));
     }
 
-    default void gameEvent(@Nullable Entity entity, Holder<GameEvent> holder, BlockPos blockPos) {
-        this.gameEvent(holder, blockPos, new GameEvent.Context(entity, null));
+    default void gameEvent(final @Nullable Entity sourceEntity, final Holder<GameEvent> gameEvent, final BlockPos pos) {
+        this.gameEvent(gameEvent, pos, new GameEvent.Context(sourceEntity, null));
     }
 
-    default void gameEvent(Holder<GameEvent> holder, BlockPos blockPos, GameEvent.Context context) {
-        this.gameEvent(holder, Vec3.atCenterOf(blockPos), context);
+    default void gameEvent(final Holder<GameEvent> gameEvent, final BlockPos pos, final GameEvent.Context context) {
+        this.gameEvent(gameEvent, Vec3.atCenterOf(pos), context);
     }
 
-    default void gameEvent(ResourceKey<GameEvent> resourceKey, BlockPos blockPos, GameEvent.Context context) {
-        this.gameEvent(this.registryAccess().lookupOrThrow(Registries.GAME_EVENT).getOrThrow(resourceKey), blockPos, context);
+    default void gameEvent(final ResourceKey<GameEvent> gameEvent, final BlockPos pos, final GameEvent.Context context) {
+        this.gameEvent(this.registryAccess().lookupOrThrow(Registries.GAME_EVENT).getOrThrow(gameEvent), pos, context);
     }
 }
 

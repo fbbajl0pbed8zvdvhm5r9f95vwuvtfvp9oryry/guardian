@@ -27,10 +27,10 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
     private int ticksSinceReachedGoal;
     private static final int WAIT_AFTER_BLOCK_FOUND = 20;
 
-    public RemoveBlockGoal(Block block, PathfinderMob pathfinderMob, double d, int i) {
-        super(pathfinderMob, d, 24, i);
-        this.blockToRemove = block;
-        this.removerMob = pathfinderMob;
+    public RemoveBlockGoal(final Block blockToRemove, final PathfinderMob mob, final double speedModifier, final int verticalSearchRange) {
+        super(mob, speedModifier, 24, verticalSearchRange);
+        this.blockToRemove = blockToRemove;
+        this.removerMob = mob;
     }
 
     @Override
@@ -61,60 +61,59 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
         this.ticksSinceReachedGoal = 0;
     }
 
-    public void playDestroyProgressSound(LevelAccessor levelAccessor, BlockPos blockPos) {
+    public void playDestroyProgressSound(final LevelAccessor level, final BlockPos pos) {
     }
 
-    public void playBreakSound(Level level, BlockPos blockPos) {
+    public void playBreakSound(final Level level, final BlockPos pos) {
     }
 
     @Override
     public void tick() {
         super.tick();
         Level level = this.removerMob.level();
-        BlockPos blockPos = this.removerMob.blockPosition();
-        BlockPos blockPos2 = this.getPosWithBlock(blockPos, level);
-        RandomSource randomSource = this.removerMob.getRandom();
-        if (this.isReachedTarget() && blockPos2 != null) {
+        BlockPos mobPos = this.removerMob.blockPosition();
+        BlockPos eatPos = this.getPosWithBlock(mobPos, level);
+        RandomSource random = this.removerMob.getRandom();
+        if (this.isReachedTarget() && eatPos != null) {
             if (this.ticksSinceReachedGoal > 0) {
-                Vec3 vec3 = this.removerMob.getDeltaMovement();
-                this.removerMob.setDeltaMovement(vec3.x, 0.3, vec3.z);
+                Vec3 movement = this.removerMob.getDeltaMovement();
+                this.removerMob.setDeltaMovement(movement.x, 0.3, movement.z);
                 if (!level.isClientSide()) {
-                    double d = 0.08;
+                    double v = 0.08;
                     ((ServerLevel)level)
                         .sendParticles(
                             new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.EGG)),
-                            blockPos2.getX() + 0.5,
-                            blockPos2.getY() + 0.7,
-                            blockPos2.getZ() + 0.5,
+                            eatPos.getX() + 0.5,
+                            eatPos.getY() + 0.7,
+                            eatPos.getZ() + 0.5,
                             3,
-                            (randomSource.nextFloat() - 0.5) * 0.08,
-                            (randomSource.nextFloat() - 0.5) * 0.08,
-                            (randomSource.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
                             0.15F
                         );
                 }
             }
 
             if (this.ticksSinceReachedGoal % 2 == 0) {
-                Vec3 vec32 = this.removerMob.getDeltaMovement();
-                this.removerMob.setDeltaMovement(vec32.x, -0.3, vec32.z);
+                Vec3 movement = this.removerMob.getDeltaMovement();
+                this.removerMob.setDeltaMovement(movement.x, -0.3, movement.z);
                 if (this.ticksSinceReachedGoal % 6 == 0) {
                     this.playDestroyProgressSound(level, this.blockPos);
                 }
             }
 
             if (this.ticksSinceReachedGoal > 60) {
-                level.removeBlock(blockPos2, false);
+                level.removeBlock(eatPos, false);
                 if (!level.isClientSide()) {
                     for (int i = 0; i < 20; i++) {
-                        double e = randomSource.nextGaussian() * 0.02;
-                        double f = randomSource.nextGaussian() * 0.02;
-                        double g = randomSource.nextGaussian() * 0.02;
-                        ((ServerLevel)level)
-                            .sendParticles(ParticleTypes.POOF, blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5, 1, e, f, g, 0.15F);
+                        double xa = random.nextGaussian() * 0.02;
+                        double ya = random.nextGaussian() * 0.02;
+                        double za = random.nextGaussian() * 0.02;
+                        ((ServerLevel)level).sendParticles(ParticleTypes.POOF, eatPos.getX() + 0.5, eatPos.getY(), eatPos.getZ() + 0.5, 1, xa, ya, za, 0.15F);
                     }
 
-                    this.playBreakSound(level, blockPos2);
+                    this.playBreakSound(level, eatPos);
                 }
             }
 
@@ -122,16 +121,16 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
         }
     }
 
-    private @Nullable BlockPos getPosWithBlock(BlockPos blockPos, BlockGetter blockGetter) {
-        if (blockGetter.getBlockState(blockPos).is(this.blockToRemove)) {
-            return blockPos;
+    private @Nullable BlockPos getPosWithBlock(final BlockPos pos, final BlockGetter level) {
+        if (level.getBlockState(pos).is(this.blockToRemove)) {
+            return pos;
         }
 
-        BlockPos[] blockPoss = new BlockPos[]{blockPos.below(), blockPos.west(), blockPos.east(), blockPos.north(), blockPos.south(), blockPos.below().below()};
+        BlockPos[] neighbours = new BlockPos[]{pos.below(), pos.west(), pos.east(), pos.north(), pos.south(), pos.below().below()};
 
-        for (BlockPos blockPos2 : blockPoss) {
-            if (blockGetter.getBlockState(blockPos2).is(this.blockToRemove)) {
-                return blockPos2;
+        for (BlockPos neighborPos : neighbours) {
+            if (level.getBlockState(neighborPos).is(this.blockToRemove)) {
+                return neighborPos;
             }
         }
 
@@ -139,15 +138,11 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
     }
 
     @Override
-    protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-        ChunkAccess chunkAccess = levelReader.getChunk(
-            SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()), ChunkStatus.FULL, false
-        );
-        return chunkAccess == null
+    protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
+        ChunkAccess chunk = level.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), ChunkStatus.FULL, false);
+        return chunk == null
             ? false
-            : chunkAccess.getBlockState(blockPos).is(this.blockToRemove)
-                && chunkAccess.getBlockState(blockPos.above()).isAir()
-                && chunkAccess.getBlockState(blockPos.above(2)).isAir();
+            : chunk.getBlockState(pos).is(this.blockToRemove) && chunk.getBlockState(pos.above()).isAir() && chunk.getBlockState(pos.above(2)).isAir();
     }
 }
 

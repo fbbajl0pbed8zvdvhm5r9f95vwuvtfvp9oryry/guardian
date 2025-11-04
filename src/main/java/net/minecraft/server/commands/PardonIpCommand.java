@@ -15,34 +15,30 @@ public class PardonIpCommand {
     private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(Component.translatable("commands.pardonip.invalid"));
     private static final SimpleCommandExceptionType ERROR_NOT_BANNED = new SimpleCommandExceptionType(Component.translatable("commands.pardonip.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("pardon-ip")
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("target", StringArgumentType.word())
-                        .suggests(
-                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                commandContext.getSource().getServer().getPlayerList().getIpBans().getUserList(), suggestionsBuilder
-                            )
-                        )
-                        .executes(commandContext -> unban(commandContext.getSource(), StringArgumentType.getString(commandContext, "target")))
+                        .suggests((c, p) -> SharedSuggestionProvider.suggest(c.getSource().getServer().getPlayerList().getIpBans().getUserList(), p))
+                        .executes(c -> unban(c.getSource(), StringArgumentType.getString(c, "target")))
                 )
         );
     }
 
-    private static int unban(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
-        if (!InetAddresses.isInetAddress(string)) {
+    private static int unban(final CommandSourceStack source, final String ip) throws CommandSyntaxException {
+        if (!InetAddresses.isInetAddress(ip)) {
             throw ERROR_INVALID.create();
         }
 
-        IpBanList ipBanList = commandSourceStack.getServer().getPlayerList().getIpBans();
-        if (!ipBanList.isBanned(string)) {
+        IpBanList bans = source.getServer().getPlayerList().getIpBans();
+        if (!bans.isBanned(ip)) {
             throw ERROR_NOT_BANNED.create();
         }
 
-        ipBanList.remove(string);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.pardonip.success", string), true);
+        bans.remove(ip);
+        source.sendSuccess(() -> Component.translatable("commands.pardonip.success", ip), true);
         return 1;
     }
 }

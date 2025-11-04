@@ -6,17 +6,17 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class CatTypeFix extends NamedEntityFix {
-    public CatTypeFix(Schema schema, boolean bl) {
-        super(schema, bl, "CatTypeFix", References.ENTITY, "minecraft:cat");
+    public CatTypeFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "CatTypeFix", References.ENTITY, "minecraft:cat");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.get("CatType").asInt(0) == 9 ? dynamic.set("CatType", dynamic.createInt(10)) : dynamic;
+    public Dynamic<?> fixTag(final Dynamic<?> input) {
+        return input.get("CatType").asInt(0) == 9 ? input.set("CatType", input.createInt(10)) : input;
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixTag);
     }
 }
 

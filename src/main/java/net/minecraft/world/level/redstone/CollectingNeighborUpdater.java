@@ -23,50 +23,63 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
     private int count = 0;
     private @Nullable Consumer<BlockPos> debugListener;
 
-    public CollectingNeighborUpdater(Level level, int i) {
+    public CollectingNeighborUpdater(final Level level, final int maxChainedNeighborUpdates) {
         this.level = level;
-        this.maxChainedNeighborUpdates = i;
+        this.maxChainedNeighborUpdates = maxChainedNeighborUpdates;
     }
 
-    public void setDebugListener(@Nullable Consumer<BlockPos> consumer) {
-        this.debugListener = consumer;
-    }
-
-    @Override
-    public void shapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, @Block.UpdateFlags int i, int j) {
-        this.addAndRun(blockPos, new CollectingNeighborUpdater.ShapeUpdate(direction, blockState, blockPos.immutable(), blockPos2.immutable(), i, j));
+    public void setDebugListener(final @Nullable Consumer<BlockPos> debugListener) {
+        this.debugListener = debugListener;
     }
 
     @Override
-    public void neighborChanged(BlockPos blockPos, Block block, @Nullable Orientation orientation) {
-        this.addAndRun(blockPos, new CollectingNeighborUpdater.SimpleNeighborUpdate(blockPos, block, orientation));
+    public void shapeUpdate(
+        final Direction direction,
+        final BlockState neighborState,
+        final BlockPos pos,
+        final BlockPos neighborPos,
+        @Block.UpdateFlags final int updateFlags,
+        final int updateLimit
+    ) {
+        this.addAndRun(
+            pos, new CollectingNeighborUpdater.ShapeUpdate(direction, neighborState, pos.immutable(), neighborPos.immutable(), updateFlags, updateLimit)
+        );
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        this.addAndRun(blockPos, new CollectingNeighborUpdater.FullNeighborUpdate(blockState, blockPos.immutable(), block, orientation, bl));
+    public void neighborChanged(final BlockPos pos, final Block block, final @Nullable Orientation orientation) {
+        this.addAndRun(pos, new CollectingNeighborUpdater.SimpleNeighborUpdate(pos, block, orientation));
     }
 
     @Override
-    public void updateNeighborsAtExceptFromFacing(BlockPos blockPos, Block block, @Nullable Direction direction, @Nullable Orientation orientation) {
-        this.addAndRun(blockPos, new CollectingNeighborUpdater.MultiNeighborUpdate(blockPos.immutable(), block, orientation, direction));
+    public void neighborChanged(
+        final BlockState state, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        this.addAndRun(pos, new CollectingNeighborUpdater.FullNeighborUpdate(state, pos.immutable(), block, orientation, movedByPiston));
     }
 
-    private void addAndRun(BlockPos blockPos, CollectingNeighborUpdater.NeighborUpdates neighborUpdates) {
-        boolean bl = this.count > 0;
-        boolean bl2 = this.maxChainedNeighborUpdates >= 0 && this.count >= this.maxChainedNeighborUpdates;
+    @Override
+    public void updateNeighborsAtExceptFromFacing(
+        final BlockPos pos, final Block block, final @Nullable Direction skipDirection, final @Nullable Orientation orientation
+    ) {
+        this.addAndRun(pos, new CollectingNeighborUpdater.MultiNeighborUpdate(pos.immutable(), block, orientation, skipDirection));
+    }
+
+    private void addAndRun(final BlockPos pos, final CollectingNeighborUpdater.NeighborUpdates update) {
+        boolean runningAlready = this.count > 0;
+        boolean tooManyUpdates = this.maxChainedNeighborUpdates >= 0 && this.count >= this.maxChainedNeighborUpdates;
         this.count++;
-        if (!bl2) {
-            if (bl) {
-                this.addedThisLayer.add(neighborUpdates);
+        if (!tooManyUpdates) {
+            if (runningAlready) {
+                this.addedThisLayer.add(update);
             } else {
-                this.stack.push(neighborUpdates);
+                this.stack.push(update);
             }
         } else if (this.count - 1 == this.maxChainedNeighborUpdates) {
-            LOGGER.error("Too many chained neighbor updates. Skipping the rest. First skipped position: {}", blockPos.toShortString());
+            LOGGER.error("Too many chained neighbor updates. Skipping the rest. First skipped position: {}", pos.toShortString());
         }
 
-        if (!bl) {
+        if (!runningAlready) {
             this.runUpdates();
         }
     }
@@ -79,13 +92,13 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
                 }
 
                 this.addedThisLayer.clear();
-                CollectingNeighborUpdater.NeighborUpdates neighborUpdates = this.stack.peek();
+                CollectingNeighborUpdater.NeighborUpdates nextUpdates = this.stack.peek();
                 if (this.debugListener != null) {
-                    neighborUpdates.forEachUpdatedPos(this.debugListener);
+                    nextUpdates.forEachUpdatedPos(this.debugListener);
                 }
 
                 while (this.addedThisLayer.isEmpty()) {
-                    if (!neighborUpdates.runNext(this.level)) {
+                    if (!nextUpdates.runNext(this.level)) {
                         this.stack.pop();
                         break;
                     }
@@ -101,14 +114,14 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
     record FullNeighborUpdate(BlockState state, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston)
         implements CollectingNeighborUpdater.NeighborUpdates {
         @Override
-        public boolean runNext(Level level) {
+        public boolean runNext(final Level level) {
             NeighborUpdater.executeUpdate(level, this.state, this.pos, this.block, this.orientation, this.movedByPiston);
             return false;
         }
 
         @Override
-        public void forEachUpdatedPos(Consumer<BlockPos> consumer) {
-            consumer.accept(this.pos);
+        public void forEachUpdatedPos(final Consumer<BlockPos> output) {
+            output.accept(this.pos);
         }
     }
 
@@ -119,21 +132,21 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
         private final @Nullable Direction skipDirection;
         private int idx = 0;
 
-        MultiNeighborUpdate(BlockPos blockPos, Block block, @Nullable Orientation orientation, @Nullable Direction direction) {
-            this.sourcePos = blockPos;
-            this.sourceBlock = block;
+        MultiNeighborUpdate(final BlockPos sourcePos, final Block sourceBlock, final @Nullable Orientation orientation, final @Nullable Direction skipDirection) {
+            this.sourcePos = sourcePos;
+            this.sourceBlock = sourceBlock;
             this.orientation = orientation;
-            this.skipDirection = direction;
-            if (NeighborUpdater.UPDATE_ORDER[this.idx] == direction) {
+            this.skipDirection = skipDirection;
+            if (NeighborUpdater.UPDATE_ORDER[this.idx] == skipDirection) {
                 this.idx++;
             }
         }
 
         @Override
-        public boolean runNext(Level level) {
+        public boolean runNext(final Level level) {
             Direction direction = NeighborUpdater.UPDATE_ORDER[this.idx++];
-            BlockPos blockPos = this.sourcePos.relative(direction);
-            BlockState blockState = level.getBlockState(blockPos);
+            BlockPos neighborPos = this.sourcePos.relative(direction);
+            BlockState state = level.getBlockState(neighborPos);
             Orientation orientation = null;
             if (level.enabledFeatures().contains(FeatureFlags.REDSTONE_EXPERIMENTS)) {
                 if (this.orientation == null) {
@@ -145,7 +158,7 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
                 orientation = this.orientation.withFront(direction);
             }
 
-            NeighborUpdater.executeUpdate(level, blockState, blockPos, this.sourceBlock, orientation, false);
+            NeighborUpdater.executeUpdate(level, state, neighborPos, this.sourceBlock, orientation, false);
             if (this.idx < NeighborUpdater.UPDATE_ORDER.length && NeighborUpdater.UPDATE_ORDER[this.idx] == this.skipDirection) {
                 this.idx++;
             }
@@ -154,47 +167,48 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
         }
 
         @Override
-        public void forEachUpdatedPos(Consumer<BlockPos> consumer) {
+        public void forEachUpdatedPos(final Consumer<BlockPos> output) {
             for (Direction direction : NeighborUpdater.UPDATE_ORDER) {
                 if (direction != this.skipDirection) {
-                    BlockPos blockPos = this.sourcePos.relative(direction);
-                    consumer.accept(blockPos);
+                    BlockPos neighborPos = this.sourcePos.relative(direction);
+                    output.accept(neighborPos);
                 }
             }
         }
     }
 
-    interface NeighborUpdates {
+    private interface NeighborUpdates {
         boolean runNext(Level level);
 
-        void forEachUpdatedPos(Consumer<BlockPos> consumer);
+        void forEachUpdatedPos(Consumer<BlockPos> output);
     }
 
-    record ShapeUpdate(Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, @Block.UpdateFlags int updateFlags, int updateLimit)
-        implements CollectingNeighborUpdater.NeighborUpdates {
+    private record ShapeUpdate(
+        Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, @Block.UpdateFlags int updateFlags, int updateLimit
+    ) implements CollectingNeighborUpdater.NeighborUpdates {
         @Override
-        public boolean runNext(Level level) {
+        public boolean runNext(final Level level) {
             NeighborUpdater.executeShapeUpdate(level, this.direction, this.pos, this.neighborPos, this.neighborState, this.updateFlags, this.updateLimit);
             return false;
         }
 
         @Override
-        public void forEachUpdatedPos(Consumer<BlockPos> consumer) {
-            consumer.accept(this.pos);
+        public void forEachUpdatedPos(final Consumer<BlockPos> output) {
+            output.accept(this.pos);
         }
     }
 
     record SimpleNeighborUpdate(BlockPos pos, Block block, @Nullable Orientation orientation) implements CollectingNeighborUpdater.NeighborUpdates {
         @Override
-        public boolean runNext(Level level) {
-            BlockState blockState = level.getBlockState(this.pos);
-            NeighborUpdater.executeUpdate(level, blockState, this.pos, this.block, this.orientation, false);
+        public boolean runNext(final Level level) {
+            BlockState state = level.getBlockState(this.pos);
+            NeighborUpdater.executeUpdate(level, state, this.pos, this.block, this.orientation, false);
             return false;
         }
 
         @Override
-        public void forEachUpdatedPos(Consumer<BlockPos> consumer) {
-            consumer.accept(this.pos);
+        public void forEachUpdatedPos(final Consumer<BlockPos> output) {
+            output.accept(this.pos);
         }
     }
 }

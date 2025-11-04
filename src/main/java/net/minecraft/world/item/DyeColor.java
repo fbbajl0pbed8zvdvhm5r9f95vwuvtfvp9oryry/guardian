@@ -39,12 +39,12 @@ public enum DyeColor implements StringRepresentable {
 
     private static final IntFunction<DyeColor> BY_ID = ByIdMap.continuous(DyeColor::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(
-        Arrays.stream(values()).collect(Collectors.toMap(dyeColor -> dyeColor.fireworkColor, dyeColor -> (DyeColor)dyeColor))
+        Arrays.stream(values()).collect(Collectors.toMap(v -> v.fireworkColor, v -> (DyeColor)v))
     );
     public static final StringRepresentable.EnumCodec<DyeColor> CODEC = StringRepresentable.fromEnum(DyeColor::values);
     public static final StreamCodec<ByteBuf, DyeColor> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, DyeColor::getId);
     @Deprecated
-    public static final Codec<DyeColor> LEGACY_ID_CODEC = Codec.BYTE.xmap(DyeColor::byId, dyeColor -> (byte)dyeColor.id);
+    public static final Codec<DyeColor> LEGACY_ID_CODEC = Codec.BYTE.xmap(DyeColor::byId, color -> (byte)color.id);
     private final int id;
     private final String name;
     private final MapColor mapColor;
@@ -52,13 +52,13 @@ public enum DyeColor implements StringRepresentable {
     private final int fireworkColor;
     private final int textColor;
 
-    DyeColor(final int i, final String string, final int j, final MapColor mapColor, final int k, final int l) {
-        this.id = i;
-        this.name = string;
+    DyeColor(final int id, final String name, final int textureDiffuseColor, final MapColor mapColor, final int fireworkColor, final int textColor) {
+        this.id = id;
+        this.name = name;
         this.mapColor = mapColor;
-        this.textColor = ARGB.opaque(l);
-        this.textureDiffuseColor = ARGB.opaque(j);
-        this.fireworkColor = k;
+        this.textColor = ARGB.opaque(textColor);
+        this.textureDiffuseColor = ARGB.opaque(textureDiffuseColor);
+        this.fireworkColor = fireworkColor;
     }
 
     public int getId() {
@@ -85,18 +85,18 @@ public enum DyeColor implements StringRepresentable {
         return this.textColor;
     }
 
-    public static DyeColor byId(int i) {
-        return BY_ID.apply(i);
+    public static DyeColor byId(final int id) {
+        return BY_ID.apply(id);
     }
 
     @Contract("_,!null->!null;_,null->_")
-    public static @Nullable DyeColor byName(String string, @Nullable DyeColor dyeColor) {
-        DyeColor dyeColor2 = CODEC.byName(string);
-        return dyeColor2 != null ? dyeColor2 : dyeColor;
+    public static @Nullable DyeColor byName(final String name, final @Nullable DyeColor def) {
+        DyeColor result = CODEC.byName(name);
+        return result != null ? result : def;
     }
 
-    public static @Nullable DyeColor byFireworkColor(int i) {
-        return BY_FIREWORK_COLOR.get(i);
+    public static @Nullable DyeColor byFireworkColor(final int color) {
+        return BY_FIREWORK_COLOR.get(color);
     }
 
     @Override
@@ -109,20 +109,20 @@ public enum DyeColor implements StringRepresentable {
         return this.name;
     }
 
-    public static DyeColor getMixedColor(ServerLevel serverLevel, DyeColor dyeColor, DyeColor dyeColor2) {
-        CraftingInput craftingInput = makeCraftColorInput(dyeColor, dyeColor2);
-        return serverLevel.recipeAccess()
-            .getRecipeFor(RecipeType.CRAFTING, craftingInput, serverLevel)
-            .map(recipeHolder -> recipeHolder.value().assemble(craftingInput, serverLevel.registryAccess()))
+    public static DyeColor getMixedColor(final ServerLevel level, final DyeColor dyeColor1, final DyeColor dyeColor2) {
+        CraftingInput input = makeCraftColorInput(dyeColor1, dyeColor2);
+        return level.recipeAccess()
+            .getRecipeFor(RecipeType.CRAFTING, input, level)
+            .map(recipe -> recipe.value().assemble(input, level.registryAccess()))
             .map(ItemStack::getItem)
             .filter(DyeItem.class::isInstance)
             .map(DyeItem.class::cast)
             .map(DyeItem::getDyeColor)
-            .orElseGet(() -> serverLevel.random.nextBoolean() ? dyeColor : dyeColor2);
+            .orElseGet(() -> level.random.nextBoolean() ? dyeColor1 : dyeColor2);
     }
 
-    private static CraftingInput makeCraftColorInput(DyeColor dyeColor, DyeColor dyeColor2) {
-        return CraftingInput.of(2, 1, List.of(new ItemStack(DyeItem.byColor(dyeColor)), new ItemStack(DyeItem.byColor(dyeColor2))));
+    private static CraftingInput makeCraftColorInput(final DyeColor dyeColor1, final DyeColor dyeColor2) {
+        return CraftingInput.of(2, 1, List.of(new ItemStack(DyeItem.byColor(dyeColor1)), new ItemStack(DyeItem.byColor(dyeColor2))));
     }
 }
 

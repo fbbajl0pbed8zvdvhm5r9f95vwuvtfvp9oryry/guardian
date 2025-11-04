@@ -11,9 +11,9 @@ import net.minecraft.network.chat.Component;
 public class ErrorScreen extends Screen {
     private final Component message;
 
-    public ErrorScreen(Component component, Component component2) {
-        super(component);
-        this.message = component2;
+    public ErrorScreen(final Component title, final Component message) {
+        super(title);
+        this.message = message;
     }
 
     @Override
@@ -25,15 +25,15 @@ public class ErrorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 90, -1);
-        guiGraphics.drawCenteredString(this.font, this.message, this.width / 2, 110, -1);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 90, -1);
+        graphics.drawCenteredString(this.font, this.message, this.width / 2, 110, -1);
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        graphics.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
     }
 
     @Override

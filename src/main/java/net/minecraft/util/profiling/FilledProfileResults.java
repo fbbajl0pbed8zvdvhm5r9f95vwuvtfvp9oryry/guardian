@@ -48,7 +48,7 @@ public class FilledProfileResults implements ProfileResults {
     };
     private static final Splitter SPLITTER = Splitter.on('\u001e');
     private static final Comparator<Entry<String, FilledProfileResults.CounterCollector>> COUNTER_ENTRY_COMPARATOR = Entry.<String, FilledProfileResults.CounterCollector>comparingByValue(
-            Comparator.comparingLong(counterCollector -> counterCollector.totalValue)
+            Comparator.comparingLong(c -> c.totalValue)
         )
         .reversed();
     private final Map<String, ? extends ProfilerPathEntry> entries;
@@ -58,89 +58,98 @@ public class FilledProfileResults implements ProfileResults {
     private final int endTimeTicks;
     private final int tickDuration;
 
-    public FilledProfileResults(Map<String, ? extends ProfilerPathEntry> map, long l, int i, long m, int j) {
-        this.entries = map;
-        this.startTimeNano = l;
-        this.startTimeTicks = i;
-        this.endTimeNano = m;
-        this.endTimeTicks = j;
-        this.tickDuration = j - i;
+    public FilledProfileResults(
+        final Map<String, ? extends ProfilerPathEntry> entries,
+        final long startTimeNano,
+        final int startTimeTicks,
+        final long endTimeNano,
+        final int endTimeTicks
+    ) {
+        this.entries = entries;
+        this.startTimeNano = startTimeNano;
+        this.startTimeTicks = startTimeTicks;
+        this.endTimeNano = endTimeNano;
+        this.endTimeTicks = endTimeTicks;
+        this.tickDuration = endTimeTicks - startTimeTicks;
     }
 
-    private ProfilerPathEntry getEntry(String string) {
-        ProfilerPathEntry profilerPathEntry = this.entries.get(string);
-        return profilerPathEntry != null ? profilerPathEntry : EMPTY;
+    private ProfilerPathEntry getEntry(final String path) {
+        ProfilerPathEntry result = this.entries.get(path);
+        return result != null ? result : EMPTY;
     }
 
     @Override
-    public List<ResultField> getTimes(String string) {
-        String string2 = string;
-        ProfilerPathEntry profilerPathEntry = this.getEntry("root");
-        long l = profilerPathEntry.getDuration();
-        ProfilerPathEntry profilerPathEntry2 = this.getEntry(string);
-        long m = profilerPathEntry2.getDuration();
-        long n = profilerPathEntry2.getCount();
-        List<ResultField> list = Lists.newArrayList();
-        if (!string.isEmpty()) {
-            string = string + "\u001e";
+    public List<ResultField> getTimes(String path) {
+        String rawPath = path;
+        ProfilerPathEntry rootEntry = this.getEntry("root");
+        long globalTime = rootEntry.getDuration();
+        ProfilerPathEntry currentEntry = this.getEntry(path);
+        long selfTime = currentEntry.getDuration();
+        long selfCount = currentEntry.getCount();
+        List<ResultField> result = Lists.newArrayList();
+        if (!path.isEmpty()) {
+            path = path + "\u001e";
         }
 
-        long o = 0L;
+        long totalTime = 0L;
 
-        for (String string3 : this.entries.keySet()) {
-            if (isDirectChild(string, string3)) {
-                o += this.getEntry(string3).getDuration();
+        for (String key : this.entries.keySet()) {
+            if (isDirectChild(path, key)) {
+                totalTime += this.getEntry(key).getDuration();
             }
         }
 
-        float f = (float)o;
-        if (o < m) {
-            o = m;
+        float oldTime = (float)totalTime;
+        if (totalTime < selfTime) {
+            totalTime = selfTime;
         }
 
-        if (l < o) {
-            l = o;
+        if (globalTime < totalTime) {
+            globalTime = totalTime;
         }
 
-        for (String string4 : this.entries.keySet()) {
-            if (isDirectChild(string, string4)) {
-                ProfilerPathEntry profilerPathEntry3 = this.getEntry(string4);
-                long p = profilerPathEntry3.getDuration();
-                double d = p * 100.0 / o;
-                double e = p * 100.0 / l;
-                String string5 = string4.substring(string.length());
-                list.add(new ResultField(string5, d, e, profilerPathEntry3.getCount()));
+        for (String keyx : this.entries.keySet()) {
+            if (isDirectChild(path, keyx)) {
+                ProfilerPathEntry entry = this.getEntry(keyx);
+                long time = entry.getDuration();
+                double timePercentage = time * 100.0 / totalTime;
+                double globalPercentage = time * 100.0 / globalTime;
+                String name = keyx.substring(path.length());
+                result.add(new ResultField(name, timePercentage, globalPercentage, entry.getCount()));
             }
         }
 
-        if ((float)o > f) {
-            list.add(new ResultField("unspecified", ((float)o - f) * 100.0 / o, ((float)o - f) * 100.0 / l, n));
+        if ((float)totalTime > oldTime) {
+            result.add(
+                new ResultField("unspecified", ((float)totalTime - oldTime) * 100.0 / totalTime, ((float)totalTime - oldTime) * 100.0 / globalTime, selfCount)
+            );
         }
 
-        Collections.sort(list);
-        list.add(0, new ResultField(string2, 100.0, o * 100.0 / l, n));
-        return list;
+        Collections.sort(result);
+        result.add(0, new ResultField(rawPath, 100.0, totalTime * 100.0 / globalTime, selfCount));
+        return result;
     }
 
-    private static boolean isDirectChild(String string, String string2) {
-        return string2.length() > string.length() && string2.startsWith(string) && string2.indexOf(30, string.length() + 1) < 0;
+    private static boolean isDirectChild(final String path, final String test) {
+        return test.length() > path.length() && test.startsWith(path) && test.indexOf(30, path.length() + 1) < 0;
     }
 
     private Map<String, FilledProfileResults.CounterCollector> getCounterValues() {
-        Map<String, FilledProfileResults.CounterCollector> map = Maps.newTreeMap();
+        Map<String, FilledProfileResults.CounterCollector> result = Maps.newTreeMap();
         this.entries
             .forEach(
-                (string, profilerPathEntry) -> {
-                    Object2LongMap<String> object2LongMap = profilerPathEntry.getCounters();
-                    if (!object2LongMap.isEmpty()) {
-                        List<String> list = SPLITTER.splitToList(string);
-                        object2LongMap.forEach(
-                            (stringx, l) -> map.computeIfAbsent(stringx, stringxx -> new FilledProfileResults.CounterCollector()).addValue(list.iterator(), l)
+                (path, entry) -> {
+                    Object2LongMap<String> counters = entry.getCounters();
+                    if (!counters.isEmpty()) {
+                        List<String> pathSegments = SPLITTER.splitToList(path);
+                        counters.forEach(
+                            (counter, value) -> result.computeIfAbsent(counter, k -> new FilledProfileResults.CounterCollector())
+                                .addValue(pathSegments.iterator(), value)
                         );
                     }
                 }
             );
-        return map;
+        return result;
     }
 
     @Override
@@ -164,17 +173,17 @@ public class FilledProfileResults implements ProfileResults {
     }
 
     @Override
-    public boolean saveResults(Path path) {
+    public boolean saveResults(final Path file) {
         Writer writer = null;
 
         boolean var4;
         try {
-            Files.createDirectories(path.getParent());
-            writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8);
+            Files.createDirectories(file.getParent());
+            writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8);
             writer.write(this.getProfilerResults(this.getNanoDuration(), this.getTickDuration()));
             return true;
-        } catch (Throwable throwable) {
-            LOGGER.error("Could not save profiler results to {}", path, throwable);
+        } catch (Throwable t) {
+            LOGGER.error("Could not save profiler results to {}", file, t);
             var4 = false;
         } finally {
             IOUtils.closeQuietly(writer);
@@ -183,110 +192,112 @@ public class FilledProfileResults implements ProfileResults {
         return var4;
     }
 
-    protected String getProfilerResults(long l, int i) {
-        StringBuilder stringBuilder = new StringBuilder();
-        ReportType.PROFILE.appendHeader(stringBuilder, List.of());
-        stringBuilder.append("Version: ").append(SharedConstants.getCurrentVersion().id()).append('\n');
-        stringBuilder.append("Time span: ").append(l / 1000000L).append(" ms\n");
-        stringBuilder.append("Tick span: ").append(i).append(" ticks\n");
-        stringBuilder.append("// This is approximately ")
-            .append(String.format(Locale.ROOT, "%.2f", i / ((float)l / 1.0E9F)))
+    protected String getProfilerResults(final long timespan, final int tickspan) {
+        StringBuilder builder = new StringBuilder();
+        ReportType.PROFILE.appendHeader(builder, List.of());
+        builder.append("Version: ").append(SharedConstants.getCurrentVersion().id()).append('\n');
+        builder.append("Time span: ").append(timespan / 1000000L).append(" ms\n");
+        builder.append("Tick span: ").append(tickspan).append(" ticks\n");
+        builder.append("// This is approximately ")
+            .append(String.format(Locale.ROOT, "%.2f", tickspan / ((float)timespan / 1.0E9F)))
             .append(" ticks per second. It should be ")
             .append(20)
             .append(" ticks per second\n\n");
-        stringBuilder.append("--- BEGIN PROFILE DUMP ---\n\n");
-        this.appendProfilerResults(0, "root", stringBuilder);
-        stringBuilder.append("--- END PROFILE DUMP ---\n\n");
-        Map<String, FilledProfileResults.CounterCollector> map = this.getCounterValues();
-        if (!map.isEmpty()) {
-            stringBuilder.append("--- BEGIN COUNTER DUMP ---\n\n");
-            this.appendCounters(map, stringBuilder, i);
-            stringBuilder.append("--- END COUNTER DUMP ---\n\n");
+        builder.append("--- BEGIN PROFILE DUMP ---\n\n");
+        this.appendProfilerResults(0, "root", builder);
+        builder.append("--- END PROFILE DUMP ---\n\n");
+        Map<String, FilledProfileResults.CounterCollector> counters = this.getCounterValues();
+        if (!counters.isEmpty()) {
+            builder.append("--- BEGIN COUNTER DUMP ---\n\n");
+            this.appendCounters(counters, builder, tickspan);
+            builder.append("--- END COUNTER DUMP ---\n\n");
         }
 
-        return stringBuilder.toString();
+        return builder.toString();
     }
 
     @Override
     public String getProfilerResults() {
-        StringBuilder stringBuilder = new StringBuilder();
-        this.appendProfilerResults(0, "root", stringBuilder);
-        return stringBuilder.toString();
+        StringBuilder builder = new StringBuilder();
+        this.appendProfilerResults(0, "root", builder);
+        return builder.toString();
     }
 
-    private static StringBuilder indentLine(StringBuilder stringBuilder, int i) {
-        stringBuilder.append(String.format(Locale.ROOT, "[%02d] ", i));
+    private static StringBuilder indentLine(final StringBuilder builder, final int depth) {
+        builder.append(String.format(Locale.ROOT, "[%02d] ", depth));
 
-        for (int j = 0; j < i; j++) {
-            stringBuilder.append("|   ");
+        for (int j = 0; j < depth; j++) {
+            builder.append("|   ");
         }
 
-        return stringBuilder;
+        return builder;
     }
 
-    private void appendProfilerResults(int i, String string, StringBuilder stringBuilder) {
-        List<ResultField> list = this.getTimes(string);
-        Object2LongMap<String> object2LongMap = ObjectUtils.firstNonNull(this.entries.get(string), EMPTY).getCounters();
-        object2LongMap.forEach(
-            (stringx, l) -> indentLine(stringBuilder, i)
+    private void appendProfilerResults(final int depth, final String path, final StringBuilder builder) {
+        List<ResultField> results = this.getTimes(path);
+        Object2LongMap<String> counters = ObjectUtils.firstNonNull(this.entries.get(path), EMPTY).getCounters();
+        counters.forEach(
+            (id, value) -> indentLine(builder, depth)
                 .append('#')
-                .append(stringx)
+                .append(id)
                 .append(' ')
-                .append(l)
+                .append(value)
                 .append('/')
-                .append(l / this.tickDuration)
+                .append(value / this.tickDuration)
                 .append('\n')
         );
-        if (list.size() >= 3) {
-            for (int j = 1; j < list.size(); j++) {
-                ResultField resultField = list.get(j);
-                indentLine(stringBuilder, i)
-                    .append(resultField.name)
+        if (results.size() >= 3) {
+            for (int i = 1; i < results.size(); i++) {
+                ResultField result = results.get(i);
+                indentLine(builder, depth)
+                    .append(result.name)
                     .append('(')
-                    .append(resultField.count)
+                    .append(result.count)
                     .append('/')
-                    .append(String.format(Locale.ROOT, "%.0f", (float)resultField.count / this.tickDuration))
+                    .append(String.format(Locale.ROOT, "%.0f", (float)result.count / this.tickDuration))
                     .append(')')
                     .append(" - ")
-                    .append(String.format(Locale.ROOT, "%.2f", resultField.percentage))
+                    .append(String.format(Locale.ROOT, "%.2f", result.percentage))
                     .append("%/")
-                    .append(String.format(Locale.ROOT, "%.2f", resultField.globalPercentage))
+                    .append(String.format(Locale.ROOT, "%.2f", result.globalPercentage))
                     .append("%\n");
-                if (!"unspecified".equals(resultField.name)) {
+                if (!"unspecified".equals(result.name)) {
                     try {
-                        this.appendProfilerResults(i + 1, string + "\u001e" + resultField.name, stringBuilder);
-                    } catch (Exception exception) {
-                        stringBuilder.append("[[ EXCEPTION ").append(exception).append(" ]]");
+                        this.appendProfilerResults(depth + 1, path + "\u001e" + result.name, builder);
+                    } catch (Exception e) {
+                        builder.append("[[ EXCEPTION ").append(e).append(" ]]");
                     }
                 }
             }
         }
     }
 
-    private void appendCounterResults(int i, String string, FilledProfileResults.CounterCollector counterCollector, int j, StringBuilder stringBuilder) {
-        indentLine(stringBuilder, i)
-            .append(string)
+    private void appendCounterResults(
+        final int depth, final String name, final FilledProfileResults.CounterCollector result, final int tickspan, final StringBuilder builder
+    ) {
+        indentLine(builder, depth)
+            .append(name)
             .append(" total:")
-            .append(counterCollector.selfValue)
+            .append(result.selfValue)
             .append('/')
-            .append(counterCollector.totalValue)
+            .append(result.totalValue)
             .append(" average: ")
-            .append(counterCollector.selfValue / j)
+            .append(result.selfValue / tickspan)
             .append('/')
-            .append(counterCollector.totalValue / j)
+            .append(result.totalValue / tickspan)
             .append('\n');
-        counterCollector.children
+        result.children
             .entrySet()
             .stream()
             .sorted(COUNTER_ENTRY_COMPARATOR)
-            .forEach(entry -> this.appendCounterResults(i + 1, entry.getKey(), entry.getValue(), j, stringBuilder));
+            .forEach(e -> this.appendCounterResults(depth + 1, e.getKey(), e.getValue(), tickspan, builder));
     }
 
-    private void appendCounters(Map<String, FilledProfileResults.CounterCollector> map, StringBuilder stringBuilder, int i) {
-        map.forEach((string, counterCollector) -> {
-            stringBuilder.append("-- Counter: ").append(string).append(" --\n");
-            this.appendCounterResults(0, "root", counterCollector.children.get("root"), i, stringBuilder);
-            stringBuilder.append("\n\n");
+    private void appendCounters(final Map<String, FilledProfileResults.CounterCollector> counters, final StringBuilder builder, final int tickspan) {
+        counters.forEach((counter, counterRoot) -> {
+            builder.append("-- Counter: ").append(counter).append(" --\n");
+            this.appendCounterResults(0, "root", counterRoot.children.get("root"), tickspan, builder);
+            builder.append("\n\n");
         });
     }
 
@@ -295,17 +306,17 @@ public class FilledProfileResults implements ProfileResults {
         return this.tickDuration;
     }
 
-    static class CounterCollector {
-        long selfValue;
-        long totalValue;
-        final Map<String, FilledProfileResults.CounterCollector> children = Maps.newHashMap();
+    private static class CounterCollector {
+        private long selfValue;
+        private long totalValue;
+        private final Map<String, FilledProfileResults.CounterCollector> children = Maps.newHashMap();
 
-        public void addValue(Iterator<String> iterator, long l) {
-            this.totalValue += l;
-            if (!iterator.hasNext()) {
-                this.selfValue += l;
+        public void addValue(final Iterator<String> path, final long value) {
+            this.totalValue += value;
+            if (!path.hasNext()) {
+                this.selfValue += value;
             } else {
-                this.children.computeIfAbsent(iterator.next(), string -> new FilledProfileResults.CounterCollector()).addValue(iterator, l);
+                this.children.computeIfAbsent(path.next(), k -> new FilledProfileResults.CounterCollector()).addValue(path, value);
             }
         }
     }

@@ -19,14 +19,14 @@ public record MultiVariant(WeightedList<Variant> variants) {
         }
     }
 
-    public MultiVariant with(VariantMutator variantMutator) {
-        return new MultiVariant(this.variants.map(variantMutator));
+    public MultiVariant with(final VariantMutator mutator) {
+        return new MultiVariant(this.variants.map(mutator));
     }
 
     public BlockStateModel.Unbaked toUnbaked() {
-        List<Weighted<Variant>> list = this.variants.unwrap();
-        return list.size() == 1
-            ? new SingleVariant.Unbaked(list.getFirst().value())
+        List<Weighted<Variant>> entries = this.variants.unwrap();
+        return entries.size() == 1
+            ? new SingleVariant.Unbaked(entries.getFirst().value())
             : new WeightedVariants.Unbaked(this.variants.map(SingleVariant.Unbaked::new));
     }
 }

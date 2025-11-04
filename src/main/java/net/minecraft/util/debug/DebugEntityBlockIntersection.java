@@ -11,18 +11,14 @@ public enum DebugEntityBlockIntersection {
     IN_FLUID(1, 1610612991),
     IN_AIR(2, 1613968179);
 
-    private static final IntFunction<DebugEntityBlockIntersection> BY_ID = ByIdMap.continuous(
-        debugEntityBlockIntersection -> debugEntityBlockIntersection.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
-    );
-    public static final StreamCodec<ByteBuf, DebugEntityBlockIntersection> STREAM_CODEC = ByteBufCodecs.idMapper(
-        BY_ID, debugEntityBlockIntersection -> debugEntityBlockIntersection.id
-    );
+    private static final IntFunction<DebugEntityBlockIntersection> BY_ID = ByIdMap.continuous(i -> i.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+    public static final StreamCodec<ByteBuf, DebugEntityBlockIntersection> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, i -> i.id);
     private final int id;
     private final int color;
 
-    DebugEntityBlockIntersection(final int i, final int j) {
-        this.id = i;
-        this.color = j;
+    DebugEntityBlockIntersection(final int id, final int color) {
+        this.id = id;
+        this.color = color;
     }
 
     public int color() {

@@ -16,23 +16,15 @@ public class MyceliumBlock extends SpreadingSnowyDirtBlock {
         return CODEC;
     }
 
-    public MyceliumBlock(BlockBehaviour.Properties properties) {
+    public MyceliumBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        super.animateTick(blockState, level, blockPos, randomSource);
-        if (randomSource.nextInt(10) == 0) {
-            level.addParticle(
-                ParticleTypes.MYCELIUM,
-                blockPos.getX() + randomSource.nextDouble(),
-                blockPos.getY() + 1.1,
-                blockPos.getZ() + randomSource.nextDouble(),
-                0.0,
-                0.0,
-                0.0
-            );
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        super.animateTick(state, level, pos, random);
+        if (random.nextInt(10) == 0) {
+            level.addParticle(ParticleTypes.MYCELIUM, pos.getX() + random.nextDouble(), pos.getY() + 1.1, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
         }
     }
 }

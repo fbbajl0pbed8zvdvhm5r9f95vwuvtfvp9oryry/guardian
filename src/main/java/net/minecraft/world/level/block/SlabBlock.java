@@ -40,24 +40,24 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
         return CODEC;
     }
 
-    public SlabBlock(BlockBehaviour.Properties properties) {
+    public SlabBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(TYPE, SlabType.BOTTOM).setValue(WATERLOGGED, false));
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState blockState) {
-        return blockState.getValue(TYPE) != SlabType.DOUBLE;
+    protected boolean useShapeForLightOcclusion(final BlockState state) {
+        return state.getValue(TYPE) != SlabType.DOUBLE;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(TYPE, WATERLOGGED);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return switch ((SlabType)blockState.getValue(TYPE)) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return switch ((SlabType)state.getValue(TYPE)) {
             case TOP -> SHAPE_TOP;
             case BOTTOM -> SHAPE_BOTTOM;
             case DOUBLE -> Shapes.block();
@@ -65,80 +65,78 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPos);
-        if (blockState.is(this)) {
-            return blockState.setValue(TYPE, SlabType.DOUBLE).setValue(WATERLOGGED, false);
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        BlockState replacedBlockState = context.getLevel().getBlockState(pos);
+        if (replacedBlockState.is(this)) {
+            return replacedBlockState.setValue(TYPE, SlabType.DOUBLE).setValue(WATERLOGGED, false);
         }
 
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPos);
-        BlockState blockState2 = this.defaultBlockState().setValue(TYPE, SlabType.BOTTOM).setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
-        Direction direction = blockPlaceContext.getClickedFace();
-        return direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getClickLocation().y - blockPos.getY() > 0.5))
-            ? blockState2
-            : blockState2.setValue(TYPE, SlabType.TOP);
+        FluidState replacedFluidState = context.getLevel().getFluidState(pos);
+        BlockState result = this.defaultBlockState().setValue(TYPE, SlabType.BOTTOM).setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
+        Direction clickedFace = context.getClickedFace();
+        return clickedFace != Direction.DOWN && (clickedFace == Direction.UP || !(context.getClickLocation().y - pos.getY() > 0.5))
+            ? result
+            : result.setValue(TYPE, SlabType.TOP);
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        ItemStack itemStack = blockPlaceContext.getItemInHand();
-        SlabType slabType = blockState.getValue(TYPE);
-        if (slabType == SlabType.DOUBLE || !itemStack.is(this.asItem())) {
+    protected boolean canBeReplaced(final BlockState state, final BlockPlaceContext context) {
+        ItemStack itemStack = context.getItemInHand();
+        SlabType type = state.getValue(TYPE);
+        if (type == SlabType.DOUBLE || !itemStack.is(this.asItem())) {
             return false;
-        } else if (blockPlaceContext.replacingClickedOnBlock()) {
-            boolean bl = blockPlaceContext.getClickLocation().y - blockPlaceContext.getClickedPos().getY() > 0.5;
-            Direction direction = blockPlaceContext.getClickedFace();
-            return slabType == SlabType.BOTTOM
-                ? direction == Direction.UP || bl && direction.getAxis().isHorizontal()
-                : direction == Direction.DOWN || !bl && direction.getAxis().isHorizontal();
+        } else if (context.replacingClickedOnBlock()) {
+            boolean above = context.getClickLocation().y - context.getClickedPos().getY() > 0.5;
+            Direction clickedFace = context.getClickedFace();
+            return type == SlabType.BOTTOM
+                ? clickedFace == Direction.UP || above && clickedFace.getAxis().isHorizontal()
+                : clickedFace == Direction.DOWN || !above && clickedFace.getAxis().isHorizontal();
         } else {
             return true;
         }
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        return blockState.getValue(TYPE) != SlabType.DOUBLE ? SimpleWaterloggedBlock.super.placeLiquid(levelAccessor, blockPos, blockState, fluidState) : false;
+    public boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluidState) {
+        return state.getValue(TYPE) != SlabType.DOUBLE ? SimpleWaterloggedBlock.super.placeLiquid(level, pos, state, fluidState) : false;
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable LivingEntity livingEntity, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return blockState.getValue(TYPE) != SlabType.DOUBLE
-            ? SimpleWaterloggedBlock.super.canPlaceLiquid(livingEntity, blockGetter, blockPos, blockState, fluid)
-            : false;
+    public boolean canPlaceLiquid(final @Nullable LivingEntity user, final BlockGetter level, final BlockPos pos, final BlockState state, final Fluid type) {
+        return state.getValue(TYPE) != SlabType.DOUBLE ? SimpleWaterloggedBlock.super.canPlaceLiquid(user, level, pos, state, type) : false;
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
-        switch (pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
+        switch (type) {
             case LAND:
                 return false;
             case WATER:
-                return blockState.getFluidState().is(FluidTags.WATER);
+                return state.getFluidState().is(FluidTags.WATER);
             case AIR:
                 return false;
             default:

@@ -31,66 +31,70 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
     private final Collection<String> players;
     private final Optional<ClientboundSetPlayerTeamPacket.Parameters> parameters;
 
-    private ClientboundSetPlayerTeamPacket(String string, int i, Optional<ClientboundSetPlayerTeamPacket.Parameters> optional, Collection<String> collection) {
-        this.name = string;
-        this.method = i;
-        this.parameters = optional;
-        this.players = ImmutableList.copyOf(collection);
+    private ClientboundSetPlayerTeamPacket(
+        final String name, final int method, final Optional<ClientboundSetPlayerTeamPacket.Parameters> parameters, final Collection<String> players
+    ) {
+        this.name = name;
+        this.method = method;
+        this.parameters = parameters;
+        this.players = ImmutableList.copyOf(players);
     }
 
-    public static ClientboundSetPlayerTeamPacket createAddOrModifyPacket(PlayerTeam playerTeam, boolean bl) {
+    public static ClientboundSetPlayerTeamPacket createAddOrModifyPacket(final PlayerTeam team, final boolean createNew) {
         return new ClientboundSetPlayerTeamPacket(
-            playerTeam.getName(),
-            bl ? 0 : 2,
-            Optional.of(new ClientboundSetPlayerTeamPacket.Parameters(playerTeam)),
-            bl ? playerTeam.getPlayers() : ImmutableList.of()
+            team.getName(),
+            createNew ? 0 : 2,
+            Optional.of(new ClientboundSetPlayerTeamPacket.Parameters(team)),
+            createNew ? team.getPlayers() : ImmutableList.of()
         );
     }
 
-    public static ClientboundSetPlayerTeamPacket createRemovePacket(PlayerTeam playerTeam) {
-        return new ClientboundSetPlayerTeamPacket(playerTeam.getName(), 1, Optional.empty(), ImmutableList.of());
+    public static ClientboundSetPlayerTeamPacket createRemovePacket(final PlayerTeam team) {
+        return new ClientboundSetPlayerTeamPacket(team.getName(), 1, Optional.empty(), ImmutableList.of());
     }
 
-    public static ClientboundSetPlayerTeamPacket createPlayerPacket(PlayerTeam playerTeam, String string, ClientboundSetPlayerTeamPacket.Action action) {
+    public static ClientboundSetPlayerTeamPacket createPlayerPacket(
+        final PlayerTeam team, final String player, final ClientboundSetPlayerTeamPacket.Action action
+    ) {
         return new ClientboundSetPlayerTeamPacket(
-            playerTeam.getName(), action == ClientboundSetPlayerTeamPacket.Action.ADD ? 3 : 4, Optional.empty(), ImmutableList.of(string)
+            team.getName(), action == ClientboundSetPlayerTeamPacket.Action.ADD ? 3 : 4, Optional.empty(), ImmutableList.of(player)
         );
     }
 
-    private ClientboundSetPlayerTeamPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.name = registryFriendlyByteBuf.readUtf();
-        this.method = registryFriendlyByteBuf.readByte();
+    private ClientboundSetPlayerTeamPacket(final RegistryFriendlyByteBuf input) {
+        this.name = input.readUtf();
+        this.method = input.readByte();
         if (shouldHaveParameters(this.method)) {
-            this.parameters = Optional.of(new ClientboundSetPlayerTeamPacket.Parameters(registryFriendlyByteBuf));
+            this.parameters = Optional.of(new ClientboundSetPlayerTeamPacket.Parameters(input));
         } else {
             this.parameters = Optional.empty();
         }
 
         if (shouldHavePlayerList(this.method)) {
-            this.players = registryFriendlyByteBuf.readList(FriendlyByteBuf::readUtf);
+            this.players = input.readList(FriendlyByteBuf::readUtf);
         } else {
             this.players = ImmutableList.of();
         }
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeUtf(this.name);
-        registryFriendlyByteBuf.writeByte(this.method);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeUtf(this.name);
+        output.writeByte(this.method);
         if (shouldHaveParameters(this.method)) {
-            this.parameters.orElseThrow(() -> new IllegalStateException("Parameters not present, but method is" + this.method)).write(registryFriendlyByteBuf);
+            this.parameters.orElseThrow(() -> new IllegalStateException("Parameters not present, but method is" + this.method)).write(output);
         }
 
         if (shouldHavePlayerList(this.method)) {
-            registryFriendlyByteBuf.writeCollection(this.players, FriendlyByteBuf::writeUtf);
+            output.writeCollection(this.players, FriendlyByteBuf::writeUtf);
         }
     }
 
-    private static boolean shouldHavePlayerList(int i) {
-        return i == 0 || i == 3 || i == 4;
+    private static boolean shouldHavePlayerList(final int method) {
+        return method == 0 || method == 3 || method == 4;
     }
 
-    private static boolean shouldHaveParameters(int i) {
-        return i == 0 || i == 2;
+    private static boolean shouldHaveParameters(final int method) {
+        return method == 0 || method == 2;
     }
 
     public ClientboundSetPlayerTeamPacket.@Nullable Action getPlayerAction() {
@@ -114,8 +118,8 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         return GamePacketTypes.CLIENTBOUND_SET_PLAYER_TEAM;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetPlayerTeamPacket(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetPlayerTeamPacket(this);
     }
 
     public String getName() {
@@ -144,24 +148,24 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         private final ChatFormatting color;
         private final int options;
 
-        public Parameters(PlayerTeam playerTeam) {
-            this.displayName = playerTeam.getDisplayName();
-            this.options = playerTeam.packOptions();
-            this.nametagVisibility = playerTeam.getNameTagVisibility();
-            this.collisionRule = playerTeam.getCollisionRule();
-            this.color = playerTeam.getColor();
-            this.playerPrefix = playerTeam.getPlayerPrefix();
-            this.playerSuffix = playerTeam.getPlayerSuffix();
+        public Parameters(final PlayerTeam team) {
+            this.displayName = team.getDisplayName();
+            this.options = team.packOptions();
+            this.nametagVisibility = team.getNameTagVisibility();
+            this.collisionRule = team.getCollisionRule();
+            this.color = team.getColor();
+            this.playerPrefix = team.getPlayerPrefix();
+            this.playerSuffix = team.getPlayerSuffix();
         }
 
-        public Parameters(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            this.displayName = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
-            this.options = registryFriendlyByteBuf.readByte();
-            this.nametagVisibility = Team.Visibility.STREAM_CODEC.decode(registryFriendlyByteBuf);
-            this.collisionRule = Team.CollisionRule.STREAM_CODEC.decode(registryFriendlyByteBuf);
-            this.color = registryFriendlyByteBuf.readEnum(ChatFormatting.class);
-            this.playerPrefix = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
-            this.playerSuffix = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
+        public Parameters(final RegistryFriendlyByteBuf input) {
+            this.displayName = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(input);
+            this.options = input.readByte();
+            this.nametagVisibility = Team.Visibility.STREAM_CODEC.decode(input);
+            this.collisionRule = Team.CollisionRule.STREAM_CODEC.decode(input);
+            this.color = input.readEnum(ChatFormatting.class);
+            this.playerPrefix = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(input);
+            this.playerSuffix = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(input);
         }
 
         public Component getDisplayName() {
@@ -192,14 +196,14 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
             return this.playerSuffix;
         }
 
-        public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.displayName);
-            registryFriendlyByteBuf.writeByte(this.options);
-            Team.Visibility.STREAM_CODEC.encode(registryFriendlyByteBuf, this.nametagVisibility);
-            Team.CollisionRule.STREAM_CODEC.encode(registryFriendlyByteBuf, this.collisionRule);
-            registryFriendlyByteBuf.writeEnum(this.color);
-            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.playerPrefix);
-            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.playerSuffix);
+        public void write(final RegistryFriendlyByteBuf output) {
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(output, this.displayName);
+            output.writeByte(this.options);
+            Team.Visibility.STREAM_CODEC.encode(output, this.nametagVisibility);
+            Team.CollisionRule.STREAM_CODEC.encode(output, this.collisionRule);
+            output.writeEnum(this.color);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(output, this.playerPrefix);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(output, this.playerSuffix);
         }
     }
 }

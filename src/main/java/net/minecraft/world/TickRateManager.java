@@ -12,8 +12,8 @@ public class TickRateManager {
     protected boolean runGameElements = true;
     protected boolean isFrozen = false;
 
-    public void setTickRate(float f) {
-        this.tickrate = Math.max(f, 1.0F);
+    public void setTickRate(final float rate) {
+        this.tickrate = Math.max(rate, 1.0F);
         this.nanosecondsPerTick = (long)((double)TimeUtil.NANOSECONDS_PER_SECOND / this.tickrate);
     }
 
@@ -37,16 +37,16 @@ public class TickRateManager {
         return this.frozenTicksToRun > 0;
     }
 
-    public void setFrozenTicksToRun(int i) {
-        this.frozenTicksToRun = i;
+    public void setFrozenTicksToRun(final int timeout) {
+        this.frozenTicksToRun = timeout;
     }
 
     public int frozenTicksToRun() {
         return this.frozenTicksToRun;
     }
 
-    public void setFrozen(boolean bl) {
-        this.isFrozen = bl;
+    public void setFrozen(final boolean state) {
+        this.isFrozen = state;
     }
 
     public boolean isFrozen() {
@@ -60,7 +60,7 @@ public class TickRateManager {
         }
     }
 
-    public boolean isEntityFrozen(Entity entity) {
+    public boolean isEntityFrozen(final Entity entity) {
         return !this.runsNormally() && !(entity instanceof Player) && entity.countPlayerPassengers() <= 0;
     }
 }

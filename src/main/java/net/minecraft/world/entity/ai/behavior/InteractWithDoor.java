@@ -30,53 +30,51 @@ public class InteractWithDoor {
     private static final double MAX_DISTANCE_TO_HOLD_DOOR_OPEN_FOR_OTHER_MOBS = 2.0;
 
     public static BehaviorControl<LivingEntity> create() {
-        MutableObject<Node> mutableObject = new MutableObject<>();
-        MutableInt mutableInt = new MutableInt(0);
+        MutableObject<Node> lastCheckedNode = new MutableObject<>();
+        MutableInt remainingCooldown = new MutableInt(0);
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.present(MemoryModuleType.PATH),
-                    instance.registered(MemoryModuleType.DOORS_TO_CLOSE),
-                    instance.registered(MemoryModuleType.NEAREST_LIVING_ENTITIES)
+            i -> i.group(
+                    i.present(MemoryModuleType.PATH), i.registered(MemoryModuleType.DOORS_TO_CLOSE), i.registered(MemoryModuleType.NEAREST_LIVING_ENTITIES)
                 )
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3) -> (serverLevel, livingEntity, l) -> {
-                        Path path = instance.get(memoryAccessor);
-                        Optional<Set<GlobalPos>> optional = instance.tryGet(memoryAccessor2);
+                    i,
+                    (pathMemory, doorsMemory, nearestEntities) -> (level, body, timestamp) -> {
+                        Path path = i.get(pathMemory);
+                        Optional<Set<GlobalPos>> doors = i.tryGet(doorsMemory);
                         if (!path.notStarted() && !path.isDone()) {
-                            if (Objects.equals(mutableObject.get(), path.getNextNode())) {
-                                mutableInt.setValue(20);
-                            } else if (mutableInt.decrementAndGet() > 0) {
+                            if (Objects.equals(lastCheckedNode.get(), path.getNextNode())) {
+                                remainingCooldown.setValue(20);
+                            } else if (remainingCooldown.decrementAndGet() > 0) {
                                 return false;
                             }
 
-                            mutableObject.setValue(path.getNextNode());
-                            Node node = path.getPreviousNode();
-                            Node node2 = path.getNextNode();
-                            BlockPos blockPos = node.asBlockPos();
-                            BlockState blockState = serverLevel.getBlockState(blockPos);
-                            if (blockState.is(BlockTags.MOB_INTERACTABLE_DOORS, blockStateBase -> blockStateBase.getBlock() instanceof DoorBlock)) {
-                                DoorBlock doorBlock = (DoorBlock)blockState.getBlock();
-                                if (!doorBlock.isOpen(blockState)) {
-                                    doorBlock.setOpen(livingEntity, serverLevel, blockState, blockPos, true);
+                            lastCheckedNode.setValue(path.getNextNode());
+                            Node fromNode = path.getPreviousNode();
+                            Node toNode = path.getNextNode();
+                            BlockPos fromPos = fromNode.asBlockPos();
+                            BlockState fromState = level.getBlockState(fromPos);
+                            if (fromState.is(BlockTags.MOB_INTERACTABLE_DOORS, s -> s.getBlock() instanceof DoorBlock)) {
+                                DoorBlock fromBlock = (DoorBlock)fromState.getBlock();
+                                if (!fromBlock.isOpen(fromState)) {
+                                    fromBlock.setOpen(body, level, fromState, fromPos, true);
                                 }
 
-                                optional = rememberDoorToClose(memoryAccessor2, optional, serverLevel, blockPos);
+                                doors = rememberDoorToClose(doorsMemory, doors, level, fromPos);
                             }
 
-                            BlockPos blockPos2 = node2.asBlockPos();
-                            BlockState blockState2 = serverLevel.getBlockState(blockPos2);
-                            if (blockState2.is(BlockTags.MOB_INTERACTABLE_DOORS, blockStateBase -> blockStateBase.getBlock() instanceof DoorBlock)) {
-                                DoorBlock doorBlock2 = (DoorBlock)blockState2.getBlock();
-                                if (!doorBlock2.isOpen(blockState2)) {
-                                    doorBlock2.setOpen(livingEntity, serverLevel, blockState2, blockPos2, true);
-                                    optional = rememberDoorToClose(memoryAccessor2, optional, serverLevel, blockPos2);
+                            BlockPos toPos = toNode.asBlockPos();
+                            BlockState toState = level.getBlockState(toPos);
+                            if (toState.is(BlockTags.MOB_INTERACTABLE_DOORS, s -> s.getBlock() instanceof DoorBlock)) {
+                                DoorBlock door = (DoorBlock)toState.getBlock();
+                                if (!door.isOpen(toState)) {
+                                    door.setOpen(body, level, toState, toPos, true);
+                                    doors = rememberDoorToClose(doorsMemory, doors, level, toPos);
                                 }
                             }
 
-                            optional.ifPresent(
-                                set -> closeDoorsThatIHaveOpenedOrPassedThrough(
-                                    serverLevel, livingEntity, node, node2, (Set<GlobalPos>)set, instance.tryGet(memoryAccessor3)
+                            doors.ifPresent(
+                                doorSet -> closeDoorsThatIHaveOpenedOrPassedThrough(
+                                    level, body, fromNode, toNode, (Set<GlobalPos>)doorSet, i.tryGet(nearestEntities)
                                 )
                             );
                             return true;
@@ -89,33 +87,34 @@ public class InteractWithDoor {
     }
 
     public static void closeDoorsThatIHaveOpenedOrPassedThrough(
-        ServerLevel serverLevel,
-        LivingEntity livingEntity,
-        @Nullable Node node,
-        @Nullable Node node2,
-        Set<GlobalPos> set,
-        Optional<List<LivingEntity>> optional
+        final ServerLevel level,
+        final LivingEntity body,
+        final @Nullable Node movingFromNode,
+        final @Nullable Node movingToNode,
+        final Set<GlobalPos> doors,
+        final Optional<List<LivingEntity>> nearestEntities
     ) {
-        Iterator<GlobalPos> iterator = set.iterator();
+        Iterator<GlobalPos> iterator = doors.iterator();
 
         while (iterator.hasNext()) {
-            GlobalPos globalPos = iterator.next();
-            BlockPos blockPos = globalPos.pos();
-            if ((node == null || !node.asBlockPos().equals(blockPos)) && (node2 == null || !node2.asBlockPos().equals(blockPos))) {
-                if (isDoorTooFarAway(serverLevel, livingEntity, globalPos)) {
+            GlobalPos doorGlobalPos = iterator.next();
+            BlockPos doorPos = doorGlobalPos.pos();
+            if ((movingFromNode == null || !movingFromNode.asBlockPos().equals(doorPos))
+                && (movingToNode == null || !movingToNode.asBlockPos().equals(doorPos))) {
+                if (isDoorTooFarAway(level, body, doorGlobalPos)) {
                     iterator.remove();
                 } else {
-                    BlockState blockState = serverLevel.getBlockState(blockPos);
-                    if (!blockState.is(BlockTags.MOB_INTERACTABLE_DOORS, blockStateBase -> blockStateBase.getBlock() instanceof DoorBlock)) {
+                    BlockState state = level.getBlockState(doorPos);
+                    if (!state.is(BlockTags.MOB_INTERACTABLE_DOORS, s -> s.getBlock() instanceof DoorBlock)) {
                         iterator.remove();
                     } else {
-                        DoorBlock doorBlock = (DoorBlock)blockState.getBlock();
-                        if (!doorBlock.isOpen(blockState)) {
+                        DoorBlock block = (DoorBlock)state.getBlock();
+                        if (!block.isOpen(state)) {
                             iterator.remove();
-                        } else if (areOtherMobsComingThroughDoor(livingEntity, blockPos, optional)) {
+                        } else if (areOtherMobsComingThroughDoor(body, doorPos, nearestEntities)) {
                             iterator.remove();
                         } else {
-                            doorBlock.setOpen(livingEntity, serverLevel, blockState, blockPos, false);
+                            block.setOpen(body, level, state, doorPos, false);
                             iterator.remove();
                         }
                     }
@@ -124,49 +123,49 @@ public class InteractWithDoor {
         }
     }
 
-    private static boolean areOtherMobsComingThroughDoor(LivingEntity livingEntity, BlockPos blockPos, Optional<List<LivingEntity>> optional) {
-        return optional.isEmpty()
+    private static boolean areOtherMobsComingThroughDoor(final LivingEntity body, final BlockPos doorPos, final Optional<List<LivingEntity>> nearestEntities) {
+        return nearestEntities.isEmpty()
             ? false
-            : optional.get()
+            : nearestEntities.get()
                 .stream()
-                .filter(livingEntity2 -> livingEntity2.getType() == livingEntity.getType())
-                .filter(livingEntityx -> blockPos.closerToCenterThan(livingEntityx.position(), 2.0))
-                .anyMatch(livingEntityx -> isMobComingThroughDoor(livingEntityx.getBrain(), blockPos));
+                .filter(otherMob -> otherMob.getType() == body.getType())
+                .filter(otherMob -> doorPos.closerToCenterThan(otherMob.position(), 2.0))
+                .anyMatch(otherMob -> isMobComingThroughDoor(otherMob.getBrain(), doorPos));
     }
 
-    private static boolean isMobComingThroughDoor(Brain<?> brain, BlockPos blockPos) {
-        if (!brain.hasMemoryValue(MemoryModuleType.PATH)) {
+    private static boolean isMobComingThroughDoor(final Brain<?> otherBrain, final BlockPos doorPos) {
+        if (!otherBrain.hasMemoryValue(MemoryModuleType.PATH)) {
             return false;
         }
 
-        Path path = brain.getMemory(MemoryModuleType.PATH).get();
+        Path path = otherBrain.getMemory(MemoryModuleType.PATH).get();
         if (path.isDone()) {
             return false;
         }
 
-        Node node = path.getPreviousNode();
-        if (node == null) {
+        Node movingFromNode = path.getPreviousNode();
+        if (movingFromNode == null) {
             return false;
         }
 
-        Node node2 = path.getNextNode();
-        return blockPos.equals(node.asBlockPos()) || blockPos.equals(node2.asBlockPos());
+        Node movingToNode = path.getNextNode();
+        return doorPos.equals(movingFromNode.asBlockPos()) || doorPos.equals(movingToNode.asBlockPos());
     }
 
-    private static boolean isDoorTooFarAway(ServerLevel serverLevel, LivingEntity livingEntity, GlobalPos globalPos) {
-        return globalPos.dimension() != serverLevel.dimension() || !globalPos.pos().closerToCenterThan(livingEntity.position(), 3.0);
+    private static boolean isDoorTooFarAway(final ServerLevel level, final LivingEntity body, final GlobalPos doorGlobalPos) {
+        return doorGlobalPos.dimension() != level.dimension() || !doorGlobalPos.pos().closerToCenterThan(body.position(), 3.0);
     }
 
     private static Optional<Set<GlobalPos>> rememberDoorToClose(
-        MemoryAccessor<Mu, Set<GlobalPos>> memoryAccessor, Optional<Set<GlobalPos>> optional, ServerLevel serverLevel, BlockPos blockPos
+        final MemoryAccessor<Mu, Set<GlobalPos>> doorsMemory, final Optional<Set<GlobalPos>> doors, final ServerLevel level, final BlockPos doorPos
     ) {
-        GlobalPos globalPos = GlobalPos.of(serverLevel.dimension(), blockPos);
-        return Optional.of(optional.<Set<GlobalPos>>map(set -> {
-            set.add(globalPos);
+        GlobalPos globalDoorPos = GlobalPos.of(level.dimension(), doorPos);
+        return Optional.of(doors.<Set<GlobalPos>>map(set -> {
+            set.add(globalDoorPos);
             return set;
         }).orElseGet(() -> {
-            Set<GlobalPos> set = Sets.newHashSet(globalPos);
-            memoryAccessor.set(set);
+            Set<GlobalPos> set = Sets.newHashSet(globalDoorPos);
+            doorsMemory.set(set);
             return set;
         }));
     }

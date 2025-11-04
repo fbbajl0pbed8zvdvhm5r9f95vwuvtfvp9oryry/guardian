@@ -15,8 +15,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 public class PressurePlateBlock extends BasePressurePlateBlock {
     public static final MapCodec<PressurePlateBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(pressurePlateBlock -> pressurePlateBlock.type), propertiesCodec())
-            .apply(instance, PressurePlateBlock::new)
+        i -> i.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(b -> b.type), propertiesCodec()).apply(i, PressurePlateBlock::new)
     );
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
@@ -25,32 +24,32 @@ public class PressurePlateBlock extends BasePressurePlateBlock {
         return CODEC;
     }
 
-    protected PressurePlateBlock(BlockSetType blockSetType, BlockBehaviour.Properties properties) {
-        super(properties, blockSetType);
+    protected PressurePlateBlock(final BlockSetType type, final BlockBehaviour.Properties properties) {
+        super(properties, type);
         this.registerDefaultState(this.stateDefinition.any().setValue(POWERED, false));
     }
 
     @Override
-    protected int getSignalForState(BlockState blockState) {
-        return blockState.getValue(POWERED) ? 15 : 0;
+    protected int getSignalForState(final BlockState state) {
+        return state.getValue(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected BlockState setSignalForState(BlockState blockState, int i) {
-        return blockState.setValue(POWERED, i > 0);
+    protected BlockState setSignalForState(final BlockState state, final int signal) {
+        return state.setValue(POWERED, signal > 0);
     }
 
     @Override
-    protected int getSignalStrength(Level level, BlockPos blockPos) {
-        Class<? extends Entity> class_ = switch (this.type.pressurePlateSensitivity()) {
+    protected int getSignalStrength(final Level level, final BlockPos pos) {
+        Class<? extends Entity> entityClass = switch (this.type.pressurePlateSensitivity()) {
             case EVERYTHING -> Entity.class;
             case MOBS -> LivingEntity.class;
         };
-        return getEntityCount(level, TOUCH_AABB.move(blockPos), class_) > 0 ? 15 : 0;
+        return getEntityCount(level, TOUCH_AABB.move(pos), entityClass) > 0 ? 15 : 0;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(POWERED);
     }
 }

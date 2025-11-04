@@ -26,41 +26,38 @@ public class SkinReportScreen extends AbstractReportScreen<SkinReport.Builder> {
     private MultiLineEditBox commentBox;
     private Button selectReasonButton;
 
-    private SkinReportScreen(Screen screen, ReportingContext reportingContext, SkinReport.Builder builder) {
-        super(TITLE, screen, reportingContext, builder);
+    private SkinReportScreen(final Screen lastScreen, final ReportingContext reportingContext, final SkinReport.Builder reportBuilder) {
+        super(TITLE, lastScreen, reportingContext, reportBuilder);
     }
 
-    public SkinReportScreen(Screen screen, ReportingContext reportingContext, UUID uUID, Supplier<PlayerSkin> supplier) {
-        this(screen, reportingContext, new SkinReport.Builder(uUID, supplier, reportingContext.sender().reportLimits()));
+    public SkinReportScreen(final Screen lastScreen, final ReportingContext reportingContext, final UUID playerId, final Supplier<PlayerSkin> skinGetter) {
+        this(lastScreen, reportingContext, new SkinReport.Builder(playerId, skinGetter, reportingContext.sender().reportLimits()));
     }
 
-    public SkinReportScreen(Screen screen, ReportingContext reportingContext, SkinReport skinReport) {
-        this(screen, reportingContext, new SkinReport.Builder(skinReport, reportingContext.sender().reportLimits()));
+    public SkinReportScreen(final Screen lastScreen, final ReportingContext reportingContext, final SkinReport draft) {
+        this(lastScreen, reportingContext, new SkinReport.Builder(draft, reportingContext.sender().reportLimits()));
     }
 
     @Override
     protected void addContent() {
-        LinearLayout linearLayout = this.layout.addChild(LinearLayout.horizontal().spacing(8));
-        linearLayout.defaultCellSetting().alignVerticallyMiddle();
-        linearLayout.addChild(new PlayerSkinWidget(85, 120, this.minecraft.getEntityModels(), this.reportBuilder.report().getSkinGetter()));
-        LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.vertical().spacing(8));
+        LinearLayout contentLayout = this.layout.addChild(LinearLayout.horizontal().spacing(8));
+        contentLayout.defaultCellSetting().alignVerticallyMiddle();
+        contentLayout.addChild(new PlayerSkinWidget(85, 120, this.minecraft.getEntityModels(), this.reportBuilder.report().getSkinGetter()));
+        LinearLayout formLayout = contentLayout.addChild(LinearLayout.vertical().spacing(8));
         this.selectReasonButton = Button.builder(
-                SELECT_REASON,
-                button -> this.minecraft.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), ReportType.SKIN, reportReason -> {
-                    this.reportBuilder.setReason(reportReason);
+                SELECT_REASON, b -> this.minecraft.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), ReportType.SKIN, reason -> {
+                    this.reportBuilder.setReason(reason);
                     this.onReportChanged();
                 }))
             )
             .width(178)
             .build();
-        linearLayout2.addChild(CommonLayouts.labeledElement(this.font, this.selectReasonButton, OBSERVED_WHAT_LABEL));
-        this.commentBox = this.createCommentBox(178, 9 * 8, string -> {
-            this.reportBuilder.setComments(string);
+        formLayout.addChild(CommonLayouts.labeledElement(this.font, this.selectReasonButton, OBSERVED_WHAT_LABEL));
+        this.commentBox = this.createCommentBox(178, 9 * 8, comments -> {
+            this.reportBuilder.setComments(comments);
             this.onReportChanged();
         });
-        linearLayout2.addChild(
-            CommonLayouts.labeledElement(this.font, this.commentBox, MORE_COMMENTS_LABEL, layoutSettings -> layoutSettings.paddingBottom(12))
-        );
+        formLayout.addChild(CommonLayouts.labeledElement(this.font, this.commentBox, MORE_COMMENTS_LABEL, s -> s.paddingBottom(12)));
     }
 
     @Override
@@ -76,8 +73,8 @@ public class SkinReportScreen extends AbstractReportScreen<SkinReport.Builder> {
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
-        return super.mouseReleased(mouseButtonEvent) ? true : this.commentBox.mouseReleased(mouseButtonEvent);
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        return super.mouseReleased(event) ? true : this.commentBox.mouseReleased(event);
     }
 }
 

@@ -22,8 +22,8 @@ public record ProfilePublicKey(ProfilePublicKey.Data data) {
     public static final Duration EXPIRY_GRACE_PERIOD = Duration.ofHours(8L);
     public static final Codec<ProfilePublicKey> TRUSTED_CODEC = ProfilePublicKey.Data.CODEC.xmap(ProfilePublicKey::new, ProfilePublicKey::data);
 
-    public static ProfilePublicKey createValidated(SignatureValidator signatureValidator, UUID uUID, ProfilePublicKey.Data data) throws ProfilePublicKey.ValidationException {
-        if (!data.validateSignature(signatureValidator, uUID)) {
+    public static ProfilePublicKey createValidated(final SignatureValidator validator, final UUID profileId, final ProfilePublicKey.Data data) throws ProfilePublicKey.ValidationException {
+        if (!data.validateSignature(validator, profileId)) {
             throw new ProfilePublicKey.ValidationException(INVALID_SIGNATURE);
         } else {
             return new ProfilePublicKey(data);
@@ -37,54 +37,57 @@ public record ProfilePublicKey(ProfilePublicKey.Data data) {
     public record Data(Instant expiresAt, PublicKey key, byte[] keySignature) {
         private static final int MAX_KEY_SIGNATURE_SIZE = 4096;
         public static final Codec<ProfilePublicKey.Data> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     ExtraCodecs.INSTANT_ISO8601.fieldOf("expires_at").forGetter(ProfilePublicKey.Data::expiresAt),
                     Crypt.PUBLIC_KEY_CODEC.fieldOf("key").forGetter(ProfilePublicKey.Data::key),
                     ExtraCodecs.BASE64_STRING.fieldOf("signature_v2").forGetter(ProfilePublicKey.Data::keySignature)
                 )
-                .apply(instance, ProfilePublicKey.Data::new)
+                .apply(i, ProfilePublicKey.Data::new)
         );
 
-        public Data(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readInstant(), friendlyByteBuf.readPublicKey(), friendlyByteBuf.readByteArray(4096));
+        public Data(final FriendlyByteBuf input) {
+            this(input.readInstant(), input.readPublicKey(), input.readByteArray(4096));
         }
 
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeInstant(this.expiresAt);
-            friendlyByteBuf.writePublicKey(this.key);
-            friendlyByteBuf.writeByteArray(this.keySignature);
+        public void write(final FriendlyByteBuf output) {
+            output.writeInstant(this.expiresAt);
+            output.writePublicKey(this.key);
+            output.writeByteArray(this.keySignature);
         }
 
-        boolean validateSignature(SignatureValidator signatureValidator, UUID uUID) {
-            return signatureValidator.validate(this.signedPayload(uUID), this.keySignature);
+        private boolean validateSignature(final SignatureValidator validator, final UUID profileId) {
+            return validator.validate(this.signedPayload(profileId), this.keySignature);
         }
 
-        private byte[] signedPayload(UUID uUID) {
-            byte[] bs = this.key.getEncoded();
-            byte[] cs = new byte[24 + bs.length];
-            ByteBuffer byteBuffer = ByteBuffer.wrap(cs).order(ByteOrder.BIG_ENDIAN);
-            byteBuffer.putLong(uUID.getMostSignificantBits()).putLong(uUID.getLeastSignificantBits()).putLong(this.expiresAt.toEpochMilli()).put(bs);
-            return cs;
+        private byte[] signedPayload(final UUID profileId) {
+            byte[] keyBytes = this.key.getEncoded();
+            byte[] signedPayload = new byte[24 + keyBytes.length];
+            ByteBuffer buffer = ByteBuffer.wrap(signedPayload).order(ByteOrder.BIG_ENDIAN);
+            buffer.putLong(profileId.getMostSignificantBits())
+                .putLong(profileId.getLeastSignificantBits())
+                .putLong(this.expiresAt.toEpochMilli())
+                .put(keyBytes);
+            return signedPayload;
         }
 
         public boolean hasExpired() {
             return this.expiresAt.isBefore(Instant.now());
         }
 
-        public boolean hasExpired(Duration duration) {
-            return this.expiresAt.plus(duration).isBefore(Instant.now());
+        public boolean hasExpired(final Duration gracePeriod) {
+            return this.expiresAt.plus(gracePeriod).isBefore(Instant.now());
         }
 
         @Override
-        public boolean equals(Object object) {
-            return !(object instanceof ProfilePublicKey.Data data)
+        public boolean equals(final Object o) {
+            return !(o instanceof ProfilePublicKey.Data data)
                 ? false
                 : this.expiresAt.equals(data.expiresAt) && this.key.equals(data.key) && Arrays.equals(this.keySignature, data.keySignature);
         }
     }
 
     public static class ValidationException extends ThrowingComponent {
-        public ValidationException(Component component) {
+        public ValidationException(final Component component) {
             super(component);
         }
     }

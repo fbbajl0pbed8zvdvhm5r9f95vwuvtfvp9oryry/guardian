@@ -24,47 +24,47 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 public interface LevelReader extends BlockAndTintGetter, CollisionGetter, SignalGetter, BiomeManager.NoiseBiomeSource {
-    @Nullable ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl);
+    @Nullable ChunkAccess getChunk(final int chunkX, final int chunkZ, final ChunkStatus targetStatus, final boolean loadOrGenerate);
 
     @Deprecated
-    boolean hasChunk(int i, int j);
+    boolean hasChunk(int chunkX, int chunkZ);
 
-    int getHeight(Heightmap.Types types, int i, int j);
+    int getHeight(Heightmap.Types type, int x, int z);
 
-    default int getHeight(Heightmap.Types types, BlockPos blockPos) {
-        return this.getHeight(types, blockPos.getX(), blockPos.getZ());
+    default int getHeight(final Heightmap.Types type, final BlockPos pos) {
+        return this.getHeight(type, pos.getX(), pos.getZ());
     }
 
     int getSkyDarken();
 
     BiomeManager getBiomeManager();
 
-    default Holder<Biome> getBiome(BlockPos blockPos) {
-        return this.getBiomeManager().getBiome(blockPos);
+    default Holder<Biome> getBiome(final BlockPos pos) {
+        return this.getBiomeManager().getBiome(pos);
     }
 
-    default Stream<BlockState> getBlockStatesIfLoaded(AABB aABB) {
-        int i = Mth.floor(aABB.minX);
-        int j = Mth.floor(aABB.maxX);
-        int k = Mth.floor(aABB.minY);
-        int l = Mth.floor(aABB.maxY);
-        int m = Mth.floor(aABB.minZ);
-        int n = Mth.floor(aABB.maxZ);
-        return this.hasChunksAt(i, k, m, j, l, n) ? this.getBlockStates(aABB) : Stream.empty();
-    }
-
-    @Override
-    default int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
-        return colorResolver.getColor(this.getBiome(blockPos).value(), blockPos.getX(), blockPos.getZ());
+    default Stream<BlockState> getBlockStatesIfLoaded(final AABB box) {
+        int x0 = Mth.floor(box.minX);
+        int x1 = Mth.floor(box.maxX);
+        int y0 = Mth.floor(box.minY);
+        int y1 = Mth.floor(box.maxY);
+        int z0 = Mth.floor(box.minZ);
+        int z1 = Mth.floor(box.maxZ);
+        return this.hasChunksAt(x0, y0, z0, x1, y1, z1) ? this.getBlockStates(box) : Stream.empty();
     }
 
     @Override
-    default Holder<Biome> getNoiseBiome(int i, int j, int k) {
-        ChunkAccess chunkAccess = this.getChunk(QuartPos.toSection(i), QuartPos.toSection(k), ChunkStatus.BIOMES, false);
-        return chunkAccess != null ? chunkAccess.getNoiseBiome(i, j, k) : this.getUncachedNoiseBiome(i, j, k);
+    default int getBlockTint(final BlockPos pos, final ColorResolver resolver) {
+        return resolver.getColor(this.getBiome(pos).value(), pos.getX(), pos.getZ());
     }
 
-    Holder<Biome> getUncachedNoiseBiome(int i, int j, int k);
+    @Override
+    default Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ) {
+        ChunkAccess chunk = this.getChunk(QuartPos.toSection(quartX), QuartPos.toSection(quartZ), ChunkStatus.BIOMES, false);
+        return chunk != null ? chunk.getNoiseBiome(quartX, quartY, quartZ) : this.getUncachedNoiseBiome(quartX, quartY, quartZ);
+    }
+
+    Holder<Biome> getUncachedNoiseBiome(int quartX, int quartY, int quartZ);
 
     boolean isClientSide();
 
@@ -82,27 +82,27 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
         return this.dimensionType().height();
     }
 
-    default BlockPos getHeightmapPos(Heightmap.Types types, BlockPos blockPos) {
-        return new BlockPos(blockPos.getX(), this.getHeight(types, blockPos.getX(), blockPos.getZ()), blockPos.getZ());
+    default BlockPos getHeightmapPos(final Heightmap.Types type, final BlockPos pos) {
+        return new BlockPos(pos.getX(), this.getHeight(type, pos.getX(), pos.getZ()), pos.getZ());
     }
 
-    default boolean isEmptyBlock(BlockPos blockPos) {
-        return this.getBlockState(blockPos).isAir();
+    default boolean isEmptyBlock(final BlockPos pos) {
+        return this.getBlockState(pos).isAir();
     }
 
-    default boolean canSeeSkyFromBelowWater(BlockPos blockPos) {
-        if (blockPos.getY() >= this.getSeaLevel()) {
-            return this.canSeeSky(blockPos);
+    default boolean canSeeSkyFromBelowWater(final BlockPos pos) {
+        if (pos.getY() >= this.getSeaLevel()) {
+            return this.canSeeSky(pos);
         }
 
-        BlockPos blockPos2 = new BlockPos(blockPos.getX(), this.getSeaLevel(), blockPos.getZ());
-        if (!this.canSeeSky(blockPos2)) {
+        BlockPos scanPoint = new BlockPos(pos.getX(), this.getSeaLevel(), pos.getZ());
+        if (!this.canSeeSky(scanPoint)) {
             return false;
         }
 
-        for (BlockPos var4 = blockPos2.below(); var4.getY() > blockPos.getY(); var4 = var4.below()) {
-            BlockState blockState = this.getBlockState(var4);
-            if (blockState.getLightBlock() > 0 && !blockState.liquid()) {
+        for (BlockPos var4 = scanPoint.below(); var4.getY() > pos.getY(); var4 = var4.below()) {
+            BlockState state = this.getBlockState(var4);
+            if (state.getLightBlock() > 0 && !state.liquid()) {
                 return false;
             }
         }
@@ -110,51 +110,51 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
         return true;
     }
 
-    default float getPathfindingCostFromLightLevels(BlockPos blockPos) {
-        return this.getLightLevelDependentMagicValue(blockPos) - 0.5F;
+    default float getPathfindingCostFromLightLevels(final BlockPos pos) {
+        return this.getLightLevelDependentMagicValue(pos) - 0.5F;
     }
 
     @Deprecated
-    default float getLightLevelDependentMagicValue(BlockPos blockPos) {
-        float f = this.getMaxLocalRawBrightness(blockPos) / 15.0F;
-        float g = f / (4.0F - 3.0F * f);
-        return Mth.lerp(this.dimensionType().ambientLight(), g, 1.0F);
+    default float getLightLevelDependentMagicValue(final BlockPos pos) {
+        float v = this.getMaxLocalRawBrightness(pos) / 15.0F;
+        float curvedV = v / (4.0F - 3.0F * v);
+        return Mth.lerp(this.dimensionType().ambientLight(), curvedV, 1.0F);
     }
 
-    default ChunkAccess getChunk(BlockPos blockPos) {
-        return this.getChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()));
+    default ChunkAccess getChunk(final BlockPos pos) {
+        return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
-    default ChunkAccess getChunk(int i, int j) {
-        return this.getChunk(i, j, ChunkStatus.FULL, true);
+    default ChunkAccess getChunk(final int chunkX, final int chunkZ) {
+        return this.getChunk(chunkX, chunkZ, ChunkStatus.FULL, true);
     }
 
-    default ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus) {
-        return this.getChunk(i, j, chunkStatus, true);
+    default ChunkAccess getChunk(final int chunkX, final int chunkZ, final ChunkStatus status) {
+        return this.getChunk(chunkX, chunkZ, status, true);
     }
 
     @Override
-    default @Nullable BlockGetter getChunkForCollisions(int i, int j) {
-        return this.getChunk(i, j, ChunkStatus.EMPTY, false);
+    default @Nullable BlockGetter getChunkForCollisions(final int chunkX, final int chunkZ) {
+        return this.getChunk(chunkX, chunkZ, ChunkStatus.EMPTY, false);
     }
 
-    default boolean isWaterAt(BlockPos blockPos) {
-        return this.getFluidState(blockPos).is(FluidTags.WATER);
+    default boolean isWaterAt(final BlockPos pos) {
+        return this.getFluidState(pos).is(FluidTags.WATER);
     }
 
-    default boolean containsAnyLiquid(AABB aABB) {
-        int i = Mth.floor(aABB.minX);
-        int j = Mth.ceil(aABB.maxX);
-        int k = Mth.floor(aABB.minY);
-        int l = Mth.ceil(aABB.maxY);
-        int m = Mth.floor(aABB.minZ);
-        int n = Mth.ceil(aABB.maxZ);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    default boolean containsAnyLiquid(final AABB box) {
+        int x0 = Mth.floor(box.minX);
+        int x1 = Mth.ceil(box.maxX);
+        int y0 = Mth.floor(box.minY);
+        int y1 = Mth.ceil(box.maxY);
+        int z0 = Mth.floor(box.minZ);
+        int z1 = Mth.ceil(box.maxZ);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int o = i; o < j; o++) {
-            for (int p = k; p < l; p++) {
-                for (int q = m; q < n; q++) {
-                    BlockState blockState = this.getBlockState(mutableBlockPos.set(o, p, q));
+        for (int x = x0; x < x1; x++) {
+            for (int y = y0; y < y1; y++) {
+                for (int z = z0; z < z1; z++) {
+                    BlockState blockState = this.getBlockState(pos.set(x, y, z));
                     if (!blockState.getFluidState().isEmpty()) {
                         return true;
                     }
@@ -165,46 +165,46 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
         return false;
     }
 
-    default int getMaxLocalRawBrightness(BlockPos blockPos) {
-        return this.getMaxLocalRawBrightness(blockPos, this.getSkyDarken());
+    default int getMaxLocalRawBrightness(final BlockPos pos) {
+        return this.getMaxLocalRawBrightness(pos, this.getSkyDarken());
     }
 
-    default int getMaxLocalRawBrightness(BlockPos blockPos, int i) {
-        return blockPos.getX() >= -30000000 && blockPos.getZ() >= -30000000 && blockPos.getX() < 30000000 && blockPos.getZ() < 30000000
-            ? this.getRawBrightness(blockPos, i)
+    default int getMaxLocalRawBrightness(final BlockPos pos, final int skyDarkening) {
+        return pos.getX() >= -30000000 && pos.getZ() >= -30000000 && pos.getX() < 30000000 && pos.getZ() < 30000000
+            ? this.getRawBrightness(pos, skyDarkening)
             : 15;
     }
 
     @Deprecated
-    default boolean hasChunkAt(int i, int j) {
-        return this.hasChunk(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(j));
+    default boolean hasChunkAt(final int blockX, final int blockZ) {
+        return this.hasChunk(SectionPos.blockToSectionCoord(blockX), SectionPos.blockToSectionCoord(blockZ));
     }
 
     @Deprecated
-    default boolean hasChunkAt(BlockPos blockPos) {
-        return this.hasChunkAt(blockPos.getX(), blockPos.getZ());
+    default boolean hasChunkAt(final BlockPos pos) {
+        return this.hasChunkAt(pos.getX(), pos.getZ());
     }
 
     @Deprecated
-    default boolean hasChunksAt(BlockPos blockPos, BlockPos blockPos2) {
-        return this.hasChunksAt(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
+    default boolean hasChunksAt(final BlockPos pos0, final BlockPos pos1) {
+        return this.hasChunksAt(pos0.getX(), pos0.getY(), pos0.getZ(), pos1.getX(), pos1.getY(), pos1.getZ());
     }
 
     @Deprecated
-    default boolean hasChunksAt(int i, int j, int k, int l, int m, int n) {
-        return m >= this.getMinY() && j <= this.getMaxY() ? this.hasChunksAt(i, k, l, n) : false;
+    default boolean hasChunksAt(final int x0, final int y0, final int z0, final int x1, final int y1, final int z1) {
+        return y1 >= this.getMinY() && y0 <= this.getMaxY() ? this.hasChunksAt(x0, z0, x1, z1) : false;
     }
 
     @Deprecated
-    default boolean hasChunksAt(int i, int j, int k, int l) {
-        int m = SectionPos.blockToSectionCoord(i);
-        int n = SectionPos.blockToSectionCoord(k);
-        int o = SectionPos.blockToSectionCoord(j);
-        int p = SectionPos.blockToSectionCoord(l);
+    default boolean hasChunksAt(final int x0, final int z0, final int x1, final int z1) {
+        int chunkX0 = SectionPos.blockToSectionCoord(x0);
+        int chunkX1 = SectionPos.blockToSectionCoord(x1);
+        int chunkZ0 = SectionPos.blockToSectionCoord(z0);
+        int chunkZ1 = SectionPos.blockToSectionCoord(z1);
 
-        for (int q = m; q <= n; q++) {
-            for (int r = o; r <= p; r++) {
-                if (!this.hasChunk(q, r)) {
+        for (int chunkX = chunkX0; chunkX <= chunkX1; chunkX++) {
+            for (int chunkZ = chunkZ0; chunkZ <= chunkZ1; chunkZ++) {
+                if (!this.hasChunk(chunkX, chunkZ)) {
                     return false;
                 }
             }
@@ -217,8 +217,8 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
 
     FeatureFlagSet enabledFeatures();
 
-    default <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-        Registry<T> registry = this.registryAccess().lookupOrThrow(resourceKey);
+    default <T> HolderLookup<T> holderLookup(final ResourceKey<? extends Registry<? extends T>> key) {
+        Registry<T> registry = this.registryAccess().lookupOrThrow(key);
         return registry.filterFeatures(this.enabledFeatures());
     }
 

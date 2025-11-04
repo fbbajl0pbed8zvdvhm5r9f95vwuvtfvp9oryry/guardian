@@ -19,37 +19,37 @@ public class ClientboundInitializeBorderPacket implements Packet<ClientGamePacke
     private final int warningBlocks;
     private final int warningTime;
 
-    private ClientboundInitializeBorderPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.newCenterX = friendlyByteBuf.readDouble();
-        this.newCenterZ = friendlyByteBuf.readDouble();
-        this.oldSize = friendlyByteBuf.readDouble();
-        this.newSize = friendlyByteBuf.readDouble();
-        this.lerpTime = friendlyByteBuf.readVarLong();
-        this.newAbsoluteMaxSize = friendlyByteBuf.readVarInt();
-        this.warningBlocks = friendlyByteBuf.readVarInt();
-        this.warningTime = friendlyByteBuf.readVarInt();
+    private ClientboundInitializeBorderPacket(final FriendlyByteBuf input) {
+        this.newCenterX = input.readDouble();
+        this.newCenterZ = input.readDouble();
+        this.oldSize = input.readDouble();
+        this.newSize = input.readDouble();
+        this.lerpTime = input.readVarLong();
+        this.newAbsoluteMaxSize = input.readVarInt();
+        this.warningBlocks = input.readVarInt();
+        this.warningTime = input.readVarInt();
     }
 
-    public ClientboundInitializeBorderPacket(WorldBorder worldBorder) {
-        this.newCenterX = worldBorder.getCenterX();
-        this.newCenterZ = worldBorder.getCenterZ();
-        this.oldSize = worldBorder.getSize();
-        this.newSize = worldBorder.getLerpTarget();
-        this.lerpTime = worldBorder.getLerpTime();
-        this.newAbsoluteMaxSize = worldBorder.getAbsoluteMaxSize();
-        this.warningBlocks = worldBorder.getWarningBlocks();
-        this.warningTime = worldBorder.getWarningTime();
+    public ClientboundInitializeBorderPacket(final WorldBorder border) {
+        this.newCenterX = border.getCenterX();
+        this.newCenterZ = border.getCenterZ();
+        this.oldSize = border.getSize();
+        this.newSize = border.getLerpTarget();
+        this.lerpTime = border.getLerpTime();
+        this.newAbsoluteMaxSize = border.getAbsoluteMaxSize();
+        this.warningBlocks = border.getWarningBlocks();
+        this.warningTime = border.getWarningTime();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeDouble(this.newCenterX);
-        friendlyByteBuf.writeDouble(this.newCenterZ);
-        friendlyByteBuf.writeDouble(this.oldSize);
-        friendlyByteBuf.writeDouble(this.newSize);
-        friendlyByteBuf.writeVarLong(this.lerpTime);
-        friendlyByteBuf.writeVarInt(this.newAbsoluteMaxSize);
-        friendlyByteBuf.writeVarInt(this.warningBlocks);
-        friendlyByteBuf.writeVarInt(this.warningTime);
+    private void write(final FriendlyByteBuf output) {
+        output.writeDouble(this.newCenterX);
+        output.writeDouble(this.newCenterZ);
+        output.writeDouble(this.oldSize);
+        output.writeDouble(this.newSize);
+        output.writeVarLong(this.lerpTime);
+        output.writeVarInt(this.newAbsoluteMaxSize);
+        output.writeVarInt(this.warningBlocks);
+        output.writeVarInt(this.warningTime);
     }
 
     @Override
@@ -57,8 +57,8 @@ public class ClientboundInitializeBorderPacket implements Packet<ClientGamePacke
         return GamePacketTypes.CLIENTBOUND_INITIALIZE_BORDER;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleInitializeBorder(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleInitializeBorder(this);
     }
 
     public double getNewCenterX() {

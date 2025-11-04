@@ -11,16 +11,16 @@ public class ServerboundSetCarriedItemPacket implements Packet<ServerGamePacketL
     );
     private final int slot;
 
-    public ServerboundSetCarriedItemPacket(int i) {
-        this.slot = i;
+    public ServerboundSetCarriedItemPacket(final int slot) {
+        this.slot = slot;
     }
 
-    private ServerboundSetCarriedItemPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.slot = friendlyByteBuf.readShort();
+    private ServerboundSetCarriedItemPacket(final FriendlyByteBuf input) {
+        this.slot = input.readShort();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeShort(this.slot);
+    private void write(final FriendlyByteBuf output) {
+        output.writeShort(this.slot);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ServerboundSetCarriedItemPacket implements Packet<ServerGamePacketL
         return GamePacketTypes.SERVERBOUND_SET_CARRIED_ITEM;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSetCarriedItem(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSetCarriedItem(this);
     }
 
     public int getSlot() {

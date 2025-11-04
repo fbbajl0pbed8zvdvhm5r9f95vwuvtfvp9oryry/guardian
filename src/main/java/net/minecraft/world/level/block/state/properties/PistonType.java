@@ -8,8 +8,8 @@ public enum PistonType implements StringRepresentable {
 
     private final String name;
 
-    PistonType(final String string) {
-        this.name = string;
+    PistonType(final String name) {
+        this.name = name;
     }
 
     @Override

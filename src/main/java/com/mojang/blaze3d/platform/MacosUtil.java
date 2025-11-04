@@ -19,41 +19,41 @@ public class MacosUtil {
     private static final int NS_RESIZABLE_WINDOW_MASK = 8;
     private static final int NS_FULL_SCREEN_WINDOW_MASK = 16384;
 
-    public static void exitNativeFullscreen(Window window) {
+    public static void exitNativeFullscreen(final Window window) {
         getNsWindow(window).filter(MacosUtil::isInNativeFullscreen).ifPresent(MacosUtil::toggleNativeFullscreen);
     }
 
-    public static void clearResizableBit(Window window) {
-        getNsWindow(window).ifPresent(nSObject -> {
-            long l = getStyleMask(nSObject);
-            nSObject.send("setStyleMask:", l & -9L);
+    public static void clearResizableBit(final Window window) {
+        getNsWindow(window).ifPresent(nsWindow -> {
+            long styleMask = getStyleMask(nsWindow);
+            nsWindow.send("setStyleMask:", styleMask & -9L);
         });
     }
 
-    private static Optional<NSObject> getNsWindow(Window window) {
-        long l = GLFWNativeCocoa.glfwGetCocoaWindow(window.handle());
-        return l != 0L ? Optional.of(new NSObject(new Pointer(l))) : Optional.empty();
+    private static Optional<NSObject> getNsWindow(final Window window) {
+        long nsWindow = GLFWNativeCocoa.glfwGetCocoaWindow(window.handle());
+        return nsWindow != 0L ? Optional.of(new NSObject(new Pointer(nsWindow))) : Optional.empty();
     }
 
-    private static boolean isInNativeFullscreen(NSObject nSObject) {
-        return (getStyleMask(nSObject) & 16384L) != 0L;
+    private static boolean isInNativeFullscreen(final NSObject nsWindow) {
+        return (getStyleMask(nsWindow) & 16384L) != 0L;
     }
 
-    private static long getStyleMask(NSObject nSObject) {
-        return (Long)nSObject.sendRaw("styleMask");
+    private static long getStyleMask(final NSObject nsWindow) {
+        return (Long)nsWindow.sendRaw("styleMask");
     }
 
-    private static void toggleNativeFullscreen(NSObject nSObject) {
-        nSObject.send("toggleFullScreen:", Pointer.NULL);
+    private static void toggleNativeFullscreen(final NSObject nsWindow) {
+        nsWindow.send("toggleFullScreen:", Pointer.NULL);
     }
 
-    public static void loadIcon(IoSupplier<InputStream> ioSupplier) throws IOException {
-        try (InputStream inputStream = ioSupplier.get()) {
-            String string = Base64.getEncoder().encodeToString(inputStream.readAllBytes());
-            Client client = Client.getInstance();
-            Object object = client.sendProxy("NSData", "alloc").send("initWithBase64Encoding:", string);
-            Object object2 = client.sendProxy("NSImage", "alloc").send("initWithData:", object);
-            client.sendProxy("NSApplication", "sharedApplication").send("setApplicationIconImage:", object2);
+    public static void loadIcon(final IoSupplier<InputStream> icon) throws IOException {
+        try (InputStream iconStream = icon.get()) {
+            String base64Icon = Base64.getEncoder().encodeToString(iconStream.readAllBytes());
+            Client objc = Client.getInstance();
+            Object data = objc.sendProxy("NSData", "alloc").send("initWithBase64Encoding:", base64Icon);
+            Object image = objc.sendProxy("NSImage", "alloc").send("initWithData:", data);
+            objc.sendProxy("NSApplication", "sharedApplication").send("setApplicationIconImage:", image);
         }
     }
 }

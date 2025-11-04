@@ -11,10 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class DropExperienceBlock extends Block {
     public static final MapCodec<DropExperienceBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                IntProvider.codec(0, 10).fieldOf("experience").forGetter(dropExperienceBlock -> dropExperienceBlock.xpRange), propertiesCodec()
-            )
-            .apply(instance, DropExperienceBlock::new)
+        i -> i.group(IntProvider.codec(0, 10).fieldOf("experience").forGetter(b -> b.xpRange), propertiesCodec()).apply(i, DropExperienceBlock::new)
     );
     private final IntProvider xpRange;
 
@@ -23,16 +20,16 @@ public class DropExperienceBlock extends Block {
         return CODEC;
     }
 
-    public DropExperienceBlock(IntProvider intProvider, BlockBehaviour.Properties properties) {
+    public DropExperienceBlock(final IntProvider xpRange, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.xpRange = intProvider;
+        this.xpRange = xpRange;
     }
 
     @Override
-    protected void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {
-        super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack, bl);
-        if (bl) {
-            this.tryDropExperience(serverLevel, blockPos, itemStack, this.xpRange);
+    protected void spawnAfterBreak(final BlockState state, final ServerLevel level, final BlockPos pos, final ItemStack tool, final boolean dropExperience) {
+        super.spawnAfterBreak(state, level, pos, tool, dropExperience);
+        if (dropExperience) {
+            this.tryDropExperience(level, pos, tool, this.xpRange);
         }
     }
 }

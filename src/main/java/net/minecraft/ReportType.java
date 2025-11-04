@@ -1,6 +1,7 @@
 package net.minecraft;
 
 import java.util.List;
+import net.minecraft.util.Util;
 
 public record ReportType(String header, List<String> nuggets) {
     public static final ReportType CRASH = new ReportType(
@@ -122,26 +123,26 @@ public record ReportType(String header, List<String> nuggets) {
     public String getErrorComment() {
         try {
             return this.nuggets.get((int)(Util.getNanos() % this.nuggets.size()));
-        } catch (Throwable throwable) {
+        } catch (Throwable ignored) {
             return "Witty comment unavailable :(";
         }
     }
 
-    public void appendHeader(StringBuilder stringBuilder, List<String> list) {
-        stringBuilder.append("---- ");
-        stringBuilder.append(this.header());
-        stringBuilder.append(" ----\n");
-        stringBuilder.append("// ");
-        stringBuilder.append(this.getErrorComment());
-        stringBuilder.append('\n');
+    public void appendHeader(final StringBuilder builder, final List<String> extraComments) {
+        builder.append("---- ");
+        builder.append(this.header());
+        builder.append(" ----\n");
+        builder.append("// ");
+        builder.append(this.getErrorComment());
+        builder.append('\n');
 
-        for (String string : list) {
-            stringBuilder.append("// ");
-            stringBuilder.append(string);
-            stringBuilder.append('\n');
+        for (String extraComment : extraComments) {
+            builder.append("// ");
+            builder.append(extraComment);
+            builder.append('\n');
         }
 
-        stringBuilder.append('\n');
+        builder.append('\n');
     }
 }
 

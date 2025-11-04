@@ -17,48 +17,46 @@ public abstract class AbstractStringWidget extends AbstractWidget {
     private @Nullable Consumer<Style> componentClickHandler = null;
     private final Font font;
 
-    public AbstractStringWidget(int i, int j, int k, int l, Component component, Font font) {
-        super(i, j, k, l, component);
+    public AbstractStringWidget(final int x, final int y, final int width, final int height, final Component message, final Font font) {
+        super(x, y, width, height, message);
         this.font = font;
     }
 
-    public abstract void visitLines(ActiveTextCollector activeTextCollector);
+    public abstract void visitLines(ActiveTextCollector output);
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        GuiGraphics.HoveredTextEffects hoveredTextEffects;
+    public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        GuiGraphics.HoveredTextEffects effects;
         if (this.isHovered()) {
             if (this.componentClickHandler != null) {
-                hoveredTextEffects = GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR;
+                effects = GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR;
             } else {
-                hoveredTextEffects = GuiGraphics.HoveredTextEffects.TOOLTIP_ONLY;
+                effects = GuiGraphics.HoveredTextEffects.TOOLTIP_ONLY;
             }
         } else {
-            hoveredTextEffects = GuiGraphics.HoveredTextEffects.NONE;
+            effects = GuiGraphics.HoveredTextEffects.NONE;
         }
 
-        this.visitLines(guiGraphics.textRendererForWidget(this, hoveredTextEffects));
+        this.visitLines(graphics.textRendererForWidget(this, effects));
     }
 
     @Override
-    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
+    public void onClick(final MouseButtonEvent event, final boolean doubleClick) {
         if (this.componentClickHandler != null) {
-            ActiveTextCollector.ClickableStyleFinder clickableStyleFinder = new ActiveTextCollector.ClickableStyleFinder(
-                this.getFont(), (int)mouseButtonEvent.x(), (int)mouseButtonEvent.y()
-            );
-            this.visitLines(clickableStyleFinder);
-            Style style = clickableStyleFinder.result();
-            if (style != null) {
-                this.componentClickHandler.accept(style);
+            ActiveTextCollector.ClickableStyleFinder finder = new ActiveTextCollector.ClickableStyleFinder(this.getFont(), (int)event.x(), (int)event.y());
+            this.visitLines(finder);
+            Style clickedStyle = finder.result();
+            if (clickedStyle != null) {
+                this.componentClickHandler.accept(clickedStyle);
                 return;
             }
         }
 
-        super.onClick(mouseButtonEvent, bl);
+        super.onClick(event, doubleClick);
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+    protected void updateWidgetNarration(final NarrationElementOutput output) {
     }
 
     protected final Font getFont() {
@@ -66,13 +64,13 @@ public abstract class AbstractStringWidget extends AbstractWidget {
     }
 
     @Override
-    public void setMessage(Component component) {
-        super.setMessage(component);
-        this.setWidth(this.getFont().width(component.getVisualOrderText()));
+    public void setMessage(final Component message) {
+        super.setMessage(message);
+        this.setWidth(this.getFont().width(message.getVisualOrderText()));
     }
 
-    public AbstractStringWidget setComponentClickHandler(@Nullable Consumer<Style> consumer) {
-        this.componentClickHandler = consumer;
+    public AbstractStringWidget setComponentClickHandler(final @Nullable Consumer<Style> clickEventConsumer) {
+        this.componentClickHandler = clickEventConsumer;
         return this;
     }
 }

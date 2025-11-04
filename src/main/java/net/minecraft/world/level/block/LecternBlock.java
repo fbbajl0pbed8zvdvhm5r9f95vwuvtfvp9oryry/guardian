@@ -62,71 +62,73 @@ public class LecternBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    protected LecternBlock(BlockBehaviour.Properties properties) {
+    protected LecternBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(HAS_BOOK, false));
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState blockState) {
+    protected VoxelShape getOcclusionShape(final BlockState state) {
         return SHAPE_COLLISION;
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState blockState) {
+    protected boolean useShapeForLightOcclusion(final BlockState state) {
         return true;
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Level level = blockPlaceContext.getLevel();
-        ItemStack itemStack = blockPlaceContext.getItemInHand();
-        Player player = blockPlaceContext.getPlayer();
-        boolean bl = false;
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Level level = context.getLevel();
+        ItemStack itemStack = context.getItemInHand();
+        Player player = context.getPlayer();
+        boolean hasBook = false;
         if (!level.isClientSide() && player != null && player.canUseGameMasterBlocks()) {
-            TypedEntityData<BlockEntityType<?>> typedEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
-            if (typedEntityData != null && typedEntityData.contains("Book")) {
-                bl = true;
+            TypedEntityData<BlockEntityType<?>> blockEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+            if (blockEntityData != null && blockEntityData.contains("Book")) {
+                hasBook = true;
             }
         }
 
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite()).setValue(HAS_BOOK, bl);
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(HAS_BOOK, hasBook);
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE_COLLISION;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES.get(blockState.getValue(FACING));
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING));
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, POWERED, HAS_BOOK);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new LecternBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new LecternBlockEntity(worldPosition, blockState);
     }
 
-    public static boolean tryPlaceBook(@Nullable LivingEntity livingEntity, Level level, BlockPos blockPos, BlockState blockState, ItemStack itemStack) {
-        if (!blockState.getValue(HAS_BOOK)) {
+    public static boolean tryPlaceBook(
+        final @Nullable LivingEntity sourceEntity, final Level level, final BlockPos pos, final BlockState state, final ItemStack item
+    ) {
+        if (!state.getValue(HAS_BOOK)) {
             if (!level.isClientSide()) {
-                placeBook(livingEntity, level, blockPos, blockState, itemStack);
+                placeBook(sourceEntity, level, pos, state, item);
             }
 
             return true;
@@ -135,73 +137,75 @@ public class LecternBlock extends BaseEntityBlock {
         }
     }
 
-    private static void placeBook(@Nullable LivingEntity livingEntity, Level level, BlockPos blockPos, BlockState blockState, ItemStack itemStack) {
-        if (level.getBlockEntity(blockPos) instanceof LecternBlockEntity lecternBlockEntity) {
-            lecternBlockEntity.setBook(itemStack.consumeAndReturn(1, livingEntity));
-            resetBookState(livingEntity, level, blockPos, blockState, true);
-            level.playSound(null, blockPos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
+    private static void placeBook(
+        final @Nullable LivingEntity sourceEntity, final Level level, final BlockPos pos, final BlockState state, final ItemStack book
+    ) {
+        if (level.getBlockEntity(pos) instanceof LecternBlockEntity lectern) {
+            lectern.setBook(book.consumeAndReturn(1, sourceEntity));
+            resetBookState(sourceEntity, level, pos, state, true);
+            level.playSound(null, pos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
-    public static void resetBookState(@Nullable Entity entity, Level level, BlockPos blockPos, BlockState blockState, boolean bl) {
-        BlockState blockState2 = blockState.setValue(POWERED, false).setValue(HAS_BOOK, bl);
-        level.setBlock(blockPos, blockState2, 3);
-        level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(entity, blockState2));
-        updateBelow(level, blockPos, blockState);
+    public static void resetBookState(final @Nullable Entity sourceEntity, final Level level, final BlockPos pos, final BlockState state, final boolean hasBook) {
+        BlockState newState = state.setValue(POWERED, false).setValue(HAS_BOOK, hasBook);
+        level.setBlock(pos, newState, 3);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(sourceEntity, newState));
+        updateBelow(level, pos, state);
     }
 
-    public static void signalPageChange(Level level, BlockPos blockPos, BlockState blockState) {
-        changePowered(level, blockPos, blockState, true);
-        level.scheduleTick(blockPos, blockState.getBlock(), 2);
-        level.levelEvent(1043, blockPos, 0);
+    public static void signalPageChange(final Level level, final BlockPos pos, final BlockState state) {
+        changePowered(level, pos, state, true);
+        level.scheduleTick(pos, state.getBlock(), 2);
+        level.levelEvent(1043, pos, 0);
     }
 
-    private static void changePowered(Level level, BlockPos blockPos, BlockState blockState, boolean bl) {
-        level.setBlock(blockPos, blockState.setValue(POWERED, bl), 3);
-        updateBelow(level, blockPos, blockState);
+    private static void changePowered(final Level level, final BlockPos pos, final BlockState state, final boolean isPowered) {
+        level.setBlock(pos, state.setValue(POWERED, isPowered), 3);
+        updateBelow(level, pos, state);
     }
 
-    private static void updateBelow(Level level, BlockPos blockPos, BlockState blockState) {
-        Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(level, blockState.getValue(FACING).getOpposite(), Direction.UP);
-        level.updateNeighborsAt(blockPos.below(), blockState.getBlock(), orientation);
-    }
-
-    @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        changePowered(serverLevel, blockPos, blockState, false);
+    private static void updateBelow(final Level level, final BlockPos pos, final BlockState state) {
+        Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(level, state.getValue(FACING).getOpposite(), Direction.UP);
+        level.updateNeighborsAt(pos.below(), state.getBlock(), orientation);
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (blockState.getValue(POWERED)) {
-            updateBelow(serverLevel, blockPos, blockState);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        changePowered(level, pos, state, false);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (state.getValue(POWERED)) {
+            updateBelow(level, pos, state);
         }
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POWERED) ? 15 : 0;
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP && blockState.getValue(POWERED) ? 15 : 0;
+    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return direction == Direction.UP && state.getValue(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        if (blockState.getValue(HAS_BOOK)) {
-            BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        if (state.getValue(HAS_BOOK)) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof LecternBlockEntity) {
                 return ((LecternBlockEntity)blockEntity).getRedstoneSignal();
             }
@@ -212,28 +216,30 @@ public class LecternBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        if (blockState.getValue(HAS_BOOK)) {
+        if (state.getValue(HAS_BOOK)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         } else if (itemStack.is(ItemTags.LECTERN_BOOKS)) {
-            return tryPlaceBook(player, level, blockPos, blockState, itemStack) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            return tryPlaceBook(player, level, pos, state, itemStack) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         } else {
-            return itemStack.isEmpty() && interactionHand == InteractionHand.MAIN_HAND ? InteractionResult.PASS : InteractionResult.TRY_WITH_EMPTY_HAND;
+            return itemStack.isEmpty() && hand == InteractionHand.MAIN_HAND ? InteractionResult.PASS : InteractionResult.TRY_WITH_EMPTY_HAND;
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (blockState.getValue(HAS_BOOK)) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (state.getValue(HAS_BOOK)) {
             if (!level.isClientSide()) {
-                this.openScreen(level, blockPos, player);
+                this.openScreen(level, pos, player);
             }
 
             return InteractionResult.SUCCESS;
@@ -243,12 +249,12 @@ public class LecternBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected @Nullable MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-        return !blockState.getValue(HAS_BOOK) ? null : super.getMenuProvider(blockState, level, blockPos);
+    protected @Nullable MenuProvider getMenuProvider(final BlockState state, final Level level, final BlockPos pos) {
+        return !state.getValue(HAS_BOOK) ? null : super.getMenuProvider(state, level, pos);
     }
 
-    private void openScreen(Level level, BlockPos blockPos, Player player) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    private void openScreen(final Level level, final BlockPos pos, final Player player) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof LecternBlockEntity) {
             player.openMenu((LecternBlockEntity)blockEntity);
             player.awardStat(Stats.INTERACT_WITH_LECTERN);
@@ -256,7 +262,7 @@ public class LecternBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

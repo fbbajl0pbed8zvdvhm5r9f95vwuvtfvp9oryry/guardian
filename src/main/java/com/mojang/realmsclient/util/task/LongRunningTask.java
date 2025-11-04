@@ -18,36 +18,36 @@ public abstract class LongRunningTask implements Runnable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private boolean aborted = false;
 
-    protected static void pause(long l) {
+    protected static void pause(final long seconds) {
         try {
-            Thread.sleep(l * 1000L);
-        } catch (InterruptedException interruptedException) {
+            Thread.sleep(seconds * 1000L);
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            LOGGER.error("", interruptedException);
+            LOGGER.error("", e);
         }
     }
 
-    public static void setScreen(Screen screen) {
+    public static void setScreen(final Screen screen) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.execute(() -> minecraft.setScreen(screen));
     }
 
-    protected void error(Component component) {
+    protected void error(final Component errorMessage) {
         this.abortTask();
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.execute(() -> minecraft.setScreen(new RealmsGenericErrorScreen(component, new RealmsMainScreen(new TitleScreen()))));
+        minecraft.execute(() -> minecraft.setScreen(new RealmsGenericErrorScreen(errorMessage, new RealmsMainScreen(new TitleScreen()))));
     }
 
-    protected void error(Exception exception) {
-        if (exception instanceof RealmsServiceException realmsServiceException) {
-            this.error(realmsServiceException.realmsError.errorMessage());
+    protected void error(final Exception ex) {
+        if (ex instanceof RealmsServiceException rsx) {
+            this.error(rsx.realmsError.errorMessage());
         } else {
-            this.error(Component.literal(exception.getMessage()));
+            this.error(Component.literal(ex.getMessage()));
         }
     }
 
-    protected void error(RealmsServiceException realmsServiceException) {
-        this.error(realmsServiceException.realmsError.errorMessage());
+    protected void error(final RealmsServiceException ex) {
+        this.error(ex.realmsError.errorMessage());
     }
 
     public abstract Component getTitle();

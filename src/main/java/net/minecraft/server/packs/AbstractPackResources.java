@@ -18,39 +18,39 @@ public abstract class AbstractPackResources implements PackResources {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final PackLocationInfo location;
 
-    protected AbstractPackResources(PackLocationInfo packLocationInfo) {
-        this.location = packLocationInfo;
+    protected AbstractPackResources(final PackLocationInfo location) {
+        this.location = location;
     }
 
     @Override
-    public <T> @Nullable T getMetadataSection(MetadataSectionType<T> metadataSectionType) throws IOException {
-        IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
-        if (ioSupplier == null) {
+    public <T> @Nullable T getMetadataSection(final MetadataSectionType<T> metadataSerializer) throws IOException {
+        IoSupplier<InputStream> metadata = this.getRootResource("pack.mcmeta");
+        if (metadata == null) {
             return null;
         }
 
         Object var4;
-        try (InputStream inputStream = ioSupplier.get()) {
-            var4 = getMetadataFromStream(metadataSectionType, inputStream, this.location);
+        try (InputStream resource = metadata.get()) {
+            var4 = getMetadataFromStream(metadataSerializer, resource, this.location);
         }
 
         return (T)var4;
     }
 
-    public static <T> @Nullable T getMetadataFromStream(MetadataSectionType<T> metadataSectionType, InputStream inputStream, PackLocationInfo packLocationInfo) {
-        JsonObject jsonObject;
-        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-            jsonObject = GsonHelper.parse(bufferedReader);
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't load {} {} metadata: {}", packLocationInfo.id(), metadataSectionType.name(), exception.getMessage());
+    public static <T> @Nullable T getMetadataFromStream(final MetadataSectionType<T> serializer, final InputStream stream, final PackLocationInfo location) {
+        JsonObject metadata;
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            metadata = GsonHelper.parse(reader);
+        } catch (Exception e) {
+            LOGGER.error("Couldn't load {} {} metadata: {}", location.id(), serializer.name(), e.getMessage());
             return null;
         }
 
-        return !jsonObject.has(metadataSectionType.name())
+        return !metadata.has(serializer.name())
             ? null
-            : metadataSectionType.codec()
-                .parse(JsonOps.INSTANCE, jsonObject.get(metadataSectionType.name()))
-                .ifError(error -> LOGGER.error("Couldn't load {} {} metadata: {}", packLocationInfo.id(), metadataSectionType.name(), error.message()))
+            : serializer.codec()
+                .parse(JsonOps.INSTANCE, metadata.get(serializer.name()))
+                .ifError(error -> LOGGER.error("Couldn't load {} {} metadata: {}", location.id(), serializer.name(), error.message()))
                 .result()
                 .orElse(null);
     }

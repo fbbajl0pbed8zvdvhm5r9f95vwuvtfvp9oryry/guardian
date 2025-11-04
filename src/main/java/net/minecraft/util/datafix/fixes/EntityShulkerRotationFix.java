@@ -7,23 +7,23 @@ import com.mojang.serialization.Dynamic;
 import java.util.List;
 
 public class EntityShulkerRotationFix extends NamedEntityFix {
-    public EntityShulkerRotationFix(Schema schema) {
-        super(schema, false, "EntityShulkerRotationFix", References.ENTITY, "minecraft:shulker");
+    public EntityShulkerRotationFix(final Schema outputSchema) {
+        super(outputSchema, false, "EntityShulkerRotationFix", References.ENTITY, "minecraft:shulker");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        List<Double> list = dynamic.get("Rotation").asList(dynamicx -> dynamicx.asDouble(180.0));
-        if (!list.isEmpty()) {
-            list.set(0, list.get(0) - 180.0);
-            return dynamic.set("Rotation", dynamic.createList(list.stream().map(dynamic::createDouble)));
+    public Dynamic<?> fixTag(final Dynamic<?> input) {
+        List<Double> rotation = input.get("Rotation").asList(d -> d.asDouble(180.0));
+        if (!rotation.isEmpty()) {
+            rotation.set(0, rotation.get(0) - 180.0);
+            return input.set("Rotation", input.createList(rotation.stream().map(input::createDouble)));
         } else {
-            return dynamic;
+            return input;
         }
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixTag);
     }
 }
 

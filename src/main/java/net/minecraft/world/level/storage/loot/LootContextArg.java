@@ -13,72 +13,74 @@ import org.jspecify.annotations.Nullable;
 
 public interface LootContextArg<R> {
     Codec<LootContextArg<Object>> ENTITY_OR_BLOCK = createArgCodec(
-        argCodecBuilder -> argCodecBuilder.anyOf(LootContext.EntityTarget.values()).anyOf(LootContext.BlockEntityTarget.values())
+        builder -> builder.anyOf(LootContext.EntityTarget.values()).anyOf(LootContext.BlockEntityTarget.values())
     );
 
-    @Nullable R get(LootContext lootContext);
+    @Nullable R get(LootContext context);
 
     ContextKey<?> contextParam();
 
-    static <U> LootContextArg<U> cast(LootContextArg<? extends U> lootContextArg) {
-        return (LootContextArg<U>)lootContextArg;
+    static <U> LootContextArg<U> cast(final LootContextArg<? extends U> original) {
+        return (LootContextArg<U>)original;
     }
 
-    static <R> Codec<LootContextArg<R>> createArgCodec(UnaryOperator<LootContextArg.ArgCodecBuilder<R>> unaryOperator) {
-        return unaryOperator.apply(new LootContextArg.ArgCodecBuilder<>()).build();
+    static <R> Codec<LootContextArg<R>> createArgCodec(final UnaryOperator<LootContextArg.ArgCodecBuilder<R>> consumer) {
+        return consumer.apply(new LootContextArg.ArgCodecBuilder<>()).build();
     }
 
     final class ArgCodecBuilder<R> {
         private final ExtraCodecs.LateBoundIdMapper<String, LootContextArg<R>> sources = new ExtraCodecs.LateBoundIdMapper<>();
 
-        ArgCodecBuilder() {
+        private ArgCodecBuilder() {
         }
 
-        public <T> LootContextArg.ArgCodecBuilder<R> anyOf(T[] objects, Function<T, String> function, Function<T, ? extends LootContextArg<R>> function2) {
-            for (T object : objects) {
-                this.sources.put(function.apply(object), (LootContextArg<R>)function2.apply(object));
+        public <T> LootContextArg.ArgCodecBuilder<R> anyOf(
+            final T[] targets, final Function<T, String> nameGetter, final Function<T, ? extends LootContextArg<R>> argFactory
+        ) {
+            for (T target : targets) {
+                this.sources.put(nameGetter.apply(target), (LootContextArg<R>)argFactory.apply(target));
             }
 
             return this;
         }
 
         public <T extends StringRepresentable> LootContextArg.ArgCodecBuilder<R> anyOf(
-            T[] stringRepresentables, Function<T, ? extends LootContextArg<R>> function
+            final T[] targets, final Function<T, ? extends LootContextArg<R>> argFactory
         ) {
-            return this.anyOf(stringRepresentables, StringRepresentable::getSerializedName, function);
+            return this.anyOf(targets, StringRepresentable::getSerializedName, argFactory);
         }
 
-        public <T extends StringRepresentable & LootContextArg<? extends R>> LootContextArg.ArgCodecBuilder<R> anyOf(T[] stringRepresentables) {
-            return this.anyOf(stringRepresentables, object -> LootContextArg.cast((LootContextArg<? extends R>)object));
+        public <T extends StringRepresentable & LootContextArg<? extends R>> LootContextArg.ArgCodecBuilder<R> anyOf(final T[] targets) {
+            return this.anyOf(targets, x$0 -> LootContextArg.cast((LootContextArg<? extends R>)x$0));
         }
 
-        public LootContextArg.ArgCodecBuilder<R> anyEntity(Function<? super ContextKey<? extends Entity>, ? extends LootContextArg<R>> function) {
-            return this.anyOf(LootContext.EntityTarget.values(), entityTarget -> function.apply(entityTarget.contextParam()));
+        public LootContextArg.ArgCodecBuilder<R> anyEntity(final Function<? super ContextKey<? extends Entity>, ? extends LootContextArg<R>> function) {
+            return this.anyOf(LootContext.EntityTarget.values(), target -> function.apply(target.contextParam()));
         }
 
-        public LootContextArg.ArgCodecBuilder<R> anyBlockEntity(Function<? super ContextKey<? extends BlockEntity>, ? extends LootContextArg<R>> function) {
-            return this.anyOf(LootContext.BlockEntityTarget.values(), blockEntityTarget -> function.apply(blockEntityTarget.contextParam()));
+        public LootContextArg.ArgCodecBuilder<R> anyBlockEntity(final Function<? super ContextKey<? extends BlockEntity>, ? extends LootContextArg<R>> function) {
+            return this.anyOf(LootContext.BlockEntityTarget.values(), target -> function.apply(target.contextParam()));
         }
 
-        public LootContextArg.ArgCodecBuilder<R> anyItemStack(Function<? super ContextKey<? extends ItemStack>, ? extends LootContextArg<R>> function) {
-            return this.anyOf(LootContext.ItemStackTarget.values(), itemStackTarget -> function.apply(itemStackTarget.contextParam()));
+        public LootContextArg.ArgCodecBuilder<R> anyItemStack(final Function<? super ContextKey<? extends ItemStack>, ? extends LootContextArg<R>> function) {
+            return this.anyOf(LootContext.ItemStackTarget.values(), target -> function.apply(target.contextParam()));
         }
 
-        Codec<LootContextArg<R>> build() {
+        private Codec<LootContextArg<R>> build() {
             return this.sources.codec(Codec.STRING);
         }
     }
 
     interface Getter<T, R> extends LootContextArg<R> {
-        @Nullable R get(T object);
+        @Nullable R get(T value);
 
         @Override
         ContextKey<? extends T> contextParam();
 
         @Override
-        default @Nullable R get(LootContext lootContext) {
-            T object = lootContext.getOptionalParameter((ContextKey<T>)this.contextParam());
-            return object != null ? this.get(object) : null;
+        default @Nullable R get(final LootContext context) {
+            T value = context.getOptionalParameter((ContextKey<T>)this.contextParam());
+            return value != null ? this.get(value) : null;
         }
     }
 
@@ -87,8 +89,8 @@ public interface LootContextArg<R> {
         ContextKey<? extends T> contextParam();
 
         @Override
-        default @Nullable T get(LootContext lootContext) {
-            return lootContext.getOptionalParameter((ContextKey<T>)this.contextParam());
+        default @Nullable T get(final LootContext context) {
+            return context.getOptionalParameter((ContextKey<T>)this.contextParam());
         }
     }
 }

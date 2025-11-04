@@ -60,7 +60,7 @@ public class BellBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    public BellBlock(BlockBehaviour.Properties properties) {
+    public BellBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ATTACHMENT, BellAttachType.FLOOR).setValue(POWERED, false)
@@ -68,35 +68,41 @@ public class BellBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        boolean bl2 = level.hasNeighborSignal(blockPos);
-        if (bl2 != blockState.getValue(POWERED)) {
-            if (bl2) {
-                this.attemptToRing(level, blockPos, null);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        boolean signal = level.hasNeighborSignal(pos);
+        if (signal != state.getValue(POWERED)) {
+            if (signal) {
+                this.attemptToRing(level, pos, null);
             }
 
-            level.setBlock(blockPos, blockState.setValue(POWERED, bl2), 3);
+            level.setBlock(pos, state.setValue(POWERED, signal), 3);
         }
     }
 
     @Override
-    protected void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
-        Player player2 = projectile.getOwner() instanceof Player player ? player : null;
-        this.onHit(level, blockState, blockHitResult, player2, true);
+    protected void onProjectileHit(final Level level, final BlockState state, final BlockHitResult hitResult, final Projectile projectile) {
+        Player playerOwner = projectile.getOwner() instanceof Player player ? player : null;
+        this.onHit(level, state, hitResult, playerOwner, true);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        return this.onHit(level, blockState, blockHitResult, player, true) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        return this.onHit(level, state, hitResult, player, true) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
-    public boolean onHit(Level level, BlockState blockState, BlockHitResult blockHitResult, @Nullable Player player, boolean bl) {
-        Direction direction = blockHitResult.getDirection();
-        BlockPos blockPos = blockHitResult.getBlockPos();
-        boolean bl2 = !bl || this.isProperHit(blockState, direction, blockHitResult.getLocation().y - blockPos.getY());
-        if (bl2) {
-            boolean bl3 = this.attemptToRing(player, level, blockPos, direction);
-            if (bl3 && player != null) {
+    public boolean onHit(
+        final Level level, final BlockState state, final BlockHitResult hitResult, final @Nullable Player player, final boolean requireHitFromCorrectSide
+    ) {
+        Direction direction = hitResult.getDirection();
+        BlockPos blockPos = hitResult.getBlockPos();
+        boolean properHit = !requireHitFromCorrectSide || this.isProperHit(state, direction, hitResult.getLocation().y - blockPos.getY());
+        if (properHit) {
+            boolean didRing = this.attemptToRing(player, level, blockPos, direction);
+            if (didRing && player != null) {
                 player.awardStat(Stats.BELL_RING);
             }
 
@@ -106,16 +112,16 @@ public class BellBlock extends BaseEntityBlock {
         }
     }
 
-    private boolean isProperHit(BlockState blockState, Direction direction, double d) {
-        if (direction.getAxis() != Direction.Axis.Y && !(d > 0.8124F)) {
-            Direction direction2 = blockState.getValue(FACING);
-            BellAttachType bellAttachType = blockState.getValue(ATTACHMENT);
-            switch (bellAttachType) {
+    private boolean isProperHit(final BlockState state, final Direction clickedDirection, final double clickY) {
+        if (clickedDirection.getAxis() != Direction.Axis.Y && !(clickY > 0.8124F)) {
+            Direction facing = state.getValue(FACING);
+            BellAttachType attachType = state.getValue(ATTACHMENT);
+            switch (attachType) {
                 case FLOOR:
-                    return direction2.getAxis() == direction.getAxis();
+                    return facing.getAxis() == clickedDirection.getAxis();
                 case SINGLE_WALL:
                 case DOUBLE_WALL:
-                    return direction2.getAxis() != direction.getAxis();
+                    return facing.getAxis() != clickedDirection.getAxis();
                 case CEILING:
                     return true;
                 default:
@@ -126,78 +132,78 @@ public class BellBlock extends BaseEntityBlock {
         }
     }
 
-    public boolean attemptToRing(Level level, BlockPos blockPos, @Nullable Direction direction) {
-        return this.attemptToRing(null, level, blockPos, direction);
+    public boolean attemptToRing(final Level level, final BlockPos pos, final @Nullable Direction direction) {
+        return this.attemptToRing(null, level, pos, direction);
     }
 
-    public boolean attemptToRing(@Nullable Entity entity, Level level, BlockPos blockPos, @Nullable Direction direction) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    public boolean attemptToRing(final @Nullable Entity ringingEntity, final Level level, final BlockPos pos, @Nullable Direction direction) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (!level.isClientSide() && blockEntity instanceof BellBlockEntity) {
             if (direction == null) {
-                direction = level.getBlockState(blockPos).getValue(FACING);
+                direction = level.getBlockState(pos).getValue(FACING);
             }
 
             ((BellBlockEntity)blockEntity).onHit(direction);
-            level.playSound(null, blockPos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
-            level.gameEvent(entity, GameEvent.BLOCK_CHANGE, blockPos);
+            level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
+            level.gameEvent(ringingEntity, GameEvent.BLOCK_CHANGE, pos);
             return true;
         } else {
             return false;
         }
     }
 
-    private VoxelShape getVoxelShape(BlockState blockState) {
-        Direction direction = blockState.getValue(FACING);
+    private VoxelShape getVoxelShape(final BlockState state) {
+        Direction facing = state.getValue(FACING);
 
-        return switch ((BellAttachType)blockState.getValue(ATTACHMENT)) {
-            case FLOOR -> (VoxelShape)SHAPE_FLOOR.get(direction.getAxis());
-            case SINGLE_WALL -> (VoxelShape)SHAPE_SINGLE_WALL.get(direction);
-            case DOUBLE_WALL -> (VoxelShape)SHAPE_DOUBLE_WALL.get(direction.getAxis());
+        return switch ((BellAttachType)state.getValue(ATTACHMENT)) {
+            case FLOOR -> (VoxelShape)SHAPE_FLOOR.get(facing.getAxis());
+            case SINGLE_WALL -> (VoxelShape)SHAPE_SINGLE_WALL.get(facing);
+            case DOUBLE_WALL -> (VoxelShape)SHAPE_DOUBLE_WALL.get(facing.getAxis());
             case CEILING -> SHAPE_CEILING;
         };
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.getVoxelShape(blockState);
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.getVoxelShape(state);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.getVoxelShape(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.getVoxelShape(state);
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Direction direction = blockPlaceContext.getClickedFace();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        Level level = blockPlaceContext.getLevel();
-        Direction.Axis axis = direction.getAxis();
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Direction clickedFace = context.getClickedFace();
+        BlockPos pos = context.getClickedPos();
+        Level level = context.getLevel();
+        Direction.Axis axis = clickedFace.getAxis();
         if (axis == Direction.Axis.Y) {
-            BlockState blockState = this.defaultBlockState()
-                .setValue(ATTACHMENT, direction == Direction.DOWN ? BellAttachType.CEILING : BellAttachType.FLOOR)
-                .setValue(FACING, blockPlaceContext.getHorizontalDirection());
-            if (blockState.canSurvive(blockPlaceContext.getLevel(), blockPos)) {
-                return blockState;
+            BlockState state = this.defaultBlockState()
+                .setValue(ATTACHMENT, clickedFace == Direction.DOWN ? BellAttachType.CEILING : BellAttachType.FLOOR)
+                .setValue(FACING, context.getHorizontalDirection());
+            if (state.canSurvive(context.getLevel(), pos)) {
+                return state;
             }
         } else {
-            boolean bl = axis == Direction.Axis.X
-                    && level.getBlockState(blockPos.west()).isFaceSturdy(level, blockPos.west(), Direction.EAST)
-                    && level.getBlockState(blockPos.east()).isFaceSturdy(level, blockPos.east(), Direction.WEST)
+            boolean doubleAttached = axis == Direction.Axis.X
+                    && level.getBlockState(pos.west()).isFaceSturdy(level, pos.west(), Direction.EAST)
+                    && level.getBlockState(pos.east()).isFaceSturdy(level, pos.east(), Direction.WEST)
                 || axis == Direction.Axis.Z
-                    && level.getBlockState(blockPos.north()).isFaceSturdy(level, blockPos.north(), Direction.SOUTH)
-                    && level.getBlockState(blockPos.south()).isFaceSturdy(level, blockPos.south(), Direction.NORTH);
-            BlockState blockState2 = this.defaultBlockState()
-                .setValue(FACING, direction.getOpposite())
-                .setValue(ATTACHMENT, bl ? BellAttachType.DOUBLE_WALL : BellAttachType.SINGLE_WALL);
-            if (blockState2.canSurvive(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos())) {
-                return blockState2;
+                    && level.getBlockState(pos.north()).isFaceSturdy(level, pos.north(), Direction.SOUTH)
+                    && level.getBlockState(pos.south()).isFaceSturdy(level, pos.south(), Direction.NORTH);
+            BlockState state = this.defaultBlockState()
+                .setValue(FACING, clickedFace.getOpposite())
+                .setValue(ATTACHMENT, doubleAttached ? BellAttachType.DOUBLE_WALL : BellAttachType.SINGLE_WALL);
+            if (state.canSurvive(context.getLevel(), context.getClickedPos())) {
+                return state;
             }
 
-            boolean bl2 = level.getBlockState(blockPos.below()).isFaceSturdy(level, blockPos.below(), Direction.UP);
-            blockState2 = blockState2.setValue(ATTACHMENT, bl2 ? BellAttachType.FLOOR : BellAttachType.CEILING);
-            if (blockState2.canSurvive(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos())) {
-                return blockState2;
+            boolean canAttachBelow = level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+            state = state.setValue(ATTACHMENT, canAttachBelow ? BellAttachType.FLOOR : BellAttachType.CEILING);
+            if (state.canSurvive(context.getLevel(), context.getClickedPos())) {
+                return state;
             }
         }
 
@@ -206,94 +212,94 @@ public class BellBlock extends BaseEntityBlock {
 
     @Override
     protected void onExplosionHit(
-        BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Explosion explosion, BiConsumer<ItemStack, BlockPos> biConsumer
+        final BlockState state, final ServerLevel level, final BlockPos pos, final Explosion explosion, final BiConsumer<ItemStack, BlockPos> onHit
     ) {
         if (explosion.canTriggerBlocks()) {
-            this.attemptToRing(serverLevel, blockPos, null);
+            this.attemptToRing(level, pos, null);
         }
 
-        super.onExplosionHit(blockState, serverLevel, blockPos, explosion, biConsumer);
+        super.onExplosionHit(state, level, pos, explosion, onHit);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        BellAttachType bellAttachType = blockState.getValue(ATTACHMENT);
-        Direction direction2 = getConnectedDirection(blockState).getOpposite();
-        if (direction2 == direction && !blockState.canSurvive(levelReader, blockPos) && bellAttachType != BellAttachType.DOUBLE_WALL) {
+        BellAttachType attachment = state.getValue(ATTACHMENT);
+        Direction connectedDirection = getConnectedDirection(state).getOpposite();
+        if (connectedDirection == directionToNeighbour && !state.canSurvive(level, pos) && attachment != BellAttachType.DOUBLE_WALL) {
             return Blocks.AIR.defaultBlockState();
         }
 
-        if (direction.getAxis() == blockState.getValue(FACING).getAxis()) {
-            if (bellAttachType == BellAttachType.DOUBLE_WALL && !blockState2.isFaceSturdy(levelReader, blockPos2, direction)) {
-                return blockState.setValue(ATTACHMENT, BellAttachType.SINGLE_WALL).setValue(FACING, direction.getOpposite());
+        if (directionToNeighbour.getAxis() == state.getValue(FACING).getAxis()) {
+            if (attachment == BellAttachType.DOUBLE_WALL && !neighbourState.isFaceSturdy(level, neighbourPos, directionToNeighbour)) {
+                return state.setValue(ATTACHMENT, BellAttachType.SINGLE_WALL).setValue(FACING, directionToNeighbour.getOpposite());
             }
 
-            if (bellAttachType == BellAttachType.SINGLE_WALL
-                && direction2.getOpposite() == direction
-                && blockState2.isFaceSturdy(levelReader, blockPos2, blockState.getValue(FACING))) {
-                return blockState.setValue(ATTACHMENT, BellAttachType.DOUBLE_WALL);
+            if (attachment == BellAttachType.SINGLE_WALL
+                && connectedDirection.getOpposite() == directionToNeighbour
+                && neighbourState.isFaceSturdy(level, neighbourPos, state.getValue(FACING))) {
+                return state.setValue(ATTACHMENT, BellAttachType.DOUBLE_WALL);
             }
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        Direction direction = getConnectedDirection(blockState).getOpposite();
-        return direction == Direction.UP
-            ? Block.canSupportCenter(levelReader, blockPos.above(), Direction.DOWN)
-            : FaceAttachedHorizontalDirectionalBlock.canAttach(levelReader, blockPos, direction);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        Direction connectionDir = getConnectedDirection(state).getOpposite();
+        return connectionDir == Direction.UP
+            ? Block.canSupportCenter(level, pos.above(), Direction.DOWN)
+            : FaceAttachedHorizontalDirectionalBlock.canAttach(level, pos, connectionDir);
     }
 
-    private static Direction getConnectedDirection(BlockState blockState) {
-        switch ((BellAttachType)blockState.getValue(ATTACHMENT)) {
+    private static Direction getConnectedDirection(final BlockState state) {
+        switch ((BellAttachType)state.getValue(ATTACHMENT)) {
             case FLOOR:
                 return Direction.UP;
             case CEILING:
                 return Direction.DOWN;
             default:
-                return blockState.getValue(FACING).getOpposite();
+                return state.getValue(FACING).getOpposite();
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, ATTACHMENT, POWERED);
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new BellBlockEntity(blockPos, blockState);
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new BellBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return createTickerHelper(blockEntityType, BlockEntityType.BELL, level.isClientSide() ? BellBlockEntity::clientTick : BellBlockEntity::serverTick);
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
+        return createTickerHelper(type, BlockEntityType.BELL, level.isClientSide() ? BellBlockEntity::clientTick : BellBlockEntity::serverTick);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    public BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    public BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 }
 

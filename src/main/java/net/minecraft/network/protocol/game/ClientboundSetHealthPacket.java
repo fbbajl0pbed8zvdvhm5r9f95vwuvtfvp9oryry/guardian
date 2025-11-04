@@ -13,22 +13,22 @@ public class ClientboundSetHealthPacket implements Packet<ClientGamePacketListen
     private final int food;
     private final float saturation;
 
-    public ClientboundSetHealthPacket(float f, int i, float g) {
-        this.health = f;
-        this.food = i;
-        this.saturation = g;
+    public ClientboundSetHealthPacket(final float health, final int food, final float saturation) {
+        this.health = health;
+        this.food = food;
+        this.saturation = saturation;
     }
 
-    private ClientboundSetHealthPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.health = friendlyByteBuf.readFloat();
-        this.food = friendlyByteBuf.readVarInt();
-        this.saturation = friendlyByteBuf.readFloat();
+    private ClientboundSetHealthPacket(final FriendlyByteBuf input) {
+        this.health = input.readFloat();
+        this.food = input.readVarInt();
+        this.saturation = input.readFloat();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeFloat(this.health);
-        friendlyByteBuf.writeVarInt(this.food);
-        friendlyByteBuf.writeFloat(this.saturation);
+    private void write(final FriendlyByteBuf output) {
+        output.writeFloat(this.health);
+        output.writeVarInt(this.food);
+        output.writeFloat(this.saturation);
     }
 
     @Override
@@ -36,8 +36,8 @@ public class ClientboundSetHealthPacket implements Packet<ClientGamePacketListen
         return GamePacketTypes.CLIENTBOUND_SET_HEALTH;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetHealth(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetHealth(this);
     }
 
     public float getHealth() {

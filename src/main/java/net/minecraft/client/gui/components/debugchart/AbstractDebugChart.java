@@ -15,90 +15,94 @@ public abstract class AbstractDebugChart {
     protected final Font font;
     protected final SampleStorage sampleStorage;
 
-    protected AbstractDebugChart(Font font, SampleStorage sampleStorage) {
+    protected AbstractDebugChart(final Font font, final SampleStorage sampleStorage) {
         this.font = font;
         this.sampleStorage = sampleStorage;
     }
 
-    public int getWidth(int i) {
-        return Math.min(this.sampleStorage.capacity() + 2, i);
+    public int getWidth(final int maxWidth) {
+        return Math.min(this.sampleStorage.capacity() + 2, maxWidth);
     }
 
     public int getFullHeight() {
         return 60 + 9;
     }
 
-    public void drawChart(GuiGraphics guiGraphics, int i, int j) {
-        int k = guiGraphics.guiHeight();
-        guiGraphics.fill(i, k - 60, i + j, k, -1873784752);
-        long l = 0L;
-        long m = 2147483647L;
-        long n = -2147483648L;
-        int o = Math.max(0, this.sampleStorage.capacity() - (j - 2));
-        int p = this.sampleStorage.size() - o;
+    public void drawChart(final GuiGraphics graphics, final int left, final int width) {
+        int bottom = graphics.guiHeight();
+        graphics.fill(left, bottom - 60, left + width, bottom, -1873784752);
+        long avg = 0L;
+        long min = 2147483647L;
+        long max = -2147483648L;
+        int startIndex = Math.max(0, this.sampleStorage.capacity() - (width - 2));
+        int sampleCount = this.sampleStorage.size() - startIndex;
 
-        for (int q = 0; q < p; q++) {
-            int r = i + q + 1;
-            int s = o + q;
-            long t = this.getValueForAggregation(s);
-            m = Math.min(m, t);
-            n = Math.max(n, t);
-            l += t;
-            this.drawDimensions(guiGraphics, k, r, s);
+        for (int i = 0; i < sampleCount; i++) {
+            int currentX = left + i + 1;
+            int sampleIndex = startIndex + i;
+            long valueForAggregation = this.getValueForAggregation(sampleIndex);
+            min = Math.min(min, valueForAggregation);
+            max = Math.max(max, valueForAggregation);
+            avg += valueForAggregation;
+            this.drawDimensions(graphics, bottom, currentX, sampleIndex);
         }
 
-        guiGraphics.hLine(i, i + j - 1, k - 60, -1);
-        guiGraphics.hLine(i, i + j - 1, k - 1, -1);
-        guiGraphics.vLine(i, k - 60, k, -1);
-        guiGraphics.vLine(i + j - 1, k - 60, k, -1);
-        if (p > 0) {
-            String string = this.toDisplayString(m) + " min";
-            String string2 = this.toDisplayString((double)l / p) + " avg";
-            String string3 = this.toDisplayString(n) + " max";
-            guiGraphics.drawString(this.font, string, i + 2, k - 60 - 9, -2039584);
-            guiGraphics.drawCenteredString(this.font, string2, i + j / 2, k - 60 - 9, -2039584);
-            guiGraphics.drawString(this.font, string3, i + j - this.font.width(string3) - 2, k - 60 - 9, -2039584);
+        graphics.hLine(left, left + width - 1, bottom - 60, -1);
+        graphics.hLine(left, left + width - 1, bottom - 1, -1);
+        graphics.vLine(left, bottom - 60, bottom, -1);
+        graphics.vLine(left + width - 1, bottom - 60, bottom, -1);
+        if (sampleCount > 0) {
+            String minText = this.toDisplayString(min) + " min";
+            String avgText = this.toDisplayString((double)avg / sampleCount) + " avg";
+            String maxText = this.toDisplayString(max) + " max";
+            graphics.drawString(this.font, minText, left + 2, bottom - 60 - 9, -2039584);
+            graphics.drawCenteredString(this.font, avgText, left + width / 2, bottom - 60 - 9, -2039584);
+            graphics.drawString(this.font, maxText, left + width - this.font.width(maxText) - 2, bottom - 60 - 9, -2039584);
         }
 
-        this.renderAdditionalLinesAndLabels(guiGraphics, i, j, k);
+        this.renderAdditionalLinesAndLabels(graphics, left, width, bottom);
     }
 
-    protected void drawDimensions(GuiGraphics guiGraphics, int i, int j, int k) {
-        this.drawMainDimension(guiGraphics, i, j, k);
-        this.drawAdditionalDimensions(guiGraphics, i, j, k);
+    protected void drawDimensions(final GuiGraphics graphics, final int bottom, final int currentX, final int sampleIndex) {
+        this.drawMainDimension(graphics, bottom, currentX, sampleIndex);
+        this.drawAdditionalDimensions(graphics, bottom, currentX, sampleIndex);
     }
 
-    protected void drawMainDimension(GuiGraphics guiGraphics, int i, int j, int k) {
-        long l = this.sampleStorage.get(k);
-        int m = this.getSampleHeight(l);
-        int n = this.getSampleColor(l);
-        guiGraphics.fill(j, i - m, j + 1, i, n);
+    protected void drawMainDimension(final GuiGraphics graphics, final int bottom, final int currentX, final int sampleIndex) {
+        long value = this.sampleStorage.get(sampleIndex);
+        int sampleHeight = this.getSampleHeight(value);
+        int color = this.getSampleColor(value);
+        graphics.fill(currentX, bottom - sampleHeight, currentX + 1, bottom, color);
     }
 
-    protected void drawAdditionalDimensions(GuiGraphics guiGraphics, int i, int j, int k) {
+    protected void drawAdditionalDimensions(final GuiGraphics graphics, final int bottom, final int currentX, final int sampleIndex) {
     }
 
-    protected long getValueForAggregation(int i) {
-        return this.sampleStorage.get(i);
+    protected long getValueForAggregation(final int sampleIndex) {
+        return this.sampleStorage.get(sampleIndex);
     }
 
-    protected void renderAdditionalLinesAndLabels(GuiGraphics guiGraphics, int i, int j, int k) {
+    protected void renderAdditionalLinesAndLabels(final GuiGraphics graphics, final int left, final int width, final int bottom) {
     }
 
-    protected void drawStringWithShade(GuiGraphics guiGraphics, String string, int i, int j) {
-        guiGraphics.fill(i, j, i + this.font.width(string) + 1, j + 9, -1873784752);
-        guiGraphics.drawString(this.font, string, i + 1, j + 1, -2039584, false);
+    protected void drawStringWithShade(final GuiGraphics graphics, final String str, final int x, final int y) {
+        graphics.fill(x, y, x + this.font.width(str) + 1, y + 9, -1873784752);
+        graphics.drawString(this.font, str, x + 1, y + 1, -2039584, false);
     }
 
-    protected abstract String toDisplayString(double d);
+    protected abstract String toDisplayString(double sample);
 
-    protected abstract int getSampleHeight(double d);
+    protected abstract int getSampleHeight(double sample);
 
-    protected abstract int getSampleColor(long l);
+    protected abstract int getSampleColor(long sample);
 
-    protected int getSampleColor(double d, double e, int i, double f, int j, double g, int k) {
-        d = Mth.clamp(d, e, g);
-        return d < f ? ARGB.srgbLerp((float)((d - e) / (f - e)), i, j) : ARGB.srgbLerp((float)((d - f) / (g - f)), j, k);
+    protected int getSampleColor(
+        double sample, final double min, final int minColor, final double mid, final int midColor, final double max, final int maxColor
+    ) {
+        sample = Mth.clamp(sample, min, max);
+        return sample < mid
+            ? ARGB.srgbLerp((float)((sample - min) / (mid - min)), minColor, midColor)
+            : ARGB.srgbLerp((float)((sample - mid) / (max - mid)), midColor, maxColor);
     }
 }
 

@@ -9,7 +9,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 import net.minecraft.util.datafix.LegacyComponentDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
@@ -29,34 +29,34 @@ public class BlockEntityCustomNameToComponentFix extends DataFix {
         "minecraft:shulker_box"
     );
 
-    public BlockEntityCustomNameToComponentFix(Schema schema) {
-        super(schema, true);
+    public BlockEntityCustomNameToComponentFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        OpticFinder<String> opticFinder = DSL.fieldFinder("id", NamespacedSchema.namespacedString());
-        Type<?> type = this.getInputSchema().getType(References.BLOCK_ENTITY);
-        Type<?> type2 = this.getOutputSchema().getType(References.BLOCK_ENTITY);
-        Type<?> type3 = ExtraDataFixUtils.patchSubType(type, type, type2);
+        OpticFinder<String> idFinder = DSL.fieldFinder("id", NamespacedSchema.namespacedString());
+        Type<?> inputType = this.getInputSchema().getType(References.BLOCK_ENTITY);
+        Type<?> outputType = this.getOutputSchema().getType(References.BLOCK_ENTITY);
+        Type<?> patchedInputType = ExtraDataFixUtils.patchSubType(inputType, inputType, outputType);
         return this.fixTypeEverywhereTyped(
             "BlockEntityCustomNameToComponentFix",
-            type,
-            type2,
-            typed -> {
-                Optional<String> optional = typed.getOptional(opticFinder);
-                return optional.isPresent() && !NAMEABLE_BLOCK_ENTITIES.contains(optional.get())
-                    ? ExtraDataFixUtils.cast(type2, typed)
-                    : Util.writeAndReadTypedOrThrow(ExtraDataFixUtils.cast(type3, typed), type2, BlockEntityCustomNameToComponentFix::fixTagCustomName);
+            inputType,
+            outputType,
+            input -> {
+                Optional<String> id = input.getOptional(idFinder);
+                return id.isPresent() && !NAMEABLE_BLOCK_ENTITIES.contains(id.get())
+                    ? ExtraDataFixUtils.cast(outputType, input)
+                    : Util.writeAndReadTypedOrThrow(
+                        ExtraDataFixUtils.cast(patchedInputType, input), outputType, BlockEntityCustomNameToComponentFix::fixTagCustomName
+                    );
             }
         );
     }
 
-    public static <T> Dynamic<T> fixTagCustomName(Dynamic<T> dynamic) {
-        String string = dynamic.get("CustomName").asString("");
-        return string.isEmpty()
-            ? dynamic.remove("CustomName")
-            : dynamic.set("CustomName", LegacyComponentDataFixUtils.createPlainTextComponent(dynamic.getOps(), string));
+    public static <T> Dynamic<T> fixTagCustomName(final Dynamic<T> tag) {
+        String name = tag.get("CustomName").asString("");
+        return name.isEmpty() ? tag.remove("CustomName") : tag.set("CustomName", LegacyComponentDataFixUtils.createPlainTextComponent(tag.getOps(), name));
     }
 }
 

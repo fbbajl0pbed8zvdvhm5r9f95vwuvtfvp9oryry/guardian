@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
@@ -21,48 +21,48 @@ import org.slf4j.Logger;
 public class RealmsTextureManager {
     private static final Map<String, RealmsTextureManager.RealmsTexture> TEXTURES = Maps.newHashMap();
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation TEMPLATE_ICON_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/presets/isles.png");
+    private static final Identifier TEMPLATE_ICON_LOCATION = Identifier.withDefaultNamespace("textures/gui/presets/isles.png");
 
-    public static ResourceLocation worldTemplate(String string, @Nullable String string2) {
-        return string2 == null ? TEMPLATE_ICON_LOCATION : getTexture(string, string2);
+    public static Identifier worldTemplate(final String id, final @Nullable String image) {
+        return image == null ? TEMPLATE_ICON_LOCATION : getTexture(id, image);
     }
 
-    private static ResourceLocation getTexture(String string, String string2) {
-        RealmsTextureManager.RealmsTexture realmsTexture = TEXTURES.get(string);
-        if (realmsTexture != null && realmsTexture.image().equals(string2)) {
-            return realmsTexture.textureId;
+    private static Identifier getTexture(final String id, final String encodedImage) {
+        RealmsTextureManager.RealmsTexture texture = TEXTURES.get(id);
+        if (texture != null && texture.image().equals(encodedImage)) {
+            return texture.textureId;
         } else {
-            NativeImage nativeImage = loadImage(string2);
-            if (nativeImage == null) {
-                ResourceLocation resourceLocation = MissingTextureAtlasSprite.getLocation();
-                TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, resourceLocation));
-                return resourceLocation;
+            NativeImage image = loadImage(encodedImage);
+            if (image == null) {
+                Identifier missingTexture = MissingTextureAtlasSprite.getLocation();
+                TEXTURES.put(id, new RealmsTextureManager.RealmsTexture(encodedImage, missingTexture));
+                return missingTexture;
             } else {
-                ResourceLocation resourceLocation2 = ResourceLocation.fromNamespaceAndPath("realms", "dynamic/" + string);
-                Minecraft.getInstance().getTextureManager().register(resourceLocation2, new DynamicTexture(resourceLocation2::toString, nativeImage));
-                TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, resourceLocation2));
-                return resourceLocation2;
+                Identifier textureId = Identifier.fromNamespaceAndPath("realms", "dynamic/" + id);
+                Minecraft.getInstance().getTextureManager().register(textureId, new DynamicTexture(textureId::toString, image));
+                TEXTURES.put(id, new RealmsTextureManager.RealmsTexture(encodedImage, textureId));
+                return textureId;
             }
         }
     }
 
-    private static @Nullable NativeImage loadImage(String string) {
-        byte[] bs = Base64.getDecoder().decode(string);
-        ByteBuffer byteBuffer = MemoryUtil.memAlloc(bs.length);
+    private static @Nullable NativeImage loadImage(final String encodedImage) {
+        byte[] bytes = Base64.getDecoder().decode(encodedImage);
+        ByteBuffer buffer = MemoryUtil.memAlloc(bytes.length);
 
         try {
-            return NativeImage.read(byteBuffer.put(bs).flip());
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to load world image: {}", string, iOException);
+            return NativeImage.read(buffer.put(bytes).flip());
+        } catch (IOException e) {
+            LOGGER.warn("Failed to load world image: {}", encodedImage, e);
         } finally {
-            MemoryUtil.memFree(byteBuffer);
+            MemoryUtil.memFree(buffer);
         }
 
         return null;
     }
 
     @Environment(EnvType.CLIENT)
-    public record RealmsTexture(String image, ResourceLocation textureId) {
+    public record RealmsTexture(String image, Identifier textureId) {
     }
 }
 

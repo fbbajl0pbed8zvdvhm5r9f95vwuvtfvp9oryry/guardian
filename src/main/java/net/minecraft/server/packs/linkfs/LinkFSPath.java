@@ -55,15 +55,15 @@ class LinkFSPath implements Path {
     private @Nullable String pathString;
     private final PathContents pathContents;
 
-    public LinkFSPath(LinkFileSystem linkFileSystem, String string, @Nullable LinkFSPath linkFSPath, PathContents pathContents) {
-        this.fileSystem = linkFileSystem;
-        this.name = string;
-        this.parent = linkFSPath;
+    public LinkFSPath(final LinkFileSystem fileSystem, final String name, final @Nullable LinkFSPath parent, final PathContents pathContents) {
+        this.fileSystem = fileSystem;
+        this.name = name;
+        this.parent = parent;
         this.pathContents = pathContents;
     }
 
-    private LinkFSPath createRelativePath(@Nullable LinkFSPath linkFSPath, String string) {
-        return new LinkFSPath(this.fileSystem, string, linkFSPath, PathContents.RELATIVE);
+    private LinkFSPath createRelativePath(final @Nullable LinkFSPath parent, final String name) {
+        return new LinkFSPath(this.fileSystem, name, parent, PathContents.RELATIVE);
     }
 
     public LinkFileSystem getFileSystem() {
@@ -77,8 +77,8 @@ class LinkFSPath implements Path {
 
     @Override
     public File toFile() {
-        if (this.pathContents instanceof PathContents.FileContents fileContents) {
-            return fileContents.contents().toFile();
+        if (this.pathContents instanceof PathContents.FileContents file) {
+            return file.contents().toFile();
         } else {
             throw new UnsupportedOperationException("Path " + this.pathToString() + " does not represent file");
         }
@@ -107,62 +107,62 @@ class LinkFSPath implements Path {
         }
 
         if (this.pathToRoot == null) {
-            Builder<String> builder = ImmutableList.builder();
+            Builder<String> result = ImmutableList.builder();
             if (this.parent != null) {
-                builder.addAll(this.parent.pathToRoot());
+                result.addAll(this.parent.pathToRoot());
             }
 
-            builder.add(this.name);
-            this.pathToRoot = builder.build();
+            result.add(this.name);
+            this.pathToRoot = result.build();
         }
 
         return this.pathToRoot;
     }
 
-    public LinkFSPath getName(int i) {
-        List<String> list = this.pathToRoot();
-        if (i >= 0 && i < list.size()) {
-            return this.createRelativePath(null, list.get(i));
+    public LinkFSPath getName(final int index) {
+        List<String> names = this.pathToRoot();
+        if (index >= 0 && index < names.size()) {
+            return this.createRelativePath(null, names.get(index));
         } else {
-            throw new IllegalArgumentException("Invalid index: " + i);
+            throw new IllegalArgumentException("Invalid index: " + index);
         }
     }
 
-    public LinkFSPath subpath(int i, int j) {
-        List<String> list = this.pathToRoot();
-        if (i >= 0 && j <= list.size() && i < j) {
-            LinkFSPath linkFSPath = null;
+    public LinkFSPath subpath(final int beginIndex, final int endIndex) {
+        List<String> names = this.pathToRoot();
+        if (beginIndex >= 0 && endIndex <= names.size() && beginIndex < endIndex) {
+            LinkFSPath current = null;
 
-            for (int k = i; k < j; k++) {
-                linkFSPath = this.createRelativePath(linkFSPath, list.get(k));
+            for (int i = beginIndex; i < endIndex; i++) {
+                current = this.createRelativePath(current, names.get(i));
             }
 
-            return linkFSPath;
+            return current;
         } else {
             throw new IllegalArgumentException();
         }
     }
 
     @Override
-    public boolean startsWith(Path path) {
-        if (path.isAbsolute() != this.isAbsolute()) {
+    public boolean startsWith(final Path other) {
+        if (other.isAbsolute() != this.isAbsolute()) {
             return false;
         }
 
-        if (path instanceof LinkFSPath linkFSPath) {
-            if (linkFSPath.fileSystem != this.fileSystem) {
+        if (other instanceof LinkFSPath otherLink) {
+            if (otherLink.fileSystem != this.fileSystem) {
                 return false;
             }
 
-            List<String> list = this.pathToRoot();
-            List<String> list2 = linkFSPath.pathToRoot();
-            int i = list2.size();
-            if (i > list.size()) {
+            List<String> thisNames = this.pathToRoot();
+            List<String> otherNames = otherLink.pathToRoot();
+            int otherSize = otherNames.size();
+            if (otherSize > thisNames.size()) {
                 return false;
             }
 
-            for (int j = 0; j < i; j++) {
-                if (!list2.get(j).equals(list.get(j))) {
+            for (int i = 0; i < otherSize; i++) {
+                if (!otherNames.get(i).equals(thisNames.get(i))) {
                     return false;
                 }
             }
@@ -174,26 +174,26 @@ class LinkFSPath implements Path {
     }
 
     @Override
-    public boolean endsWith(Path path) {
-        if (path.isAbsolute() && !this.isAbsolute()) {
+    public boolean endsWith(final Path other) {
+        if (other.isAbsolute() && !this.isAbsolute()) {
             return false;
         }
 
-        if (path instanceof LinkFSPath linkFSPath) {
-            if (linkFSPath.fileSystem != this.fileSystem) {
+        if (other instanceof LinkFSPath otherLink) {
+            if (otherLink.fileSystem != this.fileSystem) {
                 return false;
             }
 
-            List<String> list = this.pathToRoot();
-            List<String> list2 = linkFSPath.pathToRoot();
-            int i = list2.size();
-            int j = list.size() - i;
-            if (j < 0) {
+            List<String> thisNames = this.pathToRoot();
+            List<String> otherNames = otherLink.pathToRoot();
+            int otherSize = otherNames.size();
+            int delta = thisNames.size() - otherSize;
+            if (delta < 0) {
                 return false;
             }
 
-            for (int k = i - 1; k >= 0; k--) {
-                if (!list2.get(k).equals(list.get(j + k))) {
+            for (int i = otherSize - 1; i >= 0; i--) {
+                if (!otherNames.get(i).equals(thisNames.get(delta + i))) {
                     return false;
                 }
             }
@@ -208,65 +208,65 @@ class LinkFSPath implements Path {
         return this;
     }
 
-    public LinkFSPath resolve(Path path) {
-        LinkFSPath linkFSPath = this.toLinkPath(path);
-        return path.isAbsolute() ? linkFSPath : this.resolve(linkFSPath.pathToRoot());
+    public LinkFSPath resolve(final Path other) {
+        LinkFSPath otherLink = this.toLinkPath(other);
+        return other.isAbsolute() ? otherLink : this.resolve(otherLink.pathToRoot());
     }
 
-    private LinkFSPath resolve(List<String> list) {
-        LinkFSPath linkFSPath = this;
+    private LinkFSPath resolve(final List<String> names) {
+        LinkFSPath current = this;
 
-        for (String string : list) {
-            linkFSPath = linkFSPath.resolveName(string);
+        for (String name : names) {
+            current = current.resolveName(name);
         }
 
-        return linkFSPath;
+        return current;
     }
 
-    LinkFSPath resolveName(String string) {
+    LinkFSPath resolveName(final String name) {
         if (isRelativeOrMissing(this.pathContents)) {
-            return new LinkFSPath(this.fileSystem, string, this, this.pathContents);
-        } else if (this.pathContents instanceof PathContents.DirectoryContents directoryContents) {
-            LinkFSPath linkFSPath = directoryContents.children().get(string);
-            return linkFSPath != null ? linkFSPath : new LinkFSPath(this.fileSystem, string, this, PathContents.MISSING);
+            return new LinkFSPath(this.fileSystem, name, this, this.pathContents);
+        } else if (this.pathContents instanceof PathContents.DirectoryContents directory) {
+            LinkFSPath child = directory.children().get(name);
+            return child != null ? child : new LinkFSPath(this.fileSystem, name, this, PathContents.MISSING);
         } else if (this.pathContents instanceof PathContents.FileContents) {
-            return new LinkFSPath(this.fileSystem, string, this, PathContents.MISSING);
+            return new LinkFSPath(this.fileSystem, name, this, PathContents.MISSING);
         } else {
             throw new AssertionError("All content types should be already handled");
         }
     }
 
-    private static boolean isRelativeOrMissing(PathContents pathContents) {
-        return pathContents == PathContents.MISSING || pathContents == PathContents.RELATIVE;
+    private static boolean isRelativeOrMissing(final PathContents contents) {
+        return contents == PathContents.MISSING || contents == PathContents.RELATIVE;
     }
 
-    public LinkFSPath relativize(Path path) {
-        LinkFSPath linkFSPath = this.toLinkPath(path);
-        if (this.isAbsolute() != linkFSPath.isAbsolute()) {
+    public LinkFSPath relativize(final Path other) {
+        LinkFSPath otherLink = this.toLinkPath(other);
+        if (this.isAbsolute() != otherLink.isAbsolute()) {
             throw new IllegalArgumentException("absolute mismatch");
         }
 
-        List<String> list = this.pathToRoot();
-        List<String> list2 = linkFSPath.pathToRoot();
-        if (list.size() >= list2.size()) {
+        List<String> thisNames = this.pathToRoot();
+        List<String> otherNames = otherLink.pathToRoot();
+        if (thisNames.size() >= otherNames.size()) {
             throw new IllegalArgumentException();
         }
 
-        for (int i = 0; i < list.size(); i++) {
-            if (!list.get(i).equals(list2.get(i))) {
+        for (int i = 0; i < thisNames.size(); i++) {
+            if (!thisNames.get(i).equals(otherNames.get(i))) {
                 throw new IllegalArgumentException();
             }
         }
 
-        return linkFSPath.subpath(list.size(), list2.size());
+        return otherLink.subpath(thisNames.size(), otherNames.size());
     }
 
     @Override
     public URI toUri() {
         try {
             return new URI("x-mc-link", this.fileSystem.store().name(), this.pathToString(), null);
-        } catch (URISyntaxException uRISyntaxException) {
-            throw new AssertionError("Failed to create URI", uRISyntaxException);
+        } catch (URISyntaxException e) {
+            throw new AssertionError("Failed to create URI", e);
         }
     }
 
@@ -274,38 +274,38 @@ class LinkFSPath implements Path {
         return this.isAbsolute() ? this : this.fileSystem.rootPath().resolve(this);
     }
 
-    public LinkFSPath toRealPath(LinkOption... linkOptions) {
+    public LinkFSPath toRealPath(final LinkOption... options) {
         return this.toAbsolutePath();
     }
 
     @Override
-    public WatchKey register(WatchService watchService, Kind<?>[] kinds, Modifier... modifiers) {
+    public WatchKey register(final WatchService watcher, final Kind<?>[] events, final Modifier... modifiers) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public int compareTo(Path path) {
-        LinkFSPath linkFSPath = this.toLinkPath(path);
-        return PATH_COMPARATOR.compare(this, linkFSPath);
+    public int compareTo(final Path other) {
+        LinkFSPath otherPath = this.toLinkPath(other);
+        return PATH_COMPARATOR.compare(this, otherPath);
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (object == this) {
+    public boolean equals(final Object other) {
+        if (other == this) {
             return true;
         }
 
-        if (object instanceof LinkFSPath linkFSPath) {
-            if (this.fileSystem != linkFSPath.fileSystem) {
+        if (other instanceof LinkFSPath that) {
+            if (this.fileSystem != that.fileSystem) {
                 return false;
             } else {
-                boolean bl = this.hasRealContents();
-                if (bl != linkFSPath.hasRealContents()) {
+                boolean hasRealContents = this.hasRealContents();
+                if (hasRealContents != that.hasRealContents()) {
                     return false;
                 } else {
-                    return bl
-                        ? this.pathContents == linkFSPath.pathContents
-                        : Objects.equals(this.parent, linkFSPath.parent) && Objects.equals(this.name, linkFSPath.name);
+                    return hasRealContents
+                        ? this.pathContents == that.pathContents
+                        : Objects.equals(this.parent, that.parent) && Objects.equals(this.name, that.name);
                 }
             }
         } else {
@@ -329,23 +329,23 @@ class LinkFSPath implements Path {
 
     private String pathToString() {
         if (this.pathString == null) {
-            StringBuilder stringBuilder = new StringBuilder();
+            StringBuilder builder = new StringBuilder();
             if (this.isAbsolute()) {
-                stringBuilder.append("/");
+                builder.append("/");
             }
 
-            Joiner.on("/").appendTo(stringBuilder, this.pathToRoot());
-            this.pathString = stringBuilder.toString();
+            Joiner.on("/").appendTo(builder, this.pathToRoot());
+            this.pathString = builder.toString();
         }
 
         return this.pathString;
     }
 
-    private LinkFSPath toLinkPath(@Nullable Path path) {
+    private LinkFSPath toLinkPath(final @Nullable Path path) {
         if (path == null) {
             throw new NullPointerException();
-        } else if (path instanceof LinkFSPath linkFSPath && linkFSPath.fileSystem == this.fileSystem) {
-            return linkFSPath;
+        } else if (path instanceof LinkFSPath p && p.fileSystem == this.fileSystem) {
+            return p;
         } else {
             throw new ProviderMismatchException();
         }
@@ -356,11 +356,11 @@ class LinkFSPath implements Path {
     }
 
     public @Nullable Path getTargetPath() {
-        return this.pathContents instanceof PathContents.FileContents fileContents ? fileContents.contents() : null;
+        return this.pathContents instanceof PathContents.FileContents file ? file.contents() : null;
     }
 
     public PathContents.@Nullable DirectoryContents getDirectoryContents() {
-        return this.pathContents instanceof PathContents.DirectoryContents directoryContents ? directoryContents : null;
+        return this.pathContents instanceof PathContents.DirectoryContents dir ? dir : null;
     }
 
     public BasicFileAttributeView getBasicAttributeView() {
@@ -376,7 +376,7 @@ class LinkFSPath implements Path {
             }
 
             @Override
-            public void setTimes(FileTime fileTime, FileTime fileTime2, FileTime fileTime3) {
+            public void setTimes(final FileTime lastModifiedTime, final FileTime lastAccessTime, final FileTime createTime) {
                 throw new ReadOnlyFileSystemException();
             }
         };

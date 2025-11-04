@@ -15,8 +15,8 @@ import java.util.stream.IntStream;
 public class ChunkToProtochunkFix extends DataFix {
     private static final int NUM_SECTIONS = 16;
 
-    public ChunkToProtochunkFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkToProtochunkFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
@@ -25,71 +25,69 @@ public class ChunkToProtochunkFix extends DataFix {
             "ChunkToProtoChunkFix",
             this.getInputSchema().getType(References.CHUNK),
             this.getOutputSchema().getType(References.CHUNK),
-            dynamic -> dynamic.update("Level", ChunkToProtochunkFix::fixChunkData)
+            chunk -> chunk.update("Level", ChunkToProtochunkFix::fixChunkData)
         );
     }
 
-    private static <T> Dynamic<T> fixChunkData(Dynamic<T> dynamic) {
-        boolean bl = dynamic.get("TerrainPopulated").asBoolean(false);
-        boolean bl2 = dynamic.get("LightPopulated").asNumber().result().isEmpty() || dynamic.get("LightPopulated").asBoolean(false);
-        String string;
-        if (bl) {
-            if (bl2) {
-                string = "mobs_spawned";
+    private static <T> Dynamic<T> fixChunkData(final Dynamic<T> tag) {
+        boolean terrainPopulated = tag.get("TerrainPopulated").asBoolean(false);
+        boolean lightPopulated = tag.get("LightPopulated").asNumber().result().isEmpty() || tag.get("LightPopulated").asBoolean(false);
+        String status;
+        if (terrainPopulated) {
+            if (lightPopulated) {
+                status = "mobs_spawned";
             } else {
-                string = "decorated";
+                status = "decorated";
             }
         } else {
-            string = "carved";
+            status = "carved";
         }
 
-        return repackTicks(repackBiomes(dynamic)).set("Status", dynamic.createString(string)).set("hasLegacyStructureData", dynamic.createBoolean(true));
+        return repackTicks(repackBiomes(tag)).set("Status", tag.createString(status)).set("hasLegacyStructureData", tag.createBoolean(true));
     }
 
-    private static <T> Dynamic<T> repackBiomes(Dynamic<T> dynamic) {
-        return dynamic.update("Biomes", dynamic2 -> DataFixUtils.orElse(dynamic2.asByteBufferOpt().result().map(byteBuffer -> {
-            int[] is = new int[256];
+    private static <T> Dynamic<T> repackBiomes(final Dynamic<T> tag) {
+        return tag.update("Biomes", biomes -> DataFixUtils.orElse(biomes.asByteBufferOpt().result().map(buffer -> {
+            int[] newBiomes = new int[256];
 
-            for (int i = 0; i < is.length; i++) {
-                if (i < byteBuffer.capacity()) {
-                    is[i] = byteBuffer.get(i) & 255;
+            for (int i = 0; i < newBiomes.length; i++) {
+                if (i < buffer.capacity()) {
+                    newBiomes[i] = buffer.get(i) & 255;
                 }
             }
 
-            return dynamic.createIntList(Arrays.stream(is));
-        }), dynamic2));
+            return tag.createIntList(Arrays.stream(newBiomes));
+        }), biomes));
     }
 
-    private static <T> Dynamic<T> repackTicks(Dynamic<T> dynamic) {
+    private static <T> Dynamic<T> repackTicks(final Dynamic<T> tag) {
         return DataFixUtils.orElse(
-            dynamic.get("TileTicks")
+            tag.get("TileTicks")
                 .asStreamOpt()
                 .result()
                 .map(
-                    stream -> {
-                        List<ShortList> list = IntStream.range(0, 16).mapToObj(i -> new ShortArrayList()).collect(Collectors.toList());
-                        stream.forEach(dynamicxx -> {
-                            int i = dynamicxx.get("x").asInt(0);
-                            int j = dynamicxx.get("y").asInt(0);
-                            int k = dynamicxx.get("z").asInt(0);
-                            short s = packOffsetCoordinates(i, j, k);
-                            list.get(j >> 4).add(s);
+                    ticks -> {
+                        List<ShortList> toBeTickedTag = IntStream.range(0, 16).mapToObj(i -> new ShortArrayList()).collect(Collectors.toList());
+                        ticks.forEach(pendingTickTag -> {
+                            int x = pendingTickTag.get("x").asInt(0);
+                            int y = pendingTickTag.get("y").asInt(0);
+                            int z = pendingTickTag.get("z").asInt(0);
+                            short packedOffset = packOffsetCoordinates(x, y, z);
+                            toBeTickedTag.get(y >> 4).add(packedOffset);
                         });
-                        return dynamic.remove("TileTicks")
+                        return tag.remove("TileTicks")
                             .set(
                                 "ToBeTicked",
-                                dynamic.createList(
-                                    list.stream().map(shortList -> dynamic.createList(shortList.intStream().mapToObj(i -> dynamic.createShort((short)i))))
-                                )
+                                tag.createList(toBeTickedTag.stream().map(l -> tag.createList(l.intStream().mapToObj(v -> tag.createShort((short)v)))))
                             );
                     }
                 ),
-            dynamic
+            tag
         );
     }
 
-    private static short packOffsetCoordinates(int i, int j, int k) {
-        return (short)(i & 15 | (j & 15) << 4 | (k & 15) << 8);
+    private static short packOffsetCoordinates(final int x, final int y, final int z) {
+        return (short)(x & 15 | (y & 15) << 4 | (z & 15) << 8);
     }
 }
 

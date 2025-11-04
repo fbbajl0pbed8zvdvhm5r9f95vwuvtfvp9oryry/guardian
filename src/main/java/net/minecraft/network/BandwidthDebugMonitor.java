@@ -7,12 +7,12 @@ public class BandwidthDebugMonitor {
     private final AtomicInteger bytesReceived = new AtomicInteger();
     private final LocalSampleLogger bandwidthLogger;
 
-    public BandwidthDebugMonitor(LocalSampleLogger localSampleLogger) {
-        this.bandwidthLogger = localSampleLogger;
+    public BandwidthDebugMonitor(final LocalSampleLogger bandwidthLogger) {
+        this.bandwidthLogger = bandwidthLogger;
     }
 
-    public void onReceive(int i) {
-        this.bytesReceived.getAndAdd(i);
+    public void onReceive(final int bytes) {
+        this.bytesReceived.getAndAdd(bytes);
     }
 
     public void tick() {

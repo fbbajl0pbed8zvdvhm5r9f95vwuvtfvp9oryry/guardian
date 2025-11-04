@@ -9,22 +9,21 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class WouldSurvivePredicate implements BlockPredicate {
     public static final MapCodec<WouldSurvivePredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Vec3i.offsetCodec(16).optionalFieldOf("offset", Vec3i.ZERO).forGetter(wouldSurvivePredicate -> wouldSurvivePredicate.offset),
-                BlockState.CODEC.fieldOf("state").forGetter(wouldSurvivePredicate -> wouldSurvivePredicate.state)
+        i -> i.group(
+                Vec3i.offsetCodec(16).optionalFieldOf("offset", Vec3i.ZERO).forGetter(c -> c.offset), BlockState.CODEC.fieldOf("state").forGetter(c -> c.state)
             )
-            .apply(instance, WouldSurvivePredicate::new)
+            .apply(i, WouldSurvivePredicate::new)
     );
     private final Vec3i offset;
     private final BlockState state;
 
-    protected WouldSurvivePredicate(Vec3i vec3i, BlockState blockState) {
-        this.offset = vec3i;
-        this.state = blockState;
+    protected WouldSurvivePredicate(final Vec3i offset, final BlockState state) {
+        this.offset = offset;
+        this.state = state;
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        return this.state.canSurvive(worldGenLevel, blockPos.offset(this.offset));
+    public boolean test(final WorldGenLevel level, final BlockPos origin) {
+        return this.state.canSurvive(level, origin.offset(this.offset));
     }
 
     @Override

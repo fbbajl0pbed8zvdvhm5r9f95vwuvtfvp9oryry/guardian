@@ -12,54 +12,54 @@ public class VisibilitySet {
     private static final int FACINGS = Direction.values().length;
     private final BitSet data = new BitSet(FACINGS * FACINGS);
 
-    public void add(Set<Direction> set) {
-        for (Direction direction : set) {
-            for (Direction direction2 : set) {
-                this.set(direction, direction2, true);
+    public void add(final Set<Direction> directions) {
+        for (Direction direction1 : directions) {
+            for (Direction direction2 : directions) {
+                this.set(direction1, direction2, true);
             }
         }
     }
 
-    public void set(Direction direction, Direction direction2, boolean bl) {
-        this.data.set(direction.ordinal() + direction2.ordinal() * FACINGS, bl);
-        this.data.set(direction2.ordinal() + direction.ordinal() * FACINGS, bl);
+    public void set(final Direction direction1, final Direction direction2, final boolean value) {
+        this.data.set(direction1.ordinal() + direction2.ordinal() * FACINGS, value);
+        this.data.set(direction2.ordinal() + direction1.ordinal() * FACINGS, value);
     }
 
-    public void setAll(boolean bl) {
-        this.data.set(0, this.data.size(), bl);
+    public void setAll(final boolean visible) {
+        this.data.set(0, this.data.size(), visible);
     }
 
-    public boolean visibilityBetween(Direction direction, Direction direction2) {
-        return this.data.get(direction.ordinal() + direction2.ordinal() * FACINGS);
+    public boolean visibilityBetween(final Direction direction1, final Direction direction2) {
+        return this.data.get(direction1.ordinal() + direction2.ordinal() * FACINGS);
     }
 
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append(' ');
+        StringBuilder builder = new StringBuilder();
+        builder.append(' ');
 
         for (Direction direction : Direction.values()) {
-            stringBuilder.append(' ').append(direction.toString().toUpperCase(Locale.ROOT).charAt(0));
+            builder.append(' ').append(direction.toString().toUpperCase(Locale.ROOT).charAt(0));
         }
 
-        stringBuilder.append('\n');
+        builder.append('\n');
 
-        for (Direction direction2 : Direction.values()) {
-            stringBuilder.append(direction2.toString().toUpperCase(Locale.ROOT).charAt(0));
+        for (Direction direction1 : Direction.values()) {
+            builder.append(direction1.toString().toUpperCase(Locale.ROOT).charAt(0));
 
-            for (Direction direction3 : Direction.values()) {
-                if (direction2 == direction3) {
-                    stringBuilder.append("  ");
+            for (Direction direction2 : Direction.values()) {
+                if (direction1 == direction2) {
+                    builder.append("  ");
                 } else {
-                    boolean bl = this.visibilityBetween(direction2, direction3);
-                    stringBuilder.append(' ').append((char)(bl ? 'Y' : 'n'));
+                    boolean ok = this.visibilityBetween(direction1, direction2);
+                    builder.append(' ').append((char)(ok ? 'Y' : 'n'));
                 }
             }
 
-            stringBuilder.append('\n');
+            builder.append('\n');
         }
 
-        return stringBuilder.toString();
+        return builder.toString();
     }
 }
 

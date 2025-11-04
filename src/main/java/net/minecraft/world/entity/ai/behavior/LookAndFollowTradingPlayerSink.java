@@ -12,43 +12,43 @@ import net.minecraft.world.entity.player.Player;
 public class LookAndFollowTradingPlayerSink extends Behavior<Villager> {
     private final float speedModifier;
 
-    public LookAndFollowTradingPlayerSink(float f) {
+    public LookAndFollowTradingPlayerSink(final float speedModifier) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED), Integer.MAX_VALUE);
-        this.speedModifier = f;
+        this.speedModifier = speedModifier;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        Player player = villager.getTradingPlayer();
-        return villager.isAlive() && player != null && !villager.isInWater() && !villager.hurtMarked && villager.distanceToSqr(player) <= 16.0;
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Villager body) {
+        Player tradingPlayer = body.getTradingPlayer();
+        return body.isAlive() && tradingPlayer != null && !body.isInWater() && !body.hurtMarked && body.distanceToSqr(tradingPlayer) <= 16.0;
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
-        return this.checkExtraStartConditions(serverLevel, villager);
+    protected boolean canStillUse(final ServerLevel level, final Villager body, final long timestamp) {
+        return this.checkExtraStartConditions(level, body);
     }
 
-    protected void start(ServerLevel serverLevel, Villager villager, long l) {
-        this.followPlayer(villager);
+    protected void start(final ServerLevel level, final Villager body, final long timestamp) {
+        this.followPlayer(body);
     }
 
-    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
-        Brain<?> brain = villager.getBrain();
+    protected void stop(final ServerLevel level, final Villager body, final long timestamp) {
+        Brain<?> brain = body.getBrain();
         brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
     }
 
-    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
-        this.followPlayer(villager);
+    protected void tick(final ServerLevel level, final Villager body, final long timestamp) {
+        this.followPlayer(body);
     }
 
     @Override
-    protected boolean timedOut(long l) {
+    protected boolean timedOut(final long timestamp) {
         return false;
     }
 
-    private void followPlayer(Villager villager) {
-        Brain<?> brain = villager.getBrain();
-        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(villager.getTradingPlayer(), false), this.speedModifier, 2));
-        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(villager.getTradingPlayer(), true));
+    private void followPlayer(final Villager body) {
+        Brain<?> brain = body.getBrain();
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(body.getTradingPlayer(), false), this.speedModifier, 2));
+        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(body.getTradingPlayer(), true));
     }
 }
 

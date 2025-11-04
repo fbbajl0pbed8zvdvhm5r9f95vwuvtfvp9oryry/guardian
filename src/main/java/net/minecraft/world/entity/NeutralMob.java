@@ -16,100 +16,96 @@ public interface NeutralMob {
 
     long getPersistentAngerEndTime();
 
-    default void setTimeToRemainAngry(long l) {
-        this.setPersistentAngerEndTime(this.level().getGameTime() + l);
+    default void setTimeToRemainAngry(final long remainingTime) {
+        this.setPersistentAngerEndTime(this.level().getGameTime() + remainingTime);
     }
 
-    void setPersistentAngerEndTime(long l);
+    void setPersistentAngerEndTime(long endTime);
 
     @Nullable EntityReference<LivingEntity> getPersistentAngerTarget();
 
-    void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> entityReference);
+    void setPersistentAngerTarget(final @Nullable EntityReference<LivingEntity> persistentAngerTarget);
 
     void startPersistentAngerTimer();
 
     Level level();
 
-    default void addPersistentAngerSaveData(ValueOutput valueOutput) {
-        valueOutput.putLong("anger_end_time", this.getPersistentAngerEndTime());
-        valueOutput.storeNullable("angry_at", EntityReference.codec(), this.getPersistentAngerTarget());
+    default void addPersistentAngerSaveData(final ValueOutput output) {
+        output.putLong("anger_end_time", this.getPersistentAngerEndTime());
+        output.storeNullable("angry_at", EntityReference.codec(), this.getPersistentAngerTarget());
     }
 
-    default void readPersistentAngerSaveData(Level level, ValueInput valueInput) {
-        Optional<Long> optional = valueInput.getLong("anger_end_time");
-        if (optional.isPresent()) {
-            this.setPersistentAngerEndTime(optional.get());
+    default void readPersistentAngerSaveData(final Level level, final ValueInput input) {
+        Optional<Long> endTime = input.getLong("anger_end_time");
+        if (endTime.isPresent()) {
+            this.setPersistentAngerEndTime(endTime.get());
         } else {
-            Optional<Integer> optional2 = valueInput.getInt("AngerTime");
-            if (optional2.isPresent()) {
-                this.setTimeToRemainAngry(optional2.get().intValue());
+            Optional<Integer> angerTime = input.getInt("AngerTime");
+            if (angerTime.isPresent()) {
+                this.setTimeToRemainAngry(angerTime.get().intValue());
             } else {
                 this.setPersistentAngerEndTime(-1L);
             }
         }
 
         if (level instanceof ServerLevel) {
-            this.setPersistentAngerTarget(EntityReference.read(valueInput, "angry_at"));
+            this.setPersistentAngerTarget(EntityReference.read(input, "angry_at"));
             this.setTarget(EntityReference.getLivingEntity(this.getPersistentAngerTarget(), level));
         }
     }
 
-    default void updatePersistentAnger(ServerLevel serverLevel, boolean bl) {
-        LivingEntity livingEntity = this.getTarget();
-        EntityReference<LivingEntity> entityReference = this.getPersistentAngerTarget();
-        if (livingEntity != null
-            && livingEntity.isDeadOrDying()
-            && entityReference != null
-            && entityReference.matches(livingEntity)
-            && livingEntity instanceof Mob) {
+    default void updatePersistentAnger(final ServerLevel level, final boolean stayAngryIfTargetPresent) {
+        LivingEntity target = this.getTarget();
+        EntityReference<LivingEntity> persistentAngerTarget = this.getPersistentAngerTarget();
+        if (target != null && target.isDeadOrDying() && persistentAngerTarget != null && persistentAngerTarget.matches(target) && target instanceof Mob) {
             this.stopBeingAngry();
         } else {
-            if (livingEntity != null && (entityReference == null || !entityReference.matches(livingEntity))) {
-                this.setPersistentAngerTarget(EntityReference.of(livingEntity));
+            if (target != null && (persistentAngerTarget == null || !persistentAngerTarget.matches(target))) {
+                this.setPersistentAngerTarget(EntityReference.of(target));
                 this.startPersistentAngerTimer();
             }
 
-            if (entityReference != null && !this.isAngry() && (livingEntity == null || !isValidPlayerTarget(livingEntity) || !bl)) {
+            if (persistentAngerTarget != null && !this.isAngry() && (target == null || !isValidPlayerTarget(target) || !stayAngryIfTargetPresent)) {
                 this.stopBeingAngry();
             }
         }
     }
 
-    private static boolean isValidPlayerTarget(LivingEntity livingEntity) {
-        return livingEntity instanceof Player player && !player.isCreative() && !player.isSpectator();
+    private static boolean isValidPlayerTarget(final LivingEntity target) {
+        return target instanceof Player player && !player.isCreative() && !player.isSpectator();
     }
 
-    default boolean isAngryAt(LivingEntity livingEntity, ServerLevel serverLevel) {
-        if (!this.canAttack(livingEntity)) {
+    default boolean isAngryAt(final LivingEntity entity, final ServerLevel level) {
+        if (!this.canAttack(entity)) {
             return false;
         }
 
-        if (isValidPlayerTarget(livingEntity) && this.isAngryAtAllPlayers(serverLevel)) {
+        if (isValidPlayerTarget(entity) && this.isAngryAtAllPlayers(level)) {
             return true;
         }
 
-        EntityReference<LivingEntity> entityReference = this.getPersistentAngerTarget();
-        return entityReference != null && entityReference.matches(livingEntity);
+        EntityReference<LivingEntity> persistentAngerTarget = this.getPersistentAngerTarget();
+        return persistentAngerTarget != null && persistentAngerTarget.matches(entity);
     }
 
-    default boolean isAngryAtAllPlayers(ServerLevel serverLevel) {
-        return serverLevel.getGameRules().get(GameRules.UNIVERSAL_ANGER) && this.isAngry() && this.getPersistentAngerTarget() == null;
+    default boolean isAngryAtAllPlayers(final ServerLevel level) {
+        return level.getGameRules().get(GameRules.UNIVERSAL_ANGER) && this.isAngry() && this.getPersistentAngerTarget() == null;
     }
 
     default boolean isAngry() {
-        long l = this.getPersistentAngerEndTime();
-        if (l > 0L) {
-            long m = l - this.level().getGameTime();
-            return m > 0L;
+        long endTime = this.getPersistentAngerEndTime();
+        if (endTime > 0L) {
+            long remaining = endTime - this.level().getGameTime();
+            return remaining > 0L;
         } else {
             return false;
         }
     }
 
-    default void playerDied(ServerLevel serverLevel, Player player) {
-        if (serverLevel.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS)) {
-            EntityReference<LivingEntity> entityReference = this.getPersistentAngerTarget();
-            if (entityReference != null && entityReference.matches(player)) {
+    default void playerDied(final ServerLevel level, final Player player) {
+        if (level.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS)) {
+            EntityReference<LivingEntity> persistentAngerTarget = this.getPersistentAngerTarget();
+            if (persistentAngerTarget != null && persistentAngerTarget.matches(player)) {
                 this.stopBeingAngry();
             }
         }
@@ -129,11 +125,11 @@ public interface NeutralMob {
 
     @Nullable LivingEntity getLastHurtByMob();
 
-    void setLastHurtByMob(@Nullable LivingEntity livingEntity);
+    void setLastHurtByMob(final @Nullable LivingEntity hurtBy);
 
-    void setTarget(@Nullable LivingEntity livingEntity);
+    void setTarget(final @Nullable LivingEntity target);
 
-    boolean canAttack(LivingEntity livingEntity);
+    boolean canAttack(final LivingEntity target);
 
     @Nullable LivingEntity getTarget();
 }

@@ -4,10 +4,10 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.DyeColor;
 
 public class BuiltInLootTables {
@@ -133,19 +133,19 @@ public class BuiltInLootTables {
     public static final ResourceKey<LootTable> OCEAN_RUIN_WARM_ARCHAEOLOGY = register("archaeology/ocean_ruin_warm");
     public static final ResourceKey<LootTable> OCEAN_RUIN_COLD_ARCHAEOLOGY = register("archaeology/ocean_ruin_cold");
 
-    private static Map<DyeColor, ResourceKey<LootTable>> makeDyeKeyMap(String string) {
-        return Util.makeEnumMap(DyeColor.class, dyeColor -> register(string + "/" + dyeColor.getName()));
+    private static Map<DyeColor, ResourceKey<LootTable>> makeDyeKeyMap(final String prefix) {
+        return Util.makeEnumMap(DyeColor.class, dye -> register(prefix + "/" + dye.getName()));
     }
 
-    private static ResourceKey<LootTable> register(String string) {
-        return register(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace(string)));
+    private static ResourceKey<LootTable> register(final String location) {
+        return register(ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace(location)));
     }
 
-    private static ResourceKey<LootTable> register(ResourceKey<LootTable> resourceKey) {
-        if (LOCATIONS.add(resourceKey)) {
-            return resourceKey;
+    private static ResourceKey<LootTable> register(final ResourceKey<LootTable> location) {
+        if (LOCATIONS.add(location)) {
+            return location;
         } else {
-            throw new IllegalArgumentException(resourceKey.location() + " is already a registered built-in loot table");
+            throw new IllegalArgumentException(location.identifier() + " is already a registered built-in loot table");
         }
     }
 

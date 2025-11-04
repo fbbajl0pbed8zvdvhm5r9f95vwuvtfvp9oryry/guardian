@@ -13,22 +13,22 @@ public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacket
     private final int inventoryColumns;
     private final int entityId;
 
-    public ClientboundHorseScreenOpenPacket(int i, int j, int k) {
-        this.containerId = i;
-        this.inventoryColumns = j;
-        this.entityId = k;
+    public ClientboundHorseScreenOpenPacket(final int containerId, final int inventoryColumns, final int entityId) {
+        this.containerId = containerId;
+        this.inventoryColumns = inventoryColumns;
+        this.entityId = entityId;
     }
 
-    private ClientboundHorseScreenOpenPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.containerId = friendlyByteBuf.readContainerId();
-        this.inventoryColumns = friendlyByteBuf.readVarInt();
-        this.entityId = friendlyByteBuf.readInt();
+    private ClientboundHorseScreenOpenPacket(final FriendlyByteBuf input) {
+        this.containerId = input.readContainerId();
+        this.inventoryColumns = input.readVarInt();
+        this.entityId = input.readInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeContainerId(this.containerId);
-        friendlyByteBuf.writeVarInt(this.inventoryColumns);
-        friendlyByteBuf.writeInt(this.entityId);
+    private void write(final FriendlyByteBuf output) {
+        output.writeContainerId(this.containerId);
+        output.writeVarInt(this.inventoryColumns);
+        output.writeInt(this.entityId);
     }
 
     @Override
@@ -36,8 +36,8 @@ public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacket
         return GamePacketTypes.CLIENTBOUND_HORSE_SCREEN_OPEN;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleHorseScreenOpen(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleHorseScreenOpen(this);
     }
 
     public int getContainerId() {

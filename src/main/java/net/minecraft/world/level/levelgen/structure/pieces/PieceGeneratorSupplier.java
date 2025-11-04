@@ -20,14 +20,14 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
     Optional<PieceGenerator<C>> createGenerator(PieceGeneratorSupplier.Context<C> context);
 
     static <C extends FeatureConfiguration> PieceGeneratorSupplier<C> simple(
-        Predicate<PieceGeneratorSupplier.Context<C>> predicate, PieceGenerator<C> pieceGenerator
+        final Predicate<PieceGeneratorSupplier.Context<C>> check, final PieceGenerator<C> generator
     ) {
-        Optional<PieceGenerator<C>> optional = Optional.of(pieceGenerator);
-        return context -> predicate.test(context) ? optional : Optional.empty();
+        Optional<PieceGenerator<C>> result = Optional.of(generator);
+        return context -> check.test(context) ? result : Optional.empty();
     }
 
-    static <C extends FeatureConfiguration> Predicate<PieceGeneratorSupplier.Context<C>> checkForBiomeOnTop(Heightmap.Types types) {
-        return context -> context.validBiomeOnTop(types);
+    static <C extends FeatureConfiguration> Predicate<PieceGeneratorSupplier.Context<C>> checkForBiomeOnTop(final Heightmap.Types type) {
+        return context -> context.validBiomeOnTop(type);
     }
 
     record Context<C extends FeatureConfiguration>(
@@ -42,14 +42,14 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
         StructureTemplateManager structureTemplateManager,
         RegistryAccess registryAccess
     ) {
-        public boolean validBiomeOnTop(Heightmap.Types types) {
-            int i = this.chunkPos.getMiddleBlockX();
-            int j = this.chunkPos.getMiddleBlockZ();
-            int k = this.chunkGenerator.getFirstOccupiedHeight(i, j, types, this.heightAccessor, this.randomState);
-            Holder<Biome> holder = this.chunkGenerator
+        public boolean validBiomeOnTop(final Heightmap.Types type) {
+            int blockX = this.chunkPos.getMiddleBlockX();
+            int blockZ = this.chunkPos.getMiddleBlockZ();
+            int blockY = this.chunkGenerator.getFirstOccupiedHeight(blockX, blockZ, type, this.heightAccessor, this.randomState);
+            Holder<Biome> biome = this.chunkGenerator
                 .getBiomeSource()
-                .getNoiseBiome(QuartPos.fromBlock(i), QuartPos.fromBlock(k), QuartPos.fromBlock(j), this.randomState.sampler());
-            return this.validBiome.test(holder);
+                .getNoiseBiome(QuartPos.fromBlock(blockX), QuartPos.fromBlock(blockY), QuartPos.fromBlock(blockZ), this.randomState.sampler());
+            return this.validBiome.test(biome);
         }
     }
 }

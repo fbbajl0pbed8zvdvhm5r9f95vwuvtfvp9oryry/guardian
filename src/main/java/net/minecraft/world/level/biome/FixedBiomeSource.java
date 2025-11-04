@@ -14,14 +14,11 @@ import net.minecraft.world.level.LevelReader;
 import org.jspecify.annotations.Nullable;
 
 public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseBiomeSource {
-    public static final MapCodec<FixedBiomeSource> CODEC = Biome.CODEC
-        .fieldOf("biome")
-        .xmap(FixedBiomeSource::new, fixedBiomeSource -> fixedBiomeSource.biome)
-        .stable();
+    public static final MapCodec<FixedBiomeSource> CODEC = Biome.CODEC.fieldOf("biome").xmap(FixedBiomeSource::new, s -> s.biome).stable();
     private final Holder<Biome> biome;
 
-    public FixedBiomeSource(Holder<Biome> holder) {
-        this.biome = holder;
+    public FixedBiomeSource(final Holder<Biome> biome) {
+        this.biome = biome;
     }
 
     @Override
@@ -35,23 +32,31 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
+    public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ, final Climate.Sampler sampler) {
         return this.biome;
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int i, int j, int k) {
+    public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ) {
         return this.biome;
     }
 
     @Override
     public @Nullable Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
-        int i, int j, int k, int l, int m, Predicate<Holder<Biome>> predicate, RandomSource randomSource, boolean bl, Climate.Sampler sampler
+        final int originX,
+        final int originY,
+        final int originZ,
+        final int r,
+        final int skipStep,
+        final Predicate<Holder<Biome>> allowed,
+        final RandomSource random,
+        final boolean findClosest,
+        final Climate.Sampler sampler
     ) {
-        if (predicate.test(this.biome)) {
-            return bl
-                ? Pair.of(new BlockPos(i, j, k), this.biome)
-                : Pair.of(new BlockPos(i - l + randomSource.nextInt(l * 2 + 1), j, k - l + randomSource.nextInt(l * 2 + 1)), this.biome);
+        if (allowed.test(this.biome)) {
+            return findClosest
+                ? Pair.of(new BlockPos(originX, originY, originZ), this.biome)
+                : Pair.of(new BlockPos(originX - r + random.nextInt(r * 2 + 1), originY, originZ - r + random.nextInt(r * 2 + 1)), this.biome);
         } else {
             return null;
         }
@@ -59,15 +64,19 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
 
     @Override
     public @Nullable Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
-        BlockPos blockPos, int i, int j, int k, Predicate<Holder<Biome>> predicate, Climate.Sampler sampler, LevelReader levelReader
+        final BlockPos origin,
+        final int searchRadius,
+        final int sampleResolutionHorizontal,
+        final int sampleResolutionVertical,
+        final Predicate<Holder<Biome>> allowed,
+        final Climate.Sampler sampler,
+        final LevelReader level
     ) {
-        return predicate.test(this.biome)
-            ? Pair.of(blockPos.atY(Mth.clamp(blockPos.getY(), levelReader.getMinY() + 1, levelReader.getMaxY() + 1)), this.biome)
-            : null;
+        return allowed.test(this.biome) ? Pair.of(origin.atY(Mth.clamp(origin.getY(), level.getMinY() + 1, level.getMaxY() + 1)), this.biome) : null;
     }
 
     @Override
-    public Set<Holder<Biome>> getBiomesWithin(int i, int j, int k, int l, Climate.Sampler sampler) {
+    public Set<Holder<Biome>> getBiomesWithin(final int x, final int y, final int z, final int r, final Climate.Sampler sampler) {
         return Sets.newHashSet(Set.of(this.biome));
     }
 }

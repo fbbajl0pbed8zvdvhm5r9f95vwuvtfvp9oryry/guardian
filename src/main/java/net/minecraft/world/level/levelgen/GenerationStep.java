@@ -20,8 +20,8 @@ public class GenerationStep {
         public static final Codec<GenerationStep.Decoration> CODEC = StringRepresentable.fromEnum(GenerationStep.Decoration::values);
         private final String name;
 
-        Decoration(final String string) {
-            this.name = string;
+        Decoration(final String name) {
+            this.name = name;
         }
 
         public String getName() {

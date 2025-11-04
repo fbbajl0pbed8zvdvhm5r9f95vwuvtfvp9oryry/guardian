@@ -11,12 +11,12 @@ public class EmptyProfileResults implements ProfileResults {
     }
 
     @Override
-    public List<ResultField> getTimes(String string) {
+    public List<ResultField> getTimes(final String path) {
         return Collections.emptyList();
     }
 
     @Override
-    public boolean saveResults(Path path) {
+    public boolean saveResults(final Path file) {
         return false;
     }
 

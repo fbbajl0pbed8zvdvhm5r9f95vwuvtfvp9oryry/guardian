@@ -18,40 +18,40 @@ public final class Monitor {
     private int x;
     private int y;
 
-    public Monitor(long l) {
-        this.monitor = l;
+    public Monitor(final long monitor) {
+        this.monitor = monitor;
         this.videoModes = Lists.newArrayList();
         this.refreshVideoModes();
     }
 
     public void refreshVideoModes() {
         this.videoModes.clear();
-        Buffer buffer = GLFW.glfwGetVideoModes(this.monitor);
+        Buffer modes = GLFW.glfwGetVideoModes(this.monitor);
 
-        for (int i = buffer.limit() - 1; i >= 0; i--) {
-            buffer.position(i);
-            VideoMode videoMode = new VideoMode(buffer);
-            if (videoMode.getRedBits() >= 8 && videoMode.getGreenBits() >= 8 && videoMode.getBlueBits() >= 8) {
-                this.videoModes.add(videoMode);
+        for (int i = modes.limit() - 1; i >= 0; i--) {
+            modes.position(i);
+            VideoMode mode = new VideoMode(modes);
+            if (mode.getRedBits() >= 8 && mode.getGreenBits() >= 8 && mode.getBlueBits() >= 8) {
+                this.videoModes.add(mode);
             }
         }
 
-        int[] is = new int[1];
-        int[] js = new int[1];
-        GLFW.glfwGetMonitorPos(this.monitor, is, js);
-        this.x = is[0];
-        this.y = js[0];
-        GLFWVidMode gLFWVidMode = GLFW.glfwGetVideoMode(this.monitor);
-        this.currentMode = new VideoMode(gLFWVidMode);
+        int[] x = new int[1];
+        int[] y = new int[1];
+        GLFW.glfwGetMonitorPos(this.monitor, x, y);
+        this.x = x[0];
+        this.y = y[0];
+        GLFWVidMode mode = GLFW.glfwGetVideoMode(this.monitor);
+        this.currentMode = new VideoMode(mode);
     }
 
-    public VideoMode getPreferredVidMode(Optional<VideoMode> optional) {
-        if (optional.isPresent()) {
-            VideoMode videoMode = optional.get();
+    public VideoMode getPreferredVidMode(final Optional<VideoMode> expectedMode) {
+        if (expectedMode.isPresent()) {
+            VideoMode videoMode = expectedMode.get();
 
-            for (VideoMode videoMode2 : this.videoModes) {
-                if (videoMode2.equals(videoMode)) {
-                    return videoMode2;
+            for (VideoMode mode : this.videoModes) {
+                if (mode.equals(videoMode)) {
+                    return mode;
                 }
             }
         }
@@ -59,7 +59,7 @@ public final class Monitor {
         return this.getCurrentMode();
     }
 
-    public int getVideoModeIndex(VideoMode videoMode) {
+    public int getVideoModeIndex(final VideoMode videoMode) {
         return this.videoModes.indexOf(videoMode);
     }
 
@@ -75,8 +75,8 @@ public final class Monitor {
         return this.y;
     }
 
-    public VideoMode getMode(int i) {
-        return this.videoModes.get(i);
+    public VideoMode getMode(final int mode) {
+        return this.videoModes.get(mode);
     }
 
     public int getModeCount() {

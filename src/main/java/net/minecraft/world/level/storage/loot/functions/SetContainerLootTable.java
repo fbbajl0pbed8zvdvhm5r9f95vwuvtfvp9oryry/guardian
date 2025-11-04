@@ -18,25 +18,27 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetContainerLootTable extends LootItemConditionalFunction {
     public static final MapCodec<SetContainerLootTable> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    LootTable.KEY_CODEC.fieldOf("name").forGetter(setContainerLootTable -> setContainerLootTable.name),
-                    Codec.LONG.optionalFieldOf("seed", 0L).forGetter(setContainerLootTable -> setContainerLootTable.seed),
-                    BuiltInRegistries.BLOCK_ENTITY_TYPE.holderByNameCodec().fieldOf("type").forGetter(setContainerLootTable -> setContainerLootTable.type)
+                i.group(
+                    LootTable.KEY_CODEC.fieldOf("name").forGetter(f -> f.name),
+                    Codec.LONG.optionalFieldOf("seed", 0L).forGetter(f -> f.seed),
+                    BuiltInRegistries.BLOCK_ENTITY_TYPE.holderByNameCodec().fieldOf("type").forGetter(f -> f.type)
                 )
             )
-            .apply(instance, SetContainerLootTable::new)
+            .apply(i, SetContainerLootTable::new)
     );
     private final ResourceKey<LootTable> name;
     private final long seed;
     private final Holder<BlockEntityType<?>> type;
 
-    private SetContainerLootTable(List<LootItemCondition> list, ResourceKey<LootTable> resourceKey, long l, Holder<BlockEntityType<?>> holder) {
-        super(list);
-        this.name = resourceKey;
-        this.seed = l;
-        this.type = holder;
+    private SetContainerLootTable(
+        final List<LootItemCondition> predicates, final ResourceKey<LootTable> name, final long seed, final Holder<BlockEntityType<?>> type
+    ) {
+        super(predicates);
+        this.name = name;
+        this.seed = seed;
+        this.type = type;
     }
 
     @Override
@@ -45,7 +47,7 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         if (itemStack.isEmpty()) {
             return itemStack;
         }
@@ -55,23 +57,23 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        super.validate(validationContext);
-        if (!validationContext.allowsReferences()) {
-            validationContext.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(this.name));
+    public void validate(final ValidationContext context) {
+        super.validate(context);
+        if (!context.allowsReferences()) {
+            context.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(this.name));
         } else {
-            if (validationContext.resolver().get(this.name).isEmpty()) {
-                validationContext.reportProblem(new ValidationContext.MissingReferenceProblem(this.name));
+            if (context.resolver().get(this.name).isEmpty()) {
+                context.reportProblem(new ValidationContext.MissingReferenceProblem(this.name));
             }
         }
     }
 
-    public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> blockEntityType, ResourceKey<LootTable> resourceKey) {
-        return simpleBuilder(list -> new SetContainerLootTable(list, resourceKey, 0L, blockEntityType.builtInRegistryHolder()));
+    public static LootItemConditionalFunction.Builder<?> withLootTable(final BlockEntityType<?> type, final ResourceKey<LootTable> value) {
+        return simpleBuilder(conditions -> new SetContainerLootTable(conditions, value, 0L, type.builtInRegistryHolder()));
     }
 
-    public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> blockEntityType, ResourceKey<LootTable> resourceKey, long l) {
-        return simpleBuilder(list -> new SetContainerLootTable(list, resourceKey, l, blockEntityType.builtInRegistryHolder()));
+    public static LootItemConditionalFunction.Builder<?> withLootTable(final BlockEntityType<?> type, final ResourceKey<LootTable> value, final long seed) {
+        return simpleBuilder(conditions -> new SetContainerLootTable(conditions, value, seed, type.builtInRegistryHolder()));
     }
 }
 

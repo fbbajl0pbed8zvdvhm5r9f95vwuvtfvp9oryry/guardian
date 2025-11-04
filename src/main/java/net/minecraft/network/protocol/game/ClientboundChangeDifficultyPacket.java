@@ -21,8 +21,8 @@ public record ClientboundChangeDifficultyPacket(Difficulty difficulty, boolean l
         return GamePacketTypes.CLIENTBOUND_CHANGE_DIFFICULTY;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleChangeDifficulty(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleChangeDifficulty(this);
     }
 }
 

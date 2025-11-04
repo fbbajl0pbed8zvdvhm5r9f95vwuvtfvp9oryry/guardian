@@ -14,8 +14,8 @@ public class ClientSideMerchant implements Merchant {
     private MerchantOffers offers = new MerchantOffers();
     private int xp;
 
-    public ClientSideMerchant(Player player) {
-        this.source = player;
+    public ClientSideMerchant(final Player source) {
+        this.source = source;
     }
 
     @Override
@@ -24,7 +24,7 @@ public class ClientSideMerchant implements Merchant {
     }
 
     @Override
-    public void setTradingPlayer(@Nullable Player player) {
+    public void setTradingPlayer(final @Nullable Player player) {
     }
 
     @Override
@@ -33,17 +33,17 @@ public class ClientSideMerchant implements Merchant {
     }
 
     @Override
-    public void overrideOffers(MerchantOffers merchantOffers) {
-        this.offers = merchantOffers;
+    public void overrideOffers(final MerchantOffers offers) {
+        this.offers = offers;
     }
 
     @Override
-    public void notifyTrade(MerchantOffer merchantOffer) {
-        merchantOffer.increaseUses();
+    public void notifyTrade(final MerchantOffer offer) {
+        offer.increaseUses();
     }
 
     @Override
-    public void notifyTradeUpdated(ItemStack itemStack) {
+    public void notifyTradeUpdated(final ItemStack itemStack) {
     }
 
     @Override
@@ -52,7 +52,7 @@ public class ClientSideMerchant implements Merchant {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.source == player;
     }
 
@@ -62,8 +62,8 @@ public class ClientSideMerchant implements Merchant {
     }
 
     @Override
-    public void overrideXp(int i) {
-        this.xp = i;
+    public void overrideXp(final int xp) {
+        this.xp = xp;
     }
 
     @Override

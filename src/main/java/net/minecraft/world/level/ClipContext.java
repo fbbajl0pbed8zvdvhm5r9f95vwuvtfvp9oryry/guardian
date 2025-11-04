@@ -25,13 +25,13 @@ public class ClipContext {
     private final ClipContext.Fluid fluid;
     private final CollisionContext collisionContext;
 
-    public ClipContext(Vec3 vec3, Vec3 vec32, ClipContext.Block block, ClipContext.Fluid fluid, Entity entity) {
-        this(vec3, vec32, block, fluid, CollisionContext.of(entity));
+    public ClipContext(final Vec3 from, final Vec3 to, final ClipContext.Block block, final ClipContext.Fluid fluid, final Entity entity) {
+        this(from, to, block, fluid, CollisionContext.of(entity));
     }
 
-    public ClipContext(Vec3 vec3, Vec3 vec32, ClipContext.Block block, ClipContext.Fluid fluid, CollisionContext collisionContext) {
-        this.from = vec3;
-        this.to = vec32;
+    public ClipContext(final Vec3 from, final Vec3 to, final ClipContext.Block block, final ClipContext.Fluid fluid, final CollisionContext collisionContext) {
+        this.from = from;
+        this.to = to;
         this.block = block;
         this.fluid = fluid;
         this.collisionContext = collisionContext;
@@ -45,12 +45,12 @@ public class ClipContext {
         return this.from;
     }
 
-    public VoxelShape getBlockShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return this.block.get(blockState, blockGetter, blockPos, this.collisionContext);
+    public VoxelShape getBlockShape(final BlockState blockState, final BlockGetter level, final BlockPos pos) {
+        return this.block.get(blockState, level, pos, this.collisionContext);
     }
 
-    public VoxelShape getFluidShape(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos) {
-        return this.fluid.canPick(fluidState) ? fluidState.getShape(blockGetter, blockPos) : Shapes.empty();
+    public VoxelShape getFluidShape(final FluidState fluidState, final BlockGetter level, final BlockPos pos) {
+        return this.fluid.canPick(fluidState) ? fluidState.getShape(level, pos) : Shapes.empty();
     }
 
     public enum Block implements ClipContext.ShapeGetter {
@@ -58,20 +58,20 @@ public class ClipContext {
         OUTLINE(BlockBehaviour.BlockStateBase::getShape),
         VISUAL(BlockBehaviour.BlockStateBase::getVisualShape),
         FALLDAMAGE_RESETTING(
-            (blockState, blockGetter, blockPos, collisionContext) -> {
-                if (blockState.is(BlockTags.FALL_DAMAGE_RESETTING)) {
+            (state, level, pos, collisionContext) -> {
+                if (state.is(BlockTags.FALL_DAMAGE_RESETTING)) {
                     return Shapes.block();
                 }
 
                 if (collisionContext instanceof EntityCollisionContext entityCollisionContext
                     && entityCollisionContext.getEntity() != null
                     && entityCollisionContext.getEntity().getType() == EntityType.PLAYER) {
-                    if (blockState.is(Blocks.END_GATEWAY) || blockState.is(Blocks.END_PORTAL)) {
+                    if (state.is(Blocks.END_GATEWAY) || state.is(Blocks.END_PORTAL)) {
                         return Shapes.block();
                     }
 
-                    if (blockGetter instanceof ServerLevel serverLevel
-                        && blockState.is(Blocks.NETHER_PORTAL)
+                    if (level instanceof ServerLevel serverLevel
+                        && state.is(Blocks.NETHER_PORTAL)
                         && serverLevel.getGameRules().get(GameRules.PLAYERS_NETHER_PORTAL_DEFAULT_DELAY) == 0) {
                         return Shapes.block();
                     }
@@ -83,35 +83,35 @@ public class ClipContext {
 
         private final ClipContext.ShapeGetter shapeGetter;
 
-        Block(final ClipContext.ShapeGetter shapeGetter) {
-            this.shapeGetter = shapeGetter;
+        Block(final ClipContext.ShapeGetter getShape) {
+            this.shapeGetter = getShape;
         }
 
         @Override
-        public VoxelShape get(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-            return this.shapeGetter.get(blockState, blockGetter, blockPos, collisionContext);
+        public VoxelShape get(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+            return this.shapeGetter.get(state, level, pos, context);
         }
     }
 
     public enum Fluid {
-        NONE(fluidState -> false),
+        NONE(state -> false),
         SOURCE_ONLY(FluidState::isSource),
-        ANY(fluidState -> !fluidState.isEmpty()),
+        ANY(state -> !state.isEmpty()),
         WATER(fluidState -> fluidState.is(FluidTags.WATER));
 
         private final Predicate<FluidState> canPick;
 
-        Fluid(final Predicate<FluidState> predicate) {
-            this.canPick = predicate;
+        Fluid(final Predicate<FluidState> canPick) {
+            this.canPick = canPick;
         }
 
-        public boolean canPick(FluidState fluidState) {
+        public boolean canPick(final FluidState fluidState) {
             return this.canPick.test(fluidState);
         }
     }
 
     public interface ShapeGetter {
-        VoxelShape get(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext);
+        VoxelShape get(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context);
     }
 }
 

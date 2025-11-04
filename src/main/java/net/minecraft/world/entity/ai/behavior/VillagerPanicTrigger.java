@@ -13,13 +13,13 @@ public class VillagerPanicTrigger extends Behavior<Villager> {
         super(ImmutableMap.of());
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
-        return isHurt(villager) || hasHostile(villager);
+    protected boolean canStillUse(final ServerLevel level, final Villager body, final long timestamp) {
+        return isHurt(body) || hasHostile(body);
     }
 
-    protected void start(ServerLevel serverLevel, Villager villager, long l) {
-        if (isHurt(villager) || hasHostile(villager)) {
-            Brain<?> brain = villager.getBrain();
+    protected void start(final ServerLevel level, final Villager body, final long timestamp) {
+        if (isHurt(body) || hasHostile(body)) {
+            Brain<?> brain = body.getBrain();
             if (!brain.isActive(Activity.PANIC)) {
                 brain.eraseMemory(MemoryModuleType.PATH);
                 brain.eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -32,18 +32,18 @@ public class VillagerPanicTrigger extends Behavior<Villager> {
         }
     }
 
-    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
-        if (l % 100L == 0L) {
-            villager.spawnGolemIfNeeded(serverLevel, l, 3);
+    protected void tick(final ServerLevel level, final Villager body, final long timestamp) {
+        if (timestamp % 100L == 0L) {
+            body.spawnGolemIfNeeded(level, timestamp, 3);
         }
     }
 
-    public static boolean hasHostile(LivingEntity livingEntity) {
-        return livingEntity.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_HOSTILE);
+    public static boolean hasHostile(final LivingEntity myBody) {
+        return myBody.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_HOSTILE);
     }
 
-    public static boolean isHurt(LivingEntity livingEntity) {
-        return livingEntity.getBrain().hasMemoryValue(MemoryModuleType.HURT_BY);
+    public static boolean isHurt(final LivingEntity myBody) {
+        return myBody.getBrain().hasMemoryValue(MemoryModuleType.HURT_BY);
     }
 }
 

@@ -8,12 +8,12 @@ import java.util.Map;
 import java.util.Optional;
 
 public class TrialSpawnerConfigFix extends NamedEntityWriteReadFix {
-    public TrialSpawnerConfigFix(Schema schema) {
-        super(schema, true, "Trial Spawner config tag fixer", References.BLOCK_ENTITY, "minecraft:trial_spawner");
+    public TrialSpawnerConfigFix(final Schema outputSchema) {
+        super(outputSchema, true, "Trial Spawner config tag fixer", References.BLOCK_ENTITY, "minecraft:trial_spawner");
     }
 
-    private static <T> Dynamic<T> moveToConfigTag(Dynamic<T> dynamic) {
-        List<String> list = List.of(
+    private static <T> Dynamic<T> moveToConfigTag(Dynamic<T> input) {
+        List<String> keysToMove = List.of(
             "spawn_range",
             "total_mobs",
             "simultaneous_mobs",
@@ -24,22 +24,22 @@ public class TrialSpawnerConfigFix extends NamedEntityWriteReadFix {
             "loot_tables_to_eject",
             "items_to_drop_when_ominous"
         );
-        Map<Dynamic<T>, Dynamic<T>> map = new HashMap<>(list.size());
+        Map<Dynamic<T>, Dynamic<T>> map = new HashMap<>(keysToMove.size());
 
-        for (String string : list) {
-            Optional<Dynamic<T>> optional = dynamic.get(string).get().result();
-            if (optional.isPresent()) {
-                map.put(dynamic.createString(string), optional.get());
-                dynamic = dynamic.remove(string);
+        for (String key : keysToMove) {
+            Optional<Dynamic<T>> maybeValueForKey = input.get(key).get().result();
+            if (maybeValueForKey.isPresent()) {
+                map.put(input.createString(key), maybeValueForKey.get());
+                input = input.remove(key);
             }
         }
 
-        return map.isEmpty() ? dynamic : dynamic.set("normal_config", dynamic.createMap(map));
+        return map.isEmpty() ? input : input.set("normal_config", input.createMap(map));
     }
 
     @Override
-    protected <T> Dynamic<T> fix(Dynamic<T> dynamic) {
-        return moveToConfigTag(dynamic);
+    protected <T> Dynamic<T> fix(final Dynamic<T> input) {
+        return moveToConfigTag(input);
     }
 }
 

@@ -36,7 +36,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     private final int oldMipmaps;
     private final int oldAnisotropyBit;
 
-    private static OptionInstance<?>[] qualityOptions(Options options) {
+    private static OptionInstance<?>[] qualityOptions(final Options options) {
         return new OptionInstance[]{
             options.biomeBlendRadius(),
             options.renderDistance(),
@@ -57,18 +57,18 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         };
     }
 
-    private static OptionInstance<?>[] displayOptions(Options options) {
+    private static OptionInstance<?>[] displayOptions(final Options options) {
         return new OptionInstance[]{
             options.framerateLimit(), options.enableVsync(), options.inactivityFpsLimit(), options.guiScale(), options.fullscreen(), options.gamma()
         };
     }
 
-    private static OptionInstance<?>[] preferenceOptions(Options options) {
+    private static OptionInstance<?>[] preferenceOptions(final Options options) {
         return new OptionInstance[]{options.showAutosaveIndicator(), options.vignette(), options.attackIndicator(), options.chunkSectionFadeInTime()};
     }
 
-    public VideoSettingsScreen(Screen screen, Minecraft minecraft, Options options) {
-        super(screen, options, TITLE);
+    public VideoSettingsScreen(final Screen lastScreen, final Minecraft minecraft, final Options options) {
+        super(lastScreen, options, TITLE);
         this.gpuWarnlistManager = minecraft.getGpuWarnlistManager();
         this.gpuWarnlistManager.resetWarnings();
         if (options.improvedTransparency().get()) {
@@ -81,51 +81,51 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
     @Override
     protected void addOptions() {
-        int i = -1;
+        int CURRENT_MODE = -1;
         Window window = this.minecraft.getWindow();
         Monitor monitor = window.findBestMonitor();
-        int j;
+        int initialValue;
         if (monitor == null) {
-            j = -1;
+            initialValue = -1;
         } else {
-            Optional<VideoMode> optional = window.getPreferredFullscreenVideoMode();
-            j = optional.map(monitor::getVideoModeIndex).orElse(-1);
+            Optional<VideoMode> preferredFullscreenVideoMode = window.getPreferredFullscreenVideoMode();
+            initialValue = preferredFullscreenVideoMode.map(monitor::getVideoModeIndex).orElse(-1);
         }
 
-        OptionInstance<Integer> optionInstance = new OptionInstance<>(
+        OptionInstance<Integer> fullscreenOption = new OptionInstance<>(
             "options.fullscreen.resolution",
             OptionInstance.noTooltip(),
-            (component, integer) -> {
+            (caption, value) -> {
                 if (monitor == null) {
                     return Component.translatable("options.fullscreen.unavailable");
                 }
 
-                if (integer == -1) {
-                    return Options.genericValueLabel(component, Component.translatable("options.fullscreen.current"));
+                if (value == -1) {
+                    return Options.genericValueLabel(caption, Component.translatable("options.fullscreen.current"));
                 }
 
-                VideoMode videoMode = monitor.getMode(integer);
+                VideoMode mode = monitor.getMode(value);
                 return Options.genericValueLabel(
-                    component,
+                    caption,
                     Component.translatable(
                         "options.fullscreen.entry",
-                        videoMode.getWidth(),
-                        videoMode.getHeight(),
-                        videoMode.getRefreshRate(),
-                        videoMode.getRedBits() + videoMode.getGreenBits() + videoMode.getBlueBits()
+                        mode.getWidth(),
+                        mode.getHeight(),
+                        mode.getRefreshRate(),
+                        mode.getRedBits() + mode.getGreenBits() + mode.getBlueBits()
                     )
                 );
             },
             new OptionInstance.IntRange(-1, monitor != null ? monitor.getModeCount() - 1 : -1),
-            j,
-            integer -> {
+            initialValue,
+            value -> {
                 if (monitor != null) {
-                    window.setPreferredFullscreenVideoMode(integer == -1 ? Optional.empty() : Optional.of(monitor.getMode(integer)));
+                    window.setPreferredFullscreenVideoMode(value == -1 ? Optional.empty() : Optional.of(monitor.getMode(value)));
                 }
             }
         );
         this.list.addHeader(DISPLAY_HEADER);
-        this.list.addBig(optionInstance);
+        this.list.addBig(fullscreenOption);
         this.list.addSmall(displayOptions(this.options));
         this.list.addHeader(QUALITY_HEADER);
         this.list.addBig(this.options.graphicsPreset());
@@ -151,37 +151,37 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        if (super.mouseClicked(mouseButtonEvent, bl)) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (super.mouseClicked(event, doubleClick)) {
             if (this.gpuWarnlistManager.isShowingWarning()) {
-                List<Component> list = Lists.newArrayList(WARNING_MESSAGE, CommonComponents.NEW_LINE);
-                String string = this.gpuWarnlistManager.getRendererWarnings();
-                if (string != null) {
-                    list.add(CommonComponents.NEW_LINE);
-                    list.add(Component.translatable("options.graphics.warning.renderer", string).withStyle(ChatFormatting.GRAY));
+                List<Component> warningMessage = Lists.newArrayList(WARNING_MESSAGE, CommonComponents.NEW_LINE);
+                String rendererWarnings = this.gpuWarnlistManager.getRendererWarnings();
+                if (rendererWarnings != null) {
+                    warningMessage.add(CommonComponents.NEW_LINE);
+                    warningMessage.add(Component.translatable("options.graphics.warning.renderer", rendererWarnings).withStyle(ChatFormatting.GRAY));
                 }
 
-                String string2 = this.gpuWarnlistManager.getVendorWarnings();
-                if (string2 != null) {
-                    list.add(CommonComponents.NEW_LINE);
-                    list.add(Component.translatable("options.graphics.warning.vendor", string2).withStyle(ChatFormatting.GRAY));
+                String vendorWarnings = this.gpuWarnlistManager.getVendorWarnings();
+                if (vendorWarnings != null) {
+                    warningMessage.add(CommonComponents.NEW_LINE);
+                    warningMessage.add(Component.translatable("options.graphics.warning.vendor", vendorWarnings).withStyle(ChatFormatting.GRAY));
                 }
 
-                String string3 = this.gpuWarnlistManager.getVersionWarnings();
-                if (string3 != null) {
-                    list.add(CommonComponents.NEW_LINE);
-                    list.add(Component.translatable("options.graphics.warning.version", string3).withStyle(ChatFormatting.GRAY));
+                String versionWarnings = this.gpuWarnlistManager.getVersionWarnings();
+                if (versionWarnings != null) {
+                    warningMessage.add(CommonComponents.NEW_LINE);
+                    warningMessage.add(Component.translatable("options.graphics.warning.version", versionWarnings).withStyle(ChatFormatting.GRAY));
                 }
 
                 this.minecraft
                     .setScreen(
                         new UnsupportedGraphicsWarningScreen(
-                            WARNING_TITLE, list, ImmutableList.of(new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_ACCEPT, button -> {
+                            WARNING_TITLE, warningMessage, ImmutableList.of(new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_ACCEPT, btn -> {
                                 this.options.improvedTransparency().set(true);
                                 Minecraft.getInstance().levelRenderer.allChanged();
                                 this.gpuWarnlistManager.dismissWarning();
                                 this.minecraft.setScreen(this);
-                            }), new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_CANCEL, button -> {
+                            }), new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_CANCEL, btn -> {
                                 this.gpuWarnlistManager.dismissWarning();
                                 this.options.improvedTransparency().set(false);
                                 this.updateTransparencyButton();
@@ -198,18 +198,18 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double d, double e, double f, double g) {
+    public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
         if (this.minecraft.hasControlDown()) {
-            OptionInstance<Integer> optionInstance = this.options.guiScale();
-            if (optionInstance.values() instanceof OptionInstance.ClampingLazyMaxIntRange clampingLazyMaxIntRange) {
-                int i = optionInstance.get();
-                int j = i == 0 ? clampingLazyMaxIntRange.maxInclusive() + 1 : i;
-                int k = j + (int)Math.signum(g);
-                if (k != 0 && k <= clampingLazyMaxIntRange.maxInclusive() && k >= clampingLazyMaxIntRange.minInclusive()) {
-                    CycleButton<Integer> cycleButton = (CycleButton<Integer>)this.list.findOption(optionInstance);
+            OptionInstance<Integer> guiScale = this.options.guiScale();
+            if (guiScale.values() instanceof OptionInstance.ClampingLazyMaxIntRange clampingLazyMaxIntRange) {
+                int oldValue = guiScale.get();
+                int adjustedOldValue = oldValue == 0 ? clampingLazyMaxIntRange.maxInclusive() + 1 : oldValue;
+                int newValue = adjustedOldValue + (int)Math.signum(scrollY);
+                if (newValue != 0 && newValue <= clampingLazyMaxIntRange.maxInclusive() && newValue >= clampingLazyMaxIntRange.minInclusive()) {
+                    CycleButton<Integer> cycleButton = (CycleButton<Integer>)this.list.findOption(guiScale);
                     if (cycleButton != null) {
-                        optionInstance.set(k);
-                        cycleButton.setValue(k);
+                        guiScale.set(newValue);
+                        cycleButton.setValue(newValue);
                         this.list.setScrollAmount(0.0);
                         return true;
                     }
@@ -218,27 +218,27 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
             return false;
         } else {
-            return super.mouseScrolled(d, e, f, g);
+            return super.mouseScrolled(x, y, scrollX, scrollY);
         }
     }
 
-    public void updateFullscreenButton(boolean bl) {
+    public void updateFullscreenButton(final boolean fullscreen) {
         if (this.list != null) {
-            AbstractWidget abstractWidget = this.list.findOption(this.options.fullscreen());
-            if (abstractWidget != null) {
-                CycleButton<Boolean> cycleButton = (CycleButton<Boolean>)abstractWidget;
-                cycleButton.setValue(bl);
+            AbstractWidget fullscreenWidget = this.list.findOption(this.options.fullscreen());
+            if (fullscreenWidget != null) {
+                CycleButton<Boolean> fullscreenButton = (CycleButton<Boolean>)fullscreenWidget;
+                fullscreenButton.setValue(fullscreen);
             }
         }
     }
 
     public void updateTransparencyButton() {
         if (this.list != null) {
-            OptionInstance<Boolean> optionInstance = this.options.improvedTransparency();
-            AbstractWidget abstractWidget = this.list.findOption(optionInstance);
-            if (abstractWidget != null) {
-                CycleButton<Boolean> cycleButton = (CycleButton<Boolean>)abstractWidget;
-                cycleButton.setValue(optionInstance.get());
+            OptionInstance<Boolean> option = this.options.improvedTransparency();
+            AbstractWidget widget = this.list.findOption(option);
+            if (widget != null) {
+                CycleButton<Boolean> button = (CycleButton<Boolean>)widget;
+                button.setValue(option.get());
             }
         }
     }

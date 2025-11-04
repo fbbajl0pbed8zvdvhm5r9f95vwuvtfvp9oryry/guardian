@@ -24,9 +24,9 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
     private final Screen lastScreen;
     private @Nullable MultiLineTextWidget textWidget;
 
-    public RealmsParentalConsentScreen(Screen screen) {
+    public RealmsParentalConsentScreen(final Screen lastScreen) {
         super(GameNarrator.NO_TITLE);
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -34,12 +34,12 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
         this.layout.spacing(15).defaultCellSetting().alignHorizontallyCenter();
         this.textWidget = new MultiLineTextWidget(MESSAGE, this.font).setCentered(true);
         this.layout.addChild(this.textWidget);
-        LinearLayout linearLayout = this.layout.addChild(LinearLayout.horizontal().spacing(8));
-        Component component = Component.translatable("mco.account.privacy.info.button");
-        linearLayout.addChild(Button.builder(component, ConfirmLinkScreen.confirmLink(this, CommonLinks.GDPR)).build());
-        linearLayout.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        LinearLayout buttonLayout = this.layout.addChild(LinearLayout.horizontal().spacing(8));
+        Component privacyInfo = Component.translatable("mco.account.privacy.info.button");
+        buttonLayout.addChild(Button.builder(privacyInfo, ConfirmLinkScreen.confirmLink(this, CommonLinks.GDPR)).build());
+        buttonLayout.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }

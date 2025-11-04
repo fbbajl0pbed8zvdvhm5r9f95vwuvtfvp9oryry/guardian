@@ -13,9 +13,9 @@ public class FollowParentGoal extends Goal {
     private final double speedModifier;
     private int timeToRecalcPath;
 
-    public FollowParentGoal(Animal animal, double d) {
+    public FollowParentGoal(final Animal animal, final double speedModifier) {
         this.animal = animal;
-        this.speedModifier = d;
+        this.speedModifier = speedModifier;
     }
 
     @Override
@@ -24,31 +24,31 @@ public class FollowParentGoal extends Goal {
             return false;
         }
 
-        List<? extends Animal> list = this.animal
+        List<? extends Animal> parents = this.animal
             .level()
             .getEntitiesOfClass((Class<? extends Animal>)this.animal.getClass(), this.animal.getBoundingBox().inflate(8.0, 4.0, 8.0));
-        Animal animal = null;
-        double d = Double.MAX_VALUE;
+        Animal closest = null;
+        double closestDistSqr = Double.MAX_VALUE;
 
-        for (Animal animal2 : list) {
-            if (animal2.getAge() >= 0) {
-                double e = this.animal.distanceToSqr(animal2);
-                if (!(e > d)) {
-                    d = e;
-                    animal = animal2;
+        for (Animal parent : parents) {
+            if (parent.getAge() >= 0) {
+                double distSqr = this.animal.distanceToSqr(parent);
+                if (!(distSqr > closestDistSqr)) {
+                    closestDistSqr = distSqr;
+                    closest = parent;
                 }
             }
         }
 
-        if (animal == null) {
+        if (closest == null) {
             return false;
         }
 
-        if (d < 9.0) {
+        if (closestDistSqr < 9.0) {
             return false;
         }
 
-        this.parent = animal;
+        this.parent = closest;
         return true;
     }
 
@@ -62,8 +62,8 @@ public class FollowParentGoal extends Goal {
             return false;
         }
 
-        double d = this.animal.distanceToSqr(this.parent);
-        return !(d < 9.0) && !(d > 256.0);
+        double distSqr = this.animal.distanceToSqr(this.parent);
+        return !(distSqr < 9.0) && !(distSqr > 256.0);
     }
 
     @Override

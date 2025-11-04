@@ -5,11 +5,11 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BuddingAmethystBlock;
@@ -27,139 +27,140 @@ import net.minecraft.world.level.material.FluidState;
 public class GeodeFeature extends Feature<GeodeConfiguration> {
     private static final Direction[] DIRECTIONS = Direction.values();
 
-    public GeodeFeature(Codec<GeodeConfiguration> codec) {
+    public GeodeFeature(final Codec<GeodeConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<GeodeConfiguration> featurePlaceContext) {
-        GeodeConfiguration geodeConfiguration = featurePlaceContext.config();
-        RandomSource randomSource = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        int i = geodeConfiguration.minGenOffset;
-        int j = geodeConfiguration.maxGenOffset;
-        List<Pair<BlockPos, Integer>> list = Lists.newLinkedList();
-        int k = geodeConfiguration.distributionPoints.sample(randomSource);
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(worldGenLevel.getSeed()));
-        NormalNoise normalNoise = NormalNoise.create(worldgenRandom, -4, 1.0);
-        List<BlockPos> list2 = Lists.newLinkedList();
-        double d = (double)k / geodeConfiguration.outerWallDistance.getMaxValue();
-        GeodeLayerSettings geodeLayerSettings = geodeConfiguration.geodeLayerSettings;
-        GeodeBlockSettings geodeBlockSettings = geodeConfiguration.geodeBlockSettings;
-        GeodeCrackSettings geodeCrackSettings = geodeConfiguration.geodeCrackSettings;
-        double e = 1.0 / Math.sqrt(geodeLayerSettings.filling);
-        double f = 1.0 / Math.sqrt(geodeLayerSettings.innerLayer + d);
-        double g = 1.0 / Math.sqrt(geodeLayerSettings.middleLayer + d);
-        double h = 1.0 / Math.sqrt(geodeLayerSettings.outerLayer + d);
-        double l = 1.0 / Math.sqrt(geodeCrackSettings.baseCrackSize + randomSource.nextDouble() / 2.0 + (k > 3 ? d : 0.0));
-        boolean bl = randomSource.nextFloat() < geodeCrackSettings.generateCrackChance;
-        int m = 0;
+    public boolean place(final FeaturePlaceContext<GeodeConfiguration> context) {
+        GeodeConfiguration config = context.config();
+        RandomSource random = context.random();
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        int minGenOffset = config.minGenOffset;
+        int maxGenOffset = config.maxGenOffset;
+        List<Pair<BlockPos, Integer>> points = Lists.newLinkedList();
+        int numPoints = config.distributionPoints.sample(random);
+        WorldgenRandom random1 = new WorldgenRandom(new LegacyRandomSource(level.getSeed()));
+        NormalNoise noise = NormalNoise.create(random1, -4, 1.0);
+        List<BlockPos> crackPoints = Lists.newLinkedList();
+        double crackSizeAdjustment = (double)numPoints / config.outerWallDistance.getMaxValue();
+        GeodeLayerSettings layerSettings = config.geodeLayerSettings;
+        GeodeBlockSettings blockSettings = config.geodeBlockSettings;
+        GeodeCrackSettings crackSettings = config.geodeCrackSettings;
+        double innerAir = 1.0 / Math.sqrt(layerSettings.filling);
+        double innermostBlockLayer = 1.0 / Math.sqrt(layerSettings.innerLayer + crackSizeAdjustment);
+        double innerCrust = 1.0 / Math.sqrt(layerSettings.middleLayer + crackSizeAdjustment);
+        double outerCrust = 1.0 / Math.sqrt(layerSettings.outerLayer + crackSizeAdjustment);
+        double crackSize = 1.0 / Math.sqrt(crackSettings.baseCrackSize + random.nextDouble() / 2.0 + (numPoints > 3 ? crackSizeAdjustment : 0.0));
+        boolean shouldGenerateCrack = random.nextFloat() < crackSettings.generateCrackChance;
+        int numInvalidPoints = 0;
 
-        for (int n = 0; n < k; n++) {
-            int o = geodeConfiguration.outerWallDistance.sample(randomSource);
-            int p = geodeConfiguration.outerWallDistance.sample(randomSource);
-            int q = geodeConfiguration.outerWallDistance.sample(randomSource);
-            BlockPos blockPos2 = blockPos.offset(o, p, q);
-            BlockState blockState = worldGenLevel.getBlockState(blockPos2);
-            if (blockState.isAir() || blockState.is(geodeBlockSettings.invalidBlocks)) {
-                if (++m > geodeConfiguration.invalidBlocksThreshold) {
+        for (int i = 0; i < numPoints; i++) {
+            int x = config.outerWallDistance.sample(random);
+            int y = config.outerWallDistance.sample(random);
+            int z = config.outerWallDistance.sample(random);
+            BlockPos pos = origin.offset(x, y, z);
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir() || state.is(blockSettings.invalidBlocks)) {
+                if (++numInvalidPoints > config.invalidBlocksThreshold) {
                     return false;
                 }
             }
 
-            list.add(Pair.of(blockPos2, geodeConfiguration.pointOffset.sample(randomSource)));
+            points.add(Pair.of(pos, config.pointOffset.sample(random)));
         }
 
-        if (bl) {
-            int r = randomSource.nextInt(4);
-            int s = k * 2 + 1;
-            if (r == 0) {
-                list2.add(blockPos.offset(s, 7, 0));
-                list2.add(blockPos.offset(s, 5, 0));
-                list2.add(blockPos.offset(s, 1, 0));
-            } else if (r == 1) {
-                list2.add(blockPos.offset(0, 7, s));
-                list2.add(blockPos.offset(0, 5, s));
-                list2.add(blockPos.offset(0, 1, s));
-            } else if (r == 2) {
-                list2.add(blockPos.offset(s, 7, s));
-                list2.add(blockPos.offset(s, 5, s));
-                list2.add(blockPos.offset(s, 1, s));
+        if (shouldGenerateCrack) {
+            int offsetIndex = random.nextInt(4);
+            int crackOffset = numPoints * 2 + 1;
+            if (offsetIndex == 0) {
+                crackPoints.add(origin.offset(crackOffset, 7, 0));
+                crackPoints.add(origin.offset(crackOffset, 5, 0));
+                crackPoints.add(origin.offset(crackOffset, 1, 0));
+            } else if (offsetIndex == 1) {
+                crackPoints.add(origin.offset(0, 7, crackOffset));
+                crackPoints.add(origin.offset(0, 5, crackOffset));
+                crackPoints.add(origin.offset(0, 1, crackOffset));
+            } else if (offsetIndex == 2) {
+                crackPoints.add(origin.offset(crackOffset, 7, crackOffset));
+                crackPoints.add(origin.offset(crackOffset, 5, crackOffset));
+                crackPoints.add(origin.offset(crackOffset, 1, crackOffset));
             } else {
-                list2.add(blockPos.offset(0, 7, 0));
-                list2.add(blockPos.offset(0, 5, 0));
-                list2.add(blockPos.offset(0, 1, 0));
+                crackPoints.add(origin.offset(0, 7, 0));
+                crackPoints.add(origin.offset(0, 5, 0));
+                crackPoints.add(origin.offset(0, 1, 0));
             }
         }
 
-        List<BlockPos> list3 = Lists.newArrayList();
-        Predicate<BlockState> predicate = isReplaceable(geodeConfiguration.geodeBlockSettings.cannotReplace);
+        List<BlockPos> potentialCrystalPlacements = Lists.newArrayList();
+        Predicate<BlockState> canReplace = isReplaceable(config.geodeBlockSettings.cannotReplace);
 
-        for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos.offset(i, i, i), blockPos.offset(j, j, j))) {
-            double t = normalNoise.getValue(blockPos3.getX(), blockPos3.getY(), blockPos3.getZ()) * geodeConfiguration.noiseMultiplier;
-            double u = 0.0;
-            double v = 0.0;
+        for (BlockPos pointInside : BlockPos.betweenClosed(
+            origin.offset(minGenOffset, minGenOffset, minGenOffset), origin.offset(maxGenOffset, maxGenOffset, maxGenOffset)
+        )) {
+            double noiseOffset = noise.getValue(pointInside.getX(), pointInside.getY(), pointInside.getZ()) * config.noiseMultiplier;
+            double distSumShell = 0.0;
+            double distSumCrack = 0.0;
 
-            for (Pair<BlockPos, Integer> pair : list) {
-                u += Mth.invSqrt(blockPos3.distSqr(pair.getFirst()) + pair.getSecond().intValue()) + t;
+            for (Pair<BlockPos, Integer> point : points) {
+                distSumShell += Mth.invSqrt(pointInside.distSqr(point.getFirst()) + point.getSecond().intValue()) + noiseOffset;
             }
 
-            for (BlockPos blockPos4 : list2) {
-                v += Mth.invSqrt(blockPos3.distSqr(blockPos4) + geodeCrackSettings.crackPointOffset) + t;
+            for (BlockPos point : crackPoints) {
+                distSumCrack += Mth.invSqrt(pointInside.distSqr(point) + crackSettings.crackPointOffset) + noiseOffset;
             }
 
-            if (!(u < h)) {
-                if (bl && v >= l && u < e) {
-                    this.safeSetBlock(worldGenLevel, blockPos3, Blocks.AIR.defaultBlockState(), predicate);
+            if (!(distSumShell < outerCrust)) {
+                if (shouldGenerateCrack && distSumCrack >= crackSize && distSumShell < innerAir) {
+                    this.safeSetBlock(level, pointInside, Blocks.AIR.defaultBlockState(), canReplace);
 
                     for (Direction direction : DIRECTIONS) {
-                        BlockPos blockPos5 = blockPos3.relative(direction);
-                        FluidState fluidState = worldGenLevel.getFluidState(blockPos5);
-                        if (!fluidState.isEmpty()) {
-                            worldGenLevel.scheduleTick(blockPos5, fluidState.getType(), 0);
+                        BlockPos adjacentPos = pointInside.relative(direction);
+                        FluidState adjacentFluidState = level.getFluidState(adjacentPos);
+                        if (!adjacentFluidState.isEmpty()) {
+                            level.scheduleTick(adjacentPos, adjacentFluidState.getType(), 0);
                         }
                     }
-                } else if (u >= e) {
-                    this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.fillingProvider.getState(randomSource, blockPos3), predicate);
-                } else if (u >= f) {
-                    boolean bl2 = randomSource.nextFloat() < geodeConfiguration.useAlternateLayer0Chance;
-                    if (bl2) {
-                        this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.alternateInnerLayerProvider.getState(randomSource, blockPos3), predicate);
+                } else if (distSumShell >= innerAir) {
+                    this.safeSetBlock(level, pointInside, blockSettings.fillingProvider.getState(random, pointInside), canReplace);
+                } else if (distSumShell >= innermostBlockLayer) {
+                    boolean useAlternateLayer = random.nextFloat() < config.useAlternateLayer0Chance;
+                    if (useAlternateLayer) {
+                        this.safeSetBlock(level, pointInside, blockSettings.alternateInnerLayerProvider.getState(random, pointInside), canReplace);
                     } else {
-                        this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.innerLayerProvider.getState(randomSource, blockPos3), predicate);
+                        this.safeSetBlock(level, pointInside, blockSettings.innerLayerProvider.getState(random, pointInside), canReplace);
                     }
 
-                    if ((!geodeConfiguration.placementsRequireLayer0Alternate || bl2)
-                        && randomSource.nextFloat() < geodeConfiguration.usePotentialPlacementsChance) {
-                        list3.add(blockPos3.immutable());
+                    if ((!config.placementsRequireLayer0Alternate || useAlternateLayer) && random.nextFloat() < config.usePotentialPlacementsChance) {
+                        potentialCrystalPlacements.add(pointInside.immutable());
                     }
-                } else if (u >= g) {
-                    this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.middleLayerProvider.getState(randomSource, blockPos3), predicate);
-                } else if (u >= h) {
-                    this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.outerLayerProvider.getState(randomSource, blockPos3), predicate);
+                } else if (distSumShell >= innerCrust) {
+                    this.safeSetBlock(level, pointInside, blockSettings.middleLayerProvider.getState(random, pointInside), canReplace);
+                } else if (distSumShell >= outerCrust) {
+                    this.safeSetBlock(level, pointInside, blockSettings.outerLayerProvider.getState(random, pointInside), canReplace);
                 }
             }
         }
 
-        List<BlockState> list4 = geodeBlockSettings.innerPlacements;
+        List<BlockState> innerPlacements = blockSettings.innerPlacements;
 
-        for (BlockPos blockPos6 : list3) {
-            BlockState blockState2 = Util.getRandom(list4, randomSource);
+        for (BlockPos crystalPos : potentialCrystalPlacements) {
+            BlockState blockState = Util.getRandom(innerPlacements, random);
 
-            for (Direction direction2 : DIRECTIONS) {
-                if (blockState2.hasProperty(BlockStateProperties.FACING)) {
-                    blockState2 = blockState2.setValue(BlockStateProperties.FACING, direction2);
+            for (Direction directionx : DIRECTIONS) {
+                if (blockState.hasProperty(BlockStateProperties.FACING)) {
+                    blockState = blockState.setValue(BlockStateProperties.FACING, directionx);
                 }
 
-                BlockPos blockPos7 = blockPos6.relative(direction2);
-                BlockState blockState3 = worldGenLevel.getBlockState(blockPos7);
-                if (blockState2.hasProperty(BlockStateProperties.WATERLOGGED)) {
-                    blockState2 = blockState2.setValue(BlockStateProperties.WATERLOGGED, blockState3.getFluidState().isSource());
+                BlockPos placePos = crystalPos.relative(directionx);
+                BlockState placeState = level.getBlockState(placePos);
+                if (blockState.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                    blockState = blockState.setValue(BlockStateProperties.WATERLOGGED, placeState.getFluidState().isSource());
                 }
 
-                if (BuddingAmethystBlock.canClusterGrowAtState(blockState3)) {
-                    this.safeSetBlock(worldGenLevel, blockPos7, blockState2, predicate);
+                if (BuddingAmethystBlock.canClusterGrowAtState(placeState)) {
+                    this.safeSetBlock(level, placePos, blockState, canReplace);
                     break;
                 }
             }

@@ -17,7 +17,7 @@ import org.joml.Vector3f;
 public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderState> {
     private final EntityRenderDispatcher entityRenderDispatcher;
 
-    public GuiEntityRenderer(MultiBufferSource.BufferSource bufferSource, EntityRenderDispatcher entityRenderDispatcher) {
+    public GuiEntityRenderer(final MultiBufferSource.BufferSource bufferSource, final EntityRenderDispatcher entityRenderDispatcher) {
         super(bufferSource);
         this.entityRenderDispatcher = entityRenderDispatcher;
     }
@@ -27,26 +27,26 @@ public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderS
         return GuiEntityRenderState.class;
     }
 
-    protected void renderToTexture(GuiEntityRenderState guiEntityRenderState, PoseStack poseStack) {
+    protected void renderToTexture(final GuiEntityRenderState entityState, final PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
-        Vector3f vector3f = guiEntityRenderState.translation();
-        poseStack.translate(vector3f.x, vector3f.y, vector3f.z);
-        poseStack.mulPose(guiEntityRenderState.rotation());
-        Quaternionf quaternionf = guiEntityRenderState.overrideCameraAngle();
+        Vector3f translation = entityState.translation();
+        poseStack.translate(translation.x, translation.y, translation.z);
+        poseStack.mulPose(entityState.rotation());
+        Quaternionf overriddenCameraAngle = entityState.overrideCameraAngle();
         FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
         CameraRenderState cameraRenderState = new CameraRenderState();
-        if (quaternionf != null) {
-            cameraRenderState.orientation = quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI);
+        if (overriddenCameraAngle != null) {
+            cameraRenderState.orientation = overriddenCameraAngle.conjugate(new Quaternionf()).rotateY((float) Math.PI);
         }
 
         this.entityRenderDispatcher
-            .submit(guiEntityRenderState.renderState(), cameraRenderState, 0.0, 0.0, 0.0, poseStack, featureRenderDispatcher.getSubmitNodeStorage());
+            .submit(entityState.renderState(), cameraRenderState, 0.0, 0.0, 0.0, poseStack, featureRenderDispatcher.getSubmitNodeStorage());
         featureRenderDispatcher.renderAllFeatures();
     }
 
     @Override
-    protected float getTranslateY(int i, int j) {
-        return i / 2.0F;
+    protected float getTranslateY(final int height, final int guiScale) {
+        return height / 2.0F;
     }
 
     @Override

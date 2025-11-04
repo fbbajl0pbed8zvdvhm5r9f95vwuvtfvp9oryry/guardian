@@ -22,7 +22,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.ticks.ContainerSingleItem;
 import org.jspecify.annotations.Nullable;
 
-public class DecoratedPotBlockEntity extends BlockEntity implements RandomizableContainer, ContainerSingleItem.BlockContainerSingleItem {
+public class DecoratedPotBlockEntity extends BlockEntity implements ContainerSingleItem.BlockContainerSingleItem, RandomizableContainer {
     public static final String TAG_SHERDS = "sherds";
     public static final String TAG_ITEM = "item";
     public static final int EVENT_POT_WOBBLES = 1;
@@ -33,29 +33,29 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     protected @Nullable ResourceKey<LootTable> lootTable;
     protected long lootTableSeed;
 
-    public DecoratedPotBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.DECORATED_POT, blockPos, blockState);
+    public DecoratedPotBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.DECORATED_POT, worldPosition, blockState);
         this.decorations = PotDecorations.EMPTY;
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
         if (!this.decorations.equals(PotDecorations.EMPTY)) {
-            valueOutput.store("sherds", PotDecorations.CODEC, this.decorations);
+            output.store("sherds", PotDecorations.CODEC, this.decorations);
         }
 
-        if (!this.trySaveLootTable(valueOutput) && !this.item.isEmpty()) {
-            valueOutput.store("item", ItemStack.CODEC, this.item);
+        if (!this.trySaveLootTable(output) && !this.item.isEmpty()) {
+            output.store("item", ItemStack.CODEC, this.item);
         }
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.decorations = valueInput.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
-        if (!this.tryLoadLootTable(valueInput)) {
-            this.item = valueInput.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.decorations = input.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
+        if (!this.tryLoadLootTable(input)) {
+            this.item = input.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         } else {
             this.item = ItemStack.EMPTY;
         }
@@ -66,8 +66,8 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        return this.saveCustomOnly(provider);
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
     public Direction getDirection() {
@@ -78,10 +78,10 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
         return this.decorations;
     }
 
-    public static ItemStack createDecoratedPotItem(PotDecorations potDecorations) {
-        ItemStack itemStack = Items.DECORATED_POT.getDefaultInstance();
-        itemStack.set(DataComponents.POT_DECORATIONS, potDecorations);
-        return itemStack;
+    public static ItemStack createDecoratedPotItem(final PotDecorations decorations) {
+        ItemStack potItem = Items.DECORATED_POT.getDefaultInstance();
+        potItem.set(DataComponents.POT_DECORATIONS, decorations);
+        return potItem;
     }
 
     @Override
@@ -90,8 +90,8 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     }
 
     @Override
-    public void setLootTable(@Nullable ResourceKey<LootTable> resourceKey) {
-        this.lootTable = resourceKey;
+    public void setLootTable(final @Nullable ResourceKey<LootTable> lootTable) {
+        this.lootTable = lootTable;
     }
 
     @Override
@@ -100,29 +100,29 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     }
 
     @Override
-    public void setLootTableSeed(long l) {
-        this.lootTableSeed = l;
+    public void setLootTableSeed(final long lootTableSeed) {
+        this.lootTableSeed = lootTableSeed;
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        builder.set(DataComponents.POT_DECORATIONS, this.decorations);
-        builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(this.item)));
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.POT_DECORATIONS, this.decorations);
+        components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(this.item)));
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        this.decorations = dataComponentGetter.getOrDefault(DataComponents.POT_DECORATIONS, PotDecorations.EMPTY);
-        this.item = dataComponentGetter.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        this.decorations = components.getOrDefault(DataComponents.POT_DECORATIONS, PotDecorations.EMPTY);
+        this.item = components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        super.removeComponentsFromTag(valueOutput);
-        valueOutput.discard("sherds");
-        valueOutput.discard("item");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        output.discard("sherds");
+        output.discard("item");
     }
 
     @Override
@@ -132,18 +132,18 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     }
 
     @Override
-    public ItemStack splitTheItem(int i) {
+    public ItemStack splitTheItem(final int count) {
         this.unpackLootTable(null);
-        ItemStack itemStack = this.item.split(i);
+        ItemStack result = this.item.split(count);
         if (this.item.isEmpty()) {
             this.item = ItemStack.EMPTY;
         }
 
-        return itemStack;
+        return result;
     }
 
     @Override
-    public void setTheItem(ItemStack itemStack) {
+    public void setTheItem(final ItemStack itemStack) {
         this.unpackLootTable(null);
         this.item = itemStack;
     }
@@ -153,20 +153,20 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
         return this;
     }
 
-    public void wobble(DecoratedPotBlockEntity.WobbleStyle wobbleStyle) {
+    public void wobble(final DecoratedPotBlockEntity.WobbleStyle wobbleStyle) {
         if (this.level != null && !this.level.isClientSide()) {
             this.level.blockEvent(this.getBlockPos(), this.getBlockState().getBlock(), 1, wobbleStyle.ordinal());
         }
     }
 
     @Override
-    public boolean triggerEvent(int i, int j) {
-        if (this.level != null && i == 1 && j >= 0 && j < DecoratedPotBlockEntity.WobbleStyle.values().length) {
+    public boolean triggerEvent(final int event, final int data) {
+        if (this.level != null && event == 1 && data >= 0 && data < DecoratedPotBlockEntity.WobbleStyle.values().length) {
             this.wobbleStartedAtTick = this.level.getGameTime();
-            this.lastWobbleStyle = DecoratedPotBlockEntity.WobbleStyle.values()[j];
+            this.lastWobbleStyle = DecoratedPotBlockEntity.WobbleStyle.values()[data];
             return true;
         } else {
-            return super.triggerEvent(i, j);
+            return super.triggerEvent(event, data);
         }
     }
 
@@ -176,8 +176,8 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
 
         public final int duration;
 
-        WobbleStyle(final int i) {
-            this.duration = i;
+        WobbleStyle(final int duration) {
+            this.duration = duration;
         }
     }
 }

@@ -7,7 +7,7 @@ import com.mojang.datafixers.schemas.Schema;
 import java.util.Map;
 
 public class MapIdFix extends DataFix {
-    public MapIdFix(Schema schema) {
+    public MapIdFix(final Schema schema) {
         super(schema, false);
     }
 
@@ -16,7 +16,7 @@ public class MapIdFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "Map id fix",
             this.getInputSchema().getType(References.SAVED_DATA_MAP_INDEX),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.createMap(Map.of(dynamic.createString("data"), dynamic)))
+            input -> input.update(DSL.remainderFinder(), tag -> tag.createMap(Map.of(tag.createString("data"), tag)))
         );
     }
 }

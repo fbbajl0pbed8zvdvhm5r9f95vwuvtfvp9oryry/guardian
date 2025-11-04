@@ -10,15 +10,15 @@ public record WorldCoordinates(WorldCoordinate x, WorldCoordinate y, WorldCoordi
     public static final WorldCoordinates ZERO_ROTATION = absolute(new Vec2(0.0F, 0.0F));
 
     @Override
-    public Vec3 getPosition(CommandSourceStack commandSourceStack) {
-        Vec3 vec3 = commandSourceStack.getPosition();
-        return new Vec3(this.x.get(vec3.x), this.y.get(vec3.y), this.z.get(vec3.z));
+    public Vec3 getPosition(final CommandSourceStack sender) {
+        Vec3 pos = sender.getPosition();
+        return new Vec3(this.x.get(pos.x), this.y.get(pos.y), this.z.get(pos.z));
     }
 
     @Override
-    public Vec2 getRotation(CommandSourceStack commandSourceStack) {
-        Vec2 vec2 = commandSourceStack.getRotation();
-        return new Vec2((float)this.x.get(vec2.x), (float)this.y.get(vec2.y));
+    public Vec2 getRotation(final CommandSourceStack sender) {
+        Vec2 rot = sender.getRotation();
+        return new Vec2((float)this.x.get(rot.x), (float)this.y.get(rot.y));
     }
 
     @Override
@@ -36,52 +36,52 @@ public record WorldCoordinates(WorldCoordinate x, WorldCoordinate y, WorldCoordi
         return this.z.isRelative();
     }
 
-    public static WorldCoordinates parseInt(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        WorldCoordinate worldCoordinate = WorldCoordinate.parseInt(stringReader);
-        if (stringReader.canRead() && stringReader.peek() == ' ') {
-            stringReader.skip();
-            WorldCoordinate worldCoordinate2 = WorldCoordinate.parseInt(stringReader);
-            if (stringReader.canRead() && stringReader.peek() == ' ') {
-                stringReader.skip();
-                WorldCoordinate worldCoordinate3 = WorldCoordinate.parseInt(stringReader);
-                return new WorldCoordinates(worldCoordinate, worldCoordinate2, worldCoordinate3);
+    public static WorldCoordinates parseInt(final StringReader reader) throws CommandSyntaxException {
+        int start = reader.getCursor();
+        WorldCoordinate x = WorldCoordinate.parseInt(reader);
+        if (reader.canRead() && reader.peek() == ' ') {
+            reader.skip();
+            WorldCoordinate y = WorldCoordinate.parseInt(reader);
+            if (reader.canRead() && reader.peek() == ' ') {
+                reader.skip();
+                WorldCoordinate z = WorldCoordinate.parseInt(reader);
+                return new WorldCoordinates(x, y, z);
             } else {
-                stringReader.setCursor(i);
-                throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(stringReader);
+                reader.setCursor(start);
+                throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
             }
         } else {
-            stringReader.setCursor(i);
-            throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(stringReader);
+            reader.setCursor(start);
+            throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
         }
     }
 
-    public static WorldCoordinates parseDouble(StringReader stringReader, boolean bl) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        WorldCoordinate worldCoordinate = WorldCoordinate.parseDouble(stringReader, bl);
-        if (stringReader.canRead() && stringReader.peek() == ' ') {
-            stringReader.skip();
-            WorldCoordinate worldCoordinate2 = WorldCoordinate.parseDouble(stringReader, false);
-            if (stringReader.canRead() && stringReader.peek() == ' ') {
-                stringReader.skip();
-                WorldCoordinate worldCoordinate3 = WorldCoordinate.parseDouble(stringReader, bl);
-                return new WorldCoordinates(worldCoordinate, worldCoordinate2, worldCoordinate3);
+    public static WorldCoordinates parseDouble(final StringReader reader, final boolean centerCorrect) throws CommandSyntaxException {
+        int start = reader.getCursor();
+        WorldCoordinate x = WorldCoordinate.parseDouble(reader, centerCorrect);
+        if (reader.canRead() && reader.peek() == ' ') {
+            reader.skip();
+            WorldCoordinate y = WorldCoordinate.parseDouble(reader, false);
+            if (reader.canRead() && reader.peek() == ' ') {
+                reader.skip();
+                WorldCoordinate z = WorldCoordinate.parseDouble(reader, centerCorrect);
+                return new WorldCoordinates(x, y, z);
             } else {
-                stringReader.setCursor(i);
-                throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(stringReader);
+                reader.setCursor(start);
+                throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
             }
         } else {
-            stringReader.setCursor(i);
-            throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(stringReader);
+            reader.setCursor(start);
+            throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
         }
     }
 
-    public static WorldCoordinates absolute(double d, double e, double f) {
-        return new WorldCoordinates(new WorldCoordinate(false, d), new WorldCoordinate(false, e), new WorldCoordinate(false, f));
+    public static WorldCoordinates absolute(final double x, final double y, final double z) {
+        return new WorldCoordinates(new WorldCoordinate(false, x), new WorldCoordinate(false, y), new WorldCoordinate(false, z));
     }
 
-    public static WorldCoordinates absolute(Vec2 vec2) {
-        return new WorldCoordinates(new WorldCoordinate(false, vec2.x), new WorldCoordinate(false, vec2.y), new WorldCoordinate(true, 0.0));
+    public static WorldCoordinates absolute(final Vec2 rotation) {
+        return new WorldCoordinates(new WorldCoordinate(false, rotation.x), new WorldCoordinate(false, rotation.y), new WorldCoordinate(true, 0.0));
     }
 }
 

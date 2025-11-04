@@ -9,24 +9,24 @@ public class XoroshiroRandomSource implements RandomSource {
     private static final float FLOAT_UNIT = 5.9604645E-8F;
     private static final double DOUBLE_UNIT = 1.110223E-16F;
     public static final Codec<XoroshiroRandomSource> CODEC = Xoroshiro128PlusPlus.CODEC
-        .xmap(xoroshiro128PlusPlus -> new XoroshiroRandomSource(xoroshiro128PlusPlus), xoroshiroRandomSource -> xoroshiroRandomSource.randomNumberGenerator);
+        .xmap(generator -> new XoroshiroRandomSource(generator), source -> source.randomNumberGenerator);
     private Xoroshiro128PlusPlus randomNumberGenerator;
     private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
 
-    public XoroshiroRandomSource(long l) {
-        this.randomNumberGenerator = new Xoroshiro128PlusPlus(RandomSupport.upgradeSeedTo128bit(l));
+    public XoroshiroRandomSource(final long seed) {
+        this.randomNumberGenerator = new Xoroshiro128PlusPlus(RandomSupport.upgradeSeedTo128bit(seed));
     }
 
-    public XoroshiroRandomSource(RandomSupport.Seed128bit seed128bit) {
-        this.randomNumberGenerator = new Xoroshiro128PlusPlus(seed128bit);
+    public XoroshiroRandomSource(final RandomSupport.Seed128bit seed) {
+        this.randomNumberGenerator = new Xoroshiro128PlusPlus(seed);
     }
 
-    public XoroshiroRandomSource(long l, long m) {
-        this.randomNumberGenerator = new Xoroshiro128PlusPlus(l, m);
+    public XoroshiroRandomSource(final long seedLo, final long seedHi) {
+        this.randomNumberGenerator = new Xoroshiro128PlusPlus(seedLo, seedHi);
     }
 
-    private XoroshiroRandomSource(Xoroshiro128PlusPlus xoroshiro128PlusPlus) {
-        this.randomNumberGenerator = xoroshiro128PlusPlus;
+    private XoroshiroRandomSource(final Xoroshiro128PlusPlus randomNumberGenerator) {
+        this.randomNumberGenerator = randomNumberGenerator;
     }
 
     @Override
@@ -40,8 +40,8 @@ public class XoroshiroRandomSource implements RandomSource {
     }
 
     @Override
-    public void setSeed(long l) {
-        this.randomNumberGenerator = new Xoroshiro128PlusPlus(RandomSupport.upgradeSeedTo128bit(l));
+    public void setSeed(final long seed) {
+        this.randomNumberGenerator = new Xoroshiro128PlusPlus(RandomSupport.upgradeSeedTo128bit(seed));
         this.gaussianSource.reset();
     }
 
@@ -51,23 +51,26 @@ public class XoroshiroRandomSource implements RandomSource {
     }
 
     @Override
-    public int nextInt(int i) {
-        if (i <= 0) {
+    public int nextInt(final int bound) {
+        if (bound <= 0) {
             throw new IllegalArgumentException("Bound must be positive");
         }
 
-        long l = Integer.toUnsignedLong(this.nextInt());
-        long m = l * i;
-        long n = m & 4294967295L;
-        if (n < i) {
-            for (int j = Integer.remainderUnsigned(~i + 1, i); n < j; n = m & 4294967295L) {
-                l = Integer.toUnsignedLong(this.nextInt());
-                m = l * i;
+        long randomBits = Integer.toUnsignedLong(this.nextInt());
+        long multipliedRandomBits = randomBits * bound;
+        long fractionalPart = multipliedRandomBits & 4294967295L;
+        if (fractionalPart < bound) {
+            for (int unbiasedBucketsStartIndex = Integer.remainderUnsigned(~bound + 1, bound);
+                fractionalPart < unbiasedBucketsStartIndex;
+                fractionalPart = multipliedRandomBits & 4294967295L
+            ) {
+                randomBits = Integer.toUnsignedLong(this.nextInt());
+                multipliedRandomBits = randomBits * bound;
             }
         }
 
-        long o = m >> 32;
-        return (int)o;
+        long integerPart = multipliedRandomBits >> 32;
+        return (int)integerPart;
     }
 
     @Override
@@ -96,47 +99,47 @@ public class XoroshiroRandomSource implements RandomSource {
     }
 
     @Override
-    public void consumeCount(int i) {
-        for (int j = 0; j < i; j++) {
+    public void consumeCount(final int rounds) {
+        for (int i = 0; i < rounds; i++) {
             this.randomNumberGenerator.nextLong();
         }
     }
 
-    private long nextBits(int i) {
-        return this.randomNumberGenerator.nextLong() >>> 64 - i;
+    private long nextBits(final int bits) {
+        return this.randomNumberGenerator.nextLong() >>> 64 - bits;
     }
 
     public static class XoroshiroPositionalRandomFactory implements PositionalRandomFactory {
         private final long seedLo;
         private final long seedHi;
 
-        public XoroshiroPositionalRandomFactory(long l, long m) {
-            this.seedLo = l;
-            this.seedHi = m;
+        public XoroshiroPositionalRandomFactory(final long seedLo, final long seedHi) {
+            this.seedLo = seedLo;
+            this.seedHi = seedHi;
         }
 
         @Override
-        public RandomSource at(int i, int j, int k) {
-            long l = Mth.getSeed(i, j, k);
-            long m = l ^ this.seedLo;
-            return new XoroshiroRandomSource(m, this.seedHi);
+        public RandomSource at(final int x, final int y, final int z) {
+            long positionalSeed = Mth.getSeed(x, y, z);
+            long randomSeed = positionalSeed ^ this.seedLo;
+            return new XoroshiroRandomSource(randomSeed, this.seedHi);
         }
 
         @Override
-        public RandomSource fromHashOf(String string) {
-            RandomSupport.Seed128bit seed128bit = RandomSupport.seedFromHashOf(string);
-            return new XoroshiroRandomSource(seed128bit.xor(this.seedLo, this.seedHi));
+        public RandomSource fromHashOf(final String name) {
+            RandomSupport.Seed128bit seed = RandomSupport.seedFromHashOf(name);
+            return new XoroshiroRandomSource(seed.xor(this.seedLo, this.seedHi));
         }
 
         @Override
-        public RandomSource fromSeed(long l) {
-            return new XoroshiroRandomSource(l ^ this.seedLo, l ^ this.seedHi);
+        public RandomSource fromSeed(final long seed) {
+            return new XoroshiroRandomSource(seed ^ this.seedLo, seed ^ this.seedHi);
         }
 
         @VisibleForTesting
         @Override
-        public void parityConfigString(StringBuilder stringBuilder) {
-            stringBuilder.append("seedLo: ").append(this.seedLo).append(", seedHi: ").append(this.seedHi);
+        public void parityConfigString(final StringBuilder sb) {
+            sb.append("seedLo: ").append(this.seedLo).append(", seedHi: ").append(this.seedHi);
         }
     }
 }

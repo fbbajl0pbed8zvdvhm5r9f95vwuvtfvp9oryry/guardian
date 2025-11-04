@@ -32,36 +32,36 @@ public class FeatureRenderDispatcher implements AutoCloseable {
     private final ParticleFeatureRenderer particleFeatureRenderer = new ParticleFeatureRenderer();
 
     public FeatureRenderDispatcher(
-        SubmitNodeStorage submitNodeStorage,
-        BlockRenderDispatcher blockRenderDispatcher,
-        MultiBufferSource.BufferSource bufferSource,
-        AtlasManager atlasManager,
-        OutlineBufferSource outlineBufferSource,
-        MultiBufferSource.BufferSource bufferSource2,
-        Font font
+        final SubmitNodeStorage submitNodeStorage,
+        final BlockRenderDispatcher blockRenderDispatcher,
+        final MultiBufferSource.BufferSource bufferSource,
+        final AtlasManager atlasManager,
+        final OutlineBufferSource outlineBufferSource,
+        final MultiBufferSource.BufferSource crumblingBufferSource,
+        final Font font
     ) {
         this.submitNodeStorage = submitNodeStorage;
         this.blockRenderDispatcher = blockRenderDispatcher;
         this.bufferSource = bufferSource;
         this.atlasManager = atlasManager;
         this.outlineBufferSource = outlineBufferSource;
-        this.crumblingBufferSource = bufferSource2;
+        this.crumblingBufferSource = crumblingBufferSource;
         this.font = font;
     }
 
     public void renderAllFeatures() {
-        for (SubmitNodeCollection submitNodeCollection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
-            this.shadowFeatureRenderer.render(submitNodeCollection, this.bufferSource);
-            this.modelFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
-            this.modelPartFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
-            this.flameFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.atlasManager);
-            this.nameTagFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.font);
-            this.textFeatureRenderer.render(submitNodeCollection, this.bufferSource);
-            this.leashFeatureRenderer.render(submitNodeCollection, this.bufferSource);
-            this.itemFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.outlineBufferSource);
-            this.blockFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource);
-            this.customFeatureRenderer.render(submitNodeCollection, this.bufferSource);
-            this.particleFeatureRenderer.render(submitNodeCollection);
+        for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
+            this.shadowFeatureRenderer.render(collection, this.bufferSource);
+            this.modelFeatureRenderer.render(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
+            this.modelPartFeatureRenderer.render(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
+            this.flameFeatureRenderer.render(collection, this.bufferSource, this.atlasManager);
+            this.nameTagFeatureRenderer.render(collection, this.bufferSource, this.font);
+            this.textFeatureRenderer.render(collection, this.bufferSource);
+            this.leashFeatureRenderer.render(collection, this.bufferSource);
+            this.itemFeatureRenderer.render(collection, this.bufferSource, this.outlineBufferSource);
+            this.blockFeatureRenderer.render(collection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource);
+            this.customFeatureRenderer.render(collection, this.bufferSource);
+            this.particleFeatureRenderer.render(collection);
         }
 
         this.submitNodeStorage.clear();

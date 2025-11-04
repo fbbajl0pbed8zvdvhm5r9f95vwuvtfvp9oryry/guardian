@@ -6,14 +6,14 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.util.parsing.packrat.commands.StringReaderTerms;
 
 public interface DelayedException<T extends Exception> {
-    T create(String string, int i);
+    T create(String contents, int position);
 
-    static DelayedException<CommandSyntaxException> create(SimpleCommandExceptionType simpleCommandExceptionType) {
-        return (string, i) -> simpleCommandExceptionType.createWithContext(StringReaderTerms.createReader(string, i));
+    static DelayedException<CommandSyntaxException> create(final SimpleCommandExceptionType type) {
+        return (contents, position) -> type.createWithContext(StringReaderTerms.createReader(contents, position));
     }
 
-    static DelayedException<CommandSyntaxException> create(DynamicCommandExceptionType dynamicCommandExceptionType, String string) {
-        return (string2, i) -> dynamicCommandExceptionType.createWithContext(StringReaderTerms.createReader(string2, i), string);
+    static DelayedException<CommandSyntaxException> create(final DynamicCommandExceptionType type, final String argument) {
+        return (contents, position) -> type.createWithContext(StringReaderTerms.createReader(contents, position), argument);
     }
 }
 

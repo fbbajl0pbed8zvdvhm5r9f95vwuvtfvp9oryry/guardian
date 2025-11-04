@@ -33,7 +33,7 @@ public class FenceBlock extends CrossCollisionBlock {
         return CODEC;
     }
 
-    public FenceBlock(BlockBehaviour.Properties properties) {
+    public FenceBlock(final BlockBehaviour.Properties properties) {
         super(4.0F, 16.0F, 4.0F, 16.0F, 24.0F, properties);
         this.registerDefaultState(
             this.stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(WATERLOGGED, false)
@@ -42,82 +42,86 @@ public class FenceBlock extends CrossCollisionBlock {
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState blockState) {
-        return this.occlusionShapes.apply(blockState);
+    protected VoxelShape getOcclusionShape(final BlockState state) {
+        return this.occlusionShapes.apply(state);
     }
 
     @Override
-    protected VoxelShape getVisualShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.getShape(blockState, blockGetter, blockPos, collisionContext);
+    protected VoxelShape getVisualShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.getShape(state, level, pos, context);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
-    public boolean connectsTo(BlockState blockState, boolean bl, Direction direction) {
-        Block block = blockState.getBlock();
-        boolean bl2 = this.isSameFence(blockState);
-        boolean bl3 = block instanceof FenceGateBlock && FenceGateBlock.connectsToDirection(blockState, direction);
-        return !isExceptionForConnection(blockState) && bl || bl2 || bl3;
+    public boolean connectsTo(final BlockState state, final boolean faceSolid, final Direction direction) {
+        Block block = state.getBlock();
+        boolean sameFence = this.isSameFence(state);
+        boolean gate = block instanceof FenceGateBlock && FenceGateBlock.connectsToDirection(state, direction);
+        return !isExceptionForConnection(state) && faceSolid || sameFence || gate;
     }
 
-    private boolean isSameFence(BlockState blockState) {
-        return blockState.is(BlockTags.FENCES) && blockState.is(BlockTags.WOODEN_FENCES) == this.defaultBlockState().is(BlockTags.WOODEN_FENCES);
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        return !level.isClientSide() ? LeadItem.bindPlayerMobs(player, level, blockPos) : InteractionResult.PASS;
+    private boolean isSameFence(final BlockState state) {
+        return state.is(BlockTags.FENCES) && state.is(BlockTags.WOODEN_FENCES) == this.defaultBlockState().is(BlockTags.WOODEN_FENCES);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockGetter blockGetter = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        BlockPos blockPos2 = blockPos.north();
-        BlockPos blockPos3 = blockPos.east();
-        BlockPos blockPos4 = blockPos.south();
-        BlockPos blockPos5 = blockPos.west();
-        BlockState blockState = blockGetter.getBlockState(blockPos2);
-        BlockState blockState2 = blockGetter.getBlockState(blockPos3);
-        BlockState blockState3 = blockGetter.getBlockState(blockPos4);
-        BlockState blockState4 = blockGetter.getBlockState(blockPos5);
-        return super.getStateForPlacement(blockPlaceContext)
-            .setValue(NORTH, this.connectsTo(blockState, blockState.isFaceSturdy(blockGetter, blockPos2, Direction.SOUTH), Direction.SOUTH))
-            .setValue(EAST, this.connectsTo(blockState2, blockState2.isFaceSturdy(blockGetter, blockPos3, Direction.WEST), Direction.WEST))
-            .setValue(SOUTH, this.connectsTo(blockState3, blockState3.isFaceSturdy(blockGetter, blockPos4, Direction.NORTH), Direction.NORTH))
-            .setValue(WEST, this.connectsTo(blockState4, blockState4.isFaceSturdy(blockGetter, blockPos5, Direction.EAST), Direction.EAST))
-            .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        return !level.isClientSide() ? LeadItem.bindPlayerMobs(player, level, pos) : InteractionResult.PASS;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockGetter level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        BlockPos north = pos.north();
+        BlockPos east = pos.east();
+        BlockPos south = pos.south();
+        BlockPos west = pos.west();
+        BlockState northState = level.getBlockState(north);
+        BlockState eastState = level.getBlockState(east);
+        BlockState southState = level.getBlockState(south);
+        BlockState westState = level.getBlockState(west);
+        return super.getStateForPlacement(context)
+            .setValue(NORTH, this.connectsTo(northState, northState.isFaceSturdy(level, north, Direction.SOUTH), Direction.SOUTH))
+            .setValue(EAST, this.connectsTo(eastState, eastState.isFaceSturdy(level, east, Direction.WEST), Direction.WEST))
+            .setValue(SOUTH, this.connectsTo(southState, southState.isFaceSturdy(level, south, Direction.NORTH), Direction.NORTH))
+            .setValue(WEST, this.connectsTo(westState, westState.isFaceSturdy(level, west, Direction.EAST), Direction.EAST))
+            .setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return direction.getAxis().isHorizontal()
-            ? blockState.setValue(
-                PROPERTY_BY_DIRECTION.get(direction),
-                this.connectsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction.getOpposite()), direction.getOpposite())
+        return directionToNeighbour.getAxis().isHorizontal()
+            ? state.setValue(
+                PROPERTY_BY_DIRECTION.get(directionToNeighbour),
+                this.connectsTo(
+                    neighbourState, neighbourState.isFaceSturdy(level, neighbourPos, directionToNeighbour.getOpposite()), directionToNeighbour.getOpposite()
+                )
             )
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, WEST, SOUTH, WATERLOGGED);
     }
 }

@@ -34,32 +34,30 @@ public class ScoreboardDisplaySlotFix extends DataFix {
         .put("slot_18", "sidebar.team.white")
         .build();
 
-    public ScoreboardDisplaySlotFix(Schema schema) {
-        super(schema, false);
+    public ScoreboardDisplaySlotFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
-    private static @Nullable String rename(String string) {
-        return SLOT_RENAMES.get(string);
+    private static @Nullable String rename(final String key) {
+        return SLOT_RENAMES.get(key);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.SAVED_DATA_SCOREBOARD);
-        OpticFinder<?> opticFinder = type.findField("data");
+        Type<?> scoreboardType = this.getInputSchema().getType(References.SAVED_DATA_SCOREBOARD);
+        OpticFinder<?> rootTagFinder = scoreboardType.findField("data");
         return this.fixTypeEverywhereTyped(
             "Scoreboard DisplaySlot rename",
-            type,
-            typed -> typed.updateTyped(
-                opticFinder,
-                typedx -> typedx.update(
+            scoreboardType,
+            input -> input.updateTyped(
+                rootTagFinder,
+                scoreboardInfo -> scoreboardInfo.update(
                     DSL.remainderFinder(),
-                    dynamic -> dynamic.update(
+                    tag -> tag.update(
                         "DisplaySlots",
-                        dynamicx -> dynamicx.updateMapValues(
+                        slots -> slots.updateMapValues(
                             pair -> pair.mapFirst(
-                                dynamicxx -> DataFixUtils.orElse(
-                                    dynamicxx.asString().result().map(ScoreboardDisplaySlotFix::rename).map(dynamicxx::createString), dynamicxx
-                                )
+                                key -> DataFixUtils.orElse(key.asString().result().map(ScoreboardDisplaySlotFix::rename).map(key::createString), key)
                             )
                         )
                     )

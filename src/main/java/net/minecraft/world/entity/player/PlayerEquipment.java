@@ -7,18 +7,18 @@ import net.minecraft.world.item.ItemStack;
 public class PlayerEquipment extends EntityEquipment {
     private final Player player;
 
-    public PlayerEquipment(Player player) {
+    public PlayerEquipment(final Player player) {
         this.player = player;
     }
 
     @Override
-    public ItemStack set(EquipmentSlot equipmentSlot, ItemStack itemStack) {
-        return equipmentSlot == EquipmentSlot.MAINHAND ? this.player.getInventory().setSelectedItem(itemStack) : super.set(equipmentSlot, itemStack);
+    public ItemStack set(final EquipmentSlot slot, final ItemStack itemStack) {
+        return slot == EquipmentSlot.MAINHAND ? this.player.getInventory().setSelectedItem(itemStack) : super.set(slot, itemStack);
     }
 
     @Override
-    public ItemStack get(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == EquipmentSlot.MAINHAND ? this.player.getInventory().getSelectedItem() : super.get(equipmentSlot);
+    public ItemStack get(final EquipmentSlot slot) {
+        return slot == EquipmentSlot.MAINHAND ? this.player.getInventory().getSelectedItem() : super.get(slot);
     }
 
     @Override

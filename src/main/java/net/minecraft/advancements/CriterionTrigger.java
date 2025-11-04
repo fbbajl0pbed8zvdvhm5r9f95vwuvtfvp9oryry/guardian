@@ -4,21 +4,21 @@ import com.mojang.serialization.Codec;
 import net.minecraft.server.PlayerAdvancements;
 
 public interface CriterionTrigger<T extends CriterionTriggerInstance> {
-    void addPlayerListener(PlayerAdvancements playerAdvancements, CriterionTrigger.Listener<T> listener);
+    void addPlayerListener(final PlayerAdvancements player, final CriterionTrigger.Listener<T> listener);
 
-    void removePlayerListener(PlayerAdvancements playerAdvancements, CriterionTrigger.Listener<T> listener);
+    void removePlayerListener(final PlayerAdvancements player, final CriterionTrigger.Listener<T> listener);
 
-    void removePlayerListeners(PlayerAdvancements playerAdvancements);
+    void removePlayerListeners(final PlayerAdvancements player);
 
     Codec<T> codec();
 
-    default Criterion<T> createCriterion(T criterionTriggerInstance) {
-        return new Criterion<>(this, criterionTriggerInstance);
+    default Criterion<T> createCriterion(final T instance) {
+        return new Criterion<>(this, instance);
     }
 
     record Listener<T extends CriterionTriggerInstance>(T trigger, AdvancementHolder advancement, String criterion) {
-        public void run(PlayerAdvancements playerAdvancements) {
-            playerAdvancements.award(this.advancement, this.criterion);
+        public void run(final PlayerAdvancements player) {
+            player.award(this.advancement, this.criterion);
         }
     }
 }

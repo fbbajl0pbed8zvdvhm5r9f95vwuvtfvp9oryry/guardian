@@ -16,44 +16,42 @@ public class LavaSlimeModel extends EntityModel<SlimeRenderState> {
     private static final int SEGMENT_COUNT = 8;
     private final ModelPart[] bodyCubes = new ModelPart[8];
 
-    public LavaSlimeModel(ModelPart modelPart) {
-        super(modelPart);
-        Arrays.setAll(this.bodyCubes, i -> modelPart.getChild(getSegmentName(i)));
+    public LavaSlimeModel(final ModelPart root) {
+        super(root);
+        Arrays.setAll(this.bodyCubes, i -> root.getChild(getSegmentName(i)));
     }
 
-    private static String getSegmentName(int i) {
+    private static String getSegmentName(final int i) {
         return "cube" + i;
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
 
         for (int i = 0; i < 8; i++) {
-            int j = 0;
-            int k = 0;
+            int u = 0;
+            int v = 0;
             if (i > 0 && i < 4) {
-                k += 9 * i;
+                v += 9 * i;
             } else if (i > 3) {
-                j = 32;
-                k += 9 * i - 36;
+                u = 32;
+                v += 9 * i - 36;
             }
 
-            partDefinition.addOrReplaceChild(
-                getSegmentName(i), CubeListBuilder.create().texOffs(j, k).addBox(-4.0F, 16 + i, -4.0F, 8.0F, 1.0F, 8.0F), PartPose.ZERO
-            );
+            root.addOrReplaceChild(getSegmentName(i), CubeListBuilder.create().texOffs(u, v).addBox(-4.0F, 16 + i, -4.0F, 8.0F, 1.0F, 8.0F), PartPose.ZERO);
         }
 
-        partDefinition.addOrReplaceChild("inside_cube", CubeListBuilder.create().texOffs(24, 40).addBox(-2.0F, 18.0F, -2.0F, 4.0F, 4.0F, 4.0F), PartPose.ZERO);
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        root.addOrReplaceChild("inside_cube", CubeListBuilder.create().texOffs(24, 40).addBox(-2.0F, 18.0F, -2.0F, 4.0F, 4.0F, 4.0F), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
-    public void setupAnim(SlimeRenderState slimeRenderState) {
-        super.setupAnim(slimeRenderState);
-        float f = Math.max(0.0F, slimeRenderState.squish);
+    public void setupAnim(final SlimeRenderState state) {
+        super.setupAnim(state);
+        float slimeSquish = Math.max(0.0F, state.squish);
 
         for (int i = 0; i < this.bodyCubes.length; i++) {
-            this.bodyCubes[i].y = -(4 - i) * f * 1.7F;
+            this.bodyCubes[i].y = -(4 - i) * slimeSquish * 1.7F;
         }
     }
 }

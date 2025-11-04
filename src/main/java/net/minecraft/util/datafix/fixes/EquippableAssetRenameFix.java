@@ -8,18 +8,20 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 
 public class EquippableAssetRenameFix extends DataFix {
-    public EquippableAssetRenameFix(Schema schema) {
-        super(schema, true);
+    public EquippableAssetRenameFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.DATA_COMPONENTS);
-        OpticFinder<?> opticFinder = type.findField("minecraft:equippable");
+        Type<?> componentsType = this.getInputSchema().getType(References.DATA_COMPONENTS);
+        OpticFinder<?> equippableField = componentsType.findField("minecraft:equippable");
         return this.fixTypeEverywhereTyped(
             "equippable asset rename fix",
-            type,
-            typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), dynamic -> dynamic.renameField("model", "asset_id")))
+            componentsType,
+            components -> components.updateTyped(
+                equippableField, equippable -> equippable.update(DSL.remainderFinder(), tag -> tag.renameField("model", "asset_id"))
+            )
         );
     }
 }

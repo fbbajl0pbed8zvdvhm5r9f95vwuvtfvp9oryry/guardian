@@ -21,45 +21,45 @@ public class OnlineOptionsScreen extends OptionsSubScreen {
     private static final Component TITLE = Component.translatable("options.online.title");
     private @Nullable OptionInstance<Unit> difficultyDisplay;
 
-    public OnlineOptionsScreen(Screen screen, Options options) {
-        super(screen, options, TITLE);
+    public OnlineOptionsScreen(final Screen lastScreen, final Options options) {
+        super(lastScreen, options, TITLE);
     }
 
     @Override
     protected void init() {
         super.init();
         if (this.difficultyDisplay != null) {
-            AbstractWidget abstractWidget = this.list.findOption(this.difficultyDisplay);
-            if (abstractWidget != null) {
-                abstractWidget.active = false;
+            AbstractWidget difficultyButton = this.list.findOption(this.difficultyDisplay);
+            if (difficultyButton != null) {
+                difficultyButton.active = false;
             }
         }
     }
 
-    private OptionInstance<?>[] options(Options options, Minecraft minecraft) {
-        List<OptionInstance<?>> list = new ArrayList<>();
-        list.add(options.realmsNotifications());
-        list.add(options.allowServerListing());
-        OptionInstance<Unit> optionInstance = Optionull.map(
+    private OptionInstance<?>[] options(final Options options, final Minecraft minecraft) {
+        List<OptionInstance<?>> optionList = new ArrayList<>();
+        optionList.add(options.realmsNotifications());
+        optionList.add(options.allowServerListing());
+        OptionInstance<Unit> difficultyDisplay = Optionull.map(
             minecraft.level,
-            clientLevel -> {
-                Difficulty difficulty = clientLevel.getDifficulty();
+            level -> {
+                Difficulty difficulty = level.getDifficulty();
                 return new OptionInstance<>(
                     "options.difficulty.online",
                     OptionInstance.noTooltip(),
-                    (component, unit) -> difficulty.getDisplayName(),
+                    (caption, value) -> difficulty.getDisplayName(),
                     new OptionInstance.Enum<>(List.of(Unit.INSTANCE), Codec.EMPTY.codec()),
                     Unit.INSTANCE,
-                    unit -> {}
+                    value -> {}
                 );
             }
         );
-        if (optionInstance != null) {
-            this.difficultyDisplay = optionInstance;
-            list.add(optionInstance);
+        if (difficultyDisplay != null) {
+            this.difficultyDisplay = difficultyDisplay;
+            optionList.add(difficultyDisplay);
         }
 
-        return list.toArray(new OptionInstance[0]);
+        return optionList.toArray(new OptionInstance[0]);
     }
 
     @Override

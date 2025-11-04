@@ -4,27 +4,27 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.lighting.DynamicGraphMinFixedPoint;
 
 public abstract class ChunkTracker extends DynamicGraphMinFixedPoint {
-    protected ChunkTracker(int i, int j, int k) {
-        super(i, j, k);
+    protected ChunkTracker(final int levelCount, final int minQueueSize, final int minMapSize) {
+        super(levelCount, minQueueSize, minMapSize);
     }
 
     @Override
-    protected boolean isSource(long l) {
-        return l == ChunkPos.INVALID_CHUNK_POS;
+    protected boolean isSource(final long node) {
+        return node == ChunkPos.INVALID_CHUNK_POS;
     }
 
     @Override
-    protected void checkNeighborsAfterUpdate(long l, int i, boolean bl) {
-        if (!bl || i < this.levelCount - 2) {
-            ChunkPos chunkPos = new ChunkPos(l);
-            int j = chunkPos.x;
-            int k = chunkPos.z;
+    protected void checkNeighborsAfterUpdate(final long node, final int level, final boolean onlyDecrease) {
+        if (!onlyDecrease || level < this.levelCount - 2) {
+            ChunkPos pos = new ChunkPos(node);
+            int x = pos.x;
+            int z = pos.z;
 
-            for (int m = -1; m <= 1; m++) {
-                for (int n = -1; n <= 1; n++) {
-                    long o = ChunkPos.asLong(j + m, k + n);
-                    if (o != l) {
-                        this.checkNeighbor(l, o, i, bl);
+            for (int offsetX = -1; offsetX <= 1; offsetX++) {
+                for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+                    long neighbor = ChunkPos.asLong(x + offsetX, z + offsetZ);
+                    if (neighbor != node) {
+                        this.checkNeighbor(node, neighbor, level, onlyDecrease);
                     }
                 }
             }
@@ -32,44 +32,44 @@ public abstract class ChunkTracker extends DynamicGraphMinFixedPoint {
     }
 
     @Override
-    protected int getComputedLevel(long l, long m, int i) {
-        int j = i;
-        ChunkPos chunkPos = new ChunkPos(l);
-        int k = chunkPos.x;
-        int n = chunkPos.z;
+    protected int getComputedLevel(final long node, final long knownParent, final int knownLevelFromParent) {
+        int computedLevel = knownLevelFromParent;
+        ChunkPos pos = new ChunkPos(node);
+        int x = pos.x;
+        int z = pos.z;
 
-        for (int o = -1; o <= 1; o++) {
-            for (int p = -1; p <= 1; p++) {
-                long q = ChunkPos.asLong(k + o, n + p);
-                if (q == l) {
-                    q = ChunkPos.INVALID_CHUNK_POS;
+        for (int offsetX = -1; offsetX <= 1; offsetX++) {
+            for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+                long neighbor = ChunkPos.asLong(x + offsetX, z + offsetZ);
+                if (neighbor == node) {
+                    neighbor = ChunkPos.INVALID_CHUNK_POS;
                 }
 
-                if (q != m) {
-                    int r = this.computeLevelFromNeighbor(q, l, this.getLevel(q));
-                    if (j > r) {
-                        j = r;
+                if (neighbor != knownParent) {
+                    int costFromNeighbor = this.computeLevelFromNeighbor(neighbor, node, this.getLevel(neighbor));
+                    if (computedLevel > costFromNeighbor) {
+                        computedLevel = costFromNeighbor;
                     }
 
-                    if (j == 0) {
-                        return j;
+                    if (computedLevel == 0) {
+                        return computedLevel;
                     }
                 }
             }
         }
 
-        return j;
+        return computedLevel;
     }
 
     @Override
-    protected int computeLevelFromNeighbor(long l, long m, int i) {
-        return l == ChunkPos.INVALID_CHUNK_POS ? this.getLevelFromSource(m) : i + 1;
+    protected int computeLevelFromNeighbor(final long from, final long to, final int fromLevel) {
+        return from == ChunkPos.INVALID_CHUNK_POS ? this.getLevelFromSource(to) : fromLevel + 1;
     }
 
-    protected abstract int getLevelFromSource(long l);
+    protected abstract int getLevelFromSource(long to);
 
-    public void update(long l, int i, boolean bl) {
-        this.checkEdge(ChunkPos.INVALID_CHUNK_POS, l, i, bl);
+    public void update(final long node, final int newLevelFrom, final boolean onlyDecreased) {
+        this.checkEdge(ChunkPos.INVALID_CHUNK_POS, node, newLevelFrom, onlyDecreased);
     }
 }
 

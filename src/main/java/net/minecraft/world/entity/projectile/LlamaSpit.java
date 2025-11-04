@@ -19,17 +19,17 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class LlamaSpit extends Projectile {
-    public LlamaSpit(EntityType<? extends LlamaSpit> entityType, Level level) {
-        super(entityType, level);
+    public LlamaSpit(final EntityType<? extends LlamaSpit> type, final Level level) {
+        super(type, level);
     }
 
-    public LlamaSpit(Level level, Llama llama) {
+    public LlamaSpit(final Level level, final Llama owner) {
         this(EntityType.LLAMA_SPIT, level);
-        this.setOwner(llama);
+        this.setOwner(owner);
         this.setPos(
-            llama.getX() - (llama.getBbWidth() + 1.0F) * 0.5 * Mth.sin(llama.yBodyRot * (float) (Math.PI / 180.0)),
-            llama.getEyeY() - 0.1F,
-            llama.getZ() + (llama.getBbWidth() + 1.0F) * 0.5 * Mth.cos(llama.yBodyRot * (float) (Math.PI / 180.0))
+            owner.getX() - (owner.getBbWidth() + 1.0F) * 0.5 * Mth.sin(owner.yBodyRot * (float) (Math.PI / 180.0)),
+            owner.getEyeY() - 0.1F,
+            owner.getZ() + (owner.getBbWidth() + 1.0F) * 0.5 * Mth.cos(owner.yBodyRot * (float) (Math.PI / 180.0))
         );
     }
 
@@ -41,60 +41,60 @@ public class LlamaSpit extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        Vec3 vec3 = this.getDeltaMovement();
+        Vec3 movement = this.getDeltaMovement();
         HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         this.hitTargetOrDeflectSelf(hitResult);
-        double d = this.getX() + vec3.x;
-        double e = this.getY() + vec3.y;
-        double f = this.getZ() + vec3.z;
+        double x = this.getX() + movement.x;
+        double y = this.getY() + movement.y;
+        double z = this.getZ() + movement.z;
         this.updateRotation();
-        float g = 0.99F;
+        float inertia = 0.99F;
         if (this.level().getBlockStates(this.getBoundingBox()).noneMatch(BlockBehaviour.BlockStateBase::isAir)) {
             this.discard();
         } else if (this.isInWater()) {
             this.discard();
         } else {
-            this.setDeltaMovement(vec3.scale(0.99F));
+            this.setDeltaMovement(movement.scale(0.99F));
             this.applyGravity();
-            this.setPos(d, e, f);
+            this.setPos(x, y, z);
         }
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
-        if (this.getOwner() instanceof LivingEntity livingEntity) {
-            Entity entity = entityHitResult.getEntity();
-            DamageSource damageSource = this.damageSources().spit(this, livingEntity);
-            if (this.level() instanceof ServerLevel serverLevel && entity.hurtServer(serverLevel, damageSource, 1.0F)) {
-                EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
+    protected void onHitEntity(final EntityHitResult hitResult) {
+        super.onHitEntity(hitResult);
+        if (this.getOwner() instanceof LivingEntity livingOwner) {
+            Entity target = hitResult.getEntity();
+            DamageSource damageSource = this.damageSources().spit(this, livingOwner);
+            if (this.level() instanceof ServerLevel serverLevel && target.hurtServer(serverLevel, damageSource, 1.0F)) {
+                EnchantmentHelper.doPostAttackEffects(serverLevel, target, damageSource);
             }
         }
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        super.onHitBlock(blockHitResult);
+    protected void onHitBlock(final BlockHitResult hitResult) {
+        super.onHitBlock(hitResult);
         if (!this.level().isClientSide()) {
             this.discard();
         }
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        Vec3 vec3 = clientboundAddEntityPacket.getMovement();
+    public void recreateFromPacket(final ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        Vec3 movement = packet.getMovement();
 
         for (int i = 0; i < 7; i++) {
-            double d = 0.4 + 0.1 * i;
-            this.level().addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), vec3.x * d, vec3.y, vec3.z * d);
+            double k = 0.4 + 0.1 * i;
+            this.level().addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), movement.x * k, movement.y, movement.z * k);
         }
 
-        this.setDeltaMovement(vec3);
+        this.setDeltaMovement(movement);
     }
 }
 

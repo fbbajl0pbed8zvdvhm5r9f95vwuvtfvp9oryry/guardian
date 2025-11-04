@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.locale.DeprecatedTranslationsInfo;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.FormattedCharSequence;
@@ -24,49 +24,49 @@ public class ClientLanguage extends Language {
     private final Map<String, String> storage;
     private final boolean defaultRightToLeft;
 
-    private ClientLanguage(Map<String, String> map, boolean bl) {
-        this.storage = map;
-        this.defaultRightToLeft = bl;
+    private ClientLanguage(final Map<String, String> storage, final boolean defaultRightToLeft) {
+        this.storage = storage;
+        this.defaultRightToLeft = defaultRightToLeft;
     }
 
-    public static ClientLanguage loadFrom(ResourceManager resourceManager, List<String> list, boolean bl) {
-        Map<String, String> map = new HashMap<>();
+    public static ClientLanguage loadFrom(final ResourceManager resourceManager, final List<String> languageStack, final boolean defaultRightToLeft) {
+        Map<String, String> translations = new HashMap<>();
 
-        for (String string : list) {
-            String string2 = String.format(Locale.ROOT, "lang/%s.json", string);
+        for (String languageCode : languageStack) {
+            String path = String.format(Locale.ROOT, "lang/%s.json", languageCode);
 
-            for (String string3 : resourceManager.getNamespaces()) {
+            for (String namespace : resourceManager.getNamespaces()) {
                 try {
-                    ResourceLocation resourceLocation = ResourceLocation.fromNamespaceAndPath(string3, string2);
-                    appendFrom(string, resourceManager.getResourceStack(resourceLocation), map);
-                } catch (Exception exception) {
-                    LOGGER.warn("Skipped language file: {}:{} ({})", string3, string2, exception.toString());
+                    Identifier location = Identifier.fromNamespaceAndPath(namespace, path);
+                    appendFrom(languageCode, resourceManager.getResourceStack(location), translations);
+                } catch (Exception e) {
+                    LOGGER.warn("Skipped language file: {}:{} ({})", namespace, path, e.toString());
                 }
             }
         }
 
-        DeprecatedTranslationsInfo.loadFromDefaultResource().applyToMap(map);
-        return new ClientLanguage(Map.copyOf(map), bl);
+        DeprecatedTranslationsInfo.loadFromDefaultResource().applyToMap(translations);
+        return new ClientLanguage(Map.copyOf(translations), defaultRightToLeft);
     }
 
-    private static void appendFrom(String string, List<Resource> list, Map<String, String> map) {
-        for (Resource resource : list) {
+    private static void appendFrom(final String languageCode, final List<Resource> resources, final Map<String, String> translations) {
+        for (Resource resource : resources) {
             try (InputStream inputStream = resource.open()) {
-                Language.loadFromJson(inputStream, map::put);
-            } catch (IOException iOException) {
-                LOGGER.warn("Failed to load translations for {} from pack {}", string, resource.sourcePackId(), iOException);
+                Language.loadFromJson(inputStream, translations::put);
+            } catch (IOException e) {
+                LOGGER.warn("Failed to load translations for {} from pack {}", languageCode, resource.sourcePackId(), e);
             }
         }
     }
 
     @Override
-    public String getOrDefault(String string, String string2) {
-        return this.storage.getOrDefault(string, string2);
+    public String getOrDefault(final String key, final String defaultValue) {
+        return this.storage.getOrDefault(key, defaultValue);
     }
 
     @Override
-    public boolean has(String string) {
-        return this.storage.containsKey(string);
+    public boolean has(final String key) {
+        return this.storage.containsKey(key);
     }
 
     @Override
@@ -75,8 +75,8 @@ public class ClientLanguage extends Language {
     }
 
     @Override
-    public FormattedCharSequence getVisualOrder(FormattedText formattedText) {
-        return FormattedBidiReorder.reorder(formattedText, this.defaultRightToLeft);
+    public FormattedCharSequence getVisualOrder(final FormattedText logicalOrderText) {
+        return FormattedBidiReorder.reorder(logicalOrderText, this.defaultRightToLeft);
     }
 }
 

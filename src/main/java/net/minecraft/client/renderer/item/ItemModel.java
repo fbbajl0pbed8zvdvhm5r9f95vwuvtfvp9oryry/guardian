@@ -19,13 +19,13 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public interface ItemModel {
     void update(
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        ItemModelResolver itemModelResolver,
-        ItemDisplayContext itemDisplayContext,
-        @Nullable ClientLevel clientLevel,
-        @Nullable ItemOwner itemOwner,
-        int i
+        ItemStackRenderState output,
+        ItemStack item,
+        ItemModelResolver resolver,
+        ItemDisplayContext displayContext,
+        @Nullable ClientLevel level,
+        @Nullable ItemOwner owner,
+        int seed
     );
 
     @Environment(EnvType.CLIENT)
@@ -43,7 +43,7 @@ public interface ItemModel {
     interface Unbaked extends ResolvableModel {
         MapCodec<? extends ItemModel.Unbaked> type();
 
-        ItemModel bake(ItemModel.BakingContext bakingContext);
+        ItemModel bake(ItemModel.BakingContext context);
     }
 }
 

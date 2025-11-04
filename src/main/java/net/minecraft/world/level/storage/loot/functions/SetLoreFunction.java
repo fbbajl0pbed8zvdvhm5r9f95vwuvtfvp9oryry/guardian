@@ -19,25 +19,30 @@ import org.jspecify.annotations.Nullable;
 
 public class SetLoreFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetLoreFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    ComponentSerialization.CODEC.sizeLimitedListOf(256).fieldOf("lore").forGetter(setLoreFunction -> setLoreFunction.lore),
-                    ListOperation.codec(256).forGetter(setLoreFunction -> setLoreFunction.mode),
-                    LootContext.EntityTarget.CODEC.optionalFieldOf("entity").forGetter(setLoreFunction -> setLoreFunction.resolutionContext)
+                i.group(
+                    ComponentSerialization.CODEC.sizeLimitedListOf(256).fieldOf("lore").forGetter(f -> f.lore),
+                    ListOperation.codec(256).forGetter(f -> f.mode),
+                    LootContext.EntityTarget.CODEC.optionalFieldOf("entity").forGetter(f -> f.resolutionContext)
                 )
             )
-            .apply(instance, SetLoreFunction::new)
+            .apply(i, SetLoreFunction::new)
     );
     private final List<Component> lore;
     private final ListOperation mode;
     private final Optional<LootContext.EntityTarget> resolutionContext;
 
-    public SetLoreFunction(List<LootItemCondition> list, List<Component> list2, ListOperation listOperation, Optional<LootContext.EntityTarget> optional) {
-        super(list);
-        this.lore = List.copyOf(list2);
-        this.mode = listOperation;
-        this.resolutionContext = optional;
+    public SetLoreFunction(
+        final List<LootItemCondition> predicates,
+        final List<Component> lore,
+        final ListOperation mode,
+        final Optional<LootContext.EntityTarget> resolutionContext
+    ) {
+        super(predicates);
+        this.lore = List.copyOf(lore);
+        this.mode = mode;
+        this.resolutionContext = resolutionContext;
     }
 
     @Override
@@ -47,23 +52,23 @@ public class SetLoreFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return this.resolutionContext.<Set<ContextKey<?>>>map(entityTarget -> Set.of(entityTarget.contextParam())).orElseGet(Set::of);
+        return this.resolutionContext.<Set<ContextKey<?>>>map(target -> Set.of(target.contextParam())).orElseGet(Set::of);
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        itemStack.update(DataComponents.LORE, ItemLore.EMPTY, itemLore -> new ItemLore(this.updateLore(itemLore, lootContext)));
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        itemStack.update(DataComponents.LORE, ItemLore.EMPTY, oldLore -> new ItemLore(this.updateLore(oldLore, context)));
         return itemStack;
     }
 
-    private List<Component> updateLore(@Nullable ItemLore itemLore, LootContext lootContext) {
+    private List<Component> updateLore(final @Nullable ItemLore itemLore, final LootContext context) {
         if (itemLore == null && this.lore.isEmpty()) {
             return List.of();
         }
 
-        UnaryOperator<Component> unaryOperator = SetNameFunction.createResolver(lootContext, this.resolutionContext.orElse(null));
-        List<Component> list = this.lore.stream().map(unaryOperator).toList();
-        return this.mode.apply(itemLore.lines(), list, 256);
+        UnaryOperator<Component> resolver = SetNameFunction.createResolver(context, this.resolutionContext.orElse(null));
+        List<Component> resolvedLines = this.lore.stream().map(resolver).toList();
+        return this.mode.apply(itemLore.lines(), resolvedLines, 256);
     }
 
     public static SetLoreFunction.Builder setLore() {
@@ -75,18 +80,18 @@ public class SetLoreFunction extends LootItemConditionalFunction {
         private final ImmutableList.Builder<Component> lore = ImmutableList.builder();
         private ListOperation mode = ListOperation.Append.INSTANCE;
 
-        public SetLoreFunction.Builder setMode(ListOperation listOperation) {
-            this.mode = listOperation;
+        public SetLoreFunction.Builder setMode(final ListOperation mode) {
+            this.mode = mode;
             return this;
         }
 
-        public SetLoreFunction.Builder setResolutionContext(LootContext.EntityTarget entityTarget) {
-            this.resolutionContext = Optional.of(entityTarget);
+        public SetLoreFunction.Builder setResolutionContext(final LootContext.EntityTarget resolutionContext) {
+            this.resolutionContext = Optional.of(resolutionContext);
             return this;
         }
 
-        public SetLoreFunction.Builder addLine(Component component) {
-            this.lore.add(component);
+        public SetLoreFunction.Builder addLine(final Component line) {
+            this.lore.add(line);
             return this;
         }
 

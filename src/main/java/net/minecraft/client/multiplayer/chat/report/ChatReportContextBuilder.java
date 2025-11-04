@@ -17,48 +17,48 @@ import net.minecraft.network.chat.PlayerChatMessage;
 
 @Environment(EnvType.CLIENT)
 public class ChatReportContextBuilder {
-    final int leadingCount;
+    private final int leadingCount;
     private final List<ChatReportContextBuilder.Collector> activeCollectors = new ArrayList<>();
 
-    public ChatReportContextBuilder(int i) {
-        this.leadingCount = i;
+    public ChatReportContextBuilder(final int leadingCount) {
+        this.leadingCount = leadingCount;
     }
 
-    public void collectAllContext(ChatLog chatLog, IntCollection intCollection, ChatReportContextBuilder.Handler handler) {
-        IntSortedSet intSortedSet = new IntRBTreeSet(intCollection);
+    public void collectAllContext(final ChatLog chatLog, final IntCollection roots, final ChatReportContextBuilder.Handler handler) {
+        IntSortedSet uncollectedRoots = new IntRBTreeSet(roots);
 
-        for (int i = intSortedSet.lastInt(); i >= chatLog.start() && (this.isActive() || !intSortedSet.isEmpty()); i--) {
-            if (chatLog.lookup(i) instanceof LoggedChatMessage.Player player) {
-                boolean bl = this.acceptContext(player.message());
-                if (intSortedSet.remove(i)) {
-                    this.trackContext(player.message());
-                    handler.accept(i, player);
-                } else if (bl) {
-                    handler.accept(i, player);
+        for (int id = uncollectedRoots.lastInt(); id >= chatLog.start() && (this.isActive() || !uncollectedRoots.isEmpty()); id--) {
+            if (chatLog.lookup(id) instanceof LoggedChatMessage.Player event) {
+                boolean context = this.acceptContext(event.message());
+                if (uncollectedRoots.remove(id)) {
+                    this.trackContext(event.message());
+                    handler.accept(id, event);
+                } else if (context) {
+                    handler.accept(id, event);
                 }
             }
         }
     }
 
-    public void trackContext(PlayerChatMessage playerChatMessage) {
-        this.activeCollectors.add(new ChatReportContextBuilder.Collector(playerChatMessage));
+    public void trackContext(final PlayerChatMessage message) {
+        this.activeCollectors.add(new ChatReportContextBuilder.Collector(message));
     }
 
-    public boolean acceptContext(PlayerChatMessage playerChatMessage) {
-        boolean bl = false;
+    public boolean acceptContext(final PlayerChatMessage message) {
+        boolean collected = false;
         Iterator<ChatReportContextBuilder.Collector> iterator = this.activeCollectors.iterator();
 
         while (iterator.hasNext()) {
             ChatReportContextBuilder.Collector collector = iterator.next();
-            if (collector.accept(playerChatMessage)) {
-                bl = true;
+            if (collector.accept(message)) {
+                collected = true;
                 if (collector.isComplete()) {
                     iterator.remove();
                 }
             }
         }
 
-        return bl;
+        return collected;
     }
 
     public boolean isActive() {
@@ -66,47 +66,47 @@ public class ChatReportContextBuilder {
     }
 
     @Environment(EnvType.CLIENT)
-    class Collector {
+    private class Collector {
         private final Set<MessageSignature> lastSeenSignatures;
         private PlayerChatMessage lastChainMessage;
         private boolean collectingChain = true;
         private int count;
 
-        Collector(final PlayerChatMessage playerChatMessage) {
-            this.lastSeenSignatures = new ObjectOpenHashSet<>(playerChatMessage.signedBody().lastSeen().entries());
-            this.lastChainMessage = playerChatMessage;
+        private Collector(final PlayerChatMessage fromMessage) {
+            this.lastSeenSignatures = new ObjectOpenHashSet<>(fromMessage.signedBody().lastSeen().entries());
+            this.lastChainMessage = fromMessage;
         }
 
-        boolean accept(PlayerChatMessage playerChatMessage) {
-            if (playerChatMessage.equals(this.lastChainMessage)) {
+        private boolean accept(final PlayerChatMessage message) {
+            if (message.equals(this.lastChainMessage)) {
                 return false;
             }
 
-            boolean bl = this.lastSeenSignatures.remove(playerChatMessage.signature());
-            if (this.collectingChain && this.lastChainMessage.sender().equals(playerChatMessage.sender())) {
-                if (this.lastChainMessage.link().isDescendantOf(playerChatMessage.link())) {
-                    bl = true;
-                    this.lastChainMessage = playerChatMessage;
+            boolean selected = this.lastSeenSignatures.remove(message.signature());
+            if (this.collectingChain && this.lastChainMessage.sender().equals(message.sender())) {
+                if (this.lastChainMessage.link().isDescendantOf(message.link())) {
+                    selected = true;
+                    this.lastChainMessage = message;
                 } else {
                     this.collectingChain = false;
                 }
             }
 
-            if (bl) {
+            if (selected) {
                 this.count++;
             }
 
-            return bl;
+            return selected;
         }
 
-        boolean isComplete() {
+        private boolean isComplete() {
             return this.count >= ChatReportContextBuilder.this.leadingCount || !this.collectingChain && this.lastSeenSignatures.isEmpty();
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface Handler {
-        void accept(int i, LoggedChatMessage.Player player);
+        void accept(int id, LoggedChatMessage.Player event);
     }
 }
 

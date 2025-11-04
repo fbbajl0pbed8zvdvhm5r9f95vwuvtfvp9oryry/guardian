@@ -6,11 +6,11 @@ import net.minecraft.world.entity.LivingEntity;
 public interface BehaviorControl<E extends LivingEntity> {
     Behavior.Status getStatus();
 
-    boolean tryStart(ServerLevel serverLevel, E livingEntity, long l);
+    boolean tryStart(ServerLevel level, E body, long timestamp);
 
-    void tickOrStop(ServerLevel serverLevel, E livingEntity, long l);
+    void tickOrStop(ServerLevel level, E body, long timestamp);
 
-    void doStop(ServerLevel serverLevel, E livingEntity, long l);
+    void doStop(ServerLevel level, E body, long timestamp);
 
     String debugString();
 }

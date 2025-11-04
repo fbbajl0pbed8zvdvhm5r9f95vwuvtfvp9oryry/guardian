@@ -79,44 +79,44 @@ public class HoneycombItem extends Item implements SignApplicator {
     );
     public static final Supplier<BiMap<Block, Block>> WAX_OFF_BY_BLOCK = Suppliers.memoize(() -> WAXABLES.get().inverse());
 
-    public HoneycombItem(Item.Properties properties) {
+    public HoneycombItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        BlockState blockState = level.getBlockState(blockPos);
-        return getWaxed(blockState).map(blockState2 -> {
-            Player player = useOnContext.getPlayer();
-            ItemStack itemStack = useOnContext.getItemInHand();
+    public InteractionResult useOn(final UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState oldState = level.getBlockState(pos);
+        return getWaxed(oldState).map(waxedState -> {
+            Player player = context.getPlayer();
+            ItemStack itemInHand = context.getItemInHand();
             if (player instanceof ServerPlayer serverPlayer) {
-                CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, blockPos, itemStack);
+                CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, itemInHand);
             }
 
-            itemStack.shrink(1);
-            level.setBlock(blockPos, blockState2, 11);
-            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState2));
-            level.levelEvent(player, 3003, blockPos, 0);
-            if (blockState.getBlock() instanceof ChestBlock && blockState.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-                BlockPos blockPos2 = ChestBlock.getConnectedBlockPos(blockPos, blockState);
-                level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos2, GameEvent.Context.of(player, level.getBlockState(blockPos2)));
-                level.levelEvent(player, 3003, blockPos2, 0);
+            itemInHand.shrink(1);
+            level.setBlock(pos, waxedState, 11);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, waxedState));
+            level.levelEvent(player, 3003, pos, 0);
+            if (oldState.getBlock() instanceof ChestBlock && oldState.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+                BlockPos neighborPos = ChestBlock.getConnectedBlockPos(pos, oldState);
+                level.gameEvent(GameEvent.BLOCK_CHANGE, neighborPos, GameEvent.Context.of(player, level.getBlockState(neighborPos)));
+                level.levelEvent(player, 3003, neighborPos, 0);
             }
 
             return InteractionResult.SUCCESS;
         }).orElse(InteractionResult.PASS);
     }
 
-    public static Optional<BlockState> getWaxed(BlockState blockState) {
-        return Optional.ofNullable(WAXABLES.get().get(blockState.getBlock())).map(block -> block.withPropertiesOf(blockState));
+    public static Optional<BlockState> getWaxed(final BlockState oldState) {
+        return Optional.ofNullable(WAXABLES.get().get(oldState.getBlock())).map(b -> b.withPropertiesOf(oldState));
     }
 
     @Override
-    public boolean tryApplyToSign(Level level, SignBlockEntity signBlockEntity, boolean bl, Player player) {
-        if (signBlockEntity.setWaxed(true)) {
-            level.levelEvent(null, 3003, signBlockEntity.getBlockPos(), 0);
+    public boolean tryApplyToSign(final Level level, final SignBlockEntity sign, final boolean isFrontText, final Player player) {
+        if (sign.setWaxed(true)) {
+            level.levelEvent(null, 3003, sign.getBlockPos(), 0);
             return true;
         } else {
             return false;
@@ -124,7 +124,7 @@ public class HoneycombItem extends Item implements SignApplicator {
     }
 
     @Override
-    public boolean canApplyToSign(SignText signText, Player player) {
+    public boolean canApplyToSign(final SignText text, final Player player) {
         return true;
     }
 }

@@ -30,8 +30,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class AbstractCow extends Animal {
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.COW.getDimensions().scale(0.5F).withEyeHeight(0.665F);
 
-    public AbstractCow(EntityType<? extends AbstractCow> entityType, Level level) {
-        super(entityType, level);
+    public AbstractCow(final EntityType<? extends AbstractCow> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -39,7 +39,7 @@ public abstract class AbstractCow extends Animal {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 2.0));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, itemStack -> itemStack.is(ItemTags.COW_FOOD), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, i -> i.is(ItemTags.COW_FOOD), false));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -47,7 +47,7 @@ public abstract class AbstractCow extends Animal {
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.COW_FOOD);
     }
 
@@ -61,7 +61,7 @@ public abstract class AbstractCow extends Animal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.COW_HURT;
     }
 
@@ -71,7 +71,7 @@ public abstract class AbstractCow extends Animal {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.COW_STEP, 0.15F, 1.0F);
     }
 
@@ -81,20 +81,20 @@ public abstract class AbstractCow extends Animal {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.BUCKET) && !this.isBaby()) {
             player.playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
-            ItemStack itemStack2 = ItemUtils.createFilledResult(itemStack, player, Items.MILK_BUCKET.getDefaultInstance());
-            player.setItemInHand(interactionHand, itemStack2);
+            ItemStack bucketOrMilkBucket = ItemUtils.createFilledResult(itemStack, player, Items.MILK_BUCKET.getDefaultInstance());
+            player.setItemInHand(hand, bucketOrMilkBucket);
             return InteractionResult.SUCCESS;
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 }

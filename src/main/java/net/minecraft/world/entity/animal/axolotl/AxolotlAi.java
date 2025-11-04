@@ -45,7 +45,7 @@ public class AxolotlAi {
     private static final float SPEED_MULTIPLIER_WHEN_CHASING_IN_WATER = 0.6F;
     private static final float SPEED_MULTIPLIER_WHEN_FOLLOWING_ADULT_IN_WATER = 0.6F;
 
-    protected static Brain<?> makeBrain(Brain<Axolotl> brain) {
+    protected static Brain<?> makeBrain(final Brain<Axolotl> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initFightActivity(brain);
@@ -56,7 +56,7 @@ public class AxolotlAi {
         return brain;
     }
 
-    private static void initPlayDeadActivity(Brain<Axolotl> brain) {
+    private static void initPlayDeadActivity(final Brain<Axolotl> brain) {
         brain.addActivityAndRemoveMemoriesWhenStopped(
             Activity.PLAY_DEAD,
             ImmutableList.of(Pair.of(0, new PlayDead()), Pair.of(1, EraseMemoryIf.create(BehaviorUtils::isBreeding, MemoryModuleType.PLAY_DEAD_TICKS))),
@@ -65,7 +65,7 @@ public class AxolotlAi {
         );
     }
 
-    private static void initFightActivity(Brain<Axolotl> brain) {
+    private static void initFightActivity(final Brain<Axolotl> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(
             Activity.FIGHT,
             0,
@@ -79,7 +79,7 @@ public class AxolotlAi {
         );
     }
 
-    private static void initCoreActivity(Brain<Axolotl> brain) {
+    private static void initCoreActivity(final Brain<Axolotl> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -92,7 +92,7 @@ public class AxolotlAi {
         );
     }
 
-    private static void initIdleActivity(Brain<Axolotl> brain) {
+    private static void initIdleActivity(final Brain<Axolotl> brain) {
         brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
@@ -134,42 +134,42 @@ public class AxolotlAi {
         );
     }
 
-    private static boolean canSetWalkTargetFromLookTarget(LivingEntity livingEntity) {
-        Level level = livingEntity.level();
-        Optional<PositionTracker> optional = livingEntity.getBrain().getMemory(MemoryModuleType.LOOK_TARGET);
-        if (optional.isPresent()) {
-            BlockPos blockPos = optional.get().currentBlockPosition();
-            return level.isWaterAt(blockPos) == livingEntity.isInWater();
+    private static boolean canSetWalkTargetFromLookTarget(final LivingEntity body) {
+        Level level = body.level();
+        Optional<PositionTracker> lookTarget = body.getBrain().getMemory(MemoryModuleType.LOOK_TARGET);
+        if (lookTarget.isPresent()) {
+            BlockPos pos = lookTarget.get().currentBlockPosition();
+            return level.isWaterAt(pos) == body.isInWater();
         } else {
             return false;
         }
     }
 
-    public static void updateActivity(Axolotl axolotl) {
-        Brain<Axolotl> brain = axolotl.getBrain();
-        Activity activity = brain.getActiveNonCoreActivity().orElse(null);
-        if (activity != Activity.PLAY_DEAD) {
+    public static void updateActivity(final Axolotl body) {
+        Brain<Axolotl> brain = body.getBrain();
+        Activity oldActivity = brain.getActiveNonCoreActivity().orElse(null);
+        if (oldActivity != Activity.PLAY_DEAD) {
             brain.setActiveActivityToFirstValid(ImmutableList.of(Activity.PLAY_DEAD, Activity.FIGHT, Activity.IDLE));
-            if (activity == Activity.FIGHT && brain.getActiveNonCoreActivity().orElse(null) != Activity.FIGHT) {
+            if (oldActivity == Activity.FIGHT && brain.getActiveNonCoreActivity().orElse(null) != Activity.FIGHT) {
                 brain.setMemoryWithExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN, true, 2400L);
             }
         }
     }
 
-    private static float getSpeedModifierChasing(LivingEntity livingEntity) {
-        return livingEntity.isInWater() ? 0.6F : 0.15F;
+    private static float getSpeedModifierChasing(final LivingEntity mob) {
+        return mob.isInWater() ? 0.6F : 0.15F;
     }
 
-    private static float getSpeedModifierFollowingAdult(LivingEntity livingEntity) {
-        return livingEntity.isInWater() ? 0.6F : 0.15F;
+    private static float getSpeedModifierFollowingAdult(final LivingEntity mob) {
+        return mob.isInWater() ? 0.6F : 0.15F;
     }
 
-    private static float getSpeedModifier(LivingEntity livingEntity) {
-        return livingEntity.isInWater() ? 0.5F : 0.15F;
+    private static float getSpeedModifier(final LivingEntity mob) {
+        return mob.isInWater() ? 0.5F : 0.15F;
     }
 
-    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(ServerLevel serverLevel, Axolotl axolotl) {
-        return BehaviorUtils.isBreeding(axolotl) ? Optional.empty() : axolotl.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE);
+    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level, final Axolotl body) {
+        return BehaviorUtils.isBreeding(body) ? Optional.empty() : body.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE);
     }
 }
 

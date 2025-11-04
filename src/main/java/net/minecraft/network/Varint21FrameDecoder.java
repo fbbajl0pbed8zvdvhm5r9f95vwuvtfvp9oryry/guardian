@@ -13,23 +13,23 @@ public class Varint21FrameDecoder extends ByteToMessageDecoder {
     private final ByteBuf helperBuf = Unpooled.directBuffer(3);
     private final @Nullable BandwidthDebugMonitor monitor;
 
-    public Varint21FrameDecoder(@Nullable BandwidthDebugMonitor bandwidthDebugMonitor) {
-        this.monitor = bandwidthDebugMonitor;
+    public Varint21FrameDecoder(final @Nullable BandwidthDebugMonitor monitor) {
+        this.monitor = monitor;
     }
 
     @Override
-    protected void handlerRemoved0(ChannelHandlerContext channelHandlerContext) {
+    protected void handlerRemoved0(final ChannelHandlerContext ctx) {
         this.helperBuf.release();
     }
 
-    private static boolean copyVarint(ByteBuf byteBuf, ByteBuf byteBuf2) {
+    private static boolean copyVarint(final ByteBuf in, final ByteBuf out) {
         for (int i = 0; i < 3; i++) {
-            if (!byteBuf.isReadable()) {
+            if (!in.isReadable()) {
                 return false;
             }
 
-            byte b = byteBuf.readByte();
-            byteBuf2.writeByte(b);
+            byte b = in.readByte();
+            out.writeByte(b);
             if (!VarInt.hasContinuationBit(b)) {
                 return true;
             }
@@ -39,25 +39,25 @@ public class Varint21FrameDecoder extends ByteToMessageDecoder {
     }
 
     @Override
-    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) {
-        byteBuf.markReaderIndex();
+    protected void decode(final ChannelHandlerContext ctx, final ByteBuf in, final List<Object> out) {
+        in.markReaderIndex();
         this.helperBuf.clear();
-        if (!copyVarint(byteBuf, this.helperBuf)) {
-            byteBuf.resetReaderIndex();
+        if (!copyVarint(in, this.helperBuf)) {
+            in.resetReaderIndex();
         } else {
-            int i = VarInt.read(this.helperBuf);
-            if (i == 0) {
+            int length = VarInt.read(this.helperBuf);
+            if (length == 0) {
                 throw new CorruptedFrameException("Frame length cannot be zero");
             }
 
-            if (byteBuf.readableBytes() < i) {
-                byteBuf.resetReaderIndex();
+            if (in.readableBytes() < length) {
+                in.resetReaderIndex();
             } else {
                 if (this.monitor != null) {
-                    this.monitor.onReceive(i + VarInt.getByteSize(i));
+                    this.monitor.onReceive(length + VarInt.getByteSize(length));
                 }
 
-                list.add(byteBuf.readBytes(i));
+                out.add(in.readBytes(length));
             }
         }
     }

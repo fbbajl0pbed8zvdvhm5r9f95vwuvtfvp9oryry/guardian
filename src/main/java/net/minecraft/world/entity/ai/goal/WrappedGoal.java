@@ -8,13 +8,13 @@ public class WrappedGoal extends Goal {
     private final int priority;
     private boolean isRunning;
 
-    public WrappedGoal(int i, Goal goal) {
-        this.priority = i;
+    public WrappedGoal(final int priority, final Goal goal) {
+        this.priority = priority;
         this.goal = goal;
     }
 
-    public boolean canBeReplacedBy(WrappedGoal wrappedGoal) {
-        return this.isInterruptable() && wrappedGoal.getPriority() < this.getPriority();
+    public boolean canBeReplacedBy(final WrappedGoal goal) {
+        return this.isInterruptable() && goal.getPriority() < this.getPriority();
     }
 
     @Override
@@ -54,8 +54,8 @@ public class WrappedGoal extends Goal {
     }
 
     @Override
-    protected int adjustedTickDelay(int i) {
-        return this.goal.adjustedTickDelay(i);
+    protected int adjustedTickDelay(final int ticks) {
+        return this.goal.adjustedTickDelay(ticks);
     }
 
     @Override
@@ -64,8 +64,8 @@ public class WrappedGoal extends Goal {
     }
 
     @Override
-    public void setFlags(EnumSet<Goal.Flag> enumSet) {
-        this.goal.setFlags(enumSet);
+    public void setFlags(final EnumSet<Goal.Flag> requiredControlFlags) {
+        this.goal.setFlags(requiredControlFlags);
     }
 
     @Override
@@ -86,11 +86,11 @@ public class WrappedGoal extends Goal {
     }
 
     @Override
-    public boolean equals(@Nullable Object object) {
-        if (this == object) {
+    public boolean equals(final @Nullable Object o) {
+        if (this == o) {
             return true;
         } else {
-            return object != null && this.getClass() == object.getClass() ? this.goal.equals(((WrappedGoal)object).goal) : false;
+            return o != null && this.getClass() == o.getClass() ? this.goal.equals(((WrappedGoal)o).goal) : false;
         }
     }
 

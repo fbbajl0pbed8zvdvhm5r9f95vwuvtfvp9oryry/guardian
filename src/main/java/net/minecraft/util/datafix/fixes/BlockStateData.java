@@ -12,12 +12,8 @@ import org.jspecify.annotations.Nullable;
 public class BlockStateData {
     private static final @Nullable Dynamic<?>[] MAP = new Dynamic[4096];
     private static final @Nullable Dynamic<?>[] BLOCK_DEFAULTS = new Dynamic[256];
-    private static final Object2IntMap<Dynamic<?>> ID_BY_OLD = DataFixUtils.make(
-        new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
-    );
-    private static final Object2IntMap<String> ID_BY_OLD_NAME = DataFixUtils.make(
-        new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
-    );
+    private static final Object2IntMap<Dynamic<?>> ID_BY_OLD = DataFixUtils.make(new Object2IntOpenHashMap<>(), map -> map.defaultReturnValue(-1));
+    private static final Object2IntMap<String> ID_BY_OLD_NAME = DataFixUtils.make(new Object2IntOpenHashMap<>(), map -> map.defaultReturnValue(-1));
     static final String FILTER_ME = "%%FILTER_ME%%";
     private static final String TAG_NAME = "Name";
     private static final String TAG_PROPERTIES = "Properties";
@@ -679,25 +675,25 @@ public class BlockStateData {
         "east", "true", "north", "true", "south", "true", "west", "true"
     );
 
-    private static Dynamic<?> create(String string) {
-        return new Dynamic<>(JavaOps.INSTANCE, Map.of("Name", string)).convert(NbtOps.INSTANCE);
+    private static Dynamic<?> create(final String name) {
+        return new Dynamic<>(JavaOps.INSTANCE, Map.of("Name", name)).convert(NbtOps.INSTANCE);
     }
 
-    private static Dynamic<?> create(String string, Map<String, String> map) {
-        return new Dynamic<>(JavaOps.INSTANCE, Map.of("Name", string, "Properties", map)).convert(NbtOps.INSTANCE);
+    private static Dynamic<?> create(final String name, final Map<String, String> properties) {
+        return new Dynamic<>(JavaOps.INSTANCE, Map.of("Name", name, "Properties", properties)).convert(NbtOps.INSTANCE);
     }
 
-    private static void register(int i, Dynamic<?> dynamic, Dynamic<?>... dynamics) {
-        MAP[i] = dynamic;
-        int j = i >> 4;
-        if (BLOCK_DEFAULTS[j] == null) {
-            BLOCK_DEFAULTS[j] = dynamic;
+    private static void register(final int id, final Dynamic<?> tag, final Dynamic<?>... legacy) {
+        MAP[id] = tag;
+        int blockId = id >> 4;
+        if (BLOCK_DEFAULTS[blockId] == null) {
+            BLOCK_DEFAULTS[blockId] = tag;
         }
 
-        for (Dynamic<?> dynamic2 : dynamics) {
-            String string = dynamic2.get("Name").asString("");
-            ID_BY_OLD_NAME.putIfAbsent(string, i);
-            ID_BY_OLD.put(dynamic2, i);
+        for (Dynamic<?> oldTag : legacy) {
+            String name = oldTag.get("Name").asString("");
+            ID_BY_OLD_NAME.putIfAbsent(name, id);
+            ID_BY_OLD.put(oldTag, id);
         }
     }
 
@@ -709,42 +705,42 @@ public class BlockStateData {
         }
     }
 
-    public static Dynamic<?> upgradeBlockStateTag(Dynamic<?> dynamic) {
-        int i = ID_BY_OLD.getInt(dynamic);
-        if (i >= 0 && i < MAP.length) {
-            Dynamic<?> dynamic2 = MAP[i];
-            return dynamic2 == null ? dynamic : dynamic2;
+    public static Dynamic<?> upgradeBlockStateTag(final Dynamic<?> oldTag) {
+        int id = ID_BY_OLD.getInt(oldTag);
+        if (id >= 0 && id < MAP.length) {
+            Dynamic<?> tag = MAP[id];
+            return tag == null ? oldTag : tag;
         } else {
-            return dynamic;
+            return oldTag;
         }
     }
 
-    public static String upgradeBlock(String string) {
-        int i = ID_BY_OLD_NAME.getInt(string);
-        if (i >= 0 && i < MAP.length) {
-            Dynamic<?> dynamic = MAP[i];
-            return dynamic == null ? string : dynamic.get("Name").asString("");
+    public static String upgradeBlock(final String oldName) {
+        int id = ID_BY_OLD_NAME.getInt(oldName);
+        if (id >= 0 && id < MAP.length) {
+            Dynamic<?> tag = MAP[id];
+            return tag == null ? oldName : tag.get("Name").asString("");
         } else {
-            return string;
+            return oldName;
         }
     }
 
-    public static String upgradeBlock(int i) {
-        if (i >= 0 && i < MAP.length) {
-            Dynamic<?> dynamic = MAP[i];
-            return dynamic == null ? "minecraft:air" : dynamic.get("Name").asString("");
+    public static String upgradeBlock(final int id) {
+        if (id >= 0 && id < MAP.length) {
+            Dynamic<?> tag = MAP[id];
+            return tag == null ? "minecraft:air" : tag.get("Name").asString("");
         } else {
             return "minecraft:air";
         }
     }
 
-    public static Dynamic<?> getTag(int i) {
-        Dynamic<?> dynamic = null;
-        if (i >= 0 && i < MAP.length) {
-            dynamic = MAP[i];
+    public static Dynamic<?> getTag(final int id) {
+        Dynamic<?> tag = null;
+        if (id >= 0 && id < MAP.length) {
+            tag = MAP[id];
         }
 
-        return dynamic == null ? MAP[0] : dynamic;
+        return tag == null ? MAP[0] : tag;
     }
 
     private static void bootstrap0() {

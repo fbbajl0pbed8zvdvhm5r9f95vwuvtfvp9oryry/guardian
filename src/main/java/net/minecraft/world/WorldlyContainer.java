@@ -7,8 +7,8 @@ import org.jspecify.annotations.Nullable;
 public interface WorldlyContainer extends Container {
     int[] getSlotsForFace(Direction direction);
 
-    boolean canPlaceItemThroughFace(int i, ItemStack itemStack, @Nullable Direction direction);
+    boolean canPlaceItemThroughFace(int slot, ItemStack itemStack, @Nullable Direction direction);
 
-    boolean canTakeItemThroughFace(int i, ItemStack itemStack, Direction direction);
+    boolean canTakeItemThroughFace(int slot, ItemStack itemStack, Direction direction);
 }
 

@@ -12,41 +12,41 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
 
 public class SeagrassFeature extends Feature<ProbabilityFeatureConfiguration> {
-    public SeagrassFeature(Codec<ProbabilityFeatureConfiguration> codec) {
+    public SeagrassFeature(final Codec<ProbabilityFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ProbabilityFeatureConfiguration> featurePlaceContext) {
-        boolean bl = false;
-        RandomSource randomSource = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        ProbabilityFeatureConfiguration probabilityFeatureConfiguration = featurePlaceContext.config();
-        int i = randomSource.nextInt(8) - randomSource.nextInt(8);
-        int j = randomSource.nextInt(8) - randomSource.nextInt(8);
-        int k = worldGenLevel.getHeight(Heightmap.Types.OCEAN_FLOOR, blockPos.getX() + i, blockPos.getZ() + j);
-        BlockPos blockPos2 = new BlockPos(blockPos.getX() + i, k, blockPos.getZ() + j);
-        if (worldGenLevel.getBlockState(blockPos2).is(Blocks.WATER)) {
-            boolean bl2 = randomSource.nextDouble() < probabilityFeatureConfiguration.probability;
-            BlockState blockState = bl2 ? Blocks.TALL_SEAGRASS.defaultBlockState() : Blocks.SEAGRASS.defaultBlockState();
-            if (blockState.canSurvive(worldGenLevel, blockPos2)) {
-                if (bl2) {
-                    BlockState blockState2 = blockState.setValue(TallSeagrassBlock.HALF, DoubleBlockHalf.UPPER);
-                    BlockPos blockPos3 = blockPos2.above();
-                    if (worldGenLevel.getBlockState(blockPos3).is(Blocks.WATER)) {
-                        worldGenLevel.setBlock(blockPos2, blockState, 2);
-                        worldGenLevel.setBlock(blockPos3, blockState2, 2);
+    public boolean place(final FeaturePlaceContext<ProbabilityFeatureConfiguration> context) {
+        boolean placedAny = false;
+        RandomSource random = context.random();
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        ProbabilityFeatureConfiguration config = context.config();
+        int x = random.nextInt(8) - random.nextInt(8);
+        int z = random.nextInt(8) - random.nextInt(8);
+        int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, origin.getX() + x, origin.getZ() + z);
+        BlockPos grassPos = new BlockPos(origin.getX() + x, y, origin.getZ() + z);
+        if (level.getBlockState(grassPos).is(Blocks.WATER)) {
+            boolean isTall = random.nextDouble() < config.probability;
+            BlockState state = isTall ? Blocks.TALL_SEAGRASS.defaultBlockState() : Blocks.SEAGRASS.defaultBlockState();
+            if (state.canSurvive(level, grassPos)) {
+                if (isTall) {
+                    BlockState upperState = state.setValue(TallSeagrassBlock.HALF, DoubleBlockHalf.UPPER);
+                    BlockPos above = grassPos.above();
+                    if (level.getBlockState(above).is(Blocks.WATER)) {
+                        level.setBlock(grassPos, state, 2);
+                        level.setBlock(above, upperState, 2);
                     }
                 } else {
-                    worldGenLevel.setBlock(blockPos2, blockState, 2);
+                    level.setBlock(grassPos, state, 2);
                 }
 
-                bl = true;
+                placedAny = true;
             }
         }
 
-        return bl;
+        return placedAny;
     }
 }
 

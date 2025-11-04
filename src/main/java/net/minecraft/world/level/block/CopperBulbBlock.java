@@ -25,53 +25,53 @@ public class CopperBulbBlock extends Block {
         return CODEC;
     }
 
-    public CopperBulbBlock(BlockBehaviour.Properties properties) {
+    public CopperBulbBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(LIT, false).setValue(POWERED, false));
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState2.getBlock() != blockState.getBlock() && level instanceof ServerLevel serverLevel) {
-            this.checkAndFlip(blockState, serverLevel, blockPos);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (oldState.getBlock() != state.getBlock() && level instanceof ServerLevel serverLevel) {
+            this.checkAndFlip(state, serverLevel, pos);
         }
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
         if (level instanceof ServerLevel serverLevel) {
-            this.checkAndFlip(blockState, serverLevel, blockPos);
+            this.checkAndFlip(state, serverLevel, pos);
         }
     }
 
-    public void checkAndFlip(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos) {
-        boolean bl = serverLevel.hasNeighborSignal(blockPos);
-        if (bl != blockState.getValue(POWERED)) {
-            BlockState blockState2 = blockState;
-            if (!blockState.getValue(POWERED)) {
-                blockState2 = blockState2.cycle(LIT);
-                serverLevel.playSound(
-                    null, blockPos, blockState2.getValue(LIT) ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS
-                );
+    public void checkAndFlip(final BlockState state, final ServerLevel level, final BlockPos pos) {
+        boolean signal = level.hasNeighborSignal(pos);
+        if (signal != state.getValue(POWERED)) {
+            BlockState newState = state;
+            if (!state.getValue(POWERED)) {
+                newState = newState.cycle(LIT);
+                level.playSound(null, pos, newState.getValue(LIT) ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS);
             }
 
-            serverLevel.setBlock(blockPos, blockState2.setValue(POWERED, bl), 3);
+            level.setBlock(pos, newState.setValue(POWERED, signal), 3);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT, POWERED);
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        return level.getBlockState(blockPos).getValue(LIT) ? 15 : 0;
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        return level.getBlockState(pos).getValue(LIT) ? 15 : 0;
     }
 }
 

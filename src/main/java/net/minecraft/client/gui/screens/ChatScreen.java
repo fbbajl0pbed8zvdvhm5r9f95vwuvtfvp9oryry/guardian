@@ -33,12 +33,12 @@ public class ChatScreen extends Screen {
     protected String initial;
     protected boolean isDraft;
     protected ChatScreen.ExitReason exitReason = ChatScreen.ExitReason.INTERRUPTED;
-    CommandSuggestions commandSuggestions;
+    private CommandSuggestions commandSuggestions;
 
-    public ChatScreen(String string, boolean bl) {
+    public ChatScreen(final String initial, final boolean isDraft) {
         super(Component.translatable("chat_screen.title"));
-        this.initial = string;
-        this.isDraft = bl;
+        this.initial = initial;
+        this.isDraft = isDraft;
     }
 
     @Override
@@ -69,9 +69,9 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
+    public void resize(final int width, final int height) {
         this.initial = this.input.getValue();
-        this.init(i, j);
+        this.init(width, height);
     }
 
     @Override
@@ -96,36 +96,36 @@ public class ChatScreen extends Screen {
             && (this.exitReason != ChatScreen.ExitReason.INTENTIONAL || !this.minecraft.options.saveChatDrafts().get());
     }
 
-    private void onEdited(String string) {
+    private void onEdited(final String value) {
         this.commandSuggestions.setAllowSuggestions(true);
         this.commandSuggestions.updateCommandInfo();
         this.isDraft = false;
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (this.commandSuggestions.keyPressed(keyEvent)) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (this.commandSuggestions.keyPressed(event)) {
             return true;
         }
 
-        if (this.isDraft && keyEvent.key() == 259) {
+        if (this.isDraft && event.key() == 259) {
             this.input.setValue("");
             this.isDraft = false;
             return true;
         }
 
-        if (super.keyPressed(keyEvent)) {
+        if (super.keyPressed(event)) {
             return true;
         }
 
-        if (keyEvent.isConfirmation()) {
+        if (event.isConfirmation()) {
             this.handleChatInput(this.input.getValue(), true);
             this.exitReason = ChatScreen.ExitReason.DONE;
             this.minecraft.setScreen(null);
             return true;
         }
 
-        switch (keyEvent.key()) {
+        switch (event.key()) {
             case 264:
                 this.moveInHistory(1);
                 break;
@@ -146,56 +146,54 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double d, double e, double f, double g) {
-        g = Mth.clamp(g, -1.0, 1.0);
-        if (this.commandSuggestions.mouseScrolled(g)) {
+    public boolean mouseScrolled(final double x, final double y, final double scrollX, double scrollY) {
+        scrollY = Mth.clamp(scrollY, -1.0, 1.0);
+        if (this.commandSuggestions.mouseScrolled(scrollY)) {
             return true;
         }
 
         if (!this.minecraft.hasShiftDown()) {
-            g *= 7.0;
+            scrollY *= 7.0;
         }
 
-        this.minecraft.gui.getChat().scrollChat((int)g);
+        this.minecraft.gui.getChat().scrollChat((int)scrollY);
         return true;
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        if (this.commandSuggestions.mouseClicked(mouseButtonEvent)) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (this.commandSuggestions.mouseClicked(event)) {
             return true;
         }
 
-        if (mouseButtonEvent.button() == 0) {
-            int i = this.minecraft.getWindow().getGuiScaledHeight();
-            ActiveTextCollector.ClickableStyleFinder clickableStyleFinder = new ActiveTextCollector.ClickableStyleFinder(
-                this.getFont(), (int)mouseButtonEvent.x(), (int)mouseButtonEvent.y()
-            );
-            this.minecraft.gui.getChat().captureClickableText(clickableStyleFinder, i, this.minecraft.gui.getGuiTicks(), true);
-            Style style = clickableStyleFinder.result();
-            if (style != null && this.handleComponentClicked(style)) {
+        if (event.button() == 0) {
+            int screenHeight = this.minecraft.getWindow().getGuiScaledHeight();
+            ActiveTextCollector.ClickableStyleFinder finder = new ActiveTextCollector.ClickableStyleFinder(this.getFont(), (int)event.x(), (int)event.y());
+            this.minecraft.gui.getChat().captureClickableText(finder, screenHeight, this.minecraft.gui.getGuiTicks(), true);
+            Style clicked = finder.result();
+            if (clicked != null && this.handleComponentClicked(clicked)) {
                 this.initial = this.input.getValue();
                 return true;
             }
         }
 
-        return super.mouseClicked(mouseButtonEvent, bl);
+        return super.mouseClicked(event, doubleClick);
     }
 
-    private boolean handleComponentClicked(Style style) {
-        ClickEvent clickEvent = style.getClickEvent();
+    private boolean handleComponentClicked(final Style clicked) {
+        ClickEvent event = clicked.getClickEvent();
         if (this.minecraft.hasShiftDown()) {
-            if (style.getInsertion() != null) {
-                this.insertText(style.getInsertion(), false);
+            if (clicked.getInsertion() != null) {
+                this.insertText(clicked.getInsertion(), false);
             }
-        } else if (clickEvent != null) {
-            if (clickEvent instanceof ClickEvent.Custom custom && custom.id().equals(ChatComponent.QUEUE_EXPAND_ID)) {
+        } else if (event != null) {
+            if (event instanceof ClickEvent.Custom customEvent && customEvent.id().equals(ChatComponent.QUEUE_EXPAND_ID)) {
                 ChatListener chatListener = this.minecraft.getChatListener();
                 if (chatListener.queueSize() != 0L) {
                     chatListener.acceptNextDelayedMessage();
                 }
             } else {
-                defaultHandleGameClickEvent(clickEvent, this.minecraft, this);
+                defaultHandleGameClickEvent(event, this.minecraft, this);
             }
 
             return true;
@@ -205,48 +203,48 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public void insertText(String string, boolean bl) {
-        if (bl) {
-            this.input.setValue(string);
+    public void insertText(final String text, final boolean replace) {
+        if (replace) {
+            this.input.setValue(text);
         } else {
-            this.input.insertText(string);
+            this.input.insertText(text);
         }
     }
 
-    public void moveInHistory(int i) {
-        int j = this.historyPos + i;
-        int k = this.minecraft.gui.getChat().getRecentChat().size();
-        j = Mth.clamp(j, 0, k);
-        if (j != this.historyPos) {
-            if (j == k) {
-                this.historyPos = k;
+    public void moveInHistory(final int dir) {
+        int newPos = this.historyPos + dir;
+        int max = this.minecraft.gui.getChat().getRecentChat().size();
+        newPos = Mth.clamp(newPos, 0, max);
+        if (newPos != this.historyPos) {
+            if (newPos == max) {
+                this.historyPos = max;
                 this.input.setValue(this.historyBuffer);
             } else {
-                if (this.historyPos == k) {
+                if (this.historyPos == max) {
                     this.historyBuffer = this.input.getValue();
                 }
 
-                this.input.setValue(this.minecraft.gui.getChat().getRecentChat().get(j));
+                this.input.setValue(this.minecraft.gui.getChat().getRecentChat().get(newPos));
                 this.commandSuggestions.setAllowSuggestions(false);
-                this.historyPos = j;
+                this.historyPos = newPos;
             }
         }
     }
 
-    private @Nullable FormattedCharSequence formatChat(String string, int i) {
-        return this.isDraft ? FormattedCharSequence.forward(string, Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true)) : null;
+    private @Nullable FormattedCharSequence formatChat(final String text, final int offset) {
+        return this.isDraft ? FormattedCharSequence.forward(text, Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true)) : null;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
-        this.minecraft.gui.getChat().render(guiGraphics, this.font, this.minecraft.gui.getGuiTicks(), i, j, true);
-        super.render(guiGraphics, i, j, f);
-        this.commandSuggestions.render(guiGraphics, i, j);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        graphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
+        this.minecraft.gui.getChat().render(graphics, this.font, this.minecraft.gui.getGuiTicks(), mouseX, mouseY, true);
+        super.render(graphics, mouseX, mouseY, a);
+        this.commandSuggestions.render(graphics, mouseX, mouseY);
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
     }
 
     @Override
@@ -260,38 +258,38 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    protected void updateNarrationState(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.getTitle());
-        narrationElementOutput.add(NarratedElementType.USAGE, USAGE_TEXT);
-        String string = this.input.getValue();
-        if (!string.isEmpty()) {
-            narrationElementOutput.nest().add(NarratedElementType.TITLE, Component.translatable("chat_screen.message", string));
+    protected void updateNarrationState(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.getTitle());
+        output.add(NarratedElementType.USAGE, USAGE_TEXT);
+        String value = this.input.getValue();
+        if (!value.isEmpty()) {
+            output.nest().add(NarratedElementType.TITLE, Component.translatable("chat_screen.message", value));
         }
     }
 
-    public void handleChatInput(String string, boolean bl) {
-        string = this.normalizeChatMessage(string);
-        if (!string.isEmpty()) {
-            if (bl) {
-                this.minecraft.gui.getChat().addRecentChat(string);
+    public void handleChatInput(String msg, final boolean addToRecent) {
+        msg = this.normalizeChatMessage(msg);
+        if (!msg.isEmpty()) {
+            if (addToRecent) {
+                this.minecraft.gui.getChat().addRecentChat(msg);
             }
 
-            if (string.startsWith("/")) {
-                this.minecraft.player.connection.sendCommand(string.substring(1));
+            if (msg.startsWith("/")) {
+                this.minecraft.player.connection.sendCommand(msg.substring(1));
             } else {
-                this.minecraft.player.connection.sendChat(string);
+                this.minecraft.player.connection.sendChat(msg);
             }
         }
     }
 
-    public String normalizeChatMessage(String string) {
-        return StringUtil.trimChatMessage(StringUtils.normalizeSpace(string.trim()));
+    public String normalizeChatMessage(final String message) {
+        return StringUtil.trimChatMessage(StringUtils.normalizeSpace(message.trim()));
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface ChatConstructor<T extends ChatScreen> {
-        T create(String string, boolean bl);
+        T create(String initial, boolean isDraft);
     }
 
     @Environment(EnvType.CLIENT)

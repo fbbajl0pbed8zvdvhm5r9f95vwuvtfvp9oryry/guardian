@@ -18,25 +18,25 @@ public class FilterMask {
     public static final Style FILTERED_STYLE = Style.EMPTY
         .withColor(ChatFormatting.DARK_GRAY)
         .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.filtered")));
-    static final MapCodec<FilterMask> PASS_THROUGH_CODEC = MapCodec.unit(PASS_THROUGH);
-    static final MapCodec<FilterMask> FULLY_FILTERED_CODEC = MapCodec.unit(FULLY_FILTERED);
-    static final MapCodec<FilterMask> PARTIALLY_FILTERED_CODEC = ExtraCodecs.BIT_SET.xmap(FilterMask::new, FilterMask::mask).fieldOf("value");
+    private static final MapCodec<FilterMask> PASS_THROUGH_CODEC = MapCodec.unit(PASS_THROUGH);
+    private static final MapCodec<FilterMask> FULLY_FILTERED_CODEC = MapCodec.unit(FULLY_FILTERED);
+    private static final MapCodec<FilterMask> PARTIALLY_FILTERED_CODEC = ExtraCodecs.BIT_SET.xmap(FilterMask::new, FilterMask::mask).fieldOf("value");
     private static final char HASH = '#';
     private final BitSet mask;
     private final FilterMask.Type type;
 
-    private FilterMask(BitSet bitSet, FilterMask.Type type) {
-        this.mask = bitSet;
+    private FilterMask(final BitSet mask, final FilterMask.Type type) {
+        this.mask = mask;
         this.type = type;
     }
 
-    private FilterMask(BitSet bitSet) {
-        this.mask = bitSet;
+    private FilterMask(final BitSet mask) {
+        this.mask = mask;
         this.type = FilterMask.Type.PARTIALLY_FILTERED;
     }
 
-    public FilterMask(int i) {
-        this(new BitSet(i), FilterMask.Type.PARTIALLY_FILTERED);
+    public FilterMask(final int length) {
+        this(new BitSet(length), FilterMask.Type.PARTIALLY_FILTERED);
     }
 
     private FilterMask.Type type() {
@@ -47,69 +47,69 @@ public class FilterMask {
         return this.mask;
     }
 
-    public static FilterMask read(FriendlyByteBuf friendlyByteBuf) {
-        FilterMask.Type type = friendlyByteBuf.readEnum(FilterMask.Type.class);
+    public static FilterMask read(final FriendlyByteBuf input) {
+        FilterMask.Type type = input.readEnum(FilterMask.Type.class);
 
         return switch (type) {
             case PASS_THROUGH -> PASS_THROUGH;
             case FULLY_FILTERED -> FULLY_FILTERED;
-            case PARTIALLY_FILTERED -> new FilterMask(friendlyByteBuf.readBitSet(), FilterMask.Type.PARTIALLY_FILTERED);
+            case PARTIALLY_FILTERED -> new FilterMask(input.readBitSet(), FilterMask.Type.PARTIALLY_FILTERED);
         };
     }
 
-    public static void write(FriendlyByteBuf friendlyByteBuf, FilterMask filterMask) {
-        friendlyByteBuf.writeEnum(filterMask.type);
-        if (filterMask.type == FilterMask.Type.PARTIALLY_FILTERED) {
-            friendlyByteBuf.writeBitSet(filterMask.mask);
+    public static void write(final FriendlyByteBuf output, final FilterMask mask) {
+        output.writeEnum(mask.type);
+        if (mask.type == FilterMask.Type.PARTIALLY_FILTERED) {
+            output.writeBitSet(mask.mask);
         }
     }
 
-    public void setFiltered(int i) {
-        this.mask.set(i);
+    public void setFiltered(final int index) {
+        this.mask.set(index);
     }
 
-    public @Nullable String apply(String string) {
+    public @Nullable String apply(final String text) {
         return switch (this.type) {
-            case PASS_THROUGH -> string;
+            case PASS_THROUGH -> text;
             case FULLY_FILTERED -> null;
             case PARTIALLY_FILTERED -> {
-                char[] cs = string.toCharArray();
+                char[] chars = text.toCharArray();
 
-                for (int i = 0; i < cs.length && i < this.mask.length(); i++) {
+                for (int i = 0; i < chars.length && i < this.mask.length(); i++) {
                     if (this.mask.get(i)) {
-                        cs[i] = '#';
+                        chars[i] = '#';
                     }
                 }
 
-                yield new String(cs);
+                yield new String(chars);
             }
         };
     }
 
-    public @Nullable Component applyWithFormatting(String string) {
+    public @Nullable Component applyWithFormatting(final String text) {
         return switch (this.type) {
-            case PASS_THROUGH -> Component.literal(string);
+            case PASS_THROUGH -> Component.literal(text);
             case FULLY_FILTERED -> null;
             case PARTIALLY_FILTERED -> {
-                MutableComponent mutableComponent = Component.empty();
-                int i = 0;
-                boolean bl = this.mask.get(0);
+                MutableComponent result = Component.empty();
+                int previousIndex = 0;
+                boolean filtered = this.mask.get(0);
 
                 while (true) {
-                    int j = bl ? this.mask.nextClearBit(i) : this.mask.nextSetBit(i);
-                    j = j < 0 ? string.length() : j;
-                    if (j == i) {
-                        yield mutableComponent;
+                    int nextIndex = filtered ? this.mask.nextClearBit(previousIndex) : this.mask.nextSetBit(previousIndex);
+                    nextIndex = nextIndex < 0 ? text.length() : nextIndex;
+                    if (nextIndex == previousIndex) {
+                        yield result;
                     }
 
-                    if (bl) {
-                        mutableComponent.append(Component.literal(StringUtils.repeat('#', j - i)).withStyle(FILTERED_STYLE));
+                    if (filtered) {
+                        result.append(Component.literal(StringUtils.repeat('#', nextIndex - previousIndex)).withStyle(FILTERED_STYLE));
                     } else {
-                        mutableComponent.append(string.substring(i, j));
+                        result.append(text.substring(previousIndex, nextIndex));
                     }
 
-                    bl = !bl;
-                    i = j;
+                    filtered = !filtered;
+                    previousIndex = nextIndex;
                 }
             }
         };
@@ -124,12 +124,12 @@ public class FilterMask {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            FilterMask filterMask = (FilterMask)object;
-            return this.mask.equals(filterMask.mask) && this.type == filterMask.type;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            FilterMask that = (FilterMask)o;
+            return this.mask.equals(that.mask) && this.type == that.type;
         } else {
             return false;
         }
@@ -137,11 +137,11 @@ public class FilterMask {
 
     @Override
     public int hashCode() {
-        int i = this.mask.hashCode();
-        return 31 * i + this.type.hashCode();
+        int result = this.mask.hashCode();
+        return 31 * result + this.type.hashCode();
     }
 
-    enum Type implements StringRepresentable {
+    private enum Type implements StringRepresentable {
         PASS_THROUGH("pass_through", () -> FilterMask.PASS_THROUGH_CODEC),
         FULLY_FILTERED("fully_filtered", () -> FilterMask.FULLY_FILTERED_CODEC),
         PARTIALLY_FILTERED("partially_filtered", () -> FilterMask.PARTIALLY_FILTERED_CODEC);
@@ -149,9 +149,9 @@ public class FilterMask {
         private final String serializedName;
         private final Supplier<MapCodec<FilterMask>> codec;
 
-        Type(final String string, final Supplier<MapCodec<FilterMask>> supplier) {
-            this.serializedName = string;
-            this.codec = supplier;
+        Type(final String serializedName, final Supplier<MapCodec<FilterMask>> codec) {
+            this.serializedName = serializedName;
+            this.codec = codec;
         }
 
         @Override

@@ -38,8 +38,7 @@ import org.jspecify.annotations.Nullable;
 
 public class WallHangingSignBlock extends SignBlock {
     public static final MapCodec<WallHangingSignBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec())
-            .apply(instance, WallHangingSignBlock::new)
+        i -> i.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec()).apply(i, WallHangingSignBlock::new)
     );
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final Map<Direction.Axis, VoxelShape> SHAPES_PLANK = Shapes.rotateHorizontalAxis(Block.column(16.0, 4.0, 14.0, 16.0));
@@ -52,81 +51,81 @@ public class WallHangingSignBlock extends SignBlock {
         return CODEC;
     }
 
-    public WallHangingSignBlock(WoodType woodType, BlockBehaviour.Properties properties) {
-        super(woodType, properties.sound(woodType.hangingSignSoundType()));
+    public WallHangingSignBlock(final WoodType type, final BlockBehaviour.Properties properties) {
+        super(type, properties.sound(type.hangingSignSoundType()));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        return level.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity
-                && this.shouldTryToChainAnotherHangingSign(blockState, player, blockHitResult, signBlockEntity, itemStack)
+        return level.getBlockEntity(pos) instanceof SignBlockEntity signEntity
+                && this.shouldTryToChainAnotherHangingSign(state, player, hitResult, signEntity, itemStack)
             ? InteractionResult.PASS
-            : super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
+            : super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
     }
 
     private boolean shouldTryToChainAnotherHangingSign(
-        BlockState blockState, Player player, BlockHitResult blockHitResult, SignBlockEntity signBlockEntity, ItemStack itemStack
+        final BlockState state, final Player player, final BlockHitResult hitResult, final SignBlockEntity signEntity, final ItemStack itemStack
     ) {
-        return !signBlockEntity.canExecuteClickCommands(signBlockEntity.isFacingFrontText(player), player)
+        return !signEntity.canExecuteClickCommands(signEntity.isFacingFrontText(player), player)
             && itemStack.getItem() instanceof HangingSignItem
-            && !this.isHittingEditableSide(blockHitResult, blockState);
+            && !this.isHittingEditableSide(hitResult, state);
     }
 
-    private boolean isHittingEditableSide(BlockHitResult blockHitResult, BlockState blockState) {
-        return blockHitResult.getDirection().getAxis() == blockState.getValue(FACING).getAxis();
-    }
-
-    @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES.get(blockState.getValue(FACING).getAxis());
+    private boolean isHittingEditableSide(final BlockHitResult hitResult, final BlockState state) {
+        return hitResult.getDirection().getAxis() == state.getValue(FACING).getAxis();
     }
 
     @Override
-    protected VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getShape(blockState, blockGetter, blockPos, CollisionContext.empty());
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING).getAxis());
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES_PLANK.get(blockState.getValue(FACING).getAxis());
-    }
-
-    public boolean canPlace(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        Direction direction = blockState.getValue(FACING).getClockWise();
-        Direction direction2 = blockState.getValue(FACING).getCounterClockWise();
-        return this.canAttachTo(levelReader, blockState, blockPos.relative(direction), direction2)
-            || this.canAttachTo(levelReader, blockState, blockPos.relative(direction2), direction);
-    }
-
-    public boolean canAttachTo(LevelReader levelReader, BlockState blockState, BlockPos blockPos, Direction direction) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos);
-        return blockState2.is(BlockTags.WALL_HANGING_SIGNS)
-            ? blockState2.getValue(FACING).getAxis().test(blockState.getValue(FACING))
-            : blockState2.isFaceSturdy(levelReader, blockPos, direction, SupportType.FULL);
+    protected VoxelShape getBlockSupportShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return this.getShape(state, level, pos, CollisionContext.empty());
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = this.defaultBlockState();
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        LevelReader levelReader = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES_PLANK.get(state.getValue(FACING).getAxis());
+    }
 
-        for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
-            if (direction.getAxis().isHorizontal() && !direction.getAxis().test(blockPlaceContext.getClickedFace())) {
-                Direction direction2 = direction.getOpposite();
-                blockState = blockState.setValue(FACING, direction2);
-                if (blockState.canSurvive(levelReader, blockPos) && this.canPlace(blockState, levelReader, blockPos)) {
-                    return blockState.setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+    public boolean canPlace(final BlockState state, final LevelReader level, final BlockPos pos) {
+        Direction clockwise = state.getValue(FACING).getClockWise();
+        Direction counterClockwise = state.getValue(FACING).getCounterClockWise();
+        return this.canAttachTo(level, state, pos.relative(clockwise), counterClockwise)
+            || this.canAttachTo(level, state, pos.relative(counterClockwise), clockwise);
+    }
+
+    public boolean canAttachTo(final LevelReader level, final BlockState state, final BlockPos attachPos, final Direction attachFace) {
+        BlockState attachState = level.getBlockState(attachPos);
+        return attachState.is(BlockTags.WALL_HANGING_SIGNS)
+            ? attachState.getValue(FACING).getAxis().test(state.getValue(FACING))
+            : attachState.isFaceSturdy(level, attachPos, attachFace, SupportType.FULL);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = this.defaultBlockState();
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        LevelReader level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+
+        for (Direction direction : context.getNearestLookingDirections()) {
+            if (direction.getAxis().isHorizontal() && !direction.getAxis().test(context.getClickedFace())) {
+                Direction facing = direction.getOpposite();
+                state = state.setValue(FACING, facing);
+                if (state.canSurvive(level, pos) && this.canPlace(state, level, pos)) {
+                    return state.setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
                 }
             }
         }
@@ -136,53 +135,53 @@ public class WallHangingSignBlock extends SignBlock {
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction.getAxis() == blockState.getValue(FACING).getClockWise().getAxis() && !blockState.canSurvive(levelReader, blockPos)
+        return directionToNeighbour.getAxis() == state.getValue(FACING).getClockWise().getAxis() && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public float getYRotationDegrees(BlockState blockState) {
-        return blockState.getValue(FACING).toYRot();
+    public float getYRotationDegrees(final BlockState state) {
+        return state.getValue(FACING).toYRot();
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, WATERLOGGED);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new HangingSignBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new HangingSignBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return createTickerHelper(blockEntityType, BlockEntityType.HANGING_SIGN, SignBlockEntity::tick);
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
+        return createTickerHelper(type, BlockEntityType.HANGING_SIGN, SignBlockEntity::tick);
     }
 }
 

@@ -18,8 +18,8 @@ public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
     private @Nullable Path currentPath;
     private @Nullable Vec3 targetLocation;
 
-    public DragonLandingApproachPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonLandingApproachPhase(final EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override
@@ -34,10 +34,10 @@ public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
     }
 
     @Override
-    public void doServerTick(ServerLevel serverLevel) {
-        double d = this.targetLocation == null ? 0.0 : this.targetLocation.distanceToSqr(this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
-        if (d < 100.0 || d > 22500.0 || this.dragon.horizontalCollision || this.dragon.verticalCollision) {
-            this.findNewTarget(serverLevel);
+    public void doServerTick(final ServerLevel level) {
+        double distToTarget = this.targetLocation == null ? 0.0 : this.targetLocation.distanceToSqr(this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
+        if (distToTarget < 100.0 || distToTarget > 22500.0 || this.dragon.horizontalCollision || this.dragon.verticalCollision) {
+            this.findNewTarget(level);
         }
     }
 
@@ -46,23 +46,21 @@ public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
         return this.targetLocation;
     }
 
-    private void findNewTarget(ServerLevel serverLevel) {
+    private void findNewTarget(final ServerLevel level) {
         if (this.currentPath == null || this.currentPath.isDone()) {
-            int i = this.dragon.findClosestNode();
-            BlockPos blockPos = serverLevel.getHeightmapPos(
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.dragon.getFightOrigin())
-            );
-            Player player = serverLevel.getNearestPlayer(NEAR_EGG_TARGETING, this.dragon, blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            int j;
-            if (player != null) {
-                Vec3 vec3 = new Vec3(player.getX(), 0.0, player.getZ()).normalize();
-                j = this.dragon.findClosestNode(-vec3.x * 40.0, 105.0, -vec3.z * 40.0);
+            int currentNodeIndex = this.dragon.findClosestNode();
+            BlockPos egg = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.dragon.getFightOrigin()));
+            Player playerNearestToEgg = level.getNearestPlayer(NEAR_EGG_TARGETING, this.dragon, egg.getX(), egg.getY(), egg.getZ());
+            int targetNodeIndex;
+            if (playerNearestToEgg != null) {
+                Vec3 aim = new Vec3(playerNearestToEgg.getX(), 0.0, playerNearestToEgg.getZ()).normalize();
+                targetNodeIndex = this.dragon.findClosestNode(-aim.x * 40.0, 105.0, -aim.z * 40.0);
             } else {
-                j = this.dragon.findClosestNode(40.0, blockPos.getY(), 0.0);
+                targetNodeIndex = this.dragon.findClosestNode(40.0, egg.getY(), 0.0);
             }
 
-            Node node = new Node(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            this.currentPath = this.dragon.findPath(i, j, node);
+            Node finalNode = new Node(egg.getX(), egg.getY(), egg.getZ());
+            this.currentPath = this.dragon.findPath(currentNodeIndex, targetNodeIndex, finalNode);
             if (this.currentPath != null) {
                 this.currentPath.advance();
             }
@@ -76,17 +74,17 @@ public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
 
     private void navigateToNextPathNode() {
         if (this.currentPath != null && !this.currentPath.isDone()) {
-            Vec3i vec3i = this.currentPath.getNextNodePos();
+            Vec3i current = this.currentPath.getNextNodePos();
             this.currentPath.advance();
-            double d = vec3i.getX();
-            double e = vec3i.getZ();
+            double xTarget = current.getX();
+            double zTarget = current.getZ();
 
-            double f;
+            double yTarget;
             do {
-                f = vec3i.getY() + this.dragon.getRandom().nextFloat() * 20.0F;
-            } while (f < vec3i.getY());
+                yTarget = current.getY() + this.dragon.getRandom().nextFloat() * 20.0F;
+            } while (yTarget < current.getY());
 
-            this.targetLocation = new Vec3(d, f, e);
+            this.targetLocation = new Vec3(xTarget, yTarget, zTarget);
         }
     }
 }

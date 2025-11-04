@@ -13,25 +13,25 @@ import jdk.jfr.consumer.RecordedThread;
 public record ThreadAllocationStat(Instant timestamp, String threadName, long totalBytes) {
     private static final String UNKNOWN_THREAD = "unknown";
 
-    public static ThreadAllocationStat from(RecordedEvent recordedEvent) {
-        RecordedThread recordedThread = recordedEvent.getThread("thread");
-        String string = recordedThread == null ? "unknown" : MoreObjects.firstNonNull(recordedThread.getJavaName(), "unknown");
-        return new ThreadAllocationStat(recordedEvent.getStartTime(), string, recordedEvent.getLong("allocated"));
+    public static ThreadAllocationStat from(final RecordedEvent event) {
+        RecordedThread recoredThread = event.getThread("thread");
+        String threadName = recoredThread == null ? "unknown" : MoreObjects.firstNonNull(recoredThread.getJavaName(), "unknown");
+        return new ThreadAllocationStat(event.getStartTime(), threadName, event.getLong("allocated"));
     }
 
-    public static ThreadAllocationStat.Summary summary(List<ThreadAllocationStat> list) {
-        Map<String, Double> map = new TreeMap<>();
-        Map<String, List<ThreadAllocationStat>> map2 = list.stream().collect(Collectors.groupingBy(threadAllocationStat -> threadAllocationStat.threadName));
-        map2.forEach((string, listx) -> {
-            if (listx.size() >= 2) {
-                ThreadAllocationStat threadAllocationStat = (ThreadAllocationStat)listx.get(0);
-                ThreadAllocationStat threadAllocationStat2 = (ThreadAllocationStat)listx.get(listx.size() - 1);
-                long l = Duration.between(threadAllocationStat.timestamp, threadAllocationStat2.timestamp).getSeconds();
-                long m = threadAllocationStat2.totalBytes - threadAllocationStat.totalBytes;
-                map.put(string, (double)m / l);
+    public static ThreadAllocationStat.Summary summary(final List<ThreadAllocationStat> stats) {
+        Map<String, Double> allocationsPerSecondByThread = new TreeMap<>();
+        Map<String, List<ThreadAllocationStat>> byThread = stats.stream().collect(Collectors.groupingBy(it -> it.threadName));
+        byThread.forEach((thread, threadStats) -> {
+            if (threadStats.size() >= 2) {
+                ThreadAllocationStat first = threadStats.get(0);
+                ThreadAllocationStat last = threadStats.get(threadStats.size() - 1);
+                long duration = Duration.between(first.timestamp, last.timestamp).getSeconds();
+                long diff = last.totalBytes - first.totalBytes;
+                allocationsPerSecondByThread.put(thread, (double)diff / duration);
             }
         });
-        return new ThreadAllocationStat.Summary(map);
+        return new ThreadAllocationStat.Summary(allocationsPerSecondByThread);
     }
 
     public record Summary(Map<String, Double> allocationsPerSecondByThread) {

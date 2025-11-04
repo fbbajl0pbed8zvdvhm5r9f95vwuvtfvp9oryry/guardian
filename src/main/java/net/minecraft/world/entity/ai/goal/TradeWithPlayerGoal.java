@@ -7,8 +7,8 @@ import net.minecraft.world.entity.player.Player;
 public class TradeWithPlayerGoal extends Goal {
     private final AbstractVillager mob;
 
-    public TradeWithPlayerGoal(AbstractVillager abstractVillager) {
-        this.mob = abstractVillager;
+    public TradeWithPlayerGoal(final AbstractVillager mob) {
+        this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
     }
 
@@ -30,8 +30,8 @@ public class TradeWithPlayerGoal extends Goal {
             return false;
         }
 
-        Player player = this.mob.getTradingPlayer();
-        return player == null ? false : !(this.mob.distanceToSqr(player) > 16.0);
+        Player trader = this.mob.getTradingPlayer();
+        return trader == null ? false : !(this.mob.distanceToSqr(trader) > 16.0);
     }
 
     @Override

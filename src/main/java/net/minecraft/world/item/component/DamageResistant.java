@@ -11,15 +11,14 @@ import net.minecraft.world.damagesource.DamageType;
 
 public record DamageResistant(TagKey<DamageType> types) {
     public static final Codec<DamageResistant> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(TagKey.hashedCodec(Registries.DAMAGE_TYPE).fieldOf("types").forGetter(DamageResistant::types))
-            .apply(instance, DamageResistant::new)
+        i -> i.group(TagKey.hashedCodec(Registries.DAMAGE_TYPE).fieldOf("types").forGetter(DamageResistant::types)).apply(i, DamageResistant::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, DamageResistant> STREAM_CODEC = StreamCodec.composite(
         TagKey.streamCodec(Registries.DAMAGE_TYPE), DamageResistant::types, DamageResistant::new
     );
 
-    public boolean isResistantTo(DamageSource damageSource) {
-        return damageSource.is(this.types);
+    public boolean isResistantTo(final DamageSource source) {
+        return source.is(this.types);
     }
 }
 

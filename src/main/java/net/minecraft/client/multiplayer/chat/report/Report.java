@@ -21,28 +21,28 @@ public abstract class Report {
     protected @Nullable ReportReason reason;
     protected boolean attested;
 
-    public Report(UUID uUID, Instant instant, UUID uUID2) {
-        this.reportId = uUID;
-        this.createdAt = instant;
-        this.reportedProfileId = uUID2;
+    public Report(final UUID reportId, final Instant createdAt, final UUID reportedProfileId) {
+        this.reportId = reportId;
+        this.createdAt = createdAt;
+        this.reportedProfileId = reportedProfileId;
     }
 
-    public boolean isReportedPlayer(UUID uUID) {
-        return uUID.equals(this.reportedProfileId);
+    public boolean isReportedPlayer(final UUID playerId) {
+        return playerId.equals(this.reportedProfileId);
     }
 
     public abstract Report copy();
 
-    public abstract Screen createScreen(Screen screen, ReportingContext reportingContext);
+    public abstract Screen createScreen(Screen lastScreen, ReportingContext context);
 
     @Environment(EnvType.CLIENT)
     public abstract static class Builder<R extends Report> {
         protected final R report;
         protected final AbuseReportLimits limits;
 
-        protected Builder(R report, AbuseReportLimits abuseReportLimits) {
+        protected Builder(final R report, final AbuseReportLimits limits) {
             this.report = report;
-            this.limits = abuseReportLimits;
+            this.limits = limits;
         }
 
         public R report() {
@@ -61,20 +61,20 @@ public abstract class Report {
             return this.report().attested;
         }
 
-        public void setComments(String string) {
-            this.report.comments = string;
+        public void setComments(final String comments) {
+            this.report.comments = comments;
         }
 
         public @Nullable ReportReason reason() {
             return this.report.reason;
         }
 
-        public void setReason(ReportReason reportReason) {
-            this.report.reason = reportReason;
+        public void setReason(final ReportReason reason) {
+            this.report.reason = reason;
         }
 
-        public void setAttested(boolean bl) {
-            this.report.attested = bl;
+        public void setAttested(final boolean attested) {
+            this.report.attested = attested;
         }
 
         public abstract boolean hasContent();

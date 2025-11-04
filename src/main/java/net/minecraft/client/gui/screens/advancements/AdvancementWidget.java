@@ -17,14 +17,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementWidget {
-    private static final ResourceLocation TITLE_BOX_SPRITE = ResourceLocation.withDefaultNamespace("advancements/title_box");
+    private static final Identifier TITLE_BOX_SPRITE = Identifier.withDefaultNamespace("advancements/title_box");
     private static final int HEIGHT = 26;
     private static final int BOX_X = 0;
     private static final int BOX_WIDTH = 200;
@@ -53,118 +53,120 @@ public class AdvancementWidget {
     private final int x;
     private final int y;
 
-    public AdvancementWidget(AdvancementTab advancementTab, Minecraft minecraft, AdvancementNode advancementNode, DisplayInfo displayInfo) {
-        this.tab = advancementTab;
+    public AdvancementWidget(final AdvancementTab tab, final Minecraft minecraft, final AdvancementNode advancementNode, final DisplayInfo display) {
+        this.tab = tab;
         this.advancementNode = advancementNode;
-        this.display = displayInfo;
+        this.display = display;
         this.minecraft = minecraft;
-        this.titleLines = minecraft.font.split(displayInfo.getTitle(), 163);
-        this.x = Mth.floor(displayInfo.getX() * 28.0F);
-        this.y = Mth.floor(displayInfo.getY() * 27.0F);
-        int i = Math.max(this.titleLines.stream().mapToInt(minecraft.font::width).max().orElse(0), 80);
-        int j = this.getMaxProgressWidth();
-        int k = 29 + i + j;
+        this.titleLines = minecraft.font.split(display.getTitle(), 163);
+        this.x = Mth.floor(display.getX() * 28.0F);
+        this.y = Mth.floor(display.getY() * 27.0F);
+        int titleWidth = Math.max(this.titleLines.stream().mapToInt(minecraft.font::width).max().orElse(0), 80);
+        int maxProgressWidth = this.getMaxProgressWidth();
+        int longestDescLine = 29 + titleWidth + maxProgressWidth;
         this.description = Language.getInstance()
             .getVisualOrder(
-                this.findOptimalLines(ComponentUtils.mergeStyles(displayInfo.getDescription(), Style.EMPTY.withColor(displayInfo.getType().getChatColor())), k)
+                this.findOptimalLines(
+                    ComponentUtils.mergeStyles(display.getDescription(), Style.EMPTY.withColor(display.getType().getChatColor())), longestDescLine
+                )
             );
 
-        for (FormattedCharSequence formattedCharSequence : this.description) {
-            k = Math.max(k, minecraft.font.width(formattedCharSequence));
+        for (FormattedCharSequence line : this.description) {
+            longestDescLine = Math.max(longestDescLine, minecraft.font.width(line));
         }
 
-        this.width = k + 3 + 5;
+        this.width = longestDescLine + 3 + 5;
     }
 
     private int getMaxProgressWidth() {
-        int i = this.advancementNode.advancement().requirements().size();
-        if (i <= 1) {
+        int maxCriteraRequired = this.advancementNode.advancement().requirements().size();
+        if (maxCriteraRequired <= 1) {
             return 0;
         }
 
-        int j = 8;
-        Component component = Component.translatable("advancements.progress", i, i);
-        return this.minecraft.font.width(component) + 8;
+        int spacing = 8;
+        Component fakeMaxProgress = Component.translatable("advancements.progress", maxCriteraRequired, maxCriteraRequired);
+        return this.minecraft.font.width(fakeMaxProgress) + 8;
     }
 
-    private static float getMaxWidth(StringSplitter stringSplitter, List<FormattedText> list) {
-        return (float)list.stream().mapToDouble(stringSplitter::stringWidth).max().orElse(0.0);
+    private static float getMaxWidth(final StringSplitter splitter, final List<FormattedText> input) {
+        return (float)input.stream().mapToDouble(splitter::stringWidth).max().orElse(0.0);
     }
 
-    private List<FormattedText> findOptimalLines(Component component, int i) {
-        StringSplitter stringSplitter = this.minecraft.font.getSplitter();
-        List<FormattedText> list = null;
-        float f = Float.MAX_VALUE;
+    private List<FormattedText> findOptimalLines(final Component input, final int preferredWidth) {
+        StringSplitter splitter = this.minecraft.font.getSplitter();
+        List<FormattedText> bestSplit = null;
+        float bestDistance = Float.MAX_VALUE;
 
-        for (int j : TEST_SPLIT_OFFSETS) {
-            List<FormattedText> list2 = stringSplitter.splitLines(component, i - j, Style.EMPTY);
-            float g = Math.abs(getMaxWidth(stringSplitter, list2) - i);
-            if (g <= 10.0F) {
-                return list2;
+        for (int testMargin : TEST_SPLIT_OFFSETS) {
+            List<FormattedText> testSplit = splitter.splitLines(input, preferredWidth - testMargin, Style.EMPTY);
+            float distance = Math.abs(getMaxWidth(splitter, testSplit) - preferredWidth);
+            if (distance <= 10.0F) {
+                return testSplit;
             }
 
-            if (g < f) {
-                f = g;
-                list = list2;
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestSplit = testSplit;
             }
         }
 
-        return list;
+        return bestSplit;
     }
 
-    private @Nullable AdvancementWidget getFirstVisibleParent(AdvancementNode advancementNode) {
+    private @Nullable AdvancementWidget getFirstVisibleParent(AdvancementNode node) {
         do {
-            advancementNode = advancementNode.parent();
-        } while (advancementNode != null && advancementNode.advancement().display().isEmpty());
+            node = node.parent();
+        } while (node != null && node.advancement().display().isEmpty());
 
-        return advancementNode != null && !advancementNode.advancement().display().isEmpty() ? this.tab.getWidget(advancementNode.holder()) : null;
+        return node != null && !node.advancement().display().isEmpty() ? this.tab.getWidget(node.holder()) : null;
     }
 
-    public void drawConnectivity(GuiGraphics guiGraphics, int i, int j, boolean bl) {
+    public void drawConnectivity(final GuiGraphics graphics, final int xo, final int yo, final boolean background) {
         if (this.parent != null) {
-            int k = i + this.parent.x + 13;
-            int l = i + this.parent.x + 26 + 4;
-            int m = j + this.parent.y + 13;
-            int n = i + this.x + 13;
-            int o = j + this.y + 13;
-            int p = bl ? -16777216 : -1;
-            if (bl) {
-                guiGraphics.hLine(l, k, m - 1, p);
-                guiGraphics.hLine(l + 1, k, m, p);
-                guiGraphics.hLine(l, k, m + 1, p);
-                guiGraphics.hLine(n, l - 1, o - 1, p);
-                guiGraphics.hLine(n, l - 1, o, p);
-                guiGraphics.hLine(n, l - 1, o + 1, p);
-                guiGraphics.vLine(l - 1, o, m, p);
-                guiGraphics.vLine(l + 1, o, m, p);
+            int depX = xo + this.parent.x + 13;
+            int splitX = xo + this.parent.x + 26 + 4;
+            int depY = yo + this.parent.y + 13;
+            int myX = xo + this.x + 13;
+            int myY = yo + this.y + 13;
+            int col = background ? -16777216 : -1;
+            if (background) {
+                graphics.hLine(splitX, depX, depY - 1, col);
+                graphics.hLine(splitX + 1, depX, depY, col);
+                graphics.hLine(splitX, depX, depY + 1, col);
+                graphics.hLine(myX, splitX - 1, myY - 1, col);
+                graphics.hLine(myX, splitX - 1, myY, col);
+                graphics.hLine(myX, splitX - 1, myY + 1, col);
+                graphics.vLine(splitX - 1, myY, depY, col);
+                graphics.vLine(splitX + 1, myY, depY, col);
             } else {
-                guiGraphics.hLine(l, k, m, p);
-                guiGraphics.hLine(n, l, o, p);
-                guiGraphics.vLine(l, o, m, p);
+                graphics.hLine(splitX, depX, depY, col);
+                graphics.hLine(myX, splitX, myY, col);
+                graphics.vLine(splitX, myY, depY, col);
             }
         }
 
-        for (AdvancementWidget advancementWidget : this.children) {
-            advancementWidget.drawConnectivity(guiGraphics, i, j, bl);
+        for (AdvancementWidget child : this.children) {
+            child.drawConnectivity(graphics, xo, yo, background);
         }
     }
 
-    public void draw(GuiGraphics guiGraphics, int i, int j) {
+    public void draw(final GuiGraphics graphics, final int xo, final int yo) {
         if (!this.display.isHidden() || this.progress != null && this.progress.isDone()) {
-            float f = this.progress == null ? 0.0F : this.progress.getPercent();
-            AdvancementWidgetType advancementWidgetType;
-            if (f >= 1.0F) {
-                advancementWidgetType = AdvancementWidgetType.OBTAINED;
+            float amount = this.progress == null ? 0.0F : this.progress.getPercent();
+            AdvancementWidgetType iconFrame;
+            if (amount >= 1.0F) {
+                iconFrame = AdvancementWidgetType.OBTAINED;
             } else {
-                advancementWidgetType = AdvancementWidgetType.UNOBTAINED;
+                iconFrame = AdvancementWidgetType.UNOBTAINED;
             }
 
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType.frameSprite(this.display.getType()), i + this.x + 3, j + this.y, 26, 26);
-            guiGraphics.renderFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, iconFrame.frameSprite(this.display.getType()), xo + this.x + 3, yo + this.y, 26, 26);
+            graphics.renderFakeItem(this.display.getIcon(), xo + this.x + 8, yo + this.y + 5);
         }
 
-        for (AdvancementWidget advancementWidget : this.children) {
-            advancementWidget.draw(guiGraphics, i, j);
+        for (AdvancementWidget child : this.children) {
+            child.draw(graphics, xo, yo);
         }
     }
 
@@ -172,113 +174,126 @@ public class AdvancementWidget {
         return this.width;
     }
 
-    public void setProgress(AdvancementProgress advancementProgress) {
-        this.progress = advancementProgress;
+    public void setProgress(final AdvancementProgress progress) {
+        this.progress = progress;
     }
 
-    public void addChild(AdvancementWidget advancementWidget) {
-        this.children.add(advancementWidget);
+    public void addChild(final AdvancementWidget widget) {
+        this.children.add(widget);
     }
 
-    public void drawHover(GuiGraphics guiGraphics, int i, int j, float f, int k, int l) {
+    public void drawHover(final GuiGraphics graphics, final int xo, final int yo, final float fade, final int screenxo, final int screenyo) {
         Font font = this.minecraft.font;
-        int m = 9 * this.titleLines.size() + 9 + 8;
-        int n = j + this.y + (26 - m) / 2;
-        int o = n + m;
-        int p = this.description.size() * 9;
-        int q = 6 + p;
-        boolean bl = k + i + this.x + this.width + 26 >= this.tab.getScreen().width;
-        Component component = this.progress == null ? null : this.progress.getProgressText();
-        int r = component == null ? 0 : font.width(component);
-        boolean bl2 = o + q >= 113;
-        float g = this.progress == null ? 0.0F : this.progress.getPercent();
-        int s = Mth.floor(g * this.width);
-        AdvancementWidgetType advancementWidgetType;
-        AdvancementWidgetType advancementWidgetType2;
-        AdvancementWidgetType advancementWidgetType3;
-        if (g >= 1.0F) {
-            s = this.width / 2;
-            advancementWidgetType = AdvancementWidgetType.OBTAINED;
-            advancementWidgetType2 = AdvancementWidgetType.OBTAINED;
-            advancementWidgetType3 = AdvancementWidgetType.OBTAINED;
-        } else if (s < 2) {
-            s = this.width / 2;
-            advancementWidgetType = AdvancementWidgetType.UNOBTAINED;
-            advancementWidgetType2 = AdvancementWidgetType.UNOBTAINED;
-            advancementWidgetType3 = AdvancementWidgetType.UNOBTAINED;
-        } else if (s > this.width - 2) {
-            s = this.width / 2;
-            advancementWidgetType = AdvancementWidgetType.OBTAINED;
-            advancementWidgetType2 = AdvancementWidgetType.OBTAINED;
-            advancementWidgetType3 = AdvancementWidgetType.UNOBTAINED;
+        int titleBarHeight = 9 * this.titleLines.size() + 9 + 8;
+        int titleTop = yo + this.y + (26 - titleBarHeight) / 2;
+        int titleBarBottom = titleTop + titleBarHeight;
+        int descriptionTextHeight = this.description.size() * 9;
+        int descriptionHeight = 6 + descriptionTextHeight;
+        boolean leftSide = screenxo + xo + this.x + this.width + 26 >= this.tab.getScreen().width;
+        Component progressText = this.progress == null ? null : this.progress.getProgressText();
+        int progressWidth = progressText == null ? 0 : font.width(progressText);
+        boolean topSide = titleBarBottom + descriptionHeight >= 113;
+        float amount = this.progress == null ? 0.0F : this.progress.getPercent();
+        int firstHalfWidth = Mth.floor(amount * this.width);
+        AdvancementWidgetType firstHalf;
+        AdvancementWidgetType secondHalf;
+        AdvancementWidgetType iconFrame;
+        if (amount >= 1.0F) {
+            firstHalfWidth = this.width / 2;
+            firstHalf = AdvancementWidgetType.OBTAINED;
+            secondHalf = AdvancementWidgetType.OBTAINED;
+            iconFrame = AdvancementWidgetType.OBTAINED;
+        } else if (firstHalfWidth < 2) {
+            firstHalfWidth = this.width / 2;
+            firstHalf = AdvancementWidgetType.UNOBTAINED;
+            secondHalf = AdvancementWidgetType.UNOBTAINED;
+            iconFrame = AdvancementWidgetType.UNOBTAINED;
+        } else if (firstHalfWidth > this.width - 2) {
+            firstHalfWidth = this.width / 2;
+            firstHalf = AdvancementWidgetType.OBTAINED;
+            secondHalf = AdvancementWidgetType.OBTAINED;
+            iconFrame = AdvancementWidgetType.UNOBTAINED;
         } else {
-            advancementWidgetType = AdvancementWidgetType.OBTAINED;
-            advancementWidgetType2 = AdvancementWidgetType.UNOBTAINED;
-            advancementWidgetType3 = AdvancementWidgetType.UNOBTAINED;
+            firstHalf = AdvancementWidgetType.OBTAINED;
+            secondHalf = AdvancementWidgetType.UNOBTAINED;
+            iconFrame = AdvancementWidgetType.UNOBTAINED;
         }
 
-        int t = this.width - s;
-        int u;
-        if (bl) {
-            u = i + this.x - this.width + 26 + 6;
+        int secondBarWidth = this.width - firstHalfWidth;
+        int titleLeft;
+        if (leftSide) {
+            titleLeft = xo + this.x - this.width + 26 + 6;
         } else {
-            u = i + this.x;
+            titleLeft = xo + this.x;
         }
 
-        int w = m + q;
+        int backgroundHeight = titleBarHeight + descriptionHeight;
         if (!this.description.isEmpty()) {
-            if (bl2) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TITLE_BOX_SPRITE, u, o - w, this.width, w);
+            if (topSide) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TITLE_BOX_SPRITE, titleLeft, titleBarBottom - backgroundHeight, this.width, backgroundHeight);
             } else {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TITLE_BOX_SPRITE, u, n, this.width, w);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TITLE_BOX_SPRITE, titleLeft, titleTop, this.width, backgroundHeight);
             }
         }
 
-        if (advancementWidgetType != advancementWidgetType2) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType.boxSprite(), 200, m, 0, 0, u, n, s, m);
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType2.boxSprite(), 200, m, 200 - t, 0, u + s, n, t, m);
+        if (firstHalf != secondHalf) {
+            graphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED, firstHalf.boxSprite(), 200, titleBarHeight, 0, 0, titleLeft, titleTop, firstHalfWidth, titleBarHeight
+            );
+            graphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                secondHalf.boxSprite(),
+                200,
+                titleBarHeight,
+                200 - secondBarWidth,
+                0,
+                titleLeft + firstHalfWidth,
+                titleTop,
+                secondBarWidth,
+                titleBarHeight
+            );
         } else {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType.boxSprite(), u, n, this.width, m);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, firstHalf.boxSprite(), titleLeft, titleTop, this.width, titleBarHeight);
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType3.frameSprite(this.display.getType()), i + this.x + 3, j + this.y, 26, 26);
-        int x = u + 5;
-        if (bl) {
-            this.drawMultilineText(guiGraphics, this.titleLines, x, n + 9, -1);
-            if (component != null) {
-                guiGraphics.drawString(font, component, i + this.x - r, n + 9, -1);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, iconFrame.frameSprite(this.display.getType()), xo + this.x + 3, yo + this.y, 26, 26);
+        int descriptionLeft = titleLeft + 5;
+        if (leftSide) {
+            this.drawMultilineText(graphics, this.titleLines, descriptionLeft, titleTop + 9, -1);
+            if (progressText != null) {
+                graphics.drawString(font, progressText, xo + this.x - progressWidth, titleTop + 9, -1);
             }
         } else {
-            this.drawMultilineText(guiGraphics, this.titleLines, i + this.x + 32, n + 9, -1);
-            if (component != null) {
-                guiGraphics.drawString(font, component, i + this.x + this.width - r - 5, n + 9, -1);
+            this.drawMultilineText(graphics, this.titleLines, xo + this.x + 32, titleTop + 9, -1);
+            if (progressText != null) {
+                graphics.drawString(font, progressText, xo + this.x + this.width - progressWidth - 5, titleTop + 9, -1);
             }
         }
 
-        if (bl2) {
-            this.drawMultilineText(guiGraphics, this.description, x, n - p + 1, -16711936);
+        if (topSide) {
+            this.drawMultilineText(graphics, this.description, descriptionLeft, titleTop - descriptionTextHeight + 1, -16711936);
         } else {
-            this.drawMultilineText(guiGraphics, this.description, x, o, -16711936);
+            this.drawMultilineText(graphics, this.description, descriptionLeft, titleBarBottom, -16711936);
         }
 
-        guiGraphics.renderFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
+        graphics.renderFakeItem(this.display.getIcon(), xo + this.x + 8, yo + this.y + 5);
     }
 
-    private void drawMultilineText(GuiGraphics guiGraphics, List<FormattedCharSequence> list, int i, int j, int k) {
+    private void drawMultilineText(final GuiGraphics graphics, final List<FormattedCharSequence> lines, final int x, final int y, final int color) {
         Font font = this.minecraft.font;
 
-        for (int l = 0; l < list.size(); l++) {
-            guiGraphics.drawString(font, list.get(l), i, j + l * 9, k);
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.drawString(font, lines.get(i), x, y + i * 9, color);
         }
     }
 
-    public boolean isMouseOver(int i, int j, int k, int l) {
+    public boolean isMouseOver(final int xo, final int yo, final int mouseX, final int mouseY) {
         if (!this.display.isHidden() || this.progress != null && this.progress.isDone()) {
-            int m = i + this.x;
-            int n = m + 26;
-            int o = j + this.y;
-            int p = o + 26;
-            return k >= m && k <= n && l >= o && l <= p;
+            int x0 = xo + this.x;
+            int x1 = x0 + 26;
+            int y0 = yo + this.y;
+            int y1 = y0 + 26;
+            return mouseX >= x0 && mouseX <= x1 && mouseY >= y0 && mouseY <= y1;
         } else {
             return false;
         }

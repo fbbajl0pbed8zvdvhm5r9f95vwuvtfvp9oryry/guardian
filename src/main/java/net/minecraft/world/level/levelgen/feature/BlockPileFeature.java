@@ -11,45 +11,45 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockPileConfiguration;
 
 public class BlockPileFeature extends Feature<BlockPileConfiguration> {
-    public BlockPileFeature(Codec<BlockPileConfiguration> codec) {
+    public BlockPileFeature(final Codec<BlockPileConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockPileConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        RandomSource randomSource = featurePlaceContext.random();
-        BlockPileConfiguration blockPileConfiguration = featurePlaceContext.config();
-        if (blockPos.getY() < worldGenLevel.getMinY() + 5) {
+    public boolean place(final FeaturePlaceContext<BlockPileConfiguration> context) {
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        BlockPileConfiguration config = context.config();
+        if (origin.getY() < level.getMinY() + 5) {
             return false;
         }
 
-        int i = 2 + randomSource.nextInt(2);
-        int j = 2 + randomSource.nextInt(2);
+        int xr = 2 + random.nextInt(2);
+        int zr = 2 + random.nextInt(2);
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-i, 0, -j), blockPos.offset(i, 1, j))) {
-            int k = blockPos.getX() - blockPos2.getX();
-            int l = blockPos.getZ() - blockPos2.getZ();
-            if (k * k + l * l <= randomSource.nextFloat() * 10.0F - randomSource.nextFloat() * 6.0F) {
-                this.tryPlaceBlock(worldGenLevel, blockPos2, randomSource, blockPileConfiguration);
-            } else if (randomSource.nextFloat() < 0.031) {
-                this.tryPlaceBlock(worldGenLevel, blockPos2, randomSource, blockPileConfiguration);
+        for (BlockPos blockPos : BlockPos.betweenClosed(origin.offset(-xr, 0, -zr), origin.offset(xr, 1, zr))) {
+            int xd = origin.getX() - blockPos.getX();
+            int zd = origin.getZ() - blockPos.getZ();
+            if (xd * xd + zd * zd <= random.nextFloat() * 10.0F - random.nextFloat() * 6.0F) {
+                this.tryPlaceBlock(level, blockPos, random, config);
+            } else if (random.nextFloat() < 0.031) {
+                this.tryPlaceBlock(level, blockPos, random, config);
             }
         }
 
         return true;
     }
 
-    private boolean mayPlaceOn(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource) {
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState = levelAccessor.getBlockState(blockPos2);
-        return blockState.is(Blocks.DIRT_PATH) ? randomSource.nextBoolean() : blockState.isFaceSturdy(levelAccessor, blockPos2, Direction.UP);
+    private boolean mayPlaceOn(final LevelAccessor level, final BlockPos blockPos, final RandomSource random) {
+        BlockPos below = blockPos.below();
+        BlockState belowState = level.getBlockState(below);
+        return belowState.is(Blocks.DIRT_PATH) ? random.nextBoolean() : belowState.isFaceSturdy(level, below, Direction.UP);
     }
 
-    private void tryPlaceBlock(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, BlockPileConfiguration blockPileConfiguration) {
-        if (levelAccessor.isEmptyBlock(blockPos) && this.mayPlaceOn(levelAccessor, blockPos, randomSource)) {
-            levelAccessor.setBlock(blockPos, blockPileConfiguration.stateProvider.getState(randomSource, blockPos), 260);
+    private void tryPlaceBlock(final LevelAccessor level, final BlockPos blockPos, final RandomSource random, final BlockPileConfiguration config) {
+        if (level.isEmptyBlock(blockPos) && this.mayPlaceOn(level, blockPos, random)) {
+            level.setBlock(blockPos, config.stateProvider.getState(random, blockPos), 260);
         }
     }
 }

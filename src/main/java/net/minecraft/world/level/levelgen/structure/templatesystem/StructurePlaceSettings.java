@@ -2,10 +2,10 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -25,58 +25,58 @@ public class StructurePlaceSettings {
     private boolean finalizeEntities;
 
     public StructurePlaceSettings copy() {
-        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
-        structurePlaceSettings.mirror = this.mirror;
-        structurePlaceSettings.rotation = this.rotation;
-        structurePlaceSettings.rotationPivot = this.rotationPivot;
-        structurePlaceSettings.ignoreEntities = this.ignoreEntities;
-        structurePlaceSettings.boundingBox = this.boundingBox;
-        structurePlaceSettings.liquidSettings = this.liquidSettings;
-        structurePlaceSettings.random = this.random;
-        structurePlaceSettings.palette = this.palette;
-        structurePlaceSettings.processors.addAll(this.processors);
-        structurePlaceSettings.knownShape = this.knownShape;
-        structurePlaceSettings.finalizeEntities = this.finalizeEntities;
-        return structurePlaceSettings;
+        StructurePlaceSettings setting = new StructurePlaceSettings();
+        setting.mirror = this.mirror;
+        setting.rotation = this.rotation;
+        setting.rotationPivot = this.rotationPivot;
+        setting.ignoreEntities = this.ignoreEntities;
+        setting.boundingBox = this.boundingBox;
+        setting.liquidSettings = this.liquidSettings;
+        setting.random = this.random;
+        setting.palette = this.palette;
+        setting.processors.addAll(this.processors);
+        setting.knownShape = this.knownShape;
+        setting.finalizeEntities = this.finalizeEntities;
+        return setting;
     }
 
-    public StructurePlaceSettings setMirror(Mirror mirror) {
+    public StructurePlaceSettings setMirror(final Mirror mirror) {
         this.mirror = mirror;
         return this;
     }
 
-    public StructurePlaceSettings setRotation(Rotation rotation) {
+    public StructurePlaceSettings setRotation(final Rotation rotation) {
         this.rotation = rotation;
         return this;
     }
 
-    public StructurePlaceSettings setRotationPivot(BlockPos blockPos) {
-        this.rotationPivot = blockPos;
+    public StructurePlaceSettings setRotationPivot(final BlockPos rotationPivot) {
+        this.rotationPivot = rotationPivot;
         return this;
     }
 
-    public StructurePlaceSettings setIgnoreEntities(boolean bl) {
-        this.ignoreEntities = bl;
+    public StructurePlaceSettings setIgnoreEntities(final boolean ignoreEntities) {
+        this.ignoreEntities = ignoreEntities;
         return this;
     }
 
-    public StructurePlaceSettings setBoundingBox(BoundingBox boundingBox) {
+    public StructurePlaceSettings setBoundingBox(final BoundingBox boundingBox) {
         this.boundingBox = boundingBox;
         return this;
     }
 
-    public StructurePlaceSettings setRandom(@Nullable RandomSource randomSource) {
-        this.random = randomSource;
+    public StructurePlaceSettings setRandom(final @Nullable RandomSource random) {
+        this.random = random;
         return this;
     }
 
-    public StructurePlaceSettings setLiquidSettings(LiquidSettings liquidSettings) {
+    public StructurePlaceSettings setLiquidSettings(final LiquidSettings liquidSettings) {
         this.liquidSettings = liquidSettings;
         return this;
     }
 
-    public StructurePlaceSettings setKnownShape(boolean bl) {
-        this.knownShape = bl;
+    public StructurePlaceSettings setKnownShape(final boolean knownShape) {
+        this.knownShape = knownShape;
         return this;
     }
 
@@ -85,13 +85,13 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public StructurePlaceSettings addProcessor(StructureProcessor structureProcessor) {
-        this.processors.add(structureProcessor);
+    public StructurePlaceSettings addProcessor(final StructureProcessor processor) {
+        this.processors.add(processor);
         return this;
     }
 
-    public StructurePlaceSettings popProcessor(StructureProcessor structureProcessor) {
-        this.processors.remove(structureProcessor);
+    public StructurePlaceSettings popProcessor(final StructureProcessor processor) {
+        this.processors.remove(processor);
         return this;
     }
 
@@ -107,11 +107,11 @@ public class StructurePlaceSettings {
         return this.rotationPivot;
     }
 
-    public RandomSource getRandom(@Nullable BlockPos blockPos) {
+    public RandomSource getRandom(final @Nullable BlockPos pos) {
         if (this.random != null) {
             return this.random;
         } else {
-            return blockPos == null ? RandomSource.create(Util.getMillis()) : RandomSource.create(Mth.getSeed(blockPos));
+            return pos == null ? RandomSource.create(Util.getMillis()) : RandomSource.create(Mth.getSeed(pos));
         }
     }
 
@@ -135,17 +135,17 @@ public class StructurePlaceSettings {
         return this.liquidSettings == LiquidSettings.APPLY_WATERLOGGING;
     }
 
-    public StructureTemplate.Palette getRandomPalette(List<StructureTemplate.Palette> list, @Nullable BlockPos blockPos) {
-        int i = list.size();
-        if (i == 0) {
+    public StructureTemplate.Palette getRandomPalette(final List<StructureTemplate.Palette> palettes, final @Nullable BlockPos pos) {
+        int paletteSize = palettes.size();
+        if (paletteSize == 0) {
             throw new IllegalStateException("No palettes");
         } else {
-            return list.get(this.getRandom(blockPos).nextInt(i));
+            return palettes.get(this.getRandom(pos).nextInt(paletteSize));
         }
     }
 
-    public StructurePlaceSettings setFinalizeEntities(boolean bl) {
-        this.finalizeEntities = bl;
+    public StructurePlaceSettings setFinalizeEntities(final boolean finalizeEntities) {
+        this.finalizeEntities = finalizeEntities;
         return this;
     }
 

@@ -13,11 +13,10 @@ public class EntityBlockIntersectionDebugRenderer implements DebugRenderer.Simpl
     private static final float PADDING = 0.02F;
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        debugValueAccess.forEachBlock(
-            DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS,
-            (blockPos, debugEntityBlockIntersection) -> Gizmos.cuboid(blockPos, 0.02F, GizmoStyle.fill(debugEntityBlockIntersection.color()))
-        );
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        debugValues.forEachBlock(DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS, (pos, type) -> Gizmos.cuboid(pos, 0.02F, GizmoStyle.fill(type.color())));
     }
 }
 

@@ -12,44 +12,48 @@ import com.mojang.serialization.DynamicOps;
 import java.util.List;
 
 public class SpawnerDataFix extends DataFix {
-    public SpawnerDataFix(Schema schema) {
-        super(schema, true);
+    public SpawnerDataFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.UNTAGGED_SPAWNER);
-        Type<?> type2 = this.getOutputSchema().getType(References.UNTAGGED_SPAWNER);
-        OpticFinder<?> opticFinder = type.findField("SpawnData");
-        Type<?> type3 = type2.findField("SpawnData").type();
-        OpticFinder<?> opticFinder2 = type.findField("SpawnPotentials");
-        Type<?> type4 = type2.findField("SpawnPotentials").type();
+        Type<?> oldType = this.getInputSchema().getType(References.UNTAGGED_SPAWNER);
+        Type<?> newType = this.getOutputSchema().getType(References.UNTAGGED_SPAWNER);
+        OpticFinder<?> spawnDataFinder = oldType.findField("SpawnData");
+        Type<?> newSpawnDataType = newType.findField("SpawnData").type();
+        OpticFinder<?> spawnPotentialsFinder = oldType.findField("SpawnPotentials");
+        Type<?> newSpawnPotentialsType = newType.findField("SpawnPotentials").type();
         return this.fixTypeEverywhereTyped(
             "Fix mob spawner data structure",
-            type,
-            type2,
-            typed -> typed.updateTyped(opticFinder, type3, typedx -> this.wrapEntityToSpawnData(type3, typedx))
-                .updateTyped(opticFinder2, type4, typedx -> this.wrapSpawnPotentialsToWeightedEntries(type4, typedx))
+            oldType,
+            newType,
+            spawner -> spawner.updateTyped(spawnDataFinder, newSpawnDataType, spawnData -> this.wrapEntityToSpawnData(newSpawnDataType, spawnData))
+                .updateTyped(
+                    spawnPotentialsFinder,
+                    newSpawnPotentialsType,
+                    spawnPotentials -> this.wrapSpawnPotentialsToWeightedEntries(newSpawnPotentialsType, spawnPotentials)
+                )
         );
     }
 
-    private <T> Typed<T> wrapEntityToSpawnData(Type<T> type, Typed<?> typed) {
-        DynamicOps<?> dynamicOps = typed.getOps();
-        return new Typed<>(type, dynamicOps, (T)Pair.<Object, Dynamic<?>>of(typed.getValue(), new Dynamic<>(dynamicOps)));
+    private <T> Typed<T> wrapEntityToSpawnData(final Type<T> newType, final Typed<?> spawnData) {
+        DynamicOps<?> ops = spawnData.getOps();
+        return new Typed<>(newType, ops, (T)Pair.<Object, Dynamic<?>>of(spawnData.getValue(), new Dynamic<>(ops)));
     }
 
-    private <T> Typed<T> wrapSpawnPotentialsToWeightedEntries(Type<T> type, Typed<?> typed) {
-        DynamicOps<?> dynamicOps = typed.getOps();
-        List<?> list = (List<?>)typed.getValue();
-        List<?> list2 = list.stream().map(object -> {
-            Pair<Object, Dynamic<?>> pair = (Pair<Object, Dynamic<?>>)object;
-            int i = pair.getSecond().get("Weight").asNumber().result().orElse(1).intValue();
-            Dynamic<?> dynamic = new Dynamic<>(dynamicOps);
-            dynamic = dynamic.set("weight", dynamic.createInt(i));
-            Dynamic<?> dynamic2 = pair.getSecond().remove("Weight").remove("Entity");
-            return Pair.of(Pair.of(pair.getFirst(), dynamic2), dynamic);
+    private <T> Typed<T> wrapSpawnPotentialsToWeightedEntries(final Type<T> newType, final Typed<?> spawnPotentials) {
+        DynamicOps<?> ops = spawnPotentials.getOps();
+        List<?> entries = (List<?>)spawnPotentials.getValue();
+        List<?> wrappedEntries = entries.stream().map(o -> {
+            Pair<Object, Dynamic<?>> entry = (Pair<Object, Dynamic<?>>)o;
+            int weight = entry.getSecond().get("Weight").asNumber().result().orElse(1).intValue();
+            Dynamic<?> newEntryRemainder = new Dynamic<>(ops);
+            newEntryRemainder = newEntryRemainder.set("weight", newEntryRemainder.createInt(weight));
+            Dynamic<?> newInnerRemainder = entry.getSecond().remove("Weight").remove("Entity");
+            return Pair.of(Pair.of(entry.getFirst(), newInnerRemainder), newEntryRemainder);
         }).toList();
-        return new Typed<>(type, dynamicOps, (T)list2);
+        return new Typed<>(newType, ops, (T)wrappedEntries);
     }
 }
 

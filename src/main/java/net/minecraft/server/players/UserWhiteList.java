@@ -6,23 +6,23 @@ import java.util.Objects;
 import net.minecraft.server.notifications.NotificationService;
 
 public class UserWhiteList extends StoredUserList<NameAndId, UserWhiteListEntry> {
-    public UserWhiteList(File file, NotificationService notificationService) {
+    public UserWhiteList(final File file, final NotificationService notificationService) {
         super(file, notificationService);
     }
 
     @Override
-    protected StoredUserEntry<NameAndId> createEntry(JsonObject jsonObject) {
-        return new UserWhiteListEntry(jsonObject);
+    protected StoredUserEntry<NameAndId> createEntry(final JsonObject object) {
+        return new UserWhiteListEntry(object);
     }
 
-    public boolean isWhiteListed(NameAndId nameAndId) {
-        return this.contains(nameAndId);
+    public boolean isWhiteListed(final NameAndId user) {
+        return this.contains(user);
     }
 
-    public boolean add(UserWhiteListEntry userWhiteListEntry) {
-        if (super.add(userWhiteListEntry)) {
-            if (userWhiteListEntry.getUser() != null) {
-                this.notificationService.playerAddedToAllowlist(userWhiteListEntry.getUser());
+    public boolean add(final UserWhiteListEntry infos) {
+        if (super.add(infos)) {
+            if (infos.getUser() != null) {
+                this.notificationService.playerAddedToAllowlist(infos.getUser());
             }
 
             return true;
@@ -31,9 +31,9 @@ public class UserWhiteList extends StoredUserList<NameAndId, UserWhiteListEntry>
         }
     }
 
-    public boolean remove(NameAndId nameAndId) {
-        if (super.remove(nameAndId)) {
-            this.notificationService.playerRemovedFromAllowlist(nameAndId);
+    public boolean remove(final NameAndId user) {
+        if (super.remove(user)) {
+            this.notificationService.playerRemovedFromAllowlist(user);
             return true;
         } else {
             return false;
@@ -42,9 +42,9 @@ public class UserWhiteList extends StoredUserList<NameAndId, UserWhiteListEntry>
 
     @Override
     public void clear() {
-        for (UserWhiteListEntry userWhiteListEntry : this.getEntries()) {
-            if (userWhiteListEntry.getUser() != null) {
-                this.notificationService.playerRemovedFromAllowlist(userWhiteListEntry.getUser());
+        for (UserWhiteListEntry user : this.getEntries()) {
+            if (user.getUser() != null) {
+                this.notificationService.playerRemovedFromAllowlist(user.getUser());
             }
         }
 
@@ -56,8 +56,8 @@ public class UserWhiteList extends StoredUserList<NameAndId, UserWhiteListEntry>
         return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
-    protected String getKeyForUser(NameAndId nameAndId) {
-        return nameAndId.id().toString();
+    protected String getKeyForUser(final NameAndId user) {
+        return user.id().toString();
     }
 }
 

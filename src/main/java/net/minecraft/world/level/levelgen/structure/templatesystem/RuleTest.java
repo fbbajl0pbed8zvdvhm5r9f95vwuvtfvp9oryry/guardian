@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class RuleTest {
     public static final Codec<RuleTest> CODEC = BuiltInRegistries.RULE_TEST.byNameCodec().dispatch("predicate_type", RuleTest::getType, RuleTestType::codec);
 
-    public abstract boolean test(BlockState blockState, RandomSource randomSource);
+    public abstract boolean test(BlockState state, RandomSource random);
 
     protected abstract RuleTestType<?> getType();
 }

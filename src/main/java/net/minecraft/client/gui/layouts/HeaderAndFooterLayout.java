@@ -20,28 +20,28 @@ public class HeaderAndFooterLayout implements Layout {
     private int headerHeight;
     private int footerHeight;
 
-    public HeaderAndFooterLayout(Screen screen) {
+    public HeaderAndFooterLayout(final Screen screen) {
         this(screen, 33);
     }
 
-    public HeaderAndFooterLayout(Screen screen, int i) {
-        this(screen, i, i);
+    public HeaderAndFooterLayout(final Screen screen, final int headerAndFooterHeight) {
+        this(screen, headerAndFooterHeight, headerAndFooterHeight);
     }
 
-    public HeaderAndFooterLayout(Screen screen, int i, int j) {
+    public HeaderAndFooterLayout(final Screen screen, final int headerHeight, final int footerHeight) {
         this.screen = screen;
-        this.headerHeight = i;
-        this.footerHeight = j;
+        this.headerHeight = headerHeight;
+        this.footerHeight = footerHeight;
         this.headerFrame.defaultChildLayoutSetting().align(0.5F, 0.5F);
         this.footerFrame.defaultChildLayoutSetting().align(0.5F, 0.5F);
     }
 
     @Override
-    public void setX(int i) {
+    public void setX(final int x) {
     }
 
     @Override
-    public void setY(int i) {
+    public void setY(final int y) {
     }
 
     @Override
@@ -68,12 +68,12 @@ public class HeaderAndFooterLayout implements Layout {
         return this.footerHeight;
     }
 
-    public void setFooterHeight(int i) {
-        this.footerHeight = i;
+    public void setFooterHeight(final int footerHeight) {
+        this.footerHeight = footerHeight;
     }
 
-    public void setHeaderHeight(int i) {
-        this.headerHeight = i;
+    public void setHeaderHeight(final int headerHeight) {
+        this.headerHeight = headerHeight;
     }
 
     public int getHeaderHeight() {
@@ -85,57 +85,57 @@ public class HeaderAndFooterLayout implements Layout {
     }
 
     @Override
-    public void visitChildren(Consumer<LayoutElement> consumer) {
-        this.headerFrame.visitChildren(consumer);
-        this.contentsFrame.visitChildren(consumer);
-        this.footerFrame.visitChildren(consumer);
+    public void visitChildren(final Consumer<LayoutElement> layoutElementVisitor) {
+        this.headerFrame.visitChildren(layoutElementVisitor);
+        this.contentsFrame.visitChildren(layoutElementVisitor);
+        this.footerFrame.visitChildren(layoutElementVisitor);
     }
 
     @Override
     public void arrangeElements() {
-        int i = this.getHeaderHeight();
-        int j = this.getFooterHeight();
+        int headerHeight = this.getHeaderHeight();
+        int footerHeight = this.getFooterHeight();
         this.headerFrame.setMinWidth(this.screen.width);
-        this.headerFrame.setMinHeight(i);
+        this.headerFrame.setMinHeight(headerHeight);
         this.headerFrame.setPosition(0, 0);
         this.headerFrame.arrangeElements();
         this.footerFrame.setMinWidth(this.screen.width);
-        this.footerFrame.setMinHeight(j);
+        this.footerFrame.setMinHeight(footerHeight);
         this.footerFrame.arrangeElements();
-        this.footerFrame.setY(this.screen.height - j);
+        this.footerFrame.setY(this.screen.height - footerHeight);
         this.contentsFrame.setMinWidth(this.screen.width);
         this.contentsFrame.arrangeElements();
-        int k = i + 30;
-        int l = this.screen.height - j - this.contentsFrame.getHeight();
-        this.contentsFrame.setPosition(0, Math.min(k, l));
+        int preferredContentY = headerHeight + 30;
+        int maxContentY = this.screen.height - footerHeight - this.contentsFrame.getHeight();
+        this.contentsFrame.setPosition(0, Math.min(preferredContentY, maxContentY));
     }
 
-    public <T extends LayoutElement> T addToHeader(T layoutElement) {
-        return this.headerFrame.addChild(layoutElement);
+    public <T extends LayoutElement> T addToHeader(final T child) {
+        return this.headerFrame.addChild(child);
     }
 
-    public <T extends LayoutElement> T addToHeader(T layoutElement, Consumer<LayoutSettings> consumer) {
-        return this.headerFrame.addChild(layoutElement, consumer);
+    public <T extends LayoutElement> T addToHeader(final T child, final Consumer<LayoutSettings> layoutSettingsAdjustments) {
+        return this.headerFrame.addChild(child, layoutSettingsAdjustments);
     }
 
-    public void addTitleHeader(Component component, Font font) {
+    public void addTitleHeader(final Component component, final Font font) {
         this.headerFrame.addChild(new StringWidget(component, font));
     }
 
-    public <T extends LayoutElement> T addToFooter(T layoutElement) {
-        return this.footerFrame.addChild(layoutElement);
+    public <T extends LayoutElement> T addToFooter(final T child) {
+        return this.footerFrame.addChild(child);
     }
 
-    public <T extends LayoutElement> T addToFooter(T layoutElement, Consumer<LayoutSettings> consumer) {
-        return this.footerFrame.addChild(layoutElement, consumer);
+    public <T extends LayoutElement> T addToFooter(final T child, final Consumer<LayoutSettings> layoutSettingsAdjustments) {
+        return this.footerFrame.addChild(child, layoutSettingsAdjustments);
     }
 
-    public <T extends LayoutElement> T addToContents(T layoutElement) {
-        return this.contentsFrame.addChild(layoutElement);
+    public <T extends LayoutElement> T addToContents(final T child) {
+        return this.contentsFrame.addChild(child);
     }
 
-    public <T extends LayoutElement> T addToContents(T layoutElement, Consumer<LayoutSettings> consumer) {
-        return this.contentsFrame.addChild(layoutElement, consumer);
+    public <T extends LayoutElement> T addToContents(final T child, final Consumer<LayoutSettings> layoutSettingsAdjustments) {
+        return this.contentsFrame.addChild(child, layoutSettingsAdjustments);
     }
 }
 

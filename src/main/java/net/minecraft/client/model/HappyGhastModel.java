@@ -20,88 +20,86 @@ public class HappyGhastModel extends EntityModel<HappyGhastRenderState> {
     private final ModelPart[] tentacles = new ModelPart[9];
     private final ModelPart body;
 
-    public HappyGhastModel(ModelPart modelPart) {
-        super(modelPart);
-        this.body = modelPart.getChild("body");
+    public HappyGhastModel(final ModelPart root) {
+        super(root);
+        this.body = root.getChild("body");
 
         for (int i = 0; i < this.tentacles.length; i++) {
             this.tentacles[i] = this.body.getChild(PartNames.tentacle(i));
         }
     }
 
-    public static LayerDefinition createBodyLayer(boolean bl, CubeDeformation cubeDeformation) {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
-            "body",
-            CubeListBuilder.create().texOffs(0, 0).addBox(-8.0F, -8.0F, -8.0F, 16.0F, 16.0F, 16.0F, cubeDeformation),
-            PartPose.offset(0.0F, 16.0F, 0.0F)
+    public static LayerDefinition createBodyLayer(final boolean isBaby, final CubeDeformation deformation) {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild(
+            "body", CubeListBuilder.create().texOffs(0, 0).addBox(-8.0F, -8.0F, -8.0F, 16.0F, 16.0F, 16.0F, deformation), PartPose.offset(0.0F, 16.0F, 0.0F)
         );
-        if (bl) {
-            partDefinition2.addOrReplaceChild(
+        if (isBaby) {
+            body.addOrReplaceChild(
                 "inner_body",
-                CubeListBuilder.create().texOffs(0, 32).addBox(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F, cubeDeformation.extend(-0.5F)),
+                CubeListBuilder.create().texOffs(0, 32).addBox(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F, deformation.extend(-0.5F)),
                 PartPose.offset(0.0F, 8.0F, 0.0F)
             );
         }
 
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             PartNames.tentacle(0),
-            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, deformation),
             PartPose.offset(-3.75F, 7.0F, -5.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             PartNames.tentacle(1),
-            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F, deformation),
             PartPose.offset(1.25F, 7.0F, -5.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             PartNames.tentacle(2),
-            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F, deformation),
             PartPose.offset(6.25F, 7.0F, -5.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             PartNames.tentacle(3),
-            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, deformation),
             PartPose.offset(-6.25F, 7.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             PartNames.tentacle(4),
-            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, deformation),
             PartPose.offset(-1.25F, 7.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             PartNames.tentacle(5),
-            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F, deformation),
             PartPose.offset(3.75F, 7.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             PartNames.tentacle(6),
-            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, deformation),
             PartPose.offset(-3.75F, 7.0F, 5.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             PartNames.tentacle(7),
-            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, deformation),
             PartPose.offset(1.25F, 7.0F, 5.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             PartNames.tentacle(8),
-            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, deformation),
             PartPose.offset(6.25F, 7.0F, 5.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 64).apply(MeshTransformer.scaling(4.0F));
+        return LayerDefinition.create(mesh, 64, 64).apply(MeshTransformer.scaling(4.0F));
     }
 
-    public void setupAnim(HappyGhastRenderState happyGhastRenderState) {
-        super.setupAnim(happyGhastRenderState);
-        if (!happyGhastRenderState.bodyItem.isEmpty()) {
+    public void setupAnim(final HappyGhastRenderState state) {
+        super.setupAnim(state);
+        if (!state.bodyItem.isEmpty()) {
             this.body.xScale = 0.9375F;
             this.body.yScale = 0.9375F;
             this.body.zScale = 0.9375F;
         }
 
-        GhastModel.animateTentacles(happyGhastRenderState, this.tentacles);
+        GhastModel.animateTentacles(state, this.tentacles);
     }
 }
 

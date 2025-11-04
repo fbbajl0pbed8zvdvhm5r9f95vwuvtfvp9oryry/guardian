@@ -10,38 +10,38 @@ import net.minecraft.util.valueproviders.IntProvider;
 
 public class RandomOffsetPlacement extends PlacementModifier {
     public static final MapCodec<RandomOffsetPlacement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                IntProvider.codec(-16, 16).fieldOf("xz_spread").forGetter(randomOffsetPlacement -> randomOffsetPlacement.xzSpread),
-                IntProvider.codec(-16, 16).fieldOf("y_spread").forGetter(randomOffsetPlacement -> randomOffsetPlacement.ySpread)
+        i -> i.group(
+                IntProvider.codec(-16, 16).fieldOf("xz_spread").forGetter(c -> c.xzSpread),
+                IntProvider.codec(-16, 16).fieldOf("y_spread").forGetter(c -> c.ySpread)
             )
-            .apply(instance, RandomOffsetPlacement::new)
+            .apply(i, RandomOffsetPlacement::new)
     );
     private final IntProvider xzSpread;
     private final IntProvider ySpread;
 
-    public static RandomOffsetPlacement of(IntProvider intProvider, IntProvider intProvider2) {
-        return new RandomOffsetPlacement(intProvider, intProvider2);
+    public static RandomOffsetPlacement of(final IntProvider xzSpread, final IntProvider ySpread) {
+        return new RandomOffsetPlacement(xzSpread, ySpread);
     }
 
-    public static RandomOffsetPlacement vertical(IntProvider intProvider) {
-        return new RandomOffsetPlacement(ConstantInt.of(0), intProvider);
+    public static RandomOffsetPlacement vertical(final IntProvider ySpread) {
+        return new RandomOffsetPlacement(ConstantInt.of(0), ySpread);
     }
 
-    public static RandomOffsetPlacement horizontal(IntProvider intProvider) {
-        return new RandomOffsetPlacement(intProvider, ConstantInt.of(0));
+    public static RandomOffsetPlacement horizontal(final IntProvider xzSpread) {
+        return new RandomOffsetPlacement(xzSpread, ConstantInt.of(0));
     }
 
-    private RandomOffsetPlacement(IntProvider intProvider, IntProvider intProvider2) {
-        this.xzSpread = intProvider;
-        this.ySpread = intProvider2;
+    private RandomOffsetPlacement(final IntProvider xzSpread, final IntProvider ySpread) {
+        this.xzSpread = xzSpread;
+        this.ySpread = ySpread;
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        int i = blockPos.getX() + this.xzSpread.sample(randomSource);
-        int j = blockPos.getY() + this.ySpread.sample(randomSource);
-        int k = blockPos.getZ() + this.xzSpread.sample(randomSource);
-        return Stream.of(new BlockPos(i, j, k));
+    public Stream<BlockPos> getPositions(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        int scatterX = origin.getX() + this.xzSpread.sample(random);
+        int scatterY = origin.getY() + this.ySpread.sample(random);
+        int scatterZ = origin.getZ() + this.xzSpread.sample(random);
+        return Stream.of(new BlockPos(scatterX, scatterY, scatterZ));
     }
 
     @Override

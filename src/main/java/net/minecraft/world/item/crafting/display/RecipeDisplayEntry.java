@@ -30,12 +30,12 @@ public record RecipeDisplayEntry(
         RecipeDisplayEntry::new
     );
 
-    public List<ItemStack> resultItems(ContextMap contextMap) {
-        return this.display.result().resolveForStacks(contextMap);
+    public List<ItemStack> resultItems(final ContextMap context) {
+        return this.display.result().resolveForStacks(context);
     }
 
-    public boolean canCraft(StackedItemContents stackedItemContents) {
-        return this.craftingRequirements.isEmpty() ? false : stackedItemContents.canCraft(this.craftingRequirements.get(), null);
+    public boolean canCraft(final StackedItemContents providedContents) {
+        return this.craftingRequirements.isEmpty() ? false : providedContents.canCraft(this.craftingRequirements.get(), null);
     }
 }
 

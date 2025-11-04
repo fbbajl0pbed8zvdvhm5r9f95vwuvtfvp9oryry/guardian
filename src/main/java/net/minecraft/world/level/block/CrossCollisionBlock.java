@@ -4,9 +4,9 @@ import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,93 +28,102 @@ public abstract class CrossCollisionBlock extends Block implements SimpleWaterlo
     public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION
         .entrySet()
         .stream()
-        .filter(entry -> entry.getKey().getAxis().isHorizontal())
+        .filter(e -> e.getKey().getAxis().isHorizontal())
         .collect(Util.toMap());
     private final Function<BlockState, VoxelShape> collisionShapes;
     private final Function<BlockState, VoxelShape> shapes;
 
-    protected CrossCollisionBlock(float f, float g, float h, float i, float j, BlockBehaviour.Properties properties) {
+    protected CrossCollisionBlock(
+        final float postWidth,
+        final float postHeight,
+        final float wallWidth,
+        final float wallHeight,
+        final float collisionHeight,
+        final BlockBehaviour.Properties properties
+    ) {
         super(properties);
-        this.collisionShapes = this.makeShapes(f, j, h, 0.0F, j);
-        this.shapes = this.makeShapes(f, g, h, 0.0F, i);
+        this.collisionShapes = this.makeShapes(postWidth, collisionHeight, wallWidth, 0.0F, collisionHeight);
+        this.shapes = this.makeShapes(postWidth, postHeight, wallWidth, 0.0F, wallHeight);
     }
 
     @Override
     protected abstract MapCodec<? extends CrossCollisionBlock> codec();
 
-    protected Function<BlockState, VoxelShape> makeShapes(float f, float g, float h, float i, float j) {
-        VoxelShape voxelShape = Block.column(f, 0.0, g);
-        Map<Direction, VoxelShape> map = Shapes.rotateHorizontal(Block.boxZ(h, i, j, 0.0, 8.0));
-        return this.getShapeForEachState(blockState -> {
-            VoxelShape voxelShape2 = voxelShape;
+    protected Function<BlockState, VoxelShape> makeShapes(
+        final float postWidth, final float postHeight, final float wallWidth, final float wallBottom, final float wallTop
+    ) {
+        VoxelShape post = Block.column(postWidth, 0.0, postHeight);
+        Map<Direction, VoxelShape> arms = Shapes.rotateHorizontal(Block.boxZ(wallWidth, wallBottom, wallTop, 0.0, 8.0));
+        return this.getShapeForEachState(state -> {
+            VoxelShape shape = post;
 
             for (Entry<Direction, BooleanProperty> entry : PROPERTY_BY_DIRECTION.entrySet()) {
-                if (blockState.getValue(entry.getValue())) {
-                    voxelShape2 = Shapes.or(voxelShape2, map.get(entry.getKey()));
+                if (state.getValue(entry.getValue())) {
+                    shape = Shapes.or(shape, arms.get(entry.getKey()));
                 }
             }
 
-            return voxelShape2;
+            return shape;
         }, WATERLOGGED);
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
-        return !blockState.getValue(WATERLOGGED);
+    protected boolean propagatesSkylightDown(final BlockState state) {
+        return !state.getValue(WATERLOGGED);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.collisionShapes.apply(blockState);
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.collisionShapes.apply(state);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
         switch (rotation) {
             case CLOCKWISE_180:
-                return blockState.setValue(NORTH, blockState.getValue(SOUTH))
-                    .setValue(EAST, blockState.getValue(WEST))
-                    .setValue(SOUTH, blockState.getValue(NORTH))
-                    .setValue(WEST, blockState.getValue(EAST));
+                return state.setValue(NORTH, state.getValue(SOUTH))
+                    .setValue(EAST, state.getValue(WEST))
+                    .setValue(SOUTH, state.getValue(NORTH))
+                    .setValue(WEST, state.getValue(EAST));
             case COUNTERCLOCKWISE_90:
-                return blockState.setValue(NORTH, blockState.getValue(EAST))
-                    .setValue(EAST, blockState.getValue(SOUTH))
-                    .setValue(SOUTH, blockState.getValue(WEST))
-                    .setValue(WEST, blockState.getValue(NORTH));
+                return state.setValue(NORTH, state.getValue(EAST))
+                    .setValue(EAST, state.getValue(SOUTH))
+                    .setValue(SOUTH, state.getValue(WEST))
+                    .setValue(WEST, state.getValue(NORTH));
             case CLOCKWISE_90:
-                return blockState.setValue(NORTH, blockState.getValue(WEST))
-                    .setValue(EAST, blockState.getValue(NORTH))
-                    .setValue(SOUTH, blockState.getValue(EAST))
-                    .setValue(WEST, blockState.getValue(SOUTH));
+                return state.setValue(NORTH, state.getValue(WEST))
+                    .setValue(EAST, state.getValue(NORTH))
+                    .setValue(SOUTH, state.getValue(EAST))
+                    .setValue(WEST, state.getValue(SOUTH));
             default:
-                return blockState;
+                return state;
         }
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
         switch (mirror) {
             case LEFT_RIGHT:
-                return blockState.setValue(NORTH, blockState.getValue(SOUTH)).setValue(SOUTH, blockState.getValue(NORTH));
+                return state.setValue(NORTH, state.getValue(SOUTH)).setValue(SOUTH, state.getValue(NORTH));
             case FRONT_BACK:
-                return blockState.setValue(EAST, blockState.getValue(WEST)).setValue(WEST, blockState.getValue(EAST));
+                return state.setValue(EAST, state.getValue(WEST)).setValue(WEST, state.getValue(EAST));
             default:
-                return super.mirror(blockState, mirror);
+                return super.mirror(state, mirror);
         }
     }
 }

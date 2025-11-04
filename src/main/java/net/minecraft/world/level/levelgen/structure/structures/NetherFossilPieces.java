@@ -1,10 +1,10 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -23,89 +23,91 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public class NetherFossilPieces {
-    private static final ResourceLocation[] FOSSILS = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_1"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_2"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_3"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_4"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_5"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_6"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_7"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_8"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_9"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_10"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_11"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_12"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_13"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_14")
+    private static final Identifier[] FOSSILS = new Identifier[]{
+        Identifier.withDefaultNamespace("nether_fossils/fossil_1"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_2"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_3"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_4"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_5"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_6"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_7"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_8"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_9"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_10"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_11"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_12"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_13"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_14")
     };
 
     public static void addPieces(
-        StructureTemplateManager structureTemplateManager, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, BlockPos blockPos
+        final StructureTemplateManager structureTemplateManager,
+        final StructurePieceAccessor structurePieceAccessor,
+        final RandomSource random,
+        final BlockPos position
     ) {
-        Rotation rotation = Rotation.getRandom(randomSource);
+        Rotation nextRotation = Rotation.getRandom(random);
         structurePieceAccessor.addPiece(
-            new NetherFossilPieces.NetherFossilPiece(structureTemplateManager, Util.getRandom(FOSSILS, randomSource), blockPos, rotation)
+            new NetherFossilPieces.NetherFossilPiece(structureTemplateManager, Util.getRandom(FOSSILS, random), position, nextRotation)
         );
     }
 
     public static class NetherFossilPiece extends TemplateStructurePiece {
-        public NetherFossilPiece(StructureTemplateManager structureTemplateManager, ResourceLocation resourceLocation, BlockPos blockPos, Rotation rotation) {
+        public NetherFossilPiece(
+            final StructureTemplateManager structureTemplateManager, final Identifier templateLocation, final BlockPos position, final Rotation rotation
+        ) {
             super(
-                StructurePieceType.NETHER_FOSSIL, 0, structureTemplateManager, resourceLocation, resourceLocation.toString(), makeSettings(rotation), blockPos
+                StructurePieceType.NETHER_FOSSIL, 0, structureTemplateManager, templateLocation, templateLocation.toString(), makeSettings(rotation), position
             );
         }
 
-        public NetherFossilPiece(StructureTemplateManager structureTemplateManager, CompoundTag compoundTag) {
+        public NetherFossilPiece(final StructureTemplateManager structureTemplateManager, final CompoundTag tag) {
             super(
-                StructurePieceType.NETHER_FOSSIL,
-                compoundTag,
-                structureTemplateManager,
-                resourceLocation -> makeSettings(compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
+                StructurePieceType.NETHER_FOSSIL, tag, structureTemplateManager, location -> makeSettings(tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
         }
 
-        private static StructurePlaceSettings makeSettings(Rotation rotation) {
+        private static StructurePlaceSettings makeSettings(final Rotation rotation) {
             return new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE).addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
         }
 
         @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
+        protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
+            tag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
         }
 
         @Override
         protected void handleDataMarker(
-            String string, BlockPos blockPos, ServerLevelAccessor serverLevelAccessor, RandomSource randomSource, BoundingBox boundingBox
+            final String markerId, final BlockPos position, final ServerLevelAccessor level, final RandomSource random, final BoundingBox chunkBB
         ) {
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            BoundingBox boundingBox2 = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
-            boundingBox.encapsulate(boundingBox2);
-            super.postProcess(worldGenLevel, structureManager, chunkGenerator, randomSource, boundingBox, chunkPos, blockPos);
-            this.placeDriedGhast(worldGenLevel, randomSource, boundingBox2, boundingBox);
+            BoundingBox fossilBB = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
+            chunkBB.encapsulate(fossilBB);
+            super.postProcess(level, structureManager, generator, random, chunkBB, chunkPos, referencePos);
+            this.placeDriedGhast(level, random, fossilBB, chunkBB);
         }
 
-        private void placeDriedGhast(WorldGenLevel worldGenLevel, RandomSource randomSource, BoundingBox boundingBox, BoundingBox boundingBox2) {
-            RandomSource randomSource2 = RandomSource.create(worldGenLevel.getSeed()).forkPositional().at(boundingBox.getCenter());
-            if (randomSource2.nextFloat() < 0.5F) {
-                int i = boundingBox.minX() + randomSource2.nextInt(boundingBox.getXSpan());
-                int j = boundingBox.minY();
-                int k = boundingBox.minZ() + randomSource2.nextInt(boundingBox.getZSpan());
-                BlockPos blockPos = new BlockPos(i, j, k);
-                if (worldGenLevel.getBlockState(blockPos).isAir() && boundingBox2.isInside(blockPos)) {
-                    worldGenLevel.setBlock(blockPos, Blocks.DRIED_GHAST.defaultBlockState().rotate(Rotation.getRandom(randomSource2)), 2);
+        private void placeDriedGhast(final WorldGenLevel level, final RandomSource random, final BoundingBox fossilBB, final BoundingBox chunkBB) {
+            RandomSource positionalRandom = RandomSource.create(level.getSeed()).forkPositional().at(fossilBB.getCenter());
+            if (positionalRandom.nextFloat() < 0.5F) {
+                int x = fossilBB.minX() + positionalRandom.nextInt(fossilBB.getXSpan());
+                int y = fossilBB.minY();
+                int z = fossilBB.minZ() + positionalRandom.nextInt(fossilBB.getZSpan());
+                BlockPos randomPos = new BlockPos(x, y, z);
+                if (level.getBlockState(randomPos).isAir() && chunkBB.isInside(randomPos)) {
+                    level.setBlock(randomPos, Blocks.DRIED_GHAST.defaultBlockState().rotate(Rotation.getRandom(positionalRandom)), 2);
                 }
             }
         }

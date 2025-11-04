@@ -23,8 +23,8 @@ public record ServerboundSetBeaconPacket(Optional<Holder<MobEffect>> primary, Op
         return GamePacketTypes.SERVERBOUND_SET_BEACON;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSetBeaconPacket(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSetBeaconPacket(this);
     }
 }
 

@@ -83,8 +83,8 @@ public class Block extends BlockBehaviour implements ItemLike {
         .maximumSize(512L)
         .weakKeys()
         .build(new CacheLoader<VoxelShape, Boolean>() {
-            public Boolean load(VoxelShape voxelShape) {
-                return !Shapes.joinIsNotEmpty(Shapes.block(), voxelShape, BooleanOp.NOT_SAME);
+            public Boolean load(final VoxelShape shape) {
+                return !Shapes.joinIsNotEmpty(Shapes.block(), shape, BooleanOp.NOT_SAME);
             }
         });
     public static final int UPDATE_NEIGHBORS = 1;
@@ -113,13 +113,13 @@ public class Block extends BlockBehaviour implements ItemLike {
     private @Nullable Item item;
     private static final int CACHE_SIZE = 256;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.ShapePairKey>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
-        Object2ByteLinkedOpenHashMap<Block.ShapePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.ShapePairKey>(256, 0.25F) {
+        Object2ByteLinkedOpenHashMap<Block.ShapePairKey> map = new Object2ByteLinkedOpenHashMap<Block.ShapePairKey>(256, 0.25F) {
             @Override
-            protected void rehash(int i) {
+            protected void rehash(final int newN) {
             }
         };
-        object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
-        return object2ByteLinkedOpenHashMap;
+        map.defaultReturnValue((byte)127);
+        return map;
     });
 
     @Override
@@ -127,314 +127,326 @@ public class Block extends BlockBehaviour implements ItemLike {
         return CODEC;
     }
 
-    public static int getId(@Nullable BlockState blockState) {
+    public static int getId(final @Nullable BlockState blockState) {
         if (blockState == null) {
             return 0;
         }
 
-        int i = BLOCK_STATE_REGISTRY.getId(blockState);
-        return i == -1 ? 0 : i;
+        int id = BLOCK_STATE_REGISTRY.getId(blockState);
+        return id == -1 ? 0 : id;
     }
 
-    public static BlockState stateById(int i) {
-        BlockState blockState = BLOCK_STATE_REGISTRY.byId(i);
-        return blockState == null ? Blocks.AIR.defaultBlockState() : blockState;
+    public static BlockState stateById(final int idWithData) {
+        BlockState state = BLOCK_STATE_REGISTRY.byId(idWithData);
+        return state == null ? Blocks.AIR.defaultBlockState() : state;
     }
 
-    public static Block byItem(@Nullable Item item) {
+    public static Block byItem(final @Nullable Item item) {
         return item instanceof BlockItem ? ((BlockItem)item).getBlock() : Blocks.AIR;
     }
 
-    public static BlockState pushEntitiesUp(BlockState blockState, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos) {
-        VoxelShape voxelShape = Shapes.joinUnoptimized(
-                blockState.getCollisionShape(levelAccessor, blockPos), blockState2.getCollisionShape(levelAccessor, blockPos), BooleanOp.ONLY_SECOND
-            )
-            .move(blockPos);
-        if (voxelShape.isEmpty()) {
-            return blockState2;
+    public static BlockState pushEntitiesUp(final BlockState state, final BlockState newState, final LevelAccessor level, final BlockPos pos) {
+        VoxelShape offsetShape = Shapes.joinUnoptimized(state.getCollisionShape(level, pos), newState.getCollisionShape(level, pos), BooleanOp.ONLY_SECOND)
+            .move(pos);
+        if (offsetShape.isEmpty()) {
+            return newState;
         }
 
-        for (Entity entity : levelAccessor.getEntities(null, voxelShape.bounds())) {
-            double d = Shapes.collide(Direction.Axis.Y, entity.getBoundingBox().move(0.0, 1.0, 0.0), List.of(voxelShape), -1.0);
-            entity.teleportRelative(0.0, 1.0 + d, 0.0);
+        for (Entity collidingEntity : level.getEntities(null, offsetShape.bounds())) {
+            double offset = Shapes.collide(Direction.Axis.Y, collidingEntity.getBoundingBox().move(0.0, 1.0, 0.0), List.of(offsetShape), -1.0);
+            collidingEntity.teleportRelative(0.0, 1.0 + offset, 0.0);
         }
 
-        return blockState2;
+        return newState;
     }
 
-    public static VoxelShape box(double d, double e, double f, double g, double h, double i) {
-        return Shapes.box(d / 16.0, e / 16.0, f / 16.0, g / 16.0, h / 16.0, i / 16.0);
+    public static VoxelShape box(final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ) {
+        return Shapes.box(minX / 16.0, minY / 16.0, minZ / 16.0, maxX / 16.0, maxY / 16.0, maxZ / 16.0);
     }
 
-    public static VoxelShape[] boxes(int i, IntFunction<VoxelShape> intFunction) {
-        return IntStream.rangeClosed(0, i).mapToObj(intFunction).toArray(VoxelShape[]::new);
+    public static VoxelShape[] boxes(final int endInclusive, final IntFunction<VoxelShape> voxelShapeFactory) {
+        return IntStream.rangeClosed(0, endInclusive).mapToObj(voxelShapeFactory).toArray(VoxelShape[]::new);
     }
 
-    public static VoxelShape cube(double d) {
-        return cube(d, d, d);
+    public static VoxelShape cube(final double size) {
+        return cube(size, size, size);
     }
 
-    public static VoxelShape cube(double d, double e, double f) {
-        double g = e / 2.0;
-        return column(d, f, 8.0 - g, 8.0 + g);
+    public static VoxelShape cube(final double sizeX, final double sizeY, final double sizeZ) {
+        double halfY = sizeY / 2.0;
+        return column(sizeX, sizeZ, 8.0 - halfY, 8.0 + halfY);
     }
 
-    public static VoxelShape column(double d, double e, double f) {
-        return column(d, d, e, f);
+    public static VoxelShape column(final double sizeXZ, final double minY, final double maxY) {
+        return column(sizeXZ, sizeXZ, minY, maxY);
     }
 
-    public static VoxelShape column(double d, double e, double f, double g) {
-        double h = d / 2.0;
-        double i = e / 2.0;
-        return box(8.0 - h, f, 8.0 - i, 8.0 + h, g, 8.0 + i);
+    public static VoxelShape column(final double sizeX, final double sizeZ, final double minY, final double maxY) {
+        double halfX = sizeX / 2.0;
+        double halfZ = sizeZ / 2.0;
+        return box(8.0 - halfX, minY, 8.0 - halfZ, 8.0 + halfX, maxY, 8.0 + halfZ);
     }
 
-    public static VoxelShape boxZ(double d, double e, double f) {
-        return boxZ(d, d, e, f);
+    public static VoxelShape boxZ(final double sizeXY, final double minZ, final double maxZ) {
+        return boxZ(sizeXY, sizeXY, minZ, maxZ);
     }
 
-    public static VoxelShape boxZ(double d, double e, double f, double g) {
-        double h = e / 2.0;
-        return boxZ(d, 8.0 - h, 8.0 + h, f, g);
+    public static VoxelShape boxZ(final double sizeX, final double sizeY, final double minZ, final double maxZ) {
+        double halfY = sizeY / 2.0;
+        return boxZ(sizeX, 8.0 - halfY, 8.0 + halfY, minZ, maxZ);
     }
 
-    public static VoxelShape boxZ(double d, double e, double f, double g, double h) {
-        double i = d / 2.0;
-        return box(8.0 - i, e, g, 8.0 + i, f, h);
+    public static VoxelShape boxZ(final double sizeX, final double minY, final double maxY, final double minZ, final double maxZ) {
+        double halfX = sizeX / 2.0;
+        return box(8.0 - halfX, minY, minZ, 8.0 + halfX, maxY, maxZ);
     }
 
-    public static BlockState updateFromNeighbourShapes(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
-        BlockState blockState2 = blockState;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public static BlockState updateFromNeighbourShapes(final BlockState state, final LevelAccessor level, final BlockPos pos) {
+        BlockState newState = state;
+        BlockPos.MutableBlockPos neighbourPos = new BlockPos.MutableBlockPos();
 
         for (Direction direction : UPDATE_SHAPE_ORDER) {
-            mutableBlockPos.setWithOffset(blockPos, direction);
-            blockState2 = blockState2.updateShape(
-                levelAccessor, levelAccessor, blockPos, direction, mutableBlockPos, levelAccessor.getBlockState(mutableBlockPos), levelAccessor.getRandom()
-            );
+            neighbourPos.setWithOffset(pos, direction);
+            newState = newState.updateShape(level, level, pos, direction, neighbourPos, level.getBlockState(neighbourPos), level.getRandom());
         }
 
-        return blockState2;
-    }
-
-    public static void updateOrDestroy(BlockState blockState, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, @Block.UpdateFlags int i) {
-        updateOrDestroy(blockState, blockState2, levelAccessor, blockPos, i, 512);
+        return newState;
     }
 
     public static void updateOrDestroy(
-        BlockState blockState, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, @Block.UpdateFlags int i, int j
+        final BlockState blockState, final BlockState newState, final LevelAccessor level, final BlockPos blockPos, @Block.UpdateFlags final int updateFlags
     ) {
-        if (blockState2 != blockState) {
-            if (blockState2.isAir()) {
-                if (!levelAccessor.isClientSide()) {
-                    levelAccessor.destroyBlock(blockPos, (i & 32) == 0, null, j);
+        updateOrDestroy(blockState, newState, level, blockPos, updateFlags, 512);
+    }
+
+    public static void updateOrDestroy(
+        final BlockState blockState,
+        final BlockState newState,
+        final LevelAccessor level,
+        final BlockPos blockPos,
+        @Block.UpdateFlags final int updateFlags,
+        final int updateLimit
+    ) {
+        if (newState != blockState) {
+            if (newState.isAir()) {
+                if (!level.isClientSide()) {
+                    level.destroyBlock(blockPos, (updateFlags & 32) == 0, null, updateLimit);
                 }
             } else {
-                levelAccessor.setBlock(blockPos, blockState2, i & -33, j);
+                level.setBlock(blockPos, newState, updateFlags & -33, updateLimit);
             }
         }
     }
 
-    public Block(BlockBehaviour.Properties properties) {
+    public Block(final BlockBehaviour.Properties properties) {
         super(properties);
         StateDefinition.Builder<Block, BlockState> builder = new StateDefinition.Builder<>(this);
         this.createBlockStateDefinition(builder);
         this.stateDefinition = builder.create(Block::defaultBlockState, BlockState::new);
         this.registerDefaultState(this.stateDefinition.any());
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            String string = this.getClass().getSimpleName();
-            if (!string.endsWith("Block")) {
-                LOGGER.error("Block classes should end with Block and {} doesn't.", string);
+            String className = this.getClass().getSimpleName();
+            if (!className.endsWith("Block")) {
+                LOGGER.error("Block classes should end with Block and {} doesn't.", className);
             }
         }
     }
 
-    public static boolean isExceptionForConnection(BlockState blockState) {
-        return blockState.getBlock() instanceof LeavesBlock
-            || blockState.is(Blocks.BARRIER)
-            || blockState.is(Blocks.CARVED_PUMPKIN)
-            || blockState.is(Blocks.JACK_O_LANTERN)
-            || blockState.is(Blocks.MELON)
-            || blockState.is(Blocks.PUMPKIN)
-            || blockState.is(BlockTags.SHULKER_BOXES);
+    public static boolean isExceptionForConnection(final BlockState state) {
+        return state.getBlock() instanceof LeavesBlock
+            || state.is(Blocks.BARRIER)
+            || state.is(Blocks.CARVED_PUMPKIN)
+            || state.is(Blocks.JACK_O_LANTERN)
+            || state.is(Blocks.MELON)
+            || state.is(Blocks.PUMPKIN)
+            || state.is(BlockTags.SHULKER_BOXES);
     }
 
     protected static boolean dropFromBlockInteractLootTable(
-        ServerLevel serverLevel,
-        ResourceKey<LootTable> resourceKey,
-        BlockState blockState,
-        @Nullable BlockEntity blockEntity,
-        @Nullable ItemStack itemStack,
-        @Nullable Entity entity,
-        BiConsumer<ServerLevel, ItemStack> biConsumer
+        final ServerLevel level,
+        final ResourceKey<LootTable> key,
+        final BlockState interactedBlockState,
+        final @Nullable BlockEntity interactedBlockEntity,
+        final @Nullable ItemStack tool,
+        final @Nullable Entity interactingEntity,
+        final BiConsumer<ServerLevel, ItemStack> consumer
     ) {
         return dropFromLootTable(
-            serverLevel,
-            resourceKey,
-            builder -> builder.withParameter(LootContextParams.BLOCK_STATE, blockState)
-                .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity)
-                .withOptionalParameter(LootContextParams.INTERACTING_ENTITY, entity)
-                .withOptionalParameter(LootContextParams.TOOL, itemStack)
+            level,
+            key,
+            params -> params.withParameter(LootContextParams.BLOCK_STATE, interactedBlockState)
+                .withOptionalParameter(LootContextParams.BLOCK_ENTITY, interactedBlockEntity)
+                .withOptionalParameter(LootContextParams.INTERACTING_ENTITY, interactingEntity)
+                .withOptionalParameter(LootContextParams.TOOL, tool)
                 .create(LootContextParamSets.BLOCK_INTERACT),
-            biConsumer
+            consumer
         );
     }
 
     protected static boolean dropFromLootTable(
-        ServerLevel serverLevel,
-        ResourceKey<LootTable> resourceKey,
-        Function<LootParams.Builder, LootParams> function,
-        BiConsumer<ServerLevel, ItemStack> biConsumer
+        final ServerLevel level,
+        final ResourceKey<LootTable> key,
+        final Function<LootParams.Builder, LootParams> paramsBuilder,
+        final BiConsumer<ServerLevel, ItemStack> consumer
     ) {
-        LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(resourceKey);
-        LootParams lootParams = function.apply(new LootParams.Builder(serverLevel));
-        List<ItemStack> list = lootTable.getRandomItems(lootParams);
-        if (!list.isEmpty()) {
-            list.forEach(itemStack -> biConsumer.accept(serverLevel, itemStack));
+        LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(key);
+        LootParams params = paramsBuilder.apply(new LootParams.Builder(level));
+        List<ItemStack> drops = lootTable.getRandomItems(params);
+        if (!drops.isEmpty()) {
+            drops.forEach(stack -> consumer.accept(level, stack));
             return true;
         } else {
             return false;
         }
     }
 
-    public static boolean shouldRenderFace(BlockState blockState, BlockState blockState2, Direction direction) {
-        VoxelShape voxelShape = blockState2.getFaceOcclusionShape(direction.getOpposite());
-        if (voxelShape == Shapes.block()) {
+    public static boolean shouldRenderFace(final BlockState state, final BlockState neighborState, final Direction direction) {
+        VoxelShape occluder = neighborState.getFaceOcclusionShape(direction.getOpposite());
+        if (occluder == Shapes.block()) {
             return false;
         }
 
-        if (blockState.skipRendering(blockState2, direction)) {
+        if (state.skipRendering(neighborState, direction)) {
             return false;
         }
 
-        if (voxelShape == Shapes.empty()) {
+        if (occluder == Shapes.empty()) {
             return true;
         }
 
-        VoxelShape voxelShape2 = blockState.getFaceOcclusionShape(direction);
-        if (voxelShape2 == Shapes.empty()) {
+        VoxelShape shape = state.getFaceOcclusionShape(direction);
+        if (shape == Shapes.empty()) {
             return true;
         }
 
-        Block.ShapePairKey shapePairKey = new Block.ShapePairKey(voxelShape2, voxelShape);
-        Object2ByteLinkedOpenHashMap<Block.ShapePairKey> object2ByteLinkedOpenHashMap = OCCLUSION_CACHE.get();
-        byte b = object2ByteLinkedOpenHashMap.getAndMoveToFirst(shapePairKey);
-        if (b != 127) {
-            return b != 0;
+        Block.ShapePairKey key = new Block.ShapePairKey(shape, occluder);
+        Object2ByteLinkedOpenHashMap<Block.ShapePairKey> cache = OCCLUSION_CACHE.get();
+        byte cached = cache.getAndMoveToFirst(key);
+        if (cached != 127) {
+            return cached != 0;
         }
 
-        boolean bl = Shapes.joinIsNotEmpty(voxelShape2, voxelShape, BooleanOp.ONLY_FIRST);
-        if (object2ByteLinkedOpenHashMap.size() == 256) {
-            object2ByteLinkedOpenHashMap.removeLastByte();
+        boolean result = Shapes.joinIsNotEmpty(shape, occluder, BooleanOp.ONLY_FIRST);
+        if (cache.size() == 256) {
+            cache.removeLastByte();
         }
 
-        object2ByteLinkedOpenHashMap.putAndMoveToFirst(shapePairKey, (byte)(bl ? 1 : 0));
-        return bl;
+        cache.putAndMoveToFirst(key, (byte)(result ? 1 : 0));
+        return result;
     }
 
-    public static boolean canSupportRigidBlock(BlockGetter blockGetter, BlockPos blockPos) {
-        return blockGetter.getBlockState(blockPos).isFaceSturdy(blockGetter, blockPos, Direction.UP, SupportType.RIGID);
+    public static boolean canSupportRigidBlock(final BlockGetter level, final BlockPos below) {
+        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP, SupportType.RIGID);
     }
 
-    public static boolean canSupportCenter(LevelReader levelReader, BlockPos blockPos, Direction direction) {
-        BlockState blockState = levelReader.getBlockState(blockPos);
-        return direction == Direction.DOWN && blockState.is(BlockTags.UNSTABLE_BOTTOM_CENTER)
+    public static boolean canSupportCenter(final LevelReader level, final BlockPos belowPos, final Direction direction) {
+        BlockState state = level.getBlockState(belowPos);
+        return direction == Direction.DOWN && state.is(BlockTags.UNSTABLE_BOTTOM_CENTER)
             ? false
-            : blockState.isFaceSturdy(levelReader, blockPos, direction, SupportType.CENTER);
+            : state.isFaceSturdy(level, belowPos, direction, SupportType.CENTER);
     }
 
-    public static boolean isFaceFull(VoxelShape voxelShape, Direction direction) {
-        VoxelShape voxelShape2 = voxelShape.getFaceShape(direction);
-        return isShapeFullBlock(voxelShape2);
+    public static boolean isFaceFull(final VoxelShape shape, final Direction direction) {
+        VoxelShape faceShape = shape.getFaceShape(direction);
+        return isShapeFullBlock(faceShape);
     }
 
-    public static boolean isShapeFullBlock(VoxelShape voxelShape) {
-        return SHAPE_FULL_BLOCK_CACHE.getUnchecked(voxelShape);
+    public static boolean isShapeFullBlock(final VoxelShape shape) {
+        return SHAPE_FULL_BLOCK_CACHE.getUnchecked(shape);
     }
 
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
     }
 
-    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    public void destroy(final LevelAccessor level, final BlockPos pos, final BlockState state) {
     }
 
-    public static List<ItemStack> getDrops(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable BlockEntity blockEntity) {
-        LootParams.Builder builder = new LootParams.Builder(serverLevel)
-            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
+    public static List<ItemStack> getDrops(final BlockState state, final ServerLevel level, final BlockPos pos, final @Nullable BlockEntity blockEntity) {
+        LootParams.Builder params = new LootParams.Builder(level)
+            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
             .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
             .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity);
-        return blockState.getDrops(builder);
+        return state.getDrops(params);
     }
 
     public static List<ItemStack> getDrops(
-        BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack itemStack
+        final BlockState state,
+        final ServerLevel level,
+        final BlockPos pos,
+        final @Nullable BlockEntity blockEntity,
+        final @Nullable Entity breaker,
+        final ItemStack tool
     ) {
-        LootParams.Builder builder = new LootParams.Builder(serverLevel)
-            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
-            .withParameter(LootContextParams.TOOL, itemStack)
-            .withOptionalParameter(LootContextParams.THIS_ENTITY, entity)
+        LootParams.Builder params = new LootParams.Builder(level)
+            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+            .withParameter(LootContextParams.TOOL, tool)
+            .withOptionalParameter(LootContextParams.THIS_ENTITY, breaker)
             .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity);
-        return blockState.getDrops(builder);
+        return state.getDrops(params);
     }
 
-    public static void dropResources(BlockState blockState, Level level, BlockPos blockPos) {
+    public static void dropResources(final BlockState state, final Level level, final BlockPos pos) {
         if (level instanceof ServerLevel) {
-            getDrops(blockState, (ServerLevel)level, blockPos, null).forEach(itemStack -> popResource(level, blockPos, itemStack));
-            blockState.spawnAfterBreak((ServerLevel)level, blockPos, ItemStack.EMPTY, true);
+            getDrops(state, (ServerLevel)level, pos, null).forEach(stack -> popResource(level, pos, stack));
+            state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY, true);
         }
     }
 
-    public static void dropResources(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, @Nullable BlockEntity blockEntity) {
-        if (levelAccessor instanceof ServerLevel) {
-            getDrops(blockState, (ServerLevel)levelAccessor, blockPos, blockEntity)
-                .forEach(itemStack -> popResource((ServerLevel)levelAccessor, blockPos, itemStack));
-            blockState.spawnAfterBreak((ServerLevel)levelAccessor, blockPos, ItemStack.EMPTY, true);
+    public static void dropResources(final BlockState state, final LevelAccessor level, final BlockPos pos, final @Nullable BlockEntity blockEntity) {
+        if (level instanceof ServerLevel) {
+            getDrops(state, (ServerLevel)level, pos, blockEntity).forEach(stack -> popResource((ServerLevel)level, pos, stack));
+            state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY, true);
         }
     }
 
     public static void dropResources(
-        BlockState blockState, Level level, BlockPos blockPos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack itemStack
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final @Nullable BlockEntity blockEntity,
+        final @Nullable Entity breaker,
+        final ItemStack tool
     ) {
         if (level instanceof ServerLevel) {
-            getDrops(blockState, (ServerLevel)level, blockPos, blockEntity, entity, itemStack).forEach(itemStackx -> popResource(level, blockPos, itemStackx));
-            blockState.spawnAfterBreak((ServerLevel)level, blockPos, itemStack, true);
+            getDrops(state, (ServerLevel)level, pos, blockEntity, breaker, tool).forEach(stack -> popResource(level, pos, stack));
+            state.spawnAfterBreak((ServerLevel)level, pos, tool, true);
         }
     }
 
-    public static void popResource(Level level, BlockPos blockPos, ItemStack itemStack) {
-        double d = EntityType.ITEM.getHeight() / 2.0;
-        double e = blockPos.getX() + 0.5 + Mth.nextDouble(level.random, -0.25, 0.25);
-        double f = blockPos.getY() + 0.5 + Mth.nextDouble(level.random, -0.25, 0.25) - d;
-        double g = blockPos.getZ() + 0.5 + Mth.nextDouble(level.random, -0.25, 0.25);
-        popResource(level, () -> new ItemEntity(level, e, f, g, itemStack), itemStack);
+    public static void popResource(final Level level, final BlockPos pos, final ItemStack itemStack) {
+        double halfHeight = EntityType.ITEM.getHeight() / 2.0;
+        double x = pos.getX() + 0.5 + Mth.nextDouble(level.random, -0.25, 0.25);
+        double y = pos.getY() + 0.5 + Mth.nextDouble(level.random, -0.25, 0.25) - halfHeight;
+        double z = pos.getZ() + 0.5 + Mth.nextDouble(level.random, -0.25, 0.25);
+        popResource(level, () -> new ItemEntity(level, x, y, z, itemStack), itemStack);
     }
 
-    public static void popResourceFromFace(Level level, BlockPos blockPos, Direction direction, ItemStack itemStack) {
-        int i = direction.getStepX();
-        int j = direction.getStepY();
-        int k = direction.getStepZ();
-        double d = EntityType.ITEM.getWidth() / 2.0;
-        double e = EntityType.ITEM.getHeight() / 2.0;
-        double f = blockPos.getX() + 0.5 + (i == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : i * (0.5 + d));
-        double g = blockPos.getY() + 0.5 + (j == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : j * (0.5 + e)) - e;
-        double h = blockPos.getZ() + 0.5 + (k == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : k * (0.5 + d));
-        double l = i == 0 ? Mth.nextDouble(level.random, -0.1, 0.1) : i * 0.1;
-        double m = j == 0 ? Mth.nextDouble(level.random, 0.0, 0.1) : j * 0.1 + 0.1;
-        double n = k == 0 ? Mth.nextDouble(level.random, -0.1, 0.1) : k * 0.1;
-        popResource(level, () -> new ItemEntity(level, f, g, h, itemStack, l, m, n), itemStack);
+    public static void popResourceFromFace(final Level level, final BlockPos pos, final Direction face, final ItemStack itemStack) {
+        int stepX = face.getStepX();
+        int stepY = face.getStepY();
+        int stepZ = face.getStepZ();
+        double halfWidth = EntityType.ITEM.getWidth() / 2.0;
+        double halfHeight = EntityType.ITEM.getHeight() / 2.0;
+        double x = pos.getX() + 0.5 + (stepX == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : stepX * (0.5 + halfWidth));
+        double y = pos.getY() + 0.5 + (stepY == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : stepY * (0.5 + halfHeight)) - halfHeight;
+        double z = pos.getZ() + 0.5 + (stepZ == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : stepZ * (0.5 + halfWidth));
+        double deltaX = stepX == 0 ? Mth.nextDouble(level.random, -0.1, 0.1) : stepX * 0.1;
+        double deltaY = stepY == 0 ? Mth.nextDouble(level.random, 0.0, 0.1) : stepY * 0.1 + 0.1;
+        double deltaZ = stepZ == 0 ? Mth.nextDouble(level.random, -0.1, 0.1) : stepZ * 0.1;
+        popResource(level, () -> new ItemEntity(level, x, y, z, itemStack, deltaX, deltaY, deltaZ), itemStack);
     }
 
-    private static void popResource(Level level, Supplier<ItemEntity> supplier, ItemStack itemStack) {
+    private static void popResource(final Level level, final Supplier<ItemEntity> entityFactory, final ItemStack itemStack) {
         if (level instanceof ServerLevel serverLevel && !itemStack.isEmpty() && serverLevel.getGameRules().get(GameRules.BLOCK_DROPS)) {
-            ItemEntity itemEntity = supplier.get();
-            itemEntity.setDefaultPickUpDelay();
-            level.addFreshEntity(itemEntity);
+            ItemEntity entity = entityFactory.get();
+            entity.setDefaultPickUpDelay();
+            level.addFreshEntity(entity);
         }
     }
 
-    protected void popExperience(ServerLevel serverLevel, BlockPos blockPos, int i) {
-        if (serverLevel.getGameRules().get(GameRules.BLOCK_DROPS)) {
-            ExperienceOrb.award(serverLevel, Vec3.atCenterOf(blockPos), i);
+    protected void popExperience(final ServerLevel level, final BlockPos pos, final int amount) {
+        if (level.getGameRules().get(GameRules.BLOCK_DROPS)) {
+            ExperienceOrb.award(level, Vec3.atCenterOf(pos), amount);
         }
     }
 
@@ -442,38 +454,45 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this.explosionResistance;
     }
 
-    public void wasExploded(ServerLevel serverLevel, BlockPos blockPos, Explosion explosion) {
+    public void wasExploded(final ServerLevel level, final BlockPos pos, final Explosion explosion) {
     }
 
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void stepOn(final Level level, final BlockPos pos, final BlockState onState, final Entity entity) {
     }
 
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
         return this.defaultBlockState();
     }
 
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack) {
+    public void playerDestroy(
+        final Level level,
+        final Player player,
+        final BlockPos pos,
+        final BlockState state,
+        final @Nullable BlockEntity blockEntity,
+        final ItemStack destroyedWith
+    ) {
         player.awardStat(Stats.BLOCK_MINED.get(this));
         player.causeFoodExhaustion(0.005F);
-        dropResources(blockState, level, blockPos, blockEntity, player, itemStack);
+        dropResources(state, level, pos, blockEntity, player, destroyedWith);
     }
 
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
     }
 
-    public boolean isPossibleToRespawnInThis(BlockState blockState) {
-        return !blockState.isSolid() && !blockState.liquid();
+    public boolean isPossibleToRespawnInThis(final BlockState state) {
+        return !state.isSolid() && !state.liquid();
     }
 
     public MutableComponent getName() {
         return Component.translatable(this.getDescriptionId());
     }
 
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
-        entity.causeFallDamage(d, 1.0F, entity.damageSources().fall());
+    public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
+        entity.causeFallDamage(fallDistance, 1.0F, entity.damageSources().fall());
     }
 
-    public void updateEntityMovementAfterFallOn(BlockGetter blockGetter, Entity entity) {
+    public void updateEntityMovementAfterFallOn(final BlockGetter level, final Entity entity) {
         entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
     }
 
@@ -489,56 +508,56 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this.jumpFactor;
     }
 
-    protected void spawnDestroyParticles(Level level, Player player, BlockPos blockPos, BlockState blockState) {
-        level.levelEvent(player, 2001, blockPos, getId(blockState));
+    protected void spawnDestroyParticles(final Level level, final Player player, final BlockPos pos, final BlockState state) {
+        level.levelEvent(player, 2001, pos, getId(state));
     }
 
-    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        this.spawnDestroyParticles(level, player, blockPos, blockState);
-        if (blockState.is(BlockTags.GUARDED_BY_PIGLINS) && level instanceof ServerLevel serverLevel) {
+    public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
+        this.spawnDestroyParticles(level, player, pos, state);
+        if (state.is(BlockTags.GUARDED_BY_PIGLINS) && level instanceof ServerLevel serverLevel) {
             PiglinAi.angerNearbyPiglins(serverLevel, player, false);
         }
 
-        level.gameEvent(GameEvent.BLOCK_DESTROY, blockPos, GameEvent.Context.of(player, blockState));
-        return blockState;
+        level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(player, state));
+        return state;
     }
 
-    public void handlePrecipitation(BlockState blockState, Level level, BlockPos blockPos, Biome.Precipitation precipitation) {
+    public void handlePrecipitation(final BlockState state, final Level level, final BlockPos pos, final Biome.Precipitation precipitation) {
     }
 
-    public boolean dropFromExplosion(Explosion explosion) {
+    public boolean dropFromExplosion(final Explosion explosion) {
         return true;
     }
 
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
     }
 
     public StateDefinition<Block, BlockState> getStateDefinition() {
         return this.stateDefinition;
     }
 
-    protected final void registerDefaultState(BlockState blockState) {
-        this.defaultBlockState = blockState;
+    protected final void registerDefaultState(final BlockState state) {
+        this.defaultBlockState = state;
     }
 
     public final BlockState defaultBlockState() {
         return this.defaultBlockState;
     }
 
-    public final BlockState withPropertiesOf(BlockState blockState) {
-        BlockState blockState2 = this.defaultBlockState();
+    public final BlockState withPropertiesOf(final BlockState source) {
+        BlockState result = this.defaultBlockState();
 
-        for (Property<?> property : blockState.getBlock().getStateDefinition().getProperties()) {
-            if (blockState2.hasProperty(property)) {
-                blockState2 = copyProperty(blockState, blockState2, property);
+        for (Property<?> property : source.getBlock().getStateDefinition().getProperties()) {
+            if (result.hasProperty(property)) {
+                result = copyProperty(source, result, property);
             }
         }
 
-        return blockState2;
+        return result;
     }
 
-    private static <T extends Comparable<T>> BlockState copyProperty(BlockState blockState, BlockState blockState2, Property<T> property) {
-        return blockState2.setValue(property, blockState.getValue(property));
+    private static <T extends Comparable<T>> BlockState copyProperty(final BlockState from, final BlockState to, final Property<T> property) {
+        return to.setValue(property, from.getValue(property));
     }
 
     @Override
@@ -564,29 +583,30 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this;
     }
 
-    protected Function<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function) {
-        return this.stateDefinition.getPossibleStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), function))::get;
+    protected Function<BlockState, VoxelShape> getShapeForEachState(final Function<BlockState, VoxelShape> shapeCalculator) {
+        return this.stateDefinition.getPossibleStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), shapeCalculator))::get;
     }
 
-    protected Function<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function, Property<?>... propertys) {
-        Map<? extends Property<?>, Object> map = Arrays.stream(propertys)
-            .collect(Collectors.toMap(property -> property, property -> property.getPossibleValues().getFirst()));
-        ImmutableMap<BlockState, VoxelShape> immutableMap = this.stateDefinition
+    protected Function<BlockState, VoxelShape> getShapeForEachState(
+        final Function<BlockState, VoxelShape> shapeCalculator, final Property<?>... ignoredProperties
+    ) {
+        Map<? extends Property<?>, Object> defaults = Arrays.stream(ignoredProperties).collect(Collectors.toMap(k -> k, k -> k.getPossibleValues().getFirst()));
+        ImmutableMap<BlockState, VoxelShape> map = this.stateDefinition
             .getPossibleStates()
             .stream()
-            .filter(blockState -> map.entrySet().stream().allMatch(entry -> blockState.getValue((Property<?>)entry.getKey()) == entry.getValue()))
-            .collect(ImmutableMap.toImmutableMap(Function.identity(), function));
+            .filter(state -> defaults.entrySet().stream().allMatch(entry -> state.getValue((Property<?>)entry.getKey()) == entry.getValue()))
+            .collect(ImmutableMap.toImmutableMap(Function.identity(), shapeCalculator));
         return blockState -> {
-            for (Entry<? extends Property<?>, Object> entry : map.entrySet()) {
+            for (Entry<? extends Property<?>, Object> entry : defaults.entrySet()) {
                 blockState = setValueHelper(blockState, (Property<?>)entry.getKey(), entry.getValue());
             }
 
-            return immutableMap.get(blockState);
+            return map.get(blockState);
         };
     }
 
-    private static <S extends StateHolder<?, S>, T extends Comparable<T>> S setValueHelper(S stateHolder, Property<T> property, Object object) {
-        return stateHolder.setValue(property, (Comparable)object);
+    private static <S extends StateHolder<?, S>, T extends Comparable<T>> S setValueHelper(final S state, final Property<T> property, final Object value) {
+        return state.setValue(property, (Comparable)value);
     }
 
     @Deprecated
@@ -594,17 +614,17 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this.builtInRegistryHolder;
     }
 
-    protected void tryDropExperience(ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, IntProvider intProvider) {
-        int i = EnchantmentHelper.processBlockExperience(serverLevel, itemStack, intProvider.sample(serverLevel.getRandom()));
-        if (i > 0) {
-            this.popExperience(serverLevel, blockPos, i);
+    protected void tryDropExperience(final ServerLevel level, final BlockPos pos, final ItemStack tool, final IntProvider xpRange) {
+        int experience = EnchantmentHelper.processBlockExperience(level, tool, xpRange.sample(level.getRandom()));
+        if (experience > 0) {
+            this.popExperience(level, pos, experience);
         }
     }
 
-    record ShapePairKey(VoxelShape first, VoxelShape second) {
+    private record ShapePairKey(VoxelShape first, VoxelShape second) {
         @Override
-        public boolean equals(Object object) {
-            return object instanceof Block.ShapePairKey shapePairKey && this.first == shapePairKey.first && this.second == shapePairKey.second;
+        public boolean equals(final Object o) {
+            return o instanceof Block.ShapePairKey that && this.first == that.first && this.second == that.second;
         }
 
         @Override

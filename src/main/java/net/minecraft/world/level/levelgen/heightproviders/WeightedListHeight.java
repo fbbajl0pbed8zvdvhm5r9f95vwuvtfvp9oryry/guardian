@@ -8,20 +8,17 @@ import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
 public class WeightedListHeight extends HeightProvider {
     public static final MapCodec<WeightedListHeight> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                WeightedList.nonEmptyCodec(HeightProvider.CODEC).fieldOf("distribution").forGetter(weightedListHeight -> weightedListHeight.distribution)
-            )
-            .apply(instance, WeightedListHeight::new)
+        i -> i.group(WeightedList.nonEmptyCodec(HeightProvider.CODEC).fieldOf("distribution").forGetter(c -> c.distribution)).apply(i, WeightedListHeight::new)
     );
     private final WeightedList<HeightProvider> distribution;
 
-    public WeightedListHeight(WeightedList<HeightProvider> weightedList) {
-        this.distribution = weightedList;
+    public WeightedListHeight(final WeightedList<HeightProvider> distribution) {
+        this.distribution = distribution;
     }
 
     @Override
-    public int sample(RandomSource randomSource, WorldGenerationContext worldGenerationContext) {
-        return this.distribution.getRandomOrThrow(randomSource).sample(randomSource, worldGenerationContext);
+    public int sample(final RandomSource random, final WorldGenerationContext heightAccessor) {
+        return this.distribution.getRandomOrThrow(random).sample(random, heightAccessor);
     }
 
     @Override

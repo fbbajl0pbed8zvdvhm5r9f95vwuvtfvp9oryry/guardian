@@ -69,60 +69,55 @@ public class RespawnAnchorBlock extends Block {
         return CODEC;
     }
 
-    public RespawnAnchorBlock(BlockBehaviour.Properties properties) {
+    public RespawnAnchorBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(CHARGE, 0));
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        if (isRespawnFuel(itemStack) && canBeCharged(blockState)) {
-            charge(player, level, blockPos, blockState);
+        if (isRespawnFuel(itemStack) && canBeCharged(state)) {
+            charge(player, level, pos, state);
             itemStack.consume(1, player);
             return InteractionResult.SUCCESS;
         } else {
-            return interactionHand == InteractionHand.MAIN_HAND && isRespawnFuel(player.getItemInHand(InteractionHand.OFF_HAND)) && canBeCharged(blockState)
+            return hand == InteractionHand.MAIN_HAND && isRespawnFuel(player.getItemInHand(InteractionHand.OFF_HAND)) && canBeCharged(state)
                 ? InteractionResult.PASS
                 : InteractionResult.TRY_WITH_EMPTY_HAND;
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (blockState.getValue(CHARGE) == 0) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (state.getValue(CHARGE) == 0) {
             return InteractionResult.PASS;
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            if (!canSetSpawn(serverLevel, blockPos)) {
-                this.explode(blockState, serverLevel, blockPos);
+            if (!canSetSpawn(serverLevel, pos)) {
+                this.explode(state, serverLevel, pos);
                 return InteractionResult.SUCCESS_SERVER;
             }
 
             if (player instanceof ServerPlayer serverPlayer) {
                 ServerPlayer.RespawnConfig respawnConfig = serverPlayer.getRespawnConfig();
-                ServerPlayer.RespawnConfig respawnConfig2 = new ServerPlayer.RespawnConfig(
-                    LevelData.RespawnData.of(serverLevel.dimension(), blockPos, 0.0F, 0.0F), false
+                ServerPlayer.RespawnConfig newRespawnConfig = new ServerPlayer.RespawnConfig(
+                    LevelData.RespawnData.of(serverLevel.dimension(), pos, 0.0F, 0.0F), false
                 );
-                if (respawnConfig == null || !respawnConfig.isSamePosition(respawnConfig2)) {
-                    serverPlayer.setRespawnPosition(respawnConfig2, true);
+                if (respawnConfig == null || !respawnConfig.isSamePosition(newRespawnConfig)) {
+                    serverPlayer.setRespawnPosition(newRespawnConfig, true);
                     serverLevel.playSound(
-                        null,
-                        blockPos.getX() + 0.5,
-                        blockPos.getY() + 0.5,
-                        blockPos.getZ() + 0.5,
-                        SoundEvents.RESPAWN_ANCHOR_SET_SPAWN,
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        1.0F
+                        null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F
                     );
                     return InteractionResult.SUCCESS_SERVER;
                 }
@@ -134,113 +129,109 @@ public class RespawnAnchorBlock extends Block {
         }
     }
 
-    private static boolean isRespawnFuel(ItemStack itemStack) {
-        return itemStack.is(Items.GLOWSTONE);
+    private static boolean isRespawnFuel(final ItemStack itemInHand) {
+        return itemInHand.is(Items.GLOWSTONE);
     }
 
-    private static boolean canBeCharged(BlockState blockState) {
-        return blockState.getValue(CHARGE) < 4;
+    private static boolean canBeCharged(final BlockState state) {
+        return state.getValue(CHARGE) < 4;
     }
 
-    private static boolean isWaterThatWouldFlow(BlockPos blockPos, Level level) {
-        FluidState fluidState = level.getFluidState(blockPos);
-        if (!fluidState.is(FluidTags.WATER)) {
+    private static boolean isWaterThatWouldFlow(final BlockPos pos, final Level level) {
+        FluidState fluid = level.getFluidState(pos);
+        if (!fluid.is(FluidTags.WATER)) {
             return false;
         }
 
-        if (fluidState.isSource()) {
+        if (fluid.isSource()) {
             return true;
         }
 
-        float f = fluidState.getAmount();
-        if (f < 2.0F) {
+        float amount = fluid.getAmount();
+        if (amount < 2.0F) {
             return false;
         }
 
-        FluidState fluidState2 = level.getFluidState(blockPos.below());
-        return !fluidState2.is(FluidTags.WATER);
+        FluidState fluidBelow = level.getFluidState(pos.below());
+        return !fluidBelow.is(FluidTags.WATER);
     }
 
-    private void explode(BlockState blockState, ServerLevel serverLevel, final BlockPos blockPos) {
-        serverLevel.removeBlock(blockPos, false);
-        boolean bl = Direction.Plane.HORIZONTAL.stream().map(blockPos::relative).anyMatch(blockPosx -> isWaterThatWouldFlow(blockPosx, serverLevel));
-        final boolean bl2 = bl || serverLevel.getFluidState(blockPos.above()).is(FluidTags.WATER);
-        ExplosionDamageCalculator explosionDamageCalculator = new ExplosionDamageCalculator() {
+    private void explode(final BlockState state, final ServerLevel level, final BlockPos pos) {
+        level.removeBlock(pos, false);
+        boolean anyWaterNeighbors = Direction.Plane.HORIZONTAL.stream().map(pos::relative).anyMatch(neighborPos -> isWaterThatWouldFlow(neighborPos, level));
+        final boolean inWater = anyWaterNeighbors || level.getFluidState(pos.above()).is(FluidTags.WATER);
+        ExplosionDamageCalculator damageCalculator = new ExplosionDamageCalculator() {
             @Override
             public Optional<Float> getBlockExplosionResistance(
-                Explosion explosion, BlockGetter blockGetter, BlockPos blockPosx, BlockState blockStatex, FluidState fluidState
+                final Explosion explosion, final BlockGetter levelx, final BlockPos testPos, final BlockState block, final FluidState fluid
             ) {
-                return blockPos.equals(blockPos) && bl2
+                return testPos.equals(pos) && inWater
                     ? Optional.of(Blocks.WATER.getExplosionResistance())
-                    : super.getBlockExplosionResistance(explosion, blockGetter, blockPos, blockStatex, fluidState);
+                    : super.getBlockExplosionResistance(explosion, levelx, testPos, block, fluid);
             }
         };
-        Vec3 vec3 = blockPos.getCenter();
-        serverLevel.explode(
-            null, serverLevel.damageSources().badRespawnPointExplosion(vec3), explosionDamageCalculator, vec3, 5.0F, true, Level.ExplosionInteraction.BLOCK
-        );
+        Vec3 boomPos = pos.getCenter();
+        level.explode(null, level.damageSources().badRespawnPointExplosion(boomPos), damageCalculator, boomPos, 5.0F, true, Level.ExplosionInteraction.BLOCK);
     }
 
-    public static boolean canSetSpawn(ServerLevel serverLevel, BlockPos blockPos) {
-        return serverLevel.environmentAttributes().getValue(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, blockPos);
+    public static boolean canSetSpawn(final ServerLevel level, final BlockPos pos) {
+        return level.environmentAttributes().getValue(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, pos);
     }
 
-    public static void charge(@Nullable Entity entity, Level level, BlockPos blockPos, BlockState blockState) {
-        BlockState blockState2 = blockState.setValue(CHARGE, blockState.getValue(CHARGE) + 1);
-        level.setBlock(blockPos, blockState2, 3);
-        level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(entity, blockState2));
-        level.playSound(
-            null, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 1.0F
-        );
+    public static void charge(final @Nullable Entity sourceEntity, final Level level, final BlockPos pos, final BlockState state) {
+        BlockState newState = state.setValue(CHARGE, state.getValue(CHARGE) + 1);
+        level.setBlock(pos, newState, 3);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(sourceEntity, newState));
+        level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(CHARGE) != 0) {
-            if (randomSource.nextInt(100) == 0) {
-                level.playLocalSound(blockPos, SoundEvents.RESPAWN_ANCHOR_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(CHARGE) != 0) {
+            if (random.nextInt(100) == 0) {
+                level.playLocalSound(pos, SoundEvents.RESPAWN_ANCHOR_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
 
-            double d = blockPos.getX() + 0.5 + (0.5 - randomSource.nextDouble());
-            double e = blockPos.getY() + 1.0;
-            double f = blockPos.getZ() + 0.5 + (0.5 - randomSource.nextDouble());
-            double g = randomSource.nextFloat() * 0.04;
-            level.addParticle(ParticleTypes.REVERSE_PORTAL, d, e, f, 0.0, g, 0.0);
+            double x = pos.getX() + 0.5 + (0.5 - random.nextDouble());
+            double y = pos.getY() + 1.0;
+            double z = pos.getZ() + 0.5 + (0.5 - random.nextDouble());
+            double ya = random.nextFloat() * 0.04;
+            level.addParticle(ParticleTypes.REVERSE_PORTAL, x, y, z, 0.0, ya, 0.0);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(CHARGE);
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
-    public static int getScaledChargeLevel(BlockState blockState, int i) {
-        return Mth.floor((blockState.getValue(CHARGE) - 0) / 4.0F * i);
+    public static int getScaledChargeLevel(final BlockState state, final int maximum) {
+        return Mth.floor((state.getValue(CHARGE) - 0) / 4.0F * maximum);
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        return getScaledChargeLevel(blockState, 15);
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        return getScaledChargeLevel(state, 15);
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos) {
-        Optional<Vec3> optional = findStandUpPosition(entityType, collisionGetter, blockPos, true);
-        return optional.isPresent() ? optional : findStandUpPosition(entityType, collisionGetter, blockPos, false);
+    public static Optional<Vec3> findStandUpPosition(final EntityType<?> type, final CollisionGetter level, final BlockPos pos) {
+        Optional<Vec3> safePosition = findStandUpPosition(type, level, pos, true);
+        return safePosition.isPresent() ? safePosition : findStandUpPosition(type, level, pos, false);
     }
 
-    private static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, boolean bl) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    private static Optional<Vec3> findStandUpPosition(final EntityType<?> type, final CollisionGetter level, final BlockPos pos, final boolean checkDangerous) {
+        BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
 
-        for (Vec3i vec3i : RESPAWN_OFFSETS) {
-            mutableBlockPos.set(blockPos).move(vec3i);
-            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, collisionGetter, mutableBlockPos, bl);
-            if (vec3 != null) {
-                return Optional.of(vec3);
+        for (Vec3i offset : RESPAWN_OFFSETS) {
+            blockPos.set(pos).move(offset);
+            Vec3 position = DismountHelper.findSafeDismountLocation(type, level, blockPos, checkDangerous);
+            if (position != null) {
+                return Optional.of(position);
             }
         }
 
@@ -248,7 +239,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

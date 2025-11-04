@@ -66,8 +66,8 @@ public class Chicken extends Animal {
     public int eggTime;
     public boolean isChickenJockey = false;
 
-    public Chicken(EntityType<? extends Chicken> entityType, Level level) {
-        super(entityType, level);
+    public Chicken(final EntityType<? extends Chicken> type, final Level level) {
+        super(type, level);
         this.eggTime = this.random.nextInt(6000) + 6000;
         this.setPathfindingMalus(PathType.WATER, 0.0F);
     }
@@ -77,7 +77,7 @@ public class Chicken extends Animal {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.4));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, itemStack -> itemStack.is(ItemTags.CHICKEN_FOOD), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, i -> i.is(ItemTags.CHICKEN_FOOD), false));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -85,7 +85,7 @@ public class Chicken extends Animal {
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
@@ -105,14 +105,14 @@ public class Chicken extends Animal {
         }
 
         this.flapping *= 0.9F;
-        Vec3 vec3 = this.getDeltaMovement();
-        if (!this.onGround() && vec3.y < 0.0) {
-            this.setDeltaMovement(vec3.multiply(1.0, 0.6, 1.0));
+        Vec3 movement = this.getDeltaMovement();
+        if (!this.onGround() && movement.y < 0.0) {
+            this.setDeltaMovement(movement.multiply(1.0, 0.6, 1.0));
         }
 
         this.flap = this.flap + this.flapping * 2.0F;
-        if (this.level() instanceof ServerLevel serverLevel && this.isAlive() && !this.isBaby() && !this.isChickenJockey() && --this.eggTime <= 0) {
-            if (this.dropFromGiftLootTable(serverLevel, BuiltInLootTables.CHICKEN_LAY, this::spawnAtLocation)) {
+        if (this.level() instanceof ServerLevel level && this.isAlive() && !this.isBaby() && !this.isChickenJockey() && --this.eggTime <= 0) {
+            if (this.dropFromGiftLootTable(level, BuiltInLootTables.CHICKEN_LAY, this::spawnAtLocation)) {
                 this.playSound(SoundEvents.CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 this.gameEvent(GameEvent.ENTITY_PLACE);
             }
@@ -137,7 +137,7 @@ public class Chicken extends Animal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.CHICKEN_HURT;
     }
 
@@ -147,65 +147,61 @@ public class Chicken extends Animal {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.CHICKEN_STEP, 0.15F, 1.0F);
     }
 
-    public @Nullable Chicken getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Chicken chicken = EntityType.CHICKEN.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (chicken != null && ageableMob instanceof Chicken chicken2) {
-            chicken.setVariant(this.random.nextBoolean() ? this.getVariant() : chicken2.getVariant());
+    public @Nullable Chicken getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        Chicken baby = EntityType.CHICKEN.create(level, EntitySpawnReason.BREEDING);
+        if (baby != null && partner instanceof Chicken partnerChicken) {
+            baby.setVariant(this.random.nextBoolean() ? this.getVariant() : partnerChicken.getVariant());
         }
 
-        return chicken;
+        return baby;
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        VariantUtils.selectVariantToSpawn(SpawnContext.create(serverLevelAccessor, this.blockPosition()), Registries.CHICKEN_VARIANT)
-            .ifPresent(this::setVariant);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        VariantUtils.selectVariantToSpawn(SpawnContext.create(level, this.blockPosition()), Registries.CHICKEN_VARIANT).ifPresent(this::setVariant);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.CHICKEN_FOOD);
     }
 
     @Override
-    protected int getBaseExperienceReward(ServerLevel serverLevel) {
-        return this.isChickenJockey() ? 10 : super.getBaseExperienceReward(serverLevel);
+    protected int getBaseExperienceReward(final ServerLevel level) {
+        return this.isChickenJockey() ? 10 : super.getBaseExperienceReward(level);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), ChickenVariants.TEMPERATE));
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), ChickenVariants.TEMPERATE));
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.isChickenJockey = valueInput.getBooleanOr("IsChickenJockey", false);
-        valueInput.getInt("EggLayTime").ifPresent(integer -> this.eggTime = integer);
-        VariantUtils.readVariant(valueInput, Registries.CHICKEN_VARIANT).ifPresent(this::setVariant);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.isChickenJockey = input.getBooleanOr("IsChickenJockey", false);
+        input.getInt("EggLayTime").ifPresent(time -> this.eggTime = time);
+        VariantUtils.readVariant(input, Registries.CHICKEN_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsChickenJockey", this.isChickenJockey);
-        valueOutput.putInt("EggLayTime", this.eggTime);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsChickenJockey", this.isChickenJockey);
+        output.putInt("EggLayTime", this.eggTime);
+        VariantUtils.writeVariant(output, this.getVariant());
     }
 
-    public void setVariant(Holder<ChickenVariant> holder) {
-        this.entityData.set(DATA_VARIANT_ID, holder);
+    public void setVariant(final Holder<ChickenVariant> variant) {
+        this.entityData.set(DATA_VARIANT_ID, variant);
     }
 
     public Holder<ChickenVariant> getVariant() {
@@ -213,43 +209,41 @@ public class Chicken extends Animal {
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.CHICKEN_VARIANT
-            ? castComponentValue((DataComponentType<T>)dataComponentType, new EitherHolder<>(this.getVariant()))
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.CHICKEN_VARIANT ? castComponentValue((DataComponentType<T>)type, new EitherHolder<>(this.getVariant())) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.CHICKEN_VARIANT);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.CHICKEN_VARIANT);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.CHICKEN_VARIANT) {
-            Optional<Holder<ChickenVariant>> optional = castComponentValue(DataComponents.CHICKEN_VARIANT, object).unwrap(this.registryAccess());
-            if (optional.isPresent()) {
-                this.setVariant(optional.get());
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.CHICKEN_VARIANT) {
+            Optional<Holder<ChickenVariant>> variant = castComponentValue(DataComponents.CHICKEN_VARIANT, value).unwrap(this.registryAccess());
+            if (variant.isPresent()) {
+                this.setVariant(variant.get());
                 return true;
             } else {
                 return false;
             }
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return this.isChickenJockey();
     }
 
     @Override
-    protected void positionRider(Entity entity, Entity.MoveFunction moveFunction) {
-        super.positionRider(entity, moveFunction);
-        if (entity instanceof LivingEntity) {
-            ((LivingEntity)entity).yBodyRot = this.yBodyRot;
+    protected void positionRider(final Entity passenger, final Entity.MoveFunction moveFunction) {
+        super.positionRider(passenger, moveFunction);
+        if (passenger instanceof LivingEntity) {
+            ((LivingEntity)passenger).yBodyRot = this.yBodyRot;
         }
     }
 
@@ -257,8 +251,8 @@ public class Chicken extends Animal {
         return this.isChickenJockey;
     }
 
-    public void setChickenJockey(boolean bl) {
-        this.isChickenJockey = bl;
+    public void setChickenJockey(final boolean isChickenJockey) {
+        this.isChickenJockey = isChickenJockey;
     }
 }
 

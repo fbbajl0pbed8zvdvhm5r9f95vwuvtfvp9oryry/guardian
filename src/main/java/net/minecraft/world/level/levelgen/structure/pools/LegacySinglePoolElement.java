@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
@@ -16,25 +16,26 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 public class LegacySinglePoolElement extends SinglePoolElement {
     public static final MapCodec<LegacySinglePoolElement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(templateCodec(), processorsCodec(), projectionCodec(), overrideLiquidSettingsCodec())
-            .apply(instance, LegacySinglePoolElement::new)
+        i -> i.group(templateCodec(), processorsCodec(), projectionCodec(), overrideLiquidSettingsCodec()).apply(i, LegacySinglePoolElement::new)
     );
 
     protected LegacySinglePoolElement(
-        Either<ResourceLocation, StructureTemplate> either,
-        Holder<StructureProcessorList> holder,
-        StructureTemplatePool.Projection projection,
-        Optional<LiquidSettings> optional
+        final Either<Identifier, StructureTemplate> template,
+        final Holder<StructureProcessorList> processors,
+        final StructureTemplatePool.Projection projection,
+        final Optional<LiquidSettings> liquidSettings
     ) {
-        super(either, holder, projection, optional);
+        super(template, processors, projection, liquidSettings);
     }
 
     @Override
-    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, LiquidSettings liquidSettings, boolean bl) {
-        StructurePlaceSettings structurePlaceSettings = super.getSettings(rotation, boundingBox, liquidSettings, bl);
-        structurePlaceSettings.popProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
-        structurePlaceSettings.addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
-        return structurePlaceSettings;
+    protected StructurePlaceSettings getSettings(
+        final Rotation rotation, final BoundingBox chunkBB, final LiquidSettings liquidSettings, final boolean keepJigsaws
+    ) {
+        StructurePlaceSettings settings = super.getSettings(rotation, chunkBB, liquidSettings, keepJigsaws);
+        settings.popProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+        settings.addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
+        return settings;
     }
 
     @Override

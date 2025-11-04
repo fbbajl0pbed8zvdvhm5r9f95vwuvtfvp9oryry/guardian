@@ -10,16 +10,16 @@ public record ServerboundSelectBundleItemPacket(int slotId, int selectedItemInde
         ServerboundSelectBundleItemPacket::write, ServerboundSelectBundleItemPacket::new
     );
 
-    private ServerboundSelectBundleItemPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt());
+    private ServerboundSelectBundleItemPacket(final FriendlyByteBuf input) {
+        this(input.readVarInt(), input.readVarInt());
         if (this.selectedItemIndex < 0 && this.selectedItemIndex != -1) {
             throw new IllegalArgumentException("Invalid selectedItemIndex: " + this.selectedItemIndex);
         }
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.slotId);
-        friendlyByteBuf.writeVarInt(this.selectedItemIndex);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.slotId);
+        output.writeVarInt(this.selectedItemIndex);
     }
 
     @Override
@@ -27,8 +27,8 @@ public record ServerboundSelectBundleItemPacket(int slotId, int selectedItemInde
         return GamePacketTypes.SERVERBOUND_BUNDLE_ITEM_SELECTED;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleBundleItemSelectedPacket(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleBundleItemSelectedPacket(this);
     }
 }
 

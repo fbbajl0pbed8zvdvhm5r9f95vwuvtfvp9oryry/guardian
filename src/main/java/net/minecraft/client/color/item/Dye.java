@@ -14,11 +14,11 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record Dye(int defaultColor) implements ItemTintSource {
     public static final MapCodec<Dye> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("default").forGetter(Dye::defaultColor)).apply(instance, Dye::new)
+        i -> i.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("default").forGetter(Dye::defaultColor)).apply(i, Dye::new)
     );
 
     @Override
-    public int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
+    public int calculate(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable LivingEntity owner) {
         return DyedItemColor.getOrDefault(itemStack, this.defaultColor);
     }
 

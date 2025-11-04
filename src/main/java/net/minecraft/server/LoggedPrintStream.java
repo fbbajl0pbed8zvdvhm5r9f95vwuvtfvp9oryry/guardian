@@ -11,23 +11,23 @@ public class LoggedPrintStream extends PrintStream {
     private static final Logger LOGGER = LogUtils.getLogger();
     protected final String name;
 
-    public LoggedPrintStream(String string, OutputStream outputStream) {
-        super(outputStream, false, StandardCharsets.UTF_8);
-        this.name = string;
+    public LoggedPrintStream(final String name, final OutputStream out) {
+        super(out, false, StandardCharsets.UTF_8);
+        this.name = name;
     }
 
     @Override
-    public void println(@Nullable String string) {
+    public void println(final @Nullable String string) {
         this.logLine(string);
     }
 
     @Override
-    public void println(@Nullable Object object) {
+    public void println(final @Nullable Object object) {
         this.logLine(String.valueOf(object));
     }
 
-    protected void logLine(@Nullable String string) {
-        LOGGER.info("[{}]: {}", this.name, string);
+    protected void logLine(final @Nullable String out) {
+        LOGGER.info("[{}]: {}", this.name, out);
     }
 }
 

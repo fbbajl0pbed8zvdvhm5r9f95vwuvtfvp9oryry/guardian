@@ -42,33 +42,33 @@ public class SheepColorSpawnRules {
         )
     );
 
-    private static SheepColorSpawnRules.SheepColorProvider commonColors(DyeColor dyeColor) {
-        return weighted(builder().add(single(dyeColor), 499).add(single(DyeColor.PINK), 1).build());
+    private static SheepColorSpawnRules.SheepColorProvider commonColors(final DyeColor defaultColor) {
+        return weighted(builder().add(single(defaultColor), 499).add(single(DyeColor.PINK), 1).build());
     }
 
-    public static DyeColor getSheepColor(Holder<Biome> holder, RandomSource randomSource) {
-        SheepColorSpawnRules.SheepColorSpawnConfiguration sheepColorSpawnConfiguration = getSheepColorConfiguration(holder);
-        return sheepColorSpawnConfiguration.colors().get(randomSource);
+    public static DyeColor getSheepColor(final Holder<Biome> biome, final RandomSource random) {
+        SheepColorSpawnRules.SheepColorSpawnConfiguration sheepColorConfiguration = getSheepColorConfiguration(biome);
+        return sheepColorConfiguration.colors().get(random);
     }
 
-    private static SheepColorSpawnRules.SheepColorSpawnConfiguration getSheepColorConfiguration(Holder<Biome> holder) {
-        if (holder.is(BiomeTags.SPAWNS_WARM_VARIANT_FARM_ANIMALS)) {
+    private static SheepColorSpawnRules.SheepColorSpawnConfiguration getSheepColorConfiguration(final Holder<Biome> biome) {
+        if (biome.is(BiomeTags.SPAWNS_WARM_VARIANT_FARM_ANIMALS)) {
             return WARM_SPAWN_CONFIGURATION;
         } else {
-            return holder.is(BiomeTags.SPAWNS_COLD_VARIANT_FARM_ANIMALS) ? COLD_SPAWN_CONFIGURATION : TEMPERATE_SPAWN_CONFIGURATION;
+            return biome.is(BiomeTags.SPAWNS_COLD_VARIANT_FARM_ANIMALS) ? COLD_SPAWN_CONFIGURATION : TEMPERATE_SPAWN_CONFIGURATION;
         }
     }
 
-    private static SheepColorSpawnRules.SheepColorProvider weighted(WeightedList<SheepColorSpawnRules.SheepColorProvider> weightedList) {
-        if (weightedList.isEmpty()) {
+    private static SheepColorSpawnRules.SheepColorProvider weighted(final WeightedList<SheepColorSpawnRules.SheepColorProvider> elements) {
+        if (elements.isEmpty()) {
             throw new IllegalArgumentException("List must be non-empty");
         } else {
-            return randomSource -> weightedList.getRandomOrThrow(randomSource).get(randomSource);
+            return random -> elements.getRandomOrThrow(random).get(random);
         }
     }
 
-    private static SheepColorSpawnRules.SheepColorProvider single(DyeColor dyeColor) {
-        return randomSource -> dyeColor;
+    private static SheepColorSpawnRules.SheepColorProvider single(final DyeColor color) {
+        return random -> color;
     }
 
     private static WeightedList.Builder<SheepColorSpawnRules.SheepColorProvider> builder() {
@@ -76,11 +76,11 @@ public class SheepColorSpawnRules {
     }
 
     @FunctionalInterface
-    interface SheepColorProvider {
-        DyeColor get(RandomSource randomSource);
+    private interface SheepColorProvider {
+        DyeColor get(RandomSource random);
     }
 
-    record SheepColorSpawnConfiguration(SheepColorSpawnRules.SheepColorProvider colors) {
+    private record SheepColorSpawnConfiguration(SheepColorSpawnRules.SheepColorProvider colors) {
     }
 }
 

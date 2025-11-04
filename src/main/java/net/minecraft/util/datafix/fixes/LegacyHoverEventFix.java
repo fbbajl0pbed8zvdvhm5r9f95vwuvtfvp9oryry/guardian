@@ -15,79 +15,83 @@ import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Util;
 
 public class LegacyHoverEventFix extends DataFix {
-    public LegacyHoverEventFix(Schema schema) {
-        super(schema, false);
+    public LegacyHoverEventFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<? extends Pair<String, ?>> type = (Type<? extends Pair<String, ?>>)this.getInputSchema()
+        Type<? extends Pair<String, ?>> hoverEventType = (Type<? extends Pair<String, ?>>)this.getInputSchema()
             .getType(References.TEXT_COMPONENT)
             .findFieldType("hoverEvent");
-        return this.createFixer(this.getInputSchema().getTypeRaw(References.TEXT_COMPONENT), type);
+        return this.createFixer(this.getInputSchema().getTypeRaw(References.TEXT_COMPONENT), hoverEventType);
     }
 
-    private <C, H extends Pair<String, ?>> TypeRewriteRule createFixer(Type<C> type, Type<H> type2) {
-        Type<Pair<String, Either<Either<String, List<C>>, Pair<Either<List<C>, Unit>, Pair<Either<C, Unit>, Pair<Either<H, Unit>, Dynamic<?>>>>>>> type3 = DSL.named(
+    private <C, H extends Pair<String, ?>> TypeRewriteRule createFixer(final Type<C> rawTextComponentType, final Type<H> hoverEventType) {
+        Type<Pair<String, Either<Either<String, List<C>>, Pair<Either<List<C>, Unit>, Pair<Either<C, Unit>, Pair<Either<H, Unit>, Dynamic<?>>>>>>> textComponentType = DSL.named(
             References.TEXT_COMPONENT.typeName(),
             DSL.or(
-                DSL.or(DSL.string(), DSL.list(type)),
+                DSL.or(DSL.string(), DSL.list(rawTextComponentType)),
                 DSL.and(
-                    DSL.optional(DSL.field("extra", DSL.list(type))),
-                    DSL.optional(DSL.field("separator", type)),
-                    DSL.optional(DSL.field("hoverEvent", type2)),
+                    DSL.optional(DSL.field("extra", DSL.list(rawTextComponentType))),
+                    DSL.optional(DSL.field("separator", rawTextComponentType)),
+                    DSL.optional(DSL.field("hoverEvent", hoverEventType)),
                     DSL.remainderType()
                 )
             )
         );
-        if (!type3.equals(this.getInputSchema().getType(References.TEXT_COMPONENT))) {
+        if (!textComponentType.equals(this.getInputSchema().getType(References.TEXT_COMPONENT))) {
             throw new IllegalStateException(
-                "Text component type did not match, expected " + type3 + " but got " + this.getInputSchema().getType(References.TEXT_COMPONENT)
+                "Text component type did not match, expected " + textComponentType + " but got " + this.getInputSchema().getType(References.TEXT_COMPONENT)
             );
         } else {
             return this.fixTypeEverywhere(
                 "LegacyHoverEventFix",
-                type3,
-                dynamicOps -> pair -> pair.mapSecond(either -> either.mapRight(pairx -> pairx.mapSecond(pairxx -> pairxx.mapSecond(pairxxx -> {
-                    Dynamic<?> dynamic = (Dynamic<?>)pairxxx.getSecond();
-                    Optional<? extends Dynamic<?>> optional = dynamic.get("hoverEvent").result();
-                    if (optional.isEmpty()) {
-                        return pairxxx;
-                    }
+                textComponentType,
+                ops -> named -> named.mapSecond(
+                    simpleOrFull -> simpleOrFull.mapRight(
+                        full -> full.mapSecond(separatorHoverRemainder -> separatorHoverRemainder.mapSecond(hoverAndRemainder -> {
+                            Dynamic<?> remainder = hoverAndRemainder.getSecond();
+                            Optional<? extends Dynamic<?>> hoverEvent = remainder.get("hoverEvent").result();
+                            if (hoverEvent.isEmpty()) {
+                                return hoverAndRemainder;
+                            }
 
-                    Optional<? extends Dynamic<?>> optional2 = optional.get().get("value").result();
-                    if (optional2.isEmpty()) {
-                        return pairxxx;
-                    }
+                            Optional<? extends Dynamic<?>> legacyHoverValue = hoverEvent.get().get("value").result();
+                            if (legacyHoverValue.isEmpty()) {
+                                return hoverAndRemainder;
+                            }
 
-                    String string = ((Either)pairxxx.getFirst()).left().map(Pair::getFirst).orElse("");
-                    H pair2 = this.fixHoverEvent(type2, string, (Dynamic<?>)optional.get());
-                    return pairxxx.mapFirst(eitherx -> Either.left(pair2));
-                }))))
+                            String hoverAction = hoverAndRemainder.getFirst().left().map(Pair::getFirst).orElse("");
+                            H newHoverEvent = this.fixHoverEvent(hoverEventType, hoverAction, (Dynamic<?>)hoverEvent.get());
+                            return hoverAndRemainder.mapFirst(ignored -> Either.left(newHoverEvent));
+                        }))
+                    )
+                )
             );
         }
     }
 
-    private <H> H fixHoverEvent(Type<H> type, String string, Dynamic<?> dynamic) {
-        return "show_text".equals(string) ? fixShowTextHover(type, dynamic) : createPlaceholderHover(type, dynamic);
+    private <H> H fixHoverEvent(final Type<H> hoverEventType, final String action, final Dynamic<?> oldHoverEvent) {
+        return "show_text".equals(action) ? fixShowTextHover(hoverEventType, oldHoverEvent) : createPlaceholderHover(hoverEventType, oldHoverEvent);
     }
 
-    private static <H> H fixShowTextHover(Type<H> type, Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = dynamic.renameField("value", "contents");
-        return Util.readTypedOrThrow(type, dynamic2).getValue();
+    private static <H> H fixShowTextHover(final Type<H> hoverEventType, final Dynamic<?> oldHoverEvent) {
+        Dynamic<?> newHoverEvent = oldHoverEvent.renameField("value", "contents");
+        return Util.readTypedOrThrow(hoverEventType, newHoverEvent).getValue();
     }
 
-    private static <H> H createPlaceholderHover(Type<H> type, Dynamic<?> dynamic) {
-        JsonElement jsonElement = dynamic.convert(JsonOps.INSTANCE).getValue();
-        Dynamic<?> dynamic2 = new Dynamic<>(
+    private static <H> H createPlaceholderHover(final Type<H> hoverEventType, final Dynamic<?> oldHoverEvent) {
+        JsonElement oldJson = oldHoverEvent.convert(JsonOps.INSTANCE).getValue();
+        Dynamic<?> placeholderHoverEvent = new Dynamic<>(
             JavaOps.INSTANCE,
-            Map.of("action", "show_text", "contents", Map.<String, String>of("text", "Legacy hoverEvent: " + GsonHelper.toStableString(jsonElement)))
+            Map.of("action", "show_text", "contents", Map.<String, String>of("text", "Legacy hoverEvent: " + GsonHelper.toStableString(oldJson)))
         );
-        return Util.readTypedOrThrow(type, dynamic2).getValue();
+        return Util.readTypedOrThrow(hoverEventType, placeholderHoverEvent).getValue();
     }
 }
 

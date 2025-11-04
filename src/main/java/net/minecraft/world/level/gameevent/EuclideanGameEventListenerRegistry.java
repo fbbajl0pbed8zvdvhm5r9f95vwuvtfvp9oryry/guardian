@@ -23,9 +23,9 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
     private final int sectionY;
     private final EuclideanGameEventListenerRegistry.OnEmptyAction onEmptyAction;
 
-    public EuclideanGameEventListenerRegistry(ServerLevel serverLevel, int i, EuclideanGameEventListenerRegistry.OnEmptyAction onEmptyAction) {
-        this.level = serverLevel;
-        this.sectionY = i;
+    public EuclideanGameEventListenerRegistry(final ServerLevel level, final int sectionY, final EuclideanGameEventListenerRegistry.OnEmptyAction onEmptyAction) {
+        this.level = level;
+        this.sectionY = sectionY;
         this.onEmptyAction = onEmptyAction;
     }
 
@@ -35,37 +35,37 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
     }
 
     @Override
-    public void register(GameEventListener gameEventListener) {
+    public void register(final GameEventListener listener) {
         if (this.processing) {
-            this.listenersToAdd.add(gameEventListener);
+            this.listenersToAdd.add(listener);
         } else {
-            this.listeners.add(gameEventListener);
+            this.listeners.add(listener);
         }
 
-        sendDebugInfo(this.level, gameEventListener);
+        sendDebugInfo(this.level, listener);
     }
 
-    private static void sendDebugInfo(ServerLevel serverLevel, GameEventListener gameEventListener) {
-        if (serverLevel.debugSynchronizers().hasAnySubscriberFor(DebugSubscriptions.GAME_EVENT_LISTENERS)) {
-            DebugGameEventListenerInfo debugGameEventListenerInfo = new DebugGameEventListenerInfo(gameEventListener.getListenerRadius());
-            PositionSource positionSource = gameEventListener.getListenerSource();
-            if (positionSource instanceof BlockPositionSource blockPositionSource) {
-                serverLevel.debugSynchronizers().sendBlockValue(blockPositionSource.pos(), DebugSubscriptions.GAME_EVENT_LISTENERS, debugGameEventListenerInfo);
-            } else if (positionSource instanceof EntityPositionSource entityPositionSource) {
-                Entity entity = serverLevel.getEntity(entityPositionSource.getUuid());
+    private static void sendDebugInfo(final ServerLevel level, final GameEventListener listener) {
+        if (level.debugSynchronizers().hasAnySubscriberFor(DebugSubscriptions.GAME_EVENT_LISTENERS)) {
+            DebugGameEventListenerInfo info = new DebugGameEventListenerInfo(listener.getListenerRadius());
+            PositionSource listenerSource = listener.getListenerSource();
+            if (listenerSource instanceof BlockPositionSource blockSource) {
+                level.debugSynchronizers().sendBlockValue(blockSource.pos(), DebugSubscriptions.GAME_EVENT_LISTENERS, info);
+            } else if (listenerSource instanceof EntityPositionSource entitySource) {
+                Entity entity = level.getEntity(entitySource.getUuid());
                 if (entity != null) {
-                    serverLevel.debugSynchronizers().sendEntityValue(entity, DebugSubscriptions.GAME_EVENT_LISTENERS, debugGameEventListenerInfo);
+                    level.debugSynchronizers().sendEntityValue(entity, DebugSubscriptions.GAME_EVENT_LISTENERS, info);
                 }
             }
         }
     }
 
     @Override
-    public void unregister(GameEventListener gameEventListener) {
+    public void unregister(final GameEventListener listener) {
         if (this.processing) {
-            this.listenersToRemove.add(gameEventListener);
+            this.listenersToRemove.add(listener);
         } else {
-            this.listeners.remove(gameEventListener);
+            this.listeners.remove(listener);
         }
 
         if (this.listeners.isEmpty()) {
@@ -75,23 +75,23 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
 
     @Override
     public boolean visitInRangeListeners(
-        Holder<GameEvent> holder, Vec3 vec3, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor listenerVisitor
+        final Holder<GameEvent> event, final Vec3 sourcePosition, final GameEvent.Context context, final GameEventListenerRegistry.ListenerVisitor action
     ) {
         this.processing = true;
-        boolean bl = false;
+        boolean applicable = false;
 
         try {
             Iterator<GameEventListener> iterator = this.listeners.iterator();
 
             while (iterator.hasNext()) {
-                GameEventListener gameEventListener = iterator.next();
-                if (this.listenersToRemove.remove(gameEventListener)) {
+                GameEventListener listener = iterator.next();
+                if (this.listenersToRemove.remove(listener)) {
                     iterator.remove();
                 } else {
-                    Optional<Vec3> optional = getPostableListenerPosition(this.level, vec3, gameEventListener);
-                    if (optional.isPresent()) {
-                        listenerVisitor.visit(gameEventListener, optional.get());
-                        bl = true;
+                    Optional<Vec3> optionalPosition = getPostableListenerPosition(this.level, sourcePosition, listener);
+                    if (optionalPosition.isPresent()) {
+                        action.visit(listener, optionalPosition.get());
+                        applicable = true;
                     }
                 }
             }
@@ -109,23 +109,23 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
             this.listenersToRemove.clear();
         }
 
-        return bl;
+        return applicable;
     }
 
-    private static Optional<Vec3> getPostableListenerPosition(ServerLevel serverLevel, Vec3 vec3, GameEventListener gameEventListener) {
-        Optional<Vec3> optional = gameEventListener.getListenerSource().getPosition(serverLevel);
-        if (optional.isEmpty()) {
+    private static Optional<Vec3> getPostableListenerPosition(final ServerLevel level, final Vec3 sourcePosition, final GameEventListener listener) {
+        Optional<Vec3> position = listener.getListenerSource().getPosition(level);
+        if (position.isEmpty()) {
             return Optional.empty();
         }
 
-        double d = BlockPos.containing(optional.get()).distSqr(BlockPos.containing(vec3));
-        int i = gameEventListener.getListenerRadius() * gameEventListener.getListenerRadius();
-        return d > i ? Optional.empty() : optional;
+        double distanceFromOrigin = BlockPos.containing(position.get()).distSqr(BlockPos.containing(sourcePosition));
+        int radiusSqr = listener.getListenerRadius() * listener.getListenerRadius();
+        return distanceFromOrigin > radiusSqr ? Optional.empty() : position;
     }
 
     @FunctionalInterface
     public interface OnEmptyAction {
-        void apply(int i);
+        void apply(final int sectionY);
     }
 }
 

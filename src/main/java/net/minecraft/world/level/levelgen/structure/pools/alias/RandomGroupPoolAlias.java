@@ -13,18 +13,20 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public record RandomGroupPoolAlias(WeightedList<List<PoolAliasBinding>> groups) implements PoolAliasBinding {
     static MapCodec<RandomGroupPoolAlias> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(WeightedList.nonEmptyCodec(Codec.list(PoolAliasBinding.CODEC)).fieldOf("groups").forGetter(RandomGroupPoolAlias::groups))
-            .apply(instance, RandomGroupPoolAlias::new)
+        i -> i.group(WeightedList.nonEmptyCodec(Codec.list(PoolAliasBinding.CODEC)).fieldOf("groups").forGetter(RandomGroupPoolAlias::groups))
+            .apply(i, RandomGroupPoolAlias::new)
     );
 
     @Override
-    public void forEachResolved(RandomSource randomSource, BiConsumer<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> biConsumer) {
-        this.groups.getRandom(randomSource).ifPresent(list -> list.forEach(poolAliasBinding -> poolAliasBinding.forEachResolved(randomSource, biConsumer)));
+    public void forEachResolved(
+        final RandomSource random, final BiConsumer<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> aliasAndTargetConsumer
+    ) {
+        this.groups.getRandom(random).ifPresent(combination -> combination.forEach(binding -> binding.forEachResolved(random, aliasAndTargetConsumer)));
     }
 
     @Override
     public Stream<ResourceKey<StructureTemplatePool>> allTargets() {
-        return this.groups.unwrap().stream().flatMap(weighted -> weighted.value().stream()).flatMap(PoolAliasBinding::allTargets);
+        return this.groups.unwrap().stream().flatMap(weightedEntry -> weightedEntry.value().stream()).flatMap(PoolAliasBinding::allTargets);
     }
 
     @Override

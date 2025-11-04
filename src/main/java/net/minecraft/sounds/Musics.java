@@ -16,8 +16,8 @@ public class Musics {
     public static final Music UNDER_WATER = createGameMusic(SoundEvents.MUSIC_UNDER_WATER);
     public static final Music GAME = createGameMusic(SoundEvents.MUSIC_GAME);
 
-    public static Music createGameMusic(Holder<SoundEvent> holder) {
-        return new Music(holder, 12000, 24000, false);
+    public static Music createGameMusic(final Holder<SoundEvent> soundEvent) {
+        return new Music(soundEvent, 12000, 24000, false);
     }
 }
 

@@ -13,11 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class MangroveLeavesBlock extends TintedParticleLeavesBlock implements BonemealableBlock {
     public static final MapCodec<MangroveLeavesBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ExtraCodecs.floatRange(0.0F, 1.0F).fieldOf("leaf_particle_chance").forGetter(mangroveLeavesBlock -> mangroveLeavesBlock.leafParticleChance),
-                propertiesCodec()
-            )
-            .apply(instance, MangroveLeavesBlock::new)
+        i -> i.group(ExtraCodecs.floatRange(0.0F, 1.0F).fieldOf("leaf_particle_chance").forGetter(e -> e.leafParticleChance), propertiesCodec())
+            .apply(i, MangroveLeavesBlock::new)
     );
 
     @Override
@@ -25,27 +22,27 @@ public class MangroveLeavesBlock extends TintedParticleLeavesBlock implements Bo
         return CODEC;
     }
 
-    public MangroveLeavesBlock(float f, BlockBehaviour.Properties properties) {
-        super(f, properties);
+    public MangroveLeavesBlock(final float leafParticleChance, final BlockBehaviour.Properties properties) {
+        super(leafParticleChance, properties);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return levelReader.getBlockState(blockPos.below()).isAir();
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return level.getBlockState(pos.below()).isAir();
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        serverLevel.setBlock(blockPos.below(), MangrovePropaguleBlock.createNewHangingPropagule(), 2);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        level.setBlock(pos.below(), MangrovePropaguleBlock.createNewHangingPropagule(), 2);
     }
 
     @Override
-    public BlockPos getParticlePos(BlockPos blockPos) {
+    public BlockPos getParticlePos(final BlockPos blockPos) {
         return blockPos.below();
     }
 }

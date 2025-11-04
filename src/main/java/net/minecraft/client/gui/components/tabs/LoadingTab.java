@@ -17,10 +17,10 @@ public class LoadingTab implements Tab {
     private final Component loadingTitle;
     protected final LinearLayout layout = LinearLayout.vertical();
 
-    public LoadingTab(Font font, Component component, Component component2) {
-        this.title = component;
-        this.loadingTitle = component2;
-        LoadingDotsWidget loadingDotsWidget = new LoadingDotsWidget(font, component2);
+    public LoadingTab(final Font font, final Component title, final Component loadingTitle) {
+        this.title = title;
+        this.loadingTitle = loadingTitle;
+        LoadingDotsWidget loadingDotsWidget = new LoadingDotsWidget(font, loadingTitle);
         this.layout.defaultCellSetting().alignVerticallyMiddle().alignHorizontallyCenter();
         this.layout.addChild(loadingDotsWidget, layoutSettings -> layoutSettings.paddingBottom(30));
     }
@@ -36,12 +36,12 @@ public class LoadingTab implements Tab {
     }
 
     @Override
-    public void visitChildren(Consumer<AbstractWidget> consumer) {
-        this.layout.visitWidgets(consumer);
+    public void visitChildren(final Consumer<AbstractWidget> childrenConsumer) {
+        this.layout.visitWidgets(childrenConsumer);
     }
 
     @Override
-    public void doLayout(ScreenRectangle screenRectangle) {
+    public void doLayout(final ScreenRectangle screenRectangle) {
         this.layout.arrangeElements();
         FrameLayout.alignInRectangle(this.layout, screenRectangle, 0.5F, 0.5F);
     }

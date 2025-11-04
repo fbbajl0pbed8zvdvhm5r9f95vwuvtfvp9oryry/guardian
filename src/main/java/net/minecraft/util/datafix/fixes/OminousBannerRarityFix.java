@@ -13,52 +13,61 @@ import net.minecraft.util.datafix.LegacyComponentDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class OminousBannerRarityFix extends DataFix {
-    public OminousBannerRarityFix(Schema schema) {
-        super(schema, false);
+    public OminousBannerRarityFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.BLOCK_ENTITY);
-        Type<?> type2 = this.getInputSchema().getType(References.ITEM_STACK);
-        TaggedChoiceType<?> taggedChoiceType = this.getInputSchema().findChoiceType(References.BLOCK_ENTITY);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("components");
-        OpticFinder<?> opticFinder3 = type2.findField("components");
-        OpticFinder<?> opticFinder4 = opticFinder2.type().findField("minecraft:item_name");
-        OpticFinder<Pair<String, String>> opticFinder5 = DSL.typeFinder((Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT));
-        return TypeRewriteRule.seq(this.fixTypeEverywhereTyped("Ominous Banner block entity common rarity to uncommon rarity fix", type, typed -> {
-            Object object = typed.get(taggedChoiceType.finder()).getFirst();
-            return object.equals("minecraft:banner") ? this.fix(typed, opticFinder2, opticFinder4, opticFinder5) : typed;
-        }), this.fixTypeEverywhereTyped("Ominous Banner item stack common rarity to uncommon rarity fix", type2, typed -> {
-            String string = typed.getOptional(opticFinder).map(Pair::getSecond).orElse("");
-            return string.equals("minecraft:white_banner") ? this.fix(typed, opticFinder3, opticFinder4, opticFinder5) : typed;
+        Type<?> blockEntityType = this.getInputSchema().getType(References.BLOCK_ENTITY);
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        TaggedChoiceType<?> blockEntityIdFinder = this.getInputSchema().findChoiceType(References.BLOCK_ENTITY);
+        OpticFinder<Pair<String, String>> itemStackIdFinder = DSL.fieldFinder(
+            "id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString())
+        );
+        OpticFinder<?> blockEntityComponentsFieldFinder = blockEntityType.findField("components");
+        OpticFinder<?> itemStackComponentsFieldFinder = itemStackType.findField("components");
+        OpticFinder<?> itemNameFinder = blockEntityComponentsFieldFinder.type().findField("minecraft:item_name");
+        OpticFinder<Pair<String, String>> textComponentFinder = DSL.typeFinder(
+            (Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT)
+        );
+        return TypeRewriteRule.seq(this.fixTypeEverywhereTyped("Ominous Banner block entity common rarity to uncommon rarity fix", blockEntityType, input -> {
+            Object blockEntityId = input.get(blockEntityIdFinder.finder()).getFirst();
+            return blockEntityId.equals("minecraft:banner") ? this.fix(input, blockEntityComponentsFieldFinder, itemNameFinder, textComponentFinder) : input;
+        }), this.fixTypeEverywhereTyped("Ominous Banner item stack common rarity to uncommon rarity fix", itemStackType, input -> {
+            String itemStackId = input.getOptional(itemStackIdFinder).map(Pair::getSecond).orElse("");
+            return itemStackId.equals("minecraft:white_banner") ? this.fix(input, itemStackComponentsFieldFinder, itemNameFinder, textComponentFinder) : input;
         }));
     }
 
-    private Typed<?> fix(Typed<?> typed, OpticFinder<?> opticFinder, OpticFinder<?> opticFinder2, OpticFinder<Pair<String, String>> opticFinder3) {
-        return typed.updateTyped(
-            opticFinder,
-            typedx -> {
-                boolean bl = typedx.getOptionalTyped(opticFinder2)
-                    .flatMap(typedxx -> typedxx.getOptional(opticFinder3))
+    private Typed<?> fix(
+        final Typed<?> input,
+        final OpticFinder<?> componentsFieldFinder,
+        final OpticFinder<?> itemNameFinder,
+        final OpticFinder<Pair<String, String>> textComponentFinder
+    ) {
+        return input.updateTyped(
+            componentsFieldFinder,
+            components -> {
+                boolean isOminousBanner = components.getOptionalTyped(itemNameFinder)
+                    .flatMap(itemName -> itemName.getOptional(textComponentFinder))
                     .map(Pair::getSecond)
                     .flatMap(LegacyComponentDataFixUtils::extractTranslationString)
-                    .filter(string -> string.equals("block.minecraft.ominous_banner"))
+                    .filter(e -> e.equals("block.minecraft.ominous_banner"))
                     .isPresent();
-                return bl
-                    ? typedx.updateTyped(
-                            opticFinder2,
-                            typedxx -> typedxx.set(
-                                opticFinder3,
+                return isOminousBanner
+                    ? components.updateTyped(
+                            itemNameFinder,
+                            itemName -> itemName.set(
+                                textComponentFinder,
                                 Pair.of(
                                     References.TEXT_COMPONENT.typeName(),
                                     LegacyComponentDataFixUtils.createTranslatableComponentJson("block.minecraft.ominous_banner")
                                 )
                             )
                         )
-                        .update(DSL.remainderFinder(), dynamic -> dynamic.set("minecraft:rarity", dynamic.createString("uncommon")))
-                    : typedx;
+                        .update(DSL.remainderFinder(), remainder -> remainder.set("minecraft:rarity", remainder.createString("uncommon")))
+                    : components;
             }
         );
     }

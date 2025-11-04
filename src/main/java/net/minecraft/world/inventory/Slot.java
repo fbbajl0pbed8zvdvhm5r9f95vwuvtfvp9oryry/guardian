@@ -1,7 +1,7 @@
 package net.minecraft.world.inventory;
 
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -14,34 +14,34 @@ public class Slot {
     public final int x;
     public final int y;
 
-    public Slot(Container container, int i, int j, int k) {
+    public Slot(final Container container, final int slot, final int x, final int y) {
         this.container = container;
-        this.slot = i;
-        this.x = j;
-        this.y = k;
+        this.slot = slot;
+        this.x = x;
+        this.y = y;
     }
 
-    public void onQuickCraft(ItemStack itemStack, ItemStack itemStack2) {
-        int i = itemStack2.getCount() - itemStack.getCount();
-        if (i > 0) {
-            this.onQuickCraft(itemStack2, i);
+    public void onQuickCraft(final ItemStack picked, final ItemStack original) {
+        int count = original.getCount() - picked.getCount();
+        if (count > 0) {
+            this.onQuickCraft(original, count);
         }
     }
 
-    protected void onQuickCraft(ItemStack itemStack, int i) {
+    protected void onQuickCraft(final ItemStack picked, final int count) {
     }
 
-    protected void onSwapCraft(int i) {
+    protected void onSwapCraft(final int count) {
     }
 
-    protected void checkTakeAchievements(ItemStack itemStack) {
+    protected void checkTakeAchievements(final ItemStack carried) {
     }
 
-    public void onTake(Player player, ItemStack itemStack) {
+    public void onTake(final Player player, final ItemStack carried) {
         this.setChanged();
     }
 
-    public boolean mayPlace(ItemStack itemStack) {
+    public boolean mayPlace(final ItemStack itemStack) {
         return true;
     }
 
@@ -53,15 +53,15 @@ public class Slot {
         return !this.getItem().isEmpty();
     }
 
-    public void setByPlayer(ItemStack itemStack) {
+    public void setByPlayer(final ItemStack itemStack) {
         this.setByPlayer(itemStack, this.getItem());
     }
 
-    public void setByPlayer(ItemStack itemStack, ItemStack itemStack2) {
+    public void setByPlayer(final ItemStack itemStack, final ItemStack previous) {
         this.set(itemStack);
     }
 
-    public void set(ItemStack itemStack) {
+    public void set(final ItemStack itemStack) {
         this.container.setItem(this.slot, itemStack);
         this.setChanged();
     }
@@ -74,19 +74,19 @@ public class Slot {
         return this.container.getMaxStackSize();
     }
 
-    public int getMaxStackSize(ItemStack itemStack) {
+    public int getMaxStackSize(final ItemStack itemStack) {
         return Math.min(this.getMaxStackSize(), itemStack.getMaxStackSize());
     }
 
-    public @Nullable ResourceLocation getNoItemIcon() {
+    public @Nullable Identifier getNoItemIcon() {
         return null;
     }
 
-    public ItemStack remove(int i) {
-        return this.container.removeItem(this.slot, i);
+    public ItemStack remove(final int amount) {
+        return this.container.removeItem(this.slot, amount);
     }
 
-    public boolean mayPickup(Player player) {
+    public boolean mayPickup(final Player player) {
         return true;
     }
 
@@ -94,61 +94,61 @@ public class Slot {
         return true;
     }
 
-    public Optional<ItemStack> tryRemove(int i, int j, Player player) {
+    public Optional<ItemStack> tryRemove(int amount, final int maxAmount, final Player player) {
         if (!this.mayPickup(player)) {
             return Optional.empty();
         }
 
-        if (!this.allowModification(player) && j < this.getItem().getCount()) {
+        if (!this.allowModification(player) && maxAmount < this.getItem().getCount()) {
             return Optional.empty();
         }
 
-        i = Math.min(i, j);
-        ItemStack itemStack = this.remove(i);
-        if (itemStack.isEmpty()) {
+        amount = Math.min(amount, maxAmount);
+        ItemStack result = this.remove(amount);
+        if (result.isEmpty()) {
             return Optional.empty();
         }
 
         if (this.getItem().isEmpty()) {
-            this.setByPlayer(ItemStack.EMPTY, itemStack);
+            this.setByPlayer(ItemStack.EMPTY, result);
         }
 
-        return Optional.of(itemStack);
+        return Optional.of(result);
     }
 
-    public ItemStack safeTake(int i, int j, Player player) {
-        Optional<ItemStack> optional = this.tryRemove(i, j, player);
-        optional.ifPresent(itemStack -> this.onTake(player, itemStack));
-        return optional.orElse(ItemStack.EMPTY);
+    public ItemStack safeTake(final int amount, final int maxAmount, final Player player) {
+        Optional<ItemStack> result = this.tryRemove(amount, maxAmount, player);
+        result.ifPresent(item -> this.onTake(player, item));
+        return result.orElse(ItemStack.EMPTY);
     }
 
-    public ItemStack safeInsert(ItemStack itemStack) {
-        return this.safeInsert(itemStack, itemStack.getCount());
+    public ItemStack safeInsert(final ItemStack stack) {
+        return this.safeInsert(stack, stack.getCount());
     }
 
-    public ItemStack safeInsert(ItemStack itemStack, int i) {
-        if (!itemStack.isEmpty() && this.mayPlace(itemStack)) {
-            ItemStack itemStack2 = this.getItem();
-            int j = Math.min(Math.min(i, itemStack.getCount()), this.getMaxStackSize(itemStack) - itemStack2.getCount());
-            if (j <= 0) {
-                return itemStack;
+    public ItemStack safeInsert(final ItemStack inputStack, final int inputAmount) {
+        if (!inputStack.isEmpty() && this.mayPlace(inputStack)) {
+            ItemStack slotStack = this.getItem();
+            int transferableItemCount = Math.min(Math.min(inputAmount, inputStack.getCount()), this.getMaxStackSize(inputStack) - slotStack.getCount());
+            if (transferableItemCount <= 0) {
+                return inputStack;
             }
 
-            if (itemStack2.isEmpty()) {
-                this.setByPlayer(itemStack.split(j));
-            } else if (ItemStack.isSameItemSameComponents(itemStack2, itemStack)) {
-                itemStack.shrink(j);
-                itemStack2.grow(j);
-                this.setByPlayer(itemStack2);
+            if (slotStack.isEmpty()) {
+                this.setByPlayer(inputStack.split(transferableItemCount));
+            } else if (ItemStack.isSameItemSameComponents(slotStack, inputStack)) {
+                inputStack.shrink(transferableItemCount);
+                slotStack.grow(transferableItemCount);
+                this.setByPlayer(slotStack);
             }
 
-            return itemStack;
+            return inputStack;
         } else {
-            return itemStack;
+            return inputStack;
         }
     }
 
-    public boolean allowModification(Player player) {
+    public boolean allowModification(final Player player) {
         return this.mayPickup(player) && this.mayPlace(this.getItem());
     }
 

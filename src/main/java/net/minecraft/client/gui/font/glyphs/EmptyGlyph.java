@@ -10,10 +10,10 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EmptyGlyph implements UnbakedGlyph {
-    final GlyphInfo info;
+    private final GlyphInfo info;
 
-    public EmptyGlyph(float f) {
-        this.info = GlyphInfo.simple(f);
+    public EmptyGlyph(final float advance) {
+        this.info = GlyphInfo.simple(advance);
     }
 
     @Override
@@ -22,7 +22,7 @@ public class EmptyGlyph implements UnbakedGlyph {
     }
 
     @Override
-    public BakedGlyph bake(UnbakedGlyph.Stitcher stitcher) {
+    public BakedGlyph bake(final UnbakedGlyph.Stitcher stitcher) {
         return new BakedGlyph() {
             @Override
             public GlyphInfo info() {
@@ -30,7 +30,9 @@ public class EmptyGlyph implements UnbakedGlyph {
             }
 
             @Override
-            public TextRenderable.@Nullable Styled createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
+            public TextRenderable.@Nullable Styled createGlyph(
+                final float x, final float y, final int color, final int shadowColor, final Style style, final float boldOffset, final float shadowOffset
+            ) {
                 return null;
             }
         };

@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.entity.state.FelineRenderState;
 
 @Environment(EnvType.CLIENT)
 public class OcelotModel extends FelineModel<FelineRenderState> {
-    public OcelotModel(ModelPart modelPart) {
-        super(modelPart);
+    public OcelotModel(final ModelPart root) {
+        super(root);
     }
 }
 

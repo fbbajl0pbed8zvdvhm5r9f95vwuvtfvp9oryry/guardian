@@ -8,8 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public record EnchantedItemInUse(ItemStack itemStack, @Nullable EquipmentSlot inSlot, @Nullable LivingEntity owner, Consumer<Item> onBreak) {
-    public EnchantedItemInUse(ItemStack itemStack, EquipmentSlot equipmentSlot, LivingEntity livingEntity) {
-        this(itemStack, equipmentSlot, livingEntity, item -> livingEntity.onEquippedItemBroken(item, equipmentSlot));
+    public EnchantedItemInUse(final ItemStack itemStack, final EquipmentSlot inSlot, final LivingEntity owner) {
+        this(itemStack, inSlot, owner, item -> owner.onEquippedItemBroken(item, inSlot));
     }
 }
 

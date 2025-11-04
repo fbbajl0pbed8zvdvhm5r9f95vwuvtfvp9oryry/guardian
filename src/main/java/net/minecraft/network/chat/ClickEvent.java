@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
@@ -35,12 +35,12 @@ public interface ClickEvent {
         public static final Codec<ClickEvent.Action> CODEC = UNSAFE_CODEC.validate(ClickEvent.Action::filterForSerialization);
         private final boolean allowFromServer;
         private final String name;
-        final MapCodec<? extends ClickEvent> codec;
+        private final MapCodec<? extends ClickEvent> codec;
 
-        Action(final String string, final boolean bl, final MapCodec<? extends ClickEvent> mapCodec) {
-            this.name = string;
-            this.allowFromServer = bl;
-            this.codec = mapCodec;
+        Action(final String name, final boolean allowFromServer, final MapCodec<? extends ClickEvent> codec) {
+            this.name = name;
+            this.allowFromServer = allowFromServer;
+            this.codec = codec;
         }
 
         public boolean isAllowedFromServer() {
@@ -56,7 +56,7 @@ public interface ClickEvent {
             return this.codec;
         }
 
-        public static DataResult<ClickEvent.Action> filterForSerialization(ClickEvent.Action action) {
+        public static DataResult<ClickEvent.Action> filterForSerialization(final ClickEvent.Action action) {
             return !action.isAllowedFromServer()
                 ? DataResult.error(() -> "Click event type not allowed: " + action)
                 : DataResult.success(action, Lifecycle.stable());
@@ -65,8 +65,7 @@ public interface ClickEvent {
 
     record ChangePage(int page) implements ClickEvent {
         public static final MapCodec<ClickEvent.ChangePage> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ExtraCodecs.POSITIVE_INT.fieldOf("page").forGetter(ClickEvent.ChangePage::page))
-                .apply(instance, ClickEvent.ChangePage::new)
+            i -> i.group(ExtraCodecs.POSITIVE_INT.fieldOf("page").forGetter(ClickEvent.ChangePage::page)).apply(i, ClickEvent.ChangePage::new)
         );
 
         @Override
@@ -77,8 +76,7 @@ public interface ClickEvent {
 
     record CopyToClipboard(String value) implements ClickEvent {
         public static final MapCodec<ClickEvent.CopyToClipboard> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Codec.STRING.fieldOf("value").forGetter(ClickEvent.CopyToClipboard::value))
-                .apply(instance, ClickEvent.CopyToClipboard::new)
+            i -> i.group(Codec.STRING.fieldOf("value").forGetter(ClickEvent.CopyToClipboard::value)).apply(i, ClickEvent.CopyToClipboard::new)
         );
 
         @Override
@@ -87,13 +85,13 @@ public interface ClickEvent {
         }
     }
 
-    record Custom(ResourceLocation id, Optional<Tag> payload) implements ClickEvent {
+    record Custom(Identifier id, Optional<Tag> payload) implements ClickEvent {
         public static final MapCodec<ClickEvent.Custom> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("id").forGetter(ClickEvent.Custom::id),
+            i -> i.group(
+                    Identifier.CODEC.fieldOf("id").forGetter(ClickEvent.Custom::id),
                     ExtraCodecs.NBT.optionalFieldOf("payload").forGetter(ClickEvent.Custom::payload)
                 )
-                .apply(instance, ClickEvent.Custom::new)
+                .apply(i, ClickEvent.Custom::new)
         );
 
         @Override
@@ -104,14 +102,14 @@ public interface ClickEvent {
 
     record OpenFile(String path) implements ClickEvent {
         public static final MapCodec<ClickEvent.OpenFile> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Codec.STRING.fieldOf("path").forGetter(ClickEvent.OpenFile::path)).apply(instance, ClickEvent.OpenFile::new)
+            i -> i.group(Codec.STRING.fieldOf("path").forGetter(ClickEvent.OpenFile::path)).apply(i, ClickEvent.OpenFile::new)
         );
 
-        public OpenFile(File file) {
+        public OpenFile(final File file) {
             this(file.toString());
         }
 
-        public OpenFile(Path path) {
+        public OpenFile(final Path path) {
             this(path.toFile());
         }
 
@@ -127,7 +125,7 @@ public interface ClickEvent {
 
     record OpenUrl(URI uri) implements ClickEvent {
         public static final MapCodec<ClickEvent.OpenUrl> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ExtraCodecs.UNTRUSTED_URI.fieldOf("url").forGetter(ClickEvent.OpenUrl::uri)).apply(instance, ClickEvent.OpenUrl::new)
+            i -> i.group(ExtraCodecs.UNTRUSTED_URI.fieldOf("url").forGetter(ClickEvent.OpenUrl::uri)).apply(i, ClickEvent.OpenUrl::new)
         );
 
         @Override
@@ -138,8 +136,7 @@ public interface ClickEvent {
 
     record RunCommand(String command) implements ClickEvent {
         public static final MapCodec<ClickEvent.RunCommand> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ExtraCodecs.CHAT_STRING.fieldOf("command").forGetter(ClickEvent.RunCommand::command))
-                .apply(instance, ClickEvent.RunCommand::new)
+            i -> i.group(ExtraCodecs.CHAT_STRING.fieldOf("command").forGetter(ClickEvent.RunCommand::command)).apply(i, ClickEvent.RunCommand::new)
         );
 
         @Override
@@ -150,7 +147,7 @@ public interface ClickEvent {
 
     record ShowDialog(Holder<Dialog> dialog) implements ClickEvent {
         public static final MapCodec<ClickEvent.ShowDialog> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Dialog.CODEC.fieldOf("dialog").forGetter(ClickEvent.ShowDialog::dialog)).apply(instance, ClickEvent.ShowDialog::new)
+            i -> i.group(Dialog.CODEC.fieldOf("dialog").forGetter(ClickEvent.ShowDialog::dialog)).apply(i, ClickEvent.ShowDialog::new)
         );
 
         @Override
@@ -161,8 +158,7 @@ public interface ClickEvent {
 
     record SuggestCommand(String command) implements ClickEvent {
         public static final MapCodec<ClickEvent.SuggestCommand> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ExtraCodecs.CHAT_STRING.fieldOf("command").forGetter(ClickEvent.SuggestCommand::command))
-                .apply(instance, ClickEvent.SuggestCommand::new)
+            i -> i.group(ExtraCodecs.CHAT_STRING.fieldOf("command").forGetter(ClickEvent.SuggestCommand::command)).apply(i, ClickEvent.SuggestCommand::new)
         );
 
         @Override

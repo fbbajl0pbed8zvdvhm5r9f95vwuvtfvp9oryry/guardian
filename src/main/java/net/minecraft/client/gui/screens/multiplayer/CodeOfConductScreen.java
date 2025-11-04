@@ -24,30 +24,36 @@ public class CodeOfConductScreen extends WarningScreen {
     private final BooleanConsumer resultConsumer;
     private final Screen parent;
 
-    private CodeOfConductScreen(@Nullable ServerData serverData, Screen screen, Component component, String string, BooleanConsumer booleanConsumer) {
-        super(TITLE, component, CHECK, TITLE.copy().append("\n").append(component));
+    private CodeOfConductScreen(
+        final @Nullable ServerData serverData,
+        final Screen parent,
+        final Component contents,
+        final String codeOfConductText,
+        final BooleanConsumer resultConsumer
+    ) {
+        super(TITLE, contents, CHECK, TITLE.copy().append("\n").append(contents));
         this.serverData = serverData;
-        this.parent = screen;
-        this.codeOfConductText = string;
-        this.resultConsumer = booleanConsumer;
+        this.parent = parent;
+        this.codeOfConductText = codeOfConductText;
+        this.resultConsumer = resultConsumer;
     }
 
-    public CodeOfConductScreen(@Nullable ServerData serverData, Screen screen, String string, BooleanConsumer booleanConsumer) {
-        this(serverData, screen, Component.literal(string), string, booleanConsumer);
+    public CodeOfConductScreen(final @Nullable ServerData serverData, final Screen parent, final String codeOfConductText, final BooleanConsumer resultConsumer) {
+        this(serverData, parent, Component.literal(codeOfConductText), codeOfConductText, resultConsumer);
     }
 
     @Override
     protected Layout addFooterButtons() {
-        LinearLayout linearLayout = LinearLayout.horizontal().spacing(8);
-        linearLayout.addChild(Button.builder(CommonComponents.GUI_ACKNOWLEDGE, button -> this.onResult(true)).build());
-        linearLayout.addChild(Button.builder(CommonComponents.GUI_DISCONNECT, button -> this.onResult(false)).build());
-        return linearLayout;
+        LinearLayout footer = LinearLayout.horizontal().spacing(8);
+        footer.addChild(Button.builder(CommonComponents.GUI_ACKNOWLEDGE, button -> this.onResult(true)).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_DISCONNECT, button -> this.onResult(false)).build());
+        return footer;
     }
 
-    private void onResult(boolean bl) {
-        this.resultConsumer.accept(bl);
+    private void onResult(final boolean accepted) {
+        this.resultConsumer.accept(accepted);
         if (this.serverData != null) {
-            if (bl && this.stopShowing.selected()) {
+            if (accepted && this.stopShowing.selected()) {
                 this.serverData.acceptCodeOfConduct(this.codeOfConductText);
             } else {
                 this.serverData.clearCodeOfConduct();

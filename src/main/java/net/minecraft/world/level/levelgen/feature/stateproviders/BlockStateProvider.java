@@ -12,16 +12,16 @@ public abstract class BlockStateProvider {
         .byNameCodec()
         .dispatch(BlockStateProvider::type, BlockStateProviderType::codec);
 
-    public static SimpleStateProvider simple(BlockState blockState) {
-        return new SimpleStateProvider(blockState);
+    public static SimpleStateProvider simple(final BlockState state) {
+        return new SimpleStateProvider(state);
     }
 
-    public static SimpleStateProvider simple(Block block) {
+    public static SimpleStateProvider simple(final Block block) {
         return new SimpleStateProvider(block.defaultBlockState());
     }
 
     protected abstract BlockStateProviderType<?> type();
 
-    public abstract BlockState getState(RandomSource randomSource, BlockPos blockPos);
+    public abstract BlockState getState(final RandomSource random, final BlockPos pos);
 }
 

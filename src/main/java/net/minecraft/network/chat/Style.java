@@ -15,71 +15,71 @@ import org.jspecify.annotations.Nullable;
 public final class Style {
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
     public static final int NO_SHADOW = 0;
-    final @Nullable TextColor color;
-    final @Nullable Integer shadowColor;
-    final @Nullable Boolean bold;
-    final @Nullable Boolean italic;
-    final @Nullable Boolean underlined;
-    final @Nullable Boolean strikethrough;
-    final @Nullable Boolean obfuscated;
-    final @Nullable ClickEvent clickEvent;
-    final @Nullable HoverEvent hoverEvent;
-    final @Nullable String insertion;
-    final @Nullable FontDescription font;
+    private final @Nullable TextColor color;
+    private final @Nullable Integer shadowColor;
+    private final @Nullable Boolean bold;
+    private final @Nullable Boolean italic;
+    private final @Nullable Boolean underlined;
+    private final @Nullable Boolean strikethrough;
+    private final @Nullable Boolean obfuscated;
+    private final @Nullable ClickEvent clickEvent;
+    private final @Nullable HoverEvent hoverEvent;
+    private final @Nullable String insertion;
+    private final @Nullable FontDescription font;
 
     private static Style create(
-        Optional<TextColor> optional,
-        Optional<Integer> optional2,
-        Optional<Boolean> optional3,
-        Optional<Boolean> optional4,
-        Optional<Boolean> optional5,
-        Optional<Boolean> optional6,
-        Optional<Boolean> optional7,
-        Optional<ClickEvent> optional8,
-        Optional<HoverEvent> optional9,
-        Optional<String> optional10,
-        Optional<FontDescription> optional11
+        final Optional<TextColor> color,
+        final Optional<Integer> shadowColor,
+        final Optional<Boolean> bold,
+        final Optional<Boolean> italic,
+        final Optional<Boolean> underlined,
+        final Optional<Boolean> strikethrough,
+        final Optional<Boolean> obfuscated,
+        final Optional<ClickEvent> clickEvent,
+        final Optional<HoverEvent> hoverEvent,
+        final Optional<String> insertion,
+        final Optional<FontDescription> font
     ) {
-        Style style = new Style(
-            optional.orElse(null),
-            optional2.orElse(null),
-            optional3.orElse(null),
-            optional4.orElse(null),
-            optional5.orElse(null),
-            optional6.orElse(null),
-            optional7.orElse(null),
-            optional8.orElse(null),
-            optional9.orElse(null),
-            optional10.orElse(null),
-            optional11.orElse(null)
+        Style result = new Style(
+            color.orElse(null),
+            shadowColor.orElse(null),
+            bold.orElse(null),
+            italic.orElse(null),
+            underlined.orElse(null),
+            strikethrough.orElse(null),
+            obfuscated.orElse(null),
+            clickEvent.orElse(null),
+            hoverEvent.orElse(null),
+            insertion.orElse(null),
+            font.orElse(null)
         );
-        return style.equals(EMPTY) ? EMPTY : style;
+        return result.equals(EMPTY) ? EMPTY : result;
     }
 
     private Style(
-        @Nullable TextColor textColor,
-        @Nullable Integer integer,
-        @Nullable Boolean boolean_,
-        @Nullable Boolean boolean_2,
-        @Nullable Boolean boolean_3,
-        @Nullable Boolean boolean_4,
-        @Nullable Boolean boolean_5,
-        @Nullable ClickEvent clickEvent,
-        @Nullable HoverEvent hoverEvent,
-        @Nullable String string,
-        @Nullable FontDescription fontDescription
+        final @Nullable TextColor color,
+        final @Nullable Integer shadowColor,
+        final @Nullable Boolean bold,
+        final @Nullable Boolean italic,
+        final @Nullable Boolean underlined,
+        final @Nullable Boolean strikethrough,
+        final @Nullable Boolean obfuscated,
+        final @Nullable ClickEvent clickEvent,
+        final @Nullable HoverEvent hoverEvent,
+        final @Nullable String insertion,
+        final @Nullable FontDescription font
     ) {
-        this.color = textColor;
-        this.shadowColor = integer;
-        this.bold = boolean_;
-        this.italic = boolean_2;
-        this.underlined = boolean_3;
-        this.strikethrough = boolean_4;
-        this.obfuscated = boolean_5;
+        this.color = color;
+        this.shadowColor = shadowColor;
+        this.bold = bold;
+        this.italic = italic;
+        this.underlined = underlined;
+        this.strikethrough = strikethrough;
+        this.obfuscated = obfuscated;
         this.clickEvent = clickEvent;
         this.hoverEvent = hoverEvent;
-        this.insertion = string;
-        this.font = fontDescription;
+        this.insertion = insertion;
+        this.font = font;
     }
 
     public @Nullable TextColor getColor() {
@@ -130,16 +130,16 @@ public final class Style {
         return this.font != null ? this.font : FontDescription.DEFAULT;
     }
 
-    private static <T> Style checkEmptyAfterChange(Style style, @Nullable T object, @Nullable T object2) {
-        return object != null && object2 == null && style.equals(EMPTY) ? EMPTY : style;
+    private static <T> Style checkEmptyAfterChange(final Style newStyle, final @Nullable T previous, final @Nullable T next) {
+        return previous != null && next == null && newStyle.equals(EMPTY) ? EMPTY : newStyle;
     }
 
-    public Style withColor(@Nullable TextColor textColor) {
-        return Objects.equals(this.color, textColor)
+    public Style withColor(final @Nullable TextColor color) {
+        return Objects.equals(this.color, color)
             ? this
             : checkEmptyAfterChange(
                 new Style(
-                    textColor,
+                    color,
                     this.shadowColor,
                     this.bold,
                     this.italic,
@@ -152,25 +152,25 @@ public final class Style {
                     this.font
                 ),
                 this.color,
-                textColor
+                color
             );
     }
 
-    public Style withColor(@Nullable ChatFormatting chatFormatting) {
-        return this.withColor(chatFormatting != null ? TextColor.fromLegacyFormat(chatFormatting) : null);
+    public Style withColor(final @Nullable ChatFormatting color) {
+        return this.withColor(color != null ? TextColor.fromLegacyFormat(color) : null);
     }
 
-    public Style withColor(int i) {
-        return this.withColor(TextColor.fromRgb(i));
+    public Style withColor(final int color) {
+        return this.withColor(TextColor.fromRgb(color));
     }
 
-    public Style withShadowColor(int i) {
-        return Objects.equals(this.shadowColor, i)
+    public Style withShadowColor(final int shadowColor) {
+        return Objects.equals(this.shadowColor, shadowColor)
             ? this
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
-                    i,
+                    shadowColor,
                     this.bold,
                     this.italic,
                     this.underlined,
@@ -182,7 +182,7 @@ public final class Style {
                     this.font
                 ),
                 this.shadowColor,
-                i
+                shadowColor
             );
     }
 
@@ -190,14 +190,14 @@ public final class Style {
         return this.withShadowColor(0);
     }
 
-    public Style withBold(@Nullable Boolean boolean_) {
-        return Objects.equals(this.bold, boolean_)
+    public Style withBold(final @Nullable Boolean bold) {
+        return Objects.equals(this.bold, bold)
             ? this
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
                     this.shadowColor,
-                    boolean_,
+                    bold,
                     this.italic,
                     this.underlined,
                     this.strikethrough,
@@ -208,19 +208,19 @@ public final class Style {
                     this.font
                 ),
                 this.bold,
-                boolean_
+                bold
             );
     }
 
-    public Style withItalic(@Nullable Boolean boolean_) {
-        return Objects.equals(this.italic, boolean_)
+    public Style withItalic(final @Nullable Boolean italic) {
+        return Objects.equals(this.italic, italic)
             ? this
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
                     this.shadowColor,
                     this.bold,
-                    boolean_,
+                    italic,
                     this.underlined,
                     this.strikethrough,
                     this.obfuscated,
@@ -230,12 +230,12 @@ public final class Style {
                     this.font
                 ),
                 this.italic,
-                boolean_
+                italic
             );
     }
 
-    public Style withUnderlined(@Nullable Boolean boolean_) {
-        return Objects.equals(this.underlined, boolean_)
+    public Style withUnderlined(final @Nullable Boolean underlined) {
+        return Objects.equals(this.underlined, underlined)
             ? this
             : checkEmptyAfterChange(
                 new Style(
@@ -243,7 +243,7 @@ public final class Style {
                     this.shadowColor,
                     this.bold,
                     this.italic,
-                    boolean_,
+                    underlined,
                     this.strikethrough,
                     this.obfuscated,
                     this.clickEvent,
@@ -252,12 +252,12 @@ public final class Style {
                     this.font
                 ),
                 this.underlined,
-                boolean_
+                underlined
             );
     }
 
-    public Style withStrikethrough(@Nullable Boolean boolean_) {
-        return Objects.equals(this.strikethrough, boolean_)
+    public Style withStrikethrough(final @Nullable Boolean strikethrough) {
+        return Objects.equals(this.strikethrough, strikethrough)
             ? this
             : checkEmptyAfterChange(
                 new Style(
@@ -266,7 +266,7 @@ public final class Style {
                     this.bold,
                     this.italic,
                     this.underlined,
-                    boolean_,
+                    strikethrough,
                     this.obfuscated,
                     this.clickEvent,
                     this.hoverEvent,
@@ -274,12 +274,12 @@ public final class Style {
                     this.font
                 ),
                 this.strikethrough,
-                boolean_
+                strikethrough
             );
     }
 
-    public Style withObfuscated(@Nullable Boolean boolean_) {
-        return Objects.equals(this.obfuscated, boolean_)
+    public Style withObfuscated(final @Nullable Boolean obfuscated) {
+        return Objects.equals(this.obfuscated, obfuscated)
             ? this
             : checkEmptyAfterChange(
                 new Style(
@@ -289,18 +289,18 @@ public final class Style {
                     this.italic,
                     this.underlined,
                     this.strikethrough,
-                    boolean_,
+                    obfuscated,
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
                     this.font
                 ),
                 this.obfuscated,
-                boolean_
+                obfuscated
             );
     }
 
-    public Style withClickEvent(@Nullable ClickEvent clickEvent) {
+    public Style withClickEvent(final @Nullable ClickEvent clickEvent) {
         return Objects.equals(this.clickEvent, clickEvent)
             ? this
             : checkEmptyAfterChange(
@@ -322,7 +322,7 @@ public final class Style {
             );
     }
 
-    public Style withHoverEvent(@Nullable HoverEvent hoverEvent) {
+    public Style withHoverEvent(final @Nullable HoverEvent hoverEvent) {
         return Objects.equals(this.hoverEvent, hoverEvent)
             ? this
             : checkEmptyAfterChange(
@@ -344,8 +344,8 @@ public final class Style {
             );
     }
 
-    public Style withInsertion(@Nullable String string) {
-        return Objects.equals(this.insertion, string)
+    public Style withInsertion(final @Nullable String insertion) {
+        return Objects.equals(this.insertion, insertion)
             ? this
             : checkEmptyAfterChange(
                 new Style(
@@ -358,16 +358,16 @@ public final class Style {
                     this.obfuscated,
                     this.clickEvent,
                     this.hoverEvent,
-                    string,
+                    insertion,
                     this.font
                 ),
                 this.insertion,
-                string
+                insertion
             );
     }
 
-    public Style withFont(@Nullable FontDescription fontDescription) {
-        return Objects.equals(this.font, fontDescription)
+    public Style withFont(final @Nullable FontDescription font) {
+        return Objects.equals(this.font, font)
             ? this
             : checkEmptyAfterChange(
                 new Style(
@@ -381,177 +381,177 @@ public final class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    fontDescription
+                    font
                 ),
                 this.font,
-                fontDescription
+                font
             );
     }
 
-    public Style applyFormat(ChatFormatting chatFormatting) {
-        TextColor textColor = this.color;
-        Boolean boolean_ = this.bold;
-        Boolean boolean_2 = this.italic;
-        Boolean boolean_3 = this.strikethrough;
-        Boolean boolean_4 = this.underlined;
-        Boolean boolean_5 = this.obfuscated;
-        switch (chatFormatting) {
+    public Style applyFormat(final ChatFormatting format) {
+        TextColor color = this.color;
+        Boolean bold = this.bold;
+        Boolean italic = this.italic;
+        Boolean strikethrough = this.strikethrough;
+        Boolean underlined = this.underlined;
+        Boolean obfuscated = this.obfuscated;
+        switch (format) {
             case OBFUSCATED:
-                boolean_5 = true;
+                obfuscated = true;
                 break;
             case BOLD:
-                boolean_ = true;
+                bold = true;
                 break;
             case STRIKETHROUGH:
-                boolean_3 = true;
+                strikethrough = true;
                 break;
             case UNDERLINE:
-                boolean_4 = true;
+                underlined = true;
                 break;
             case ITALIC:
-                boolean_2 = true;
+                italic = true;
                 break;
             case RESET:
                 return EMPTY;
             default:
-                textColor = TextColor.fromLegacyFormat(chatFormatting);
+                color = TextColor.fromLegacyFormat(format);
         }
 
         return new Style(
-            textColor, this.shadowColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font
+            color, this.shadowColor, bold, italic, underlined, strikethrough, obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
         );
     }
 
-    public Style applyLegacyFormat(ChatFormatting chatFormatting) {
-        TextColor textColor = this.color;
-        Boolean boolean_ = this.bold;
-        Boolean boolean_2 = this.italic;
-        Boolean boolean_3 = this.strikethrough;
-        Boolean boolean_4 = this.underlined;
-        Boolean boolean_5 = this.obfuscated;
-        switch (chatFormatting) {
+    public Style applyLegacyFormat(final ChatFormatting format) {
+        TextColor color = this.color;
+        Boolean bold = this.bold;
+        Boolean italic = this.italic;
+        Boolean strikethrough = this.strikethrough;
+        Boolean underlined = this.underlined;
+        Boolean obfuscated = this.obfuscated;
+        switch (format) {
             case OBFUSCATED:
-                boolean_5 = true;
+                obfuscated = true;
                 break;
             case BOLD:
-                boolean_ = true;
+                bold = true;
                 break;
             case STRIKETHROUGH:
-                boolean_3 = true;
+                strikethrough = true;
                 break;
             case UNDERLINE:
-                boolean_4 = true;
+                underlined = true;
                 break;
             case ITALIC:
-                boolean_2 = true;
+                italic = true;
                 break;
             case RESET:
                 return EMPTY;
             default:
-                boolean_5 = false;
-                boolean_ = false;
-                boolean_3 = false;
-                boolean_4 = false;
-                boolean_2 = false;
-                textColor = TextColor.fromLegacyFormat(chatFormatting);
+                obfuscated = false;
+                bold = false;
+                strikethrough = false;
+                underlined = false;
+                italic = false;
+                color = TextColor.fromLegacyFormat(format);
         }
 
         return new Style(
-            textColor, this.shadowColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font
+            color, this.shadowColor, bold, italic, underlined, strikethrough, obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
         );
     }
 
-    public Style applyFormats(ChatFormatting... chatFormattings) {
-        TextColor textColor = this.color;
-        Boolean boolean_ = this.bold;
-        Boolean boolean_2 = this.italic;
-        Boolean boolean_3 = this.strikethrough;
-        Boolean boolean_4 = this.underlined;
-        Boolean boolean_5 = this.obfuscated;
+    public Style applyFormats(final ChatFormatting... formats) {
+        TextColor color = this.color;
+        Boolean bold = this.bold;
+        Boolean italic = this.italic;
+        Boolean strikethrough = this.strikethrough;
+        Boolean underlined = this.underlined;
+        Boolean obfuscated = this.obfuscated;
 
-        for (ChatFormatting chatFormatting : chatFormattings) {
-            switch (chatFormatting) {
+        for (ChatFormatting format : formats) {
+            switch (format) {
                 case OBFUSCATED:
-                    boolean_5 = true;
+                    obfuscated = true;
                     break;
                 case BOLD:
-                    boolean_ = true;
+                    bold = true;
                     break;
                 case STRIKETHROUGH:
-                    boolean_3 = true;
+                    strikethrough = true;
                     break;
                 case UNDERLINE:
-                    boolean_4 = true;
+                    underlined = true;
                     break;
                 case ITALIC:
-                    boolean_2 = true;
+                    italic = true;
                     break;
                 case RESET:
                     return EMPTY;
                 default:
-                    textColor = TextColor.fromLegacyFormat(chatFormatting);
+                    color = TextColor.fromLegacyFormat(format);
             }
         }
 
         return new Style(
-            textColor, this.shadowColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font
+            color, this.shadowColor, bold, italic, underlined, strikethrough, obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
         );
     }
 
-    public Style applyTo(Style style) {
+    public Style applyTo(final Style other) {
         if (this == EMPTY) {
-            return style;
+            return other;
         } else {
-            return style == EMPTY
+            return other == EMPTY
                 ? this
                 : new Style(
-                    this.color != null ? this.color : style.color,
-                    this.shadowColor != null ? this.shadowColor : style.shadowColor,
-                    this.bold != null ? this.bold : style.bold,
-                    this.italic != null ? this.italic : style.italic,
-                    this.underlined != null ? this.underlined : style.underlined,
-                    this.strikethrough != null ? this.strikethrough : style.strikethrough,
-                    this.obfuscated != null ? this.obfuscated : style.obfuscated,
-                    this.clickEvent != null ? this.clickEvent : style.clickEvent,
-                    this.hoverEvent != null ? this.hoverEvent : style.hoverEvent,
-                    this.insertion != null ? this.insertion : style.insertion,
-                    this.font != null ? this.font : style.font
+                    this.color != null ? this.color : other.color,
+                    this.shadowColor != null ? this.shadowColor : other.shadowColor,
+                    this.bold != null ? this.bold : other.bold,
+                    this.italic != null ? this.italic : other.italic,
+                    this.underlined != null ? this.underlined : other.underlined,
+                    this.strikethrough != null ? this.strikethrough : other.strikethrough,
+                    this.obfuscated != null ? this.obfuscated : other.obfuscated,
+                    this.clickEvent != null ? this.clickEvent : other.clickEvent,
+                    this.hoverEvent != null ? this.hoverEvent : other.hoverEvent,
+                    this.insertion != null ? this.insertion : other.insertion,
+                    this.font != null ? this.font : other.font
                 );
         }
     }
 
     @Override
     public String toString() {
-        final StringBuilder stringBuilder = new StringBuilder("{");
+        final StringBuilder result = new StringBuilder("{");
 
         class Collector {
             private boolean isNotFirst;
 
             private void prependSeparator() {
                 if (this.isNotFirst) {
-                    stringBuilder.append(',');
+                    result.append(',');
                 }
 
                 this.isNotFirst = true;
             }
 
-            void addFlagString(String string, @Nullable Boolean boolean_) {
-                if (boolean_ != null) {
+            private void addFlagString(final String name, final @Nullable Boolean value) {
+                if (value != null) {
                     this.prependSeparator();
-                    if (!boolean_) {
-                        stringBuilder.append('!');
+                    if (!value) {
+                        result.append('!');
                     }
 
-                    stringBuilder.append(string);
+                    result.append(name);
                 }
             }
 
-            void addValueString(String string, @Nullable Object object) {
-                if (object != null) {
+            private void addValueString(final String name, final @Nullable Object value) {
+                if (value != null) {
                     this.prependSeparator();
-                    stringBuilder.append(string);
-                    stringBuilder.append('=');
-                    stringBuilder.append(object);
+                    result.append(name);
+                    result.append('=');
+                    result.append(value);
                 }
             }
         }
@@ -568,16 +568,16 @@ public final class Style {
         collector.addValueString("hoverEvent", this.hoverEvent);
         collector.addValueString("insertion", this.insertion);
         collector.addValueString("font", this.font);
-        stringBuilder.append("}");
-        return stringBuilder.toString();
+        result.append("}");
+        return result.toString();
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return !(object instanceof Style style)
+            return !(o instanceof Style style)
                 ? false
                 : this.bold == style.bold
                     && Objects.equals(this.getColor(), style.getColor())
@@ -611,20 +611,20 @@ public final class Style {
 
     public static class Serializer {
         public static final MapCodec<Style> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    TextColor.CODEC.optionalFieldOf("color").forGetter(style -> Optional.ofNullable(style.color)),
-                    ExtraCodecs.ARGB_COLOR_CODEC.optionalFieldOf("shadow_color").forGetter(style -> Optional.ofNullable(style.shadowColor)),
-                    Codec.BOOL.optionalFieldOf("bold").forGetter(style -> Optional.ofNullable(style.bold)),
-                    Codec.BOOL.optionalFieldOf("italic").forGetter(style -> Optional.ofNullable(style.italic)),
-                    Codec.BOOL.optionalFieldOf("underlined").forGetter(style -> Optional.ofNullable(style.underlined)),
-                    Codec.BOOL.optionalFieldOf("strikethrough").forGetter(style -> Optional.ofNullable(style.strikethrough)),
-                    Codec.BOOL.optionalFieldOf("obfuscated").forGetter(style -> Optional.ofNullable(style.obfuscated)),
-                    ClickEvent.CODEC.optionalFieldOf("click_event").forGetter(style -> Optional.ofNullable(style.clickEvent)),
-                    HoverEvent.CODEC.optionalFieldOf("hover_event").forGetter(style -> Optional.ofNullable(style.hoverEvent)),
-                    Codec.STRING.optionalFieldOf("insertion").forGetter(style -> Optional.ofNullable(style.insertion)),
-                    FontDescription.CODEC.optionalFieldOf("font").forGetter(style -> Optional.ofNullable(style.font))
+            i -> i.group(
+                    TextColor.CODEC.optionalFieldOf("color").forGetter(o -> Optional.ofNullable(o.color)),
+                    ExtraCodecs.ARGB_COLOR_CODEC.optionalFieldOf("shadow_color").forGetter(o -> Optional.ofNullable(o.shadowColor)),
+                    Codec.BOOL.optionalFieldOf("bold").forGetter(o -> Optional.ofNullable(o.bold)),
+                    Codec.BOOL.optionalFieldOf("italic").forGetter(o -> Optional.ofNullable(o.italic)),
+                    Codec.BOOL.optionalFieldOf("underlined").forGetter(o -> Optional.ofNullable(o.underlined)),
+                    Codec.BOOL.optionalFieldOf("strikethrough").forGetter(o -> Optional.ofNullable(o.strikethrough)),
+                    Codec.BOOL.optionalFieldOf("obfuscated").forGetter(o -> Optional.ofNullable(o.obfuscated)),
+                    ClickEvent.CODEC.optionalFieldOf("click_event").forGetter(o -> Optional.ofNullable(o.clickEvent)),
+                    HoverEvent.CODEC.optionalFieldOf("hover_event").forGetter(o -> Optional.ofNullable(o.hoverEvent)),
+                    Codec.STRING.optionalFieldOf("insertion").forGetter(o -> Optional.ofNullable(o.insertion)),
+                    FontDescription.CODEC.optionalFieldOf("font").forGetter(o -> Optional.ofNullable(o.font))
                 )
-                .apply(instance, Style::create)
+                .apply(i, Style::create)
         );
         public static final Codec<Style> CODEC = MAP_CODEC.codec();
         public static final StreamCodec<RegistryFriendlyByteBuf, Style> TRUSTED_STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistriesTrusted(CODEC);

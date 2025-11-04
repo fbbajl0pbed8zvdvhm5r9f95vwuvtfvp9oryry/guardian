@@ -52,19 +52,28 @@ public class ItemEntity extends Entity implements TraceableEntity {
     private @Nullable UUID target;
     public final float bobOffs = this.random.nextFloat() * (float) Math.PI * 2.0F;
 
-    public ItemEntity(EntityType<? extends ItemEntity> entityType, Level level) {
-        super(entityType, level);
+    public ItemEntity(final EntityType<? extends ItemEntity> type, final Level level) {
+        super(type, level);
         this.setYRot(this.random.nextFloat() * 360.0F);
     }
 
-    public ItemEntity(Level level, double d, double e, double f, ItemStack itemStack) {
-        this(level, d, e, f, itemStack, level.random.nextDouble() * 0.2 - 0.1, 0.2, level.random.nextDouble() * 0.2 - 0.1);
+    public ItemEntity(final Level level, final double x, final double y, final double z, final ItemStack itemStack) {
+        this(level, x, y, z, itemStack, level.random.nextDouble() * 0.2 - 0.1, 0.2, level.random.nextDouble() * 0.2 - 0.1);
     }
 
-    public ItemEntity(Level level, double d, double e, double f, ItemStack itemStack, double g, double h, double i) {
+    public ItemEntity(
+        final Level level,
+        final double x,
+        final double y,
+        final double z,
+        final ItemStack itemStack,
+        final double deltaX,
+        final double deltaY,
+        final double deltaZ
+    ) {
         this(EntityType.ITEM, level);
-        this.setPos(d, e, f);
-        this.setDeltaMovement(g, h, i);
+        this.setPos(x, y, z);
+        this.setDeltaMovement(deltaX, deltaY, deltaZ);
         this.setItem(itemStack);
     }
 
@@ -79,10 +88,10 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    public void restoreFrom(Entity entity) {
-        super.restoreFrom(entity);
-        if (entity instanceof ItemEntity itemEntity) {
-            this.thrower = itemEntity.thrower;
+    public void restoreFrom(final Entity oldEntity) {
+        super.restoreFrom(oldEntity);
+        if (oldEntity instanceof ItemEntity item) {
+            this.thrower = item.thrower;
         }
     }
 
@@ -92,8 +101,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_ITEM, ItemStack.EMPTY);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_ITEM, ItemStack.EMPTY);
     }
 
     @Override
@@ -114,7 +123,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
             this.xo = this.getX();
             this.yo = this.getY();
             this.zo = this.getZ();
-            Vec3 vec3 = this.getDeltaMovement();
+            Vec3 oldMovement = this.getDeltaMovement();
             if (this.isInWater() && this.getFluidHeight(FluidTags.WATER) > 0.1F) {
                 this.setUnderwaterMovement();
             } else if (this.isInLava() && this.getFluidHeight(FluidTags.LAVA) > 0.1F) {
@@ -135,25 +144,25 @@ public class ItemEntity extends Entity implements TraceableEntity {
             if (!this.onGround() || this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-5F || (this.tickCount + this.getId()) % 4 == 0) {
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 this.applyEffectsFromBlocks();
-                float f = 0.98F;
+                float friction = 0.98F;
                 if (this.onGround()) {
-                    f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
+                    friction = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
                 }
 
-                this.setDeltaMovement(this.getDeltaMovement().multiply(f, 0.98, f));
+                this.setDeltaMovement(this.getDeltaMovement().multiply(friction, 0.98, friction));
                 if (this.onGround()) {
-                    Vec3 vec32 = this.getDeltaMovement();
-                    if (vec32.y < 0.0) {
-                        this.setDeltaMovement(vec32.multiply(1.0, -0.5, 1.0));
+                    Vec3 movement = this.getDeltaMovement();
+                    if (movement.y < 0.0) {
+                        this.setDeltaMovement(movement.multiply(1.0, -0.5, 1.0));
                     }
                 }
             }
 
-            boolean bl = Mth.floor(this.xo) != Mth.floor(this.getX())
+            boolean moved = Mth.floor(this.xo) != Mth.floor(this.getX())
                 || Mth.floor(this.yo) != Mth.floor(this.getY())
                 || Mth.floor(this.zo) != Mth.floor(this.getZ());
-            int i = bl ? 2 : 40;
-            if (this.tickCount % i == 0 && !this.level().isClientSide() && this.isMergable()) {
+            int rate = moved ? 2 : 40;
+            if (this.tickCount % rate == 0 && !this.level().isClientSide() && this.isMergable()) {
                 this.mergeWithNeighbours();
             }
 
@@ -161,11 +170,11 @@ public class ItemEntity extends Entity implements TraceableEntity {
                 this.age++;
             }
 
-            this.hasImpulse = this.hasImpulse | this.updateInWaterStateAndDoFluidPushing();
+            this.needsSync = this.needsSync | this.updateInWaterStateAndDoFluidPushing();
             if (!this.level().isClientSide()) {
-                double d = this.getDeltaMovement().subtract(vec3).lengthSqr();
-                if (d > 0.01) {
-                    this.hasImpulse = true;
+                double value = this.getDeltaMovement().subtract(oldMovement).lengthSqr();
+                if (value > 0.01) {
+                    this.needsSync = true;
                 }
             }
 
@@ -188,19 +197,17 @@ public class ItemEntity extends Entity implements TraceableEntity {
         this.setFluidMovement(0.95F);
     }
 
-    private void setFluidMovement(double d) {
-        Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(vec3.x * d, vec3.y + (vec3.y < 0.06F ? 5.0E-4F : 0.0F), vec3.z * d);
+    private void setFluidMovement(final double multiplier) {
+        Vec3 movement = this.getDeltaMovement();
+        this.setDeltaMovement(movement.x * multiplier, movement.y + (movement.y < 0.06F ? 5.0E-4F : 0.0F), movement.z * multiplier);
     }
 
     private void mergeWithNeighbours() {
         if (this.isMergable()) {
-            for (ItemEntity itemEntity : this.level()
-                .getEntitiesOfClass(
-                    ItemEntity.class, this.getBoundingBox().inflate(0.5, 0.0, 0.5), itemEntityx -> itemEntityx != this && itemEntityx.isMergable()
-                )) {
-                if (itemEntity.isMergable()) {
-                    this.tryToMerge(itemEntity);
+            for (ItemEntity entity : this.level()
+                .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(0.5, 0.0, 0.5), other -> other != this && other.isMergable())) {
+                if (entity.isMergable()) {
+                    this.tryToMerge(entity);
                     if (this.isRemoved()) {
                         break;
                     }
@@ -210,44 +217,46 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     private boolean isMergable() {
-        ItemStack itemStack = this.getItem();
-        return this.isAlive() && this.pickupDelay != 32767 && this.age != -32768 && this.age < 6000 && itemStack.getCount() < itemStack.getMaxStackSize();
+        ItemStack item = this.getItem();
+        return this.isAlive() && this.pickupDelay != 32767 && this.age != -32768 && this.age < 6000 && item.getCount() < item.getMaxStackSize();
     }
 
-    private void tryToMerge(ItemEntity itemEntity) {
-        ItemStack itemStack = this.getItem();
-        ItemStack itemStack2 = itemEntity.getItem();
-        if (Objects.equals(this.target, itemEntity.target) && areMergable(itemStack, itemStack2)) {
-            if (itemStack2.getCount() < itemStack.getCount()) {
-                merge(this, itemStack, itemEntity, itemStack2);
+    private void tryToMerge(final ItemEntity other) {
+        ItemStack thisItemStack = this.getItem();
+        ItemStack otherItemStack = other.getItem();
+        if (Objects.equals(this.target, other.target) && areMergable(thisItemStack, otherItemStack)) {
+            if (otherItemStack.getCount() < thisItemStack.getCount()) {
+                merge(this, thisItemStack, other, otherItemStack);
             } else {
-                merge(itemEntity, itemStack2, this, itemStack);
+                merge(other, otherItemStack, this, thisItemStack);
             }
         }
     }
 
-    public static boolean areMergable(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack2.getCount() + itemStack.getCount() > itemStack2.getMaxStackSize() ? false : ItemStack.isSameItemSameComponents(itemStack, itemStack2);
+    public static boolean areMergable(final ItemStack thisItemStack, final ItemStack otherItemStack) {
+        return otherItemStack.getCount() + thisItemStack.getCount() > otherItemStack.getMaxStackSize()
+            ? false
+            : ItemStack.isSameItemSameComponents(thisItemStack, otherItemStack);
     }
 
-    public static ItemStack merge(ItemStack itemStack, ItemStack itemStack2, int i) {
-        int j = Math.min(Math.min(itemStack.getMaxStackSize(), i) - itemStack.getCount(), itemStack2.getCount());
-        ItemStack itemStack3 = itemStack.copyWithCount(itemStack.getCount() + j);
-        itemStack2.shrink(j);
-        return itemStack3;
+    public static ItemStack merge(final ItemStack toStack, final ItemStack fromStack, final int maxCount) {
+        int delta = Math.min(Math.min(toStack.getMaxStackSize(), maxCount) - toStack.getCount(), fromStack.getCount());
+        ItemStack newToStack = toStack.copyWithCount(toStack.getCount() + delta);
+        fromStack.shrink(delta);
+        return newToStack;
     }
 
-    private static void merge(ItemEntity itemEntity, ItemStack itemStack, ItemStack itemStack2) {
-        ItemStack itemStack3 = merge(itemStack, itemStack2, 64);
-        itemEntity.setItem(itemStack3);
+    private static void merge(final ItemEntity toItem, final ItemStack toStack, final ItemStack fromStack) {
+        ItemStack newToStack = merge(toStack, fromStack, 64);
+        toItem.setItem(newToStack);
     }
 
-    private static void merge(ItemEntity itemEntity, ItemStack itemStack, ItemEntity itemEntity2, ItemStack itemStack2) {
-        merge(itemEntity, itemStack, itemStack2);
-        itemEntity.pickupDelay = Math.max(itemEntity.pickupDelay, itemEntity2.pickupDelay);
-        itemEntity.age = Math.min(itemEntity.age, itemEntity2.age);
-        if (itemStack2.isEmpty()) {
-            itemEntity2.discard();
+    private static void merge(final ItemEntity toItem, final ItemStack toStack, final ItemEntity fromItem, final ItemStack fromStack) {
+        merge(toItem, toStack, fromStack);
+        toItem.pickupDelay = Math.max(toItem.pickupDelay, fromItem.pickupDelay);
+        toItem.age = Math.min(toItem.age, fromItem.age);
+        if (fromStack.isEmpty()) {
+            fromItem.discard();
         }
     }
 
@@ -262,27 +271,27 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    public final boolean hurtClient(DamageSource damageSource) {
-        return this.isInvulnerableToBase(damageSource) ? false : this.getItem().canBeHurtBy(damageSource);
+    public final boolean hurtClient(final DamageSource source) {
+        return this.isInvulnerableToBase(source) ? false : this.getItem().canBeHurtBy(source);
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (this.isInvulnerableToBase(damageSource)) {
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        if (this.isInvulnerableToBase(source)) {
             return false;
         }
 
-        if (!serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) && damageSource.getEntity() instanceof Mob) {
+        if (!level.getGameRules().get(GameRules.MOB_GRIEFING) && source.getEntity() instanceof Mob) {
             return false;
         }
 
-        if (!this.getItem().canBeHurtBy(damageSource)) {
+        if (!this.getItem().canBeHurtBy(source)) {
             return false;
         }
 
         this.markHurt();
-        this.health = (int)(this.health - f);
-        this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
+        this.health = (int)(this.health - damage);
+        this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
         if (this.health <= 0) {
             this.getItem().onDestroyed(this);
             this.discard();
@@ -292,49 +301,49 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    public boolean ignoreExplosion(Explosion explosion) {
+    public boolean ignoreExplosion(final Explosion explosion) {
         return explosion.shouldAffectBlocklikeEntities() ? super.ignoreExplosion(explosion) : true;
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putShort("Health", (short)this.health);
-        valueOutput.putShort("Age", (short)this.age);
-        valueOutput.putShort("PickupDelay", (short)this.pickupDelay);
-        EntityReference.store(this.thrower, valueOutput, "Thrower");
-        valueOutput.storeNullable("Owner", UUIDUtil.CODEC, this.target);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.putShort("Health", (short)this.health);
+        output.putShort("Age", (short)this.age);
+        output.putShort("PickupDelay", (short)this.pickupDelay);
+        EntityReference.store(this.thrower, output, "Thrower");
+        output.storeNullable("Owner", UUIDUtil.CODEC, this.target);
         if (!this.getItem().isEmpty()) {
-            valueOutput.store("Item", ItemStack.CODEC, this.getItem());
+            output.store("Item", ItemStack.CODEC, this.getItem());
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.health = valueInput.getShortOr("Health", (short)5);
-        this.age = valueInput.getShortOr("Age", (short)0);
-        this.pickupDelay = valueInput.getShortOr("PickupDelay", (short)0);
-        this.target = valueInput.read("Owner", UUIDUtil.CODEC).orElse(null);
-        this.thrower = EntityReference.read(valueInput, "Thrower");
-        this.setItem(valueInput.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.health = input.getShortOr("Health", (short)5);
+        this.age = input.getShortOr("Age", (short)0);
+        this.pickupDelay = input.getShortOr("PickupDelay", (short)0);
+        this.target = input.read("Owner", UUIDUtil.CODEC).orElse(null);
+        this.thrower = EntityReference.read(input, "Thrower");
+        this.setItem(input.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
         if (this.getItem().isEmpty()) {
             this.discard();
         }
     }
 
     @Override
-    public void playerTouch(Player player) {
+    public void playerTouch(final Player player) {
         if (!this.level().isClientSide()) {
             ItemStack itemStack = this.getItem();
             Item item = itemStack.getItem();
-            int i = itemStack.getCount();
+            int orgCount = itemStack.getCount();
             if (this.pickupDelay == 0 && (this.target == null || this.target.equals(player.getUUID())) && player.getInventory().add(itemStack)) {
-                player.take(this, i);
+                player.take(this, orgCount);
                 if (itemStack.isEmpty()) {
                     this.discard();
-                    itemStack.setCount(i);
+                    itemStack.setCount(orgCount);
                 }
 
-                player.awardStat(Stats.ITEM_PICKED_UP.get(item), i);
+                player.awardStat(Stats.ITEM_PICKED_UP.get(item), orgCount);
                 player.onItemPickup(this);
             }
         }
@@ -342,8 +351,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
     @Override
     public Component getName() {
-        Component component = this.getCustomName();
-        return component != null ? component : this.getItem().getItemName();
+        Component name = this.getCustomName();
+        return name != null ? name : this.getItem().getItemName();
     }
 
     @Override
@@ -352,10 +361,10 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    public @Nullable Entity teleport(TeleportTransition teleportTransition) {
-        Entity entity = super.teleport(teleportTransition);
-        if (!this.level().isClientSide() && entity instanceof ItemEntity itemEntity) {
-            itemEntity.mergeWithNeighbours();
+    public @Nullable Entity teleport(final TeleportTransition transition) {
+        Entity entity = super.teleport(transition);
+        if (!this.level().isClientSide() && entity instanceof ItemEntity item) {
+            item.mergeWithNeighbours();
         }
 
         return entity;
@@ -365,24 +374,24 @@ public class ItemEntity extends Entity implements TraceableEntity {
         return this.getEntityData().get(DATA_ITEM);
     }
 
-    public void setItem(ItemStack itemStack) {
+    public void setItem(final ItemStack itemStack) {
         this.getEntityData().set(DATA_ITEM, itemStack);
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (DATA_ITEM.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_ITEM.equals(accessor)) {
             this.getItem().setEntityRepresentation(this);
         }
     }
 
-    public void setTarget(@Nullable UUID uUID) {
-        this.target = uUID;
+    public void setTarget(final @Nullable UUID target) {
+        this.target = target;
     }
 
-    public void setThrower(Entity entity) {
-        this.thrower = EntityReference.of(entity);
+    public void setThrower(final Entity thrower) {
+        this.thrower = EntityReference.of(thrower);
     }
 
     public int getAge() {
@@ -401,8 +410,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
         this.pickupDelay = 32767;
     }
 
-    public void setPickUpDelay(int i) {
-        this.pickupDelay = i;
+    public void setPickUpDelay(final int ticks) {
+        this.pickupDelay = ticks;
     }
 
     public boolean hasPickUpDelay() {
@@ -422,8 +431,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
         this.age = 5999;
     }
 
-    public static float getSpin(float f, float g) {
-        return f / 20.0F + g;
+    public static float getSpin(final float ageInTicks, final float bobOffset) {
+        return ageInTicks / 20.0F + bobOffset;
     }
 
     @Override
@@ -437,8 +446,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    public @Nullable SlotAccess getSlot(int i) {
-        return i == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(i);
+    public @Nullable SlotAccess getSlot(final int slot) {
+        return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
     }
 }
 

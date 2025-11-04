@@ -24,72 +24,72 @@ public class LevelFlatGeneratorInfoFix extends DataFix {
     private static final Splitter AMOUNT_SPLITTER = Splitter.on('*').limit(2);
     private static final Splitter BLOCK_SPLITTER = Splitter.on(':').limit(3);
 
-    public LevelFlatGeneratorInfoFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public LevelFlatGeneratorInfoFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            "LevelFlatGeneratorInfoFix", this.getInputSchema().getType(References.LEVEL), typed -> typed.update(DSL.remainderFinder(), this::fix)
+            "LevelFlatGeneratorInfoFix", this.getInputSchema().getType(References.LEVEL), input -> input.update(DSL.remainderFinder(), this::fix)
         );
     }
 
-    private Dynamic<?> fix(Dynamic<?> dynamic) {
-        return dynamic.get("generatorName").asString("").equalsIgnoreCase("flat")
-            ? dynamic.update(
-                "generatorOptions", dynamicx -> DataFixUtils.orElse(dynamicx.asString().map(this::fixString).map(dynamicx::createString).result(), dynamicx)
+    private Dynamic<?> fix(final Dynamic<?> input) {
+        return input.get("generatorName").asString("").equalsIgnoreCase("flat")
+            ? input.update(
+                "generatorOptions", options -> DataFixUtils.orElse(options.asString().map(this::fixString).map(options::createString).result(), options)
             )
-            : dynamic;
+            : input;
     }
 
     @VisibleForTesting
-    String fixString(String string) {
-        if (string.isEmpty()) {
+    String fixString(final String generatorOptions) {
+        if (generatorOptions.isEmpty()) {
             return "minecraft:bedrock,2*minecraft:dirt,minecraft:grass_block;1;village";
         }
 
-        Iterator<String> iterator = SPLITTER.split(string).iterator();
-        String string2 = iterator.next();
-        int i;
-        String string3;
-        if (iterator.hasNext()) {
-            i = NumberUtils.toInt(string2, 0);
-            string3 = iterator.next();
+        Iterator<String> parts = SPLITTER.split(generatorOptions).iterator();
+        String firstPart = parts.next();
+        int version;
+        String layerInfo;
+        if (parts.hasNext()) {
+            version = NumberUtils.toInt(firstPart, 0);
+            layerInfo = parts.next();
         } else {
-            i = 0;
-            string3 = string2;
+            version = 0;
+            layerInfo = firstPart;
         }
 
-        if (i >= 0 && i <= 3) {
-            StringBuilder stringBuilder = new StringBuilder();
-            Splitter splitter = i < 3 ? OLD_AMOUNT_SPLITTER : AMOUNT_SPLITTER;
-            stringBuilder.append(StreamSupport.stream(LAYER_SPLITTER.split(string3).spliterator(), false).map(stringx -> {
-                List<String> list = splitter.splitToList(stringx);
-                int jx;
-                String string2x;
+        if (version >= 0 && version <= 3) {
+            StringBuilder result = new StringBuilder();
+            Splitter heightSplitter = version < 3 ? OLD_AMOUNT_SPLITTER : AMOUNT_SPLITTER;
+            result.append(StreamSupport.stream(LAYER_SPLITTER.split(layerInfo).spliterator(), false).map(layerString -> {
+                List<String> list = heightSplitter.splitToList(layerString);
+                int height;
+                String layerType;
                 if (list.size() == 2) {
-                    jx = NumberUtils.toInt(list.get(0));
-                    string2x = list.get(1);
+                    height = NumberUtils.toInt(list.get(0));
+                    layerType = list.get(1);
                 } else {
-                    jx = 1;
-                    string2x = list.get(0);
+                    height = 1;
+                    layerType = list.get(0);
                 }
 
-                List<String> list2 = BLOCK_SPLITTER.splitToList(string2x);
-                int l = list2.get(0).equals("minecraft") ? 1 : 0;
-                String string4x = list2.get(l);
-                int m = i == 3 ? EntityBlockStateFix.getBlockId("minecraft:" + string4x) : NumberUtils.toInt(string4x, 0);
-                int n = l + 1;
-                int o = list2.size() > n ? NumberUtils.toInt(list2.get(n), 0) : 0;
-                return (jx == 1 ? "" : jx + "*") + BlockStateData.getTag(m << 4 | o).get("Name").asString("");
+                List<String> layerParts = BLOCK_SPLITTER.splitToList(layerType);
+                int nameIndex = layerParts.get(0).equals("minecraft") ? 1 : 0;
+                String blockString = layerParts.get(nameIndex);
+                int blockId = version == 3 ? EntityBlockStateFix.getBlockId("minecraft:" + blockString) : NumberUtils.toInt(blockString, 0);
+                int dataIndex = nameIndex + 1;
+                int data = layerParts.size() > dataIndex ? NumberUtils.toInt(layerParts.get(dataIndex), 0) : 0;
+                return (height == 1 ? "" : height + "*") + BlockStateData.getTag(blockId << 4 | data).get("Name").asString("");
             }).collect(Collectors.joining(",")));
 
-            while (iterator.hasNext()) {
-                stringBuilder.append(';').append(iterator.next());
+            while (parts.hasNext()) {
+                result.append(';').append(parts.next());
             }
 
-            return stringBuilder.toString();
+            return result.toString();
         } else {
             return "minecraft:bedrock,2*minecraft:dirt,minecraft:grass_block;1;village";
         }

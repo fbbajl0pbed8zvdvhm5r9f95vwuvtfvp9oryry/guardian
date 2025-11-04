@@ -4,7 +4,7 @@ import com.google.common.collect.Maps;
 import com.mojang.math.MatrixUtil;
 import com.mojang.math.Transformation;
 import java.util.Map;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -30,30 +30,30 @@ public class BlockMath {
         Util.mapValues(VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL, Transformation::inverse)
     );
 
-    public static Transformation blockCenterToCorner(Transformation transformation) {
-        Matrix4f matrix4f = new Matrix4f().translation(0.5F, 0.5F, 0.5F);
-        matrix4f.mul(transformation.getMatrix());
-        matrix4f.translate(-0.5F, -0.5F, -0.5F);
-        return new Transformation(matrix4f);
+    public static Transformation blockCenterToCorner(final Transformation transform) {
+        Matrix4f ret = new Matrix4f().translation(0.5F, 0.5F, 0.5F);
+        ret.mul(transform.getMatrix());
+        ret.translate(-0.5F, -0.5F, -0.5F);
+        return new Transformation(ret);
     }
 
-    public static Transformation blockCornerToCenter(Transformation transformation) {
-        Matrix4f matrix4f = new Matrix4f().translation(-0.5F, -0.5F, -0.5F);
-        matrix4f.mul(transformation.getMatrix());
-        matrix4f.translate(0.5F, 0.5F, 0.5F);
-        return new Transformation(matrix4f);
+    public static Transformation blockCornerToCenter(final Transformation transform) {
+        Matrix4f ret = new Matrix4f().translation(-0.5F, -0.5F, -0.5F);
+        ret.mul(transform.getMatrix());
+        ret.translate(0.5F, 0.5F, 0.5F);
+        return new Transformation(ret);
     }
 
-    public static Transformation getFaceTransformation(Transformation transformation, Direction direction) {
+    public static Transformation getFaceTransformation(final Transformation transformation, final Direction originalSide) {
         if (MatrixUtil.isIdentity(transformation.getMatrix())) {
             return transformation;
         }
 
-        Transformation transformation2 = VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL.get(direction);
-        transformation2 = transformation.compose(transformation2);
-        Vector3f vector3f = transformation2.getMatrix().transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
-        Direction direction2 = Direction.getApproximateNearest(vector3f.x, vector3f.y, vector3f.z);
-        return VANILLA_UV_TRANSFORM_GLOBAL_TO_LOCAL.get(direction2).compose(transformation2);
+        Transformation faceAction = VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL.get(originalSide);
+        faceAction = transformation.compose(faceAction);
+        Vector3f transformedNormal = faceAction.getMatrix().transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
+        Direction newSide = Direction.getApproximateNearest(transformedNormal.x, transformedNormal.y, transformedNormal.z);
+        return VANILLA_UV_TRANSFORM_GLOBAL_TO_LOCAL.get(newSide).compose(faceAction);
     }
 }
 

@@ -4,18 +4,18 @@ import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.function.Function;
 
 public interface BoundedFloatFunction<C> {
-    BoundedFloatFunction<Float> IDENTITY = createUnlimited(f -> f);
+    BoundedFloatFunction<Float> IDENTITY = createUnlimited(input -> input);
 
-    float apply(C object);
+    float apply(final C c);
 
     float minValue();
 
     float maxValue();
 
-    static BoundedFloatFunction<Float> createUnlimited(final Float2FloatFunction float2FloatFunction) {
+    static BoundedFloatFunction<Float> createUnlimited(final Float2FloatFunction function) {
         return new BoundedFloatFunction<Float>() {
-            public float apply(Float float_) {
-                return float2FloatFunction.apply(float_);
+            public float apply(final Float aFloat) {
+                return function.apply(aFloat);
             }
 
             @Override
@@ -31,21 +31,21 @@ public interface BoundedFloatFunction<C> {
     }
 
     default <C2> BoundedFloatFunction<C2> comap(final Function<C2, C> function) {
-        final BoundedFloatFunction<C> boundedFloatFunction = this;
+        final BoundedFloatFunction<C> outer = this;
         return new BoundedFloatFunction<C2>() {
             @Override
-            public float apply(C2 object) {
-                return boundedFloatFunction.apply(function.apply(object));
+            public float apply(final C2 c2) {
+                return outer.apply(function.apply(c2));
             }
 
             @Override
             public float minValue() {
-                return boundedFloatFunction.minValue();
+                return outer.minValue();
             }
 
             @Override
             public float maxValue() {
-                return boundedFloatFunction.maxValue();
+                return outer.maxValue();
             }
         };
     }

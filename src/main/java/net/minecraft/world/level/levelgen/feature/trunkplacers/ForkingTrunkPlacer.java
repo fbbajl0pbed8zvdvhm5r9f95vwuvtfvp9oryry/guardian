@@ -15,12 +15,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
 public class ForkingTrunkPlacer extends TrunkPlacer {
-    public static final MapCodec<ForkingTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> trunkPlacerParts(instance).apply(instance, ForkingTrunkPlacer::new)
-    );
+    public static final MapCodec<ForkingTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(i -> trunkPlacerParts(i).apply(i, ForkingTrunkPlacer::new));
 
-    public ForkingTrunkPlacer(int i, int j, int k) {
-        super(i, j, k);
+    public ForkingTrunkPlacer(final int baseHeight, final int heightRandA, final int heightRandB) {
+        super(baseHeight, heightRandA, heightRandB);
     }
 
     @Override
@@ -30,67 +28,67 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        int i,
-        BlockPos blockPos,
-        TreeConfiguration treeConfiguration
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final int treeHeight,
+        final BlockPos origin,
+        final TreeConfiguration config
     ) {
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos.below(), treeConfiguration);
-        List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-        int j = i - randomSource.nextInt(4) - 1;
-        int k = 3 - randomSource.nextInt(3);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int l = blockPos.getX();
-        int m = blockPos.getZ();
-        OptionalInt optionalInt = OptionalInt.empty();
+        setDirtAt(level, trunkSetter, random, origin.below(), config);
+        List<FoliagePlacer.FoliageAttachment> attachments = Lists.newArrayList();
+        Direction leanDirection = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        int leanHeight = treeHeight - random.nextInt(4) - 1;
+        int leanSteps = 3 - random.nextInt(3);
+        BlockPos.MutableBlockPos logPos = new BlockPos.MutableBlockPos();
+        int tx = origin.getX();
+        int tz = origin.getZ();
+        OptionalInt ey = OptionalInt.empty();
 
-        for (int n = 0; n < i; n++) {
-            int o = blockPos.getY() + n;
-            if (n >= j && k > 0) {
-                l += direction.getStepX();
-                m += direction.getStepZ();
-                k--;
+        for (int yo = 0; yo < treeHeight; yo++) {
+            int yy = origin.getY() + yo;
+            if (yo >= leanHeight && leanSteps > 0) {
+                tx += leanDirection.getStepX();
+                tz += leanDirection.getStepZ();
+                leanSteps--;
             }
 
-            if (this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos.set(l, o, m), treeConfiguration)) {
-                optionalInt = OptionalInt.of(o + 1);
+            if (this.placeLog(level, trunkSetter, random, logPos.set(tx, yy, tz), config)) {
+                ey = OptionalInt.of(yy + 1);
             }
         }
 
-        if (optionalInt.isPresent()) {
-            list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(l, optionalInt.getAsInt(), m), 1, false));
+        if (ey.isPresent()) {
+            attachments.add(new FoliagePlacer.FoliageAttachment(new BlockPos(tx, ey.getAsInt(), tz), 1, false));
         }
 
-        l = blockPos.getX();
-        m = blockPos.getZ();
-        Direction direction2 = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-        if (direction2 != direction) {
-            int p = j - randomSource.nextInt(2) - 1;
-            int q = 1 + randomSource.nextInt(3);
-            optionalInt = OptionalInt.empty();
+        tx = origin.getX();
+        tz = origin.getZ();
+        Direction branchDirection = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        if (branchDirection != leanDirection) {
+            int branchPos = leanHeight - random.nextInt(2) - 1;
+            int branchSteps = 1 + random.nextInt(3);
+            ey = OptionalInt.empty();
 
-            for (int r = p; r < i && q > 0; q--) {
-                if (r >= 1) {
-                    int s = blockPos.getY() + r;
-                    l += direction2.getStepX();
-                    m += direction2.getStepZ();
-                    if (this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos.set(l, s, m), treeConfiguration)) {
-                        optionalInt = OptionalInt.of(s + 1);
+            for (int yo = branchPos; yo < treeHeight && branchSteps > 0; branchSteps--) {
+                if (yo >= 1) {
+                    int yyx = origin.getY() + yo;
+                    tx += branchDirection.getStepX();
+                    tz += branchDirection.getStepZ();
+                    if (this.placeLog(level, trunkSetter, random, logPos.set(tx, yyx, tz), config)) {
+                        ey = OptionalInt.of(yyx + 1);
                     }
                 }
 
-                r++;
+                yo++;
             }
 
-            if (optionalInt.isPresent()) {
-                list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(l, optionalInt.getAsInt(), m), 0, false));
+            if (ey.isPresent()) {
+                attachments.add(new FoliagePlacer.FoliageAttachment(new BlockPos(tx, ey.getAsInt(), tz), 0, false));
             }
         }
 
-        return list;
+        return attachments;
     }
 }
 

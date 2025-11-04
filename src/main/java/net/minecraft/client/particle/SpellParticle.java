@@ -17,14 +17,16 @@ public class SpellParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
     private float originalAlpha = 1.0F;
 
-    SpellParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.5 - RANDOM.nextDouble(), h, 0.5 - RANDOM.nextDouble(), spriteSet.first());
+    private SpellParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, 0.5 - RANDOM.nextDouble(), ya, 0.5 - RANDOM.nextDouble(), sprites.first());
         this.friction = 0.96F;
         this.gravity = -0.1F;
         this.speedUpWhenYMotionIsBlocked = true;
-        this.sprites = spriteSet;
+        this.sprites = sprites;
         this.yd *= 0.2F;
-        if (g == 0.0 && i == 0.0) {
+        if (xa == 0.0 && za == 0.0) {
             this.xd *= 0.1F;
             this.zd *= 0.1F;
         }
@@ -32,7 +34,7 @@ public class SpellParticle extends SingleQuadParticle {
         this.quadSize *= 0.75F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
         this.hasPhysics = false;
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
         if (this.isCloseToScopingPlayer()) {
             this.setAlpha(0.0F);
         }
@@ -55,43 +57,43 @@ public class SpellParticle extends SingleQuadParticle {
     }
 
     @Override
-    protected void setAlpha(float f) {
-        super.setAlpha(f);
-        this.originalAlpha = f;
+    protected void setAlpha(final float alpha) {
+        super.setAlpha(alpha);
+        this.originalAlpha = alpha;
     }
 
     private boolean isCloseToScopingPlayer() {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer localPlayer = minecraft.player;
-        return localPlayer != null
-            && localPlayer.getEyePosition().distanceToSqr(this.x, this.y, this.z) <= 9.0
-            && minecraft.options.getCameraType().isFirstPerson()
-            && localPlayer.isScoping();
+        Minecraft instance = Minecraft.getInstance();
+        LocalPlayer player = instance.player;
+        return player != null
+            && player.getEyePosition().distanceToSqr(this.x, this.y, this.z) <= 9.0
+            && instance.options.getCameraType().isFirstPerson()
+            && player.isScoping();
     }
 
     @Environment(EnvType.CLIENT)
     public static class InstantProvider implements ParticleProvider<SpellParticleOption> {
         private final SpriteSet sprite;
 
-        public InstantProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public InstantProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SpellParticleOption spellParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SpellParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            SpellParticle spellParticle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
-            spellParticle.setColor(spellParticleOption.getRed(), spellParticleOption.getGreen(), spellParticleOption.getBlue());
-            spellParticle.setPower(spellParticleOption.getPower());
-            return spellParticle;
+            SpellParticle particle = new SpellParticle(level, x, y, z, xAux, yAux, zAux, this.sprite);
+            particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
+            particle.setPower(options.getPower());
+            return particle;
         }
     }
 
@@ -99,25 +101,25 @@ public class SpellParticle extends SingleQuadParticle {
     public static class MobEffectProvider implements ParticleProvider<ColorParticleOption> {
         private final SpriteSet sprite;
 
-        public MobEffectProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public MobEffectProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            ColorParticleOption colorParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final ColorParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            SpellParticle spellParticle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
-            spellParticle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
-            spellParticle.setAlpha(colorParticleOption.getAlpha());
-            return spellParticle;
+            SpellParticle particle = new SpellParticle(level, x, y, z, xAux, yAux, zAux, this.sprite);
+            particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
+            particle.setAlpha(options.getAlpha());
+            return particle;
         }
     }
 
@@ -125,22 +127,22 @@ public class SpellParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
+            return new SpellParticle(level, x, y, z, xAux, yAux, zAux, this.sprite);
         }
     }
 
@@ -148,25 +150,25 @@ public class SpellParticle extends SingleQuadParticle {
     public static class WitchProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public WitchProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public WitchProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            SpellParticle spellParticle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
-            float j = randomSource.nextFloat() * 0.5F + 0.35F;
-            spellParticle.setColor(1.0F * j, 0.0F * j, 1.0F * j);
-            return spellParticle;
+            SpellParticle particle = new SpellParticle(level, x, y, z, xAux, yAux, zAux, this.sprite);
+            float randBrightness = random.nextFloat() * 0.5F + 0.35F;
+            particle.setColor(1.0F * randBrightness, 0.0F * randBrightness, 1.0F * randBrightness);
+            return particle;
         }
     }
 }

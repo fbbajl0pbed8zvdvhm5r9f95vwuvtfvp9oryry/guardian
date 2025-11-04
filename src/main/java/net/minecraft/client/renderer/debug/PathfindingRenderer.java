@@ -30,73 +30,79 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final float TEXT_SCALE = 0.32F;
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        debugValueAccess.forEachEntity(
-            DebugSubscriptions.ENTITY_PATHS, (entity, debugPathInfo) -> renderPath(d, e, f, debugPathInfo.path(), debugPathInfo.maxNodeDistance())
-        );
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        debugValues.forEachEntity(DebugSubscriptions.ENTITY_PATHS, (entity, info) -> renderPath(camX, camY, camZ, info.path(), info.maxNodeDistance()));
     }
 
-    private static void renderPath(double d, double e, double f, Path path, float g) {
-        renderPath(path, g, true, true, d, e, f);
+    private static void renderPath(final double camX, final double camY, final double camZ, final Path path, final float maxNodeDistance) {
+        renderPath(path, maxNodeDistance, true, true, camX, camY, camZ);
     }
 
-    public static void renderPath(Path path, float f, boolean bl, boolean bl2, double d, double e, double g) {
-        renderPathLine(path, d, e, g);
-        BlockPos blockPos = path.getTarget();
-        if (distanceToCamera(blockPos, d, e, g) <= 80.0F) {
+    public static void renderPath(
+        final Path path,
+        final float maxNodeDistance,
+        final boolean renderOpenAndClosedSets,
+        final boolean renderGroundLabels,
+        final double camX,
+        final double camY,
+        final double camZ
+    ) {
+        renderPathLine(path, camX, camY, camZ);
+        BlockPos pos = path.getTarget();
+        if (distanceToCamera(pos, camX, camY, camZ) <= 80.0F) {
             Gizmos.cuboid(
-                new AABB(
-                    blockPos.getX() + 0.25F,
-                    blockPos.getY() + 0.25F,
-                    blockPos.getZ() + 0.25,
-                    blockPos.getX() + 0.75F,
-                    blockPos.getY() + 0.75F,
-                    blockPos.getZ() + 0.75F
-                ),
+                new AABB(pos.getX() + 0.25F, pos.getY() + 0.25F, pos.getZ() + 0.25, pos.getX() + 0.75F, pos.getY() + 0.75F, pos.getZ() + 0.75F),
                 GizmoStyle.fill(ARGB.colorFromFloat(0.5F, 0.0F, 1.0F, 0.0F))
             );
 
             for (int i = 0; i < path.getNodeCount(); i++) {
-                Node node = path.getNode(i);
-                if (distanceToCamera(node.asBlockPos(), d, e, g) <= 80.0F) {
-                    float h = i == path.getNextNodeIndex() ? 1.0F : 0.0F;
-                    float j = i == path.getNextNodeIndex() ? 0.0F : 1.0F;
-                    AABB aABB = new AABB(
-                        node.x + 0.5F - f, node.y + 0.01F * i, node.z + 0.5F - f, node.x + 0.5F + f, node.y + 0.25F + 0.01F * i, node.z + 0.5F + f
+                Node n = path.getNode(i);
+                if (distanceToCamera(n.asBlockPos(), camX, camY, camZ) <= 80.0F) {
+                    float r = i == path.getNextNodeIndex() ? 1.0F : 0.0F;
+                    float b = i == path.getNextNodeIndex() ? 0.0F : 1.0F;
+                    AABB aabb = new AABB(
+                        n.x + 0.5F - maxNodeDistance,
+                        n.y + 0.01F * i,
+                        n.z + 0.5F - maxNodeDistance,
+                        n.x + 0.5F + maxNodeDistance,
+                        n.y + 0.25F + 0.01F * i,
+                        n.z + 0.5F + maxNodeDistance
                     );
-                    Gizmos.cuboid(aABB, GizmoStyle.fill(ARGB.colorFromFloat(0.5F, h, 0.0F, j)));
+                    Gizmos.cuboid(aabb, GizmoStyle.fill(ARGB.colorFromFloat(0.5F, r, 0.0F, b)));
                 }
             }
         }
 
         Path.DebugData debugData = path.debugData();
-        if (bl && debugData != null) {
-            for (Node node2 : debugData.closedSet()) {
-                if (distanceToCamera(node2.asBlockPos(), d, e, g) <= 80.0F) {
+        if (renderOpenAndClosedSets && debugData != null) {
+            for (Node node : debugData.closedSet()) {
+                if (distanceToCamera(node.asBlockPos(), camX, camY, camZ) <= 80.0F) {
                     Gizmos.cuboid(
                         new AABB(
-                            node2.x + 0.5F - f / 2.0F,
-                            node2.y + 0.01F,
-                            node2.z + 0.5F - f / 2.0F,
-                            node2.x + 0.5F + f / 2.0F,
-                            node2.y + 0.1,
-                            node2.z + 0.5F + f / 2.0F
+                            node.x + 0.5F - maxNodeDistance / 2.0F,
+                            node.y + 0.01F,
+                            node.z + 0.5F - maxNodeDistance / 2.0F,
+                            node.x + 0.5F + maxNodeDistance / 2.0F,
+                            node.y + 0.1,
+                            node.z + 0.5F + maxNodeDistance / 2.0F
                         ),
                         GizmoStyle.fill(ARGB.colorFromFloat(0.5F, 1.0F, 0.8F, 0.8F))
                     );
                 }
             }
 
-            for (Node node3 : debugData.openSet()) {
-                if (distanceToCamera(node3.asBlockPos(), d, e, g) <= 80.0F) {
+            for (Node nodex : debugData.openSet()) {
+                if (distanceToCamera(nodex.asBlockPos(), camX, camY, camZ) <= 80.0F) {
                     Gizmos.cuboid(
                         new AABB(
-                            node3.x + 0.5F - f / 2.0F,
-                            node3.y + 0.01F,
-                            node3.z + 0.5F - f / 2.0F,
-                            node3.x + 0.5F + f / 2.0F,
-                            node3.y + 0.1,
-                            node3.z + 0.5F + f / 2.0F
+                            nodex.x + 0.5F - maxNodeDistance / 2.0F,
+                            nodex.y + 0.01F,
+                            nodex.z + 0.5F - maxNodeDistance / 2.0F,
+                            nodex.x + 0.5F + maxNodeDistance / 2.0F,
+                            nodex.y + 0.1,
+                            nodex.z + 0.5F + maxNodeDistance / 2.0F
                         ),
                         GizmoStyle.fill(ARGB.colorFromFloat(0.5F, 0.8F, 1.0F, 1.0F))
                     );
@@ -104,19 +110,17 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        if (bl2) {
-            for (int k = 0; k < path.getNodeCount(); k++) {
-                Node node4 = path.getNode(k);
-                if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 80.0F) {
+        if (renderGroundLabels) {
+            for (int ix = 0; ix < path.getNodeCount(); ix++) {
+                Node n = path.getNode(ix);
+                if (distanceToCamera(n.asBlockPos(), camX, camY, camZ) <= 80.0F) {
                     Gizmos.billboardText(
-                            String.valueOf(node4.type),
-                            new Vec3(node4.x + 0.5, node4.y + 0.75, node4.z + 0.5),
-                            TextGizmo.Style.whiteAndCentered().withScale(0.32F)
+                            String.valueOf(n.type), new Vec3(n.x + 0.5, n.y + 0.75, n.z + 0.5), TextGizmo.Style.whiteAndCentered().withScale(0.32F)
                         )
                         .setAlwaysOnTop();
                     Gizmos.billboardText(
-                            String.format(Locale.ROOT, "%.2f", node4.costMalus),
-                            new Vec3(node4.x + 0.5, node4.y + 0.25, node4.z + 0.5),
+                            String.format(Locale.ROOT, "%.2f", n.costMalus),
+                            new Vec3(n.x + 0.5, n.y + 0.25, n.z + 0.5),
                             TextGizmo.Style.whiteAndCentered().withScale(0.32F)
                         )
                         .setAlwaysOnTop();
@@ -125,26 +129,26 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
     }
 
-    public static void renderPathLine(Path path, double d, double e, double f) {
+    public static void renderPathLine(final Path path, final double camX, final double camY, final double camZ) {
         if (path.getNodeCount() >= 2) {
-            Vec3 vec3 = path.getNode(0).asVec3();
+            Vec3 last = path.getNode(0).asVec3();
 
             for (int i = 1; i < path.getNodeCount(); i++) {
-                Node node = path.getNode(i);
-                if (distanceToCamera(node.asBlockPos(), d, e, f) > 80.0F) {
-                    vec3 = node.asVec3();
+                Node n = path.getNode(i);
+                if (distanceToCamera(n.asBlockPos(), camX, camY, camZ) > 80.0F) {
+                    last = n.asVec3();
                 } else {
-                    float g = (float)i / path.getNodeCount() * 0.33F;
-                    int j = ARGB.opaque(Mth.hsvToRgb(g, 0.9F, 0.9F));
-                    Gizmos.arrow(vec3.add(0.5, 0.5, 0.5), node.asVec3().add(0.5, 0.5, 0.5), j);
-                    vec3 = node.asVec3();
+                    float hue = (float)i / path.getNodeCount() * 0.33F;
+                    int color = ARGB.opaque(Mth.hsvToRgb(hue, 0.9F, 0.9F));
+                    Gizmos.arrow(last.add(0.5, 0.5, 0.5), n.asVec3().add(0.5, 0.5, 0.5), color);
+                    last = n.asVec3();
                 }
             }
         }
     }
 
-    private static float distanceToCamera(BlockPos blockPos, double d, double e, double f) {
-        return (float)(Math.abs(blockPos.getX() - d) + Math.abs(blockPos.getY() - e) + Math.abs(blockPos.getZ() - f));
+    private static float distanceToCamera(final BlockPos n, final double camX, final double camY, final double camZ) {
+        return (float)(Math.abs(n.getX() - camX) + Math.abs(n.getY() - camY) + Math.abs(n.getZ() - camZ));
     }
 }
 

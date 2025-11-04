@@ -42,26 +42,26 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     protected float shadowRadius;
     protected float shadowStrength = 1.0F;
 
-    protected EntityRenderer(EntityRendererProvider.Context context) {
+    protected EntityRenderer(final EntityRendererProvider.Context context) {
         this.entityRenderDispatcher = context.getEntityRenderDispatcher();
         this.font = context.getFont();
     }
 
-    public final int getPackedLightCoords(T entity, float f) {
-        BlockPos blockPos = BlockPos.containing(entity.getLightProbePosition(f));
+    public final int getPackedLightCoords(final T entity, final float partialTickTime) {
+        BlockPos blockPos = BlockPos.containing(entity.getLightProbePosition(partialTickTime));
         return LightTexture.pack(this.getBlockLightLevel(entity, blockPos), this.getSkyLightLevel(entity, blockPos));
     }
 
-    protected int getSkyLightLevel(T entity, BlockPos blockPos) {
+    protected int getSkyLightLevel(final T entity, final BlockPos blockPos) {
         return entity.level().getBrightness(LightLayer.SKY, blockPos);
     }
 
-    protected int getBlockLightLevel(T entity, BlockPos blockPos) {
+    protected int getBlockLightLevel(final T entity, final BlockPos blockPos) {
         return entity.isOnFire() ? 15 : entity.level().getBrightness(LightLayer.BLOCK, blockPos);
     }
 
-    public boolean shouldRender(T entity, Frustum frustum, double d, double e, double f) {
-        if (!entity.shouldRender(d, e, f)) {
+    public boolean shouldRender(final T entity, final Frustum culler, final double camX, final double camY, final double camZ) {
+        if (!entity.shouldRender(camX, camY, camZ)) {
             return false;
         }
 
@@ -69,49 +69,49 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             return true;
         }
 
-        AABB aABB = this.getBoundingBoxForCulling(entity).inflate(0.5);
-        if (aABB.hasNaN() || aABB.getSize() == 0.0) {
-            aABB = new AABB(entity.getX() - 2.0, entity.getY() - 2.0, entity.getZ() - 2.0, entity.getX() + 2.0, entity.getY() + 2.0, entity.getZ() + 2.0);
+        AABB boundingBox = this.getBoundingBoxForCulling(entity).inflate(0.5);
+        if (boundingBox.hasNaN() || boundingBox.getSize() == 0.0) {
+            boundingBox = new AABB(entity.getX() - 2.0, entity.getY() - 2.0, entity.getZ() - 2.0, entity.getX() + 2.0, entity.getY() + 2.0, entity.getZ() + 2.0);
         }
 
-        if (frustum.isVisible(aABB)) {
+        if (culler.isVisible(boundingBox)) {
             return true;
         }
 
         if (entity instanceof Leashable leashable) {
-            Entity entity2 = leashable.getLeashHolder();
-            if (entity2 != null) {
-                AABB aABB2 = this.entityRenderDispatcher.getRenderer(entity2).getBoundingBoxForCulling(entity2);
-                return frustum.isVisible(aABB2) || frustum.isVisible(aABB.minmax(aABB2));
+            Entity leashHolder = leashable.getLeashHolder();
+            if (leashHolder != null) {
+                AABB leasherBox = this.entityRenderDispatcher.getRenderer(leashHolder).getBoundingBoxForCulling(leashHolder);
+                return culler.isVisible(leasherBox) || culler.isVisible(boundingBox.minmax(leasherBox));
             }
         }
 
         return false;
     }
 
-    protected AABB getBoundingBoxForCulling(T entity) {
+    protected AABB getBoundingBoxForCulling(final T entity) {
         return entity.getBoundingBox();
     }
 
-    protected boolean affectedByCulling(T entity) {
+    protected boolean affectedByCulling(final T entity) {
         return true;
     }
 
-    public Vec3 getRenderOffset(S entityRenderState) {
-        return entityRenderState.passengerOffset != null ? entityRenderState.passengerOffset : Vec3.ZERO;
+    public Vec3 getRenderOffset(final S state) {
+        return state.passengerOffset != null ? state.passengerOffset : Vec3.ZERO;
     }
 
-    public void submit(S entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        if (entityRenderState.leashStates != null) {
-            for (EntityRenderState.LeashState leashState : entityRenderState.leashStates) {
+    public void submit(final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        if (state.leashStates != null) {
+            for (EntityRenderState.LeashState leashState : state.leashStates) {
                 submitNodeCollector.submitLeash(poseStack, leashState);
             }
         }
 
-        this.submitNameTag(entityRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        this.submitNameTag(state, poseStack, submitNodeCollector, camera);
     }
 
-    protected boolean shouldShowName(T entity, double d) {
+    protected boolean shouldShowName(final T entity, final double distanceToCameraSq) {
         return entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity;
     }
 
@@ -119,204 +119,197 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return this.font;
     }
 
-    protected void submitNameTag(S entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        if (entityRenderState.nameTag != null) {
+    protected void submitNameTag(final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        if (state.nameTag != null) {
             submitNodeCollector.submitNameTag(
-                poseStack,
-                entityRenderState.nameTagAttachment,
-                0,
-                entityRenderState.nameTag,
-                !entityRenderState.isDiscrete,
-                entityRenderState.lightCoords,
-                entityRenderState.distanceToCameraSq,
-                cameraRenderState
+                poseStack, state.nameTagAttachment, 0, state.nameTag, !state.isDiscrete, state.lightCoords, state.distanceToCameraSq, camera
             );
         }
     }
 
-    protected @Nullable Component getNameTag(T entity) {
+    protected @Nullable Component getNameTag(final T entity) {
         return entity.getDisplayName();
     }
 
-    protected float getShadowRadius(S entityRenderState) {
+    protected float getShadowRadius(final S state) {
         return this.shadowRadius;
     }
 
-    protected float getShadowStrength(S entityRenderState) {
+    protected float getShadowStrength(final S state) {
         return this.shadowStrength;
     }
 
     public abstract S createRenderState();
 
-    public final S createRenderState(T entity, float f) {
-        S entityRenderState = this.createRenderState();
-        this.extractRenderState(entity, entityRenderState, f);
-        this.finalizeRenderState(entity, entityRenderState);
-        return entityRenderState;
+    public final S createRenderState(final T entity, final float partialTicks) {
+        S state = this.createRenderState();
+        this.extractRenderState(entity, state, partialTicks);
+        this.finalizeRenderState(entity, state);
+        return state;
     }
 
-    public void extractRenderState(T entity, S entityRenderState, float f) {
-        entityRenderState.entityType = entity.getType();
-        entityRenderState.x = Mth.lerp(f, entity.xOld, entity.getX());
-        entityRenderState.y = Mth.lerp(f, entity.yOld, entity.getY());
-        entityRenderState.z = Mth.lerp(f, entity.zOld, entity.getZ());
-        entityRenderState.isInvisible = entity.isInvisible();
-        entityRenderState.ageInTicks = entity.tickCount + f;
-        entityRenderState.boundingBoxWidth = entity.getBbWidth();
-        entityRenderState.boundingBoxHeight = entity.getBbHeight();
-        entityRenderState.eyeHeight = entity.getEyeHeight();
+    public void extractRenderState(final T entity, final S state, final float partialTicks) {
+        state.entityType = entity.getType();
+        state.x = Mth.lerp(partialTicks, entity.xOld, entity.getX());
+        state.y = Mth.lerp(partialTicks, entity.yOld, entity.getY());
+        state.z = Mth.lerp(partialTicks, entity.zOld, entity.getZ());
+        state.isInvisible = entity.isInvisible();
+        state.ageInTicks = entity.tickCount + partialTicks;
+        state.boundingBoxWidth = entity.getBbWidth();
+        state.boundingBoxHeight = entity.getBbHeight();
+        state.eyeHeight = entity.getEyeHeight();
         if (entity.isPassenger()
-            && entity.getVehicle() instanceof AbstractMinecart abstractMinecart
-            && abstractMinecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior
-            && newMinecartBehavior.cartHasPosRotLerp()) {
-            double d = Mth.lerp(f, abstractMinecart.xOld, abstractMinecart.getX());
-            double e = Mth.lerp(f, abstractMinecart.yOld, abstractMinecart.getY());
-            double g = Mth.lerp(f, abstractMinecart.zOld, abstractMinecart.getZ());
-            entityRenderState.passengerOffset = newMinecartBehavior.getCartLerpPosition(f).subtract(new Vec3(d, e, g));
+            && entity.getVehicle() instanceof AbstractMinecart minecart
+            && minecart.getBehavior() instanceof NewMinecartBehavior behavior
+            && behavior.cartHasPosRotLerp()) {
+            double cartLerpX = Mth.lerp(partialTicks, minecart.xOld, minecart.getX());
+            double cartLerpY = Mth.lerp(partialTicks, minecart.yOld, minecart.getY());
+            double cartLerpZ = Mth.lerp(partialTicks, minecart.zOld, minecart.getZ());
+            state.passengerOffset = behavior.getCartLerpPosition(partialTicks).subtract(new Vec3(cartLerpX, cartLerpY, cartLerpZ));
         } else {
-            entityRenderState.passengerOffset = null;
+            state.passengerOffset = null;
         }
 
         if (this.entityRenderDispatcher.camera != null) {
-            entityRenderState.distanceToCameraSq = this.entityRenderDispatcher.distanceToSqr(entity);
-            boolean bl = entityRenderState.distanceToCameraSq < 4096.0 && this.shouldShowName(entity, entityRenderState.distanceToCameraSq);
-            if (bl) {
-                entityRenderState.nameTag = this.getNameTag(entity);
-                entityRenderState.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(f));
+            state.distanceToCameraSq = this.entityRenderDispatcher.distanceToSqr(entity);
+            boolean shouldShowName = state.distanceToCameraSq < 4096.0 && this.shouldShowName(entity, state.distanceToCameraSq);
+            if (shouldShowName) {
+                state.nameTag = this.getNameTag(entity);
+                state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));
             } else {
-                entityRenderState.nameTag = null;
+                state.nameTag = null;
             }
         }
 
-        entityRenderState.isDiscrete = entity.isDiscrete();
+        state.isDiscrete = entity.isDiscrete();
         Level level = entity.level();
-        if (entity instanceof Leashable leashable && leashable.getLeashHolder() instanceof Entity entity2) {
-            float h = entity.getPreciseBodyRotation(f) * (float) (Math.PI / 180.0);
-            Vec3 vec3 = leashable.getLeashOffset(f);
-            BlockPos blockPos = BlockPos.containing(entity.getEyePosition(f));
-            BlockPos blockPos2 = BlockPos.containing(entity2.getEyePosition(f));
-            int i = this.getBlockLightLevel(entity, blockPos);
-            int j = this.entityRenderDispatcher.getRenderer(entity2).getBlockLightLevel(entity2, blockPos2);
-            int k = level.getBrightness(LightLayer.SKY, blockPos);
-            int l = level.getBrightness(LightLayer.SKY, blockPos2);
-            boolean bl2 = entity2.supportQuadLeashAsHolder() && leashable.supportQuadLeash();
-            int m = bl2 ? 4 : 1;
-            if (entityRenderState.leashStates == null || entityRenderState.leashStates.size() != m) {
-                entityRenderState.leashStates = new ArrayList<>(m);
+        if (entity instanceof Leashable leashable && leashable.getLeashHolder() instanceof Entity roper) {
+            float entityYRot = entity.getPreciseBodyRotation(partialTicks) * (float) (Math.PI / 180.0);
+            Vec3 attachOffset = leashable.getLeashOffset(partialTicks);
+            BlockPos entityEyePos = BlockPos.containing(entity.getEyePosition(partialTicks));
+            BlockPos roperEyePos = BlockPos.containing(roper.getEyePosition(partialTicks));
+            int startBlockLight = this.getBlockLightLevel(entity, entityEyePos);
+            int endBlockLight = this.entityRenderDispatcher.getRenderer(roper).getBlockLightLevel(roper, roperEyePos);
+            int startSkyLight = level.getBrightness(LightLayer.SKY, entityEyePos);
+            int endSkyLight = level.getBrightness(LightLayer.SKY, roperEyePos);
+            boolean quadConnection = roper.supportQuadLeashAsHolder() && leashable.supportQuadLeash();
+            int leashCount = quadConnection ? 4 : 1;
+            if (state.leashStates == null || state.leashStates.size() != leashCount) {
+                state.leashStates = new ArrayList<>(leashCount);
 
-                for (int n = 0; n < m; n++) {
-                    entityRenderState.leashStates.add(new EntityRenderState.LeashState());
+                for (int i = 0; i < leashCount; i++) {
+                    state.leashStates.add(new EntityRenderState.LeashState());
                 }
             }
 
-            if (bl2) {
-                float o = entity2.getPreciseBodyRotation(f) * (float) (Math.PI / 180.0);
-                Vec3 vec32 = entity2.getPosition(f);
-                Vec3[] vec3s = leashable.getQuadLeashOffsets();
-                Vec3[] vec3s2 = entity2.getQuadLeashHolderOffsets();
+            if (quadConnection) {
+                float roperYRot = roper.getPreciseBodyRotation(partialTicks) * (float) (Math.PI / 180.0);
+                Vec3 holderPos = roper.getPosition(partialTicks);
+                Vec3[] leashableAttachmentPoints = leashable.getQuadLeashOffsets();
+                Vec3[] roperAttachmentPoints = roper.getQuadLeashHolderOffsets();
 
-                for (int p = 0; p < m; p++) {
-                    EntityRenderState.LeashState leashState = entityRenderState.leashStates.get(p);
-                    leashState.offset = vec3s[p].yRot(-h);
-                    leashState.start = entity.getPosition(f).add(leashState.offset);
-                    leashState.end = vec32.add(vec3s2[p].yRot(-o));
-                    leashState.startBlockLight = i;
-                    leashState.endBlockLight = j;
-                    leashState.startSkyLight = k;
-                    leashState.endSkyLight = l;
+                for (int i = 0; i < leashCount; i++) {
+                    EntityRenderState.LeashState leashState = state.leashStates.get(i);
+                    leashState.offset = leashableAttachmentPoints[i].yRot(-entityYRot);
+                    leashState.start = entity.getPosition(partialTicks).add(leashState.offset);
+                    leashState.end = holderPos.add(roperAttachmentPoints[i].yRot(-roperYRot));
+                    leashState.startBlockLight = startBlockLight;
+                    leashState.endBlockLight = endBlockLight;
+                    leashState.startSkyLight = startSkyLight;
+                    leashState.endSkyLight = endSkyLight;
                     leashState.slack = false;
                 }
             } else {
-                Vec3 vec33 = vec3.yRot(-h);
-                EntityRenderState.LeashState leashState2 = entityRenderState.leashStates.getFirst();
-                leashState2.offset = vec33;
-                leashState2.start = entity.getPosition(f).add(vec33);
-                leashState2.end = entity2.getRopeHoldPosition(f);
-                leashState2.startBlockLight = i;
-                leashState2.endBlockLight = j;
-                leashState2.startSkyLight = k;
-                leashState2.endSkyLight = l;
+                Vec3 rotatedAttachOffset = attachOffset.yRot(-entityYRot);
+                EntityRenderState.LeashState leashState = state.leashStates.getFirst();
+                leashState.offset = rotatedAttachOffset;
+                leashState.start = entity.getPosition(partialTicks).add(rotatedAttachOffset);
+                leashState.end = roper.getRopeHoldPosition(partialTicks);
+                leashState.startBlockLight = startBlockLight;
+                leashState.endBlockLight = endBlockLight;
+                leashState.startSkyLight = startSkyLight;
+                leashState.endSkyLight = endSkyLight;
             }
         } else {
-            entityRenderState.leashStates = null;
+            state.leashStates = null;
         }
 
-        entityRenderState.displayFireAnimation = entity.displayFireAnimation();
+        state.displayFireAnimation = entity.displayFireAnimation();
         Minecraft minecraft = Minecraft.getInstance();
-        boolean bl3 = minecraft.shouldEntityAppearGlowing(entity);
-        entityRenderState.outlineColor = bl3 ? ARGB.opaque(entity.getTeamColor()) : 0;
-        entityRenderState.lightCoords = this.getPackedLightCoords(entity, f);
+        boolean appearsGlowing = minecraft.shouldEntityAppearGlowing(entity);
+        state.outlineColor = appearsGlowing ? ARGB.opaque(entity.getTeamColor()) : 0;
+        state.lightCoords = this.getPackedLightCoords(entity, partialTicks);
     }
 
-    protected void finalizeRenderState(T entity, S entityRenderState) {
+    protected void finalizeRenderState(final T entity, final S state) {
         Minecraft minecraft = Minecraft.getInstance();
         Level level = entity.level();
-        this.extractShadow(entityRenderState, minecraft, level);
+        this.extractShadow(state, minecraft, level);
     }
 
-    private void extractShadow(S entityRenderState, Minecraft minecraft, Level level) {
-        entityRenderState.shadowPieces.clear();
-        if (minecraft.options.entityShadows().get() && !entityRenderState.isInvisible) {
-            float f = Math.min(this.getShadowRadius(entityRenderState), 32.0F);
-            entityRenderState.shadowRadius = f;
-            if (f > 0.0F) {
-                double d = entityRenderState.distanceToCameraSq;
-                float g = (float)((1.0 - d / 256.0) * this.getShadowStrength(entityRenderState));
-                if (g > 0.0F) {
-                    int i = Mth.floor(entityRenderState.x - f);
-                    int j = Mth.floor(entityRenderState.x + f);
-                    int k = Mth.floor(entityRenderState.z - f);
-                    int l = Mth.floor(entityRenderState.z + f);
-                    float h = Math.min(g / 0.5F - 1.0F, f);
-                    int m = Mth.floor(entityRenderState.y - h);
-                    int n = Mth.floor(entityRenderState.y);
-                    BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    private void extractShadow(final S state, final Minecraft minecraft, final Level level) {
+        state.shadowPieces.clear();
+        if (minecraft.options.entityShadows().get() && !state.isInvisible) {
+            float shadowRadius = Math.min(this.getShadowRadius(state), 32.0F);
+            state.shadowRadius = shadowRadius;
+            if (shadowRadius > 0.0F) {
+                double distSq = state.distanceToCameraSq;
+                float pow = (float)((1.0 - distSq / 256.0) * this.getShadowStrength(state));
+                if (pow > 0.0F) {
+                    int x0 = Mth.floor(state.x - shadowRadius);
+                    int x1 = Mth.floor(state.x + shadowRadius);
+                    int z0 = Mth.floor(state.z - shadowRadius);
+                    int z1 = Mth.floor(state.z + shadowRadius);
+                    float depth = Math.min(pow / 0.5F - 1.0F, shadowRadius);
+                    int y0 = Mth.floor(state.y - depth);
+                    int y1 = Mth.floor(state.y);
+                    BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-                    for (int o = k; o <= l; o++) {
-                        for (int p = i; p <= j; p++) {
-                            mutableBlockPos.set(p, 0, o);
-                            ChunkAccess chunkAccess = level.getChunk(mutableBlockPos);
+                    for (int z = z0; z <= z1; z++) {
+                        for (int x = x0; x <= x1; x++) {
+                            pos.set(x, 0, z);
+                            ChunkAccess chunk = level.getChunk(pos);
 
-                            for (int q = m; q <= n; q++) {
-                                mutableBlockPos.setY(q);
-                                this.extractShadowPiece(entityRenderState, level, g, mutableBlockPos, chunkAccess);
+                            for (int y = y0; y <= y1; y++) {
+                                pos.setY(y);
+                                this.extractShadowPiece(state, level, pow, pos, chunk);
                             }
                         }
                     }
                 }
             }
         } else {
-            entityRenderState.shadowRadius = 0.0F;
+            state.shadowRadius = 0.0F;
         }
     }
 
-    private void extractShadowPiece(S entityRenderState, Level level, float f, BlockPos.MutableBlockPos mutableBlockPos, ChunkAccess chunkAccess) {
-        float g = f - (float)(entityRenderState.y - mutableBlockPos.getY()) * 0.5F;
-        BlockPos blockPos = mutableBlockPos.below();
-        BlockState blockState = chunkAccess.getBlockState(blockPos);
-        if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
-            int i = level.getMaxLocalRawBrightness(mutableBlockPos);
-            if (i > 3) {
-                if (blockState.isCollisionShapeFullBlock(chunkAccess, blockPos)) {
-                    VoxelShape voxelShape = blockState.getShape(chunkAccess, blockPos);
-                    if (!voxelShape.isEmpty()) {
-                        float h = Mth.clamp(g * 0.5F * LightTexture.getBrightness(level.dimensionType(), i), 0.0F, 1.0F);
-                        float j = (float)(mutableBlockPos.getX() - entityRenderState.x);
-                        float k = (float)(mutableBlockPos.getY() - entityRenderState.y);
-                        float l = (float)(mutableBlockPos.getZ() - entityRenderState.z);
-                        entityRenderState.shadowPieces.add(new EntityRenderState.ShadowPiece(j, k, l, voxelShape, h));
+    private void extractShadowPiece(final S state, final Level level, final float pow, final BlockPos.MutableBlockPos pos, final ChunkAccess chunk) {
+        float powerAtDepth = pow - (float)(state.y - pos.getY()) * 0.5F;
+        BlockPos belowPos = pos.below();
+        BlockState belowState = chunk.getBlockState(belowPos);
+        if (belowState.getRenderShape() != RenderShape.INVISIBLE) {
+            int brightness = level.getMaxLocalRawBrightness(pos);
+            if (brightness > 3) {
+                if (belowState.isCollisionShapeFullBlock(chunk, belowPos)) {
+                    VoxelShape belowShape = belowState.getShape(chunk, belowPos);
+                    if (!belowShape.isEmpty()) {
+                        float alpha = Mth.clamp(powerAtDepth * 0.5F * LightTexture.getBrightness(level.dimensionType(), brightness), 0.0F, 1.0F);
+                        float relativeX = (float)(pos.getX() - state.x);
+                        float relativeY = (float)(pos.getY() - state.y);
+                        float relativeZ = (float)(pos.getZ() - state.z);
+                        state.shadowPieces.add(new EntityRenderState.ShadowPiece(relativeX, relativeY, relativeZ, belowShape, alpha));
                     }
                 }
             }
         }
     }
 
-    private static @Nullable Entity getServerSideEntity(Entity entity) {
-        IntegratedServer integratedServer = Minecraft.getInstance().getSingleplayerServer();
-        if (integratedServer != null) {
-            ServerLevel serverLevel = integratedServer.getLevel(entity.level().dimension());
-            if (serverLevel != null) {
-                return serverLevel.getEntity(entity.getId());
+    private static @Nullable Entity getServerSideEntity(final Entity entity) {
+        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+        if (server != null) {
+            ServerLevel level = server.getLevel(entity.level().dimension());
+            if (level != null) {
+                return level.getEntity(entity.getId());
             }
         }
 

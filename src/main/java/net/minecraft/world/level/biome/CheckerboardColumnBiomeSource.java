@@ -9,20 +9,19 @@ import net.minecraft.core.HolderSet;
 
 public class CheckerboardColumnBiomeSource extends BiomeSource {
     public static final MapCodec<CheckerboardColumnBiomeSource> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Biome.LIST_CODEC.fieldOf("biomes").forGetter(checkerboardColumnBiomeSource -> checkerboardColumnBiomeSource.allowedBiomes),
-                Codec.intRange(0, 62).fieldOf("scale").orElse(2).forGetter(checkerboardColumnBiomeSource -> checkerboardColumnBiomeSource.size)
+        i -> i.group(
+                Biome.LIST_CODEC.fieldOf("biomes").forGetter(s -> s.allowedBiomes), Codec.intRange(0, 62).fieldOf("scale").orElse(2).forGetter(s -> s.size)
             )
-            .apply(instance, CheckerboardColumnBiomeSource::new)
+            .apply(i, CheckerboardColumnBiomeSource::new)
     );
     private final HolderSet<Biome> allowedBiomes;
     private final int bitShift;
     private final int size;
 
-    public CheckerboardColumnBiomeSource(HolderSet<Biome> holderSet, int i) {
-        this.allowedBiomes = holderSet;
-        this.bitShift = i + 2;
-        this.size = i;
+    public CheckerboardColumnBiomeSource(final HolderSet<Biome> allowedBiomes, final int size) {
+        this.allowedBiomes = allowedBiomes;
+        this.bitShift = size + 2;
+        this.size = size;
     }
 
     @Override
@@ -36,8 +35,8 @@ public class CheckerboardColumnBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
-        return this.allowedBiomes.get(Math.floorMod((i >> this.bitShift) + (k >> this.bitShift), this.allowedBiomes.size()));
+    public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ, final Climate.Sampler sampler) {
+        return this.allowedBiomes.get(Math.floorMod((quartX >> this.bitShift) + (quartZ >> this.bitShift), this.allowedBiomes.size()));
     }
 }
 

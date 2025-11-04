@@ -25,7 +25,7 @@ public class SnowLayerBlock extends Block {
     public static final MapCodec<SnowLayerBlock> CODEC = simpleCodec(SnowLayerBlock::new);
     public static final int MAX_HEIGHT = 8;
     public static final IntegerProperty LAYERS = BlockStateProperties.LAYERS;
-    private static final VoxelShape[] SHAPES = Block.boxes(8, i -> Block.column(16.0, 0.0, i * 2));
+    private static final VoxelShape[] SHAPES = Block.boxes(8, height -> Block.column(16.0, 0.0, height * 2));
     public static final int HEIGHT_IMPASSABLE = 5;
 
     @Override
@@ -33,106 +33,105 @@ public class SnowLayerBlock extends Block {
         return CODEC;
     }
 
-    protected SnowLayerBlock(BlockBehaviour.Properties properties) {
+    protected SnowLayerBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LAYERS, 1));
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
-        return pathComputationType == PathComputationType.LAND ? blockState.getValue(LAYERS) < 5 : false;
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
+        return type == PathComputationType.LAND ? state.getValue(LAYERS) < 5 : false;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES[blockState.getValue(LAYERS)];
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES[state.getValue(LAYERS)];
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES[blockState.getValue(LAYERS) - 1];
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES[state.getValue(LAYERS) - 1];
     }
 
     @Override
-    protected VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return SHAPES[blockState.getValue(LAYERS)];
+    protected VoxelShape getBlockSupportShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return SHAPES[state.getValue(LAYERS)];
     }
 
     @Override
-    protected VoxelShape getVisualShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES[blockState.getValue(LAYERS)];
+    protected VoxelShape getVisualShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES[state.getValue(LAYERS)];
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState blockState) {
+    protected boolean useShapeForLightOcclusion(final BlockState state) {
         return true;
     }
 
     @Override
-    protected float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.getValue(LAYERS) == 8 ? 0.2F : 1.0F;
+    protected float getShadeBrightness(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.getValue(LAYERS) == 8 ? 0.2F : 1.0F;
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        if (blockState2.is(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON)) {
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockState belowState = level.getBlockState(pos.below());
+        if (belowState.is(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON)) {
             return false;
         } else {
-            return blockState2.is(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON)
+            return belowState.is(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON)
                 ? true
-                : Block.isFaceFull(blockState2.getCollisionShape(levelReader, blockPos.below()), Direction.UP)
-                    || blockState2.is(this) && blockState2.getValue(LAYERS) == 8;
+                : Block.isFaceFull(belowState.getCollisionShape(level, pos.below()), Direction.UP) || belowState.is(this) && belowState.getValue(LAYERS) == 8;
         }
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return !blockState.canSurvive(levelReader, blockPos)
+        return !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.getBrightness(LightLayer.BLOCK, blockPos) > 11) {
-            dropResources(blockState, serverLevel, blockPos);
-            serverLevel.removeBlock(blockPos, false);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (level.getBrightness(LightLayer.BLOCK, pos) > 11) {
+            dropResources(state, level, pos);
+            level.removeBlock(pos, false);
         }
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        int i = blockState.getValue(LAYERS);
-        if (!blockPlaceContext.getItemInHand().is(this.asItem()) || i >= 8) {
-            return i == 1;
+    protected boolean canBeReplaced(final BlockState state, final BlockPlaceContext context) {
+        int layers = state.getValue(LAYERS);
+        if (!context.getItemInHand().is(this.asItem()) || layers >= 8) {
+            return layers == 1;
         } else {
-            return blockPlaceContext.replacingClickedOnBlock() ? blockPlaceContext.getClickedFace() == Direction.UP : true;
+            return context.replacingClickedOnBlock() ? context.getClickedFace() == Direction.UP : true;
         }
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        if (blockState.is(this)) {
-            int i = blockState.getValue(LAYERS);
-            return blockState.setValue(LAYERS, Math.min(8, i + 1));
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = context.getLevel().getBlockState(context.getClickedPos());
+        if (state.is(this)) {
+            int layers = state.getValue(LAYERS);
+            return state.setValue(LAYERS, Math.min(8, layers + 1));
         } else {
-            return super.getStateForPlacement(blockPlaceContext);
+            return super.getStateForPlacement(context);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LAYERS);
     }
 }

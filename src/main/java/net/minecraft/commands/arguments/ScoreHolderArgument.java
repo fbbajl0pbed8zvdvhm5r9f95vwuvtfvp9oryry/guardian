@@ -30,49 +30,46 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.ScoreHolder;
 
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
-    public static final SuggestionProvider<CommandSourceStack> SUGGEST_SCORE_HOLDERS = (commandContext, suggestionsBuilder) -> {
-        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
-        stringReader.setCursor(suggestionsBuilder.getStart());
-        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(
-            stringReader, commandContext.getSource().permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS)
-        );
+    public static final SuggestionProvider<CommandSourceStack> SUGGEST_SCORE_HOLDERS = (context, builder) -> {
+        StringReader reader = new StringReader(builder.getInput());
+        reader.setCursor(builder.getStart());
+        EntitySelectorParser parser = new EntitySelectorParser(reader, context.getSource().permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS));
 
         try {
-            entitySelectorParser.parse();
+            parser.parse();
         } catch (CommandSyntaxException var5) {
         }
 
-        return entitySelectorParser.fillSuggestions(
-            suggestionsBuilder, suggestionsBuilderx -> SharedSuggestionProvider.suggest(commandContext.getSource().getOnlinePlayerNames(), suggestionsBuilderx)
-        );
+        return parser.fillSuggestions(builder, suggestions -> SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), suggestions));
     };
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "*", "@e");
     private static final SimpleCommandExceptionType ERROR_NO_RESULTS = new SimpleCommandExceptionType(Component.translatable("argument.scoreHolder.empty"));
-    final boolean multiple;
+    private final boolean multiple;
 
-    public ScoreHolderArgument(boolean bl) {
-        this.multiple = bl;
+    public ScoreHolderArgument(final boolean multiple) {
+        this.multiple = multiple;
     }
 
-    public static ScoreHolder getName(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return getNames(commandContext, string).iterator().next();
+    public static ScoreHolder getName(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        return getNames(context, name).iterator().next();
     }
 
-    public static Collection<ScoreHolder> getNames(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return getNames(commandContext, string, Collections::emptyList);
+    public static Collection<ScoreHolder> getNames(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        return getNames(context, name, Collections::emptyList);
     }
 
-    public static Collection<ScoreHolder> getNamesWithDefaultWildcard(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return getNames(commandContext, string, commandContext.getSource().getServer().getScoreboard()::getTrackedPlayers);
+    public static Collection<ScoreHolder> getNamesWithDefaultWildcard(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        return getNames(context, name, context.getSource().getServer().getScoreboard()::getTrackedPlayers);
     }
 
-    public static Collection<ScoreHolder> getNames(CommandContext<CommandSourceStack> commandContext, String string, Supplier<Collection<ScoreHolder>> supplier) throws CommandSyntaxException {
-        Collection<ScoreHolder> collection = commandContext.getArgument(string, ScoreHolderArgument.Result.class)
-            .getNames(commandContext.getSource(), supplier);
-        if (collection.isEmpty()) {
+    public static Collection<ScoreHolder> getNames(
+        final CommandContext<CommandSourceStack> context, final String name, final Supplier<Collection<ScoreHolder>> wildcard
+    ) throws CommandSyntaxException {
+        Collection<ScoreHolder> result = context.getArgument(name, ScoreHolderArgument.Result.class).getNames(context.getSource(), wildcard);
+        if (result.isEmpty()) {
             throw EntityArgument.NO_ENTITIES_FOUND.create();
         } else {
-            return collection;
+            return result;
         }
     }
 
@@ -84,81 +81,81 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         return new ScoreHolderArgument(true);
     }
 
-    public ScoreHolderArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
-        return this.parse(stringReader, true);
+    public ScoreHolderArgument.Result parse(final StringReader reader) throws CommandSyntaxException {
+        return this.parse(reader, true);
     }
 
-    public <S> ScoreHolderArgument.Result parse(StringReader stringReader, S object) throws CommandSyntaxException {
-        return this.parse(stringReader, EntitySelectorParser.allowSelectors(object));
+    public <S> ScoreHolderArgument.Result parse(final StringReader reader, final S source) throws CommandSyntaxException {
+        return this.parse(reader, EntitySelectorParser.allowSelectors(source));
     }
 
-    private ScoreHolderArgument.Result parse(StringReader stringReader, boolean bl) throws CommandSyntaxException {
-        if (stringReader.canRead() && stringReader.peek() == '@') {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, bl);
-            EntitySelector entitySelector = entitySelectorParser.parse();
-            if (!this.multiple && entitySelector.getMaxResults() > 1) {
-                throw EntityArgument.ERROR_NOT_SINGLE_ENTITY.createWithContext(stringReader);
+    private ScoreHolderArgument.Result parse(final StringReader reader, final boolean allowSelectors) throws CommandSyntaxException {
+        if (reader.canRead() && reader.peek() == '@') {
+            EntitySelectorParser parser = new EntitySelectorParser(reader, allowSelectors);
+            EntitySelector selector = parser.parse();
+            if (!this.multiple && selector.getMaxResults() > 1) {
+                throw EntityArgument.ERROR_NOT_SINGLE_ENTITY.createWithContext(reader);
             } else {
-                return new ScoreHolderArgument.SelectorResult(entitySelector);
+                return new ScoreHolderArgument.SelectorResult(selector);
             }
         } else {
-            int i = stringReader.getCursor();
+            int start = reader.getCursor();
 
-            while (stringReader.canRead() && stringReader.peek() != ' ') {
-                stringReader.skip();
+            while (reader.canRead() && reader.peek() != ' ') {
+                reader.skip();
             }
 
-            String string = stringReader.getString().substring(i, stringReader.getCursor());
-            if (string.equals("*")) {
-                return (commandSourceStack, supplier) -> {
-                    Collection<ScoreHolder> collection = supplier.get();
-                    if (collection.isEmpty()) {
+            String text = reader.getString().substring(start, reader.getCursor());
+            if (text.equals("*")) {
+                return (sender, wildcard) -> {
+                    Collection<ScoreHolder> results = wildcard.get();
+                    if (results.isEmpty()) {
                         throw ERROR_NO_RESULTS.create();
                     } else {
-                        return collection;
+                        return results;
                     }
                 };
             }
 
-            List<ScoreHolder> list = List.of(ScoreHolder.forNameOnly(string));
-            if (string.startsWith("#")) {
-                return (commandSourceStack, supplier) -> list;
+            List<ScoreHolder> nameOnlyHolder = List.of(ScoreHolder.forNameOnly(text));
+            if (text.startsWith("#")) {
+                return (sender, wildcard) -> nameOnlyHolder;
             }
 
             try {
-                UUID uUID = UUID.fromString(string);
-                return (commandSourceStack, supplier) -> {
-                    MinecraftServer minecraftServer = commandSourceStack.getServer();
-                    ScoreHolder scoreHolder = null;
-                    List<ScoreHolder> list2 = null;
+                UUID uuid = UUID.fromString(text);
+                return (sender, wildcard) -> {
+                    MinecraftServer server = sender.getServer();
+                    ScoreHolder firstResult = null;
+                    List<ScoreHolder> moreResults = null;
 
-                    for (ServerLevel serverLevel : minecraftServer.getAllLevels()) {
-                        Entity entity = serverLevel.getEntity(uUID);
+                    for (ServerLevel level : server.getAllLevels()) {
+                        Entity entity = level.getEntity(uuid);
                         if (entity != null) {
-                            if (scoreHolder == null) {
-                                scoreHolder = entity;
+                            if (firstResult == null) {
+                                firstResult = entity;
                             } else {
-                                if (list2 == null) {
-                                    list2 = new ArrayList<>();
-                                    list2.add(scoreHolder);
+                                if (moreResults == null) {
+                                    moreResults = new ArrayList<>();
+                                    moreResults.add(firstResult);
                                 }
 
-                                list2.add(entity);
+                                moreResults.add(entity);
                             }
                         }
                     }
 
-                    if (list2 != null) {
-                        return list2;
+                    if (moreResults != null) {
+                        return moreResults;
                     } else {
-                        return scoreHolder != null ? List.of(scoreHolder) : list;
+                        return firstResult != null ? List.of(firstResult) : nameOnlyHolder;
                     }
                 };
             } catch (IllegalArgumentException var7) {
-                return (commandSourceStack, supplier) -> {
-                    MinecraftServer minecraftServer = commandSourceStack.getServer();
-                    ServerPlayer serverPlayer = minecraftServer.getPlayerList().getPlayerByName(string);
-                    return serverPlayer != null ? List.of(serverPlayer) : list;
+                return (sender, wildcard) -> {
+                    MinecraftServer server = sender.getServer();
+                    ServerPlayer player = server.getPlayerList().getPlayerByName(text);
+                    return player != null ? List.of(player) : nameOnlyHolder;
                 };
             }
         }
@@ -172,37 +169,37 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
     public static class Info implements ArgumentTypeInfo<ScoreHolderArgument, ScoreHolderArgument.Info.Template> {
         private static final byte FLAG_MULTIPLE = 1;
 
-        public void serializeToNetwork(ScoreHolderArgument.Info.Template template, FriendlyByteBuf friendlyByteBuf) {
-            int i = 0;
+        public void serializeToNetwork(final ScoreHolderArgument.Info.Template template, final FriendlyByteBuf out) {
+            int flags = 0;
             if (template.multiple) {
-                i |= 1;
+                flags |= 1;
             }
 
-            friendlyByteBuf.writeByte(i);
+            out.writeByte(flags);
         }
 
-        public ScoreHolderArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            byte b = friendlyByteBuf.readByte();
-            boolean bl = (b & 1) != 0;
-            return new ScoreHolderArgument.Info.Template(bl);
+        public ScoreHolderArgument.Info.Template deserializeFromNetwork(final FriendlyByteBuf in) {
+            byte flags = in.readByte();
+            boolean multiple = (flags & 1) != 0;
+            return new ScoreHolderArgument.Info.Template(multiple);
         }
 
-        public void serializeToJson(ScoreHolderArgument.Info.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("amount", template.multiple ? "multiple" : "single");
+        public void serializeToJson(final ScoreHolderArgument.Info.Template template, final JsonObject out) {
+            out.addProperty("amount", template.multiple ? "multiple" : "single");
         }
 
-        public ScoreHolderArgument.Info.Template unpack(ScoreHolderArgument scoreHolderArgument) {
-            return new ScoreHolderArgument.Info.Template(scoreHolderArgument.multiple);
+        public ScoreHolderArgument.Info.Template unpack(final ScoreHolderArgument argument) {
+            return new ScoreHolderArgument.Info.Template(argument.multiple);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ScoreHolderArgument> {
-            final boolean multiple;
+            private final boolean multiple;
 
-            Template(final boolean bl) {
-                this.multiple = bl;
+            private Template(final boolean multiple) {
+                this.multiple = multiple;
             }
 
-            public ScoreHolderArgument instantiate(CommandBuildContext commandBuildContext) {
+            public ScoreHolderArgument instantiate(final CommandBuildContext context) {
                 return new ScoreHolderArgument(this.multiple);
             }
 
@@ -215,23 +212,23 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
 
     @FunctionalInterface
     public interface Result {
-        Collection<ScoreHolder> getNames(CommandSourceStack commandSourceStack, Supplier<Collection<ScoreHolder>> supplier) throws CommandSyntaxException;
+        Collection<ScoreHolder> getNames(final CommandSourceStack sender, Supplier<Collection<ScoreHolder>> wildcard) throws CommandSyntaxException;
     }
 
     public static class SelectorResult implements ScoreHolderArgument.Result {
         private final EntitySelector selector;
 
-        public SelectorResult(EntitySelector entitySelector) {
-            this.selector = entitySelector;
+        public SelectorResult(final EntitySelector selector) {
+            this.selector = selector;
         }
 
         @Override
-        public Collection<ScoreHolder> getNames(CommandSourceStack commandSourceStack, Supplier<Collection<ScoreHolder>> supplier) throws CommandSyntaxException {
-            List<? extends Entity> list = this.selector.findEntities(commandSourceStack);
-            if (list.isEmpty()) {
+        public Collection<ScoreHolder> getNames(final CommandSourceStack sender, final Supplier<Collection<ScoreHolder>> wildcard) throws CommandSyntaxException {
+            List<? extends Entity> entities = this.selector.findEntities(sender);
+            if (entities.isEmpty()) {
                 throw EntityArgument.NO_ENTITIES_FOUND.create();
             } else {
-                return List.copyOf(list);
+                return List.copyOf(entities);
             }
         }
     }

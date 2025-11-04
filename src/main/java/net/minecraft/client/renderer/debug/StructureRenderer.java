@@ -14,12 +14,14 @@ import net.minecraft.world.phys.AABB;
 @Environment(EnvType.CLIENT)
 public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        debugValueAccess.forEachChunk(DebugSubscriptions.STRUCTURES, (chunkPos, list) -> {
-            for (DebugStructureInfo debugStructureInfo : list) {
-                Gizmos.cuboid(AABB.of(debugStructureInfo.boundingBox()), GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F)));
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        debugValues.forEachChunk(DebugSubscriptions.STRUCTURES, (chunkPos, structures) -> {
+            for (DebugStructureInfo structure : structures) {
+                Gizmos.cuboid(AABB.of(structure.boundingBox()), GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F)));
 
-                for (DebugStructureInfo.Piece piece : debugStructureInfo.pieces()) {
+                for (DebugStructureInfo.Piece piece : structure.pieces()) {
                     if (piece.isStart()) {
                         Gizmos.cuboid(AABB.of(piece.boundingBox()), GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 0.0F, 1.0F, 0.0F)));
                     } else {

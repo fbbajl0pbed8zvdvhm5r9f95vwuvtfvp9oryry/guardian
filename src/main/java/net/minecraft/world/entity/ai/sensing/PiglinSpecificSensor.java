@@ -46,83 +46,83 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        Brain<?> brain = livingEntity.getBrain();
-        brain.setMemory(MemoryModuleType.NEAREST_REPELLENT, findNearestRepellent(serverLevel, livingEntity));
-        Optional<Mob> optional = Optional.empty();
-        Optional<Hoglin> optional2 = Optional.empty();
-        Optional<Hoglin> optional3 = Optional.empty();
-        Optional<Piglin> optional4 = Optional.empty();
-        Optional<LivingEntity> optional5 = Optional.empty();
-        Optional<Player> optional6 = Optional.empty();
-        Optional<Player> optional7 = Optional.empty();
-        int i = 0;
-        List<AbstractPiglin> list = Lists.newArrayList();
-        List<AbstractPiglin> list2 = Lists.newArrayList();
-        NearestVisibleLivingEntities nearestVisibleLivingEntities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
+        Brain<?> brain = body.getBrain();
+        brain.setMemory(MemoryModuleType.NEAREST_REPELLENT, findNearestRepellent(level, body));
+        Optional<Mob> nemesis = Optional.empty();
+        Optional<Hoglin> huntableHoglin = Optional.empty();
+        Optional<Hoglin> babyHoglin = Optional.empty();
+        Optional<Piglin> babyPiglin = Optional.empty();
+        Optional<LivingEntity> zombified = Optional.empty();
+        Optional<Player> playerNotWearingGold = Optional.empty();
+        Optional<Player> playerHoldingWantedItem = Optional.empty();
+        int visibleAdultHoglinCount = 0;
+        List<AbstractPiglin> visibleAdultPiglins = Lists.newArrayList();
+        List<AbstractPiglin> adultPiglins = Lists.newArrayList();
+        NearestVisibleLivingEntities visibleLivingEntities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .orElse(NearestVisibleLivingEntities.empty());
 
-        for (LivingEntity livingEntity2 : nearestVisibleLivingEntities.findAll(livingEntityx -> true)) {
-            if (livingEntity2 instanceof Hoglin hoglin) {
-                if (hoglin.isBaby() && optional3.isEmpty()) {
-                    optional3 = Optional.of(hoglin);
+        for (LivingEntity entity : visibleLivingEntities.findAll(ignored -> true)) {
+            if (entity instanceof Hoglin hoglin) {
+                if (hoglin.isBaby() && babyHoglin.isEmpty()) {
+                    babyHoglin = Optional.of(hoglin);
                 } else if (hoglin.isAdult()) {
-                    i++;
-                    if (optional2.isEmpty() && hoglin.canBeHunted()) {
-                        optional2 = Optional.of(hoglin);
+                    visibleAdultHoglinCount++;
+                    if (huntableHoglin.isEmpty() && hoglin.canBeHunted()) {
+                        huntableHoglin = Optional.of(hoglin);
                     }
                 }
-            } else if (livingEntity2 instanceof PiglinBrute piglinBrute) {
-                list.add(piglinBrute);
-            } else if (livingEntity2 instanceof Piglin piglin) {
-                if (piglin.isBaby() && optional4.isEmpty()) {
-                    optional4 = Optional.of(piglin);
+            } else if (entity instanceof PiglinBrute piglinBrute) {
+                visibleAdultPiglins.add(piglinBrute);
+            } else if (entity instanceof Piglin piglin) {
+                if (piglin.isBaby() && babyPiglin.isEmpty()) {
+                    babyPiglin = Optional.of(piglin);
                 } else if (piglin.isAdult()) {
-                    list.add(piglin);
+                    visibleAdultPiglins.add(piglin);
                 }
-            } else if (livingEntity2 instanceof Player player) {
-                if (optional6.isEmpty() && !PiglinAi.isWearingSafeArmor(player) && livingEntity.canAttack(livingEntity2)) {
-                    optional6 = Optional.of(player);
+            } else if (entity instanceof Player player) {
+                if (playerNotWearingGold.isEmpty() && !PiglinAi.isWearingSafeArmor(player) && body.canAttack(entity)) {
+                    playerNotWearingGold = Optional.of(player);
                 }
 
-                if (optional7.isEmpty() && !player.isSpectator() && PiglinAi.isPlayerHoldingLovedItem(player)) {
-                    optional7 = Optional.of(player);
+                if (playerHoldingWantedItem.isEmpty() && !player.isSpectator() && PiglinAi.isPlayerHoldingLovedItem(player)) {
+                    playerHoldingWantedItem = Optional.of(player);
                 }
-            } else if (!optional.isEmpty() || !(livingEntity2 instanceof WitherSkeleton) && !(livingEntity2 instanceof WitherBoss)) {
-                if (optional5.isEmpty() && PiglinAi.isZombified(livingEntity2.getType())) {
-                    optional5 = Optional.of(livingEntity2);
+            } else if (!nemesis.isEmpty() || !(entity instanceof WitherSkeleton) && !(entity instanceof WitherBoss)) {
+                if (zombified.isEmpty() && PiglinAi.isZombified(entity.getType())) {
+                    zombified = Optional.of(entity);
                 }
             } else {
-                optional = Optional.of((Mob)livingEntity2);
+                nemesis = Optional.of((Mob)entity);
             }
         }
 
-        for (LivingEntity livingEntity3 : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of())) {
-            if (livingEntity3 instanceof AbstractPiglin abstractPiglin && abstractPiglin.isAdult()) {
-                list2.add(abstractPiglin);
+        for (LivingEntity entityx : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of())) {
+            if (entityx instanceof AbstractPiglin piglinx && piglinx.isAdult()) {
+                adultPiglins.add(piglinx);
             }
         }
 
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS, optional);
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN, optional2);
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, optional3);
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED, optional5);
-        brain.setMemory(MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, optional6);
-        brain.setMemory(MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, optional7);
-        brain.setMemory(MemoryModuleType.NEARBY_ADULT_PIGLINS, list2);
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, list);
-        brain.setMemory(MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, list.size());
-        brain.setMemory(MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, i);
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS, nemesis);
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN, huntableHoglin);
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, babyHoglin);
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED, zombified);
+        brain.setMemory(MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, playerNotWearingGold);
+        brain.setMemory(MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, playerHoldingWantedItem);
+        brain.setMemory(MemoryModuleType.NEARBY_ADULT_PIGLINS, adultPiglins);
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, visibleAdultPiglins);
+        brain.setMemory(MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, visibleAdultPiglins.size());
+        brain.setMemory(MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, visibleAdultHoglinCount);
     }
 
-    private static Optional<BlockPos> findNearestRepellent(ServerLevel serverLevel, LivingEntity livingEntity) {
-        return BlockPos.findClosestMatch(livingEntity.blockPosition(), 8, 4, blockPos -> isValidRepellent(serverLevel, blockPos));
+    private static Optional<BlockPos> findNearestRepellent(final ServerLevel level, final LivingEntity body) {
+        return BlockPos.findClosestMatch(body.blockPosition(), 8, 4, pos -> isValidRepellent(level, pos));
     }
 
-    private static boolean isValidRepellent(ServerLevel serverLevel, BlockPos blockPos) {
-        BlockState blockState = serverLevel.getBlockState(blockPos);
-        boolean bl = blockState.is(BlockTags.PIGLIN_REPELLENTS);
-        return bl && blockState.is(Blocks.SOUL_CAMPFIRE) ? CampfireBlock.isLitCampfire(blockState) : bl;
+    private static boolean isValidRepellent(final ServerLevel level, final BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos);
+        boolean isRepellent = blockState.is(BlockTags.PIGLIN_REPELLENTS);
+        return isRepellent && blockState.is(Blocks.SOUL_CAMPFIRE) ? CampfireBlock.isLitCampfire(blockState) : isRepellent;
     }
 }
 

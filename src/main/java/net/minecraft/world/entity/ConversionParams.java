@@ -4,8 +4,8 @@ import net.minecraft.world.scores.PlayerTeam;
 import org.jspecify.annotations.Nullable;
 
 public record ConversionParams(ConversionType type, boolean keepEquipment, boolean preserveCanPickUpLoot, @Nullable PlayerTeam team) {
-    public static ConversionParams single(Mob mob, boolean bl, boolean bl2) {
-        return new ConversionParams(ConversionType.SINGLE, bl, bl2, mob.getTeam());
+    public static ConversionParams single(final Mob mob, final boolean keepEquipment, final boolean preserveCanPickUpLoot) {
+        return new ConversionParams(ConversionType.SINGLE, keepEquipment, preserveCanPickUpLoot, mob.getTeam());
     }
 
     @FunctionalInterface

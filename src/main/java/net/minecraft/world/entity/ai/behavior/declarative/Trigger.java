@@ -4,6 +4,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 
 public interface Trigger<E extends LivingEntity> {
-    boolean trigger(ServerLevel serverLevel, E livingEntity, long l);
+    boolean trigger(final ServerLevel level, final E body, final long timestamp);
 }
 

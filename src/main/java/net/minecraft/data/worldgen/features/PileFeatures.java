@@ -19,12 +19,12 @@ public class PileFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> PILE_ICE = FeatureUtils.createKey("pile_ice");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PILE_PUMPKIN = FeatureUtils.createKey("pile_pumpkin");
 
-    public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> bootstrapContext) {
-        FeatureUtils.register(bootstrapContext, PILE_HAY, Feature.BLOCK_PILE, new BlockPileConfiguration(new RotatedBlockProvider(Blocks.HAY_BLOCK)));
-        FeatureUtils.register(bootstrapContext, PILE_MELON, Feature.BLOCK_PILE, new BlockPileConfiguration(BlockStateProvider.simple(Blocks.MELON)));
-        FeatureUtils.register(bootstrapContext, PILE_SNOW, Feature.BLOCK_PILE, new BlockPileConfiguration(BlockStateProvider.simple(Blocks.SNOW)));
+    public static void bootstrap(final BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        FeatureUtils.register(context, PILE_HAY, Feature.BLOCK_PILE, new BlockPileConfiguration(new RotatedBlockProvider(Blocks.HAY_BLOCK)));
+        FeatureUtils.register(context, PILE_MELON, Feature.BLOCK_PILE, new BlockPileConfiguration(BlockStateProvider.simple(Blocks.MELON)));
+        FeatureUtils.register(context, PILE_SNOW, Feature.BLOCK_PILE, new BlockPileConfiguration(BlockStateProvider.simple(Blocks.SNOW)));
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PILE_ICE,
             Feature.BLOCK_PILE,
             new BlockPileConfiguration(
@@ -34,7 +34,7 @@ public class PileFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PILE_PUMPKIN,
             Feature.BLOCK_PILE,
             new BlockPileConfiguration(

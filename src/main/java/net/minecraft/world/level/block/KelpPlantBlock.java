@@ -22,7 +22,7 @@ public class KelpPlantBlock extends GrowingPlantBodyBlock implements LiquidBlock
         return CODEC;
     }
 
-    protected KelpPlantBlock(BlockBehaviour.Properties properties) {
+    protected KelpPlantBlock(final BlockBehaviour.Properties properties) {
         super(properties, Direction.UP, Shapes.block(), true);
     }
 
@@ -32,22 +32,22 @@ public class KelpPlantBlock extends GrowingPlantBodyBlock implements LiquidBlock
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
+    protected FluidState getFluidState(final BlockState state) {
         return Fluids.WATER.getSource(false);
     }
 
     @Override
-    protected boolean canAttachTo(BlockState blockState) {
-        return this.getHeadBlock().canAttachTo(blockState);
+    protected boolean canAttachTo(final BlockState state) {
+        return this.getHeadBlock().canAttachTo(state);
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable LivingEntity livingEntity, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(final @Nullable LivingEntity user, final BlockGetter level, final BlockPos pos, final BlockState state, final Fluid type) {
         return false;
     }
 
     @Override
-    public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+    public boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluidState) {
         return false;
     }
 }

@@ -18,13 +18,13 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen {
     private static final int TITLE_SCALE = 2;
-    private static final ResourceLocation DRAFT_REPORT_SPRITE = ResourceLocation.withDefaultNamespace("icon/draft_report");
+    private static final Identifier DRAFT_REPORT_SPRITE = Identifier.withDefaultNamespace("icon/draft_report");
     private int delayTicker;
     private final @Nullable Component causeOfDeath;
     private final boolean hardcore;
@@ -33,21 +33,21 @@ public class DeathScreen extends Screen {
     private final List<Button> exitButtons = Lists.newArrayList();
     private @Nullable Button exitToTitleButton;
 
-    public DeathScreen(@Nullable Component component, boolean bl, LocalPlayer localPlayer) {
-        super(Component.translatable(bl ? "deathScreen.title.hardcore" : "deathScreen.title"));
-        this.causeOfDeath = component;
-        this.hardcore = bl;
-        this.player = localPlayer;
-        Component component2 = Component.literal(Integer.toString(localPlayer.getScore())).withStyle(ChatFormatting.YELLOW);
-        this.deathScore = Component.translatable("deathScreen.score.value", component2);
+    public DeathScreen(final @Nullable Component causeOfDeath, final boolean hardcore, final LocalPlayer player) {
+        super(Component.translatable(hardcore ? "deathScreen.title.hardcore" : "deathScreen.title"));
+        this.causeOfDeath = causeOfDeath;
+        this.hardcore = hardcore;
+        this.player = player;
+        Component scoreValue = Component.literal(Integer.toString(player.getScore())).withStyle(ChatFormatting.YELLOW);
+        this.deathScore = Component.translatable("deathScreen.score.value", scoreValue);
     }
 
     @Override
     protected void init() {
         this.delayTicker = 0;
         this.exitButtons.clear();
-        Component component = this.hardcore ? Component.translatable("deathScreen.spectate") : Component.translatable("deathScreen.respawn");
-        this.exitButtons.add(this.addRenderableWidget(Button.builder(component, button -> {
+        Component message = this.hardcore ? Component.translatable("deathScreen.spectate") : Component.translatable("deathScreen.respawn");
+        this.exitButtons.add(this.addRenderableWidget(Button.builder(message, button -> {
             this.player.respawn();
             button.active = false;
         }).bounds(this.width / 2 - 100, this.height / 4 + 72, 200, 20).build()));
@@ -72,9 +72,9 @@ public class DeathScreen extends Screen {
         if (this.hardcore) {
             this.exitToTitleScreen();
         } else {
-            ConfirmScreen confirmScreen = new DeathScreen.TitleConfirmScreen(
-                bl -> {
-                    if (bl) {
+            ConfirmScreen confirm = new DeathScreen.TitleConfirmScreen(
+                result -> {
+                    if (result) {
                         this.exitToTitleScreen();
                     } else {
                         this.player.respawn();
@@ -86,8 +86,8 @@ public class DeathScreen extends Screen {
                 Component.translatable("deathScreen.titleScreen"),
                 Component.translatable("deathScreen.respawn")
             );
-            this.minecraft.setScreen(confirmScreen);
-            confirmScreen.setDelay(20);
+            this.minecraft.setScreen(confirm);
+            confirm.setDelay(20);
         }
     }
 
@@ -101,11 +101,11 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        this.visitText(guiGraphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR));
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        this.visitText(graphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR));
         if (this.exitToTitleButton != null && this.minecraft.getReportingContext().hasDraftReport()) {
-            guiGraphics.blitSprite(
+            graphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 DRAFT_REPORT_SPRITE,
                 this.exitToTitleButton.getX() + this.exitToTitleButton.getWidth() - 17,
@@ -116,38 +116,36 @@ public class DeathScreen extends Screen {
         }
     }
 
-    private void visitText(ActiveTextCollector activeTextCollector) {
-        ActiveTextCollector.Parameters parameters = activeTextCollector.defaultParameters();
-        int i = this.width / 2;
-        activeTextCollector.defaultParameters(parameters.withScale(2.0F));
-        activeTextCollector.accept(TextAlignment.CENTER, i / 2, 30, this.title);
-        activeTextCollector.defaultParameters(parameters);
+    private void visitText(final ActiveTextCollector output) {
+        ActiveTextCollector.Parameters normalParameters = output.defaultParameters();
+        int middleLine = this.width / 2;
+        output.defaultParameters(normalParameters.withScale(2.0F));
+        output.accept(TextAlignment.CENTER, middleLine / 2, 30, this.title);
+        output.defaultParameters(normalParameters);
         if (this.causeOfDeath != null) {
-            activeTextCollector.accept(TextAlignment.CENTER, i, 85, this.causeOfDeath);
+            output.accept(TextAlignment.CENTER, middleLine, 85, this.causeOfDeath);
         }
 
-        activeTextCollector.accept(TextAlignment.CENTER, i, 100, this.deathScore);
+        output.accept(TextAlignment.CENTER, middleLine, 100, this.deathScore);
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        renderDeathBackground(guiGraphics, this.width, this.height);
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        renderDeathBackground(graphics, this.width, this.height);
     }
 
-    static void renderDeathBackground(GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.fillGradient(0, 0, i, j, 1615855616, -1602211792);
+    private static void renderDeathBackground(final GuiGraphics graphics, final int width, final int height) {
+        graphics.fillGradient(0, 0, width, height, 1615855616, -1602211792);
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        ActiveTextCollector.ClickableStyleFinder clickableStyleFinder = new ActiveTextCollector.ClickableStyleFinder(
-            this.getFont(), (int)mouseButtonEvent.x(), (int)mouseButtonEvent.y()
-        );
-        this.visitText(clickableStyleFinder);
-        Style style = clickableStyleFinder.result();
-        return style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        ActiveTextCollector.ClickableStyleFinder finder = new ActiveTextCollector.ClickableStyleFinder(this.getFont(), (int)event.x(), (int)event.y());
+        this.visitText(finder);
+        Style clickedStyle = finder.result();
+        return clickedStyle != null && clickedStyle.getClickEvent() instanceof ClickEvent.OpenUrl openUrl
             ? clickUrlAction(this.minecraft, this, openUrl.uri())
-            : super.mouseClicked(mouseButtonEvent, bl);
+            : super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -169,21 +167,23 @@ public class DeathScreen extends Screen {
         }
     }
 
-    private void setButtonsActive(boolean bl) {
+    private void setButtonsActive(final boolean isActive) {
         for (Button button : this.exitButtons) {
-            button.active = bl;
+            button.active = isActive;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class TitleConfirmScreen extends ConfirmScreen {
-        public TitleConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2, Component component3, Component component4) {
-            super(booleanConsumer, component, component2, component3, component4);
+        public TitleConfirmScreen(
+            final BooleanConsumer callback, final Component title, final Component message, final Component yesButton, final Component noButton
+        ) {
+            super(callback, title, message, yesButton, noButton);
         }
 
         @Override
-        public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-            DeathScreen.renderDeathBackground(guiGraphics, this.width, this.height);
+        public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+            DeathScreen.renderDeathBackground(graphics, this.width, this.height);
         }
     }
 }

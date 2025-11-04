@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.systems;
 
-import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -15,39 +14,38 @@ import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public interface RenderPass extends AutoCloseable {
-    void pushDebugGroup(Supplier<String> supplier);
+    void pushDebugGroup(final Supplier<String> label);
 
     void popDebugGroup();
 
-    void setPipeline(RenderPipeline renderPipeline);
+    void setPipeline(final RenderPipeline pipeline);
 
-    void bindTexture(String string, @Nullable GpuTextureView gpuTextureView, @Nullable GpuSampler gpuSampler);
+    void bindTexture(final String name, final @Nullable GpuTextureView textureView, final @Nullable GpuSampler sampler);
 
-    void setUniform(String string, GpuBuffer gpuBuffer);
+    void setUniform(final String name, final GpuBuffer value);
 
-    void setUniform(String string, GpuBufferSlice gpuBufferSlice);
+    void setUniform(final String name, final GpuBufferSlice value);
 
-    void enableScissor(int i, int j, int k, int l);
+    void enableScissor(final int x, final int y, final int width, final int height);
 
     void disableScissor();
 
-    void setVertexBuffer(int i, GpuBuffer gpuBuffer);
+    void setVertexBuffer(final int slot, final GpuBuffer vertexBuffer);
 
-    void setIndexBuffer(GpuBuffer gpuBuffer, VertexFormat.IndexType indexType);
+    void setIndexBuffer(final GpuBuffer indexBuffer, final VertexFormat.IndexType indexType);
 
-    void drawIndexed(int i, int j, int k, int l);
+    void drawIndexed(final int baseVertex, final int firstIndex, final int indexCount, final int instanceCount);
 
     <T> void drawMultipleIndexed(
-        Collection<RenderPass.Draw<T>> collection,
-        @Nullable GpuBuffer gpuBuffer,
-        VertexFormat.@Nullable IndexType indexType,
-        Collection<String> collection2,
-        T object
+        final Collection<RenderPass.Draw<T>> draws,
+        final @Nullable GpuBuffer defaultIndexBuffer,
+        final VertexFormat.@Nullable IndexType defaultIndexType,
+        final Collection<String> dynamicUniforms,
+        final T uniformArgument
     );
 
-    void draw(int i, int j);
+    void draw(final int firstVertex, final int vertexCount);
 
     @Override
     void close();
@@ -62,14 +60,21 @@ public interface RenderPass extends AutoCloseable {
         int indexCount,
         @Nullable BiConsumer<T, RenderPass.UniformUploader> uniformUploaderConsumer
     ) {
-        public Draw(int i, GpuBuffer gpuBuffer, GpuBuffer gpuBuffer2, VertexFormat.IndexType indexType, int j, int k) {
-            this(i, gpuBuffer, gpuBuffer2, indexType, j, k, null);
+        public Draw(
+            final int slot,
+            final GpuBuffer vertexBuffer,
+            final GpuBuffer indexBuffer,
+            final VertexFormat.IndexType indexType,
+            final int firstIndex,
+            final int indexCount
+        ) {
+            this(slot, vertexBuffer, indexBuffer, indexType, firstIndex, indexCount, null);
         }
     }
 
     @Environment(EnvType.CLIENT)
     interface UniformUploader {
-        void upload(String string, GpuBufferSlice gpuBufferSlice);
+        void upload(String name, GpuBufferSlice buffer);
     }
 }
 

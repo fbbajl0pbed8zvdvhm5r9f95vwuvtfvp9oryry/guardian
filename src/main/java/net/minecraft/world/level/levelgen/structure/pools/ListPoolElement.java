@@ -20,83 +20,70 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 public class ListPoolElement extends StructurePoolElement {
     public static final MapCodec<ListPoolElement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                StructurePoolElement.CODEC.listOf().fieldOf("elements").forGetter(listPoolElement -> listPoolElement.elements), projectionCodec()
-            )
-            .apply(instance, ListPoolElement::new)
+        i -> i.group(StructurePoolElement.CODEC.listOf().fieldOf("elements").forGetter(e -> e.elements), projectionCodec()).apply(i, ListPoolElement::new)
     );
     private final List<StructurePoolElement> elements;
 
-    public ListPoolElement(List<StructurePoolElement> list, StructureTemplatePool.Projection projection) {
+    public ListPoolElement(final List<StructurePoolElement> elements, final StructureTemplatePool.Projection projection) {
         super(projection);
-        if (list.isEmpty()) {
+        if (elements.isEmpty()) {
             throw new IllegalArgumentException("Elements are empty");
         }
 
-        this.elements = list;
+        this.elements = elements;
         this.setProjectionOnEachElement(projection);
     }
 
     @Override
-    public Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation) {
-        int i = 0;
-        int j = 0;
-        int k = 0;
+    public Vec3i getSize(final StructureTemplateManager structureTemplateManager, final Rotation rotation) {
+        int sizeX = 0;
+        int sizeY = 0;
+        int sizeZ = 0;
 
-        for (StructurePoolElement structurePoolElement : this.elements) {
-            Vec3i vec3i = structurePoolElement.getSize(structureTemplateManager, rotation);
-            i = Math.max(i, vec3i.getX());
-            j = Math.max(j, vec3i.getY());
-            k = Math.max(k, vec3i.getZ());
+        for (StructurePoolElement element : this.elements) {
+            Vec3i size = element.getSize(structureTemplateManager, rotation);
+            sizeX = Math.max(sizeX, size.getX());
+            sizeY = Math.max(sizeY, size.getY());
+            sizeZ = Math.max(sizeZ, size.getZ());
         }
 
-        return new Vec3i(i, j, k);
+        return new Vec3i(sizeX, sizeY, sizeZ);
     }
 
     @Override
     public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocks(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
+        final StructureTemplateManager structureTemplateManager, final BlockPos position, final Rotation rotation, final RandomSource random
     ) {
-        return this.elements.get(0).getShuffledJigsawBlocks(structureTemplateManager, blockPos, rotation, randomSource);
+        return this.elements.get(0).getShuffledJigsawBlocks(structureTemplateManager, position, rotation, random);
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation) {
+    public BoundingBox getBoundingBox(final StructureTemplateManager structureTemplateManager, final BlockPos position, final Rotation rotation) {
         Stream<BoundingBox> stream = this.elements
             .stream()
-            .filter(structurePoolElement -> structurePoolElement != EmptyPoolElement.INSTANCE)
-            .map(structurePoolElement -> structurePoolElement.getBoundingBox(structureTemplateManager, blockPos, rotation));
+            .filter(e -> e != EmptyPoolElement.INSTANCE)
+            .map(e -> e.getBoundingBox(structureTemplateManager, position, rotation));
         return BoundingBox.encapsulatingBoxes(stream::iterator)
             .orElseThrow(() -> new IllegalStateException("Unable to calculate boundingbox for ListPoolElement"));
     }
 
     @Override
     public boolean place(
-        StructureTemplateManager structureTemplateManager,
-        WorldGenLevel worldGenLevel,
-        StructureManager structureManager,
-        ChunkGenerator chunkGenerator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        Rotation rotation,
-        BoundingBox boundingBox,
-        RandomSource randomSource,
-        LiquidSettings liquidSettings,
-        boolean bl
+        final StructureTemplateManager structureTemplateManager,
+        final WorldGenLevel level,
+        final StructureManager structureManager,
+        final ChunkGenerator generator,
+        final BlockPos position,
+        final BlockPos referencePos,
+        final Rotation rotation,
+        final BoundingBox chunkBB,
+        final RandomSource random,
+        final LiquidSettings liquidSettings,
+        final boolean keepJigsaws
     ) {
-        for (StructurePoolElement structurePoolElement : this.elements) {
-            if (!structurePoolElement.place(
-                structureTemplateManager,
-                worldGenLevel,
-                structureManager,
-                chunkGenerator,
-                blockPos,
-                blockPos2,
-                rotation,
-                boundingBox,
-                randomSource,
-                liquidSettings,
-                bl
+        for (StructurePoolElement element : this.elements) {
+            if (!element.place(
+                structureTemplateManager, level, structureManager, generator, position, referencePos, rotation, chunkBB, random, liquidSettings, keepJigsaws
             )) {
                 return false;
             }
@@ -111,7 +98,7 @@ public class ListPoolElement extends StructurePoolElement {
     }
 
     @Override
-    public StructurePoolElement setProjection(StructureTemplatePool.Projection projection) {
+    public StructurePoolElement setProjection(final StructureTemplatePool.Projection projection) {
         super.setProjection(projection);
         this.setProjectionOnEachElement(projection);
         return this;
@@ -122,8 +109,8 @@ public class ListPoolElement extends StructurePoolElement {
         return "List[" + this.elements.stream().map(Object::toString).collect(Collectors.joining(", ")) + "]";
     }
 
-    private void setProjectionOnEachElement(StructureTemplatePool.Projection projection) {
-        this.elements.forEach(structurePoolElement -> structurePoolElement.setProjection(projection));
+    private void setProjectionOnEachElement(final StructureTemplatePool.Projection projection) {
+        this.elements.forEach(k -> k.setProjection(projection));
     }
 
     @VisibleForTesting

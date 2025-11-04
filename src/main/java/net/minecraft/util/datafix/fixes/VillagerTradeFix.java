@@ -13,27 +13,27 @@ import java.util.function.Function;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class VillagerTradeFix extends DataFix {
-    public VillagerTradeFix(Schema schema) {
-        super(schema, false);
+    public VillagerTradeFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.VILLAGER_TRADE);
-        OpticFinder<?> opticFinder = type.findField("buy");
-        OpticFinder<?> opticFinder2 = type.findField("buyB");
-        OpticFinder<?> opticFinder3 = type.findField("sell");
-        OpticFinder<Pair<String, String>> opticFinder4 = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        Function<Typed<?>, Typed<?>> function = typed -> this.updateItemStack(opticFinder4, typed);
+        Type<?> recipeType = this.getInputSchema().getType(References.VILLAGER_TRADE);
+        OpticFinder<?> buyFinder = recipeType.findField("buy");
+        OpticFinder<?> buyBFinder = recipeType.findField("buyB");
+        OpticFinder<?> sellFinder = recipeType.findField("sell");
+        OpticFinder<Pair<String, String>> idF = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        Function<Typed<?>, Typed<?>> itemStackUpdater = itemStack -> this.updateItemStack(idF, itemStack);
         return this.fixTypeEverywhereTyped(
             "Villager trade fix",
-            type,
-            typed -> typed.updateTyped(opticFinder, function).updateTyped(opticFinder2, function).updateTyped(opticFinder3, function)
+            recipeType,
+            recipe -> recipe.updateTyped(buyFinder, itemStackUpdater).updateTyped(buyBFinder, itemStackUpdater).updateTyped(sellFinder, itemStackUpdater)
         );
     }
 
-    private Typed<?> updateItemStack(OpticFinder<Pair<String, String>> opticFinder, Typed<?> typed) {
-        return typed.update(opticFinder, pair -> pair.mapSecond(string -> Objects.equals(string, "minecraft:carved_pumpkin") ? "minecraft:pumpkin" : string));
+    private Typed<?> updateItemStack(final OpticFinder<Pair<String, String>> idF, final Typed<?> itemStack) {
+        return itemStack.update(idF, pair -> pair.mapSecond(name -> Objects.equals(name, "minecraft:carved_pumpkin") ? "minecraft:pumpkin" : name));
     }
 }
 

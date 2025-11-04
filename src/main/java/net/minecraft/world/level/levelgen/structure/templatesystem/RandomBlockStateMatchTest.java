@@ -8,23 +8,20 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class RandomBlockStateMatchTest extends RuleTest {
     public static final MapCodec<RandomBlockStateMatchTest> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                BlockState.CODEC.fieldOf("block_state").forGetter(randomBlockStateMatchTest -> randomBlockStateMatchTest.blockState),
-                Codec.FLOAT.fieldOf("probability").forGetter(randomBlockStateMatchTest -> randomBlockStateMatchTest.probability)
-            )
-            .apply(instance, RandomBlockStateMatchTest::new)
+        i -> i.group(BlockState.CODEC.fieldOf("block_state").forGetter(t -> t.blockState), Codec.FLOAT.fieldOf("probability").forGetter(t -> t.probability))
+            .apply(i, RandomBlockStateMatchTest::new)
     );
     private final BlockState blockState;
     private final float probability;
 
-    public RandomBlockStateMatchTest(BlockState blockState, float f) {
+    public RandomBlockStateMatchTest(final BlockState blockState, final float probability) {
         this.blockState = blockState;
-        this.probability = f;
+        this.probability = probability;
     }
 
     @Override
-    public boolean test(BlockState blockState, RandomSource randomSource) {
-        return blockState == this.blockState && randomSource.nextFloat() < this.probability;
+    public boolean test(final BlockState blockState, final RandomSource random) {
+        return blockState == this.blockState && random.nextFloat() < this.probability;
     }
 
     @Override

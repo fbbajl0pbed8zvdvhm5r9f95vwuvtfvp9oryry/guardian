@@ -15,38 +15,34 @@ import net.minecraft.server.players.UserBanList;
 public class PardonCommand {
     private static final SimpleCommandExceptionType ERROR_NOT_BANNED = new SimpleCommandExceptionType(Component.translatable("commands.pardon.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("pardon")
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
-                        .suggests(
-                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                commandContext.getSource().getServer().getPlayerList().getBans().getUserList(), suggestionsBuilder
-                            )
-                        )
-                        .executes(commandContext -> pardonPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                        .suggests((c, p) -> SharedSuggestionProvider.suggest(c.getSource().getServer().getPlayerList().getBans().getUserList(), p))
+                        .executes(c -> pardonPlayers(c.getSource(), GameProfileArgument.getGameProfiles(c, "targets")))
                 )
         );
     }
 
-    private static int pardonPlayers(CommandSourceStack commandSourceStack, Collection<NameAndId> collection) throws CommandSyntaxException {
-        UserBanList userBanList = commandSourceStack.getServer().getPlayerList().getBans();
-        int i = 0;
+    private static int pardonPlayers(final CommandSourceStack source, final Collection<NameAndId> players) throws CommandSyntaxException {
+        UserBanList list = source.getServer().getPlayerList().getBans();
+        int count = 0;
 
-        for (NameAndId nameAndId : collection) {
-            if (userBanList.isBanned(nameAndId)) {
-                userBanList.remove(nameAndId);
-                i++;
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.pardon.success", Component.literal(nameAndId.name())), true);
+        for (NameAndId player : players) {
+            if (list.isBanned(player)) {
+                list.remove(player);
+                count++;
+                source.sendSuccess(() -> Component.translatable("commands.pardon.success", Component.literal(player.name())), true);
             }
         }
 
-        if (i == 0) {
+        if (count == 0) {
             throw ERROR_NOT_BANNED.create();
         } else {
-            return i;
+            return count;
         }
     }
 }

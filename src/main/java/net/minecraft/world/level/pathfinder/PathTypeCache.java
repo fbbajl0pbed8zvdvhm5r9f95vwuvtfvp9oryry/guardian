@@ -11,34 +11,34 @@ public class PathTypeCache {
     private final long[] positions = new long[4096];
     private final PathType[] pathTypes = new PathType[4096];
 
-    public PathType getOrCompute(BlockGetter blockGetter, BlockPos blockPos) {
-        long l = blockPos.asLong();
-        int i = index(l);
-        PathType pathType = this.get(i, l);
-        return pathType != null ? pathType : this.compute(blockGetter, blockPos, i, l);
+    public PathType getOrCompute(final BlockGetter level, final BlockPos pos) {
+        long key = pos.asLong();
+        int index = index(key);
+        PathType cachedPathType = this.get(index, key);
+        return cachedPathType != null ? cachedPathType : this.compute(level, pos, index, key);
     }
 
-    private @Nullable PathType get(int i, long l) {
-        return this.positions[i] == l ? this.pathTypes[i] : null;
+    private @Nullable PathType get(final int index, final long key) {
+        return this.positions[index] == key ? this.pathTypes[index] : null;
     }
 
-    private PathType compute(BlockGetter blockGetter, BlockPos blockPos, int i, long l) {
-        PathType pathType = WalkNodeEvaluator.getPathTypeFromState(blockGetter, blockPos);
-        this.positions[i] = l;
-        this.pathTypes[i] = pathType;
+    private PathType compute(final BlockGetter level, final BlockPos pos, final int index, final long key) {
+        PathType pathType = WalkNodeEvaluator.getPathTypeFromState(level, pos);
+        this.positions[index] = key;
+        this.pathTypes[index] = pathType;
         return pathType;
     }
 
-    public void invalidate(BlockPos blockPos) {
-        long l = blockPos.asLong();
-        int i = index(l);
-        if (this.positions[i] == l) {
-            this.pathTypes[i] = null;
+    public void invalidate(final BlockPos pos) {
+        long key = pos.asLong();
+        int index = index(key);
+        if (this.positions[index] == key) {
+            this.pathTypes[index] = null;
         }
     }
 
-    private static int index(long l) {
-        return (int)HashCommon.mix(l) & 4095;
+    private static int index(final long pos) {
+        return (int)HashCommon.mix(pos) & 4095;
     }
 }
 

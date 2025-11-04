@@ -9,7 +9,6 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import net.minecraft.FileUtil;
 
 public class DirectoryLock implements AutoCloseable {
     public static final String LOCK_FILE = "session.lock";
@@ -17,34 +16,34 @@ public class DirectoryLock implements AutoCloseable {
     private final FileLock lock;
     private static final ByteBuffer DUMMY;
 
-    public static DirectoryLock create(Path path) throws IOException {
-        Path path2 = path.resolve("session.lock");
-        FileUtil.createDirectoriesSafe(path);
-        FileChannel fileChannel = FileChannel.open(path2, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+    public static DirectoryLock create(final Path dir) throws IOException {
+        Path lockPath = dir.resolve("session.lock");
+        FileUtil.createDirectoriesSafe(dir);
+        FileChannel lockFile = FileChannel.open(lockPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
 
         try {
-            fileChannel.write(DUMMY.duplicate());
-            fileChannel.force(true);
-            FileLock fileLock = fileChannel.tryLock();
-            if (fileLock == null) {
-                throw DirectoryLock.LockException.alreadyLocked(path2);
+            lockFile.write(DUMMY.duplicate());
+            lockFile.force(true);
+            FileLock lock = lockFile.tryLock();
+            if (lock == null) {
+                throw DirectoryLock.LockException.alreadyLocked(lockPath);
             } else {
-                return new DirectoryLock(fileChannel, fileLock);
+                return new DirectoryLock(lockFile, lock);
             }
-        } catch (IOException iOException) {
+        } catch (IOException e) {
             try {
-                fileChannel.close();
-            } catch (IOException iOException2) {
-                iOException.addSuppressed(iOException2);
+                lockFile.close();
+            } catch (IOException nested) {
+                e.addSuppressed(nested);
             }
 
-            throw iOException;
+            throw e;
         }
     }
 
-    private DirectoryLock(FileChannel fileChannel, FileLock fileLock) {
-        this.lockFile = fileChannel;
-        this.lock = fileLock;
+    private DirectoryLock(final FileChannel lockFile, final FileLock lock) {
+        this.lockFile = lockFile;
+        this.lock = lock;
     }
 
     @Override
@@ -64,34 +63,34 @@ public class DirectoryLock implements AutoCloseable {
         return this.lock.isValid();
     }
 
-    public static boolean isLocked(Path path) throws IOException {
-        Path path2 = path.resolve("session.lock");
+    public static boolean isLocked(final Path dir) throws IOException {
+        Path lockPath = dir.resolve("session.lock");
 
         try (
-            FileChannel fileChannel = FileChannel.open(path2, StandardOpenOption.WRITE);
-            FileLock fileLock = fileChannel.tryLock();
+            FileChannel lockFile = FileChannel.open(lockPath, StandardOpenOption.WRITE);
+            FileLock maybeLock = lockFile.tryLock();
         ) {
-            return fileLock == null;
-        } catch (AccessDeniedException accessDeniedException) {
+            return maybeLock == null;
+        } catch (AccessDeniedException e) {
             return true;
-        } catch (NoSuchFileException noSuchFileException) {
+        } catch (NoSuchFileException ex) {
             return false;
         }
     }
 
     static {
-        byte[] bs = "☃".getBytes(StandardCharsets.UTF_8);
-        DUMMY = ByteBuffer.allocateDirect(bs.length);
-        DUMMY.put(bs);
+        byte[] chars = "☃".getBytes(StandardCharsets.UTF_8);
+        DUMMY = ByteBuffer.allocateDirect(chars.length);
+        DUMMY.put(chars);
         DUMMY.flip();
     }
 
     public static class LockException extends IOException {
-        private LockException(Path path, String string) {
-            super(path.toAbsolutePath() + ": " + string);
+        private LockException(final Path path, final String message) {
+            super(path.toAbsolutePath() + ": " + message);
         }
 
-        public static DirectoryLock.LockException alreadyLocked(Path path) {
+        public static DirectoryLock.LockException alreadyLocked(final Path path) {
             return new DirectoryLock.LockException(path, "already locked (possibly by other Minecraft instance?)");
         }
     }

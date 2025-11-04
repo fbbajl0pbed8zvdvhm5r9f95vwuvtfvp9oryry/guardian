@@ -18,9 +18,9 @@ import net.minecraft.world.level.block.state.StateHolder;
 public interface Condition {
     Codec<Condition> CODEC = Codec.recursive(
         "condition",
-        codec -> {
-            Codec<CombinedCondition> codec2 = Codec.simpleMap(
-                    CombinedCondition.Operation.CODEC, codec.listOf(), StringRepresentable.keys(CombinedCondition.Operation.values())
+        self -> {
+            Codec<CombinedCondition> combinerCodec = Codec.simpleMap(
+                    CombinedCondition.Operation.CODEC, self.listOf(), StringRepresentable.keys(CombinedCondition.Operation.values())
                 )
                 .codec()
                 .comapFlatMap(map -> {
@@ -30,18 +30,17 @@ public interface Condition {
 
                     Entry<CombinedCondition.Operation, List<Condition>> entry = map.entrySet().iterator().next();
                     return DataResult.success(new CombinedCondition(entry.getKey(), entry.getValue()));
-                }, combinedCondition -> Map.of(combinedCondition.operation(), combinedCondition.terms()));
-            return Codec.either(codec2, KeyValueCondition.CODEC)
-                .flatComapMap(either -> either.map(combinedCondition -> combinedCondition, keyValueCondition -> keyValueCondition), condition -> {
-                    return switch (condition) {
-                        case CombinedCondition combinedCondition -> DataResult.success(Either.left(combinedCondition));
-                        case KeyValueCondition keyValueCondition -> DataResult.success(Either.right(keyValueCondition));
-                        default -> DataResult.error(() -> "Unrecognized condition");
-                    };
-                });
+                }, condition -> Map.of(condition.operation(), condition.terms()));
+            return Codec.either(combinerCodec, KeyValueCondition.CODEC).flatComapMap(either -> either.map(l -> l, r -> r), condition -> {
+                return switch (condition) {
+                    case CombinedCondition combiner -> DataResult.success(Either.left(combiner));
+                    case KeyValueCondition keyValue -> DataResult.success(Either.right(keyValue));
+                    default -> DataResult.error(() -> "Unrecognized condition");
+                };
+            });
         }
     );
 
-    <O, S extends StateHolder<O, S>> Predicate<S> instantiate(StateDefinition<O, S> stateDefinition);
+    <O, S extends StateHolder<O, S>> Predicate<S> instantiate(StateDefinition<O, S> definition);
 }
 

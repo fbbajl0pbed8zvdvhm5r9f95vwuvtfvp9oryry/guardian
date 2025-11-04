@@ -8,15 +8,15 @@ import net.minecraft.world.level.block.WallHangingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class HangingSignItem extends SignItem {
-    public HangingSignItem(Block block, Block block2, Item.Properties properties) {
-        super(properties, block, block2, Direction.UP);
+    public HangingSignItem(final Block hangingSign, final Block wallHangingSign, final Item.Properties properties) {
+        super(properties, hangingSign, wallHangingSign, Direction.UP);
     }
 
     @Override
-    protected boolean canPlace(LevelReader levelReader, BlockState blockState, BlockPos blockPos) {
-        return blockState.getBlock() instanceof WallHangingSignBlock wallHangingSignBlock && !wallHangingSignBlock.canPlace(blockState, levelReader, blockPos)
+    protected boolean canPlace(final LevelReader level, final BlockState possibleState, final BlockPos pos) {
+        return possibleState.getBlock() instanceof WallHangingSignBlock hangingSign && !hangingSign.canPlace(possibleState, level, pos)
             ? false
-            : super.canPlace(levelReader, blockState, blockPos);
+            : super.canPlace(level, possibleState, pos);
     }
 }
 

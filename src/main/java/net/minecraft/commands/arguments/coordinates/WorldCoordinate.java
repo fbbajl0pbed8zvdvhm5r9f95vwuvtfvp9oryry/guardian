@@ -10,64 +10,64 @@ public record WorldCoordinate(boolean relative, double value) {
     public static final SimpleCommandExceptionType ERROR_EXPECTED_DOUBLE = new SimpleCommandExceptionType(Component.translatable("argument.pos.missing.double"));
     public static final SimpleCommandExceptionType ERROR_EXPECTED_INT = new SimpleCommandExceptionType(Component.translatable("argument.pos.missing.int"));
 
-    public double get(double d) {
-        return this.relative ? this.value + d : this.value;
+    public double get(final double original) {
+        return this.relative ? this.value + original : this.value;
     }
 
-    public static WorldCoordinate parseDouble(StringReader stringReader, boolean bl) throws CommandSyntaxException {
-        if (stringReader.canRead() && stringReader.peek() == '^') {
-            throw Vec3Argument.ERROR_MIXED_TYPE.createWithContext(stringReader);
+    public static WorldCoordinate parseDouble(final StringReader reader, final boolean center) throws CommandSyntaxException {
+        if (reader.canRead() && reader.peek() == '^') {
+            throw Vec3Argument.ERROR_MIXED_TYPE.createWithContext(reader);
         }
 
-        if (!stringReader.canRead()) {
-            throw ERROR_EXPECTED_DOUBLE.createWithContext(stringReader);
+        if (!reader.canRead()) {
+            throw ERROR_EXPECTED_DOUBLE.createWithContext(reader);
         }
 
-        boolean bl2 = isRelative(stringReader);
-        int i = stringReader.getCursor();
-        double d = stringReader.canRead() && stringReader.peek() != ' ' ? stringReader.readDouble() : 0.0;
-        String string = stringReader.getString().substring(i, stringReader.getCursor());
-        if (bl2 && string.isEmpty()) {
+        boolean relative = isRelative(reader);
+        int start = reader.getCursor();
+        double value = reader.canRead() && reader.peek() != ' ' ? reader.readDouble() : 0.0;
+        String number = reader.getString().substring(start, reader.getCursor());
+        if (relative && number.isEmpty()) {
             return new WorldCoordinate(true, 0.0);
         }
 
-        if (!string.contains(".") && !bl2 && bl) {
-            d += 0.5;
+        if (!number.contains(".") && !relative && center) {
+            value += 0.5;
         }
 
-        return new WorldCoordinate(bl2, d);
+        return new WorldCoordinate(relative, value);
     }
 
-    public static WorldCoordinate parseInt(StringReader stringReader) throws CommandSyntaxException {
-        if (stringReader.canRead() && stringReader.peek() == '^') {
-            throw Vec3Argument.ERROR_MIXED_TYPE.createWithContext(stringReader);
+    public static WorldCoordinate parseInt(final StringReader reader) throws CommandSyntaxException {
+        if (reader.canRead() && reader.peek() == '^') {
+            throw Vec3Argument.ERROR_MIXED_TYPE.createWithContext(reader);
         }
 
-        if (!stringReader.canRead()) {
-            throw ERROR_EXPECTED_INT.createWithContext(stringReader);
+        if (!reader.canRead()) {
+            throw ERROR_EXPECTED_INT.createWithContext(reader);
         }
 
-        boolean bl = isRelative(stringReader);
-        double d;
-        if (stringReader.canRead() && stringReader.peek() != ' ') {
-            d = bl ? stringReader.readDouble() : stringReader.readInt();
+        boolean relative = isRelative(reader);
+        double value;
+        if (reader.canRead() && reader.peek() != ' ') {
+            value = relative ? reader.readDouble() : reader.readInt();
         } else {
-            d = 0.0;
+            value = 0.0;
         }
 
-        return new WorldCoordinate(bl, d);
+        return new WorldCoordinate(relative, value);
     }
 
-    public static boolean isRelative(StringReader stringReader) {
-        boolean bl;
-        if (stringReader.peek() == '~') {
-            bl = true;
-            stringReader.skip();
+    public static boolean isRelative(final StringReader reader) {
+        boolean relative;
+        if (reader.peek() == '~') {
+            relative = true;
+            reader.skip();
         } else {
-            bl = false;
+            relative = false;
         }
 
-        return bl;
+        return relative;
     }
 
     public boolean isRelative() {

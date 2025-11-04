@@ -21,8 +21,8 @@ public record ServerboundPickItemFromBlockPacket(BlockPos pos, boolean includeDa
         return GamePacketTypes.SERVERBOUND_PICK_ITEM_FROM_BLOCK;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handlePickItemFromBlock(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handlePickItemFromBlock(this);
     }
 }
 

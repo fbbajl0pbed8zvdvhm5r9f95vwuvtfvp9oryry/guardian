@@ -13,12 +13,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
 public class GiantTrunkPlacer extends TrunkPlacer {
-    public static final MapCodec<GiantTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> trunkPlacerParts(instance).apply(instance, GiantTrunkPlacer::new)
-    );
+    public static final MapCodec<GiantTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(i -> trunkPlacerParts(i).apply(i, GiantTrunkPlacer::new));
 
-    public GiantTrunkPlacer(int i, int j, int k) {
-        super(i, j, k);
+    public GiantTrunkPlacer(final int baseHeight, final int heightRandA, final int heightRandB) {
+        super(baseHeight, heightRandA, heightRandB);
     }
 
     @Override
@@ -28,45 +26,45 @@ public class GiantTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        int i,
-        BlockPos blockPos,
-        TreeConfiguration treeConfiguration
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final int treeHeight,
+        final BlockPos origin,
+        final TreeConfiguration config
     ) {
-        BlockPos blockPos2 = blockPos.below();
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos2, treeConfiguration);
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos2.east(), treeConfiguration);
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos2.south(), treeConfiguration);
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos2.south().east(), treeConfiguration);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        BlockPos below = origin.below();
+        setDirtAt(level, trunkSetter, random, below, config);
+        setDirtAt(level, trunkSetter, random, below.east(), config);
+        setDirtAt(level, trunkSetter, random, below.south(), config);
+        setDirtAt(level, trunkSetter, random, below.south().east(), config);
+        BlockPos.MutableBlockPos trunkPos = new BlockPos.MutableBlockPos();
 
-        for (int j = 0; j < i; j++) {
-            this.placeLogIfFreeWithOffset(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos, treeConfiguration, blockPos, 0, j, 0);
-            if (j < i - 1) {
-                this.placeLogIfFreeWithOffset(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos, treeConfiguration, blockPos, 1, j, 0);
-                this.placeLogIfFreeWithOffset(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos, treeConfiguration, blockPos, 1, j, 1);
-                this.placeLogIfFreeWithOffset(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos, treeConfiguration, blockPos, 0, j, 1);
+        for (int hh = 0; hh < treeHeight; hh++) {
+            this.placeLogIfFreeWithOffset(level, trunkSetter, random, trunkPos, config, origin, 0, hh, 0);
+            if (hh < treeHeight - 1) {
+                this.placeLogIfFreeWithOffset(level, trunkSetter, random, trunkPos, config, origin, 1, hh, 0);
+                this.placeLogIfFreeWithOffset(level, trunkSetter, random, trunkPos, config, origin, 1, hh, 1);
+                this.placeLogIfFreeWithOffset(level, trunkSetter, random, trunkPos, config, origin, 0, hh, 1);
             }
         }
 
-        return ImmutableList.of(new FoliagePlacer.FoliageAttachment(blockPos.above(i), 0, true));
+        return ImmutableList.of(new FoliagePlacer.FoliageAttachment(origin.above(treeHeight), 0, true));
     }
 
     private void placeLogIfFreeWithOffset(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        TreeConfiguration treeConfiguration,
-        BlockPos blockPos,
-        int i,
-        int j,
-        int k
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final BlockPos.MutableBlockPos trunkPos,
+        final TreeConfiguration config,
+        final BlockPos treePos,
+        final int x,
+        final int y,
+        final int z
     ) {
-        mutableBlockPos.setWithOffset(blockPos, i, j, k);
-        this.placeLogIfFree(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos, treeConfiguration);
+        trunkPos.setWithOffset(treePos, x, y, z);
+        this.placeLogIfFree(level, trunkSetter, random, trunkPos, config);
     }
 }
 

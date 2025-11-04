@@ -12,7 +12,7 @@ public interface UnbakedGlyph {
 
     @Environment(EnvType.CLIENT)
     interface Stitcher {
-        BakedGlyph stitch(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap);
+        BakedGlyph stitch(GlyphInfo info, GlyphBitmap glyphBitmap);
 
         BakedGlyph getMissing();
     }

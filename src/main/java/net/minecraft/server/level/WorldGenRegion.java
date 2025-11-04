@@ -10,7 +10,6 @@ import java.util.function.Supplier;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -18,12 +17,13 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StaticCache2D;
+import net.minecraft.util.Util;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.attribute.EnvironmentAttributeReader;
 import net.minecraft.world.entity.Entity;
@@ -70,28 +70,28 @@ public class WorldGenRegion implements WorldGenLevel {
     private final LevelData levelData;
     private final RandomSource random;
     private final DimensionType dimensionType;
-    private final WorldGenTickAccess<Block> blockTicks = new WorldGenTickAccess<>(blockPos -> this.getChunk(blockPos).getBlockTicks());
-    private final WorldGenTickAccess<Fluid> fluidTicks = new WorldGenTickAccess<>(blockPos -> this.getChunk(blockPos).getFluidTicks());
+    private final WorldGenTickAccess<Block> blockTicks = new WorldGenTickAccess<>(pos -> this.getChunk(pos).getBlockTicks());
+    private final WorldGenTickAccess<Fluid> fluidTicks = new WorldGenTickAccess<>(pos -> this.getChunk(pos).getFluidTicks());
     private final BiomeManager biomeManager;
     private final ChunkStep generatingStep;
     private @Nullable Supplier<String> currentlyGenerating;
     private final AtomicLong subTickCount = new AtomicLong();
-    private static final ResourceLocation WORLDGEN_REGION_RANDOM = ResourceLocation.withDefaultNamespace("worldgen_region_random");
+    private static final Identifier WORLDGEN_REGION_RANDOM = Identifier.withDefaultNamespace("worldgen_region_random");
 
-    public WorldGenRegion(ServerLevel serverLevel, StaticCache2D<GenerationChunkHolder> staticCache2D, ChunkStep chunkStep, ChunkAccess chunkAccess) {
-        this.generatingStep = chunkStep;
-        this.cache = staticCache2D;
-        this.center = chunkAccess;
-        this.level = serverLevel;
-        this.seed = serverLevel.getSeed();
-        this.levelData = serverLevel.getLevelData();
-        this.random = serverLevel.getChunkSource().randomState().getOrCreateRandomFactory(WORLDGEN_REGION_RANDOM).at(this.center.getPos().getWorldPosition());
-        this.dimensionType = serverLevel.dimensionType();
+    public WorldGenRegion(final ServerLevel level, final StaticCache2D<GenerationChunkHolder> cache, final ChunkStep generatingStep, final ChunkAccess center) {
+        this.generatingStep = generatingStep;
+        this.cache = cache;
+        this.center = center;
+        this.level = level;
+        this.seed = level.getSeed();
+        this.levelData = level.getLevelData();
+        this.random = level.getChunkSource().randomState().getOrCreateRandomFactory(WORLDGEN_REGION_RANDOM).at(this.center.getPos().getWorldPosition());
+        this.dimensionType = level.dimensionType();
         this.biomeManager = new BiomeManager(this, BiomeManager.obfuscateSeed(this.seed));
     }
 
-    public boolean isOldChunkAround(ChunkPos chunkPos, int i) {
-        return this.level.getChunkSource().chunkMap.isOldChunkAround(chunkPos, i);
+    public boolean isOldChunkAround(final ChunkPos pos, final int range) {
+        return this.level.getChunkSource().chunkMap.isOldChunkAround(pos, range);
     }
 
     public ChunkPos getCenter() {
@@ -99,67 +99,67 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public void setCurrentlyGenerating(@Nullable Supplier<String> supplier) {
-        this.currentlyGenerating = supplier;
+    public void setCurrentlyGenerating(final @Nullable Supplier<String> currentlyGenerating) {
+        this.currentlyGenerating = currentlyGenerating;
     }
 
     @Override
-    public ChunkAccess getChunk(int i, int j) {
-        return this.getChunk(i, j, ChunkStatus.EMPTY);
+    public ChunkAccess getChunk(final int chunkX, final int chunkZ) {
+        return this.getChunk(chunkX, chunkZ, ChunkStatus.EMPTY);
     }
 
     @Override
-    public @Nullable ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
-        int k = this.center.getPos().getChessboardDistance(i, j);
-        ChunkStatus chunkStatus2 = k >= this.generatingStep.directDependencies().size() ? null : this.generatingStep.directDependencies().get(k);
-        GenerationChunkHolder generationChunkHolder;
-        if (chunkStatus2 != null) {
-            generationChunkHolder = this.cache.get(i, j);
-            if (chunkStatus.isOrBefore(chunkStatus2)) {
-                ChunkAccess chunkAccess = generationChunkHolder.getChunkIfPresentUnchecked(chunkStatus2);
-                if (chunkAccess != null) {
-                    return chunkAccess;
+    public @Nullable ChunkAccess getChunk(final int chunkX, final int chunkZ, final ChunkStatus targetStatus, final boolean loadOrGenerate) {
+        int distance = this.center.getPos().getChessboardDistance(chunkX, chunkZ);
+        ChunkStatus maxAllowedStatus = distance >= this.generatingStep.directDependencies().size()
+            ? null
+            : this.generatingStep.directDependencies().get(distance);
+        GenerationChunkHolder chunkHolder;
+        if (maxAllowedStatus != null) {
+            chunkHolder = this.cache.get(chunkX, chunkZ);
+            if (targetStatus.isOrBefore(maxAllowedStatus)) {
+                ChunkAccess chunk = chunkHolder.getChunkIfPresentUnchecked(maxAllowedStatus);
+                if (chunk != null) {
+                    return chunk;
                 }
             }
         } else {
-            generationChunkHolder = null;
+            chunkHolder = null;
         }
 
-        CrashReport crashReport = CrashReport.forThrowable(
+        CrashReport report = CrashReport.forThrowable(
             new IllegalStateException("Requested chunk unavailable during world generation"), "Exception generating new chunk"
         );
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk request details");
-        crashReportCategory.setDetail("Requested chunk", String.format(Locale.ROOT, "%d, %d", i, j));
-        crashReportCategory.setDetail("Generating status", () -> this.generatingStep.targetStatus().getName());
-        crashReportCategory.setDetail("Requested status", chunkStatus::getName);
-        crashReportCategory.setDetail(
-            "Actual status", () -> generationChunkHolder == null ? "[out of cache bounds]" : generationChunkHolder.getPersistedStatus().getName()
-        );
-        crashReportCategory.setDetail("Maximum allowed status", () -> chunkStatus2 == null ? "null" : chunkStatus2.getName());
-        crashReportCategory.setDetail("Dependencies", this.generatingStep.directDependencies()::toString);
-        crashReportCategory.setDetail("Requested distance", k);
-        crashReportCategory.setDetail("Generating chunk", this.center.getPos()::toString);
-        throw new ReportedException(crashReport);
+        CrashReportCategory category = report.addCategory("Chunk request details");
+        category.setDetail("Requested chunk", String.format(Locale.ROOT, "%d, %d", chunkX, chunkZ));
+        category.setDetail("Generating status", () -> this.generatingStep.targetStatus().getName());
+        category.setDetail("Requested status", targetStatus::getName);
+        category.setDetail("Actual status", () -> chunkHolder == null ? "[out of cache bounds]" : chunkHolder.getPersistedStatus().getName());
+        category.setDetail("Maximum allowed status", () -> maxAllowedStatus == null ? "null" : maxAllowedStatus.getName());
+        category.setDetail("Dependencies", this.generatingStep.directDependencies()::toString);
+        category.setDetail("Requested distance", distance);
+        category.setDetail("Generating chunk", this.center.getPos()::toString);
+        throw new ReportedException(report);
     }
 
     @Override
-    public boolean hasChunk(int i, int j) {
-        int k = this.center.getPos().getChessboardDistance(i, j);
-        return k < this.generatingStep.directDependencies().size();
+    public boolean hasChunk(final int chunkX, final int chunkZ) {
+        int distance = this.center.getPos().getChessboardDistance(chunkX, chunkZ);
+        return distance < this.generatingStep.directDependencies().size();
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
-        return this.getChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ())).getBlockState(blockPos);
+    public BlockState getBlockState(final BlockPos pos) {
+        return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ())).getBlockState(pos);
     }
 
     @Override
-    public FluidState getFluidState(BlockPos blockPos) {
-        return this.getChunk(blockPos).getFluidState(blockPos);
+    public FluidState getFluidState(final BlockPos pos) {
+        return this.getChunk(pos).getFluidState(pos);
     }
 
     @Override
-    public @Nullable Player getNearestPlayer(double d, double e, double f, double g, @Nullable Predicate<Entity> predicate) {
+    public @Nullable Player getNearestPlayer(final double x, final double y, final double z, final double maxDist, final @Nullable Predicate<Entity> predicate) {
         return null;
     }
 
@@ -174,12 +174,12 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public Holder<Biome> getUncachedNoiseBiome(int i, int j, int k) {
-        return this.level.getUncachedNoiseBiome(i, j, k);
+    public Holder<Biome> getUncachedNoiseBiome(final int quartX, final int quartY, final int quartZ) {
+        return this.level.getUncachedNoiseBiome(quartX, quartY, quartZ);
     }
 
     @Override
-    public float getShade(Direction direction, boolean bl) {
+    public float getShade(final Direction direction, final boolean shade) {
         return 1.0F;
     }
 
@@ -189,65 +189,65 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public boolean destroyBlock(BlockPos blockPos, boolean bl, @Nullable Entity entity, int i) {
-        BlockState blockState = this.getBlockState(blockPos);
+    public boolean destroyBlock(final BlockPos pos, final boolean dropResources, final @Nullable Entity breaker, final int updateLimit) {
+        BlockState blockState = this.getBlockState(pos);
         if (blockState.isAir()) {
             return false;
         }
 
-        if (bl) {
-            BlockEntity blockEntity = blockState.hasBlockEntity() ? this.getBlockEntity(blockPos) : null;
-            Block.dropResources(blockState, this.level, blockPos, blockEntity, entity, ItemStack.EMPTY);
+        if (dropResources) {
+            BlockEntity blockEntity = blockState.hasBlockEntity() ? this.getBlockEntity(pos) : null;
+            Block.dropResources(blockState, this.level, pos, blockEntity, breaker, ItemStack.EMPTY);
         }
 
-        return this.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 3, i);
+        return this.setBlock(pos, Blocks.AIR.defaultBlockState(), 3, updateLimit);
     }
 
     @Override
-    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
-        ChunkAccess chunkAccess = this.getChunk(blockPos);
-        BlockEntity blockEntity = chunkAccess.getBlockEntity(blockPos);
+    public @Nullable BlockEntity getBlockEntity(final BlockPos pos) {
+        ChunkAccess chunk = this.getChunk(pos);
+        BlockEntity blockEntity = chunk.getBlockEntity(pos);
         if (blockEntity != null) {
             return blockEntity;
         }
 
-        CompoundTag compoundTag = chunkAccess.getBlockEntityNbt(blockPos);
-        BlockState blockState = chunkAccess.getBlockState(blockPos);
-        if (compoundTag != null) {
-            if ("DUMMY".equals(compoundTag.getStringOr("id", ""))) {
-                if (!blockState.hasBlockEntity()) {
+        CompoundTag tag = chunk.getBlockEntityNbt(pos);
+        BlockState state = chunk.getBlockState(pos);
+        if (tag != null) {
+            if ("DUMMY".equals(tag.getStringOr("id", ""))) {
+                if (!state.hasBlockEntity()) {
                     return null;
                 }
 
-                blockEntity = ((EntityBlock)blockState.getBlock()).newBlockEntity(blockPos, blockState);
+                blockEntity = ((EntityBlock)state.getBlock()).newBlockEntity(pos, state);
             } else {
-                blockEntity = BlockEntity.loadStatic(blockPos, blockState, compoundTag, this.level.registryAccess());
+                blockEntity = BlockEntity.loadStatic(pos, state, tag, this.level.registryAccess());
             }
 
             if (blockEntity != null) {
-                chunkAccess.setBlockEntity(blockEntity);
+                chunk.setBlockEntity(blockEntity);
                 return blockEntity;
             }
         }
 
-        if (blockState.hasBlockEntity()) {
-            LOGGER.warn("Tried to access a block entity before it was created. {}", blockPos);
+        if (state.hasBlockEntity()) {
+            LOGGER.warn("Tried to access a block entity before it was created. {}", pos);
         }
 
         return null;
     }
 
     @Override
-    public boolean ensureCanWrite(BlockPos blockPos) {
-        int i = SectionPos.blockToSectionCoord(blockPos.getX());
-        int j = SectionPos.blockToSectionCoord(blockPos.getZ());
-        ChunkPos chunkPos = this.getCenter();
-        int k = Math.abs(chunkPos.x - i);
-        int l = Math.abs(chunkPos.z - j);
-        if (k <= this.generatingStep.blockStateWriteRadius() && l <= this.generatingStep.blockStateWriteRadius()) {
+    public boolean ensureCanWrite(final BlockPos pos) {
+        int chunkX = SectionPos.blockToSectionCoord(pos.getX());
+        int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
+        ChunkPos centerPos = this.getCenter();
+        int distanceX = Math.abs(centerPos.x - chunkX);
+        int distanceZ = Math.abs(centerPos.z - chunkZ);
+        if (distanceX <= this.generatingStep.blockStateWriteRadius() && distanceZ <= this.generatingStep.blockStateWriteRadius()) {
             if (this.center.isUpgrading()) {
                 LevelHeightAccessor levelHeightAccessor = this.center.getHeightAccessorForGeneration();
-                if (levelHeightAccessor.isOutsideBuildHeight(blockPos.getY())) {
+                if (levelHeightAccessor.isOutsideBuildHeight(pos.getY())) {
                     return false;
                 }
             }
@@ -256,11 +256,11 @@ public class WorldGenRegion implements WorldGenLevel {
         } else {
             Util.logAndPauseIfInIde(
                 "Detected setBlock in a far chunk ["
-                    + i
+                    + chunkX
                     + ", "
-                    + j
+                    + chunkZ
                     + "], pos: "
-                    + blockPos
+                    + pos
                     + ", status: "
                     + this.generatingStep.targetStatus()
                     + (this.currentlyGenerating == null ? "" : ", currently generating: " + this.currentlyGenerating.get())
@@ -270,59 +270,59 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public boolean setBlock(BlockPos blockPos, BlockState blockState, int i, int j) {
-        if (!this.ensureCanWrite(blockPos)) {
+    public boolean setBlock(final BlockPos pos, final BlockState blockState, final int updateFlags, final int updateLimit) {
+        if (!this.ensureCanWrite(pos)) {
             return false;
         }
 
-        ChunkAccess chunkAccess = this.getChunk(blockPos);
-        BlockState blockState2 = chunkAccess.setBlockState(blockPos, blockState, i);
-        if (blockState2 != null) {
-            this.level.updatePOIOnBlockStateChange(blockPos, blockState2, blockState);
+        ChunkAccess chunk = this.getChunk(pos);
+        BlockState oldState = chunk.setBlockState(pos, blockState, updateFlags);
+        if (oldState != null) {
+            this.level.updatePOIOnBlockStateChange(pos, oldState, blockState);
         }
 
         if (blockState.hasBlockEntity()) {
-            if (chunkAccess.getPersistedStatus().getChunkType() == ChunkType.LEVELCHUNK) {
-                BlockEntity blockEntity = ((EntityBlock)blockState.getBlock()).newBlockEntity(blockPos, blockState);
+            if (chunk.getPersistedStatus().getChunkType() == ChunkType.LEVELCHUNK) {
+                BlockEntity blockEntity = ((EntityBlock)blockState.getBlock()).newBlockEntity(pos, blockState);
                 if (blockEntity != null) {
-                    chunkAccess.setBlockEntity(blockEntity);
+                    chunk.setBlockEntity(blockEntity);
                 } else {
-                    chunkAccess.removeBlockEntity(blockPos);
+                    chunk.removeBlockEntity(pos);
                 }
             } else {
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putInt("x", blockPos.getX());
-                compoundTag.putInt("y", blockPos.getY());
-                compoundTag.putInt("z", blockPos.getZ());
-                compoundTag.putString("id", "DUMMY");
-                chunkAccess.setBlockEntityNbt(compoundTag);
+                CompoundTag tag = new CompoundTag();
+                tag.putInt("x", pos.getX());
+                tag.putInt("y", pos.getY());
+                tag.putInt("z", pos.getZ());
+                tag.putString("id", "DUMMY");
+                chunk.setBlockEntityNbt(tag);
             }
-        } else if (blockState2 != null && blockState2.hasBlockEntity()) {
-            chunkAccess.removeBlockEntity(blockPos);
+        } else if (oldState != null && oldState.hasBlockEntity()) {
+            chunk.removeBlockEntity(pos);
         }
 
-        if (blockState.hasPostProcess(this, blockPos) && (i & 16) == 0) {
-            this.markPosForPostprocessing(blockPos);
+        if (blockState.hasPostProcess(this, pos) && (updateFlags & 16) == 0) {
+            this.markPosForPostprocessing(pos);
         }
 
         return true;
     }
 
-    private void markPosForPostprocessing(BlockPos blockPos) {
+    private void markPosForPostprocessing(final BlockPos blockPos) {
         this.getChunk(blockPos).markPosForPostprocessing(blockPos);
     }
 
     @Override
-    public boolean addFreshEntity(Entity entity) {
-        int i = SectionPos.blockToSectionCoord(entity.getBlockX());
-        int j = SectionPos.blockToSectionCoord(entity.getBlockZ());
-        this.getChunk(i, j).addEntity(entity);
+    public boolean addFreshEntity(final Entity entity) {
+        int xc = SectionPos.blockToSectionCoord(entity.getBlockX());
+        int zc = SectionPos.blockToSectionCoord(entity.getBlockZ());
+        this.getChunk(xc, zc).addEntity(entity);
         return true;
     }
 
     @Override
-    public boolean removeBlock(BlockPos blockPos, boolean bl) {
-        return this.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 3);
+    public boolean removeBlock(final BlockPos pos, final boolean movedByPiston) {
+        return this.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
     }
 
     @Override
@@ -357,11 +357,11 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public DifficultyInstance getCurrentDifficultyAt(BlockPos blockPos) {
-        if (!this.hasChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()))) {
+    public DifficultyInstance getCurrentDifficultyAt(final BlockPos pos) {
+        if (!this.hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()))) {
             throw new RuntimeException("We are asking a region for a chunk out of bound");
         } else {
-            return new DifficultyInstance(this.level.getDifficulty(), this.level.getDayTime(), 0L, this.level.getMoonBrightness());
+            return new DifficultyInstance(this.level.getDifficulty(), this.level.getDayTime(), 0L, this.level.getMoonBrightness(pos));
         }
     }
 
@@ -401,24 +401,26 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public int getHeight(Heightmap.Types types, int i, int j) {
-        return this.getChunk(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(j)).getHeight(types, i & 15, j & 15) + 1;
+    public int getHeight(final Heightmap.Types type, final int x, final int z) {
+        return this.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z)).getHeight(type, x & 15, z & 15) + 1;
     }
 
     @Override
-    public void playSound(@Nullable Entity entity, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
+    public void playSound(
+        final @Nullable Entity except, final BlockPos pos, final SoundEvent sound, final SoundSource source, final float volume, final float pitch
+    ) {
     }
 
     @Override
-    public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+    public void addParticle(final ParticleOptions particle, final double x, final double y, final double z, final double xd, final double yd, final double zd) {
     }
 
     @Override
-    public void levelEvent(@Nullable Entity entity, int i, BlockPos blockPos, int j) {
+    public void levelEvent(final @Nullable Entity source, final int type, final BlockPos pos, final int data) {
     }
 
     @Override
-    public void gameEvent(Holder<GameEvent> holder, Vec3 vec3, GameEvent.Context context) {
+    public void gameEvent(final Holder<GameEvent> gameEvent, final Vec3 position, final GameEvent.Context context) {
     }
 
     @Override
@@ -427,22 +429,22 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public boolean isStateAtPosition(BlockPos blockPos, Predicate<BlockState> predicate) {
-        return predicate.test(this.getBlockState(blockPos));
+    public boolean isStateAtPosition(final BlockPos pos, final Predicate<BlockState> predicate) {
+        return predicate.test(this.getBlockState(pos));
     }
 
     @Override
-    public boolean isFluidAtPosition(BlockPos blockPos, Predicate<FluidState> predicate) {
-        return predicate.test(this.getFluidState(blockPos));
+    public boolean isFluidAtPosition(final BlockPos pos, final Predicate<FluidState> predicate) {
+        return predicate.test(this.getFluidState(pos));
     }
 
     @Override
-    public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB aABB, Predicate<? super T> predicate) {
+    public <T extends Entity> List<T> getEntities(final EntityTypeTest<Entity, T> type, final AABB bb, final Predicate<? super T> selector) {
         return Collections.emptyList();
     }
 
     @Override
-    public List<Entity> getEntities(@Nullable Entity entity, AABB aABB, @Nullable Predicate<? super Entity> predicate) {
+    public List<Entity> getEntities(final @Nullable Entity except, final AABB bb, final @Nullable Predicate<? super Entity> selector) {
         return Collections.emptyList();
     }
 

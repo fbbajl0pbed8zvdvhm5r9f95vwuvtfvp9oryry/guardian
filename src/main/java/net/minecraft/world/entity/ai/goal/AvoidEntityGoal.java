@@ -25,42 +25,51 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
     protected final Predicate<? super LivingEntity> predicateOnAvoidEntity;
     private final TargetingConditions avoidEntityTargeting;
 
-    public AvoidEntityGoal(PathfinderMob pathfinderMob, Class<T> class_, float f, double d, double e) {
-        this(pathfinderMob, class_, livingEntity -> true, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+    public AvoidEntityGoal(
+        final PathfinderMob mob, final Class<T> avoidClass, final float maxDist, final double walkSpeedModifier, final double sprintSpeedModifier
+    ) {
+        this(mob, avoidClass, t -> true, maxDist, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
     }
 
     public AvoidEntityGoal(
-        PathfinderMob pathfinderMob,
-        Class<T> class_,
-        Predicate<LivingEntity> predicate,
-        float f,
-        double d,
-        double e,
-        Predicate<? super LivingEntity> predicate2
+        final PathfinderMob mob,
+        final Class<T> avoidClass,
+        final Predicate<LivingEntity> avoidPredicate,
+        final float maxDist,
+        final double walkSpeedModifier,
+        final double sprintSpeedModifier,
+        final Predicate<? super LivingEntity> predicateOnAvoidEntity
     ) {
-        this.mob = pathfinderMob;
-        this.avoidClass = class_;
-        this.avoidPredicate = predicate;
-        this.maxDist = f;
-        this.walkSpeedModifier = d;
-        this.sprintSpeedModifier = e;
-        this.predicateOnAvoidEntity = predicate2;
-        this.pathNav = pathfinderMob.getNavigation();
+        this.mob = mob;
+        this.avoidClass = avoidClass;
+        this.avoidPredicate = avoidPredicate;
+        this.maxDist = maxDist;
+        this.walkSpeedModifier = walkSpeedModifier;
+        this.sprintSpeedModifier = sprintSpeedModifier;
+        this.predicateOnAvoidEntity = predicateOnAvoidEntity;
+        this.pathNav = mob.getNavigation();
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         this.avoidEntityTargeting = TargetingConditions.forCombat()
-            .range(f)
-            .selector((livingEntity, serverLevel) -> predicate2.test(livingEntity) && predicate.test(livingEntity));
+            .range(maxDist)
+            .selector((target, level) -> predicateOnAvoidEntity.test(target) && avoidPredicate.test(target));
     }
 
-    public AvoidEntityGoal(PathfinderMob pathfinderMob, Class<T> class_, float f, double d, double e, Predicate<? super LivingEntity> predicate) {
-        this(pathfinderMob, class_, livingEntity -> true, f, d, e, predicate);
+    public AvoidEntityGoal(
+        final PathfinderMob mob,
+        final Class<T> avoidClass,
+        final float maxDist,
+        final double walkSpeedModifier,
+        final double sprintSpeedModifier,
+        final Predicate<? super LivingEntity> predicateOnAvoidEntity
+    ) {
+        this(mob, avoidClass, t -> true, maxDist, walkSpeedModifier, sprintSpeedModifier, predicateOnAvoidEntity);
     }
 
     @Override
     public boolean canUse() {
         this.toAvoid = getServerLevel(this.mob)
             .getNearestEntity(
-                this.mob.level().getEntitiesOfClass(this.avoidClass, this.mob.getBoundingBox().inflate(this.maxDist, 3.0, this.maxDist), livingEntity -> true),
+                this.mob.level().getEntitiesOfClass(this.avoidClass, this.mob.getBoundingBox().inflate(this.maxDist, 3.0, this.maxDist), entity -> true),
                 this.avoidEntityTargeting,
                 this.mob,
                 this.mob.getX(),
@@ -71,16 +80,16 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
             return false;
         }
 
-        Vec3 vec3 = DefaultRandomPos.getPosAway(this.mob, 16, 7, this.toAvoid.position());
-        if (vec3 == null) {
+        Vec3 pos = DefaultRandomPos.getPosAway(this.mob, 16, 7, this.toAvoid.position());
+        if (pos == null) {
             return false;
         }
 
-        if (this.toAvoid.distanceToSqr(vec3.x, vec3.y, vec3.z) < this.toAvoid.distanceToSqr(this.mob)) {
+        if (this.toAvoid.distanceToSqr(pos.x, pos.y, pos.z) < this.toAvoid.distanceToSqr(this.mob)) {
             return false;
         }
 
-        this.path = this.pathNav.createPath(vec3.x, vec3.y, vec3.z, 0);
+        this.path = this.pathNav.createPath(pos.x, pos.y, pos.z, 0);
         return this.path != null;
     }
 

@@ -14,8 +14,8 @@ public class GridLayoutTab implements Tab {
     private final Component title;
     protected final GridLayout layout = new GridLayout();
 
-    public GridLayoutTab(Component component) {
-        this.title = component;
+    public GridLayoutTab(final Component title) {
+        this.title = title;
     }
 
     @Override
@@ -29,12 +29,12 @@ public class GridLayoutTab implements Tab {
     }
 
     @Override
-    public void visitChildren(Consumer<AbstractWidget> consumer) {
-        this.layout.visitWidgets(consumer);
+    public void visitChildren(final Consumer<AbstractWidget> childrenConsumer) {
+        this.layout.visitWidgets(childrenConsumer);
     }
 
     @Override
-    public void doLayout(ScreenRectangle screenRectangle) {
+    public void doLayout(final ScreenRectangle screenRectangle) {
         this.layout.arrangeElements();
         FrameLayout.alignInRectangle(this.layout, screenRectangle, 0.5F, 0.16666667F);
     }

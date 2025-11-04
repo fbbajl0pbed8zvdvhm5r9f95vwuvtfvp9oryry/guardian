@@ -15,27 +15,22 @@ public class BulkSectionAccess implements AutoCloseable {
     private @Nullable LevelChunkSection lastSection;
     private long lastSectionKey;
 
-    public BulkSectionAccess(LevelAccessor levelAccessor) {
-        this.level = levelAccessor;
+    public BulkSectionAccess(final LevelAccessor level) {
+        this.level = level;
     }
 
-    public @Nullable LevelChunkSection getSection(BlockPos blockPos) {
-        int i = this.level.getSectionIndex(blockPos.getY());
-        if (i >= 0 && i < this.level.getSectionsCount()) {
-            long l = SectionPos.asLong(blockPos);
-            if (this.lastSection == null || this.lastSectionKey != l) {
-                this.lastSection = this.acquiredSections
-                    .computeIfAbsent(
-                        l,
-                        lx -> {
-                            ChunkAccess chunkAccess = this.level
-                                .getChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()));
-                            LevelChunkSection levelChunkSection = chunkAccess.getSection(i);
-                            levelChunkSection.acquire();
-                            return levelChunkSection;
-                        }
-                    );
-                this.lastSectionKey = l;
+    public @Nullable LevelChunkSection getSection(final BlockPos pos) {
+        int sectionIndex = this.level.getSectionIndex(pos.getY());
+        if (sectionIndex >= 0 && sectionIndex < this.level.getSectionsCount()) {
+            long sectionKey = SectionPos.asLong(pos);
+            if (this.lastSection == null || this.lastSectionKey != sectionKey) {
+                this.lastSection = this.acquiredSections.computeIfAbsent(sectionKey, key -> {
+                    ChunkAccess chunk = this.level.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+                    LevelChunkSection result = chunk.getSection(sectionIndex);
+                    result.acquire();
+                    return result;
+                });
+                this.lastSectionKey = sectionKey;
             }
 
             return this.lastSection;
@@ -44,22 +39,22 @@ public class BulkSectionAccess implements AutoCloseable {
         }
     }
 
-    public BlockState getBlockState(BlockPos blockPos) {
-        LevelChunkSection levelChunkSection = this.getSection(blockPos);
-        if (levelChunkSection == null) {
+    public BlockState getBlockState(final BlockPos pos) {
+        LevelChunkSection section = this.getSection(pos);
+        if (section == null) {
             return Blocks.AIR.defaultBlockState();
         }
 
-        int i = SectionPos.sectionRelative(blockPos.getX());
-        int j = SectionPos.sectionRelative(blockPos.getY());
-        int k = SectionPos.sectionRelative(blockPos.getZ());
-        return levelChunkSection.getBlockState(i, j, k);
+        int sectionRelativeX = SectionPos.sectionRelative(pos.getX());
+        int sectionRelativeY = SectionPos.sectionRelative(pos.getY());
+        int sectionRelativeZ = SectionPos.sectionRelative(pos.getZ());
+        return section.getBlockState(sectionRelativeX, sectionRelativeY, sectionRelativeZ);
     }
 
     @Override
     public void close() {
-        for (LevelChunkSection levelChunkSection : this.acquiredSections.values()) {
-            levelChunkSection.release();
+        for (LevelChunkSection section : this.acquiredSections.values()) {
+            section.release();
         }
     }
 }

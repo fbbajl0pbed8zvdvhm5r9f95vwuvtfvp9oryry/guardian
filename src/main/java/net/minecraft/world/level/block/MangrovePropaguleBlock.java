@@ -26,13 +26,12 @@ import org.jspecify.annotations.Nullable;
 
 public class MangrovePropaguleBlock extends SaplingBlock implements SimpleWaterloggedBlock {
     public static final MapCodec<MangrovePropaguleBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(TreeGrower.CODEC.fieldOf("tree").forGetter(mangrovePropaguleBlock -> mangrovePropaguleBlock.treeGrower), propertiesCodec())
-            .apply(instance, MangrovePropaguleBlock::new)
+        i -> i.group(TreeGrower.CODEC.fieldOf("tree").forGetter(b -> b.treeGrower), propertiesCodec()).apply(i, MangrovePropaguleBlock::new)
     );
     public static final IntegerProperty AGE = BlockStateProperties.AGE_4;
     public static final int MAX_AGE = 4;
     private static final int[] SHAPE_MIN_Y = new int[]{13, 10, 7, 3, 0};
-    private static final VoxelShape[] SHAPE_PER_AGE = Block.boxes(4, i -> Block.column(2.0, SHAPE_MIN_Y[i], 16.0));
+    private static final VoxelShape[] SHAPE_PER_AGE = Block.boxes(4, age -> Block.column(2.0, SHAPE_MIN_Y[age], 16.0));
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty HANGING = BlockStateProperties.HANGING;
 
@@ -41,112 +40,110 @@ public class MangrovePropaguleBlock extends SaplingBlock implements SimpleWaterl
         return CODEC;
     }
 
-    public MangrovePropaguleBlock(TreeGrower treeGrower, BlockBehaviour.Properties properties) {
+    public MangrovePropaguleBlock(final TreeGrower treeGrower, final BlockBehaviour.Properties properties) {
         super(treeGrower, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0).setValue(AGE, 0).setValue(WATERLOGGED, false).setValue(HANGING, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(STAGE).add(AGE).add(WATERLOGGED).add(HANGING);
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return super.mayPlaceOn(blockState, blockGetter, blockPos) || blockState.is(Blocks.CLAY);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return super.mayPlaceOn(state, level, pos) || state.is(Blocks.CLAY);
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        boolean bl = fluidState.getType() == Fluids.WATER;
-        return super.getStateForPlacement(blockPlaceContext).setValue(WATERLOGGED, bl).setValue(AGE, 4);
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        boolean isWaterSource = replacedFluidState.getType() == Fluids.WATER;
+        return super.getStateForPlacement(context).setValue(WATERLOGGED, isWaterSource).setValue(AGE, 4);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        int i = blockState.getValue(HANGING) ? blockState.getValue(AGE) : 4;
-        return SHAPE_PER_AGE[i].move(blockState.getOffset(blockPos));
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        int age = state.getValue(HANGING) ? state.getValue(AGE) : 4;
+        return SHAPE_PER_AGE[age].move(state.getOffset(pos));
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return isHanging(blockState)
-            ? levelReader.getBlockState(blockPos.above()).is(Blocks.MANGROVE_LEAVES)
-            : super.canSurvive(blockState, levelReader, blockPos);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return isHanging(state) ? level.getBlockState(pos.above()).is(Blocks.MANGROVE_LEAVES) : super.canSurvive(state, level, pos);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return direction == Direction.UP && !blockState.canSurvive(levelReader, blockPos)
+        return directionToNeighbour == Direction.UP && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!isHanging(blockState)) {
-            if (randomSource.nextInt(7) == 0) {
-                this.advanceTree(serverLevel, blockPos, blockState, randomSource);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!isHanging(state)) {
+            if (random.nextInt(7) == 0) {
+                this.advanceTree(level, pos, state, random);
             }
         } else {
-            if (!isFullyGrown(blockState)) {
-                serverLevel.setBlock(blockPos, blockState.cycle(AGE), 2);
+            if (!isFullyGrown(state)) {
+                level.setBlock(pos, state.cycle(AGE), 2);
             }
         }
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return !isHanging(blockState) || !isFullyGrown(blockState);
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return !isHanging(state) || !isFullyGrown(state);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        return isHanging(blockState) ? !isFullyGrown(blockState) : super.isBonemealSuccess(level, randomSource, blockPos, blockState);
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        return isHanging(state) ? !isFullyGrown(state) : super.isBonemealSuccess(level, random, pos, state);
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        if (isHanging(blockState) && !isFullyGrown(blockState)) {
-            serverLevel.setBlock(blockPos, blockState.cycle(AGE), 2);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        if (isHanging(state) && !isFullyGrown(state)) {
+            level.setBlock(pos, state.cycle(AGE), 2);
         } else {
-            super.performBonemeal(serverLevel, randomSource, blockPos, blockState);
+            super.performBonemeal(level, random, pos, state);
         }
     }
 
-    private static boolean isHanging(BlockState blockState) {
-        return blockState.getValue(HANGING);
+    private static boolean isHanging(final BlockState state) {
+        return state.getValue(HANGING);
     }
 
-    private static boolean isFullyGrown(BlockState blockState) {
-        return blockState.getValue(AGE) == 4;
+    private static boolean isFullyGrown(final BlockState state) {
+        return state.getValue(AGE) == 4;
     }
 
     public static BlockState createNewHangingPropagule() {
         return createNewHangingPropagule(0);
     }
 
-    public static BlockState createNewHangingPropagule(int i) {
-        return Blocks.MANGROVE_PROPAGULE.defaultBlockState().setValue(HANGING, true).setValue(AGE, i);
+    public static BlockState createNewHangingPropagule(final int age) {
+        return Blocks.MANGROVE_PROPAGULE.defaultBlockState().setValue(HANGING, true).setValue(AGE, age);
     }
 }
 

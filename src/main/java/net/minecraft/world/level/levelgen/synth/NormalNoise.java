@@ -7,11 +7,11 @@ import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.doubles.DoubleListIterator;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 
 public class NormalNoise {
     private static final double INPUT_FACTOR = 1.0181268882175227;
@@ -23,44 +23,44 @@ public class NormalNoise {
     private final NormalNoise.NoiseParameters parameters;
 
     @Deprecated
-    public static NormalNoise createLegacyNetherBiome(RandomSource randomSource, NormalNoise.NoiseParameters noiseParameters) {
-        return new NormalNoise(randomSource, noiseParameters, false);
+    public static NormalNoise createLegacyNetherBiome(final RandomSource random, final NormalNoise.NoiseParameters parameters) {
+        return new NormalNoise(random, parameters, false);
     }
 
-    public static NormalNoise create(RandomSource randomSource, int i, double... ds) {
-        return create(randomSource, new NormalNoise.NoiseParameters(i, new DoubleArrayList(ds)));
+    public static NormalNoise create(final RandomSource random, final int firstOctave, final double... amplitudes) {
+        return create(random, new NormalNoise.NoiseParameters(firstOctave, new DoubleArrayList(amplitudes)));
     }
 
-    public static NormalNoise create(RandomSource randomSource, NormalNoise.NoiseParameters noiseParameters) {
-        return new NormalNoise(randomSource, noiseParameters, true);
+    public static NormalNoise create(final RandomSource random, final NormalNoise.NoiseParameters parameters) {
+        return new NormalNoise(random, parameters, true);
     }
 
-    private NormalNoise(RandomSource randomSource, NormalNoise.NoiseParameters noiseParameters, boolean bl) {
-        int i = noiseParameters.firstOctave;
-        DoubleList doubleList = noiseParameters.amplitudes;
-        this.parameters = noiseParameters;
-        if (bl) {
-            this.first = PerlinNoise.create(randomSource, i, doubleList);
-            this.second = PerlinNoise.create(randomSource, i, doubleList);
+    private NormalNoise(final RandomSource random, final NormalNoise.NoiseParameters parameters, final boolean useNewInitialization) {
+        int firstOctave = parameters.firstOctave;
+        DoubleList amplitudes = parameters.amplitudes;
+        this.parameters = parameters;
+        if (useNewInitialization) {
+            this.first = PerlinNoise.create(random, firstOctave, amplitudes);
+            this.second = PerlinNoise.create(random, firstOctave, amplitudes);
         } else {
-            this.first = PerlinNoise.createLegacyForLegacyNetherBiome(randomSource, i, doubleList);
-            this.second = PerlinNoise.createLegacyForLegacyNetherBiome(randomSource, i, doubleList);
+            this.first = PerlinNoise.createLegacyForLegacyNetherBiome(random, firstOctave, amplitudes);
+            this.second = PerlinNoise.createLegacyForLegacyNetherBiome(random, firstOctave, amplitudes);
         }
 
-        int j = Integer.MAX_VALUE;
-        int k = Integer.MIN_VALUE;
-        DoubleListIterator doubleListIterator = doubleList.iterator();
+        int minOctave = Integer.MAX_VALUE;
+        int maxOctave = Integer.MIN_VALUE;
+        DoubleListIterator iterator = amplitudes.iterator();
 
-        while (doubleListIterator.hasNext()) {
-            int l = doubleListIterator.nextIndex();
-            double d = doubleListIterator.nextDouble();
-            if (d != 0.0) {
-                j = Math.min(j, l);
-                k = Math.max(k, l);
+        while (iterator.hasNext()) {
+            int i = iterator.nextIndex();
+            double amplitude = iterator.nextDouble();
+            if (amplitude != 0.0) {
+                minOctave = Math.min(minOctave, i);
+                maxOctave = Math.max(maxOctave, i);
             }
         }
 
-        this.valueFactor = 0.16666666666666666 / expectedDeviation(k - j);
+        this.valueFactor = 0.16666666666666666 / expectedDeviation(maxOctave - minOctave);
         this.maxValue = (this.first.maxValue() + this.second.maxValue()) * this.valueFactor;
     }
 
@@ -68,15 +68,15 @@ public class NormalNoise {
         return this.maxValue;
     }
 
-    private static double expectedDeviation(int i) {
-        return 0.1 * (1.0 + 1.0 / (i + 1));
+    private static double expectedDeviation(final int octaveSpan) {
+        return 0.1 * (1.0 + 1.0 / (octaveSpan + 1));
     }
 
-    public double getValue(double d, double e, double f) {
-        double g = d * 1.0181268882175227;
-        double h = e * 1.0181268882175227;
-        double i = f * 1.0181268882175227;
-        return (this.first.getValue(d, e, f) + this.second.getValue(g, h, i)) * this.valueFactor;
+    public double getValue(final double x, final double y, final double z) {
+        double x2 = x * 1.0181268882175227;
+        double y2 = y * 1.0181268882175227;
+        double z2 = z * 1.0181268882175227;
+        return (this.first.getValue(x, y, z) + this.second.getValue(x2, y2, z2)) * this.valueFactor;
     }
 
     public NormalNoise.NoiseParameters parameters() {
@@ -84,31 +84,31 @@ public class NormalNoise {
     }
 
     @VisibleForTesting
-    public void parityConfigString(StringBuilder stringBuilder) {
-        stringBuilder.append("NormalNoise {");
-        stringBuilder.append("first: ");
-        this.first.parityConfigString(stringBuilder);
-        stringBuilder.append(", second: ");
-        this.second.parityConfigString(stringBuilder);
-        stringBuilder.append("}");
+    public void parityConfigString(final StringBuilder sb) {
+        sb.append("NormalNoise {");
+        sb.append("first: ");
+        this.first.parityConfigString(sb);
+        sb.append(", second: ");
+        this.second.parityConfigString(sb);
+        sb.append("}");
     }
 
     public record NoiseParameters(int firstOctave, DoubleList amplitudes) {
         public static final Codec<NormalNoise.NoiseParameters> DIRECT_CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.INT.fieldOf("firstOctave").forGetter(NormalNoise.NoiseParameters::firstOctave),
                     Codec.DOUBLE.listOf().fieldOf("amplitudes").forGetter(NormalNoise.NoiseParameters::amplitudes)
                 )
-                .apply(instance, NormalNoise.NoiseParameters::new)
+                .apply(i, NormalNoise.NoiseParameters::new)
         );
         public static final Codec<Holder<NormalNoise.NoiseParameters>> CODEC = RegistryFileCodec.create(Registries.NOISE, DIRECT_CODEC);
 
-        public NoiseParameters(int i, List<Double> list) {
-            this(i, new DoubleArrayList(list));
+        public NoiseParameters(final int firstOctave, final List<Double> amplitudes) {
+            this(firstOctave, new DoubleArrayList(amplitudes));
         }
 
-        public NoiseParameters(int i, double d, double... ds) {
-            this(i, Util.make(new DoubleArrayList(ds), doubleArrayList -> doubleArrayList.add(0, d)));
+        public NoiseParameters(final int firstOctave, final double firstAmplitude, final double... amplitudes) {
+            this(firstOctave, Util.make(new DoubleArrayList(amplitudes), list -> list.add(0, firstAmplitude)));
         }
     }
 }

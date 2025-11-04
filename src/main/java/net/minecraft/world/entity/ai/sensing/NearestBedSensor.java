@@ -36,14 +36,14 @@ public class NearestBedSensor extends Sensor<Mob> {
         return ImmutableSet.of(MemoryModuleType.NEAREST_BED);
     }
 
-    protected void doTick(ServerLevel serverLevel, Mob mob) {
-        if (mob.isBaby()) {
+    protected void doTick(final ServerLevel level, final Mob body) {
+        if (body.isBaby()) {
             this.triedCount = 0;
-            this.lastUpdate = serverLevel.getGameTime() + serverLevel.getRandom().nextInt(20);
-            PoiManager poiManager = serverLevel.getPoiManager();
-            Predicate<BlockPos> predicate = blockPosx -> {
-                long l = blockPosx.asLong();
-                if (this.batchCache.containsKey(l)) {
+            this.lastUpdate = level.getGameTime() + level.getRandom().nextInt(20);
+            PoiManager poiManager = level.getPoiManager();
+            Predicate<BlockPos> cacheTest = pos -> {
+                long key = pos.asLong();
+                if (this.batchCache.containsKey(key)) {
                     return false;
                 }
 
@@ -51,19 +51,19 @@ public class NearestBedSensor extends Sensor<Mob> {
                     return false;
                 }
 
-                this.batchCache.put(l, this.lastUpdate + 40L);
+                this.batchCache.put(key, this.lastUpdate + 40L);
                 return true;
             };
-            Set<Pair<Holder<PoiType>, BlockPos>> set = poiManager.findAllWithType(
-                    holder -> holder.is(PoiTypes.HOME), predicate, mob.blockPosition(), 48, PoiManager.Occupancy.ANY
+            Set<Pair<Holder<PoiType>, BlockPos>> pois = poiManager.findAllWithType(
+                    e -> e.is(PoiTypes.HOME), cacheTest, body.blockPosition(), 48, PoiManager.Occupancy.ANY
                 )
                 .collect(Collectors.toSet());
-            Path path = AcquirePoi.findPathToPois(mob, set);
+            Path path = AcquirePoi.findPathToPois(body, pois);
             if (path != null && path.canReach()) {
-                BlockPos blockPos = path.getTarget();
-                Optional<Holder<PoiType>> optional = poiManager.getType(blockPos);
-                if (optional.isPresent()) {
-                    mob.getBrain().setMemory(MemoryModuleType.NEAREST_BED, blockPos);
+                BlockPos targetPos = path.getTarget();
+                Optional<Holder<PoiType>> type = poiManager.getType(targetPos);
+                if (type.isPresent()) {
+                    body.getBrain().setMemory(MemoryModuleType.NEAREST_BED, targetPos);
                 }
             } else if (this.triedCount < 5) {
                 this.batchCache.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < this.lastUpdate);

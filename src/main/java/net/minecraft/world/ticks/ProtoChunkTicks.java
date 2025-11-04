@@ -6,25 +6,25 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 
-public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickContainerAccess<T> {
+public class ProtoChunkTicks<T> implements TickContainerAccess<T>, SerializableTickContainer<T> {
     private final List<SavedTick<T>> ticks = Lists.newArrayList();
     private final Set<SavedTick<?>> ticksPerPosition = new ObjectOpenCustomHashSet<>(SavedTick.UNIQUE_TICK_HASH);
 
     @Override
-    public void schedule(ScheduledTick<T> scheduledTick) {
-        SavedTick<T> savedTick = new SavedTick<>(scheduledTick.type(), scheduledTick.pos(), 0, scheduledTick.priority());
-        this.schedule(savedTick);
+    public void schedule(final ScheduledTick<T> tick) {
+        SavedTick<T> newTick = new SavedTick<>(tick.type(), tick.pos(), 0, tick.priority());
+        this.schedule(newTick);
     }
 
-    private void schedule(SavedTick<T> savedTick) {
-        if (this.ticksPerPosition.add(savedTick)) {
-            this.ticks.add(savedTick);
+    private void schedule(final SavedTick<T> newTick) {
+        if (this.ticksPerPosition.add(newTick)) {
+            this.ticks.add(newTick);
         }
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos blockPos, T object) {
-        return this.ticksPerPosition.contains(SavedTick.probe(object, blockPos));
+    public boolean hasScheduledTick(final BlockPos pos, final T type) {
+        return this.ticksPerPosition.contains(SavedTick.probe(type, pos));
     }
 
     @Override
@@ -33,7 +33,7 @@ public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     }
 
     @Override
-    public List<SavedTick<T>> pack(long l) {
+    public List<SavedTick<T>> pack(final long currentTick) {
         return this.ticks;
     }
 
@@ -41,10 +41,10 @@ public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickCon
         return List.copyOf(this.ticks);
     }
 
-    public static <T> ProtoChunkTicks<T> load(List<SavedTick<T>> list) {
-        ProtoChunkTicks<T> protoChunkTicks = new ProtoChunkTicks<>();
-        list.forEach(protoChunkTicks::schedule);
-        return protoChunkTicks;
+    public static <T> ProtoChunkTicks<T> load(final List<SavedTick<T>> ticks) {
+        ProtoChunkTicks<T> result = new ProtoChunkTicks<>();
+        ticks.forEach(result::schedule);
+        return result;
     }
 }
 

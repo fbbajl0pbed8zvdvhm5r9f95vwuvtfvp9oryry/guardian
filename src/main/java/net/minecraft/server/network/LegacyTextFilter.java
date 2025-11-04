@@ -18,99 +18,109 @@ import org.jspecify.annotations.Nullable;
 
 public class LegacyTextFilter extends ServerTextFilter {
     private static final String ENDPOINT = "v1/chat";
-    final URL joinEndpoint;
-    final LegacyTextFilter.JoinOrLeaveEncoder joinEncoder;
-    final URL leaveEndpoint;
-    final LegacyTextFilter.JoinOrLeaveEncoder leaveEncoder;
+    private final URL joinEndpoint;
+    private final LegacyTextFilter.JoinOrLeaveEncoder joinEncoder;
+    private final URL leaveEndpoint;
+    private final LegacyTextFilter.JoinOrLeaveEncoder leaveEncoder;
     private final String authKey;
 
     private LegacyTextFilter(
-        URL uRL,
-        ServerTextFilter.MessageEncoder messageEncoder,
-        URL uRL2,
-        LegacyTextFilter.JoinOrLeaveEncoder joinOrLeaveEncoder,
-        URL uRL3,
-        LegacyTextFilter.JoinOrLeaveEncoder joinOrLeaveEncoder2,
-        String string,
-        ServerTextFilter.IgnoreStrategy ignoreStrategy,
-        ExecutorService executorService
+        final URL chatEndpoint,
+        final ServerTextFilter.MessageEncoder chatEncoder,
+        final URL joinEndpoint,
+        final LegacyTextFilter.JoinOrLeaveEncoder joinEncoder,
+        final URL leaveEndpoint,
+        final LegacyTextFilter.JoinOrLeaveEncoder leaveEncoder,
+        final String authKey,
+        final ServerTextFilter.IgnoreStrategy chatIgnoreStrategy,
+        final ExecutorService workerPool
     ) {
-        super(uRL, messageEncoder, ignoreStrategy, executorService);
-        this.joinEndpoint = uRL2;
-        this.joinEncoder = joinOrLeaveEncoder;
-        this.leaveEndpoint = uRL3;
-        this.leaveEncoder = joinOrLeaveEncoder2;
-        this.authKey = string;
+        super(chatEndpoint, chatEncoder, chatIgnoreStrategy, workerPool);
+        this.joinEndpoint = joinEndpoint;
+        this.joinEncoder = joinEncoder;
+        this.leaveEndpoint = leaveEndpoint;
+        this.leaveEncoder = leaveEncoder;
+        this.authKey = authKey;
     }
 
-    public static @Nullable ServerTextFilter createTextFilterFromConfig(String string) {
+    public static @Nullable ServerTextFilter createTextFilterFromConfig(final String config) {
         try {
-            JsonObject jsonObject = GsonHelper.parse(string);
-            URI uRI = new URI(GsonHelper.getAsString(jsonObject, "apiServer"));
-            String string2 = GsonHelper.getAsString(jsonObject, "apiKey");
-            if (string2.isEmpty()) {
+            JsonObject parsedConfig = GsonHelper.parse(config);
+            URI host = new URI(GsonHelper.getAsString(parsedConfig, "apiServer"));
+            String key = GsonHelper.getAsString(parsedConfig, "apiKey");
+            if (key.isEmpty()) {
                 throw new IllegalArgumentException("Missing API key");
             }
 
-            int i = GsonHelper.getAsInt(jsonObject, "ruleId", 1);
-            String string3 = GsonHelper.getAsString(jsonObject, "serverId", "");
-            String string4 = GsonHelper.getAsString(jsonObject, "roomId", "Java:Chat");
-            int j = GsonHelper.getAsInt(jsonObject, "hashesToDrop", -1);
-            int k = GsonHelper.getAsInt(jsonObject, "maxConcurrentRequests", 7);
-            JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "endpoints", null);
-            String string5 = getEndpointFromConfig(jsonObject2, "chat", "v1/chat");
-            boolean bl = string5.equals("v1/chat");
-            URL uRL = uRI.resolve("/" + string5).toURL();
-            URL uRL2 = getEndpoint(uRI, jsonObject2, "join", "v1/join");
-            URL uRL3 = getEndpoint(uRI, jsonObject2, "leave", "v1/leave");
-            LegacyTextFilter.JoinOrLeaveEncoder joinOrLeaveEncoder = gameProfile -> {
-                JsonObject jsonObjectx = new JsonObject();
-                jsonObjectx.addProperty("server", string3);
-                jsonObjectx.addProperty("room", string4);
-                jsonObjectx.addProperty("user_id", gameProfile.id().toString());
-                jsonObjectx.addProperty("user_display_name", gameProfile.name());
-                return jsonObjectx;
+            int ruleId = GsonHelper.getAsInt(parsedConfig, "ruleId", 1);
+            String serverId = GsonHelper.getAsString(parsedConfig, "serverId", "");
+            String roomId = GsonHelper.getAsString(parsedConfig, "roomId", "Java:Chat");
+            int hashesToDrop = GsonHelper.getAsInt(parsedConfig, "hashesToDrop", -1);
+            int maxConcurrentRequests = GsonHelper.getAsInt(parsedConfig, "maxConcurrentRequests", 7);
+            JsonObject endpoints = GsonHelper.getAsJsonObject(parsedConfig, "endpoints", null);
+            String chatEndpointConfig = getEndpointFromConfig(endpoints, "chat", "v1/chat");
+            boolean isLegacyChatEndpoint = chatEndpointConfig.equals("v1/chat");
+            URL chatEndpoint = host.resolve("/" + chatEndpointConfig).toURL();
+            URL joinEndpoint = getEndpoint(host, endpoints, "join", "v1/join");
+            URL leaveEndpoint = getEndpoint(host, endpoints, "leave", "v1/leave");
+            LegacyTextFilter.JoinOrLeaveEncoder commonJoinOrLeaveEncoder = user -> {
+                JsonObject object = new JsonObject();
+                object.addProperty("server", serverId);
+                object.addProperty("room", roomId);
+                object.addProperty("user_id", user.id().toString());
+                object.addProperty("user_display_name", user.name());
+                return object;
             };
-            ServerTextFilter.MessageEncoder messageEncoder;
-            if (bl) {
-                messageEncoder = (gameProfile, string3x) -> {
-                    JsonObject jsonObjectx = new JsonObject();
-                    jsonObjectx.addProperty("rule", i);
-                    jsonObjectx.addProperty("server", string3);
-                    jsonObjectx.addProperty("room", string4);
-                    jsonObjectx.addProperty("player", gameProfile.id().toString());
-                    jsonObjectx.addProperty("player_display_name", gameProfile.name());
-                    jsonObjectx.addProperty("text", string3x);
-                    jsonObjectx.addProperty("language", "*");
-                    return jsonObjectx;
+            ServerTextFilter.MessageEncoder chatEncoder;
+            if (isLegacyChatEndpoint) {
+                chatEncoder = (sender, message) -> {
+                    JsonObject object = new JsonObject();
+                    object.addProperty("rule", ruleId);
+                    object.addProperty("server", serverId);
+                    object.addProperty("room", roomId);
+                    object.addProperty("player", sender.id().toString());
+                    object.addProperty("player_display_name", sender.name());
+                    object.addProperty("text", message);
+                    object.addProperty("language", "*");
+                    return object;
                 };
             } else {
-                String string6 = String.valueOf(i);
-                messageEncoder = (gameProfile, string4x) -> {
-                    JsonObject jsonObjectx = new JsonObject();
-                    jsonObjectx.addProperty("rule_id", string6);
-                    jsonObjectx.addProperty("category", string3);
-                    jsonObjectx.addProperty("subcategory", string4);
-                    jsonObjectx.addProperty("user_id", gameProfile.id().toString());
-                    jsonObjectx.addProperty("user_display_name", gameProfile.name());
-                    jsonObjectx.addProperty("text", string4x);
-                    jsonObjectx.addProperty("language", "*");
-                    return jsonObjectx;
+                String ruleIdStr = String.valueOf(ruleId);
+                chatEncoder = (sender, message) -> {
+                    JsonObject object = new JsonObject();
+                    object.addProperty("rule_id", ruleIdStr);
+                    object.addProperty("category", serverId);
+                    object.addProperty("subcategory", roomId);
+                    object.addProperty("user_id", sender.id().toString());
+                    object.addProperty("user_display_name", sender.name());
+                    object.addProperty("text", message);
+                    object.addProperty("language", "*");
+                    return object;
                 };
             }
 
-            ServerTextFilter.IgnoreStrategy ignoreStrategy = ServerTextFilter.IgnoreStrategy.select(j);
-            ExecutorService executorService = createWorkerPool(k);
-            String string7 = Base64.getEncoder().encodeToString(string2.getBytes(StandardCharsets.US_ASCII));
-            return new LegacyTextFilter(uRL, messageEncoder, uRL2, joinOrLeaveEncoder, uRL3, joinOrLeaveEncoder, string7, ignoreStrategy, executorService);
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse chat filter config {}", string, exception);
+            ServerTextFilter.IgnoreStrategy ignoreStrategy = ServerTextFilter.IgnoreStrategy.select(hashesToDrop);
+            ExecutorService workerPool = createWorkerPool(maxConcurrentRequests);
+            String encodedKey = Base64.getEncoder().encodeToString(key.getBytes(StandardCharsets.US_ASCII));
+            return new LegacyTextFilter(
+                chatEndpoint,
+                chatEncoder,
+                joinEndpoint,
+                commonJoinOrLeaveEncoder,
+                leaveEndpoint,
+                commonJoinOrLeaveEncoder,
+                encodedKey,
+                ignoreStrategy,
+                workerPool
+            );
+        } catch (Exception e) {
+            LOGGER.warn("Failed to parse chat filter config {}", config, e);
             return null;
         }
     }
 
     @Override
-    public TextFilter createContext(GameProfile gameProfile) {
+    public TextFilter createContext(final GameProfile gameProfile) {
         return new ServerTextFilter.PlayerContext(gameProfile) {
             @Override
             public void join() {
@@ -128,51 +138,51 @@ public class LegacyTextFilter extends ServerTextFilter {
         };
     }
 
-    void processJoinOrLeave(GameProfile gameProfile, URL uRL, LegacyTextFilter.JoinOrLeaveEncoder joinOrLeaveEncoder, Executor executor) {
+    private void processJoinOrLeave(final GameProfile user, final URL endpoint, final LegacyTextFilter.JoinOrLeaveEncoder encoder, final Executor executor) {
         executor.execute(() -> {
-            JsonObject jsonObject = joinOrLeaveEncoder.encode(gameProfile);
+            JsonObject object = encoder.encode(user);
 
             try {
-                this.processRequest(jsonObject, uRL);
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to send join/leave packet to {} for player {}", uRL, gameProfile, exception);
+                this.processRequest(object, endpoint);
+            } catch (Exception e) {
+                LOGGER.warn("Failed to send join/leave packet to {} for player {}", endpoint, user, e);
             }
         });
     }
 
-    private void processRequest(JsonObject jsonObject, URL uRL) throws IOException {
-        HttpURLConnection httpURLConnection = this.makeRequest(jsonObject, uRL);
+    private void processRequest(final JsonObject payload, final URL url) throws IOException {
+        HttpURLConnection connection = this.makeRequest(payload, url);
 
-        try (InputStream inputStream = httpURLConnection.getInputStream()) {
-            this.drainStream(inputStream);
+        try (InputStream is = connection.getInputStream()) {
+            this.drainStream(is);
         }
     }
 
     @Override
-    protected void setAuthorizationProperty(HttpURLConnection httpURLConnection) {
-        httpURLConnection.setRequestProperty("Authorization", "Basic " + this.authKey);
+    protected void setAuthorizationProperty(final HttpURLConnection connection) {
+        connection.setRequestProperty("Authorization", "Basic " + this.authKey);
     }
 
     @Override
-    protected FilteredText filterText(String string, ServerTextFilter.IgnoreStrategy ignoreStrategy, JsonObject jsonObject) {
-        boolean bl = GsonHelper.getAsBoolean(jsonObject, "response", false);
-        if (bl) {
-            return FilteredText.passThrough(string);
+    protected FilteredText filterText(final String message, final ServerTextFilter.IgnoreStrategy ignoreStrategy, final JsonObject result) {
+        boolean response = GsonHelper.getAsBoolean(result, "response", false);
+        if (response) {
+            return FilteredText.passThrough(message);
         }
 
-        String string2 = GsonHelper.getAsString(jsonObject, "hashed", null);
-        if (string2 == null) {
-            return FilteredText.fullyFiltered(string);
+        String filteredMessage = GsonHelper.getAsString(result, "hashed", null);
+        if (filteredMessage == null) {
+            return FilteredText.fullyFiltered(message);
         }
 
-        JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "hashes");
-        FilterMask filterMask = this.parseMask(string, jsonArray, ignoreStrategy);
-        return new FilteredText(string, filterMask);
+        JsonArray removedChars = GsonHelper.getAsJsonArray(result, "hashes");
+        FilterMask mask = this.parseMask(message, removedChars, ignoreStrategy);
+        return new FilteredText(message, mask);
     }
 
     @FunctionalInterface
-    interface JoinOrLeaveEncoder {
-        JsonObject encode(GameProfile gameProfile);
+    private interface JoinOrLeaveEncoder {
+        JsonObject encode(GameProfile profile);
     }
 }
 

@@ -10,9 +10,9 @@ public class LeapAtTargetGoal extends Goal {
     private LivingEntity target;
     private final float yd;
 
-    public LeapAtTargetGoal(Mob mob, float f) {
+    public LeapAtTargetGoal(final Mob mob, final float yd) {
         this.mob = mob;
-        this.yd = f;
+        this.yd = yd;
         this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
     }
 
@@ -42,13 +42,13 @@ public class LeapAtTargetGoal extends Goal {
 
     @Override
     public void start() {
-        Vec3 vec3 = this.mob.getDeltaMovement();
-        Vec3 vec32 = new Vec3(this.target.getX() - this.mob.getX(), 0.0, this.target.getZ() - this.mob.getZ());
-        if (vec32.lengthSqr() > 1.0E-7) {
-            vec32 = vec32.normalize().scale(0.4).add(vec3.scale(0.2));
+        Vec3 movement = this.mob.getDeltaMovement();
+        Vec3 delta = new Vec3(this.target.getX() - this.mob.getX(), 0.0, this.target.getZ() - this.mob.getZ());
+        if (delta.lengthSqr() > 1.0E-7) {
+            delta = delta.normalize().scale(0.4).add(movement.scale(0.2));
         }
 
-        this.mob.setDeltaMovement(vec32.x, this.yd, vec32.z);
+        this.mob.setDeltaMovement(delta.x, this.yd, delta.z);
     }
 }
 

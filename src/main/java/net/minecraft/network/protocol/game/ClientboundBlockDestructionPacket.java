@@ -14,22 +14,22 @@ public class ClientboundBlockDestructionPacket implements Packet<ClientGamePacke
     private final BlockPos pos;
     private final int progress;
 
-    public ClientboundBlockDestructionPacket(int i, BlockPos blockPos, int j) {
-        this.id = i;
-        this.pos = blockPos;
-        this.progress = j;
+    public ClientboundBlockDestructionPacket(final int id, final BlockPos pos, final int progress) {
+        this.id = id;
+        this.pos = pos;
+        this.progress = progress;
     }
 
-    private ClientboundBlockDestructionPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readVarInt();
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.progress = friendlyByteBuf.readUnsignedByte();
+    private ClientboundBlockDestructionPacket(final FriendlyByteBuf input) {
+        this.id = input.readVarInt();
+        this.pos = input.readBlockPos();
+        this.progress = input.readUnsignedByte();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.id);
-        friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeByte(this.progress);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.id);
+        output.writeBlockPos(this.pos);
+        output.writeByte(this.progress);
     }
 
     @Override
@@ -37,8 +37,8 @@ public class ClientboundBlockDestructionPacket implements Packet<ClientGamePacke
         return GamePacketTypes.CLIENTBOUND_BLOCK_DESTRUCTION;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleBlockDestruction(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleBlockDestruction(this);
     }
 
     public int getId() {

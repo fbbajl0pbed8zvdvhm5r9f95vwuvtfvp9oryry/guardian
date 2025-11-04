@@ -6,15 +6,13 @@ import net.minecraft.util.ExtraCodecs;
 
 public class LimitSlotSource extends TransformedSlotSource {
     public static final MapCodec<LimitSlotSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(ExtraCodecs.POSITIVE_INT.fieldOf("limit").forGetter(limitSlotSource -> limitSlotSource.limit))
-            .apply(instance, LimitSlotSource::new)
+        i -> commonFields(i).and(ExtraCodecs.POSITIVE_INT.fieldOf("limit").forGetter(t -> t.limit)).apply(i, LimitSlotSource::new)
     );
     private final int limit;
 
-    private LimitSlotSource(SlotSource slotSource, int i) {
+    private LimitSlotSource(final SlotSource slotSource, final int limit) {
         super(slotSource);
-        this.limit = i;
+        this.limit = limit;
     }
 
     @Override
@@ -23,8 +21,8 @@ public class LimitSlotSource extends TransformedSlotSource {
     }
 
     @Override
-    protected SlotCollection transform(SlotCollection slotCollection) {
-        return slotCollection.limit(this.limit);
+    protected SlotCollection transform(final SlotCollection slots) {
+        return slots.limit(this.limit);
     }
 }
 

@@ -27,106 +27,108 @@ public class GlProgram implements AutoCloseable {
     private final int programId;
     private final String debugLabel;
 
-    private GlProgram(int i, String string) {
-        this.programId = i;
-        this.debugLabel = string;
+    private GlProgram(final int programId, final String debugLabel) {
+        this.programId = programId;
+        this.debugLabel = debugLabel;
     }
 
-    public static GlProgram link(GlShaderModule glShaderModule, GlShaderModule glShaderModule2, VertexFormat vertexFormat, String string) throws ShaderManager.CompilationException {
-        int i = GlStateManager.glCreateProgram();
-        if (i <= 0) {
-            throw new ShaderManager.CompilationException("Could not create shader program (returned program ID " + i + ")");
+    public static GlProgram link(
+        final GlShaderModule vertexShader, final GlShaderModule fragmentShader, final VertexFormat vertexFormat, final String debugLabel
+    ) throws ShaderManager.CompilationException {
+        int programId = GlStateManager.glCreateProgram();
+        if (programId <= 0) {
+            throw new ShaderManager.CompilationException("Could not create shader program (returned program ID " + programId + ")");
         }
 
-        int j = 0;
+        int attributeLocation = 0;
 
-        for (String string2 : vertexFormat.getElementAttributeNames()) {
-            GlStateManager._glBindAttribLocation(i, j, string2);
-            j++;
+        for (String attributeName : vertexFormat.getElementAttributeNames()) {
+            GlStateManager._glBindAttribLocation(programId, attributeLocation, attributeName);
+            attributeLocation++;
         }
 
-        GlStateManager.glAttachShader(i, glShaderModule.getShaderId());
-        GlStateManager.glAttachShader(i, glShaderModule2.getShaderId());
-        GlStateManager.glLinkProgram(i);
-        int k = GlStateManager.glGetProgrami(i, 35714);
-        String string3 = GlStateManager.glGetProgramInfoLog(i, 32768);
-        if (k != 0 && !string3.contains("Failed for unknown reason")) {
-            if (!string3.isEmpty()) {
+        GlStateManager.glAttachShader(programId, vertexShader.getShaderId());
+        GlStateManager.glAttachShader(programId, fragmentShader.getShaderId());
+        GlStateManager.glLinkProgram(programId);
+        int linkStatus = GlStateManager.glGetProgrami(programId, 35714);
+        String linkMessage = GlStateManager.glGetProgramInfoLog(programId, 32768);
+        if (linkStatus != 0 && !linkMessage.contains("Failed for unknown reason")) {
+            if (!linkMessage.isEmpty()) {
                 LOGGER.info(
-                    "Info log when linking program containing VS {} and FS {}. Log output: {}", glShaderModule.getId(), glShaderModule2.getId(), string3
+                    "Info log when linking program containing VS {} and FS {}. Log output: {}", vertexShader.getId(), fragmentShader.getId(), linkMessage
                 );
             }
 
-            return new GlProgram(i, string);
+            return new GlProgram(programId, debugLabel);
         } else {
             throw new ShaderManager.CompilationException(
                 "Error encountered when linking program containing VS "
-                    + glShaderModule.getId()
+                    + vertexShader.getId()
                     + " and FS "
-                    + glShaderModule2.getId()
+                    + fragmentShader.getId()
                     + ". Log output: "
-                    + string3
+                    + linkMessage
             );
         }
     }
 
-    public void setupUniforms(List<RenderPipeline.UniformDescription> list, List<String> list2) {
-        int i = 0;
-        int j = 0;
+    public void setupUniforms(final List<RenderPipeline.UniformDescription> uniforms, final List<String> samplers) {
+        int nextUboBinding = 0;
+        int nextSamplerIndex = 0;
 
-        for (RenderPipeline.UniformDescription uniformDescription : list) {
-            String string = uniformDescription.name();
+        for (RenderPipeline.UniformDescription uniformDescription : uniforms) {
+            String uniformName = uniformDescription.name();
 
             Record var10000_1 = switch (uniformDescription.type()) {
                 case UNIFORM_BUFFER -> {
-                    int k = GL31.glGetUniformBlockIndex(this.programId, string);
-                    if (k == -1) {
+                    int index = GL31.glGetUniformBlockIndex(this.programId, uniformName);
+                    if (index == -1) {
                         yield null;
                     } else {
-                        int l = i++;
-                        GL31.glUniformBlockBinding(this.programId, k, l);
-                        yield new Uniform.Ubo(l);
+                        int uboBinding = nextUboBinding++;
+                        GL31.glUniformBlockBinding(this.programId, index, uboBinding);
+                        yield new Uniform.Ubo(uboBinding);
                     }
                 }
                 case TEXEL_BUFFER -> {
-                    int m = GlStateManager._glGetUniformLocation(this.programId, string);
-                    if (m == -1) {
-                        LOGGER.warn("{} shader program does not use utb {} defined in the pipeline. This might be a bug.", this.debugLabel, string);
+                    int location = GlStateManager._glGetUniformLocation(this.programId, uniformName);
+                    if (location == -1) {
+                        LOGGER.warn("{} shader program does not use utb {} defined in the pipeline. This might be a bug.", this.debugLabel, uniformName);
                         yield null;
                     } else {
-                        int n = j++;
-                        yield new Uniform.Utb(m, n, Objects.requireNonNull(uniformDescription.textureFormat()));
+                        int samplerIndex = nextSamplerIndex++;
+                        yield new Uniform.Utb(location, samplerIndex, Objects.requireNonNull(uniformDescription.textureFormat()));
                     }
                 }
             };
 
             Uniform uniform = (Uniform)var10000;
             if (uniform != null) {
-                this.uniformsByName.put(string, uniform);
+                this.uniformsByName.put(uniformName, uniform);
             }
         }
 
-        for (String string2 : list2) {
-            int o = GlStateManager._glGetUniformLocation(this.programId, string2);
-            if (o == -1) {
-                LOGGER.warn("{} shader program does not use sampler {} defined in the pipeline. This might be a bug.", this.debugLabel, string2);
+        for (String sampler : samplers) {
+            int location = GlStateManager._glGetUniformLocation(this.programId, sampler);
+            if (location == -1) {
+                LOGGER.warn("{} shader program does not use sampler {} defined in the pipeline. This might be a bug.", this.debugLabel, sampler);
             } else {
-                int p = j++;
-                this.uniformsByName.put(string2, new Uniform.Sampler(o, p));
+                int samplerIndex = nextSamplerIndex++;
+                this.uniformsByName.put(sampler, new Uniform.Sampler(location, samplerIndex));
             }
         }
 
-        int q = GlStateManager.glGetProgrami(this.programId, 35382);
+        int totalDefinedBlocks = GlStateManager.glGetProgrami(this.programId, 35382);
 
-        for (int r = 0; r < q; r++) {
-            String string3 = GL31.glGetActiveUniformBlockName(this.programId, r);
-            if (!this.uniformsByName.containsKey(string3)) {
-                if (!list2.contains(string3) && BUILT_IN_UNIFORMS.contains(string3)) {
-                    int s = i++;
-                    GL31.glUniformBlockBinding(this.programId, r, s);
-                    this.uniformsByName.put(string3, new Uniform.Ubo(s));
+        for (int i = 0; i < totalDefinedBlocks; i++) {
+            String name = GL31.glGetActiveUniformBlockName(this.programId, i);
+            if (!this.uniformsByName.containsKey(name)) {
+                if (!samplers.contains(name) && BUILT_IN_UNIFORMS.contains(name)) {
+                    int uboBinding = nextUboBinding++;
+                    GL31.glUniformBlockBinding(this.programId, i, uboBinding);
+                    this.uniformsByName.put(name, new Uniform.Ubo(uboBinding));
                 } else {
-                    LOGGER.warn("Found unknown and unsupported uniform {} in {}", string3, this.debugLabel);
+                    LOGGER.warn("Found unknown and unsupported uniform {} in {}", name, this.debugLabel);
                 }
             }
         }
@@ -138,9 +140,9 @@ public class GlProgram implements AutoCloseable {
         GlStateManager.glDeleteProgram(this.programId);
     }
 
-    public @Nullable Uniform getUniform(String string) {
+    public @Nullable Uniform getUniform(final String name) {
         RenderSystem.assertOnRenderThread();
-        return this.uniformsByName.get(string);
+        return this.uniformsByName.get(name);
     }
 
     @VisibleForTesting

@@ -6,88 +6,68 @@ import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import org.jspecify.annotations.Nullable;
 
 public class StopSoundCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        RequiredArgumentBuilder<CommandSourceStack, EntitySelector> requiredArgumentBuilder = Commands.argument("targets", EntityArgument.players())
-            .executes(commandContext -> stopSound(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), null, null))
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        RequiredArgumentBuilder<CommandSourceStack, EntitySelector> target = Commands.argument("targets", EntityArgument.players())
+            .executes(c -> stopSound(c.getSource(), EntityArgument.getPlayers(c, "targets"), null, null))
             .then(
                 Commands.literal("*")
                     .then(
-                        Commands.argument("sound", ResourceLocationArgument.id())
+                        Commands.argument("sound", IdentifierArgument.id())
                             .suggests(SuggestionProviders.cast(SuggestionProviders.AVAILABLE_SOUNDS))
-                            .executes(
-                                commandContext -> stopSound(
-                                    commandContext.getSource(),
-                                    EntityArgument.getPlayers(commandContext, "targets"),
-                                    null,
-                                    ResourceLocationArgument.getId(commandContext, "sound")
-                                )
-                            )
+                            .executes(c -> stopSound(c.getSource(), EntityArgument.getPlayers(c, "targets"), null, IdentifierArgument.getId(c, "sound")))
                     )
             );
 
-        for (SoundSource soundSource : SoundSource.values()) {
-            requiredArgumentBuilder.then(
-                Commands.literal(soundSource.getName())
-                    .executes(commandContext -> stopSound(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), soundSource, null))
+        for (SoundSource source : SoundSource.values()) {
+            target.then(
+                Commands.literal(source.getName())
+                    .executes(c -> stopSound(c.getSource(), EntityArgument.getPlayers(c, "targets"), source, null))
                     .then(
-                        Commands.argument("sound", ResourceLocationArgument.id())
+                        Commands.argument("sound", IdentifierArgument.id())
                             .suggests(SuggestionProviders.cast(SuggestionProviders.AVAILABLE_SOUNDS))
-                            .executes(
-                                commandContext -> stopSound(
-                                    commandContext.getSource(),
-                                    EntityArgument.getPlayers(commandContext, "targets"),
-                                    soundSource,
-                                    ResourceLocationArgument.getId(commandContext, "sound")
-                                )
-                            )
+                            .executes(c -> stopSound(c.getSource(), EntityArgument.getPlayers(c, "targets"), source, IdentifierArgument.getId(c, "sound")))
                     )
             );
         }
 
-        commandDispatcher.register(Commands.literal("stopsound").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(requiredArgumentBuilder));
+        dispatcher.register(Commands.literal("stopsound").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(target));
     }
 
     private static int stopSound(
-        CommandSourceStack commandSourceStack,
-        Collection<ServerPlayer> collection,
-        @Nullable SoundSource soundSource,
-        @Nullable ResourceLocation resourceLocation
+        final CommandSourceStack source, final Collection<ServerPlayer> targets, final @Nullable SoundSource soundSource, final @Nullable Identifier sound
     ) {
-        ClientboundStopSoundPacket clientboundStopSoundPacket = new ClientboundStopSoundPacket(resourceLocation, soundSource);
+        ClientboundStopSoundPacket packet = new ClientboundStopSoundPacket(sound, soundSource);
 
-        for (ServerPlayer serverPlayer : collection) {
-            serverPlayer.connection.send(clientboundStopSoundPacket);
+        for (ServerPlayer player : targets) {
+            player.connection.send(packet);
         }
 
         if (soundSource != null) {
-            if (resourceLocation != null) {
-                commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.stopsound.success.source.sound", Component.translationArg(resourceLocation), soundSource.getName()),
-                    true
+            if (sound != null) {
+                source.sendSuccess(
+                    () -> Component.translatable("commands.stopsound.success.source.sound", Component.translationArg(sound), soundSource.getName()), true
                 );
             } else {
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopsound.success.source.any", soundSource.getName()), true);
+                source.sendSuccess(() -> Component.translatable("commands.stopsound.success.source.any", soundSource.getName()), true);
             }
-        } else if (resourceLocation != null) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.stopsound.success.sourceless.sound", Component.translationArg(resourceLocation)), true
-            );
+        } else if (sound != null) {
+            source.sendSuccess(() -> Component.translatable("commands.stopsound.success.sourceless.sound", Component.translationArg(sound)), true);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopsound.success.sourceless.any"), true);
+            source.sendSuccess(() -> Component.translatable("commands.stopsound.success.sourceless.any"), true);
         }
 
-        return collection.size();
+        return targets.size();
     }
 }
 

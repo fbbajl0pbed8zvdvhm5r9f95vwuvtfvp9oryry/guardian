@@ -8,6 +8,6 @@ import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
 public interface ArmedModel<T extends EntityRenderState> {
-    void translateToHand(T entityRenderState, HumanoidArm humanoidArm, PoseStack poseStack);
+    void translateToHand(final T state, final HumanoidArm arm, final PoseStack poseStack);
 }
 

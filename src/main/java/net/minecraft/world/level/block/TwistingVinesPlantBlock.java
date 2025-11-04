@@ -14,7 +14,7 @@ public class TwistingVinesPlantBlock extends GrowingPlantBodyBlock {
         return CODEC;
     }
 
-    public TwistingVinesPlantBlock(BlockBehaviour.Properties properties) {
+    public TwistingVinesPlantBlock(final BlockBehaviour.Properties properties) {
         super(properties, Direction.UP, SHAPE, false);
     }
 

@@ -16,17 +16,15 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public class SetOminousBottleAmplifierFunction extends LootItemConditionalFunction {
     static final MapCodec<SetOminousBottleAmplifierFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(
-                NumberProviders.CODEC.fieldOf("amplifier").forGetter(setOminousBottleAmplifierFunction -> setOminousBottleAmplifierFunction.amplifierGenerator)
-            )
-            .apply(instance, SetOminousBottleAmplifierFunction::new)
+        i -> commonFields(i)
+            .and(NumberProviders.CODEC.fieldOf("amplifier").forGetter(f -> f.amplifierGenerator))
+            .apply(i, SetOminousBottleAmplifierFunction::new)
     );
     private final NumberProvider amplifierGenerator;
 
-    private SetOminousBottleAmplifierFunction(List<LootItemCondition> list, NumberProvider numberProvider) {
-        super(list);
-        this.amplifierGenerator = numberProvider;
+    private SetOminousBottleAmplifierFunction(final List<LootItemCondition> predicates, final NumberProvider amplifierGenerator) {
+        super(predicates);
+        this.amplifierGenerator = amplifierGenerator;
     }
 
     @Override
@@ -40,9 +38,9 @@ public class SetOminousBottleAmplifierFunction extends LootItemConditionalFuncti
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        int i = Mth.clamp(this.amplifierGenerator.getInt(lootContext), 0, 4);
-        itemStack.set(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, new OminousBottleAmplifier(i));
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        int amplifierValue = Mth.clamp(this.amplifierGenerator.getInt(context), 0, 4);
+        itemStack.set(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, new OminousBottleAmplifier(amplifierValue));
         return itemStack;
     }
 
@@ -50,8 +48,8 @@ public class SetOminousBottleAmplifierFunction extends LootItemConditionalFuncti
         return this.amplifierGenerator;
     }
 
-    public static LootItemConditionalFunction.Builder<?> setAmplifier(NumberProvider numberProvider) {
-        return simpleBuilder(list -> new SetOminousBottleAmplifierFunction(list, numberProvider));
+    public static LootItemConditionalFunction.Builder<?> setAmplifier(final NumberProvider generator) {
+        return simpleBuilder(conditions -> new SetOminousBottleAmplifierFunction(conditions, generator));
     }
 }
 

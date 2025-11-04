@@ -36,103 +36,101 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
         return CODEC;
     }
 
-    public LightningRodBlock(BlockBehaviour.Properties properties) {
+    public LightningRodBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(WATERLOGGED, false).setValue(POWERED, false));
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        boolean bl = fluidState.getType() == Fluids.WATER;
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getClickedFace()).setValue(WATERLOGGED, bl);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        boolean isWaterSource = replacedFluidState.getType() == Fluids.WATER;
+        return this.defaultBlockState().setValue(FACING, context.getClickedFace()).setValue(WATERLOGGED, isWaterSource);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POWERED) ? 15 : 0;
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POWERED) && blockState.getValue(FACING) == direction ? 15 : 0;
+    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POWERED) && state.getValue(FACING) == direction ? 15 : 0;
     }
 
-    public void onLightningStrike(BlockState blockState, Level level, BlockPos blockPos) {
-        level.setBlock(blockPos, blockState.setValue(POWERED, true), 3);
-        this.updateNeighbours(blockState, level, blockPos);
-        level.scheduleTick(blockPos, this, 8);
-        level.levelEvent(3002, blockPos, blockState.getValue(FACING).getAxis().ordinal());
+    public void onLightningStrike(final BlockState state, final Level level, final BlockPos pos) {
+        level.setBlock(pos, state.setValue(POWERED, true), 3);
+        this.updateNeighbours(state, level, pos);
+        level.scheduleTick(pos, this, 8);
+        level.levelEvent(3002, pos, state.getValue(FACING).getAxis().ordinal());
     }
 
-    private void updateNeighbours(BlockState blockState, Level level, BlockPos blockPos) {
-        Direction direction = blockState.getValue(FACING).getOpposite();
-        level.updateNeighborsAt(blockPos.relative(direction), this, ExperimentalRedstoneUtils.initialOrientation(level, direction, null));
-    }
-
-    @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        serverLevel.setBlock(blockPos, blockState.setValue(POWERED, false), 3);
-        this.updateNeighbours(blockState, serverLevel, blockPos);
+    private void updateNeighbours(final BlockState state, final Level level, final BlockPos pos) {
+        Direction front = state.getValue(FACING).getOpposite();
+        level.updateNeighborsAt(pos.relative(front), this, ExperimentalRedstoneUtils.initialOrientation(level, front, null));
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        level.setBlock(pos, state.setValue(POWERED, false), 3);
+        this.updateNeighbours(state, level, pos);
+    }
+
+    @Override
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
         if (level.isThundering()
             && level.random.nextInt(200) <= level.getGameTime() % 200L
-            && blockPos.getY() == level.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ()) - 1) {
-            ParticleUtils.spawnParticlesAlongAxis(
-                blockState.getValue(FACING).getAxis(), level, blockPos, 0.125, ParticleTypes.ELECTRIC_SPARK, UniformInt.of(1, 2)
-            );
+            && pos.getY() == level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()) - 1) {
+            ParticleUtils.spawnParticlesAlongAxis(state.getValue(FACING).getAxis(), level, pos, 0.125, ParticleTypes.ELECTRIC_SPARK, UniformInt.of(1, 2));
         }
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (blockState.getValue(POWERED)) {
-            this.updateNeighbours(blockState, serverLevel, blockPos);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (state.getValue(POWERED)) {
+            this.updateNeighbours(state, level, pos);
         }
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState2.getBlock())) {
-            if (blockState.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(blockPos, this)) {
-                level.scheduleTick(blockPos, this, 8);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (!state.is(oldState.getBlock())) {
+            if (state.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+                level.scheduleTick(pos, this, 8);
             }
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, POWERED, WATERLOGGED);
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 }

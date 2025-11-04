@@ -15,26 +15,26 @@ public class ItemArgument implements ArgumentType<ItemInput> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stick", "minecraft:stick", "stick{foo=bar}");
     private final ItemParser parser;
 
-    public ItemArgument(CommandBuildContext commandBuildContext) {
-        this.parser = new ItemParser(commandBuildContext);
+    public ItemArgument(final CommandBuildContext context) {
+        this.parser = new ItemParser(context);
     }
 
-    public static ItemArgument item(CommandBuildContext commandBuildContext) {
-        return new ItemArgument(commandBuildContext);
+    public static ItemArgument item(final CommandBuildContext context) {
+        return new ItemArgument(context);
     }
 
-    public ItemInput parse(StringReader stringReader) throws CommandSyntaxException {
-        ItemParser.ItemResult itemResult = this.parser.parse(stringReader);
-        return new ItemInput(itemResult.item(), itemResult.components());
+    public ItemInput parse(final StringReader reader) throws CommandSyntaxException {
+        ItemParser.ItemResult result = this.parser.parse(reader);
+        return new ItemInput(result.item(), result.components());
     }
 
-    public static <S> ItemInput getItem(CommandContext<S> commandContext, String string) {
-        return commandContext.getArgument(string, ItemInput.class);
+    public static <S> ItemInput getItem(final CommandContext<S> context, final String name) {
+        return context.getArgument(name, ItemInput.class);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return this.parser.fillSuggestions(suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return this.parser.fillSuggestions(builder);
     }
 
     @Override

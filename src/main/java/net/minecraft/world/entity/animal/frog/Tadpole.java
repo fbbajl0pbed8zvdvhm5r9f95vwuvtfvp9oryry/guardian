@@ -65,14 +65,14 @@ public class Tadpole extends AbstractFish {
         MemoryModuleType.IS_PANICKING
     );
 
-    public Tadpole(EntityType<? extends AbstractFish> entityType, Level level) {
-        super(entityType, level);
+    public Tadpole(final EntityType<? extends AbstractFish> type, final Level level) {
+        super(type, level);
         this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
         this.lookControl = new SmoothSwimmingLookControl(this, 10);
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected PathNavigation createNavigation(final Level level) {
         return new WaterBoundPathNavigation(this, level);
     }
 
@@ -82,8 +82,8 @@ public class Tadpole extends AbstractFish {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return TadpoleAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return TadpoleAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override
@@ -97,15 +97,15 @@ public class Tadpole extends AbstractFish {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("tadpoleBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.pop();
-        profilerFiller.push("tadpoleActivityUpdate");
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("tadpoleBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
+        profiler.push("tadpoleActivityUpdate");
         TadpoleAi.updateActivity(this);
-        profilerFiller.pop();
-        super.customServerAiStep(serverLevel);
+        profiler.pop();
+        super.customServerAiStep(level);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -121,15 +121,15 @@ public class Tadpole extends AbstractFish {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Age", this.age);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Age", this.age);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setAge(valueInput.getIntOr("Age", 0));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setAge(input.getIntOr("Age", 0));
     }
 
     @Override
@@ -138,7 +138,7 @@ public class Tadpole extends AbstractFish {
     }
 
     @Override
-    protected @Nullable SoundEvent getHurtSound(DamageSource damageSource) {
+    protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.TADPOLE_HURT;
     }
 
@@ -148,13 +148,13 @@ public class Tadpole extends AbstractFish {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (this.isFood(itemStack)) {
             this.feed(player, itemStack);
             return InteractionResult.SUCCESS;
         } else {
-            return Bucketable.bucketMobPickup(player, interactionHand, this).orElse(super.mobInteract(player, interactionHand));
+            return Bucketable.bucketMobPickup(player, hand, this).orElse(super.mobInteract(player, hand));
         }
     }
 
@@ -164,19 +164,19 @@ public class Tadpole extends AbstractFish {
     }
 
     @Override
-    public void setFromBucket(boolean bl) {
+    public void setFromBucket(final boolean fromBucket) {
     }
 
     @Override
-    public void saveToBucketTag(ItemStack itemStack) {
-        Bucketable.saveDefaultDataToBucketTag(this, itemStack);
-        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, itemStack, compoundTag -> compoundTag.putInt("Age", this.getAge()));
+    public void saveToBucketTag(final ItemStack bucket) {
+        Bucketable.saveDefaultDataToBucketTag(this, bucket);
+        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, bucket, tag -> tag.putInt("Age", this.getAge()));
     }
 
     @Override
-    public void loadFromBucketTag(CompoundTag compoundTag) {
-        Bucketable.loadDefaultDataFromBucketTag(this, compoundTag);
-        compoundTag.getInt("Age").ifPresent(this::setAge);
+    public void loadFromBucketTag(final CompoundTag tag) {
+        Bucketable.loadDefaultDataFromBucketTag(this, tag);
+        tag.getInt("Age").ifPresent(this::setAge);
     }
 
     @Override
@@ -189,17 +189,17 @@ public class Tadpole extends AbstractFish {
         return SoundEvents.BUCKET_FILL_TADPOLE;
     }
 
-    private boolean isFood(ItemStack itemStack) {
+    private boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.FROG_FOOD);
     }
 
-    private void feed(Player player, ItemStack itemStack) {
+    private void feed(final Player player, final ItemStack itemStack) {
         this.usePlayerItem(player, itemStack);
         this.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(this.getTicksLeftUntilAdult()));
         this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
     }
 
-    private void usePlayerItem(Player player, ItemStack itemStack) {
+    private void usePlayerItem(final Player player, final ItemStack itemStack) {
         itemStack.consume(1, player);
     }
 
@@ -207,12 +207,12 @@ public class Tadpole extends AbstractFish {
         return this.age;
     }
 
-    private void ageUp(int i) {
-        this.setAge(this.age + i * 20);
+    private void ageUp(final int ticksToAgeUp) {
+        this.setAge(this.age + ticksToAgeUp * 20);
     }
 
-    private void setAge(int i) {
-        this.age = i;
+    private void setAge(final int newAge) {
+        this.age = newAge;
         if (this.age >= ticksToBeFrog) {
             this.ageUp();
         }

@@ -37,98 +37,94 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
     private final long seed;
 
     public ServerboundSetStructureBlockPacket(
-        BlockPos blockPos,
-        StructureBlockEntity.UpdateType updateType,
-        StructureMode structureMode,
-        String string,
-        BlockPos blockPos2,
-        Vec3i vec3i,
-        Mirror mirror,
-        Rotation rotation,
-        String string2,
-        boolean bl,
-        boolean bl2,
-        boolean bl3,
-        boolean bl4,
-        float f,
-        long l
+        final BlockPos pos,
+        final StructureBlockEntity.UpdateType updateType,
+        final StructureMode mode,
+        final String name,
+        final BlockPos offset,
+        final Vec3i size,
+        final Mirror mirror,
+        final Rotation rotation,
+        final String data,
+        final boolean ignoreEntities,
+        final boolean strict,
+        final boolean showAir,
+        final boolean showBoundingBox,
+        final float integrity,
+        final long seed
     ) {
-        this.pos = blockPos;
+        this.pos = pos;
         this.updateType = updateType;
-        this.mode = structureMode;
-        this.name = string;
-        this.offset = blockPos2;
-        this.size = vec3i;
+        this.mode = mode;
+        this.name = name;
+        this.offset = offset;
+        this.size = size;
         this.mirror = mirror;
         this.rotation = rotation;
-        this.data = string2;
-        this.ignoreEntities = bl;
-        this.strict = bl2;
-        this.showAir = bl3;
-        this.showBoundingBox = bl4;
-        this.integrity = f;
-        this.seed = l;
+        this.data = data;
+        this.ignoreEntities = ignoreEntities;
+        this.strict = strict;
+        this.showAir = showAir;
+        this.showBoundingBox = showBoundingBox;
+        this.integrity = integrity;
+        this.seed = seed;
     }
 
-    private ServerboundSetStructureBlockPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.updateType = friendlyByteBuf.readEnum(StructureBlockEntity.UpdateType.class);
-        this.mode = friendlyByteBuf.readEnum(StructureMode.class);
-        this.name = friendlyByteBuf.readUtf();
-        int i = 48;
-        this.offset = new BlockPos(
-            Mth.clamp(friendlyByteBuf.readByte(), -48, 48), Mth.clamp(friendlyByteBuf.readByte(), -48, 48), Mth.clamp(friendlyByteBuf.readByte(), -48, 48)
-        );
-        int j = 48;
-        this.size = new Vec3i(
-            Mth.clamp(friendlyByteBuf.readByte(), 0, 48), Mth.clamp(friendlyByteBuf.readByte(), 0, 48), Mth.clamp(friendlyByteBuf.readByte(), 0, 48)
-        );
-        this.mirror = friendlyByteBuf.readEnum(Mirror.class);
-        this.rotation = friendlyByteBuf.readEnum(Rotation.class);
-        this.data = friendlyByteBuf.readUtf(128);
-        this.integrity = Mth.clamp(friendlyByteBuf.readFloat(), 0.0F, 1.0F);
-        this.seed = friendlyByteBuf.readVarLong();
-        int k = friendlyByteBuf.readByte();
-        this.ignoreEntities = (k & 1) != 0;
-        this.strict = (k & 8) != 0;
-        this.showAir = (k & 2) != 0;
-        this.showBoundingBox = (k & 4) != 0;
+    private ServerboundSetStructureBlockPacket(final FriendlyByteBuf input) {
+        this.pos = input.readBlockPos();
+        this.updateType = input.readEnum(StructureBlockEntity.UpdateType.class);
+        this.mode = input.readEnum(StructureMode.class);
+        this.name = input.readUtf();
+        int maxOffset = 48;
+        this.offset = new BlockPos(Mth.clamp(input.readByte(), -48, 48), Mth.clamp(input.readByte(), -48, 48), Mth.clamp(input.readByte(), -48, 48));
+        int maxSize = 48;
+        this.size = new Vec3i(Mth.clamp(input.readByte(), 0, 48), Mth.clamp(input.readByte(), 0, 48), Mth.clamp(input.readByte(), 0, 48));
+        this.mirror = input.readEnum(Mirror.class);
+        this.rotation = input.readEnum(Rotation.class);
+        this.data = input.readUtf(128);
+        this.integrity = Mth.clamp(input.readFloat(), 0.0F, 1.0F);
+        this.seed = input.readVarLong();
+        int flags = input.readByte();
+        this.ignoreEntities = (flags & 1) != 0;
+        this.strict = (flags & 8) != 0;
+        this.showAir = (flags & 2) != 0;
+        this.showBoundingBox = (flags & 4) != 0;
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeEnum(this.updateType);
-        friendlyByteBuf.writeEnum(this.mode);
-        friendlyByteBuf.writeUtf(this.name);
-        friendlyByteBuf.writeByte(this.offset.getX());
-        friendlyByteBuf.writeByte(this.offset.getY());
-        friendlyByteBuf.writeByte(this.offset.getZ());
-        friendlyByteBuf.writeByte(this.size.getX());
-        friendlyByteBuf.writeByte(this.size.getY());
-        friendlyByteBuf.writeByte(this.size.getZ());
-        friendlyByteBuf.writeEnum(this.mirror);
-        friendlyByteBuf.writeEnum(this.rotation);
-        friendlyByteBuf.writeUtf(this.data);
-        friendlyByteBuf.writeFloat(this.integrity);
-        friendlyByteBuf.writeVarLong(this.seed);
-        int i = 0;
+    private void write(final FriendlyByteBuf output) {
+        output.writeBlockPos(this.pos);
+        output.writeEnum(this.updateType);
+        output.writeEnum(this.mode);
+        output.writeUtf(this.name);
+        output.writeByte(this.offset.getX());
+        output.writeByte(this.offset.getY());
+        output.writeByte(this.offset.getZ());
+        output.writeByte(this.size.getX());
+        output.writeByte(this.size.getY());
+        output.writeByte(this.size.getZ());
+        output.writeEnum(this.mirror);
+        output.writeEnum(this.rotation);
+        output.writeUtf(this.data);
+        output.writeFloat(this.integrity);
+        output.writeVarLong(this.seed);
+        int flags = 0;
         if (this.ignoreEntities) {
-            i |= 1;
+            flags |= 1;
         }
 
         if (this.showAir) {
-            i |= 2;
+            flags |= 2;
         }
 
         if (this.showBoundingBox) {
-            i |= 4;
+            flags |= 4;
         }
 
         if (this.strict) {
-            i |= 8;
+            flags |= 8;
         }
 
-        friendlyByteBuf.writeByte(i);
+        output.writeByte(flags);
     }
 
     @Override
@@ -136,8 +132,8 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
         return GamePacketTypes.SERVERBOUND_SET_STRUCTURE_BLOCK;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSetStructureBlock(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSetStructureBlock(this);
     }
 
     public BlockPos getPos() {

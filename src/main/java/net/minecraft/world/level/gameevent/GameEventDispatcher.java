@@ -15,57 +15,57 @@ import net.minecraft.world.phys.Vec3;
 public class GameEventDispatcher {
     private final ServerLevel level;
 
-    public GameEventDispatcher(ServerLevel serverLevel) {
-        this.level = serverLevel;
+    public GameEventDispatcher(final ServerLevel level) {
+        this.level = level;
     }
 
-    public void post(Holder<GameEvent> holder, Vec3 vec3, GameEvent.Context context) {
-        int i = holder.value().notificationRadius();
-        BlockPos blockPos = BlockPos.containing(vec3);
-        int j = SectionPos.blockToSectionCoord(blockPos.getX() - i);
-        int k = SectionPos.blockToSectionCoord(blockPos.getY() - i);
-        int l = SectionPos.blockToSectionCoord(blockPos.getZ() - i);
-        int m = SectionPos.blockToSectionCoord(blockPos.getX() + i);
-        int n = SectionPos.blockToSectionCoord(blockPos.getY() + i);
-        int o = SectionPos.blockToSectionCoord(blockPos.getZ() + i);
-        List<GameEvent.ListenerInfo> list = new ArrayList<>();
-        GameEventListenerRegistry.ListenerVisitor listenerVisitor = (gameEventListener, vec32) -> {
-            if (gameEventListener.getDeliveryMode() == GameEventListener.DeliveryMode.BY_DISTANCE) {
-                list.add(new GameEvent.ListenerInfo(holder, vec3, context, gameEventListener, vec32));
+    public void post(final Holder<GameEvent> gameEvent, final Vec3 position, final GameEvent.Context context) {
+        int radius = gameEvent.value().notificationRadius();
+        BlockPos center = BlockPos.containing(position);
+        int sectionMinX = SectionPos.blockToSectionCoord(center.getX() - radius);
+        int sectionMinY = SectionPos.blockToSectionCoord(center.getY() - radius);
+        int sectionMinZ = SectionPos.blockToSectionCoord(center.getZ() - radius);
+        int sectionMaxX = SectionPos.blockToSectionCoord(center.getX() + radius);
+        int sectionMaxY = SectionPos.blockToSectionCoord(center.getY() + radius);
+        int sectionMaxZ = SectionPos.blockToSectionCoord(center.getZ() + radius);
+        List<GameEvent.ListenerInfo> toHandleByDistance = new ArrayList<>();
+        GameEventListenerRegistry.ListenerVisitor visitListeners = (listener, pos) -> {
+            if (listener.getDeliveryMode() == GameEventListener.DeliveryMode.BY_DISTANCE) {
+                toHandleByDistance.add(new GameEvent.ListenerInfo(gameEvent, position, context, listener, pos));
             } else {
-                gameEventListener.handleGameEvent(this.level, holder, context, vec3);
+                listener.handleGameEvent(this.level, gameEvent, context, position);
             }
         };
-        boolean bl = false;
+        boolean applicable = false;
 
-        for (int p = j; p <= m; p++) {
-            for (int q = l; q <= o; q++) {
-                ChunkAccess chunkAccess = this.level.getChunkSource().getChunkNow(p, q);
-                if (chunkAccess != null) {
-                    for (int r = k; r <= n; r++) {
-                        bl |= chunkAccess.getListenerRegistry(r).visitInRangeListeners(holder, vec3, context, listenerVisitor);
+        for (int chunkX = sectionMinX; chunkX <= sectionMaxX; chunkX++) {
+            for (int chunkZ = sectionMinZ; chunkZ <= sectionMaxZ; chunkZ++) {
+                ChunkAccess chunk = this.level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                if (chunk != null) {
+                    for (int section = sectionMinY; section <= sectionMaxY; section++) {
+                        applicable |= chunk.getListenerRegistry(section).visitInRangeListeners(gameEvent, position, context, visitListeners);
                     }
                 }
             }
         }
 
-        if (!list.isEmpty()) {
-            this.handleGameEventMessagesInQueue(list);
+        if (!toHandleByDistance.isEmpty()) {
+            this.handleGameEventMessagesInQueue(toHandleByDistance);
         }
 
-        if (bl) {
+        if (applicable) {
             this.level
                 .debugSynchronizers()
-                .broadcastEventToTracking(BlockPos.containing(vec3), DebugSubscriptions.GAME_EVENTS, new DebugGameEventInfo(holder, vec3));
+                .broadcastEventToTracking(BlockPos.containing(position), DebugSubscriptions.GAME_EVENTS, new DebugGameEventInfo(gameEvent, position));
         }
     }
 
-    private void handleGameEventMessagesInQueue(List<GameEvent.ListenerInfo> list) {
-        Collections.sort(list);
+    private void handleGameEventMessagesInQueue(final List<GameEvent.ListenerInfo> listenerInfos) {
+        Collections.sort(listenerInfos);
 
-        for (GameEvent.ListenerInfo listenerInfo : list) {
-            GameEventListener gameEventListener = listenerInfo.recipient();
-            gameEventListener.handleGameEvent(this.level, listenerInfo.gameEvent(), listenerInfo.context(), listenerInfo.source());
+        for (GameEvent.ListenerInfo listenerInfo : listenerInfos) {
+            GameEventListener listener = listenerInfo.recipient();
+            listener.handleGameEvent(this.level, listenerInfo.gameEvent(), listenerInfo.context(), listenerInfo.source());
         }
     }
 }

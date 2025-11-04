@@ -14,13 +14,13 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record UseCycle(float period) implements RangeSelectItemModelProperty {
     public static final MapCodec<UseCycle> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("period", 1.0F).forGetter(UseCycle::period)).apply(instance, UseCycle::new)
+        i -> i.group(ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("period", 1.0F).forGetter(UseCycle::period)).apply(i, UseCycle::new)
     );
 
     @Override
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
-        LivingEntity livingEntity = itemOwner == null ? null : itemOwner.asLivingEntity();
-        return livingEntity != null && livingEntity.getUseItem() == itemStack ? livingEntity.getUseItemRemainingTicks() % this.period : 0.0F;
+    public float get(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
+        LivingEntity entity = owner == null ? null : owner.asLivingEntity();
+        return entity != null && entity.getUseItem() == itemStack ? entity.getUseItemRemainingTicks() % this.period : 0.0F;
     }
 
     @Override

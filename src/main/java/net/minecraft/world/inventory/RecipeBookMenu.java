@@ -6,15 +6,15 @@ import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public abstract class RecipeBookMenu extends AbstractContainerMenu {
-    public RecipeBookMenu(MenuType<?> menuType, int i) {
-        super(menuType, i);
+    public RecipeBookMenu(final MenuType<?> menuType, final int containerId) {
+        super(menuType, containerId);
     }
 
     public abstract RecipeBookMenu.PostPlaceAction handlePlacement(
-        boolean bl, boolean bl2, RecipeHolder<?> recipeHolder, ServerLevel serverLevel, Inventory inventory
+        boolean useMaxItems, boolean allowDroppingItemsToClear, RecipeHolder<?> recipe, ServerLevel level, Inventory inventory
     );
 
-    public abstract void fillCraftSlotsStackedContents(StackedItemContents stackedItemContents);
+    public abstract void fillCraftSlotsStackedContents(StackedItemContents stackedContents);
 
     public abstract RecipeBookType getRecipeBookType();
 

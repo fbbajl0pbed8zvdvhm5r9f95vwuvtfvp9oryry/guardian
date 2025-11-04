@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public interface BuiltinStructures {
     ResourceKey<Structure> PILLAGER_OUTPOST = createKey("pillager_outpost");
@@ -40,8 +40,8 @@ public interface BuiltinStructures {
     ResourceKey<Structure> TRAIL_RUINS = createKey("trail_ruins");
     ResourceKey<Structure> TRIAL_CHAMBERS = createKey("trial_chambers");
 
-    private static ResourceKey<Structure> createKey(String string) {
-        return ResourceKey.create(Registries.STRUCTURE, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<Structure> createKey(final String name) {
+        return ResourceKey.create(Registries.STRUCTURE, Identifier.withDefaultNamespace(name));
     }
 }
 

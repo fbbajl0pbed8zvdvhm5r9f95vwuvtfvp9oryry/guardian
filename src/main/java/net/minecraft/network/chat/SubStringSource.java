@@ -14,65 +14,73 @@ public class SubStringSource {
     private final List<Style> charStyles;
     private final Int2IntFunction reverseCharModifier;
 
-    private SubStringSource(String string, List<Style> list, Int2IntFunction int2IntFunction) {
-        this.plainText = string;
-        this.charStyles = ImmutableList.copyOf(list);
-        this.reverseCharModifier = int2IntFunction;
+    private SubStringSource(final String plainText, final List<Style> charStyles, final Int2IntFunction reverseCharModifier) {
+        this.plainText = plainText;
+        this.charStyles = ImmutableList.copyOf(charStyles);
+        this.reverseCharModifier = reverseCharModifier;
     }
 
     public String getPlainText() {
         return this.plainText;
     }
 
-    public List<FormattedCharSequence> substring(int i, int j, boolean bl) {
-        if (j == 0) {
+    public List<FormattedCharSequence> substring(final int start, final int length, final boolean reverse) {
+        if (length == 0) {
             return ImmutableList.of();
         }
 
-        List<FormattedCharSequence> list = Lists.newArrayList();
-        Style style = this.charStyles.get(i);
-        int k = i;
+        List<FormattedCharSequence> parts = Lists.newArrayList();
+        Style currentRunStyle = this.charStyles.get(start);
+        int currentRunStart = start;
 
-        for (int l = 1; l < j; l++) {
-            int m = i + l;
-            Style style2 = this.charStyles.get(m);
-            if (!style2.equals(style)) {
-                String string = this.plainText.substring(k, m);
-                list.add(bl ? FormattedCharSequence.backward(string, style, this.reverseCharModifier) : FormattedCharSequence.forward(string, style));
-                style = style2;
-                k = m;
+        for (int i = 1; i < length; i++) {
+            int actualIndex = start + i;
+            Style charStyle = this.charStyles.get(actualIndex);
+            if (!charStyle.equals(currentRunStyle)) {
+                String currentRunText = this.plainText.substring(currentRunStart, actualIndex);
+                parts.add(
+                    reverse
+                        ? FormattedCharSequence.backward(currentRunText, currentRunStyle, this.reverseCharModifier)
+                        : FormattedCharSequence.forward(currentRunText, currentRunStyle)
+                );
+                currentRunStyle = charStyle;
+                currentRunStart = actualIndex;
             }
         }
 
-        if (k < i + j) {
-            String string2 = this.plainText.substring(k, i + j);
-            list.add(bl ? FormattedCharSequence.backward(string2, style, this.reverseCharModifier) : FormattedCharSequence.forward(string2, style));
+        if (currentRunStart < start + length) {
+            String lastRunText = this.plainText.substring(currentRunStart, start + length);
+            parts.add(
+                reverse
+                    ? FormattedCharSequence.backward(lastRunText, currentRunStyle, this.reverseCharModifier)
+                    : FormattedCharSequence.forward(lastRunText, currentRunStyle)
+            );
         }
 
-        return bl ? Lists.reverse(list) : list;
+        return reverse ? Lists.reverse(parts) : parts;
     }
 
-    public static SubStringSource create(FormattedText formattedText) {
-        return create(formattedText, i -> i, string -> string);
+    public static SubStringSource create(final FormattedText text) {
+        return create(text, ch -> ch, s -> s);
     }
 
-    public static SubStringSource create(FormattedText formattedText, Int2IntFunction int2IntFunction, UnaryOperator<String> unaryOperator) {
-        StringBuilder stringBuilder = new StringBuilder();
-        List<Style> list = Lists.newArrayList();
-        formattedText.visit((style, string) -> {
-            StringDecomposer.iterateFormatted(string, style, (i, stylex, j) -> {
-                stringBuilder.appendCodePoint(j);
-                int k = Character.charCount(j);
+    public static SubStringSource create(final FormattedText text, final Int2IntFunction reverseCharModifier, final UnaryOperator<String> shaper) {
+        StringBuilder plainText = new StringBuilder();
+        List<Style> charStyles = Lists.newArrayList();
+        text.visit((style, contents) -> {
+            StringDecomposer.iterateFormatted(contents, style, (position, charStyle, codepoint) -> {
+                plainText.appendCodePoint(codepoint);
+                int charCount = Character.charCount(codepoint);
 
-                for (int l = 0; l < k; l++) {
-                    list.add(stylex);
+                for (int i = 0; i < charCount; i++) {
+                    charStyles.add(charStyle);
                 }
 
                 return true;
             });
             return Optional.empty();
         }, Style.EMPTY);
-        return new SubStringSource(unaryOperator.apply(stringBuilder.toString()), list, int2IntFunction);
+        return new SubStringSource(shaper.apply(plainText.toString()), charStyles, reverseCharModifier);
     }
 }
 

@@ -10,7 +10,7 @@ public class SimulationChunkTracker extends ChunkTracker {
     protected final Long2ByteMap chunks = new Long2ByteOpenHashMap();
     private final TicketStorage ticketStorage;
 
-    public SimulationChunkTracker(TicketStorage ticketStorage) {
+    public SimulationChunkTracker(final TicketStorage ticketStorage) {
         super(34, 16, 256);
         this.ticketStorage = ticketStorage;
         ticketStorage.setSimulationChunkUpdatedListener(this::update);
@@ -18,25 +18,25 @@ public class SimulationChunkTracker extends ChunkTracker {
     }
 
     @Override
-    protected int getLevelFromSource(long l) {
-        return this.ticketStorage.getTicketLevelAt(l, true);
+    protected int getLevelFromSource(final long to) {
+        return this.ticketStorage.getTicketLevelAt(to, true);
     }
 
-    public int getLevel(ChunkPos chunkPos) {
-        return this.getLevel(chunkPos.toLong());
-    }
-
-    @Override
-    protected int getLevel(long l) {
-        return this.chunks.get(l);
+    public int getLevel(final ChunkPos node) {
+        return this.getLevel(node.toLong());
     }
 
     @Override
-    protected void setLevel(long l, int i) {
-        if (i >= 33) {
-            this.chunks.remove(l);
+    protected int getLevel(final long node) {
+        return this.chunks.get(node);
+    }
+
+    @Override
+    protected void setLevel(final long node, final int level) {
+        if (level >= 33) {
+            this.chunks.remove(node);
         } else {
-            this.chunks.put(l, (byte)i);
+            this.chunks.put(node, (byte)level);
         }
     }
 

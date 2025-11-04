@@ -15,23 +15,23 @@ public class QuadParticleGroup extends ParticleGroup<SingleQuadParticle> {
     private final ParticleRenderType particleType;
     final QuadParticleRenderState particleTypeRenderState = new QuadParticleRenderState();
 
-    public QuadParticleGroup(ParticleEngine particleEngine, ParticleRenderType particleRenderType) {
-        super(particleEngine);
-        this.particleType = particleRenderType;
+    public QuadParticleGroup(final ParticleEngine engine, final ParticleRenderType particleType) {
+        super(engine);
+        this.particleType = particleType;
     }
 
     @Override
-    public ParticleGroupRenderState extractRenderState(Frustum frustum, Camera camera, float f) {
-        for (SingleQuadParticle singleQuadParticle : this.particles) {
-            if (frustum.pointInFrustum(singleQuadParticle.x, singleQuadParticle.y, singleQuadParticle.z)) {
+    public ParticleGroupRenderState extractRenderState(final Frustum frustum, final Camera camera, final float partialTickTime) {
+        for (SingleQuadParticle particle : this.particles) {
+            if (frustum.pointInFrustum(particle.x, particle.y, particle.z)) {
                 try {
-                    singleQuadParticle.extract(this.particleTypeRenderState, camera, f);
+                    particle.extract(this.particleTypeRenderState, camera, partialTickTime);
                 } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Particle");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
-                    crashReportCategory.setDetail("Particle", singleQuadParticle::toString);
-                    crashReportCategory.setDetail("Particle Type", this.particleType::toString);
-                    throw new ReportedException(crashReport);
+                    CrashReport report = CrashReport.forThrowable(throwable, "Rendering Particle");
+                    CrashReportCategory category = report.addCategory("Particle being rendered");
+                    category.setDetail("Particle", particle::toString);
+                    category.setDetail("Particle Type", this.particleType::toString);
+                    throw new ReportedException(report);
                 }
             }
         }

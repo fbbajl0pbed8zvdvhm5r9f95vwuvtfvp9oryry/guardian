@@ -9,7 +9,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.FontOption;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -23,11 +23,11 @@ public interface GlyphProviderDefinition {
     @Environment(EnvType.CLIENT)
     record Conditional(GlyphProviderDefinition definition, FontOption.Filter filter) {
         public static final Codec<GlyphProviderDefinition.Conditional> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     GlyphProviderDefinition.MAP_CODEC.forGetter(GlyphProviderDefinition.Conditional::definition),
                     FontOption.Filter.CODEC.optionalFieldOf("filter", FontOption.Filter.ALWAYS_PASS).forGetter(GlyphProviderDefinition.Conditional::filter)
                 )
-                .apply(instance, GlyphProviderDefinition.Conditional::new)
+                .apply(i, GlyphProviderDefinition.Conditional::new)
         );
     }
 
@@ -37,7 +37,7 @@ public interface GlyphProviderDefinition {
     }
 
     @Environment(EnvType.CLIENT)
-    record Reference(ResourceLocation id) {
+    record Reference(Identifier id) {
     }
 }
 

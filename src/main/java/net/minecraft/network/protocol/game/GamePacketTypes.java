@@ -3,7 +3,7 @@ package net.minecraft.network.protocol.game;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class GamePacketTypes {
     public static final PacketType<ClientboundBundlePacket> CLIENTBOUND_BUNDLE = createClientbound("bundle");
@@ -204,12 +204,12 @@ public class GamePacketTypes {
     public static final PacketType<ClientboundSetCursorItemPacket> CLIENTBOUND_SET_CURSOR_ITEM = createClientbound("set_cursor_item");
     public static final PacketType<ClientboundSetPlayerInventoryPacket> CLIENTBOUND_SET_PLAYER_INVENTORY = createClientbound("set_player_inventory");
 
-    private static <T extends Packet<ClientGamePacketListener>> PacketType<T> createClientbound(String string) {
-        return new PacketType<>(PacketFlow.CLIENTBOUND, ResourceLocation.withDefaultNamespace(string));
+    private static <T extends Packet<ClientGamePacketListener>> PacketType<T> createClientbound(final String id) {
+        return new PacketType<>(PacketFlow.CLIENTBOUND, Identifier.withDefaultNamespace(id));
     }
 
-    private static <T extends Packet<ServerGamePacketListener>> PacketType<T> createServerbound(String string) {
-        return new PacketType<>(PacketFlow.SERVERBOUND, ResourceLocation.withDefaultNamespace(string));
+    private static <T extends Packet<ServerGamePacketListener>> PacketType<T> createServerbound(final String id) {
+        return new PacketType<>(PacketFlow.SERVERBOUND, Identifier.withDefaultNamespace(id));
     }
 }
 

@@ -18,13 +18,17 @@ public record ItemBlockState(String property) implements SelectItemModelProperty
     public static final PrimitiveCodec<String> VALUE_CODEC = Codec.STRING;
     public static final SelectItemModelProperty.Type<ItemBlockState, String> TYPE = SelectItemModelProperty.Type.create(
         RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Codec.STRING.fieldOf("block_state_property").forGetter(ItemBlockState::property)).apply(instance, ItemBlockState::new)
+            i -> i.group(Codec.STRING.fieldOf("block_state_property").forGetter(ItemBlockState::property)).apply(i, ItemBlockState::new)
         ),
         VALUE_CODEC
     );
 
     public @Nullable String get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
         BlockItemStateProperties blockItemStateProperties = itemStack.get(DataComponents.BLOCK_STATE);
         return blockItemStateProperties == null ? null : blockItemStateProperties.properties().get(this.property);

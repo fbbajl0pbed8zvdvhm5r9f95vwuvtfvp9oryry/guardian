@@ -20,8 +20,8 @@ public interface RandomSource {
         return new ThreadSafeLegacyRandomSource(RandomSupport.generateUniqueSeed());
     }
 
-    static RandomSource create(long l) {
-        return new LegacyRandomSource(l);
+    static RandomSource create(final long seed) {
+        return new LegacyRandomSource(seed);
     }
 
     static RandomSource createNewThreadLocalInstance() {
@@ -32,14 +32,14 @@ public interface RandomSource {
 
     PositionalRandomFactory forkPositional();
 
-    void setSeed(long l);
+    void setSeed(long seed);
 
     int nextInt();
 
-    int nextInt(int i);
+    int nextInt(int bound);
 
-    default int nextIntBetweenInclusive(int i, int j) {
-        return this.nextInt(j - i + 1) + i;
+    default int nextIntBetweenInclusive(final int min, final int maxInclusive) {
+        return this.nextInt(maxInclusive - min + 1) + min;
     }
 
     long nextLong();
@@ -52,25 +52,25 @@ public interface RandomSource {
 
     double nextGaussian();
 
-    default double triangle(double d, double e) {
-        return d + e * (this.nextDouble() - this.nextDouble());
+    default double triangle(final double mean, final double spread) {
+        return mean + spread * (this.nextDouble() - this.nextDouble());
     }
 
-    default float triangle(float f, float g) {
-        return f + g * (this.nextFloat() - this.nextFloat());
+    default float triangle(final float mean, final float spread) {
+        return mean + spread * (this.nextFloat() - this.nextFloat());
     }
 
-    default void consumeCount(int i) {
-        for (int j = 0; j < i; j++) {
+    default void consumeCount(final int rounds) {
+        for (int i = 0; i < rounds; i++) {
             this.nextInt();
         }
     }
 
-    default int nextInt(int i, int j) {
-        if (i >= j) {
+    default int nextInt(final int origin, final int bound) {
+        if (origin >= bound) {
             throw new IllegalArgumentException("bound - origin is non positive");
         } else {
-            return i + this.nextInt(j - i);
+            return origin + this.nextInt(bound - origin);
         }
     }
 }

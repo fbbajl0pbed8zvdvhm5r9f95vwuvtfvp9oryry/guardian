@@ -16,18 +16,18 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DialogListDialogScreen extends ButtonListDialogScreen<DialogListDialog> {
-    public DialogListDialogScreen(@Nullable Screen screen, DialogListDialog dialogListDialog, DialogConnectionAccess dialogConnectionAccess) {
-        super(screen, dialogListDialog, dialogConnectionAccess);
+    public DialogListDialogScreen(final @Nullable Screen previousScreen, final DialogListDialog dialog, final DialogConnectionAccess connectionAccess) {
+        super(previousScreen, dialog, connectionAccess);
     }
 
-    protected Stream<ActionButton> createListActions(DialogListDialog dialogListDialog, DialogConnectionAccess dialogConnectionAccess) {
-        return dialogListDialog.dialogs().stream().map(holder -> createDialogClickAction(dialogListDialog, (Holder<Dialog>)holder));
+    protected Stream<ActionButton> createListActions(final DialogListDialog data, final DialogConnectionAccess connectionAccess) {
+        return data.dialogs().stream().map(subDialog -> createDialogClickAction(data, (Holder<Dialog>)subDialog));
     }
 
-    private static ActionButton createDialogClickAction(DialogListDialog dialogListDialog, Holder<Dialog> holder) {
+    private static ActionButton createDialogClickAction(final DialogListDialog data, final Holder<Dialog> subDialog) {
         return new ActionButton(
-            new CommonButtonData(holder.value().common().computeExternalTitle(), dialogListDialog.buttonWidth()),
-            Optional.of(new StaticAction(new ClickEvent.ShowDialog(holder)))
+            new CommonButtonData(subDialog.value().common().computeExternalTitle(), data.buttonWidth()),
+            Optional.of(new StaticAction(new ClickEvent.ShowDialog(subDialog)))
         );
     }
 }

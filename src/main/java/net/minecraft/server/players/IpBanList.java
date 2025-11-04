@@ -7,46 +7,46 @@ import net.minecraft.server.notifications.NotificationService;
 import org.jspecify.annotations.Nullable;
 
 public class IpBanList extends StoredUserList<String, IpBanListEntry> {
-    public IpBanList(File file, NotificationService notificationService) {
+    public IpBanList(final File file, final NotificationService notificationService) {
         super(file, notificationService);
     }
 
     @Override
-    protected StoredUserEntry<String> createEntry(JsonObject jsonObject) {
-        return new IpBanListEntry(jsonObject);
+    protected StoredUserEntry<String> createEntry(final JsonObject object) {
+        return new IpBanListEntry(object);
     }
 
-    public boolean isBanned(SocketAddress socketAddress) {
-        String string = this.getIpFromAddress(socketAddress);
-        return this.contains(string);
+    public boolean isBanned(final SocketAddress address) {
+        String ip = this.getIpFromAddress(address);
+        return this.contains(ip);
     }
 
-    public boolean isBanned(String string) {
-        return this.contains(string);
+    public boolean isBanned(final String ip) {
+        return this.contains(ip);
     }
 
-    public @Nullable IpBanListEntry get(SocketAddress socketAddress) {
-        String string = this.getIpFromAddress(socketAddress);
-        return this.get(string);
+    public @Nullable IpBanListEntry get(final SocketAddress address) {
+        String ip = this.getIpFromAddress(address);
+        return this.get(ip);
     }
 
-    private String getIpFromAddress(SocketAddress socketAddress) {
-        String string = socketAddress.toString();
-        if (string.contains("/")) {
-            string = string.substring(string.indexOf(47) + 1);
+    private String getIpFromAddress(final SocketAddress address) {
+        String ip = address.toString();
+        if (ip.contains("/")) {
+            ip = ip.substring(ip.indexOf(47) + 1);
         }
 
-        if (string.contains(":")) {
-            string = string.substring(0, string.indexOf(58));
+        if (ip.contains(":")) {
+            ip = ip.substring(0, ip.indexOf(58));
         }
 
-        return string;
+        return ip;
     }
 
-    public boolean add(IpBanListEntry ipBanListEntry) {
-        if (super.add(ipBanListEntry)) {
-            if (ipBanListEntry.getUser() != null) {
-                this.notificationService.ipBanned(ipBanListEntry);
+    public boolean add(final IpBanListEntry infos) {
+        if (super.add(infos)) {
+            if (infos.getUser() != null) {
+                this.notificationService.ipBanned(infos);
             }
 
             return true;
@@ -55,9 +55,9 @@ public class IpBanList extends StoredUserList<String, IpBanListEntry> {
         }
     }
 
-    public boolean remove(String string) {
-        if (super.remove(string)) {
-            this.notificationService.ipUnbanned(string);
+    public boolean remove(final String ip) {
+        if (super.remove(ip)) {
+            this.notificationService.ipUnbanned(ip);
             return true;
         } else {
             return false;
@@ -66,9 +66,9 @@ public class IpBanList extends StoredUserList<String, IpBanListEntry> {
 
     @Override
     public void clear() {
-        for (IpBanListEntry ipBanListEntry : this.getEntries()) {
-            if (ipBanListEntry.getUser() != null) {
-                this.notificationService.ipUnbanned(ipBanListEntry.getUser());
+        for (IpBanListEntry user : this.getEntries()) {
+            if (user.getUser() != null) {
+                this.notificationService.ipUnbanned(user.getUser());
             }
         }
 

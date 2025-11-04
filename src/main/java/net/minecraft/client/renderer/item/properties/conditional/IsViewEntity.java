@@ -17,11 +17,15 @@ public record IsViewEntity() implements ConditionalItemModelProperty {
 
     @Override
     public boolean get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
         Minecraft minecraft = Minecraft.getInstance();
-        Entity entity = minecraft.getCameraEntity();
-        return entity != null ? livingEntity == entity : livingEntity == minecraft.player;
+        Entity cameraEntity = minecraft.getCameraEntity();
+        return cameraEntity != null ? owner == cameraEntity : owner == minecraft.player;
     }
 
     @Override

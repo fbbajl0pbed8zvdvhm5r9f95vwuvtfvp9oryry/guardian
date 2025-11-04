@@ -24,77 +24,84 @@ public class TrappedChestBlockEntityFix extends DataFix {
     private static final int SIZE = 4096;
     private static final short SIZE_BITS = 12;
 
-    public TrappedChestBlockEntityFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public TrappedChestBlockEntityFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(References.CHUNK);
-        Type<?> type2 = type.findFieldType("Level");
-        if (!(type2.findFieldType("TileEntities") instanceof ListType<?> listType)) {
+        Type<?> chunkType = this.getOutputSchema().getType(References.CHUNK);
+        Type<?> levelType = chunkType.findFieldType("Level");
+        if (!(levelType.findFieldType("TileEntities") instanceof ListType<?> tileEntityListType)) {
             throw new IllegalStateException("Tile entity type is not a list type.");
         } else {
-            OpticFinder<? extends List<?>> opticFinder = DSL.fieldFinder("TileEntities", (Type<? extends List<?>>)listType);
-            Type<?> type4 = this.getInputSchema().getType(References.CHUNK);
-            OpticFinder<?> opticFinder2 = type4.findField("Level");
-            OpticFinder<?> opticFinder3 = opticFinder2.type().findField("Sections");
-            Type<?> type5 = opticFinder3.type();
-            if (!(type5 instanceof ListType)) {
+            OpticFinder<? extends List<?>> tileEntitiesF = DSL.fieldFinder("TileEntities", (Type<? extends List<?>>)tileEntityListType);
+            Type<?> chunkType1 = this.getInputSchema().getType(References.CHUNK);
+            OpticFinder<?> levelFinder = chunkType1.findField("Level");
+            OpticFinder<?> sectionsFinder = levelFinder.type().findField("Sections");
+            Type<?> sectionsType = sectionsFinder.type();
+            if (!(sectionsType instanceof ListType)) {
                 throw new IllegalStateException("Expecting sections to be a list.");
             }
 
-            Type<?> type6 = ((ListType)type5).getElement();
-            OpticFinder<?> opticFinder4 = DSL.typeFinder(type6);
+            Type<?> sectionType = ((ListType)sectionsType).getElement();
+            OpticFinder<?> sectionFinder = DSL.typeFinder(sectionType);
             return TypeRewriteRule.seq(
                 new AddNewChoices(this.getOutputSchema(), "AddTrappedChestFix", References.BLOCK_ENTITY).makeRule(),
                 this.fixTypeEverywhereTyped(
                     "Trapped Chest fix",
-                    type4,
-                    typed -> typed.updateTyped(
-                        opticFinder2,
-                        typedx -> {
-                            Optional<? extends Typed<?>> optional = typedx.getOptionalTyped(opticFinder3);
-                            if (optional.isEmpty()) {
-                                return typedx;
+                    chunkType1,
+                    chunk -> chunk.updateTyped(
+                        levelFinder,
+                        level -> {
+                            Optional<? extends Typed<?>> sections = level.getOptionalTyped(sectionsFinder);
+                            if (sections.isEmpty()) {
+                                return level;
                             }
 
-                            List<? extends Typed<?>> list = optional.get().getAllTyped(opticFinder4);
-                            IntSet intSet = new IntOpenHashSet();
+                            List<? extends Typed<?>> sectionList = sections.get().getAllTyped(sectionFinder);
+                            IntSet chestLocations = new IntOpenHashSet();
 
-                            for (Typed<?> typed2 : list) {
+                            for (Typed<?> section : sectionList) {
                                 TrappedChestBlockEntityFix.TrappedChestSection trappedChestSection = new TrappedChestBlockEntityFix.TrappedChestSection(
-                                    typed2, this.getInputSchema()
+                                    section, this.getInputSchema()
                                 );
                                 if (!trappedChestSection.isSkippable()) {
                                     for (int i = 0; i < 4096; i++) {
-                                        int j = trappedChestSection.getBlock(i);
-                                        if (trappedChestSection.isTrappedChest(j)) {
-                                            intSet.add(trappedChestSection.getIndex() << 12 | i);
+                                        int block = trappedChestSection.getBlock(i);
+                                        if (trappedChestSection.isTrappedChest(block)) {
+                                            chestLocations.add(trappedChestSection.getIndex() << 12 | i);
                                         }
                                     }
                                 }
                             }
 
-                            Dynamic<?> dynamic = typedx.get(DSL.remainderFinder());
-                            int k = dynamic.get("xPos").asInt(0);
-                            int l = dynamic.get("zPos").asInt(0);
-                            TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(References.BLOCK_ENTITY);
-                            return typedx.updateTyped(opticFinder, typedxx -> typedxx.updateTyped(taggedChoiceType.finder(), typedxxx -> {
-                                Dynamic<?> dynamicx = typedxxx.getOrCreate(DSL.remainderFinder());
-                                int kx = dynamicx.get("x").asInt(0) - (k << 4);
-                                int lx = dynamicx.get("y").asInt(0);
-                                int m = dynamicx.get("z").asInt(0) - (l << 4);
-                                return intSet.contains(LeavesFix.getIndex(kx, lx, m))
-                                    ? typedxxx.update(taggedChoiceType.finder(), pair -> pair.mapFirst(string -> {
-                                        if (!Objects.equals(string, "minecraft:chest")) {
-                                            LOGGER.warn("Block Entity was expected to be a chest");
-                                        }
+                            Dynamic<?> levelTag = level.get(DSL.remainderFinder());
+                            int chunkX = levelTag.get("xPos").asInt(0);
+                            int chunkZ = levelTag.get("zPos").asInt(0);
+                            TaggedChoiceType<String> tileEntityChoiceType = (TaggedChoiceType<String>)this.getInputSchema()
+                                .findChoiceType(References.BLOCK_ENTITY);
+                            return level.updateTyped(
+                                tileEntitiesF,
+                                tileEntities -> tileEntities.updateTyped(
+                                    tileEntityChoiceType.finder(),
+                                    tileEntity -> {
+                                        Dynamic<?> tag = tileEntity.getOrCreate(DSL.remainderFinder());
+                                        int x = tag.get("x").asInt(0) - (chunkX << 4);
+                                        int y = tag.get("y").asInt(0);
+                                        int z = tag.get("z").asInt(0) - (chunkZ << 4);
+                                        return chestLocations.contains(LeavesFix.getIndex(x, y, z))
+                                            ? tileEntity.update(tileEntityChoiceType.finder(), stringPair -> stringPair.mapFirst(s -> {
+                                                if (!Objects.equals(s, "minecraft:chest")) {
+                                                    LOGGER.warn("Block Entity was expected to be a chest");
+                                                }
 
-                                        return "minecraft:trapped_chest";
-                                    }))
-                                    : typedxxx;
-                            }));
+                                                return "minecraft:trapped_chest";
+                                            }))
+                                            : tileEntity;
+                                    }
+                                )
+                            );
                         }
                     )
                 )
@@ -105,8 +112,8 @@ public class TrappedChestBlockEntityFix extends DataFix {
     public static final class TrappedChestSection extends LeavesFix.Section {
         private @Nullable IntSet chestIds;
 
-        public TrappedChestSection(Typed<?> typed, Schema schema) {
-            super(typed, schema);
+        public TrappedChestSection(final Typed<?> section, final Schema inputSchema) {
+            super(section, inputSchema);
         }
 
         @Override
@@ -114,9 +121,9 @@ public class TrappedChestBlockEntityFix extends DataFix {
             this.chestIds = new IntOpenHashSet();
 
             for (int i = 0; i < this.palette.size(); i++) {
-                Dynamic<?> dynamic = this.palette.get(i);
-                String string = dynamic.get("Name").asString("");
-                if (Objects.equals(string, "minecraft:trapped_chest")) {
+                Dynamic<?> paletteTag = this.palette.get(i);
+                String blockName = paletteTag.get("Name").asString("");
+                if (Objects.equals(blockName, "minecraft:trapped_chest")) {
                     this.chestIds.add(i);
                 }
             }
@@ -124,8 +131,8 @@ public class TrappedChestBlockEntityFix extends DataFix {
             return this.chestIds.isEmpty();
         }
 
-        public boolean isTrappedChest(int i) {
-            return this.chestIds.contains(i);
+        public boolean isTrappedChest(final int block) {
+            return this.chestIds.contains(block);
         }
     }
 }

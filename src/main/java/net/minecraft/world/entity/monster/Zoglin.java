@@ -81,8 +81,8 @@ public class Zoglin extends Monster implements HoglinBase {
         MemoryModuleType.ATTACK_COOLING_DOWN
     );
 
-    public Zoglin(EntityType<? extends Zoglin> entityType, Level level) {
-        super(entityType, level);
+    public Zoglin(final EntityType<? extends Zoglin> type, final Level level) {
+        super(type, level);
         this.xpReward = 5;
     }
 
@@ -92,8 +92,8 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        Brain<Zoglin> brain = this.brainProvider().makeBrain(dynamic);
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        Brain<Zoglin> brain = this.brainProvider().makeBrain(input);
         initCoreActivity(brain);
         initIdleActivity(brain);
         initFightActivity(brain);
@@ -103,16 +103,16 @@ public class Zoglin extends Monster implements HoglinBase {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Zoglin> brain) {
+    private static void initCoreActivity(final Brain<Zoglin> brain) {
         brain.addActivity(Activity.CORE, 0, ImmutableList.of(new LookAtTargetSink(45, 90), new MoveToTargetSink()));
     }
 
-    private static void initIdleActivity(Brain<Zoglin> brain) {
+    private static void initIdleActivity(final Brain<Zoglin> brain) {
         brain.addActivity(
             Activity.IDLE,
             10,
             ImmutableList.of(
-                StartAttacking.create((serverLevel, zoglin) -> zoglin.findNearestValidAttackTarget(serverLevel)),
+                StartAttacking.create((level, zoglin) -> zoglin.findNearestValidAttackTarget(level)),
                 SetEntityLookTargetSometimes.create(8.0F, UniformInt.of(30, 60)),
                 new RunOne<>(
                     ImmutableList.of(
@@ -123,7 +123,7 @@ public class Zoglin extends Monster implements HoglinBase {
         );
     }
 
-    private static void initFightActivity(Brain<Zoglin> brain) {
+    private static void initFightActivity(final Brain<Zoglin> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(
             Activity.FIGHT,
             10,
@@ -137,44 +137,41 @@ public class Zoglin extends Monster implements HoglinBase {
         );
     }
 
-    private Optional<? extends LivingEntity> findNearestValidAttackTarget(ServerLevel serverLevel) {
+    private Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level) {
         return this.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .orElse(NearestVisibleLivingEntities.empty())
-            .findClosest(livingEntity -> this.isTargetable(serverLevel, livingEntity));
+            .findClosest(target -> this.isTargetable(level, target));
     }
 
-    private boolean isTargetable(ServerLevel serverLevel, LivingEntity livingEntity) {
-        EntityType<?> entityType = livingEntity.getType();
-        return entityType != EntityType.ZOGLIN && entityType != EntityType.CREEPER && Sensor.isEntityAttackable(serverLevel, this, livingEntity);
-    }
-
-    @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_BABY_ID, false);
+    private boolean isTargetable(final ServerLevel level, final LivingEntity livingEntity) {
+        EntityType<?> type = livingEntity.getType();
+        return type != EntityType.ZOGLIN && type != EntityType.CREEPER && Sensor.isEntityAttackable(level, this, livingEntity);
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (DATA_BABY_ID.equals(entityDataAccessor)) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_BABY_ID, false);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_BABY_ID.equals(accessor)) {
             this.refreshDimensions();
         }
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        if (serverLevelAccessor.getRandom().nextFloat() < 0.2F) {
+        if (level.getRandom().nextFloat() < 0.2F) {
             this.setBaby(true);
         }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -191,12 +188,12 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel serverLevel, Entity entity) {
-        if (entity instanceof LivingEntity livingEntity) {
+    public boolean doHurtTarget(final ServerLevel level, final Entity target) {
+        if (target instanceof LivingEntity entity) {
             this.attackAnimationRemainingTicks = 10;
-            serverLevel.broadcastEntityEvent(this, (byte)4);
+            level.broadcastEntityEvent(this, (byte)4);
             this.makeSound(SoundEvents.ZOGLIN_ATTACK);
-            return HoglinBase.hurtAndThrowTarget(serverLevel, this, livingEntity);
+            return HoglinBase.hurtAndThrowTarget(level, this, entity);
         } else {
             return false;
         }
@@ -208,29 +205,29 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected void blockedByItem(LivingEntity livingEntity) {
+    protected void blockedByItem(final LivingEntity defender) {
         if (!this.isBaby()) {
-            HoglinBase.throwTarget(this, livingEntity);
+            HoglinBase.throwTarget(this, defender);
         }
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        boolean bl = super.hurtServer(serverLevel, damageSource, f);
-        if (bl && damageSource.getEntity() instanceof LivingEntity livingEntity) {
-            if (this.canAttack(livingEntity) && !BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(this, livingEntity, 4.0)) {
-                this.setAttackTarget(livingEntity);
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        boolean wasHurt = super.hurtServer(level, source, damage);
+        if (wasHurt && source.getEntity() instanceof LivingEntity attacker) {
+            if (this.canAttack(attacker) && !BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(this, attacker, 4.0)) {
+                this.setAttackTarget(attacker);
             }
 
             return true;
         } else {
-            return bl;
+            return wasHurt;
         }
     }
 
-    private void setAttackTarget(LivingEntity livingEntity) {
+    private void setAttackTarget(final LivingEntity target) {
         this.brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        this.brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, livingEntity, 200L);
+        this.brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, target, 200L);
     }
 
     @Override
@@ -239,10 +236,10 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     protected void updateActivity() {
-        Activity activity = this.brain.getActiveNonCoreActivity().orElse(null);
+        Activity oldActivity = this.brain.getActiveNonCoreActivity().orElse(null);
         this.brain.setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.IDLE));
-        Activity activity2 = this.brain.getActiveNonCoreActivity().orElse(null);
-        if (activity2 == Activity.FIGHT && activity != Activity.FIGHT) {
+        Activity newActivity = this.brain.getActiveNonCoreActivity().orElse(null);
+        if (newActivity == Activity.FIGHT && oldActivity != Activity.FIGHT) {
             this.playAngrySound();
         }
 
@@ -250,18 +247,18 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("zoglinBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.pop();
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("zoglinBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
         this.updateActivity();
     }
 
     @Override
-    public void setBaby(boolean bl) {
-        this.getEntityData().set(DATA_BABY_ID, bl);
-        if (!this.level().isClientSide() && bl) {
+    public void setBaby(final boolean baby) {
+        this.getEntityData().set(DATA_BABY_ID, baby);
+        if (!this.level().isClientSide() && baby) {
             this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0.5);
         }
     }
@@ -281,12 +278,12 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 4) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 4) {
             this.attackAnimationRemainingTicks = 10;
             this.makeSound(SoundEvents.ZOGLIN_ATTACK);
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
@@ -305,7 +302,7 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.ZOGLIN_HURT;
     }
 
@@ -315,7 +312,7 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.ZOGLIN_STEP, 0.15F, 1.0F);
     }
 
@@ -329,15 +326,15 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsBaby", this.isBaby());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsBaby", this.isBaby());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setBaby(valueInput.getBooleanOr("IsBaby", false));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setBaby(input.getBooleanOr("IsBaby", false));
     }
 }
 

@@ -11,10 +11,10 @@ import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -31,8 +31,8 @@ public class RealmsAvailability {
         return future;
     }
 
-    private static boolean shouldRefresh(CompletableFuture<RealmsAvailability.Result> completableFuture) {
-        RealmsAvailability.Result result = completableFuture.getNow(null);
+    private static boolean shouldRefresh(final CompletableFuture<RealmsAvailability.Result> future) {
+        RealmsAvailability.Result result = future.getNow(null);
         return result != null && result.exception() != null;
     }
 
@@ -44,21 +44,21 @@ public class RealmsAvailability {
                 ? CompletableFuture.completedFuture(new RealmsAvailability.Result(RealmsAvailability.Type.SUCCESS))
                 : CompletableFuture.supplyAsync(
                     () -> {
-                        RealmsClient realmsClient = RealmsClient.getOrCreate();
+                        RealmsClient client = RealmsClient.getOrCreate();
 
                         try {
-                            if (realmsClient.clientCompatible() != RealmsClient.CompatibleVersionResponse.COMPATIBLE) {
+                            if (client.clientCompatible() != RealmsClient.CompatibleVersionResponse.COMPATIBLE) {
                                 return new RealmsAvailability.Result(RealmsAvailability.Type.INCOMPATIBLE_CLIENT);
                             } else {
-                                return !realmsClient.hasParentalConsent()
+                                return !client.hasParentalConsent()
                                     ? new RealmsAvailability.Result(RealmsAvailability.Type.NEEDS_PARENTAL_CONSENT)
                                     : new RealmsAvailability.Result(RealmsAvailability.Type.SUCCESS);
                             }
-                        } catch (RealmsServiceException realmsServiceException) {
-                            LOGGER.error("Couldn't connect to realms", realmsServiceException);
-                            return realmsServiceException.realmsError.errorCode() == 401
+                        } catch (RealmsServiceException e) {
+                            LOGGER.error("Couldn't connect to realms", e);
+                            return e.realmsError.errorCode() == 401
                                 ? new RealmsAvailability.Result(RealmsAvailability.Type.AUTHENTICATION_ERROR)
-                                : new RealmsAvailability.Result(realmsServiceException);
+                                : new RealmsAvailability.Result(e);
                         }
                     },
                     Util.ioPool()
@@ -68,23 +68,23 @@ public class RealmsAvailability {
 
     @Environment(EnvType.CLIENT)
     public record Result(RealmsAvailability.Type type, @Nullable RealmsServiceException exception) {
-        public Result(RealmsAvailability.Type type) {
+        public Result(final RealmsAvailability.Type type) {
             this(type, null);
         }
 
-        public Result(RealmsServiceException realmsServiceException) {
-            this(RealmsAvailability.Type.UNEXPECTED_ERROR, realmsServiceException);
+        public Result(final RealmsServiceException exception) {
+            this(RealmsAvailability.Type.UNEXPECTED_ERROR, exception);
         }
 
-        public @Nullable Screen createErrorScreen(Screen screen) {
+        public @Nullable Screen createErrorScreen(final Screen lastScreen) {
             return switch (this.type) {
                 case SUCCESS -> null;
-                case INCOMPATIBLE_CLIENT -> new RealmsClientOutdatedScreen(screen);
-                case NEEDS_PARENTAL_CONSENT -> new RealmsParentalConsentScreen(screen);
+                case INCOMPATIBLE_CLIENT -> new RealmsClientOutdatedScreen(lastScreen);
+                case NEEDS_PARENTAL_CONSENT -> new RealmsParentalConsentScreen(lastScreen);
                 case AUTHENTICATION_ERROR -> new RealmsGenericErrorScreen(
-                    Component.translatable("mco.error.invalid.session.title"), Component.translatable("mco.error.invalid.session.message"), screen
+                    Component.translatable("mco.error.invalid.session.title"), Component.translatable("mco.error.invalid.session.message"), lastScreen
                 );
-                case UNEXPECTED_ERROR -> new RealmsGenericErrorScreen(Objects.requireNonNull(this.exception), screen);
+                case UNEXPECTED_ERROR -> new RealmsGenericErrorScreen(Objects.requireNonNull(this.exception), lastScreen);
             };
         }
     }

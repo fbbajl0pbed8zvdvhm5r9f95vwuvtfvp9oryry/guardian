@@ -20,7 +20,7 @@ public class ByteBufferBuilder implements AutoCloseable {
     private static final long DEFAULT_MAX_CAPACITY = 4294967295L;
     private static final int MAX_GROWTH_SIZE = 2097152;
     private static final int BUFFER_FREED_GENERATION = -1;
-    long pointer;
+    private long pointer;
     private long capacity;
     private final long maxCapacity;
     private long writeOffset;
@@ -28,71 +28,71 @@ public class ByteBufferBuilder implements AutoCloseable {
     private int resultCount;
     private int generation;
 
-    public ByteBufferBuilder(int i, long l) {
-        this.capacity = i;
-        this.maxCapacity = l;
-        this.pointer = ALLOCATOR.malloc(i);
-        MEMORY_POOL.malloc(this.pointer, i);
+    public ByteBufferBuilder(final int initialCapacity, final long maxCapacity) {
+        this.capacity = initialCapacity;
+        this.maxCapacity = maxCapacity;
+        this.pointer = ALLOCATOR.malloc(initialCapacity);
+        MEMORY_POOL.malloc(this.pointer, initialCapacity);
         if (this.pointer == 0L) {
-            throw new OutOfMemoryError("Failed to allocate " + i + " bytes");
+            throw new OutOfMemoryError("Failed to allocate " + initialCapacity + " bytes");
         }
     }
 
-    public ByteBufferBuilder(int i) {
-        this(i, 4294967295L);
+    public ByteBufferBuilder(final int initialCapacity) {
+        this(initialCapacity, 4294967295L);
     }
 
-    public static ByteBufferBuilder exactlySized(int i) {
-        return new ByteBufferBuilder(i, i);
+    public static ByteBufferBuilder exactlySized(final int capacity) {
+        return new ByteBufferBuilder(capacity, capacity);
     }
 
-    public long reserve(int i) {
-        long l = this.writeOffset;
-        long m = Math.addExact(l, i);
-        this.ensureCapacity(m);
-        this.writeOffset = m;
-        return Math.addExact(this.pointer, l);
+    public long reserve(final int size) {
+        long offset = this.writeOffset;
+        long nextOffset = Math.addExact(offset, size);
+        this.ensureCapacity(nextOffset);
+        this.writeOffset = nextOffset;
+        return Math.addExact(this.pointer, offset);
     }
 
-    private void ensureCapacity(long l) {
-        if (l > this.capacity) {
-            if (l > this.maxCapacity) {
-                throw new IllegalArgumentException("Maximum capacity of ByteBufferBuilder (" + this.maxCapacity + ") exceeded, required " + l);
+    private void ensureCapacity(final long requiredCapacity) {
+        if (requiredCapacity > this.capacity) {
+            if (requiredCapacity > this.maxCapacity) {
+                throw new IllegalArgumentException("Maximum capacity of ByteBufferBuilder (" + this.maxCapacity + ") exceeded, required " + requiredCapacity);
             }
 
-            long m = Math.min(this.capacity, 2097152L);
-            long n = Mth.clamp(this.capacity + m, l, this.maxCapacity);
-            this.resize(n);
+            long preferredGrowth = Math.min(this.capacity, 2097152L);
+            long newCapacity = Mth.clamp(this.capacity + preferredGrowth, requiredCapacity, this.maxCapacity);
+            this.resize(newCapacity);
         }
     }
 
-    private void resize(long l) {
+    private void resize(final long newCapacity) {
         MEMORY_POOL.free(this.pointer);
-        this.pointer = ALLOCATOR.realloc(this.pointer, l);
-        MEMORY_POOL.malloc(this.pointer, (int)Math.min(l, 2147483647L));
-        LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", this.capacity, l);
+        this.pointer = ALLOCATOR.realloc(this.pointer, newCapacity);
+        MEMORY_POOL.malloc(this.pointer, (int)Math.min(newCapacity, 2147483647L));
+        LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", this.capacity, newCapacity);
         if (this.pointer == 0L) {
-            throw new OutOfMemoryError("Failed to resize buffer from " + this.capacity + " bytes to " + l + " bytes");
+            throw new OutOfMemoryError("Failed to resize buffer from " + this.capacity + " bytes to " + newCapacity + " bytes");
         }
 
-        this.capacity = l;
+        this.capacity = newCapacity;
     }
 
     public ByteBufferBuilder.@Nullable Result build() {
         this.checkOpen();
-        long l = this.nextResultOffset;
-        long m = this.writeOffset - l;
-        if (m == 0L) {
+        long offset = this.nextResultOffset;
+        long size = this.writeOffset - offset;
+        if (size == 0L) {
             return null;
         }
 
-        if (m > 2147483647L) {
-            throw new IllegalStateException("Cannot build buffer larger than 2147483647 bytes (was " + m + ")");
+        if (size > 2147483647L) {
+            throw new IllegalStateException("Cannot build buffer larger than 2147483647 bytes (was " + size + ")");
         }
 
         this.nextResultOffset = this.writeOffset;
         this.resultCount++;
-        return new ByteBufferBuilder.Result(l, (int)m, this.generation);
+        return new ByteBufferBuilder.Result(offset, (int)size, this.generation);
     }
 
     public void clear() {
@@ -111,23 +111,23 @@ public class ByteBufferBuilder implements AutoCloseable {
         }
     }
 
-    boolean isValid(int i) {
-        return i == this.generation;
+    private boolean isValid(final int generation) {
+        return generation == this.generation;
     }
 
-    void freeResult() {
+    private void freeResult() {
         if (--this.resultCount <= 0) {
             this.discardResults();
         }
     }
 
     private void discardResults() {
-        long l = this.writeOffset - this.nextResultOffset;
-        if (l > 0L) {
-            MemoryUtil.memCopy(this.pointer + this.nextResultOffset, this.pointer, l);
+        long currentSize = this.writeOffset - this.nextResultOffset;
+        if (currentSize > 0L) {
+            MemoryUtil.memCopy(this.pointer + this.nextResultOffset, this.pointer, currentSize);
         }
 
-        this.writeOffset = l;
+        this.writeOffset = currentSize;
         this.nextResultOffset = 0L;
         this.generation++;
     }
@@ -155,10 +155,10 @@ public class ByteBufferBuilder implements AutoCloseable {
         private final int generation;
         private boolean closed;
 
-        Result(final long l, final int i, final int j) {
-            this.offset = l;
-            this.capacity = i;
-            this.generation = j;
+        private Result(final long offset, final int capacity, final int generation) {
+            this.offset = offset;
+            this.capacity = capacity;
+            this.generation = generation;
         }
 
         public ByteBuffer byteBuffer() {

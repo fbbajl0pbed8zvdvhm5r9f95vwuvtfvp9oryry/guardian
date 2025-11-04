@@ -11,12 +11,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import net.minecraft.FileUtil;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.FileUtil;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -28,110 +28,116 @@ public class VanillaPackResources implements PackResources {
     private final List<Path> rootPaths;
     private final Map<PackType, List<Path>> pathsForType;
 
-    VanillaPackResources(PackLocationInfo packLocationInfo, BuiltInMetadata builtInMetadata, Set<String> set, List<Path> list, Map<PackType, List<Path>> map) {
-        this.location = packLocationInfo;
-        this.metadata = builtInMetadata;
-        this.namespaces = set;
-        this.rootPaths = list;
-        this.pathsForType = map;
+    VanillaPackResources(
+        final PackLocationInfo location,
+        final BuiltInMetadata metadata,
+        final Set<String> namespaces,
+        final List<Path> rootPaths,
+        final Map<PackType, List<Path>> pathsForType
+    ) {
+        this.location = location;
+        this.metadata = metadata;
+        this.namespaces = namespaces;
+        this.rootPaths = rootPaths;
+        this.pathsForType = pathsForType;
     }
 
     @Override
-    public @Nullable IoSupplier<InputStream> getRootResource(String... strings) {
-        FileUtil.validatePath(strings);
-        List<String> list = List.of(strings);
+    public @Nullable IoSupplier<InputStream> getRootResource(final String... path) {
+        FileUtil.validatePath(path);
+        List<String> pathList = List.of(path);
 
-        for (Path path : this.rootPaths) {
-            Path path2 = FileUtil.resolvePath(path, list);
-            if (Files.exists(path2) && PathPackResources.validatePath(path2)) {
-                return IoSupplier.create(path2);
+        for (Path rootPath : this.rootPaths) {
+            Path pathInRoot = FileUtil.resolvePath(rootPath, pathList);
+            if (Files.exists(pathInRoot) && PathPackResources.validatePath(pathInRoot)) {
+                return IoSupplier.create(pathInRoot);
             }
         }
 
         return null;
     }
 
-    public void listRawPaths(PackType packType, ResourceLocation resourceLocation, Consumer<Path> consumer) {
-        FileUtil.decomposePath(resourceLocation.getPath()).ifSuccess(list -> {
-            String string = resourceLocation.getNamespace();
+    public void listRawPaths(final PackType type, final Identifier resource, final Consumer<Path> output) {
+        FileUtil.decomposePath(resource.getPath()).ifSuccess(decomposedPath -> {
+            String namespace = resource.getNamespace();
 
-            for (Path path : this.pathsForType.get(packType)) {
-                Path path2 = path.resolve(string);
-                consumer.accept(FileUtil.resolvePath(path2, (List<String>)list));
+            for (Path typePath : this.pathsForType.get(type)) {
+                Path namespacedPath = typePath.resolve(namespace);
+                output.accept(FileUtil.resolvePath(namespacedPath, (List<String>)decomposedPath));
             }
-        }).ifError(error -> LOGGER.error("Invalid path {}: {}", resourceLocation, error.message()));
+        }).ifError(error -> LOGGER.error("Invalid path {}: {}", resource, error.message()));
     }
 
     @Override
-    public void listResources(PackType packType, String string, String string2, PackResources.ResourceOutput resourceOutput) {
-        FileUtil.decomposePath(string2).ifSuccess(list -> {
-            List<Path> list2 = this.pathsForType.get(packType);
-            int i = list2.size();
-            if (i == 1) {
-                getResources(resourceOutput, string, list2.get(0), (List<String>)list);
-            } else if (i > 1) {
-                Map<ResourceLocation, IoSupplier<InputStream>> map = new HashMap<>();
+    public void listResources(final PackType type, final String namespace, final String directory, final PackResources.ResourceOutput output) {
+        FileUtil.decomposePath(directory).ifSuccess(decomposedPath -> {
+            List<Path> paths = this.pathsForType.get(type);
+            int pathsSize = paths.size();
+            if (pathsSize == 1) {
+                getResources(output, namespace, paths.get(0), (List<String>)decomposedPath);
+            } else if (pathsSize > 1) {
+                Map<Identifier, IoSupplier<InputStream>> resources = new HashMap<>();
 
-                for (int j = 0; j < i - 1; j++) {
-                    getResources(map::putIfAbsent, string, list2.get(j), (List<String>)list);
+                for (int i = 0; i < pathsSize - 1; i++) {
+                    getResources(resources::putIfAbsent, namespace, paths.get(i), (List<String>)decomposedPath);
                 }
 
-                Path path = list2.get(i - 1);
-                if (map.isEmpty()) {
-                    getResources(resourceOutput, string, path, (List<String>)list);
+                Path lastPath = paths.get(pathsSize - 1);
+                if (resources.isEmpty()) {
+                    getResources(output, namespace, lastPath, (List<String>)decomposedPath);
                 } else {
-                    getResources(map::putIfAbsent, string, path, (List<String>)list);
-                    map.forEach(resourceOutput);
+                    getResources(resources::putIfAbsent, namespace, lastPath, (List<String>)decomposedPath);
+                    resources.forEach(output);
                 }
             }
-        }).ifError(error -> LOGGER.error("Invalid path {}: {}", string2, error.message()));
+        }).ifError(error -> LOGGER.error("Invalid path {}: {}", directory, error.message()));
     }
 
-    private static void getResources(PackResources.ResourceOutput resourceOutput, String string, Path path, List<String> list) {
-        Path path2 = path.resolve(string);
-        PathPackResources.listPath(string, path2, list, resourceOutput);
+    private static void getResources(final PackResources.ResourceOutput result, final String namespace, final Path root, final List<String> directory) {
+        Path namespaceDir = root.resolve(namespace);
+        PathPackResources.listPath(namespace, namespaceDir, directory, result);
     }
 
     @Override
-    public @Nullable IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
-        return FileUtil.decomposePath(resourceLocation.getPath()).mapOrElse(list -> {
-            String string = resourceLocation.getNamespace();
+    public @Nullable IoSupplier<InputStream> getResource(final PackType type, final Identifier location) {
+        return FileUtil.decomposePath(location.getPath()).mapOrElse(decomposedPath -> {
+            String namespace = location.getNamespace();
 
-            for (Path path : this.pathsForType.get(packType)) {
-                Path path2 = FileUtil.resolvePath(path.resolve(string), (List<String>)list);
-                if (Files.exists(path2) && PathPackResources.validatePath(path2)) {
-                    return IoSupplier.create(path2);
+            for (Path typePath : this.pathsForType.get(type)) {
+                Path resource = FileUtil.resolvePath(typePath.resolve(namespace), (List<String>)decomposedPath);
+                if (Files.exists(resource) && PathPackResources.validatePath(resource)) {
+                    return IoSupplier.create(resource);
                 }
             }
 
             return null;
         }, error -> {
-            LOGGER.error("Invalid path {}: {}", resourceLocation, error.message());
+            LOGGER.error("Invalid path {}: {}", location, error.message());
             return null;
         });
     }
 
     @Override
-    public Set<String> getNamespaces(PackType packType) {
+    public Set<String> getNamespaces(final PackType type) {
         return this.namespaces;
     }
 
     @Override
-    public <T> @Nullable T getMetadataSection(MetadataSectionType<T> metadataSectionType) {
-        IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
-        if (ioSupplier != null) {
-            try (InputStream inputStream = ioSupplier.get()) {
-                T object = AbstractPackResources.getMetadataFromStream(metadataSectionType, inputStream, this.location);
-                if (object != null) {
-                    return object;
+    public <T> @Nullable T getMetadataSection(final MetadataSectionType<T> metadataSerializer) {
+        IoSupplier<InputStream> resource = this.getRootResource("pack.mcmeta");
+        if (resource != null) {
+            try (InputStream stream = resource.get()) {
+                T result = AbstractPackResources.getMetadataFromStream(metadataSerializer, stream, this.location);
+                if (result != null) {
+                    return result;
                 }
 
-                return this.metadata.get(metadataSectionType);
+                return this.metadata.get(metadataSerializer);
             } catch (IOException var8) {
             }
         }
 
-        return this.metadata.get(metadataSectionType);
+        return this.metadata.get(metadataSerializer);
     }
 
     @Override
@@ -144,8 +150,7 @@ public class VanillaPackResources implements PackResources {
     }
 
     public ResourceProvider asProvider() {
-        return resourceLocation -> Optional.ofNullable(this.getResource(PackType.CLIENT_RESOURCES, resourceLocation))
-            .map(ioSupplier -> new Resource(this, (IoSupplier<InputStream>)ioSupplier));
+        return location -> Optional.ofNullable(this.getResource(PackType.CLIENT_RESOURCES, location)).map(s -> new Resource(this, (IoSupplier<InputStream>)s));
     }
 }
 

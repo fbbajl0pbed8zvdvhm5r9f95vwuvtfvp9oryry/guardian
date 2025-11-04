@@ -11,24 +11,22 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 
 public class RandomSpreadFoliagePlacer extends FoliagePlacer {
     public static final MapCodec<RandomSpreadFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> foliagePlacerParts(instance)
+        i -> foliagePlacerParts(i)
             .and(
-                instance.group(
-                    IntProvider.codec(1, 512).fieldOf("foliage_height").forGetter(randomSpreadFoliagePlacer -> randomSpreadFoliagePlacer.foliageHeight),
-                    Codec.intRange(0, 256)
-                        .fieldOf("leaf_placement_attempts")
-                        .forGetter(randomSpreadFoliagePlacer -> randomSpreadFoliagePlacer.leafPlacementAttempts)
+                i.group(
+                    IntProvider.codec(1, 512).fieldOf("foliage_height").forGetter(c -> c.foliageHeight),
+                    Codec.intRange(0, 256).fieldOf("leaf_placement_attempts").forGetter(c -> c.leafPlacementAttempts)
                 )
             )
-            .apply(instance, RandomSpreadFoliagePlacer::new)
+            .apply(i, RandomSpreadFoliagePlacer::new)
     );
     private final IntProvider foliageHeight;
     private final int leafPlacementAttempts;
 
-    public RandomSpreadFoliagePlacer(IntProvider intProvider, IntProvider intProvider2, IntProvider intProvider3, int i) {
-        super(intProvider, intProvider2);
-        this.foliageHeight = intProvider3;
-        this.leafPlacementAttempts = i;
+    public RandomSpreadFoliagePlacer(final IntProvider radius, final IntProvider offset, final IntProvider foliageHeight, final int leafPlacementAttempts) {
+        super(radius, offset);
+        this.foliageHeight = foliageHeight;
+        this.leafPlacementAttempts = leafPlacementAttempts;
     }
 
     @Override
@@ -38,37 +36,37 @@ public class RandomSpreadFoliagePlacer extends FoliagePlacer {
 
     @Override
     protected void createFoliage(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final int treeHeight,
+        final FoliagePlacer.FoliageAttachment foliageAttachment,
+        final int foliageHeight,
+        final int leafRadius,
+        final int offset
     ) {
-        BlockPos blockPos = foliageAttachment.pos();
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        BlockPos origin = foliageAttachment.pos();
+        BlockPos.MutableBlockPos pos = origin.mutable();
 
-        for (int m = 0; m < this.leafPlacementAttempts; m++) {
-            mutableBlockPos.setWithOffset(
-                blockPos,
-                randomSource.nextInt(k) - randomSource.nextInt(k),
-                randomSource.nextInt(j) - randomSource.nextInt(j),
-                randomSource.nextInt(k) - randomSource.nextInt(k)
+        for (int i = 0; i < this.leafPlacementAttempts; i++) {
+            pos.setWithOffset(
+                origin,
+                random.nextInt(leafRadius) - random.nextInt(leafRadius),
+                random.nextInt(foliageHeight) - random.nextInt(foliageHeight),
+                random.nextInt(leafRadius) - random.nextInt(leafRadius)
             );
-            tryPlaceLeaf(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, mutableBlockPos);
+            tryPlaceLeaf(level, foliageSetter, random, config, pos);
         }
     }
 
     @Override
-    public int foliageHeight(RandomSource randomSource, int i, TreeConfiguration treeConfiguration) {
-        return this.foliageHeight.sample(randomSource);
+    public int foliageHeight(final RandomSource random, final int treeHeight, final TreeConfiguration config) {
+        return this.foliageHeight.sample(random);
     }
 
     @Override
-    protected boolean shouldSkipLocation(RandomSource randomSource, int i, int j, int k, int l, boolean bl) {
+    protected boolean shouldSkipLocation(final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk) {
         return false;
     }
 }

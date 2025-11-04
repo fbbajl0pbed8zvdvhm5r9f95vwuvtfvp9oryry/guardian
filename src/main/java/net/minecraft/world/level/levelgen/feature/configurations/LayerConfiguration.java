@@ -7,18 +7,17 @@ import net.minecraft.world.level.dimension.DimensionType;
 
 public class LayerConfiguration implements FeatureConfiguration {
     public static final Codec<LayerConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(layerConfiguration -> layerConfiguration.height),
-                BlockState.CODEC.fieldOf("state").forGetter(layerConfiguration -> layerConfiguration.state)
+        i -> i.group(
+                Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(c -> c.height), BlockState.CODEC.fieldOf("state").forGetter(c -> c.state)
             )
-            .apply(instance, LayerConfiguration::new)
+            .apply(i, LayerConfiguration::new)
     );
     public final int height;
     public final BlockState state;
 
-    public LayerConfiguration(int i, BlockState blockState) {
-        this.height = i;
-        this.state = blockState;
+    public LayerConfiguration(final int height, final BlockState state) {
+        this.height = height;
+        this.state = state;
     }
 }
 

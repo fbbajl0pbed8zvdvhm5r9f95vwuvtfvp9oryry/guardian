@@ -17,63 +17,63 @@ public class LeashFeatureRenderer {
     private static final int LEASH_RENDER_STEPS = 24;
     private static final float LEASH_WIDTH = 0.05F;
 
-    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource) {
-        for (SubmitNodeStorage.LeashSubmit leashSubmit : submitNodeCollection.getLeashSubmits()) {
+    public void render(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource) {
+        for (SubmitNodeStorage.LeashSubmit leashSubmit : nodeCollection.getLeashSubmits()) {
             renderLeash(leashSubmit.pose(), bufferSource, leashSubmit.leashState());
         }
     }
 
-    private static void renderLeash(Matrix4f matrix4f, MultiBufferSource multiBufferSource, EntityRenderState.LeashState leashState) {
-        float f = (float)(leashState.end.x - leashState.start.x);
-        float g = (float)(leashState.end.y - leashState.start.y);
-        float h = (float)(leashState.end.z - leashState.start.z);
-        float i = Mth.invSqrt(f * f + h * h) * 0.05F / 2.0F;
-        float j = h * i;
-        float k = f * i;
-        matrix4f.translate((float)leashState.offset.x, (float)leashState.offset.y, (float)leashState.offset.z);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.leash());
+    private static void renderLeash(final Matrix4f pose, final MultiBufferSource bufferSource, final EntityRenderState.LeashState leashState) {
+        float dx = (float)(leashState.end.x - leashState.start.x);
+        float dy = (float)(leashState.end.y - leashState.start.y);
+        float dz = (float)(leashState.end.z - leashState.start.z);
+        float offsetFactor = Mth.invSqrt(dx * dx + dz * dz) * 0.05F / 2.0F;
+        float dxOff = dz * offsetFactor;
+        float dzOff = dx * offsetFactor;
+        pose.translate((float)leashState.offset.x, (float)leashState.offset.y, (float)leashState.offset.z);
+        VertexConsumer builder = bufferSource.getBuffer(RenderTypes.leash());
 
-        for (int l = 0; l <= 24; l++) {
-            addVertexPair(vertexConsumer, matrix4f, f, g, h, 0.05F, j, k, l, false, leashState);
+        for (int k = 0; k <= 24; k++) {
+            addVertexPair(builder, pose, dx, dy, dz, 0.05F, dxOff, dzOff, k, false, leashState);
         }
 
-        for (int m = 24; m >= 0; m--) {
-            addVertexPair(vertexConsumer, matrix4f, f, g, h, 0.0F, j, k, m, true, leashState);
+        for (int k = 24; k >= 0; k--) {
+            addVertexPair(builder, pose, dx, dy, dz, 0.0F, dxOff, dzOff, k, true, leashState);
         }
     }
 
     private static void addVertexPair(
-        VertexConsumer vertexConsumer,
-        Matrix4f matrix4f,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        int l,
-        boolean bl,
-        EntityRenderState.LeashState leashState
+        final VertexConsumer builder,
+        final Matrix4f pose,
+        final float dx,
+        final float dy,
+        final float dz,
+        final float fudge,
+        final float dxOff,
+        final float dzOff,
+        final int k,
+        final boolean backwards,
+        final EntityRenderState.LeashState state
     ) {
-        float m = l / 24.0F;
-        int n = (int)Mth.lerp(m, leashState.startBlockLight, leashState.endBlockLight);
-        int o = (int)Mth.lerp(m, leashState.startSkyLight, leashState.endSkyLight);
-        int p = LightTexture.pack(n, o);
-        float q = l % 2 == (bl ? 1 : 0) ? 0.7F : 1.0F;
-        float r = 0.5F * q;
-        float s = 0.4F * q;
-        float t = 0.3F * q;
-        float u = f * m;
-        float v;
-        if (leashState.slack) {
-            v = g > 0.0F ? g * m * m : g - g * (1.0F - m) * (1.0F - m);
+        float progress = k / 24.0F;
+        int block = (int)Mth.lerp(progress, state.startBlockLight, state.endBlockLight);
+        int sky = (int)Mth.lerp(progress, state.startSkyLight, state.endSkyLight);
+        int lightCoords = LightTexture.pack(block, sky);
+        float colorModifier = k % 2 == (backwards ? 1 : 0) ? 0.7F : 1.0F;
+        float r = 0.5F * colorModifier;
+        float g = 0.4F * colorModifier;
+        float b = 0.3F * colorModifier;
+        float x = dx * progress;
+        float y;
+        if (state.slack) {
+            y = dy > 0.0F ? dy * progress * progress : dy - dy * (1.0F - progress) * (1.0F - progress);
         } else {
-            v = g * m;
+            y = dy * progress;
         }
 
-        float x = h * m;
-        vertexConsumer.addVertex(matrix4f, u - j, v + i, x + k).setColor(r, s, t, 1.0F).setLight(p);
-        vertexConsumer.addVertex(matrix4f, u + j, v + 0.05F - i, x - k).setColor(r, s, t, 1.0F).setLight(p);
+        float z = dz * progress;
+        builder.addVertex(pose, x - dxOff, y + fudge, z + dzOff).setColor(r, g, b, 1.0F).setLight(lightCoords);
+        builder.addVertex(pose, x + dxOff, y + 0.05F - fudge, z - dzOff).setColor(r, g, b, 1.0F).setLight(lightCoords);
     }
 }
 

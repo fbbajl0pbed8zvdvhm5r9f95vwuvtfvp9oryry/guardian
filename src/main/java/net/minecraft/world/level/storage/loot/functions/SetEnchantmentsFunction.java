@@ -22,24 +22,22 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public class SetEnchantmentsFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetEnchantmentsFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    Codec.unboundedMap(Enchantment.CODEC, NumberProviders.CODEC)
-                        .optionalFieldOf("enchantments", Map.of())
-                        .forGetter(setEnchantmentsFunction -> setEnchantmentsFunction.enchantments),
-                    Codec.BOOL.fieldOf("add").orElse(false).forGetter(setEnchantmentsFunction -> setEnchantmentsFunction.add)
+                i.group(
+                    Codec.unboundedMap(Enchantment.CODEC, NumberProviders.CODEC).optionalFieldOf("enchantments", Map.of()).forGetter(f -> f.enchantments),
+                    Codec.BOOL.fieldOf("add").orElse(false).forGetter(f -> f.add)
                 )
             )
-            .apply(instance, SetEnchantmentsFunction::new)
+            .apply(i, SetEnchantmentsFunction::new)
     );
     private final Map<Holder<Enchantment>, NumberProvider> enchantments;
     private final boolean add;
 
-    SetEnchantmentsFunction(List<LootItemCondition> list, Map<Holder<Enchantment>, NumberProvider> map, boolean bl) {
-        super(list);
-        this.enchantments = Map.copyOf(map);
-        this.add = bl;
+    private SetEnchantmentsFunction(final List<LootItemCondition> predicates, final Map<Holder<Enchantment>, NumberProvider> enchantments, final boolean add) {
+        super(predicates);
+        this.enchantments = Map.copyOf(enchantments);
+        this.add = add;
     }
 
     @Override
@@ -49,33 +47,31 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return this.enchantments
-            .values()
-            .stream()
-            .flatMap(numberProvider -> numberProvider.getReferencedContextParams().stream())
-            .collect(ImmutableSet.toImmutableSet());
+        return this.enchantments.values().stream().flatMap(m -> m.getReferencedContextParams().stream()).collect(ImmutableSet.toImmutableSet());
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(ItemStack itemStack, final LootContext context) {
         if (itemStack.is(Items.BOOK)) {
             itemStack = itemStack.transmuteCopy(Items.ENCHANTED_BOOK);
         }
 
         EnchantmentHelper.updateEnchantments(
             itemStack,
-            mutable -> {
+            enchantments -> {
                 if (this.add) {
                     this.enchantments
                         .forEach(
-                            (holder, numberProvider) -> mutable.set(
-                                (Holder<Enchantment>)holder,
-                                Mth.clamp(mutable.getLevel((Holder<Enchantment>)holder) + numberProvider.getInt(lootContext), 0, 255)
+                            (enchantment, levelProvider) -> enchantments.set(
+                                (Holder<Enchantment>)enchantment,
+                                Mth.clamp(enchantments.getLevel((Holder<Enchantment>)enchantment) + levelProvider.getInt(context), 0, 255)
                             )
                         );
                 } else {
                     this.enchantments
-                        .forEach((holder, numberProvider) -> mutable.set((Holder<Enchantment>)holder, Mth.clamp(numberProvider.getInt(lootContext), 0, 255)));
+                        .forEach(
+                            (enchantment, levelProvider) -> enchantments.set((Holder<Enchantment>)enchantment, Mth.clamp(levelProvider.getInt(context), 0, 255))
+                        );
                 }
             }
         );
@@ -90,16 +86,16 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
             this(false);
         }
 
-        public Builder(boolean bl) {
-            this.add = bl;
+        public Builder(final boolean add) {
+            this.add = add;
         }
 
         protected SetEnchantmentsFunction.Builder getThis() {
             return this;
         }
 
-        public SetEnchantmentsFunction.Builder withEnchantment(Holder<Enchantment> holder, NumberProvider numberProvider) {
-            this.enchantments.put(holder, numberProvider);
+        public SetEnchantmentsFunction.Builder withEnchantment(final Holder<Enchantment> enchantment, final NumberProvider levelProvider) {
+            this.enchantments.put(enchantment, levelProvider);
             return this;
         }
 

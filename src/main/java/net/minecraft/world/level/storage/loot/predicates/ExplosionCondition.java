@@ -24,12 +24,12 @@ public class ExplosionCondition implements LootItemCondition {
         return Set.of(LootContextParams.EXPLOSION_RADIUS);
     }
 
-    public boolean test(LootContext lootContext) {
-        Float float_ = lootContext.getOptionalParameter(LootContextParams.EXPLOSION_RADIUS);
-        if (float_ != null) {
-            RandomSource randomSource = lootContext.getRandom();
-            float f = 1.0F / float_;
-            return randomSource.nextFloat() <= f;
+    public boolean test(final LootContext context) {
+        Float explosionRadius = context.getOptionalParameter(LootContextParams.EXPLOSION_RADIUS);
+        if (explosionRadius != null) {
+            RandomSource random = context.getRandom();
+            float probability = 1.0F / explosionRadius;
+            return random.nextFloat() <= probability;
         } else {
             return true;
         }

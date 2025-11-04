@@ -14,19 +14,19 @@ public class PlayDead extends Behavior<Axolotl> {
         super(ImmutableMap.of(MemoryModuleType.PLAY_DEAD_TICKS, MemoryStatus.VALUE_PRESENT, MemoryModuleType.HURT_BY_ENTITY, MemoryStatus.VALUE_PRESENT), 200);
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Axolotl axolotl) {
-        return axolotl.isInWater();
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Axolotl body) {
+        return body.isInWater();
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Axolotl axolotl, long l) {
-        return axolotl.isInWater() && axolotl.getBrain().hasMemoryValue(MemoryModuleType.PLAY_DEAD_TICKS);
+    protected boolean canStillUse(final ServerLevel level, final Axolotl body, final long timestamp) {
+        return body.isInWater() && body.getBrain().hasMemoryValue(MemoryModuleType.PLAY_DEAD_TICKS);
     }
 
-    protected void start(ServerLevel serverLevel, Axolotl axolotl, long l) {
-        Brain<Axolotl> brain = axolotl.getBrain();
+    protected void start(final ServerLevel level, final Axolotl body, final long timestamp) {
+        Brain<Axolotl> brain = body.getBrain();
         brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
-        axolotl.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
+        body.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
     }
 }
 

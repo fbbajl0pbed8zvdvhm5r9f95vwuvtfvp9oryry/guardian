@@ -11,8 +11,8 @@ import org.jspecify.annotations.Nullable;
 public class GenericMessageScreen extends Screen {
     private @Nullable FocusableTextWidget textWidget;
 
-    public GenericMessageScreen(Component component) {
-        super(component);
+    public GenericMessageScreen(final Component title) {
+        super(title);
     }
 
     @Override
@@ -39,10 +39,10 @@ public class GenericMessageScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderPanorama(guiGraphics, f);
-        this.renderBlurredBackground(guiGraphics);
-        this.renderMenuBackground(guiGraphics);
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        this.renderPanorama(graphics, a);
+        this.renderBlurredBackground(graphics);
+        this.renderMenuBackground(graphics);
     }
 }
 

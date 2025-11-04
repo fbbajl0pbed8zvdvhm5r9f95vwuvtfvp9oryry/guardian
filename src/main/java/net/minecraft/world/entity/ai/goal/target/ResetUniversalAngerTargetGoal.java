@@ -16,9 +16,9 @@ public class ResetUniversalAngerTargetGoal<T extends Mob & NeutralMob> extends G
     private final boolean alertOthersOfSameType;
     private int lastHurtByPlayerTimestamp;
 
-    public ResetUniversalAngerTargetGoal(T mob, boolean bl) {
+    public ResetUniversalAngerTargetGoal(final T mob, final boolean alertOthersOfSameType) {
         this.mob = mob;
-        this.alertOthersOfSameType = bl;
+        this.alertOthersOfSameType = alertOthersOfSameType;
     }
 
     @Override
@@ -39,8 +39,8 @@ public class ResetUniversalAngerTargetGoal<T extends Mob & NeutralMob> extends G
         if (this.alertOthersOfSameType) {
             this.getNearbyMobsOfSameType()
                 .stream()
-                .filter(mob -> mob != this.mob)
-                .map(mob -> (NeutralMob)mob)
+                .filter(otherMob -> otherMob != this.mob)
+                .map(otherMob -> (NeutralMob)otherMob)
                 .forEach(NeutralMob::forgetCurrentTargetAndRefreshUniversalAnger);
         }
 
@@ -48,9 +48,9 @@ public class ResetUniversalAngerTargetGoal<T extends Mob & NeutralMob> extends G
     }
 
     private List<? extends Mob> getNearbyMobsOfSameType() {
-        double d = this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
-        AABB aABB = AABB.unitCubeFromLowerCorner(this.mob.position()).inflate(d, 10.0, d);
-        return this.mob.level().getEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), aABB, EntitySelector.NO_SPECTATORS);
+        double within = this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+        AABB searchAabb = AABB.unitCubeFromLowerCorner(this.mob.position()).inflate(within, 10.0, within);
+        return this.mob.level().getEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), searchAabb, EntitySelector.NO_SPECTATORS);
     }
 }
 

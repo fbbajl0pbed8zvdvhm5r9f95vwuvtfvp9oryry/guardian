@@ -10,248 +10,248 @@ public interface ClientGamePacketListener extends ClientCommonPacketListener, Cl
         return ConnectionProtocol.PLAY;
     }
 
-    void handleAddEntity(ClientboundAddEntityPacket clientboundAddEntityPacket);
+    void handleAddEntity(ClientboundAddEntityPacket packet);
 
-    void handleAddObjective(ClientboundSetObjectivePacket clientboundSetObjectivePacket);
+    void handleAddObjective(ClientboundSetObjectivePacket packet);
 
-    void handleAnimate(ClientboundAnimatePacket clientboundAnimatePacket);
+    void handleAnimate(ClientboundAnimatePacket packet);
 
-    void handleHurtAnimation(ClientboundHurtAnimationPacket clientboundHurtAnimationPacket);
+    void handleHurtAnimation(ClientboundHurtAnimationPacket packet);
 
-    void handleAwardStats(ClientboundAwardStatsPacket clientboundAwardStatsPacket);
+    void handleAwardStats(ClientboundAwardStatsPacket packet);
 
-    void handleRecipeBookAdd(ClientboundRecipeBookAddPacket clientboundRecipeBookAddPacket);
+    void handleRecipeBookAdd(ClientboundRecipeBookAddPacket packet);
 
-    void handleRecipeBookRemove(ClientboundRecipeBookRemovePacket clientboundRecipeBookRemovePacket);
+    void handleRecipeBookRemove(ClientboundRecipeBookRemovePacket packet);
 
-    void handleRecipeBookSettings(ClientboundRecipeBookSettingsPacket clientboundRecipeBookSettingsPacket);
+    void handleRecipeBookSettings(ClientboundRecipeBookSettingsPacket packet);
 
-    void handleBlockDestruction(ClientboundBlockDestructionPacket clientboundBlockDestructionPacket);
+    void handleBlockDestruction(ClientboundBlockDestructionPacket packet);
 
-    void handleOpenSignEditor(ClientboundOpenSignEditorPacket clientboundOpenSignEditorPacket);
+    void handleOpenSignEditor(ClientboundOpenSignEditorPacket packet);
 
-    void handleBlockEntityData(ClientboundBlockEntityDataPacket clientboundBlockEntityDataPacket);
+    void handleBlockEntityData(ClientboundBlockEntityDataPacket packet);
 
-    void handleBlockEvent(ClientboundBlockEventPacket clientboundBlockEventPacket);
+    void handleBlockEvent(ClientboundBlockEventPacket packet);
 
-    void handleBlockUpdate(ClientboundBlockUpdatePacket clientboundBlockUpdatePacket);
+    void handleBlockUpdate(ClientboundBlockUpdatePacket packet);
 
-    void handleSystemChat(ClientboundSystemChatPacket clientboundSystemChatPacket);
+    void handleSystemChat(ClientboundSystemChatPacket packet);
 
-    void handlePlayerChat(ClientboundPlayerChatPacket clientboundPlayerChatPacket);
+    void handlePlayerChat(ClientboundPlayerChatPacket packet);
 
-    void handleDisguisedChat(ClientboundDisguisedChatPacket clientboundDisguisedChatPacket);
+    void handleDisguisedChat(ClientboundDisguisedChatPacket packet);
 
-    void handleDeleteChat(ClientboundDeleteChatPacket clientboundDeleteChatPacket);
+    void handleDeleteChat(ClientboundDeleteChatPacket packet);
 
-    void handleChunkBlocksUpdate(ClientboundSectionBlocksUpdatePacket clientboundSectionBlocksUpdatePacket);
+    void handleChunkBlocksUpdate(ClientboundSectionBlocksUpdatePacket packet);
 
-    void handleMapItemData(ClientboundMapItemDataPacket clientboundMapItemDataPacket);
+    void handleMapItemData(ClientboundMapItemDataPacket packet);
 
-    void handleContainerClose(ClientboundContainerClosePacket clientboundContainerClosePacket);
+    void handleContainerClose(ClientboundContainerClosePacket packet);
 
-    void handleContainerContent(ClientboundContainerSetContentPacket clientboundContainerSetContentPacket);
+    void handleContainerContent(ClientboundContainerSetContentPacket packet);
 
-    void handleHorseScreenOpen(ClientboundHorseScreenOpenPacket clientboundHorseScreenOpenPacket);
+    void handleHorseScreenOpen(ClientboundHorseScreenOpenPacket packet);
 
-    void handleContainerSetData(ClientboundContainerSetDataPacket clientboundContainerSetDataPacket);
+    void handleContainerSetData(ClientboundContainerSetDataPacket packet);
 
-    void handleContainerSetSlot(ClientboundContainerSetSlotPacket clientboundContainerSetSlotPacket);
+    void handleContainerSetSlot(ClientboundContainerSetSlotPacket packet);
 
-    void handleEntityEvent(ClientboundEntityEventPacket clientboundEntityEventPacket);
+    void handleEntityEvent(ClientboundEntityEventPacket packet);
 
-    void handleEntityLinkPacket(ClientboundSetEntityLinkPacket clientboundSetEntityLinkPacket);
+    void handleEntityLinkPacket(ClientboundSetEntityLinkPacket packet);
 
-    void handleSetEntityPassengersPacket(ClientboundSetPassengersPacket clientboundSetPassengersPacket);
+    void handleSetEntityPassengersPacket(ClientboundSetPassengersPacket packet);
 
-    void handleExplosion(ClientboundExplodePacket clientboundExplodePacket);
+    void handleExplosion(ClientboundExplodePacket packet);
 
-    void handleGameEvent(ClientboundGameEventPacket clientboundGameEventPacket);
+    void handleGameEvent(ClientboundGameEventPacket packet);
 
-    void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket clientboundLevelChunkWithLightPacket);
+    void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket packet);
 
-    void handleChunksBiomes(ClientboundChunksBiomesPacket clientboundChunksBiomesPacket);
+    void handleChunksBiomes(ClientboundChunksBiomesPacket packet);
 
-    void handleForgetLevelChunk(ClientboundForgetLevelChunkPacket clientboundForgetLevelChunkPacket);
+    void handleForgetLevelChunk(ClientboundForgetLevelChunkPacket packet);
 
-    void handleLevelEvent(ClientboundLevelEventPacket clientboundLevelEventPacket);
+    void handleLevelEvent(ClientboundLevelEventPacket packet);
 
-    void handleLogin(ClientboundLoginPacket clientboundLoginPacket);
+    void handleLogin(ClientboundLoginPacket packet);
 
-    void handleMoveEntity(ClientboundMoveEntityPacket clientboundMoveEntityPacket);
+    void handleMoveEntity(ClientboundMoveEntityPacket packet);
 
-    void handleMinecartAlongTrack(ClientboundMoveMinecartPacket clientboundMoveMinecartPacket);
+    void handleMinecartAlongTrack(ClientboundMoveMinecartPacket packet);
 
-    void handleMovePlayer(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket);
+    void handleMovePlayer(ClientboundPlayerPositionPacket packet);
 
-    void handleRotatePlayer(ClientboundPlayerRotationPacket clientboundPlayerRotationPacket);
+    void handleRotatePlayer(ClientboundPlayerRotationPacket packet);
 
-    void handleParticleEvent(ClientboundLevelParticlesPacket clientboundLevelParticlesPacket);
+    void handleParticleEvent(ClientboundLevelParticlesPacket packet);
 
-    void handlePlayerAbilities(ClientboundPlayerAbilitiesPacket clientboundPlayerAbilitiesPacket);
+    void handlePlayerAbilities(ClientboundPlayerAbilitiesPacket packet);
 
-    void handlePlayerInfoRemove(ClientboundPlayerInfoRemovePacket clientboundPlayerInfoRemovePacket);
+    void handlePlayerInfoRemove(ClientboundPlayerInfoRemovePacket packet);
 
-    void handlePlayerInfoUpdate(ClientboundPlayerInfoUpdatePacket clientboundPlayerInfoUpdatePacket);
+    void handlePlayerInfoUpdate(ClientboundPlayerInfoUpdatePacket packet);
 
-    void handleRemoveEntities(ClientboundRemoveEntitiesPacket clientboundRemoveEntitiesPacket);
+    void handleRemoveEntities(ClientboundRemoveEntitiesPacket packet);
 
-    void handleRemoveMobEffect(ClientboundRemoveMobEffectPacket clientboundRemoveMobEffectPacket);
+    void handleRemoveMobEffect(ClientboundRemoveMobEffectPacket packet);
 
-    void handleRespawn(ClientboundRespawnPacket clientboundRespawnPacket);
+    void handleRespawn(ClientboundRespawnPacket packet);
 
-    void handleRotateMob(ClientboundRotateHeadPacket clientboundRotateHeadPacket);
+    void handleRotateMob(ClientboundRotateHeadPacket packet);
 
-    void handleSetHeldSlot(ClientboundSetHeldSlotPacket clientboundSetHeldSlotPacket);
+    void handleSetHeldSlot(ClientboundSetHeldSlotPacket packet);
 
-    void handleSetDisplayObjective(ClientboundSetDisplayObjectivePacket clientboundSetDisplayObjectivePacket);
+    void handleSetDisplayObjective(ClientboundSetDisplayObjectivePacket packet);
 
-    void handleSetEntityData(ClientboundSetEntityDataPacket clientboundSetEntityDataPacket);
+    void handleSetEntityData(ClientboundSetEntityDataPacket packet);
 
-    void handleSetEntityMotion(ClientboundSetEntityMotionPacket clientboundSetEntityMotionPacket);
+    void handleSetEntityMotion(ClientboundSetEntityMotionPacket packet);
 
-    void handleSetEquipment(ClientboundSetEquipmentPacket clientboundSetEquipmentPacket);
+    void handleSetEquipment(ClientboundSetEquipmentPacket packet);
 
-    void handleSetExperience(ClientboundSetExperiencePacket clientboundSetExperiencePacket);
+    void handleSetExperience(ClientboundSetExperiencePacket packet);
 
-    void handleSetHealth(ClientboundSetHealthPacket clientboundSetHealthPacket);
+    void handleSetHealth(ClientboundSetHealthPacket packet);
 
-    void handleSetPlayerTeamPacket(ClientboundSetPlayerTeamPacket clientboundSetPlayerTeamPacket);
+    void handleSetPlayerTeamPacket(ClientboundSetPlayerTeamPacket packet);
 
-    void handleSetScore(ClientboundSetScorePacket clientboundSetScorePacket);
+    void handleSetScore(ClientboundSetScorePacket packet);
 
-    void handleResetScore(ClientboundResetScorePacket clientboundResetScorePacket);
+    void handleResetScore(ClientboundResetScorePacket packet);
 
-    void handleSetSpawn(ClientboundSetDefaultSpawnPositionPacket clientboundSetDefaultSpawnPositionPacket);
+    void handleSetSpawn(ClientboundSetDefaultSpawnPositionPacket packet);
 
-    void handleSetTime(ClientboundSetTimePacket clientboundSetTimePacket);
+    void handleSetTime(ClientboundSetTimePacket packet);
 
-    void handleSoundEvent(ClientboundSoundPacket clientboundSoundPacket);
+    void handleSoundEvent(ClientboundSoundPacket packet);
 
-    void handleSoundEntityEvent(ClientboundSoundEntityPacket clientboundSoundEntityPacket);
+    void handleSoundEntityEvent(ClientboundSoundEntityPacket packet);
 
-    void handleTakeItemEntity(ClientboundTakeItemEntityPacket clientboundTakeItemEntityPacket);
+    void handleTakeItemEntity(ClientboundTakeItemEntityPacket packet);
 
-    void handleEntityPositionSync(ClientboundEntityPositionSyncPacket clientboundEntityPositionSyncPacket);
+    void handleEntityPositionSync(ClientboundEntityPositionSyncPacket packet);
 
-    void handleTeleportEntity(ClientboundTeleportEntityPacket clientboundTeleportEntityPacket);
+    void handleTeleportEntity(ClientboundTeleportEntityPacket packet);
 
-    void handleTickingState(ClientboundTickingStatePacket clientboundTickingStatePacket);
+    void handleTickingState(ClientboundTickingStatePacket packet);
 
-    void handleTickingStep(ClientboundTickingStepPacket clientboundTickingStepPacket);
+    void handleTickingStep(ClientboundTickingStepPacket packet);
 
-    void handleUpdateAttributes(ClientboundUpdateAttributesPacket clientboundUpdateAttributesPacket);
+    void handleUpdateAttributes(ClientboundUpdateAttributesPacket packet);
 
-    void handleUpdateMobEffect(ClientboundUpdateMobEffectPacket clientboundUpdateMobEffectPacket);
+    void handleUpdateMobEffect(ClientboundUpdateMobEffectPacket packet);
 
-    void handlePlayerCombatEnd(ClientboundPlayerCombatEndPacket clientboundPlayerCombatEndPacket);
+    void handlePlayerCombatEnd(ClientboundPlayerCombatEndPacket packet);
 
-    void handlePlayerCombatEnter(ClientboundPlayerCombatEnterPacket clientboundPlayerCombatEnterPacket);
+    void handlePlayerCombatEnter(ClientboundPlayerCombatEnterPacket packet);
 
-    void handlePlayerCombatKill(ClientboundPlayerCombatKillPacket clientboundPlayerCombatKillPacket);
+    void handlePlayerCombatKill(ClientboundPlayerCombatKillPacket packet);
 
-    void handleChangeDifficulty(ClientboundChangeDifficultyPacket clientboundChangeDifficultyPacket);
+    void handleChangeDifficulty(ClientboundChangeDifficultyPacket packet);
 
-    void handleSetCamera(ClientboundSetCameraPacket clientboundSetCameraPacket);
+    void handleSetCamera(ClientboundSetCameraPacket packet);
 
-    void handleInitializeBorder(ClientboundInitializeBorderPacket clientboundInitializeBorderPacket);
+    void handleInitializeBorder(ClientboundInitializeBorderPacket packet);
 
-    void handleSetBorderLerpSize(ClientboundSetBorderLerpSizePacket clientboundSetBorderLerpSizePacket);
+    void handleSetBorderLerpSize(ClientboundSetBorderLerpSizePacket packet);
 
-    void handleSetBorderSize(ClientboundSetBorderSizePacket clientboundSetBorderSizePacket);
+    void handleSetBorderSize(ClientboundSetBorderSizePacket packet);
 
-    void handleSetBorderWarningDelay(ClientboundSetBorderWarningDelayPacket clientboundSetBorderWarningDelayPacket);
+    void handleSetBorderWarningDelay(ClientboundSetBorderWarningDelayPacket packet);
 
-    void handleSetBorderWarningDistance(ClientboundSetBorderWarningDistancePacket clientboundSetBorderWarningDistancePacket);
+    void handleSetBorderWarningDistance(ClientboundSetBorderWarningDistancePacket packet);
 
-    void handleSetBorderCenter(ClientboundSetBorderCenterPacket clientboundSetBorderCenterPacket);
+    void handleSetBorderCenter(ClientboundSetBorderCenterPacket packet);
 
-    void handleTabListCustomisation(ClientboundTabListPacket clientboundTabListPacket);
+    void handleTabListCustomisation(ClientboundTabListPacket packet);
 
-    void handleBossUpdate(ClientboundBossEventPacket clientboundBossEventPacket);
+    void handleBossUpdate(ClientboundBossEventPacket packet);
 
-    void handleItemCooldown(ClientboundCooldownPacket clientboundCooldownPacket);
+    void handleItemCooldown(ClientboundCooldownPacket packet);
 
-    void handleMoveVehicle(ClientboundMoveVehiclePacket clientboundMoveVehiclePacket);
+    void handleMoveVehicle(ClientboundMoveVehiclePacket packet);
 
-    void handleUpdateAdvancementsPacket(ClientboundUpdateAdvancementsPacket clientboundUpdateAdvancementsPacket);
+    void handleUpdateAdvancementsPacket(ClientboundUpdateAdvancementsPacket packet);
 
-    void handleSelectAdvancementsTab(ClientboundSelectAdvancementsTabPacket clientboundSelectAdvancementsTabPacket);
+    void handleSelectAdvancementsTab(ClientboundSelectAdvancementsTabPacket packet);
 
-    void handlePlaceRecipe(ClientboundPlaceGhostRecipePacket clientboundPlaceGhostRecipePacket);
+    void handlePlaceRecipe(ClientboundPlaceGhostRecipePacket packet);
 
-    void handleCommands(ClientboundCommandsPacket clientboundCommandsPacket);
+    void handleCommands(ClientboundCommandsPacket packet);
 
-    void handleStopSoundEvent(ClientboundStopSoundPacket clientboundStopSoundPacket);
+    void handleStopSoundEvent(ClientboundStopSoundPacket packet);
 
-    void handleCommandSuggestions(ClientboundCommandSuggestionsPacket clientboundCommandSuggestionsPacket);
+    void handleCommandSuggestions(ClientboundCommandSuggestionsPacket packet);
 
-    void handleUpdateRecipes(ClientboundUpdateRecipesPacket clientboundUpdateRecipesPacket);
+    void handleUpdateRecipes(ClientboundUpdateRecipesPacket packet);
 
-    void handleLookAt(ClientboundPlayerLookAtPacket clientboundPlayerLookAtPacket);
+    void handleLookAt(ClientboundPlayerLookAtPacket packet);
 
-    void handleTagQueryPacket(ClientboundTagQueryPacket clientboundTagQueryPacket);
+    void handleTagQueryPacket(ClientboundTagQueryPacket packet);
 
-    void handleLightUpdatePacket(ClientboundLightUpdatePacket clientboundLightUpdatePacket);
+    void handleLightUpdatePacket(ClientboundLightUpdatePacket packet);
 
-    void handleOpenBook(ClientboundOpenBookPacket clientboundOpenBookPacket);
+    void handleOpenBook(ClientboundOpenBookPacket packet);
 
-    void handleOpenScreen(ClientboundOpenScreenPacket clientboundOpenScreenPacket);
+    void handleOpenScreen(ClientboundOpenScreenPacket packet);
 
-    void handleMerchantOffers(ClientboundMerchantOffersPacket clientboundMerchantOffersPacket);
+    void handleMerchantOffers(ClientboundMerchantOffersPacket packet);
 
-    void handleSetChunkCacheRadius(ClientboundSetChunkCacheRadiusPacket clientboundSetChunkCacheRadiusPacket);
+    void handleSetChunkCacheRadius(ClientboundSetChunkCacheRadiusPacket packet);
 
-    void handleSetSimulationDistance(ClientboundSetSimulationDistancePacket clientboundSetSimulationDistancePacket);
+    void handleSetSimulationDistance(ClientboundSetSimulationDistancePacket packet);
 
-    void handleSetChunkCacheCenter(ClientboundSetChunkCacheCenterPacket clientboundSetChunkCacheCenterPacket);
+    void handleSetChunkCacheCenter(ClientboundSetChunkCacheCenterPacket packet);
 
-    void handleBlockChangedAck(ClientboundBlockChangedAckPacket clientboundBlockChangedAckPacket);
+    void handleBlockChangedAck(ClientboundBlockChangedAckPacket packet);
 
-    void setActionBarText(ClientboundSetActionBarTextPacket clientboundSetActionBarTextPacket);
+    void setActionBarText(ClientboundSetActionBarTextPacket packet);
 
-    void setSubtitleText(ClientboundSetSubtitleTextPacket clientboundSetSubtitleTextPacket);
+    void setSubtitleText(ClientboundSetSubtitleTextPacket packet);
 
-    void setTitleText(ClientboundSetTitleTextPacket clientboundSetTitleTextPacket);
+    void setTitleText(ClientboundSetTitleTextPacket packet);
 
-    void setTitlesAnimation(ClientboundSetTitlesAnimationPacket clientboundSetTitlesAnimationPacket);
+    void setTitlesAnimation(ClientboundSetTitlesAnimationPacket packet);
 
-    void handleTitlesClear(ClientboundClearTitlesPacket clientboundClearTitlesPacket);
+    void handleTitlesClear(ClientboundClearTitlesPacket packet);
 
-    void handleServerData(ClientboundServerDataPacket clientboundServerDataPacket);
+    void handleServerData(ClientboundServerDataPacket packet);
 
-    void handleCustomChatCompletions(ClientboundCustomChatCompletionsPacket clientboundCustomChatCompletionsPacket);
+    void handleCustomChatCompletions(ClientboundCustomChatCompletionsPacket packet);
 
-    void handleBundlePacket(ClientboundBundlePacket clientboundBundlePacket);
+    void handleBundlePacket(ClientboundBundlePacket packet);
 
-    void handleDamageEvent(ClientboundDamageEventPacket clientboundDamageEventPacket);
+    void handleDamageEvent(ClientboundDamageEventPacket packet);
 
-    void handleConfigurationStart(ClientboundStartConfigurationPacket clientboundStartConfigurationPacket);
+    void handleConfigurationStart(ClientboundStartConfigurationPacket packet);
 
-    void handleChunkBatchStart(ClientboundChunkBatchStartPacket clientboundChunkBatchStartPacket);
+    void handleChunkBatchStart(ClientboundChunkBatchStartPacket packet);
 
-    void handleChunkBatchFinished(ClientboundChunkBatchFinishedPacket clientboundChunkBatchFinishedPacket);
+    void handleChunkBatchFinished(ClientboundChunkBatchFinishedPacket packet);
 
-    void handleDebugSample(ClientboundDebugSamplePacket clientboundDebugSamplePacket);
+    void handleDebugSample(ClientboundDebugSamplePacket packet);
 
-    void handleProjectilePowerPacket(ClientboundProjectilePowerPacket clientboundProjectilePowerPacket);
+    void handleProjectilePowerPacket(ClientboundProjectilePowerPacket packet);
 
-    void handleSetCursorItem(ClientboundSetCursorItemPacket clientboundSetCursorItemPacket);
+    void handleSetCursorItem(ClientboundSetCursorItemPacket packet);
 
-    void handleSetPlayerInventory(ClientboundSetPlayerInventoryPacket clientboundSetPlayerInventoryPacket);
+    void handleSetPlayerInventory(ClientboundSetPlayerInventoryPacket packet);
 
-    void handleTestInstanceBlockStatus(ClientboundTestInstanceBlockStatus clientboundTestInstanceBlockStatus);
+    void handleTestInstanceBlockStatus(ClientboundTestInstanceBlockStatus packet);
 
-    void handleWaypoint(ClientboundTrackedWaypointPacket clientboundTrackedWaypointPacket);
+    void handleWaypoint(ClientboundTrackedWaypointPacket packet);
 
-    void handleDebugChunkValue(ClientboundDebugChunkValuePacket clientboundDebugChunkValuePacket);
+    void handleDebugChunkValue(ClientboundDebugChunkValuePacket packet);
 
-    void handleDebugBlockValue(ClientboundDebugBlockValuePacket clientboundDebugBlockValuePacket);
+    void handleDebugBlockValue(ClientboundDebugBlockValuePacket packet);
 
-    void handleDebugEntityValue(ClientboundDebugEntityValuePacket clientboundDebugEntityValuePacket);
+    void handleDebugEntityValue(ClientboundDebugEntityValuePacket packet);
 
-    void handleDebugEvent(ClientboundDebugEventPacket clientboundDebugEventPacket);
+    void handleDebugEvent(ClientboundDebugEventPacket packet);
 
-    void handleGameTestHighlightPos(ClientboundGameTestHighlightPosPacket clientboundGameTestHighlightPosPacket);
+    void handleGameTestHighlightPos(ClientboundGameTestHighlightPosPacket packet);
 }
 

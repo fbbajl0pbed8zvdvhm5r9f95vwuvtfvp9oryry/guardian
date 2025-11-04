@@ -17,19 +17,19 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public interface SpecialModelRenderer<T> {
     void submit(
-        @Nullable T object,
-        ItemDisplayContext itemDisplayContext,
+        @Nullable T argument,
+        ItemDisplayContext type,
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        boolean bl,
-        int k
+        int lightCoords,
+        int overlayCoords,
+        boolean hasFoil,
+        final int outlineColor
     );
 
-    void getExtents(Set<Vector3f> set);
+    void getExtents(Set<Vector3f> result);
 
-    @Nullable T extractArgument(ItemStack itemStack);
+    @Nullable T extractArgument(ItemStack stack);
 
     @Environment(EnvType.CLIENT)
     interface BakingContext {
@@ -47,7 +47,7 @@ public interface SpecialModelRenderer<T> {
 
     @Environment(EnvType.CLIENT)
     interface Unbaked {
-        @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext);
+        @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context);
 
         MapCodec<? extends SpecialModelRenderer.Unbaked> type();
     }

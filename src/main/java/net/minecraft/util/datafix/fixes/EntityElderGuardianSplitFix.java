@@ -6,13 +6,13 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 
 public class EntityElderGuardianSplitFix extends SimpleEntityRenameFix {
-    public EntityElderGuardianSplitFix(Schema schema, boolean bl) {
-        super("EntityElderGuardianSplitFix", schema, bl);
+    public EntityElderGuardianSplitFix(final Schema outputSchema, final boolean changesType) {
+        super("EntityElderGuardianSplitFix", outputSchema, changesType);
     }
 
     @Override
-    protected Pair<String, Dynamic<?>> getNewNameAndTag(String string, Dynamic<?> dynamic) {
-        return Pair.of(Objects.equals(string, "Guardian") && dynamic.get("Elder").asBoolean(false) ? "ElderGuardian" : string, dynamic);
+    protected Pair<String, Dynamic<?>> getNewNameAndTag(final String name, final Dynamic<?> tag) {
+        return Pair.of(Objects.equals(name, "Guardian") && tag.get("Elder").asBoolean(false) ? "ElderGuardian" : name, tag);
     }
 }
 

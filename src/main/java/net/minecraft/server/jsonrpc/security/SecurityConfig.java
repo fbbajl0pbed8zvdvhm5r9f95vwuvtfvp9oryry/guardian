@@ -5,22 +5,22 @@ import java.security.SecureRandom;
 public record SecurityConfig(String secretKey) {
     private static final String SECRET_KEY_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-    public static boolean isValid(String string) {
-        return string.isEmpty() ? false : string.matches("^[a-zA-Z0-9]{40}$");
+    public static boolean isValid(final String secretKey) {
+        return secretKey.isEmpty() ? false : secretKey.matches("^[a-zA-Z0-9]{40}$");
     }
 
     public static String generateSecretKey() {
-        SecureRandom secureRandom = new SecureRandom();
-        StringBuilder stringBuilder = new StringBuilder(40);
+        SecureRandom random = new SecureRandom();
+        StringBuilder key = new StringBuilder(40);
 
         for (int i = 0; i < 40; i++) {
-            stringBuilder.append(
+            key.append(
                 "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-                    .charAt(secureRandom.nextInt("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".length()))
+                    .charAt(random.nextInt("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".length()))
             );
         }
 
-        return stringBuilder.toString();
+        return key.toString();
     }
 }
 

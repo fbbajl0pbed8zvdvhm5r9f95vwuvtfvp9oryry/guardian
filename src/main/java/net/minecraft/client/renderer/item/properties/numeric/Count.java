@@ -14,14 +14,14 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record Count(boolean normalize) implements RangeSelectItemModelProperty {
     public static final MapCodec<Count> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.BOOL.optionalFieldOf("normalize", true).forGetter(Count::normalize)).apply(instance, Count::new)
+        i -> i.group(Codec.BOOL.optionalFieldOf("normalize", true).forGetter(Count::normalize)).apply(i, Count::new)
     );
 
     @Override
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
-        float f = itemStack.getCount();
-        float g = itemStack.getMaxStackSize();
-        return this.normalize ? Mth.clamp(f / g, 0.0F, 1.0F) : Mth.clamp(f, 0.0F, g);
+    public float get(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
+        float count = itemStack.getCount();
+        float maxCount = itemStack.getMaxStackSize();
+        return this.normalize ? Mth.clamp(count / maxCount, 0.0F, 1.0F) : Mth.clamp(count, 0.0F, maxCount);
     }
 
     @Override

@@ -4,11 +4,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import net.minecraft.core.Direction;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
@@ -37,10 +38,10 @@ public record KineticWeapon(
     Optional<Holder<SoundEvent>> hitSound
 ) {
     public static final Codec<KineticWeapon> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("min_reach", 0.0F).forGetter(KineticWeapon::minReach),
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("max_reach", 3.0F).forGetter(KineticWeapon::maxReach),
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("hitbox_margin", 0.3F).forGetter(KineticWeapon::hitboxMargin),
+        i -> i.group(
+                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("min_reach", 0.0F).forGetter(KineticWeapon::minReach),
+                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("max_reach", 3.0F).forGetter(KineticWeapon::maxReach),
+                ExtraCodecs.floatRange(0.0F, 1.0F).optionalFieldOf("hitbox_margin", 0.3F).forGetter(KineticWeapon::hitboxMargin),
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("contact_cooldown_ticks", 10).forGetter(KineticWeapon::contactCooldownTicks),
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("delay_ticks", 0).forGetter(KineticWeapon::delayTicks),
                 KineticWeapon.Condition.CODEC.optionalFieldOf("dismount_conditions").forGetter(KineticWeapon::dismountConditions),
@@ -51,7 +52,7 @@ public record KineticWeapon(
                 SoundEvent.CODEC.optionalFieldOf("sound").forGetter(KineticWeapon::sound),
                 SoundEvent.CODEC.optionalFieldOf("hit_sound").forGetter(KineticWeapon::hitSound)
             )
-            .apply(instance, KineticWeapon::new)
+            .apply(i, KineticWeapon::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, KineticWeapon> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.FLOAT,
@@ -81,28 +82,25 @@ public record KineticWeapon(
         KineticWeapon::new
     );
 
-    public static Vec3 getMotion(Entity entity) {
-        if (!(entity instanceof Player) && entity.isPassenger()) {
-            entity = entity.getRootVehicle();
+    public static Vec3 getMotion(Entity livingEntity) {
+        if (!(livingEntity instanceof Player) && livingEntity.isPassenger()) {
+            livingEntity = livingEntity.getRootVehicle();
         }
 
-        Vec3 vec3 = entity.getKnownMovement().scale(20.0);
-        return entity.onGround() ? vec3.with(Direction.Axis.Y, 0.0) : vec3;
+        return livingEntity.getKnownSpeed().scale(20.0);
     }
 
-    public void makeSound(Entity entity) {
+    public void makeSound(final Entity causer) {
         this.sound
             .ifPresent(
-                holder -> entity.level()
-                    .playSound(entity, entity.getX(), entity.getY(), entity.getZ(), (Holder<SoundEvent>)holder, entity.getSoundSource(), 1.0F, 1.0F)
+                s -> causer.level().playSound(causer, causer.getX(), causer.getY(), causer.getZ(), (Holder<SoundEvent>)s, causer.getSoundSource(), 1.0F, 1.0F)
             );
     }
 
-    public void makeHitSound(Entity entity) {
+    public void makeHitSound(final Entity causer) {
         this.hitSound
             .ifPresent(
-                holder -> entity.level()
-                    .playSound(null, entity.getX(), entity.getY(), entity.getZ(), (Holder<SoundEvent>)holder, entity.getSoundSource(), 1.0F, 1.0F)
+                s -> causer.level().playSound(null, causer.getX(), causer.getY(), causer.getZ(), (Holder<SoundEvent>)s, causer.getSoundSource(), 1.0F, 1.0F)
             );
     }
 
@@ -110,51 +108,57 @@ public record KineticWeapon(
         return this.delayTicks + this.damageConditions.map(KineticWeapon.Condition::maxDurationTicks).orElse(0);
     }
 
-    public void damageEntities(ItemStack itemStack, int i, LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
-        int j = itemStack.getUseDuration(livingEntity) - i;
-        if (j >= this.delayTicks) {
-            j -= this.delayTicks;
-            Vec3 vec3 = livingEntity.getLookAngle();
-            double d = vec3.dot(getMotion(livingEntity));
-            float f = livingEntity instanceof Player ? 1.0F : 0.2F;
-            float g = livingEntity instanceof Player ? 1.0F : 0.5F;
-            double e = livingEntity.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
-            boolean bl = false;
+    public void damageEntities(final ItemStack stack, final int ticksRemaining, final LivingEntity livingEntity, final EquipmentSlot equipmentSlot) {
+        int ticksUsed = stack.getUseDuration(livingEntity) - ticksRemaining;
+        if (ticksUsed >= this.delayTicks) {
+            ticksUsed -= this.delayTicks;
+            Vec3 attackerLookVector = livingEntity.getLookAngle();
+            double attackerSpeedProjection = attackerLookVector.dot(getMotion(livingEntity));
+            float actionFactor = livingEntity instanceof Player ? 1.0F : 0.2F;
+            float rangeFactor = livingEntity instanceof Player ? 1.0F : 0.5F;
+            double baseMobDamage = livingEntity.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+            boolean affected = false;
 
-            for (EntityHitResult entityHitResult : ProjectileUtil.getHitEntitiesAlong(
-                livingEntity, g * this.minReach, g * this.maxReach, this.hitboxMargin, entityx -> PiercingWeapon.canHitEntity(livingEntity, entityx)
+            for (EntityHitResult hitResult : ProjectileUtil.getHitEntitiesAlong(
+                livingEntity, rangeFactor * this.minReach, rangeFactor * this.maxReach, this.hitboxMargin, e -> PiercingWeapon.canHitEntity(livingEntity, e)
             )) {
-                Entity entity = entityHitResult.getEntity();
-                boolean bl2 = livingEntity.wasRecentlyStabbed(entity, this.contactCooldownTicks);
-                livingEntity.rememberStabbedEntity(entity);
-                if (!bl2) {
-                    double h = vec3.dot(getMotion(entity));
-                    double k = Math.max(0.0, d - h);
-                    boolean bl3 = this.dismountConditions.isPresent() && this.dismountConditions.get().test(j, d, k, f);
-                    boolean bl4 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().test(j, d, k, f);
-                    boolean bl5 = this.damageConditions.isPresent() && this.damageConditions.get().test(j, d, k, f);
-                    if (bl3 || bl4 || bl5) {
-                        float l = (float)e + Mth.floor(k * this.damageMultiplier);
-                        bl |= livingEntity.stabAttack(equipmentSlot, entity, l, bl5, bl4, bl3);
+                Entity otherEntity = hitResult.getEntity();
+                boolean wasStabbed = livingEntity.wasRecentlyStabbed(otherEntity, this.contactCooldownTicks);
+                livingEntity.rememberStabbedEntity(otherEntity);
+                if (!wasStabbed) {
+                    double targetSpeedProjection = attackerLookVector.dot(getMotion(otherEntity));
+                    double relativeSpeed = Math.max(0.0, attackerSpeedProjection - targetSpeedProjection);
+                    boolean dealsDismount = this.dismountConditions.isPresent()
+                        && this.dismountConditions.get().test(ticksUsed, attackerSpeedProjection, relativeSpeed, actionFactor);
+                    boolean dealsKnockback = this.knockbackConditions.isPresent()
+                        && this.knockbackConditions.get().test(ticksUsed, attackerSpeedProjection, relativeSpeed, actionFactor);
+                    boolean dealsDamage = this.damageConditions.isPresent()
+                        && this.damageConditions.get().test(ticksUsed, attackerSpeedProjection, relativeSpeed, actionFactor);
+                    if (dealsDismount || dealsKnockback || dealsDamage) {
+                        float damageDealt = (float)baseMobDamage + Mth.floor(relativeSpeed * this.damageMultiplier);
+                        affected |= livingEntity.stabAttack(equipmentSlot, otherEntity, damageDealt, dealsDamage, dealsKnockback, dealsDismount);
                     }
                 }
             }
 
-            if (bl) {
+            if (affected) {
                 this.makeHitSound(livingEntity);
                 livingEntity.level().broadcastEntityEvent(livingEntity, (byte)2);
+                if (livingEntity instanceof ServerPlayer player) {
+                    CriteriaTriggers.SPEAR_MOBS_TRIGGER.trigger(player, livingEntity.stabbedEntities());
+                }
             }
         }
     }
 
     public record Condition(int maxDurationTicks, float minSpeed, float minRelativeSpeed) {
         public static final Codec<KineticWeapon.Condition> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     ExtraCodecs.NON_NEGATIVE_INT.fieldOf("max_duration_ticks").forGetter(KineticWeapon.Condition::maxDurationTicks),
                     Codec.FLOAT.optionalFieldOf("min_speed", 0.0F).forGetter(KineticWeapon.Condition::minSpeed),
                     Codec.FLOAT.optionalFieldOf("min_relative_speed", 0.0F).forGetter(KineticWeapon.Condition::minRelativeSpeed)
                 )
-                .apply(instance, KineticWeapon.Condition::new)
+                .apply(i, KineticWeapon.Condition::new)
         );
         public static final StreamCodec<ByteBuf, KineticWeapon.Condition> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT,
@@ -166,16 +170,16 @@ public record KineticWeapon(
             KineticWeapon.Condition::new
         );
 
-        public boolean test(int i, double d, double e, double f) {
-            return i <= this.maxDurationTicks && d >= this.minSpeed * f && e >= this.minRelativeSpeed * f;
+        public boolean test(final int ticksUsed, final double attackerSpeed, final double relativeSpeed, final double entityFactor) {
+            return ticksUsed <= this.maxDurationTicks && attackerSpeed >= this.minSpeed * entityFactor && relativeSpeed >= this.minRelativeSpeed * entityFactor;
         }
 
-        public static Optional<KineticWeapon.Condition> ofAttackerSpeed(int i, float f) {
-            return Optional.of(new KineticWeapon.Condition(i, f, 0.0F));
+        public static Optional<KineticWeapon.Condition> ofAttackerSpeed(final int untilTicks, final float minAttackerSpeed) {
+            return Optional.of(new KineticWeapon.Condition(untilTicks, minAttackerSpeed, 0.0F));
         }
 
-        public static Optional<KineticWeapon.Condition> ofRelativeSpeed(int i, float f) {
-            return Optional.of(new KineticWeapon.Condition(i, 0.0F, f));
+        public static Optional<KineticWeapon.Condition> ofRelativeSpeed(final int untilTicks, final float minRelativeSpeed) {
+            return Optional.of(new KineticWeapon.Condition(untilTicks, 0.0F, minRelativeSpeed));
         }
     }
 }

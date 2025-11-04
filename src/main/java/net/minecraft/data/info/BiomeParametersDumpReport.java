@@ -17,8 +17,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
@@ -31,39 +31,38 @@ public class BiomeParametersDumpReport implements DataProvider {
     private static final MapCodec<ResourceKey<Biome>> ENTRY_CODEC = ResourceKey.codec(Registries.BIOME).fieldOf("biome");
     private static final Codec<Climate.ParameterList<ResourceKey<Biome>>> CODEC = Climate.ParameterList.codec(ENTRY_CODEC).fieldOf("biomes").codec();
 
-    public BiomeParametersDumpReport(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        this.topPath = packOutput.getOutputFolder(PackOutput.Target.REPORTS).resolve("biome_parameters");
-        this.registries = completableFuture;
+    public BiomeParametersDumpReport(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
+        this.topPath = output.getOutputFolder(PackOutput.Target.REPORTS).resolve("biome_parameters");
+        this.registries = registries;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(final CachedOutput cache) {
         return this.registries
             .thenCompose(
-                provider -> {
-                    DynamicOps<JsonElement> dynamicOps = provider.createSerializationContext(JsonOps.INSTANCE);
-                    List<CompletableFuture<?>> list = new ArrayList<>();
+                registryAccess -> {
+                    DynamicOps<JsonElement> registryOps = registryAccess.createSerializationContext(JsonOps.INSTANCE);
+                    List<CompletableFuture<?>> result = new ArrayList<>();
                     MultiNoiseBiomeSourceParameterList.knownPresets()
                         .forEach(
-                            (preset, parameterList) -> list.add(
-                                dumpValue(
-                                    this.createPath(preset.id()), cachedOutput, dynamicOps, CODEC, (Climate.ParameterList<ResourceKey<Biome>>)parameterList
-                                )
+                            (preset, parameterList) -> result.add(
+                                dumpValue(this.createPath(preset.id()), cache, registryOps, CODEC, (Climate.ParameterList<ResourceKey<Biome>>)parameterList)
                             )
                         );
-                    return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
+                    return CompletableFuture.allOf(result.toArray(CompletableFuture[]::new));
                 }
             );
     }
 
-    private static <E> CompletableFuture<?> dumpValue(Path path, CachedOutput cachedOutput, DynamicOps<JsonElement> dynamicOps, Encoder<E> encoder, E object) {
-        Optional<JsonElement> optional = encoder.encodeStart(dynamicOps, object)
-            .resultOrPartial(string -> LOGGER.error("Couldn't serialize element {}: {}", path, string));
-        return optional.isPresent() ? DataProvider.saveStable(cachedOutput, optional.get(), path) : CompletableFuture.completedFuture(null);
+    private static <E> CompletableFuture<?> dumpValue(
+        final Path path, final CachedOutput cache, final DynamicOps<JsonElement> ops, final Encoder<E> codec, final E value
+    ) {
+        Optional<JsonElement> result = codec.encodeStart(ops, value).resultOrPartial(e -> LOGGER.error("Couldn't serialize element {}: {}", path, e));
+        return result.isPresent() ? DataProvider.saveStable(cache, result.get(), path) : CompletableFuture.completedFuture(null);
     }
 
-    private Path createPath(ResourceLocation resourceLocation) {
-        return this.topPath.resolve(resourceLocation.getNamespace()).resolve(resourceLocation.getPath() + ".json");
+    private Path createPath(final Identifier element) {
+        return this.topPath.resolve(element.getNamespace()).resolve(element.getPath() + ".json");
     }
 
     @Override

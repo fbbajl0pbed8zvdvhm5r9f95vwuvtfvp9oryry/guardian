@@ -112,8 +112,8 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     private float spinningAnimationTicks;
     private float spinningAnimationTicks0;
 
-    public Allay(EntityType<? extends Allay> entityType, Level level) {
-        super(entityType, level);
+    public Allay(final EntityType<? extends Allay> type, final Level level) {
+        super(type, level);
         this.moveControl = new FlyingMoveControl(this, 20, true);
         this.setCanPickUpLoot(this.canPickUpLoot());
         this.vibrationUser = new Allay.VibrationUser();
@@ -130,8 +130,8 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return AllayAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return AllayAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override
@@ -148,7 +148,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected PathNavigation createNavigation(final Level level) {
         FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level);
         flyingPathNavigation.setCanOpenDoors(false);
         flyingPathNavigation.setCanFloat(true);
@@ -157,42 +157,42 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_DANCING, false);
-        builder.define(DATA_CAN_DUPLICATE, true);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_DANCING, false);
+        entityData.define(DATA_CAN_DUPLICATE, true);
     }
 
     @Override
-    public void travel(Vec3 vec3) {
-        this.travelFlying(vec3, this.getSpeed());
+    public void travel(final Vec3 input) {
+        this.travelFlying(input, this.getSpeed());
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        return this.isLikedPlayer(damageSource.getEntity()) ? false : super.hurtServer(serverLevel, damageSource, f);
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        return this.isLikedPlayer(source.getEntity()) ? false : super.hurtServer(level, source, damage);
     }
 
     @Override
-    protected boolean considersEntityAsAlly(Entity entity) {
-        return this.isLikedPlayer(entity) || super.considersEntityAsAlly(entity);
+    protected boolean considersEntityAsAlly(final Entity other) {
+        return this.isLikedPlayer(other) || super.considersEntityAsAlly(other);
     }
 
-    private boolean isLikedPlayer(@Nullable Entity entity) {
-        if (!(entity instanceof Player player)) {
+    private boolean isLikedPlayer(final @Nullable Entity other) {
+        if (!(other instanceof Player player)) {
             return false;
         } else {
-            Optional<UUID> optional = this.getBrain().getMemory(MemoryModuleType.LIKED_PLAYER);
-            return optional.isPresent() && player.getUUID().equals(optional.get());
+            Optional<UUID> likedPlayer = this.getBrain().getMemory(MemoryModuleType.LIKED_PLAYER);
+            return likedPlayer.isPresent() && player.getUUID().equals(likedPlayer.get());
         }
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
+    protected void checkFallDamage(final double ya, final boolean onGround, final BlockState onState, final BlockPos pos) {
     }
 
     @Override
@@ -201,7 +201,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.ALLAY_HURT;
     }
 
@@ -216,15 +216,15 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("allayBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.pop();
-        profilerFiller.push("allayActivityUpdate");
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("allayBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
+        profiler.push("allayActivityUpdate");
         AllayAi.updateActivity(this);
-        profilerFiller.pop();
-        super.customServerAiStep(serverLevel);
+        profiler.pop();
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -286,7 +286,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected boolean canDispenserEquipIntoSlot(EquipmentSlot equipmentSlot) {
+    protected boolean canDispenserEquipIntoSlot(final EquipmentSlot slot) {
         return false;
     }
 
@@ -295,50 +295,50 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        ItemStack itemStack2 = this.getItemInHand(InteractionHand.MAIN_HAND);
-        if (this.isDancing() && itemStack.is(ItemTags.DUPLICATES_ALLAYS) && this.canDuplicate()) {
+    protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack interactionItem = player.getItemInHand(hand);
+        ItemStack itemInHand = this.getItemInHand(InteractionHand.MAIN_HAND);
+        if (this.isDancing() && interactionItem.is(ItemTags.DUPLICATES_ALLAYS) && this.canDuplicate()) {
             this.duplicateAllay();
             this.level().broadcastEntityEvent(this, (byte)18);
             this.level().playSound(player, this, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 2.0F, 1.0F);
-            this.removeInteractionItem(player, itemStack);
+            this.removeInteractionItem(player, interactionItem);
             return InteractionResult.SUCCESS;
         }
 
-        if (itemStack2.isEmpty() && !itemStack.isEmpty()) {
-            ItemStack itemStack3 = itemStack.copyWithCount(1);
-            this.setItemInHand(InteractionHand.MAIN_HAND, itemStack3);
-            this.removeInteractionItem(player, itemStack);
+        if (itemInHand.isEmpty() && !interactionItem.isEmpty()) {
+            ItemStack itemToGive = interactionItem.copyWithCount(1);
+            this.setItemInHand(InteractionHand.MAIN_HAND, itemToGive);
+            this.removeInteractionItem(player, interactionItem);
             this.level().playSound(player, this, SoundEvents.ALLAY_ITEM_GIVEN, SoundSource.NEUTRAL, 2.0F, 1.0F);
             this.getBrain().setMemory(MemoryModuleType.LIKED_PLAYER, player.getUUID());
             return InteractionResult.SUCCESS;
         }
 
-        if (!itemStack2.isEmpty() && interactionHand == InteractionHand.MAIN_HAND && itemStack.isEmpty()) {
+        if (!itemInHand.isEmpty() && hand == InteractionHand.MAIN_HAND && interactionItem.isEmpty()) {
             this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             this.level().playSound(player, this, SoundEvents.ALLAY_ITEM_TAKEN, SoundSource.NEUTRAL, 2.0F, 1.0F);
             this.swing(InteractionHand.MAIN_HAND);
 
-            for (ItemStack itemStack4 : this.getInventory().removeAllItems()) {
-                BehaviorUtils.throwItem(this, itemStack4, this.position());
+            for (ItemStack itemStack : this.getInventory().removeAllItems()) {
+                BehaviorUtils.throwItem(this, itemStack, this.position());
             }
 
             this.getBrain().eraseMemory(MemoryModuleType.LIKED_PLAYER);
-            player.addItem(itemStack2);
+            player.addItem(itemInHand);
             return InteractionResult.SUCCESS;
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
-    public void setJukeboxPlaying(BlockPos blockPos, boolean bl) {
-        if (bl) {
+    public void setJukeboxPlaying(final BlockPos jukebox, final boolean isPlaying) {
+        if (isPlaying) {
             if (!this.isDancing()) {
-                this.jukeboxPos = blockPos;
+                this.jukeboxPos = jukebox;
                 this.setDancing(true);
             }
-        } else if (blockPos.equals(this.jukeboxPos) || this.jukeboxPos == null) {
+        } else if (jukebox.equals(this.jukeboxPos) || this.jukeboxPos == null) {
             this.jukeboxPos = null;
             this.setDancing(false);
         }
@@ -355,27 +355,27 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    public boolean wantsToPickUp(ServerLevel serverLevel, ItemStack itemStack) {
-        ItemStack itemStack2 = this.getItemInHand(InteractionHand.MAIN_HAND);
-        return !itemStack2.isEmpty()
-            && serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)
+    public boolean wantsToPickUp(final ServerLevel level, final ItemStack itemStack) {
+        ItemStack itemInHand = this.getItemInHand(InteractionHand.MAIN_HAND);
+        return !itemInHand.isEmpty()
+            && level.getGameRules().get(GameRules.MOB_GRIEFING)
             && this.inventory.canAddItem(itemStack)
-            && this.allayConsidersItemEqual(itemStack2, itemStack);
+            && this.allayConsidersItemEqual(itemInHand, itemStack);
     }
 
-    private boolean allayConsidersItemEqual(ItemStack itemStack, ItemStack itemStack2) {
-        return ItemStack.isSameItem(itemStack, itemStack2) && !this.hasNonMatchingPotion(itemStack, itemStack2);
+    private boolean allayConsidersItemEqual(final ItemStack item1, final ItemStack item2) {
+        return ItemStack.isSameItem(item1, item2) && !this.hasNonMatchingPotion(item1, item2);
     }
 
-    private boolean hasNonMatchingPotion(ItemStack itemStack, ItemStack itemStack2) {
-        PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
-        PotionContents potionContents2 = itemStack2.get(DataComponents.POTION_CONTENTS);
-        return !Objects.equals(potionContents, potionContents2);
+    private boolean hasNonMatchingPotion(final ItemStack itemInHand, final ItemStack pickupItem) {
+        PotionContents potionInHand = itemInHand.get(DataComponents.POTION_CONTENTS);
+        PotionContents potionInPickupItem = pickupItem.get(DataComponents.POTION_CONTENTS);
+        return !Objects.equals(potionInHand, potionInPickupItem);
     }
 
     @Override
-    protected void pickUpItem(ServerLevel serverLevel, ItemEntity itemEntity) {
-        InventoryCarrier.pickUpItem(serverLevel, this, this, itemEntity);
+    protected void pickUpItem(final ServerLevel level, final ItemEntity entity) {
+        InventoryCarrier.pickUpItem(level, this, this, entity);
     }
 
     @Override
@@ -384,10 +384,10 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> biConsumer) {
+    public void updateDynamicGameEventListener(final BiConsumer<DynamicGameEventListener<?>, ServerLevel> action) {
         if (this.level() instanceof ServerLevel serverLevel) {
-            biConsumer.accept(this.dynamicVibrationListener, serverLevel);
-            biConsumer.accept(this.dynamicJukeboxListener, serverLevel);
+            action.accept(this.dynamicVibrationListener, serverLevel);
+            action.accept(this.dynamicJukeboxListener, serverLevel);
         }
     }
 
@@ -395,9 +395,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return this.entityData.get(DATA_DANCING);
     }
 
-    public void setDancing(boolean bl) {
-        if (!this.level().isClientSide() && this.isEffectiveAi() && (!bl || !this.isPanicking())) {
-            this.entityData.set(DATA_DANCING, bl);
+    public void setDancing(final boolean isDancing) {
+        if (!this.level().isClientSide() && this.isEffectiveAi() && (!isDancing || !this.isPanicking())) {
+            this.entityData.set(DATA_DANCING, isDancing);
         }
     }
 
@@ -407,54 +407,54 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
             || !this.level().getBlockState(this.jukeboxPos).is(Blocks.JUKEBOX);
     }
 
-    public float getHoldingItemAnimationProgress(float f) {
-        return Mth.lerp(f, this.holdingItemAnimationTicks0, this.holdingItemAnimationTicks) / 5.0F;
+    public float getHoldingItemAnimationProgress(final float a) {
+        return Mth.lerp(a, this.holdingItemAnimationTicks0, this.holdingItemAnimationTicks) / 5.0F;
     }
 
     public boolean isSpinning() {
-        float f = this.dancingAnimationTicks % 55.0F;
-        return f < 15.0F;
+        float spinningProgress = this.dancingAnimationTicks % 55.0F;
+        return spinningProgress < 15.0F;
     }
 
-    public float getSpinningProgress(float f) {
-        return Mth.lerp(f, this.spinningAnimationTicks0, this.spinningAnimationTicks) / 15.0F;
-    }
-
-    @Override
-    public boolean equipmentHasChanged(ItemStack itemStack, ItemStack itemStack2) {
-        return !this.allayConsidersItemEqual(itemStack, itemStack2);
+    public float getSpinningProgress(final float a) {
+        return Mth.lerp(a, this.spinningAnimationTicks0, this.spinningAnimationTicks) / 15.0F;
     }
 
     @Override
-    protected void dropEquipment(ServerLevel serverLevel) {
-        super.dropEquipment(serverLevel);
-        this.inventory.removeAllItems().forEach(itemStackx -> this.spawnAtLocation(serverLevel, itemStackx));
+    public boolean equipmentHasChanged(final ItemStack previous, final ItemStack current) {
+        return !this.allayConsidersItemEqual(previous, current);
+    }
+
+    @Override
+    protected void dropEquipment(final ServerLevel level) {
+        super.dropEquipment(level);
+        this.inventory.removeAllItems().forEach(stack -> this.spawnAtLocation(level, stack));
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
         if (!itemStack.isEmpty() && !EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
-            this.spawnAtLocation(serverLevel, itemStack);
+            this.spawnAtLocation(level, itemStack);
             this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return false;
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.writeInventoryToTag(valueOutput);
-        valueOutput.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
-        valueOutput.putLong("DuplicationCooldown", this.duplicationCooldown);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.writeInventoryToTag(output);
+        output.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
+        output.putLong("DuplicationCooldown", this.duplicationCooldown);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.readInventoryFromTag(valueInput);
-        this.vibrationData = valueInput.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
-        this.setDuplicationCooldown(valueInput.getIntOr("DuplicationCooldown", 0));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readInventoryFromTag(input);
+        this.vibrationData = input.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
+        this.setDuplicationCooldown(input.getIntOr("DuplicationCooldown", 0));
     }
 
     @Override
@@ -468,9 +468,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         }
     }
 
-    private void setDuplicationCooldown(long l) {
-        this.duplicationCooldown = l;
-        this.entityData.set(DATA_CAN_DUPLICATE, l == 0L);
+    private void setDuplicationCooldown(final long duplicationCooldown) {
+        this.duplicationCooldown = duplicationCooldown;
+        this.entityData.set(DATA_CAN_DUPLICATE, duplicationCooldown == 0L);
     }
 
     private void duplicateAllay() {
@@ -492,8 +492,8 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return this.entityData.get(DATA_CAN_DUPLICATE);
     }
 
-    private void removeInteractionItem(Player player, ItemStack itemStack) {
-        itemStack.consume(1, player);
+    private void removeInteractionItem(final Player player, final ItemStack interactionItem) {
+        interactionItem.consume(1, player);
     }
 
     @Override
@@ -502,21 +502,21 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 18) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 18) {
             for (int i = 0; i < 3; i++) {
                 this.spawnHeartParticle();
             }
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
     private void spawnHeartParticle() {
-        double d = this.random.nextGaussian() * 0.02;
-        double e = this.random.nextGaussian() * 0.02;
-        double f = this.random.nextGaussian() * 0.02;
-        this.level().addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
+        double xd = this.random.nextGaussian() * 0.02;
+        double yd = this.random.nextGaussian() * 0.02;
+        double zd = this.random.nextGaussian() * 0.02;
+        this.level().addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), xd, yd, zd);
     }
 
     @Override
@@ -529,13 +529,13 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return this.vibrationUser;
     }
 
-    class JukeboxListener implements GameEventListener {
+    private class JukeboxListener implements GameEventListener {
         private final PositionSource listenerSource;
         private final int listenerRadius;
 
-        public JukeboxListener(final PositionSource positionSource, final int i) {
-            this.listenerSource = positionSource;
-            this.listenerRadius = i;
+        public JukeboxListener(final PositionSource listenerSource, final int listenerRadius) {
+            this.listenerSource = listenerSource;
+            this.listenerRadius = listenerRadius;
         }
 
         @Override
@@ -549,12 +549,12 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         }
 
         @Override
-        public boolean handleGameEvent(ServerLevel serverLevel, Holder<GameEvent> holder, GameEvent.Context context, Vec3 vec3) {
-            if (holder.is(GameEvent.JUKEBOX_PLAY)) {
-                Allay.this.setJukeboxPlaying(BlockPos.containing(vec3), true);
+        public boolean handleGameEvent(final ServerLevel level, final Holder<GameEvent> event, final GameEvent.Context context, final Vec3 sourcePosition) {
+            if (event.is(GameEvent.JUKEBOX_PLAY)) {
+                Allay.this.setJukeboxPlaying(BlockPos.containing(sourcePosition), true);
                 return true;
-            } else if (holder.is(GameEvent.JUKEBOX_STOP_PLAY)) {
-                Allay.this.setJukeboxPlaying(BlockPos.containing(vec3), false);
+            } else if (event.is(GameEvent.JUKEBOX_STOP_PLAY)) {
+                Allay.this.setJukeboxPlaying(BlockPos.containing(sourcePosition), false);
                 return true;
             } else {
                 return false;
@@ -562,7 +562,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         }
     }
 
-    class VibrationUser implements VibrationSystem.User {
+    private class VibrationUser implements VibrationSystem.User {
         private static final int VIBRATION_EVENT_LISTENER_RANGE = 16;
         private final PositionSource positionSource = new EntityPositionSource(Allay.this, Allay.this.getEyeHeight());
 
@@ -577,26 +577,31 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         }
 
         @Override
-        public boolean canReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, Holder<GameEvent> holder, GameEvent.Context context) {
+        public boolean canReceiveVibration(final ServerLevel level, final BlockPos pos, final Holder<GameEvent> event, final GameEvent.Context context) {
             if (Allay.this.isNoAi()) {
                 return false;
             }
 
-            Optional<GlobalPos> optional = Allay.this.getBrain().getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
-            if (optional.isEmpty()) {
+            Optional<GlobalPos> maybeGlobalPos = Allay.this.getBrain().getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
+            if (maybeGlobalPos.isEmpty()) {
                 return true;
             }
 
-            GlobalPos globalPos = optional.get();
-            return globalPos.isCloseEnough(serverLevel.dimension(), Allay.this.blockPosition(), 1024) && globalPos.pos().equals(blockPos);
+            GlobalPos globalPos = maybeGlobalPos.get();
+            return globalPos.isCloseEnough(level.dimension(), Allay.this.blockPosition(), 1024) && globalPos.pos().equals(pos);
         }
 
         @Override
         public void onReceiveVibration(
-            ServerLevel serverLevel, BlockPos blockPos, Holder<GameEvent> holder, @Nullable Entity entity, @Nullable Entity entity2, float f
+            final ServerLevel level,
+            final BlockPos pos,
+            final Holder<GameEvent> event,
+            final @Nullable Entity sourceEntity,
+            final @Nullable Entity projectileOwner,
+            final float receivingDistance
         ) {
-            if (holder.is(GameEvent.NOTE_BLOCK_PLAY)) {
-                AllayAi.hearNoteblock(Allay.this, new BlockPos(blockPos));
+            if (event.is(GameEvent.NOTE_BLOCK_PLAY)) {
+                AllayAi.hearNoteblock(Allay.this, new BlockPos(pos));
             }
         }
 

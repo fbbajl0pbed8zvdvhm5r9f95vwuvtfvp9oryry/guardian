@@ -33,23 +33,23 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     private static final boolean DEFAULT_HAS_CHEST = false;
     private final EntityDimensions babyDimensions;
 
-    protected AbstractChestedHorse(EntityType<? extends AbstractChestedHorse> entityType, Level level) {
-        super(entityType, level);
+    protected AbstractChestedHorse(final EntityType<? extends AbstractChestedHorse> type, final Level level) {
+        super(type, level);
         this.canGallop = false;
-        this.babyDimensions = entityType.getDimensions()
-            .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, entityType.getHeight() - 0.15625F, 0.0F))
+        this.babyDimensions = type.getDimensions()
+            .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, type.getHeight() - 0.15625F, 0.0F))
             .scale(0.5F);
     }
 
     @Override
-    protected void randomizeAttributes(RandomSource randomSource) {
-        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(generateMaxHealth(randomSource::nextInt));
+    protected void randomizeAttributes(final RandomSource random) {
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(generateMaxHealth(random::nextInt));
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_ID_CHEST, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_ID_CHEST, false);
     }
 
     public static AttributeSupplier.Builder createBaseChestedHorseAttributes() {
@@ -60,64 +60,64 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
         return this.entityData.get(DATA_ID_CHEST);
     }
 
-    public void setChest(boolean bl) {
-        this.entityData.set(DATA_ID_CHEST, bl);
+    public void setChest(final boolean flag) {
+        this.entityData.set(DATA_ID_CHEST, flag);
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.isBaby() ? this.babyDimensions : super.getDefaultDimensions(pose);
     }
 
     @Override
-    protected void dropEquipment(ServerLevel serverLevel) {
-        super.dropEquipment(serverLevel);
+    protected void dropEquipment(final ServerLevel level) {
+        super.dropEquipment(level);
         if (this.hasChest()) {
-            this.spawnAtLocation(serverLevel, Blocks.CHEST);
+            this.spawnAtLocation(level, Blocks.CHEST);
             this.setChest(false);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("ChestedHorse", this.hasChest());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("ChestedHorse", this.hasChest());
         if (this.hasChest()) {
-            ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList = valueOutput.list("Items", ItemStackWithSlot.CODEC);
+            ValueOutput.TypedOutputList<ItemStackWithSlot> items = output.list("Items", ItemStackWithSlot.CODEC);
 
             for (int i = 0; i < this.inventory.getContainerSize(); i++) {
-                ItemStack itemStack = this.inventory.getItem(i);
-                if (!itemStack.isEmpty()) {
-                    typedOutputList.add(new ItemStackWithSlot(i, itemStack));
+                ItemStack stack = this.inventory.getItem(i);
+                if (!stack.isEmpty()) {
+                    items.add(new ItemStackWithSlot(i, stack));
                 }
             }
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setChest(valueInput.getBooleanOr("ChestedHorse", false));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setChest(input.getBooleanOr("ChestedHorse", false));
         this.createInventory();
         if (this.hasChest()) {
-            for (ItemStackWithSlot itemStackWithSlot : valueInput.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
-                if (itemStackWithSlot.isValidInContainer(this.inventory.getContainerSize())) {
-                    this.inventory.setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack());
+            for (ItemStackWithSlot item : input.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+                if (item.isValidInContainer(this.inventory.getContainerSize())) {
+                    this.inventory.setItem(item.slot(), item.stack());
                 }
             }
         }
     }
 
     @Override
-    public @Nullable SlotAccess getSlot(int i) {
-        return i == 499 ? new SlotAccess() {
+    public @Nullable SlotAccess getSlot(final int slot) {
+        return slot == 499 ? new SlotAccess() {
             @Override
             public ItemStack get() {
                 return AbstractChestedHorse.this.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
             }
 
             @Override
-            public boolean set(ItemStack itemStack) {
+            public boolean set(final ItemStack itemStack) {
                 if (itemStack.isEmpty()) {
                     if (AbstractChestedHorse.this.hasChest()) {
                         AbstractChestedHorse.this.setChest(false);
@@ -136,14 +136,14 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
                     return false;
                 }
             }
-        } : super.getSlot(i);
+        } : super.getSlot(slot);
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        boolean bl = !this.isBaby() && this.isTamed() && player.isSecondaryUseActive();
-        if (!this.isVehicle() && !bl) {
-            ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        boolean shouldOpenInventory = !this.isBaby() && this.isTamed() && player.isSecondaryUseActive();
+        if (!this.isVehicle() && !shouldOpenInventory) {
+            ItemStack itemStack = player.getItemInHand(hand);
             if (!itemStack.isEmpty()) {
                 if (this.isFood(itemStack)) {
                     return this.fedFood(player, itemStack);
@@ -160,13 +160,13 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
                 }
             }
 
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
-    private void equipChest(Player player, ItemStack itemStack) {
+    private void equipChest(final Player player, final ItemStack itemStack) {
         this.setChest(true);
         this.playChestEquipsSound();
         itemStack.consume(1, player);

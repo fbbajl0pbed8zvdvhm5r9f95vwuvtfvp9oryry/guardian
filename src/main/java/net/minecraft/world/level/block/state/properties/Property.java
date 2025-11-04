@@ -16,23 +16,23 @@ public abstract class Property<T extends Comparable<T>> {
     private @Nullable Integer hashCode;
     private final Codec<T> codec = Codec.STRING
         .comapFlatMap(
-            stringx -> this.getValue(stringx)
+            namex -> this.getValue(namex)
                 .map(DataResult::success)
-                .orElseGet(() -> DataResult.error(() -> "Unable to read property: " + this + " with value: " + stringx)),
+                .orElseGet(() -> DataResult.error(() -> "Unable to read property: " + this + " with value: " + namex)),
             this::getName
         );
     private final Codec<Property.Value<T>> valueCodec = this.codec.xmap(this::value, Property.Value::value);
 
-    protected Property(String string, Class<T> class_) {
-        this.clazz = class_;
-        this.name = string;
+    protected Property(final String name, final Class<T> clazz) {
+        this.clazz = clazz;
+        this.name = name;
     }
 
-    public Property.Value<T> value(T comparable) {
-        return new Property.Value<>(this, comparable);
+    public Property.Value<T> value(final T value) {
+        return new Property.Value<>(this, value);
     }
 
-    public Property.Value<T> value(StateHolder<?, ?> stateHolder) {
+    public Property.Value<T> value(final StateHolder<?, ?> stateHolder) {
         return new Property.Value<>(this, stateHolder.getValue(this));
     }
 
@@ -58,11 +58,11 @@ public abstract class Property<T extends Comparable<T>> {
 
     public abstract List<T> getPossibleValues();
 
-    public abstract String getName(T comparable);
+    public abstract String getName(final T value);
 
-    public abstract Optional<T> getValue(String string);
+    public abstract Optional<T> getValue(final String name);
 
-    public abstract int getInternalIndex(T comparable);
+    public abstract int getInternalIndex(final T value);
 
     @Override
     public String toString() {
@@ -70,11 +70,11 @@ public abstract class Property<T extends Comparable<T>> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return !(object instanceof Property<?> property) ? false : this.clazz.equals(property.clazz) && this.name.equals(property.name);
+            return !(o instanceof Property<?> that) ? false : this.clazz.equals(that.clazz) && this.name.equals(that.name);
         }
     }
 
@@ -91,9 +91,9 @@ public abstract class Property<T extends Comparable<T>> {
         return 31 * this.clazz.hashCode() + this.name.hashCode();
     }
 
-    public <U, S extends StateHolder<?, S>> DataResult<S> parseValue(DynamicOps<U> dynamicOps, S stateHolder, U object) {
-        DataResult<T> dataResult = this.codec.parse(dynamicOps, object);
-        return dataResult.<S>map(comparable -> stateHolder.setValue(this, comparable)).setPartial(stateHolder);
+    public <U, S extends StateHolder<?, S>> DataResult<S> parseValue(final DynamicOps<U> ops, final S state, final U value) {
+        DataResult<T> parsed = this.codec.parse(ops, value);
+        return parsed.<S>map(v -> state.setValue(this, v)).setPartial(state);
     }
 
     public record Value<T extends Comparable<T>>(Property<T> property, T value) {

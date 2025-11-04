@@ -31,12 +31,12 @@ public class MerchantMenu extends AbstractContainerMenu {
     private boolean showProgressBar;
     private boolean canRestock;
 
-    public MerchantMenu(int i, Inventory inventory) {
-        this(i, inventory, new ClientSideMerchant(inventory.player));
+    public MerchantMenu(final int containerId, final Inventory inventory) {
+        this(containerId, inventory, new ClientSideMerchant(inventory.player));
     }
 
-    public MerchantMenu(int i, Inventory inventory, Merchant merchant) {
-        super(MenuType.MERCHANT, i);
+    public MerchantMenu(final int containerId, final Inventory inventory, final Merchant merchant) {
+        super(MenuType.MERCHANT, containerId);
         this.trader = merchant;
         this.tradeContainer = new MerchantContainer(merchant);
         this.addSlot(new Slot(this.tradeContainer, 0, 136, 37));
@@ -45,22 +45,22 @@ public class MerchantMenu extends AbstractContainerMenu {
         this.addStandardInventorySlots(inventory, 108, 84);
     }
 
-    public void setShowProgressBar(boolean bl) {
-        this.showProgressBar = bl;
+    public void setShowProgressBar(final boolean show) {
+        this.showProgressBar = show;
     }
 
     @Override
-    public void slotsChanged(Container container) {
+    public void slotsChanged(final Container container) {
         this.tradeContainer.updateSellItem();
         super.slotsChanged(container);
     }
 
-    public void setSelectionHint(int i) {
-        this.tradeContainer.setSelectionHint(i);
+    public void setSelectionHint(final int hint) {
+        this.tradeContainer.setSelectionHint(hint);
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.trader.stillValid(player);
     }
 
@@ -72,20 +72,20 @@ public class MerchantMenu extends AbstractContainerMenu {
         return this.tradeContainer.getFutureXp();
     }
 
-    public void setXp(int i) {
-        this.trader.overrideXp(i);
+    public void setXp(final int xp) {
+        this.trader.overrideXp(xp);
     }
 
     public int getTraderLevel() {
         return this.merchantLevel;
     }
 
-    public void setMerchantLevel(int i) {
-        this.merchantLevel = i;
+    public void setMerchantLevel(final int level) {
+        this.merchantLevel = level;
     }
 
-    public void setCanRestock(boolean bl) {
-        this.canRestock = bl;
+    public void setCanRestock(final boolean canRestock) {
+        this.canRestock = canRestock;
     }
 
     public boolean canRestock() {
@@ -93,50 +93,50 @@ public class MerchantMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean canTakeItemForPickAll(ItemStack itemStack, Slot slot) {
+    public boolean canTakeItemForPickAll(final ItemStack carried, final Slot target) {
         return false;
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(i);
+    public ItemStack quickMoveStack(final Player player, final int slotIndex) {
+        ItemStack clicked = ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
         if (slot != null && slot.hasItem()) {
-            ItemStack itemStack2 = slot.getItem();
-            itemStack = itemStack2.copy();
-            if (i == 2) {
-                if (!this.moveItemStackTo(itemStack2, 3, 39, true)) {
+            ItemStack stack = slot.getItem();
+            clicked = stack.copy();
+            if (slotIndex == 2) {
+                if (!this.moveItemStackTo(stack, 3, 39, true)) {
                     return ItemStack.EMPTY;
                 }
 
-                slot.onQuickCraft(itemStack2, itemStack);
+                slot.onQuickCraft(stack, clicked);
                 this.playTradeSound();
-            } else if (i != 0 && i != 1) {
-                if (i >= 3 && i < 30) {
-                    if (!this.moveItemStackTo(itemStack2, 30, 39, false)) {
+            } else if (slotIndex != 0 && slotIndex != 1) {
+                if (slotIndex >= 3 && slotIndex < 30) {
+                    if (!this.moveItemStackTo(stack, 30, 39, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (i >= 30 && i < 39 && !this.moveItemStackTo(itemStack2, 3, 30, false)) {
+                } else if (slotIndex >= 30 && slotIndex < 39 && !this.moveItemStackTo(stack, 3, 30, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemStack2, 3, 39, false)) {
+            } else if (!this.moveItemStackTo(stack, 3, 39, false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (itemStack2.isEmpty()) {
+            if (stack.isEmpty()) {
                 slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }
 
-            if (itemStack2.getCount() == itemStack.getCount()) {
+            if (stack.getCount() == clicked.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(player, itemStack2);
+            slot.onTake(player, stack);
         }
 
-        return itemStack;
+        return clicked;
     }
 
     private void playTradeSound() {
@@ -148,7 +148,7 @@ public class MerchantMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(final Player player) {
         super.removed(player);
         this.trader.setTradingPlayer(null);
         if (!this.trader.isClientSide()) {
@@ -169,46 +169,46 @@ public class MerchantMenu extends AbstractContainerMenu {
         }
     }
 
-    public void tryMoveItems(int i) {
-        if (i >= 0 && this.getOffers().size() > i) {
-            ItemStack itemStack = this.tradeContainer.getItem(0);
-            if (!itemStack.isEmpty()) {
-                if (!this.moveItemStackTo(itemStack, 3, 39, true)) {
+    public void tryMoveItems(final int newTradeIndex) {
+        if (newTradeIndex >= 0 && this.getOffers().size() > newTradeIndex) {
+            ItemStack oldCostA = this.tradeContainer.getItem(0);
+            if (!oldCostA.isEmpty()) {
+                if (!this.moveItemStackTo(oldCostA, 3, 39, true)) {
                     return;
                 }
 
-                this.tradeContainer.setItem(0, itemStack);
+                this.tradeContainer.setItem(0, oldCostA);
             }
 
-            ItemStack itemStack2 = this.tradeContainer.getItem(1);
-            if (!itemStack2.isEmpty()) {
-                if (!this.moveItemStackTo(itemStack2, 3, 39, true)) {
+            ItemStack oldCostB = this.tradeContainer.getItem(1);
+            if (!oldCostB.isEmpty()) {
+                if (!this.moveItemStackTo(oldCostB, 3, 39, true)) {
                     return;
                 }
 
-                this.tradeContainer.setItem(1, itemStack2);
+                this.tradeContainer.setItem(1, oldCostB);
             }
 
             if (this.tradeContainer.getItem(0).isEmpty() && this.tradeContainer.getItem(1).isEmpty()) {
-                MerchantOffer merchantOffer = this.getOffers().get(i);
+                MerchantOffer merchantOffer = this.getOffers().get(newTradeIndex);
                 this.moveFromInventoryToPaymentSlot(0, merchantOffer.getItemCostA());
-                merchantOffer.getItemCostB().ifPresent(itemCost -> this.moveFromInventoryToPaymentSlot(1, itemCost));
+                merchantOffer.getItemCostB().ifPresent(costB -> this.moveFromInventoryToPaymentSlot(1, costB));
             }
         }
     }
 
-    private void moveFromInventoryToPaymentSlot(int i, ItemCost itemCost) {
-        for (int j = 3; j < 39; j++) {
-            ItemStack itemStack = this.slots.get(j).getItem();
-            if (!itemStack.isEmpty() && itemCost.test(itemStack)) {
-                ItemStack itemStack2 = this.tradeContainer.getItem(i);
-                if (itemStack2.isEmpty() || ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
-                    int k = itemStack.getMaxStackSize();
-                    int l = Math.min(k - itemStack2.getCount(), itemStack.getCount());
-                    ItemStack itemStack3 = itemStack.copyWithCount(itemStack2.getCount() + l);
-                    itemStack.shrink(l);
-                    this.tradeContainer.setItem(i, itemStack3);
-                    if (itemStack3.getCount() >= k) {
+    private void moveFromInventoryToPaymentSlot(final int paymentSlot, final ItemCost cost) {
+        for (int i = 3; i < 39; i++) {
+            ItemStack inventoryItem = this.slots.get(i).getItem();
+            if (!inventoryItem.isEmpty() && cost.test(inventoryItem)) {
+                ItemStack currentPaymentItem = this.tradeContainer.getItem(paymentSlot);
+                if (currentPaymentItem.isEmpty() || ItemStack.isSameItemSameComponents(inventoryItem, currentPaymentItem)) {
+                    int maxStackSize = inventoryItem.getMaxStackSize();
+                    int moveCount = Math.min(maxStackSize - currentPaymentItem.getCount(), inventoryItem.getCount());
+                    ItemStack newPaymentItem = inventoryItem.copyWithCount(currentPaymentItem.getCount() + moveCount);
+                    inventoryItem.shrink(moveCount);
+                    this.tradeContainer.setItem(paymentSlot, newPaymentItem);
+                    if (newPaymentItem.getCount() >= maxStackSize) {
                         break;
                     }
                 }
@@ -216,8 +216,8 @@ public class MerchantMenu extends AbstractContainerMenu {
         }
     }
 
-    public void setOffers(MerchantOffers merchantOffers) {
-        this.trader.overrideOffers(merchantOffers);
+    public void setOffers(final MerchantOffers offers) {
+        this.trader.overrideOffers(offers);
     }
 
     public MerchantOffers getOffers() {

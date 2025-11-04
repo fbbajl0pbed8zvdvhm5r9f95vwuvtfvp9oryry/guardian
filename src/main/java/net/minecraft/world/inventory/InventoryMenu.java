@@ -2,7 +2,7 @@ package net.minecraft.world.inventory;
 
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -26,12 +26,12 @@ public class InventoryMenu extends AbstractCraftingMenu {
     public static final int USE_ROW_SLOT_START = 36;
     public static final int USE_ROW_SLOT_END = 45;
     public static final int SHIELD_SLOT = 45;
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_HELMET = ResourceLocation.withDefaultNamespace("container/slot/helmet");
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_CHESTPLATE = ResourceLocation.withDefaultNamespace("container/slot/chestplate");
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_LEGGINGS = ResourceLocation.withDefaultNamespace("container/slot/leggings");
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_BOOTS = ResourceLocation.withDefaultNamespace("container/slot/boots");
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_SHIELD = ResourceLocation.withDefaultNamespace("container/slot/shield");
-    private static final Map<EquipmentSlot, ResourceLocation> TEXTURE_EMPTY_SLOTS = Map.of(
+    public static final Identifier EMPTY_ARMOR_SLOT_HELMET = Identifier.withDefaultNamespace("container/slot/helmet");
+    public static final Identifier EMPTY_ARMOR_SLOT_CHESTPLATE = Identifier.withDefaultNamespace("container/slot/chestplate");
+    public static final Identifier EMPTY_ARMOR_SLOT_LEGGINGS = Identifier.withDefaultNamespace("container/slot/leggings");
+    public static final Identifier EMPTY_ARMOR_SLOT_BOOTS = Identifier.withDefaultNamespace("container/slot/boots");
+    public static final Identifier EMPTY_ARMOR_SLOT_SHIELD = Identifier.withDefaultNamespace("container/slot/shield");
+    private static final Map<EquipmentSlot, Identifier> TEXTURE_EMPTY_SLOTS = Map.of(
         EquipmentSlot.FEET,
         EMPTY_ARMOR_SLOT_BOOTS,
         EquipmentSlot.LEGS,
@@ -45,47 +45,47 @@ public class InventoryMenu extends AbstractCraftingMenu {
     public final boolean active;
     private final Player owner;
 
-    public InventoryMenu(Inventory inventory, boolean bl, final Player player) {
+    public InventoryMenu(final Inventory inventory, final boolean active, final Player owner) {
         super(null, 0, 2, 2);
-        this.active = bl;
-        this.owner = player;
-        this.addResultSlot(player, 154, 28);
+        this.active = active;
+        this.owner = owner;
+        this.addResultSlot(owner, 154, 28);
         this.addCraftingGridSlots(98, 18);
 
         for (int i = 0; i < 4; i++) {
-            EquipmentSlot equipmentSlot = SLOT_IDS[i];
-            ResourceLocation resourceLocation = TEXTURE_EMPTY_SLOTS.get(equipmentSlot);
-            this.addSlot(new ArmorSlot(inventory, player, equipmentSlot, 39 - i, 8, 8 + i * 18, resourceLocation));
+            EquipmentSlot slot = SLOT_IDS[i];
+            Identifier emptyIcon = TEXTURE_EMPTY_SLOTS.get(slot);
+            this.addSlot(new ArmorSlot(inventory, owner, slot, 39 - i, 8, 8 + i * 18, emptyIcon));
         }
 
         this.addStandardInventorySlots(inventory, 8, 84);
         this.addSlot(new Slot(inventory, 40, 77, 62) {
             @Override
-            public void setByPlayer(ItemStack itemStack, ItemStack itemStack2) {
-                player.onEquipItem(EquipmentSlot.OFFHAND, itemStack2, itemStack);
-                super.setByPlayer(itemStack, itemStack2);
+            public void setByPlayer(final ItemStack itemStack, final ItemStack previous) {
+                owner.onEquipItem(EquipmentSlot.OFFHAND, previous, itemStack);
+                super.setByPlayer(itemStack, previous);
             }
 
             @Override
-            public ResourceLocation getNoItemIcon() {
+            public Identifier getNoItemIcon() {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
             }
         });
     }
 
-    public static boolean isHotbarSlot(int i) {
-        return i >= 36 && i < 45 || i == 45;
+    public static boolean isHotbarSlot(final int slot) {
+        return slot >= 36 && slot < 45 || slot == 45;
     }
 
     @Override
-    public void slotsChanged(Container container) {
-        if (this.owner.level() instanceof ServerLevel serverLevel) {
-            CraftingMenu.slotChangedCraftingGrid(this, serverLevel, this.owner, this.craftSlots, this.resultSlots, null);
+    public void slotsChanged(final Container container) {
+        if (this.owner.level() instanceof ServerLevel level) {
+            CraftingMenu.slotChangedCraftingGrid(this, level, this.owner, this.craftSlots, this.resultSlots, null);
         }
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(final Player player) {
         super.removed(player);
         this.resultSlots.clearContent();
         if (!player.level().isClientSide()) {
@@ -94,75 +94,75 @@ public class InventoryMenu extends AbstractCraftingMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return true;
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(i);
+    public ItemStack quickMoveStack(final Player player, final int slotIndex) {
+        ItemStack clicked = ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
         if (slot.hasItem()) {
-            ItemStack itemStack2 = slot.getItem();
-            itemStack = itemStack2.copy();
-            EquipmentSlot equipmentSlot = player.getEquipmentSlotForItem(itemStack);
-            if (i == 0) {
-                if (!this.moveItemStackTo(itemStack2, 9, 45, true)) {
+            ItemStack stack = slot.getItem();
+            clicked = stack.copy();
+            EquipmentSlot eqSlot = player.getEquipmentSlotForItem(clicked);
+            if (slotIndex == 0) {
+                if (!this.moveItemStackTo(stack, 9, 45, true)) {
                     return ItemStack.EMPTY;
                 }
 
-                slot.onQuickCraft(itemStack2, itemStack);
-            } else if (i >= 1 && i < 5) {
-                if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
+                slot.onQuickCraft(stack, clicked);
+            } else if (slotIndex >= 1 && slotIndex < 5) {
+                if (!this.moveItemStackTo(stack, 9, 45, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= 5 && i < 9) {
-                if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
+            } else if (slotIndex >= 5 && slotIndex < 9) {
+                if (!this.moveItemStackTo(stack, 9, 45, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (equipmentSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !this.slots.get(8 - equipmentSlot.getIndex()).hasItem()) {
-                int j = 8 - equipmentSlot.getIndex();
-                if (!this.moveItemStackTo(itemStack2, j, j + 1, false)) {
+            } else if (eqSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !this.slots.get(8 - eqSlot.getIndex()).hasItem()) {
+                int pos = 8 - eqSlot.getIndex();
+                if (!this.moveItemStackTo(stack, pos, pos + 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (equipmentSlot == EquipmentSlot.OFFHAND && !this.slots.get(45).hasItem()) {
-                if (!this.moveItemStackTo(itemStack2, 45, 46, false)) {
+            } else if (eqSlot == EquipmentSlot.OFFHAND && !this.slots.get(45).hasItem()) {
+                if (!this.moveItemStackTo(stack, 45, 46, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= 9 && i < 36) {
-                if (!this.moveItemStackTo(itemStack2, 36, 45, false)) {
+            } else if (slotIndex >= 9 && slotIndex < 36) {
+                if (!this.moveItemStackTo(stack, 36, 45, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= 36 && i < 45) {
-                if (!this.moveItemStackTo(itemStack2, 9, 36, false)) {
+            } else if (slotIndex >= 36 && slotIndex < 45) {
+                if (!this.moveItemStackTo(stack, 9, 36, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
+            } else if (!this.moveItemStackTo(stack, 9, 45, false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (itemStack2.isEmpty()) {
-                slot.setByPlayer(ItemStack.EMPTY, itemStack);
+            if (stack.isEmpty()) {
+                slot.setByPlayer(ItemStack.EMPTY, clicked);
             } else {
                 slot.setChanged();
             }
 
-            if (itemStack2.getCount() == itemStack.getCount()) {
+            if (stack.getCount() == clicked.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(player, itemStack2);
-            if (i == 0) {
-                player.drop(itemStack2, false);
+            slot.onTake(player, stack);
+            if (slotIndex == 0) {
+                player.drop(stack, false);
             }
         }
 
-        return itemStack;
+        return clicked;
     }
 
     @Override
-    public boolean canTakeItemForPickAll(ItemStack itemStack, Slot slot) {
-        return slot.container != this.resultSlots && super.canTakeItemForPickAll(itemStack, slot);
+    public boolean canTakeItemForPickAll(final ItemStack carried, final Slot target) {
+        return target.container != this.resultSlots && super.canTakeItemForPickAll(carried, target);
     }
 
     @Override

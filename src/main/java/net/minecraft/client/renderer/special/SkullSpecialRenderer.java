@@ -12,7 +12,7 @@ import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.SkullBlock;
 import org.joml.Vector3f;
@@ -24,42 +24,52 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
     private final float animation;
     private final RenderType renderType;
 
-    public SkullSpecialRenderer(SkullModelBase skullModelBase, float f, RenderType renderType) {
-        this.model = skullModelBase;
-        this.animation = f;
+    public SkullSpecialRenderer(final SkullModelBase model, final float animation, final RenderType renderType) {
+        this.model = model;
+        this.animation = animation;
         this.renderType = renderType;
     }
 
     @Override
-    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
-        SkullBlockRenderer.submitSkull(null, 180.0F, this.animation, poseStack, submitNodeCollector, i, this.model, this.renderType, k, null);
+    public void submit(
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
+    ) {
+        SkullBlockRenderer.submitSkull(
+            null, 180.0F, this.animation, poseStack, submitNodeCollector, lightCoords, this.model, this.renderType, outlineColor, null
+        );
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(final Set<Vector3f> result) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        SkullModelBase.State state = new SkullModelBase.State();
-        state.animationPos = this.animation;
-        state.yRot = 180.0F;
-        this.model.setupAnim(state);
-        this.model.root().getExtentsForGui(poseStack, set);
+        SkullModelBase.State modelState = new SkullModelBase.State();
+        modelState.animationPos = this.animation;
+        modelState.yRot = 180.0F;
+        this.model.setupAnim(modelState);
+        this.model.root().getExtentsForGui(poseStack, result);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(SkullBlock.Type kind, Optional<ResourceLocation> textureOverride, float animation) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(SkullBlock.Type kind, Optional<Identifier> textureOverride, float animation) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<SkullSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     SkullBlock.Type.CODEC.fieldOf("kind").forGetter(SkullSpecialRenderer.Unbaked::kind),
-                    ResourceLocation.CODEC.optionalFieldOf("texture").forGetter(SkullSpecialRenderer.Unbaked::textureOverride),
+                    Identifier.CODEC.optionalFieldOf("texture").forGetter(SkullSpecialRenderer.Unbaked::textureOverride),
                     Codec.FLOAT.optionalFieldOf("animation", 0.0F).forGetter(SkullSpecialRenderer.Unbaked::animation)
                 )
-                .apply(instance, SkullSpecialRenderer.Unbaked::new)
+                .apply(i, SkullSpecialRenderer.Unbaked::new)
         );
 
-        public Unbaked(SkullBlock.Type type) {
-            this(type, Optional.empty(), 0.0F);
+        public Unbaked(final SkullBlock.Type kind) {
+            this(kind, Optional.empty(), 0.0F);
         }
 
         @Override
@@ -68,17 +78,15 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            SkullModelBase skullModelBase = SkullBlockRenderer.createModel(bakingContext.entityModelSet(), this.kind);
-            ResourceLocation resourceLocation = this.textureOverride
-                .<ResourceLocation>map(resourceLocationx -> resourceLocationx.withPath(string -> "textures/entity/" + string + ".png"))
-                .orElse(null);
-            if (skullModelBase == null) {
+        public @Nullable SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+            SkullModelBase model = SkullBlockRenderer.createModel(context.entityModelSet(), this.kind);
+            Identifier textureOverride = this.textureOverride.<Identifier>map(t -> t.withPath(p -> "textures/entity/" + p + ".png")).orElse(null);
+            if (model == null) {
                 return null;
             }
 
-            RenderType renderType = SkullBlockRenderer.getSkullRenderType(this.kind, resourceLocation);
-            return new SkullSpecialRenderer(skullModelBase, this.animation, renderType);
+            RenderType renderType = SkullBlockRenderer.getSkullRenderType(this.kind, textureOverride);
+            return new SkullSpecialRenderer(model, this.animation, renderType);
         }
     }
 }

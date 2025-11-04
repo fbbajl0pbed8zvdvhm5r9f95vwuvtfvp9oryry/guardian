@@ -32,39 +32,44 @@ public class ReportReasonSelectionScreen extends Screen {
     private static final int PADDING = 4;
     private final @Nullable Screen lastScreen;
     private ReportReasonSelectionScreen.@Nullable ReasonSelectionList reasonSelectionList;
-    @Nullable ReportReason currentlySelectedReason;
+    private @Nullable ReportReason currentlySelectedReason;
     private final Consumer<ReportReason> onSelectedReason;
-    final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    final ReportType reportType;
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+    private final ReportType reportType;
 
-    public ReportReasonSelectionScreen(@Nullable Screen screen, @Nullable ReportReason reportReason, ReportType reportType, Consumer<ReportReason> consumer) {
+    public ReportReasonSelectionScreen(
+        final @Nullable Screen lastScreen,
+        final @Nullable ReportReason selectedReason,
+        final ReportType reportType,
+        final Consumer<ReportReason> onSelectedReason
+    ) {
         super(REASON_TITLE);
-        this.lastScreen = screen;
-        this.currentlySelectedReason = reportReason;
-        this.onSelectedReason = consumer;
+        this.lastScreen = lastScreen;
+        this.currentlySelectedReason = selectedReason;
+        this.onSelectedReason = onSelectedReason;
         this.reportType = reportType;
     }
 
     @Override
     protected void init() {
         this.layout.addTitleHeader(REASON_TITLE, this.font);
-        LinearLayout linearLayout = this.layout.addToContents(LinearLayout.vertical().spacing(4));
-        this.reasonSelectionList = linearLayout.addChild(new ReportReasonSelectionScreen.ReasonSelectionList(this.minecraft));
-        ReportReasonSelectionScreen.ReasonSelectionList.Entry entry = Optionull.map(this.currentlySelectedReason, this.reasonSelectionList::findEntry);
-        this.reasonSelectionList.setSelected(entry);
-        linearLayout.addChild(SpacerElement.height(this.descriptionHeight()));
-        LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        linearLayout2.addChild(Button.builder(READ_INFO_LABEL, ConfirmLinkScreen.confirmLink(this, CommonLinks.REPORTING_HELP)).build());
-        linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
-            ReportReasonSelectionScreen.ReasonSelectionList.Entry entryx = this.reasonSelectionList.getSelected();
-            if (entryx != null) {
-                this.onSelectedReason.accept(entryx.getReason());
+        LinearLayout content = this.layout.addToContents(LinearLayout.vertical().spacing(4));
+        this.reasonSelectionList = content.addChild(new ReportReasonSelectionScreen.ReasonSelectionList(this.minecraft));
+        ReportReasonSelectionScreen.ReasonSelectionList.Entry selectedEntry = Optionull.map(this.currentlySelectedReason, this.reasonSelectionList::findEntry);
+        this.reasonSelectionList.setSelected(selectedEntry);
+        content.addChild(SpacerElement.height(this.descriptionHeight()));
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        footer.addChild(Button.builder(READ_INFO_LABEL, ConfirmLinkScreen.confirmLink(this, CommonLinks.REPORTING_HELP)).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
+            ReportReasonSelectionScreen.ReasonSelectionList.Entry selected = this.reasonSelectionList.getSelected();
+            if (selected != null) {
+                this.onSelectedReason.accept(selected.getReason());
             }
 
             this.minecraft.setScreen(this.lastScreen);
         }).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -78,21 +83,21 @@ public class ReportReasonSelectionScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.fill(this.descriptionLeft(), this.descriptionTop(), this.descriptionRight(), this.descriptionBottom(), -16777216);
-        guiGraphics.renderOutline(this.descriptionLeft(), this.descriptionTop(), this.descriptionWidth(), this.descriptionHeight(), -1);
-        guiGraphics.drawString(this.font, REASON_DESCRIPTION, this.descriptionLeft() + 4, this.descriptionTop() + 4, -1);
-        ReportReasonSelectionScreen.ReasonSelectionList.Entry entry = this.reasonSelectionList.getSelected();
-        if (entry != null) {
-            int k = this.descriptionLeft() + 4 + 16;
-            int l = this.descriptionRight() - 4;
-            int m = this.descriptionTop() + 4 + 9 + 2;
-            int n = this.descriptionBottom() - 4;
-            int o = l - k;
-            int p = n - m;
-            int q = this.font.wordWrapHeight(entry.reason.description(), o);
-            guiGraphics.drawWordWrap(this.font, entry.reason.description(), k, m + (p - q) / 2, o, -1);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.fill(this.descriptionLeft(), this.descriptionTop(), this.descriptionRight(), this.descriptionBottom(), -16777216);
+        graphics.renderOutline(this.descriptionLeft(), this.descriptionTop(), this.descriptionWidth(), this.descriptionHeight(), -1);
+        graphics.drawString(this.font, REASON_DESCRIPTION, this.descriptionLeft() + 4, this.descriptionTop() + 4, -1);
+        ReportReasonSelectionScreen.ReasonSelectionList.Entry selectedEntry = this.reasonSelectionList.getSelected();
+        if (selectedEntry != null) {
+            int textLeft = this.descriptionLeft() + 4 + 16;
+            int textRight = this.descriptionRight() - 4;
+            int textTop = this.descriptionTop() + 4 + 9 + 2;
+            int textBottom = this.descriptionBottom() - 4;
+            int textWidth = textRight - textLeft;
+            int textHeight = textBottom - textTop;
+            int contentHeight = this.font.wordWrapHeight(selectedEntry.reason.description(), textWidth);
+            graphics.drawWordWrap(this.font, selectedEntry.reason.description(), textLeft, textTop + (textHeight - contentHeight) / 2, textWidth, -1);
         }
     }
 
@@ -120,7 +125,7 @@ public class ReportReasonSelectionScreen extends Screen {
         return 62;
     }
 
-    int listHeight() {
+    private int listHeight() {
         return this.layout.getContentHeight() - this.descriptionHeight() - 8;
     }
 
@@ -140,15 +145,15 @@ public class ReportReasonSelectionScreen extends Screen {
                 18
             );
 
-            for (ReportReason reportReason : ReportReason.values()) {
-                if (!ReportReason.getIncompatibleCategories(ReportReasonSelectionScreen.this.reportType).contains(reportReason)) {
-                    this.addEntry(new ReportReasonSelectionScreen.ReasonSelectionList.Entry(reportReason));
+            for (ReportReason reason : ReportReason.values()) {
+                if (!ReportReason.getIncompatibleCategories(ReportReasonSelectionScreen.this.reportType).contains(reason)) {
+                    this.addEntry(new ReportReasonSelectionScreen.ReasonSelectionList.Entry(reason));
                 }
             }
         }
 
-        public ReportReasonSelectionScreen.ReasonSelectionList.@Nullable Entry findEntry(ReportReason reportReason) {
-            return this.children().stream().filter(entry -> entry.reason == reportReason).findFirst().orElse(null);
+        public ReportReasonSelectionScreen.ReasonSelectionList.@Nullable Entry findEntry(final ReportReason reason) {
+            return this.children().stream().filter(entry -> entry.reason == reason).findFirst().orElse(null);
         }
 
         @Override
@@ -156,24 +161,24 @@ public class ReportReasonSelectionScreen extends Screen {
             return 320;
         }
 
-        public void setSelected(ReportReasonSelectionScreen.ReasonSelectionList.@Nullable Entry entry) {
-            super.setSelected(entry);
-            ReportReasonSelectionScreen.this.currentlySelectedReason = entry != null ? entry.getReason() : null;
+        public void setSelected(final ReportReasonSelectionScreen.ReasonSelectionList.@Nullable Entry selected) {
+            super.setSelected(selected);
+            ReportReasonSelectionScreen.this.currentlySelectedReason = selected != null ? selected.getReason() : null;
         }
 
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<ReportReasonSelectionScreen.ReasonSelectionList.Entry> {
-            final ReportReason reason;
+            private final ReportReason reason;
 
-            public Entry(final ReportReason reportReason) {
-                this.reason = reportReason;
+            public Entry(final ReportReason reason) {
+                this.reason = reason;
             }
 
             @Override
-            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-                int k = this.getContentX() + 1;
-                int l = this.getContentY() + (this.getContentHeight() - 9) / 2 + 1;
-                guiGraphics.drawString(ReportReasonSelectionScreen.this.font, this.reason.title(), k, l, -1);
+            public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+                int textX = this.getContentX() + 1;
+                int textY = this.getContentY() + (this.getContentHeight() - 9) / 2 + 1;
+                graphics.drawString(ReportReasonSelectionScreen.this.font, this.reason.title(), textX, textY, -1);
             }
 
             @Override
@@ -182,9 +187,9 @@ public class ReportReasonSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+            public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
                 ReasonSelectionList.this.setSelected(this);
-                return super.mouseClicked(mouseButtonEvent, bl);
+                return super.mouseClicked(event, doubleClick);
             }
 
             public ReportReason getReason() {

@@ -45,37 +45,37 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
         return CODEC;
     }
 
-    public PitcherCropBlock(BlockBehaviour.Properties properties) {
+    public PitcherCropBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     private Function<BlockState, VoxelShape> makeShapes() {
-        int[] is = new int[]{0, 9, 11, 22, 26};
-        return this.getShapeForEachState(blockState -> {
-            int i = (blockState.getValue(AGE) == 0 ? 4 : 6) + is[blockState.getValue(AGE)];
-            int j = blockState.getValue(AGE) == 0 ? 6 : 10;
+        int[] plantHeights = new int[]{0, 9, 11, 22, 26};
+        return this.getShapeForEachState(state -> {
+            int height = (state.getValue(AGE) == 0 ? 4 : 6) + plantHeights[state.getValue(AGE)];
+            int width = state.getValue(AGE) == 0 ? 6 : 10;
 
-            return switch ((DoubleBlockHalf)blockState.getValue(HALF)) {
-                case LOWER -> Block.column(j, -1.0, Math.min(16, -1 + i));
-                case UPPER -> Block.column(j, 0.0, Math.max(0, -1 + i - 16));
+            return switch ((DoubleBlockHalf)state.getValue(HALF)) {
+                case LOWER -> Block.column(width, -1.0, Math.min(16, -1 + height));
+                case UPPER -> Block.column(width, 0.0, Math.max(0, -1 + height - 16));
             };
         });
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
         return this.defaultBlockState();
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    public VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        if (blockState.getValue(HALF) == DoubleBlockHalf.LOWER) {
-            return blockState.getValue(AGE) == 0 ? SHAPE_BULB : SHAPE_CROP;
+    public VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        if (state.getValue(HALF) == DoubleBlockHalf.LOWER) {
+            return state.getValue(AGE) == 0 ? SHAPE_BULB : SHAPE_CROP;
         } else {
             return Shapes.empty();
         }
@@ -83,136 +83,141 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
 
     @Override
     public BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (isDouble(blockState.getValue(AGE))) {
-            return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        if (isDouble(state.getValue(AGE))) {
+            return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
         } else {
-            return blockState.canSurvive(levelReader, blockPos) ? blockState : Blocks.AIR.defaultBlockState();
+            return state.canSurvive(level, pos) ? state : Blocks.AIR.defaultBlockState();
         }
     }
 
     @Override
-    public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return isLower(blockState) && !sufficientLight(levelReader, blockPos) ? false : super.canSurvive(blockState, levelReader, blockPos);
+    public boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return isLower(state) && !sufficientLight(level, pos) ? false : super.canSurvive(state, level, pos);
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.is(Blocks.FARMLAND);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.is(Blocks.FARMLAND);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
         super.createBlockStateDefinition(builder);
     }
 
     @Override
     public void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (level instanceof ServerLevel serverLevel && entity instanceof Ravager && serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
-            serverLevel.destroyBlock(blockPos, true, entity);
+            serverLevel.destroyBlock(pos, true, entity);
         }
     }
 
     @Override
-    public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
+    public boolean canBeReplaced(final BlockState state, final BlockPlaceContext context) {
         return false;
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
     }
 
     @Override
-    public boolean isRandomlyTicking(BlockState blockState) {
-        return blockState.getValue(HALF) == DoubleBlockHalf.LOWER && !this.isMaxAge(blockState);
+    public boolean isRandomlyTicking(final BlockState state) {
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER && !this.isMaxAge(state);
     }
 
     @Override
-    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        float f = CropBlock.getGrowthSpeed(this, serverLevel, blockPos);
-        boolean bl = randomSource.nextInt((int)(25.0F / f) + 1) == 0;
-        if (bl) {
-            this.grow(serverLevel, blockState, blockPos, 1);
+    public void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        float growthSpeed = CropBlock.getGrowthSpeed(this, level, pos);
+        boolean shouldProgressGrowth = random.nextInt((int)(25.0F / growthSpeed) + 1) == 0;
+        if (shouldProgressGrowth) {
+            this.grow(level, state, pos, 1);
         }
     }
 
-    private void grow(ServerLevel serverLevel, BlockState blockState, BlockPos blockPos, int i) {
-        int j = Math.min(blockState.getValue(AGE) + i, 4);
-        if (this.canGrow(serverLevel, blockPos, blockState, j)) {
-            BlockState blockState2 = blockState.setValue(AGE, j);
-            serverLevel.setBlock(blockPos, blockState2, 2);
-            if (isDouble(j)) {
-                serverLevel.setBlock(blockPos.above(), blockState2.setValue(HALF, DoubleBlockHalf.UPPER), 3);
+    private void grow(final ServerLevel level, final BlockState lowerState, final BlockPos lowerPos, final int increase) {
+        int updatedAge = Math.min(lowerState.getValue(AGE) + increase, 4);
+        if (this.canGrow(level, lowerPos, lowerState, updatedAge)) {
+            BlockState newLowerState = lowerState.setValue(AGE, updatedAge);
+            level.setBlock(lowerPos, newLowerState, 2);
+            if (isDouble(updatedAge)) {
+                level.setBlock(lowerPos.above(), newLowerState.setValue(HALF, DoubleBlockHalf.UPPER), 3);
             }
         }
     }
 
-    private static boolean canGrowInto(LevelReader levelReader, BlockPos blockPos) {
-        BlockState blockState = levelReader.getBlockState(blockPos);
-        return blockState.isAir() || blockState.is(Blocks.PITCHER_CROP);
+    private static boolean canGrowInto(final LevelReader level, final BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.isAir() || state.is(Blocks.PITCHER_CROP);
     }
 
-    private static boolean sufficientLight(LevelReader levelReader, BlockPos blockPos) {
-        return CropBlock.hasSufficientLight(levelReader, blockPos);
+    private static boolean sufficientLight(final LevelReader level, final BlockPos pos) {
+        return CropBlock.hasSufficientLight(level, pos);
     }
 
-    private static boolean isLower(BlockState blockState) {
-        return blockState.is(Blocks.PITCHER_CROP) && blockState.getValue(HALF) == DoubleBlockHalf.LOWER;
+    private static boolean isLower(final BlockState state) {
+        return state.is(Blocks.PITCHER_CROP) && state.getValue(HALF) == DoubleBlockHalf.LOWER;
     }
 
-    private static boolean isDouble(int i) {
-        return i >= 3;
+    private static boolean isDouble(final int age) {
+        return age >= 3;
     }
 
-    private boolean canGrow(LevelReader levelReader, BlockPos blockPos, BlockState blockState, int i) {
-        return !this.isMaxAge(blockState) && sufficientLight(levelReader, blockPos) && (!isDouble(i) || canGrowInto(levelReader, blockPos.above()));
+    private boolean canGrow(final LevelReader level, final BlockPos lowerPos, final BlockState lowerState, final int newAge) {
+        return !this.isMaxAge(lowerState) && sufficientLight(level, lowerPos) && (!isDouble(newAge) || canGrowInto(level, lowerPos.above()));
     }
 
-    private boolean isMaxAge(BlockState blockState) {
-        return blockState.getValue(AGE) >= 4;
+    private boolean isMaxAge(final BlockState state) {
+        return state.getValue(AGE) >= 4;
     }
 
-    private PitcherCropBlock.@Nullable PosAndState getLowerHalf(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        if (isLower(blockState)) {
-            return new PitcherCropBlock.PosAndState(blockPos, blockState);
+    private PitcherCropBlock.@Nullable PosAndState getLowerHalf(final LevelReader level, final BlockPos pos, final BlockState state) {
+        if (isLower(state)) {
+            return new PitcherCropBlock.PosAndState(pos, state);
         }
 
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState2 = levelReader.getBlockState(blockPos2);
-        return isLower(blockState2) ? new PitcherCropBlock.PosAndState(blockPos2, blockState2) : null;
+        BlockPos lowerPos = pos.below();
+        BlockState lowerState = level.getBlockState(lowerPos);
+        return isLower(lowerState) ? new PitcherCropBlock.PosAndState(lowerPos, lowerState) : null;
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        PitcherCropBlock.PosAndState posAndState = this.getLowerHalf(levelReader, blockPos, blockState);
-        return posAndState == null ? false : this.canGrow(levelReader, posAndState.pos, posAndState.state, posAndState.state.getValue(AGE) + 1);
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        PitcherCropBlock.PosAndState lowerHalf = this.getLowerHalf(level, pos, state);
+        return lowerHalf == null ? false : this.canGrow(level, lowerHalf.pos, lowerHalf.state, lowerHalf.state.getValue(AGE) + 1);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        PitcherCropBlock.PosAndState posAndState = this.getLowerHalf(serverLevel, blockPos, blockState);
-        if (posAndState != null) {
-            this.grow(serverLevel, posAndState.state, posAndState.pos, 1);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        PitcherCropBlock.PosAndState lowerHalf = this.getLowerHalf(level, pos, state);
+        if (lowerHalf != null) {
+            this.grow(level, lowerHalf.state, lowerHalf.pos, 1);
         }
     }
 
-    record PosAndState(BlockPos pos, BlockState state) {
+    private record PosAndState(BlockPos pos, BlockState state) {
     }
 }
 

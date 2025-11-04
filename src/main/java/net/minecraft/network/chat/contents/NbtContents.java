@@ -30,13 +30,13 @@ import org.slf4j.Logger;
 public class NbtContents implements ComponentContents {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<NbtContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.STRING.fieldOf("nbt").forGetter(NbtContents::getNbtPath),
                 Codec.BOOL.lenientOptionalFieldOf("interpret", false).forGetter(NbtContents::isInterpreting),
                 ComponentSerialization.CODEC.lenientOptionalFieldOf("separator").forGetter(NbtContents::getSeparator),
                 DataSources.CODEC.forGetter(NbtContents::getDataSource)
             )
-            .apply(instance, NbtContents::new)
+            .apply(i, NbtContents::new)
     );
     private final boolean interpreting;
     private final Optional<Component> separator;
@@ -44,22 +44,28 @@ public class NbtContents implements ComponentContents {
     private final DataSource dataSource;
     protected final NbtPathArgument.@Nullable NbtPath compiledNbtPath;
 
-    public NbtContents(String string, boolean bl, Optional<Component> optional, DataSource dataSource) {
-        this(string, compileNbtPath(string), bl, optional, dataSource);
+    public NbtContents(final String nbtPath, final boolean interpreting, final Optional<Component> separator, final DataSource dataSource) {
+        this(nbtPath, compileNbtPath(nbtPath), interpreting, separator, dataSource);
     }
 
-    private NbtContents(String string, NbtPathArgument.@Nullable NbtPath nbtPath, boolean bl, Optional<Component> optional, DataSource dataSource) {
-        this.nbtPathPattern = string;
-        this.compiledNbtPath = nbtPath;
-        this.interpreting = bl;
-        this.separator = optional;
+    private NbtContents(
+        final String nbtPathPattern,
+        final NbtPathArgument.@Nullable NbtPath compiledNbtPath,
+        final boolean interpreting,
+        final Optional<Component> separator,
+        final DataSource dataSource
+    ) {
+        this.nbtPathPattern = nbtPathPattern;
+        this.compiledNbtPath = compiledNbtPath;
+        this.interpreting = interpreting;
+        this.separator = separator;
         this.dataSource = dataSource;
     }
 
-    private static NbtPathArgument.@Nullable NbtPath compileNbtPath(String string) {
+    private static NbtPathArgument.@Nullable NbtPath compileNbtPath(final String path) {
         try {
-            return new NbtPathArgument().parse(new StringReader(string));
-        } catch (CommandSyntaxException commandSyntaxException) {
+            return new NbtPathArgument().parse(new StringReader(path));
+        } catch (CommandSyntaxException ex) {
             return null;
         }
     }
@@ -81,22 +87,22 @@ public class NbtContents implements ComponentContents {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object
+    public boolean equals(final Object o) {
+        return this == o
             ? true
-            : object instanceof NbtContents nbtContents
-                && this.dataSource.equals(nbtContents.dataSource)
-                && this.separator.equals(nbtContents.separator)
-                && this.interpreting == nbtContents.interpreting
-                && this.nbtPathPattern.equals(nbtContents.nbtPathPattern);
+            : o instanceof NbtContents that
+                && this.dataSource.equals(that.dataSource)
+                && this.separator.equals(that.separator)
+                && this.interpreting == that.interpreting
+                && this.nbtPathPattern.equals(that.nbtPathPattern);
     }
 
     @Override
     public int hashCode() {
-        int i = this.interpreting ? 1 : 0;
-        i = 31 * i + this.separator.hashCode();
-        i = 31 * i + this.nbtPathPattern.hashCode();
-        return 31 * i + this.dataSource.hashCode();
+        int result = this.interpreting ? 1 : 0;
+        result = 31 * result + this.separator.hashCode();
+        result = 31 * result + this.nbtPathPattern.hashCode();
+        return 31 * result + this.dataSource.hashCode();
     }
 
     @Override
@@ -105,45 +111,45 @@ public class NbtContents implements ComponentContents {
     }
 
     @Override
-    public MutableComponent resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
-        if (commandSourceStack != null && this.compiledNbtPath != null) {
-            Stream<Tag> stream = this.dataSource.getData(commandSourceStack).flatMap(compoundTag -> {
+    public MutableComponent resolve(final @Nullable CommandSourceStack source, final @Nullable Entity entity, final int recursionDepth) throws CommandSyntaxException {
+        if (source != null && this.compiledNbtPath != null) {
+            Stream<Tag> elements = this.dataSource.getData(source).flatMap(t -> {
                 try {
-                    return this.compiledNbtPath.get(compoundTag).stream();
-                } catch (CommandSyntaxException commandSyntaxException) {
+                    return this.compiledNbtPath.get(t).stream();
+                } catch (CommandSyntaxException ignored) {
                     return Stream.empty();
                 }
             });
             if (this.interpreting) {
-                RegistryOps<Tag> registryOps = commandSourceStack.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-                Component component = DataFixUtils.orElse(
-                    ComponentUtils.updateForEntity(commandSourceStack, this.separator, entity, i), ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR
+                RegistryOps<Tag> registryOps = source.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+                Component resolvedSeparator = DataFixUtils.orElse(
+                    ComponentUtils.updateForEntity(source, this.separator, entity, recursionDepth), ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR
                 );
-                return stream.flatMap(tag -> {
+                return elements.flatMap(tag -> {
                     try {
-                        Component componentx = ComponentSerialization.CODEC.parse(registryOps, tag).getOrThrow();
-                        return Stream.of(ComponentUtils.updateForEntity(commandSourceStack, componentx, entity, i));
-                    } catch (Exception exception) {
-                        LOGGER.warn("Failed to parse component: {}", tag, exception);
+                        Component component = ComponentSerialization.CODEC.parse(registryOps, tag).getOrThrow();
+                        return Stream.of(ComponentUtils.updateForEntity(source, component, entity, recursionDepth));
+                    } catch (Exception e) {
+                        LOGGER.warn("Failed to parse component: {}", tag, e);
                         return Stream.of();
                     }
-                }).reduce((mutableComponent, mutableComponent2) -> mutableComponent.append(component).append(mutableComponent2)).orElseGet(Component::empty);
+                }).reduce((left, right) -> left.append(resolvedSeparator).append(right)).orElseGet(Component::empty);
             } else {
-                Stream<String> stream2 = stream.map(NbtContents::asString);
-                return ComponentUtils.updateForEntity(commandSourceStack, this.separator, entity, i)
+                Stream<String> stringElements = elements.map(NbtContents::asString);
+                return ComponentUtils.updateForEntity(source, this.separator, entity, recursionDepth)
                     .map(
-                        mutableComponent -> stream2.map(Component::literal)
-                            .reduce((mutableComponent2, mutableComponent3) -> mutableComponent2.append(mutableComponent).append(mutableComponent3))
+                        resolvedSeparatorx -> stringElements.map(Component::literal)
+                            .reduce((left, right) -> left.append(resolvedSeparatorx).append(right))
                             .orElseGet(Component::empty)
                     )
-                    .orElseGet(() -> Component.literal(stream2.collect(Collectors.joining(", "))));
+                    .orElseGet(() -> Component.literal(stringElements.collect(Collectors.joining(", "))));
             }
         } else {
             return Component.empty();
         }
     }
 
-    private static String asString(Tag tag) {
+    private static String asString(final Tag tag) {
         return tag instanceof StringTag(String var5) ? var5 : tag.toString();
     }
 

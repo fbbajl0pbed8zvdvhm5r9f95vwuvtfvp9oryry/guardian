@@ -37,9 +37,9 @@ public class WardenModel extends EntityModel<WardenRenderState> {
     private final KeyframeAnimation roarAnimation;
     private final KeyframeAnimation sniffAnimation;
 
-    public WardenModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entityCutoutNoCull);
-        this.bone = modelPart.getChild("bone");
+    public WardenModel(final ModelPart root) {
+        super(root, RenderTypes::entityCutoutNoCull);
+        this.bone = root.getChild("bone");
         this.body = this.bone.getChild("body");
         this.head = this.body.getChild("head");
         this.rightLeg = this.bone.getChild("right_leg");
@@ -50,125 +50,125 @@ public class WardenModel extends EntityModel<WardenRenderState> {
         this.leftTendril = this.head.getChild("left_tendril");
         this.rightRibcage = this.body.getChild("right_ribcage");
         this.leftRibcage = this.body.getChild("left_ribcage");
-        this.attackAnimation = WardenAnimation.WARDEN_ATTACK.bake(modelPart);
-        this.sonicBoomAnimation = WardenAnimation.WARDEN_SONIC_BOOM.bake(modelPart);
-        this.diggingAnimation = WardenAnimation.WARDEN_DIG.bake(modelPart);
-        this.emergeAnimation = WardenAnimation.WARDEN_EMERGE.bake(modelPart);
-        this.roarAnimation = WardenAnimation.WARDEN_ROAR.bake(modelPart);
-        this.sniffAnimation = WardenAnimation.WARDEN_SNIFF.bake(modelPart);
+        this.attackAnimation = WardenAnimation.WARDEN_ATTACK.bake(root);
+        this.sonicBoomAnimation = WardenAnimation.WARDEN_SONIC_BOOM.bake(root);
+        this.diggingAnimation = WardenAnimation.WARDEN_DIG.bake(root);
+        this.emergeAnimation = WardenAnimation.WARDEN_EMERGE.bake(root);
+        this.roarAnimation = WardenAnimation.WARDEN_ROAR.bake(root);
+        this.sniffAnimation = WardenAnimation.WARDEN_SNIFF.bake(root);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition bone = root.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition body = bone.addOrReplaceChild(
             "body", CubeListBuilder.create().texOffs(0, 0).addBox(-9.0F, -13.0F, -4.0F, 18.0F, 21.0F, 11.0F), PartPose.offset(0.0F, -21.0F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "right_ribcage", CubeListBuilder.create().texOffs(90, 11).addBox(-2.0F, -11.0F, -0.1F, 9.0F, 21.0F, 0.0F), PartPose.offset(-7.0F, -2.0F, -4.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "left_ribcage",
             CubeListBuilder.create().texOffs(90, 11).mirror().addBox(-7.0F, -11.0F, -0.1F, 9.0F, 21.0F, 0.0F).mirror(false),
             PartPose.offset(7.0F, -2.0F, -4.0F)
         );
-        PartDefinition partDefinition4 = partDefinition3.addOrReplaceChild(
+        PartDefinition head = body.addOrReplaceChild(
             "head", CubeListBuilder.create().texOffs(0, 32).addBox(-8.0F, -16.0F, -5.0F, 16.0F, 16.0F, 10.0F), PartPose.offset(0.0F, -13.0F, 0.0F)
         );
-        partDefinition4.addOrReplaceChild(
+        head.addOrReplaceChild(
             "right_tendril", CubeListBuilder.create().texOffs(52, 32).addBox(-16.0F, -13.0F, 0.0F, 16.0F, 16.0F, 0.0F), PartPose.offset(-8.0F, -12.0F, 0.0F)
         );
-        partDefinition4.addOrReplaceChild(
+        head.addOrReplaceChild(
             "left_tendril", CubeListBuilder.create().texOffs(58, 0).addBox(0.0F, -13.0F, 0.0F, 16.0F, 16.0F, 0.0F), PartPose.offset(8.0F, -12.0F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "right_arm", CubeListBuilder.create().texOffs(44, 50).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 28.0F, 8.0F), PartPose.offset(-13.0F, -13.0F, 1.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "left_arm", CubeListBuilder.create().texOffs(0, 58).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 28.0F, 8.0F), PartPose.offset(13.0F, -13.0F, 1.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        bone.addOrReplaceChild(
             "right_leg", CubeListBuilder.create().texOffs(76, 48).addBox(-3.1F, 0.0F, -3.0F, 6.0F, 13.0F, 6.0F), PartPose.offset(-5.9F, -13.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        bone.addOrReplaceChild(
             "left_leg", CubeListBuilder.create().texOffs(76, 76).addBox(-2.9F, 0.0F, -3.0F, 6.0F, 13.0F, 6.0F), PartPose.offset(5.9F, -13.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 128, 128);
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     public static LayerDefinition createTendrilsLayer() {
-        return createBodyLayer().apply(meshDefinition -> {
-            meshDefinition.getRoot().retainExactParts(Set.of("left_tendril", "right_tendril"));
-            return meshDefinition;
+        return createBodyLayer().apply(mesh -> {
+            mesh.getRoot().retainExactParts(Set.of("left_tendril", "right_tendril"));
+            return mesh;
         });
     }
 
     public static LayerDefinition createHeartLayer() {
-        return createBodyLayer().apply(meshDefinition -> {
-            meshDefinition.getRoot().retainExactParts(Set.of("body"));
-            return meshDefinition;
+        return createBodyLayer().apply(mesh -> {
+            mesh.getRoot().retainExactParts(Set.of("body"));
+            return mesh;
         });
     }
 
     public static LayerDefinition createBioluminescentLayer() {
-        return createBodyLayer().apply(meshDefinition -> {
-            meshDefinition.getRoot().retainExactParts(Set.of("head", "left_arm", "right_arm", "left_leg", "right_leg"));
-            return meshDefinition;
+        return createBodyLayer().apply(mesh -> {
+            mesh.getRoot().retainExactParts(Set.of("head", "left_arm", "right_arm", "left_leg", "right_leg"));
+            return mesh;
         });
     }
 
     public static LayerDefinition createPulsatingSpotsLayer() {
-        return createBodyLayer().apply(meshDefinition -> {
-            meshDefinition.getRoot().retainExactParts(Set.of("body", "head", "left_arm", "right_arm", "left_leg", "right_leg"));
-            return meshDefinition;
+        return createBodyLayer().apply(mesh -> {
+            mesh.getRoot().retainExactParts(Set.of("body", "head", "left_arm", "right_arm", "left_leg", "right_leg"));
+            return mesh;
         });
     }
 
-    public void setupAnim(WardenRenderState wardenRenderState) {
-        super.setupAnim(wardenRenderState);
-        this.animateHeadLookTarget(wardenRenderState.yRot, wardenRenderState.xRot);
-        this.animateWalk(wardenRenderState.walkAnimationPos, wardenRenderState.walkAnimationSpeed);
-        this.animateIdlePose(wardenRenderState.ageInTicks);
-        this.animateTendrils(wardenRenderState, wardenRenderState.ageInTicks);
-        this.attackAnimation.apply(wardenRenderState.attackAnimationState, wardenRenderState.ageInTicks);
-        this.sonicBoomAnimation.apply(wardenRenderState.sonicBoomAnimationState, wardenRenderState.ageInTicks);
-        this.diggingAnimation.apply(wardenRenderState.diggingAnimationState, wardenRenderState.ageInTicks);
-        this.emergeAnimation.apply(wardenRenderState.emergeAnimationState, wardenRenderState.ageInTicks);
-        this.roarAnimation.apply(wardenRenderState.roarAnimationState, wardenRenderState.ageInTicks);
-        this.sniffAnimation.apply(wardenRenderState.sniffAnimationState, wardenRenderState.ageInTicks);
+    public void setupAnim(final WardenRenderState state) {
+        super.setupAnim(state);
+        this.animateHeadLookTarget(state.yRot, state.xRot);
+        this.animateWalk(state.walkAnimationPos, state.walkAnimationSpeed);
+        this.animateIdlePose(state.ageInTicks);
+        this.animateTendrils(state, state.ageInTicks);
+        this.attackAnimation.apply(state.attackAnimationState, state.ageInTicks);
+        this.sonicBoomAnimation.apply(state.sonicBoomAnimationState, state.ageInTicks);
+        this.diggingAnimation.apply(state.diggingAnimationState, state.ageInTicks);
+        this.emergeAnimation.apply(state.emergeAnimationState, state.ageInTicks);
+        this.roarAnimation.apply(state.roarAnimationState, state.ageInTicks);
+        this.sniffAnimation.apply(state.sniffAnimationState, state.ageInTicks);
     }
 
-    private void animateHeadLookTarget(float f, float g) {
-        this.head.xRot = g * (float) (Math.PI / 180.0);
-        this.head.yRot = f * (float) (Math.PI / 180.0);
+    private void animateHeadLookTarget(final float yRot, final float xRot) {
+        this.head.xRot = xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = yRot * (float) (Math.PI / 180.0);
     }
 
-    private void animateIdlePose(float f) {
-        float g = f * 0.1F;
-        float h = Mth.cos(g);
-        float i = Mth.sin(g);
-        this.head.zRot += 0.06F * h;
-        this.head.xRot += 0.06F * i;
-        this.body.zRot += 0.025F * i;
-        this.body.xRot += 0.025F * h;
+    private void animateIdlePose(final float ageInTicks) {
+        float scaledAge = ageInTicks * 0.1F;
+        float wobbleCosine = Mth.cos(scaledAge);
+        float wobbleSine = Mth.sin(scaledAge);
+        this.head.zRot += 0.06F * wobbleCosine;
+        this.head.xRot += 0.06F * wobbleSine;
+        this.body.zRot += 0.025F * wobbleSine;
+        this.body.xRot += 0.025F * wobbleCosine;
     }
 
-    private void animateWalk(float f, float g) {
-        float h = Math.min(0.5F, 3.0F * g);
-        float i = f * 0.8662F;
-        float j = Mth.cos(i);
-        float k = Mth.sin(i);
-        float l = Math.min(0.35F, h);
-        this.head.zRot += 0.3F * k * h;
-        this.head.xRot = this.head.xRot + 1.2F * Mth.cos(i + (float) (Math.PI / 2)) * l;
-        this.body.zRot = 0.1F * k * h;
-        this.body.xRot = 1.0F * j * l;
-        this.leftLeg.xRot = 1.0F * j * h;
-        this.rightLeg.xRot = 1.0F * Mth.cos(i + (float) Math.PI) * h;
-        this.leftArm.xRot = -(0.8F * j * h);
+    private void animateWalk(final float animationPos, final float animationSpeed) {
+        float speedModifier = Math.min(0.5F, 3.0F * animationSpeed);
+        float adjustedPos = animationPos * 0.8662F;
+        float adjustedPosCosine = Mth.cos(adjustedPos);
+        float adjustedPosSine = Mth.sin(adjustedPos);
+        float speedModifierWithMin = Math.min(0.35F, speedModifier);
+        this.head.zRot += 0.3F * adjustedPosSine * speedModifier;
+        this.head.xRot = this.head.xRot + 1.2F * Mth.cos(adjustedPos + (float) (Math.PI / 2)) * speedModifierWithMin;
+        this.body.zRot = 0.1F * adjustedPosSine * speedModifier;
+        this.body.xRot = 1.0F * adjustedPosCosine * speedModifierWithMin;
+        this.leftLeg.xRot = 1.0F * adjustedPosCosine * speedModifier;
+        this.rightLeg.xRot = 1.0F * Mth.cos(adjustedPos + (float) Math.PI) * speedModifier;
+        this.leftArm.xRot = -(0.8F * adjustedPosCosine * speedModifier);
         this.leftArm.zRot = 0.0F;
-        this.rightArm.xRot = -(0.8F * k * h);
+        this.rightArm.xRot = -(0.8F * adjustedPosSine * speedModifier);
         this.rightArm.zRot = 0.0F;
         this.resetArmPoses();
     }
@@ -184,10 +184,10 @@ public class WardenModel extends EntityModel<WardenRenderState> {
         this.rightArm.y = -13.0F;
     }
 
-    private void animateTendrils(WardenRenderState wardenRenderState, float f) {
-        float g = wardenRenderState.tendrilAnimation * (float)(Math.cos(f * 2.25) * Math.PI * 0.1F);
-        this.leftTendril.xRot = g;
-        this.rightTendril.xRot = -g;
+    private void animateTendrils(final WardenRenderState state, final float ageInTicks) {
+        float tendrilXRot = state.tendrilAnimation * (float)(Math.cos(ageInTicks * 2.25) * Math.PI * 0.1F);
+        this.leftTendril.xRot = tendrilXRot;
+        this.rightTendril.xRot = -tendrilXRot;
     }
 }
 

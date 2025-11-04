@@ -3,8 +3,8 @@ package net.minecraft.data.loot.packs;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.EntityTypePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.EntityTypePredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -35,33 +35,33 @@ public record VanillaChargedCreeperExplosionLoot(HolderLookup.Provider registrie
     );
 
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        HolderGetter<EntityType<?>> holderGetter = this.registries.lookupOrThrow(Registries.ENTITY_TYPE);
-        List<LootPoolEntryContainer.Builder<?>> list = new ArrayList<>(ENTRIES.size());
+    public void generate(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        HolderGetter<EntityType<?>> entityTypes = this.registries.lookupOrThrow(Registries.ENTITY_TYPE);
+        List<LootPoolEntryContainer.Builder<?>> alternatives = new ArrayList<>(ENTRIES.size());
 
         for (VanillaChargedCreeperExplosionLoot.Entry entry : ENTRIES) {
-            biConsumer.accept(
+            output.accept(
                 entry.lootTable,
                 LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(entry.item)))
             );
-            LootItemCondition.Builder builder = LootItemEntityPropertyCondition.hasProperties(
-                LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(holderGetter, entry.entityType))
+            LootItemCondition.Builder predicate = LootItemEntityPropertyCondition.hasProperties(
+                LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, entry.entityType))
             );
-            list.add(NestedLootTable.lootTableReference(entry.lootTable).when(builder));
+            alternatives.add(NestedLootTable.lootTableReference(entry.lootTable).when(predicate));
         }
 
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.CHARGED_CREEPER,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .add(AlternativesEntry.alternatives(list.toArray(LootPoolEntryContainer.Builder[]::new)))
+                        .add(AlternativesEntry.alternatives(alternatives.toArray(LootPoolEntryContainer.Builder[]::new)))
                 )
         );
     }
 
-    record Entry(ResourceKey<LootTable> lootTable, EntityType<?> entityType, Item item) {
+    private record Entry(ResourceKey<LootTable> lootTable, EntityType<?> entityType, Item item) {
     }
 }
 

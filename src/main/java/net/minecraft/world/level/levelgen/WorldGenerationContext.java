@@ -7,9 +7,9 @@ public class WorldGenerationContext {
     private final int minY;
     private final int height;
 
-    public WorldGenerationContext(ChunkGenerator chunkGenerator, LevelHeightAccessor levelHeightAccessor) {
-        this.minY = Math.max(levelHeightAccessor.getMinY(), chunkGenerator.getMinY());
-        this.height = Math.min(levelHeightAccessor.getHeight(), chunkGenerator.getGenDepth());
+    public WorldGenerationContext(final ChunkGenerator generator, final LevelHeightAccessor heightAccessor) {
+        this.minY = Math.max(heightAccessor.getMinY(), generator.getMinY());
+        this.height = Math.min(heightAccessor.getHeight(), generator.getGenDepth());
     }
 
     public int getMinGenY() {

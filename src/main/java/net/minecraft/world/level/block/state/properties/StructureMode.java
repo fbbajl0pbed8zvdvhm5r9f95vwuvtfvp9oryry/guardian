@@ -16,9 +16,9 @@ public enum StructureMode implements StringRepresentable {
     private final String name;
     private final Component displayName;
 
-    StructureMode(final String string) {
-        this.name = string;
-        this.displayName = Component.translatable("structure_block.mode_info." + string);
+    StructureMode(final String name) {
+        this.name = name;
+        this.displayName = Component.translatable("structure_block.mode_info." + name);
     }
 
     @Override

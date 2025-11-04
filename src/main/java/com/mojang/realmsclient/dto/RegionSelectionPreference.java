@@ -19,29 +19,29 @@ public enum RegionSelectionPreference {
     public final int id;
     public final String translationKey;
 
-    RegionSelectionPreference(final int i, final String string) {
-        this.id = i;
-        this.translationKey = string;
+    RegionSelectionPreference(final int id, final String translationKey) {
+        this.id = id;
+        this.translationKey = translationKey;
     }
 
     @Environment(EnvType.CLIENT)
     public static class RegionSelectionPreferenceJsonAdapter extends TypeAdapter<RegionSelectionPreference> {
         private static final Logger LOGGER = LogUtils.getLogger();
 
-        public void write(JsonWriter jsonWriter, RegionSelectionPreference regionSelectionPreference) throws IOException {
+        public void write(final JsonWriter jsonWriter, final RegionSelectionPreference regionSelectionPreference) throws IOException {
             jsonWriter.value(regionSelectionPreference.id);
         }
 
-        public RegionSelectionPreference read(JsonReader jsonReader) throws IOException {
-            int i = jsonReader.nextInt();
+        public RegionSelectionPreference read(final JsonReader jsonReader) throws IOException {
+            int id = jsonReader.nextInt();
 
-            for (RegionSelectionPreference regionSelectionPreference : RegionSelectionPreference.values()) {
-                if (regionSelectionPreference.id == i) {
-                    return regionSelectionPreference;
+            for (RegionSelectionPreference value : RegionSelectionPreference.values()) {
+                if (value.id == id) {
+                    return value;
                 }
             }
 
-            LOGGER.warn("Unsupported RegionSelectionPreference {}", i);
+            LOGGER.warn("Unsupported RegionSelectionPreference {}", id);
             return RegionSelectionPreference.DEFAULT_SELECTION;
         }
     }

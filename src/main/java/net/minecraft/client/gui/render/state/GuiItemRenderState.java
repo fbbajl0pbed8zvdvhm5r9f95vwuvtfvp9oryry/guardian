@@ -21,43 +21,43 @@ public final class GuiItemRenderState implements ScreenArea {
     private final @Nullable ScreenRectangle bounds;
 
     public GuiItemRenderState(
-        String string,
-        Matrix3x2f matrix3x2f,
-        TrackingItemStackRenderState trackingItemStackRenderState,
-        int i,
-        int j,
-        @Nullable ScreenRectangle screenRectangle
+        final String name,
+        final Matrix3x2f pose,
+        final TrackingItemStackRenderState itemStackRenderState,
+        final int x,
+        final int y,
+        final @Nullable ScreenRectangle scissorArea
     ) {
-        this.name = string;
-        this.pose = matrix3x2f;
-        this.itemStackRenderState = trackingItemStackRenderState;
-        this.x = i;
-        this.y = j;
-        this.scissorArea = screenRectangle;
+        this.name = name;
+        this.pose = pose;
+        this.itemStackRenderState = itemStackRenderState;
+        this.x = x;
+        this.y = y;
+        this.scissorArea = scissorArea;
         this.oversizedItemBounds = this.itemStackRenderState().isOversizedInGui() ? this.calculateOversizedItemBounds() : null;
         this.bounds = this.calculateBounds(this.oversizedItemBounds != null ? this.oversizedItemBounds : new ScreenRectangle(this.x, this.y, 16, 16));
     }
 
     private @Nullable ScreenRectangle calculateOversizedItemBounds() {
-        AABB aABB = this.itemStackRenderState.getModelBoundingBox();
-        int i = Mth.ceil(aABB.getXsize() * 16.0);
-        int j = Mth.ceil(aABB.getYsize() * 16.0);
-        if (i <= 16 && j <= 16) {
+        AABB aabb = this.itemStackRenderState.getModelBoundingBox();
+        int actualXSize = Mth.ceil(aabb.getXsize() * 16.0);
+        int actualYSize = Mth.ceil(aabb.getYsize() * 16.0);
+        if (actualXSize <= 16 && actualYSize <= 16) {
             return null;
         }
 
-        float f = (float)(aABB.minX * 16.0);
-        float g = (float)(aABB.maxY * 16.0);
-        int k = Mth.floor(f);
-        int l = Mth.floor(g);
-        int m = this.x + k + 8;
-        int n = this.y - l + 8;
-        return new ScreenRectangle(m, n, i, j);
+        float xOffset = (float)(aabb.minX * 16.0);
+        float yOffset = (float)(aabb.maxY * 16.0);
+        int flooredXOffset = Mth.floor(xOffset);
+        int flooredYOffset = Mth.floor(yOffset);
+        int actualX = this.x + flooredXOffset + 8;
+        int actualY = this.y - flooredYOffset + 8;
+        return new ScreenRectangle(actualX, actualY, actualXSize, actualYSize);
     }
 
-    private @Nullable ScreenRectangle calculateBounds(ScreenRectangle screenRectangle) {
-        ScreenRectangle screenRectangle2 = screenRectangle.transformMaxBounds(this.pose);
-        return this.scissorArea != null ? this.scissorArea.intersection(screenRectangle2) : screenRectangle2;
+    private @Nullable ScreenRectangle calculateBounds(final ScreenRectangle itemBounds) {
+        ScreenRectangle bounds = itemBounds.transformMaxBounds(this.pose);
+        return this.scissorArea != null ? this.scissorArea.intersection(bounds) : bounds;
     }
 
     public String name() {

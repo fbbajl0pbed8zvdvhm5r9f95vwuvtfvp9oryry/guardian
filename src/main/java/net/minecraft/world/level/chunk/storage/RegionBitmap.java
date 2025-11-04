@@ -9,26 +9,26 @@ import java.util.BitSet;
 public class RegionBitmap {
     private final BitSet used = new BitSet();
 
-    public void force(int i, int j) {
-        this.used.set(i, i + j);
+    public void force(final int position, final int size) {
+        this.used.set(position, position + size);
     }
 
-    public void free(int i, int j) {
-        this.used.clear(i, i + j);
+    public void free(final int position, final int size) {
+        this.used.clear(position, position + size);
     }
 
-    public int allocate(int i) {
-        int j = 0;
+    public int allocate(final int size) {
+        int current = 0;
 
         while (true) {
-            int k = this.used.nextClearBit(j);
-            int l = this.used.nextSetBit(k);
-            if (l == -1 || l - k >= i) {
-                this.force(k, i);
-                return k;
+            int freeStart = this.used.nextClearBit(current);
+            int freeEnd = this.used.nextSetBit(freeStart);
+            if (freeEnd == -1 || freeEnd - freeStart >= size) {
+                this.force(freeStart, size);
+                return freeStart;
             }
 
-            j = l;
+            current = freeEnd;
         }
     }
 

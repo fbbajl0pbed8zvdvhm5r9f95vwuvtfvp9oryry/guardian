@@ -20,30 +20,30 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
     private final Player player;
     private final CraftingContainer container;
 
-    public CrafterMenu(int i, Inventory inventory) {
-        super(MenuType.CRAFTER_3x3, i);
+    public CrafterMenu(final int containerId, final Inventory inventory) {
+        super(MenuType.CRAFTER_3x3, containerId);
         this.player = inventory.player;
         this.containerData = new SimpleContainerData(10);
         this.container = new TransientCraftingContainer(this, 3, 3);
         this.addSlots(inventory);
     }
 
-    public CrafterMenu(int i, Inventory inventory, CraftingContainer craftingContainer, ContainerData containerData) {
-        super(MenuType.CRAFTER_3x3, i);
+    public CrafterMenu(final int containerId, final Inventory inventory, final CraftingContainer container, final ContainerData containerData) {
+        super(MenuType.CRAFTER_3x3, containerId);
         this.player = inventory.player;
         this.containerData = containerData;
-        this.container = craftingContainer;
-        checkContainerSize(craftingContainer, 9);
-        craftingContainer.startOpen(inventory.player);
+        this.container = container;
+        checkContainerSize(container, 9);
+        container.startOpen(inventory.player);
         this.addSlots(inventory);
         this.addSlotListener(this);
     }
 
-    private void addSlots(Inventory inventory) {
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                int k = j + i * 3;
-                this.addSlot(new CrafterSlot(this.container, k, 26 + j * 18, 17 + i * 18, this));
+    private void addSlots(final Inventory inventory) {
+        for (int y = 0; y < 3; y++) {
+            for (int x = 0; x < 3; x++) {
+                int slot = x + y * 3;
+                this.addSlot(new CrafterSlot(this.container, slot, 26 + x * 18, 17 + y * 18, this));
             }
         }
 
@@ -53,14 +53,14 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
         this.refreshRecipeResult();
     }
 
-    public void setSlotState(int i, boolean bl) {
-        CrafterSlot crafterSlot = (CrafterSlot)this.getSlot(i);
-        this.containerData.set(crafterSlot.index, bl ? 0 : 1);
+    public void setSlotState(final int slotId, final boolean isEnabled) {
+        CrafterSlot slot = (CrafterSlot)this.getSlot(slotId);
+        this.containerData.set(slot.index, isEnabled ? 0 : 1);
         this.broadcastChanges();
     }
 
-    public boolean isSlotDisabled(int i) {
-        return i > -1 && i < 9 ? this.containerData.get(i) == 1 : false;
+    public boolean isSlotDisabled(final int slotId) {
+        return slotId > -1 && slotId < 9 ? this.containerData.get(slotId) == 1 : false;
     }
 
     public boolean isPowered() {
@@ -68,49 +68,49 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(i);
+    public ItemStack quickMoveStack(final Player player, final int slotIndex) {
+        ItemStack clicked = ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
         if (slot != null && slot.hasItem()) {
-            ItemStack itemStack2 = slot.getItem();
-            itemStack = itemStack2.copy();
-            if (i < 9) {
-                if (!this.moveItemStackTo(itemStack2, 9, 45, true)) {
+            ItemStack stack = slot.getItem();
+            clicked = stack.copy();
+            if (slotIndex < 9) {
+                if (!this.moveItemStackTo(stack, 9, 45, true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemStack2, 0, 9, false)) {
+            } else if (!this.moveItemStackTo(stack, 0, 9, false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (itemStack2.isEmpty()) {
+            if (stack.isEmpty()) {
                 slot.set(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }
 
-            if (itemStack2.getCount() == itemStack.getCount()) {
+            if (stack.getCount() == clicked.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(player, itemStack2);
+            slot.onTake(player, stack);
         }
 
-        return itemStack;
+        return clicked;
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.container.stillValid(player);
     }
 
     private void refreshRecipeResult() {
         if (this.player instanceof ServerPlayer serverPlayer) {
-            ServerLevel serverLevel = serverPlayer.level();
-            CraftingInput craftingInput = this.container.asCraftInput();
-            ItemStack itemStack = CrafterBlock.getPotentialResults(serverLevel, craftingInput)
-                .map(recipeHolder -> recipeHolder.value().assemble(craftingInput, serverLevel.registryAccess()))
+            ServerLevel level = serverPlayer.level();
+            CraftingInput craftInput = this.container.asCraftInput();
+            ItemStack result = CrafterBlock.getPotentialResults(level, craftInput)
+                .map(recipe -> recipe.value().assemble(craftInput, level.registryAccess()))
                 .orElse(ItemStack.EMPTY);
-            this.resultContainer.setItem(0, itemStack);
+            this.resultContainer.setItem(0, result);
         }
     }
 
@@ -119,12 +119,12 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
     }
 
     @Override
-    public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
+    public void slotChanged(final AbstractContainerMenu container, final int slotIndex, final ItemStack itemStack) {
         this.refreshRecipeResult();
     }
 
     @Override
-    public void dataChanged(AbstractContainerMenu abstractContainerMenu, int i, int j) {
+    public void dataChanged(final AbstractContainerMenu container, final int id, final int value) {
     }
 }
 

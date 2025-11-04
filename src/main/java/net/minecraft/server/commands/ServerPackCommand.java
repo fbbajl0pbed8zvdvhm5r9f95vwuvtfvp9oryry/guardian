@@ -13,8 +13,8 @@ import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
 
 public class ServerPackCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("serverpack")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
@@ -26,55 +26,48 @@ public class ServerPackCommand {
                                         .then(
                                             Commands.argument("hash", StringArgumentType.word())
                                                 .executes(
-                                                    commandContext -> pushPack(
-                                                        commandContext.getSource(),
-                                                        StringArgumentType.getString(commandContext, "url"),
-                                                        Optional.of(UuidArgument.getUuid(commandContext, "uuid")),
-                                                        Optional.of(StringArgumentType.getString(commandContext, "hash"))
+                                                    c -> pushPack(
+                                                        c.getSource(),
+                                                        StringArgumentType.getString(c, "url"),
+                                                        Optional.of(UuidArgument.getUuid(c, "uuid")),
+                                                        Optional.of(StringArgumentType.getString(c, "hash"))
                                                     )
                                                 )
                                         )
                                         .executes(
-                                            commandContext -> pushPack(
-                                                commandContext.getSource(),
-                                                StringArgumentType.getString(commandContext, "url"),
-                                                Optional.of(UuidArgument.getUuid(commandContext, "uuid")),
+                                            c -> pushPack(
+                                                c.getSource(),
+                                                StringArgumentType.getString(c, "url"),
+                                                Optional.of(UuidArgument.getUuid(c, "uuid")),
                                                 Optional.empty()
                                             )
                                         )
                                 )
-                                .executes(
-                                    commandContext -> pushPack(
-                                        commandContext.getSource(), StringArgumentType.getString(commandContext, "url"), Optional.empty(), Optional.empty()
-                                    )
-                                )
+                                .executes(c -> pushPack(c.getSource(), StringArgumentType.getString(c, "url"), Optional.empty(), Optional.empty()))
                         )
                 )
                 .then(
                     Commands.literal("pop")
-                        .then(
-                            Commands.argument("uuid", UuidArgument.uuid())
-                                .executes(commandContext -> popPack(commandContext.getSource(), UuidArgument.getUuid(commandContext, "uuid")))
-                        )
+                        .then(Commands.argument("uuid", UuidArgument.uuid()).executes(c -> popPack(c.getSource(), UuidArgument.getUuid(c, "uuid"))))
                 )
         );
     }
 
-    private static void sendToAllConnections(CommandSourceStack commandSourceStack, Packet<?> packet) {
-        commandSourceStack.getServer().getConnection().getConnections().forEach(connection -> connection.send(packet));
+    private static void sendToAllConnections(final CommandSourceStack source, final Packet<?> packet) {
+        source.getServer().getConnection().getConnections().forEach(connection -> connection.send(packet));
     }
 
-    private static int pushPack(CommandSourceStack commandSourceStack, String string, Optional<UUID> optional, Optional<String> optional2) {
-        UUID uUID = optional.orElseGet(() -> UUID.nameUUIDFromBytes(string.getBytes(StandardCharsets.UTF_8)));
-        String string2 = optional2.orElse("");
-        ClientboundResourcePackPushPacket clientboundResourcePackPushPacket = new ClientboundResourcePackPushPacket(uUID, string, string2, false, null);
-        sendToAllConnections(commandSourceStack, clientboundResourcePackPushPacket);
+    private static int pushPack(final CommandSourceStack source, final String url, final Optional<UUID> maybeId, final Optional<String> maybeHash) {
+        UUID id = maybeId.orElseGet(() -> UUID.nameUUIDFromBytes(url.getBytes(StandardCharsets.UTF_8)));
+        String hash = maybeHash.orElse("");
+        ClientboundResourcePackPushPacket packet = new ClientboundResourcePackPushPacket(id, url, hash, false, null);
+        sendToAllConnections(source, packet);
         return 0;
     }
 
-    private static int popPack(CommandSourceStack commandSourceStack, UUID uUID) {
-        ClientboundResourcePackPopPacket clientboundResourcePackPopPacket = new ClientboundResourcePackPopPacket(Optional.of(uUID));
-        sendToAllConnections(commandSourceStack, clientboundResourcePackPopPacket);
+    private static int popPack(final CommandSourceStack source, final UUID uuid) {
+        ClientboundResourcePackPopPacket packet = new ClientboundResourcePackPopPacket(Optional.of(uuid));
+        sendToAllConnections(source, packet);
         return 0;
     }
 }

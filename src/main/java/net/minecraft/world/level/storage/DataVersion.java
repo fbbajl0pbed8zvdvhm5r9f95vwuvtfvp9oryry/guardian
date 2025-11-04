@@ -9,8 +9,8 @@ public record DataVersion(int version, String series) {
         return !this.series.equals("main");
     }
 
-    public boolean isCompatible(DataVersion dataVersion) {
-        return SharedConstants.DEBUG_OPEN_INCOMPATIBLE_WORLDS ? true : this.series().equals(dataVersion.series());
+    public boolean isCompatible(final DataVersion other) {
+        return SharedConstants.DEBUG_OPEN_INCOMPATIBLE_WORLDS ? true : this.series().equals(other.series());
     }
 }
 

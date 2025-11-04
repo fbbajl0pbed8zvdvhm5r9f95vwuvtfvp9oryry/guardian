@@ -32,8 +32,8 @@ public record ClientboundSetScorePacket(String owner, String objectiveName, int 
         return GamePacketTypes.CLIENTBOUND_SET_SCORE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetScore(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetScore(this);
     }
 }
 

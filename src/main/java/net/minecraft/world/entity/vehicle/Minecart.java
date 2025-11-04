@@ -17,12 +17,12 @@ public class Minecart extends AbstractMinecart {
     private float rotationOffset;
     private float playerRotationOffset;
 
-    public Minecart(EntityType<?> entityType, Level level) {
-        super(entityType, level);
+    public Minecart(final EntityType<?> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand interactionHand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand) {
         if (!player.isSecondaryUseActive() && !this.isVehicle() && (this.level().isClientSide() || player.startRiding(this))) {
             this.playerRotationOffset = this.rotationOffset;
             if (!this.level().isClientSide()) {
@@ -46,8 +46,8 @@ public class Minecart extends AbstractMinecart {
     }
 
     @Override
-    public void activateMinecart(ServerLevel serverLevel, int i, int j, int k, boolean bl) {
-        if (bl) {
+    public void activateMinecart(final ServerLevel level, final int xt, final int yt, final int zt, final boolean state) {
+        if (state) {
             if (this.isVehicle()) {
                 this.ejectPassengers();
             }
@@ -68,23 +68,23 @@ public class Minecart extends AbstractMinecart {
 
     @Override
     public void tick() {
-        double d = this.getYRot();
-        Vec3 vec3 = this.position();
+        double lastKnownYRot = this.getYRot();
+        Vec3 lastKnownPos = this.position();
         super.tick();
-        double e = (this.getYRot() - d) % 360.0;
-        if (this.level().isClientSide() && vec3.distanceTo(this.position()) > 0.01) {
-            this.rotationOffset += (float)e;
+        double tickDiff = (this.getYRot() - lastKnownYRot) % 360.0;
+        if (this.level().isClientSide() && lastKnownPos.distanceTo(this.position()) > 0.01) {
+            this.rotationOffset += (float)tickDiff;
             this.rotationOffset %= 360.0F;
         }
     }
 
     @Override
-    protected void positionRider(Entity entity, Entity.MoveFunction moveFunction) {
-        super.positionRider(entity, moveFunction);
-        if (this.level().isClientSide() && entity instanceof Player player && player.shouldRotateWithMinecart() && useExperimentalMovement(this.level())) {
-            float f = (float)Mth.rotLerp(0.5, this.playerRotationOffset, this.rotationOffset);
-            player.setYRot(player.getYRot() - (f - this.playerRotationOffset));
-            this.playerRotationOffset = f;
+    protected void positionRider(final Entity passenger, final Entity.MoveFunction moveFunction) {
+        super.positionRider(passenger, moveFunction);
+        if (this.level().isClientSide() && passenger instanceof Player player && player.shouldRotateWithMinecart() && useExperimentalMovement(this.level())) {
+            float yRot = (float)Mth.rotLerp(0.5, this.playerRotationOffset, this.rotationOffset);
+            player.setYRot(player.getYRot() - (yRot - this.playerRotationOffset));
+            this.playerRotationOffset = yRot;
         }
     }
 }

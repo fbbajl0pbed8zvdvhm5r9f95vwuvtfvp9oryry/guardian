@@ -11,16 +11,16 @@ public class ClientboundPingPacket implements Packet<ClientCommonPacketListener>
     );
     private final int id;
 
-    public ClientboundPingPacket(int i) {
-        this.id = i;
+    public ClientboundPingPacket(final int id) {
+        this.id = id;
     }
 
-    private ClientboundPingPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readInt();
+    private ClientboundPingPacket(final FriendlyByteBuf input) {
+        this.id = input.readInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeInt(this.id);
+    private void write(final FriendlyByteBuf output) {
+        output.writeInt(this.id);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ClientboundPingPacket implements Packet<ClientCommonPacketListener>
         return CommonPacketTypes.CLIENTBOUND_PING;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handlePing(this);
+    public void handle(final ClientCommonPacketListener listener) {
+        listener.handlePing(this);
     }
 
     public int getId() {

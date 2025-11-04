@@ -11,17 +11,17 @@ public record ClientboundTickingStatePacket(float tickRate, boolean isFrozen) im
         ClientboundTickingStatePacket::write, ClientboundTickingStatePacket::new
     );
 
-    private ClientboundTickingStatePacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readFloat(), friendlyByteBuf.readBoolean());
+    private ClientboundTickingStatePacket(final FriendlyByteBuf input) {
+        this(input.readFloat(), input.readBoolean());
     }
 
-    public static ClientboundTickingStatePacket from(TickRateManager tickRateManager) {
-        return new ClientboundTickingStatePacket(tickRateManager.tickrate(), tickRateManager.isFrozen());
+    public static ClientboundTickingStatePacket from(final TickRateManager manager) {
+        return new ClientboundTickingStatePacket(manager.tickrate(), manager.isFrozen());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeFloat(this.tickRate);
-        friendlyByteBuf.writeBoolean(this.isFrozen);
+    private void write(final FriendlyByteBuf output) {
+        output.writeFloat(this.tickRate);
+        output.writeBoolean(this.isFrozen);
     }
 
     @Override
@@ -29,8 +29,8 @@ public record ClientboundTickingStatePacket(float tickRate, boolean isFrozen) im
         return GamePacketTypes.CLIENTBOUND_TICKING_STATE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleTickingState(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleTickingState(this);
     }
 }
 

@@ -13,8 +13,8 @@ public class PathfindingContext {
     private final BlockPos mobPosition;
     private final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
 
-    public PathfindingContext(CollisionGetter collisionGetter, Mob mob) {
-        this.level = collisionGetter;
+    public PathfindingContext(final CollisionGetter level, final Mob mob) {
+        this.level = level;
         if (mob.level() instanceof ServerLevel serverLevel) {
             this.cache = serverLevel.getPathTypeCache();
         } else {
@@ -24,13 +24,13 @@ public class PathfindingContext {
         this.mobPosition = mob.blockPosition();
     }
 
-    public PathType getPathTypeFromState(int i, int j, int k) {
-        BlockPos blockPos = this.mutablePos.set(i, j, k);
-        return this.cache == null ? WalkNodeEvaluator.getPathTypeFromState(this.level, blockPos) : this.cache.getOrCompute(this.level, blockPos);
+    public PathType getPathTypeFromState(final int x, final int y, final int z) {
+        BlockPos pos = this.mutablePos.set(x, y, z);
+        return this.cache == null ? WalkNodeEvaluator.getPathTypeFromState(this.level, pos) : this.cache.getOrCompute(this.level, pos);
     }
 
-    public BlockState getBlockState(BlockPos blockPos) {
-        return this.level.getBlockState(blockPos);
+    public BlockState getBlockState(final BlockPos pos) {
+        return this.level.getBlockState(pos);
     }
 
     public CollisionGetter level() {

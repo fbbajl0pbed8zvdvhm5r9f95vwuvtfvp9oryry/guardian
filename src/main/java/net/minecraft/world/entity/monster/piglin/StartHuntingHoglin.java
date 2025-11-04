@@ -9,33 +9,29 @@ import net.minecraft.world.entity.monster.hoglin.Hoglin;
 public class StartHuntingHoglin {
     public static OneShot<Piglin> create() {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.present(MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN),
-                    instance.absent(MemoryModuleType.ANGRY_AT),
-                    instance.absent(MemoryModuleType.HUNTED_RECENTLY),
-                    instance.registered(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS)
+            i -> i.group(
+                    i.present(MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN),
+                    i.absent(MemoryModuleType.ANGRY_AT),
+                    i.absent(MemoryModuleType.HUNTED_RECENTLY),
+                    i.registered(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS)
                 )
-                .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> (serverLevel, piglin, l) -> {
-                        if (!piglin.isBaby()
-                            && !instance.<List>tryGet(memoryAccessor4).map(list -> list.stream().anyMatch(StartHuntingHoglin::hasHuntedRecently)).isPresent()) {
-                            Hoglin hoglin = instance.get(memoryAccessor);
-                            PiglinAi.setAngerTarget(serverLevel, piglin, hoglin);
-                            PiglinAi.dontKillAnyMoreHoglinsForAWhile(piglin);
-                            PiglinAi.broadcastAngerTarget(serverLevel, piglin, hoglin);
-                            instance.<List>tryGet(memoryAccessor4).ifPresent(list -> list.forEach(PiglinAi::dontKillAnyMoreHoglinsForAWhile));
-                            return true;
-                        } else {
-                            return false;
-                        }
+                .apply(i, (huntable, angryAt, huntedRecently, nearestPiglins) -> (level, body, timestamp) -> {
+                    if (!body.isBaby() && !i.<List>tryGet(nearestPiglins).map(p -> p.stream().anyMatch(StartHuntingHoglin::hasHuntedRecently)).isPresent()) {
+                        Hoglin target = i.get(huntable);
+                        PiglinAi.setAngerTarget(level, body, target);
+                        PiglinAi.dontKillAnyMoreHoglinsForAWhile(body);
+                        PiglinAi.broadcastAngerTarget(level, body, target);
+                        i.<List>tryGet(nearestPiglins).ifPresent(p -> p.forEach(PiglinAi::dontKillAnyMoreHoglinsForAWhile));
+                        return true;
+                    } else {
+                        return false;
                     }
-                )
+                })
         );
     }
 
-    private static boolean hasHuntedRecently(AbstractPiglin abstractPiglin) {
-        return abstractPiglin.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY);
+    private static boolean hasHuntedRecently(final AbstractPiglin otherPiglin) {
+        return otherPiglin.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY);
     }
 }
 

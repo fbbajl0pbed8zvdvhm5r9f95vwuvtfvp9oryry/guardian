@@ -13,24 +13,22 @@ public class RingBell {
     public static final int RING_BELL_FROM_DISTANCE = 3;
 
     public static BehaviorControl<LivingEntity> create() {
-        return BehaviorBuilder.create(
-            instance -> instance.group(instance.present(MemoryModuleType.MEETING_POINT)).apply(instance, memoryAccessor -> (serverLevel, livingEntity, l) -> {
-                if (serverLevel.random.nextFloat() <= 0.95F) {
-                    return false;
-                }
+        return BehaviorBuilder.create(i -> i.group(i.present(MemoryModuleType.MEETING_POINT)).apply(i, meetingPoint -> (level, body, timestamp) -> {
+            if (level.random.nextFloat() <= 0.95F) {
+                return false;
+            }
 
-                BlockPos blockPos = instance.get(memoryAccessor).pos();
-                if (blockPos.closerThan(livingEntity.blockPosition(), 3.0)) {
-                    BlockState blockState = serverLevel.getBlockState(blockPos);
-                    if (blockState.is(Blocks.BELL)) {
-                        BellBlock bellBlock = (BellBlock)blockState.getBlock();
-                        bellBlock.attemptToRing(livingEntity, serverLevel, blockPos, null);
-                    }
+            BlockPos pos = i.get(meetingPoint).pos();
+            if (pos.closerThan(body.blockPosition(), 3.0)) {
+                BlockState state = level.getBlockState(pos);
+                if (state.is(Blocks.BELL)) {
+                    BellBlock bellBlock = (BellBlock)state.getBlock();
+                    bellBlock.attemptToRing(body, level, pos, null);
                 }
+            }
 
-                return true;
-            })
-        );
+            return true;
+        }));
     }
 }
 

@@ -23,8 +23,8 @@ public class ElderGuardian extends Guardian {
     private static final int EFFECT_AMPLIFIER = 2;
     private static final int EFFECT_DISPLAY_LIMIT = 1200;
 
-    public ElderGuardian(EntityType<? extends ElderGuardian> entityType, Level level) {
-        super(entityType, level);
+    public ElderGuardian(final EntityType<? extends ElderGuardian> type, final Level level) {
+        super(type, level);
         this.setPersistenceRequired();
         if (this.randomStrollGoal != null) {
             this.randomStrollGoal.setInterval(400);
@@ -46,7 +46,7 @@ public class ElderGuardian extends Guardian {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return this.isInWater() ? SoundEvents.ELDER_GUARDIAN_HURT : SoundEvents.ELDER_GUARDIAN_HURT_LAND;
     }
 
@@ -61,13 +61,13 @@ public class ElderGuardian extends Guardian {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep(final ServerLevel level) {
+        super.customServerAiStep(level);
         if ((this.tickCount + this.getId()) % 1200 == 0) {
-            MobEffectInstance mobEffectInstance = new MobEffectInstance(MobEffects.MINING_FATIGUE, 6000, 2);
-            List<ServerPlayer> list = MobEffectUtil.addEffectToPlayersAround(serverLevel, this, this.position(), 50.0, mobEffectInstance, 1200);
-            list.forEach(
-                serverPlayer -> serverPlayer.connection
+            MobEffectInstance miningFatigue = new MobEffectInstance(MobEffects.MINING_FATIGUE, 6000, 2);
+            List<ServerPlayer> affectedPlayers = MobEffectUtil.addEffectToPlayersAround(level, this, this.position(), 50.0, miningFatigue, 1200);
+            affectedPlayers.forEach(
+                player -> player.connection
                     .send(new ClientboundGameEventPacket(ClientboundGameEventPacket.GUARDIAN_ELDER_EFFECT, this.isSilent() ? 0.0F : 1.0F))
             );
         }

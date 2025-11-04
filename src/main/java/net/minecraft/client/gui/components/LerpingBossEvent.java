@@ -3,9 +3,9 @@ package net.minecraft.client.gui.components;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.BossEvent;
 
 @Environment(EnvType.CLIENT)
@@ -15,36 +15,36 @@ public class LerpingBossEvent extends BossEvent {
     protected long setTime;
 
     public LerpingBossEvent(
-        UUID uUID,
-        Component component,
-        float f,
-        BossEvent.BossBarColor bossBarColor,
-        BossEvent.BossBarOverlay bossBarOverlay,
-        boolean bl,
-        boolean bl2,
-        boolean bl3
+        final UUID id,
+        final Component name,
+        final float progress,
+        final BossEvent.BossBarColor color,
+        final BossEvent.BossBarOverlay overlay,
+        final boolean darkenScreen,
+        final boolean playMusic,
+        final boolean createWorldFog
     ) {
-        super(uUID, component, bossBarColor, bossBarOverlay);
-        this.targetPercent = f;
-        this.progress = f;
+        super(id, name, color, overlay);
+        this.targetPercent = progress;
+        this.progress = progress;
         this.setTime = Util.getMillis();
-        this.setDarkenScreen(bl);
-        this.setPlayBossMusic(bl2);
-        this.setCreateWorldFog(bl3);
+        this.setDarkenScreen(darkenScreen);
+        this.setPlayBossMusic(playMusic);
+        this.setCreateWorldFog(createWorldFog);
     }
 
     @Override
-    public void setProgress(float f) {
+    public void setProgress(final float progress) {
         this.progress = this.getProgress();
-        this.targetPercent = f;
+        this.targetPercent = progress;
         this.setTime = Util.getMillis();
     }
 
     @Override
     public float getProgress() {
-        long l = Util.getMillis() - this.setTime;
-        float f = Mth.clamp((float)l / 100.0F, 0.0F, 1.0F);
-        return Mth.lerp(f, this.progress, this.targetPercent);
+        long timeSinceSet = Util.getMillis() - this.setTime;
+        float lerpPercent = Mth.clamp((float)timeSinceSet / 100.0F, 0.0F, 1.0F);
+        return Mth.lerp(lerpPercent, this.progress, this.targetPercent);
     }
 }
 

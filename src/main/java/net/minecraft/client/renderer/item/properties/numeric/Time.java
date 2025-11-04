@@ -8,36 +8,36 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.MoonPhase;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Time extends NeedleDirectionHelper implements RangeSelectItemModelProperty {
     public static final MapCodec<Time> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.BOOL.optionalFieldOf("wobble", true).forGetter(NeedleDirectionHelper::wobble),
-                Time.TimeSource.CODEC.fieldOf("source").forGetter(time -> time.source)
+                Time.TimeSource.CODEC.fieldOf("source").forGetter(o -> o.source)
             )
-            .apply(instance, Time::new)
+            .apply(i, Time::new)
     );
     private final Time.TimeSource source;
     private final RandomSource randomSource = RandomSource.create();
     private final NeedleDirectionHelper.Wobbler wobbler;
 
-    public Time(boolean bl, Time.TimeSource timeSource) {
-        super(bl);
-        this.source = timeSource;
+    public Time(final boolean wooble, final Time.TimeSource source) {
+        super(wooble);
+        this.source = source;
         this.wobbler = this.newWobbler(0.9F);
     }
 
     @Override
-    protected float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, @Nullable ItemOwner itemOwner) {
-        float f = this.source.get(clientLevel, itemStack, itemOwner, this.randomSource);
-        long l = clientLevel.getGameTime();
-        if (this.wobbler.shouldUpdate(l)) {
-            this.wobbler.update(l, f);
+    protected float calculate(final ItemStack itemStack, final ClientLevel level, final int seed, final ItemOwner owner) {
+        float targetRotation = this.source.get(level, itemStack, owner, this.randomSource);
+        long gameTime = level.getGameTime();
+        if (this.wobbler.shouldUpdate(gameTime)) {
+            this.wobbler.update(gameTime, targetRotation);
         }
 
         return this.wobbler.rotation();
@@ -52,28 +52,28 @@ public class Time extends NeedleDirectionHelper implements RangeSelectItemModelP
     public enum TimeSource implements StringRepresentable {
         RANDOM("random") {
             @Override
-            public float get(@Nullable ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner, RandomSource randomSource) {
-                return randomSource.nextFloat();
+            public float get(final ClientLevel level, final ItemStack itemStack, final ItemOwner owner, final RandomSource random) {
+                return random.nextFloat();
             }
         },
         DAYTIME("daytime") {
             @Override
-            public float get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner, RandomSource randomSource) {
-                return clientLevel.getTimeOfDay(1.0F);
+            public float get(final ClientLevel level, final ItemStack itemStack, final ItemOwner owner, final RandomSource random) {
+                return level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, owner.position()) / 360.0F;
             }
         },
         MOON_PHASE("moon_phase") {
             @Override
-            public float get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner, RandomSource randomSource) {
-                return (float)clientLevel.getMoonPhase().index() / MoonPhase.COUNT;
+            public float get(final ClientLevel level, final ItemStack itemStack, final ItemOwner owner, final RandomSource random) {
+                return (float)level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, owner.position()).index() / MoonPhase.COUNT;
             }
         };
 
         public static final Codec<Time.TimeSource> CODEC = StringRepresentable.fromEnum(Time.TimeSource::values);
         private final String name;
 
-        TimeSource(final String string) {
-            this.name = string;
+        TimeSource(final String name) {
+            this.name = name;
         }
 
         @Override
@@ -81,7 +81,7 @@ public class Time extends NeedleDirectionHelper implements RangeSelectItemModelP
             return this.name;
         }
 
-        abstract float get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner, RandomSource randomSource);
+        abstract float get(final ClientLevel level, final ItemStack itemStack, final ItemOwner owner, final RandomSource random);
     }
 }
 

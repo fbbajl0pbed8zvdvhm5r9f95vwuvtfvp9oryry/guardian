@@ -37,15 +37,15 @@ public abstract class Fluid {
         this.registerDefaultState(this.stateDefinition.any());
     }
 
-    protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
+    protected void createFluidStateDefinition(final StateDefinition.Builder<Fluid, FluidState> builder) {
     }
 
     public StateDefinition<Fluid, FluidState> getStateDefinition() {
         return this.stateDefinition;
     }
 
-    protected final void registerDefaultState(FluidState fluidState) {
-        this.defaultFluidState = fluidState;
+    protected final void registerDefaultState(final FluidState state) {
+        this.defaultFluidState = state;
     }
 
     public final FluidState defaultFluidState() {
@@ -54,27 +54,27 @@ public abstract class Fluid {
 
     public abstract Item getBucket();
 
-    protected void animateTick(Level level, BlockPos blockPos, FluidState fluidState, RandomSource randomSource) {
+    protected void animateTick(final Level level, final BlockPos pos, final FluidState fluidState, final RandomSource random) {
     }
 
-    protected void tick(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+    protected void tick(final ServerLevel level, final BlockPos pos, final BlockState blockState, final FluidState fluidState) {
     }
 
-    protected void randomTick(ServerLevel serverLevel, BlockPos blockPos, FluidState fluidState, RandomSource randomSource) {
+    protected void randomTick(final ServerLevel level, final BlockPos pos, final FluidState fluidState, final RandomSource random) {
     }
 
-    protected void entityInside(Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+    protected void entityInside(final Level level, final BlockPos pos, final Entity entity, final InsideBlockEffectApplier effectApplier) {
     }
 
     protected @Nullable ParticleOptions getDripParticle() {
         return null;
     }
 
-    protected abstract boolean canBeReplacedWith(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos, Fluid fluid, Direction direction);
+    protected abstract boolean canBeReplacedWith(FluidState state, final BlockGetter level, final BlockPos pos, Fluid other, Direction direction);
 
-    protected abstract Vec3 getFlow(BlockGetter blockGetter, BlockPos blockPos, FluidState fluidState);
+    protected abstract Vec3 getFlow(BlockGetter level, BlockPos pos, FluidState fluidState);
 
-    public abstract int getTickDelay(LevelReader levelReader);
+    public abstract int getTickDelay(LevelReader level);
 
     protected boolean isRandomlyTicking() {
         return false;
@@ -86,7 +86,7 @@ public abstract class Fluid {
 
     protected abstract float getExplosionResistance();
 
-    public abstract float getHeight(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos);
+    public abstract float getHeight(FluidState fluidState, final BlockGetter level, final BlockPos pos);
 
     public abstract float getOwnHeight(FluidState fluidState);
 
@@ -96,24 +96,24 @@ public abstract class Fluid {
 
     public abstract int getAmount(FluidState fluidState);
 
-    public boolean isSame(Fluid fluid) {
-        return fluid == this;
+    public boolean isSame(final Fluid other) {
+        return other == this;
     }
 
     @Deprecated
-    public boolean is(TagKey<Fluid> tagKey) {
-        return this.builtInRegistryHolder.is(tagKey);
+    public boolean is(final TagKey<Fluid> tag) {
+        return this.builtInRegistryHolder.is(tag);
     }
 
-    public abstract VoxelShape getShape(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos);
+    public abstract VoxelShape getShape(final FluidState state, final BlockGetter level, final BlockPos pos);
 
-    public @Nullable AABB getAABB(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos) {
+    public @Nullable AABB getAABB(final FluidState state, final BlockGetter level, final BlockPos pos) {
         if (this.isEmpty()) {
             return null;
         }
 
-        float f = fluidState.getHeight(blockGetter, blockPos);
-        return new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1.0, blockPos.getY() + f, blockPos.getZ() + 1.0);
+        float height = state.getHeight(level, pos);
+        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0, pos.getY() + height, pos.getZ() + 1.0);
     }
 
     public Optional<SoundEvent> getPickupSound() {

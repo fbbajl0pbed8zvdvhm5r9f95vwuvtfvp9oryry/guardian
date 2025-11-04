@@ -23,8 +23,10 @@ public record ClientboundTeleportEntityPacket(int id, PositionMoveRotation chang
         ClientboundTeleportEntityPacket::new
     );
 
-    public static ClientboundTeleportEntityPacket teleport(int i, PositionMoveRotation positionMoveRotation, Set<Relative> set, boolean bl) {
-        return new ClientboundTeleportEntityPacket(i, positionMoveRotation, set, bl);
+    public static ClientboundTeleportEntityPacket teleport(
+        final int id, final PositionMoveRotation values, final Set<Relative> relatives, final boolean onGround
+    ) {
+        return new ClientboundTeleportEntityPacket(id, values, relatives, onGround);
     }
 
     @Override
@@ -32,8 +34,8 @@ public record ClientboundTeleportEntityPacket(int id, PositionMoveRotation chang
         return GamePacketTypes.CLIENTBOUND_TELEPORT_ENTITY;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleTeleportEntity(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleTeleportEntity(this);
     }
 }
 

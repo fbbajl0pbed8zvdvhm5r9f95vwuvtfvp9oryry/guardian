@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class DisplayInfo {
     public static final Codec<DisplayInfo> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ItemStack.STRICT_CODEC.fieldOf("icon").forGetter(DisplayInfo::getIcon),
                 ComponentSerialization.CODEC.fieldOf("title").forGetter(DisplayInfo::getTitle),
                 ComponentSerialization.CODEC.fieldOf("description").forGetter(DisplayInfo::getDescription),
@@ -22,7 +22,7 @@ public class DisplayInfo {
                 Codec.BOOL.optionalFieldOf("announce_to_chat", true).forGetter(DisplayInfo::shouldAnnounceChat),
                 Codec.BOOL.optionalFieldOf("hidden", false).forGetter(DisplayInfo::isHidden)
             )
-            .apply(instance, DisplayInfo::new)
+            .apply(i, DisplayInfo::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, DisplayInfo> STREAM_CODEC = StreamCodec.ofMember(
         DisplayInfo::serializeToNetwork, DisplayInfo::fromNetwork
@@ -39,28 +39,28 @@ public class DisplayInfo {
     private float y;
 
     public DisplayInfo(
-        ItemStack itemStack,
-        Component component,
-        Component component2,
-        Optional<ClientAsset.ResourceTexture> optional,
-        AdvancementType advancementType,
-        boolean bl,
-        boolean bl2,
-        boolean bl3
+        final ItemStack icon,
+        final Component title,
+        final Component description,
+        final Optional<ClientAsset.ResourceTexture> background,
+        final AdvancementType type,
+        final boolean showToast,
+        final boolean announceChat,
+        final boolean hidden
     ) {
-        this.title = component;
-        this.description = component2;
-        this.icon = itemStack;
-        this.background = optional;
-        this.type = advancementType;
-        this.showToast = bl;
-        this.announceChat = bl2;
-        this.hidden = bl3;
+        this.title = title;
+        this.description = description;
+        this.icon = icon;
+        this.background = background;
+        this.type = type;
+        this.showToast = showToast;
+        this.announceChat = announceChat;
+        this.hidden = hidden;
     }
 
-    public void setLocation(float f, float g) {
-        this.x = f;
-        this.y = g;
+    public void setLocation(final float x, final float y) {
+        this.x = x;
+        this.y = y;
     }
 
     public Component getTitle() {
@@ -103,44 +103,44 @@ public class DisplayInfo {
         return this.hidden;
     }
 
-    private void serializeToNetwork(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.title);
-        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.description);
-        ItemStack.STREAM_CODEC.encode(registryFriendlyByteBuf, this.icon);
-        registryFriendlyByteBuf.writeEnum(this.type);
-        int i = 0;
+    private void serializeToNetwork(final RegistryFriendlyByteBuf output) {
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(output, this.title);
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(output, this.description);
+        ItemStack.STREAM_CODEC.encode(output, this.icon);
+        output.writeEnum(this.type);
+        int flags = 0;
         if (this.background.isPresent()) {
-            i |= 1;
+            flags |= 1;
         }
 
         if (this.showToast) {
-            i |= 2;
+            flags |= 2;
         }
 
         if (this.hidden) {
-            i |= 4;
+            flags |= 4;
         }
 
-        registryFriendlyByteBuf.writeInt(i);
-        this.background.map(ClientAsset::id).ifPresent(registryFriendlyByteBuf::writeResourceLocation);
-        registryFriendlyByteBuf.writeFloat(this.x);
-        registryFriendlyByteBuf.writeFloat(this.y);
+        output.writeInt(flags);
+        this.background.map(ClientAsset::id).ifPresent(output::writeIdentifier);
+        output.writeFloat(this.x);
+        output.writeFloat(this.y);
     }
 
-    private static DisplayInfo fromNetwork(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        Component component = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
-        Component component2 = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
-        ItemStack itemStack = ItemStack.STREAM_CODEC.decode(registryFriendlyByteBuf);
-        AdvancementType advancementType = registryFriendlyByteBuf.readEnum(AdvancementType.class);
-        int i = registryFriendlyByteBuf.readInt();
-        Optional<ClientAsset.ResourceTexture> optional = (i & 1) != 0
-            ? Optional.of(new ClientAsset.ResourceTexture(registryFriendlyByteBuf.readResourceLocation()))
+    private static DisplayInfo fromNetwork(final RegistryFriendlyByteBuf input) {
+        Component title = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(input);
+        Component description = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(input);
+        ItemStack icon = ItemStack.STREAM_CODEC.decode(input);
+        AdvancementType frame = input.readEnum(AdvancementType.class);
+        int flags = input.readInt();
+        Optional<ClientAsset.ResourceTexture> background = (flags & 1) != 0
+            ? Optional.of(new ClientAsset.ResourceTexture(input.readIdentifier()))
             : Optional.empty();
-        boolean bl = (i & 2) != 0;
-        boolean bl2 = (i & 4) != 0;
-        DisplayInfo displayInfo = new DisplayInfo(itemStack, component, component2, optional, advancementType, bl, false, bl2);
-        displayInfo.setLocation(registryFriendlyByteBuf.readFloat(), registryFriendlyByteBuf.readFloat());
-        return displayInfo;
+        boolean showToast = (flags & 2) != 0;
+        boolean hidden = (flags & 4) != 0;
+        DisplayInfo info = new DisplayInfo(icon, title, description, background, frame, showToast, false, hidden);
+        info.setLocation(input.readFloat(), input.readFloat());
+        return info;
     }
 }
 

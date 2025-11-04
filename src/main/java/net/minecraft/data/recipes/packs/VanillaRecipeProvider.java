@@ -7,9 +7,9 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.PlayerTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -21,8 +21,8 @@ import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.data.recipes.TransmuteRecipeBuilder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -67,8 +67,8 @@ public class VanillaRecipeProvider extends RecipeProvider {
     private static final ImmutableList<ItemLike> REDSTONE_SMELTABLES = ImmutableList.of(Items.REDSTONE_ORE, Items.DEEPSLATE_REDSTONE_ORE);
     private static final ImmutableList<ItemLike> EMERALD_SMELTABLES = ImmutableList.of(Items.EMERALD_ORE, Items.DEEPSLATE_EMERALD_ORE);
 
-    VanillaRecipeProvider(HolderLookup.Provider provider, RecipeOutput recipeOutput) {
-        super(provider, recipeOutput);
+    private VanillaRecipeProvider(final HolderLookup.Provider registries, final RecipeOutput output) {
+        super(registries, output);
     }
 
     @Override
@@ -125,7 +125,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.shelf(Blocks.PALE_OAK_SHELF, Items.STRIPPED_PALE_OAK_LOG);
         this.shelf(Blocks.SPRUCE_SHELF, Items.STRIPPED_SPRUCE_LOG);
         this.shelf(Blocks.WARPED_SHELF, Items.STRIPPED_WARPED_STEM);
-        List<Item> list = List.of(
+        List<Item> dyes = List.of(
             Items.BLACK_DYE,
             Items.BLUE_DYE,
             Items.BROWN_DYE,
@@ -143,7 +143,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             Items.YELLOW_DYE,
             Items.WHITE_DYE
         );
-        List<Item> list2 = List.of(
+        List<Item> wools = List.of(
             Items.BLACK_WOOL,
             Items.BLUE_WOOL,
             Items.BROWN_WOOL,
@@ -161,7 +161,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             Items.YELLOW_WOOL,
             Items.WHITE_WOOL
         );
-        List<Item> list3 = List.of(
+        List<Item> beds = List.of(
             Items.BLACK_BED,
             Items.BLUE_BED,
             Items.BROWN_BED,
@@ -179,7 +179,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             Items.YELLOW_BED,
             Items.WHITE_BED
         );
-        List<Item> list4 = List.of(
+        List<Item> carpets = List.of(
             Items.BLACK_CARPET,
             Items.BLUE_CARPET,
             Items.BROWN_CARPET,
@@ -197,7 +197,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             Items.YELLOW_CARPET,
             Items.WHITE_CARPET
         );
-        List<Item> list5 = List.of(
+        List<Item> harnesses = List.of(
             Items.BLACK_HARNESS,
             Items.BLUE_HARNESS,
             Items.BROWN_HARNESS,
@@ -215,10 +215,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
             Items.YELLOW_HARNESS,
             Items.WHITE_HARNESS
         );
-        this.colorItemWithDye(list, list2, "wool", RecipeCategory.BUILDING_BLOCKS);
-        this.colorItemWithDye(list, list3, "bed_dye", RecipeCategory.DECORATIONS);
-        this.colorItemWithDye(list, list4, "carpet_dye", RecipeCategory.DECORATIONS);
-        this.colorItemWithDye(list, list5, "harness_dye", RecipeCategory.COMBAT);
+        this.colorItemWithDye(dyes, wools, "wool", RecipeCategory.BUILDING_BLOCKS);
+        this.colorItemWithDye(dyes, beds, "bed_dye", RecipeCategory.DECORATIONS);
+        this.colorItemWithDye(dyes, carpets, "carpet_dye", RecipeCategory.DECORATIONS);
+        this.colorItemWithDye(dyes, harnesses, "harness_dye", RecipeCategory.COMBAT);
         this.carpet(Blocks.BLACK_CARPET, Blocks.BLACK_WOOL);
         this.bedFromPlanksAndWool(Items.BLACK_BED, Blocks.BLACK_WOOL);
         this.banner(Items.BLACK_BANNER, Blocks.BLACK_WOOL);
@@ -1525,9 +1525,9 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_red_mushroom", this.has(Blocks.RED_MUSHROOM))
             .save(this.output);
         BuiltInRegistries.ITEM.stream().forEach(item -> {
-            SuspiciousEffectHolder suspiciousEffectHolder = SuspiciousEffectHolder.tryGet(item);
-            if (suspiciousEffectHolder != null) {
-                this.suspiciousStew(item, suspiciousEffectHolder);
+            SuspiciousEffectHolder effectHolder = SuspiciousEffectHolder.tryGet(item);
+            if (effectHolder != null) {
+                this.suspiciousStew(item, effectHolder);
             }
         });
         this.twoByTwoPacker(RecipeCategory.BUILDING_BLOCKS, Blocks.NETHER_BRICKS, Items.NETHER_BRICK);
@@ -2923,12 +2923,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_TILE_SLAB, Blocks.DEEPSLATE_TILES, 2);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES);
         this.stonecutterResultFromBase(RecipeCategory.DECORATIONS, Blocks.DEEPSLATE_TILE_WALL, Blocks.DEEPSLATE_TILES);
-        smithingTrims().forEach(trimTemplate -> this.trimSmithing(trimTemplate.template(), trimTemplate.patternId(), trimTemplate.recipeId()));
+        smithingTrims().forEach(trim -> this.trimSmithing(trim.template(), trim.patternId(), trim.recipeId()));
         this.netheriteSmithing(Items.DIAMOND_CHESTPLATE, RecipeCategory.COMBAT, Items.NETHERITE_CHESTPLATE);
         this.netheriteSmithing(Items.DIAMOND_LEGGINGS, RecipeCategory.COMBAT, Items.NETHERITE_LEGGINGS);
         this.netheriteSmithing(Items.DIAMOND_HELMET, RecipeCategory.COMBAT, Items.NETHERITE_HELMET);
         this.netheriteSmithing(Items.DIAMOND_BOOTS, RecipeCategory.COMBAT, Items.NETHERITE_BOOTS);
         this.netheriteSmithing(Items.DIAMOND_NAUTILUS_ARMOR, RecipeCategory.COMBAT, Items.NETHERITE_NAUTILUS_ARMOR);
+        this.netheriteSmithing(Items.DIAMOND_HORSE_ARMOR, RecipeCategory.COMBAT, Items.NETHERITE_HORSE_ARMOR);
         this.netheriteSmithing(Items.DIAMOND_SWORD, RecipeCategory.COMBAT, Items.NETHERITE_SWORD);
         this.netheriteSmithing(Items.DIAMOND_SPEAR, RecipeCategory.COMBAT, Items.NETHERITE_SPEAR);
         this.netheriteSmithing(Items.DIAMOND_AXE, RecipeCategory.TOOLS, Items.NETHERITE_AXE);
@@ -3126,24 +3127,20 @@ public class VanillaRecipeProvider extends RecipeProvider {
                 Pair.of(Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.WAYFINDER),
                 Pair.of(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.WILD)
             )
-            .map(
-                pair -> {
-                    Item item = (Item)pair.getFirst();
-                    ResourceKey<TrimPattern> resourceKey = (ResourceKey<TrimPattern>)pair.getSecond();
-                    ResourceKey<Recipe<?>> resourceKey2 = ResourceKey.create(
-                        Registries.RECIPE, ResourceLocation.withDefaultNamespace(getItemName(item) + "_smithing_trim")
-                    );
-                    return new VanillaRecipeProvider.TrimTemplate(item, resourceKey, resourceKey2);
-                }
-            );
+            .map(itemAndPattern -> {
+                Item item = (Item)itemAndPattern.getFirst();
+                ResourceKey<TrimPattern> patternId = (ResourceKey<TrimPattern>)itemAndPattern.getSecond();
+                ResourceKey<Recipe<?>> recipeId = ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace(getItemName(item) + "_smithing_trim"));
+                return new VanillaRecipeProvider.TrimTemplate(item, patternId, recipeId);
+            });
     }
 
     private void shulkerBoxRecipes() {
-        Ingredient ingredient = this.tag(ItemTags.SHULKER_BOXES);
+        Ingredient input = this.tag(ItemTags.SHULKER_BOXES);
 
-        for (DyeColor dyeColor : DyeColor.values()) {
+        for (DyeColor value : DyeColor.values()) {
             TransmuteRecipeBuilder.transmute(
-                    RecipeCategory.DECORATIONS, ingredient, Ingredient.of(DyeItem.byColor(dyeColor)), ShulkerBoxBlock.getBlockByColor(dyeColor).asItem()
+                    RecipeCategory.DECORATIONS, input, Ingredient.of(DyeItem.byColor(value)), ShulkerBoxBlock.getBlockByColor(value).asItem()
                 )
                 .group("shulker_box_dye")
                 .unlockedBy("has_shulker_box", this.has(ItemTags.SHULKER_BOXES))
@@ -3152,25 +3149,25 @@ public class VanillaRecipeProvider extends RecipeProvider {
     }
 
     private void bundleRecipes() {
-        Ingredient ingredient = this.tag(ItemTags.BUNDLES);
+        Ingredient input = this.tag(ItemTags.BUNDLES);
 
-        for (DyeColor dyeColor : DyeColor.values()) {
-            DyeItem dyeItem = DyeItem.byColor(dyeColor);
-            TransmuteRecipeBuilder.transmute(RecipeCategory.TOOLS, ingredient, Ingredient.of(dyeItem), BundleItem.getByColor(dyeColor))
+        for (DyeColor value : DyeColor.values()) {
+            DyeItem dye = DyeItem.byColor(value);
+            TransmuteRecipeBuilder.transmute(RecipeCategory.TOOLS, input, Ingredient.of(dye), BundleItem.getByColor(value))
                 .group("bundle_dye")
-                .unlockedBy(getHasName(dyeItem), this.has(dyeItem))
+                .unlockedBy(getHasName(dye), this.has(dye))
                 .save(this.output);
         }
     }
 
     public static class Runner extends RecipeProvider.Runner {
-        public Runner(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-            super(packOutput, completableFuture);
+        public Runner(final PackOutput packOutput, final CompletableFuture<HolderLookup.Provider> registries) {
+            super(packOutput, registries);
         }
 
         @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput recipeOutput) {
-            return new VanillaRecipeProvider(provider, recipeOutput);
+        protected RecipeProvider createRecipeProvider(final HolderLookup.Provider registries, final RecipeOutput output) {
+            return new VanillaRecipeProvider(registries, output);
         }
 
         @Override

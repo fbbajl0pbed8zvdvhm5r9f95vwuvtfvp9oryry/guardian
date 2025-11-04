@@ -6,125 +6,124 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
-import net.minecraft.Util;
 import org.jspecify.annotations.Nullable;
 
 public class SortedArraySet<T> extends AbstractSet<T> {
     private static final int DEFAULT_INITIAL_CAPACITY = 10;
     private final Comparator<T> comparator;
-    T[] contents;
-    int size;
+    private T[] contents;
+    private int size;
 
-    private SortedArraySet(int i, Comparator<T> comparator) {
+    private SortedArraySet(final int initialCapacity, final Comparator<T> comparator) {
         this.comparator = comparator;
-        if (i < 0) {
-            throw new IllegalArgumentException("Initial capacity (" + i + ") is negative");
+        if (initialCapacity < 0) {
+            throw new IllegalArgumentException("Initial capacity (" + initialCapacity + ") is negative");
         }
 
-        this.contents = (T[])castRawArray(new Object[i]);
+        this.contents = (T[])castRawArray(new Object[initialCapacity]);
     }
 
     public static <T extends Comparable<T>> SortedArraySet<T> create() {
         return create(10);
     }
 
-    public static <T extends Comparable<T>> SortedArraySet<T> create(int i) {
-        return new SortedArraySet<>(i, Comparator.naturalOrder());
+    public static <T extends Comparable<T>> SortedArraySet<T> create(final int initialCapacity) {
+        return new SortedArraySet<>(initialCapacity, Comparator.naturalOrder());
     }
 
-    public static <T> SortedArraySet<T> create(Comparator<T> comparator) {
+    public static <T> SortedArraySet<T> create(final Comparator<T> comparator) {
         return create(comparator, 10);
     }
 
-    public static <T> SortedArraySet<T> create(Comparator<T> comparator, int i) {
-        return new SortedArraySet<>(i, comparator);
+    public static <T> SortedArraySet<T> create(final Comparator<T> comparator, final int initialCapacity) {
+        return new SortedArraySet<>(initialCapacity, comparator);
     }
 
-    private static <T> T[] castRawArray(Object[] objects) {
-        return (T[])objects;
+    private static <T> T[] castRawArray(final Object[] array) {
+        return (T[])array;
     }
 
-    private int findIndex(T object) {
-        return Arrays.binarySearch(this.contents, 0, this.size, object, this.comparator);
+    private int findIndex(final T t) {
+        return Arrays.binarySearch(this.contents, 0, this.size, t, this.comparator);
     }
 
-    private static int getInsertionPosition(int i) {
-        return -i - 1;
+    private static int getInsertionPosition(final int position) {
+        return -position - 1;
     }
 
     @Override
-    public boolean add(T object) {
-        int i = this.findIndex(object);
-        if (i >= 0) {
+    public boolean add(final T t) {
+        int position = this.findIndex(t);
+        if (position >= 0) {
             return false;
         }
 
-        int j = getInsertionPosition(i);
-        this.addInternal(object, j);
+        int pos = getInsertionPosition(position);
+        this.addInternal(t, pos);
         return true;
     }
 
-    private void grow(int i) {
-        if (i > this.contents.length) {
+    private void grow(int capacity) {
+        if (capacity > this.contents.length) {
             if (this.contents != ObjectArrays.DEFAULT_EMPTY_ARRAY) {
-                i = Util.growByHalf(this.contents.length, i);
-            } else if (i < 10) {
-                i = 10;
+                capacity = Util.growByHalf(this.contents.length, capacity);
+            } else if (capacity < 10) {
+                capacity = 10;
             }
 
-            Object[] objects = new Object[i];
-            System.arraycopy(this.contents, 0, objects, 0, this.size);
-            this.contents = (T[])castRawArray(objects);
+            Object[] t = new Object[capacity];
+            System.arraycopy(this.contents, 0, t, 0, this.size);
+            this.contents = (T[])castRawArray(t);
         }
     }
 
-    private void addInternal(T object, int i) {
+    private void addInternal(final T t, final int pos) {
         this.grow(this.size + 1);
-        if (i != this.size) {
-            System.arraycopy(this.contents, i, this.contents, i + 1, this.size - i);
+        if (pos != this.size) {
+            System.arraycopy(this.contents, pos, this.contents, pos + 1, this.size - pos);
         }
 
-        this.contents[i] = object;
+        this.contents[pos] = t;
         this.size++;
     }
 
-    void removeInternal(int i) {
+    private void removeInternal(final int position) {
         this.size--;
-        if (i != this.size) {
-            System.arraycopy(this.contents, i + 1, this.contents, i, this.size - i);
+        if (position != this.size) {
+            System.arraycopy(this.contents, position + 1, this.contents, position, this.size - position);
         }
 
         this.contents[this.size] = null;
     }
 
-    private T getInternal(int i) {
-        return this.contents[i];
+    private T getInternal(final int position) {
+        return this.contents[position];
     }
 
-    public T addOrGet(T object) {
-        int i = this.findIndex(object);
-        if (i >= 0) {
-            return this.getInternal(i);
+    public T addOrGet(final T t) {
+        int position = this.findIndex(t);
+        if (position >= 0) {
+            return this.getInternal(position);
         }
 
-        this.addInternal(object, getInsertionPosition(i));
-        return object;
+        this.addInternal(t, getInsertionPosition(position));
+        return t;
     }
 
     @Override
-    public boolean remove(Object object) {
-        int i = this.findIndex((T)object);
-        if (i >= 0) {
-            this.removeInternal(i);
+    public boolean remove(final Object o) {
+        int position = this.findIndex((T)o);
+        if (position >= 0) {
+            this.removeInternal(position);
             return true;
         } else {
             return false;
         }
     }
 
-    public @Nullable T get(T object) {
-        int i = this.findIndex(object);
-        return i >= 0 ? this.getInternal(i) : null;
+    public @Nullable T get(final T t) {
+        int position = this.findIndex(t);
+        return position >= 0 ? this.getInternal(position) : null;
     }
 
     public T first() {
@@ -136,9 +135,9 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     @Override
-    public boolean contains(Object object) {
-        int i = this.findIndex((T)object);
-        return i >= 0;
+    public boolean contains(final Object o) {
+        int result = this.findIndex((T)o);
+        return result >= 0;
     }
 
     @Override
@@ -157,17 +156,17 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     @Override
-    public <U> U[] toArray(U[] objects) {
-        if (objects.length < this.size) {
-            return (U[])Arrays.copyOf(this.contents, this.size, (Class<? extends T[]>)objects.getClass());
+    public <U> U[] toArray(final U[] a) {
+        if (a.length < this.size) {
+            return (U[])Arrays.copyOf(this.contents, this.size, (Class<? extends T[]>)a.getClass());
         }
 
-        System.arraycopy(this.contents, 0, objects, 0, this.size);
-        if (objects.length > this.size) {
-            objects[this.size] = null;
+        System.arraycopy(this.contents, 0, a, 0, this.size);
+        if (a.length > this.size) {
+            a[this.size] = null;
         }
 
-        return objects;
+        return a;
     }
 
     @Override
@@ -177,17 +176,17 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return object instanceof SortedArraySet<?> sortedArraySet && this.comparator.equals(sortedArraySet.comparator)
-                ? this.size == sortedArraySet.size && Arrays.equals(this.contents, sortedArraySet.contents)
-                : super.equals(object);
+            return o instanceof SortedArraySet<?> that && this.comparator.equals(that.comparator)
+                ? this.size == that.size && Arrays.equals(this.contents, that.contents)
+                : super.equals(o);
         }
     }
 
-    class ArrayIterator implements Iterator<T> {
+    private class ArrayIterator implements Iterator<T> {
         private int index;
         private int last = -1;
 

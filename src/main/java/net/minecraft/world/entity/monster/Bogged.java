@@ -37,49 +37,49 @@ public class Bogged extends AbstractSkeleton implements Shearable {
         return AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 16.0);
     }
 
-    public Bogged(EntityType<? extends Bogged> entityType, Level level) {
-        super(entityType, level);
+    public Bogged(final EntityType<? extends Bogged> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_SHEARED, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_SHEARED, false);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("sheared", this.isSheared());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("sheared", this.isSheared());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setSheared(valueInput.getBooleanOr("sheared", false));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setSheared(input.getBooleanOr("sheared", false));
     }
 
     public boolean isSheared() {
         return this.entityData.get(DATA_SHEARED);
     }
 
-    public void setSheared(boolean bl) {
-        this.entityData.set(DATA_SHEARED, bl);
+    public void setSheared(final boolean sheared) {
+        this.entityData.set(DATA_SHEARED, sheared);
     }
 
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
-            if (this.level() instanceof ServerLevel serverLevel) {
-                this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
+            if (this.level() instanceof ServerLevel level) {
+                this.shear(level, SoundSource.PLAYERS, itemStack);
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
+                itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
             }
 
             return InteractionResult.SUCCESS;
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
@@ -89,7 +89,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.BOGGED_HURT;
     }
 
@@ -104,8 +104,8 @@ public class Bogged extends AbstractSkeleton implements Shearable {
     }
 
     @Override
-    protected AbstractArrow getArrow(ItemStack itemStack, float f, @Nullable ItemStack itemStack2) {
-        AbstractArrow abstractArrow = super.getArrow(itemStack, f, itemStack2);
+    protected AbstractArrow getArrow(final ItemStack projectile, final float power, final @Nullable ItemStack firingWeapon) {
+        AbstractArrow abstractArrow = super.getArrow(projectile, power, firingWeapon);
         if (abstractArrow instanceof Arrow arrow) {
             arrow.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
         }
@@ -124,19 +124,14 @@ public class Bogged extends AbstractSkeleton implements Shearable {
     }
 
     @Override
-    public void shear(ServerLevel serverLevel, SoundSource soundSource, ItemStack itemStack) {
-        serverLevel.playSound(null, this, SoundEvents.BOGGED_SHEAR, soundSource, 1.0F, 1.0F);
-        this.spawnShearedMushrooms(serverLevel, itemStack);
+    public void shear(final ServerLevel level, final SoundSource soundSource, final ItemStack tool) {
+        level.playSound(null, this, SoundEvents.BOGGED_SHEAR, soundSource, 1.0F, 1.0F);
+        this.spawnShearedMushrooms(level, tool);
         this.setSheared(true);
     }
 
-    private void spawnShearedMushrooms(ServerLevel serverLevel, ItemStack itemStack) {
-        this.dropFromShearingLootTable(
-            serverLevel,
-            BuiltInLootTables.BOGGED_SHEAR,
-            itemStack,
-            (serverLevelx, itemStackx) -> this.spawnAtLocation(serverLevelx, itemStackx, this.getBbHeight())
-        );
+    private void spawnShearedMushrooms(final ServerLevel level, final ItemStack tool) {
+        this.dropFromShearingLootTable(level, BuiltInLootTables.BOGGED_SHEAR, tool, (l, drop) -> this.spawnAtLocation(l, drop, this.getBbHeight()));
     }
 
     @Override

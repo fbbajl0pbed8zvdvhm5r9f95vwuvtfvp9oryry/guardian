@@ -8,7 +8,7 @@ import net.minecraft.server.players.UserWhiteListEntry;
 public interface MinecraftAllowListService {
     Collection<UserWhiteListEntry> getEntries();
 
-    boolean add(UserWhiteListEntry userWhiteListEntry, ClientInfo clientInfo);
+    boolean add(UserWhiteListEntry infos, ClientInfo clientInfo);
 
     void clear(ClientInfo clientInfo);
 

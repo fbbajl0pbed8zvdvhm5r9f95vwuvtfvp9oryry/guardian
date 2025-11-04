@@ -14,8 +14,8 @@ public interface HeightProviderType<P extends HeightProvider> {
 
     MapCodec<P> codec();
 
-    private static <P extends HeightProvider> HeightProviderType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.HEIGHT_PROVIDER_TYPE, string, () -> mapCodec);
+    private static <P extends HeightProvider> HeightProviderType<P> register(final String id, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.HEIGHT_PROVIDER_TYPE, id, () -> codec);
     }
 }
 

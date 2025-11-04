@@ -13,18 +13,18 @@ public class DustColorTransitionOptions extends ScalableParticleOptionsBase {
     public static final int SCULK_PARTICLE_COLOR = 3790560;
     public static final DustColorTransitionOptions SCULK_TO_REDSTONE = new DustColorTransitionOptions(3790560, 16711680, 1.0F);
     public static final MapCodec<DustColorTransitionOptions> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ExtraCodecs.RGB_COLOR_CODEC.fieldOf("from_color").forGetter(dustColorTransitionOptions -> dustColorTransitionOptions.fromColor),
-                ExtraCodecs.RGB_COLOR_CODEC.fieldOf("to_color").forGetter(dustColorTransitionOptions -> dustColorTransitionOptions.toColor),
+        i -> i.group(
+                ExtraCodecs.RGB_COLOR_CODEC.fieldOf("from_color").forGetter(o -> o.fromColor),
+                ExtraCodecs.RGB_COLOR_CODEC.fieldOf("to_color").forGetter(o -> o.toColor),
                 SCALE.fieldOf("scale").forGetter(ScalableParticleOptionsBase::getScale)
             )
-            .apply(instance, DustColorTransitionOptions::new)
+            .apply(i, DustColorTransitionOptions::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, DustColorTransitionOptions> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.INT,
-        dustColorTransitionOptions -> dustColorTransitionOptions.fromColor,
+        o -> o.fromColor,
         ByteBufCodecs.INT,
-        dustColorTransitionOptions -> dustColorTransitionOptions.toColor,
+        o -> o.toColor,
         ByteBufCodecs.FLOAT,
         ScalableParticleOptionsBase::getScale,
         DustColorTransitionOptions::new
@@ -32,10 +32,10 @@ public class DustColorTransitionOptions extends ScalableParticleOptionsBase {
     private final int fromColor;
     private final int toColor;
 
-    public DustColorTransitionOptions(int i, int j, float f) {
-        super(f);
-        this.fromColor = i;
-        this.toColor = j;
+    public DustColorTransitionOptions(final int fromColor, final int toColor, final float scale) {
+        super(scale);
+        this.fromColor = fromColor;
+        this.toColor = toColor;
     }
 
     public Vector3f getFromColor() {

@@ -11,19 +11,19 @@ import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.Vec3;
 
 public class FlyingPathNavigation extends PathNavigation {
-    public FlyingPathNavigation(Mob mob, Level level) {
+    public FlyingPathNavigation(final Mob mob, final Level level) {
         super(mob, level);
     }
 
     @Override
-    protected PathFinder createPathFinder(int i) {
+    protected PathFinder createPathFinder(final int maxVisitedNodes) {
         this.nodeEvaluator = new FlyNodeEvaluator();
-        return new PathFinder(this.nodeEvaluator, i);
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
     @Override
-    protected boolean canMoveDirectly(Vec3 vec3, Vec3 vec32) {
-        return isClearForMovementBetween(this.mob, vec3, vec32, true);
+    protected boolean canMoveDirectly(final Vec3 startPos, final Vec3 stopPos) {
+        return isClearForMovementBetween(this.mob, startPos, stopPos, true);
     }
 
     @Override
@@ -37,8 +37,8 @@ public class FlyingPathNavigation extends PathNavigation {
     }
 
     @Override
-    public Path createPath(Entity entity, int i) {
-        return this.createPath(entity.blockPosition(), i);
+    public Path createPath(final Entity target, final int reachRange) {
+        return this.createPath(target.blockPosition(), reachRange);
     }
 
     @Override
@@ -52,22 +52,22 @@ public class FlyingPathNavigation extends PathNavigation {
             if (this.canUpdatePath()) {
                 this.followThePath();
             } else if (this.path != null && !this.path.isDone()) {
-                Vec3 vec3 = this.path.getNextEntityPos(this.mob);
-                if (this.mob.getBlockX() == Mth.floor(vec3.x) && this.mob.getBlockY() == Mth.floor(vec3.y) && this.mob.getBlockZ() == Mth.floor(vec3.z)) {
+                Vec3 pos = this.path.getNextEntityPos(this.mob);
+                if (this.mob.getBlockX() == Mth.floor(pos.x) && this.mob.getBlockY() == Mth.floor(pos.y) && this.mob.getBlockZ() == Mth.floor(pos.z)) {
                     this.path.advance();
                 }
             }
 
             if (!this.isDone()) {
-                Vec3 vec32 = this.path.getNextEntityPos(this.mob);
-                this.mob.getMoveControl().setWantedPosition(vec32.x, vec32.y, vec32.z, this.speedModifier);
+                Vec3 target = this.path.getNextEntityPos(this.mob);
+                this.mob.getMoveControl().setWantedPosition(target.x, target.y, target.z, this.speedModifier);
             }
         }
     }
 
     @Override
-    public boolean isStableDestination(BlockPos blockPos) {
-        return this.level.getBlockState(blockPos).entityCanStandOn(this.level, blockPos, this.mob);
+    public boolean isStableDestination(final BlockPos pos) {
+        return this.level.getBlockState(pos).entityCanStandOn(this.level, pos, this.mob);
     }
 
     @Override

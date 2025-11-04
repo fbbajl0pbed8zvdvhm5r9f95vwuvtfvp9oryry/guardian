@@ -11,9 +11,9 @@ public class DifficultyInstance {
     private final Difficulty base;
     private final float effectiveDifficulty;
 
-    public DifficultyInstance(Difficulty difficulty, long l, long m, float f) {
-        this.base = difficulty;
-        this.effectiveDifficulty = this.calculateDifficulty(difficulty, l, m, f);
+    public DifficultyInstance(final Difficulty base, final long totalGameTime, final long localGameTime, final float moonBrightness) {
+        this.base = base;
+        this.effectiveDifficulty = this.calculateDifficulty(base, totalGameTime, localGameTime, moonBrightness);
     }
 
     public Difficulty getDifficulty() {
@@ -28,8 +28,8 @@ public class DifficultyInstance {
         return this.effectiveDifficulty >= Difficulty.HARD.ordinal();
     }
 
-    public boolean isHarderThan(float f) {
-        return this.effectiveDifficulty > f;
+    public boolean isHarderThan(final float requiredDifficulty) {
+        return this.effectiveDifficulty > requiredDifficulty;
     }
 
     public float getSpecialMultiplier() {
@@ -40,24 +40,24 @@ public class DifficultyInstance {
         }
     }
 
-    private float calculateDifficulty(Difficulty difficulty, long l, long m, float f) {
-        if (difficulty == Difficulty.PEACEFUL) {
+    private float calculateDifficulty(final Difficulty base, final long totalGameTime, final long localGameTime, final float moonBrightness) {
+        if (base == Difficulty.PEACEFUL) {
             return 0.0F;
         }
 
-        boolean bl = difficulty == Difficulty.HARD;
-        float g = 0.75F;
-        float h = Mth.clamp(((float)l + -72000.0F) / 1440000.0F, 0.0F, 1.0F) * 0.25F;
-        g += h;
-        float i = 0.0F;
-        i += Mth.clamp((float)m / 3600000.0F, 0.0F, 1.0F) * (bl ? 1.0F : 0.75F);
-        i += Mth.clamp(f * 0.25F, 0.0F, h);
-        if (difficulty == Difficulty.EASY) {
-            i *= 0.5F;
+        boolean isHard = base == Difficulty.HARD;
+        float scale = 0.75F;
+        float globalScale = Mth.clamp(((float)totalGameTime + -72000.0F) / 1440000.0F, 0.0F, 1.0F) * 0.25F;
+        scale += globalScale;
+        float localScale = 0.0F;
+        localScale += Mth.clamp((float)localGameTime / 3600000.0F, 0.0F, 1.0F) * (isHard ? 1.0F : 0.75F);
+        localScale += Mth.clamp(moonBrightness * 0.25F, 0.0F, globalScale);
+        if (base == Difficulty.EASY) {
+            localScale *= 0.5F;
         }
 
-        g += i;
-        return difficulty.getId() * g;
+        scale += localScale;
+        return base.getId() * scale;
     }
 }
 

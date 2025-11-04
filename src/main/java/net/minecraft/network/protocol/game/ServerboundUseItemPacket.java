@@ -15,25 +15,25 @@ public class ServerboundUseItemPacket implements Packet<ServerGamePacketListener
     private final float yRot;
     private final float xRot;
 
-    public ServerboundUseItemPacket(InteractionHand interactionHand, int i, float f, float g) {
-        this.hand = interactionHand;
-        this.sequence = i;
-        this.yRot = f;
-        this.xRot = g;
+    public ServerboundUseItemPacket(final InteractionHand hand, final int sequence, final float yRot, final float xRot) {
+        this.hand = hand;
+        this.sequence = sequence;
+        this.yRot = yRot;
+        this.xRot = xRot;
     }
 
-    private ServerboundUseItemPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.hand = friendlyByteBuf.readEnum(InteractionHand.class);
-        this.sequence = friendlyByteBuf.readVarInt();
-        this.yRot = friendlyByteBuf.readFloat();
-        this.xRot = friendlyByteBuf.readFloat();
+    private ServerboundUseItemPacket(final FriendlyByteBuf input) {
+        this.hand = input.readEnum(InteractionHand.class);
+        this.sequence = input.readVarInt();
+        this.yRot = input.readFloat();
+        this.xRot = input.readFloat();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.hand);
-        friendlyByteBuf.writeVarInt(this.sequence);
-        friendlyByteBuf.writeFloat(this.yRot);
-        friendlyByteBuf.writeFloat(this.xRot);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.hand);
+        output.writeVarInt(this.sequence);
+        output.writeFloat(this.yRot);
+        output.writeFloat(this.xRot);
     }
 
     @Override
@@ -41,8 +41,8 @@ public class ServerboundUseItemPacket implements Packet<ServerGamePacketListener
         return GamePacketTypes.SERVERBOUND_USE_ITEM;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleUseItem(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleUseItem(this);
     }
 
     public InteractionHand getHand() {

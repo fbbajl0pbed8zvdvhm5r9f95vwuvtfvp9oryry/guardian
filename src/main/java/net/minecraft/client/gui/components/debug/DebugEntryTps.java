@@ -16,46 +16,59 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntryTps implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
-        IntegratedServer integratedServer = minecraft.getSingleplayerServer();
-        ClientPacketListener clientPacketListener = minecraft.getConnection();
-        if (clientPacketListener != null && level != null) {
-            Connection connection = clientPacketListener.getConnection();
-            float f = connection.getAverageSentPackets();
-            float g = connection.getAverageReceivedPackets();
-            TickRateManager tickRateManager = level.tickRateManager();
-            String string;
+        IntegratedServer server = minecraft.getSingleplayerServer();
+        ClientPacketListener connectionListener = minecraft.getConnection();
+        if (connectionListener != null && serverOrClientLevel != null) {
+            Connection connection = connectionListener.getConnection();
+            float averageSentPackets = connection.getAverageSentPackets();
+            float averageReceivedPackets = connection.getAverageReceivedPackets();
+            TickRateManager tickRateManager = serverOrClientLevel.tickRateManager();
+            String runStatus;
             if (tickRateManager.isSteppingForward()) {
-                string = " (frozen - stepping)";
+                runStatus = " (frozen - stepping)";
             } else if (tickRateManager.isFrozen()) {
-                string = " (frozen)";
+                runStatus = " (frozen)";
             } else {
-                string = "";
+                runStatus = "";
             }
 
-            String string5;
-            if (integratedServer != null) {
-                ServerTickRateManager serverTickRateManager = integratedServer.tickRateManager();
-                boolean bl = serverTickRateManager.isSprinting();
-                if (bl) {
-                    string = " (sprinting)";
+            String tps;
+            if (server != null) {
+                ServerTickRateManager serverTickRateManager = server.tickRateManager();
+                boolean isSpriting = serverTickRateManager.isSprinting();
+                if (isSpriting) {
+                    runStatus = " (sprinting)";
                 }
 
-                String string4 = bl ? "-" : String.format(Locale.ROOT, "%.1f", tickRateManager.millisecondsPerTick());
-                string5 = String.format(
-                    Locale.ROOT, "Integrated server @ %.1f/%s ms%s, %.0f tx, %.0f rx", integratedServer.getCurrentSmoothedTickTime(), string4, string, f, g
+                String tpsTarget = isSpriting ? "-" : String.format(Locale.ROOT, "%.1f", tickRateManager.millisecondsPerTick());
+                tps = String.format(
+                    Locale.ROOT,
+                    "Integrated server @ %.1f/%s ms%s, %.0f tx, %.0f rx",
+                    server.getCurrentSmoothedTickTime(),
+                    tpsTarget,
+                    runStatus,
+                    averageSentPackets,
+                    averageReceivedPackets
                 );
             } else {
-                string5 = String.format(Locale.ROOT, "\"%s\" server%s, %.0f tx, %.0f rx", clientPacketListener.serverBrand(), string, f, g);
+                tps = String.format(
+                    Locale.ROOT, "\"%s\" server%s, %.0f tx, %.0f rx", connectionListener.serverBrand(), runStatus, averageSentPackets, averageReceivedPackets
+                );
             }
 
-            debugScreenDisplayer.addLine(string5);
+            displayer.addLine(tps);
         }
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

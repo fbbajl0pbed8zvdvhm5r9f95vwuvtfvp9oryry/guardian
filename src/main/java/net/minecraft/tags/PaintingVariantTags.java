@@ -1,7 +1,7 @@
 package net.minecraft.tags;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.decoration.PaintingVariant;
 
 public class PaintingVariantTags {
@@ -10,8 +10,8 @@ public class PaintingVariantTags {
     private PaintingVariantTags() {
     }
 
-    private static TagKey<PaintingVariant> create(String string) {
-        return TagKey.create(Registries.PAINTING_VARIANT, ResourceLocation.withDefaultNamespace(string));
+    private static TagKey<PaintingVariant> create(final String name) {
+        return TagKey.create(Registries.PAINTING_VARIANT, Identifier.withDefaultNamespace(name));
     }
 }
 

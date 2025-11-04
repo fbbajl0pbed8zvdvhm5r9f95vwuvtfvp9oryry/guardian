@@ -15,8 +15,8 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
     private @Nullable AbstractSchoolingFish leader;
     private int schoolSize = 1;
 
-    public AbstractSchoolingFish(EntityType<? extends AbstractSchoolingFish> entityType, Level level) {
-        super(entityType, level);
+    public AbstractSchoolingFish(final EntityType<? extends AbstractSchoolingFish> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -43,10 +43,10 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
         return this.leader != null && this.leader.isAlive();
     }
 
-    public AbstractSchoolingFish startFollowing(AbstractSchoolingFish abstractSchoolingFish) {
-        this.leader = abstractSchoolingFish;
-        abstractSchoolingFish.addFollower();
-        return abstractSchoolingFish;
+    public AbstractSchoolingFish startFollowing(final AbstractSchoolingFish leader) {
+        this.leader = leader;
+        leader.addFollower();
+        return leader;
     }
 
     public void stopFollowing() {
@@ -70,9 +70,9 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
     public void tick() {
         super.tick();
         if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
-            List<? extends AbstractFish> list = this.level()
+            List<? extends AbstractFish> neighbors = this.level()
                 .getEntitiesOfClass((Class<? extends AbstractFish>)this.getClass(), this.getBoundingBox().inflate(8.0, 8.0, 8.0));
-            if (list.size() <= 1) {
+            if (neighbors.size() <= 1) {
                 this.schoolSize = 1;
             }
         }
@@ -92,34 +92,31 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
         }
     }
 
-    public void addFollowers(Stream<? extends AbstractSchoolingFish> stream) {
-        stream.limit(this.getMaxSchoolSize() - this.schoolSize)
-            .filter(abstractSchoolingFish -> abstractSchoolingFish != this)
-            .forEach(abstractSchoolingFish -> abstractSchoolingFish.startFollowing(this));
+    public void addFollowers(final Stream<? extends AbstractSchoolingFish> abstractSchoolingFishStream) {
+        abstractSchoolingFishStream.limit(this.getMaxSchoolSize() - this.schoolSize)
+            .filter(f -> f != this)
+            .forEach(otherFish -> otherFish.startFollowing(this));
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
-        if (spawnGroupData == null) {
-            spawnGroupData = new AbstractSchoolingFish.SchoolSpawnGroupData(this);
+        super.finalizeSpawn(level, difficulty, spawnReason, groupData);
+        if (groupData == null) {
+            groupData = new AbstractSchoolingFish.SchoolSpawnGroupData(this);
         } else {
-            this.startFollowing(((AbstractSchoolingFish.SchoolSpawnGroupData)spawnGroupData).leader);
+            this.startFollowing(((AbstractSchoolingFish.SchoolSpawnGroupData)groupData).leader);
         }
 
-        return spawnGroupData;
+        return groupData;
     }
 
     public static class SchoolSpawnGroupData implements SpawnGroupData {
         public final AbstractSchoolingFish leader;
 
-        public SchoolSpawnGroupData(AbstractSchoolingFish abstractSchoolingFish) {
-            this.leader = abstractSchoolingFish;
+        public SchoolSpawnGroupData(final AbstractSchoolingFish leader) {
+            this.leader = leader;
         }
     }
 }

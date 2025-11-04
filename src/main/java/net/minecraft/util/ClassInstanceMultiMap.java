@@ -11,58 +11,56 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.Util;
 
 public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
     private final Map<Class<?>, List<T>> byClass = Maps.newHashMap();
     private final Class<T> baseClass;
     private final List<T> allInstances = Lists.newArrayList();
 
-    public ClassInstanceMultiMap(Class<T> class_) {
-        this.baseClass = class_;
-        this.byClass.put(class_, this.allInstances);
+    public ClassInstanceMultiMap(final Class<T> baseClass) {
+        this.baseClass = baseClass;
+        this.byClass.put(baseClass, this.allInstances);
     }
 
     @Override
-    public boolean add(T object) {
-        boolean bl = false;
+    public boolean add(final T instance) {
+        boolean success = false;
 
         for (Entry<Class<?>, List<T>> entry : this.byClass.entrySet()) {
-            if (entry.getKey().isInstance(object)) {
-                bl |= entry.getValue().add(object);
+            if (entry.getKey().isInstance(instance)) {
+                success |= entry.getValue().add(instance);
             }
         }
 
-        return bl;
+        return success;
     }
 
     @Override
-    public boolean remove(Object object) {
-        boolean bl = false;
+    public boolean remove(final Object object) {
+        boolean success = false;
 
         for (Entry<Class<?>, List<T>> entry : this.byClass.entrySet()) {
             if (entry.getKey().isInstance(object)) {
                 List<T> list = entry.getValue();
-                bl |= list.remove(object);
+                success |= list.remove(object);
             }
         }
 
-        return bl;
+        return success;
     }
 
     @Override
-    public boolean contains(Object object) {
-        return this.find(object.getClass()).contains(object);
+    public boolean contains(final Object o) {
+        return this.find(o.getClass()).contains(o);
     }
 
-    public <S> Collection<S> find(Class<S> class_) {
-        if (!this.baseClass.isAssignableFrom(class_)) {
-            throw new IllegalArgumentException("Don't know how to search for " + class_);
+    public <S> Collection<S> find(final Class<S> index) {
+        if (!this.baseClass.isAssignableFrom(index)) {
+            throw new IllegalArgumentException("Don't know how to search for " + index);
         }
 
-        List<? extends T> list = this.byClass
-            .computeIfAbsent(class_, class_x -> this.allInstances.stream().filter(class_x::isInstance).collect(Util.toMutableList()));
-        return (Collection<S>)Collections.unmodifiableCollection(list);
+        List<? extends T> instances = this.byClass.computeIfAbsent(index, k -> this.allInstances.stream().filter(k::isInstance).collect(Util.toMutableList()));
+        return (Collection<S>)Collections.unmodifiableCollection(instances);
     }
 
     @Override

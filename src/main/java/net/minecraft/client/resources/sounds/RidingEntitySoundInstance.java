@@ -17,18 +17,27 @@ public class RidingEntitySoundInstance extends AbstractTickableSoundInstance {
     private final float volumeMax;
     private final float volumeAmplifier;
 
-    public RidingEntitySoundInstance(Player player, Entity entity, boolean bl, SoundEvent soundEvent, SoundSource soundSource, float f, float g, float h) {
+    public RidingEntitySoundInstance(
+        final Player player,
+        final Entity entity,
+        final boolean underwaterSound,
+        final SoundEvent soundEvent,
+        final SoundSource soundSource,
+        final float volumeMin,
+        final float volumeMax,
+        final float volumeAmplifier
+    ) {
         super(soundEvent, soundSource, SoundInstance.createUnseededRandom());
         this.player = player;
         this.entity = entity;
-        this.underwaterSound = bl;
-        this.volumeMin = f;
-        this.volumeMax = g;
-        this.volumeAmplifier = h;
+        this.underwaterSound = underwaterSound;
+        this.volumeMin = volumeMin;
+        this.volumeMax = volumeMax;
+        this.volumeAmplifier = volumeAmplifier;
         this.attenuation = SoundInstance.Attenuation.NONE;
         this.looping = true;
         this.delay = 0;
-        this.volume = f;
+        this.volume = volumeMin;
     }
 
     @Override
@@ -60,9 +69,9 @@ public class RidingEntitySoundInstance extends AbstractTickableSoundInstance {
         } else if (this.shouldNotPlayUnderwaterSound()) {
             this.volume = this.volumeMin;
         } else {
-            float f = this.getEntitySpeed();
-            if (f >= 0.01F && this.shoudlPlaySound()) {
-                this.volume = this.volumeAmplifier * Mth.clampedLerp(this.volumeMin, this.volumeMax, f);
+            float speed = this.getEntitySpeed();
+            if (speed >= 0.01F && this.shoudlPlaySound()) {
+                this.volume = this.volumeAmplifier * Mth.clampedLerp(speed, this.volumeMin, this.volumeMax);
             } else {
                 this.volume = this.volumeMin;
             }

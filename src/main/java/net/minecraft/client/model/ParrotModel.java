@@ -23,111 +23,110 @@ public class ParrotModel extends EntityModel<ParrotRenderState> {
     private final ModelPart leftLeg;
     private final ModelPart rightLeg;
 
-    public ParrotModel(ModelPart modelPart) {
-        super(modelPart);
-        this.body = modelPart.getChild("body");
-        this.tail = modelPart.getChild("tail");
-        this.leftWing = modelPart.getChild("left_wing");
-        this.rightWing = modelPart.getChild("right_wing");
-        this.head = modelPart.getChild("head");
-        this.leftLeg = modelPart.getChild("left_leg");
-        this.rightLeg = modelPart.getChild("right_leg");
+    public ParrotModel(final ModelPart root) {
+        super(root);
+        this.body = root.getChild("body");
+        this.tail = root.getChild("tail");
+        this.leftWing = root.getChild("left_wing");
+        this.rightWing = root.getChild("right_wing");
+        this.head = root.getChild("head");
+        this.leftLeg = root.getChild("left_leg");
+        this.rightLeg = root.getChild("right_leg");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild(
             "body",
             CubeListBuilder.create().texOffs(2, 8).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F),
             PartPose.offsetAndRotation(0.0F, 16.5F, -3.0F, 0.4937F, 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "tail",
             CubeListBuilder.create().texOffs(22, 1).addBox(-1.5F, -1.0F, -1.0F, 3.0F, 4.0F, 1.0F),
             PartPose.offsetAndRotation(0.0F, 21.07F, 1.16F, 1.015F, 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_wing",
             CubeListBuilder.create().texOffs(19, 8).addBox(-0.5F, 0.0F, -1.5F, 1.0F, 5.0F, 3.0F),
             PartPose.offsetAndRotation(1.5F, 16.94F, -2.76F, -0.6981F, (float) -Math.PI, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_wing",
             CubeListBuilder.create().texOffs(19, 8).addBox(-0.5F, 0.0F, -1.5F, 1.0F, 5.0F, 3.0F),
             PartPose.offsetAndRotation(-1.5F, 16.94F, -2.76F, -0.6981F, (float) -Math.PI, 0.0F)
         );
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        PartDefinition head = root.addOrReplaceChild(
             "head", CubeListBuilder.create().texOffs(2, 2).addBox(-1.0F, -1.5F, -1.0F, 2.0F, 3.0F, 2.0F), PartPose.offset(0.0F, 15.69F, -2.76F)
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "head2", CubeListBuilder.create().texOffs(10, 0).addBox(-1.0F, -0.5F, -2.0F, 2.0F, 1.0F, 4.0F), PartPose.offset(0.0F, -2.0F, -1.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "beak1", CubeListBuilder.create().texOffs(11, 7).addBox(-0.5F, -1.0F, -0.5F, 1.0F, 2.0F, 1.0F), PartPose.offset(0.0F, -0.5F, -1.5F)
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "beak2", CubeListBuilder.create().texOffs(16, 7).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F), PartPose.offset(0.0F, -1.75F, -2.45F)
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "feather",
             CubeListBuilder.create().texOffs(2, 18).addBox(0.0F, -4.0F, -2.0F, 0.0F, 5.0F, 4.0F),
             PartPose.offsetAndRotation(0.0F, -2.15F, 0.15F, -0.2214F, 0.0F, 0.0F)
         );
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(14, 18).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F);
-        partDefinition.addOrReplaceChild("left_leg", cubeListBuilder, PartPose.offsetAndRotation(1.0F, 22.0F, -1.05F, -0.0299F, 0.0F, 0.0F));
-        partDefinition.addOrReplaceChild("right_leg", cubeListBuilder, PartPose.offsetAndRotation(-1.0F, 22.0F, -1.05F, -0.0299F, 0.0F, 0.0F));
-        return LayerDefinition.create(meshDefinition, 32, 32);
+        CubeListBuilder leg = CubeListBuilder.create().texOffs(14, 18).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F);
+        root.addOrReplaceChild("left_leg", leg, PartPose.offsetAndRotation(1.0F, 22.0F, -1.05F, -0.0299F, 0.0F, 0.0F));
+        root.addOrReplaceChild("right_leg", leg, PartPose.offsetAndRotation(-1.0F, 22.0F, -1.05F, -0.0299F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 32, 32);
     }
 
-    public void setupAnim(ParrotRenderState parrotRenderState) {
-        super.setupAnim(parrotRenderState);
-        this.prepare(parrotRenderState.pose);
-        this.head.xRot = parrotRenderState.xRot * (float) (Math.PI / 180.0);
-        this.head.yRot = parrotRenderState.yRot * (float) (Math.PI / 180.0);
-        switch (parrotRenderState.pose) {
+    public void setupAnim(final ParrotRenderState state) {
+        super.setupAnim(state);
+        this.prepare(state.pose);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        switch (state.pose) {
             case STANDING:
-                this.leftLeg.xRot = this.leftLeg.xRot + Mth.cos(parrotRenderState.walkAnimationPos * 0.6662F) * 1.4F * parrotRenderState.walkAnimationSpeed;
-                this.rightLeg.xRot = this.rightLeg.xRot
-                    + Mth.cos(parrotRenderState.walkAnimationPos * 0.6662F + (float) Math.PI) * 1.4F * parrotRenderState.walkAnimationSpeed;
+                this.leftLeg.xRot = this.leftLeg.xRot + Mth.cos(state.walkAnimationPos * 0.6662F) * 1.4F * state.walkAnimationSpeed;
+                this.rightLeg.xRot = this.rightLeg.xRot + Mth.cos(state.walkAnimationPos * 0.6662F + (float) Math.PI) * 1.4F * state.walkAnimationSpeed;
             case FLYING:
             case ON_SHOULDER:
             default:
-                float h = parrotRenderState.flapAngle * 0.3F;
-                this.head.y += h;
-                this.tail.xRot = this.tail.xRot + Mth.cos(parrotRenderState.walkAnimationPos * 0.6662F) * 0.3F * parrotRenderState.walkAnimationSpeed;
-                this.tail.y += h;
-                this.body.y += h;
-                this.leftWing.zRot = -0.0873F - parrotRenderState.flapAngle;
-                this.leftWing.y += h;
-                this.rightWing.zRot = 0.0873F + parrotRenderState.flapAngle;
-                this.rightWing.y += h;
-                this.leftLeg.y += h;
-                this.rightLeg.y += h;
+                float bobbingBody = state.flapAngle * 0.3F;
+                this.head.y += bobbingBody;
+                this.tail.xRot = this.tail.xRot + Mth.cos(state.walkAnimationPos * 0.6662F) * 0.3F * state.walkAnimationSpeed;
+                this.tail.y += bobbingBody;
+                this.body.y += bobbingBody;
+                this.leftWing.zRot = -0.0873F - state.flapAngle;
+                this.leftWing.y += bobbingBody;
+                this.rightWing.zRot = 0.0873F + state.flapAngle;
+                this.rightWing.y += bobbingBody;
+                this.leftLeg.y += bobbingBody;
+                this.rightLeg.y += bobbingBody;
             case SITTING:
                 break;
             case PARTY:
-                float f = Mth.cos(parrotRenderState.ageInTicks);
-                float g = Mth.sin(parrotRenderState.ageInTicks);
-                this.head.x += f;
-                this.head.y += g;
+                float xPos = Mth.cos(state.ageInTicks);
+                float yPos = Mth.sin(state.ageInTicks);
+                this.head.x += xPos;
+                this.head.y += yPos;
                 this.head.xRot = 0.0F;
                 this.head.yRot = 0.0F;
-                this.head.zRot = Mth.sin(parrotRenderState.ageInTicks) * 0.4F;
-                this.body.x += f;
-                this.body.y += g;
-                this.leftWing.zRot = -0.0873F - parrotRenderState.flapAngle;
-                this.leftWing.x += f;
-                this.leftWing.y += g;
-                this.rightWing.zRot = 0.0873F + parrotRenderState.flapAngle;
-                this.rightWing.x += f;
-                this.rightWing.y += g;
-                this.tail.x += f;
-                this.tail.y += g;
+                this.head.zRot = Mth.sin(state.ageInTicks) * 0.4F;
+                this.body.x += xPos;
+                this.body.y += yPos;
+                this.leftWing.zRot = -0.0873F - state.flapAngle;
+                this.leftWing.x += xPos;
+                this.leftWing.y += yPos;
+                this.rightWing.zRot = 0.0873F + state.flapAngle;
+                this.rightWing.x += xPos;
+                this.rightWing.y += yPos;
+                this.tail.x += xPos;
+                this.tail.y += yPos;
         }
     }
 
-    private void prepare(ParrotModel.Pose pose) {
+    private void prepare(final ParrotModel.Pose pose) {
         switch (pose) {
             case FLYING:
                 this.leftLeg.xRot += (float) (Math.PI * 2.0 / 9.0);
@@ -137,7 +136,7 @@ public class ParrotModel extends EntityModel<ParrotRenderState> {
             default:
                 break;
             case SITTING:
-                float f = 1.9F;
+                float sittingYOffset = 1.9F;
                 this.head.y++;
                 this.tail.xRot += (float) (Math.PI / 6);
                 this.tail.y++;
@@ -157,13 +156,13 @@ public class ParrotModel extends EntityModel<ParrotRenderState> {
         }
     }
 
-    public static ParrotModel.Pose getPose(Parrot parrot) {
-        if (parrot.isPartyParrot()) {
+    public static ParrotModel.Pose getPose(final Parrot entity) {
+        if (entity.isPartyParrot()) {
             return ParrotModel.Pose.PARTY;
-        } else if (parrot.isInSittingPose()) {
+        } else if (entity.isInSittingPose()) {
             return ParrotModel.Pose.SITTING;
         } else {
-            return parrot.isFlying() ? ParrotModel.Pose.FLYING : ParrotModel.Pose.STANDING;
+            return entity.isFlying() ? ParrotModel.Pose.FLYING : ParrotModel.Pose.STANDING;
         }
     }
 

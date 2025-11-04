@@ -11,15 +11,15 @@ import net.minecraft.world.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
 public record ModelRenderProperties(boolean usesBlockLight, TextureAtlasSprite particleIcon, ItemTransforms transforms) {
-    public static ModelRenderProperties fromResolvedModel(ModelBaker modelBaker, ResolvedModel resolvedModel, TextureSlots textureSlots) {
-        TextureAtlasSprite textureAtlasSprite = resolvedModel.resolveParticleSprite(textureSlots, modelBaker);
-        return new ModelRenderProperties(resolvedModel.getTopGuiLight().lightLikeBlock(), textureAtlasSprite, resolvedModel.getTopTransforms());
+    public static ModelRenderProperties fromResolvedModel(final ModelBaker baker, final ResolvedModel resolvedModel, final TextureSlots textureSlots) {
+        TextureAtlasSprite particleSprite = resolvedModel.resolveParticleSprite(textureSlots, baker);
+        return new ModelRenderProperties(resolvedModel.getTopGuiLight().lightLikeBlock(), particleSprite, resolvedModel.getTopTransforms());
     }
 
-    public void applyToLayer(ItemStackRenderState.LayerRenderState layerRenderState, ItemDisplayContext itemDisplayContext) {
-        layerRenderState.setUsesBlockLight(this.usesBlockLight);
-        layerRenderState.setParticleIcon(this.particleIcon);
-        layerRenderState.setTransform(this.transforms.getTransform(itemDisplayContext));
+    public void applyToLayer(final ItemStackRenderState.LayerRenderState layer, final ItemDisplayContext displayContext) {
+        layer.setUsesBlockLight(this.usesBlockLight);
+        layer.setParticleIcon(this.particleIcon);
+        layer.setTransform(this.transforms.getTransform(displayContext));
     }
 }
 

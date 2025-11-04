@@ -5,21 +5,21 @@ import org.joml.Vector3f;
 
 @FunctionalInterface
 public interface Axis {
-    Axis XN = f -> new Quaternionf().rotationX(-f);
-    Axis XP = f -> new Quaternionf().rotationX(f);
-    Axis YN = f -> new Quaternionf().rotationY(-f);
-    Axis YP = f -> new Quaternionf().rotationY(f);
-    Axis ZN = f -> new Quaternionf().rotationZ(-f);
-    Axis ZP = f -> new Quaternionf().rotationZ(f);
+    Axis XN = angle -> new Quaternionf().rotationX(-angle);
+    Axis XP = angle -> new Quaternionf().rotationX(angle);
+    Axis YN = angle -> new Quaternionf().rotationY(-angle);
+    Axis YP = angle -> new Quaternionf().rotationY(angle);
+    Axis ZN = angle -> new Quaternionf().rotationZ(-angle);
+    Axis ZP = angle -> new Quaternionf().rotationZ(angle);
 
-    static Axis of(Vector3f vector3f) {
-        return f -> new Quaternionf().rotationAxis(f, vector3f);
+    static Axis of(final Vector3f vector) {
+        return angle -> new Quaternionf().rotationAxis(angle, vector);
     }
 
-    Quaternionf rotation(float f);
+    Quaternionf rotation(float angle);
 
-    default Quaternionf rotationDegrees(float f) {
-        return this.rotation(f * (float) (Math.PI / 180.0));
+    default Quaternionf rotationDegrees(final float angle) {
+        return this.rotation(angle * (float) (Math.PI / 180.0));
     }
 }
 

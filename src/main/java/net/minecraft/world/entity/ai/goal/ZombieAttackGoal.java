@@ -6,8 +6,8 @@ public class ZombieAttackGoal extends MeleeAttackGoal {
     private final Zombie zombie;
     private int raiseArmTicks;
 
-    public ZombieAttackGoal(Zombie zombie, double d, boolean bl) {
-        super(zombie, d, bl);
+    public ZombieAttackGoal(final Zombie zombie, final double speedModifier, final boolean trackTarget) {
+        super(zombie, speedModifier, trackTarget);
         this.zombie = zombie;
     }
 

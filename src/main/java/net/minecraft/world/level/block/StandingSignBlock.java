@@ -20,7 +20,7 @@ import net.minecraft.world.level.material.Fluids;
 
 public class StandingSignBlock extends SignBlock {
     public static final MapCodec<StandingSignBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec()).apply(instance, StandingSignBlock::new)
+        i -> i.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec()).apply(i, StandingSignBlock::new)
     );
     public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
 
@@ -29,57 +29,57 @@ public class StandingSignBlock extends SignBlock {
         return CODEC;
     }
 
-    public StandingSignBlock(WoodType woodType, BlockBehaviour.Properties properties) {
-        super(woodType, properties.sound(woodType.soundType()));
+    public StandingSignBlock(final WoodType type, final BlockBehaviour.Properties properties) {
+        super(type, properties.sound(type.soundType()));
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0).setValue(WATERLOGGED, false));
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return levelReader.getBlockState(blockPos.below()).isSolid();
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return level.getBlockState(pos.below()).isSolid();
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState()
-            .setValue(ROTATION, RotationSegment.convertToSegment(blockPlaceContext.getRotation() + 180.0F))
-            .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+            .setValue(ROTATION, RotationSegment.convertToSegment(context.getRotation() + 180.0F))
+            .setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.DOWN && !this.canSurvive(blockState, levelReader, blockPos)
+        return directionToNeighbour == Direction.DOWN && !this.canSurvive(state, level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public float getYRotationDegrees(BlockState blockState) {
-        return RotationSegment.convertToDegrees(blockState.getValue(ROTATION));
+    public float getYRotationDegrees(final BlockState state) {
+        return RotationSegment.convertToDegrees(state.getValue(ROTATION));
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(ROTATION, rotation.rotate(blockState.getValue(ROTATION), 16));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(ROTATION, rotation.rotate(state.getValue(ROTATION), 16));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.setValue(ROTATION, mirror.mirror(blockState.getValue(ROTATION), 16));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.setValue(ROTATION, mirror.mirror(state.getValue(ROTATION), 16));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ROTATION, WATERLOGGED);
     }
 }

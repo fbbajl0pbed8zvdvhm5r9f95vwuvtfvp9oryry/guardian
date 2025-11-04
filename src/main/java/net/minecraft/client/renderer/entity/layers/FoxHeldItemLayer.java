@@ -13,43 +13,50 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 
 @Environment(EnvType.CLIENT)
 public class FoxHeldItemLayer extends RenderLayer<FoxRenderState, FoxModel> {
-    public FoxHeldItemLayer(RenderLayerParent<FoxRenderState, FoxModel> renderLayerParent) {
-        super(renderLayerParent);
+    public FoxHeldItemLayer(final RenderLayerParent<FoxRenderState, FoxModel> renderer) {
+        super(renderer);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, FoxRenderState foxRenderState, float f, float g) {
-        ItemStackRenderState itemStackRenderState = foxRenderState.heldItem;
-        if (!itemStackRenderState.isEmpty()) {
-            boolean bl = foxRenderState.isSleeping;
-            boolean bl2 = foxRenderState.isBaby;
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final FoxRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        ItemStackRenderState item = state.heldItem;
+        if (!item.isEmpty()) {
+            boolean sleeping = state.isSleeping;
+            boolean isBaby = state.isBaby;
             poseStack.pushPose();
             poseStack.translate(this.getParentModel().head.x / 16.0F, this.getParentModel().head.y / 16.0F, this.getParentModel().head.z / 16.0F);
-            if (bl2) {
-                float h = 0.75F;
+            if (isBaby) {
+                float hs = 0.75F;
                 poseStack.scale(0.75F, 0.75F, 0.75F);
             }
 
-            poseStack.mulPose(Axis.ZP.rotation(foxRenderState.headRollAngle));
-            poseStack.mulPose(Axis.YP.rotationDegrees(f));
-            poseStack.mulPose(Axis.XP.rotationDegrees(g));
-            if (foxRenderState.isBaby) {
-                if (bl) {
+            poseStack.mulPose(Axis.ZP.rotation(state.headRollAngle));
+            poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
+            poseStack.mulPose(Axis.XP.rotationDegrees(xRot));
+            if (state.isBaby) {
+                if (sleeping) {
                     poseStack.translate(0.4F, 0.26F, 0.15F);
                 } else {
                     poseStack.translate(0.06F, 0.26F, -0.5F);
                 }
-            } else if (bl) {
+            } else if (sleeping) {
                 poseStack.translate(0.46F, 0.26F, 0.22F);
             } else {
                 poseStack.translate(0.06F, 0.27F, -0.5F);
             }
 
             poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-            if (bl) {
+            if (sleeping) {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             }
 
-            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, foxRenderState.outlineColor);
+            item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
     }

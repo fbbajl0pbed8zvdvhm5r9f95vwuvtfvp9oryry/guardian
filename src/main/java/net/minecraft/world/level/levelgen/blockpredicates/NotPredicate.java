@@ -7,17 +7,16 @@ import net.minecraft.world.level.WorldGenLevel;
 
 class NotPredicate implements BlockPredicate {
     public static final MapCodec<NotPredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockPredicate.CODEC.fieldOf("predicate").forGetter(notPredicate -> notPredicate.predicate))
-            .apply(instance, NotPredicate::new)
+        i -> i.group(BlockPredicate.CODEC.fieldOf("predicate").forGetter(p -> p.predicate)).apply(i, NotPredicate::new)
     );
     private final BlockPredicate predicate;
 
-    public NotPredicate(BlockPredicate blockPredicate) {
-        this.predicate = blockPredicate;
+    public NotPredicate(final BlockPredicate predicate) {
+        this.predicate = predicate;
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        return !this.predicate.test(worldGenLevel, blockPos);
+    public boolean test(final WorldGenLevel level, final BlockPos origin) {
+        return !this.predicate.test(level, origin);
     }
 
     @Override

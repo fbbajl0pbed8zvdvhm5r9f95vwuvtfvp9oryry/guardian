@@ -11,27 +11,27 @@ import net.minecraft.util.datafix.schemas.NamespacedSchema;
 public abstract class AbstractBlockPropertyFix extends DataFix {
     private final String name;
 
-    public AbstractBlockPropertyFix(Schema schema, String string) {
-        super(schema, false);
-        this.name = string;
+    public AbstractBlockPropertyFix(final Schema outputSchema, final String name) {
+        super(outputSchema, false);
+        this.name = name;
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            this.name, this.getInputSchema().getType(References.BLOCK_STATE), typed -> typed.update(DSL.remainderFinder(), this::fixBlockState)
+            this.name, this.getInputSchema().getType(References.BLOCK_STATE), input -> input.update(DSL.remainderFinder(), this::fixBlockState)
         );
     }
 
-    private Dynamic<?> fixBlockState(Dynamic<?> dynamic) {
-        Optional<String> optional = dynamic.get("Name").asString().result().map(NamespacedSchema::ensureNamespaced);
-        return optional.isPresent() && this.shouldFix(optional.get())
-            ? dynamic.update("Properties", dynamicx -> this.fixProperties(optional.get(), dynamicx))
-            : dynamic;
+    private Dynamic<?> fixBlockState(final Dynamic<?> tag) {
+        Optional<String> blockId = tag.get("Name").asString().result().map(NamespacedSchema::ensureNamespaced);
+        return blockId.isPresent() && this.shouldFix(blockId.get())
+            ? tag.update("Properties", properties -> this.fixProperties(blockId.get(), properties))
+            : tag;
     }
 
-    protected abstract boolean shouldFix(String string);
+    protected abstract boolean shouldFix(String blockId);
 
-    protected abstract <T> Dynamic<T> fixProperties(String string, Dynamic<T> dynamic);
+    protected abstract <T> Dynamic<T> fixProperties(String blockId, Dynamic<T> properties);
 }
 

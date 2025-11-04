@@ -15,60 +15,60 @@ public class DustColorTransitionParticle extends DustParticleBase<DustColorTrans
     private final Vector3f toColor;
 
     protected DustColorTransitionParticle(
-        ClientLevel clientLevel,
-        double d,
-        double e,
-        double f,
-        double g,
-        double h,
-        double i,
-        DustColorTransitionOptions dustColorTransitionOptions,
-        SpriteSet spriteSet
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xAux,
+        final double yAux,
+        final double zAux,
+        final DustColorTransitionOptions options,
+        final SpriteSet sprites
     ) {
-        super(clientLevel, d, e, f, g, h, i, dustColorTransitionOptions, spriteSet);
-        float j = this.random.nextFloat() * 0.4F + 0.6F;
-        this.fromColor = this.randomizeColor(dustColorTransitionOptions.getFromColor(), j);
-        this.toColor = this.randomizeColor(dustColorTransitionOptions.getToColor(), j);
+        super(level, x, y, z, xAux, yAux, zAux, options, sprites);
+        float baseFactor = this.random.nextFloat() * 0.4F + 0.6F;
+        this.fromColor = this.randomizeColor(options.getFromColor(), baseFactor);
+        this.toColor = this.randomizeColor(options.getToColor(), baseFactor);
     }
 
-    private Vector3f randomizeColor(Vector3f vector3f, float f) {
-        return new Vector3f(this.randomizeColor(vector3f.x(), f), this.randomizeColor(vector3f.y(), f), this.randomizeColor(vector3f.z(), f));
+    private Vector3f randomizeColor(final Vector3f color, final float baseFactor) {
+        return new Vector3f(this.randomizeColor(color.x(), baseFactor), this.randomizeColor(color.y(), baseFactor), this.randomizeColor(color.z(), baseFactor));
     }
 
-    private void lerpColors(float f) {
-        float g = (this.age + f) / (this.lifetime + 1.0F);
-        Vector3f vector3f = new Vector3f(this.fromColor).lerp(this.toColor, g);
-        this.rCol = vector3f.x();
-        this.gCol = vector3f.y();
-        this.bCol = vector3f.z();
+    private void lerpColors(final float partialTickTime) {
+        float a = (this.age + partialTickTime) / (this.lifetime + 1.0F);
+        Vector3f lerpedColor = new Vector3f(this.fromColor).lerp(this.toColor, a);
+        this.rCol = lerpedColor.x();
+        this.gCol = lerpedColor.y();
+        this.bCol = lerpedColor.z();
     }
 
     @Override
-    public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
-        this.lerpColors(f);
-        super.extract(quadParticleRenderState, camera, f);
+    public void extract(final QuadParticleRenderState particleTypeRenderState, final Camera camera, final float partialTickTime) {
+        this.lerpColors(partialTickTime);
+        super.extract(particleTypeRenderState, camera, partialTickTime);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<DustColorTransitionOptions> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            DustColorTransitionOptions dustColorTransitionOptions,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final DustColorTransitionOptions options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new DustColorTransitionParticle(clientLevel, d, e, f, g, h, i, dustColorTransitionOptions, this.sprites);
+            return new DustColorTransitionParticle(level, x, y, z, xAux, yAux, zAux, options, this.sprites);
         }
     }
 }

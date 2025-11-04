@@ -11,42 +11,42 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 public class ChunkBiomeFix extends DataFix {
-    public ChunkBiomeFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkBiomeFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        OpticFinder<?> opticFinder = type.findField("Level");
+        Type<?> chunkType = this.getInputSchema().getType(References.CHUNK);
+        OpticFinder<?> levelFinder = chunkType.findField("Level");
         return this.fixTypeEverywhereTyped(
-            "Leaves fix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), dynamic -> {
-                Optional<IntStream> optional = dynamic.get("Biomes").asIntStreamOpt().result();
-                if (optional.isEmpty()) {
-                    return dynamic;
+            "Leaves fix", chunkType, chunk -> chunk.updateTyped(levelFinder, level -> level.update(DSL.remainderFinder(), tag -> {
+                Optional<IntStream> biomes = tag.get("Biomes").asIntStreamOpt().result();
+                if (biomes.isEmpty()) {
+                    return tag;
                 }
 
-                int[] is = optional.get().toArray();
-                if (is.length != 256) {
-                    return dynamic;
+                int[] oldBiomes = biomes.get().toArray();
+                if (oldBiomes.length != 256) {
+                    return tag;
                 }
 
-                int[] js = new int[1024];
+                int[] newBiomes = new int[1024];
 
-                for (int i = 0; i < 4; i++) {
-                    for (int j = 0; j < 4; j++) {
-                        int k = (j << 2) + 2;
-                        int l = (i << 2) + 2;
-                        int m = l << 4 | k;
-                        js[i << 2 | j] = is[m];
+                for (int z = 0; z < 4; z++) {
+                    for (int x = 0; x < 4; x++) {
+                        int oldX = (x << 2) + 2;
+                        int oldZ = (z << 2) + 2;
+                        int index = oldZ << 4 | oldX;
+                        newBiomes[z << 2 | x] = oldBiomes[index];
                     }
                 }
 
-                for (int n = 1; n < 64; n++) {
-                    System.arraycopy(js, 0, js, n * 16, 16);
+                for (int ySlice = 1; ySlice < 64; ySlice++) {
+                    System.arraycopy(newBiomes, 0, newBiomes, ySlice * 16, 16);
                 }
 
-                return dynamic.set("Biomes", dynamic.createIntList(Arrays.stream(js)));
+                return tag.set("Biomes", tag.createIntList(Arrays.stream(newBiomes)));
             }))
         );
     }

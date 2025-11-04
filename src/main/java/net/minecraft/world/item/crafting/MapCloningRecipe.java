@@ -7,64 +7,64 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class MapCloningRecipe extends CustomRecipe {
-    public MapCloningRecipe(CraftingBookCategory craftingBookCategory) {
-        super(craftingBookCategory);
+    public MapCloningRecipe(final CraftingBookCategory category) {
+        super(category);
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        if (craftingInput.ingredientCount() < 2) {
+    public boolean matches(final CraftingInput input, final Level level) {
+        if (input.ingredientCount() < 2) {
             return false;
         }
 
-        boolean bl = false;
-        boolean bl2 = false;
+        boolean hasEmptyMaps = false;
+        boolean hasSourceMap = false;
 
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
                 if (itemStack.has(DataComponents.MAP_ID)) {
-                    if (bl2) {
+                    if (hasSourceMap) {
                         return false;
                     }
 
-                    bl2 = true;
+                    hasSourceMap = true;
                 } else {
                     if (!itemStack.is(Items.MAP)) {
                         return false;
                     }
 
-                    bl = true;
+                    hasEmptyMaps = true;
                 }
             }
         }
 
-        return bl2 && bl;
+        return hasSourceMap && hasEmptyMaps;
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        int i = 0;
-        ItemStack itemStack = ItemStack.EMPTY;
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+        int count = 0;
+        ItemStack source = ItemStack.EMPTY;
 
-        for (int j = 0; j < craftingInput.size(); j++) {
-            ItemStack itemStack2 = craftingInput.getItem(j);
-            if (!itemStack2.isEmpty()) {
-                if (itemStack2.has(DataComponents.MAP_ID)) {
-                    if (!itemStack.isEmpty()) {
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.has(DataComponents.MAP_ID)) {
+                    if (!source.isEmpty()) {
                         return ItemStack.EMPTY;
                     }
 
-                    itemStack = itemStack2;
+                    source = itemStack;
                 } else {
-                    if (!itemStack2.is(Items.MAP)) {
+                    if (!itemStack.is(Items.MAP)) {
                         return ItemStack.EMPTY;
                     }
 
-                    i++;
+                    count++;
                 }
             }
         }
 
-        return !itemStack.isEmpty() && i >= 1 ? itemStack.copyWithCount(i + 1) : ItemStack.EMPTY;
+        return !source.isEmpty() && count >= 1 ? source.copyWithCount(count + 1) : ItemStack.EMPTY;
     }
 
     @Override

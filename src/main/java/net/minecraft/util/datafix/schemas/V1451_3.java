@@ -8,17 +8,17 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V1451_3 extends NamespacedSchema {
-    public V1451_3(int i, Schema schema) {
-        super(i, schema);
+    public V1451_3(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         schema.registerSimple(map, "minecraft:egg");
         schema.registerSimple(map, "minecraft:ender_pearl");
         schema.registerSimple(map, "minecraft:fireball");
-        schema.register(map, "minecraft:potion", string -> DSL.optionalFields("Potion", References.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:potion", name -> DSL.optionalFields("Potion", References.ITEM_STACK.in(schema)));
         schema.registerSimple(map, "minecraft:small_fireball");
         schema.registerSimple(map, "minecraft:snowball");
         schema.registerSimple(map, "minecraft:wither_skull");

@@ -7,18 +7,18 @@ import java.io.IOException;
 public record ShortTag(short value) implements NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 10;
     public static final TagType<ShortTag> TYPE = new TagType.StaticSize<ShortTag>() {
-        public ShortTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            return ShortTag.valueOf(readAccounted(dataInput, nbtAccounter));
+        public ShortTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            return ShortTag.valueOf(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            return streamTagVisitor.visit(readAccounted(dataInput, nbtAccounter));
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            return output.visit(readAccounted(input, accounter));
         }
 
-        private static short readAccounted(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(10L);
-            return dataInput.readShort();
+        private static short readAccounted(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(10L);
+            return input.readShort();
         }
 
         @Override
@@ -41,13 +41,13 @@ public record ShortTag(short value) implements NumericTag {
     public ShortTag {
     }
 
-    public static ShortTag valueOf(short s) {
-        return s >= -128 && s <= 1024 ? ShortTag.Cache.cache[s - -128] : new ShortTag(s);
+    public static ShortTag valueOf(final short i) {
+        return i >= -128 && i <= 1024 ? ShortTag.Cache.cache[i - -128] : new ShortTag(i);
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        dataOutput.writeShort(this.value);
+    public void write(final DataOutput output) throws IOException {
+        output.writeShort(this.value);
     }
 
     @Override
@@ -70,8 +70,8 @@ public record ShortTag(short value) implements NumericTag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitShort(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitShort(this);
     }
 
     @Override
@@ -110,24 +110,21 @@ public record ShortTag(short value) implements NumericTag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.value);
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        return visitor.visit(this.value);
     }
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitShort(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitShort(this);
+        return visitor.build();
     }
 
-    static class Cache {
+    private static class Cache {
         private static final int HIGH = 1024;
         private static final int LOW = -128;
         static final ShortTag[] cache = new ShortTag[1153];
-
-        private Cache() {
-        }
 
         static {
             for (int i = 0; i < cache.length; i++) {

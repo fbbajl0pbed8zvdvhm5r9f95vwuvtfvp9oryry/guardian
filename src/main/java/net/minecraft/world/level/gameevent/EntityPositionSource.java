@@ -18,33 +18,33 @@ import net.minecraft.world.phys.Vec3;
 
 public class EntityPositionSource implements PositionSource {
     public static final MapCodec<EntityPositionSource> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 UUIDUtil.CODEC.fieldOf("source_entity").forGetter(EntityPositionSource::getUuid),
-                Codec.FLOAT.fieldOf("y_offset").orElse(0.0F).forGetter(entityPositionSource -> entityPositionSource.yOffset)
+                Codec.FLOAT.fieldOf("y_offset").orElse(0.0F).forGetter(o -> o.yOffset)
             )
-            .apply(instance, (uUID, float_) -> new EntityPositionSource(Either.right(Either.left(uUID)), float_))
+            .apply(i, (uuid, offset) -> new EntityPositionSource(Either.right(Either.left(uuid)), offset))
     );
     public static final StreamCodec<ByteBuf, EntityPositionSource> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.VAR_INT,
         EntityPositionSource::getId,
         ByteBufCodecs.FLOAT,
-        entityPositionSource -> entityPositionSource.yOffset,
-        (integer, float_) -> new EntityPositionSource(Either.right(Either.right(integer)), float_)
+        o -> o.yOffset,
+        (id, offset) -> new EntityPositionSource(Either.right(Either.right(id)), offset)
     );
     private Either<Entity, Either<UUID, Integer>> entityOrUuidOrId;
     private final float yOffset;
 
-    public EntityPositionSource(Entity entity, float f) {
-        this(Either.left(entity), f);
+    public EntityPositionSource(final Entity entity, final float yOffset) {
+        this(Either.left(entity), yOffset);
     }
 
-    private EntityPositionSource(Either<Entity, Either<UUID, Integer>> either, float f) {
-        this.entityOrUuidOrId = either;
-        this.yOffset = f;
+    private EntityPositionSource(final Either<Entity, Either<UUID, Integer>> entityOrUuidOrId, final float yOffset) {
+        this.entityOrUuidOrId = entityOrUuidOrId;
+        this.yOffset = yOffset;
     }
 
     @Override
-    public Optional<Vec3> getPosition(Level level) {
+    public Optional<Vec3> getPosition(final Level level) {
         if (this.entityOrUuidOrId.left().isEmpty()) {
             this.resolveEntity(level);
         }
@@ -52,25 +52,25 @@ public class EntityPositionSource implements PositionSource {
         return this.entityOrUuidOrId.left().map(entity -> entity.position().add(0.0, this.yOffset, 0.0));
     }
 
-    private void resolveEntity(Level level) {
+    private void resolveEntity(final Level level) {
         this.entityOrUuidOrId
             .map(
                 Optional::of,
-                either -> Optional.ofNullable(
-                    either.map(uUID -> level instanceof ServerLevel serverLevel ? serverLevel.getEntity(uUID) : null, level::getEntity)
+                uuidOrId -> Optional.ofNullable(
+                    uuidOrId.map(uuid -> level instanceof ServerLevel serverLevel ? serverLevel.getEntity(uuid) : null, level::getEntity)
                 )
             )
             .ifPresent(entity -> this.entityOrUuidOrId = Either.left(entity));
     }
 
     public UUID getUuid() {
-        return this.entityOrUuidOrId.map(Entity::getUUID, either -> either.map(Function.identity(), integer -> {
+        return this.entityOrUuidOrId.map(Entity::getUUID, uuidOrId -> uuidOrId.map(Function.identity(), id -> {
             throw new RuntimeException("Unable to get entityId from uuid");
         }));
     }
 
     private int getId() {
-        return this.entityOrUuidOrId.map(Entity::getId, either -> either.map(uUID -> {
+        return this.entityOrUuidOrId.map(Entity::getId, uuidOrId -> uuidOrId.map(uuid -> {
             throw new IllegalStateException("Unable to get entityId from uuid");
         }, Function.identity()));
     }

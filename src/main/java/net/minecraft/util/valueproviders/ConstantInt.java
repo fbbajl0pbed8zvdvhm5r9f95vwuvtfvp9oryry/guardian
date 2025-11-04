@@ -9,12 +9,12 @@ public class ConstantInt extends IntProvider {
     public static final MapCodec<ConstantInt> CODEC = Codec.INT.fieldOf("value").xmap(ConstantInt::of, ConstantInt::getValue);
     private final int value;
 
-    public static ConstantInt of(int i) {
-        return i == 0 ? ZERO : new ConstantInt(i);
+    public static ConstantInt of(final int value) {
+        return value == 0 ? ZERO : new ConstantInt(value);
     }
 
-    private ConstantInt(int i) {
-        this.value = i;
+    private ConstantInt(final int value) {
+        this.value = value;
     }
 
     public int getValue() {
@@ -22,7 +22,7 @@ public class ConstantInt extends IntProvider {
     }
 
     @Override
-    public int sample(RandomSource randomSource) {
+    public int sample(final RandomSource random) {
         return this.value;
     }
 

@@ -9,10 +9,10 @@ public class RetryCallException extends RealmsServiceException {
     public static final int DEFAULT_DELAY = 5;
     public final int delaySeconds;
 
-    public RetryCallException(int i, int j) {
-        super(RealmsError.CustomError.retry(j));
-        if (i >= 0 && i <= 120) {
-            this.delaySeconds = i;
+    public RetryCallException(final int delaySeconds, final int statusCode) {
+        super(RealmsError.CustomError.retry(statusCode));
+        if (delaySeconds >= 0 && delaySeconds <= 120) {
+            this.delaySeconds = delaySeconds;
         } else {
             this.delaySeconds = 5;
         }

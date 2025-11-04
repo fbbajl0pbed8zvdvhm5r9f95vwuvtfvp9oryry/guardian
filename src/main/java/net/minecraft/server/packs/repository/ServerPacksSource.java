@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.BuiltInMetadata;
 import net.minecraft.server.packs.FeatureFlagsMetadataSection;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -34,14 +34,14 @@ public class ServerPacksSource extends BuiltInPackSource {
     );
     private static final PackSelectionConfig VANILLA_SELECTION_CONFIG = new PackSelectionConfig(false, Pack.Position.BOTTOM, false);
     private static final PackSelectionConfig FEATURE_SELECTION_CONFIG = new PackSelectionConfig(false, Pack.Position.TOP, false);
-    private static final ResourceLocation PACKS_DIR = ResourceLocation.withDefaultNamespace("datapacks");
+    private static final Identifier PACKS_DIR = Identifier.withDefaultNamespace("datapacks");
 
-    public ServerPacksSource(DirectoryValidator directoryValidator) {
-        super(PackType.SERVER_DATA, createVanillaPackSource(), PACKS_DIR, directoryValidator);
+    public ServerPacksSource(final DirectoryValidator validator) {
+        super(PackType.SERVER_DATA, createVanillaPackSource(), PACKS_DIR, validator);
     }
 
-    private static PackLocationInfo createBuiltInPackLocation(String string, Component component) {
-        return new PackLocationInfo(string, component, PackSource.FEATURE, Optional.of(KnownPack.vanilla(string)));
+    private static PackLocationInfo createBuiltInPackLocation(final String id, final Component title) {
+        return new PackLocationInfo(id, title, PackSource.FEATURE, Optional.of(KnownPack.vanilla(id)));
     }
 
     @VisibleForTesting
@@ -55,32 +55,30 @@ public class ServerPacksSource extends BuiltInPackSource {
     }
 
     @Override
-    protected Component getPackTitle(String string) {
-        return Component.literal(string);
+    protected Component getPackTitle(final String id) {
+        return Component.literal(id);
     }
 
     @Override
-    protected @Nullable Pack createVanillaPack(PackResources packResources) {
-        return Pack.readMetaAndCreate(VANILLA_PACK_INFO, fixedResources(packResources), PackType.SERVER_DATA, VANILLA_SELECTION_CONFIG);
+    protected @Nullable Pack createVanillaPack(final PackResources resources) {
+        return Pack.readMetaAndCreate(VANILLA_PACK_INFO, fixedResources(resources), PackType.SERVER_DATA, VANILLA_SELECTION_CONFIG);
     }
 
     @Override
-    protected @Nullable Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component) {
-        return Pack.readMetaAndCreate(createBuiltInPackLocation(string, component), resourcesSupplier, PackType.SERVER_DATA, FEATURE_SELECTION_CONFIG);
+    protected @Nullable Pack createBuiltinPack(final String id, final Pack.ResourcesSupplier resources, final Component name) {
+        return Pack.readMetaAndCreate(createBuiltInPackLocation(id, name), resources, PackType.SERVER_DATA, FEATURE_SELECTION_CONFIG);
     }
 
-    public static PackRepository createPackRepository(Path path, DirectoryValidator directoryValidator) {
-        return new PackRepository(
-            new ServerPacksSource(directoryValidator), new FolderRepositorySource(path, PackType.SERVER_DATA, PackSource.WORLD, directoryValidator)
-        );
+    public static PackRepository createPackRepository(final Path datapackDir, final DirectoryValidator validator) {
+        return new PackRepository(new ServerPacksSource(validator), new FolderRepositorySource(datapackDir, PackType.SERVER_DATA, PackSource.WORLD, validator));
     }
 
     public static PackRepository createVanillaTrustedRepository() {
         return new PackRepository(new ServerPacksSource(new DirectoryValidator(path -> true)));
     }
 
-    public static PackRepository createPackRepository(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
-        return createPackRepository(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR), levelStorageAccess.parent().getWorldDirValidator());
+    public static PackRepository createPackRepository(final LevelStorageSource.LevelStorageAccess levelSourceAccess) {
+        return createPackRepository(levelSourceAccess.getLevelPath(LevelResource.DATAPACK_DIR), levelSourceAccess.parent().getWorldDirValidator());
     }
 }
 

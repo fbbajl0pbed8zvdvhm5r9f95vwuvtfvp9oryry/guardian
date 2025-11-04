@@ -10,15 +10,15 @@ import net.minecraft.world.phys.Vec2;
 public class KeyboardInput extends ClientInput {
     private final Options options;
 
-    public KeyboardInput(Options options) {
+    public KeyboardInput(final Options options) {
         this.options = options;
     }
 
-    private static float calculateImpulse(boolean bl, boolean bl2) {
-        if (bl == bl2) {
+    private static float calculateImpulse(final boolean positive, final boolean negative) {
+        if (positive == negative) {
             return 0.0F;
         } else {
-            return bl ? 1.0F : -1.0F;
+            return positive ? 1.0F : -1.0F;
         }
     }
 
@@ -33,9 +33,9 @@ public class KeyboardInput extends ClientInput {
             this.options.keyShift.isDown(),
             this.options.keySprint.isDown()
         );
-        float f = calculateImpulse(this.keyPresses.forward(), this.keyPresses.backward());
-        float g = calculateImpulse(this.keyPresses.left(), this.keyPresses.right());
-        this.moveVector = new Vec2(g, f).normalized();
+        float forwardImpulse = calculateImpulse(this.keyPresses.forward(), this.keyPresses.backward());
+        float leftImpulse = calculateImpulse(this.keyPresses.left(), this.keyPresses.right());
+        this.moveVector = new Vec2(leftImpulse, forwardImpulse).normalized();
     }
 }
 

@@ -10,9 +10,9 @@ public enum Visibility {
     private final boolean accessible;
     private final boolean ticking;
 
-    Visibility(final boolean bl, final boolean bl2) {
-        this.accessible = bl;
-        this.ticking = bl2;
+    Visibility(final boolean accessible, final boolean ticking) {
+        this.accessible = accessible;
+        this.ticking = ticking;
     }
 
     public boolean isTicking() {
@@ -23,11 +23,11 @@ public enum Visibility {
         return this.accessible;
     }
 
-    public static Visibility fromFullChunkStatus(FullChunkStatus fullChunkStatus) {
-        if (fullChunkStatus.isOrAfter(FullChunkStatus.ENTITY_TICKING)) {
+    public static Visibility fromFullChunkStatus(final FullChunkStatus status) {
+        if (status.isOrAfter(FullChunkStatus.ENTITY_TICKING)) {
             return TICKING;
         } else {
-            return fullChunkStatus.isOrAfter(FullChunkStatus.FULL) ? TRACKED : HIDDEN;
+            return status.isOrAfter(FullChunkStatus.FULL) ? TRACKED : HIDDEN;
         }
     }
 }

@@ -16,90 +16,90 @@ public class IdDispatchCodec<B extends ByteBuf, V, T> implements StreamCodec<B, 
     private final List<IdDispatchCodec.Entry<B, V, T>> byId;
     private final Object2IntMap<T> toId;
 
-    IdDispatchCodec(Function<V, ? extends T> function, List<IdDispatchCodec.Entry<B, V, T>> list, Object2IntMap<T> object2IntMap) {
-        this.typeGetter = function;
-        this.byId = list;
-        this.toId = object2IntMap;
+    private IdDispatchCodec(final Function<V, ? extends T> typeGetter, final List<IdDispatchCodec.Entry<B, V, T>> byId, final Object2IntMap<T> toId) {
+        this.typeGetter = typeGetter;
+        this.byId = byId;
+        this.toId = toId;
     }
 
-    public V decode(B byteBuf) {
-        int i = VarInt.read(byteBuf);
-        if (i >= 0 && i < this.byId.size()) {
-            IdDispatchCodec.Entry<B, V, T> entry = this.byId.get(i);
+    public V decode(final B input) {
+        int id = VarInt.read(input);
+        if (id >= 0 && id < this.byId.size()) {
+            IdDispatchCodec.Entry<B, V, T> entry = this.byId.get(id);
 
             try {
-                return (V)entry.serializer.decode(byteBuf);
-            } catch (Exception exception) {
-                if (exception instanceof IdDispatchCodec.DontDecorateException) {
-                    throw exception;
+                return (V)entry.serializer.decode(input);
+            } catch (Exception e) {
+                if (e instanceof IdDispatchCodec.DontDecorateException) {
+                    throw e;
                 } else {
-                    throw new DecoderException("Failed to decode packet '" + entry.type + "'", exception);
+                    throw new DecoderException("Failed to decode packet '" + entry.type + "'", e);
                 }
             }
         } else {
-            throw new DecoderException("Received unknown packet id " + i);
+            throw new DecoderException("Received unknown packet id " + id);
         }
     }
 
-    public void encode(B byteBuf, V object) {
-        T object2 = (T)this.typeGetter.apply(object);
-        int i = this.toId.getOrDefault(object2, -1);
-        if (i == -1) {
-            throw new EncoderException("Sending unknown packet '" + object2 + "'");
+    public void encode(final B output, final V value) {
+        T type = (T)this.typeGetter.apply(value);
+        int id = this.toId.getOrDefault(type, -1);
+        if (id == -1) {
+            throw new EncoderException("Sending unknown packet '" + type + "'");
         }
 
-        VarInt.write(byteBuf, i);
-        IdDispatchCodec.Entry<B, V, T> entry = this.byId.get(i);
+        VarInt.write(output, id);
+        IdDispatchCodec.Entry<B, V, T> entry = this.byId.get(id);
 
         try {
-            StreamCodec<? super B, V> streamCodec = (StreamCodec<? super B, V>)entry.serializer;
-            streamCodec.encode(byteBuf, object);
-        } catch (Exception exception) {
-            if (exception instanceof IdDispatchCodec.DontDecorateException) {
-                throw exception;
+            StreamCodec<? super B, V> codec = (StreamCodec<? super B, V>)entry.serializer;
+            codec.encode(output, value);
+        } catch (Exception e) {
+            if (e instanceof IdDispatchCodec.DontDecorateException) {
+                throw e;
             } else {
-                throw new EncoderException("Failed to encode packet '" + object2 + "'", exception);
+                throw new EncoderException("Failed to encode packet '" + type + "'", e);
             }
         }
     }
 
-    public static <B extends ByteBuf, V, T> IdDispatchCodec.Builder<B, V, T> builder(Function<V, ? extends T> function) {
-        return new IdDispatchCodec.Builder<>(function);
+    public static <B extends ByteBuf, V, T> IdDispatchCodec.Builder<B, V, T> builder(final Function<V, ? extends T> typeGetter) {
+        return new IdDispatchCodec.Builder<>(typeGetter);
     }
 
     public static class Builder<B extends ByteBuf, V, T> {
         private final List<IdDispatchCodec.Entry<B, V, T>> entries = new ArrayList<>();
         private final Function<V, ? extends T> typeGetter;
 
-        Builder(Function<V, ? extends T> function) {
-            this.typeGetter = function;
+        private Builder(final Function<V, ? extends T> typeGetter) {
+            this.typeGetter = typeGetter;
         }
 
-        public IdDispatchCodec.Builder<B, V, T> add(T object, StreamCodec<? super B, ? extends V> streamCodec) {
-            this.entries.add(new IdDispatchCodec.Entry<>(streamCodec, object));
+        public IdDispatchCodec.Builder<B, V, T> add(final T type, final StreamCodec<? super B, ? extends V> serializer) {
+            this.entries.add(new IdDispatchCodec.Entry<>(serializer, type));
             return this;
         }
 
         public IdDispatchCodec<B, V, T> build() {
-            Object2IntOpenHashMap<T> object2IntOpenHashMap = new Object2IntOpenHashMap<>();
-            object2IntOpenHashMap.defaultReturnValue(-2);
+            Object2IntOpenHashMap<T> toId = new Object2IntOpenHashMap<>();
+            toId.defaultReturnValue(-2);
 
             for (IdDispatchCodec.Entry<B, V, T> entry : this.entries) {
-                int i = object2IntOpenHashMap.size();
-                int j = object2IntOpenHashMap.putIfAbsent(entry.type, i);
-                if (j != -2) {
+                int id = toId.size();
+                int previous = toId.putIfAbsent(entry.type, id);
+                if (previous != -2) {
                     throw new IllegalStateException("Duplicate registration for type " + entry.type);
                 }
             }
 
-            return new IdDispatchCodec<>(this.typeGetter, List.copyOf(this.entries), object2IntOpenHashMap);
+            return new IdDispatchCodec<>(this.typeGetter, List.copyOf(this.entries), toId);
         }
     }
 
     public interface DontDecorateException {
     }
 
-    record Entry<B, V, T>(StreamCodec<? super B, ? extends V> serializer, T type) {
+    private record Entry<B, V, T>(StreamCodec<? super B, ? extends V> serializer, T type) {
     }
 }
 

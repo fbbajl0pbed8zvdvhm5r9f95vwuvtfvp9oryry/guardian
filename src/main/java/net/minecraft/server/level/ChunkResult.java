@@ -6,34 +6,34 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 public interface ChunkResult<T> {
-    static <T> ChunkResult<T> of(T object) {
-        return new ChunkResult.Success<>(object);
+    static <T> ChunkResult<T> of(final T value) {
+        return new ChunkResult.Success<>(value);
     }
 
-    static <T> ChunkResult<T> error(String string) {
-        return error(() -> string);
+    static <T> ChunkResult<T> error(final String error) {
+        return error(() -> error);
     }
 
-    static <T> ChunkResult<T> error(Supplier<String> supplier) {
-        return new ChunkResult.Fail<>(supplier);
+    static <T> ChunkResult<T> error(final Supplier<String> errorSupplier) {
+        return new ChunkResult.Fail<>(errorSupplier);
     }
 
     boolean isSuccess();
 
-    @Nullable T orElse(@Nullable T object);
+    @Nullable T orElse(@Nullable T orElse);
 
-    static <R> @Nullable R orElse(ChunkResult<? extends R> chunkResult, @Nullable R object) {
-        R object2 = (R)chunkResult.orElse(null);
-        return object2 != null ? object2 : object;
+    static <R> @Nullable R orElse(final ChunkResult<? extends R> chunkResult, final @Nullable R orElse) {
+        R result = (R)chunkResult.orElse(null);
+        return result != null ? result : orElse;
     }
 
     @Nullable String getError();
 
     ChunkResult<T> ifSuccess(Consumer<T> consumer);
 
-    <R> ChunkResult<R> map(Function<T, R> function);
+    <R> ChunkResult<R> map(Function<T, R> map);
 
-    <E extends Throwable> T orElseThrow(Supplier<E> supplier) throws E;
+    <E extends Throwable> T orElseThrow(Supplier<E> exceptionSupplier) throws E;
 
     record Fail<T>(Supplier<String> error) implements ChunkResult<T> {
         @Override
@@ -42,8 +42,8 @@ public interface ChunkResult<T> {
         }
 
         @Override
-        public @Nullable T orElse(@Nullable T object) {
-            return object;
+        public @Nullable T orElse(final @Nullable T orElse) {
+            return orElse;
         }
 
         @Override
@@ -52,18 +52,18 @@ public interface ChunkResult<T> {
         }
 
         @Override
-        public ChunkResult<T> ifSuccess(Consumer<T> consumer) {
+        public ChunkResult<T> ifSuccess(final Consumer<T> consumer) {
             return this;
         }
 
         @Override
-        public <R> ChunkResult<R> map(Function<T, R> function) {
+        public <R> ChunkResult<R> map(final Function<T, R> map) {
             return new ChunkResult.Fail(this.error);
         }
 
         @Override
-        public <E extends Throwable> T orElseThrow(Supplier<E> supplier) throws E {
-            throw supplier.get();
+        public <E extends Throwable> T orElseThrow(final Supplier<E> exceptionSupplier) throws E {
+            throw exceptionSupplier.get();
         }
     }
 
@@ -74,7 +74,7 @@ public interface ChunkResult<T> {
         }
 
         @Override
-        public T orElse(@Nullable T object) {
+        public T orElse(final @Nullable T orElse) {
             return this.value;
         }
 
@@ -84,18 +84,18 @@ public interface ChunkResult<T> {
         }
 
         @Override
-        public ChunkResult<T> ifSuccess(Consumer<T> consumer) {
+        public ChunkResult<T> ifSuccess(final Consumer<T> consumer) {
             consumer.accept(this.value);
             return this;
         }
 
         @Override
-        public <R> ChunkResult<R> map(Function<T, R> function) {
-            return new ChunkResult.Success<>(function.apply(this.value));
+        public <R> ChunkResult<R> map(final Function<T, R> map) {
+            return new ChunkResult.Success<>(map.apply(this.value));
         }
 
         @Override
-        public <E extends Throwable> T orElseThrow(Supplier<E> supplier) throws E {
+        public <E extends Throwable> T orElseThrow(final Supplier<E> exceptionSupplier) throws E {
             return this.value;
         }
     }

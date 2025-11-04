@@ -43,7 +43,7 @@ public class MultifaceBlock extends Block implements SimpleWaterloggedBlock {
         return CODEC;
     }
 
-    public MultifaceBlock(BlockBehaviour.Properties properties) {
+    public MultifaceBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(getDefaultMultifaceState(this.stateDefinition));
         this.shapes = this.makeShapes();
@@ -53,64 +53,64 @@ public class MultifaceBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     private Function<BlockState, VoxelShape> makeShapes() {
-        Map<Direction, VoxelShape> map = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
-        return this.getShapeForEachState(blockState -> {
-            VoxelShape voxelShape = Shapes.empty();
+        Map<Direction, VoxelShape> shapes = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
+        return this.getShapeForEachState(state -> {
+            VoxelShape shape = Shapes.empty();
 
             for (Direction direction : DIRECTIONS) {
-                if (hasFace(blockState, direction)) {
-                    voxelShape = Shapes.or(voxelShape, map.get(direction));
+                if (hasFace(state, direction)) {
+                    shape = Shapes.or(shape, shapes.get(direction));
                 }
             }
 
-            return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
+            return shape.isEmpty() ? Shapes.block() : shape;
         }, WATERLOGGED);
     }
 
-    public static Set<Direction> availableFaces(BlockState blockState) {
-        if (!(blockState.getBlock() instanceof MultifaceBlock)) {
+    public static Set<Direction> availableFaces(final BlockState state) {
+        if (!(state.getBlock() instanceof MultifaceBlock)) {
             return Set.of();
         }
 
-        Set<Direction> set = EnumSet.noneOf(Direction.class);
+        Set<Direction> faces = EnumSet.noneOf(Direction.class);
 
         for (Direction direction : Direction.values()) {
-            if (hasFace(blockState, direction)) {
-                set.add(direction);
+            if (hasFace(state, direction)) {
+                faces.add(direction);
             }
         }
 
-        return set;
+        return faces;
     }
 
-    public static Set<Direction> unpack(byte b) {
-        Set<Direction> set = EnumSet.noneOf(Direction.class);
+    public static Set<Direction> unpack(final byte data) {
+        Set<Direction> presentDirections = EnumSet.noneOf(Direction.class);
 
         for (Direction direction : Direction.values()) {
-            if ((b & (byte)(1 << direction.ordinal())) > 0) {
-                set.add(direction);
+            if ((data & (byte)(1 << direction.ordinal())) > 0) {
+                presentDirections.add(direction);
             }
         }
 
-        return set;
+        return presentDirections;
     }
 
-    public static byte pack(Collection<Direction> collection) {
-        byte b = 0;
+    public static byte pack(final Collection<Direction> directions) {
+        byte code = 0;
 
-        for (Direction direction : collection) {
-            b = (byte)(b | 1 << direction.ordinal());
+        for (Direction direction : directions) {
+            code = (byte)(code | 1 << direction.ordinal());
         }
 
-        return b;
+        return code;
     }
 
-    protected boolean isFaceSupported(Direction direction) {
+    protected boolean isFaceSupported(final Direction faceDirection) {
         return true;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         for (Direction direction : DIRECTIONS) {
             if (this.isFaceSupported(direction)) {
                 builder.add(getFaceProperty(direction));
@@ -122,162 +122,166 @@ public class MultifaceBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        if (!hasAnyFace(blockState)) {
+        if (!hasAnyFace(state)) {
             return Blocks.AIR.defaultBlockState();
         } else {
-            return hasFace(blockState, direction) && !canAttachTo(levelReader, direction, blockPos2, blockState2)
-                ? removeFace(blockState, getFaceProperty(direction))
-                : blockState;
+            return hasFace(state, directionToNeighbour) && !canAttachTo(level, directionToNeighbour, neighbourPos, neighbourState)
+                ? removeFace(state, getFaceProperty(directionToNeighbour))
+                : state;
         }
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        boolean bl = false;
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        boolean hasAtLeastOneFace = false;
 
-        for (Direction direction : DIRECTIONS) {
-            if (hasFace(blockState, direction)) {
-                if (!canAttachTo(levelReader, blockPos, direction)) {
+        for (Direction directionToNeighbour : DIRECTIONS) {
+            if (hasFace(state, directionToNeighbour)) {
+                if (!canAttachTo(level, pos, directionToNeighbour)) {
                     return false;
                 }
 
-                bl = true;
+                hasAtLeastOneFace = true;
             }
         }
 
-        return bl;
+        return hasAtLeastOneFace;
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return !blockPlaceContext.getItemInHand().is(this.asItem()) || hasAnyVacantFace(blockState);
+    protected boolean canBeReplaced(final BlockState state, final BlockPlaceContext context) {
+        return !context.getItemInHand().is(this.asItem()) || hasAnyVacantFace(state);
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Level level = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        BlockState blockState = level.getBlockState(blockPos);
-        return Arrays.stream(blockPlaceContext.getNearestLookingDirections())
-            .map(direction -> this.getStateForPlacement(blockState, level, blockPos, direction))
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Level level = context.getLevel();
+        BlockPos placePos = context.getClickedPos();
+        BlockState oldState = level.getBlockState(placePos);
+        return Arrays.stream(context.getNearestLookingDirections())
+            .map(direction -> this.getStateForPlacement(oldState, level, placePos, direction))
             .filter(Objects::nonNull)
             .findFirst()
             .orElse(null);
     }
 
-    public boolean isValidStateForPlacement(BlockGetter blockGetter, BlockState blockState, BlockPos blockPos, Direction direction) {
-        if (this.isFaceSupported(direction) && (!blockState.is(this) || !hasFace(blockState, direction))) {
-            BlockPos blockPos2 = blockPos.relative(direction);
-            return canAttachTo(blockGetter, direction, blockPos2, blockGetter.getBlockState(blockPos2));
+    public boolean isValidStateForPlacement(final BlockGetter level, final BlockState oldState, final BlockPos placementPos, final Direction placementDirection) {
+        if (this.isFaceSupported(placementDirection) && (!oldState.is(this) || !hasFace(oldState, placementDirection))) {
+            BlockPos neighbourPos = placementPos.relative(placementDirection);
+            return canAttachTo(level, placementDirection, neighbourPos, level.getBlockState(neighbourPos));
         } else {
             return false;
         }
     }
 
-    public @Nullable BlockState getStateForPlacement(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        if (!this.isValidStateForPlacement(blockGetter, blockState, blockPos, direction)) {
+    public @Nullable BlockState getStateForPlacement(
+        final BlockState oldState, final BlockGetter level, final BlockPos placementPos, final Direction placementDirection
+    ) {
+        if (!this.isValidStateForPlacement(level, oldState, placementPos, placementDirection)) {
             return null;
         }
 
-        BlockState blockState2;
-        if (blockState.is(this)) {
-            blockState2 = blockState;
-        } else if (blockState.getFluidState().isSourceOfType(Fluids.WATER)) {
-            blockState2 = this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
+        BlockState newState;
+        if (oldState.is(this)) {
+            newState = oldState;
+        } else if (oldState.getFluidState().isSourceOfType(Fluids.WATER)) {
+            newState = this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
         } else {
-            blockState2 = this.defaultBlockState();
+            newState = this.defaultBlockState();
         }
 
-        return blockState2.setValue(getFaceProperty(direction), true);
+        return newState.setValue(getFaceProperty(placementDirection), true);
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return !this.canRotate ? blockState : this.mapDirections(blockState, rotation::rotate);
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return !this.canRotate ? state : this.mapDirections(state, rotation::rotate);
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
         if (mirror == Mirror.FRONT_BACK && !this.canMirrorX) {
-            return blockState;
+            return state;
         } else {
-            return mirror == Mirror.LEFT_RIGHT && !this.canMirrorZ ? blockState : this.mapDirections(blockState, mirror::mirror);
+            return mirror == Mirror.LEFT_RIGHT && !this.canMirrorZ ? state : this.mapDirections(state, mirror::mirror);
         }
     }
 
-    private BlockState mapDirections(BlockState blockState, Function<Direction, Direction> function) {
-        BlockState blockState2 = blockState;
+    private BlockState mapDirections(final BlockState state, final Function<Direction, Direction> mapping) {
+        BlockState newState = state;
 
         for (Direction direction : DIRECTIONS) {
             if (this.isFaceSupported(direction)) {
-                blockState2 = blockState2.setValue(getFaceProperty(function.apply(direction)), blockState.getValue(getFaceProperty(direction)));
+                newState = newState.setValue(getFaceProperty(mapping.apply(direction)), state.getValue(getFaceProperty(direction)));
             }
         }
 
-        return blockState2;
+        return newState;
     }
 
-    public static boolean hasFace(BlockState blockState, Direction direction) {
-        BooleanProperty booleanProperty = getFaceProperty(direction);
-        return blockState.getValueOrElse(booleanProperty, false);
+    public static boolean hasFace(final BlockState state, final Direction faceDirection) {
+        BooleanProperty property = getFaceProperty(faceDirection);
+        return state.getValueOrElse(property, false);
     }
 
-    public static boolean canAttachTo(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        BlockPos blockPos2 = blockPos.relative(direction);
-        BlockState blockState = blockGetter.getBlockState(blockPos2);
-        return canAttachTo(blockGetter, direction, blockPos2, blockState);
+    public static boolean canAttachTo(final BlockGetter level, final BlockPos pos, final Direction directionTowardsNeighbour) {
+        BlockPos neighbourPos = pos.relative(directionTowardsNeighbour);
+        BlockState blockState = level.getBlockState(neighbourPos);
+        return canAttachTo(level, directionTowardsNeighbour, neighbourPos, blockState);
     }
 
-    public static boolean canAttachTo(BlockGetter blockGetter, Direction direction, BlockPos blockPos, BlockState blockState) {
-        return Block.isFaceFull(blockState.getBlockSupportShape(blockGetter, blockPos), direction.getOpposite())
-            || Block.isFaceFull(blockState.getCollisionShape(blockGetter, blockPos), direction.getOpposite());
+    public static boolean canAttachTo(
+        final BlockGetter level, final Direction directionTowardsNeighbour, final BlockPos neighbourPos, final BlockState neighbourState
+    ) {
+        return Block.isFaceFull(neighbourState.getBlockSupportShape(level, neighbourPos), directionTowardsNeighbour.getOpposite())
+            || Block.isFaceFull(neighbourState.getCollisionShape(level, neighbourPos), directionTowardsNeighbour.getOpposite());
     }
 
-    private static BlockState removeFace(BlockState blockState, BooleanProperty booleanProperty) {
-        BlockState blockState2 = blockState.setValue(booleanProperty, false);
-        return hasAnyFace(blockState2) ? blockState2 : Blocks.AIR.defaultBlockState();
+    private static BlockState removeFace(final BlockState state, final BooleanProperty property) {
+        BlockState newState = state.setValue(property, false);
+        return hasAnyFace(newState) ? newState : Blocks.AIR.defaultBlockState();
     }
 
-    public static BooleanProperty getFaceProperty(Direction direction) {
-        return PROPERTY_BY_DIRECTION.get(direction);
+    public static BooleanProperty getFaceProperty(final Direction faceDirection) {
+        return PROPERTY_BY_DIRECTION.get(faceDirection);
     }
 
-    private static BlockState getDefaultMultifaceState(StateDefinition<Block, BlockState> stateDefinition) {
-        BlockState blockState = stateDefinition.any().setValue(WATERLOGGED, false);
+    private static BlockState getDefaultMultifaceState(final StateDefinition<Block, BlockState> stateDefinition) {
+        BlockState state = stateDefinition.any().setValue(WATERLOGGED, false);
 
-        for (BooleanProperty booleanProperty : PROPERTY_BY_DIRECTION.values()) {
-            blockState = blockState.trySetValue(booleanProperty, false);
+        for (BooleanProperty faceProperty : PROPERTY_BY_DIRECTION.values()) {
+            state = state.trySetValue(faceProperty, false);
         }
 
-        return blockState;
+        return state;
     }
 
-    protected static boolean hasAnyFace(BlockState blockState) {
+    protected static boolean hasAnyFace(final BlockState state) {
         for (Direction direction : DIRECTIONS) {
-            if (hasFace(blockState, direction)) {
+            if (hasFace(state, direction)) {
                 return true;
             }
         }
@@ -285,9 +289,9 @@ public class MultifaceBlock extends Block implements SimpleWaterloggedBlock {
         return false;
     }
 
-    private static boolean hasAnyVacantFace(BlockState blockState) {
+    private static boolean hasAnyVacantFace(final BlockState state) {
         for (Direction direction : DIRECTIONS) {
-            if (!hasFace(blockState, direction)) {
+            if (!hasFace(state, direction)) {
                 return true;
             }
         }

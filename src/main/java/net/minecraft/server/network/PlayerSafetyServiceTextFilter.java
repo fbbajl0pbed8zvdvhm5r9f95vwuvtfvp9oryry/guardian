@@ -29,84 +29,84 @@ public class PlayerSafetyServiceTextFilter extends ServerTextFilter {
     private final int connectionReadTimeoutMs;
 
     private PlayerSafetyServiceTextFilter(
-        URL uRL,
-        ServerTextFilter.MessageEncoder messageEncoder,
-        ServerTextFilter.IgnoreStrategy ignoreStrategy,
-        ExecutorService executorService,
-        ConfidentialClientApplication confidentialClientApplication,
-        ClientCredentialParameters clientCredentialParameters,
-        Set<String> set,
-        int i
+        final URL chatEndpoint,
+        final ServerTextFilter.MessageEncoder chatEncoder,
+        final ServerTextFilter.IgnoreStrategy chatIgnoreStrategy,
+        final ExecutorService workerPool,
+        final ConfidentialClientApplication client,
+        final ClientCredentialParameters clientParameters,
+        final Set<String> fullyFilteredEvents,
+        final int connectionReadTimeoutMs
     ) {
-        super(uRL, messageEncoder, ignoreStrategy, executorService);
-        this.client = confidentialClientApplication;
-        this.clientParameters = clientCredentialParameters;
-        this.fullyFilteredEvents = set;
-        this.connectionReadTimeoutMs = i;
+        super(chatEndpoint, chatEncoder, chatIgnoreStrategy, workerPool);
+        this.client = client;
+        this.clientParameters = clientParameters;
+        this.fullyFilteredEvents = fullyFilteredEvents;
+        this.connectionReadTimeoutMs = connectionReadTimeoutMs;
     }
 
-    public static @Nullable ServerTextFilter createTextFilterFromConfig(String string) {
-        JsonObject jsonObject = GsonHelper.parse(string);
-        URI uRI = URI.create(GsonHelper.getAsString(jsonObject, "apiServer"));
-        String string2 = GsonHelper.getAsString(jsonObject, "apiPath");
-        String string3 = GsonHelper.getAsString(jsonObject, "scope");
-        String string4 = GsonHelper.getAsString(jsonObject, "serverId", "");
-        String string5 = GsonHelper.getAsString(jsonObject, "applicationId");
-        String string6 = GsonHelper.getAsString(jsonObject, "tenantId");
-        String string7 = GsonHelper.getAsString(jsonObject, "roomId", "Java:Chat");
-        String string8 = GsonHelper.getAsString(jsonObject, "certificatePath");
-        String string9 = GsonHelper.getAsString(jsonObject, "certificatePassword", "");
-        int i = GsonHelper.getAsInt(jsonObject, "hashesToDrop", -1);
-        int j = GsonHelper.getAsInt(jsonObject, "maxConcurrentRequests", 7);
-        JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "fullyFilteredEvents");
-        Set<String> set = new HashSet<>();
-        jsonArray.forEach(jsonElement -> set.add(GsonHelper.convertToString(jsonElement, "filteredEvent")));
-        int k = GsonHelper.getAsInt(jsonObject, "connectionReadTimeoutMs", 2000);
+    public static @Nullable ServerTextFilter createTextFilterFromConfig(final String textFilteringConfig) {
+        JsonObject parsedConfig = GsonHelper.parse(textFilteringConfig);
+        URI host = URI.create(GsonHelper.getAsString(parsedConfig, "apiServer"));
+        String apiPath = GsonHelper.getAsString(parsedConfig, "apiPath");
+        String scope = GsonHelper.getAsString(parsedConfig, "scope");
+        String serverId = GsonHelper.getAsString(parsedConfig, "serverId", "");
+        String applicationId = GsonHelper.getAsString(parsedConfig, "applicationId");
+        String tenantId = GsonHelper.getAsString(parsedConfig, "tenantId");
+        String roomId = GsonHelper.getAsString(parsedConfig, "roomId", "Java:Chat");
+        String certificatePath = GsonHelper.getAsString(parsedConfig, "certificatePath");
+        String certificatePassword = GsonHelper.getAsString(parsedConfig, "certificatePassword", "");
+        int hashesToDrop = GsonHelper.getAsInt(parsedConfig, "hashesToDrop", -1);
+        int maxConcurrentRequests = GsonHelper.getAsInt(parsedConfig, "maxConcurrentRequests", 7);
+        JsonArray fullyFilteredEvents = GsonHelper.getAsJsonArray(parsedConfig, "fullyFilteredEvents");
+        Set<String> fullyFilteredEventsSet = new HashSet<>();
+        fullyFilteredEvents.forEach(elements -> fullyFilteredEventsSet.add(GsonHelper.convertToString(elements, "filteredEvent")));
+        int connectionReadTimeoutMs = GsonHelper.getAsInt(parsedConfig, "connectionReadTimeoutMs", 2000);
 
-        URL uRL;
+        URL chatEndpoint;
         try {
-            uRL = uRI.resolve(string2).toURL();
-        } catch (MalformedURLException malformedURLException) {
-            throw new RuntimeException(malformedURLException);
+            chatEndpoint = host.resolve(apiPath).toURL();
+        } catch (MalformedURLException e) {
+            throw new RuntimeException(e);
         }
 
-        ServerTextFilter.MessageEncoder messageEncoder = (gameProfile, string3x) -> {
-            JsonObject jsonObjectx = new JsonObject();
-            jsonObjectx.addProperty("userId", gameProfile.id().toString());
-            jsonObjectx.addProperty("userDisplayName", gameProfile.name());
-            jsonObjectx.addProperty("server", string4);
-            jsonObjectx.addProperty("room", string7);
-            jsonObjectx.addProperty("area", "JavaChatRealms");
-            jsonObjectx.addProperty("data", string3x);
-            jsonObjectx.addProperty("language", "*");
-            return jsonObjectx;
+        ServerTextFilter.MessageEncoder chatEncoder = (sender, message) -> {
+            JsonObject object = new JsonObject();
+            object.addProperty("userId", sender.id().toString());
+            object.addProperty("userDisplayName", sender.name());
+            object.addProperty("server", serverId);
+            object.addProperty("room", roomId);
+            object.addProperty("area", "JavaChatRealms");
+            object.addProperty("data", message);
+            object.addProperty("language", "*");
+            return object;
         };
-        ServerTextFilter.IgnoreStrategy ignoreStrategy = ServerTextFilter.IgnoreStrategy.select(i);
-        ExecutorService executorService = createWorkerPool(j);
+        ServerTextFilter.IgnoreStrategy ignoreStrategy = ServerTextFilter.IgnoreStrategy.select(hashesToDrop);
+        ExecutorService workerPool = createWorkerPool(maxConcurrentRequests);
 
-        IClientCertificate iClientCertificate;
-        try (InputStream inputStream = Files.newInputStream(Path.of(string8))) {
-            iClientCertificate = ClientCredentialFactory.createFromCertificate(inputStream, string9);
-        } catch (Exception exception) {
+        IClientCertificate certificate;
+        try (InputStream inputStream = Files.newInputStream(Path.of(certificatePath))) {
+            certificate = ClientCredentialFactory.createFromCertificate(inputStream, certificatePassword);
+        } catch (Exception e) {
             LOGGER.warn("Failed to open certificate file");
             return null;
         }
 
-        ConfidentialClientApplication confidentialClientApplication;
+        ConfidentialClientApplication client;
         try {
-            confidentialClientApplication = ConfidentialClientApplication.builder(string5, iClientCertificate)
+            client = ConfidentialClientApplication.builder(applicationId, certificate)
                 .sendX5c(true)
-                .executorService(executorService)
-                .authority(String.format(Locale.ROOT, "https://login.microsoftonline.com/%s/", string6))
+                .executorService(workerPool)
+                .authority(String.format(Locale.ROOT, "https://login.microsoftonline.com/%s/", tenantId))
                 .build();
-        } catch (Exception exception2) {
+        } catch (Exception e) {
             LOGGER.warn("Failed to create confidential client application");
             return null;
         }
 
-        ClientCredentialParameters clientCredentialParameters = ClientCredentialParameters.builder(Set.of(string3)).build();
+        ClientCredentialParameters parameters = ClientCredentialParameters.builder(Set.of(scope)).build();
         return new PlayerSafetyServiceTextFilter(
-            uRL, messageEncoder, ignoreStrategy, executorService, confidentialClientApplication, clientCredentialParameters, set, k
+            chatEndpoint, chatEncoder, ignoreStrategy, workerPool, client, parameters, fullyFilteredEventsSet, connectionReadTimeoutMs
         );
     }
 
@@ -115,33 +115,33 @@ public class PlayerSafetyServiceTextFilter extends ServerTextFilter {
     }
 
     @Override
-    protected void setAuthorizationProperty(HttpURLConnection httpURLConnection) {
-        IAuthenticationResult iAuthenticationResult = this.aquireIAuthenticationResult();
-        httpURLConnection.setRequestProperty("Authorization", "Bearer " + iAuthenticationResult.accessToken());
+    protected void setAuthorizationProperty(final HttpURLConnection connection) {
+        IAuthenticationResult authenticationResult = this.aquireIAuthenticationResult();
+        connection.setRequestProperty("Authorization", "Bearer " + authenticationResult.accessToken());
     }
 
     @Override
-    protected FilteredText filterText(String string, ServerTextFilter.IgnoreStrategy ignoreStrategy, JsonObject jsonObject) {
-        JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "result", null);
-        if (jsonObject2 == null) {
-            return FilteredText.fullyFiltered(string);
+    protected FilteredText filterText(final String message, final ServerTextFilter.IgnoreStrategy ignoreStrategy, final JsonObject response) {
+        JsonObject result = GsonHelper.getAsJsonObject(response, "result", null);
+        if (result == null) {
+            return FilteredText.fullyFiltered(message);
         }
 
-        boolean bl = GsonHelper.getAsBoolean(jsonObject2, "filtered", true);
-        if (!bl) {
-            return FilteredText.passThrough(string);
+        boolean filtered = GsonHelper.getAsBoolean(result, "filtered", true);
+        if (!filtered) {
+            return FilteredText.passThrough(message);
         }
 
-        for (JsonElement jsonElement : GsonHelper.getAsJsonArray(jsonObject2, "events", new JsonArray())) {
-            JsonObject jsonObject3 = jsonElement.getAsJsonObject();
-            String string2 = GsonHelper.getAsString(jsonObject3, "id", "");
-            if (this.fullyFilteredEvents.contains(string2)) {
-                return FilteredText.fullyFiltered(string);
+        for (JsonElement element : GsonHelper.getAsJsonArray(result, "events", new JsonArray())) {
+            JsonObject object = element.getAsJsonObject();
+            String event = GsonHelper.getAsString(object, "id", "");
+            if (this.fullyFilteredEvents.contains(event)) {
+                return FilteredText.fullyFiltered(message);
             }
         }
 
-        JsonArray jsonArray2 = GsonHelper.getAsJsonArray(jsonObject2, "redactedTextIndex", new JsonArray());
-        return new FilteredText(string, this.parseMask(string, jsonArray2, ignoreStrategy));
+        JsonArray redactedTextIndices = GsonHelper.getAsJsonArray(result, "redactedTextIndex", new JsonArray());
+        return new FilteredText(message, this.parseMask(message, redactedTextIndices, ignoreStrategy));
     }
 
     @Override

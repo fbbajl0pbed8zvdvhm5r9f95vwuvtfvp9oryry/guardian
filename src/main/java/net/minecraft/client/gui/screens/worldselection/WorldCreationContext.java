@@ -28,45 +28,45 @@ public record WorldCreationContext(
     InitialWorldCreationOptions initialWorldCreationOptions
 ) {
     public WorldCreationContext(
-        WorldGenSettings worldGenSettings,
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
-        ReloadableServerResources reloadableServerResources,
-        WorldDataConfiguration worldDataConfiguration
+        final WorldGenSettings worldGenSettings,
+        final LayeredRegistryAccess<RegistryLayer> loadedRegistries,
+        final ReloadableServerResources dataPackResources,
+        final WorldDataConfiguration dataConfiguration
     ) {
         this(
             worldGenSettings.options(),
             worldGenSettings.dimensions(),
-            layeredRegistryAccess,
-            reloadableServerResources,
-            worldDataConfiguration,
+            loadedRegistries,
+            dataPackResources,
+            dataConfiguration,
             new InitialWorldCreationOptions(WorldCreationUiState.SelectedGameMode.SURVIVAL, GameRuleMap.of(), null)
         );
     }
 
     public WorldCreationContext(
-        WorldOptions worldOptions,
-        WorldDimensions worldDimensions,
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
-        ReloadableServerResources reloadableServerResources,
-        WorldDataConfiguration worldDataConfiguration,
-        InitialWorldCreationOptions initialWorldCreationOptions
+        final WorldOptions worldOptions,
+        final WorldDimensions worldDimensions,
+        final LayeredRegistryAccess<RegistryLayer> loadedRegistries,
+        final ReloadableServerResources dataPackResources,
+        final WorldDataConfiguration dataConfiguration,
+        final InitialWorldCreationOptions initialWorldCreationOptions
     ) {
         this(
             worldOptions,
-            layeredRegistryAccess.getLayer(RegistryLayer.DIMENSIONS).lookupOrThrow(Registries.LEVEL_STEM),
+            loadedRegistries.getLayer(RegistryLayer.DIMENSIONS).lookupOrThrow(Registries.LEVEL_STEM),
             worldDimensions,
-            layeredRegistryAccess.replaceFrom(RegistryLayer.DIMENSIONS),
-            reloadableServerResources,
-            worldDataConfiguration,
+            loadedRegistries.replaceFrom(RegistryLayer.DIMENSIONS),
+            dataPackResources,
+            dataConfiguration,
             initialWorldCreationOptions
         );
     }
 
-    public WorldCreationContext withSettings(WorldOptions worldOptions, WorldDimensions worldDimensions) {
+    public WorldCreationContext withSettings(final WorldOptions options, final WorldDimensions dimensions) {
         return new WorldCreationContext(
-            worldOptions,
+            options,
             this.datapackDimensions,
-            worldDimensions,
+            dimensions,
             this.worldgenRegistries,
             this.dataPackResources,
             this.dataConfiguration,
@@ -74,9 +74,9 @@ public record WorldCreationContext(
         );
     }
 
-    public WorldCreationContext withOptions(WorldCreationContext.OptionsModifier optionsModifier) {
+    public WorldCreationContext withOptions(final WorldCreationContext.OptionsModifier modifier) {
         return new WorldCreationContext(
-            optionsModifier.apply(this.options),
+            modifier.apply(this.options),
             this.datapackDimensions,
             this.selectedDimensions,
             this.worldgenRegistries,
@@ -86,11 +86,11 @@ public record WorldCreationContext(
         );
     }
 
-    public WorldCreationContext withDimensions(WorldCreationContext.DimensionsUpdater dimensionsUpdater) {
+    public WorldCreationContext withDimensions(final WorldCreationContext.DimensionsUpdater modifier) {
         return new WorldCreationContext(
             this.options,
             this.datapackDimensions,
-            dimensionsUpdater.apply(this.worldgenLoadContext(), this.selectedDimensions),
+            modifier.apply(this.worldgenLoadContext(), this.selectedDimensions),
             this.worldgenRegistries,
             this.dataPackResources,
             this.dataConfiguration,
@@ -103,8 +103,8 @@ public record WorldCreationContext(
     }
 
     public void validate() {
-        for (LevelStem levelStem : this.datapackDimensions()) {
-            levelStem.generator().validate();
+        for (LevelStem stem : this.datapackDimensions()) {
+            stem.generator().validate();
         }
     }
 

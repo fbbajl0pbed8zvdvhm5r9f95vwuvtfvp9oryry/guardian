@@ -16,8 +16,8 @@ public record ClientboundCodeOfConductPacket(String codeOfConduct) implements Pa
         return ConfigurationPacketTypes.CLIENTBOUND_CODE_OF_CONDUCT;
     }
 
-    public void handle(ClientConfigurationPacketListener clientConfigurationPacketListener) {
-        clientConfigurationPacketListener.handleCodeOfConduct(this);
+    public void handle(final ClientConfigurationPacketListener listener) {
+        listener.handleCodeOfConduct(this);
     }
 }
 

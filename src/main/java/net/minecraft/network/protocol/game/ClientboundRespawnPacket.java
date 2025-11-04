@@ -13,13 +13,13 @@ public record ClientboundRespawnPacket(CommonPlayerSpawnInfo commonPlayerSpawnIn
     public static final byte KEEP_ENTITY_DATA = 2;
     public static final byte KEEP_ALL_DATA = 3;
 
-    private ClientboundRespawnPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this(new CommonPlayerSpawnInfo(registryFriendlyByteBuf), registryFriendlyByteBuf.readByte());
+    private ClientboundRespawnPacket(final RegistryFriendlyByteBuf input) {
+        this(new CommonPlayerSpawnInfo(input), input.readByte());
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.commonPlayerSpawnInfo.write(registryFriendlyByteBuf);
-        registryFriendlyByteBuf.writeByte(this.dataToKeep);
+    private void write(final RegistryFriendlyByteBuf output) {
+        this.commonPlayerSpawnInfo.write(output);
+        output.writeByte(this.dataToKeep);
     }
 
     @Override
@@ -27,12 +27,12 @@ public record ClientboundRespawnPacket(CommonPlayerSpawnInfo commonPlayerSpawnIn
         return GamePacketTypes.CLIENTBOUND_RESPAWN;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleRespawn(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleRespawn(this);
     }
 
-    public boolean shouldKeep(byte b) {
-        return (this.dataToKeep & b) != 0;
+    public boolean shouldKeep(final byte mask) {
+        return (this.dataToKeep & mask) != 0;
     }
 }
 

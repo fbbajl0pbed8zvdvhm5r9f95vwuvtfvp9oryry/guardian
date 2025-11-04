@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V705 extends NamespacedSchema {
-    static final Map<String, String> ITEM_TO_ENTITY = ImmutableMap.<String, String>builder()
+    private static final Map<String, String> ITEM_TO_ENTITY = ImmutableMap.<String, String>builder()
         .put("minecraft:armor_stand", "minecraft:armor_stand")
         .put("minecraft:painting", "minecraft:painting")
         .put("minecraft:armadillo_spawn_egg", "minecraft:armadillo")
@@ -124,29 +124,29 @@ public class V705 extends NamespacedSchema {
         .build();
     protected static final HookFunction ADD_NAMES = new HookFunction() {
         @Override
-        public <T> T apply(DynamicOps<T> dynamicOps, T object) {
-            return V99.addNames(new Dynamic<>(dynamicOps, object), V704.ITEM_TO_BLOCKENTITY, V705.ITEM_TO_ENTITY);
+        public <T> T apply(final DynamicOps<T> ops, final T value) {
+            return V99.addNames(new Dynamic<>(ops, value), V704.ITEM_TO_BLOCKENTITY, V705.ITEM_TO_ENTITY);
         }
     };
 
-    public V705(int i, Schema schema) {
-        super(i, schema);
+    public V705(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
-    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.registerSimple(map, string);
+    protected static void registerMob(final Schema schema, final Map<String, Supplier<TypeTemplate>> map, final String name) {
+        schema.registerSimple(map, name);
     }
 
-    protected static void registerThrowableProjectile(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.register(map, string, () -> DSL.optionalFields("inTile", References.BLOCK_NAME.in(schema)));
+    protected static void registerThrowableProjectile(final Schema schema, final Map<String, Supplier<TypeTemplate>> map, final String name) {
+        schema.register(map, name, () -> DSL.optionalFields("inTile", References.BLOCK_NAME.in(schema)));
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = Maps.newHashMap();
-        schema.register(map, "minecraft:area_effect_cloud", string -> DSL.optionalFields("Particle", References.PARTICLE.in(schema)));
+        schema.register(map, "minecraft:area_effect_cloud", name -> DSL.optionalFields("Particle", References.PARTICLE.in(schema)));
         registerMob(schema, map, "minecraft:armor_stand");
-        schema.register(map, "minecraft:arrow", string -> DSL.optionalFields("inTile", References.BLOCK_NAME.in(schema)));
+        schema.register(map, "minecraft:arrow", name -> DSL.optionalFields("inTile", References.BLOCK_NAME.in(schema)));
         registerMob(schema, map, "minecraft:bat");
         registerMob(schema, map, "minecraft:blaze");
         schema.registerSimple(map, "minecraft:boat");
@@ -154,60 +154,60 @@ public class V705 extends NamespacedSchema {
         schema.register(
             map,
             "minecraft:chest_minecart",
-            string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), "Items", DSL.list(References.ITEM_STACK.in(schema)))
+            name -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), "Items", DSL.list(References.ITEM_STACK.in(schema)))
         );
         registerMob(schema, map, "minecraft:chicken");
         schema.register(
             map,
             "minecraft:commandblock_minecart",
-            string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), "LastOutput", References.TEXT_COMPONENT.in(schema))
+            name -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), "LastOutput", References.TEXT_COMPONENT.in(schema))
         );
         registerMob(schema, map, "minecraft:cow");
         registerMob(schema, map, "minecraft:creeper");
         schema.register(
             map,
             "minecraft:donkey",
-            string -> DSL.optionalFields("Items", DSL.list(References.ITEM_STACK.in(schema)), "SaddleItem", References.ITEM_STACK.in(schema))
+            name -> DSL.optionalFields("Items", DSL.list(References.ITEM_STACK.in(schema)), "SaddleItem", References.ITEM_STACK.in(schema))
         );
         schema.registerSimple(map, "minecraft:dragon_fireball");
         registerThrowableProjectile(schema, map, "minecraft:egg");
         registerMob(schema, map, "minecraft:elder_guardian");
         schema.registerSimple(map, "minecraft:ender_crystal");
         registerMob(schema, map, "minecraft:ender_dragon");
-        schema.register(map, "minecraft:enderman", string -> DSL.optionalFields("carried", References.BLOCK_NAME.in(schema)));
+        schema.register(map, "minecraft:enderman", name -> DSL.optionalFields("carried", References.BLOCK_NAME.in(schema)));
         registerMob(schema, map, "minecraft:endermite");
         registerThrowableProjectile(schema, map, "minecraft:ender_pearl");
         schema.registerSimple(map, "minecraft:eye_of_ender_signal");
         schema.register(
             map,
             "minecraft:falling_block",
-            string -> DSL.optionalFields("Block", References.BLOCK_NAME.in(schema), "TileEntityData", References.BLOCK_ENTITY.in(schema))
+            name -> DSL.optionalFields("Block", References.BLOCK_NAME.in(schema), "TileEntityData", References.BLOCK_ENTITY.in(schema))
         );
         registerThrowableProjectile(schema, map, "minecraft:fireball");
-        schema.register(map, "minecraft:fireworks_rocket", string -> DSL.optionalFields("FireworksItem", References.ITEM_STACK.in(schema)));
-        schema.register(map, "minecraft:furnace_minecart", string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema)));
+        schema.register(map, "minecraft:fireworks_rocket", name -> DSL.optionalFields("FireworksItem", References.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:furnace_minecart", name -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema)));
         registerMob(schema, map, "minecraft:ghast");
         registerMob(schema, map, "minecraft:giant");
         registerMob(schema, map, "minecraft:guardian");
         schema.register(
             map,
             "minecraft:hopper_minecart",
-            string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), "Items", DSL.list(References.ITEM_STACK.in(schema)))
+            name -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), "Items", DSL.list(References.ITEM_STACK.in(schema)))
         );
         schema.register(
-            map, "minecraft:horse", string -> DSL.optionalFields("ArmorItem", References.ITEM_STACK.in(schema), "SaddleItem", References.ITEM_STACK.in(schema))
+            map, "minecraft:horse", name -> DSL.optionalFields("ArmorItem", References.ITEM_STACK.in(schema), "SaddleItem", References.ITEM_STACK.in(schema))
         );
         registerMob(schema, map, "minecraft:husk");
-        schema.register(map, "minecraft:item", string -> DSL.optionalFields("Item", References.ITEM_STACK.in(schema)));
-        schema.register(map, "minecraft:item_frame", string -> DSL.optionalFields("Item", References.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:item", name -> DSL.optionalFields("Item", References.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:item_frame", name -> DSL.optionalFields("Item", References.ITEM_STACK.in(schema)));
         schema.registerSimple(map, "minecraft:leash_knot");
         registerMob(schema, map, "minecraft:magma_cube");
-        schema.register(map, "minecraft:minecart", string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema)));
+        schema.register(map, "minecraft:minecart", name -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema)));
         registerMob(schema, map, "minecraft:mooshroom");
         schema.register(
             map,
             "minecraft:mule",
-            string -> DSL.optionalFields("Items", DSL.list(References.ITEM_STACK.in(schema)), "SaddleItem", References.ITEM_STACK.in(schema))
+            name -> DSL.optionalFields("Items", DSL.list(References.ITEM_STACK.in(schema)), "SaddleItem", References.ITEM_STACK.in(schema))
         );
         registerMob(schema, map, "minecraft:ocelot");
         schema.registerSimple(map, "minecraft:painting");
@@ -215,7 +215,7 @@ public class V705 extends NamespacedSchema {
         registerMob(schema, map, "minecraft:pig");
         registerMob(schema, map, "minecraft:polar_bear");
         schema.register(
-            map, "minecraft:potion", string -> DSL.optionalFields("Potion", References.ITEM_STACK.in(schema), "inTile", References.BLOCK_NAME.in(schema))
+            map, "minecraft:potion", name -> DSL.optionalFields("Potion", References.ITEM_STACK.in(schema), "inTile", References.BLOCK_NAME.in(schema))
         );
         registerMob(schema, map, "minecraft:rabbit");
         registerMob(schema, map, "minecraft:sheep");
@@ -223,7 +223,7 @@ public class V705 extends NamespacedSchema {
         schema.registerSimple(map, "minecraft:shulker_bullet");
         registerMob(schema, map, "minecraft:silverfish");
         registerMob(schema, map, "minecraft:skeleton");
-        schema.register(map, "minecraft:skeleton_horse", string -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:skeleton_horse", name -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema)));
         registerMob(schema, map, "minecraft:slime");
         registerThrowableProjectile(schema, map, "minecraft:small_fireball");
         registerThrowableProjectile(schema, map, "minecraft:snowball");
@@ -231,18 +231,18 @@ public class V705 extends NamespacedSchema {
         schema.register(
             map,
             "minecraft:spawner_minecart",
-            string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), References.UNTAGGED_SPAWNER.in(schema))
+            name -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), References.UNTAGGED_SPAWNER.in(schema))
         );
-        schema.register(map, "minecraft:spectral_arrow", string -> DSL.optionalFields("inTile", References.BLOCK_NAME.in(schema)));
+        schema.register(map, "minecraft:spectral_arrow", name -> DSL.optionalFields("inTile", References.BLOCK_NAME.in(schema)));
         registerMob(schema, map, "minecraft:spider");
         registerMob(schema, map, "minecraft:squid");
         registerMob(schema, map, "minecraft:stray");
         schema.registerSimple(map, "minecraft:tnt");
-        schema.register(map, "minecraft:tnt_minecart", string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema)));
+        schema.register(map, "minecraft:tnt_minecart", name -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema)));
         schema.register(
             map,
             "minecraft:villager",
-            string -> DSL.optionalFields(
+            name -> DSL.optionalFields(
                 "Inventory",
                 DSL.list(References.ITEM_STACK.in(schema)),
                 "Offers",
@@ -258,12 +258,12 @@ public class V705 extends NamespacedSchema {
         registerThrowableProjectile(schema, map, "minecraft:xp_bottle");
         schema.registerSimple(map, "minecraft:xp_orb");
         registerMob(schema, map, "minecraft:zombie");
-        schema.register(map, "minecraft:zombie_horse", string -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:zombie_horse", name -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema)));
         registerMob(schema, map, "minecraft:zombie_pigman");
         schema.register(
             map,
             "minecraft:zombie_villager",
-            string -> DSL.optionalFields("Offers", DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))))
+            name -> DSL.optionalFields("Offers", DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))))
         );
         schema.registerSimple(map, "minecraft:evocation_fangs");
         registerMob(schema, map, "minecraft:evocation_illager");
@@ -271,7 +271,7 @@ public class V705 extends NamespacedSchema {
         schema.register(
             map,
             "minecraft:llama",
-            string -> DSL.optionalFields(
+            name -> DSL.optionalFields(
                 "Items",
                 DSL.list(References.ITEM_STACK.in(schema)),
                 "SaddleItem",
@@ -287,14 +287,16 @@ public class V705 extends NamespacedSchema {
     }
 
     @Override
-    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
-        super.registerTypes(schema, map, map2);
+    public void registerTypes(
+        final Schema schema, final Map<String, Supplier<TypeTemplate>> entityTypes, final Map<String, Supplier<TypeTemplate>> blockEntityTypes
+    ) {
+        super.registerTypes(schema, entityTypes, blockEntityTypes);
         schema.registerType(
             true,
             References.ENTITY,
             () -> DSL.and(
                 References.ENTITY_EQUIPMENT.in(schema),
-                DSL.optionalFields("CustomName", DSL.constType(DSL.string()), DSL.taggedChoiceLazy("id", namespacedString(), map))
+                DSL.optionalFields("CustomName", DSL.constType(DSL.string()), DSL.taggedChoiceLazy("id", namespacedString(), entityTypes))
             )
         );
         schema.registerType(

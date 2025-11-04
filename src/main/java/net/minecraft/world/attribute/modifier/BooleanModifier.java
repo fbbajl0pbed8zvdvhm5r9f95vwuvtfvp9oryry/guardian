@@ -2,6 +2,7 @@ package net.minecraft.world.attribute.modifier;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.LerpFunction;
 
 public enum BooleanModifier implements AttributeModifier<Boolean, Boolean> {
     AND,
@@ -11,20 +12,25 @@ public enum BooleanModifier implements AttributeModifier<Boolean, Boolean> {
     XOR,
     XNOR;
 
-    public Boolean apply(Boolean boolean_, Boolean boolean_2) {
+    public Boolean apply(final Boolean subject, final Boolean argument) {
         return switch (this) {
-            case AND -> boolean_2 && boolean_;
-            case NAND -> !boolean_2 || !boolean_;
-            case OR -> boolean_2 || boolean_;
-            case NOR -> !boolean_2 && !boolean_;
-            case XOR -> boolean_2 ^ boolean_;
-            case XNOR -> boolean_2 == boolean_;
+            case AND -> argument && subject;
+            case NAND -> !argument || !subject;
+            case OR -> argument || subject;
+            case NOR -> !argument && !subject;
+            case XOR -> argument ^ subject;
+            case XNOR -> argument == subject;
         };
     }
 
     @Override
-    public Codec<Boolean> argumentCodec(EnvironmentAttribute<Boolean> environmentAttribute) {
+    public Codec<Boolean> argumentCodec(final EnvironmentAttribute<Boolean> type) {
         return Codec.BOOL;
+    }
+
+    @Override
+    public LerpFunction<Boolean> argumentKeyframeLerp(final EnvironmentAttribute<Boolean> type) {
+        return LerpFunction.ofConstant();
     }
 }
 

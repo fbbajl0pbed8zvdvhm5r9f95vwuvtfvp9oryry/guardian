@@ -17,61 +17,61 @@ public class LpVec3 {
     public static final double ABS_MAX_VALUE = 1.7179869183E10;
     public static final double ABS_MIN_VALUE = 3.051944088384301E-5;
 
-    public static boolean hasContinuationBit(int i) {
-        return (i & 4) == 4;
+    public static boolean hasContinuationBit(final int in) {
+        return (in & 4) == 4;
     }
 
-    public static Vec3 read(ByteBuf byteBuf) {
-        int i = byteBuf.readUnsignedByte();
-        if (i == 0) {
+    public static Vec3 read(final ByteBuf input) {
+        int lowest = input.readUnsignedByte();
+        if (lowest == 0) {
             return Vec3.ZERO;
         }
 
-        int j = byteBuf.readUnsignedByte();
-        long l = byteBuf.readUnsignedInt();
-        long m = l << 16 | j << 8 | i;
-        long n = i & 3;
-        if (hasContinuationBit(i)) {
-            n |= (VarInt.read(byteBuf) & 4294967295L) << 2;
+        int middle = input.readUnsignedByte();
+        long highest = input.readUnsignedInt();
+        long buffer = highest << 16 | middle << 8 | lowest;
+        long scale = lowest & 3;
+        if (hasContinuationBit(lowest)) {
+            scale |= (VarInt.read(input) & 4294967295L) << 2;
         }
 
-        return new Vec3(unpack(m >> 3) * n, unpack(m >> 18) * n, unpack(m >> 33) * n);
+        return new Vec3(unpack(buffer >> 3) * scale, unpack(buffer >> 18) * scale, unpack(buffer >> 33) * scale);
     }
 
-    public static void write(ByteBuf byteBuf, Vec3 vec3) {
-        double d = sanitize(vec3.x);
-        double e = sanitize(vec3.y);
-        double f = sanitize(vec3.z);
-        double g = Mth.absMax(d, Mth.absMax(e, f));
-        if (g < 3.051944088384301E-5) {
-            byteBuf.writeByte(0);
+    public static void write(final ByteBuf output, final Vec3 value) {
+        double x = sanitize(value.x);
+        double y = sanitize(value.y);
+        double z = sanitize(value.z);
+        double chessboardLength = Mth.absMax(x, Mth.absMax(y, z));
+        if (chessboardLength < 3.051944088384301E-5) {
+            output.writeByte(0);
         } else {
-            long l = Mth.ceilLong(g);
-            boolean bl = (l & 3L) != l;
-            long m = bl ? l & 3L | 4L : l;
-            long n = pack(d / l) << 3;
-            long o = pack(e / l) << 18;
-            long p = pack(f / l) << 33;
-            long q = m | n | o | p;
-            byteBuf.writeByte((byte)q);
-            byteBuf.writeByte((byte)(q >> 8));
-            byteBuf.writeInt((int)(q >> 16));
-            if (bl) {
-                VarInt.write(byteBuf, (int)(l >> 2));
+            long scale = Mth.ceilLong(chessboardLength);
+            boolean isPartial = (scale & 3L) != scale;
+            long markers = isPartial ? scale & 3L | 4L : scale;
+            long xn = pack(x / scale) << 3;
+            long yn = pack(y / scale) << 18;
+            long zn = pack(z / scale) << 33;
+            long buffer = markers | xn | yn | zn;
+            output.writeByte((byte)buffer);
+            output.writeByte((byte)(buffer >> 8));
+            output.writeInt((int)(buffer >> 16));
+            if (isPartial) {
+                VarInt.write(output, (int)(scale >> 2));
             }
         }
     }
 
-    private static double sanitize(double d) {
-        return Double.isNaN(d) ? 0.0 : Math.clamp(d, -1.7179869183E10, 1.7179869183E10);
+    private static double sanitize(final double value) {
+        return Double.isNaN(value) ? 0.0 : Math.clamp(value, -1.7179869183E10, 1.7179869183E10);
     }
 
-    private static long pack(double d) {
-        return Math.round((d * 0.5 + 0.5) * 32766.0);
+    private static long pack(final double value) {
+        return Math.round((value * 0.5 + 0.5) * 32766.0);
     }
 
-    private static double unpack(long l) {
-        return Math.min(l & 32767L, 32766.0) * 2.0 / 32766.0 - 1.0;
+    private static double unpack(final long value) {
+        return Math.min(value & 32767L, 32766.0) * 2.0 / 32766.0 - 1.0;
     }
 }
 

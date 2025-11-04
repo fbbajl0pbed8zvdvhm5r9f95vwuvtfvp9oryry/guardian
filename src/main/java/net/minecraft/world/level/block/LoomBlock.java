@@ -26,14 +26,16 @@ public class LoomBlock extends HorizontalDirectionalBlock {
         return CODEC;
     }
 
-    protected LoomBlock(BlockBehaviour.Properties properties) {
+    protected LoomBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
         if (!level.isClientSide()) {
-            player.openMenu(blockState.getMenuProvider(level, blockPos));
+            player.openMenu(state.getMenuProvider(level, pos));
             player.awardStat(Stats.INTERACT_WITH_LOOM);
         }
 
@@ -41,17 +43,19 @@ public class LoomBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-        return new SimpleMenuProvider((i, inventory, player) -> new LoomMenu(i, inventory, ContainerLevelAccess.create(level, blockPos)), CONTAINER_TITLE);
+    protected MenuProvider getMenuProvider(final BlockState state, final Level level, final BlockPos pos) {
+        return new SimpleMenuProvider(
+            (containerId, inventory, player) -> new LoomMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)), CONTAINER_TITLE
+        );
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 }

@@ -7,14 +7,14 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 
 public interface DataAccessor {
-    void setData(CompoundTag compoundTag) throws CommandSyntaxException;
+    void setData(CompoundTag tag) throws CommandSyntaxException;
 
     CompoundTag getData() throws CommandSyntaxException;
 
     Component getModifiedSuccess();
 
-    Component getPrintSuccess(Tag tag);
+    Component getPrintSuccess(Tag data);
 
-    Component getPrintSuccess(NbtPathArgument.NbtPath nbtPath, double d, int i);
+    Component getPrintSuccess(NbtPathArgument.NbtPath path, double scale, int value);
 }
 

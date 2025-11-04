@@ -29,14 +29,14 @@ public enum ItemUseAnimation implements StringRepresentable {
     private final String name;
     private final boolean customArmTransform;
 
-    ItemUseAnimation(final int i, final String string) {
-        this(i, string, false);
+    ItemUseAnimation(final int id, final String name) {
+        this(id, name, false);
     }
 
-    ItemUseAnimation(final int i, final String string, final boolean bl) {
-        this.id = i;
-        this.name = string;
-        this.customArmTransform = bl;
+    ItemUseAnimation(final int id, final String name, final boolean customArmTransform) {
+        this.id = id;
+        this.name = name;
+        this.customArmTransform = customArmTransform;
     }
 
     public int getId() {

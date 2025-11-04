@@ -31,115 +31,115 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
     private static final int UNCLUSTERED_REACH = 8;
     private static final int UNCLUSTERED_SIZE = 15;
 
-    public BasaltColumnsFeature(Codec<ColumnFeatureConfiguration> codec) {
+    public BasaltColumnsFeature(final Codec<ColumnFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ColumnFeatureConfiguration> featurePlaceContext) {
-        int i = featurePlaceContext.chunkGenerator().getSeaLevel();
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        RandomSource randomSource = featurePlaceContext.random();
-        ColumnFeatureConfiguration columnFeatureConfiguration = featurePlaceContext.config();
-        if (!canPlaceAt(worldGenLevel, i, blockPos.mutable())) {
+    public boolean place(final FeaturePlaceContext<ColumnFeatureConfiguration> context) {
+        int lavaSeaLevel = context.chunkGenerator().getSeaLevel();
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        ColumnFeatureConfiguration config = context.config();
+        if (!canPlaceAt(level, lavaSeaLevel, origin.mutable())) {
             return false;
         }
 
-        int j = columnFeatureConfiguration.height().sample(randomSource);
-        boolean bl = randomSource.nextFloat() < 0.9F;
-        int k = Math.min(j, bl ? 5 : 8);
-        int l = bl ? 50 : 15;
-        boolean bl2 = false;
+        int columnHeight = config.height().sample(random);
+        boolean genereteClustered = random.nextFloat() < 0.9F;
+        int reach = Math.min(columnHeight, genereteClustered ? 5 : 8);
+        int count = genereteClustered ? 50 : 15;
+        boolean placed = false;
 
-        for (BlockPos blockPos2 : BlockPos.randomBetweenClosed(
-            randomSource, l, blockPos.getX() - k, blockPos.getY(), blockPos.getZ() - k, blockPos.getX() + k, blockPos.getY(), blockPos.getZ() + k
+        for (BlockPos pos : BlockPos.randomBetweenClosed(
+            random, count, origin.getX() - reach, origin.getY(), origin.getZ() - reach, origin.getX() + reach, origin.getY(), origin.getZ() + reach
         )) {
-            int m = j - blockPos2.distManhattan(blockPos);
-            if (m >= 0) {
-                bl2 |= this.placeColumn(worldGenLevel, i, blockPos2, m, columnFeatureConfiguration.reach().sample(randomSource));
+            int blocksToPlaceY = columnHeight - pos.distManhattan(origin);
+            if (blocksToPlaceY >= 0) {
+                placed |= this.placeColumn(level, lavaSeaLevel, pos, blocksToPlaceY, config.reach().sample(random));
             }
         }
 
-        return bl2;
+        return placed;
     }
 
-    private boolean placeColumn(LevelAccessor levelAccessor, int i, BlockPos blockPos, int j, int k) {
-        boolean bl = false;
+    private boolean placeColumn(final LevelAccessor level, final int lavaSeaLevel, final BlockPos origin, final int columnHeight, final int reach) {
+        boolean placedAny = false;
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(
-            blockPos.getX() - k, blockPos.getY(), blockPos.getZ() - k, blockPos.getX() + k, blockPos.getY(), blockPos.getZ() + k
+        for (BlockPos pos : BlockPos.betweenClosed(
+            origin.getX() - reach, origin.getY(), origin.getZ() - reach, origin.getX() + reach, origin.getY(), origin.getZ() + reach
         )) {
-            int l = blockPos2.distManhattan(blockPos);
-            BlockPos blockPos3 = isAirOrLavaOcean(levelAccessor, i, blockPos2)
-                ? findSurface(levelAccessor, i, blockPos2.mutable(), l)
-                : findAir(levelAccessor, blockPos2.mutable(), l);
-            if (blockPos3 != null) {
-                int m = j - l / 2;
+            int stepLimit = pos.distManhattan(origin);
+            BlockPos columnPos = isAirOrLavaOcean(level, lavaSeaLevel, pos)
+                ? findSurface(level, lavaSeaLevel, pos.mutable(), stepLimit)
+                : findAir(level, pos.mutable(), stepLimit);
+            if (columnPos != null) {
+                int blocksY = columnHeight - stepLimit / 2;
 
-                for (BlockPos.MutableBlockPos mutableBlockPos = blockPos3.mutable(); m >= 0; m--) {
-                    if (isAirOrLavaOcean(levelAccessor, i, mutableBlockPos)) {
-                        this.setBlock(levelAccessor, mutableBlockPos, Blocks.BASALT.defaultBlockState());
-                        mutableBlockPos.move(Direction.UP);
-                        bl = true;
+                for (BlockPos.MutableBlockPos cursor = columnPos.mutable(); blocksY >= 0; blocksY--) {
+                    if (isAirOrLavaOcean(level, lavaSeaLevel, cursor)) {
+                        this.setBlock(level, cursor, Blocks.BASALT.defaultBlockState());
+                        cursor.move(Direction.UP);
+                        placedAny = true;
                     } else {
-                        if (!levelAccessor.getBlockState(mutableBlockPos).is(Blocks.BASALT)) {
+                        if (!level.getBlockState(cursor).is(Blocks.BASALT)) {
                             break;
                         }
 
-                        mutableBlockPos.move(Direction.UP);
+                        cursor.move(Direction.UP);
                     }
                 }
             }
         }
 
-        return bl;
+        return placedAny;
     }
 
-    private static @Nullable BlockPos findSurface(LevelAccessor levelAccessor, int i, BlockPos.MutableBlockPos mutableBlockPos, int j) {
-        while (mutableBlockPos.getY() > levelAccessor.getMinY() + 1 && j > 0) {
-            j--;
-            if (canPlaceAt(levelAccessor, i, mutableBlockPos)) {
-                return mutableBlockPos;
+    private static @Nullable BlockPos findSurface(final LevelAccessor level, final int lavaSeaLevel, final BlockPos.MutableBlockPos cursor, int limit) {
+        while (cursor.getY() > level.getMinY() + 1 && limit > 0) {
+            limit--;
+            if (canPlaceAt(level, lavaSeaLevel, cursor)) {
+                return cursor;
             }
 
-            mutableBlockPos.move(Direction.DOWN);
+            cursor.move(Direction.DOWN);
         }
 
         return null;
     }
 
-    private static boolean canPlaceAt(LevelAccessor levelAccessor, int i, BlockPos.MutableBlockPos mutableBlockPos) {
-        if (!isAirOrLavaOcean(levelAccessor, i, mutableBlockPos)) {
+    private static boolean canPlaceAt(final LevelAccessor level, final int lavaSeaLevel, final BlockPos.MutableBlockPos cursor) {
+        if (!isAirOrLavaOcean(level, lavaSeaLevel, cursor)) {
             return false;
         }
 
-        BlockState blockState = levelAccessor.getBlockState(mutableBlockPos.move(Direction.DOWN));
-        mutableBlockPos.move(Direction.UP);
+        BlockState blockState = level.getBlockState(cursor.move(Direction.DOWN));
+        cursor.move(Direction.UP);
         return !blockState.isAir() && !CANNOT_PLACE_ON.contains(blockState.getBlock());
     }
 
-    private static @Nullable BlockPos findAir(LevelAccessor levelAccessor, BlockPos.MutableBlockPos mutableBlockPos, int i) {
-        while (mutableBlockPos.getY() <= levelAccessor.getMaxY() && i > 0) {
-            i--;
-            BlockState blockState = levelAccessor.getBlockState(mutableBlockPos);
+    private static @Nullable BlockPos findAir(final LevelAccessor level, final BlockPos.MutableBlockPos cursor, int limit) {
+        while (cursor.getY() <= level.getMaxY() && limit > 0) {
+            limit--;
+            BlockState blockState = level.getBlockState(cursor);
             if (CANNOT_PLACE_ON.contains(blockState.getBlock())) {
                 return null;
             }
 
             if (blockState.isAir()) {
-                return mutableBlockPos;
+                return cursor;
             }
 
-            mutableBlockPos.move(Direction.UP);
+            cursor.move(Direction.UP);
         }
 
         return null;
     }
 
-    private static boolean isAirOrLavaOcean(LevelAccessor levelAccessor, int i, BlockPos blockPos) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
-        return blockState.isAir() || blockState.is(Blocks.LAVA) && blockPos.getY() <= i;
+    private static boolean isAirOrLavaOcean(final LevelAccessor level, final int lavaSeaLevel, final BlockPos blockPos) {
+        BlockState blockState = level.getBlockState(blockPos);
+        return blockState.isAir() || blockState.is(Blocks.LAVA) && blockPos.getY() <= lavaSeaLevel;
     }
 }
 

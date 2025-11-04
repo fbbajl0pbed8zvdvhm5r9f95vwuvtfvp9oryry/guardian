@@ -19,7 +19,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -29,42 +30,42 @@ public class TextureSlots {
     private static final char REFERENCE_CHAR = '#';
     private final Map<String, Material> resolvedValues;
 
-    TextureSlots(Map<String, Material> map) {
-        this.resolvedValues = map;
+    private TextureSlots(final Map<String, Material> resolvedValues) {
+        this.resolvedValues = resolvedValues;
     }
 
-    public @Nullable Material getMaterial(String string) {
-        if (isTextureReference(string)) {
-            string = string.substring(1);
+    public @Nullable Material getMaterial(String reference) {
+        if (isTextureReference(reference)) {
+            reference = reference.substring(1);
         }
 
-        return this.resolvedValues.get(string);
+        return this.resolvedValues.get(reference);
     }
 
-    private static boolean isTextureReference(String string) {
-        return string.charAt(0) == '#';
+    private static boolean isTextureReference(final String texture) {
+        return texture.charAt(0) == '#';
     }
 
-    public static TextureSlots.Data parseTextureMap(JsonObject jsonObject, ResourceLocation resourceLocation) {
+    public static TextureSlots.Data parseTextureMap(final JsonObject texturesObject) {
         TextureSlots.Data.Builder builder = new TextureSlots.Data.Builder();
 
-        for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-            parseEntry(resourceLocation, entry.getKey(), entry.getValue().getAsString(), builder);
+        for (Entry<String, JsonElement> entry : texturesObject.entrySet()) {
+            parseEntry(entry.getKey(), entry.getValue().getAsString(), builder);
         }
 
         return builder.build();
     }
 
-    private static void parseEntry(ResourceLocation resourceLocation, String string, String string2, TextureSlots.Data.Builder builder) {
-        if (isTextureReference(string2)) {
-            builder.addReference(string, string2.substring(1));
+    private static void parseEntry(final String slot, final String value, final TextureSlots.Data.Builder output) {
+        if (isTextureReference(value)) {
+            output.addReference(slot, value.substring(1));
         } else {
-            ResourceLocation resourceLocation2 = ResourceLocation.tryParse(string2);
-            if (resourceLocation2 == null) {
-                throw new JsonParseException(string2 + " is not valid resource location");
+            Identifier location = Identifier.tryParse(value);
+            if (location == null) {
+                throw new JsonParseException(value + " is not valid resource location");
             }
 
-            builder.addTexture(string, new Material(resourceLocation, resourceLocation2));
+            output.addTexture(slot, new Material(ModelManager.BLOCK_OR_ITEM, location));
         }
     }
 
@@ -76,13 +77,13 @@ public class TextureSlots {
         public static class Builder {
             private final Map<String, TextureSlots.SlotContents> textureMap = new HashMap<>();
 
-            public TextureSlots.Data.Builder addReference(String string, String string2) {
-                this.textureMap.put(string, new TextureSlots.Reference(string2));
+            public TextureSlots.Data.Builder addReference(final String slot, final String reference) {
+                this.textureMap.put(slot, new TextureSlots.Reference(reference));
                 return this;
             }
 
-            public TextureSlots.Data.Builder addTexture(String string, Material material) {
-                this.textureMap.put(string, new TextureSlots.Value(material));
+            public TextureSlots.Data.Builder addTexture(final String slot, final Material material) {
+                this.textureMap.put(slot, new TextureSlots.Value(material));
                 return this;
             }
 
@@ -93,7 +94,7 @@ public class TextureSlots {
     }
 
     @Environment(EnvType.CLIENT)
-    record Reference(String target) implements TextureSlots.SlotContents {
+    private record Reference(String target) implements TextureSlots.SlotContents {
     }
 
     @Environment(EnvType.CLIENT)
@@ -101,34 +102,34 @@ public class TextureSlots {
         private static final Logger LOGGER = LogUtils.getLogger();
         private final List<TextureSlots.Data> entries = new ArrayList<>();
 
-        public TextureSlots.Resolver addLast(TextureSlots.Data data) {
+        public TextureSlots.Resolver addLast(final TextureSlots.Data data) {
             this.entries.addLast(data);
             return this;
         }
 
-        public TextureSlots.Resolver addFirst(TextureSlots.Data data) {
+        public TextureSlots.Resolver addFirst(final TextureSlots.Data data) {
             this.entries.addFirst(data);
             return this;
         }
 
-        public TextureSlots resolve(ModelDebugName modelDebugName) {
+        public TextureSlots resolve(final ModelDebugName debugNameProvider) {
             if (this.entries.isEmpty()) {
                 return TextureSlots.EMPTY;
             }
 
-            Object2ObjectMap<String, Material> object2ObjectMap = new Object2ObjectArrayMap<>();
-            Object2ObjectMap<String, TextureSlots.Reference> object2ObjectMap2 = new Object2ObjectArrayMap<>();
+            Object2ObjectMap<String, Material> resolved = new Object2ObjectArrayMap<>();
+            Object2ObjectMap<String, TextureSlots.Reference> unresolved = new Object2ObjectArrayMap<>();
 
             for (TextureSlots.Data data : Lists.reverse(this.entries)) {
-                data.values.forEach((string, slotContents) -> {
-                    switch (slotContents) {
+                data.values.forEach((slot, contents) -> {
+                    switch (contents) {
                         case TextureSlots.Value value:
-                            object2ObjectMap2.remove(string);
-                            object2ObjectMap.put(string, value.material());
+                            unresolved.remove(slot);
+                            resolved.put(slot, value.material());
                             break;
                         case TextureSlots.Reference reference:
-                            object2ObjectMap.remove(string);
-                            object2ObjectMap2.put(string, reference);
+                            resolved.remove(slot);
+                            unresolved.put(slot, reference);
                             break;
                         default:
                             throw new MatchException(null, null);
@@ -136,41 +137,38 @@ public class TextureSlots {
                 });
             }
 
-            if (object2ObjectMap2.isEmpty()) {
-                return new TextureSlots(object2ObjectMap);
+            if (unresolved.isEmpty()) {
+                return new TextureSlots(resolved);
             }
 
-            boolean bl = true;
+            boolean hasChanges = true;
 
-            while (bl) {
-                bl = false;
-                ObjectIterator<it.unimi.dsi.fastutil.objects.Object2ObjectMap.Entry<String, TextureSlots.Reference>> objectIterator = Object2ObjectMaps.fastIterator(
-                    object2ObjectMap2
+            while (hasChanges) {
+                hasChanges = false;
+                ObjectIterator<it.unimi.dsi.fastutil.objects.Object2ObjectMap.Entry<String, TextureSlots.Reference>> iterator = Object2ObjectMaps.fastIterator(
+                    unresolved
                 );
 
-                while (objectIterator.hasNext()) {
-                    it.unimi.dsi.fastutil.objects.Object2ObjectMap.Entry<String, TextureSlots.Reference> entry = objectIterator.next();
-                    Material material = object2ObjectMap.get(entry.getValue().target);
-                    if (material != null) {
-                        object2ObjectMap.put(entry.getKey(), material);
-                        objectIterator.remove();
-                        bl = true;
+                while (iterator.hasNext()) {
+                    it.unimi.dsi.fastutil.objects.Object2ObjectMap.Entry<String, TextureSlots.Reference> entry = iterator.next();
+                    Material maybeResolved = resolved.get(entry.getValue().target);
+                    if (maybeResolved != null) {
+                        resolved.put(entry.getKey(), maybeResolved);
+                        iterator.remove();
+                        hasChanges = true;
                     }
                 }
             }
 
-            if (!object2ObjectMap2.isEmpty()) {
+            if (!unresolved.isEmpty()) {
                 LOGGER.warn(
                     "Unresolved texture references in {}:\n{}",
-                    modelDebugName.debugName(),
-                    object2ObjectMap2.entrySet()
-                        .stream()
-                        .map(entryx -> "\t#" + (String)entryx.getKey() + "-> #" + ((TextureSlots.Reference)entryx.getValue()).target + "\n")
-                        .collect(Collectors.joining())
+                    debugNameProvider.debugName(),
+                    unresolved.entrySet().stream().map(e -> "\t#" + e.getKey() + "-> #" + e.getValue().target + "\n").collect(Collectors.joining())
                 );
             }
 
-            return new TextureSlots(object2ObjectMap);
+            return new TextureSlots(resolved);
         }
     }
 
@@ -179,7 +177,7 @@ public class TextureSlots {
     }
 
     @Environment(EnvType.CLIENT)
-    record Value(Material material) implements TextureSlots.SlotContents {
+    private record Value(Material material) implements TextureSlots.SlotContents {
     }
 }
 

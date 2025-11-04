@@ -10,19 +10,19 @@ public final class IntegerProperty extends Property<Integer> {
     private final int min;
     private final int max;
 
-    private IntegerProperty(String string, int i, int j) {
-        super(string, Integer.class);
-        if (i < 0) {
-            throw new IllegalArgumentException("Min value of " + string + " must be 0 or greater");
+    private IntegerProperty(final String name, final int min, final int max) {
+        super(name, Integer.class);
+        if (min < 0) {
+            throw new IllegalArgumentException("Min value of " + name + " must be 0 or greater");
         }
 
-        if (j <= i) {
-            throw new IllegalArgumentException("Max value of " + string + " must be greater than min (" + i + ")");
+        if (max <= min) {
+            throw new IllegalArgumentException("Max value of " + name + " must be greater than min (" + min + ")");
         }
 
-        this.min = i;
-        this.max = j;
-        this.values = IntImmutableList.toList(IntStream.range(i, j + 1));
+        this.min = min;
+        this.max = max;
+        this.values = IntImmutableList.toList(IntStream.range(min, max + 1));
     }
 
     @Override
@@ -31,11 +31,11 @@ public final class IntegerProperty extends Property<Integer> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return object instanceof IntegerProperty integerProperty && super.equals(object) ? this.values.equals(integerProperty.values) : false;
+            return o instanceof IntegerProperty that && super.equals(o) ? this.values.equals(that.values) : false;
         }
     }
 
@@ -44,26 +44,26 @@ public final class IntegerProperty extends Property<Integer> {
         return 31 * super.generateHashCode() + this.values.hashCode();
     }
 
-    public static IntegerProperty create(String string, int i, int j) {
-        return new IntegerProperty(string, i, j);
+    public static IntegerProperty create(final String name, final int min, final int max) {
+        return new IntegerProperty(name, min, max);
     }
 
     @Override
-    public Optional<Integer> getValue(String string) {
+    public Optional<Integer> getValue(final String name) {
         try {
-            int i = Integer.parseInt(string);
-            return i >= this.min && i <= this.max ? Optional.of(i) : Optional.empty();
-        } catch (NumberFormatException numberFormatException) {
+            int value = Integer.parseInt(name);
+            return value >= this.min && value <= this.max ? Optional.of(value) : Optional.empty();
+        } catch (NumberFormatException ignored) {
             return Optional.empty();
         }
     }
 
-    public String getName(Integer integer) {
-        return integer.toString();
+    public String getName(final Integer value) {
+        return value.toString();
     }
 
-    public int getInternalIndex(Integer integer) {
-        return integer <= this.max ? integer - this.min : -1;
+    public int getInternalIndex(final Integer value) {
+        return value <= this.max ? value - this.min : -1;
     }
 }
 

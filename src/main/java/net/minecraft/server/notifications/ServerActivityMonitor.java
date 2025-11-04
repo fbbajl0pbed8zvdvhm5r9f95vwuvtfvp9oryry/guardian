@@ -3,7 +3,7 @@ package net.minecraft.server.notifications;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class ServerActivityMonitor {
     private final long minimumMillisBetweenNotifications;
@@ -11,9 +11,9 @@ public class ServerActivityMonitor {
     private final AtomicBoolean serverActivity = new AtomicBoolean(false);
     private final NotificationManager notificationManager;
 
-    public ServerActivityMonitor(NotificationManager notificationManager, int i) {
+    public ServerActivityMonitor(final NotificationManager notificationManager, final int secondsBetweenNotifications) {
         this.notificationManager = notificationManager;
-        this.minimumMillisBetweenNotifications = TimeUnit.SECONDS.toMillis(i);
+        this.minimumMillisBetweenNotifications = TimeUnit.SECONDS.toMillis(secondsBetweenNotifications);
     }
 
     public void tick() {
@@ -26,8 +26,8 @@ public class ServerActivityMonitor {
     }
 
     private void processWithRateLimit() {
-        long l = Util.getMillis();
-        if (this.serverActivity.get() && l - this.lastNotificationTime.get() >= this.minimumMillisBetweenNotifications) {
+        long now = Util.getMillis();
+        if (this.serverActivity.get() && now - this.lastNotificationTime.get() >= this.minimumMillisBetweenNotifications) {
             this.notificationManager.serverActivityOccured();
             this.lastNotificationTime.set(Util.getMillis());
         }

@@ -13,13 +13,13 @@ import java.util.List;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Contract;
@@ -42,9 +42,9 @@ public enum Direction implements StringRepresentable {
     public static final IntFunction<Direction> BY_ID = ByIdMap.continuous(Direction::get3DDataValue, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
     public static final StreamCodec<ByteBuf, Direction> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Direction::get3DDataValue);
     @Deprecated
-    public static final Codec<Direction> LEGACY_ID_CODEC = Codec.BYTE.xmap(Direction::from3DDataValue, direction -> (byte)direction.get3DDataValue());
+    public static final Codec<Direction> LEGACY_ID_CODEC = Codec.BYTE.xmap(Direction::from3DDataValue, d -> (byte)d.get3DDataValue());
     @Deprecated
-    public static final Codec<Direction> LEGACY_ID_CODEC_2D = Codec.BYTE.xmap(Direction::from2DDataValue, direction -> (byte)direction.get2DDataValue());
+    public static final Codec<Direction> LEGACY_ID_CODEC_2D = Codec.BYTE.xmap(Direction::from2DDataValue, d -> (byte)d.get2DDataValue());
     private static final ImmutableList<Direction.Axis> YXZ_AXIS_ORDER = ImmutableList.of(Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z);
     private static final ImmutableList<Direction.Axis> YZX_AXIS_ORDER = ImmutableList.of(Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X);
     private final int data3d;
@@ -57,77 +57,81 @@ public enum Direction implements StringRepresentable {
     private final Vec3 normalVec3;
     private final Vector3fc normalVec3f;
     private static final Direction[] VALUES = values();
-    private static final Direction[] BY_3D_DATA = Arrays.stream(VALUES)
-        .sorted(Comparator.comparingInt(direction -> direction.data3d))
-        .toArray(Direction[]::new);
+    private static final Direction[] BY_3D_DATA = Arrays.stream(VALUES).sorted(Comparator.comparingInt(d -> d.data3d)).toArray(Direction[]::new);
     private static final Direction[] BY_2D_DATA = Arrays.stream(VALUES)
-        .filter(direction -> direction.getAxis().isHorizontal())
-        .sorted(Comparator.comparingInt(direction -> direction.data2d))
+        .filter(d -> d.getAxis().isHorizontal())
+        .sorted(Comparator.comparingInt(d -> d.data2d))
         .toArray(Direction[]::new);
 
     Direction(
-        final int i, final int j, final int k, final String string, final Direction.AxisDirection axisDirection, final Direction.Axis axis, final Vec3i vec3i
+        final int data3d,
+        final int oppositeIndex,
+        final int data2d,
+        final String name,
+        final Direction.AxisDirection axisDirection,
+        final Direction.Axis axis,
+        final Vec3i normal
     ) {
-        this.data3d = i;
-        this.data2d = k;
-        this.oppositeIndex = j;
-        this.name = string;
+        this.data3d = data3d;
+        this.data2d = data2d;
+        this.oppositeIndex = oppositeIndex;
+        this.name = name;
         this.axis = axis;
         this.axisDirection = axisDirection;
-        this.normal = vec3i;
-        this.normalVec3 = Vec3.atLowerCornerOf(vec3i);
-        this.normalVec3f = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+        this.normal = normal;
+        this.normalVec3 = Vec3.atLowerCornerOf(normal);
+        this.normalVec3f = new Vector3f(normal.getX(), normal.getY(), normal.getZ());
     }
 
-    public static Direction[] orderedByNearest(Entity entity) {
-        float f = entity.getViewXRot(1.0F) * (float) (Math.PI / 180.0);
-        float g = -entity.getViewYRot(1.0F) * (float) (Math.PI / 180.0);
-        float h = Mth.sin(f);
-        float i = Mth.cos(f);
-        float j = Mth.sin(g);
-        float k = Mth.cos(g);
-        boolean bl = j > 0.0F;
-        boolean bl2 = h < 0.0F;
-        boolean bl3 = k > 0.0F;
-        float l = bl ? j : -j;
-        float m = bl2 ? -h : h;
-        float n = bl3 ? k : -k;
-        float o = l * i;
-        float p = n * i;
-        Direction direction = bl ? EAST : WEST;
-        Direction direction2 = bl2 ? UP : DOWN;
-        Direction direction3 = bl3 ? SOUTH : NORTH;
-        if (l > n) {
-            if (m > o) {
-                return makeDirectionArray(direction2, direction, direction3);
+    public static Direction[] orderedByNearest(final Entity entity) {
+        float pitch = entity.getViewXRot(1.0F) * (float) (Math.PI / 180.0);
+        float yaw = -entity.getViewYRot(1.0F) * (float) (Math.PI / 180.0);
+        float pitchSin = Mth.sin(pitch);
+        float pitchCos = Mth.cos(pitch);
+        float yawSin = Mth.sin(yaw);
+        float yawCos = Mth.cos(yaw);
+        boolean xPos = yawSin > 0.0F;
+        boolean yPos = pitchSin < 0.0F;
+        boolean zPos = yawCos > 0.0F;
+        float xYaw = xPos ? yawSin : -yawSin;
+        float yMag = yPos ? -pitchSin : pitchSin;
+        float zYaw = zPos ? yawCos : -yawCos;
+        float xMag = xYaw * pitchCos;
+        float zMag = zYaw * pitchCos;
+        Direction axisX = xPos ? EAST : WEST;
+        Direction axisY = yPos ? UP : DOWN;
+        Direction axisZ = zPos ? SOUTH : NORTH;
+        if (xYaw > zYaw) {
+            if (yMag > xMag) {
+                return makeDirectionArray(axisY, axisX, axisZ);
             } else {
-                return p > m ? makeDirectionArray(direction, direction3, direction2) : makeDirectionArray(direction, direction2, direction3);
+                return zMag > yMag ? makeDirectionArray(axisX, axisZ, axisY) : makeDirectionArray(axisX, axisY, axisZ);
             }
-        } else if (m > p) {
-            return makeDirectionArray(direction2, direction3, direction);
+        } else if (yMag > zMag) {
+            return makeDirectionArray(axisY, axisZ, axisX);
         } else {
-            return o > m ? makeDirectionArray(direction3, direction, direction2) : makeDirectionArray(direction3, direction2, direction);
+            return xMag > yMag ? makeDirectionArray(axisZ, axisX, axisY) : makeDirectionArray(axisZ, axisY, axisX);
         }
     }
 
-    private static Direction[] makeDirectionArray(Direction direction, Direction direction2, Direction direction3) {
-        return new Direction[]{direction, direction2, direction3, direction3.getOpposite(), direction2.getOpposite(), direction.getOpposite()};
+    private static Direction[] makeDirectionArray(final Direction axis1, final Direction axis2, final Direction axis3) {
+        return new Direction[]{axis1, axis2, axis3, axis3.getOpposite(), axis2.getOpposite(), axis1.getOpposite()};
     }
 
-    public static Direction rotate(Matrix4fc matrix4fc, Direction direction) {
-        Vector3f vector3f = matrix4fc.transformDirection(direction.normalVec3f, new Vector3f());
-        return getApproximateNearest(vector3f.x(), vector3f.y(), vector3f.z());
+    public static Direction rotate(final Matrix4fc matrix, final Direction facing) {
+        Vector3f vec = matrix.transformDirection(facing.normalVec3f, new Vector3f());
+        return getApproximateNearest(vec.x(), vec.y(), vec.z());
     }
 
-    public static Collection<Direction> allShuffled(RandomSource randomSource) {
-        return Util.shuffledCopy(values(), randomSource);
+    public static Collection<Direction> allShuffled(final RandomSource random) {
+        return Util.shuffledCopy(values(), random);
     }
 
     public static Stream<Direction> stream() {
         return Stream.of(VALUES);
     }
 
-    public static float getYRot(Direction direction) {
+    public static float getYRot(final Direction direction) {
         return switch (direction) {
             case NORTH -> 180.0F;
             case SOUTH -> 0.0F;
@@ -160,7 +164,7 @@ public enum Direction implements StringRepresentable {
         return this.axisDirection;
     }
 
-    public static Direction getFacingAxis(Entity entity, Direction.Axis axis) {
+    public static Direction getFacingAxis(final Entity entity, final Direction.Axis axis) {
         return switch (axis) {
             case X -> EAST.isFacingAngle(entity.getViewYRot(1.0F)) ? EAST : WEST;
             case Y -> entity.getViewXRot(1.0F) < 0.0F ? UP : DOWN;
@@ -172,7 +176,7 @@ public enum Direction implements StringRepresentable {
         return from3DDataValue(this.oppositeIndex);
     }
 
-    public Direction getClockWise(Direction.Axis axis) {
+    public Direction getClockWise(final Direction.Axis axis) {
         return switch (axis) {
             case X -> this != WEST && this != EAST ? this.getClockWiseX() : this;
             case Y -> this != UP && this != DOWN ? this.getClockWise() : this;
@@ -180,7 +184,7 @@ public enum Direction implements StringRepresentable {
         };
     }
 
-    public Direction getCounterClockWise(Direction.Axis axis) {
+    public Direction getCounterClockWise(final Direction.Axis axis) {
         return switch (axis) {
             case X -> this != WEST && this != EAST ? this.getCounterClockWiseX() : this;
             case Y -> this != UP && this != DOWN ? this.getCounterClockWise() : this;
@@ -272,27 +276,27 @@ public enum Direction implements StringRepresentable {
         return this.axis;
     }
 
-    public static @Nullable Direction byName(String string) {
-        return CODEC.byName(string);
+    public static @Nullable Direction byName(final String name) {
+        return CODEC.byName(name);
     }
 
-    public static Direction from3DDataValue(int i) {
-        return BY_3D_DATA[Mth.abs(i % BY_3D_DATA.length)];
+    public static Direction from3DDataValue(final int data) {
+        return BY_3D_DATA[Mth.abs(data % BY_3D_DATA.length)];
     }
 
-    public static Direction from2DDataValue(int i) {
-        return BY_2D_DATA[Mth.abs(i % BY_2D_DATA.length)];
+    public static Direction from2DDataValue(final int data) {
+        return BY_2D_DATA[Mth.abs(data % BY_2D_DATA.length)];
     }
 
-    public static Direction fromYRot(double d) {
-        return from2DDataValue(Mth.floor(d / 90.0 + 0.5) & 3);
+    public static Direction fromYRot(final double yRot) {
+        return from2DDataValue(Mth.floor(yRot / 90.0 + 0.5) & 3);
     }
 
-    public static Direction fromAxisAndDirection(Direction.Axis axis, Direction.AxisDirection axisDirection) {
+    public static Direction fromAxisAndDirection(final Direction.Axis axis, final Direction.AxisDirection direction) {
         return switch (axis) {
-            case X -> axisDirection == Direction.AxisDirection.POSITIVE ? EAST : WEST;
-            case Y -> axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
-            case Z -> axisDirection == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
+            case X -> direction == Direction.AxisDirection.POSITIVE ? EAST : WEST;
+            case Y -> direction == Direction.AxisDirection.POSITIVE ? UP : DOWN;
+            case Z -> direction == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
         };
     }
 
@@ -300,52 +304,52 @@ public enum Direction implements StringRepresentable {
         return (this.data2d & 3) * 90;
     }
 
-    public static Direction getRandom(RandomSource randomSource) {
-        return Util.getRandom(VALUES, randomSource);
+    public static Direction getRandom(final RandomSource random) {
+        return Util.getRandom(VALUES, random);
     }
 
-    public static Direction getApproximateNearest(double d, double e, double f) {
-        return getApproximateNearest((float)d, (float)e, (float)f);
+    public static Direction getApproximateNearest(final double dx, final double dy, final double dz) {
+        return getApproximateNearest((float)dx, (float)dy, (float)dz);
     }
 
-    public static Direction getApproximateNearest(float f, float g, float h) {
-        Direction direction = NORTH;
-        float i = Float.MIN_VALUE;
+    public static Direction getApproximateNearest(final float dx, final float dy, final float dz) {
+        Direction result = NORTH;
+        float highestDot = Float.MIN_VALUE;
 
-        for (Direction direction2 : VALUES) {
-            float j = f * direction2.normal.getX() + g * direction2.normal.getY() + h * direction2.normal.getZ();
-            if (j > i) {
-                i = j;
-                direction = direction2;
+        for (Direction direction : VALUES) {
+            float dot = dx * direction.normal.getX() + dy * direction.normal.getY() + dz * direction.normal.getZ();
+            if (dot > highestDot) {
+                highestDot = dot;
+                result = direction;
             }
         }
 
-        return direction;
+        return result;
     }
 
-    public static Direction getApproximateNearest(Vec3 vec3) {
-        return getApproximateNearest(vec3.x, vec3.y, vec3.z);
+    public static Direction getApproximateNearest(final Vec3 vec) {
+        return getApproximateNearest(vec.x, vec.y, vec.z);
     }
 
     @Contract("_,_,_,!null->!null;_,_,_,_->_")
-    public static @Nullable Direction getNearest(int i, int j, int k, @Nullable Direction direction) {
-        int l = Math.abs(i);
-        int m = Math.abs(j);
-        int n = Math.abs(k);
-        if (l > n && l > m) {
-            return i < 0 ? WEST : EAST;
-        } else if (n > l && n > m) {
-            return k < 0 ? NORTH : SOUTH;
-        } else if (m > l && m > n) {
-            return j < 0 ? DOWN : UP;
+    public static @Nullable Direction getNearest(final int x, final int y, final int z, final @Nullable Direction orElse) {
+        int absX = Math.abs(x);
+        int absY = Math.abs(y);
+        int absZ = Math.abs(z);
+        if (absX > absZ && absX > absY) {
+            return x < 0 ? WEST : EAST;
+        } else if (absZ > absX && absZ > absY) {
+            return z < 0 ? NORTH : SOUTH;
+        } else if (absY > absX && absY > absZ) {
+            return y < 0 ? DOWN : UP;
         } else {
-            return direction;
+            return orElse;
         }
     }
 
     @Contract("_,!null->!null;_,_->_")
-    public static @Nullable Direction getNearest(Vec3i vec3i, @Nullable Direction direction) {
-        return getNearest(vec3i.getX(), vec3i.getY(), vec3i.getZ(), direction);
+    public static @Nullable Direction getNearest(final Vec3i vec, final @Nullable Direction orElse) {
+        return getNearest(vec.getX(), vec.getY(), vec.getZ(), orElse);
     }
 
     @Override
@@ -358,11 +362,11 @@ public enum Direction implements StringRepresentable {
         return this.name;
     }
 
-    private static DataResult<Direction> verifyVertical(Direction direction) {
-        return direction.getAxis().isVertical() ? DataResult.success(direction) : DataResult.error(() -> "Expected a vertical direction");
+    private static DataResult<Direction> verifyVertical(final Direction v) {
+        return v.getAxis().isVertical() ? DataResult.success(v) : DataResult.error(() -> "Expected a vertical direction");
     }
 
-    public static Direction get(Direction.AxisDirection axisDirection, Direction.Axis axis) {
+    public static Direction get(final Direction.AxisDirection axisDirection, final Direction.Axis axis) {
         for (Direction direction : VALUES) {
             if (direction.getAxisDirection() == axisDirection && direction.getAxis() == axis) {
                 return direction;
@@ -372,8 +376,8 @@ public enum Direction implements StringRepresentable {
         throw new IllegalArgumentException("No such direction: " + axisDirection + " " + axis);
     }
 
-    public static ImmutableList<Direction.Axis> axisStepOrder(Vec3 vec3) {
-        return Math.abs(vec3.x) < Math.abs(vec3.z) ? YZX_AXIS_ORDER : YXZ_AXIS_ORDER;
+    public static ImmutableList<Direction.Axis> axisStepOrder(final Vec3 movement) {
+        return Math.abs(movement.x) < Math.abs(movement.z) ? YZX_AXIS_ORDER : YXZ_AXIS_ORDER;
     }
 
     public Vec3i getUnitVec3i() {
@@ -388,28 +392,28 @@ public enum Direction implements StringRepresentable {
         return this.normalVec3f;
     }
 
-    public boolean isFacingAngle(float f) {
-        float g = f * (float) (Math.PI / 180.0);
-        float h = -Mth.sin(g);
-        float i = Mth.cos(g);
-        return this.normal.getX() * h + this.normal.getZ() * i > 0.0F;
+    public boolean isFacingAngle(final float yAngle) {
+        float radians = yAngle * (float) (Math.PI / 180.0);
+        float dx = -Mth.sin(radians);
+        float dz = Mth.cos(radians);
+        return this.normal.getX() * dx + this.normal.getZ() * dz > 0.0F;
     }
 
-    public enum Axis implements StringRepresentable, Predicate<Direction> {
+    public enum Axis implements Predicate<Direction>, StringRepresentable {
         X("x") {
             @Override
-            public int choose(int i, int j, int k) {
-                return i;
+            public int choose(final int x, final int y, final int z) {
+                return x;
             }
 
             @Override
-            public boolean choose(boolean bl, boolean bl2, boolean bl3) {
-                return bl;
+            public boolean choose(final boolean x, final boolean y, final boolean z) {
+                return x;
             }
 
             @Override
-            public double choose(double d, double e, double f) {
-                return d;
+            public double choose(final double x, final double y, final double z) {
+                return x;
             }
 
             @Override
@@ -424,18 +428,18 @@ public enum Direction implements StringRepresentable {
         },
         Y("y") {
             @Override
-            public int choose(int i, int j, int k) {
-                return j;
+            public int choose(final int x, final int y, final int z) {
+                return y;
             }
 
             @Override
-            public double choose(double d, double e, double f) {
-                return e;
+            public double choose(final double x, final double y, final double z) {
+                return y;
             }
 
             @Override
-            public boolean choose(boolean bl, boolean bl2, boolean bl3) {
-                return bl2;
+            public boolean choose(final boolean x, final boolean y, final boolean z) {
+                return y;
             }
 
             @Override
@@ -450,18 +454,18 @@ public enum Direction implements StringRepresentable {
         },
         Z("z") {
             @Override
-            public int choose(int i, int j, int k) {
-                return k;
+            public int choose(final int x, final int y, final int z) {
+                return z;
             }
 
             @Override
-            public double choose(double d, double e, double f) {
-                return f;
+            public double choose(final double x, final double y, final double z) {
+                return z;
             }
 
             @Override
-            public boolean choose(boolean bl, boolean bl2, boolean bl3) {
-                return bl3;
+            public boolean choose(final boolean x, final boolean y, final boolean z) {
+                return z;
             }
 
             @Override
@@ -479,12 +483,12 @@ public enum Direction implements StringRepresentable {
         public static final StringRepresentable.EnumCodec<Direction.Axis> CODEC = StringRepresentable.fromEnum(Direction.Axis::values);
         private final String name;
 
-        Axis(final String string) {
-            this.name = string;
+        Axis(final String name) {
+            this.name = name;
         }
 
-        public static Direction.@Nullable Axis byName(String string) {
-            return CODEC.byName(string);
+        public static Direction.@Nullable Axis byName(final String name) {
+            return CODEC.byName(name);
         }
 
         public String getName() {
@@ -512,12 +516,12 @@ public enum Direction implements StringRepresentable {
             return this.name;
         }
 
-        public static Direction.Axis getRandom(RandomSource randomSource) {
-            return Util.getRandom(VALUES, randomSource);
+        public static Direction.Axis getRandom(final RandomSource random) {
+            return Util.getRandom(VALUES, random);
         }
 
-        public boolean test(@Nullable Direction direction) {
-            return direction != null && direction.getAxis() == this;
+        public boolean test(final @Nullable Direction input) {
+            return input != null && input.getAxis() == this;
         }
 
         public Direction.Plane getPlane() {
@@ -532,11 +536,11 @@ public enum Direction implements StringRepresentable {
             return this.name;
         }
 
-        public abstract int choose(int i, int j, int k);
+        public abstract int choose(final int x, final int y, final int z);
 
-        public abstract double choose(double d, double e, double f);
+        public abstract double choose(final double x, final double y, final double z);
 
-        public abstract boolean choose(boolean bl, boolean bl2, boolean bl3);
+        public abstract boolean choose(final boolean x, final boolean y, final boolean z);
     }
 
     public enum AxisDirection {
@@ -546,9 +550,9 @@ public enum Direction implements StringRepresentable {
         private final int step;
         private final String name;
 
-        AxisDirection(final int i, final String string) {
-            this.step = i;
-            this.name = string;
+        AxisDirection(final int step, final String name) {
+            this.step = step;
+            this.name = name;
         }
 
         public int getStep() {
@@ -569,28 +573,28 @@ public enum Direction implements StringRepresentable {
         }
     }
 
-    public enum Plane implements Iterable<Direction>, Predicate<Direction> {
+    public enum Plane implements Predicate<Direction>, Iterable<Direction> {
         HORIZONTAL(new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}, new Direction.Axis[]{Direction.Axis.X, Direction.Axis.Z}),
         VERTICAL(new Direction[]{Direction.UP, Direction.DOWN}, new Direction.Axis[]{Direction.Axis.Y});
 
         private final Direction[] faces;
         private final Direction.Axis[] axis;
 
-        Plane(final Direction[] directions, final Direction.Axis[] axiss) {
-            this.faces = directions;
-            this.axis = axiss;
+        Plane(final Direction[] faces, final Direction.Axis[] axis) {
+            this.faces = faces;
+            this.axis = axis;
         }
 
-        public Direction getRandomDirection(RandomSource randomSource) {
-            return Util.getRandom(this.faces, randomSource);
+        public Direction getRandomDirection(final RandomSource random) {
+            return Util.getRandom(this.faces, random);
         }
 
-        public Direction.Axis getRandomAxis(RandomSource randomSource) {
-            return Util.getRandom(this.axis, randomSource);
+        public Direction.Axis getRandomAxis(final RandomSource random) {
+            return Util.getRandom(this.axis, random);
         }
 
-        public boolean test(@Nullable Direction direction) {
-            return direction != null && direction.getAxis().getPlane() == this;
+        public boolean test(final @Nullable Direction input) {
+            return input != null && input.getAxis().getPlane() == this;
         }
 
         @Override
@@ -602,8 +606,8 @@ public enum Direction implements StringRepresentable {
             return Arrays.stream(this.faces);
         }
 
-        public List<Direction> shuffledCopy(RandomSource randomSource) {
-            return Util.shuffledCopy(this.faces, randomSource);
+        public List<Direction> shuffledCopy(final RandomSource random) {
+            return Util.shuffledCopy(this.faces, random);
         }
 
         public int length() {

@@ -23,7 +23,7 @@ public interface RepeatedDelayStrategy {
 
     long delayCyclesAfterFailure();
 
-    static RepeatedDelayStrategy exponentialBackoff(final int i) {
+    static RepeatedDelayStrategy exponentialBackoff(final int maxBackoff) {
         return new RepeatedDelayStrategy() {
             private static final Logger LOGGER = LogUtils.getLogger();
             private int failureCount;
@@ -37,9 +37,9 @@ public interface RepeatedDelayStrategy {
             @Override
             public long delayCyclesAfterFailure() {
                 this.failureCount++;
-                long l = Math.min(1L << this.failureCount, i);
-                LOGGER.debug("Skipping for {} extra cycles", l);
-                return l;
+                long expandedDelay = Math.min(1L << this.failureCount, maxBackoff);
+                LOGGER.debug("Skipping for {} extra cycles", expandedDelay);
+                return expandedDelay;
             }
         };
     }

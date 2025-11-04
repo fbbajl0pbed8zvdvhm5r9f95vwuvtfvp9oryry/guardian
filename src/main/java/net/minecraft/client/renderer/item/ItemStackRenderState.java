@@ -31,14 +31,14 @@ public class ItemStackRenderState {
     private @Nullable AABB cachedModelBoundingBox;
     private ItemStackRenderState.LayerRenderState[] layers = new ItemStackRenderState.LayerRenderState[]{new ItemStackRenderState.LayerRenderState()};
 
-    public void ensureCapacity(int i) {
-        int j = this.layers.length;
-        int k = this.activeLayerCount + i;
-        if (k > j) {
-            this.layers = Arrays.copyOf(this.layers, k);
+    public void ensureCapacity(final int requestedCount) {
+        int currentCapacity = this.layers.length;
+        int requiredNewCapacity = this.activeLayerCount + requestedCount;
+        if (requiredNewCapacity > currentCapacity) {
+            this.layers = Arrays.copyOf(this.layers, requiredNewCapacity);
 
-            for (int l = j; l < k; l++) {
-                this.layers[l] = new ItemStackRenderState.LayerRenderState();
+            for (int i = currentCapacity; i < requiredNewCapacity; i++) {
+                this.layers[i] = new ItemStackRenderState.LayerRenderState();
             }
         }
     }
@@ -69,7 +69,7 @@ public class ItemStackRenderState {
         return this.animated;
     }
 
-    public void appendModelIdentityElement(Object object) {
+    public void appendModelIdentityElement(final Object element) {
     }
 
     private ItemStackRenderState.LayerRenderState firstLayer() {
@@ -84,31 +84,33 @@ public class ItemStackRenderState {
         return this.firstLayer().usesBlockLight;
     }
 
-    public @Nullable TextureAtlasSprite pickParticleIcon(RandomSource randomSource) {
+    public @Nullable TextureAtlasSprite pickParticleIcon(final RandomSource randomSource) {
         return this.activeLayerCount == 0 ? null : this.layers[randomSource.nextInt(this.activeLayerCount)].particleIcon;
     }
 
-    public void visitExtents(Consumer<Vector3fc> consumer) {
-        Vector3f vector3f = new Vector3f();
+    public void visitExtents(final Consumer<Vector3fc> output) {
+        Vector3f scratch = new Vector3f();
         PoseStack.Pose pose = new PoseStack.Pose();
 
         for (int i = 0; i < this.activeLayerCount; i++) {
-            ItemStackRenderState.LayerRenderState layerRenderState = this.layers[i];
-            layerRenderState.transform.apply(this.displayContext.leftHand(), pose);
-            Matrix4f matrix4f = pose.pose();
-            Vector3f[] vector3fs = layerRenderState.extents.get();
+            ItemStackRenderState.LayerRenderState layer = this.layers[i];
+            layer.transform.apply(this.displayContext.leftHand(), pose);
+            Matrix4f poseTransform = pose.pose();
+            Vector3f[] layerExtents = layer.extents.get();
 
-            for (Vector3f vector3f2 : vector3fs) {
-                consumer.accept(vector3f.set(vector3f2).mulPosition(matrix4f));
+            for (Vector3f extent : layerExtents) {
+                output.accept(scratch.set(extent).mulPosition(poseTransform));
             }
 
             pose.setIdentity();
         }
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, int k) {
-        for (int l = 0; l < this.activeLayerCount; l++) {
-            this.layers[l].submit(poseStack, submitNodeCollector, i, j, k);
+    public void submit(
+        final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords, final int overlayCoords, final int outlineColor
+    ) {
+        for (int i = 0; i < this.activeLayerCount; i++) {
+            this.layers[i].submit(poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor);
         }
     }
 
@@ -117,15 +119,15 @@ public class ItemStackRenderState {
             return this.cachedModelBoundingBox;
         }
 
-        AABB.Builder builder = new AABB.Builder();
-        this.visitExtents(builder::include);
-        AABB aABB = builder.build();
-        this.cachedModelBoundingBox = aABB;
-        return aABB;
+        AABB.Builder collector = new AABB.Builder();
+        this.visitExtents(collector::include);
+        AABB aabb = collector.build();
+        this.cachedModelBoundingBox = aabb;
+        return aabb;
     }
 
-    public void setOversizedInGui(boolean bl) {
-        this.oversizedInGui = bl;
+    public void setOversizedInGui(final boolean oversizedInGui) {
+        this.oversizedInGui = oversizedInGui;
     }
 
     public boolean isOversizedInGui() {
@@ -144,15 +146,15 @@ public class ItemStackRenderState {
         private static final Vector3f[] NO_EXTENTS = new Vector3f[0];
         public static final Supplier<Vector3f[]> NO_EXTENTS_SUPPLIER = () -> NO_EXTENTS;
         private final List<BakedQuad> quads = new ArrayList<>();
-        boolean usesBlockLight;
-        @Nullable TextureAtlasSprite particleIcon;
-        ItemTransform transform = ItemTransform.NO_TRANSFORM;
+        private boolean usesBlockLight;
+        private @Nullable TextureAtlasSprite particleIcon;
+        private ItemTransform transform = ItemTransform.NO_TRANSFORM;
         private @Nullable RenderType renderType;
         private ItemStackRenderState.FoilType foilType = ItemStackRenderState.FoilType.NONE;
         private int[] tintLayers = new int[0];
         private @Nullable SpecialModelRenderer<Object> specialRenderer;
         private @Nullable Object argumentForSpecialRendering;
-        Supplier<Vector3f[]> extents = NO_EXTENTS_SUPPLIER;
+        private Supplier<Vector3f[]> extents = NO_EXTENTS_SUPPLIER;
 
         public void clear() {
             this.quads.clear();
@@ -171,49 +173,51 @@ public class ItemStackRenderState {
             return this.quads;
         }
 
-        public void setRenderType(RenderType renderType) {
+        public void setRenderType(final RenderType renderType) {
             this.renderType = renderType;
         }
 
-        public void setUsesBlockLight(boolean bl) {
-            this.usesBlockLight = bl;
+        public void setUsesBlockLight(final boolean usesBlockLight) {
+            this.usesBlockLight = usesBlockLight;
         }
 
-        public void setExtents(Supplier<Vector3f[]> supplier) {
-            this.extents = supplier;
+        public void setExtents(final Supplier<Vector3f[]> extents) {
+            this.extents = extents;
         }
 
-        public void setParticleIcon(TextureAtlasSprite textureAtlasSprite) {
-            this.particleIcon = textureAtlasSprite;
+        public void setParticleIcon(final TextureAtlasSprite particleIcon) {
+            this.particleIcon = particleIcon;
         }
 
-        public void setTransform(ItemTransform itemTransform) {
-            this.transform = itemTransform;
+        public void setTransform(final ItemTransform transform) {
+            this.transform = transform;
         }
 
-        public <T> void setupSpecialModel(SpecialModelRenderer<T> specialModelRenderer, @Nullable T object) {
-            this.specialRenderer = eraseSpecialRenderer(specialModelRenderer);
-            this.argumentForSpecialRendering = object;
+        public <T> void setupSpecialModel(final SpecialModelRenderer<T> renderer, final @Nullable T argument) {
+            this.specialRenderer = eraseSpecialRenderer(renderer);
+            this.argumentForSpecialRendering = argument;
         }
 
-        private static SpecialModelRenderer<Object> eraseSpecialRenderer(SpecialModelRenderer<?> specialModelRenderer) {
-            return (SpecialModelRenderer<Object>)specialModelRenderer;
+        private static SpecialModelRenderer<Object> eraseSpecialRenderer(final SpecialModelRenderer<?> renderer) {
+            return (SpecialModelRenderer<Object>)renderer;
         }
 
-        public void setFoilType(ItemStackRenderState.FoilType foilType) {
+        public void setFoilType(final ItemStackRenderState.FoilType foilType) {
             this.foilType = foilType;
         }
 
-        public int[] prepareTintLayers(int i) {
-            if (i > this.tintLayers.length) {
-                this.tintLayers = new int[i];
+        public int[] prepareTintLayers(final int activeTints) {
+            if (activeTints > this.tintLayers.length) {
+                this.tintLayers = new int[activeTints];
                 Arrays.fill(this.tintLayers, -1);
             }
 
             return this.tintLayers;
         }
 
-        void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, int k) {
+        private void submit(
+            final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords, final int overlayCoords, final int outlineColor
+        ) {
             poseStack.pushPose();
             this.transform.apply(ItemStackRenderState.this.displayContext.leftHand(), poseStack.last());
             if (this.specialRenderer != null) {
@@ -223,14 +227,22 @@ public class ItemStackRenderState {
                         ItemStackRenderState.this.displayContext,
                         poseStack,
                         submitNodeCollector,
-                        i,
-                        j,
+                        lightCoords,
+                        overlayCoords,
                         this.foilType != ItemStackRenderState.FoilType.NONE,
-                        k
+                        outlineColor
                     );
             } else if (this.renderType != null) {
                 submitNodeCollector.submitItem(
-                    poseStack, ItemStackRenderState.this.displayContext, i, j, k, this.tintLayers, this.quads, this.renderType, this.foilType
+                    poseStack,
+                    ItemStackRenderState.this.displayContext,
+                    lightCoords,
+                    overlayCoords,
+                    outlineColor,
+                    this.tintLayers,
+                    this.quads,
+                    this.renderType,
+                    this.foilType
                 );
             }
 

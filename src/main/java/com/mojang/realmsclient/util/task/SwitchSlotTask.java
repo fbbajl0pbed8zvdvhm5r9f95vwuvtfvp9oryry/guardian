@@ -16,15 +16,15 @@ public class SwitchSlotTask extends LongRunningTask {
     private final int slot;
     private final Runnable callback;
 
-    public SwitchSlotTask(long l, int i, Runnable runnable) {
-        this.realmId = l;
-        this.slot = i;
-        this.callback = runnable;
+    public SwitchSlotTask(final long realmId, final int slot, final Runnable callback) {
+        this.realmId = realmId;
+        this.slot = slot;
+        this.callback = callback;
     }
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+        RealmsClient client = RealmsClient.getOrCreate();
 
         for (int i = 0; i < 25; i++) {
             try {
@@ -32,23 +32,23 @@ public class SwitchSlotTask extends LongRunningTask {
                     return;
                 }
 
-                if (realmsClient.switchSlot(this.realmId, this.slot)) {
+                if (client.switchSlot(this.realmId, this.slot)) {
                     this.callback.run();
                     break;
                 }
-            } catch (RetryCallException retryCallException) {
+            } catch (RetryCallException e) {
                 if (this.aborted()) {
                     return;
                 }
 
-                pause(retryCallException.delaySeconds);
-            } catch (Exception exception) {
+                pause(e.delaySeconds);
+            } catch (Exception ex) {
                 if (this.aborted()) {
                     return;
                 }
 
                 LOGGER.error("Couldn't switch world!");
-                this.error(exception);
+                this.error(ex);
             }
         }
     }

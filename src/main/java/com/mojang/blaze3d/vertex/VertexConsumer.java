@@ -17,122 +17,156 @@ import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public interface VertexConsumer {
-    VertexConsumer addVertex(float f, float g, float h);
+    VertexConsumer addVertex(float x, float y, float z);
 
-    VertexConsumer setColor(int i, int j, int k, int l);
+    VertexConsumer setColor(int r, int g, int b, int a);
 
-    VertexConsumer setColor(int i);
+    VertexConsumer setColor(int color);
 
-    VertexConsumer setUv(float f, float g);
+    VertexConsumer setUv(float u, float v);
 
-    VertexConsumer setUv1(int i, int j);
+    VertexConsumer setUv1(int u, int v);
 
-    VertexConsumer setUv2(int i, int j);
+    VertexConsumer setUv2(int u, int v);
 
-    VertexConsumer setNormal(float f, float g, float h);
+    VertexConsumer setNormal(float x, float y, float z);
 
-    VertexConsumer setLineWidth(float f);
+    VertexConsumer setLineWidth(float width);
 
-    default void addVertex(float f, float g, float h, int i, float j, float k, int l, int m, float n, float o, float p) {
-        this.addVertex(f, g, h);
-        this.setColor(i);
-        this.setUv(j, k);
-        this.setOverlay(l);
-        this.setLight(m);
-        this.setNormal(n, o, p);
+    default void addVertex(
+        final float x,
+        final float y,
+        final float z,
+        final int color,
+        final float u,
+        final float v,
+        final int overlayCoords,
+        final int lightCoords,
+        final float nx,
+        final float ny,
+        final float nz
+    ) {
+        this.addVertex(x, y, z);
+        this.setColor(color);
+        this.setUv(u, v);
+        this.setOverlay(overlayCoords);
+        this.setLight(lightCoords);
+        this.setNormal(nx, ny, nz);
     }
 
-    default VertexConsumer setColor(float f, float g, float h, float i) {
-        return this.setColor((int)(f * 255.0F), (int)(g * 255.0F), (int)(h * 255.0F), (int)(i * 255.0F));
+    default VertexConsumer setColor(final float r, final float g, final float b, final float a) {
+        return this.setColor((int)(r * 255.0F), (int)(g * 255.0F), (int)(b * 255.0F), (int)(a * 255.0F));
     }
 
-    default VertexConsumer setLight(int i) {
-        return this.setUv2(i & 65535, i >> 16 & 65535);
+    default VertexConsumer setLight(final int packedLightCoords) {
+        return this.setUv2(packedLightCoords & 65535, packedLightCoords >> 16 & 65535);
     }
 
-    default VertexConsumer setOverlay(int i) {
-        return this.setUv1(i & 65535, i >> 16 & 65535);
+    default VertexConsumer setOverlay(final int packedOverlayCoords) {
+        return this.setUv1(packedOverlayCoords & 65535, packedOverlayCoords >> 16 & 65535);
     }
 
-    default void putBulkData(PoseStack.Pose pose, BakedQuad bakedQuad, float f, float g, float h, float i, int j, int k) {
-        this.putBulkData(pose, bakedQuad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, g, h, i, new int[]{j, j, j, j}, k, false);
+    default void putBulkData(
+        final PoseStack.Pose pose,
+        final BakedQuad quad,
+        final float r,
+        final float g,
+        final float b,
+        final float a,
+        final int lightCoords,
+        final int overlayCoords
+    ) {
+        this.putBulkData(
+            pose, quad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, r, g, b, a, new int[]{lightCoords, lightCoords, lightCoords, lightCoords}, overlayCoords, false
+        );
     }
 
-    default void putBulkData(PoseStack.Pose pose, BakedQuad bakedQuad, float[] fs, float f, float g, float h, float i, int[] is, int j, boolean bl) {
-        int[] js = bakedQuad.vertices();
-        Vector3fc vector3fc = bakedQuad.direction().getUnitVec3f();
-        Matrix4f matrix4f = pose.pose();
-        Vector3f vector3f = pose.transformNormal(vector3fc, new Vector3f());
-        int k = 8;
-        int l = js.length / 8;
-        int m = (int)(i * 255.0F);
-        int n = bakedQuad.lightEmission();
+    default void putBulkData(
+        final PoseStack.Pose pose,
+        final BakedQuad quad,
+        final float[] brightness,
+        final float r,
+        final float g,
+        final float b,
+        final float a,
+        final int[] lightmapCoord,
+        final int overlayCoords,
+        final boolean useQuadColor
+    ) {
+        int[] data = quad.vertices();
+        Vector3fc normalVec = quad.direction().getUnitVec3f();
+        Matrix4f matrix = pose.pose();
+        Vector3f normal = pose.transformNormal(normalVec, new Vector3f());
+        int integerSize = 8;
+        int vertices = data.length / 8;
+        int alpha = (int)(a * 255.0F);
+        int lightEmission = quad.lightEmission();
 
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
-            IntBuffer intBuffer = byteBuffer.asIntBuffer();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            ByteBuffer quadBuffer = stack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
+            IntBuffer quadIntBuffer = quadBuffer.asIntBuffer();
 
-            for (int o = 0; o < l; o++) {
-                intBuffer.clear();
-                intBuffer.put(js, o * 8, 8);
-                float p = byteBuffer.getFloat(0);
-                float q = byteBuffer.getFloat(4);
-                float r = byteBuffer.getFloat(8);
-                float v;
-                float w;
-                float x;
-                if (bl) {
-                    float s = byteBuffer.get(12) & 0xFF;
-                    float t = byteBuffer.get(13) & 0xFF;
-                    float u = byteBuffer.get(14) & 0xFF;
-                    v = s * fs[o] * f;
-                    w = t * fs[o] * g;
-                    x = u * fs[o] * h;
+            for (int vertex = 0; vertex < vertices; vertex++) {
+                quadIntBuffer.clear();
+                quadIntBuffer.put(data, vertex * 8, 8);
+                float x = quadBuffer.getFloat(0);
+                float y = quadBuffer.getFloat(4);
+                float z = quadBuffer.getFloat(8);
+                float r1;
+                float g1;
+                float b1;
+                if (useQuadColor) {
+                    float ro = quadBuffer.get(12) & 0xFF;
+                    float go = quadBuffer.get(13) & 0xFF;
+                    float bo = quadBuffer.get(14) & 0xFF;
+                    r1 = ro * brightness[vertex] * r;
+                    g1 = go * brightness[vertex] * g;
+                    b1 = bo * brightness[vertex] * b;
                 } else {
-                    v = fs[o] * f * 255.0F;
-                    w = fs[o] * g * 255.0F;
-                    x = fs[o] * h * 255.0F;
+                    r1 = brightness[vertex] * r * 255.0F;
+                    g1 = brightness[vertex] * g * 255.0F;
+                    b1 = brightness[vertex] * b * 255.0F;
                 }
 
-                int bb = ARGB.color(m, (int)v, (int)w, (int)x);
-                int cb = LightTexture.lightCoordsWithEmission(is[o], n);
-                float db = byteBuffer.getFloat(16);
-                float eb = byteBuffer.getFloat(20);
-                Vector3f vector3f2 = matrix4f.transformPosition(p, q, r, new Vector3f());
-                this.addVertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), bb, db, eb, j, cb, vector3f.x(), vector3f.y(), vector3f.z());
+                int color = ARGB.color(alpha, (int)r1, (int)g1, (int)b1);
+                int light = LightTexture.lightCoordsWithEmission(lightmapCoord[vertex], lightEmission);
+                float u = quadBuffer.getFloat(16);
+                float v = quadBuffer.getFloat(20);
+                Vector3f pos = matrix.transformPosition(x, y, z, new Vector3f());
+                this.addVertex(pos.x(), pos.y(), pos.z(), color, u, v, overlayCoords, light, normal.x(), normal.y(), normal.z());
             }
         }
     }
 
-    default VertexConsumer addVertex(Vector3fc vector3fc) {
-        return this.addVertex(vector3fc.x(), vector3fc.y(), vector3fc.z());
+    default VertexConsumer addVertex(final Vector3fc position) {
+        return this.addVertex(position.x(), position.y(), position.z());
     }
 
-    default VertexConsumer addVertex(PoseStack.Pose pose, Vector3f vector3f) {
-        return this.addVertex(pose, vector3f.x(), vector3f.y(), vector3f.z());
+    default VertexConsumer addVertex(final PoseStack.Pose pose, final Vector3f position) {
+        return this.addVertex(pose, position.x(), position.y(), position.z());
     }
 
-    default VertexConsumer addVertex(PoseStack.Pose pose, float f, float g, float h) {
-        return this.addVertex(pose.pose(), f, g, h);
+    default VertexConsumer addVertex(final PoseStack.Pose pose, final float x, final float y, final float z) {
+        return this.addVertex(pose.pose(), x, y, z);
     }
 
-    default VertexConsumer addVertex(Matrix4fc matrix4fc, float f, float g, float h) {
-        Vector3f vector3f = matrix4fc.transformPosition(f, g, h, new Vector3f());
-        return this.addVertex(vector3f.x(), vector3f.y(), vector3f.z());
+    default VertexConsumer addVertex(final Matrix4fc pose, final float x, final float y, final float z) {
+        Vector3f pos = pose.transformPosition(x, y, z, new Vector3f());
+        return this.addVertex(pos.x(), pos.y(), pos.z());
     }
 
-    default VertexConsumer addVertexWith2DPose(Matrix3x2fc matrix3x2fc, float f, float g) {
-        Vector2f vector2f = matrix3x2fc.transformPosition(f, g, new Vector2f());
-        return this.addVertex(vector2f.x(), vector2f.y(), 0.0F);
+    default VertexConsumer addVertexWith2DPose(final Matrix3x2fc pose, final float x, final float y) {
+        Vector2f pos = pose.transformPosition(x, y, new Vector2f());
+        return this.addVertex(pos.x(), pos.y(), 0.0F);
     }
 
-    default VertexConsumer setNormal(PoseStack.Pose pose, float f, float g, float h) {
-        Vector3f vector3f = pose.transformNormal(f, g, h, new Vector3f());
-        return this.setNormal(vector3f.x(), vector3f.y(), vector3f.z());
+    default VertexConsumer setNormal(final PoseStack.Pose pose, final float x, final float y, final float z) {
+        Vector3f normal = pose.transformNormal(x, y, z, new Vector3f());
+        return this.setNormal(normal.x(), normal.y(), normal.z());
     }
 
-    default VertexConsumer setNormal(PoseStack.Pose pose, Vector3f vector3f) {
-        return this.setNormal(pose, vector3f.x(), vector3f.y(), vector3f.z());
+    default VertexConsumer setNormal(final PoseStack.Pose pose, final Vector3f normal) {
+        return this.setNormal(pose, normal.x(), normal.y(), normal.z());
     }
 }
 

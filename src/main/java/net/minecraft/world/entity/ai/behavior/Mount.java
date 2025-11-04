@@ -9,24 +9,20 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 public class Mount {
     private static final int CLOSE_ENOUGH_TO_START_RIDING_DIST = 1;
 
-    public static BehaviorControl<LivingEntity> create(float f) {
+    public static BehaviorControl<LivingEntity> create(final float speedModifier) {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.registered(MemoryModuleType.LOOK_TARGET),
-                    instance.absent(MemoryModuleType.WALK_TARGET),
-                    instance.present(MemoryModuleType.RIDE_TARGET)
-                )
-                .apply(instance, (memoryAccessor, memoryAccessor2, memoryAccessor3) -> (serverLevel, livingEntity, l) -> {
-                    if (livingEntity.isPassenger()) {
+            i -> i.group(i.registered(MemoryModuleType.LOOK_TARGET), i.absent(MemoryModuleType.WALK_TARGET), i.present(MemoryModuleType.RIDE_TARGET))
+                .apply(i, (lookTarget, walkTarget, rideTarget) -> (level, body, timestamp) -> {
+                    if (body.isPassenger()) {
                         return false;
                     }
 
-                    Entity entity = instance.get(memoryAccessor3);
-                    if (entity.closerThan(livingEntity, 1.0)) {
-                        livingEntity.startRiding(entity);
+                    Entity ridableEntity = i.get(rideTarget);
+                    if (ridableEntity.closerThan(body, 1.0)) {
+                        body.startRiding(ridableEntity);
                     } else {
-                        memoryAccessor.set(new EntityTracker(entity, true));
-                        memoryAccessor2.set(new WalkTarget(new EntityTracker(entity, false), f, 1));
+                        lookTarget.set(new EntityTracker(ridableEntity, true));
+                        walkTarget.set(new WalkTarget(new EntityTracker(ridableEntity, false), speedModifier, 1));
                     }
 
                     return true;

@@ -8,49 +8,49 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.WitherArmorLayer;
 import net.minecraft.client.renderer.entity.state.WitherRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 
 @Environment(EnvType.CLIENT)
 public class WitherBossRenderer extends MobRenderer<WitherBoss, WitherRenderState, WitherBossModel> {
-    private static final ResourceLocation WITHER_INVULNERABLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither_invulnerable.png");
-    private static final ResourceLocation WITHER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither.png");
+    private static final Identifier WITHER_INVULNERABLE_LOCATION = Identifier.withDefaultNamespace("textures/entity/wither/wither_invulnerable.png");
+    private static final Identifier WITHER_LOCATION = Identifier.withDefaultNamespace("textures/entity/wither/wither.png");
 
-    public WitherBossRenderer(EntityRendererProvider.Context context) {
+    public WitherBossRenderer(final EntityRendererProvider.Context context) {
         super(context, new WitherBossModel(context.bakeLayer(ModelLayers.WITHER)), 1.0F);
         this.addLayer(new WitherArmorLayer(this, context.getModelSet()));
     }
 
-    protected int getBlockLightLevel(WitherBoss witherBoss, BlockPos blockPos) {
+    protected int getBlockLightLevel(final WitherBoss entity, final BlockPos blockPos) {
         return 15;
     }
 
-    public ResourceLocation getTextureLocation(WitherRenderState witherRenderState) {
-        int i = Mth.floor(witherRenderState.invulnerableTicks);
-        return i > 0 && (i > 80 || i / 5 % 2 != 1) ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
+    public Identifier getTextureLocation(final WitherRenderState state) {
+        int invulnerableTicks = Mth.floor(state.invulnerableTicks);
+        return invulnerableTicks > 0 && (invulnerableTicks > 80 || invulnerableTicks / 5 % 2 != 1) ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
     }
 
     public WitherRenderState createRenderState() {
         return new WitherRenderState();
     }
 
-    protected void scale(WitherRenderState witherRenderState, PoseStack poseStack) {
-        float f = 2.0F;
-        if (witherRenderState.invulnerableTicks > 0.0F) {
-            f -= witherRenderState.invulnerableTicks / 220.0F * 0.5F;
+    protected void scale(final WitherRenderState state, final PoseStack poseStack) {
+        float scale = 2.0F;
+        if (state.invulnerableTicks > 0.0F) {
+            scale -= state.invulnerableTicks / 220.0F * 0.5F;
         }
 
-        poseStack.scale(f, f, f);
+        poseStack.scale(scale, scale, scale);
     }
 
-    public void extractRenderState(WitherBoss witherBoss, WitherRenderState witherRenderState, float f) {
-        super.extractRenderState(witherBoss, witherRenderState, f);
-        int i = witherBoss.getInvulnerableTicks();
-        witherRenderState.invulnerableTicks = i > 0 ? i - f : 0.0F;
-        System.arraycopy(witherBoss.getHeadXRots(), 0, witherRenderState.xHeadRots, 0, witherRenderState.xHeadRots.length);
-        System.arraycopy(witherBoss.getHeadYRots(), 0, witherRenderState.yHeadRots, 0, witherRenderState.yHeadRots.length);
-        witherRenderState.isPowered = witherBoss.isPowered();
+    public void extractRenderState(final WitherBoss entity, final WitherRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        int invulnerableTicks = entity.getInvulnerableTicks();
+        state.invulnerableTicks = invulnerableTicks > 0 ? invulnerableTicks - partialTicks : 0.0F;
+        System.arraycopy(entity.getHeadXRots(), 0, state.xHeadRots, 0, state.xHeadRots.length);
+        System.arraycopy(entity.getHeadYRots(), 0, state.yHeadRots, 0, state.yHeadRots.length);
+        state.isPowered = entity.isPowered();
     }
 }
 

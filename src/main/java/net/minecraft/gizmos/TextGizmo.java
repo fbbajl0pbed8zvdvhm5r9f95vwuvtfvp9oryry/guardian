@@ -6,15 +6,15 @@ import net.minecraft.world.phys.Vec3;
 
 public record TextGizmo(Vec3 pos, String text, TextGizmo.Style style) implements Gizmo {
     @Override
-    public void emit(GizmoPrimitives gizmoPrimitives, float f) {
-        TextGizmo.Style style;
-        if (f < 1.0F) {
-            style = new TextGizmo.Style(ARGB.multiplyAlpha(this.style.color, f), this.style.scale, this.style.adjustLeft);
+    public void emit(final GizmoPrimitives primitives, final float alphaMultiplier) {
+        TextGizmo.Style newStyle;
+        if (alphaMultiplier < 1.0F) {
+            newStyle = new TextGizmo.Style(ARGB.multiplyAlpha(this.style.color, alphaMultiplier), this.style.scale, this.style.adjustLeft);
         } else {
-            style = this.style;
+            newStyle = this.style;
         }
 
-        gizmoPrimitives.addText(this.pos, this.text, style);
+        primitives.addText(this.pos, this.text, newStyle);
     }
 
     public record Style(int color, float scale, OptionalDouble adjustLeft) {
@@ -24,20 +24,20 @@ public record TextGizmo(Vec3 pos, String text, TextGizmo.Style style) implements
             return new TextGizmo.Style(-1, 0.32F, OptionalDouble.empty());
         }
 
-        public static TextGizmo.Style forColorAndCentered(int i) {
-            return new TextGizmo.Style(i, 0.32F, OptionalDouble.empty());
+        public static TextGizmo.Style forColorAndCentered(final int argb) {
+            return new TextGizmo.Style(argb, 0.32F, OptionalDouble.empty());
         }
 
-        public static TextGizmo.Style forColor(int i) {
-            return new TextGizmo.Style(i, 0.32F, OptionalDouble.of(0.0));
+        public static TextGizmo.Style forColor(final int argb) {
+            return new TextGizmo.Style(argb, 0.32F, OptionalDouble.of(0.0));
         }
 
-        public TextGizmo.Style withScale(float f) {
-            return new TextGizmo.Style(this.color, f, this.adjustLeft);
+        public TextGizmo.Style withScale(final float scale) {
+            return new TextGizmo.Style(this.color, scale, this.adjustLeft);
         }
 
-        public TextGizmo.Style withLeftAlignment(float f) {
-            return new TextGizmo.Style(this.color, this.scale, OptionalDouble.of(f));
+        public TextGizmo.Style withLeftAlignment(final float adjustLeft) {
+            return new TextGizmo.Style(this.color, this.scale, OptionalDouble.of(adjustLeft));
         }
     }
 }

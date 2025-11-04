@@ -19,24 +19,24 @@ public interface Toast {
 
     Toast.Visibility getWantedVisibility();
 
-    void update(ToastManager toastManager, long l);
+    void update(final ToastManager manager, final long fullyVisibleForMs);
 
     default @Nullable SoundEvent getSoundEvent() {
         return null;
     }
 
-    void render(GuiGraphics guiGraphics, Font font, long l);
+    void render(final GuiGraphics graphics, final Font font, final long fullyVisibleForMs);
 
     default Object getToken() {
         return NO_TOKEN;
     }
 
-    default float xPos(int i, float f) {
-        return i - this.width() * f;
+    default float xPos(final int screenWidth, final float visiblePortion) {
+        return screenWidth - this.width() * visiblePortion;
     }
 
-    default float yPos(int i) {
-        return i * this.height();
+    default float yPos(final int firstSlotIndex) {
+        return firstSlotIndex * this.height();
     }
 
     default int width() {
@@ -65,8 +65,8 @@ public interface Toast {
             this.soundEvent = soundEvent;
         }
 
-        public void playSound(SoundManager soundManager) {
-            soundManager.play(SimpleSoundInstance.forUI(this.soundEvent, 1.0F, 1.0F));
+        public void playSound(final SoundManager manager) {
+            manager.play(SimpleSoundInstance.forUI(this.soundEvent, 1.0F, 1.0F));
         }
     }
 }

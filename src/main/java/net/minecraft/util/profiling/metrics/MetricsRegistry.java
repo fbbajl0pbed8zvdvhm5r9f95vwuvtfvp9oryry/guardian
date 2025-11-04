@@ -14,71 +14,71 @@ public class MetricsRegistry {
     private MetricsRegistry() {
     }
 
-    public void add(ProfilerMeasured profilerMeasured) {
+    public void add(final ProfilerMeasured profilerMeasured) {
         this.measuredInstances.put(profilerMeasured, null);
     }
 
     public List<MetricSampler> getRegisteredSamplers() {
-        Map<String, List<MetricSampler>> map = this.measuredInstances
+        Map<String, List<MetricSampler>> samplersByName = this.measuredInstances
             .keySet()
             .stream()
-            .flatMap(profilerMeasured -> profilerMeasured.profiledMetrics().stream())
+            .flatMap(measuredInstance -> measuredInstance.profiledMetrics().stream())
             .collect(Collectors.groupingBy(MetricSampler::getName));
-        return aggregateDuplicates(map);
+        return aggregateDuplicates(samplersByName);
     }
 
-    private static List<MetricSampler> aggregateDuplicates(Map<String, List<MetricSampler>> map) {
-        return map.entrySet().stream().map(entry -> {
-            String string = entry.getKey();
-            List<MetricSampler> list = entry.getValue();
-            return list.size() > 1 ? new MetricsRegistry.AggregatedMetricSampler(string, list) : list.get(0);
+    private static List<MetricSampler> aggregateDuplicates(final Map<String, List<MetricSampler>> potentialDuplicates) {
+        return potentialDuplicates.entrySet().stream().map(entry -> {
+            String samplerName = entry.getKey();
+            List<MetricSampler> duplicateSamplers = entry.getValue();
+            return duplicateSamplers.size() > 1 ? new MetricsRegistry.AggregatedMetricSampler(samplerName, duplicateSamplers) : duplicateSamplers.get(0);
         }).collect(Collectors.toList());
     }
 
-    static class AggregatedMetricSampler extends MetricSampler {
+    private static class AggregatedMetricSampler extends MetricSampler {
         private final List<MetricSampler> delegates;
 
-        AggregatedMetricSampler(String string, List<MetricSampler> list) {
-            super(string, list.get(0).getCategory(), () -> averageValueFromDelegates(list), () -> beforeTick(list), thresholdTest(list));
-            this.delegates = list;
+        private AggregatedMetricSampler(final String name, final List<MetricSampler> delegates) {
+            super(name, delegates.get(0).getCategory(), () -> averageValueFromDelegates(delegates), () -> beforeTick(delegates), thresholdTest(delegates));
+            this.delegates = delegates;
         }
 
-        private static MetricSampler.ThresholdTest thresholdTest(List<MetricSampler> list) {
-            return d -> list.stream().anyMatch(metricSampler -> metricSampler.thresholdTest != null ? metricSampler.thresholdTest.test(d) : false);
+        private static MetricSampler.ThresholdTest thresholdTest(final List<MetricSampler> delegates) {
+            return value -> delegates.stream().anyMatch(delegate -> delegate.thresholdTest != null ? delegate.thresholdTest.test(value) : false);
         }
 
-        private static void beforeTick(List<MetricSampler> list) {
-            for (MetricSampler metricSampler : list) {
-                metricSampler.onStartTick();
+        private static void beforeTick(final List<MetricSampler> delegates) {
+            for (MetricSampler delegate : delegates) {
+                delegate.onStartTick();
             }
         }
 
-        private static double averageValueFromDelegates(List<MetricSampler> list) {
-            double d = 0.0;
+        private static double averageValueFromDelegates(final List<MetricSampler> delegates) {
+            double aggregatedValue = 0.0;
 
-            for (MetricSampler metricSampler : list) {
-                d += metricSampler.getSampler().getAsDouble();
+            for (MetricSampler delegate : delegates) {
+                aggregatedValue += delegate.getSampler().getAsDouble();
             }
 
-            return d / list.size();
+            return aggregatedValue / delegates.size();
         }
 
         @Override
-        public boolean equals(@Nullable Object object) {
-            if (this == object) {
+        public boolean equals(final @Nullable Object o) {
+            if (this == o) {
                 return true;
             }
 
-            if (object == null || this.getClass() != object.getClass()) {
+            if (o == null || this.getClass() != o.getClass()) {
                 return false;
             }
 
-            if (!super.equals(object)) {
+            if (!super.equals(o)) {
                 return false;
             }
 
-            MetricsRegistry.AggregatedMetricSampler aggregatedMetricSampler = (MetricsRegistry.AggregatedMetricSampler)object;
-            return this.delegates.equals(aggregatedMetricSampler.delegates);
+            MetricsRegistry.AggregatedMetricSampler that = (MetricsRegistry.AggregatedMetricSampler)o;
+            return this.delegates.equals(that.delegates);
         }
 
         @Override

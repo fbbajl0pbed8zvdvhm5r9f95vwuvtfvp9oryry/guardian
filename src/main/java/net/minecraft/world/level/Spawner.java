@@ -11,12 +11,12 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jspecify.annotations.Nullable;
 
 public interface Spawner {
-    void setEntityId(EntityType<?> entityType, RandomSource randomSource);
+    void setEntityId(final EntityType<?> type, final RandomSource random);
 
-    static void appendHoverText(@Nullable TypedEntityData<BlockEntityType<?>> typedEntityData, Consumer<Component> consumer, String string) {
-        Component component = getSpawnEntityDisplayName(typedEntityData, string);
-        if (component != null) {
-            consumer.accept(component);
+    static void appendHoverText(final @Nullable TypedEntityData<BlockEntityType<?>> data, final Consumer<Component> consumer, final String nextSpawnDataTagKey) {
+        Component displayName = getSpawnEntityDisplayName(data, nextSpawnDataTagKey);
+        if (displayName != null) {
+            consumer.accept(displayName);
         } else {
             consumer.accept(CommonComponents.EMPTY);
             consumer.accept(Component.translatable("block.minecraft.spawner.desc1").withStyle(ChatFormatting.GRAY));
@@ -24,13 +24,13 @@ public interface Spawner {
         }
     }
 
-    static @Nullable Component getSpawnEntityDisplayName(@Nullable TypedEntityData<BlockEntityType<?>> typedEntityData, String string) {
-        return typedEntityData == null
+    static @Nullable Component getSpawnEntityDisplayName(final @Nullable TypedEntityData<BlockEntityType<?>> data, final String nextSpawnDataTagKey) {
+        return data == null
             ? null
-            : typedEntityData.getUnsafe()
-                .getCompound(string)
-                .flatMap(compoundTag -> compoundTag.getCompound("entity"))
-                .flatMap(compoundTag -> compoundTag.read("id", EntityType.CODEC))
+            : data.getUnsafe()
+                .getCompound(nextSpawnDataTagKey)
+                .flatMap(nextSpawnData -> nextSpawnData.getCompound("entity"))
+                .flatMap(entityTag -> entityTag.read("id", EntityType.CODEC))
                 .map(entityType -> Component.translatable(entityType.getDescriptionId()).withStyle(ChatFormatting.GRAY))
                 .orElse(null);
     }

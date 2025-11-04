@@ -8,8 +8,8 @@ import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public class GuardianParticleModel extends Model<Unit> {
-    public GuardianParticleModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entityCutoutNoCull);
+    public GuardianParticleModel(final ModelPart root) {
+        super(root, RenderTypes::entityCutoutNoCull);
     }
 }
 

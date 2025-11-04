@@ -27,8 +27,8 @@ public class FoodConstants {
     public static final float EXHAUSTION_SPRINT = 0.1F;
     public static final float EXHAUSTION_SWIM = 0.01F;
 
-    public static float saturationByModifier(int i, float f) {
-        return i * f * 2.0F;
+    public static float saturationByModifier(final int nutrition, final float modifier) {
+        return nutrition * modifier * 2.0F;
     }
 }
 

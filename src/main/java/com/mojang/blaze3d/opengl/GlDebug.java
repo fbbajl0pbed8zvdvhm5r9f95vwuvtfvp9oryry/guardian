@@ -31,12 +31,12 @@ public class GlDebug {
     private static final List<Integer> DEBUG_LEVELS = ImmutableList.of(37190, 37191, 37192, 33387);
     private static final List<Integer> DEBUG_LEVELS_ARB = ImmutableList.of(37190, 37191, 37192);
 
-    private static String printUnknownToken(int i) {
-        return "Unknown (0x" + HexFormat.of().withUpperCase().toHexDigits(i) + ")";
+    private static String printUnknownToken(final int token) {
+        return "Unknown (0x" + HexFormat.of().withUpperCase().toHexDigits(token) + ")";
     }
 
-    public static String sourceToString(int i) {
-        switch (i) {
+    public static String sourceToString(final int source) {
+        switch (source) {
             case 33350:
                 return "API";
             case 33351:
@@ -50,12 +50,12 @@ public class GlDebug {
             case 33355:
                 return "OTHER";
             default:
-                return printUnknownToken(i);
+                return printUnknownToken(source);
         }
     }
 
-    public static String typeToString(int i) {
-        switch (i) {
+    public static String typeToString(final int type) {
+        switch (type) {
             case 33356:
                 return "ERROR";
             case 33357:
@@ -71,12 +71,12 @@ public class GlDebug {
             case 33384:
                 return "MARKER";
             default:
-                return printUnknownToken(i);
+                return printUnknownToken(type);
         }
     }
 
-    public static String severityToString(int i) {
-        switch (i) {
+    public static String severityToString(final int severity) {
+        switch (severity) {
             case 33387:
                 return "NOTIFICATION";
             case 37190:
@@ -86,98 +86,98 @@ public class GlDebug {
             case 37192:
                 return "LOW";
             default:
-                return printUnknownToken(i);
+                return printUnknownToken(severity);
         }
     }
 
-    private void printDebugLog(int i, int j, int k, int l, int m, long n, long o) {
-        String string = GLDebugMessageCallback.getMessage(m, n);
-        GlDebug.LogEntry logEntry;
+    private void printDebugLog(final int source, final int type, final int id, final int severity, final int length, final long message, final long userParam) {
+        String msg = GLDebugMessageCallback.getMessage(length, message);
+        GlDebug.LogEntry entry;
         synchronized (this.MESSAGE_BUFFER) {
-            logEntry = this.lastEntry;
-            if (logEntry != null && logEntry.isSame(i, j, k, l, string)) {
-                logEntry.count++;
+            entry = this.lastEntry;
+            if (entry != null && entry.isSame(source, type, id, severity, msg)) {
+                entry.count++;
             } else {
-                logEntry = new GlDebug.LogEntry(i, j, k, l, string);
-                this.MESSAGE_BUFFER.add(logEntry);
-                this.lastEntry = logEntry;
+                entry = new GlDebug.LogEntry(source, type, id, severity, msg);
+                this.MESSAGE_BUFFER.add(entry);
+                this.lastEntry = entry;
             }
         }
 
-        LOGGER.info("OpenGL debug message: {}", logEntry);
+        LOGGER.info("OpenGL debug message: {}", entry);
     }
 
     public List<String> getLastOpenGlDebugMessages() {
         synchronized (this.MESSAGE_BUFFER) {
-            List<String> list = Lists.newArrayListWithCapacity(this.MESSAGE_BUFFER.size());
+            List<String> result = Lists.newArrayListWithCapacity(this.MESSAGE_BUFFER.size());
 
-            for (GlDebug.LogEntry logEntry : this.MESSAGE_BUFFER) {
-                list.add(logEntry + " x " + logEntry.count);
+            for (GlDebug.LogEntry e : this.MESSAGE_BUFFER) {
+                result.add(e + " x " + e.count);
             }
 
-            return list;
+            return result;
         }
     }
 
-    public static @Nullable GlDebug enableDebugCallback(int i, boolean bl, Set<String> set) {
-        if (i <= 0) {
+    public static @Nullable GlDebug enableDebugCallback(final int verbosity, final boolean debugSynchronousGlLogs, final Set<String> enabledExtensions) {
+        if (verbosity <= 0) {
             return null;
         }
 
-        GLCapabilities gLCapabilities = GL.getCapabilities();
-        if (gLCapabilities.GL_KHR_debug && GlDevice.USE_GL_KHR_debug) {
-            GlDebug glDebug = new GlDebug();
-            set.add("GL_KHR_debug");
+        GLCapabilities caps = GL.getCapabilities();
+        if (caps.GL_KHR_debug && GlDevice.USE_GL_KHR_debug) {
+            GlDebug debug = new GlDebug();
+            enabledExtensions.add("GL_KHR_debug");
             GL11.glEnable(37600);
-            if (bl) {
+            if (debugSynchronousGlLogs) {
                 GL11.glEnable(33346);
             }
 
-            for (int j = 0; j < DEBUG_LEVELS.size(); j++) {
-                boolean bl2 = j < i;
-                KHRDebug.glDebugMessageControl(4352, 4352, DEBUG_LEVELS.get(j), (int[])null, bl2);
+            for (int i = 0; i < DEBUG_LEVELS.size(); i++) {
+                boolean isEnabled = i < verbosity;
+                KHRDebug.glDebugMessageControl(4352, 4352, DEBUG_LEVELS.get(i), (int[])null, isEnabled);
             }
 
-            KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(glDebug::printDebugLog), DebugMemoryUntracker::untrack), 0L);
-            return glDebug;
-        } else if (gLCapabilities.GL_ARB_debug_output && GlDevice.USE_GL_ARB_debug_output) {
-            GlDebug glDebug2 = new GlDebug();
-            set.add("GL_ARB_debug_output");
-            if (bl) {
+            KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(debug::printDebugLog), DebugMemoryUntracker::untrack), 0L);
+            return debug;
+        } else if (caps.GL_ARB_debug_output && GlDevice.USE_GL_ARB_debug_output) {
+            GlDebug debug = new GlDebug();
+            enabledExtensions.add("GL_ARB_debug_output");
+            if (debugSynchronousGlLogs) {
                 GL11.glEnable(33346);
             }
 
-            for (int k = 0; k < DEBUG_LEVELS_ARB.size(); k++) {
-                boolean bl3 = k < i;
-                ARBDebugOutput.glDebugMessageControlARB(4352, 4352, DEBUG_LEVELS_ARB.get(k), (int[])null, bl3);
+            for (int i = 0; i < DEBUG_LEVELS_ARB.size(); i++) {
+                boolean isEnabled = i < verbosity;
+                ARBDebugOutput.glDebugMessageControlARB(4352, 4352, DEBUG_LEVELS_ARB.get(i), (int[])null, isEnabled);
             }
 
-            ARBDebugOutput.glDebugMessageCallbackARB(GLX.make(GLDebugMessageARBCallback.create(glDebug2::printDebugLog), DebugMemoryUntracker::untrack), 0L);
-            return glDebug2;
+            ARBDebugOutput.glDebugMessageCallbackARB(GLX.make(GLDebugMessageARBCallback.create(debug::printDebugLog), DebugMemoryUntracker::untrack), 0L);
+            return debug;
         } else {
             return null;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class LogEntry {
+    private static class LogEntry {
         private final int id;
         private final int source;
         private final int type;
         private final int severity;
         private final String message;
-        int count = 1;
+        private int count = 1;
 
-        LogEntry(int i, int j, int k, int l, String string) {
-            this.id = k;
-            this.source = i;
-            this.type = j;
-            this.severity = l;
-            this.message = string;
+        private LogEntry(final int source, final int type, final int id, final int severity, final String message) {
+            this.id = id;
+            this.source = source;
+            this.type = type;
+            this.severity = severity;
+            this.message = message;
         }
 
-        boolean isSame(int i, int j, int k, int l, String string) {
-            return j == this.type && i == this.source && k == this.id && l == this.severity && string.equals(this.message);
+        private boolean isSame(final int source, final int type, final int id, final int severity, final String message) {
+            return type == this.type && source == this.source && id == this.id && severity == this.severity && message.equals(this.message);
         }
 
         @Override

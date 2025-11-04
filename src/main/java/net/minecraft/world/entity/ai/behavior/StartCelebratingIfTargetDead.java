@@ -8,28 +8,28 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.level.gamerules.GameRules;
 
 public class StartCelebratingIfTargetDead {
-    public static BehaviorControl<LivingEntity> create(int i, BiPredicate<LivingEntity, LivingEntity> biPredicate) {
+    public static BehaviorControl<LivingEntity> create(final int celebrateDuration, final BiPredicate<LivingEntity, LivingEntity> dancePredicate) {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.present(MemoryModuleType.ATTACK_TARGET),
-                    instance.registered(MemoryModuleType.ANGRY_AT),
-                    instance.absent(MemoryModuleType.CELEBRATE_LOCATION),
-                    instance.registered(MemoryModuleType.DANCING)
+            i -> i.group(
+                    i.present(MemoryModuleType.ATTACK_TARGET),
+                    i.registered(MemoryModuleType.ANGRY_AT),
+                    i.absent(MemoryModuleType.CELEBRATE_LOCATION),
+                    i.registered(MemoryModuleType.DANCING)
                 )
-                .apply(instance, (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> (serverLevel, livingEntity, l) -> {
-                    LivingEntity livingEntity2 = instance.get(memoryAccessor);
-                    if (!livingEntity2.isDeadOrDying()) {
+                .apply(i, (attackTarget, angryAt, celebrateAt, dancing) -> (level, body, timestamp) -> {
+                    LivingEntity target = i.get(attackTarget);
+                    if (!target.isDeadOrDying()) {
                         return false;
                     }
 
-                    if (biPredicate.test(livingEntity, livingEntity2)) {
-                        memoryAccessor4.setWithExpiry(true, i);
+                    if (dancePredicate.test(body, target)) {
+                        dancing.setWithExpiry(true, celebrateDuration);
                     }
 
-                    memoryAccessor3.setWithExpiry(livingEntity2.blockPosition(), i);
-                    if (livingEntity2.getType() != EntityType.PLAYER || serverLevel.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS)) {
-                        memoryAccessor.erase();
-                        memoryAccessor2.erase();
+                    celebrateAt.setWithExpiry(target.blockPosition(), celebrateDuration);
+                    if (target.getType() != EntityType.PLAYER || level.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS)) {
+                        attackTarget.erase();
+                        angryAt.erase();
                     }
 
                     return true;

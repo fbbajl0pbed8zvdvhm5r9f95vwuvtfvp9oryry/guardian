@@ -11,8 +11,8 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class Mule extends AbstractChestedHorse {
-    public Mule(EntityType<? extends Mule> entityType, Level level) {
-        super(entityType, level);
+    public Mule(final EntityType<? extends Mule> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -36,7 +36,7 @@ public class Mule extends AbstractChestedHorse {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.MULE_HURT;
     }
 
@@ -51,8 +51,8 @@ public class Mule extends AbstractChestedHorse {
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.MULE.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.MULE.create(level, EntitySpawnReason.BREEDING);
     }
 }
 

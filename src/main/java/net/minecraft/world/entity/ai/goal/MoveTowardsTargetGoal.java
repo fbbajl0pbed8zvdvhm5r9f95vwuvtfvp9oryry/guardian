@@ -16,10 +16,10 @@ public class MoveTowardsTargetGoal extends Goal {
     private final double speedModifier;
     private final float within;
 
-    public MoveTowardsTargetGoal(PathfinderMob pathfinderMob, double d, float f) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.within = f;
+    public MoveTowardsTargetGoal(final PathfinderMob mob, final double speedModifier, final float within) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.within = within;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
@@ -34,14 +34,14 @@ public class MoveTowardsTargetGoal extends Goal {
             return false;
         }
 
-        Vec3 vec3 = DefaultRandomPos.getPosTowards(this.mob, 16, 7, this.target.position(), (float) (Math.PI / 2));
-        if (vec3 == null) {
+        Vec3 pos = DefaultRandomPos.getPosTowards(this.mob, 16, 7, this.target.position(), (float) (Math.PI / 2));
+        if (pos == null) {
             return false;
         }
 
-        this.wantedX = vec3.x;
-        this.wantedY = vec3.y;
-        this.wantedZ = vec3.z;
+        this.wantedX = pos.x;
+        this.wantedY = pos.y;
+        this.wantedZ = pos.z;
         return true;
     }
 

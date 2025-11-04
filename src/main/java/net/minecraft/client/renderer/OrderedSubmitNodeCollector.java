@@ -26,104 +26,129 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface OrderedSubmitNodeCollector {
-    void submitShadow(PoseStack poseStack, float f, List<EntityRenderState.ShadowPiece> list);
+    void submitShadow(PoseStack poseStack, float radius, List<EntityRenderState.ShadowPiece> pieces);
 
-    void submitNameTag(PoseStack poseStack, @Nullable Vec3 vec3, int i, Component component, boolean bl, int j, double d, CameraRenderState cameraRenderState);
+    void submitNameTag(
+        PoseStack poseStack,
+        @Nullable Vec3 nameTagAttachment,
+        final int offset,
+        Component name,
+        boolean seeThrough,
+        int lightCoords,
+        double distanceToCameraSq,
+        final CameraRenderState camera
+    );
 
     void submitText(
         PoseStack poseStack,
-        float f,
-        float g,
-        FormattedCharSequence formattedCharSequence,
-        boolean bl,
+        float x,
+        float y,
+        FormattedCharSequence string,
+        boolean dropShadow,
         Font.DisplayMode displayMode,
-        int i,
-        int j,
-        int k,
-        int l
+        int lightCoords,
+        int color,
+        int backgroundColor,
+        int outlineColor
     );
 
-    void submitFlame(PoseStack poseStack, EntityRenderState entityRenderState, Quaternionf quaternionf);
+    void submitFlame(PoseStack poseStack, EntityRenderState renderState, Quaternionf rotation);
 
     void submitLeash(PoseStack poseStack, EntityRenderState.LeashState leashState);
 
     <S> void submitModel(
         Model<? super S> model,
-        S object,
+        S state,
         PoseStack poseStack,
         RenderType renderType,
-        int i,
-        int j,
-        int k,
-        @Nullable TextureAtlasSprite textureAtlasSprite,
-        int l,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        int lightCoords,
+        int overlayCoords,
+        int tintedColor,
+        @Nullable TextureAtlasSprite sprite,
+        int outlineColor,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     );
 
     default <S> void submitModel(
-        Model<? super S> model,
-        S object,
-        PoseStack poseStack,
-        RenderType renderType,
-        int i,
-        int j,
-        int k,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final Model<? super S> model,
+        final S state,
+        final PoseStack poseStack,
+        final RenderType renderType,
+        final int lightCoords,
+        final int overlayCoords,
+        final int outlineColor,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
-        this.submitModel(model, object, poseStack, renderType, i, j, -1, null, k, crumblingOverlay);
-    }
-
-    default void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, int i, int j, @Nullable TextureAtlasSprite textureAtlasSprite) {
-        this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, false, false, -1, null, 0);
+        this.submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, -1, null, outlineColor, crumblingOverlay);
     }
 
     default void submitModelPart(
-        ModelPart modelPart,
-        PoseStack poseStack,
-        RenderType renderType,
-        int i,
-        int j,
-        @Nullable TextureAtlasSprite textureAtlasSprite,
-        int k,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final ModelPart modelPart,
+        final PoseStack poseStack,
+        final RenderType renderType,
+        final int lightCoords,
+        final int overlayCoords,
+        final @Nullable TextureAtlasSprite sprite
     ) {
-        this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, false, false, k, crumblingOverlay, 0);
+        this.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, false, false, -1, null, 0);
     }
 
     default void submitModelPart(
-        ModelPart modelPart, PoseStack poseStack, RenderType renderType, int i, int j, @Nullable TextureAtlasSprite textureAtlasSprite, boolean bl, boolean bl2
+        final ModelPart modelPart,
+        final PoseStack poseStack,
+        final RenderType renderType,
+        final int lightCoords,
+        final int overlayCoords,
+        final @Nullable TextureAtlasSprite sprite,
+        final int tintedColor,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
-        this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, bl, bl2, -1, null, 0);
+        this.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, false, false, tintedColor, crumblingOverlay, 0);
+    }
+
+    default void submitModelPart(
+        final ModelPart modelPart,
+        final PoseStack poseStack,
+        final RenderType renderType,
+        final int lightCoords,
+        final int overlayCoords,
+        final @Nullable TextureAtlasSprite sprite,
+        final boolean sheeted,
+        final boolean hasFoil
+    ) {
+        this.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, sheeted, hasFoil, -1, null, 0);
     }
 
     void submitModelPart(
         ModelPart modelPart,
         PoseStack poseStack,
         RenderType renderType,
-        int i,
-        int j,
-        @Nullable TextureAtlasSprite textureAtlasSprite,
-        boolean bl,
-        boolean bl2,
-        int k,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
-        int l
+        int lightCoords,
+        int overlayCoords,
+        @Nullable TextureAtlasSprite sprite,
+        boolean sheeted,
+        boolean hasFoil,
+        int tintedColor,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
+        final int outlineColor
     );
 
-    void submitBlock(PoseStack poseStack, BlockState blockState, int i, int j, int k);
+    void submitBlock(PoseStack poseStack, BlockState state, int lightCoords, int overlayCoords, int outlineColor);
 
     void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState);
 
-    void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel blockStateModel, float f, float g, float h, int i, int j, int k);
+    void submitBlockModel(
+        PoseStack poseStack, RenderType renderType, BlockStateModel model, float r, float g, float b, int lightCoords, int overlayCoords, int outlineColor
+    );
 
     void submitItem(
         PoseStack poseStack,
-        ItemDisplayContext itemDisplayContext,
-        int i,
-        int j,
-        int k,
-        int[] is,
-        List<BakedQuad> list,
+        ItemDisplayContext displayContext,
+        int lightCoords,
+        int overlayCoords,
+        int outlineColor,
+        int[] tintLayers,
+        List<BakedQuad> quads,
         RenderType renderType,
         ItemStackRenderState.FoilType foilType
     );

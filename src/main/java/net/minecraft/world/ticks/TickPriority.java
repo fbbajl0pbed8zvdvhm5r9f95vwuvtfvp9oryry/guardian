@@ -14,18 +14,18 @@ public enum TickPriority {
     public static final Codec<TickPriority> CODEC = Codec.INT.xmap(TickPriority::byValue, TickPriority::getValue);
     private final int value;
 
-    TickPriority(final int i) {
-        this.value = i;
+    TickPriority(final int value) {
+        this.value = value;
     }
 
-    public static TickPriority byValue(int i) {
-        for (TickPriority tickPriority : values()) {
-            if (tickPriority.value == i) {
-                return tickPriority;
+    public static TickPriority byValue(final int value) {
+        for (TickPriority priority : values()) {
+            if (priority.value == value) {
+                return priority;
             }
         }
 
-        return i < EXTREMELY_HIGH.value ? EXTREMELY_HIGH : EXTREMELY_LOW;
+        return value < EXTREMELY_HIGH.value ? EXTREMELY_HIGH : EXTREMELY_LOW;
     }
 
     public int getValue() {

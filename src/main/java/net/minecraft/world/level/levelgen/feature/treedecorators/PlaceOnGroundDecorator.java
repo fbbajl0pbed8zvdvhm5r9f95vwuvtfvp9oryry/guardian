@@ -15,23 +15,23 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class PlaceOnGroundDecorator extends TreeDecorator {
     public static final MapCodec<PlaceOnGroundDecorator> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ExtraCodecs.POSITIVE_INT.fieldOf("tries").orElse(128).forGetter(placeOnGroundDecorator -> placeOnGroundDecorator.tries),
-                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("radius").orElse(2).forGetter(placeOnGroundDecorator -> placeOnGroundDecorator.radius),
-                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("height").orElse(1).forGetter(placeOnGroundDecorator -> placeOnGroundDecorator.height),
-                BlockStateProvider.CODEC.fieldOf("block_state_provider").forGetter(placeOnGroundDecorator -> placeOnGroundDecorator.blockStateProvider)
+        i -> i.group(
+                ExtraCodecs.POSITIVE_INT.fieldOf("tries").orElse(128).forGetter(p -> p.tries),
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("radius").orElse(2).forGetter(p -> p.radius),
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("height").orElse(1).forGetter(p -> p.height),
+                BlockStateProvider.CODEC.fieldOf("block_state_provider").forGetter(p -> p.blockStateProvider)
             )
-            .apply(instance, PlaceOnGroundDecorator::new)
+            .apply(i, PlaceOnGroundDecorator::new)
     );
     private final int tries;
     private final int radius;
     private final int height;
     private final BlockStateProvider blockStateProvider;
 
-    public PlaceOnGroundDecorator(int i, int j, int k, BlockStateProvider blockStateProvider) {
-        this.tries = i;
-        this.radius = j;
-        this.height = k;
+    public PlaceOnGroundDecorator(final int tries, final int radius, final int height, final BlockStateProvider blockStateProvider) {
+        this.tries = tries;
+        this.radius = radius;
+        this.height = height;
         this.blockStateProvider = blockStateProvider;
     }
 
@@ -41,46 +41,46 @@ public class PlaceOnGroundDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(TreeDecorator.Context context) {
-        List<BlockPos> list = TreeFeature.getLowestTrunkOrRootOfTree(context);
-        if (!list.isEmpty()) {
-            BlockPos blockPos = list.getFirst();
-            int i = blockPos.getY();
-            int j = blockPos.getX();
-            int k = blockPos.getX();
-            int l = blockPos.getZ();
-            int m = blockPos.getZ();
+    public void place(final TreeDecorator.Context context) {
+        List<BlockPos> blockPositions = TreeFeature.getLowestTrunkOrRootOfTree(context);
+        if (!blockPositions.isEmpty()) {
+            BlockPos origin = blockPositions.getFirst();
+            int minY = origin.getY();
+            int minX = origin.getX();
+            int maxX = origin.getX();
+            int minZ = origin.getZ();
+            int maxZ = origin.getZ();
 
-            for (BlockPos blockPos2 : list) {
-                if (blockPos2.getY() == i) {
-                    j = Math.min(j, blockPos2.getX());
-                    k = Math.max(k, blockPos2.getX());
-                    l = Math.min(l, blockPos2.getZ());
-                    m = Math.max(m, blockPos2.getZ());
+            for (BlockPos position : blockPositions) {
+                if (position.getY() == minY) {
+                    minX = Math.min(minX, position.getX());
+                    maxX = Math.max(maxX, position.getX());
+                    minZ = Math.min(minZ, position.getZ());
+                    maxZ = Math.max(maxZ, position.getZ());
                 }
             }
 
-            RandomSource randomSource = context.random();
-            BoundingBox boundingBox = new BoundingBox(j, i, l, k, i, m).inflatedBy(this.radius, this.height, this.radius);
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            RandomSource random = context.random();
+            BoundingBox bb = new BoundingBox(minX, minY, minZ, maxX, minY, maxZ).inflatedBy(this.radius, this.height, this.radius);
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-            for (int n = 0; n < this.tries; n++) {
-                mutableBlockPos.set(
-                    randomSource.nextIntBetweenInclusive(boundingBox.minX(), boundingBox.maxX()),
-                    randomSource.nextIntBetweenInclusive(boundingBox.minY(), boundingBox.maxY()),
-                    randomSource.nextIntBetweenInclusive(boundingBox.minZ(), boundingBox.maxZ())
+            for (int i = 0; i < this.tries; i++) {
+                pos.set(
+                    random.nextIntBetweenInclusive(bb.minX(), bb.maxX()),
+                    random.nextIntBetweenInclusive(bb.minY(), bb.maxY()),
+                    random.nextIntBetweenInclusive(bb.minZ(), bb.maxZ())
                 );
-                this.attemptToPlaceBlockAbove(context, mutableBlockPos);
+                this.attemptToPlaceBlockAbove(context, pos);
             }
         }
     }
 
-    private void attemptToPlaceBlockAbove(TreeDecorator.Context context, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.above();
-        if (context.level().isStateAtPosition(blockPos2, blockState -> blockState.isAir() || blockState.is(Blocks.VINE))
-            && context.checkBlock(blockPos, BlockBehaviour.BlockStateBase::isSolidRender)
-            && context.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos).getY() <= blockPos2.getY()) {
-            context.setBlock(blockPos2, this.blockStateProvider.getState(context.random(), blockPos2));
+    private void attemptToPlaceBlockAbove(final TreeDecorator.Context context, final BlockPos pos) {
+        BlockPos abovePos = pos.above();
+        if (context.level().isStateAtPosition(abovePos, state -> state.isAir() || state.is(Blocks.VINE))
+            && context.checkBlock(pos, BlockBehaviour.BlockStateBase::isSolidRender)
+            && context.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).getY() <= abovePos.getY()) {
+            context.setBlock(abovePos, this.blockStateProvider.getState(context.random(), abovePos));
         }
     }
 }

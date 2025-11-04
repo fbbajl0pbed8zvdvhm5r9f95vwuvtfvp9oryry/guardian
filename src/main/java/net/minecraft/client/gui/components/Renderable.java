@@ -6,6 +6,6 @@ import net.minecraft.client.gui.GuiGraphics;
 
 @Environment(EnvType.CLIENT)
 public interface Renderable {
-    void render(GuiGraphics guiGraphics, int i, int j, float f);
+    void render(final GuiGraphics graphics, int mouseX, int mouseY, final float a);
 }
 

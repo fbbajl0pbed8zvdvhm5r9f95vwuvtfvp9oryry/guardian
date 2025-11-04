@@ -18,7 +18,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.AlertScreen;
@@ -50,6 +49,7 @@ import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.MemoryReserve;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -73,93 +73,94 @@ public class WorldOpenFlows {
     private final Minecraft minecraft;
     private final LevelStorageSource levelSource;
 
-    public WorldOpenFlows(Minecraft minecraft, LevelStorageSource levelStorageSource) {
+    public WorldOpenFlows(final Minecraft minecraft, final LevelStorageSource levelSource) {
         this.minecraft = minecraft;
-        this.levelSource = levelStorageSource;
+        this.levelSource = levelSource;
     }
 
     public void createFreshLevel(
-        String string, LevelSettings levelSettings, WorldOptions worldOptions, Function<HolderLookup.Provider, WorldDimensions> function, Screen screen
+        final String levelId,
+        final LevelSettings levelSettings,
+        final WorldOptions options,
+        final Function<HolderLookup.Provider, WorldDimensions> dimensionsProvider,
+        final Screen parentScreen
     ) {
         this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
-        LevelStorageSource.LevelStorageAccess levelStorageAccess = this.createWorldAccess(string);
-        if (levelStorageAccess != null) {
-            PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
-            WorldDataConfiguration worldDataConfiguration = levelSettings.getDataConfiguration();
+        LevelStorageSource.LevelStorageAccess levelSourceAccess = this.createWorldAccess(levelId);
+        if (levelSourceAccess != null) {
+            PackRepository packRepository = ServerPacksSource.createPackRepository(levelSourceAccess);
+            WorldDataConfiguration dataConfiguration = levelSettings.getDataConfiguration();
 
             try {
-                WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, worldDataConfiguration, false, false);
+                WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, dataConfiguration, false, false);
                 WorldStem worldStem = this.loadWorldDataBlocking(
                     packConfig,
-                    dataLoadContext -> {
-                        WorldDimensions.Complete complete = function.apply(dataLoadContext.datapackWorldgen())
-                            .bake(dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM));
+                    context -> {
+                        WorldDimensions.Complete dimensions = dimensionsProvider.apply(context.datapackWorldgen())
+                            .bake(context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM));
                         return new WorldLoader.DataLoadOutput<>(
-                            new PrimaryLevelData(levelSettings, worldOptions, complete.specialWorldProperty(), complete.lifecycle()),
-                            complete.dimensionsRegistryAccess()
+                            new PrimaryLevelData(levelSettings, options, dimensions.specialWorldProperty(), dimensions.lifecycle()),
+                            dimensions.dimensionsRegistryAccess()
                         );
                     },
                     WorldStem::new
                 );
-                this.minecraft.doWorldLoad(levelStorageAccess, packRepository, worldStem, true);
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to load datapacks, can't proceed with server load", exception);
-                levelStorageAccess.safeClose();
-                this.minecraft.setScreen(screen);
+                this.minecraft.doWorldLoad(levelSourceAccess, packRepository, worldStem, true);
+            } catch (Exception e) {
+                LOGGER.warn("Failed to load datapacks, can't proceed with server load", e);
+                levelSourceAccess.safeClose();
+                this.minecraft.setScreen(parentScreen);
             }
         }
     }
 
-    private LevelStorageSource.@Nullable LevelStorageAccess createWorldAccess(String string) {
+    private LevelStorageSource.@Nullable LevelStorageAccess createWorldAccess(final String levelId) {
         try {
-            return this.levelSource.validateAndCreateAccess(string);
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to read level {} data", string, iOException);
-            SystemToast.onWorldAccessFailure(this.minecraft, string);
+            return this.levelSource.validateAndCreateAccess(levelId);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to read level {} data", levelId, e);
+            SystemToast.onWorldAccessFailure(this.minecraft, levelId);
             this.minecraft.setScreen(null);
             return null;
-        } catch (ContentValidationException contentValidationException) {
-            LOGGER.warn("{}", contentValidationException.getMessage());
+        } catch (ContentValidationException ex) {
+            LOGGER.warn("{}", ex.getMessage());
             this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> this.minecraft.setScreen(null)));
             return null;
         }
     }
 
     public void createLevelFromExistingSettings(
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        ReloadableServerResources reloadableServerResources,
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
-        WorldData worldData
+        final LevelStorageSource.LevelStorageAccess levelSourceAccess,
+        final ReloadableServerResources serverResources,
+        final LayeredRegistryAccess<RegistryLayer> registryAccess,
+        final WorldData worldData
     ) {
-        PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
-        CloseableResourceManager closeableResourceManager = new WorldLoader.PackConfig(packRepository, worldData.getDataConfiguration(), false, false)
+        PackRepository packRepository = ServerPacksSource.createPackRepository(levelSourceAccess);
+        CloseableResourceManager resourceManager = new WorldLoader.PackConfig(packRepository, worldData.getDataConfiguration(), false, false)
             .createResourceManager()
             .getSecond();
-        this.minecraft
-            .doWorldLoad(
-                levelStorageAccess, packRepository, new WorldStem(closeableResourceManager, reloadableServerResources, layeredRegistryAccess, worldData), true
-            );
+        this.minecraft.doWorldLoad(levelSourceAccess, packRepository, new WorldStem(resourceManager, serverResources, registryAccess, worldData), true);
     }
 
-    public WorldStem loadWorldStem(Dynamic<?> dynamic, boolean bl, PackRepository packRepository) throws Exception {
-        WorldLoader.PackConfig packConfig = LevelStorageSource.getPackConfig(dynamic, packRepository, bl);
+    public WorldStem loadWorldStem(final Dynamic<?> levelDataTag, final boolean safeMode, final PackRepository packRepository) throws Exception {
+        WorldLoader.PackConfig packConfig = LevelStorageSource.getPackConfig(levelDataTag, packRepository, safeMode);
         return this.loadWorldDataBlocking(
             packConfig,
-            dataLoadContext -> {
-                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
-                LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
-                    dynamic, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()
+            context -> {
+                Registry<LevelStem> datapackDimensions = context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
+                LevelDataAndDimensions data = LevelStorageSource.getLevelDataAndDimensions(
+                    levelDataTag, context.dataConfiguration(), datapackDimensions, context.datapackWorldgen()
                 );
-                return new WorldLoader.DataLoadOutput<>(levelDataAndDimensions.worldData(), levelDataAndDimensions.dimensions().dimensionsRegistryAccess());
+                return new WorldLoader.DataLoadOutput<>(data.worldData(), data.dimensions().dimensionsRegistryAccess());
             },
             WorldStem::new
         );
     }
 
-    public Pair<LevelSettings, WorldCreationContext> recreateWorldData(LevelStorageSource.LevelStorageAccess levelStorageAccess) throws Exception {
-        PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
-        Dynamic<?> dynamic = levelStorageAccess.getDataTag();
-        WorldLoader.PackConfig packConfig = LevelStorageSource.getPackConfig(dynamic, packRepository, false);
+    public Pair<LevelSettings, WorldCreationContext> recreateWorldData(final LevelStorageSource.LevelStorageAccess levelSourceAccess) throws Exception {
+        PackRepository packRepository = ServerPacksSource.createPackRepository(levelSourceAccess);
+        Dynamic<?> levelDataTag = levelSourceAccess.getDataTag();
+        WorldLoader.PackConfig packConfig = LevelStorageSource.getPackConfig(levelDataTag, packRepository, false);
 
         @Environment(EnvType.CLIENT)
         record Data(LevelSettings levelSettings, WorldOptions options, Registry<LevelStem> existingDimensions) {
@@ -167,33 +168,29 @@ public class WorldOpenFlows {
 
         return this.loadWorldDataBlocking(
             packConfig,
-            dataLoadContext -> {
-                Registry<LevelStem> registry = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable()).freeze();
-                LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
-                    dynamic, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()
+            context -> {
+                Registry<LevelStem> noDatapackDimensions = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable()).freeze();
+                LevelDataAndDimensions existingData = LevelStorageSource.getLevelDataAndDimensions(
+                    levelDataTag, context.dataConfiguration(), noDatapackDimensions, context.datapackWorldgen()
                 );
                 return new WorldLoader.DataLoadOutput<>(
-                    new Data(
-                        levelDataAndDimensions.worldData().getLevelSettings(),
-                        levelDataAndDimensions.worldData().worldGenOptions(),
-                        levelDataAndDimensions.dimensions().dimensions()
-                    ),
-                    dataLoadContext.datapackDimensions()
+                    new Data(existingData.worldData().getLevelSettings(), existingData.worldData().worldGenOptions(), existingData.dimensions().dimensions()),
+                    context.datapackDimensions()
                 );
             },
-            (closeableResourceManager, reloadableServerResources, layeredRegistryAccess, data) -> {
-                closeableResourceManager.close();
+            (resources, managers, registries, loadedData) -> {
+                resources.close();
                 InitialWorldCreationOptions initialWorldCreationOptions = new InitialWorldCreationOptions(
                     WorldCreationUiState.SelectedGameMode.SURVIVAL, GameRuleMap.of(), null
                 );
                 return Pair.of(
-                    data.levelSettings,
+                    loadedData.levelSettings,
                     new WorldCreationContext(
-                        data.options,
-                        new WorldDimensions(data.existingDimensions),
-                        layeredRegistryAccess,
-                        reloadableServerResources,
-                        data.levelSettings.getDataConfiguration(),
+                        loadedData.options,
+                        new WorldDimensions(loadedData.existingDimensions),
+                        registries,
+                        managers,
+                        loadedData.levelSettings.getDataConfiguration(),
                         initialWorldCreationOptions
                     )
                 );
@@ -202,48 +199,54 @@ public class WorldOpenFlows {
     }
 
     private <D, R> R loadWorldDataBlocking(
-        WorldLoader.PackConfig packConfig, WorldLoader.WorldDataSupplier<D> worldDataSupplier, WorldLoader.ResultFactory<D, R> resultFactory
+        final WorldLoader.PackConfig packConfig,
+        final WorldLoader.WorldDataSupplier<D> worldDataGetter,
+        final WorldLoader.ResultFactory<D, R> worldDataSupplier
     ) throws Exception {
-        WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, LevelBasedPermissionSet.GAMEMASTER);
-        CompletableFuture<R> completableFuture = WorldLoader.load(initConfig, worldDataSupplier, resultFactory, Util.backgroundExecutor(), this.minecraft);
-        this.minecraft.managedBlock(completableFuture::isDone);
-        return completableFuture.get();
+        WorldLoader.InitConfig config = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, LevelBasedPermissionSet.GAMEMASTER);
+        CompletableFuture<R> resourceLoad = WorldLoader.load(config, worldDataGetter, worldDataSupplier, Util.backgroundExecutor(), this.minecraft);
+        this.minecraft.managedBlock(resourceLoad::isDone);
+        return resourceLoad.get();
     }
 
-    private void askForBackup(LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl, Runnable runnable, Runnable runnable2) {
-        Component component;
-        Component component2;
-        if (bl) {
-            component = Component.translatable("selectWorld.backupQuestion.customized");
-            component2 = Component.translatable("selectWorld.backupWarning.customized");
+    private void askForBackup(
+        final LevelStorageSource.LevelStorageAccess worldAccess, final boolean oldCustomized, final Runnable proceedCallback, final Runnable cancelCallback
+    ) {
+        Component backupQuestion;
+        Component backupWarning;
+        if (oldCustomized) {
+            backupQuestion = Component.translatable("selectWorld.backupQuestion.customized");
+            backupWarning = Component.translatable("selectWorld.backupWarning.customized");
         } else {
-            component = Component.translatable("selectWorld.backupQuestion.experimental");
-            component2 = Component.translatable("selectWorld.backupWarning.experimental");
+            backupQuestion = Component.translatable("selectWorld.backupQuestion.experimental");
+            backupWarning = Component.translatable("selectWorld.backupWarning.experimental");
         }
 
-        this.minecraft.setScreen(new BackupConfirmScreen(runnable2, (blx, bl2) -> {
-            if (blx) {
-                EditWorldScreen.makeBackupAndShowToast(levelStorageAccess);
+        this.minecraft.setScreen(new BackupConfirmScreen(cancelCallback, (backup, eraseCache) -> {
+            if (backup) {
+                EditWorldScreen.makeBackupAndShowToast(worldAccess);
             }
 
-            runnable.run();
-        }, component, component2, false));
+            proceedCallback.run();
+        }, backupQuestion, backupWarning, false));
     }
 
-    public static void confirmWorldCreation(Minecraft minecraft, CreateWorldScreen createWorldScreen, Lifecycle lifecycle, Runnable runnable, boolean bl) {
-        BooleanConsumer booleanConsumer = blx -> {
-            if (blx) {
-                runnable.run();
+    public static void confirmWorldCreation(
+        final Minecraft minecraft, final CreateWorldScreen parent, final Lifecycle lifecycle, final Runnable task, final boolean skipWarning
+    ) {
+        BooleanConsumer callback = confirmed -> {
+            if (confirmed) {
+                task.run();
             } else {
-                minecraft.setScreen(createWorldScreen);
+                minecraft.setScreen(parent);
             }
         };
-        if (bl || lifecycle == Lifecycle.stable()) {
-            runnable.run();
+        if (skipWarning || lifecycle == Lifecycle.stable()) {
+            task.run();
         } else if (lifecycle == Lifecycle.experimental()) {
             minecraft.setScreen(
                 new ConfirmScreen(
-                    booleanConsumer,
+                    callback,
                     Component.translatable("selectWorld.warning.experimental.title"),
                     Component.translatable("selectWorld.warning.experimental.question")
                 )
@@ -251,119 +254,119 @@ public class WorldOpenFlows {
         } else {
             minecraft.setScreen(
                 new ConfirmScreen(
-                    booleanConsumer,
-                    Component.translatable("selectWorld.warning.deprecated.title"),
-                    Component.translatable("selectWorld.warning.deprecated.question")
+                    callback, Component.translatable("selectWorld.warning.deprecated.title"), Component.translatable("selectWorld.warning.deprecated.question")
                 )
             );
         }
     }
 
-    public void openWorld(String string, Runnable runnable) {
+    public void openWorld(final String levelId, final Runnable onCancel) {
         this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
-        LevelStorageSource.LevelStorageAccess levelStorageAccess = this.createWorldAccess(string);
-        if (levelStorageAccess != null) {
-            this.openWorldLoadLevelData(levelStorageAccess, runnable);
+        LevelStorageSource.LevelStorageAccess worldAccess = this.createWorldAccess(levelId);
+        if (worldAccess != null) {
+            this.openWorldLoadLevelData(worldAccess, onCancel);
         }
     }
 
-    private void openWorldLoadLevelData(LevelStorageSource.LevelStorageAccess levelStorageAccess, Runnable runnable) {
+    private void openWorldLoadLevelData(final LevelStorageSource.LevelStorageAccess worldAccess, final Runnable onCancel) {
         this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
 
-        Dynamic<?> dynamic;
-        LevelSummary levelSummary;
+        Dynamic<?> levelDataTag;
+        LevelSummary summary;
         try {
-            dynamic = levelStorageAccess.getDataTag();
-            levelSummary = levelStorageAccess.getSummary(dynamic);
-        } catch (IOException | NbtException | ReportedNbtException exception) {
-            this.minecraft.setScreen(new RecoverWorldDataScreen(this.minecraft, bl -> {
-                if (bl) {
-                    this.openWorldLoadLevelData(levelStorageAccess, runnable);
+            levelDataTag = worldAccess.getDataTag();
+            summary = worldAccess.getSummary(levelDataTag);
+        } catch (IOException | NbtException | ReportedNbtException e) {
+            this.minecraft.setScreen(new RecoverWorldDataScreen(this.minecraft, success -> {
+                if (success) {
+                    this.openWorldLoadLevelData(worldAccess, onCancel);
                 } else {
-                    levelStorageAccess.safeClose();
-                    runnable.run();
+                    worldAccess.safeClose();
+                    onCancel.run();
                 }
-            }, levelStorageAccess));
+            }, worldAccess));
             return;
-        } catch (OutOfMemoryError outOfMemoryError) {
+        } catch (OutOfMemoryError ex) {
             MemoryReserve.release();
-            String string = "Ran out of memory trying to read level data of world folder \"" + levelStorageAccess.getLevelId() + "\"";
-            LOGGER.error(LogUtils.FATAL_MARKER, string);
-            OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError("Ran out of memory reading level data");
-            outOfMemoryError2.initCause(outOfMemoryError);
-            CrashReport crashReport = CrashReport.forThrowable(outOfMemoryError2, string);
-            CrashReportCategory crashReportCategory = crashReport.addCategory("World details");
-            crashReportCategory.setDetail("World folder", levelStorageAccess.getLevelId());
+            String detailedMessage = "Ran out of memory trying to read level data of world folder \"" + worldAccess.getLevelId() + "\"";
+            LOGGER.error(LogUtils.FATAL_MARKER, detailedMessage);
+            OutOfMemoryError detailedException = new OutOfMemoryError("Ran out of memory reading level data");
+            detailedException.initCause(ex);
+            CrashReport crashReport = CrashReport.forThrowable(detailedException, detailedMessage);
+            CrashReportCategory worldDetails = crashReport.addCategory("World details");
+            worldDetails.setDetail("World folder", worldAccess.getLevelId());
             throw new ReportedException(crashReport);
         }
 
-        this.openWorldCheckVersionCompatibility(levelStorageAccess, levelSummary, dynamic, runnable);
+        this.openWorldCheckVersionCompatibility(worldAccess, summary, levelDataTag, onCancel);
     }
 
     private void openWorldCheckVersionCompatibility(
-        LevelStorageSource.LevelStorageAccess levelStorageAccess, LevelSummary levelSummary, Dynamic<?> dynamic, Runnable runnable
+        final LevelStorageSource.LevelStorageAccess worldAccess, final LevelSummary summary, final Dynamic<?> levelDataTag, final Runnable onCancel
     ) {
-        if (!levelSummary.isCompatible()) {
-            levelStorageAccess.safeClose();
+        if (!summary.isCompatible()) {
+            worldAccess.safeClose();
             this.minecraft
                 .setScreen(
                     new AlertScreen(
-                        runnable,
+                        onCancel,
                         Component.translatable("selectWorld.incompatible.title").withColor(-65536),
-                        Component.translatable("selectWorld.incompatible.description", levelSummary.getWorldVersionName())
+                        Component.translatable("selectWorld.incompatible.description", summary.getWorldVersionName())
                     )
                 );
         } else {
-            LevelSummary.BackupStatus backupStatus = levelSummary.backupStatus();
+            LevelSummary.BackupStatus backupStatus = summary.backupStatus();
             if (backupStatus.shouldBackup()) {
-                String string = "selectWorld.backupQuestion." + backupStatus.getTranslationKey();
-                String string2 = "selectWorld.backupWarning." + backupStatus.getTranslationKey();
-                MutableComponent mutableComponent = Component.translatable(string);
+                String questionKey = "selectWorld.backupQuestion." + backupStatus.getTranslationKey();
+                String warningKey = "selectWorld.backupWarning." + backupStatus.getTranslationKey();
+                MutableComponent backupQuestion = Component.translatable(questionKey);
                 if (backupStatus.isSevere()) {
-                    mutableComponent.withColor(-2142128);
+                    backupQuestion.withColor(-2142128);
                 }
 
-                Component component = Component.translatable(string2, levelSummary.getWorldVersionName(), SharedConstants.getCurrentVersion().name());
+                Component backupWarning = Component.translatable(warningKey, summary.getWorldVersionName(), SharedConstants.getCurrentVersion().name());
                 this.minecraft.setScreen(new BackupConfirmScreen(() -> {
-                    levelStorageAccess.safeClose();
-                    runnable.run();
-                }, (bl, bl2) -> {
-                    if (bl) {
-                        EditWorldScreen.makeBackupAndShowToast(levelStorageAccess);
+                    worldAccess.safeClose();
+                    onCancel.run();
+                }, (backup, eraseCache) -> {
+                    if (backup) {
+                        EditWorldScreen.makeBackupAndShowToast(worldAccess);
                     }
 
-                    this.openWorldLoadLevelStem(levelStorageAccess, dynamic, false, runnable);
-                }, mutableComponent, component, false));
+                    this.openWorldLoadLevelStem(worldAccess, levelDataTag, false, onCancel);
+                }, backupQuestion, backupWarning, false));
             } else {
-                this.openWorldLoadLevelStem(levelStorageAccess, dynamic, false, runnable);
+                this.openWorldLoadLevelStem(worldAccess, levelDataTag, false, onCancel);
             }
         }
     }
 
-    private void openWorldLoadLevelStem(LevelStorageSource.LevelStorageAccess levelStorageAccess, Dynamic<?> dynamic, boolean bl, Runnable runnable) {
+    private void openWorldLoadLevelStem(
+        final LevelStorageSource.LevelStorageAccess worldAccess, final Dynamic<?> levelDataTag, final boolean safeMode, final Runnable onCancel
+    ) {
         this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("selectWorld.resource_load")));
-        PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
+        PackRepository packRepository = ServerPacksSource.createPackRepository(worldAccess);
 
         WorldStem worldStem;
         try {
-            worldStem = this.loadWorldStem(dynamic, bl, packRepository);
+            worldStem = this.loadWorldStem(levelDataTag, safeMode, packRepository);
 
             for (LevelStem levelStem : worldStem.registries().compositeAccess().lookupOrThrow(Registries.LEVEL_STEM)) {
                 levelStem.generator().validate();
             }
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to load level data or datapacks, can't proceed with server load", exception);
-            if (!bl) {
+        } catch (Exception e) {
+            LOGGER.warn("Failed to load level data or datapacks, can't proceed with server load", e);
+            if (!safeMode) {
                 this.minecraft.setScreen(new DatapackLoadFailureScreen(() -> {
-                    levelStorageAccess.safeClose();
-                    runnable.run();
-                }, () -> this.openWorldLoadLevelStem(levelStorageAccess, dynamic, true, runnable)));
+                    worldAccess.safeClose();
+                    onCancel.run();
+                }, () -> this.openWorldLoadLevelStem(worldAccess, levelDataTag, true, onCancel)));
             } else {
-                levelStorageAccess.safeClose();
+                worldAccess.safeClose();
                 this.minecraft
                     .setScreen(
                         new AlertScreen(
-                            runnable,
+                            onCancel,
                             Component.translatable("datapackFailure.safeMode.failed.title"),
                             Component.translatable("datapackFailure.safeMode.failed.description"),
                             CommonComponents.GUI_BACK,
@@ -375,69 +378,69 @@ public class WorldOpenFlows {
             return;
         }
 
-        this.openWorldCheckWorldStemCompatibility(levelStorageAccess, worldStem, packRepository, runnable);
+        this.openWorldCheckWorldStemCompatibility(worldAccess, worldStem, packRepository, onCancel);
     }
 
     private void openWorldCheckWorldStemCompatibility(
-        LevelStorageSource.LevelStorageAccess levelStorageAccess, WorldStem worldStem, PackRepository packRepository, Runnable runnable
+        final LevelStorageSource.LevelStorageAccess worldAccess, final WorldStem worldStem, final PackRepository packRepository, final Runnable onCancel
     ) {
-        WorldData worldData = worldStem.worldData();
-        boolean bl = worldData.worldGenOptions().isOldCustomizedWorld();
-        boolean bl2 = worldData.worldGenSettingsLifecycle() != Lifecycle.stable();
-        if (!bl && !bl2) {
-            this.openWorldLoadBundledResourcePack(levelStorageAccess, worldStem, packRepository, runnable);
+        WorldData data = worldStem.worldData();
+        boolean oldCustomized = data.worldGenOptions().isOldCustomizedWorld();
+        boolean unstable = data.worldGenSettingsLifecycle() != Lifecycle.stable();
+        if (!oldCustomized && !unstable) {
+            this.openWorldLoadBundledResourcePack(worldAccess, worldStem, packRepository, onCancel);
         } else {
             this.askForBackup(
-                levelStorageAccess, bl, () -> this.openWorldLoadBundledResourcePack(levelStorageAccess, worldStem, packRepository, runnable), () -> {
+                worldAccess, oldCustomized, () -> this.openWorldLoadBundledResourcePack(worldAccess, worldStem, packRepository, onCancel), () -> {
                     worldStem.close();
-                    levelStorageAccess.safeClose();
-                    runnable.run();
+                    worldAccess.safeClose();
+                    onCancel.run();
                 }
             );
         }
     }
 
     private void openWorldLoadBundledResourcePack(
-        LevelStorageSource.LevelStorageAccess levelStorageAccess, WorldStem worldStem, PackRepository packRepository, Runnable runnable
+        final LevelStorageSource.LevelStorageAccess worldAccess, final WorldStem worldStem, final PackRepository packRepository, final Runnable onCancel
     ) {
-        DownloadedPackSource downloadedPackSource = this.minecraft.getDownloadedPackSource();
-        this.loadBundledResourcePack(downloadedPackSource, levelStorageAccess).thenApply(void_ -> true).exceptionallyComposeAsync(throwable -> {
-            LOGGER.warn("Failed to load pack: ", throwable);
+        DownloadedPackSource packSource = this.minecraft.getDownloadedPackSource();
+        this.loadBundledResourcePack(packSource, worldAccess).thenApply(unused -> true).exceptionallyComposeAsync(t -> {
+            LOGGER.warn("Failed to load pack: ", t);
             return this.promptBundledPackLoadFailure();
-        }, this.minecraft).thenAcceptAsync(boolean_ -> {
-            if (boolean_) {
-                this.openWorldCheckDiskSpace(levelStorageAccess, worldStem, downloadedPackSource, packRepository, runnable);
+        }, this.minecraft).thenAcceptAsync(result -> {
+            if (result) {
+                this.openWorldCheckDiskSpace(worldAccess, worldStem, packSource, packRepository, onCancel);
             } else {
-                downloadedPackSource.popAll();
+                packSource.popAll();
                 worldStem.close();
-                levelStorageAccess.safeClose();
-                runnable.run();
+                worldAccess.safeClose();
+                onCancel.run();
             }
-        }, this.minecraft).exceptionally(throwable -> {
-            this.minecraft.delayCrash(CrashReport.forThrowable(throwable, "Load world"));
+        }, this.minecraft).exceptionally(e -> {
+            this.minecraft.delayCrash(CrashReport.forThrowable(e, "Load world"));
             return null;
         });
     }
 
     private void openWorldCheckDiskSpace(
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        WorldStem worldStem,
-        DownloadedPackSource downloadedPackSource,
-        PackRepository packRepository,
-        Runnable runnable
+        final LevelStorageSource.LevelStorageAccess worldAccess,
+        final WorldStem worldStem,
+        final DownloadedPackSource packSource,
+        final PackRepository packRepository,
+        final Runnable onCancel
     ) {
-        if (levelStorageAccess.checkForLowDiskSpace()) {
+        if (worldAccess.checkForLowDiskSpace()) {
             this.minecraft
                 .setScreen(
                     new ConfirmScreen(
-                        bl -> {
-                            if (bl) {
-                                this.openWorldDoLoad(levelStorageAccess, worldStem, packRepository);
+                        skip -> {
+                            if (skip) {
+                                this.openWorldDoLoad(worldAccess, worldStem, packRepository);
                             } else {
-                                downloadedPackSource.popAll();
+                                packSource.popAll();
                                 worldStem.close();
-                                levelStorageAccess.safeClose();
-                                runnable.run();
+                                worldAccess.safeClose();
+                                onCancel.run();
                             }
                         },
                         Component.translatable("selectWorld.warning.lowDiskSpace.title").withStyle(ChatFormatting.RED),
@@ -447,39 +450,41 @@ public class WorldOpenFlows {
                     )
                 );
         } else {
-            this.openWorldDoLoad(levelStorageAccess, worldStem, packRepository);
+            this.openWorldDoLoad(worldAccess, worldStem, packRepository);
         }
     }
 
-    private void openWorldDoLoad(LevelStorageSource.LevelStorageAccess levelStorageAccess, WorldStem worldStem, PackRepository packRepository) {
-        this.minecraft.doWorldLoad(levelStorageAccess, packRepository, worldStem, false);
+    private void openWorldDoLoad(final LevelStorageSource.LevelStorageAccess worldAccess, final WorldStem worldStem, final PackRepository packRepository) {
+        this.minecraft.doWorldLoad(worldAccess, packRepository, worldStem, false);
     }
 
-    private CompletableFuture<Void> loadBundledResourcePack(DownloadedPackSource downloadedPackSource, LevelStorageSource.LevelStorageAccess levelStorageAccess) {
-        Path path = levelStorageAccess.getLevelPath(LevelResource.MAP_RESOURCE_FILE);
-        if (Files.exists(path) && !Files.isDirectory(path)) {
-            downloadedPackSource.configureForLocalWorld();
-            CompletableFuture<Void> completableFuture = downloadedPackSource.waitForPackFeedback(WORLD_PACK_ID);
-            downloadedPackSource.pushLocalPack(WORLD_PACK_ID, path);
-            return completableFuture;
+    private CompletableFuture<Void> loadBundledResourcePack(
+        final DownloadedPackSource packSource, final LevelStorageSource.LevelStorageAccess levelSourceAccess
+    ) {
+        Path mapResourceFile = levelSourceAccess.getLevelPath(LevelResource.MAP_RESOURCE_FILE);
+        if (Files.exists(mapResourceFile) && !Files.isDirectory(mapResourceFile)) {
+            packSource.configureForLocalWorld();
+            CompletableFuture<Void> result = packSource.waitForPackFeedback(WORLD_PACK_ID);
+            packSource.pushLocalPack(WORLD_PACK_ID, mapResourceFile);
+            return result;
         } else {
             return CompletableFuture.completedFuture(null);
         }
     }
 
     private CompletableFuture<Boolean> promptBundledPackLoadFailure() {
-        CompletableFuture<Boolean> completableFuture = new CompletableFuture<>();
+        CompletableFuture<Boolean> result = new CompletableFuture<>();
         this.minecraft
             .setScreen(
                 new ConfirmScreen(
-                    completableFuture::complete,
+                    result::complete,
                     Component.translatable("multiplayer.texturePrompt.failure.line1"),
                     Component.translatable("multiplayer.texturePrompt.failure.line2"),
                     CommonComponents.GUI_PROCEED,
                     CommonComponents.GUI_CANCEL
                 )
             );
-        return completableFuture;
+        return result;
     }
 }
 

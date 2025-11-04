@@ -8,13 +8,13 @@ import net.minecraft.world.level.WorldGenLevel;
 class AllOfPredicate extends CombiningPredicate {
     public static final MapCodec<AllOfPredicate> CODEC = codec(AllOfPredicate::new);
 
-    public AllOfPredicate(List<BlockPredicate> list) {
-        super(list);
+    public AllOfPredicate(final List<BlockPredicate> predicates) {
+        super(predicates);
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        for (BlockPredicate blockPredicate : this.predicates) {
-            if (!blockPredicate.test(worldGenLevel, blockPos)) {
+    public boolean test(final WorldGenLevel level, final BlockPos origin) {
+        for (BlockPredicate predicate : this.predicates) {
+            if (!predicate.test(level, origin)) {
                 return false;
             }
         }

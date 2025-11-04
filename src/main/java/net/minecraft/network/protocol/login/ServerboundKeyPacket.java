@@ -16,19 +16,19 @@ public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
     private final byte[] keybytes;
     private final byte[] encryptedChallenge;
 
-    public ServerboundKeyPacket(SecretKey secretKey, PublicKey publicKey, byte[] bs) throws CryptException {
+    public ServerboundKeyPacket(final SecretKey secretKey, final PublicKey publicKey, final byte[] challenge) throws CryptException {
         this.keybytes = Crypt.encryptUsingKey(publicKey, secretKey.getEncoded());
-        this.encryptedChallenge = Crypt.encryptUsingKey(publicKey, bs);
+        this.encryptedChallenge = Crypt.encryptUsingKey(publicKey, challenge);
     }
 
-    private ServerboundKeyPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.keybytes = friendlyByteBuf.readByteArray();
-        this.encryptedChallenge = friendlyByteBuf.readByteArray();
+    private ServerboundKeyPacket(final FriendlyByteBuf input) {
+        this.keybytes = input.readByteArray();
+        this.encryptedChallenge = input.readByteArray();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeByteArray(this.keybytes);
-        friendlyByteBuf.writeByteArray(this.encryptedChallenge);
+    private void write(final FriendlyByteBuf output) {
+        output.writeByteArray(this.keybytes);
+        output.writeByteArray(this.encryptedChallenge);
     }
 
     @Override
@@ -36,18 +36,18 @@ public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
         return LoginPacketTypes.SERVERBOUND_KEY;
     }
 
-    public void handle(ServerLoginPacketListener serverLoginPacketListener) {
-        serverLoginPacketListener.handleKey(this);
+    public void handle(final ServerLoginPacketListener listener) {
+        listener.handleKey(this);
     }
 
-    public SecretKey getSecretKey(PrivateKey privateKey) throws CryptException {
+    public SecretKey getSecretKey(final PrivateKey privateKey) throws CryptException {
         return Crypt.decryptByteToSecretKey(privateKey, this.keybytes);
     }
 
-    public boolean isChallengeValid(byte[] bs, PrivateKey privateKey) {
+    public boolean isChallengeValid(final byte[] challenge, final PrivateKey privateKey) {
         try {
-            return Arrays.equals(bs, Crypt.decryptUsingKey(privateKey, this.encryptedChallenge));
-        } catch (CryptException cryptException) {
+            return Arrays.equals(challenge, Crypt.decryptUsingKey(privateKey, this.encryptedChallenge));
+        } catch (CryptException e) {
             return false;
         }
     }

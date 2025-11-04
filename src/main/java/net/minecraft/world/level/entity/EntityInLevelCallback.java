@@ -9,12 +9,12 @@ public interface EntityInLevelCallback {
         }
 
         @Override
-        public void onRemove(Entity.RemovalReason removalReason) {
+        public void onRemove(final Entity.RemovalReason reason) {
         }
     };
 
     void onMove();
 
-    void onRemove(Entity.RemovalReason removalReason);
+    void onRemove(final Entity.RemovalReason reason);
 }
 

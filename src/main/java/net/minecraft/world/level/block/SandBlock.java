@@ -12,8 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class SandBlock extends ColoredFallingBlock {
     public static final MapCodec<SandBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ColorRGBA.CODEC.fieldOf("falling_dust_color").forGetter(sandBlock -> sandBlock.dustColor), propertiesCodec())
-            .apply(instance, SandBlock::new)
+        i -> i.group(ColorRGBA.CODEC.fieldOf("falling_dust_color").forGetter(b -> b.dustColor), propertiesCodec()).apply(i, SandBlock::new)
     );
 
     @Override
@@ -21,14 +20,14 @@ public class SandBlock extends ColoredFallingBlock {
         return CODEC;
     }
 
-    public SandBlock(ColorRGBA colorRGBA, BlockBehaviour.Properties properties) {
-        super(colorRGBA, properties);
+    public SandBlock(final ColorRGBA dustColor, final BlockBehaviour.Properties properties) {
+        super(dustColor, properties);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        super.animateTick(blockState, level, blockPos, randomSource);
-        AmbientDesertBlockSoundsPlayer.playAmbientSandSounds(level, blockPos, randomSource);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        super.animateTick(state, level, pos, random);
+        AmbientDesertBlockSoundsPlayer.playAmbientSandSounds(level, pos, random);
     }
 }
 

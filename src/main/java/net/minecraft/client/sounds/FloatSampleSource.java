@@ -10,26 +10,26 @@ import net.fabricmc.api.Environment;
 public interface FloatSampleSource extends FiniteAudioStream {
     int EXPECTED_MAX_FRAME_SIZE = 8192;
 
-    boolean readChunk(FloatConsumer floatConsumer) throws IOException;
+    boolean readChunk(FloatConsumer output) throws IOException;
 
     @Override
-    default ByteBuffer read(int i) throws IOException {
-        ChunkedSampleByteBuf chunkedSampleByteBuf = new ChunkedSampleByteBuf(i + 8192);
+    default ByteBuffer read(final int expectedSize) throws IOException {
+        ChunkedSampleByteBuf output = new ChunkedSampleByteBuf(expectedSize + 8192);
 
-        while (this.readChunk(chunkedSampleByteBuf) && chunkedSampleByteBuf.size() < i) {
+        while (this.readChunk(output) && output.size() < expectedSize) {
         }
 
-        return chunkedSampleByteBuf.get();
+        return output.get();
     }
 
     @Override
     default ByteBuffer readAll() throws IOException {
-        ChunkedSampleByteBuf chunkedSampleByteBuf = new ChunkedSampleByteBuf(16384);
+        ChunkedSampleByteBuf output = new ChunkedSampleByteBuf(16384);
 
-        while (this.readChunk(chunkedSampleByteBuf)) {
+        while (this.readChunk(output)) {
         }
 
-        return chunkedSampleByteBuf.get();
+        return output.get();
     }
 }
 

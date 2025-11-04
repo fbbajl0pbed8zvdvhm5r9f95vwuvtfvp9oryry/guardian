@@ -10,8 +10,8 @@ public class CriterionProgress {
     public CriterionProgress() {
     }
 
-    public CriterionProgress(Instant instant) {
-        this.obtained = instant;
+    public CriterionProgress(final Instant obtained) {
+        this.obtained = obtained;
     }
 
     public boolean isDone() {
@@ -35,14 +35,14 @@ public class CriterionProgress {
         return "CriterionProgress{obtained=" + (this.obtained == null ? "false" : this.obtained) + "}";
     }
 
-    public void serializeToNetwork(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeNullable(this.obtained, FriendlyByteBuf::writeInstant);
+    public void serializeToNetwork(final FriendlyByteBuf output) {
+        output.writeNullable(this.obtained, FriendlyByteBuf::writeInstant);
     }
 
-    public static CriterionProgress fromNetwork(FriendlyByteBuf friendlyByteBuf) {
-        CriterionProgress criterionProgress = new CriterionProgress();
-        criterionProgress.obtained = friendlyByteBuf.readNullable(FriendlyByteBuf::readInstant);
-        return criterionProgress;
+    public static CriterionProgress fromNetwork(final FriendlyByteBuf input) {
+        CriterionProgress result = new CriterionProgress();
+        result.obtained = input.readNullable(FriendlyByteBuf::readInstant);
+        return result;
     }
 }
 

@@ -10,12 +10,12 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MultiButtonDialogScreen extends ButtonListDialogScreen<MultiActionDialog> {
-    public MultiButtonDialogScreen(@Nullable Screen screen, MultiActionDialog multiActionDialog, DialogConnectionAccess dialogConnectionAccess) {
-        super(screen, multiActionDialog, dialogConnectionAccess);
+    public MultiButtonDialogScreen(final @Nullable Screen previousScreen, final MultiActionDialog dialog, final DialogConnectionAccess connectionAccess) {
+        super(previousScreen, dialog, connectionAccess);
     }
 
-    protected Stream<ActionButton> createListActions(MultiActionDialog multiActionDialog, DialogConnectionAccess dialogConnectionAccess) {
-        return multiActionDialog.actions().stream();
+    protected Stream<ActionButton> createListActions(final MultiActionDialog dialog, final DialogConnectionAccess connectionAccess) {
+        return dialog.actions().stream();
     }
 }
 

@@ -16,69 +16,68 @@ public class EndPodiumFeature extends Feature<NoneFeatureConfiguration> {
     private static final BlockPos END_PODIUM_LOCATION = BlockPos.ZERO;
     private final boolean active;
 
-    public static BlockPos getLocation(BlockPos blockPos) {
-        return END_PODIUM_LOCATION.offset(blockPos);
+    public static BlockPos getLocation(final BlockPos offset) {
+        return END_PODIUM_LOCATION.offset(offset);
     }
 
-    public EndPodiumFeature(boolean bl) {
+    public EndPodiumFeature(final boolean active) {
         super(NoneFeatureConfiguration.CODEC);
-        this.active = bl;
+        this.active = active;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(
-            new BlockPos(blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4),
-            new BlockPos(blockPos.getX() + 4, blockPos.getY() + 32, blockPos.getZ() + 4)
+        for (BlockPos pos : BlockPos.betweenClosed(
+            new BlockPos(origin.getX() - 4, origin.getY() - 1, origin.getZ() - 4), new BlockPos(origin.getX() + 4, origin.getY() + 32, origin.getZ() + 4)
         )) {
-            boolean bl = blockPos2.closerThan(blockPos, 2.5);
-            if (bl || blockPos2.closerThan(blockPos, 3.5)) {
-                if (blockPos2.getY() < blockPos.getY()) {
-                    if (bl) {
-                        this.setBlock(worldGenLevel, blockPos2, Blocks.BEDROCK.defaultBlockState());
-                    } else if (blockPos2.getY() < blockPos.getY()) {
+            boolean insideRim = pos.closerThan(origin, 2.5);
+            if (insideRim || pos.closerThan(origin, 3.5)) {
+                if (pos.getY() < origin.getY()) {
+                    if (insideRim) {
+                        this.setBlock(level, pos, Blocks.BEDROCK.defaultBlockState());
+                    } else if (pos.getY() < origin.getY()) {
                         if (this.active) {
-                            this.dropPreviousAndSetBlock(worldGenLevel, blockPos2, Blocks.END_STONE);
+                            this.dropPreviousAndSetBlock(level, pos, Blocks.END_STONE);
                         } else {
-                            this.setBlock(worldGenLevel, blockPos2, Blocks.END_STONE.defaultBlockState());
+                            this.setBlock(level, pos, Blocks.END_STONE.defaultBlockState());
                         }
                     }
-                } else if (blockPos2.getY() > blockPos.getY()) {
+                } else if (pos.getY() > origin.getY()) {
                     if (this.active) {
-                        this.dropPreviousAndSetBlock(worldGenLevel, blockPos2, Blocks.AIR);
+                        this.dropPreviousAndSetBlock(level, pos, Blocks.AIR);
                     } else {
-                        this.setBlock(worldGenLevel, blockPos2, Blocks.AIR.defaultBlockState());
+                        this.setBlock(level, pos, Blocks.AIR.defaultBlockState());
                     }
-                } else if (!bl) {
-                    this.setBlock(worldGenLevel, blockPos2, Blocks.BEDROCK.defaultBlockState());
+                } else if (!insideRim) {
+                    this.setBlock(level, pos, Blocks.BEDROCK.defaultBlockState());
                 } else if (this.active) {
-                    this.dropPreviousAndSetBlock(worldGenLevel, new BlockPos(blockPos2), Blocks.END_PORTAL);
+                    this.dropPreviousAndSetBlock(level, new BlockPos(pos), Blocks.END_PORTAL);
                 } else {
-                    this.setBlock(worldGenLevel, new BlockPos(blockPos2), Blocks.AIR.defaultBlockState());
+                    this.setBlock(level, new BlockPos(pos), Blocks.AIR.defaultBlockState());
                 }
             }
         }
 
-        for (int i = 0; i < 4; i++) {
-            this.setBlock(worldGenLevel, blockPos.above(i), Blocks.BEDROCK.defaultBlockState());
+        for (int y = 0; y < 4; y++) {
+            this.setBlock(level, origin.above(y), Blocks.BEDROCK.defaultBlockState());
         }
 
-        BlockPos blockPos3 = blockPos.above(2);
+        BlockPos centerOfPillar = origin.above(2);
 
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            this.setBlock(worldGenLevel, blockPos3.relative(direction), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, direction));
+        for (Direction face : Direction.Plane.HORIZONTAL) {
+            this.setBlock(level, centerOfPillar.relative(face), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, face));
         }
 
         return true;
     }
 
-    private void dropPreviousAndSetBlock(WorldGenLevel worldGenLevel, BlockPos blockPos, Block block) {
-        if (!worldGenLevel.getBlockState(blockPos).is(block)) {
-            worldGenLevel.destroyBlock(blockPos, true, null);
-            this.setBlock(worldGenLevel, blockPos, block.defaultBlockState());
+    private void dropPreviousAndSetBlock(final WorldGenLevel level, final BlockPos pos, final Block block) {
+        if (!level.getBlockState(pos).is(block)) {
+            level.destroyBlock(pos, true, null);
+            this.setBlock(level, pos, block.defaultBlockState());
         }
     }
 }

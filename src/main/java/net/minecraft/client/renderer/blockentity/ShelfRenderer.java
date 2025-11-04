@@ -28,7 +28,7 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, Shel
     private static final float ALIGN_ITEMS_TO_BOTTOM = -0.25F;
     private final ItemModelResolver itemModelResolver;
 
-    public ShelfRenderer(BlockEntityRendererProvider.Context context) {
+    public ShelfRenderer(final BlockEntityRendererProvider.Context context) {
         this.itemModelResolver = context.itemModelResolver();
     }
 
@@ -37,63 +37,63 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, Shel
     }
 
     public void extractRenderState(
-        ShelfBlockEntity shelfBlockEntity,
-        ShelfRenderState shelfRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final ShelfBlockEntity blockEntity,
+        final ShelfRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(shelfBlockEntity, shelfRenderState, f, vec3, crumblingOverlay);
-        shelfRenderState.alignToBottom = shelfBlockEntity.getAlignItemsToBottom();
-        NonNullList<ItemStack> nonNullList = shelfBlockEntity.getItems();
-        int i = HashCommon.long2int(shelfBlockEntity.getBlockPos().asLong());
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.alignToBottom = blockEntity.getAlignItemsToBottom();
+        NonNullList<ItemStack> items = blockEntity.getItems();
+        int seed = HashCommon.long2int(blockEntity.getBlockPos().asLong());
 
-        for (int j = 0; j < nonNullList.size(); j++) {
-            ItemStack itemStack = nonNullList.get(j);
+        for (int slot = 0; slot < items.size(); slot++) {
+            ItemStack itemStack = items.get(slot);
             if (!itemStack.isEmpty()) {
                 ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
                 this.itemModelResolver
-                    .updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.ON_SHELF, shelfBlockEntity.level(), shelfBlockEntity, i + j);
-                shelfRenderState.items[j] = itemStackRenderState;
+                    .updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.ON_SHELF, blockEntity.level(), blockEntity, seed + slot);
+                state.items[slot] = itemStackRenderState;
             }
         }
     }
 
-    public void submit(ShelfRenderState shelfRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        Direction direction = shelfRenderState.blockState.getValue(ShelfBlock.FACING);
-        float f = direction.getAxis().isHorizontal() ? -direction.toYRot() : 180.0F;
+    public void submit(final ShelfRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        Direction direction = state.blockState.getValue(ShelfBlock.FACING);
+        float yRot = direction.getAxis().isHorizontal() ? -direction.toYRot() : 180.0F;
 
-        for (int i = 0; i < shelfRenderState.items.length; i++) {
-            ItemStackRenderState itemStackRenderState = shelfRenderState.items[i];
+        for (int slot = 0; slot < state.items.length; slot++) {
+            ItemStackRenderState itemStackRenderState = state.items[slot];
             if (itemStackRenderState != null) {
-                this.submitItem(shelfRenderState, itemStackRenderState, poseStack, submitNodeCollector, i, f);
+                this.submitItem(state, itemStackRenderState, poseStack, submitNodeCollector, slot, yRot);
             }
         }
     }
 
     private void submitItem(
-        ShelfRenderState shelfRenderState,
-        ItemStackRenderState itemStackRenderState,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        float f
+        final ShelfRenderState state,
+        final ItemStackRenderState itemStackRenderState,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int slot,
+        final float yRot
     ) {
-        float g = (i - 1) * 0.3125F;
-        Vec3 vec3 = new Vec3(g, shelfRenderState.alignToBottom ? -0.25 : 0.0, -0.25);
+        float itemSlotPosition = (slot - 1) * 0.3125F;
+        Vec3 itemOffset = new Vec3(itemSlotPosition, state.alignToBottom ? -0.25 : 0.0, -0.25);
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(f));
-        poseStack.translate(vec3);
+        poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
+        poseStack.translate(itemOffset);
         poseStack.scale(0.25F, 0.25F, 0.25F);
-        AABB aABB = itemStackRenderState.getModelBoundingBox();
-        double d = -aABB.minY;
-        if (!shelfRenderState.alignToBottom) {
-            d += -(aABB.maxY - aABB.minY) / 2.0;
+        AABB box = itemStackRenderState.getModelBoundingBox();
+        double offsetY = -box.minY;
+        if (!state.alignToBottom) {
+            offsetY += -(box.maxY - box.minY) / 2.0;
         }
 
-        poseStack.translate(0.0, d, 0.0);
-        itemStackRenderState.submit(poseStack, submitNodeCollector, shelfRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        poseStack.translate(0.0, offsetY, 0.0);
+        itemStackRenderState.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
     }
 }

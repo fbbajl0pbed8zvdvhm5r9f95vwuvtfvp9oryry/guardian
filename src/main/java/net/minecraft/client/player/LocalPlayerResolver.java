@@ -15,35 +15,35 @@ public class LocalPlayerResolver implements ProfileResolver {
     private final Minecraft minecraft;
     private final ProfileResolver parentResolver;
 
-    public LocalPlayerResolver(Minecraft minecraft, ProfileResolver profileResolver) {
+    public LocalPlayerResolver(final Minecraft minecraft, final ProfileResolver parentResolver) {
         this.minecraft = minecraft;
-        this.parentResolver = profileResolver;
+        this.parentResolver = parentResolver;
     }
 
     @Override
-    public Optional<GameProfile> fetchByName(String string) {
-        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-        if (clientPacketListener != null) {
-            PlayerInfo playerInfo = clientPacketListener.getPlayerInfoIgnoreCase(string);
+    public Optional<GameProfile> fetchByName(final String name) {
+        ClientPacketListener connection = this.minecraft.getConnection();
+        if (connection != null) {
+            PlayerInfo playerInfo = connection.getPlayerInfoIgnoreCase(name);
             if (playerInfo != null) {
                 return Optional.of(playerInfo.getProfile());
             }
         }
 
-        return this.parentResolver.fetchByName(string);
+        return this.parentResolver.fetchByName(name);
     }
 
     @Override
-    public Optional<GameProfile> fetchById(UUID uUID) {
-        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-        if (clientPacketListener != null) {
-            PlayerInfo playerInfo = clientPacketListener.getPlayerInfo(uUID);
+    public Optional<GameProfile> fetchById(final UUID id) {
+        ClientPacketListener connection = this.minecraft.getConnection();
+        if (connection != null) {
+            PlayerInfo playerInfo = connection.getPlayerInfo(id);
             if (playerInfo != null) {
                 return Optional.of(playerInfo.getProfile());
             }
         }
 
-        return this.parentResolver.fetchById(uUID);
+        return this.parentResolver.fetchById(id);
     }
 }
 

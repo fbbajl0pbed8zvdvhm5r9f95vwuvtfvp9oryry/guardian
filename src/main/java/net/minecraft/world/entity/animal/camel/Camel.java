@@ -81,30 +81,30 @@ public class Camel extends AbstractHorse {
     private int dashCooldown = 0;
     private int idleAnimationTimeout = 0;
 
-    public Camel(EntityType<? extends Camel> entityType, Level level) {
-        super(entityType, level);
+    public Camel(final EntityType<? extends Camel> type, final Level level) {
+        super(type, level);
         this.moveControl = new Camel.CamelMoveControl();
         this.lookControl = new Camel.CamelLookControl();
-        GroundPathNavigation groundPathNavigation = (GroundPathNavigation)this.getNavigation();
-        groundPathNavigation.setCanFloat(true);
-        groundPathNavigation.setCanWalkOverFences(true);
+        GroundPathNavigation navigation = (GroundPathNavigation)this.getNavigation();
+        navigation.setCanFloat(true);
+        navigation.setCanWalkOverFences(true);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putLong("LastPoseTick", this.entityData.get(LAST_POSE_CHANGE_TICK));
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putLong("LastPoseTick", this.entityData.get(LAST_POSE_CHANGE_TICK));
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        long l = valueInput.getLongOr("LastPoseTick", 0L);
-        if (l < 0L) {
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        long poseTick = input.getLongOr("LastPoseTick", 0L);
+        if (poseTick < 0L) {
             this.setPose(Pose.SITTING);
         }
 
-        this.resetLastPoseChangeTick(l);
+        this.resetLastPoseChangeTick(poseTick);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -116,28 +116,25 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DASH, false);
-        builder.define(LAST_POSE_CHANGE_TICK, 0L);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DASH, false);
+        entityData.define(LAST_POSE_CHANGE_TICK, 0L);
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        CamelAi.initMemories(this, serverLevelAccessor.getRandom());
-        this.resetLastPoseChangeTickToFullStand(serverLevelAccessor.getLevel().getGameTime());
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        CamelAi.initMemories(this, level.getRandom());
+        this.resetLastPoseChangeTickToFullStand(level.getLevel().getGameTime());
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     public static boolean checkCamelSpawnRules(
-        EntityType<Camel> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Camel> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.CAMELS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+        return level.getBlockState(pos.below()).is(BlockTags.CAMELS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
@@ -150,26 +147,26 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return CamelAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return CamelAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return pose == Pose.SITTING ? SITTING_DIMENSIONS.scale(this.getAgeScale()) : super.getDefaultDimensions(pose);
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("camelBrain");
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("camelBrain");
         Brain<?> brain = this.getBrain();
-        ((Brain<Camel>)brain).tick(serverLevel, this);
-        profilerFiller.pop();
-        profilerFiller.push("camelActivityUpdate");
+        ((Brain<Camel>)brain).tick(level, this);
+        profiler.pop();
+        profiler.push("camelActivityUpdate");
         CamelAi.updateActivity(this);
-        profilerFiller.pop();
-        super.customServerAiStep(serverLevel);
+        profiler.pop();
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -226,31 +223,31 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected void updateWalkAnimation(float f) {
-        float g;
+    protected void updateWalkAnimation(final float distance) {
+        float targetSpeed;
         if (this.getPose() == Pose.STANDING && !this.dashAnimationState.isStarted()) {
-            g = Math.min(f * 6.0F, 1.0F);
+            targetSpeed = Math.min(distance * 6.0F, 1.0F);
         } else {
-            g = 0.0F;
+            targetSpeed = 0.0F;
         }
 
-        this.walkAnimation.update(g, 0.2F, this.isBaby() ? 3.0F : 1.0F);
+        this.walkAnimation.update(targetSpeed, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
     @Override
-    public void travel(Vec3 vec3) {
+    public void travel(Vec3 input) {
         if (this.refuseToMove() && this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.0, 1.0, 0.0));
-            vec3 = vec3.multiply(0.0, 1.0, 0.0);
+            input = input.multiply(0.0, 1.0, 0.0);
         }
 
-        super.travel(vec3);
+        super.travel(input);
     }
 
     @Override
-    protected void tickRidden(Player player, Vec3 vec3) {
-        super.tickRidden(player, vec3);
-        if (player.zza > 0.0F && this.isCamelSitting() && !this.isInPoseTransition()) {
+    protected void tickRidden(final Player controller, final Vec3 riddenInput) {
+        super.tickRidden(controller, riddenInput);
+        if (controller.zza > 0.0F && this.isCamelSitting() && !this.isInPoseTransition()) {
             this.standUp();
         }
     }
@@ -260,19 +257,19 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected float getRiddenSpeed(Player player) {
-        float f = player.isSprinting() && this.getJumpCooldown() == 0 ? 0.1F : 0.0F;
-        return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) + f;
+    protected float getRiddenSpeed(final Player controller) {
+        float movementBonus = controller.isSprinting() && this.getJumpCooldown() == 0 ? 0.1F : 0.0F;
+        return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) + movementBonus;
     }
 
     @Override
-    protected Vec2 getRiddenRotation(LivingEntity livingEntity) {
-        return this.refuseToMove() ? new Vec2(this.getXRot(), this.getYRot()) : super.getRiddenRotation(livingEntity);
+    protected Vec2 getRiddenRotation(final LivingEntity controller) {
+        return this.refuseToMove() ? new Vec2(this.getXRot(), this.getYRot()) : super.getRiddenRotation(controller);
     }
 
     @Override
-    protected Vec3 getRiddenInput(Player player, Vec3 vec3) {
-        return this.refuseToMove() ? Vec3.ZERO : super.getRiddenInput(player, vec3);
+    protected Vec3 getRiddenInput(final Player controller, final Vec3 selfInput) {
+        return this.refuseToMove() ? Vec3.ZERO : super.getRiddenInput(controller, selfInput);
     }
 
     @Override
@@ -281,9 +278,9 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public void onPlayerJump(int i) {
+    public void onPlayerJump(final int jumpAmount) {
         if (this.isSaddled() && this.dashCooldown <= 0 && this.onGround()) {
-            super.onPlayerJump(i);
+            super.onPlayerJump(jumpAmount);
         }
     }
 
@@ -293,30 +290,30 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected void executeRidersJump(float f, Vec3 vec3) {
-        double d = this.getJumpPower();
+    protected void executeRidersJump(final float amount, final Vec3 input) {
+        double jumpMomentum = this.getJumpPower();
         this.addDeltaMovement(
             this.getLookAngle()
                 .multiply(1.0, 0.0, 1.0)
                 .normalize()
-                .scale(22.2222F * f * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * this.getBlockSpeedFactor())
-                .add(0.0, 1.4285F * f * d, 0.0)
+                .scale(22.2222F * amount * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * this.getBlockSpeedFactor())
+                .add(0.0, 1.4285F * amount * jumpMomentum, 0.0)
         );
         this.dashCooldown = 55;
         this.setDashing(true);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     public boolean isDashing() {
         return this.entityData.get(DASH);
     }
 
-    public void setDashing(boolean bl) {
-        this.entityData.set(DASH, bl);
+    public void setDashing(final boolean isDashing) {
+        this.entityData.set(DASH, isDashing);
     }
 
     @Override
-    public void handleStartJump(int i) {
+    public void handleStartJump(final int jumpScale) {
         this.makeSound(this.getDashingSound());
         this.gameEvent(GameEvent.ENTITY_ACTION);
         this.setDashing(true);
@@ -350,12 +347,12 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.CAMEL_HURT;
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         if (blockState.is(BlockTags.CAMEL_SAND_STEP_SOUND_BLOCKS)) {
             this.playSound(SoundEvents.CAMEL_STEP_SAND, 1.0F, 1.0F);
         } else {
@@ -364,19 +361,19 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.CAMEL_FOOD);
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && !this.isBaby()) {
             this.openCustomInventoryScreen(player);
             return InteractionResult.SUCCESS;
         }
 
-        InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, interactionHand);
+        InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, hand);
         if (interactionResult.consumesAction()) {
             return interactionResult;
         }
@@ -389,7 +386,7 @@ public class Camel extends AbstractHorse {
             this.doPlayerRide(player);
         }
 
-        return InteractionResult.SUCCESS;
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -410,43 +407,43 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected boolean handleEating(Player player, ItemStack itemStack) {
+    protected boolean handleEating(final Player player, final ItemStack itemStack) {
         if (!this.isFood(itemStack)) {
             return false;
         }
 
-        boolean bl = this.getHealth() < this.getMaxHealth();
-        if (bl) {
+        boolean couldHeal = this.getHealth() < this.getMaxHealth();
+        if (couldHeal) {
             this.heal(2.0F);
         }
 
-        boolean bl2 = this.isTamed() && this.getAge() == 0 && this.canFallInLove();
-        if (bl2) {
+        boolean couldSetInLove = this.isTamed() && this.getAge() == 0 && this.canFallInLove();
+        if (couldSetInLove) {
             this.setInLove(player);
         }
 
-        boolean bl3 = this.isBaby();
-        if (bl3) {
+        boolean couldAgeUp = this.isBaby();
+        if (couldAgeUp) {
             this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
             if (!this.level().isClientSide()) {
                 this.ageUp(10);
             }
         }
 
-        if (!bl && !bl2 && !bl3) {
+        if (!couldHeal && !couldSetInLove && !couldAgeUp) {
             return false;
         }
 
         if (!this.isSilent()) {
-            SoundEvent soundEvent = this.getEatingSound();
-            if (soundEvent != null) {
+            SoundEvent eatingSound = this.getEatingSound();
+            if (eatingSound != null) {
                 this.level()
                     .playSound(
                         null,
                         this.getX(),
                         this.getY(),
                         this.getZ(),
-                        soundEvent,
+                        eatingSound,
                         this.getSoundSource(),
                         1.0F,
                         1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F
@@ -464,12 +461,12 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public boolean canMate(Animal animal) {
-        return animal != this && animal instanceof Camel camel && this.canParent() && camel.canParent();
+    public boolean canMate(final Animal partner) {
+        return partner != this && partner instanceof Camel camel && this.canParent() && camel.canParent();
     }
 
-    public @Nullable Camel getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.CAMEL.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable Camel getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.CAMEL.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -478,28 +475,28 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected void actuallyHurt(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    protected void actuallyHurt(final ServerLevel level, final DamageSource source, final float dmg) {
         this.standUpInstantly();
-        super.actuallyHurt(serverLevel, damageSource, f);
+        super.actuallyHurt(level, source, dmg);
     }
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
-        int i = Math.max(this.getPassengers().indexOf(entity), 0);
-        boolean bl = i == 0;
-        float g = 0.5F;
-        float h = (float)(this.isRemoved() ? 0.01F : this.getBodyAnchorAnimationYOffset(bl, 0.0F, entityDimensions, f));
+    protected Vec3 getPassengerAttachmentPoint(final Entity passenger, final EntityDimensions dimensions, final float scale) {
+        int index = Math.max(this.getPassengers().indexOf(passenger), 0);
+        boolean driver = index == 0;
+        float offset = 0.5F;
+        float height = (float)(this.isRemoved() ? 0.01F : this.getBodyAnchorAnimationYOffset(driver, 0.0F, dimensions, scale));
         if (this.getPassengers().size() > 1) {
-            if (!bl) {
-                g = -0.7F;
+            if (!driver) {
+                offset = -0.7F;
             }
 
-            if (entity instanceof Animal) {
-                g += 0.2F;
+            if (passenger instanceof Animal) {
+                offset += 0.2F;
             }
         }
 
-        return new Vec3(0.0, h, g * f).yRot(-this.getYRot() * (float) (Math.PI / 180.0));
+        return new Vec3(0.0, height, offset * scale).yRot(-this.getYRot() * (float) (Math.PI / 180.0));
     }
 
     @Override
@@ -507,44 +504,46 @@ public class Camel extends AbstractHorse {
         return this.isBaby() ? 0.45F : 1.0F;
     }
 
-    private double getBodyAnchorAnimationYOffset(boolean bl, float f, EntityDimensions entityDimensions, float g) {
-        double d = entityDimensions.height() - 0.375F * g;
-        float h = g * 1.43F;
-        float i = h - g * 0.2F;
-        float j = h - i;
-        boolean bl2 = this.isInPoseTransition();
-        boolean bl3 = this.isCamelSitting();
-        if (bl2) {
-            int k = bl3 ? 40 : 52;
-            int l;
-            float m;
-            if (bl3) {
-                l = 28;
-                m = bl ? 0.5F : 0.1F;
+    private double getBodyAnchorAnimationYOffset(final boolean isFront, final float partialTicks, final EntityDimensions dimensions, final float scale) {
+        double baseSitOffset = dimensions.height() - 0.375F * scale;
+        float sittingHeightDifference = scale * 1.43F;
+        float verticalDrop = sittingHeightDifference - scale * 0.2F;
+        float bottomPoint = sittingHeightDifference - verticalDrop;
+        boolean isInTransition = this.isInPoseTransition();
+        boolean isSitting = this.isCamelSitting();
+        if (isInTransition) {
+            int animationDuration = isSitting ? 40 : 52;
+            int halfPoint;
+            float flexPointOffset;
+            if (isSitting) {
+                halfPoint = 28;
+                flexPointOffset = isFront ? 0.5F : 0.1F;
             } else {
-                l = bl ? 24 : 32;
-                m = bl ? 0.6F : 0.35F;
+                halfPoint = isFront ? 24 : 32;
+                flexPointOffset = isFront ? 0.6F : 0.35F;
             }
 
-            float p = Mth.clamp((float)this.getPoseTime() + f, 0.0F, k);
-            boolean bl4 = p < l;
-            float q = bl4 ? p / l : (p - l) / (k - l);
-            float r = h - m * i;
-            d += bl3 ? Mth.lerp(q, bl4 ? h : r, bl4 ? r : j) : Mth.lerp(q, bl4 ? j - h : j - r, bl4 ? j - r : 0.0F);
+            float poseTime = Mth.clamp((float)this.getPoseTime() + partialTicks, 0.0F, animationDuration);
+            boolean isFirstPart = poseTime < halfPoint;
+            float part = isFirstPart ? poseTime / halfPoint : (poseTime - halfPoint) / (animationDuration - halfPoint);
+            float flexPoint = sittingHeightDifference - flexPointOffset * verticalDrop;
+            baseSitOffset += isSitting
+                ? Mth.lerp(part, isFirstPart ? sittingHeightDifference : flexPoint, isFirstPart ? flexPoint : bottomPoint)
+                : Mth.lerp(part, isFirstPart ? bottomPoint - sittingHeightDifference : bottomPoint - flexPoint, isFirstPart ? bottomPoint - flexPoint : 0.0F);
         }
 
-        if (bl3 && !bl2) {
-            d += j;
+        if (isSitting && !isInTransition) {
+            baseSitOffset += bottomPoint;
         }
 
-        return d;
+        return baseSitOffset;
     }
 
     @Override
-    public Vec3 getLeashOffset(float f) {
-        EntityDimensions entityDimensions = this.getDimensions(this.getPose());
-        float g = this.getAgeScale();
-        return new Vec3(0.0, this.getBodyAnchorAnimationYOffset(true, f, entityDimensions, g) - 0.2F * g, entityDimensions.width() * 0.56F);
+    public Vec3 getLeashOffset(final float partialTicks) {
+        EntityDimensions dimensions = this.getDimensions(this.getPose());
+        float scale = this.getAgeScale();
+        return new Vec3(0.0, this.getBodyAnchorAnimationYOffset(true, partialTicks, dimensions, scale) - 0.2F * scale, dimensions.width() * 0.56F);
     }
 
     @Override
@@ -553,7 +552,7 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected boolean canAddPassenger(Entity entity) {
+    protected boolean canAddPassenger(final Entity passenger) {
         return this.getPassengers().size() <= 2;
     }
 
@@ -566,8 +565,8 @@ public class Camel extends AbstractHorse {
     }
 
     public boolean isInPoseTransition() {
-        long l = this.getPoseTime();
-        return l < (this.isCamelSitting() ? 40 : 52);
+        long poseTime = this.getPoseTime();
+        return poseTime < (this.isCamelSitting() ? 40 : 52);
     }
 
     private boolean isVisuallySittingDown() {
@@ -607,12 +606,12 @@ public class Camel extends AbstractHorse {
     }
 
     @VisibleForTesting
-    public void resetLastPoseChangeTick(long l) {
-        this.entityData.set(LAST_POSE_CHANGE_TICK, l);
+    public void resetLastPoseChangeTick(final long syncedPoseTickTime) {
+        this.entityData.set(LAST_POSE_CHANGE_TICK, syncedPoseTickTime);
     }
 
-    private void resetLastPoseChangeTickToFullStand(long l) {
-        this.resetLastPoseChangeTick(Math.max(0L, l - 52L - 1L));
+    private void resetLastPoseChangeTickToFullStand(final long currentTime) {
+        this.resetLastPoseChangeTick(Math.max(0L, currentTime - 52L - 1L));
     }
 
     public long getPoseTime() {
@@ -620,8 +619,8 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected Holder<SoundEvent> getEquipSound(EquipmentSlot equipmentSlot, ItemStack itemStack, Equippable equippable) {
-        return equipmentSlot == EquipmentSlot.SADDLE ? this.getSaddleSound() : super.getEquipSound(equipmentSlot, itemStack, equippable);
+    protected Holder<SoundEvent> getEquipSound(final EquipmentSlot slot, final ItemStack stack, final Equippable equippable) {
+        return slot == EquipmentSlot.SADDLE ? this.getSaddleSound() : super.getEquipSound(slot, stack, equippable);
     }
 
     protected Holder.Reference<SoundEvent> getSaddleSound() {
@@ -629,12 +628,12 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (!this.firstTick && DASH.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (!this.firstTick && DASH.equals(accessor)) {
             this.dashCooldown = this.dashCooldown == 0 ? 55 : this.dashCooldown;
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     @Override
@@ -643,7 +642,7 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public void openCustomInventoryScreen(Player player) {
+    public void openCustomInventoryScreen(final Player player) {
         if (!this.level().isClientSide()) {
             player.openHorseInventory(this, this.inventory);
         }
@@ -654,7 +653,7 @@ public class Camel extends AbstractHorse {
         return new Camel.CamelBodyRotationControl(this);
     }
 
-    class CamelBodyRotationControl extends BodyRotationControl {
+    private class CamelBodyRotationControl extends BodyRotationControl {
         public CamelBodyRotationControl(final Camel camel) {
             super(camel);
         }
@@ -667,8 +666,8 @@ public class Camel extends AbstractHorse {
         }
     }
 
-    class CamelLookControl extends LookControl {
-        CamelLookControl() {
+    private class CamelLookControl extends LookControl {
+        private CamelLookControl() {
             super(Camel.this);
         }
 
@@ -680,7 +679,7 @@ public class Camel extends AbstractHorse {
         }
     }
 
-    class CamelMoveControl extends MoveControl {
+    private class CamelMoveControl extends MoveControl {
         public CamelMoveControl() {
             super(Camel.this);
         }

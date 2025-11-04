@@ -12,10 +12,10 @@ import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -24,36 +24,38 @@ public class Screenshot {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String SCREENSHOT_DIR = "screenshots";
 
-    public static void grab(File file, RenderTarget renderTarget, Consumer<Component> consumer) {
-        grab(file, null, renderTarget, 1, consumer);
+    public static void grab(final File workDir, final RenderTarget target, final Consumer<Component> callback) {
+        grab(workDir, null, target, 1, callback);
     }
 
-    public static void grab(File file, @Nullable String string, RenderTarget renderTarget, int i, Consumer<Component> consumer) {
+    public static void grab(
+        final File workDir, final @Nullable String forceName, final RenderTarget target, final int downscaleFactor, final Consumer<Component> callback
+    ) {
         takeScreenshot(
-            renderTarget,
-            i,
-            nativeImage -> {
-                File file2 = new File(file, "screenshots");
-                file2.mkdir();
-                File file3;
-                if (string == null) {
-                    file3 = getFile(file2);
+            target,
+            downscaleFactor,
+            image -> {
+                File picDir = new File(workDir, "screenshots");
+                picDir.mkdir();
+                File file;
+                if (forceName == null) {
+                    file = getFile(picDir);
                 } else {
-                    file3 = new File(file2, string);
+                    file = new File(picDir, forceName);
                 }
 
                 Util.ioPool()
                     .execute(
                         () -> {
-                            try (nativeImage) {
-                                nativeImage.writeToFile(file3);
-                                Component component = Component.literal(file3.getName())
+                            try (image) {
+                                image.writeToFile(file);
+                                Component component = Component.literal(file.getName())
                                     .withStyle(ChatFormatting.UNDERLINE)
-                                    .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(file3.getAbsoluteFile())));
-                                consumer.accept(Component.translatable("screenshot.success", component));
-                            } catch (Exception exception) {
-                                LOGGER.warn("Couldn't save screenshot", exception);
-                                consumer.accept(Component.translatable("screenshot.failure", exception.getMessage()));
+                                    .withStyle(s -> s.withClickEvent(new ClickEvent.OpenFile(file.getAbsoluteFile())));
+                                callback.accept(Component.translatable("screenshot.success", component));
+                            } catch (Exception e) {
+                                LOGGER.warn("Couldn't save screenshot", e);
+                                callback.accept(Component.translatable("screenshot.failure", e.getMessage()));
                             }
                         }
                     );
@@ -61,73 +63,84 @@ public class Screenshot {
         );
     }
 
-    public static void takeScreenshot(RenderTarget renderTarget, Consumer<NativeImage> consumer) {
-        takeScreenshot(renderTarget, 1, consumer);
+    public static void takeScreenshot(final RenderTarget target, final Consumer<NativeImage> callback) {
+        takeScreenshot(target, 1, callback);
     }
 
-    public static void takeScreenshot(RenderTarget renderTarget, int i, Consumer<NativeImage> consumer) {
-        int j = renderTarget.width;
-        int k = renderTarget.height;
-        GpuTexture gpuTexture = renderTarget.getColorTexture();
-        if (gpuTexture == null) {
+    public static void takeScreenshot(final RenderTarget target, final int downscaleFactor, final Consumer<NativeImage> callback) {
+        int width = target.width;
+        int height = target.height;
+        GpuTexture sourceTexture = target.getColorTexture();
+        if (sourceTexture == null) {
             throw new IllegalStateException("Tried to capture screenshot of an incomplete framebuffer");
         }
 
-        if (j % i == 0 && k % i == 0) {
-            GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Screenshot buffer", 9, j * k * gpuTexture.getFormat().pixelSize());
+        if (width % downscaleFactor == 0 && height % downscaleFactor == 0) {
+            GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Screenshot buffer", 9, width * height * sourceTexture.getFormat().pixelSize());
             CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-            RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(gpuTexture, gpuBuffer, 0, () -> {
-                try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(gpuBuffer, true, false)) {
-                    int l = k / i;
-                    int m = j / i;
-                    NativeImage nativeImage = new NativeImage(m, l, false);
+            RenderSystem.getDevice()
+                .createCommandEncoder()
+                .copyTextureToBuffer(
+                    sourceTexture,
+                    buffer,
+                    0,
+                    () -> {
+                        try (GpuBuffer.MappedView read = commandEncoder.mapBuffer(buffer, true, false)) {
+                            int outputHeight = height / downscaleFactor;
+                            int outputWidth = width / downscaleFactor;
+                            NativeImage image = new NativeImage(outputWidth, outputHeight, false);
 
-                    for (int n = 0; n < l; n++) {
-                        for (int o = 0; o < m; o++) {
-                            if (i == 1) {
-                                int p = mappedView.data().getInt((o + n * j) * gpuTexture.getFormat().pixelSize());
-                                nativeImage.setPixelABGR(o, k - n - 1, p | 0xFF000000);
-                            } else {
-                                int q = 0;
-                                int r = 0;
-                                int s = 0;
+                            for (int y = 0; y < outputHeight; y++) {
+                                for (int x = 0; x < outputWidth; x++) {
+                                    if (downscaleFactor == 1) {
+                                        int argb = read.data().getInt((x + y * width) * sourceTexture.getFormat().pixelSize());
+                                        image.setPixelABGR(x, height - y - 1, argb | 0xFF000000);
+                                    } else {
+                                        int red = 0;
+                                        int green = 0;
+                                        int blue = 0;
 
-                                for (int t = 0; t < i; t++) {
-                                    for (int u = 0; u < i; u++) {
-                                        int v = mappedView.data().getInt((o * i + t + (n * i + u) * j) * gpuTexture.getFormat().pixelSize());
-                                        q += ARGB.red(v);
-                                        r += ARGB.green(v);
-                                        s += ARGB.blue(v);
+                                        for (int i = 0; i < downscaleFactor; i++) {
+                                            for (int j = 0; j < downscaleFactor; j++) {
+                                                int argb = read.data()
+                                                    .getInt(
+                                                        (x * downscaleFactor + i + (y * downscaleFactor + j) * width) * sourceTexture.getFormat().pixelSize()
+                                                    );
+                                                red += ARGB.red(argb);
+                                                green += ARGB.green(argb);
+                                                blue += ARGB.blue(argb);
+                                            }
+                                        }
+
+                                        int sampleCount = downscaleFactor * downscaleFactor;
+                                        image.setPixelABGR(x, outputHeight - y - 1, ARGB.color(255, red / sampleCount, green / sampleCount, blue / sampleCount));
                                     }
                                 }
-
-                                int w = i * i;
-                                nativeImage.setPixelABGR(o, l - n - 1, ARGB.color(255, q / w, r / w, s / w));
                             }
+
+                            callback.accept(image);
                         }
-                    }
 
-                    consumer.accept(nativeImage);
-                }
-
-                gpuBuffer.close();
-            }, 0);
+                        buffer.close();
+                    },
+                    0
+                );
         } else {
             throw new IllegalArgumentException("Image size is not divisible by downscale factor");
         }
     }
 
-    private static File getFile(File file) {
-        String string = Util.getFilenameFormattedDateTime();
-        int i = 1;
+    private static File getFile(final File picDir) {
+        String name = Util.getFilenameFormattedDateTime();
+        int count = 1;
 
         while (true) {
-            File file2 = new File(file, string + (i == 1 ? "" : "_" + i) + ".png");
-            if (!file2.exists()) {
-                return file2;
+            File file = new File(picDir, name + (count == 1 ? "" : "_" + count) + ".png");
+            if (!file.exists()) {
+                return file;
             }
 
-            i++;
+            count++;
         }
     }
 }

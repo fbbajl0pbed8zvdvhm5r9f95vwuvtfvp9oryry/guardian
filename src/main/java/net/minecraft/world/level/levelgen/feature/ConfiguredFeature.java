@@ -17,12 +17,12 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 public record ConfiguredFeature<FC extends FeatureConfiguration, F extends Feature<FC>>(F feature, FC config) {
     public static final Codec<ConfiguredFeature<?, ?>> DIRECT_CODEC = BuiltInRegistries.FEATURE
         .byNameCodec()
-        .dispatch(configuredFeature -> configuredFeature.feature, Feature::configuredCodec);
+        .dispatch(f -> f.feature, Feature::configuredCodec);
     public static final Codec<Holder<ConfiguredFeature<?, ?>>> CODEC = RegistryFileCodec.create(Registries.CONFIGURED_FEATURE, DIRECT_CODEC);
     public static final Codec<HolderSet<ConfiguredFeature<?, ?>>> LIST_CODEC = RegistryCodecs.homogeneousList(Registries.CONFIGURED_FEATURE, DIRECT_CODEC);
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos blockPos) {
-        return this.feature.place(this.config, worldGenLevel, chunkGenerator, randomSource, blockPos);
+    public boolean place(final WorldGenLevel level, final ChunkGenerator chunkGenerator, final RandomSource random, final BlockPos origin) {
+        return this.feature.place(this.config, level, chunkGenerator, random, origin);
     }
 
     public Stream<ConfiguredFeature<?, ?>> getFeatures() {

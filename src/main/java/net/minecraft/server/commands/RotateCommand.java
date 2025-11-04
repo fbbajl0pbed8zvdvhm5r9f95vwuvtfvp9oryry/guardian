@@ -13,21 +13,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec2;
 
 public class RotateCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("rotate")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .then(
                             Commands.argument("rotation", RotationArgument.rotation())
-                                .executes(
-                                    commandContext -> rotate(
-                                        commandContext.getSource(),
-                                        EntityArgument.getEntity(commandContext, "target"),
-                                        RotationArgument.getRotation(commandContext, "rotation")
-                                    )
-                                )
+                                .executes(c -> rotate(c.getSource(), EntityArgument.getEntity(c, "target"), RotationArgument.getRotation(c, "rotation")))
                         )
                         .then(
                             Commands.literal("facing")
@@ -36,23 +30,21 @@ public class RotateCommand {
                                         .then(
                                             Commands.argument("facingEntity", EntityArgument.entity())
                                                 .executes(
-                                                    commandContext -> rotate(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getEntity(commandContext, "target"),
-                                                        new LookAt.LookAtEntity(
-                                                            EntityArgument.getEntity(commandContext, "facingEntity"), EntityAnchorArgument.Anchor.FEET
-                                                        )
+                                                    c -> rotate(
+                                                        c.getSource(),
+                                                        EntityArgument.getEntity(c, "target"),
+                                                        new LookAt.LookAtEntity(EntityArgument.getEntity(c, "facingEntity"), EntityAnchorArgument.Anchor.FEET)
                                                     )
                                                 )
                                                 .then(
                                                     Commands.argument("facingAnchor", EntityAnchorArgument.anchor())
                                                         .executes(
-                                                            commandContext -> rotate(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getEntity(commandContext, "target"),
+                                                            c -> rotate(
+                                                                c.getSource(),
+                                                                EntityArgument.getEntity(c, "target"),
                                                                 new LookAt.LookAtEntity(
-                                                                    EntityArgument.getEntity(commandContext, "facingEntity"),
-                                                                    EntityAnchorArgument.getAnchor(commandContext, "facingAnchor")
+                                                                    EntityArgument.getEntity(c, "facingEntity"),
+                                                                    EntityAnchorArgument.getAnchor(c, "facingAnchor")
                                                                 )
                                                             )
                                                         )
@@ -62,10 +54,10 @@ public class RotateCommand {
                                 .then(
                                     Commands.argument("facingLocation", Vec3Argument.vec3())
                                         .executes(
-                                            commandContext -> rotate(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntity(commandContext, "target"),
-                                                new LookAt.LookAtPosition(Vec3Argument.getVec3(commandContext, "facingLocation"))
+                                            c -> rotate(
+                                                c.getSource(),
+                                                EntityArgument.getEntity(c, "target"),
+                                                new LookAt.LookAtPosition(Vec3Argument.getVec3(c, "facingLocation"))
                                             )
                                         )
                                 )
@@ -74,18 +66,18 @@ public class RotateCommand {
         );
     }
 
-    private static int rotate(CommandSourceStack commandSourceStack, Entity entity, Coordinates coordinates) {
-        Vec2 vec2 = coordinates.getRotation(commandSourceStack);
-        float f = coordinates.isYRelative() ? vec2.y - entity.getYRot() : vec2.y;
-        float g = coordinates.isXRelative() ? vec2.x - entity.getXRot() : vec2.x;
-        entity.forceSetRotation(f, coordinates.isYRelative(), g, coordinates.isXRelative());
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.rotate.success", entity.getDisplayName()), true);
+    private static int rotate(final CommandSourceStack source, final Entity entity, final Coordinates rotation) {
+        Vec2 rot = rotation.getRotation(source);
+        float relativeOrAbsoluteYRot = rotation.isYRelative() ? rot.y - entity.getYRot() : rot.y;
+        float relativeOrAbsoluteXRot = rotation.isXRelative() ? rot.x - entity.getXRot() : rot.x;
+        entity.forceSetRotation(relativeOrAbsoluteYRot, rotation.isYRelative(), relativeOrAbsoluteXRot, rotation.isXRelative());
+        source.sendSuccess(() -> Component.translatable("commands.rotate.success", entity.getDisplayName()), true);
         return 1;
     }
 
-    private static int rotate(CommandSourceStack commandSourceStack, Entity entity, LookAt lookAt) {
-        lookAt.perform(commandSourceStack, entity);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.rotate.success", entity.getDisplayName()), true);
+    private static int rotate(final CommandSourceStack source, final Entity entity, final LookAt facing) {
+        facing.perform(source, entity);
+        source.sendSuccess(() -> Component.translatable("commands.rotate.success", entity.getDisplayName()), true);
         return 1;
     }
 }

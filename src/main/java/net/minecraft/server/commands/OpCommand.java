@@ -15,45 +15,41 @@ import net.minecraft.server.players.PlayerList;
 public class OpCommand {
     private static final SimpleCommandExceptionType ERROR_ALREADY_OP = new SimpleCommandExceptionType(Component.translatable("commands.op.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("op")
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(
-                            (commandContext, suggestionsBuilder) -> {
-                                PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
+                            (c, p) -> {
+                                PlayerList list = c.getSource().getServer().getPlayerList();
                                 return SharedSuggestionProvider.suggest(
-                                    playerList.getPlayers()
-                                        .stream()
-                                        .filter(serverPlayer -> !playerList.isOp(serverPlayer.nameAndId()))
-                                        .map(serverPlayer -> serverPlayer.getGameProfile().name()),
-                                    suggestionsBuilder
+                                    list.getPlayers().stream().filter(player -> !list.isOp(player.nameAndId())).map(pl -> pl.getGameProfile().name()), p
                                 );
                             }
                         )
-                        .executes(commandContext -> opPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                        .executes(c -> opPlayers(c.getSource(), GameProfileArgument.getGameProfiles(c, "targets")))
                 )
         );
     }
 
-    private static int opPlayers(CommandSourceStack commandSourceStack, Collection<NameAndId> collection) throws CommandSyntaxException {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
-        int i = 0;
+    private static int opPlayers(final CommandSourceStack source, final Collection<NameAndId> players) throws CommandSyntaxException {
+        PlayerList list = source.getServer().getPlayerList();
+        int count = 0;
 
-        for (NameAndId nameAndId : collection) {
-            if (!playerList.isOp(nameAndId)) {
-                playerList.op(nameAndId);
-                i++;
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.op.success", nameAndId.name()), true);
+        for (NameAndId player : players) {
+            if (!list.isOp(player)) {
+                list.op(player);
+                count++;
+                source.sendSuccess(() -> Component.translatable("commands.op.success", player.name()), true);
             }
         }
 
-        if (i == 0) {
+        if (count == 0) {
             throw ERROR_ALREADY_OP.create();
         } else {
-            return i;
+            return count;
         }
     }
 }

@@ -11,12 +11,12 @@ public record ClientboundDeleteChatPacket(MessageSignature.Packed messageSignatu
         ClientboundDeleteChatPacket::write, ClientboundDeleteChatPacket::new
     );
 
-    private ClientboundDeleteChatPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(MessageSignature.Packed.read(friendlyByteBuf));
+    private ClientboundDeleteChatPacket(final FriendlyByteBuf input) {
+        this(MessageSignature.Packed.read(input));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        MessageSignature.Packed.write(friendlyByteBuf, this.messageSignature);
+    private void write(final FriendlyByteBuf output) {
+        MessageSignature.Packed.write(output, this.messageSignature);
     }
 
     @Override
@@ -24,8 +24,8 @@ public record ClientboundDeleteChatPacket(MessageSignature.Packed messageSignatu
         return GamePacketTypes.CLIENTBOUND_DELETE_CHAT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleDeleteChat(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleDeleteChat(this);
     }
 }
 

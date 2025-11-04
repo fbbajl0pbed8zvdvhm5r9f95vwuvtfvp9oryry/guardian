@@ -28,90 +28,90 @@ public class UseBonemeal extends Behavior<Villager> {
         super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        if (villager.tickCount % 10 == 0 && (this.lastBonemealingSession == 0L || this.lastBonemealingSession + 160L <= villager.tickCount)) {
-            if (villager.getInventory().countItem(Items.BONE_MEAL) <= 0) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Villager body) {
+        if (body.tickCount % 10 == 0 && (this.lastBonemealingSession == 0L || this.lastBonemealingSession + 160L <= body.tickCount)) {
+            if (body.getInventory().countItem(Items.BONE_MEAL) <= 0) {
                 return false;
             }
 
-            this.cropPos = this.pickNextTarget(serverLevel, villager);
+            this.cropPos = this.pickNextTarget(level, body);
             return this.cropPos.isPresent();
         } else {
             return false;
         }
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
+    protected boolean canStillUse(final ServerLevel level, final Villager body, final long timestamp) {
         return this.timeWorkedSoFar < 80 && this.cropPos.isPresent();
     }
 
-    private Optional<BlockPos> pickNextTarget(ServerLevel serverLevel, Villager villager) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        Optional<BlockPos> optional = Optional.empty();
-        int i = 0;
+    private Optional<BlockPos> pickNextTarget(final ServerLevel level, final Villager body) {
+        BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
+        Optional<BlockPos> result = Optional.empty();
+        int count = 0;
 
-        for (int j = -1; j <= 1; j++) {
-            for (int k = -1; k <= 1; k++) {
-                for (int l = -1; l <= 1; l++) {
-                    mutableBlockPos.setWithOffset(villager.blockPosition(), j, k, l);
-                    if (this.validPos(mutableBlockPos, serverLevel)) {
-                        if (serverLevel.random.nextInt(++i) == 0) {
-                            optional = Optional.of(mutableBlockPos.immutable());
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    mutPos.setWithOffset(body.blockPosition(), x, y, z);
+                    if (this.validPos(mutPos, level)) {
+                        if (level.random.nextInt(++count) == 0) {
+                            result = Optional.of(mutPos.immutable());
                         }
                     }
                 }
             }
         }
 
-        return optional;
+        return result;
     }
 
-    private boolean validPos(BlockPos blockPos, ServerLevel serverLevel) {
-        BlockState blockState = serverLevel.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        return block instanceof CropBlock && !((CropBlock)block).isMaxAge(blockState);
+    private boolean validPos(final BlockPos blockPos, final ServerLevel level) {
+        BlockState state = level.getBlockState(blockPos);
+        Block block = state.getBlock();
+        return block instanceof CropBlock && !((CropBlock)block).isMaxAge(state);
     }
 
-    protected void start(ServerLevel serverLevel, Villager villager, long l) {
-        this.setCurrentCropAsTarget(villager);
-        villager.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BONE_MEAL));
-        this.nextWorkCycleTime = l;
+    protected void start(final ServerLevel level, final Villager body, final long timestamp) {
+        this.setCurrentCropAsTarget(body);
+        body.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BONE_MEAL));
+        this.nextWorkCycleTime = timestamp;
         this.timeWorkedSoFar = 0;
     }
 
-    private void setCurrentCropAsTarget(Villager villager) {
-        this.cropPos.ifPresent(blockPos -> {
-            BlockPosTracker blockPosTracker = new BlockPosTracker(blockPos);
-            villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, blockPosTracker);
-            villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(blockPosTracker, 0.5F, 1));
+    private void setCurrentCropAsTarget(final Villager body) {
+        this.cropPos.ifPresent(pos -> {
+            BlockPosTracker cropPosWrapper = new BlockPosTracker(pos);
+            body.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, cropPosWrapper);
+            body.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(cropPosWrapper, 0.5F, 1));
         });
     }
 
-    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
-        villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        this.lastBonemealingSession = villager.tickCount;
+    protected void stop(final ServerLevel level, final Villager body, final long timestamp) {
+        body.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        this.lastBonemealingSession = body.tickCount;
     }
 
-    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
-        BlockPos blockPos = this.cropPos.get();
-        if (l >= this.nextWorkCycleTime && blockPos.closerToCenterThan(villager.position(), 1.0)) {
-            ItemStack itemStack = ItemStack.EMPTY;
-            SimpleContainer simpleContainer = villager.getInventory();
-            int i = simpleContainer.getContainerSize();
+    protected void tick(final ServerLevel level, final Villager body, final long timestamp) {
+        BlockPos targetPos = this.cropPos.get();
+        if (timestamp >= this.nextWorkCycleTime && targetPos.closerToCenterThan(body.position(), 1.0)) {
+            ItemStack bonemealStack = ItemStack.EMPTY;
+            SimpleContainer inventory = body.getInventory();
+            int containerSize = inventory.getContainerSize();
 
-            for (int j = 0; j < i; j++) {
-                ItemStack itemStack2 = simpleContainer.getItem(j);
-                if (itemStack2.is(Items.BONE_MEAL)) {
-                    itemStack = itemStack2;
+            for (int i = 0; i < containerSize; i++) {
+                ItemStack item = inventory.getItem(i);
+                if (item.is(Items.BONE_MEAL)) {
+                    bonemealStack = item;
                     break;
                 }
             }
 
-            if (!itemStack.isEmpty() && BoneMealItem.growCrop(itemStack, serverLevel, blockPos)) {
-                serverLevel.levelEvent(1505, blockPos, 15);
-                this.cropPos = this.pickNextTarget(serverLevel, villager);
-                this.setCurrentCropAsTarget(villager);
-                this.nextWorkCycleTime = l + 40L;
+            if (!bonemealStack.isEmpty() && BoneMealItem.growCrop(bonemealStack, level, targetPos)) {
+                level.levelEvent(1505, targetPos, 15);
+                this.cropPos = this.pickNextTarget(level, body);
+                this.setCurrentCropAsTarget(body);
+                this.nextWorkCycleTime = timestamp + 40L;
             }
 
             this.timeWorkedSoFar++;

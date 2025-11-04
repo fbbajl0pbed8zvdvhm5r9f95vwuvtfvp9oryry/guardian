@@ -7,20 +7,20 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 
 public class NetherForestVegetationConfig extends BlockPileConfiguration {
     public static final Codec<NetherForestVegetationConfig> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("state_provider").forGetter(netherForestVegetationConfig -> netherForestVegetationConfig.stateProvider),
-                ExtraCodecs.POSITIVE_INT.fieldOf("spread_width").forGetter(netherForestVegetationConfig -> netherForestVegetationConfig.spreadWidth),
-                ExtraCodecs.POSITIVE_INT.fieldOf("spread_height").forGetter(netherForestVegetationConfig -> netherForestVegetationConfig.spreadHeight)
+        i -> i.group(
+                BlockStateProvider.CODEC.fieldOf("state_provider").forGetter(c -> c.stateProvider),
+                ExtraCodecs.POSITIVE_INT.fieldOf("spread_width").forGetter(c -> c.spreadWidth),
+                ExtraCodecs.POSITIVE_INT.fieldOf("spread_height").forGetter(c -> c.spreadHeight)
             )
-            .apply(instance, NetherForestVegetationConfig::new)
+            .apply(i, NetherForestVegetationConfig::new)
     );
     public final int spreadWidth;
     public final int spreadHeight;
 
-    public NetherForestVegetationConfig(BlockStateProvider blockStateProvider, int i, int j) {
-        super(blockStateProvider);
-        this.spreadWidth = i;
-        this.spreadHeight = j;
+    public NetherForestVegetationConfig(final BlockStateProvider stateProvider, final int spreadWidth, final int spreadHeight) {
+        super(stateProvider);
+        this.spreadWidth = spreadWidth;
+        this.spreadHeight = spreadHeight;
     }
 }
 

@@ -17,29 +17,27 @@ import net.minecraft.world.item.TooltipFlag;
 
 public final class ChargedProjectiles implements TooltipProvider {
     public static final ChargedProjectiles EMPTY = new ChargedProjectiles(List.of());
-    public static final Codec<ChargedProjectiles> CODEC = ItemStack.CODEC
-        .listOf()
-        .xmap(ChargedProjectiles::new, chargedProjectiles -> chargedProjectiles.items);
+    public static final Codec<ChargedProjectiles> CODEC = ItemStack.CODEC.listOf().xmap(ChargedProjectiles::new, projectiles -> projectiles.items);
     public static final StreamCodec<RegistryFriendlyByteBuf, ChargedProjectiles> STREAM_CODEC = ItemStack.STREAM_CODEC
         .apply(ByteBufCodecs.list())
-        .map(ChargedProjectiles::new, chargedProjectiles -> chargedProjectiles.items);
+        .map(ChargedProjectiles::new, projectiles -> projectiles.items);
     private final List<ItemStack> items;
 
-    private ChargedProjectiles(List<ItemStack> list) {
-        this.items = list;
+    private ChargedProjectiles(final List<ItemStack> items) {
+        this.items = items;
     }
 
-    public static ChargedProjectiles of(ItemStack itemStack) {
+    public static ChargedProjectiles of(final ItemStack itemStack) {
         return new ChargedProjectiles(List.of(itemStack.copy()));
     }
 
-    public static ChargedProjectiles of(List<ItemStack> list) {
-        return new ChargedProjectiles(List.copyOf(Lists.transform(list, ItemStack::copy)));
+    public static ChargedProjectiles of(final List<ItemStack> items) {
+        return new ChargedProjectiles(List.copyOf(Lists.transform(items, ItemStack::copy)));
     }
 
-    public boolean contains(Item item) {
-        for (ItemStack itemStack : this.items) {
-            if (itemStack.is(item)) {
+    public boolean contains(final Item item) {
+        for (ItemStack projectile : this.items) {
+            if (projectile.is(item)) {
                 return true;
             }
         }
@@ -56,8 +54,8 @@ public final class ChargedProjectiles implements TooltipProvider {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof ChargedProjectiles chargedProjectiles && ItemStack.listMatches(this.items, chargedProjectiles.items);
+    public boolean equals(final Object obj) {
+        return this == obj ? true : obj instanceof ChargedProjectiles projectiles && ItemStack.listMatches(this.items, projectiles.items);
     }
 
     @Override
@@ -71,42 +69,40 @@ public final class ChargedProjectiles implements TooltipProvider {
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        ItemStack itemStack = null;
-        int i = 0;
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        ItemStack current = null;
+        int count = 0;
 
-        for (ItemStack itemStack2 : this.items) {
-            if (itemStack == null) {
-                itemStack = itemStack2;
-                i = 1;
-            } else if (ItemStack.matches(itemStack, itemStack2)) {
-                i++;
+        for (ItemStack projectile : this.items) {
+            if (current == null) {
+                current = projectile;
+                count = 1;
+            } else if (ItemStack.matches(current, projectile)) {
+                count++;
             } else {
-                addProjectileTooltip(tooltipContext, consumer, itemStack, i);
-                itemStack = itemStack2;
-                i = 1;
+                addProjectileTooltip(context, consumer, current, count);
+                current = projectile;
+                count = 1;
             }
         }
 
-        if (itemStack != null) {
-            addProjectileTooltip(tooltipContext, consumer, itemStack, i);
+        if (current != null) {
+            addProjectileTooltip(context, consumer, current, count);
         }
     }
 
-    private static void addProjectileTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, ItemStack itemStack, int i) {
-        if (i == 1) {
-            consumer.accept(Component.translatable("item.minecraft.crossbow.projectile.single", itemStack.getDisplayName()));
+    private static void addProjectileTooltip(final Item.TooltipContext context, final Consumer<Component> consumer, final ItemStack projectile, final int count) {
+        if (count == 1) {
+            consumer.accept(Component.translatable("item.minecraft.crossbow.projectile.single", projectile.getDisplayName()));
         } else {
-            consumer.accept(Component.translatable("item.minecraft.crossbow.projectile.multiple", i, itemStack.getDisplayName()));
+            consumer.accept(Component.translatable("item.minecraft.crossbow.projectile.multiple", count, projectile.getDisplayName()));
         }
 
-        TooltipDisplay tooltipDisplay = itemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
-        itemStack.addDetailsToTooltip(
-            tooltipContext,
-            tooltipDisplay,
-            null,
-            TooltipFlag.NORMAL,
-            component -> consumer.accept(Component.literal("  ").append(component).withStyle(ChatFormatting.GRAY))
+        TooltipDisplay projectileDisplay = projectile.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        projectile.addDetailsToTooltip(
+            context, projectileDisplay, null, TooltipFlag.NORMAL, line -> consumer.accept(Component.literal("  ").append(line).withStyle(ChatFormatting.GRAY))
         );
     }
 }

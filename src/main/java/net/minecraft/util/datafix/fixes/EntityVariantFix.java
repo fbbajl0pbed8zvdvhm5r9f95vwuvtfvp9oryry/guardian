@@ -14,31 +14,38 @@ public class EntityVariantFix extends NamedEntityFix {
     private final String fieldName;
     private final IntFunction<String> idConversions;
 
-    public EntityVariantFix(Schema schema, String string, TypeReference typeReference, String string2, String string3, IntFunction<String> intFunction) {
-        super(schema, false, string, typeReference, string2);
-        this.fieldName = string3;
-        this.idConversions = intFunction;
+    public EntityVariantFix(
+        final Schema outputSchema,
+        final String name,
+        final TypeReference type,
+        final String entityName,
+        final String fieldName,
+        final IntFunction<String> idConversions
+    ) {
+        super(outputSchema, false, name, type, entityName);
+        this.fieldName = fieldName;
+        this.idConversions = idConversions;
     }
 
-    private static <T> Dynamic<T> updateAndRename(Dynamic<T> dynamic, String string, String string2, Function<Dynamic<T>, Dynamic<T>> function) {
-        return dynamic.map(object -> {
-            DynamicOps<T> dynamicOps = dynamic.getOps();
-            Function<T, T> function2 = objectx -> function.apply(new Dynamic<>(dynamicOps, (T)objectx)).getValue();
-            return dynamicOps.get((T)object, string).map(object2 -> dynamicOps.set((T)object, string2, function2.apply((T)object2))).result().orElse((T)object);
+    private static <T> Dynamic<T> updateAndRename(
+        final Dynamic<T> input, final String oldKey, final String newKey, final Function<Dynamic<T>, Dynamic<T>> function
+    ) {
+        return input.map(v -> {
+            DynamicOps<T> ops = input.getOps();
+            Function<T, T> liftedFunction = value -> function.apply(new Dynamic<>(ops, value)).getValue();
+            return ops.get((T)v, oldKey).map(fieldValue -> ops.set((T)v, newKey, liftedFunction.apply((T)fieldValue))).result().orElse((T)v);
         });
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
+    protected Typed<?> fix(final Typed<?> typed) {
         return typed.update(
             DSL.remainderFinder(),
-            dynamic -> updateAndRename(
-                dynamic,
+            remainder -> updateAndRename(
+                remainder,
                 this.fieldName,
                 "variant",
-                dynamicx -> DataFixUtils.orElse(
-                    dynamicx.asNumber().map(number -> dynamicx.createString(this.idConversions.apply(number.intValue()))).result(), dynamicx
-                )
+                catType -> DataFixUtils.orElse(catType.asNumber().map(e -> catType.createString(this.idConversions.apply(e.intValue()))).result(), catType)
             )
         );
     }

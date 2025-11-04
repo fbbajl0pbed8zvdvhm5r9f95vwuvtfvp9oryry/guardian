@@ -53,17 +53,17 @@ public class BookEditScreen extends Screen {
     private Component numberOfPages = CommonComponents.EMPTY;
     private MultiLineEditBox page;
 
-    public BookEditScreen(Player player, ItemStack itemStack, InteractionHand interactionHand, WritableBookContent writableBookContent) {
+    public BookEditScreen(final Player owner, final ItemStack book, final InteractionHand hand, final WritableBookContent content) {
         super(TITLE);
-        this.owner = player;
-        this.book = itemStack;
-        this.hand = interactionHand;
-        writableBookContent.getPages(Minecraft.getInstance().isTextFilteringEnabled()).forEach(this.pages::add);
+        this.owner = owner;
+        this.book = book;
+        this.hand = hand;
+        content.getPages(Minecraft.getInstance().isTextFilteringEnabled()).forEach(this.pages::add);
         if (this.pages.isEmpty()) {
             this.pages.add("");
         }
 
-        this.signScreen = new BookSignScreen(this, player, interactionHand, this.pages);
+        this.signScreen = new BookSignScreen(this, owner, hand, this.pages);
     }
 
     private int getNumPages() {
@@ -72,9 +72,9 @@ public class BookEditScreen extends Screen {
 
     @Override
     protected void init() {
-        int i = this.backgroundLeft();
-        int j = this.backgroundTop();
-        int k = 8;
+        int left = this.backgroundLeft();
+        int top = this.backgroundTop();
+        int padding = 8;
         this.page = MultiLineEditBox.builder()
             .setShowDecorations(false)
             .setTextColor(-16777216)
@@ -86,12 +86,12 @@ public class BookEditScreen extends Screen {
             .build(this.font, 122, 134, CommonComponents.EMPTY);
         this.page.setCharacterLimit(1024);
         this.page.setLineLimit(126 / 9);
-        this.page.setValueListener(string -> this.pages.set(this.currentPage, string));
+        this.page.setValueListener(value -> this.pages.set(this.currentPage, value));
         this.addRenderableWidget(this.page);
         this.updatePageContent();
         this.numberOfPages = this.getPageNumberMessage();
-        this.backButton = this.addRenderableWidget(new PageButton(i + 43, j + 157, false, button -> this.pageBack(), true));
-        this.forwardButton = this.addRenderableWidget(new PageButton(i + 116, j + 157, true, button -> this.pageForward(), true));
+        this.backButton = this.addRenderableWidget(new PageButton(left + 43, top + 157, false, button -> this.pageBack(), true));
+        this.forwardButton = this.addRenderableWidget(new PageButton(left + 116, top + 157, true, button -> this.pageForward(), true));
         this.addRenderableWidget(
             Button.builder(SIGN_BOOK_LABEL, button -> this.minecraft.setScreen(this.signScreen))
                 .pos(this.width / 2 - 98 - 2, this.menuControlsTop())
@@ -164,18 +164,18 @@ public class BookEditScreen extends Screen {
     }
 
     private void eraseEmptyTrailingPages() {
-        ListIterator<String> listIterator = this.pages.listIterator(this.pages.size());
+        ListIterator<String> pagesIt = this.pages.listIterator(this.pages.size());
 
-        while (listIterator.hasPrevious() && listIterator.previous().isEmpty()) {
-            listIterator.remove();
+        while (pagesIt.hasPrevious() && pagesIt.previous().isEmpty()) {
+            pagesIt.remove();
         }
     }
 
     private void saveChanges() {
         this.eraseEmptyTrailingPages();
         this.updateLocalCopy();
-        int i = this.hand == InteractionHand.MAIN_HAND ? this.owner.getInventory().getSelectedSlot() : 40;
-        this.minecraft.getConnection().send(new ServerboundEditBookPacket(i, this.pages, Optional.empty()));
+        int slot = this.hand == InteractionHand.MAIN_HAND ? this.owner.getInventory().getSelectedSlot() : 40;
+        this.minecraft.getConnection().send(new ServerboundEditBookPacket(slot, this.pages, Optional.empty()));
     }
 
     private void updateLocalCopy() {
@@ -194,37 +194,35 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        switch (keyEvent.key()) {
+    public boolean keyPressed(final KeyEvent event) {
+        switch (event.key()) {
             case 266:
-                this.backButton.onPress(keyEvent);
+                this.backButton.onPress(event);
                 return true;
             case 267:
-                this.forwardButton.onPress(keyEvent);
+                this.forwardButton.onPress(event);
                 return true;
             default:
-                return super.keyPressed(keyEvent);
+                return super.keyPressed(event);
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        this.visitText(guiGraphics.textRenderer());
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        this.visitText(graphics.textRenderer());
     }
 
-    private void visitText(ActiveTextCollector activeTextCollector) {
-        int i = this.backgroundLeft();
-        int j = this.backgroundTop();
-        activeTextCollector.accept(TextAlignment.RIGHT, i + 148, j + 16, this.numberOfPages);
+    private void visitText(final ActiveTextCollector collector) {
+        int left = this.backgroundLeft();
+        int top = this.backgroundTop();
+        collector.accept(TextAlignment.RIGHT, left + 148, top + 16, this.numberOfPages);
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.renderBackground(guiGraphics, i, j, f);
-        guiGraphics.blit(
-            RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, this.backgroundLeft(), this.backgroundTop(), 0.0F, 0.0F, 192, 192, 256, 256
-        );
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.renderBackground(graphics, mouseX, mouseY, a);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, this.backgroundLeft(), this.backgroundTop(), 0.0F, 0.0F, 192, 192, 256, 256);
     }
 }
 

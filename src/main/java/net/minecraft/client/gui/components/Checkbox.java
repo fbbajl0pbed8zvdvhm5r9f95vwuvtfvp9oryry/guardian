@@ -11,60 +11,68 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Checkbox extends AbstractButton {
-    private static final ResourceLocation CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox_selected_highlighted");
-    private static final ResourceLocation CHECKBOX_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox_selected");
-    private static final ResourceLocation CHECKBOX_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox_highlighted");
-    private static final ResourceLocation CHECKBOX_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox");
+    private static final Identifier CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/checkbox_selected_highlighted");
+    private static final Identifier CHECKBOX_SELECTED_SPRITE = Identifier.withDefaultNamespace("widget/checkbox_selected");
+    private static final Identifier CHECKBOX_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/checkbox_highlighted");
+    private static final Identifier CHECKBOX_SPRITE = Identifier.withDefaultNamespace("widget/checkbox");
     private static final int SPACING = 4;
     private static final int BOX_PADDING = 8;
     private boolean selected;
     private final Checkbox.OnValueChange onValueChange;
     private final MultiLineTextWidget textWidget;
 
-    Checkbox(int i, int j, int k, Component component, Font font, boolean bl, Checkbox.OnValueChange onValueChange) {
-        super(i, j, 0, 0, component);
-        this.textWidget = new MultiLineTextWidget(component, font);
+    private Checkbox(
+        final int x,
+        final int y,
+        final int maxWidth,
+        final Component message,
+        final Font font,
+        final boolean selected,
+        final Checkbox.OnValueChange onValueChange
+    ) {
+        super(x, y, 0, 0, message);
+        this.textWidget = new MultiLineTextWidget(message, font);
         this.textWidget.setMaxRows(2);
-        this.width = this.adjustWidth(k, font);
+        this.width = this.adjustWidth(maxWidth, font);
         this.height = this.getAdjustedHeight(font);
-        this.selected = bl;
+        this.selected = selected;
         this.onValueChange = onValueChange;
     }
 
-    public int adjustWidth(int i, Font font) {
-        this.width = this.getAdjustedWidth(i, this.getMessage(), font);
+    public int adjustWidth(final int maxWidth, final Font font) {
+        this.width = this.getAdjustedWidth(maxWidth, this.getMessage(), font);
         this.textWidget.setMaxWidth(this.width);
         return this.width;
     }
 
-    private int getAdjustedWidth(int i, Component component, Font font) {
-        return Math.min(getDefaultWidth(component, font), i);
+    private int getAdjustedWidth(final int maxWidth, final Component message, final Font font) {
+        return Math.min(getDefaultWidth(message, font), maxWidth);
     }
 
-    private int getAdjustedHeight(Font font) {
+    private int getAdjustedHeight(final Font font) {
         return Math.max(getBoxSize(font), this.textWidget.getHeight());
     }
 
-    static int getDefaultWidth(Component component, Font font) {
-        return getBoxSize(font) + 4 + font.width(component);
+    private static int getDefaultWidth(final Component message, final Font font) {
+        return getBoxSize(font) + 4 + font.width(message);
     }
 
-    public static Checkbox.Builder builder(Component component, Font font) {
-        return new Checkbox.Builder(component, font);
+    public static Checkbox.Builder builder(final Component message, final Font font) {
+        return new Checkbox.Builder(message, font);
     }
 
-    public static int getBoxSize(Font font) {
+    public static int getBoxSize(final Font font) {
         return 9 + 8;
     }
 
     @Override
-    public void onPress(InputWithModifiers inputWithModifiers) {
+    public void onPress(final InputWithModifiers input) {
         this.selected = !this.selected;
         this.onValueChange.onValueChange(this, this.selected);
     }
@@ -74,16 +82,16 @@ public class Checkbox extends AbstractButton {
     }
 
     @Override
-    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
+    public void updateWidgetNarration(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                narrationElementOutput.add(
+                output.add(
                     NarratedElementType.USAGE,
                     Component.translatable(this.selected ? "narration.checkbox.usage.focused.uncheck" : "narration.checkbox.usage.focused.check")
                 );
             } else {
-                narrationElementOutput.add(
+                output.add(
                     NarratedElementType.USAGE,
                     Component.translatable(this.selected ? "narration.checkbox.usage.hovered.uncheck" : "narration.checkbox.usage.hovered.check")
                 );
@@ -92,22 +100,22 @@ public class Checkbox extends AbstractButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
-        ResourceLocation resourceLocation;
+        Identifier sprite;
         if (this.selected) {
-            resourceLocation = this.isFocused() ? CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE : CHECKBOX_SELECTED_SPRITE;
+            sprite = this.isFocused() ? CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE : CHECKBOX_SELECTED_SPRITE;
         } else {
-            resourceLocation = this.isFocused() ? CHECKBOX_HIGHLIGHTED_SPRITE : CHECKBOX_SPRITE;
+            sprite = this.isFocused() ? CHECKBOX_HIGHLIGHTED_SPRITE : CHECKBOX_SPRITE;
         }
 
-        int k = getBoxSize(font);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), k, k, ARGB.white(this.alpha));
-        int l = this.getX() + k + 4;
-        int m = this.getY() + k / 2 - this.textWidget.getHeight() / 2;
-        this.textWidget.setPosition(l, m);
-        this.textWidget.visitLines(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.notClickable(this.isHovered())));
+        int boxSize = getBoxSize(font);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), boxSize, boxSize, ARGB.white(this.alpha));
+        int textX = this.getX() + boxSize + 4;
+        int textY = this.getY() + boxSize / 2 - this.textWidget.getHeight() / 2;
+        this.textWidget.setPosition(textX, textY);
+        this.textWidget.visitLines(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.notClickable(this.isHovered())));
     }
 
     @Environment(EnvType.CLIENT)
@@ -122,61 +130,61 @@ public class Checkbox extends AbstractButton {
         private @Nullable OptionInstance<Boolean> option = null;
         private @Nullable Tooltip tooltip = null;
 
-        Builder(Component component, Font font) {
-            this.message = component;
+        private Builder(final Component message, final Font font) {
+            this.message = message;
             this.font = font;
-            this.maxWidth = Checkbox.getDefaultWidth(component, font);
+            this.maxWidth = Checkbox.getDefaultWidth(message, font);
         }
 
-        public Checkbox.Builder pos(int i, int j) {
-            this.x = i;
-            this.y = j;
+        public Checkbox.Builder pos(final int x, final int y) {
+            this.x = x;
+            this.y = y;
             return this;
         }
 
-        public Checkbox.Builder onValueChange(Checkbox.OnValueChange onValueChange) {
+        public Checkbox.Builder onValueChange(final Checkbox.OnValueChange onValueChange) {
             this.onValueChange = onValueChange;
             return this;
         }
 
-        public Checkbox.Builder selected(boolean bl) {
-            this.selected = bl;
+        public Checkbox.Builder selected(final boolean selected) {
+            this.selected = selected;
             this.option = null;
             return this;
         }
 
-        public Checkbox.Builder selected(OptionInstance<Boolean> optionInstance) {
-            this.option = optionInstance;
-            this.selected = optionInstance.get();
+        public Checkbox.Builder selected(final OptionInstance<Boolean> option) {
+            this.option = option;
+            this.selected = option.get();
             return this;
         }
 
-        public Checkbox.Builder tooltip(Tooltip tooltip) {
+        public Checkbox.Builder tooltip(final Tooltip tooltip) {
             this.tooltip = tooltip;
             return this;
         }
 
-        public Checkbox.Builder maxWidth(int i) {
-            this.maxWidth = i;
+        public Checkbox.Builder maxWidth(final int maxWidth) {
+            this.maxWidth = maxWidth;
             return this;
         }
 
         public Checkbox build() {
-            Checkbox.OnValueChange onValueChange = this.option == null ? this.onValueChange : (checkboxx, bl) -> {
-                this.option.set(bl);
-                this.onValueChange.onValueChange(checkboxx, bl);
+            Checkbox.OnValueChange onChange = this.option == null ? this.onValueChange : (checkbox, value) -> {
+                this.option.set(value);
+                this.onValueChange.onValueChange(checkbox, value);
             };
-            Checkbox checkbox = new Checkbox(this.x, this.y, this.maxWidth, this.message, this.font, this.selected, onValueChange);
-            checkbox.setTooltip(this.tooltip);
-            return checkbox;
+            Checkbox box = new Checkbox(this.x, this.y, this.maxWidth, this.message, this.font, this.selected, onChange);
+            box.setTooltip(this.tooltip);
+            return box;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface OnValueChange {
-        Checkbox.OnValueChange NOP = (checkbox, bl) -> {};
+        Checkbox.OnValueChange NOP = (checkbox, value) -> {};
 
-        void onValueChange(Checkbox checkbox, boolean bl);
+        void onValueChange(Checkbox checkbox, boolean value);
     }
 }
 

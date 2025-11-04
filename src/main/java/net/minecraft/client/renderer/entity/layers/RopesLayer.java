@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.state.HappyGhastRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 
 @Environment(EnvType.CLIENT)
@@ -21,19 +21,24 @@ public class RopesLayer<M extends HappyGhastModel> extends RenderLayer<HappyGhas
     private final HappyGhastModel adultModel;
     private final HappyGhastModel babyModel;
 
-    public RopesLayer(RenderLayerParent<HappyGhastRenderState, M> renderLayerParent, EntityModelSet entityModelSet, ResourceLocation resourceLocation) {
-        super(renderLayerParent);
-        this.ropes = RenderTypes.entityCutoutNoCull(resourceLocation);
-        this.adultModel = new HappyGhastModel(entityModelSet.bakeLayer(ModelLayers.HAPPY_GHAST_ROPES));
-        this.babyModel = new HappyGhastModel(entityModelSet.bakeLayer(ModelLayers.HAPPY_GHAST_BABY_ROPES));
+    public RopesLayer(final RenderLayerParent<HappyGhastRenderState, M> renderer, final EntityModelSet modelSet, final Identifier ropesTexture) {
+        super(renderer);
+        this.ropes = RenderTypes.entityCutoutNoCull(ropesTexture);
+        this.adultModel = new HappyGhastModel(modelSet.bakeLayer(ModelLayers.HAPPY_GHAST_ROPES));
+        this.babyModel = new HappyGhastModel(modelSet.bakeLayer(ModelLayers.HAPPY_GHAST_BABY_ROPES));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, HappyGhastRenderState happyGhastRenderState, float f, float g) {
-        if (happyGhastRenderState.isLeashHolder && happyGhastRenderState.bodyItem.is(ItemTags.HARNESSES)) {
-            HappyGhastModel happyGhastModel = happyGhastRenderState.isBaby ? this.babyModel : this.adultModel;
-            submitNodeCollector.submitModel(
-                happyGhastModel, happyGhastRenderState, poseStack, this.ropes, i, OverlayTexture.NO_OVERLAY, happyGhastRenderState.outlineColor, null
-            );
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final HappyGhastRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        if (state.isLeashHolder && state.bodyItem.is(ItemTags.HARNESSES)) {
+            HappyGhastModel model = state.isBaby ? this.babyModel : this.adultModel;
+            submitNodeCollector.submitModel(model, state, poseStack, this.ropes, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         }
     }
 }

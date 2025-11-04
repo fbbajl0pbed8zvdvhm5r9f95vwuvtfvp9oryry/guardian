@@ -21,7 +21,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
@@ -29,76 +29,76 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class TextureManager implements PreparableReloadListener, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final ResourceLocation INTENTIONAL_MISSING_TEXTURE = ResourceLocation.withDefaultNamespace("");
-    private final Map<ResourceLocation, AbstractTexture> byPath = new HashMap<>();
+    public static final Identifier INTENTIONAL_MISSING_TEXTURE = Identifier.withDefaultNamespace("");
+    private final Map<Identifier, AbstractTexture> byPath = new HashMap<>();
     private final Set<TickableTexture> tickableTextures = new HashSet<>();
     private final ResourceManager resourceManager;
 
-    public TextureManager(ResourceManager resourceManager) {
+    public TextureManager(final ResourceManager resourceManager) {
         this.resourceManager = resourceManager;
-        NativeImage nativeImage = MissingTextureAtlasSprite.generateMissingImage();
-        this.register(MissingTextureAtlasSprite.getLocation(), new DynamicTexture(() -> "(intentionally-)Missing Texture", nativeImage));
+        NativeImage checkerboard = MissingTextureAtlasSprite.generateMissingImage();
+        this.register(MissingTextureAtlasSprite.getLocation(), new DynamicTexture(() -> "(intentionally-)Missing Texture", checkerboard));
     }
 
-    public void registerAndLoad(ResourceLocation resourceLocation, ReloadableTexture reloadableTexture) {
+    public void registerAndLoad(final Identifier textureId, final ReloadableTexture texture) {
         try {
-            reloadableTexture.apply(this.loadContentsSafe(resourceLocation, reloadableTexture));
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Uploading texture");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Uploaded texture");
-            crashReportCategory.setDetail("Resource location", reloadableTexture.resourceId());
-            crashReportCategory.setDetail("Texture id", resourceLocation);
-            throw new ReportedException(crashReport);
+            texture.apply(this.loadContentsSafe(textureId, texture));
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Uploading texture");
+            CrashReportCategory category = report.addCategory("Uploaded texture");
+            category.setDetail("Resource location", texture.resourceId());
+            category.setDetail("Texture id", textureId);
+            throw new ReportedException(report);
         }
 
-        this.register(resourceLocation, reloadableTexture);
+        this.register(textureId, texture);
     }
 
-    private TextureContents loadContentsSafe(ResourceLocation resourceLocation, ReloadableTexture reloadableTexture) {
+    private TextureContents loadContentsSafe(final Identifier textureId, final ReloadableTexture texture) {
         try {
-            return loadContents(this.resourceManager, resourceLocation, reloadableTexture);
-        } catch (Exception exception) {
-            LOGGER.error("Failed to load texture {} into slot {}", reloadableTexture.resourceId(), resourceLocation, exception);
+            return loadContents(this.resourceManager, textureId, texture);
+        } catch (Exception e) {
+            LOGGER.error("Failed to load texture {} into slot {}", texture.resourceId(), textureId, e);
             return TextureContents.createMissing();
         }
     }
 
-    public void registerForNextReload(ResourceLocation resourceLocation) {
-        this.register(resourceLocation, new SimpleTexture(resourceLocation));
+    public void registerForNextReload(final Identifier location) {
+        this.register(location, new SimpleTexture(location));
     }
 
-    public void register(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
-        AbstractTexture abstractTexture2 = this.byPath.put(resourceLocation, abstractTexture);
-        if (abstractTexture2 != abstractTexture) {
-            if (abstractTexture2 != null) {
-                this.safeClose(resourceLocation, abstractTexture2);
+    public void register(final Identifier location, final AbstractTexture texture) {
+        AbstractTexture prev = this.byPath.put(location, texture);
+        if (prev != texture) {
+            if (prev != null) {
+                this.safeClose(location, prev);
             }
 
-            if (abstractTexture instanceof TickableTexture tickableTexture) {
+            if (texture instanceof TickableTexture tickableTexture) {
                 this.tickableTextures.add(tickableTexture);
             }
         }
     }
 
-    private void safeClose(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
-        this.tickableTextures.remove(abstractTexture);
+    private void safeClose(final Identifier id, final AbstractTexture texture) {
+        this.tickableTextures.remove(texture);
 
         try {
-            abstractTexture.close();
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to close texture {}", resourceLocation, exception);
+            texture.close();
+        } catch (Exception e) {
+            LOGGER.warn("Failed to close texture {}", id, e);
         }
     }
 
-    public AbstractTexture getTexture(ResourceLocation resourceLocation) {
-        AbstractTexture abstractTexture = this.byPath.get(resourceLocation);
-        if (abstractTexture != null) {
-            return abstractTexture;
+    public AbstractTexture getTexture(final Identifier location) {
+        AbstractTexture textureObject = this.byPath.get(location);
+        if (textureObject != null) {
+            return textureObject;
         }
 
-        SimpleTexture simpleTexture = new SimpleTexture(resourceLocation);
-        this.registerAndLoad(resourceLocation, simpleTexture);
-        return simpleTexture;
+        SimpleTexture texture = new SimpleTexture(location);
+        this.registerAndLoad(location, texture);
+        return texture;
     }
 
     public void tick() {
@@ -107,10 +107,10 @@ public class TextureManager implements PreparableReloadListener, AutoCloseable {
         }
     }
 
-    public void release(ResourceLocation resourceLocation) {
-        AbstractTexture abstractTexture = this.byPath.remove(resourceLocation);
-        if (abstractTexture != null) {
-            this.safeClose(resourceLocation, abstractTexture);
+    public void release(final Identifier location) {
+        AbstractTexture texture = this.byPath.remove(location);
+        if (texture != null) {
+            this.safeClose(location, texture);
         }
     }
 
@@ -123,51 +123,54 @@ public class TextureManager implements PreparableReloadListener, AutoCloseable {
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.SharedState sharedState, Executor executor, PreparableReloadListener.PreparationBarrier preparationBarrier, Executor executor2
+        final PreparableReloadListener.SharedState currentReload,
+        final Executor taskExecutor,
+        final PreparableReloadListener.PreparationBarrier preparationBarrier,
+        final Executor reloadExecutor
     ) {
-        ResourceManager resourceManager = sharedState.resourceManager();
-        List<TextureManager.PendingReload> list = new ArrayList<>();
-        this.byPath.forEach((resourceLocation, abstractTexture) -> {
-            if (abstractTexture instanceof ReloadableTexture reloadableTexture) {
-                list.add(scheduleLoad(resourceManager, resourceLocation, reloadableTexture, executor));
+        ResourceManager manager = currentReload.resourceManager();
+        List<TextureManager.PendingReload> reloads = new ArrayList<>();
+        this.byPath.forEach((id, texture) -> {
+            if (texture instanceof ReloadableTexture reloadableTexture) {
+                reloads.add(scheduleLoad(manager, id, reloadableTexture, taskExecutor));
             }
         });
-        return CompletableFuture.allOf(list.stream().map(TextureManager.PendingReload::newContents).toArray(CompletableFuture[]::new))
+        return CompletableFuture.allOf(reloads.stream().map(TextureManager.PendingReload::newContents).toArray(CompletableFuture[]::new))
             .thenCompose(preparationBarrier::wait)
-            .thenAcceptAsync(void_ -> {
+            .thenAcceptAsync(unused -> {
                 AddRealmPopupScreen.updateCarouselImages(this.resourceManager);
 
-                for (TextureManager.PendingReload pendingReload : list) {
-                    pendingReload.texture.apply(pendingReload.newContents.join());
+                for (TextureManager.PendingReload reload : reloads) {
+                    reload.texture.apply(reload.newContents.join());
                 }
-            }, executor2);
+            }, reloadExecutor);
     }
 
-    public void dumpAllSheets(Path path) {
+    public void dumpAllSheets(final Path targetDir) {
         try {
-            Files.createDirectories(path);
-        } catch (IOException iOException) {
-            LOGGER.error("Failed to create directory {}", path, iOException);
+            Files.createDirectories(targetDir);
+        } catch (IOException e) {
+            LOGGER.error("Failed to create directory {}", targetDir, e);
             return;
         }
 
-        this.byPath.forEach((resourceLocation, abstractTexture) -> {
-            if (abstractTexture instanceof Dumpable dumpable) {
+        this.byPath.forEach((location, texture) -> {
+            if (texture instanceof Dumpable dumpable) {
                 try {
-                    dumpable.dumpContents(resourceLocation, path);
-                } catch (IOException iOException) {
-                    LOGGER.error("Failed to dump texture {}", resourceLocation, iOException);
+                    dumpable.dumpContents(location, targetDir);
+                } catch (IOException e) {
+                    LOGGER.error("Failed to dump texture {}", location, e);
                 }
             }
         });
     }
 
-    private static TextureContents loadContents(ResourceManager resourceManager, ResourceLocation resourceLocation, ReloadableTexture reloadableTexture) throws IOException {
+    private static TextureContents loadContents(final ResourceManager manager, final Identifier location, final ReloadableTexture texture) throws IOException {
         try {
-            return reloadableTexture.loadContents(resourceManager);
-        } catch (FileNotFoundException fileNotFoundException) {
-            if (resourceLocation != INTENTIONAL_MISSING_TEXTURE) {
-                LOGGER.warn("Missing resource {} referenced from {}", reloadableTexture.resourceId(), resourceLocation);
+            return texture.loadContents(manager);
+        } catch (FileNotFoundException e) {
+            if (location != INTENTIONAL_MISSING_TEXTURE) {
+                LOGGER.warn("Missing resource {} referenced from {}", texture.resourceId(), location);
             }
 
             return TextureContents.createMissing();
@@ -175,19 +178,19 @@ public class TextureManager implements PreparableReloadListener, AutoCloseable {
     }
 
     private static TextureManager.PendingReload scheduleLoad(
-        ResourceManager resourceManager, ResourceLocation resourceLocation, ReloadableTexture reloadableTexture, Executor executor
+        final ResourceManager manager, final Identifier location, final ReloadableTexture texture, final Executor executor
     ) {
-        return new TextureManager.PendingReload(reloadableTexture, CompletableFuture.supplyAsync(() -> {
+        return new TextureManager.PendingReload(texture, CompletableFuture.supplyAsync(() -> {
             try {
-                return loadContents(resourceManager, resourceLocation, reloadableTexture);
-            } catch (IOException iOException) {
-                throw new UncheckedIOException(iOException);
+                return loadContents(manager, location, texture);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             }
         }, executor));
     }
 
     @Environment(EnvType.CLIENT)
-    record PendingReload(ReloadableTexture texture, CompletableFuture<TextureContents> newContents) {
+    private record PendingReload(ReloadableTexture texture, CompletableFuture<TextureContents> newContents) {
     }
 }
 

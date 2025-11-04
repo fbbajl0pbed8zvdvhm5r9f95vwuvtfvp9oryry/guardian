@@ -18,22 +18,22 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
 public class BendingTrunkPlacer extends TrunkPlacer {
     public static final MapCodec<BendingTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> trunkPlacerParts(instance)
+        i -> trunkPlacerParts(i)
             .and(
-                instance.group(
-                    ExtraCodecs.POSITIVE_INT.optionalFieldOf("min_height_for_leaves", 1).forGetter(bendingTrunkPlacer -> bendingTrunkPlacer.minHeightForLeaves),
-                    IntProvider.codec(1, 64).fieldOf("bend_length").forGetter(bendingTrunkPlacer -> bendingTrunkPlacer.bendLength)
+                i.group(
+                    ExtraCodecs.POSITIVE_INT.optionalFieldOf("min_height_for_leaves", 1).forGetter(c -> c.minHeightForLeaves),
+                    IntProvider.codec(1, 64).fieldOf("bend_length").forGetter(c -> c.bendLength)
                 )
             )
-            .apply(instance, BendingTrunkPlacer::new)
+            .apply(i, BendingTrunkPlacer::new)
     );
     private final int minHeightForLeaves;
     private final IntProvider bendLength;
 
-    public BendingTrunkPlacer(int i, int j, int k, int l, IntProvider intProvider) {
-        super(i, j, k);
-        this.minHeightForLeaves = l;
-        this.bendLength = intProvider;
+    public BendingTrunkPlacer(final int baseHeight, final int heightRandA, final int heightRandB, final int minHeightForLeaves, final IntProvider bendLength) {
+        super(baseHeight, heightRandA, heightRandB);
+        this.minHeightForLeaves = minHeightForLeaves;
+        this.bendLength = bendLength;
     }
 
     @Override
@@ -43,48 +43,48 @@ public class BendingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        int i,
-        BlockPos blockPos,
-        TreeConfiguration treeConfiguration
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final int treeHeight,
+        final BlockPos origin,
+        final TreeConfiguration config
     ) {
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-        int j = i - 1;
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        BlockPos blockPos2 = mutableBlockPos.below();
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos2, treeConfiguration);
-        List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
+        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        int logHeight = treeHeight - 1;
+        BlockPos.MutableBlockPos pos = origin.mutable();
+        BlockPos belowPos = pos.below();
+        setDirtAt(level, trunkSetter, random, belowPos, config);
+        List<FoliagePlacer.FoliageAttachment> foliagePoints = Lists.newArrayList();
 
-        for (int k = 0; k <= j; k++) {
-            if (k + 1 >= j + randomSource.nextInt(2)) {
-                mutableBlockPos.move(direction);
+        for (int i = 0; i <= logHeight; i++) {
+            if (i + 1 >= logHeight + random.nextInt(2)) {
+                pos.move(direction);
             }
 
-            if (TreeFeature.validTreePos(levelSimulatedReader, mutableBlockPos)) {
-                this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos, treeConfiguration);
+            if (TreeFeature.validTreePos(level, pos)) {
+                this.placeLog(level, trunkSetter, random, pos, config);
             }
 
-            if (k >= this.minHeightForLeaves) {
-                list.add(new FoliagePlacer.FoliageAttachment(mutableBlockPos.immutable(), 0, false));
+            if (i >= this.minHeightForLeaves) {
+                foliagePoints.add(new FoliagePlacer.FoliageAttachment(pos.immutable(), 0, false));
             }
 
-            mutableBlockPos.move(Direction.UP);
+            pos.move(Direction.UP);
         }
 
-        int l = this.bendLength.sample(randomSource);
+        int dirLength = this.bendLength.sample(random);
 
-        for (int m = 0; m <= l; m++) {
-            if (TreeFeature.validTreePos(levelSimulatedReader, mutableBlockPos)) {
-                this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos, treeConfiguration);
+        for (int i = 0; i <= dirLength; i++) {
+            if (TreeFeature.validTreePos(level, pos)) {
+                this.placeLog(level, trunkSetter, random, pos, config);
             }
 
-            list.add(new FoliagePlacer.FoliageAttachment(mutableBlockPos.immutable(), 0, false));
-            mutableBlockPos.move(direction);
+            foliagePoints.add(new FoliagePlacer.FoliageAttachment(pos.immutable(), 0, false));
+            pos.move(direction);
         }
 
-        return list;
+        return foliagePoints;
     }
 }
 

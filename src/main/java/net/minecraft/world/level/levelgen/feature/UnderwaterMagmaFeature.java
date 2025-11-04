@@ -20,50 +20,46 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration> {
-    public UnderwaterMagmaFeature(Codec<UnderwaterMagmaConfiguration> codec) {
+    public UnderwaterMagmaFeature(final Codec<UnderwaterMagmaConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<UnderwaterMagmaConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        UnderwaterMagmaConfiguration underwaterMagmaConfiguration = featurePlaceContext.config();
-        RandomSource randomSource = featurePlaceContext.random();
-        OptionalInt optionalInt = getFloorY(worldGenLevel, blockPos, underwaterMagmaConfiguration);
-        if (optionalInt.isEmpty()) {
+    public boolean place(final FeaturePlaceContext<UnderwaterMagmaConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        UnderwaterMagmaConfiguration config = context.config();
+        RandomSource random = context.random();
+        OptionalInt floorY = getFloorY(level, origin, config);
+        if (floorY.isEmpty()) {
             return false;
         }
 
-        BlockPos blockPos2 = blockPos.atY(optionalInt.getAsInt());
-        Vec3i vec3i = new Vec3i(
-            underwaterMagmaConfiguration.placementRadiusAroundFloor,
-            underwaterMagmaConfiguration.placementRadiusAroundFloor,
-            underwaterMagmaConfiguration.placementRadiusAroundFloor
-        );
-        BoundingBox boundingBox = BoundingBox.fromCorners(blockPos2.subtract(vec3i), blockPos2.offset(vec3i));
-        return BlockPos.betweenClosedStream(boundingBox)
-                .filter(blockPosx -> randomSource.nextFloat() < underwaterMagmaConfiguration.placementProbabilityPerValidPosition)
-                .filter(blockPosx -> this.isValidPlacement(worldGenLevel, blockPosx))
-                .mapToInt(blockPosx -> {
-                    worldGenLevel.setBlock(blockPosx, Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
+        BlockPos floorPos = origin.atY(floorY.getAsInt());
+        Vec3i radius = new Vec3i(config.placementRadiusAroundFloor, config.placementRadiusAroundFloor, config.placementRadiusAroundFloor);
+        BoundingBox bounds = BoundingBox.fromCorners(floorPos.subtract(radius), floorPos.offset(radius));
+        return BlockPos.betweenClosedStream(bounds)
+                .filter(pos -> random.nextFloat() < config.placementProbabilityPerValidPosition)
+                .filter(pos -> this.isValidPlacement(level, pos))
+                .mapToInt(pos -> {
+                    level.setBlock(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
                     return 1;
                 })
                 .sum()
             > 0;
     }
 
-    private static OptionalInt getFloorY(WorldGenLevel worldGenLevel, BlockPos blockPos, UnderwaterMagmaConfiguration underwaterMagmaConfiguration) {
-        Predicate<BlockState> predicate = blockState -> blockState.is(Blocks.WATER);
-        Predicate<BlockState> predicate2 = blockState -> !blockState.is(Blocks.WATER);
-        Optional<Column> optional = Column.scan(worldGenLevel, blockPos, underwaterMagmaConfiguration.floorSearchRange, predicate, predicate2);
-        return optional.map(Column::getFloor).orElseGet(OptionalInt::empty);
+    private static OptionalInt getFloorY(final WorldGenLevel level, final BlockPos origin, final UnderwaterMagmaConfiguration config) {
+        Predicate<BlockState> insideColumn = state -> state.is(Blocks.WATER);
+        Predicate<BlockState> validEdge = state -> !state.is(Blocks.WATER);
+        Optional<Column> waterColumn = Column.scan(level, origin, config.floorSearchRange, insideColumn, validEdge);
+        return waterColumn.map(Column::getFloor).orElseGet(OptionalInt::empty);
     }
 
-    private boolean isValidPlacement(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        if (!isWaterOrAir(worldGenLevel.getBlockState(blockPos)) && !this.isVisibleFromOutside(worldGenLevel, blockPos.below(), Direction.UP)) {
-            for (Direction direction : Direction.Plane.HORIZONTAL) {
-                if (this.isVisibleFromOutside(worldGenLevel, blockPos.relative(direction), direction.getOpposite())) {
+    private boolean isValidPlacement(final WorldGenLevel level, final BlockPos pos) {
+        if (!isWaterOrAir(level.getBlockState(pos)) && !this.isVisibleFromOutside(level, pos.below(), Direction.UP)) {
+            for (Direction neighbourDir : Direction.Plane.HORIZONTAL) {
+                if (this.isVisibleFromOutside(level, pos.relative(neighbourDir), neighbourDir.getOpposite())) {
                     return false;
                 }
             }
@@ -74,14 +70,14 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
         }
     }
 
-    private static boolean isWaterOrAir(BlockState blockState) {
-        return blockState.is(Blocks.WATER) || blockState.isAir();
+    private static boolean isWaterOrAir(final BlockState state) {
+        return state.is(Blocks.WATER) || state.isAir();
     }
 
-    private boolean isVisibleFromOutside(LevelAccessor levelAccessor, BlockPos blockPos, Direction direction) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
-        VoxelShape voxelShape = blockState.getFaceOcclusionShape(direction);
-        return voxelShape == Shapes.empty() || !Block.isShapeFullBlock(voxelShape);
+    private boolean isVisibleFromOutside(final LevelAccessor level, final BlockPos pos, final Direction coveredDirection) {
+        BlockState state = level.getBlockState(pos);
+        VoxelShape faceOcclusionShape = state.getFaceOcclusionShape(coveredDirection);
+        return faceOcclusionShape == Shapes.empty() || !Block.isShapeFullBlock(faceOcclusionShape);
     }
 }
 

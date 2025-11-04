@@ -19,39 +19,39 @@ import net.minecraft.world.phys.Vec3;
 public class MinecartItem extends Item {
     private final EntityType<? extends AbstractMinecart> type;
 
-    public MinecartItem(EntityType<? extends AbstractMinecart> entityType, Item.Properties properties) {
+    public MinecartItem(final EntityType<? extends AbstractMinecart> type, final Item.Properties properties) {
         super(properties);
-        this.type = entityType;
+        this.type = type;
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        BlockState blockState = level.getBlockState(blockPos);
+    public InteractionResult useOn(final UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState blockState = level.getBlockState(pos);
         if (!blockState.is(BlockTags.RAILS)) {
             return InteractionResult.FAIL;
         }
 
-        ItemStack itemStack = useOnContext.getItemInHand();
-        RailShape railShape = blockState.getBlock() instanceof BaseRailBlock
+        ItemStack itemStack = context.getItemInHand();
+        RailShape shape = blockState.getBlock() instanceof BaseRailBlock
             ? blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty())
             : RailShape.NORTH_SOUTH;
-        double d = 0.0;
-        if (railShape.isSlope()) {
-            d = 0.5;
+        double offset = 0.0;
+        if (shape.isSlope()) {
+            offset = 0.5;
         }
 
-        Vec3 vec3 = new Vec3(blockPos.getX() + 0.5, blockPos.getY() + 0.0625 + d, blockPos.getZ() + 0.5);
-        AbstractMinecart abstractMinecart = AbstractMinecart.createMinecart(
-            level, vec3.x, vec3.y, vec3.z, this.type, EntitySpawnReason.DISPENSER, itemStack, useOnContext.getPlayer()
+        Vec3 spawnPos = new Vec3(pos.getX() + 0.5, pos.getY() + 0.0625 + offset, pos.getZ() + 0.5);
+        AbstractMinecart cart = AbstractMinecart.createMinecart(
+            level, spawnPos.x, spawnPos.y, spawnPos.z, this.type, EntitySpawnReason.DISPENSER, itemStack, context.getPlayer()
         );
-        if (abstractMinecart == null) {
+        if (cart == null) {
             return InteractionResult.FAIL;
         }
 
         if (AbstractMinecart.useExperimentalMovement(level)) {
-            for (Entity entity : level.getEntities(null, abstractMinecart.getBoundingBox())) {
+            for (Entity entity : level.getEntities(null, cart.getBoundingBox())) {
                 if (entity instanceof AbstractMinecart) {
                     return InteractionResult.FAIL;
                 }
@@ -59,8 +59,8 @@ public class MinecartItem extends Item {
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            serverLevel.addFreshEntity(abstractMinecart);
-            serverLevel.gameEvent(GameEvent.ENTITY_PLACE, blockPos, GameEvent.Context.of(useOnContext.getPlayer(), serverLevel.getBlockState(blockPos.below())));
+            serverLevel.addFreshEntity(cart);
+            serverLevel.gameEvent(GameEvent.ENTITY_PLACE, pos, GameEvent.Context.of(context.getPlayer(), serverLevel.getBlockState(pos.below())));
         }
 
         itemStack.shrink(1);

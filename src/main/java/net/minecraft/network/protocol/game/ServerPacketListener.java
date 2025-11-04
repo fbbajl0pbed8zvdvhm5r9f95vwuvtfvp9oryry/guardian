@@ -10,8 +10,8 @@ public interface ServerPacketListener extends ServerboundPacketListener {
     Logger LOGGER = LogUtils.getLogger();
 
     @Override
-    default void onPacketError(Packet packet, Exception exception) throws ReportedException {
-        LOGGER.error("Failed to handle packet {}, suppressing error", packet, exception);
+    default void onPacketError(final Packet packet, final Exception e) throws ReportedException {
+        LOGGER.error("Failed to handle packet {}, suppressing error", packet, e);
     }
 }
 

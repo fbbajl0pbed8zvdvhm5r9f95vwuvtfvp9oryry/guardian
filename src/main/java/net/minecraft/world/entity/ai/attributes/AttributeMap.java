@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class AttributeMap {
@@ -19,11 +19,11 @@ public class AttributeMap {
     private final Set<AttributeInstance> attributesToUpdate = new ObjectOpenHashSet<>();
     private final AttributeSupplier supplier;
 
-    public AttributeMap(AttributeSupplier attributeSupplier) {
-        this.supplier = attributeSupplier;
+    public AttributeMap(final AttributeSupplier supplier) {
+        this.supplier = supplier;
     }
 
-    private void onAttributeModified(AttributeInstance attributeInstance) {
+    private void onAttributeModified(final AttributeInstance attributeInstance) {
         this.attributesToUpdate.add(attributeInstance);
         if (attributeInstance.getAttribute().value().isClientSyncable()) {
             this.attributesToSync.add(attributeInstance);
@@ -39,115 +39,111 @@ public class AttributeMap {
     }
 
     public Collection<AttributeInstance> getSyncableAttributes() {
-        return this.attributes
-            .values()
-            .stream()
-            .filter(attributeInstance -> attributeInstance.getAttribute().value().isClientSyncable())
-            .collect(Collectors.toList());
+        return this.attributes.values().stream().filter(instance -> instance.getAttribute().value().isClientSyncable()).collect(Collectors.toList());
     }
 
-    public @Nullable AttributeInstance getInstance(Holder<Attribute> holder) {
-        return this.attributes.computeIfAbsent(holder, holderx -> this.supplier.createInstance(this::onAttributeModified, holderx));
+    public @Nullable AttributeInstance getInstance(final Holder<Attribute> attribute) {
+        return this.attributes.computeIfAbsent(attribute, key -> this.supplier.createInstance(this::onAttributeModified, (Holder<Attribute>)key));
     }
 
-    public boolean hasAttribute(Holder<Attribute> holder) {
-        return this.attributes.get(holder) != null || this.supplier.hasAttribute(holder);
+    public boolean hasAttribute(final Holder<Attribute> attribute) {
+        return this.attributes.get(attribute) != null || this.supplier.hasAttribute(attribute);
     }
 
-    public boolean hasModifier(Holder<Attribute> holder, ResourceLocation resourceLocation) {
-        AttributeInstance attributeInstance = this.attributes.get(holder);
-        return attributeInstance != null ? attributeInstance.getModifier(resourceLocation) != null : this.supplier.hasModifier(holder, resourceLocation);
+    public boolean hasModifier(final Holder<Attribute> attribute, final Identifier id) {
+        AttributeInstance attributeInstance = this.attributes.get(attribute);
+        return attributeInstance != null ? attributeInstance.getModifier(id) != null : this.supplier.hasModifier(attribute, id);
     }
 
-    public double getValue(Holder<Attribute> holder) {
-        AttributeInstance attributeInstance = this.attributes.get(holder);
-        return attributeInstance != null ? attributeInstance.getValue() : this.supplier.getValue(holder);
+    public double getValue(final Holder<Attribute> attribute) {
+        AttributeInstance ownAttribute = this.attributes.get(attribute);
+        return ownAttribute != null ? ownAttribute.getValue() : this.supplier.getValue(attribute);
     }
 
-    public double getBaseValue(Holder<Attribute> holder) {
-        AttributeInstance attributeInstance = this.attributes.get(holder);
-        return attributeInstance != null ? attributeInstance.getBaseValue() : this.supplier.getBaseValue(holder);
+    public double getBaseValue(final Holder<Attribute> attribute) {
+        AttributeInstance ownAttribute = this.attributes.get(attribute);
+        return ownAttribute != null ? ownAttribute.getBaseValue() : this.supplier.getBaseValue(attribute);
     }
 
-    public double getModifierValue(Holder<Attribute> holder, ResourceLocation resourceLocation) {
-        AttributeInstance attributeInstance = this.attributes.get(holder);
-        return attributeInstance != null ? attributeInstance.getModifier(resourceLocation).amount() : this.supplier.getModifierValue(holder, resourceLocation);
+    public double getModifierValue(final Holder<Attribute> attribute, final Identifier id) {
+        AttributeInstance attributeInstance = this.attributes.get(attribute);
+        return attributeInstance != null ? attributeInstance.getModifier(id).amount() : this.supplier.getModifierValue(attribute, id);
     }
 
-    public void addTransientAttributeModifiers(Multimap<Holder<Attribute>, AttributeModifier> multimap) {
-        multimap.forEach((holder, attributeModifier) -> {
-            AttributeInstance attributeInstance = this.getInstance((Holder<Attribute>)holder);
-            if (attributeInstance != null) {
-                attributeInstance.removeModifier(attributeModifier.id());
-                attributeInstance.addTransientModifier(attributeModifier);
+    public void addTransientAttributeModifiers(final Multimap<Holder<Attribute>, AttributeModifier> modifiers) {
+        modifiers.forEach((attribute, attributeModifier) -> {
+            AttributeInstance instance = this.getInstance((Holder<Attribute>)attribute);
+            if (instance != null) {
+                instance.removeModifier(attributeModifier.id());
+                instance.addTransientModifier(attributeModifier);
             }
         });
     }
 
-    public void removeAttributeModifiers(Multimap<Holder<Attribute>, AttributeModifier> multimap) {
-        multimap.asMap().forEach((holder, collection) -> {
-            AttributeInstance attributeInstance = this.attributes.get(holder);
-            if (attributeInstance != null) {
-                collection.forEach(attributeModifier -> attributeInstance.removeModifier(attributeModifier.id()));
+    public void removeAttributeModifiers(final Multimap<Holder<Attribute>, AttributeModifier> modifiers) {
+        modifiers.asMap().forEach((attribute, attributeModifiers) -> {
+            AttributeInstance instance = this.attributes.get(attribute);
+            if (instance != null) {
+                attributeModifiers.forEach(attributeModifier -> instance.removeModifier(attributeModifier.id()));
             }
         });
     }
 
-    public void assignAllValues(AttributeMap attributeMap) {
-        attributeMap.attributes.values().forEach(attributeInstance -> {
-            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
-            if (attributeInstance2 != null) {
-                attributeInstance2.replaceFrom(attributeInstance);
+    public void assignAllValues(final AttributeMap other) {
+        other.attributes.values().forEach(otherInstance -> {
+            AttributeInstance selfInstance = this.getInstance(otherInstance.getAttribute());
+            if (selfInstance != null) {
+                selfInstance.replaceFrom(otherInstance);
             }
         });
     }
 
-    public void assignBaseValues(AttributeMap attributeMap) {
-        attributeMap.attributes.values().forEach(attributeInstance -> {
-            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
-            if (attributeInstance2 != null) {
-                attributeInstance2.setBaseValue(attributeInstance.getBaseValue());
+    public void assignBaseValues(final AttributeMap other) {
+        other.attributes.values().forEach(otherInstance -> {
+            AttributeInstance selfInstance = this.getInstance(otherInstance.getAttribute());
+            if (selfInstance != null) {
+                selfInstance.setBaseValue(otherInstance.getBaseValue());
             }
         });
     }
 
-    public void assignPermanentModifiers(AttributeMap attributeMap) {
-        attributeMap.attributes.values().forEach(attributeInstance -> {
-            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
-            if (attributeInstance2 != null) {
-                attributeInstance2.addPermanentModifiers(attributeInstance.getPermanentModifiers());
+    public void assignPermanentModifiers(final AttributeMap other) {
+        other.attributes.values().forEach(otherInstance -> {
+            AttributeInstance selfInstance = this.getInstance(otherInstance.getAttribute());
+            if (selfInstance != null) {
+                selfInstance.addPermanentModifiers(otherInstance.getPermanentModifiers());
             }
         });
     }
 
-    public boolean resetBaseValue(Holder<Attribute> holder) {
-        if (!this.supplier.hasAttribute(holder)) {
+    public boolean resetBaseValue(final Holder<Attribute> attribute) {
+        if (!this.supplier.hasAttribute(attribute)) {
             return false;
         }
 
-        AttributeInstance attributeInstance = this.attributes.get(holder);
-        if (attributeInstance != null) {
-            attributeInstance.setBaseValue(this.supplier.getBaseValue(holder));
+        AttributeInstance instance = this.attributes.get(attribute);
+        if (instance != null) {
+            instance.setBaseValue(this.supplier.getBaseValue(attribute));
         }
 
         return true;
     }
 
     public List<AttributeInstance.Packed> pack() {
-        List<AttributeInstance.Packed> list = new ArrayList<>(this.attributes.values().size());
+        List<AttributeInstance.Packed> result = new ArrayList<>(this.attributes.values().size());
 
-        for (AttributeInstance attributeInstance : this.attributes.values()) {
-            list.add(attributeInstance.pack());
+        for (AttributeInstance attribute : this.attributes.values()) {
+            result.add(attribute.pack());
         }
 
-        return list;
+        return result;
     }
 
-    public void apply(List<AttributeInstance.Packed> list) {
-        for (AttributeInstance.Packed packed : list) {
-            AttributeInstance attributeInstance = this.getInstance(packed.attribute());
-            if (attributeInstance != null) {
-                attributeInstance.apply(packed);
+    public void apply(final List<AttributeInstance.Packed> packedAttributes) {
+        for (AttributeInstance.Packed packedAttribute : packedAttributes) {
+            AttributeInstance instance = this.getInstance(packedAttribute.attribute());
+            if (instance != null) {
+                instance.apply(packedAttribute);
             }
         }
     }

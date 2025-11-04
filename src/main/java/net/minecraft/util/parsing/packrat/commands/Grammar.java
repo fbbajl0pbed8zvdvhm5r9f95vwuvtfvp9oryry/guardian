@@ -21,64 +21,64 @@ public record Grammar<T>(Dictionary<StringReader> rules, NamedRule<StringReader,
         rules.checkAllBound();
     }
 
-    public Optional<T> parse(ParseState<StringReader> parseState) {
-        return parseState.parseTopRule(this.top);
+    public Optional<T> parse(final ParseState<StringReader> state) {
+        return state.parseTopRule(this.top);
     }
 
     @Override
-    public T parseForCommands(StringReader stringReader) throws CommandSyntaxException {
-        ErrorCollector.LongestOnly<StringReader> longestOnly = new ErrorCollector.LongestOnly<>();
-        StringReaderParserState stringReaderParserState = new StringReaderParserState(longestOnly, stringReader);
-        Optional<T> optional = this.parse(stringReaderParserState);
-        if (optional.isPresent()) {
-            return optional.get();
+    public T parseForCommands(final StringReader reader) throws CommandSyntaxException {
+        ErrorCollector.LongestOnly<StringReader> errorCollector = new ErrorCollector.LongestOnly<>();
+        StringReaderParserState state = new StringReaderParserState(errorCollector, reader);
+        Optional<T> result = this.parse(state);
+        if (result.isPresent()) {
+            return result.get();
         }
 
-        List<ErrorEntry<StringReader>> list = longestOnly.entries();
-        List<Exception> list2 = list.stream().<Exception>mapMulti((errorEntry, consumer) -> {
-            if (errorEntry.reason() instanceof DelayedException<?> delayedException) {
-                consumer.accept(delayedException.create(stringReader.getString(), errorEntry.cursor()));
-            } else if (errorEntry.reason() instanceof Exception exceptionx) {
-                consumer.accept(exceptionx);
+        List<ErrorEntry<StringReader>> errorEntries = errorCollector.entries();
+        List<Exception> exceptions = errorEntries.stream().<Exception>mapMulti((entry, output) -> {
+            if (entry.reason() instanceof DelayedException<?> delayedException) {
+                output.accept(delayedException.create(reader.getString(), entry.cursor()));
+            } else if (entry.reason() instanceof Exception exceptionx) {
+                output.accept(exceptionx);
             }
         }).toList();
 
-        for (Exception exception : list2) {
-            if (exception instanceof CommandSyntaxException commandSyntaxException) {
-                throw commandSyntaxException;
+        for (Exception exception : exceptions) {
+            if (exception instanceof CommandSyntaxException cse) {
+                throw cse;
             }
         }
 
-        if (list2.size() == 1 && list2.get(0) instanceof RuntimeException runtimeException) {
-            throw runtimeException;
+        if (exceptions.size() == 1 && exceptions.get(0) instanceof RuntimeException re) {
+            throw re;
         } else {
-            throw new IllegalStateException("Failed to parse: " + list.stream().map(ErrorEntry::toString).collect(Collectors.joining(", ")));
+            throw new IllegalStateException("Failed to parse: " + errorEntries.stream().map(ErrorEntry::toString).collect(Collectors.joining(", ")));
         }
     }
 
     @Override
-    public CompletableFuture<Suggestions> parseForSuggestions(SuggestionsBuilder suggestionsBuilder) {
-        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
-        stringReader.setCursor(suggestionsBuilder.getStart());
-        ErrorCollector.LongestOnly<StringReader> longestOnly = new ErrorCollector.LongestOnly<>();
-        StringReaderParserState stringReaderParserState = new StringReaderParserState(longestOnly, stringReader);
-        this.parse(stringReaderParserState);
-        List<ErrorEntry<StringReader>> list = longestOnly.entries();
-        if (list.isEmpty()) {
+    public CompletableFuture<Suggestions> parseForSuggestions(final SuggestionsBuilder suggestionsBuilder) {
+        StringReader reader = new StringReader(suggestionsBuilder.getInput());
+        reader.setCursor(suggestionsBuilder.getStart());
+        ErrorCollector.LongestOnly<StringReader> errorCollector = new ErrorCollector.LongestOnly<>();
+        StringReaderParserState state = new StringReaderParserState(errorCollector, reader);
+        this.parse(state);
+        List<ErrorEntry<StringReader>> errorEntries = errorCollector.entries();
+        if (errorEntries.isEmpty()) {
             return suggestionsBuilder.buildFuture();
         }
 
-        SuggestionsBuilder suggestionsBuilder2 = suggestionsBuilder.createOffset(longestOnly.cursor());
+        SuggestionsBuilder offsetBuilder = suggestionsBuilder.createOffset(errorCollector.cursor());
 
-        for (ErrorEntry<StringReader> errorEntry : list) {
-            if (errorEntry.suggestions() instanceof ResourceSuggestion resourceSuggestion) {
-                SharedSuggestionProvider.suggestResource(resourceSuggestion.possibleResources(), suggestionsBuilder2);
+        for (ErrorEntry<StringReader> entry : errorEntries) {
+            if (entry.suggestions() instanceof ResourceSuggestion resourceSuggestionTerm) {
+                SharedSuggestionProvider.suggestResource(resourceSuggestionTerm.possibleResources(), offsetBuilder);
             } else {
-                SharedSuggestionProvider.suggest(errorEntry.suggestions().possibleValues(stringReaderParserState), suggestionsBuilder2);
+                SharedSuggestionProvider.suggest(entry.suggestions().possibleValues(state), offsetBuilder);
             }
         }
 
-        return suggestionsBuilder2.buildFuture();
+        return offsetBuilder.buildFuture();
     }
 }
 

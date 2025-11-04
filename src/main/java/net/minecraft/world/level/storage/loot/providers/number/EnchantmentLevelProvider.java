@@ -8,14 +8,13 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public record EnchantmentLevelProvider(LevelBasedValue amount) implements NumberProvider {
     public static final MapCodec<EnchantmentLevelProvider> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LevelBasedValue.CODEC.fieldOf("amount").forGetter(EnchantmentLevelProvider::amount))
-            .apply(instance, EnchantmentLevelProvider::new)
+        i -> i.group(LevelBasedValue.CODEC.fieldOf("amount").forGetter(EnchantmentLevelProvider::amount)).apply(i, EnchantmentLevelProvider::new)
     );
 
     @Override
-    public float getFloat(LootContext lootContext) {
-        int i = lootContext.getParameter(LootContextParams.ENCHANTMENT_LEVEL);
-        return this.amount.calculate(i);
+    public float getFloat(final LootContext context) {
+        int level = context.getParameter(LootContextParams.ENCHANTMENT_LEVEL);
+        return this.amount.calculate(level);
     }
 
     @Override
@@ -23,8 +22,8 @@ public record EnchantmentLevelProvider(LevelBasedValue amount) implements Number
         return NumberProviders.ENCHANTMENT_LEVEL;
     }
 
-    public static EnchantmentLevelProvider forEnchantmentLevel(LevelBasedValue levelBasedValue) {
-        return new EnchantmentLevelProvider(levelBasedValue);
+    public static EnchantmentLevelProvider forEnchantmentLevel(final LevelBasedValue amount) {
+        return new EnchantmentLevelProvider(amount);
     }
 }
 

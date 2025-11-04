@@ -2,10 +2,10 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -21,95 +21,94 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
     private final BlockState sandstone = Blocks.SANDSTONE.defaultBlockState();
     private final BlockState water = Blocks.WATER.defaultBlockState();
 
-    public DesertWellFeature(Codec<NoneFeatureConfiguration> codec) {
+    public DesertWellFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        blockPos = blockPos.above();
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        origin = origin.above();
 
-        while (worldGenLevel.isEmptyBlock(blockPos) && blockPos.getY() > worldGenLevel.getMinY() + 2) {
-            blockPos = blockPos.below();
+        while (level.isEmptyBlock(origin) && origin.getY() > level.getMinY() + 2) {
+            origin = origin.below();
         }
 
-        if (!IS_SAND.test(worldGenLevel.getBlockState(blockPos))) {
+        if (!IS_SAND.test(level.getBlockState(origin))) {
             return false;
         }
 
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                if (worldGenLevel.isEmptyBlock(blockPos.offset(i, -1, j)) && worldGenLevel.isEmptyBlock(blockPos.offset(i, -2, j))) {
+        for (int ox = -2; ox <= 2; ox++) {
+            for (int oz = -2; oz <= 2; oz++) {
+                if (level.isEmptyBlock(origin.offset(ox, -1, oz)) && level.isEmptyBlock(origin.offset(ox, -2, oz))) {
                     return false;
                 }
             }
         }
 
-        for (int k = -2; k <= 0; k++) {
-            for (int l = -2; l <= 2; l++) {
-                for (int m = -2; m <= 2; m++) {
-                    worldGenLevel.setBlock(blockPos.offset(l, k, m), this.sandstone, 2);
+        for (int oy = -2; oy <= 0; oy++) {
+            for (int ox = -2; ox <= 2; ox++) {
+                for (int ozx = -2; ozx <= 2; ozx++) {
+                    level.setBlock(origin.offset(ox, oy, ozx), this.sandstone, 2);
                 }
             }
         }
 
-        worldGenLevel.setBlock(blockPos, this.water, 2);
+        level.setBlock(origin, this.water, 2);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            worldGenLevel.setBlock(blockPos.relative(direction), this.water, 2);
+            level.setBlock(origin.relative(direction), this.water, 2);
         }
 
-        BlockPos blockPos2 = blockPos.below();
-        worldGenLevel.setBlock(blockPos2, this.sand, 2);
+        BlockPos sandCenter = origin.below();
+        level.setBlock(sandCenter, this.sand, 2);
 
-        for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            worldGenLevel.setBlock(blockPos2.relative(direction2), this.sand, 2);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            level.setBlock(sandCenter.relative(direction), this.sand, 2);
         }
 
-        for (int n = -2; n <= 2; n++) {
-            for (int o = -2; o <= 2; o++) {
-                if (n == -2 || n == 2 || o == -2 || o == 2) {
-                    worldGenLevel.setBlock(blockPos.offset(n, 1, o), this.sandstone, 2);
+        for (int ox = -2; ox <= 2; ox++) {
+            for (int ozx = -2; ozx <= 2; ozx++) {
+                if (ox == -2 || ox == 2 || ozx == -2 || ozx == 2) {
+                    level.setBlock(origin.offset(ox, 1, ozx), this.sandstone, 2);
                 }
             }
         }
 
-        worldGenLevel.setBlock(blockPos.offset(2, 1, 0), this.sandSlab, 2);
-        worldGenLevel.setBlock(blockPos.offset(-2, 1, 0), this.sandSlab, 2);
-        worldGenLevel.setBlock(blockPos.offset(0, 1, 2), this.sandSlab, 2);
-        worldGenLevel.setBlock(blockPos.offset(0, 1, -2), this.sandSlab, 2);
+        level.setBlock(origin.offset(2, 1, 0), this.sandSlab, 2);
+        level.setBlock(origin.offset(-2, 1, 0), this.sandSlab, 2);
+        level.setBlock(origin.offset(0, 1, 2), this.sandSlab, 2);
+        level.setBlock(origin.offset(0, 1, -2), this.sandSlab, 2);
 
-        for (int p = -1; p <= 1; p++) {
-            for (int q = -1; q <= 1; q++) {
-                if (p == 0 && q == 0) {
-                    worldGenLevel.setBlock(blockPos.offset(p, 4, q), this.sandstone, 2);
+        for (int ox = -1; ox <= 1; ox++) {
+            for (int ozxx = -1; ozxx <= 1; ozxx++) {
+                if (ox == 0 && ozxx == 0) {
+                    level.setBlock(origin.offset(ox, 4, ozxx), this.sandstone, 2);
                 } else {
-                    worldGenLevel.setBlock(blockPos.offset(p, 4, q), this.sandSlab, 2);
+                    level.setBlock(origin.offset(ox, 4, ozxx), this.sandSlab, 2);
                 }
             }
         }
 
-        for (int r = 1; r <= 3; r++) {
-            worldGenLevel.setBlock(blockPos.offset(-1, r, -1), this.sandstone, 2);
-            worldGenLevel.setBlock(blockPos.offset(-1, r, 1), this.sandstone, 2);
-            worldGenLevel.setBlock(blockPos.offset(1, r, -1), this.sandstone, 2);
-            worldGenLevel.setBlock(blockPos.offset(1, r, 1), this.sandstone, 2);
+        for (int oy = 1; oy <= 3; oy++) {
+            level.setBlock(origin.offset(-1, oy, -1), this.sandstone, 2);
+            level.setBlock(origin.offset(-1, oy, 1), this.sandstone, 2);
+            level.setBlock(origin.offset(1, oy, -1), this.sandstone, 2);
+            level.setBlock(origin.offset(1, oy, 1), this.sandstone, 2);
         }
 
-        BlockPos blockPos3 = blockPos;
-        List<BlockPos> list = List.of(blockPos3, blockPos3.east(), blockPos3.south(), blockPos3.west(), blockPos3.north());
-        RandomSource randomSource = featurePlaceContext.random();
-        placeSusSand(worldGenLevel, Util.getRandom(list, randomSource).below(1));
-        placeSusSand(worldGenLevel, Util.getRandom(list, randomSource).below(2));
+        BlockPos waterCenter = origin;
+        List<BlockPos> waterPositions = List.of(waterCenter, waterCenter.east(), waterCenter.south(), waterCenter.west(), waterCenter.north());
+        RandomSource random = context.random();
+        placeSusSand(level, Util.getRandom(waterPositions, random).below(1));
+        placeSusSand(level, Util.getRandom(waterPositions, random).below(2));
         return true;
     }
 
-    private static void placeSusSand(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        worldGenLevel.setBlock(blockPos, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 3);
-        worldGenLevel.getBlockEntity(blockPos, BlockEntityType.BRUSHABLE_BLOCK)
-            .ifPresent(brushableBlockEntity -> brushableBlockEntity.setLootTable(BuiltInLootTables.DESERT_WELL_ARCHAEOLOGY, blockPos.asLong()));
+    private static void placeSusSand(final WorldGenLevel level, final BlockPos pos) {
+        level.setBlock(pos, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 3);
+        level.getBlockEntity(pos, BlockEntityType.BRUSHABLE_BLOCK).ifPresent(e -> e.setLootTable(BuiltInLootTables.DESERT_WELL_ARCHAEOLOGY, pos.asLong()));
     }
 }
 

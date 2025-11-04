@@ -22,32 +22,32 @@ public enum ChatTrustLevel implements StringRepresentable {
     public static final Codec<ChatTrustLevel> CODEC = StringRepresentable.fromEnum(ChatTrustLevel::values);
     private final String serializedName;
 
-    ChatTrustLevel(final String string) {
-        this.serializedName = string;
+    ChatTrustLevel(final String serializedName) {
+        this.serializedName = serializedName;
     }
 
-    public static ChatTrustLevel evaluate(PlayerChatMessage playerChatMessage, Component component, Instant instant) {
-        if (!playerChatMessage.hasSignature() || playerChatMessage.hasExpiredClient(instant)) {
+    public static ChatTrustLevel evaluate(final PlayerChatMessage message, final Component decoratedMessage, final Instant received) {
+        if (!message.hasSignature() || message.hasExpiredClient(received)) {
             return NOT_SECURE;
         } else {
-            return isModified(playerChatMessage, component) ? MODIFIED : SECURE;
+            return isModified(message, decoratedMessage) ? MODIFIED : SECURE;
         }
     }
 
-    private static boolean isModified(PlayerChatMessage playerChatMessage, Component component) {
-        if (!component.getString().contains(playerChatMessage.signedContent())) {
+    private static boolean isModified(final PlayerChatMessage message, final Component decoratedMessage) {
+        if (!decoratedMessage.getString().contains(message.signedContent())) {
             return true;
         }
 
-        Component component2 = playerChatMessage.unsignedContent();
-        return component2 == null ? false : containsModifiedStyle(component2);
+        Component decoratedContent = message.unsignedContent();
+        return decoratedContent == null ? false : containsModifiedStyle(decoratedContent);
     }
 
-    private static boolean containsModifiedStyle(Component component) {
-        return component.<Boolean>visit((style, string) -> isModifiedStyle(style) ? Optional.of(true) : Optional.empty(), Style.EMPTY).orElse(false);
+    private static boolean containsModifiedStyle(final Component decoratedContent) {
+        return decoratedContent.<Boolean>visit((style, contents) -> isModifiedStyle(style) ? Optional.of(true) : Optional.empty(), Style.EMPTY).orElse(false);
     }
 
-    private static boolean isModifiedStyle(Style style) {
+    private static boolean isModifiedStyle(final Style style) {
         return !style.getFont().equals(FontDescription.DEFAULT);
     }
 
@@ -55,9 +55,9 @@ public enum ChatTrustLevel implements StringRepresentable {
         return this == NOT_SECURE;
     }
 
-    public @Nullable GuiMessageTag createTag(PlayerChatMessage playerChatMessage) {
+    public @Nullable GuiMessageTag createTag(final PlayerChatMessage message) {
         return switch (this) {
-            case MODIFIED -> GuiMessageTag.chatModified(playerChatMessage.signedContent());
+            case MODIFIED -> GuiMessageTag.chatModified(message.signedContent());
             case NOT_SECURE -> GuiMessageTag.chatNotSecure();
             default -> null;
         };

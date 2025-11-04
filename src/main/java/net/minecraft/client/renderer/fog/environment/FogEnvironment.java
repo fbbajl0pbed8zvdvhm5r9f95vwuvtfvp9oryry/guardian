@@ -13,13 +13,13 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class FogEnvironment {
-    public abstract void setupFog(FogData fogData, Camera camera, ClientLevel clientLevel, float f, DeltaTracker deltaTracker);
+    public abstract void setupFog(FogData fog, Camera camera, ClientLevel level, float renderDistance, DeltaTracker deltaTracker);
 
     public boolean providesColor() {
         return true;
     }
 
-    public int getBaseColor(ClientLevel clientLevel, Camera camera, int i, float f) {
+    public int getBaseColor(final ClientLevel level, final Camera camera, final int renderDistance, final float partialTicks) {
         return -1;
     }
 
@@ -27,8 +27,8 @@ public abstract class FogEnvironment {
         return false;
     }
 
-    public float getModifiedDarkness(LivingEntity livingEntity, float f, float g) {
-        return f;
+    public float getModifiedDarkness(final LivingEntity entity, final float darkness, final float partialTickTime) {
+        return darkness;
     }
 
     public abstract boolean isApplicable(@Nullable FogType fogType, Entity entity);

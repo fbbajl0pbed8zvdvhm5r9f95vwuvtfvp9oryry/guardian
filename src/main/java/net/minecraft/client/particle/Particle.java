@@ -42,48 +42,48 @@ public abstract class Particle {
     protected float friction = 0.98F;
     protected boolean speedUpWhenYMotionIsBlocked = false;
 
-    protected Particle(ClientLevel clientLevel, double d, double e, double f) {
-        this.level = clientLevel;
+    protected Particle(final ClientLevel level, final double x, final double y, final double z) {
+        this.level = level;
         this.setSize(0.2F, 0.2F);
-        this.setPos(d, e, f);
-        this.xo = d;
-        this.yo = e;
-        this.zo = f;
+        this.setPos(x, y, z);
+        this.xo = x;
+        this.yo = y;
+        this.zo = z;
         this.lifetime = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
     }
 
-    public Particle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-        this(clientLevel, d, e, f);
-        this.xd = g + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.yd = h + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.zd = i + (Math.random() * 2.0 - 1.0) * 0.4F;
-        double j = (Math.random() + Math.random() + 1.0) * 0.15F;
-        double k = Math.sqrt(this.xd * this.xd + this.yd * this.yd + this.zd * this.zd);
-        this.xd = this.xd / k * j * 0.4F;
-        this.yd = this.yd / k * j * 0.4F + 0.1F;
-        this.zd = this.zd / k * j * 0.4F;
+    public Particle(final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za) {
+        this(level, x, y, z);
+        this.xd = xa + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.yd = ya + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.zd = za + (Math.random() * 2.0 - 1.0) * 0.4F;
+        double speed = (Math.random() + Math.random() + 1.0) * 0.15F;
+        double dd = Math.sqrt(this.xd * this.xd + this.yd * this.yd + this.zd * this.zd);
+        this.xd = this.xd / dd * speed * 0.4F;
+        this.yd = this.yd / dd * speed * 0.4F + 0.1F;
+        this.zd = this.zd / dd * speed * 0.4F;
     }
 
-    public Particle setPower(float f) {
-        this.xd *= f;
-        this.yd = (this.yd - 0.1F) * f + 0.1F;
-        this.zd *= f;
+    public Particle setPower(final float power) {
+        this.xd *= power;
+        this.yd = (this.yd - 0.1F) * power + 0.1F;
+        this.zd *= power;
         return this;
     }
 
-    public void setParticleSpeed(double d, double e, double f) {
-        this.xd = d;
-        this.yd = e;
-        this.zd = f;
+    public void setParticleSpeed(final double xd, final double yd, final double zd) {
+        this.xd = xd;
+        this.yd = yd;
+        this.zd = zd;
     }
 
-    public Particle scale(float f) {
-        this.setSize(0.2F * f, 0.2F * f);
+    public Particle scale(final float scale) {
+        this.setSize(0.2F * scale, 0.2F * scale);
         return this;
     }
 
-    public void setLifetime(int i) {
-        this.lifetime = i;
+    public void setLifetime(final int lifetime) {
+        this.lifetime = lifetime;
     }
 
     public int getLifetime() {
@@ -125,68 +125,68 @@ public abstract class Particle {
         this.removed = true;
     }
 
-    protected void setSize(float f, float g) {
-        if (f != this.bbWidth || g != this.bbHeight) {
-            this.bbWidth = f;
-            this.bbHeight = g;
-            AABB aABB = this.getBoundingBox();
-            double d = (aABB.minX + aABB.maxX - f) / 2.0;
-            double e = (aABB.minZ + aABB.maxZ - f) / 2.0;
-            this.setBoundingBox(new AABB(d, aABB.minY, e, d + this.bbWidth, aABB.minY + this.bbHeight, e + this.bbWidth));
+    protected void setSize(final float w, final float h) {
+        if (w != this.bbWidth || h != this.bbHeight) {
+            this.bbWidth = w;
+            this.bbHeight = h;
+            AABB aabb = this.getBoundingBox();
+            double newMinX = (aabb.minX + aabb.maxX - w) / 2.0;
+            double newMinZ = (aabb.minZ + aabb.maxZ - w) / 2.0;
+            this.setBoundingBox(new AABB(newMinX, aabb.minY, newMinZ, newMinX + this.bbWidth, aabb.minY + this.bbHeight, newMinZ + this.bbWidth));
         }
     }
 
-    public void setPos(double d, double e, double f) {
-        this.x = d;
-        this.y = e;
-        this.z = f;
-        float g = this.bbWidth / 2.0F;
+    public void setPos(final double x, final double y, final double z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        float w = this.bbWidth / 2.0F;
         float h = this.bbHeight;
-        this.setBoundingBox(new AABB(d - g, e, f - g, d + g, e + h, f + g));
+        this.setBoundingBox(new AABB(x - w, y, z - w, x + w, y + h, z + w));
     }
 
-    public void move(double d, double e, double f) {
+    public void move(double xa, double ya, double za) {
         if (!this.stoppedByCollision) {
-            double g = d;
-            double h = e;
-            double i = f;
-            if (this.hasPhysics && (d != 0.0 || e != 0.0 || f != 0.0) && d * d + e * e + f * f < MAXIMUM_COLLISION_VELOCITY_SQUARED) {
-                Vec3 vec3 = Entity.collideBoundingBox(null, new Vec3(d, e, f), this.getBoundingBox(), this.level, List.of());
-                d = vec3.x;
-                e = vec3.y;
-                f = vec3.z;
+            double originalXa = xa;
+            double originalYa = ya;
+            double originalZa = za;
+            if (this.hasPhysics && (xa != 0.0 || ya != 0.0 || za != 0.0) && xa * xa + ya * ya + za * za < MAXIMUM_COLLISION_VELOCITY_SQUARED) {
+                Vec3 movement = Entity.collideBoundingBox(null, new Vec3(xa, ya, za), this.getBoundingBox(), this.level, List.of());
+                xa = movement.x;
+                ya = movement.y;
+                za = movement.z;
             }
 
-            if (d != 0.0 || e != 0.0 || f != 0.0) {
-                this.setBoundingBox(this.getBoundingBox().move(d, e, f));
+            if (xa != 0.0 || ya != 0.0 || za != 0.0) {
+                this.setBoundingBox(this.getBoundingBox().move(xa, ya, za));
                 this.setLocationFromBoundingbox();
             }
 
-            if (Math.abs(h) >= 1.0E-5F && Math.abs(e) < 1.0E-5F) {
+            if (Math.abs(originalYa) >= 1.0E-5F && Math.abs(ya) < 1.0E-5F) {
                 this.stoppedByCollision = true;
             }
 
-            this.onGround = h != e && h < 0.0;
-            if (g != d) {
+            this.onGround = originalYa != ya && originalYa < 0.0;
+            if (originalXa != xa) {
                 this.xd = 0.0;
             }
 
-            if (i != f) {
+            if (originalZa != za) {
                 this.zd = 0.0;
             }
         }
     }
 
     protected void setLocationFromBoundingbox() {
-        AABB aABB = this.getBoundingBox();
-        this.x = (aABB.minX + aABB.maxX) / 2.0;
-        this.y = aABB.minY;
-        this.z = (aABB.minZ + aABB.maxZ) / 2.0;
+        AABB aabb = this.getBoundingBox();
+        this.x = (aabb.minX + aabb.maxX) / 2.0;
+        this.y = aabb.minY;
+        this.z = (aabb.minZ + aabb.maxZ) / 2.0;
     }
 
-    protected int getLightColor(float f) {
-        BlockPos blockPos = BlockPos.containing(this.x, this.y, this.z);
-        return this.level.hasChunkAt(blockPos) ? LevelRenderer.getLightColor(this.level, blockPos) : 0;
+    protected int getLightColor(final float a) {
+        BlockPos pos = BlockPos.containing(this.x, this.y, this.z);
+        return this.level.hasChunkAt(pos) ? LevelRenderer.getLightColor(this.level, pos) : 0;
     }
 
     public boolean isAlive() {
@@ -197,8 +197,8 @@ public abstract class Particle {
         return this.bb;
     }
 
-    public void setBoundingBox(AABB aABB) {
-        this.bb = aABB;
+    public void setBoundingBox(final AABB bb) {
+        this.bb = bb;
     }
 
     public Optional<ParticleLimit> getParticleLimit() {
@@ -213,13 +213,13 @@ public abstract class Particle {
             return this.startAlpha >= 1.0F && this.endAlpha >= 1.0F;
         }
 
-        public float currentAlphaForAge(int i, int j, float f) {
+        public float currentAlphaForAge(final int age, final int lifetime, final float partialTickTime) {
             if (Mth.equal(this.startAlpha, this.endAlpha)) {
                 return this.startAlpha;
             }
 
-            float g = Mth.inverseLerp((i + f) / j, this.startAtNormalizedAge, this.endAtNormalizedAge);
-            return Mth.clampedLerp(this.startAlpha, this.endAlpha, g);
+            float timeNormalized = Mth.inverseLerp((age + partialTickTime) / lifetime, this.startAtNormalizedAge, this.endAtNormalizedAge);
+            return Mth.clampedLerp(timeNormalized, this.startAlpha, this.endAlpha);
         }
     }
 }

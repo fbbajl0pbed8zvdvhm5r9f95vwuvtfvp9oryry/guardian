@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.schemas.V1451_6;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
@@ -184,39 +184,39 @@ public class StatsCounterFix extends DataFix {
         .build();
     private static final String NEW_CUSTOM_KEY = "minecraft:custom";
 
-    public StatsCounterFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public StatsCounterFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
-    private static StatsCounterFix.@Nullable StatType unpackLegacyKey(String string) {
-        if (SKIP.contains(string)) {
+    private static StatsCounterFix.@Nullable StatType unpackLegacyKey(final String key) {
+        if (SKIP.contains(key)) {
             return null;
         } else {
-            String string2 = CUSTOM_MAP.get(string);
-            if (string2 != null) {
-                return new StatsCounterFix.StatType("minecraft:custom", string2);
+            String customKey = CUSTOM_MAP.get(key);
+            if (customKey != null) {
+                return new StatsCounterFix.StatType("minecraft:custom", customKey);
             } else {
-                int i = StringUtils.ordinalIndexOf(string, ".", 2);
-                if (i < 0) {
+                int splitIndex = StringUtils.ordinalIndexOf(key, ".", 2);
+                if (splitIndex < 0) {
                     return null;
                 } else {
-                    String string3 = string.substring(0, i);
-                    if ("stat.mineBlock".equals(string3)) {
-                        String string4 = upgradeBlock(string.substring(i + 1).replace('.', ':'));
-                        return new StatsCounterFix.StatType("minecraft:mined", string4);
+                    String prefix = key.substring(0, splitIndex);
+                    if ("stat.mineBlock".equals(prefix)) {
+                        String newKey = upgradeBlock(key.substring(splitIndex + 1).replace('.', ':'));
+                        return new StatsCounterFix.StatType("minecraft:mined", newKey);
                     } else {
-                        String string5 = ITEM_KEYS.get(string3);
-                        if (string5 != null) {
-                            String string6 = string.substring(i + 1).replace('.', ':');
-                            String string7 = upgradeItem(string6);
-                            String string8 = string7 == null ? string6 : string7;
-                            return new StatsCounterFix.StatType(string5, string8);
+                        String itemKey = ITEM_KEYS.get(prefix);
+                        if (itemKey != null) {
+                            String oldItem = key.substring(splitIndex + 1).replace('.', ':');
+                            String newItem = upgradeItem(oldItem);
+                            String newKey = newItem == null ? oldItem : newItem;
+                            return new StatsCounterFix.StatType(itemKey, newKey);
                         } else {
-                            String string9 = ENTITY_KEYS.get(string3);
-                            if (string9 != null) {
-                                String string10 = string.substring(i + 1).replace('.', ':');
-                                String string11 = ENTITIES.getOrDefault(string10, string10);
-                                return new StatsCounterFix.StatType(string9, string11);
+                            String entityKey = ENTITY_KEYS.get(prefix);
+                            if (entityKey != null) {
+                                String oldEntity = key.substring(splitIndex + 1).replace('.', ':');
+                                String newKey = ENTITIES.getOrDefault(oldEntity, oldEntity);
+                                return new StatsCounterFix.StatType(entityKey, newKey);
                             } else {
                                 return null;
                             }
@@ -233,56 +233,56 @@ public class StatsCounterFix extends DataFix {
     }
 
     private TypeRewriteRule makeStatFixer() {
-        Type<?> type = this.getInputSchema().getType(References.STATS);
-        Type<?> type2 = this.getOutputSchema().getType(References.STATS);
-        return this.fixTypeEverywhereTyped("StatsCounterFix", type, type2, typed -> {
-            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-            Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
-            Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues().result();
-            if (optional.isPresent()) {
-                for (Entry<? extends Dynamic<?>, ? extends Dynamic<?>> entry : optional.get().entrySet()) {
+        Type<?> inputType = this.getInputSchema().getType(References.STATS);
+        Type<?> outputType = this.getOutputSchema().getType(References.STATS);
+        return this.fixTypeEverywhereTyped("StatsCounterFix", inputType, outputType, input -> {
+            Dynamic<?> tag = input.get(DSL.remainderFinder());
+            Map<Dynamic<?>, Dynamic<?>> stats = Maps.newHashMap();
+            Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> map = tag.getMapValues().result();
+            if (map.isPresent()) {
+                for (Entry<? extends Dynamic<?>, ? extends Dynamic<?>> entry : map.get().entrySet()) {
                     if (entry.getValue().asNumber().result().isPresent()) {
-                        String string = entry.getKey().asString("");
-                        StatsCounterFix.StatType statType = unpackLegacyKey(string);
+                        String key = entry.getKey().asString("");
+                        StatsCounterFix.StatType statType = unpackLegacyKey(key);
                         if (statType != null) {
-                            Dynamic<?> dynamic2 = dynamic.createString(statType.type());
-                            Dynamic<?> dynamic3 = map.computeIfAbsent(dynamic2, dynamic2x -> dynamic.emptyMap());
-                            map.put(dynamic2, dynamic3.set(statType.typeKey(), (Dynamic<?>)entry.getValue()));
+                            Dynamic<?> newTypeKey = tag.createString(statType.type());
+                            Dynamic<?> element = stats.computeIfAbsent(newTypeKey, k -> tag.emptyMap());
+                            stats.put(newTypeKey, element.set(statType.typeKey(), (Dynamic<?>)entry.getValue()));
                         }
                     }
                 }
             }
 
-            return Util.readTypedOrThrow(type2, dynamic.emptyMap().set("stats", dynamic.createMap(map)));
+            return Util.readTypedOrThrow(outputType, tag.emptyMap().set("stats", tag.createMap(stats)));
         });
     }
 
     private TypeRewriteRule makeObjectiveFixer() {
-        Type<?> type = this.getInputSchema().getType(References.OBJECTIVE);
-        Type<?> type2 = this.getOutputSchema().getType(References.OBJECTIVE);
-        return this.fixTypeEverywhereTyped("ObjectiveStatFix", type, type2, typed -> {
-            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-            Dynamic<?> dynamic2 = dynamic.update("CriteriaName", dynamicx -> DataFixUtils.orElse(dynamicx.asString().result().map(string -> {
-                if (SPECIAL_OBJECTIVE_CRITERIA.contains(string)) {
-                    return (String)string;
+        Type<?> inputType = this.getInputSchema().getType(References.OBJECTIVE);
+        Type<?> outputType = this.getOutputSchema().getType(References.OBJECTIVE);
+        return this.fixTypeEverywhereTyped("ObjectiveStatFix", inputType, outputType, input -> {
+            Dynamic<?> tag = input.get(DSL.remainderFinder());
+            Dynamic<?> updatedTag = tag.update("CriteriaName", name -> DataFixUtils.orElse(name.asString().result().map(key -> {
+                if (SPECIAL_OBJECTIVE_CRITERIA.contains(key)) {
+                    return (String)key;
                 }
 
-                StatsCounterFix.StatType statType = unpackLegacyKey(string);
+                StatsCounterFix.StatType statType = unpackLegacyKey(key);
                 return statType == null ? "dummy" : V1451_6.packNamespacedWithDot(statType.type) + ":" + V1451_6.packNamespacedWithDot(statType.typeKey);
-            }).map(dynamicx::createString), dynamicx));
-            return Util.readTypedOrThrow(type2, dynamic2);
+            }).map(name::createString), name));
+            return Util.readTypedOrThrow(outputType, updatedTag);
         });
     }
 
-    private static @Nullable String upgradeItem(String string) {
-        return ItemStackTheFlatteningFix.updateItem(string, 0);
+    private static @Nullable String upgradeItem(final String name) {
+        return ItemStackTheFlatteningFix.updateItem(name, 0);
     }
 
-    private static String upgradeBlock(String string) {
-        return BlockStateData.upgradeBlock(string);
+    private static String upgradeBlock(final String name) {
+        return BlockStateData.upgradeBlock(name);
     }
 
-    record StatType(String type, String typeKey) {
+    private record StatType(String type, String typeKey) {
     }
 }
 

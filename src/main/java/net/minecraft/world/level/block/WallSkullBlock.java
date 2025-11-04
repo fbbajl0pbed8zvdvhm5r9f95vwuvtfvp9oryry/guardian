@@ -17,8 +17,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallSkullBlock extends AbstractSkullBlock {
     public static final MapCodec<WallSkullBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(SkullBlock.Type.CODEC.fieldOf("kind").forGetter(AbstractSkullBlock::getType), propertiesCodec())
-            .apply(instance, WallSkullBlock::new)
+        i -> i.group(SkullBlock.Type.CODEC.fieldOf("kind").forGetter(AbstractSkullBlock::getType), propertiesCodec()).apply(i, WallSkullBlock::new)
     );
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.boxZ(8.0, 8.0, 16.0));
@@ -28,29 +27,29 @@ public class WallSkullBlock extends AbstractSkullBlock {
         return CODEC;
     }
 
-    protected WallSkullBlock(SkullBlock.Type type, BlockBehaviour.Properties properties) {
+    protected WallSkullBlock(final SkullBlock.Type type, final BlockBehaviour.Properties properties) {
         super(type, properties);
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES.get(blockState.getValue(FACING));
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING));
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = super.getStateForPlacement(blockPlaceContext);
-        BlockGetter blockGetter = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        Direction[] directions = blockPlaceContext.getNearestLookingDirections();
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        BlockGetter level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Direction[] directions = context.getNearestLookingDirections();
 
         for (Direction direction : directions) {
             if (direction.getAxis().isHorizontal()) {
-                Direction direction2 = direction.getOpposite();
-                blockState = blockState.setValue(FACING, direction2);
-                if (!blockGetter.getBlockState(blockPos.relative(direction)).canBeReplaced(blockPlaceContext)) {
-                    return blockState;
+                Direction facing = direction.getOpposite();
+                state = state.setValue(FACING, facing);
+                if (!level.getBlockState(pos.relative(direction)).canBeReplaced(context)) {
+                    return state;
                 }
             }
         }
@@ -59,17 +58,17 @@ public class WallSkullBlock extends AbstractSkullBlock {
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(FACING);
     }

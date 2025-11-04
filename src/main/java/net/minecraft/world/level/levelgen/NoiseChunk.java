@@ -21,17 +21,17 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.material.MaterialRuleList;
 import org.jspecify.annotations.Nullable;
 
-public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunction.FunctionContext {
+public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunction.ContextProvider {
     private final NoiseSettings noiseSettings;
-    final int cellCountXZ;
-    final int cellCountY;
-    final int cellNoiseMinY;
+    private final int cellCountXZ;
+    private final int cellCountY;
+    private final int cellNoiseMinY;
     private final int firstCellX;
     private final int firstCellZ;
-    final int firstNoiseX;
-    final int firstNoiseZ;
-    final List<NoiseChunk.NoiseInterpolator> interpolators;
-    final List<NoiseChunk.CacheAllInCell> cellCaches;
+    private final int firstNoiseX;
+    private final int firstNoiseZ;
+    private final List<NoiseChunk.NoiseInterpolator> interpolators;
+    private final List<NoiseChunk.CacheAllInCell> cellCaches;
     private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
     private final Long2IntMap preliminarySurfaceLevelCache = new Long2IntOpenHashMap();
     private final Aquifer aquifer;
@@ -43,97 +43,95 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     private final DensityFunctions.BeardifierOrMarker beardifier;
     private long lastBlendingDataPos = ChunkPos.INVALID_CHUNK_POS;
     private Blender.BlendingOutput lastBlendingOutput = new Blender.BlendingOutput(1.0, 0.0);
-    final int noiseSizeXZ;
-    final int cellWidth;
-    final int cellHeight;
-    boolean interpolating;
-    boolean fillingCell;
+    private final int noiseSizeXZ;
+    private final int cellWidth;
+    private final int cellHeight;
+    private boolean interpolating;
+    private boolean fillingCell;
     private int cellStartBlockX;
-    int cellStartBlockY;
+    private int cellStartBlockY;
     private int cellStartBlockZ;
-    int inCellX;
-    int inCellY;
-    int inCellZ;
-    long interpolationCounter;
-    long arrayInterpolationCounter;
-    int arrayIndex;
+    private int inCellX;
+    private int inCellY;
+    private int inCellZ;
+    private long interpolationCounter;
+    private long arrayInterpolationCounter;
+    private int arrayIndex;
     private final DensityFunction.ContextProvider sliceFillingContextProvider = new DensityFunction.ContextProvider() {
         @Override
-        public DensityFunction.FunctionContext forIndex(int i) {
-            NoiseChunk.this.cellStartBlockY = (i + NoiseChunk.this.cellNoiseMinY) * NoiseChunk.this.cellHeight;
+        public DensityFunction.FunctionContext forIndex(final int cellYIndex) {
+            NoiseChunk.this.cellStartBlockY = (cellYIndex + NoiseChunk.this.cellNoiseMinY) * NoiseChunk.this.cellHeight;
             NoiseChunk.this.interpolationCounter++;
             NoiseChunk.this.inCellY = 0;
-            NoiseChunk.this.arrayIndex = i;
+            NoiseChunk.this.arrayIndex = cellYIndex;
             return NoiseChunk.this;
         }
 
         @Override
-        public void fillAllDirectly(double[] ds, DensityFunction densityFunction) {
-            for (int i = 0; i < NoiseChunk.this.cellCountY + 1; i++) {
-                NoiseChunk.this.cellStartBlockY = (i + NoiseChunk.this.cellNoiseMinY) * NoiseChunk.this.cellHeight;
+        public void fillAllDirectly(final double[] output, final DensityFunction function) {
+            for (int cellYIndex = 0; cellYIndex < NoiseChunk.this.cellCountY + 1; cellYIndex++) {
+                NoiseChunk.this.cellStartBlockY = (cellYIndex + NoiseChunk.this.cellNoiseMinY) * NoiseChunk.this.cellHeight;
                 NoiseChunk.this.interpolationCounter++;
                 NoiseChunk.this.inCellY = 0;
-                NoiseChunk.this.arrayIndex = i;
-                ds[i] = densityFunction.compute(NoiseChunk.this);
+                NoiseChunk.this.arrayIndex = cellYIndex;
+                output[cellYIndex] = function.compute(NoiseChunk.this);
             }
         }
     };
 
     public static NoiseChunk forChunk(
-        ChunkAccess chunkAccess,
-        RandomState randomState,
-        DensityFunctions.BeardifierOrMarker beardifierOrMarker,
-        NoiseGeneratorSettings noiseGeneratorSettings,
-        Aquifer.FluidPicker fluidPicker,
-        Blender blender
+        final ChunkAccess chunk,
+        final RandomState randomState,
+        final DensityFunctions.BeardifierOrMarker beardifier,
+        final NoiseGeneratorSettings settings,
+        final Aquifer.FluidPicker globalFluidPicker,
+        final Blender blender
     ) {
-        NoiseSettings noiseSettings = noiseGeneratorSettings.noiseSettings().clampToHeightAccessor(chunkAccess);
-        ChunkPos chunkPos = chunkAccess.getPos();
-        int i = 16 / noiseSettings.getCellWidth();
-        return new NoiseChunk(
-            i, randomState, chunkPos.getMinBlockX(), chunkPos.getMinBlockZ(), noiseSettings, beardifierOrMarker, noiseGeneratorSettings, fluidPicker, blender
-        );
+        NoiseSettings noiseSettings = settings.noiseSettings().clampToHeightAccessor(chunk);
+        ChunkPos pos = chunk.getPos();
+        int cellCountXZ = 16 / noiseSettings.getCellWidth();
+        return new NoiseChunk(cellCountXZ, randomState, pos.getMinBlockX(), pos.getMinBlockZ(), noiseSettings, beardifier, settings, globalFluidPicker, blender);
     }
 
     public NoiseChunk(
-        int i,
-        RandomState randomState,
-        int j,
-        int k,
-        NoiseSettings noiseSettings,
-        DensityFunctions.BeardifierOrMarker beardifierOrMarker,
-        NoiseGeneratorSettings noiseGeneratorSettings,
-        Aquifer.FluidPicker fluidPicker,
-        Blender blender
+        final int cellCountXZ,
+        final RandomState randomState,
+        final int chunkMinBlockX,
+        final int chunkMinBlockZ,
+        final NoiseSettings noiseSettings,
+        final DensityFunctions.BeardifierOrMarker beardifier,
+        final NoiseGeneratorSettings settings,
+        final Aquifer.FluidPicker globalFluidPicker,
+        final Blender blender
     ) {
         this.noiseSettings = noiseSettings;
         this.cellWidth = noiseSettings.getCellWidth();
         this.cellHeight = noiseSettings.getCellHeight();
-        this.cellCountXZ = i;
+        this.cellCountXZ = cellCountXZ;
         this.cellCountY = Mth.floorDiv(noiseSettings.height(), this.cellHeight);
         this.cellNoiseMinY = Mth.floorDiv(noiseSettings.minY(), this.cellHeight);
-        this.firstCellX = Math.floorDiv(j, this.cellWidth);
-        this.firstCellZ = Math.floorDiv(k, this.cellWidth);
+        this.firstCellX = Math.floorDiv(chunkMinBlockX, this.cellWidth);
+        this.firstCellZ = Math.floorDiv(chunkMinBlockZ, this.cellWidth);
         this.interpolators = Lists.newArrayList();
         this.cellCaches = Lists.newArrayList();
-        this.firstNoiseX = QuartPos.fromBlock(j);
-        this.firstNoiseZ = QuartPos.fromBlock(k);
-        this.noiseSizeXZ = QuartPos.fromBlock(i * this.cellWidth);
+        this.firstNoiseX = QuartPos.fromBlock(chunkMinBlockX);
+        this.firstNoiseZ = QuartPos.fromBlock(chunkMinBlockZ);
+        this.noiseSizeXZ = QuartPos.fromBlock(cellCountXZ * this.cellWidth);
         this.blender = blender;
-        this.beardifier = beardifierOrMarker;
+        this.beardifier = beardifier;
         this.blendAlpha = new NoiseChunk.FlatCache(new NoiseChunk.BlendAlpha(), false);
         this.blendOffset = new NoiseChunk.FlatCache(new NoiseChunk.BlendOffset(), false);
         if (!blender.isEmpty()) {
-            for (int l = 0; l <= this.noiseSizeXZ; l++) {
-                int m = this.firstNoiseX + l;
-                int n = QuartPos.toBlock(m);
+            for (int x = 0; x <= this.noiseSizeXZ; x++) {
+                int quartX = this.firstNoiseX + x;
+                int blockX = QuartPos.toBlock(quartX);
 
-                for (int o = 0; o <= this.noiseSizeXZ; o++) {
-                    int p = this.firstNoiseZ + o;
-                    int q = QuartPos.toBlock(p);
-                    Blender.BlendingOutput blendingOutput = blender.blendOffsetAndFactor(n, q);
-                    this.blendAlpha.values[l + o * this.blendAlpha.sizeXZ] = blendingOutput.alpha();
-                    this.blendOffset.values[l + o * this.blendOffset.sizeXZ] = blendingOutput.blendingOffset();
+                for (int z = 0; z <= this.noiseSizeXZ; z++) {
+                    int quartZ = this.firstNoiseZ + z;
+                    int blockZ = QuartPos.toBlock(quartZ);
+                    Blender.BlendingOutput blendingOutput = blender.blendOffsetAndFactor(blockX, blockZ);
+                    this.blendAlpha.values[x + z * this.blendAlpha.sizeXZ] = blendingOutput.alpha();
+                    this.blendOffset.values[x + z * this.blendOffset.sizeXZ] = blendingOutput.blendingOffset();
                 }
             }
         } else {
@@ -141,41 +139,41 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             Arrays.fill(this.blendOffset.values, 0.0);
         }
 
-        NoiseRouter noiseRouter = randomState.router();
-        NoiseRouter noiseRouter2 = noiseRouter.mapAll(this::wrap);
-        this.preliminarySurfaceLevel = noiseRouter2.preliminarySurfaceLevel();
-        if (!noiseGeneratorSettings.isAquifersEnabled()) {
-            this.aquifer = Aquifer.createDisabled(fluidPicker);
+        NoiseRouter router = randomState.router();
+        NoiseRouter wrappedRouter = router.mapAll(this::wrap);
+        this.preliminarySurfaceLevel = wrappedRouter.preliminarySurfaceLevel();
+        if (!settings.isAquifersEnabled()) {
+            this.aquifer = Aquifer.createDisabled(globalFluidPicker);
         } else {
-            int r = SectionPos.blockToSectionCoord(j);
-            int s = SectionPos.blockToSectionCoord(k);
+            int chunkX = SectionPos.blockToSectionCoord(chunkMinBlockX);
+            int chunkZ = SectionPos.blockToSectionCoord(chunkMinBlockZ);
             this.aquifer = Aquifer.create(
-                this, new ChunkPos(r, s), noiseRouter2, randomState.aquiferRandom(), noiseSettings.minY(), noiseSettings.height(), fluidPicker
+                this, new ChunkPos(chunkX, chunkZ), wrappedRouter, randomState.aquiferRandom(), noiseSettings.minY(), noiseSettings.height(), globalFluidPicker
             );
         }
 
-        List<NoiseChunk.BlockStateFiller> list = new ArrayList<>();
-        DensityFunction densityFunction = DensityFunctions.cacheAllInCell(
-                DensityFunctions.add(noiseRouter2.finalDensity(), DensityFunctions.BeardifierMarker.INSTANCE)
+        List<NoiseChunk.BlockStateFiller> builder = new ArrayList<>();
+        DensityFunction fullNoiseValue = DensityFunctions.cacheAllInCell(
+                DensityFunctions.add(wrappedRouter.finalDensity(), DensityFunctions.BeardifierMarker.INSTANCE)
             )
             .mapAll(this::wrap);
-        list.add(functionContext -> this.aquifer.computeSubstance(functionContext, densityFunction.compute(functionContext)));
-        if (noiseGeneratorSettings.oreVeinsEnabled()) {
-            list.add(OreVeinifier.create(noiseRouter2.veinToggle(), noiseRouter2.veinRidged(), noiseRouter2.veinGap(), randomState.oreRandom()));
+        builder.add(context -> this.aquifer.computeSubstance(context, fullNoiseValue.compute(context)));
+        if (settings.oreVeinsEnabled()) {
+            builder.add(OreVeinifier.create(wrappedRouter.veinToggle(), wrappedRouter.veinRidged(), wrappedRouter.veinGap(), randomState.oreRandom()));
         }
 
-        this.blockStateRule = new MaterialRuleList(list.toArray(new NoiseChunk.BlockStateFiller[0]));
+        this.blockStateRule = new MaterialRuleList(builder.toArray(new NoiseChunk.BlockStateFiller[0]));
     }
 
-    protected Climate.Sampler cachedClimateSampler(NoiseRouter noiseRouter, List<Climate.ParameterPoint> list) {
+    protected Climate.Sampler cachedClimateSampler(final NoiseRouter noises, final List<Climate.ParameterPoint> spawnTarget) {
         return new Climate.Sampler(
-            noiseRouter.temperature().mapAll(this::wrap),
-            noiseRouter.vegetation().mapAll(this::wrap),
-            noiseRouter.continents().mapAll(this::wrap),
-            noiseRouter.erosion().mapAll(this::wrap),
-            noiseRouter.depth().mapAll(this::wrap),
-            noiseRouter.ridges().mapAll(this::wrap),
-            list
+            noises.temperature().mapAll(this::wrap),
+            noises.vegetation().mapAll(this::wrap),
+            noises.continents().mapAll(this::wrap),
+            noises.erosion().mapAll(this::wrap),
+            noises.depth().mapAll(this::wrap),
+            noises.ridges().mapAll(this::wrap),
+            spawnTarget
         );
     }
 
@@ -198,31 +196,31 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         return this.cellStartBlockZ + this.inCellZ;
     }
 
-    public int maxPreliminarySurfaceLevel(int i, int j, int k, int l) {
-        int m = Integer.MIN_VALUE;
+    public int maxPreliminarySurfaceLevel(final int minBlockX, final int minBlockZ, final int maxBlockX, final int maxBlockZ) {
+        int maxY = Integer.MIN_VALUE;
 
-        for (int n = j; n <= l; n += 4) {
-            for (int o = i; o <= k; o += 4) {
-                int p = this.preliminarySurfaceLevel(o, n);
-                if (p > m) {
-                    m = p;
+        for (int blockZ = minBlockZ; blockZ <= maxBlockZ; blockZ += 4) {
+            for (int blockX = minBlockX; blockX <= maxBlockX; blockX += 4) {
+                int surfaceLevel = this.preliminarySurfaceLevel(blockX, blockZ);
+                if (surfaceLevel > maxY) {
+                    maxY = surfaceLevel;
                 }
             }
         }
 
-        return m;
+        return maxY;
     }
 
-    public int preliminarySurfaceLevel(int i, int j) {
-        int k = QuartPos.toBlock(QuartPos.fromBlock(i));
-        int l = QuartPos.toBlock(QuartPos.fromBlock(j));
-        return this.preliminarySurfaceLevelCache.computeIfAbsent(ColumnPos.asLong(k, l), this::computePreliminarySurfaceLevel);
+    public int preliminarySurfaceLevel(final int sampleX, final int sampleZ) {
+        int quantizedX = QuartPos.toBlock(QuartPos.fromBlock(sampleX));
+        int quantizedZ = QuartPos.toBlock(QuartPos.fromBlock(sampleZ));
+        return this.preliminarySurfaceLevelCache.computeIfAbsent(ColumnPos.asLong(quantizedX, quantizedZ), this::computePreliminarySurfaceLevel);
     }
 
-    private int computePreliminarySurfaceLevel(long l) {
-        int i = ColumnPos.getX(l);
-        int j = ColumnPos.getZ(l);
-        return Mth.floor(this.preliminarySurfaceLevel.compute(new DensityFunction.SinglePointContext(i, 0, j)));
+    private int computePreliminarySurfaceLevel(final long key) {
+        int blockX = ColumnPos.getX(key);
+        int blockZ = ColumnPos.getZ(key);
+        return Mth.floor(this.preliminarySurfaceLevel.compute(new DensityFunction.SinglePointContext(blockX, 0, blockZ)));
     }
 
     @Override
@@ -230,19 +228,19 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         return this.blender;
     }
 
-    private void fillSlice(boolean bl, int i) {
-        this.cellStartBlockX = i * this.cellWidth;
+    private void fillSlice(final boolean slice0, final int cellX) {
+        this.cellStartBlockX = cellX * this.cellWidth;
         this.inCellX = 0;
 
-        for (int j = 0; j < this.cellCountXZ + 1; j++) {
-            int k = this.firstCellZ + j;
-            this.cellStartBlockZ = k * this.cellWidth;
+        for (int cellZIndex = 0; cellZIndex < this.cellCountXZ + 1; cellZIndex++) {
+            int cellZ = this.firstCellZ + cellZIndex;
+            this.cellStartBlockZ = cellZ * this.cellWidth;
             this.inCellZ = 0;
             this.arrayInterpolationCounter++;
 
             for (NoiseChunk.NoiseInterpolator noiseInterpolator : this.interpolators) {
-                double[] ds = (bl ? noiseInterpolator.slice0 : noiseInterpolator.slice1)[j];
-                noiseInterpolator.fillArray(ds, this.sliceFillingContextProvider);
+                double[] slice = (slice0 ? noiseInterpolator.slice0 : noiseInterpolator.slice1)[cellZIndex];
+                noiseInterpolator.fillArray(slice, this.sliceFillingContextProvider);
             }
         }
 
@@ -259,81 +257,81 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.fillSlice(true, this.firstCellX);
     }
 
-    public void advanceCellX(int i) {
-        this.fillSlice(false, this.firstCellX + i + 1);
-        this.cellStartBlockX = (this.firstCellX + i) * this.cellWidth;
+    public void advanceCellX(final int cellXIndex) {
+        this.fillSlice(false, this.firstCellX + cellXIndex + 1);
+        this.cellStartBlockX = (this.firstCellX + cellXIndex) * this.cellWidth;
     }
 
-    public NoiseChunk forIndex(int i) {
-        int j = Math.floorMod(i, this.cellWidth);
-        int k = Math.floorDiv(i, this.cellWidth);
-        int l = Math.floorMod(k, this.cellWidth);
-        int m = this.cellHeight - 1 - Math.floorDiv(k, this.cellWidth);
-        this.inCellX = l;
-        this.inCellY = m;
-        this.inCellZ = j;
-        this.arrayIndex = i;
+    public NoiseChunk forIndex(final int cellIndex) {
+        int zInCell = Math.floorMod(cellIndex, this.cellWidth);
+        int xyIndex = Math.floorDiv(cellIndex, this.cellWidth);
+        int xInCell = Math.floorMod(xyIndex, this.cellWidth);
+        int yInCell = this.cellHeight - 1 - Math.floorDiv(xyIndex, this.cellWidth);
+        this.inCellX = xInCell;
+        this.inCellY = yInCell;
+        this.inCellZ = zInCell;
+        this.arrayIndex = cellIndex;
         return this;
     }
 
     @Override
-    public void fillAllDirectly(double[] ds, DensityFunction densityFunction) {
+    public void fillAllDirectly(final double[] output, final DensityFunction function) {
         this.arrayIndex = 0;
 
-        for (int i = this.cellHeight - 1; i >= 0; i--) {
-            this.inCellY = i;
+        for (int yInCell = this.cellHeight - 1; yInCell >= 0; yInCell--) {
+            this.inCellY = yInCell;
 
-            for (int j = 0; j < this.cellWidth; j++) {
-                this.inCellX = j;
+            for (int xInCell = 0; xInCell < this.cellWidth; xInCell++) {
+                this.inCellX = xInCell;
 
-                for (int k = 0; k < this.cellWidth; k++) {
-                    this.inCellZ = k;
-                    ds[this.arrayIndex++] = densityFunction.compute(this);
+                for (int zInCell = 0; zInCell < this.cellWidth; zInCell++) {
+                    this.inCellZ = zInCell;
+                    output[this.arrayIndex++] = function.compute(this);
                 }
             }
         }
     }
 
-    public void selectCellYZ(int i, int j) {
-        for (NoiseChunk.NoiseInterpolator noiseInterpolator : this.interpolators) {
-            noiseInterpolator.selectCellYZ(i, j);
+    public void selectCellYZ(final int cellYIndex, final int cellZIndex) {
+        for (NoiseChunk.NoiseInterpolator i : this.interpolators) {
+            i.selectCellYZ(cellYIndex, cellZIndex);
         }
 
         this.fillingCell = true;
-        this.cellStartBlockY = (i + this.cellNoiseMinY) * this.cellHeight;
-        this.cellStartBlockZ = (this.firstCellZ + j) * this.cellWidth;
+        this.cellStartBlockY = (cellYIndex + this.cellNoiseMinY) * this.cellHeight;
+        this.cellStartBlockZ = (this.firstCellZ + cellZIndex) * this.cellWidth;
         this.arrayInterpolationCounter++;
 
-        for (NoiseChunk.CacheAllInCell cacheAllInCell : this.cellCaches) {
-            cacheAllInCell.noiseFiller.fillArray(cacheAllInCell.values, this);
+        for (NoiseChunk.CacheAllInCell cellCache : this.cellCaches) {
+            cellCache.noiseFiller.fillArray(cellCache.values, this);
         }
 
         this.arrayInterpolationCounter++;
         this.fillingCell = false;
     }
 
-    public void updateForY(int i, double d) {
-        this.inCellY = i - this.cellStartBlockY;
+    public void updateForY(final int posY, final double factorY) {
+        this.inCellY = posY - this.cellStartBlockY;
 
-        for (NoiseChunk.NoiseInterpolator noiseInterpolator : this.interpolators) {
-            noiseInterpolator.updateForY(d);
+        for (NoiseChunk.NoiseInterpolator i : this.interpolators) {
+            i.updateForY(factorY);
         }
     }
 
-    public void updateForX(int i, double d) {
-        this.inCellX = i - this.cellStartBlockX;
+    public void updateForX(final int posX, final double factorX) {
+        this.inCellX = posX - this.cellStartBlockX;
 
-        for (NoiseChunk.NoiseInterpolator noiseInterpolator : this.interpolators) {
-            noiseInterpolator.updateForX(d);
+        for (NoiseChunk.NoiseInterpolator i : this.interpolators) {
+            i.updateForX(factorX);
         }
     }
 
-    public void updateForZ(int i, double d) {
-        this.inCellZ = i - this.cellStartBlockZ;
+    public void updateForZ(final int posZ, final double factorZ) {
+        this.inCellZ = posZ - this.cellStartBlockZ;
         this.interpolationCounter++;
 
-        for (NoiseChunk.NoiseInterpolator noiseInterpolator : this.interpolators) {
-            noiseInterpolator.updateForZ(d);
+        for (NoiseChunk.NoiseInterpolator i : this.interpolators) {
+            i.updateForZ(factorZ);
         }
     }
 
@@ -361,24 +359,24 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         return this.cellHeight;
     }
 
-    Blender.BlendingOutput getOrComputeBlendingOutput(int i, int j) {
-        long l = ChunkPos.asLong(i, j);
-        if (this.lastBlendingDataPos == l) {
+    private Blender.BlendingOutput getOrComputeBlendingOutput(final int blockX, final int blockZ) {
+        long pos2D = ChunkPos.asLong(blockX, blockZ);
+        if (this.lastBlendingDataPos == pos2D) {
             return this.lastBlendingOutput;
         }
 
-        this.lastBlendingDataPos = l;
-        Blender.BlendingOutput blendingOutput = this.blender.blendOffsetAndFactor(i, j);
-        this.lastBlendingOutput = blendingOutput;
-        return blendingOutput;
+        this.lastBlendingDataPos = pos2D;
+        Blender.BlendingOutput output = this.blender.blendOffsetAndFactor(blockX, blockZ);
+        this.lastBlendingOutput = output;
+        return output;
     }
 
-    protected DensityFunction wrap(DensityFunction densityFunction) {
-        return this.wrapped.computeIfAbsent(densityFunction, this::wrapNew);
+    protected DensityFunction wrap(final DensityFunction function) {
+        return this.wrapped.computeIfAbsent(function, this::wrapNew);
     }
 
-    private DensityFunction wrapNew(DensityFunction densityFunction) {
-        if (densityFunction instanceof DensityFunctions.Marker marker) {
+    private DensityFunction wrapNew(final DensityFunction function) {
+        if (function instanceof DensityFunctions.Marker marker) {
             return switch (marker.type()) {
                 case Interpolated -> new NoiseChunk.NoiseInterpolator(marker.wrapped());
                 case FlatCache -> new NoiseChunk.FlatCache(marker.wrapped(), true);
@@ -388,42 +386,42 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             };
         } else {
             if (this.blender != Blender.empty()) {
-                if (densityFunction == DensityFunctions.BlendAlpha.INSTANCE) {
+                if (function == DensityFunctions.BlendAlpha.INSTANCE) {
                     return this.blendAlpha;
                 }
 
-                if (densityFunction == DensityFunctions.BlendOffset.INSTANCE) {
+                if (function == DensityFunctions.BlendOffset.INSTANCE) {
                     return this.blendOffset;
                 }
             }
 
-            if (densityFunction == DensityFunctions.BeardifierMarker.INSTANCE) {
+            if (function == DensityFunctions.BeardifierMarker.INSTANCE) {
                 return this.beardifier;
             } else {
-                return densityFunction instanceof DensityFunctions.HolderHolder holderHolder ? holderHolder.function().value() : densityFunction;
+                return function instanceof DensityFunctions.HolderHolder holder ? holder.function().value() : function;
             }
         }
     }
 
-    class BlendAlpha implements NoiseChunk.NoiseChunkDensityFunction {
+    private class BlendAlpha implements NoiseChunk.NoiseChunkDensityFunction {
         @Override
         public DensityFunction wrapped() {
             return DensityFunctions.BlendAlpha.INSTANCE;
         }
 
         @Override
-        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
+        public DensityFunction mapAll(final DensityFunction.Visitor visitor) {
             return this.wrapped().mapAll(visitor);
         }
 
         @Override
-        public double compute(DensityFunction.FunctionContext functionContext) {
-            return NoiseChunk.this.getOrComputeBlendingOutput(functionContext.blockX(), functionContext.blockZ()).alpha();
+        public double compute(final DensityFunction.FunctionContext context) {
+            return NoiseChunk.this.getOrComputeBlendingOutput(context.blockX(), context.blockZ()).alpha();
         }
 
         @Override
-        public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
-            contextProvider.fillAllDirectly(ds, this);
+        public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
+            contextProvider.fillAllDirectly(output, this);
         }
 
         @Override
@@ -442,25 +440,25 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         }
     }
 
-    class BlendOffset implements NoiseChunk.NoiseChunkDensityFunction {
+    private class BlendOffset implements NoiseChunk.NoiseChunkDensityFunction {
         @Override
         public DensityFunction wrapped() {
             return DensityFunctions.BlendOffset.INSTANCE;
         }
 
         @Override
-        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
+        public DensityFunction mapAll(final DensityFunction.Visitor visitor) {
             return this.wrapped().mapAll(visitor);
         }
 
         @Override
-        public double compute(DensityFunction.FunctionContext functionContext) {
-            return NoiseChunk.this.getOrComputeBlendingOutput(functionContext.blockX(), functionContext.blockZ()).blendingOffset();
+        public double compute(final DensityFunction.FunctionContext context) {
+            return NoiseChunk.this.getOrComputeBlendingOutput(context.blockX(), context.blockZ()).blendingOffset();
         }
 
         @Override
-        public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
-            contextProvider.fillAllDirectly(ds, this);
+        public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
+            contextProvider.fillAllDirectly(output, this);
         }
 
         @Override
@@ -481,36 +479,36 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
 
     @FunctionalInterface
     public interface BlockStateFiller {
-        @Nullable BlockState calculate(DensityFunction.FunctionContext functionContext);
+        @Nullable BlockState calculate(final DensityFunction.FunctionContext context);
     }
 
-    static class Cache2D implements DensityFunctions.MarkerOrMarked, NoiseChunk.NoiseChunkDensityFunction {
+    private static class Cache2D implements NoiseChunk.NoiseChunkDensityFunction, DensityFunctions.MarkerOrMarked {
         private final DensityFunction function;
         private long lastPos2D = ChunkPos.INVALID_CHUNK_POS;
         private double lastValue;
 
-        Cache2D(DensityFunction densityFunction) {
-            this.function = densityFunction;
+        private Cache2D(final DensityFunction function) {
+            this.function = function;
         }
 
         @Override
-        public double compute(DensityFunction.FunctionContext functionContext) {
-            int i = functionContext.blockX();
-            int j = functionContext.blockZ();
-            long l = ChunkPos.asLong(i, j);
-            if (this.lastPos2D == l) {
+        public double compute(final DensityFunction.FunctionContext context) {
+            int blockX = context.blockX();
+            int blockZ = context.blockZ();
+            long pos2D = ChunkPos.asLong(blockX, blockZ);
+            if (this.lastPos2D == pos2D) {
                 return this.lastValue;
             }
 
-            this.lastPos2D = l;
-            double d = this.function.compute(functionContext);
-            this.lastValue = d;
-            return d;
+            this.lastPos2D = pos2D;
+            double value = this.function.compute(context);
+            this.lastValue = value;
+            return value;
         }
 
         @Override
-        public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
-            this.function.fillArray(ds, contextProvider);
+        public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
+            this.function.fillArray(output, contextProvider);
         }
 
         @Override
@@ -524,37 +522,37 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         }
     }
 
-    class CacheAllInCell implements DensityFunctions.MarkerOrMarked, NoiseChunk.NoiseChunkDensityFunction {
-        final DensityFunction noiseFiller;
-        final double[] values;
+    private class CacheAllInCell implements NoiseChunk.NoiseChunkDensityFunction, DensityFunctions.MarkerOrMarked {
+        private final DensityFunction noiseFiller;
+        private final double[] values;
 
-        CacheAllInCell(final DensityFunction densityFunction) {
-            this.noiseFiller = densityFunction;
+        private CacheAllInCell(final DensityFunction noiseFiller) {
+            this.noiseFiller = noiseFiller;
             this.values = new double[NoiseChunk.this.cellWidth * NoiseChunk.this.cellWidth * NoiseChunk.this.cellHeight];
             NoiseChunk.this.cellCaches.add(this);
         }
 
         @Override
-        public double compute(DensityFunction.FunctionContext functionContext) {
-            if (functionContext != NoiseChunk.this) {
-                return this.noiseFiller.compute(functionContext);
+        public double compute(final DensityFunction.FunctionContext context) {
+            if (context != NoiseChunk.this) {
+                return this.noiseFiller.compute(context);
             }
 
             if (!NoiseChunk.this.interpolating) {
                 throw new IllegalStateException("Trying to sample interpolator outside the interpolation loop");
             }
 
-            int i = NoiseChunk.this.inCellX;
-            int j = NoiseChunk.this.inCellY;
-            int k = NoiseChunk.this.inCellZ;
-            return i >= 0 && j >= 0 && k >= 0 && i < NoiseChunk.this.cellWidth && j < NoiseChunk.this.cellHeight && k < NoiseChunk.this.cellWidth
-                ? this.values[((NoiseChunk.this.cellHeight - 1 - j) * NoiseChunk.this.cellWidth + i) * NoiseChunk.this.cellWidth + k]
-                : this.noiseFiller.compute(functionContext);
+            int x = NoiseChunk.this.inCellX;
+            int y = NoiseChunk.this.inCellY;
+            int z = NoiseChunk.this.inCellZ;
+            return x >= 0 && y >= 0 && z >= 0 && x < NoiseChunk.this.cellWidth && y < NoiseChunk.this.cellHeight && z < NoiseChunk.this.cellWidth
+                ? this.values[((NoiseChunk.this.cellHeight - 1 - y) * NoiseChunk.this.cellWidth + x) * NoiseChunk.this.cellWidth + z]
+                : this.noiseFiller.compute(context);
         }
 
         @Override
-        public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
-            contextProvider.fillAllDirectly(ds, this);
+        public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
+            contextProvider.fillAllDirectly(output, this);
         }
 
         @Override
@@ -568,21 +566,21 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         }
     }
 
-    class CacheOnce implements DensityFunctions.MarkerOrMarked, NoiseChunk.NoiseChunkDensityFunction {
+    private class CacheOnce implements NoiseChunk.NoiseChunkDensityFunction, DensityFunctions.MarkerOrMarked {
         private final DensityFunction function;
         private long lastCounter;
         private long lastArrayCounter;
         private double lastValue;
         private double @Nullable [] lastArray;
 
-        CacheOnce(final DensityFunction densityFunction) {
-            this.function = densityFunction;
+        private CacheOnce(final DensityFunction function) {
+            this.function = function;
         }
 
         @Override
-        public double compute(DensityFunction.FunctionContext functionContext) {
-            if (functionContext != NoiseChunk.this) {
-                return this.function.compute(functionContext);
+        public double compute(final DensityFunction.FunctionContext context) {
+            if (context != NoiseChunk.this) {
+                return this.function.compute(context);
             }
 
             if (this.lastArray != null && this.lastArrayCounter == NoiseChunk.this.arrayInterpolationCounter) {
@@ -594,21 +592,21 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             }
 
             this.lastCounter = NoiseChunk.this.interpolationCounter;
-            double d = this.function.compute(functionContext);
-            this.lastValue = d;
-            return d;
+            double value = this.function.compute(context);
+            this.lastValue = value;
+            return value;
         }
 
         @Override
-        public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
+        public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
             if (this.lastArray != null && this.lastArrayCounter == NoiseChunk.this.arrayInterpolationCounter) {
-                System.arraycopy(this.lastArray, 0, ds, 0, ds.length);
+                System.arraycopy(this.lastArray, 0, output, 0, output.length);
             } else {
-                this.wrapped().fillArray(ds, contextProvider);
-                if (this.lastArray != null && this.lastArray.length == ds.length) {
-                    System.arraycopy(ds, 0, this.lastArray, 0, ds.length);
+                this.wrapped().fillArray(output, contextProvider);
+                if (this.lastArray != null && this.lastArray.length == output.length) {
+                    System.arraycopy(output, 0, this.lastArray, 0, output.length);
                 } else {
-                    this.lastArray = (double[])ds.clone();
+                    this.lastArray = (double[])output.clone();
                 }
 
                 this.lastArrayCounter = NoiseChunk.this.arrayInterpolationCounter;
@@ -626,41 +624,41 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         }
     }
 
-    class FlatCache implements DensityFunctions.MarkerOrMarked, NoiseChunk.NoiseChunkDensityFunction {
+    private class FlatCache implements NoiseChunk.NoiseChunkDensityFunction, DensityFunctions.MarkerOrMarked {
         private final DensityFunction noiseFiller;
-        final double[] values;
-        final int sizeXZ;
+        private final double[] values;
+        private final int sizeXZ;
 
-        FlatCache(final DensityFunction densityFunction, final boolean bl) {
-            this.noiseFiller = densityFunction;
+        private FlatCache(final DensityFunction noiseFiller, final boolean fill) {
+            this.noiseFiller = noiseFiller;
             this.sizeXZ = NoiseChunk.this.noiseSizeXZ + 1;
             this.values = new double[this.sizeXZ * this.sizeXZ];
-            if (bl) {
-                for (int i = 0; i <= NoiseChunk.this.noiseSizeXZ; i++) {
-                    int j = NoiseChunk.this.firstNoiseX + i;
-                    int k = QuartPos.toBlock(j);
+            if (fill) {
+                for (int x = 0; x <= NoiseChunk.this.noiseSizeXZ; x++) {
+                    int quartX = NoiseChunk.this.firstNoiseX + x;
+                    int blockX = QuartPos.toBlock(quartX);
 
-                    for (int l = 0; l <= NoiseChunk.this.noiseSizeXZ; l++) {
-                        int m = NoiseChunk.this.firstNoiseZ + l;
-                        int n = QuartPos.toBlock(m);
-                        this.values[i + l * this.sizeXZ] = densityFunction.compute(new DensityFunction.SinglePointContext(k, 0, n));
+                    for (int z = 0; z <= NoiseChunk.this.noiseSizeXZ; z++) {
+                        int quartZ = NoiseChunk.this.firstNoiseZ + z;
+                        int blockZ = QuartPos.toBlock(quartZ);
+                        this.values[x + z * this.sizeXZ] = noiseFiller.compute(new DensityFunction.SinglePointContext(blockX, 0, blockZ));
                     }
                 }
             }
         }
 
         @Override
-        public double compute(DensityFunction.FunctionContext functionContext) {
-            int i = QuartPos.fromBlock(functionContext.blockX());
-            int j = QuartPos.fromBlock(functionContext.blockZ());
-            int k = i - NoiseChunk.this.firstNoiseX;
-            int l = j - NoiseChunk.this.firstNoiseZ;
-            return k >= 0 && l >= 0 && k < this.sizeXZ && l < this.sizeXZ ? this.values[k + l * this.sizeXZ] : this.noiseFiller.compute(functionContext);
+        public double compute(final DensityFunction.FunctionContext context) {
+            int quartX = QuartPos.fromBlock(context.blockX());
+            int quartZ = QuartPos.fromBlock(context.blockZ());
+            int x = quartX - NoiseChunk.this.firstNoiseX;
+            int z = quartZ - NoiseChunk.this.firstNoiseZ;
+            return x >= 0 && z >= 0 && x < this.sizeXZ && z < this.sizeXZ ? this.values[x + z * this.sizeXZ] : this.noiseFiller.compute(context);
         }
 
         @Override
-        public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
-            contextProvider.fillAllDirectly(ds, this);
+        public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
+            contextProvider.fillAllDirectly(output, this);
         }
 
         @Override
@@ -674,7 +672,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         }
     }
 
-    interface NoiseChunkDensityFunction extends DensityFunction {
+    private interface NoiseChunkDensityFunction extends DensityFunction {
         DensityFunction wrapped();
 
         @Override
@@ -688,9 +686,9 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         }
     }
 
-    public class NoiseInterpolator implements DensityFunctions.MarkerOrMarked, NoiseChunk.NoiseChunkDensityFunction {
-        double[][] slice0;
-        double[][] slice1;
+    public class NoiseInterpolator implements NoiseChunk.NoiseChunkDensityFunction, DensityFunctions.MarkerOrMarked {
+        private double[][] slice0;
+        private double[][] slice1;
         private final DensityFunction noiseFiller;
         private double noise000;
         private double noise001;
@@ -708,56 +706,56 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         private double valueZ1;
         private double value;
 
-        NoiseInterpolator(final DensityFunction densityFunction) {
-            this.noiseFiller = densityFunction;
+        private NoiseInterpolator(final DensityFunction noiseFiller) {
+            this.noiseFiller = noiseFiller;
             this.slice0 = this.allocateSlice(NoiseChunk.this.cellCountY, NoiseChunk.this.cellCountXZ);
             this.slice1 = this.allocateSlice(NoiseChunk.this.cellCountY, NoiseChunk.this.cellCountXZ);
             NoiseChunk.this.interpolators.add(this);
         }
 
-        private double[][] allocateSlice(int i, int j) {
-            int k = j + 1;
-            int l = i + 1;
-            double[][] ds = new double[k][l];
+        private double[][] allocateSlice(final int cellCountY, final int cellCountZ) {
+            int sizeZ = cellCountZ + 1;
+            int sizeY = cellCountY + 1;
+            double[][] result = new double[sizeZ][sizeY];
 
-            for (int m = 0; m < k; m++) {
-                ds[m] = new double[l];
+            for (int cellZIndex = 0; cellZIndex < sizeZ; cellZIndex++) {
+                result[cellZIndex] = new double[sizeY];
             }
 
-            return ds;
+            return result;
         }
 
-        void selectCellYZ(int i, int j) {
-            this.noise000 = this.slice0[j][i];
-            this.noise001 = this.slice0[j + 1][i];
-            this.noise100 = this.slice1[j][i];
-            this.noise101 = this.slice1[j + 1][i];
-            this.noise010 = this.slice0[j][i + 1];
-            this.noise011 = this.slice0[j + 1][i + 1];
-            this.noise110 = this.slice1[j][i + 1];
-            this.noise111 = this.slice1[j + 1][i + 1];
+        private void selectCellYZ(final int cellYIndex, final int cellZIndex) {
+            this.noise000 = this.slice0[cellZIndex][cellYIndex];
+            this.noise001 = this.slice0[cellZIndex + 1][cellYIndex];
+            this.noise100 = this.slice1[cellZIndex][cellYIndex];
+            this.noise101 = this.slice1[cellZIndex + 1][cellYIndex];
+            this.noise010 = this.slice0[cellZIndex][cellYIndex + 1];
+            this.noise011 = this.slice0[cellZIndex + 1][cellYIndex + 1];
+            this.noise110 = this.slice1[cellZIndex][cellYIndex + 1];
+            this.noise111 = this.slice1[cellZIndex + 1][cellYIndex + 1];
         }
 
-        void updateForY(double d) {
-            this.valueXZ00 = Mth.lerp(d, this.noise000, this.noise010);
-            this.valueXZ10 = Mth.lerp(d, this.noise100, this.noise110);
-            this.valueXZ01 = Mth.lerp(d, this.noise001, this.noise011);
-            this.valueXZ11 = Mth.lerp(d, this.noise101, this.noise111);
+        private void updateForY(final double factorY) {
+            this.valueXZ00 = Mth.lerp(factorY, this.noise000, this.noise010);
+            this.valueXZ10 = Mth.lerp(factorY, this.noise100, this.noise110);
+            this.valueXZ01 = Mth.lerp(factorY, this.noise001, this.noise011);
+            this.valueXZ11 = Mth.lerp(factorY, this.noise101, this.noise111);
         }
 
-        void updateForX(double d) {
-            this.valueZ0 = Mth.lerp(d, this.valueXZ00, this.valueXZ10);
-            this.valueZ1 = Mth.lerp(d, this.valueXZ01, this.valueXZ11);
+        private void updateForX(final double factorX) {
+            this.valueZ0 = Mth.lerp(factorX, this.valueXZ00, this.valueXZ10);
+            this.valueZ1 = Mth.lerp(factorX, this.valueXZ01, this.valueXZ11);
         }
 
-        void updateForZ(double d) {
-            this.value = Mth.lerp(d, this.valueZ0, this.valueZ1);
+        private void updateForZ(final double factorZ) {
+            this.value = Mth.lerp(factorZ, this.valueZ0, this.valueZ1);
         }
 
         @Override
-        public double compute(DensityFunction.FunctionContext functionContext) {
-            if (functionContext != NoiseChunk.this) {
-                return this.noiseFiller.compute(functionContext);
+        public double compute(final DensityFunction.FunctionContext context) {
+            if (context != NoiseChunk.this) {
+                return this.noiseFiller.compute(context);
             } else if (!NoiseChunk.this.interpolating) {
                 throw new IllegalStateException("Trying to sample interpolator outside the interpolation loop");
             } else {
@@ -780,11 +778,11 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         }
 
         @Override
-        public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
+        public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
             if (NoiseChunk.this.fillingCell) {
-                contextProvider.fillAllDirectly(ds, this);
+                contextProvider.fillAllDirectly(output, this);
             } else {
-                this.wrapped().fillArray(ds, contextProvider);
+                this.wrapped().fillArray(output, contextProvider);
             }
         }
 
@@ -794,9 +792,9 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         }
 
         private void swapSlices() {
-            double[][] ds = this.slice0;
+            double[][] tmp = this.slice0;
             this.slice0 = this.slice1;
-            this.slice1 = ds;
+            this.slice1 = tmp;
         }
 
         @Override

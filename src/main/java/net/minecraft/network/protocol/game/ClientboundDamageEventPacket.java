@@ -19,45 +19,43 @@ public record ClientboundDamageEventPacket(int entityId, Holder<DamageType> sour
         ClientboundDamageEventPacket::write, ClientboundDamageEventPacket::new
     );
 
-    public ClientboundDamageEventPacket(Entity entity, DamageSource damageSource) {
+    public ClientboundDamageEventPacket(final Entity entity, final DamageSource source) {
         this(
             entity.getId(),
-            damageSource.typeHolder(),
-            damageSource.getEntity() != null ? damageSource.getEntity().getId() : -1,
-            damageSource.getDirectEntity() != null ? damageSource.getDirectEntity().getId() : -1,
-            Optional.ofNullable(damageSource.sourcePositionRaw())
+            source.typeHolder(),
+            source.getEntity() != null ? source.getEntity().getId() : -1,
+            source.getDirectEntity() != null ? source.getDirectEntity().getId() : -1,
+            Optional.ofNullable(source.sourcePositionRaw())
         );
     }
 
-    private ClientboundDamageEventPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+    private ClientboundDamageEventPacket(final RegistryFriendlyByteBuf input) {
         this(
-            registryFriendlyByteBuf.readVarInt(),
-            DamageType.STREAM_CODEC.decode(registryFriendlyByteBuf),
-            readOptionalEntityId(registryFriendlyByteBuf),
-            readOptionalEntityId(registryFriendlyByteBuf),
-            registryFriendlyByteBuf.readOptional(
-                friendlyByteBuf -> new Vec3(friendlyByteBuf.readDouble(), friendlyByteBuf.readDouble(), friendlyByteBuf.readDouble())
-            )
+            input.readVarInt(),
+            DamageType.STREAM_CODEC.decode(input),
+            readOptionalEntityId(input),
+            readOptionalEntityId(input),
+            input.readOptional(i -> new Vec3(i.readDouble(), i.readDouble(), i.readDouble()))
         );
     }
 
-    private static void writeOptionalEntityId(FriendlyByteBuf friendlyByteBuf, int i) {
-        friendlyByteBuf.writeVarInt(i + 1);
+    private static void writeOptionalEntityId(final FriendlyByteBuf output, final int id) {
+        output.writeVarInt(id + 1);
     }
 
-    private static int readOptionalEntityId(FriendlyByteBuf friendlyByteBuf) {
-        return friendlyByteBuf.readVarInt() - 1;
+    private static int readOptionalEntityId(final FriendlyByteBuf input) {
+        return input.readVarInt() - 1;
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeVarInt(this.entityId);
-        DamageType.STREAM_CODEC.encode(registryFriendlyByteBuf, this.sourceType);
-        writeOptionalEntityId(registryFriendlyByteBuf, this.sourceCauseId);
-        writeOptionalEntityId(registryFriendlyByteBuf, this.sourceDirectId);
-        registryFriendlyByteBuf.writeOptional(this.sourcePosition, (friendlyByteBuf, vec3) -> {
-            friendlyByteBuf.writeDouble(vec3.x());
-            friendlyByteBuf.writeDouble(vec3.y());
-            friendlyByteBuf.writeDouble(vec3.z());
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeVarInt(this.entityId);
+        DamageType.STREAM_CODEC.encode(output, this.sourceType);
+        writeOptionalEntityId(output, this.sourceCauseId);
+        writeOptionalEntityId(output, this.sourceDirectId);
+        output.writeOptional(this.sourcePosition, (o, pos) -> {
+            o.writeDouble(pos.x());
+            o.writeDouble(pos.y());
+            o.writeDouble(pos.z());
         });
     }
 
@@ -66,18 +64,18 @@ public record ClientboundDamageEventPacket(int entityId, Holder<DamageType> sour
         return GamePacketTypes.CLIENTBOUND_DAMAGE_EVENT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleDamageEvent(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleDamageEvent(this);
     }
 
-    public DamageSource getSource(Level level) {
+    public DamageSource getSource(final Level level) {
         if (this.sourcePosition.isPresent()) {
             return new DamageSource(this.sourceType, this.sourcePosition.get());
         }
 
-        Entity entity = level.getEntity(this.sourceCauseId);
-        Entity entity2 = level.getEntity(this.sourceDirectId);
-        return new DamageSource(this.sourceType, entity2, entity);
+        Entity cause = level.getEntity(this.sourceCauseId);
+        Entity direct = level.getEntity(this.sourceDirectId);
+        return new DamageSource(this.sourceType, direct, cause);
     }
 }
 

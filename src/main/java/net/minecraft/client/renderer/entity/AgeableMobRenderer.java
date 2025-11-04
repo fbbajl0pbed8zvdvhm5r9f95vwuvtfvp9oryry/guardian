@@ -15,16 +15,16 @@ public abstract class AgeableMobRenderer<T extends Mob, S extends LivingEntityRe
     private final M adultModel;
     private final M babyModel;
 
-    public AgeableMobRenderer(EntityRendererProvider.Context context, M entityModel, M entityModel2, float f) {
-        super(context, entityModel, f);
-        this.adultModel = entityModel;
-        this.babyModel = entityModel2;
+    public AgeableMobRenderer(final EntityRendererProvider.Context context, final M adultModel, final M babyModel, final float shadow) {
+        super(context, adultModel, shadow);
+        this.adultModel = adultModel;
+        this.babyModel = babyModel;
     }
 
     @Override
-    public void submit(S livingEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        this.model = livingEntityRenderState.isBaby ? this.babyModel : this.adultModel;
-        super.submit(livingEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
+    public void submit(final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        this.model = state.isBaby ? this.babyModel : this.adultModel;
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 }
 

@@ -12,22 +12,20 @@ import net.minecraft.server.players.NameAndId;
 
 public record PlayerDto(Optional<UUID> id, Optional<String> name) {
     public static final MapCodec<PlayerDto> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                UUIDUtil.STRING_CODEC.optionalFieldOf("id").forGetter(PlayerDto::id), Codec.STRING.optionalFieldOf("name").forGetter(PlayerDto::name)
-            )
-            .apply(instance, PlayerDto::new)
+        i -> i.group(UUIDUtil.STRING_CODEC.optionalFieldOf("id").forGetter(PlayerDto::id), Codec.STRING.optionalFieldOf("name").forGetter(PlayerDto::name))
+            .apply(i, PlayerDto::new)
     );
 
-    public static PlayerDto from(GameProfile gameProfile) {
+    public static PlayerDto from(final GameProfile gameProfile) {
         return new PlayerDto(Optional.of(gameProfile.id()), Optional.of(gameProfile.name()));
     }
 
-    public static PlayerDto from(NameAndId nameAndId) {
+    public static PlayerDto from(final NameAndId nameAndId) {
         return new PlayerDto(Optional.of(nameAndId.id()), Optional.of(nameAndId.name()));
     }
 
-    public static PlayerDto from(ServerPlayer serverPlayer) {
-        GameProfile gameProfile = serverPlayer.getGameProfile();
+    public static PlayerDto from(final ServerPlayer player) {
+        GameProfile gameProfile = player.getGameProfile();
         return from(gameProfile);
     }
 }

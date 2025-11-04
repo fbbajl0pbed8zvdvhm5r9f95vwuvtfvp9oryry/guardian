@@ -83,25 +83,25 @@ public class WardenAi {
         MemoryModuleType.SONIC_BOOM_SOUND_DELAY
     );
     private static final BehaviorControl<Warden> DIG_COOLDOWN_SETTER = BehaviorBuilder.create(
-        instance -> instance.group(instance.registered(MemoryModuleType.DIG_COOLDOWN)).apply(instance, memoryAccessor -> (serverLevel, warden, l) -> {
-            if (instance.tryGet(memoryAccessor).isPresent()) {
-                memoryAccessor.setWithExpiry(Unit.INSTANCE, 1200L);
+        i -> i.group(i.registered(MemoryModuleType.DIG_COOLDOWN)).apply(i, cooldown -> (level, body, timestamp) -> {
+            if (i.tryGet(cooldown).isPresent()) {
+                cooldown.setWithExpiry(Unit.INSTANCE, 1200L);
             }
 
             return true;
         })
     );
 
-    public static void updateActivity(Warden warden) {
-        warden.getBrain()
+    public static void updateActivity(final Warden body) {
+        body.getBrain()
             .setActiveActivityToFirstValid(
                 ImmutableList.of(Activity.EMERGE, Activity.DIG, Activity.ROAR, Activity.FIGHT, Activity.INVESTIGATE, Activity.SNIFF, Activity.IDLE)
             );
     }
 
-    protected static Brain<?> makeBrain(Warden warden, Dynamic<?> dynamic) {
+    protected static Brain<?> makeBrain(final Warden warden, final Dynamic<?> input) {
         Brain.Provider<Warden> provider = Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
-        Brain<Warden> brain = provider.makeBrain(dynamic);
+        Brain<Warden> brain = provider.makeBrain(input);
         initCoreActivity(brain);
         initEmergeActivity(brain);
         initDiggingActivity(brain);
@@ -116,17 +116,17 @@ public class WardenAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Warden> brain) {
+    private static void initCoreActivity(final Brain<Warden> brain) {
         brain.addActivity(
             Activity.CORE, 0, ImmutableList.of(new Swim<>(0.8F), SetWardenLookTarget.create(), new LookAtTargetSink(45, 90), new MoveToTargetSink())
         );
     }
 
-    private static void initEmergeActivity(Brain<Warden> brain) {
+    private static void initEmergeActivity(final Brain<Warden> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(Activity.EMERGE, 5, ImmutableList.of(new Emerging<>(EMERGE_DURATION)), MemoryModuleType.IS_EMERGING);
     }
 
-    private static void initDiggingActivity(Brain<Warden> brain) {
+    private static void initDiggingActivity(final Brain<Warden> brain) {
         brain.addActivityWithConditions(
             Activity.DIG,
             ImmutableList.of(Pair.of(0, new ForceUnmount()), Pair.of(1, new Digging<>(DIGGING_DURATION))),
@@ -134,7 +134,7 @@ public class WardenAi {
         );
     }
 
-    private static void initIdleActivity(Brain<Warden> brain) {
+    private static void initIdleActivity(final Brain<Warden> brain) {
         brain.addActivity(
             Activity.IDLE,
             10,
@@ -149,7 +149,7 @@ public class WardenAi {
         );
     }
 
-    private static void initInvestigateActivity(Brain<Warden> brain) {
+    private static void initInvestigateActivity(final Brain<Warden> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(
             Activity.INVESTIGATE,
             5,
@@ -158,7 +158,7 @@ public class WardenAi {
         );
     }
 
-    private static void initSniffingActivity(Brain<Warden> brain) {
+    private static void initSniffingActivity(final Brain<Warden> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(
             Activity.SNIFF,
             5,
@@ -167,20 +167,20 @@ public class WardenAi {
         );
     }
 
-    private static void initRoarActivity(Brain<Warden> brain) {
+    private static void initRoarActivity(final Brain<Warden> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(Activity.ROAR, 10, ImmutableList.of(new Roar()), MemoryModuleType.ROAR_TARGET);
     }
 
-    private static void initFightActivity(Warden warden, Brain<Warden> brain) {
+    private static void initFightActivity(final Warden body, final Brain<Warden> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(
             Activity.FIGHT,
             10,
             ImmutableList.of(
                 DIG_COOLDOWN_SETTER,
                 StopAttackingIfTargetInvalid.<Warden>create(
-                    (serverLevel, livingEntity) -> !warden.getAngerLevel().isAngry() || !warden.canTargetEntity(livingEntity), WardenAi::onTargetInvalid, false
+                    (level, target) -> !body.getAngerLevel().isAngry() || !body.canTargetEntity(target), WardenAi::onTargetInvalid, false
                 ),
-                SetEntityLookTarget.create(livingEntity -> isTarget(warden, livingEntity), (float)warden.getAttributeValue(Attributes.FOLLOW_RANGE)),
+                SetEntityLookTarget.create(entity -> isTarget(body, entity), (float)body.getAttributeValue(Attributes.FOLLOW_RANGE)),
                 SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.2F),
                 new SonicBoom(),
                 MeleeAttack.create(18)
@@ -189,33 +189,33 @@ public class WardenAi {
         );
     }
 
-    private static boolean isTarget(Warden warden, LivingEntity livingEntity) {
-        return warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter(livingEntity2 -> livingEntity2 == livingEntity).isPresent();
+    private static boolean isTarget(final Warden body, final LivingEntity living) {
+        return body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter(e -> e == living).isPresent();
     }
 
-    private static void onTargetInvalid(ServerLevel serverLevel, Warden warden, LivingEntity livingEntity) {
-        if (!warden.canTargetEntity(livingEntity)) {
-            warden.clearAnger(livingEntity);
+    private static void onTargetInvalid(final ServerLevel level, final Warden body, final LivingEntity attackTarget) {
+        if (!body.canTargetEntity(attackTarget)) {
+            body.clearAnger(attackTarget);
         }
 
-        setDigCooldown(warden);
+        setDigCooldown(body);
     }
 
-    public static void setDigCooldown(LivingEntity livingEntity) {
-        if (livingEntity.getBrain().hasMemoryValue(MemoryModuleType.DIG_COOLDOWN)) {
-            livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.DIG_COOLDOWN, Unit.INSTANCE, 1200L);
+    public static void setDigCooldown(final LivingEntity body) {
+        if (body.getBrain().hasMemoryValue(MemoryModuleType.DIG_COOLDOWN)) {
+            body.getBrain().setMemoryWithExpiry(MemoryModuleType.DIG_COOLDOWN, Unit.INSTANCE, 1200L);
         }
     }
 
-    public static void setDisturbanceLocation(Warden warden, BlockPos blockPos) {
-        if (warden.level().getWorldBorder().isWithinBounds(blockPos)
-            && !warden.getEntityAngryAt().isPresent()
-            && !warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).isPresent()) {
-            setDigCooldown(warden);
-            warden.getBrain().setMemoryWithExpiry(MemoryModuleType.SNIFF_COOLDOWN, Unit.INSTANCE, 100L);
-            warden.getBrain().setMemoryWithExpiry(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(blockPos), 100L);
-            warden.getBrain().setMemoryWithExpiry(MemoryModuleType.DISTURBANCE_LOCATION, blockPos, 100L);
-            warden.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+    public static void setDisturbanceLocation(final Warden body, final BlockPos position) {
+        if (body.level().getWorldBorder().isWithinBounds(position)
+            && !body.getEntityAngryAt().isPresent()
+            && !body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).isPresent()) {
+            setDigCooldown(body);
+            body.getBrain().setMemoryWithExpiry(MemoryModuleType.SNIFF_COOLDOWN, Unit.INSTANCE, 100L);
+            body.getBrain().setMemoryWithExpiry(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(position), 100L);
+            body.getBrain().setMemoryWithExpiry(MemoryModuleType.DISTURBANCE_LOCATION, position, 100L);
+            body.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         }
     }
 }

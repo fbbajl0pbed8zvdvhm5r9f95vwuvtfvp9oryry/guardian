@@ -22,8 +22,8 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     private final RecipeBookComponent<?> recipeBookComponent;
     private boolean widthTooNarrow;
 
-    public AbstractRecipeBookScreen(T recipeBookMenu, RecipeBookComponent<?> recipeBookComponent, Inventory inventory, Component component) {
-        super(recipeBookMenu, inventory, component);
+    public AbstractRecipeBookScreen(final T menu, final RecipeBookComponent<?> recipeBookComponent, final Inventory inventory, final Component title) {
+        super(menu, inventory, title);
         this.recipeBookComponent = recipeBookComponent;
     }
 
@@ -39,12 +39,12 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     protected abstract ScreenPosition getRecipeBookButtonPosition();
 
     private void initButton() {
-        ScreenPosition screenPosition = this.getRecipeBookButtonPosition();
-        this.addRenderableWidget(new ImageButton(screenPosition.x(), screenPosition.y(), 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+        ScreenPosition buttonPos = this.getRecipeBookButtonPosition();
+        this.addRenderableWidget(new ImageButton(buttonPos.x(), buttonPos.y(), 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
             this.recipeBookComponent.toggleVisibility();
             this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-            ScreenPosition screenPositionx = this.getRecipeBookButtonPosition();
-            button.setPosition(screenPositionx.x(), screenPositionx.y());
+            ScreenPosition updatedButtonPos = this.getRecipeBookButtonPosition();
+            button.setPosition(updatedButtonPos.x(), updatedButtonPos.y());
             this.onRecipeBookButtonClick();
         }));
         this.addWidget(this.recipeBookComponent);
@@ -54,26 +54,26 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBackground(guiGraphics, i, j, f);
+            this.renderBackground(graphics, mouseX, mouseY, a);
         } else {
-            super.renderContents(guiGraphics, i, j, f);
+            super.renderContents(graphics, mouseX, mouseY, a);
         }
 
-        guiGraphics.nextStratum();
-        this.recipeBookComponent.render(guiGraphics, i, j, f);
-        guiGraphics.nextStratum();
-        this.renderCarriedItem(guiGraphics, i, j);
-        this.renderSnapbackItem(guiGraphics);
-        this.renderTooltip(guiGraphics, i, j);
-        this.recipeBookComponent.renderTooltip(guiGraphics, i, j, this.hoveredSlot);
+        graphics.nextStratum();
+        this.recipeBookComponent.render(graphics, mouseX, mouseY, a);
+        graphics.nextStratum();
+        this.renderCarriedItem(graphics, mouseX, mouseY);
+        this.renderSnapbackItem(graphics);
+        this.renderTooltip(graphics, mouseX, mouseY);
+        this.recipeBookComponent.renderTooltip(graphics, mouseX, mouseY, this.hoveredSlot);
     }
 
     @Override
-    protected void renderSlots(GuiGraphics guiGraphics) {
-        super.renderSlots(guiGraphics);
-        this.recipeBookComponent.renderGhostRecipe(guiGraphics, this.isBiggerResultSlot());
+    protected void renderSlots(final GuiGraphics graphics) {
+        super.renderSlots(graphics);
+        this.recipeBookComponent.renderGhostRecipe(graphics, this.isBiggerResultSlot());
     }
 
     protected boolean isBiggerResultSlot() {
@@ -81,44 +81,44 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
-    public boolean charTyped(CharacterEvent characterEvent) {
-        return this.recipeBookComponent.charTyped(characterEvent) ? true : super.charTyped(characterEvent);
+    public boolean charTyped(final CharacterEvent event) {
+        return this.recipeBookComponent.charTyped(event) ? true : super.charTyped(event);
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        return this.recipeBookComponent.keyPressed(keyEvent) ? true : super.keyPressed(keyEvent);
+    public boolean keyPressed(final KeyEvent event) {
+        return this.recipeBookComponent.keyPressed(event) ? true : super.keyPressed(event);
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        if (this.recipeBookComponent.mouseClicked(mouseButtonEvent, bl)) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (this.recipeBookComponent.mouseClicked(event, doubleClick)) {
             this.setFocused(this.recipeBookComponent);
             return true;
         } else {
-            return this.widthTooNarrow && this.recipeBookComponent.isVisible() ? true : super.mouseClicked(mouseButtonEvent, bl);
+            return this.widthTooNarrow && this.recipeBookComponent.isVisible() ? true : super.mouseClicked(event, doubleClick);
         }
     }
 
     @Override
-    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
-        return this.recipeBookComponent.mouseDragged(mouseButtonEvent, d, e) ? true : super.mouseDragged(mouseButtonEvent, d, e);
+    public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
+        return this.recipeBookComponent.mouseDragged(event, dx, dy) ? true : super.mouseDragged(event, dx, dy);
     }
 
     @Override
-    protected boolean isHovering(int i, int j, int k, int l, double d, double e) {
-        return (!this.widthTooNarrow || !this.recipeBookComponent.isVisible()) && super.isHovering(i, j, k, l, d, e);
+    protected boolean isHovering(final int left, final int top, final int w, final int h, final double xm, final double ym) {
+        return (!this.widthTooNarrow || !this.recipeBookComponent.isVisible()) && super.isHovering(left, top, w, h, xm, ym);
     }
 
     @Override
-    protected boolean hasClickedOutside(double d, double e, int i, int j) {
-        boolean bl = d < i || e < j || d >= i + this.imageWidth || e >= j + this.imageHeight;
-        return this.recipeBookComponent.hasClickedOutside(d, e, this.leftPos, this.topPos, this.imageWidth, this.imageHeight) && bl;
+    protected boolean hasClickedOutside(final double mx, final double my, final int xo, final int yo) {
+        boolean clickedOutside = mx < xo || my < yo || mx >= xo + this.imageWidth || my >= yo + this.imageHeight;
+        return this.recipeBookComponent.hasClickedOutside(mx, my, this.leftPos, this.topPos, this.imageWidth, this.imageHeight) && clickedOutside;
     }
 
     @Override
-    protected void slotClicked(Slot slot, int i, int j, ClickType clickType) {
-        super.slotClicked(slot, i, j, clickType);
+    protected void slotClicked(final Slot slot, final int slotId, final int buttonNum, final ClickType clickType) {
+        super.slotClicked(slot, slotId, buttonNum, clickType);
         this.recipeBookComponent.slotClicked(slot);
     }
 
@@ -134,8 +134,8 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
-    public void fillGhostRecipe(RecipeDisplay recipeDisplay) {
-        this.recipeBookComponent.fillGhostRecipe(recipeDisplay);
+    public void fillGhostRecipe(final RecipeDisplay display) {
+        this.recipeBookComponent.fillGhostRecipe(display);
     }
 }
 

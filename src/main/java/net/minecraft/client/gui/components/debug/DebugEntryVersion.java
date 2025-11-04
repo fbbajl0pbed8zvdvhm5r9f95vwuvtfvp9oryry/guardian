@@ -12,8 +12,10 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 class DebugEntryVersion implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
-        debugScreenDisplayer.addPriorityLine(
+    public void display(
+        final DebugScreenDisplayer displayer, final @Nullable Level level, final @Nullable LevelChunk clientChunk, final @Nullable LevelChunk serverChunk
+    ) {
+        displayer.addPriorityLine(
             "Minecraft "
                 + SharedConstants.getCurrentVersion().name()
                 + " ("
@@ -25,7 +27,7 @@ class DebugEntryVersion implements DebugScreenEntry {
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

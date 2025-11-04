@@ -14,20 +14,20 @@ public class MeshDefinition {
         this(new PartDefinition(ImmutableList.of(), PartPose.ZERO));
     }
 
-    private MeshDefinition(PartDefinition partDefinition) {
-        this.root = partDefinition;
+    private MeshDefinition(final PartDefinition root) {
+        this.root = root;
     }
 
     public PartDefinition getRoot() {
         return this.root;
     }
 
-    public MeshDefinition transformed(UnaryOperator<PartPose> unaryOperator) {
-        return new MeshDefinition(this.root.transformed(unaryOperator));
+    public MeshDefinition transformed(final UnaryOperator<PartPose> function) {
+        return new MeshDefinition(this.root.transformed(function));
     }
 
-    public MeshDefinition apply(MeshTransformer meshTransformer) {
-        return meshTransformer.apply(this);
+    public MeshDefinition apply(final MeshTransformer transformer) {
+        return transformer.apply(this);
     }
 }
 

@@ -9,17 +9,17 @@ import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class ChorusPlantFeature extends Feature<NoneFeatureConfiguration> {
-    public ChorusPlantFeature(Codec<NoneFeatureConfiguration> codec) {
+    public ChorusPlantFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        RandomSource randomSource = featurePlaceContext.random();
-        if (worldGenLevel.isEmptyBlock(blockPos) && worldGenLevel.getBlockState(blockPos.below()).is(Blocks.END_STONE)) {
-            ChorusFlowerBlock.generatePlant(worldGenLevel, blockPos, randomSource, 8);
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        RandomSource random = context.random();
+        if (level.isEmptyBlock(origin) && level.getBlockState(origin.below()).is(Blocks.END_STONE)) {
+            ChorusFlowerBlock.generatePlant(level, origin, random, 8);
             return true;
         } else {
             return false;

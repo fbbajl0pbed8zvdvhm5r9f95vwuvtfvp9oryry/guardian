@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface ItemTintSource {
-    int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity);
+    int calculate(ItemStack itemStack, @Nullable ClientLevel level, @Nullable LivingEntity owner);
 
     MapCodec<? extends ItemTintSource> type();
 }

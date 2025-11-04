@@ -18,7 +18,7 @@ import net.minecraft.world.scores.DisplaySlot;
 public class ScoreboardSlotArgument implements ArgumentType<DisplaySlot> {
     private static final Collection<String> EXAMPLES = Arrays.asList("sidebar", "foo.bar");
     public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("argument.scoreboardDisplaySlot.invalid", object)
+        value -> Component.translatableEscape("argument.scoreboardDisplaySlot.invalid", value)
     );
 
     private ScoreboardSlotArgument() {
@@ -28,23 +28,23 @@ public class ScoreboardSlotArgument implements ArgumentType<DisplaySlot> {
         return new ScoreboardSlotArgument();
     }
 
-    public static DisplaySlot getDisplaySlot(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, DisplaySlot.class);
+    public static DisplaySlot getDisplaySlot(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, DisplaySlot.class);
     }
 
-    public DisplaySlot parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
-        DisplaySlot displaySlot = DisplaySlot.CODEC.byName(string);
-        if (displaySlot == null) {
-            throw ERROR_INVALID_VALUE.createWithContext(stringReader, string);
+    public DisplaySlot parse(final StringReader reader) throws CommandSyntaxException {
+        String name = reader.readUnquotedString();
+        DisplaySlot result = DisplaySlot.CODEC.byName(name);
+        if (result == null) {
+            throw ERROR_INVALID_VALUE.createWithContext(reader, name);
         } else {
-            return displaySlot;
+            return result;
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(Arrays.stream(DisplaySlot.values()).map(DisplaySlot::getSerializedName), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(Arrays.stream(DisplaySlot.values()).map(DisplaySlot::getSerializedName), builder);
     }
 
     @Override

@@ -5,18 +5,18 @@ import java.util.Arrays;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class SectionBufferBuilderPack implements AutoCloseable {
     public static final int TOTAL_BUFFERS_SIZE = Arrays.stream(ChunkSectionLayer.values()).mapToInt(ChunkSectionLayer::bufferSize).sum();
     private final Map<ChunkSectionLayer, ByteBufferBuilder> buffers = Util.makeEnumMap(
-        ChunkSectionLayer.class, chunkSectionLayer -> new ByteBufferBuilder(chunkSectionLayer.bufferSize())
+        ChunkSectionLayer.class, layer -> new ByteBufferBuilder(layer.bufferSize())
     );
 
-    public ByteBufferBuilder buffer(ChunkSectionLayer chunkSectionLayer) {
-        return this.buffers.get(chunkSectionLayer);
+    public ByteBufferBuilder buffer(final ChunkSectionLayer layer) {
+        return this.buffers.get(layer);
     }
 
     public void clearAll() {

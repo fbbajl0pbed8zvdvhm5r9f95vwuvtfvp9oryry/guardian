@@ -17,14 +17,14 @@ public class GlFence implements GpuFence {
     }
 
     @Override
-    public boolean awaitCompletion(long l) {
+    public boolean awaitCompletion(final long timeoutMs) {
         if (this.handle == 0L) {
             return true;
         } else {
-            int i = GlStateManager._glClientWaitSync(this.handle, 0, l);
-            if (i == 37147) {
+            int result = GlStateManager._glClientWaitSync(this.handle, 0, timeoutMs);
+            if (result == 37147) {
                 return false;
-            } else if (i == 37149) {
+            } else if (result == 37149) {
                 throw new IllegalStateException("Failed to complete gpu fence");
             } else {
                 return true;

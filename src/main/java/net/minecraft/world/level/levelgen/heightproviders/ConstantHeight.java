@@ -10,12 +10,12 @@ public class ConstantHeight extends HeightProvider {
     public static final MapCodec<ConstantHeight> CODEC = VerticalAnchor.CODEC.fieldOf("value").xmap(ConstantHeight::new, ConstantHeight::getValue);
     private final VerticalAnchor value;
 
-    public static ConstantHeight of(VerticalAnchor verticalAnchor) {
-        return new ConstantHeight(verticalAnchor);
+    public static ConstantHeight of(final VerticalAnchor value) {
+        return new ConstantHeight(value);
     }
 
-    private ConstantHeight(VerticalAnchor verticalAnchor) {
-        this.value = verticalAnchor;
+    private ConstantHeight(final VerticalAnchor value) {
+        this.value = value;
     }
 
     public VerticalAnchor getValue() {
@@ -23,8 +23,8 @@ public class ConstantHeight extends HeightProvider {
     }
 
     @Override
-    public int sample(RandomSource randomSource, WorldGenerationContext worldGenerationContext) {
-        return this.value.resolveY(worldGenerationContext);
+    public int sample(final RandomSource random, final WorldGenerationContext context) {
+        return this.value.resolveY(context);
     }
 
     @Override

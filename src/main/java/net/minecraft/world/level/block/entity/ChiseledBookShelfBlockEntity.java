@@ -28,41 +28,41 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
     private final NonNullList<ItemStack> items = NonNullList.withSize(6, ItemStack.EMPTY);
     private int lastInteractedSlot = -1;
 
-    public ChiseledBookShelfBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.CHISELED_BOOKSHELF, blockPos, blockState);
+    public ChiseledBookShelfBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.CHISELED_BOOKSHELF, worldPosition, blockState);
     }
 
-    private void updateState(int i) {
-        if (i >= 0 && i < 6) {
-            this.lastInteractedSlot = i;
-            BlockState blockState = this.getBlockState();
+    private void updateState(final int interactedSlot) {
+        if (interactedSlot >= 0 && interactedSlot < 6) {
+            this.lastInteractedSlot = interactedSlot;
+            BlockState updatedState = this.getBlockState();
 
-            for (int j = 0; j < ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.size(); j++) {
-                boolean bl = !this.getItem(j).isEmpty();
-                BooleanProperty booleanProperty = ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.get(j);
-                blockState = blockState.setValue(booleanProperty, bl);
+            for (int slot = 0; slot < ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.size(); slot++) {
+                boolean slotIsOccupied = !this.getItem(slot).isEmpty();
+                BooleanProperty slotProperty = ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.get(slot);
+                updatedState = updatedState.setValue(slotProperty, slotIsOccupied);
             }
 
-            Objects.requireNonNull(this.level).setBlock(this.worldPosition, blockState, 3);
-            this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.worldPosition, GameEvent.Context.of(blockState));
+            Objects.requireNonNull(this.level).setBlock(this.worldPosition, updatedState, 3);
+            this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.worldPosition, GameEvent.Context.of(updatedState));
         } else {
-            LOGGER.error("Expected slot 0-5, got {}", i);
+            LOGGER.error("Expected slot 0-5, got {}", interactedSlot);
         }
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
         this.items.clear();
-        ContainerHelper.loadAllItems(valueInput, this.items);
-        this.lastInteractedSlot = valueInput.getIntOr("last_interacted_slot", -1);
+        ContainerHelper.loadAllItems(input, this.items);
+        this.lastInteractedSlot = input.getIntOr("last_interacted_slot", -1);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        ContainerHelper.saveAllItems(valueOutput, this.items, true);
-        valueOutput.putInt("last_interacted_slot", this.lastInteractedSlot);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.items, true);
+        output.putInt("last_interacted_slot", this.lastInteractedSlot);
     }
 
     @Override
@@ -71,38 +71,37 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
     }
 
     @Override
-    public boolean acceptsItemType(ItemStack itemStack) {
+    public boolean acceptsItemType(final ItemStack itemStack) {
         return itemStack.is(ItemTags.BOOKSHELF_BOOKS);
     }
 
     @Override
-    public ItemStack removeItem(int i, int j) {
-        ItemStack itemStack = Objects.requireNonNullElse(this.getItems().get(i), ItemStack.EMPTY);
-        this.getItems().set(i, ItemStack.EMPTY);
-        if (!itemStack.isEmpty()) {
-            this.updateState(i);
+    public ItemStack removeItem(final int slot, final int count) {
+        ItemStack retrievedItem = Objects.requireNonNullElse(this.getItems().get(slot), ItemStack.EMPTY);
+        this.getItems().set(slot, ItemStack.EMPTY);
+        if (!retrievedItem.isEmpty()) {
+            this.updateState(slot);
         }
 
-        return itemStack;
+        return retrievedItem;
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(final int slot, final ItemStack itemStack) {
         if (this.acceptsItemType(itemStack)) {
-            this.getItems().set(i, itemStack);
-            this.updateState(i);
+            this.getItems().set(slot, itemStack);
+            this.updateState(slot);
         } else if (itemStack.isEmpty()) {
-            this.removeItem(i, this.getMaxStackSize());
+            this.removeItem(slot, this.getMaxStackSize());
         }
     }
 
     @Override
-    public boolean canTakeItem(Container container, int i, ItemStack itemStack) {
-        return container.hasAnyMatching(
-            itemStack2 -> itemStack2.isEmpty()
+    public boolean canTakeItem(final Container into, final int slot, final ItemStack itemStack) {
+        return into.hasAnyMatching(
+            toItem -> toItem.isEmpty()
                 ? true
-                : ItemStack.isSameItemSameComponents(itemStack, itemStack2)
-                    && itemStack2.getCount() + itemStack.getCount() <= container.getMaxStackSize(itemStack2)
+                : ItemStack.isSameItemSameComponents(itemStack, toItem) && toItem.getCount() + itemStack.getCount() <= into.getMaxStackSize(toItem)
         );
     }
 
@@ -112,7 +111,7 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return Container.stillValidBlockEntity(this, player);
     }
 
@@ -121,20 +120,20 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        dataComponentGetter.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.items));
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.items));
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("Items");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        output.discard("Items");
     }
 }
 

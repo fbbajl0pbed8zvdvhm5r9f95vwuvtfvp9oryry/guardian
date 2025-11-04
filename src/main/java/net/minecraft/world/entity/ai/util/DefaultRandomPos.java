@@ -6,44 +6,53 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class DefaultRandomPos {
-    public static @Nullable Vec3 getPos(PathfinderMob pathfinderMob, int i, int j) {
-        boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
-        return RandomPos.generateRandomPos(pathfinderMob, () -> {
-            BlockPos blockPos = RandomPos.generateRandomDirection(pathfinderMob.getRandom(), i, j);
-            return generateRandomPosTowardDirection(pathfinderMob, i, bl, blockPos);
+    public static @Nullable Vec3 getPos(final PathfinderMob mob, final int horizontalDist, final int verticalDist) {
+        boolean restrict = GoalUtils.mobRestricted(mob, horizontalDist);
+        return RandomPos.generateRandomPos(mob, () -> {
+            BlockPos direction = RandomPos.generateRandomDirection(mob.getRandom(), horizontalDist, verticalDist);
+            return generateRandomPosTowardDirection(mob, horizontalDist, restrict, direction);
         });
     }
 
-    public static @Nullable Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, double d) {
-        Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
-        boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
-        return RandomPos.generateRandomPos(pathfinderMob, () -> {
-            BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), 0.0, i, j, 0, vec32.x, vec32.z, d);
-            return blockPos == null ? null : generateRandomPosTowardDirection(pathfinderMob, i, bl, blockPos);
-        });
-    }
-
-    public static @Nullable Vec3 getPosAway(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
-        Vec3 vec32 = pathfinderMob.position().subtract(vec3);
-        boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
+    public static @Nullable Vec3 getPosTowards(
+        final PathfinderMob mob, final int horizontalDist, final int verticalDist, final Vec3 towardsPos, final double maxXzRadiansFromDir
+    ) {
+        Vec3 dir = towardsPos.subtract(mob.getX(), mob.getY(), mob.getZ());
+        boolean restrict = GoalUtils.mobRestricted(mob, horizontalDist);
         return RandomPos.generateRandomPos(
-            pathfinderMob,
+            mob,
             () -> {
-                BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(
-                    pathfinderMob.getRandom(), 0.0, i, j, 0, vec32.x, vec32.z, (float) (Math.PI / 2)
+                BlockPos direction = RandomPos.generateRandomDirectionWithinRadians(
+                    mob.getRandom(), 0.0, horizontalDist, verticalDist, 0, dir.x, dir.z, maxXzRadiansFromDir
                 );
-                return blockPos == null ? null : generateRandomPosTowardDirection(pathfinderMob, i, bl, blockPos);
+                return direction == null ? null : generateRandomPosTowardDirection(mob, horizontalDist, restrict, direction);
             }
         );
     }
 
-    private static @Nullable BlockPos generateRandomPosTowardDirection(PathfinderMob pathfinderMob, int i, boolean bl, BlockPos blockPos) {
-        BlockPos blockPos2 = RandomPos.generateRandomPosTowardDirection(pathfinderMob, i, pathfinderMob.getRandom(), blockPos);
-        return !GoalUtils.isOutsideLimits(blockPos2, pathfinderMob)
-                && !GoalUtils.isRestricted(bl, pathfinderMob, blockPos2)
-                && !GoalUtils.isNotStable(pathfinderMob.getNavigation(), blockPos2)
-                && !GoalUtils.hasMalus(pathfinderMob, blockPos2)
-            ? blockPos2
+    public static @Nullable Vec3 getPosAway(final PathfinderMob mob, final int horizontalDist, final int verticalDist, final Vec3 avoidPos) {
+        Vec3 dirAway = mob.position().subtract(avoidPos);
+        boolean restrict = GoalUtils.mobRestricted(mob, horizontalDist);
+        return RandomPos.generateRandomPos(
+            mob,
+            () -> {
+                BlockPos direction = RandomPos.generateRandomDirectionWithinRadians(
+                    mob.getRandom(), 0.0, horizontalDist, verticalDist, 0, dirAway.x, dirAway.z, (float) (Math.PI / 2)
+                );
+                return direction == null ? null : generateRandomPosTowardDirection(mob, horizontalDist, restrict, direction);
+            }
+        );
+    }
+
+    private static @Nullable BlockPos generateRandomPosTowardDirection(
+        final PathfinderMob mob, final int horizontalDist, final boolean restrict, final BlockPos direction
+    ) {
+        BlockPos pos = RandomPos.generateRandomPosTowardDirection(mob, horizontalDist, mob.getRandom(), direction);
+        return !GoalUtils.isOutsideLimits(pos, mob)
+                && !GoalUtils.isRestricted(restrict, mob, pos)
+                && !GoalUtils.isNotStable(mob.getNavigation(), pos)
+                && !GoalUtils.hasMalus(mob, pos)
+            ? pos
             : null;
     }
 }

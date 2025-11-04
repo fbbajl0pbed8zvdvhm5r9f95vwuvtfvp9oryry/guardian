@@ -48,21 +48,21 @@ public class GoatAi {
     private static final UniformInt TIME_BETWEEN_RAMS_SCREAMER = UniformInt.of(100, 300);
     private static final TargetingConditions RAM_TARGET_CONDITIONS = TargetingConditions.forCombat()
         .selector(
-            (livingEntity, serverLevel) -> !livingEntity.getType().equals(EntityType.GOAT)
-                && (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) || !livingEntity.getType().equals(EntityType.ARMOR_STAND))
-                && serverLevel.getWorldBorder().isWithinBounds(livingEntity.getBoundingBox())
+            (target, level) -> !target.getType().equals(EntityType.GOAT)
+                && (level.getGameRules().get(GameRules.MOB_GRIEFING) || !target.getType().equals(EntityType.ARMOR_STAND))
+                && level.getWorldBorder().isWithinBounds(target.getBoundingBox())
         );
     private static final float SPEED_MULTIPLIER_WHEN_RAMMING = 3.0F;
     public static final int RAM_MIN_DISTANCE = 4;
     public static final float ADULT_RAM_KNOCKBACK_FORCE = 2.5F;
     public static final float BABY_RAM_KNOCKBACK_FORCE = 1.0F;
 
-    protected static void initMemories(Goat goat, RandomSource randomSource) {
-        goat.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, TIME_BETWEEN_LONG_JUMPS.sample(randomSource));
-        goat.getBrain().setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, TIME_BETWEEN_RAMS.sample(randomSource));
+    protected static void initMemories(final Goat body, final RandomSource random) {
+        body.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, TIME_BETWEEN_LONG_JUMPS.sample(random));
+        body.getBrain().setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, TIME_BETWEEN_RAMS.sample(random));
     }
 
-    protected static Brain<?> makeBrain(Brain<Goat> brain) {
+    protected static Brain<?> makeBrain(final Brain<Goat> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initLongJumpActivity(brain);
@@ -73,7 +73,7 @@ public class GoatAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Goat> brain) {
+    private static void initCoreActivity(final Brain<Goat> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -89,13 +89,13 @@ public class GoatAi {
         );
     }
 
-    private static void initIdleActivity(Brain<Goat> brain) {
+    private static void initIdleActivity(final Brain<Goat> brain) {
         brain.addActivityWithConditions(
             Activity.IDLE,
             ImmutableList.of(
                 Pair.of(0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))),
                 Pair.of(0, new AnimalMakeLove(EntityType.GOAT)),
-                Pair.of(1, new FollowTemptation(livingEntity -> 1.25F)),
+                Pair.of(1, new FollowTemptation(s -> 1.25F)),
                 Pair.of(2, BabyFollowAdult.create(ADULT_FOLLOW_RANGE, 1.25F)),
                 Pair.of(
                     3,
@@ -112,7 +112,7 @@ public class GoatAi {
         );
     }
 
-    private static void initLongJumpActivity(Brain<Goat> brain) {
+    private static void initLongJumpActivity(final Brain<Goat> brain) {
         brain.addActivityWithConditions(
             Activity.LONG_JUMP,
             ImmutableList.of(
@@ -137,7 +137,7 @@ public class GoatAi {
         );
     }
 
-    private static void initRamActivity(Brain<Goat> brain) {
+    private static void initRamActivity(final Brain<Goat> brain) {
         brain.addActivityWithConditions(
             Activity.RAM,
             ImmutableList.of(
@@ -173,8 +173,8 @@ public class GoatAi {
         );
     }
 
-    public static void updateActivity(Goat goat) {
-        goat.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.RAM, Activity.LONG_JUMP, Activity.IDLE));
+    public static void updateActivity(final Goat body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.RAM, Activity.LONG_JUMP, Activity.IDLE));
     }
 }
 

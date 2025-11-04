@@ -14,15 +14,15 @@ public class CommonLayouts {
     private CommonLayouts() {
     }
 
-    public static Layout labeledElement(Font font, LayoutElement layoutElement, Component component) {
-        return labeledElement(font, layoutElement, component, layoutSettings -> {});
+    public static Layout labeledElement(final Font font, final LayoutElement element, final Component label) {
+        return labeledElement(font, element, label, s -> {});
     }
 
-    public static Layout labeledElement(Font font, LayoutElement layoutElement, Component component, Consumer<LayoutSettings> consumer) {
-        LinearLayout linearLayout = LinearLayout.vertical().spacing(4);
-        linearLayout.addChild(new StringWidget(component, font));
-        linearLayout.addChild(layoutElement, consumer);
-        return linearLayout;
+    public static Layout labeledElement(final Font font, final LayoutElement element, final Component label, final Consumer<LayoutSettings> settings) {
+        LinearLayout layout = LinearLayout.vertical().spacing(4);
+        layout.addChild(new StringWidget(label, font));
+        layout.addChild(element, settings);
+        return layout;
     }
 }
 

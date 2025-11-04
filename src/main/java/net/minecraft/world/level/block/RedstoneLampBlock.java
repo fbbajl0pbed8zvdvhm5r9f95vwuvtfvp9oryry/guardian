@@ -22,39 +22,41 @@ public class RedstoneLampBlock extends Block {
         return CODEC;
     }
 
-    public RedstoneLampBlock(BlockBehaviour.Properties properties) {
+    public RedstoneLampBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(LIT, false));
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(LIT, blockPlaceContext.getLevel().hasNeighborSignal(blockPlaceContext.getClickedPos()));
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(LIT, context.getLevel().hasNeighborSignal(context.getClickedPos()));
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
         if (!level.isClientSide()) {
-            boolean bl2 = blockState.getValue(LIT);
-            if (bl2 != level.hasNeighborSignal(blockPos)) {
-                if (bl2) {
-                    level.scheduleTick(blockPos, this, 4);
+            boolean isLit = state.getValue(LIT);
+            if (isLit != level.hasNeighborSignal(pos)) {
+                if (isLit) {
+                    level.scheduleTick(pos, this, 4);
                 } else {
-                    level.setBlock(blockPos, blockState.cycle(LIT), 2);
+                    level.setBlock(pos, state.cycle(LIT), 2);
                 }
             }
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(LIT) && !serverLevel.hasNeighborSignal(blockPos)) {
-            serverLevel.setBlock(blockPos, blockState.cycle(LIT), 2);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(LIT) && !level.hasNeighborSignal(pos)) {
+            level.setBlock(pos, state.cycle(LIT), 2);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
     }
 }

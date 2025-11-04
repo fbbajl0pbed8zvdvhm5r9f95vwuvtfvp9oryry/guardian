@@ -15,47 +15,47 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.level.pathfinder.Path;
 
 public class YieldJobSite {
-    public static BehaviorControl<Villager> create(float f) {
+    public static BehaviorControl<Villager> create(final float speedModifier) {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.present(MemoryModuleType.POTENTIAL_JOB_SITE),
-                    instance.absent(MemoryModuleType.JOB_SITE),
-                    instance.present(MemoryModuleType.NEAREST_LIVING_ENTITIES),
-                    instance.registered(MemoryModuleType.WALK_TARGET),
-                    instance.registered(MemoryModuleType.LOOK_TARGET)
+            i -> i.group(
+                    i.present(MemoryModuleType.POTENTIAL_JOB_SITE),
+                    i.absent(MemoryModuleType.JOB_SITE),
+                    i.present(MemoryModuleType.NEAREST_LIVING_ENTITIES),
+                    i.registered(MemoryModuleType.WALK_TARGET),
+                    i.registered(MemoryModuleType.LOOK_TARGET)
                 )
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4, memoryAccessor5) -> (serverLevel, villager, l) -> {
-                        if (villager.isBaby()) {
+                    i,
+                    (potentialJob, jobSite, nearestEntities, walkTarget, lookTarget) -> (level, body, timestamp) -> {
+                        if (body.isBaby()) {
                             return false;
                         }
 
-                        if (!villager.getVillagerData().profession().is(VillagerProfession.NONE)) {
+                        if (!body.getVillagerData().profession().is(VillagerProfession.NONE)) {
                             return false;
                         }
 
-                        BlockPos blockPos = instance.<GlobalPos>get(memoryAccessor).pos();
-                        Optional<Holder<PoiType>> optional = serverLevel.getPoiManager().getType(blockPos);
-                        if (optional.isEmpty()) {
+                        BlockPos poiPos = i.<GlobalPos>get(potentialJob).pos();
+                        Optional<Holder<PoiType>> poiType = level.getPoiManager().getType(poiPos);
+                        if (poiType.isEmpty()) {
                             return true;
                         }
 
-                        instance.<List<LivingEntity>>get(memoryAccessor3)
+                        i.<List<LivingEntity>>get(nearestEntities)
                             .stream()
-                            .filter(livingEntity -> livingEntity instanceof Villager && livingEntity != villager)
-                            .map(livingEntity -> (Villager)livingEntity)
+                            .filter(v -> v instanceof Villager && v != body)
+                            .map(v -> (Villager)v)
                             .filter(LivingEntity::isAlive)
-                            .filter(villagerx -> nearbyWantsJobsite(optional.get(), villagerx, blockPos))
+                            .filter(v -> nearbyWantsJobsite(poiType.get(), v, poiPos))
                             .findFirst()
-                            .ifPresent(villagerx -> {
-                                memoryAccessor4.erase();
-                                memoryAccessor5.erase();
-                                memoryAccessor.erase();
-                                if (villagerx.getBrain().getMemory(MemoryModuleType.JOB_SITE).isEmpty()) {
-                                    BehaviorUtils.setWalkAndLookTargetMemories(villagerx, blockPos, f, 1);
-                                    villagerx.getBrain().setMemory(MemoryModuleType.POTENTIAL_JOB_SITE, GlobalPos.of(serverLevel.dimension(), blockPos));
-                                    serverLevel.debugSynchronizers().updatePoi(blockPos);
+                            .ifPresent(nearbyVillager -> {
+                                walkTarget.erase();
+                                lookTarget.erase();
+                                potentialJob.erase();
+                                if (nearbyVillager.getBrain().getMemory(MemoryModuleType.JOB_SITE).isEmpty()) {
+                                    BehaviorUtils.setWalkAndLookTargetMemories(nearbyVillager, poiPos, speedModifier, 1);
+                                    nearbyVillager.getBrain().setMemory(MemoryModuleType.POTENTIAL_JOB_SITE, GlobalPos.of(level.dimension(), poiPos));
+                                    level.debugSynchronizers().updatePoi(poiPos);
                                 }
                             });
                         return true;
@@ -64,23 +64,25 @@ public class YieldJobSite {
         );
     }
 
-    private static boolean nearbyWantsJobsite(Holder<PoiType> holder, Villager villager, BlockPos blockPos) {
-        boolean bl = villager.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).isPresent();
-        if (bl) {
+    private static boolean nearbyWantsJobsite(final Holder<PoiType> type, final Villager nearbyVillager, final BlockPos poiPos) {
+        boolean nearbyHasPotentialJobSite = nearbyVillager.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).isPresent();
+        if (nearbyHasPotentialJobSite) {
             return false;
         } else {
-            Optional<GlobalPos> optional = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE);
-            Holder<VillagerProfession> holder2 = villager.getVillagerData().profession();
-            if (holder2.value().heldJobSite().test(holder)) {
-                return optional.isEmpty() ? canReachPos(villager, blockPos, holder.value()) : optional.get().pos().equals(blockPos);
+            Optional<GlobalPos> nearbyVillagerJobSiteMemory = nearbyVillager.getBrain().getMemory(MemoryModuleType.JOB_SITE);
+            Holder<VillagerProfession> nearbyProfession = nearbyVillager.getVillagerData().profession();
+            if (nearbyProfession.value().heldJobSite().test(type)) {
+                return nearbyVillagerJobSiteMemory.isEmpty()
+                    ? canReachPos(nearbyVillager, poiPos, type.value())
+                    : nearbyVillagerJobSiteMemory.get().pos().equals(poiPos);
             } else {
                 return false;
             }
         }
     }
 
-    private static boolean canReachPos(PathfinderMob pathfinderMob, BlockPos blockPos, PoiType poiType) {
-        Path path = pathfinderMob.getNavigation().createPath(blockPos, poiType.validRange());
+    private static boolean canReachPos(final PathfinderMob nearbyVillager, final BlockPos poiPos, final PoiType type) {
+        Path path = nearbyVillager.getNavigation().createPath(poiPos, type.validRange());
         return path != null && path.canReach();
     }
 }

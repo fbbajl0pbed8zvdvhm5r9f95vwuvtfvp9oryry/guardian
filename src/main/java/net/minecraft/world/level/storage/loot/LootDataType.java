@@ -19,8 +19,8 @@ public record LootDataType<T>(ResourceKey<Registry<T>> registryKey, Codec<T> cod
     );
     public static final LootDataType<LootTable> TABLE = new LootDataType<>(Registries.LOOT_TABLE, LootTable.DIRECT_CODEC, createLootTableValidator());
 
-    public void runValidation(ValidationContext validationContext, ResourceKey<T> resourceKey, T object) {
-        this.validator.run(validationContext, resourceKey, object);
+    public void runValidation(final ValidationContext rootContext, final ResourceKey<T> key, final T value) {
+        this.validator.run(rootContext, key, value);
     }
 
     public static Stream<LootDataType<?>> values() {
@@ -28,20 +28,18 @@ public record LootDataType<T>(ResourceKey<Registry<T>> registryKey, Codec<T> cod
     }
 
     private static <T extends LootContextUser> LootDataType.Validator<T> createSimpleValidator() {
-        return (validationContext, resourceKey, lootContextUser) -> lootContextUser.validate(
-            validationContext.enterElement(new ProblemReporter.RootElementPathElement(resourceKey), resourceKey)
-        );
+        return (rootContext, key, value) -> value.validate(rootContext.enterElement(new ProblemReporter.RootElementPathElement(key), key));
     }
 
     private static LootDataType.Validator<LootTable> createLootTableValidator() {
-        return (validationContext, resourceKey, lootTable) -> lootTable.validate(
-            validationContext.setContextKeySet(lootTable.getParamSet()).enterElement(new ProblemReporter.RootElementPathElement(resourceKey), resourceKey)
+        return (rootContext, key, value) -> value.validate(
+            rootContext.setContextKeySet(value.getParamSet()).enterElement(new ProblemReporter.RootElementPathElement(key), key)
         );
     }
 
     @FunctionalInterface
     public interface Validator<T> {
-        void run(ValidationContext validationContext, ResourceKey<T> resourceKey, T object);
+        void run(ValidationContext rootContext, ResourceKey<T> id, T value);
     }
 }
 

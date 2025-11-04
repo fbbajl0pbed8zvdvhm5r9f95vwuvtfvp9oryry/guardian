@@ -14,42 +14,39 @@ public class StructureFeatureIndexSavedData extends SavedData {
     private final LongSet remaining;
     private static final Codec<LongSet> LONG_SET = Codec.LONG_STREAM.xmap(LongOpenHashSet::toSet, LongCollection::longStream);
     public static final Codec<StructureFeatureIndexSavedData> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                LONG_SET.fieldOf("All").forGetter(structureFeatureIndexSavedData -> structureFeatureIndexSavedData.all),
-                LONG_SET.fieldOf("Remaining").forGetter(structureFeatureIndexSavedData -> structureFeatureIndexSavedData.remaining)
-            )
-            .apply(instance, StructureFeatureIndexSavedData::new)
+        i -> i.group(LONG_SET.fieldOf("All").forGetter(data -> data.all), LONG_SET.fieldOf("Remaining").forGetter(data -> data.remaining))
+            .apply(i, StructureFeatureIndexSavedData::new)
     );
 
-    public static SavedDataType<StructureFeatureIndexSavedData> type(String string) {
-        return new SavedDataType<>(string, StructureFeatureIndexSavedData::new, CODEC, DataFixTypes.SAVED_DATA_STRUCTURE_FEATURE_INDICES);
+    public static SavedDataType<StructureFeatureIndexSavedData> type(final String id) {
+        return new SavedDataType<>(id, StructureFeatureIndexSavedData::new, CODEC, DataFixTypes.SAVED_DATA_STRUCTURE_FEATURE_INDICES);
     }
 
-    private StructureFeatureIndexSavedData(LongSet longSet, LongSet longSet2) {
-        this.all = longSet;
-        this.remaining = longSet2;
+    private StructureFeatureIndexSavedData(final LongSet all, final LongSet remaining) {
+        this.all = all;
+        this.remaining = remaining;
     }
 
     public StructureFeatureIndexSavedData() {
         this(new LongOpenHashSet(), new LongOpenHashSet());
     }
 
-    public void addIndex(long l) {
-        this.all.add(l);
-        this.remaining.add(l);
+    public void addIndex(final long chunkPosKey) {
+        this.all.add(chunkPosKey);
+        this.remaining.add(chunkPosKey);
         this.setDirty();
     }
 
-    public boolean hasStartIndex(long l) {
-        return this.all.contains(l);
+    public boolean hasStartIndex(final long chunkPosKey) {
+        return this.all.contains(chunkPosKey);
     }
 
-    public boolean hasUnhandledIndex(long l) {
-        return this.remaining.contains(l);
+    public boolean hasUnhandledIndex(final long chunkPosKey) {
+        return this.remaining.contains(chunkPosKey);
     }
 
-    public void removeIndex(long l) {
-        if (this.remaining.remove(l)) {
+    public void removeIndex(final long chunkPosKey) {
+        if (this.remaining.remove(chunkPosKey)) {
             this.setDirty();
         }
     }

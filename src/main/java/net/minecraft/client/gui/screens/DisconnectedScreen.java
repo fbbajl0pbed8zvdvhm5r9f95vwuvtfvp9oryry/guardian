@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
@@ -23,23 +23,23 @@ public class DisconnectedScreen extends Screen {
     private final Component buttonText;
     private final LinearLayout layout = LinearLayout.vertical();
 
-    public DisconnectedScreen(Screen screen, Component component, Component component2) {
-        this(screen, component, new DisconnectionDetails(component2));
+    public DisconnectedScreen(final Screen parent, final Component title, final Component reason) {
+        this(parent, title, new DisconnectionDetails(reason));
     }
 
-    public DisconnectedScreen(Screen screen, Component component, Component component2, Component component3) {
-        this(screen, component, new DisconnectionDetails(component2), component3);
+    public DisconnectedScreen(final Screen parent, final Component title, final Component reason, final Component buttonText) {
+        this(parent, title, new DisconnectionDetails(reason), buttonText);
     }
 
-    public DisconnectedScreen(Screen screen, Component component, DisconnectionDetails disconnectionDetails) {
-        this(screen, component, disconnectionDetails, TO_SERVER_LIST);
+    public DisconnectedScreen(final Screen parent, final Component title, final DisconnectionDetails details) {
+        this(parent, title, details, TO_SERVER_LIST);
     }
 
-    public DisconnectedScreen(Screen screen, Component component, DisconnectionDetails disconnectionDetails, Component component2) {
-        super(component);
-        this.parent = screen;
-        this.details = disconnectionDetails;
-        this.buttonText = component2;
+    public DisconnectedScreen(final Screen parent, final Component title, final DisconnectionDetails details, final Component buttonText) {
+        super(title);
+        this.parent = parent;
+        this.details = details;
+        this.buttonText = buttonText;
     }
 
     @Override
@@ -50,20 +50,24 @@ public class DisconnectedScreen extends Screen {
         this.layout.defaultCellSetting().padding(2);
         this.details
             .bugReportLink()
-            .ifPresent(uRI -> this.layout.addChild(Button.builder(REPORT_TO_SERVER_TITLE, ConfirmLinkScreen.confirmLink(this, uRI, false)).width(200).build()));
+            .ifPresent(
+                bugReportLink -> this.layout
+                    .addChild(Button.builder(REPORT_TO_SERVER_TITLE, ConfirmLinkScreen.confirmLink(this, bugReportLink, false)).width(200).build())
+            );
         this.details
             .report()
             .ifPresent(
-                path -> this.layout.addChild(Button.builder(OPEN_REPORT_DIR_TITLE, button -> Util.getPlatform().openPath(path.getParent())).width(200).build())
+                report -> this.layout
+                    .addChild(Button.builder(OPEN_REPORT_DIR_TITLE, button -> Util.getPlatform().openPath(report.getParent())).width(200).build())
             );
-        Button button;
+        Button backButton;
         if (this.minecraft.allowsMultiplayer()) {
-            button = Button.builder(this.buttonText, buttonx -> this.minecraft.setScreen(this.parent)).width(200).build();
+            backButton = Button.builder(this.buttonText, button -> this.minecraft.setScreen(this.parent)).width(200).build();
         } else {
-            button = Button.builder(TO_TITLE, buttonx -> this.minecraft.setScreen(new TitleScreen())).width(200).build();
+            backButton = Button.builder(TO_TITLE, button -> this.minecraft.setScreen(new TitleScreen())).width(200).build();
         }
 
-        this.layout.addChild(button);
+        this.layout.addChild(backButton);
         this.layout.arrangeElements();
         this.layout.visitWidgets(this::addRenderableWidget);
         this.repositionElements();

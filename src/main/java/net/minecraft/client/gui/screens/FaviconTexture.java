@@ -4,60 +4,60 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FaviconTexture implements AutoCloseable {
-    private static final ResourceLocation MISSING_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/unknown_server.png");
+    private static final Identifier MISSING_LOCATION = Identifier.withDefaultNamespace("textures/misc/unknown_server.png");
     private static final int WIDTH = 64;
     private static final int HEIGHT = 64;
     private final TextureManager textureManager;
-    private final ResourceLocation textureLocation;
+    private final Identifier textureLocation;
     private @Nullable DynamicTexture texture;
     private boolean closed;
 
-    private FaviconTexture(TextureManager textureManager, ResourceLocation resourceLocation) {
+    private FaviconTexture(final TextureManager textureManager, final Identifier textureLocation) {
         this.textureManager = textureManager;
-        this.textureLocation = resourceLocation;
+        this.textureLocation = textureLocation;
     }
 
-    public static FaviconTexture forWorld(TextureManager textureManager, String string) {
+    public static FaviconTexture forWorld(final TextureManager textureManager, final String levelId) {
         return new FaviconTexture(
             textureManager,
-            ResourceLocation.withDefaultNamespace(
-                "worlds/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+            Identifier.withDefaultNamespace(
+                "worlds/" + Util.sanitizeName(levelId, Identifier::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(levelId) + "/icon"
             )
         );
     }
 
-    public static FaviconTexture forServer(TextureManager textureManager, String string) {
-        return new FaviconTexture(textureManager, ResourceLocation.withDefaultNamespace("servers/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"));
+    public static FaviconTexture forServer(final TextureManager textureManager, final String address) {
+        return new FaviconTexture(textureManager, Identifier.withDefaultNamespace("servers/" + Hashing.sha1().hashUnencodedChars(address) + "/icon"));
     }
 
-    public void upload(NativeImage nativeImage) {
-        if (nativeImage.getWidth() == 64 && nativeImage.getHeight() == 64) {
+    public void upload(final NativeImage image) {
+        if (image.getWidth() == 64 && image.getHeight() == 64) {
             try {
                 this.checkOpen();
                 if (this.texture == null) {
-                    this.texture = new DynamicTexture(() -> "Favicon " + this.textureLocation, nativeImage);
+                    this.texture = new DynamicTexture(() -> "Favicon " + this.textureLocation, image);
                 } else {
-                    this.texture.setPixels(nativeImage);
+                    this.texture.setPixels(image);
                     this.texture.upload();
                 }
 
                 this.textureManager.register(this.textureLocation, this.texture);
-            } catch (Throwable throwable) {
-                nativeImage.close();
+            } catch (Throwable t) {
+                image.close();
                 this.clear();
-                throw throwable;
+                throw t;
             }
         } else {
-            nativeImage.close();
-            throw new IllegalArgumentException("Icon must be 64x64, but was " + nativeImage.getWidth() + "x" + nativeImage.getHeight());
+            image.close();
+            throw new IllegalArgumentException("Icon must be 64x64, but was " + image.getWidth() + "x" + image.getHeight());
         }
     }
 
@@ -70,7 +70,7 @@ public class FaviconTexture implements AutoCloseable {
         }
     }
 
-    public ResourceLocation textureLocation() {
+    public Identifier textureLocation() {
         return this.texture != null ? this.textureLocation : MISSING_LOCATION;
     }
 

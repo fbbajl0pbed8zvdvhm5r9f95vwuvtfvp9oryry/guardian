@@ -17,50 +17,50 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
     private int nextId;
     private int size;
 
-    private CrudeIncrementalIntIdentityHashBiMap(int i) {
-        this.keys = (K[])(new Object[i]);
-        this.values = new int[i];
-        this.byId = (K[])(new Object[i]);
+    private CrudeIncrementalIntIdentityHashBiMap(final int capacity) {
+        this.keys = (K[])(new Object[capacity]);
+        this.values = new int[capacity];
+        this.byId = (K[])(new Object[capacity]);
     }
 
-    private CrudeIncrementalIntIdentityHashBiMap(K[] objects, int[] is, K[] objects2, int i, int j) {
-        this.keys = objects;
-        this.values = is;
-        this.byId = objects2;
-        this.nextId = i;
-        this.size = j;
+    private CrudeIncrementalIntIdentityHashBiMap(final K[] keys, final int[] values, final K[] byId, final int nextId, final int size) {
+        this.keys = keys;
+        this.values = values;
+        this.byId = byId;
+        this.nextId = nextId;
+        this.size = size;
     }
 
-    public static <A> CrudeIncrementalIntIdentityHashBiMap<A> create(int i) {
-        return new CrudeIncrementalIntIdentityHashBiMap((int)(i / 0.8F));
-    }
-
-    @Override
-    public int getId(@Nullable K object) {
-        return this.getValue(this.indexOf(object, this.hash(object)));
+    public static <A> CrudeIncrementalIntIdentityHashBiMap<A> create(final int initialCapacity) {
+        return new CrudeIncrementalIntIdentityHashBiMap((int)(initialCapacity / 0.8F));
     }
 
     @Override
-    public @Nullable K byId(int i) {
-        return i >= 0 && i < this.byId.length ? this.byId[i] : null;
+    public int getId(final @Nullable K thing) {
+        return this.getValue(this.indexOf(thing, this.hash(thing)));
     }
 
-    private int getValue(int i) {
-        return i == -1 ? -1 : this.values[i];
+    @Override
+    public @Nullable K byId(final int id) {
+        return id >= 0 && id < this.byId.length ? this.byId[id] : null;
     }
 
-    public boolean contains(K object) {
-        return this.getId(object) != -1;
+    private int getValue(final int index) {
+        return index == -1 ? -1 : this.values[index];
     }
 
-    public boolean contains(int i) {
-        return this.byId(i) != null;
+    public boolean contains(final K key) {
+        return this.getId(key) != -1;
     }
 
-    public int add(K object) {
-        int i = this.nextId();
-        this.addMapping(object, i);
-        return i;
+    public boolean contains(final int id) {
+        return this.byId(id) != null;
+    }
+
+    public int add(final K key) {
+        int value = this.nextId();
+        this.addMapping(key, value);
+        return value;
     }
 
     private int nextId() {
@@ -71,67 +71,67 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
         return this.nextId;
     }
 
-    private void grow(int i) {
-        K[] objects = this.keys;
-        int[] is = this.values;
-        CrudeIncrementalIntIdentityHashBiMap<K> crudeIncrementalIntIdentityHashBiMap = new CrudeIncrementalIntIdentityHashBiMap<>(i);
+    private void grow(final int newSize) {
+        K[] oldKeys = this.keys;
+        int[] oldValues = this.values;
+        CrudeIncrementalIntIdentityHashBiMap<K> resized = new CrudeIncrementalIntIdentityHashBiMap<>(newSize);
 
-        for (int j = 0; j < objects.length; j++) {
-            if (objects[j] != null) {
-                crudeIncrementalIntIdentityHashBiMap.addMapping(objects[j], is[j]);
+        for (int i = 0; i < oldKeys.length; i++) {
+            if (oldKeys[i] != null) {
+                resized.addMapping(oldKeys[i], oldValues[i]);
             }
         }
 
-        this.keys = crudeIncrementalIntIdentityHashBiMap.keys;
-        this.values = crudeIncrementalIntIdentityHashBiMap.values;
-        this.byId = crudeIncrementalIntIdentityHashBiMap.byId;
-        this.nextId = crudeIncrementalIntIdentityHashBiMap.nextId;
-        this.size = crudeIncrementalIntIdentityHashBiMap.size;
+        this.keys = resized.keys;
+        this.values = resized.values;
+        this.byId = resized.byId;
+        this.nextId = resized.nextId;
+        this.size = resized.size;
     }
 
-    public void addMapping(K object, int i) {
-        int j = Math.max(i, this.size + 1);
-        if (j >= this.keys.length * 0.8F) {
-            int k = this.keys.length << 1;
+    public void addMapping(final K key, final int id) {
+        int minSize = Math.max(id, this.size + 1);
+        if (minSize >= this.keys.length * 0.8F) {
+            int newSize = this.keys.length << 1;
 
-            while (k < i) {
-                k <<= 1;
+            while (newSize < id) {
+                newSize <<= 1;
             }
 
-            this.grow(k);
+            this.grow(newSize);
         }
 
-        int l = this.findEmpty(this.hash(object));
-        this.keys[l] = object;
-        this.values[l] = i;
-        this.byId[i] = object;
+        int index = this.findEmpty(this.hash(key));
+        this.keys[index] = key;
+        this.values[index] = id;
+        this.byId[id] = key;
         this.size++;
-        if (i == this.nextId) {
+        if (id == this.nextId) {
             this.nextId++;
         }
     }
 
-    private int hash(@Nullable K object) {
-        return (Mth.murmurHash3Mixer(System.identityHashCode(object)) & 2147483647) % this.keys.length;
+    private int hash(final @Nullable K key) {
+        return (Mth.murmurHash3Mixer(System.identityHashCode(key)) & 2147483647) % this.keys.length;
     }
 
-    private int indexOf(@Nullable K object, int i) {
-        for (int j = i; j < this.keys.length; j++) {
-            if (this.keys[j] == object) {
-                return j;
+    private int indexOf(final @Nullable K key, final int startFrom) {
+        for (int i = startFrom; i < this.keys.length; i++) {
+            if (this.keys[i] == key) {
+                return i;
             }
 
-            if (this.keys[j] == EMPTY_SLOT) {
+            if (this.keys[i] == EMPTY_SLOT) {
                 return -1;
             }
         }
 
-        for (int k = 0; k < i; k++) {
-            if (this.keys[k] == object) {
-                return k;
+        for (int i = 0; i < startFrom; i++) {
+            if (this.keys[i] == key) {
+                return i;
             }
 
-            if (this.keys[k] == EMPTY_SLOT) {
+            if (this.keys[i] == EMPTY_SLOT) {
                 return -1;
             }
         }
@@ -139,16 +139,16 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
         return -1;
     }
 
-    private int findEmpty(int i) {
-        for (int j = i; j < this.keys.length; j++) {
-            if (this.keys[j] == EMPTY_SLOT) {
-                return j;
+    private int findEmpty(final int startFrom) {
+        for (int i = startFrom; i < this.keys.length; i++) {
+            if (this.keys[i] == EMPTY_SLOT) {
+                return i;
             }
         }
 
-        for (int k = 0; k < i; k++) {
-            if (this.keys[k] == EMPTY_SLOT) {
-                return k;
+        for (int ix = 0; ix < startFrom; ix++) {
+            if (this.keys[ix] == EMPTY_SLOT) {
+                return ix;
             }
         }
 

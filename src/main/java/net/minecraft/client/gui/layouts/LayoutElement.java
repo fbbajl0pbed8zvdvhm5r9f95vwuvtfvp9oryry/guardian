@@ -8,9 +8,9 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 
 @Environment(EnvType.CLIENT)
 public interface LayoutElement {
-    void setX(int i);
+    void setX(int x);
 
-    void setY(int i);
+    void setY(int y);
 
     int getX();
 
@@ -24,11 +24,11 @@ public interface LayoutElement {
         return new ScreenRectangle(this.getX(), this.getY(), this.getWidth(), this.getHeight());
     }
 
-    default void setPosition(int i, int j) {
-        this.setX(i);
-        this.setY(j);
+    default void setPosition(final int x, final int y) {
+        this.setX(x);
+        this.setY(y);
     }
 
-    void visitWidgets(Consumer<AbstractWidget> consumer);
+    void visitWidgets(final Consumer<AbstractWidget> widgetVisitor);
 }
 

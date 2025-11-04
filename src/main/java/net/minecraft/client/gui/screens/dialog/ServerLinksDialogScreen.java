@@ -15,17 +15,17 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ServerLinksDialogScreen extends ButtonListDialogScreen<ServerLinksDialog> {
-    public ServerLinksDialogScreen(@Nullable Screen screen, ServerLinksDialog serverLinksDialog, DialogConnectionAccess dialogConnectionAccess) {
-        super(screen, serverLinksDialog, dialogConnectionAccess);
+    public ServerLinksDialogScreen(final @Nullable Screen previousScreen, final ServerLinksDialog dialog, final DialogConnectionAccess connectionAccess) {
+        super(previousScreen, dialog, connectionAccess);
     }
 
-    protected Stream<ActionButton> createListActions(ServerLinksDialog serverLinksDialog, DialogConnectionAccess dialogConnectionAccess) {
-        return dialogConnectionAccess.serverLinks().entries().stream().map(entry -> createDialogClickAction(serverLinksDialog, entry));
+    protected Stream<ActionButton> createListActions(final ServerLinksDialog dialog, final DialogConnectionAccess connectionAccess) {
+        return connectionAccess.serverLinks().entries().stream().map(entry -> createDialogClickAction(dialog, entry));
     }
 
-    private static ActionButton createDialogClickAction(ServerLinksDialog serverLinksDialog, ServerLinks.Entry entry) {
+    private static ActionButton createDialogClickAction(final ServerLinksDialog data, final ServerLinks.Entry entry) {
         return new ActionButton(
-            new CommonButtonData(entry.displayName(), serverLinksDialog.buttonWidth()), Optional.of(new StaticAction(new ClickEvent.OpenUrl(entry.link())))
+            new CommonButtonData(entry.displayName(), data.buttonWidth()), Optional.of(new StaticAction(new ClickEvent.OpenUrl(entry.link())))
         );
     }
 }

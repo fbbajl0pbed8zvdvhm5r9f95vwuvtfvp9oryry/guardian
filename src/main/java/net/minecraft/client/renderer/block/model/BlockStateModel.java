@@ -22,41 +22,41 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public interface BlockStateModel {
-    void collectParts(RandomSource randomSource, List<BlockModelPart> list);
+    void collectParts(RandomSource random, List<BlockModelPart> output);
 
-    default List<BlockModelPart> collectParts(RandomSource randomSource) {
-        List<BlockModelPart> list = new ObjectArrayList<>();
-        this.collectParts(randomSource, list);
-        return list;
+    default List<BlockModelPart> collectParts(final RandomSource random) {
+        List<BlockModelPart> parts = new ObjectArrayList<>();
+        this.collectParts(random, parts);
+        return parts;
     }
 
     TextureAtlasSprite particleIcon();
 
     @Environment(EnvType.CLIENT)
     class SimpleCachedUnbakedRoot implements BlockStateModel.UnbakedRoot {
-        final BlockStateModel.Unbaked contents;
+        private final BlockStateModel.Unbaked contents;
         private final ModelBaker.SharedOperationKey<BlockStateModel> bakingKey = new ModelBaker.SharedOperationKey<BlockStateModel>() {
-            public BlockStateModel compute(ModelBaker modelBaker) {
-                return SimpleCachedUnbakedRoot.this.contents.bake(modelBaker);
+            public BlockStateModel compute(final ModelBaker modelBakery) {
+                return SimpleCachedUnbakedRoot.this.contents.bake(modelBakery);
             }
         };
 
-        public SimpleCachedUnbakedRoot(BlockStateModel.Unbaked unbaked) {
-            this.contents = unbaked;
+        public SimpleCachedUnbakedRoot(final BlockStateModel.Unbaked contents) {
+            this.contents = contents;
         }
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
             this.contents.resolveDependencies(resolver);
         }
 
         @Override
-        public BlockStateModel bake(BlockState blockState, ModelBaker modelBaker) {
-            return modelBaker.compute(this.bakingKey);
+        public BlockStateModel bake(final BlockState blockState, final ModelBaker modelBakery) {
+            return modelBakery.compute(this.bakingKey);
         }
 
         @Override
-        public Object visualEqualityGroup(BlockState blockState) {
+        public Object visualEqualityGroup(final BlockState blockState) {
             return this;
         }
     }
@@ -64,41 +64,37 @@ public interface BlockStateModel {
     @Environment(EnvType.CLIENT)
     interface Unbaked extends ResolvableModel {
         Codec<Weighted<Variant>> ELEMENT_CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Variant.MAP_CODEC.forGetter(Weighted::value), ExtraCodecs.POSITIVE_INT.optionalFieldOf("weight", 1).forGetter(Weighted::weight)
-                )
-                .apply(instance, Weighted::new)
+            i -> i.group(Variant.MAP_CODEC.forGetter(Weighted::value), ExtraCodecs.POSITIVE_INT.optionalFieldOf("weight", 1).forGetter(Weighted::weight))
+                .apply(i, Weighted::new)
         );
         Codec<WeightedVariants.Unbaked> HARDCODED_WEIGHTED_CODEC = ExtraCodecs.nonEmptyList(ELEMENT_CODEC.listOf())
             .flatComapMap(
-                list -> new WeightedVariants.Unbaked(
-                    WeightedList.of(Lists.transform((List<Weighted<Variant>>)list, weighted -> weighted.map(SingleVariant.Unbaked::new)))
-                ),
+                w -> new WeightedVariants.Unbaked(WeightedList.of(Lists.transform((List<Weighted<Variant>>)w, e -> e.map(SingleVariant.Unbaked::new)))),
                 unbaked -> {
-                    List<Weighted<BlockStateModel.Unbaked>> list = unbaked.entries().unwrap();
-                    List<Weighted<Variant>> list2 = new ArrayList<>(list.size());
+                    List<Weighted<BlockStateModel.Unbaked>> entries = unbaked.entries().unwrap();
+                    List<Weighted<Variant>> result = new ArrayList<>(entries.size());
 
-                    for (Weighted<BlockStateModel.Unbaked> weighted : list) {
-                        if (!(weighted.value() instanceof SingleVariant.Unbaked unbaked2)) {
+                    for (Weighted<BlockStateModel.Unbaked> entry : entries) {
+                        if (!(entry.value() instanceof SingleVariant.Unbaked singleVariant)) {
                             return DataResult.error(() -> "Only single variants are supported");
                         }
 
-                        list2.add(new Weighted<>(unbaked2.variant(), weighted.weight()));
+                        result.add(new Weighted<>(singleVariant.variant(), entry.weight()));
                     }
 
-                    return DataResult.success(list2);
+                    return DataResult.success(result);
                 }
             );
         Codec<BlockStateModel.Unbaked> CODEC = Codec.either(HARDCODED_WEIGHTED_CODEC, SingleVariant.Unbaked.CODEC)
-            .flatComapMap(either -> either.map(unbaked -> unbaked, unbaked -> unbaked), unbaked -> {
-                return switch (unbaked) {
-                    case SingleVariant.Unbaked unbaked3 -> DataResult.success(Either.right(unbaked3));
-                    case WeightedVariants.Unbaked unbaked4 -> DataResult.success(Either.left(unbaked4));
+            .flatComapMap(v -> v.map(l -> l, r -> r), o -> {
+                return switch (o) {
+                    case SingleVariant.Unbaked single -> DataResult.success(Either.right(single));
+                    case WeightedVariants.Unbaked multiple -> DataResult.success(Either.left(multiple));
                     default -> DataResult.error(() -> "Only a single variant or a list of variants are supported");
                 };
             });
 
-        BlockStateModel bake(ModelBaker modelBaker);
+        BlockStateModel bake(ModelBaker modelBakery);
 
         default BlockStateModel.UnbakedRoot asRoot() {
             return new BlockStateModel.SimpleCachedUnbakedRoot(this);
@@ -107,7 +103,7 @@ public interface BlockStateModel {
 
     @Environment(EnvType.CLIENT)
     interface UnbakedRoot extends ResolvableModel {
-        BlockStateModel bake(BlockState blockState, ModelBaker modelBaker);
+        BlockStateModel bake(BlockState blockState, ModelBaker modelBakery);
 
         Object visualEqualityGroup(BlockState blockState);
     }

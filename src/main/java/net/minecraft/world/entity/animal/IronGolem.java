@@ -58,8 +58,8 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     private long persistentAngerEndTime;
     private @Nullable EntityReference<LivingEntity> persistentAngerTarget;
 
-    public IronGolem(EntityType<? extends IronGolem> entityType, Level level) {
-        super(entityType, level);
+    public IronGolem(final EntityType<? extends IronGolem> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -77,17 +77,15 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         this.targetSelector
             .addGoal(
                 3,
-                new NearestAttackableTargetGoal<>(
-                    this, Mob.class, 5, false, false, (livingEntity, serverLevel) -> livingEntity instanceof Enemy && !(livingEntity instanceof Creeper)
-                )
+                new NearestAttackableTargetGoal<>(this, Mob.class, 5, false, false, (target, level) -> target instanceof Enemy && !(target instanceof Creeper))
             );
         this.targetSelector.addGoal(4, new ResetUniversalAngerTargetGoal<>(this, false));
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_FLAGS_ID, (byte)0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_FLAGS_ID, (byte)0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -100,12 +98,12 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    protected int decreaseAirSupply(int i) {
-        return i;
+    protected int decreaseAirSupply(final int currentSupply) {
+        return currentSupply;
     }
 
     @Override
-    protected void doPush(Entity entity) {
+    protected void doPush(final Entity entity) {
         if (entity instanceof Enemy && !(entity instanceof Creeper) && this.getRandom().nextInt(20) == 0) {
             this.setTarget((LivingEntity)entity);
         }
@@ -135,26 +133,26 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    public boolean canAttackType(EntityType<?> entityType) {
-        if (this.isPlayerCreated() && entityType == EntityType.PLAYER) {
+    public boolean canAttackType(final EntityType<?> targetType) {
+        if (this.isPlayerCreated() && targetType == EntityType.PLAYER) {
             return false;
         } else {
-            return entityType == EntityType.CREEPER ? false : super.canAttackType(entityType);
+            return targetType == EntityType.CREEPER ? false : super.canAttackType(targetType);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("PlayerCreated", this.isPlayerCreated());
-        this.addPersistentAngerSaveData(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("PlayerCreated", this.isPlayerCreated());
+        this.addPersistentAngerSaveData(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setPlayerCreated(valueInput.getBooleanOr("PlayerCreated", false));
-        this.readPersistentAngerSaveData(this.level(), valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setPlayerCreated(input.getBooleanOr("PlayerCreated", false));
+        this.readPersistentAngerSaveData(this.level(), input);
     }
 
     @Override
@@ -163,8 +161,8 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    public void setPersistentAngerEndTime(long l) {
-        this.persistentAngerEndTime = l;
+    public void setPersistentAngerEndTime(final long endTime) {
+        this.persistentAngerEndTime = endTime;
     }
 
     @Override
@@ -173,8 +171,8 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    public void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> entityReference) {
-        this.persistentAngerTarget = entityReference;
+    public void setPersistentAngerTarget(final @Nullable EntityReference<LivingEntity> persistentAngerTarget) {
+        this.persistentAngerTarget = persistentAngerTarget;
     }
 
     @Override
@@ -187,33 +185,33 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel serverLevel, Entity entity) {
+    public boolean doHurtTarget(final ServerLevel level, final Entity target) {
         this.attackAnimationTick = 10;
-        serverLevel.broadcastEntityEvent(this, (byte)4);
-        float f = this.getAttackDamage();
-        float g = (int)f > 0 ? f / 2.0F + this.random.nextInt((int)f) : f;
+        level.broadcastEntityEvent(this, (byte)4);
+        float attackDamage = this.getAttackDamage();
+        float damage = (int)attackDamage > 0 ? attackDamage / 2.0F + this.random.nextInt((int)attackDamage) : attackDamage;
         DamageSource damageSource = this.damageSources().mobAttack(this);
-        boolean bl = entity.hurtServer(serverLevel, damageSource, g);
-        if (bl) {
-            double d = entity instanceof LivingEntity livingEntity ? livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) : 0.0;
-            double e = Math.max(0.0, 1.0 - d);
-            entity.setDeltaMovement(entity.getDeltaMovement().add(0.0, 0.4F * e, 0.0));
-            EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
+        boolean hurt = target.hurtServer(level, damageSource, damage);
+        if (hurt) {
+            double knockbackResistance = target instanceof LivingEntity livingEntity ? livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) : 0.0;
+            double scale = Math.max(0.0, 1.0 - knockbackResistance);
+            target.setDeltaMovement(target.getDeltaMovement().add(0.0, 0.4F * scale, 0.0));
+            EnchantmentHelper.doPostAttackEffects(level, target, damageSource);
         }
 
         this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 1.0F);
-        return bl;
+        return hurt;
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        Crackiness.Level level = this.getCrackiness();
-        boolean bl = super.hurtServer(serverLevel, damageSource, f);
-        if (bl && this.getCrackiness() != level) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        Crackiness.Level previousCrackiness = this.getCrackiness();
+        boolean wasHurt = super.hurtServer(level, source, damage);
+        if (wasHurt && this.getCrackiness() != previousCrackiness) {
             this.playSound(SoundEvents.IRON_GOLEM_DAMAGE, 1.0F, 1.0F);
         }
 
-        return bl;
+        return wasHurt;
     }
 
     public Crackiness.Level getCrackiness() {
@@ -221,16 +219,16 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 4) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 4) {
             this.attackAnimationTick = 10;
             this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 1.0F);
-        } else if (b == 11) {
+        } else if (id == 11) {
             this.offerFlowerTick = 400;
-        } else if (b == 34) {
+        } else if (id == 34) {
             this.offerFlowerTick = 0;
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
@@ -238,8 +236,8 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         return this.attackAnimationTick;
     }
 
-    public void offerFlower(boolean bl) {
-        if (bl) {
+    public void offerFlower(final boolean offer) {
+        if (offer) {
             this.offerFlowerTick = 400;
             this.level().broadcastEntityEvent(this, (byte)11);
         } else {
@@ -249,7 +247,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.IRON_GOLEM_HURT;
     }
 
@@ -259,26 +257,26 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (!itemStack.is(Items.IRON_INGOT)) {
             return InteractionResult.PASS;
         }
 
-        float f = this.getHealth();
+        float healthBefore = this.getHealth();
         this.heal(25.0F);
-        if (this.getHealth() == f) {
+        if (this.getHealth() == healthBefore) {
             return InteractionResult.PASS;
         }
 
-        float g = 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
-        this.playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0F, g);
+        float pitch = 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
+        this.playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0F, pitch);
         itemStack.consume(1, player);
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.IRON_GOLEM_STEP, 1.0F, 1.0F);
     }
 
@@ -290,41 +288,39 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
     }
 
-    public void setPlayerCreated(boolean bl) {
-        byte b = this.entityData.get(DATA_FLAGS_ID);
-        if (bl) {
-            this.entityData.set(DATA_FLAGS_ID, (byte)(b | 1));
+    public void setPlayerCreated(final boolean value) {
+        byte current = this.entityData.get(DATA_FLAGS_ID);
+        if (value) {
+            this.entityData.set(DATA_FLAGS_ID, (byte)(current | 1));
         } else {
-            this.entityData.set(DATA_FLAGS_ID, (byte)(b & -2));
+            this.entityData.set(DATA_FLAGS_ID, (byte)(current & -2));
         }
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
+    public void die(final DamageSource source) {
+        super.die(source);
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        BlockPos blockPos = this.blockPosition();
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState = levelReader.getBlockState(blockPos2);
-        if (!blockState.entityCanStandOn(levelReader, blockPos2, this)) {
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        BlockPos pos = this.blockPosition();
+        BlockPos belowPos = pos.below();
+        BlockState below = level.getBlockState(belowPos);
+        if (!below.entityCanStandOn(level, belowPos, this)) {
             return false;
         }
 
         for (int i = 1; i < 3; i++) {
-            BlockPos blockPos3 = blockPos.above(i);
-            BlockState blockState2 = levelReader.getBlockState(blockPos3);
-            if (!NaturalSpawner.isValidEmptySpawnBlock(levelReader, blockPos3, blockState2, blockState2.getFluidState(), EntityType.IRON_GOLEM)) {
+            BlockPos abovePos = pos.above(i);
+            BlockState above = level.getBlockState(abovePos);
+            if (!NaturalSpawner.isValidEmptySpawnBlock(level, abovePos, above, above.getFluidState(), EntityType.IRON_GOLEM)) {
                 return false;
             }
         }
 
-        return NaturalSpawner.isValidEmptySpawnBlock(
-                levelReader, blockPos, levelReader.getBlockState(blockPos), Fluids.EMPTY.defaultFluidState(), EntityType.IRON_GOLEM
-            )
-            && levelReader.isUnobstructed(this);
+        return NaturalSpawner.isValidEmptySpawnBlock(level, pos, level.getBlockState(pos), Fluids.EMPTY.defaultFluidState(), EntityType.IRON_GOLEM)
+            && level.isUnobstructed(this);
     }
 
     @Override

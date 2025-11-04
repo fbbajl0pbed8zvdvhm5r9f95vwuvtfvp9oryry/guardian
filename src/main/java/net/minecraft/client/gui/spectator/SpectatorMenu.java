@@ -10,25 +10,25 @@ import net.minecraft.client.gui.spectator.categories.SpectatorPage;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public class SpectatorMenu {
-    static final ResourceLocation CLOSE_SPRITE = ResourceLocation.withDefaultNamespace("spectator/close");
-    static final ResourceLocation SCROLL_LEFT_SPRITE = ResourceLocation.withDefaultNamespace("spectator/scroll_left");
-    static final ResourceLocation SCROLL_RIGHT_SPRITE = ResourceLocation.withDefaultNamespace("spectator/scroll_right");
+    private static final Identifier CLOSE_SPRITE = Identifier.withDefaultNamespace("spectator/close");
+    private static final Identifier SCROLL_LEFT_SPRITE = Identifier.withDefaultNamespace("spectator/scroll_left");
+    private static final Identifier SCROLL_RIGHT_SPRITE = Identifier.withDefaultNamespace("spectator/scroll_right");
     private static final SpectatorMenuItem CLOSE_ITEM = new SpectatorMenu.CloseSpectatorItem();
     private static final SpectatorMenuItem SCROLL_LEFT = new SpectatorMenu.ScrollMenuItem(-1, true);
     private static final SpectatorMenuItem SCROLL_RIGHT_ENABLED = new SpectatorMenu.ScrollMenuItem(1, true);
     private static final SpectatorMenuItem SCROLL_RIGHT_DISABLED = new SpectatorMenu.ScrollMenuItem(1, false);
     private static final int MAX_PER_PAGE = 8;
-    static final Component CLOSE_MENU_TEXT = Component.translatable("spectatorMenu.close");
-    static final Component PREVIOUS_PAGE_TEXT = Component.translatable("spectatorMenu.previous_page");
-    static final Component NEXT_PAGE_TEXT = Component.translatable("spectatorMenu.next_page");
+    private static final Component CLOSE_MENU_TEXT = Component.translatable("spectatorMenu.close");
+    private static final Component PREVIOUS_PAGE_TEXT = Component.translatable("spectatorMenu.previous_page");
+    private static final Component NEXT_PAGE_TEXT = Component.translatable("spectatorMenu.next_page");
     public static final SpectatorMenuItem EMPTY_SLOT = new SpectatorMenuItem() {
         @Override
-        public void selectItem(SpectatorMenu spectatorMenu) {
+        public void selectItem(final SpectatorMenu menu) {
         }
 
         @Override
@@ -37,7 +37,7 @@ public class SpectatorMenu {
         }
 
         @Override
-        public void renderIcon(GuiGraphics guiGraphics, float f, float g) {
+        public void renderIcon(final GuiGraphics graphics, final float brightness, final float alpha) {
         }
 
         @Override
@@ -48,34 +48,36 @@ public class SpectatorMenu {
     private final SpectatorMenuListener listener;
     private SpectatorMenuCategory category;
     private int selectedSlot = -1;
-    int page;
+    private int page;
 
-    public SpectatorMenu(SpectatorMenuListener spectatorMenuListener) {
+    public SpectatorMenu(final SpectatorMenuListener listener) {
         this.category = new RootSpectatorMenuCategory();
-        this.listener = spectatorMenuListener;
+        this.listener = listener;
     }
 
-    public SpectatorMenuItem getItem(int i) {
-        int j = i + this.page * 6;
-        if (this.page > 0 && i == 0) {
+    public SpectatorMenuItem getItem(final int slot) {
+        int index = slot + this.page * 6;
+        if (this.page > 0 && slot == 0) {
             return SCROLL_LEFT;
-        } else if (i == 7) {
-            return j < this.category.getItems().size() ? SCROLL_RIGHT_ENABLED : SCROLL_RIGHT_DISABLED;
-        } else if (i == 8) {
+        } else if (slot == 7) {
+            return index < this.category.getItems().size() ? SCROLL_RIGHT_ENABLED : SCROLL_RIGHT_DISABLED;
+        } else if (slot == 8) {
             return CLOSE_ITEM;
         } else {
-            return j >= 0 && j < this.category.getItems().size() ? MoreObjects.firstNonNull(this.category.getItems().get(j), EMPTY_SLOT) : EMPTY_SLOT;
+            return index >= 0 && index < this.category.getItems().size()
+                ? MoreObjects.firstNonNull(this.category.getItems().get(index), EMPTY_SLOT)
+                : EMPTY_SLOT;
         }
     }
 
     public List<SpectatorMenuItem> getItems() {
-        List<SpectatorMenuItem> list = Lists.newArrayList();
+        List<SpectatorMenuItem> items = Lists.newArrayList();
 
         for (int i = 0; i <= 8; i++) {
-            list.add(this.getItem(i));
+            items.add(this.getItem(i));
         }
 
-        return list;
+        return items;
     }
 
     public SpectatorMenuItem getSelectedItem() {
@@ -86,13 +88,13 @@ public class SpectatorMenu {
         return this.category;
     }
 
-    public void selectSlot(int i) {
-        SpectatorMenuItem spectatorMenuItem = this.getItem(i);
-        if (spectatorMenuItem != EMPTY_SLOT) {
-            if (this.selectedSlot == i && spectatorMenuItem.isEnabled()) {
-                spectatorMenuItem.selectItem(this);
+    public void selectSlot(final int slot) {
+        SpectatorMenuItem item = this.getItem(slot);
+        if (item != EMPTY_SLOT) {
+            if (this.selectedSlot == slot && item.isEnabled()) {
+                item.selectItem(this);
             } else {
-                this.selectedSlot = i;
+                this.selectedSlot = slot;
             }
         }
     }
@@ -105,8 +107,8 @@ public class SpectatorMenu {
         return this.selectedSlot;
     }
 
-    public void selectCategory(SpectatorMenuCategory spectatorMenuCategory) {
-        this.category = spectatorMenuCategory;
+    public void selectCategory(final SpectatorMenuCategory category) {
+        this.category = category;
         this.selectedSlot = -1;
         this.page = 0;
     }
@@ -116,10 +118,10 @@ public class SpectatorMenu {
     }
 
     @Environment(EnvType.CLIENT)
-    static class CloseSpectatorItem implements SpectatorMenuItem {
+    private static class CloseSpectatorItem implements SpectatorMenuItem {
         @Override
-        public void selectItem(SpectatorMenu spectatorMenu) {
-            spectatorMenu.exit();
+        public void selectItem(final SpectatorMenu menu) {
+            menu.exit();
         }
 
         @Override
@@ -128,8 +130,10 @@ public class SpectatorMenu {
         }
 
         @Override
-        public void renderIcon(GuiGraphics guiGraphics, float f, float g) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SpectatorMenu.CLOSE_SPRITE, 0, 0, 16, 16, ARGB.colorFromFloat(g, f, f, f));
+        public void renderIcon(final GuiGraphics graphics, final float brightness, final float alpha) {
+            graphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED, SpectatorMenu.CLOSE_SPRITE, 0, 0, 16, 16, ARGB.colorFromFloat(alpha, brightness, brightness, brightness)
+            );
         }
 
         @Override
@@ -139,18 +143,18 @@ public class SpectatorMenu {
     }
 
     @Environment(EnvType.CLIENT)
-    static class ScrollMenuItem implements SpectatorMenuItem {
+    private static class ScrollMenuItem implements SpectatorMenuItem {
         private final int direction;
         private final boolean enabled;
 
-        public ScrollMenuItem(int i, boolean bl) {
-            this.direction = i;
-            this.enabled = bl;
+        public ScrollMenuItem(final int direction, final boolean enabled) {
+            this.direction = direction;
+            this.enabled = enabled;
         }
 
         @Override
-        public void selectItem(SpectatorMenu spectatorMenu) {
-            spectatorMenu.page = spectatorMenu.page + this.direction;
+        public void selectItem(final SpectatorMenu menu) {
+            menu.page = menu.page + this.direction;
         }
 
         @Override
@@ -159,12 +163,12 @@ public class SpectatorMenu {
         }
 
         @Override
-        public void renderIcon(GuiGraphics guiGraphics, float f, float g) {
-            int i = ARGB.colorFromFloat(g, f, f, f);
+        public void renderIcon(final GuiGraphics graphics, final float brightness, final float alpha) {
+            int color = ARGB.colorFromFloat(alpha, brightness, brightness, brightness);
             if (this.direction < 0) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SpectatorMenu.SCROLL_LEFT_SPRITE, 0, 0, 16, 16, i);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SpectatorMenu.SCROLL_LEFT_SPRITE, 0, 0, 16, 16, color);
             } else {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SpectatorMenu.SCROLL_RIGHT_SPRITE, 0, 0, 16, 16, i);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SpectatorMenu.SCROLL_RIGHT_SPRITE, 0, 0, 16, 16, color);
             }
         }
 

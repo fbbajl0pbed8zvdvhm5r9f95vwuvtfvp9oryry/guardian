@@ -4,20 +4,20 @@ import java.util.Objects;
 
 @FunctionalInterface
 public interface CharPredicate {
-    boolean test(char c);
+    boolean test(char value);
 
-    default CharPredicate and(CharPredicate charPredicate) {
-        Objects.requireNonNull(charPredicate);
-        return c -> this.test(c) && charPredicate.test(c);
+    default CharPredicate and(final CharPredicate other) {
+        Objects.requireNonNull(other);
+        return value -> this.test(value) && other.test(value);
     }
 
     default CharPredicate negate() {
-        return c -> !this.test(c);
+        return value -> !this.test(value);
     }
 
-    default CharPredicate or(CharPredicate charPredicate) {
-        Objects.requireNonNull(charPredicate);
-        return c -> this.test(c) || charPredicate.test(c);
+    default CharPredicate or(final CharPredicate other) {
+        Objects.requireNonNull(other);
+        return value -> this.test(value) || other.test(value);
     }
 }
 

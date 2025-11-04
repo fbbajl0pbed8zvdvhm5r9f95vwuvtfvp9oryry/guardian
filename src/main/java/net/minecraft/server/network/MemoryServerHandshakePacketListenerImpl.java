@@ -12,15 +12,15 @@ public class MemoryServerHandshakePacketListenerImpl implements ServerHandshakeP
     private final MinecraftServer server;
     private final Connection connection;
 
-    public MemoryServerHandshakePacketListenerImpl(MinecraftServer minecraftServer, Connection connection) {
-        this.server = minecraftServer;
+    public MemoryServerHandshakePacketListenerImpl(final MinecraftServer server, final Connection connection) {
+        this.server = server;
         this.connection = connection;
     }
 
     @Override
-    public void handleIntention(ClientIntentionPacket clientIntentionPacket) {
-        if (clientIntentionPacket.intention() != ClientIntent.LOGIN) {
-            throw new UnsupportedOperationException("Invalid intention " + clientIntentionPacket.intention());
+    public void handleIntention(final ClientIntentionPacket packet) {
+        if (packet.intention() != ClientIntent.LOGIN) {
+            throw new UnsupportedOperationException("Invalid intention " + packet.intention());
         }
 
         this.connection.setupInboundProtocol(LoginProtocols.SERVERBOUND, new ServerLoginPacketListenerImpl(this.server, this.connection, false));
@@ -28,7 +28,7 @@ public class MemoryServerHandshakePacketListenerImpl implements ServerHandshakeP
     }
 
     @Override
-    public void onDisconnect(DisconnectionDetails disconnectionDetails) {
+    public void onDisconnect(final DisconnectionDetails details) {
     }
 
     @Override

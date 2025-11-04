@@ -17,19 +17,19 @@ import net.minecraft.world.entity.variant.SpawnPrioritySelectors;
 
 public record WolfVariant(WolfVariant.AssetInfo assetInfo, SpawnPrioritySelectors spawnConditions) implements PriorityProvider<SpawnContext, SpawnCondition> {
     public static final Codec<WolfVariant> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 WolfVariant.AssetInfo.CODEC.fieldOf("assets").forGetter(WolfVariant::assetInfo),
                 SpawnPrioritySelectors.CODEC.fieldOf("spawn_conditions").forGetter(WolfVariant::spawnConditions)
             )
-            .apply(instance, WolfVariant::new)
+            .apply(i, WolfVariant::new)
     );
     public static final Codec<WolfVariant> NETWORK_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(WolfVariant.AssetInfo.CODEC.fieldOf("assets").forGetter(WolfVariant::assetInfo)).apply(instance, WolfVariant::new)
+        i -> i.group(WolfVariant.AssetInfo.CODEC.fieldOf("assets").forGetter(WolfVariant::assetInfo)).apply(i, WolfVariant::new)
     );
     public static final Codec<Holder<WolfVariant>> CODEC = RegistryFixedCodec.create(Registries.WOLF_VARIANT);
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<WolfVariant>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.WOLF_VARIANT);
 
-    private WolfVariant(WolfVariant.AssetInfo assetInfo) {
+    private WolfVariant(final WolfVariant.AssetInfo assetInfo) {
         this(assetInfo, SpawnPrioritySelectors.EMPTY);
     }
 

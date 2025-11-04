@@ -27,21 +27,21 @@ public class DialogBodyHandlers {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<MapCodec<? extends DialogBody>, DialogBodyHandler<?>> HANDLERS = new HashMap<>();
 
-    private static <B extends DialogBody> void register(MapCodec<B> mapCodec, DialogBodyHandler<? super B> dialogBodyHandler) {
-        HANDLERS.put(mapCodec, dialogBodyHandler);
+    private static <B extends DialogBody> void register(final MapCodec<B> type, final DialogBodyHandler<? super B> handler) {
+        HANDLERS.put(type, handler);
     }
 
-    private static <B extends DialogBody> @Nullable DialogBodyHandler<B> getHandler(B dialogBody) {
-        return (DialogBodyHandler<B>)HANDLERS.get(dialogBody.mapCodec());
+    private static <B extends DialogBody> @Nullable DialogBodyHandler<B> getHandler(final B body) {
+        return (DialogBodyHandler<B>)HANDLERS.get(body.mapCodec());
     }
 
-    public static <B extends DialogBody> @Nullable LayoutElement createBodyElement(DialogScreen<?> dialogScreen, B dialogBody) {
-        DialogBodyHandler<B> dialogBodyHandler = getHandler(dialogBody);
-        if (dialogBodyHandler == null) {
-            LOGGER.warn("Unrecognized dialog body {}", dialogBody);
+    public static <B extends DialogBody> @Nullable LayoutElement createBodyElement(final DialogScreen<?> screen, final B body) {
+        DialogBodyHandler<B> handler = getHandler(body);
+        if (handler == null) {
+            LOGGER.warn("Unrecognized dialog body {}", body);
             return null;
         } else {
-            return dialogBodyHandler.createControls(dialogScreen, dialogBody);
+            return handler.createControls(screen, body);
         }
     }
 
@@ -50,69 +50,61 @@ public class DialogBodyHandlers {
         register(ItemBody.MAP_CODEC, new DialogBodyHandlers.ItemHandler());
     }
 
-    static void runActionOnParent(DialogScreen<?> dialogScreen, @Nullable Style style) {
-        if (style != null) {
-            ClickEvent clickEvent = style.getClickEvent();
+    private static void runActionOnParent(final DialogScreen<?> parent, final @Nullable Style clickedStyle) {
+        if (clickedStyle != null) {
+            ClickEvent clickEvent = clickedStyle.getClickEvent();
             if (clickEvent != null) {
-                dialogScreen.runAction(Optional.of(clickEvent));
+                parent.runAction(Optional.of(clickEvent));
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class ItemHandler implements DialogBodyHandler<ItemBody> {
-        public LayoutElement createControls(DialogScreen<?> dialogScreen, ItemBody itemBody) {
-            if (itemBody.description().isPresent()) {
-                PlainMessage plainMessage = itemBody.description().get();
-                LinearLayout linearLayout = LinearLayout.horizontal().spacing(2);
-                linearLayout.defaultCellSetting().alignVerticallyMiddle();
-                ItemDisplayWidget itemDisplayWidget = new ItemDisplayWidget(
-                    Minecraft.getInstance(),
-                    0,
-                    0,
-                    itemBody.width(),
-                    itemBody.height(),
-                    CommonComponents.EMPTY,
-                    itemBody.item(),
-                    itemBody.showDecorations(),
-                    itemBody.showTooltip()
+    private static class ItemHandler implements DialogBodyHandler<ItemBody> {
+        public LayoutElement createControls(final DialogScreen<?> parent, final ItemBody item) {
+            if (item.description().isPresent()) {
+                PlainMessage description = item.description().get();
+                LinearLayout layout = LinearLayout.horizontal().spacing(2);
+                layout.defaultCellSetting().alignVerticallyMiddle();
+                ItemDisplayWidget itemWidget = new ItemDisplayWidget(
+                    Minecraft.getInstance(), 0, 0, item.width(), item.height(), CommonComponents.EMPTY, item.item(), item.showDecorations(), item.showTooltip()
                 );
-                linearLayout.addChild(itemDisplayWidget);
-                linearLayout.addChild(
-                    FocusableTextWidget.builder(plainMessage.contents(), dialogScreen.getFont())
-                        .maxWidth(plainMessage.width())
+                layout.addChild(itemWidget);
+                layout.addChild(
+                    FocusableTextWidget.builder(description.contents(), parent.getFont())
+                        .maxWidth(description.width())
                         .alwaysShowBorder(false)
                         .backgroundFill(FocusableTextWidget.BackgroundFill.NEVER)
                         .build()
-                        .setComponentClickHandler(style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style))
+                        .setComponentClickHandler(style -> DialogBodyHandlers.runActionOnParent(parent, style))
                 );
-                return linearLayout;
+                return layout;
             } else {
                 return new ItemDisplayWidget(
                     Minecraft.getInstance(),
                     0,
                     0,
-                    itemBody.width(),
-                    itemBody.height(),
-                    itemBody.item().getHoverName(),
-                    itemBody.item(),
-                    itemBody.showDecorations(),
-                    itemBody.showTooltip()
+                    item.width(),
+                    item.height(),
+                    item.item().getHoverName(),
+                    item.item(),
+                    item.showDecorations(),
+                    item.showTooltip()
                 );
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class PlainMessageHandler implements DialogBodyHandler<PlainMessage> {
-        public LayoutElement createControls(DialogScreen<?> dialogScreen, PlainMessage plainMessage) {
-            return FocusableTextWidget.builder(plainMessage.contents(), dialogScreen.getFont())
-                .maxWidth(plainMessage.width())
+    private static class PlainMessageHandler implements DialogBodyHandler<PlainMessage> {
+        public LayoutElement createControls(final DialogScreen<?> parent, final PlainMessage message) {
+            return FocusableTextWidget.builder(message.contents(), parent.getFont())
+                .maxWidth(message.width())
                 .alwaysShowBorder(false)
                 .backgroundFill(FocusableTextWidget.BackgroundFill.NEVER)
                 .build()
                 .setCentered(true)
-                .setComponentClickHandler(style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style));
+                .setComponentClickHandler(style -> DialogBodyHandlers.runActionOnParent(parent, style));
         }
     }
 }

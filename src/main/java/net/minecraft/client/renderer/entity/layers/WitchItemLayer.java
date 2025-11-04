@@ -10,12 +10,12 @@ import net.minecraft.client.renderer.entity.state.WitchRenderState;
 
 @Environment(EnvType.CLIENT)
 public class WitchItemLayer extends CrossedArmsItemLayer<WitchRenderState, WitchModel> {
-    public WitchItemLayer(RenderLayerParent<WitchRenderState, WitchModel> renderLayerParent) {
-        super(renderLayerParent);
+    public WitchItemLayer(final RenderLayerParent<WitchRenderState, WitchModel> renderer) {
+        super(renderer);
     }
 
-    protected void applyTranslation(WitchRenderState witchRenderState, PoseStack poseStack) {
-        if (witchRenderState.isHoldingPotion) {
+    protected void applyTranslation(final WitchRenderState state, final PoseStack poseStack) {
+        if (state.isHoldingPotion) {
             this.getParentModel().root().translateAndRotate(poseStack);
             this.getParentModel().translateToHead(poseStack);
             this.getParentModel().getNose().translateAndRotate(poseStack);
@@ -25,7 +25,7 @@ public class WitchItemLayer extends CrossedArmsItemLayer<WitchRenderState, Witch
             poseStack.mulPose(Axis.ZP.rotationDegrees(10.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
         } else {
-            super.applyTranslation(witchRenderState, poseStack);
+            super.applyTranslation(state, poseStack);
         }
     }
 }

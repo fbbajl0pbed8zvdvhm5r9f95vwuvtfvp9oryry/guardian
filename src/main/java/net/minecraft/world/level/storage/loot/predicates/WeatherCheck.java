@@ -9,11 +9,11 @@ import net.minecraft.world.level.storage.loot.LootContext;
 
 public record WeatherCheck(Optional<Boolean> isRaining, Optional<Boolean> isThundering) implements LootItemCondition {
     public static final MapCodec<WeatherCheck> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.BOOL.optionalFieldOf("raining").forGetter(WeatherCheck::isRaining),
                 Codec.BOOL.optionalFieldOf("thundering").forGetter(WeatherCheck::isThundering)
             )
-            .apply(instance, WeatherCheck::new)
+            .apply(i, WeatherCheck::new)
     );
 
     @Override
@@ -21,11 +21,11 @@ public record WeatherCheck(Optional<Boolean> isRaining, Optional<Boolean> isThun
         return LootItemConditions.WEATHER_CHECK;
     }
 
-    public boolean test(LootContext lootContext) {
-        ServerLevel serverLevel = lootContext.getLevel();
-        return this.isRaining.isPresent() && this.isRaining.get() != serverLevel.isRaining()
+    public boolean test(final LootContext context) {
+        ServerLevel level = context.getLevel();
+        return this.isRaining.isPresent() && this.isRaining.get() != level.isRaining()
             ? false
-            : !this.isThundering.isPresent() || this.isThundering.get() == serverLevel.isThundering();
+            : !this.isThundering.isPresent() || this.isThundering.get() == level.isThundering();
     }
 
     public static WeatherCheck.Builder weather() {
@@ -36,13 +36,13 @@ public record WeatherCheck(Optional<Boolean> isRaining, Optional<Boolean> isThun
         private Optional<Boolean> isRaining = Optional.empty();
         private Optional<Boolean> isThundering = Optional.empty();
 
-        public WeatherCheck.Builder setRaining(boolean bl) {
-            this.isRaining = Optional.of(bl);
+        public WeatherCheck.Builder setRaining(final boolean raining) {
+            this.isRaining = Optional.of(raining);
             return this;
         }
 
-        public WeatherCheck.Builder setThundering(boolean bl) {
-            this.isThundering = Optional.of(bl);
+        public WeatherCheck.Builder setThundering(final boolean thundering) {
+            this.isThundering = Optional.of(thundering);
             return this;
         }
 

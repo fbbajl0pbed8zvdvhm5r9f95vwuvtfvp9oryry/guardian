@@ -13,13 +13,13 @@ public class HalfTransparentBlock extends Block {
         return CODEC;
     }
 
-    protected HalfTransparentBlock(BlockBehaviour.Properties properties) {
+    protected HalfTransparentBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
-        return blockState2.is(this) ? true : super.skipRendering(blockState, blockState2, direction);
+    protected boolean skipRendering(final BlockState state, final BlockState neighborState, final Direction direction) {
+        return neighborState.is(this) ? true : super.skipRendering(state, neighborState, direction);
     }
 }
 

@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -16,34 +16,39 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryLight implements DebugScreenEntry {
-    public static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("light");
+    public static final Identifier GROUP = Identifier.withDefaultNamespace("light");
 
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.getCameraEntity();
         if (entity != null && minecraft.level != null) {
-            BlockPos blockPos = entity.blockPosition();
-            int i = minecraft.level.getChunkSource().getLightEngine().getRawBrightness(blockPos, 0);
-            int j = minecraft.level.getBrightness(LightLayer.SKY, blockPos);
-            int k = minecraft.level.getBrightness(LightLayer.BLOCK, blockPos);
-            String string = "Client Light: " + i + " (" + j + " sky, " + k + " block)";
+            BlockPos feetPos = entity.blockPosition();
+            int rawBrightness = minecraft.level.getChunkSource().getLightEngine().getRawBrightness(feetPos, 0);
+            int sky = minecraft.level.getBrightness(LightLayer.SKY, feetPos);
+            int block = minecraft.level.getBrightness(LightLayer.BLOCK, feetPos);
+            String clientLight = "Client Light: " + rawBrightness + " (" + sky + " sky, " + block + " block)";
             if (SharedConstants.DEBUG_SHOW_SERVER_DEBUG_VALUES) {
-                String string2;
-                if (levelChunk2 != null) {
-                    LevelLightEngine levelLightEngine = levelChunk2.getLevel().getLightEngine();
-                    string2 = "Server Light: ("
-                        + levelLightEngine.getLayerListener(LightLayer.SKY).getLightValue(blockPos)
+                String serverLight;
+                if (serverChunk != null) {
+                    LevelLightEngine lightEngine = serverChunk.getLevel().getLightEngine();
+                    serverLight = "Server Light: ("
+                        + lightEngine.getLayerListener(LightLayer.SKY).getLightValue(feetPos)
                         + " sky, "
-                        + levelLightEngine.getLayerListener(LightLayer.BLOCK).getLightValue(blockPos)
+                        + lightEngine.getLayerListener(LightLayer.BLOCK).getLightValue(feetPos)
                         + " block)";
                 } else {
-                    string2 = "Server Light: (?? sky, ?? block)";
+                    serverLight = "Server Light: (?? sky, ?? block)";
                 }
 
-                debugScreenDisplayer.addToGroup(GROUP, List.of(string, string2));
+                displayer.addToGroup(GROUP, List.of(clientLight, serverLight));
             } else {
-                debugScreenDisplayer.addToGroup(GROUP, string);
+                displayer.addToGroup(GROUP, clientLight);
             }
         }
     }

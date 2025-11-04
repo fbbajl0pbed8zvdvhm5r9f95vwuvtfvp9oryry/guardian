@@ -1,6 +1,6 @@
 package net.minecraft.world.inventory;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,21 +13,27 @@ import org.jspecify.annotations.Nullable;
 class ArmorSlot extends Slot {
     private final LivingEntity owner;
     private final EquipmentSlot slot;
-    private final @Nullable ResourceLocation emptyIcon;
+    private final @Nullable Identifier emptyIcon;
 
     public ArmorSlot(
-        Container container, LivingEntity livingEntity, EquipmentSlot equipmentSlot, int i, int j, int k, @Nullable ResourceLocation resourceLocation
+        final Container inventory,
+        final LivingEntity owner,
+        final EquipmentSlot slot,
+        final int slotIndex,
+        final int x,
+        final int y,
+        final @Nullable Identifier emptyIcon
     ) {
-        super(container, i, j, k);
-        this.owner = livingEntity;
-        this.slot = equipmentSlot;
-        this.emptyIcon = resourceLocation;
+        super(inventory, slotIndex, x, y);
+        this.owner = owner;
+        this.slot = slot;
+        this.emptyIcon = emptyIcon;
     }
 
     @Override
-    public void setByPlayer(ItemStack itemStack, ItemStack itemStack2) {
-        this.owner.onEquipItem(this.slot, itemStack2, itemStack);
-        super.setByPlayer(itemStack, itemStack2);
+    public void setByPlayer(final ItemStack itemStack, final ItemStack previous) {
+        this.owner.onEquipItem(this.slot, previous, itemStack);
+        super.setByPlayer(itemStack, previous);
     }
 
     @Override
@@ -36,7 +42,7 @@ class ArmorSlot extends Slot {
     }
 
     @Override
-    public boolean mayPlace(ItemStack itemStack) {
+    public boolean mayPlace(final ItemStack itemStack) {
         return this.owner.isEquippableInSlot(itemStack, this.slot);
     }
 
@@ -46,7 +52,7 @@ class ArmorSlot extends Slot {
     }
 
     @Override
-    public boolean mayPickup(Player player) {
+    public boolean mayPickup(final Player player) {
         ItemStack itemStack = this.getItem();
         return !itemStack.isEmpty() && !player.isCreative() && EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)
             ? false
@@ -54,7 +60,7 @@ class ArmorSlot extends Slot {
     }
 
     @Override
-    public @Nullable ResourceLocation getNoItemIcon() {
+    public @Nullable Identifier getNoItemIcon() {
         return this.emptyIcon;
     }
 }

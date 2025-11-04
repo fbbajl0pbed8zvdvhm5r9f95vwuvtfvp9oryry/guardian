@@ -16,19 +16,19 @@ public class ClientboundRotateHeadPacket implements Packet<ClientGamePacketListe
     private final int entityId;
     private final byte yHeadRot;
 
-    public ClientboundRotateHeadPacket(Entity entity, byte b) {
+    public ClientboundRotateHeadPacket(final Entity entity, final byte yHeadRot) {
         this.entityId = entity.getId();
-        this.yHeadRot = b;
+        this.yHeadRot = yHeadRot;
     }
 
-    private ClientboundRotateHeadPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.entityId = friendlyByteBuf.readVarInt();
-        this.yHeadRot = friendlyByteBuf.readByte();
+    private ClientboundRotateHeadPacket(final FriendlyByteBuf input) {
+        this.entityId = input.readVarInt();
+        this.yHeadRot = input.readByte();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.entityId);
-        friendlyByteBuf.writeByte(this.yHeadRot);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.entityId);
+        output.writeByte(this.yHeadRot);
     }
 
     @Override
@@ -36,11 +36,11 @@ public class ClientboundRotateHeadPacket implements Packet<ClientGamePacketListe
         return GamePacketTypes.CLIENTBOUND_ROTATE_HEAD;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleRotateMob(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleRotateMob(this);
     }
 
-    public @Nullable Entity getEntity(Level level) {
+    public @Nullable Entity getEntity(final Level level) {
         return level.getEntity(this.entityId);
     }
 

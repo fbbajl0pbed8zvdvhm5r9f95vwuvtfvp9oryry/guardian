@@ -13,8 +13,8 @@ import net.minecraft.sounds.SoundSource;
 public class SoundOptionsScreen extends OptionsSubScreen {
     private static final Component TITLE = Component.translatable("options.sounds.title");
 
-    public SoundOptionsScreen(Screen screen, Options options) {
-        super(screen, options, TITLE);
+    public SoundOptionsScreen(final Screen lastScreen, final Options options) {
+        super(lastScreen, options, TITLE);
     }
 
     @Override
@@ -28,7 +28,7 @@ public class SoundOptionsScreen extends OptionsSubScreen {
 
     private OptionInstance<?>[] getAllSoundOptionsExceptMaster() {
         return Arrays.stream(SoundSource.values())
-            .filter(soundSource -> soundSource != SoundSource.MASTER)
+            .filter(s -> s != SoundSource.MASTER)
             .map(this.options::getSoundSourceOptionInstance)
             .toArray(OptionInstance[]::new);
     }

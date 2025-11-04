@@ -29,8 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TripWireBlock extends Block {
     public static final MapCodec<TripWireBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("hook").forGetter(tripWireBlock -> tripWireBlock.hook), propertiesCodec())
-            .apply(instance, TripWireBlock::new)
+        i -> i.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("hook").forGetter(b -> b.hook), propertiesCodec()).apply(i, TripWireBlock::new)
     );
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty ATTACHED = BlockStateProperties.ATTACHED;
@@ -50,7 +49,7 @@ public class TripWireBlock extends Block {
         return CODEC;
     }
 
-    public TripWireBlock(Block block, BlockBehaviour.Properties properties) {
+    public TripWireBlock(final Block hook, final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition
@@ -63,78 +62,78 @@ public class TripWireBlock extends Block {
                 .setValue(SOUTH, false)
                 .setValue(WEST, false)
         );
-        this.hook = block;
+        this.hook = hook;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return blockState.getValue(ATTACHED) ? SHAPE_ATTACHED : SHAPE_NOT_ATTACHED;
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return state.getValue(ATTACHED) ? SHAPE_ATTACHED : SHAPE_NOT_ATTACHED;
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockGetter blockGetter = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockGetter level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
         return this.defaultBlockState()
-            .setValue(NORTH, this.shouldConnectTo(blockGetter.getBlockState(blockPos.north()), Direction.NORTH))
-            .setValue(EAST, this.shouldConnectTo(blockGetter.getBlockState(blockPos.east()), Direction.EAST))
-            .setValue(SOUTH, this.shouldConnectTo(blockGetter.getBlockState(blockPos.south()), Direction.SOUTH))
-            .setValue(WEST, this.shouldConnectTo(blockGetter.getBlockState(blockPos.west()), Direction.WEST));
+            .setValue(NORTH, this.shouldConnectTo(level.getBlockState(pos.north()), Direction.NORTH))
+            .setValue(EAST, this.shouldConnectTo(level.getBlockState(pos.east()), Direction.EAST))
+            .setValue(SOUTH, this.shouldConnectTo(level.getBlockState(pos.south()), Direction.SOUTH))
+            .setValue(WEST, this.shouldConnectTo(level.getBlockState(pos.west()), Direction.WEST));
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction.getAxis().isHorizontal()
-            ? blockState.setValue(PROPERTY_BY_DIRECTION.get(direction), this.shouldConnectTo(blockState2, direction))
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return directionToNeighbour.getAxis().isHorizontal()
+            ? state.setValue(PROPERTY_BY_DIRECTION.get(directionToNeighbour), this.shouldConnectTo(neighbourState, directionToNeighbour))
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState2.is(blockState.getBlock())) {
-            this.updateSource(level, blockPos, blockState);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (!oldState.is(state.getBlock())) {
+            this.updateSource(level, pos, state);
         }
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (!bl) {
-            this.updateSource(serverLevel, blockPos, blockState.setValue(POWERED, true));
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (!movedByPiston) {
+            this.updateSource(level, pos, state.setValue(POWERED, true));
         }
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+    public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
         if (!level.isClientSide() && !player.getMainHandItem().isEmpty() && player.getMainHandItem().is(Items.SHEARS)) {
-            level.setBlock(blockPos, blockState.setValue(DISARMED, true), 260);
-            level.gameEvent(player, GameEvent.SHEAR, blockPos);
+            level.setBlock(pos, state.setValue(DISARMED, true), 260);
+            level.gameEvent(player, GameEvent.SHEAR, pos);
         }
 
-        return super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
-    private void updateSource(Level level, BlockPos blockPos, BlockState blockState) {
+    private void updateSource(final Level level, final BlockPos pos, final BlockState state) {
         for (Direction direction : new Direction[]{Direction.SOUTH, Direction.WEST}) {
             for (int i = 1; i < 42; i++) {
-                BlockPos blockPos2 = blockPos.relative(direction, i);
-                BlockState blockState2 = level.getBlockState(blockPos2);
-                if (blockState2.is(this.hook)) {
-                    if (blockState2.getValue(TripWireHookBlock.FACING) == direction.getOpposite()) {
-                        TripWireHookBlock.calculateState(level, blockPos2, blockState2, false, true, i, blockState);
+                BlockPos testPos = pos.relative(direction, i);
+                BlockState block = level.getBlockState(testPos);
+                if (block.is(this.hook)) {
+                    if (block.getValue(TripWireHookBlock.FACING) == direction.getOpposite()) {
+                        TripWireHookBlock.calculateState(level, testPos, block, false, true, i, state);
                     }
                     break;
                 }
 
-                if (!blockState2.is(this)) {
+                if (!block.is(this)) {
                     break;
                 }
             }
@@ -142,99 +141,104 @@ public class TripWireBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
-        return blockState.getShape(blockGetter, blockPos);
+    protected VoxelShape getEntityInsideCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final Entity entity) {
+        return state.getShape(level, pos);
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (!level.isClientSide()) {
-            if (!blockState.getValue(POWERED)) {
-                this.checkPressed(level, blockPos, List.of(entity));
+            if (!state.getValue(POWERED)) {
+                this.checkPressed(level, pos, List.of(entity));
             }
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.getBlockState(blockPos).getValue(POWERED)) {
-            this.checkPressed(serverLevel, blockPos);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (level.getBlockState(pos).getValue(POWERED)) {
+            this.checkPressed(level, pos);
         }
     }
 
-    private void checkPressed(Level level, BlockPos blockPos) {
-        BlockState blockState = level.getBlockState(blockPos);
-        List<? extends Entity> list = level.getEntities(null, blockState.getShape(level, blockPos).bounds().move(blockPos));
-        this.checkPressed(level, blockPos, list);
+    private void checkPressed(final Level level, final BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        List<? extends Entity> entities = level.getEntities(null, state.getShape(level, pos).bounds().move(pos));
+        this.checkPressed(level, pos, entities);
     }
 
-    private void checkPressed(Level level, BlockPos blockPos, List<? extends Entity> list) {
-        BlockState blockState = level.getBlockState(blockPos);
-        boolean bl = blockState.getValue(POWERED);
-        boolean bl2 = false;
-        if (!list.isEmpty()) {
-            for (Entity entity : list) {
+    private void checkPressed(final Level level, final BlockPos pos, final List<? extends Entity> entities) {
+        BlockState state = level.getBlockState(pos);
+        boolean wasPressed = state.getValue(POWERED);
+        boolean shouldBePressed = false;
+        if (!entities.isEmpty()) {
+            for (Entity entity : entities) {
                 if (!entity.isIgnoringBlockTriggers()) {
-                    bl2 = true;
+                    shouldBePressed = true;
                     break;
                 }
             }
         }
 
-        if (bl2 != bl) {
-            blockState = blockState.setValue(POWERED, bl2);
-            level.setBlock(blockPos, blockState, 3);
-            this.updateSource(level, blockPos, blockState);
+        if (shouldBePressed != wasPressed) {
+            state = state.setValue(POWERED, shouldBePressed);
+            level.setBlock(pos, state, 3);
+            this.updateSource(level, pos, state);
         }
 
-        if (bl2) {
-            level.scheduleTick(new BlockPos(blockPos), this, 10);
+        if (shouldBePressed) {
+            level.scheduleTick(new BlockPos(pos), this, 10);
         }
     }
 
-    public boolean shouldConnectTo(BlockState blockState, Direction direction) {
+    public boolean shouldConnectTo(final BlockState blockState, final Direction direction) {
         return blockState.is(this.hook) ? blockState.getValue(TripWireHookBlock.FACING) == direction.getOpposite() : blockState.is(this);
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
         switch (rotation) {
             case CLOCKWISE_180:
-                return blockState.setValue(NORTH, blockState.getValue(SOUTH))
-                    .setValue(EAST, blockState.getValue(WEST))
-                    .setValue(SOUTH, blockState.getValue(NORTH))
-                    .setValue(WEST, blockState.getValue(EAST));
+                return state.setValue(NORTH, state.getValue(SOUTH))
+                    .setValue(EAST, state.getValue(WEST))
+                    .setValue(SOUTH, state.getValue(NORTH))
+                    .setValue(WEST, state.getValue(EAST));
             case COUNTERCLOCKWISE_90:
-                return blockState.setValue(NORTH, blockState.getValue(EAST))
-                    .setValue(EAST, blockState.getValue(SOUTH))
-                    .setValue(SOUTH, blockState.getValue(WEST))
-                    .setValue(WEST, blockState.getValue(NORTH));
+                return state.setValue(NORTH, state.getValue(EAST))
+                    .setValue(EAST, state.getValue(SOUTH))
+                    .setValue(SOUTH, state.getValue(WEST))
+                    .setValue(WEST, state.getValue(NORTH));
             case CLOCKWISE_90:
-                return blockState.setValue(NORTH, blockState.getValue(WEST))
-                    .setValue(EAST, blockState.getValue(NORTH))
-                    .setValue(SOUTH, blockState.getValue(EAST))
-                    .setValue(WEST, blockState.getValue(SOUTH));
+                return state.setValue(NORTH, state.getValue(WEST))
+                    .setValue(EAST, state.getValue(NORTH))
+                    .setValue(SOUTH, state.getValue(EAST))
+                    .setValue(WEST, state.getValue(SOUTH));
             default:
-                return blockState;
+                return state;
         }
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
         switch (mirror) {
             case LEFT_RIGHT:
-                return blockState.setValue(NORTH, blockState.getValue(SOUTH)).setValue(SOUTH, blockState.getValue(NORTH));
+                return state.setValue(NORTH, state.getValue(SOUTH)).setValue(SOUTH, state.getValue(NORTH));
             case FRONT_BACK:
-                return blockState.setValue(EAST, blockState.getValue(WEST)).setValue(WEST, blockState.getValue(EAST));
+                return state.setValue(EAST, state.getValue(WEST)).setValue(WEST, state.getValue(EAST));
             default:
-                return super.mirror(blockState, mirror);
+                return super.mirror(state, mirror);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(POWERED, ATTACHED, DISARMED, NORTH, EAST, WEST, SOUTH);
     }
 }

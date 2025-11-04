@@ -34,32 +34,32 @@ import org.jspecify.annotations.Nullable;
 
 public final class Biome {
     public static final Codec<Biome> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Biome.ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
-                EnvironmentAttributeMap.CODEC_ONLY_POSITIONAL.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(biome -> biome.attributes),
-                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.specialEffects),
-                BiomeGenerationSettings.CODEC.forGetter(biome -> biome.generationSettings),
-                MobSpawnSettings.CODEC.forGetter(biome -> biome.mobSettings)
+        i -> i.group(
+                Biome.ClimateSettings.CODEC.forGetter(b -> b.climateSettings),
+                EnvironmentAttributeMap.CODEC_ONLY_POSITIONAL.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(b -> b.attributes),
+                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(b -> b.specialEffects),
+                BiomeGenerationSettings.CODEC.forGetter(b -> b.generationSettings),
+                MobSpawnSettings.CODEC.forGetter(b -> b.mobSettings)
             )
-            .apply(instance, Biome::new)
+            .apply(i, Biome::new)
     );
     public static final Codec<Biome> NETWORK_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Biome.ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
-                EnvironmentAttributeMap.NETWORK_CODEC.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(biome -> biome.attributes),
-                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.specialEffects)
+        i -> i.group(
+                Biome.ClimateSettings.CODEC.forGetter(b -> b.climateSettings),
+                EnvironmentAttributeMap.NETWORK_CODEC.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(b -> b.attributes),
+                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(b -> b.specialEffects)
             )
             .apply(
-                instance,
-                (climateSettings, environmentAttributeMap, biomeSpecialEffects) -> new Biome(
-                    climateSettings, environmentAttributeMap, biomeSpecialEffects, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY
+                i,
+                (climateSettings, attributes, specialEffects) -> new Biome(
+                    climateSettings, attributes, specialEffects, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY
                 )
             )
     );
     public static final Codec<Holder<Biome>> CODEC = RegistryFileCodec.create(Registries.BIOME, DIRECT_CODEC);
     public static final Codec<HolderSet<Biome>> LIST_CODEC = RegistryCodecs.homogeneousList(Registries.BIOME, DIRECT_CODEC);
     private static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(1234L)), ImmutableList.of(0));
-    static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(
+    private static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(
         new WorldgenRandom(new LegacyRandomSource(3456L)), ImmutableList.of(-2, -1, 0)
     );
     @Deprecated(forRemoval = true)
@@ -71,27 +71,27 @@ public final class Biome {
     private final EnvironmentAttributeMap attributes;
     private final BiomeSpecialEffects specialEffects;
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> {
-        Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
+        Long2FloatLinkedOpenHashMap map = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
             @Override
-            protected void rehash(int i) {
+            protected void rehash(final int newN) {
             }
         };
-        long2FloatLinkedOpenHashMap.defaultReturnValue(Float.NaN);
-        return long2FloatLinkedOpenHashMap;
+        map.defaultReturnValue(Float.NaN);
+        return map;
     });
 
-    Biome(
-        Biome.ClimateSettings climateSettings,
-        EnvironmentAttributeMap environmentAttributeMap,
-        BiomeSpecialEffects biomeSpecialEffects,
-        BiomeGenerationSettings biomeGenerationSettings,
-        MobSpawnSettings mobSpawnSettings
+    private Biome(
+        final Biome.ClimateSettings climateSettings,
+        final EnvironmentAttributeMap attributes,
+        final BiomeSpecialEffects specialEffects,
+        final BiomeGenerationSettings generationSettings,
+        final MobSpawnSettings mobSettings
     ) {
         this.climateSettings = climateSettings;
-        this.generationSettings = biomeGenerationSettings;
-        this.mobSettings = mobSpawnSettings;
-        this.attributes = environmentAttributeMap;
-        this.specialEffects = biomeSpecialEffects;
+        this.generationSettings = generationSettings;
+        this.mobSettings = mobSettings;
+        this.attributes = attributes;
+        this.specialEffects = specialEffects;
     }
 
     public MobSpawnSettings getMobSettings() {
@@ -102,65 +102,65 @@ public final class Biome {
         return this.climateSettings.hasPrecipitation();
     }
 
-    public Biome.Precipitation getPrecipitationAt(BlockPos blockPos, int i) {
+    public Biome.Precipitation getPrecipitationAt(final BlockPos pos, final int seaLevel) {
         if (!this.hasPrecipitation()) {
             return Biome.Precipitation.NONE;
         } else {
-            return this.coldEnoughToSnow(blockPos, i) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
+            return this.coldEnoughToSnow(pos, seaLevel) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
         }
     }
 
-    private float getHeightAdjustedTemperature(BlockPos blockPos, int i) {
-        float f = this.climateSettings.temperatureModifier.modifyTemperature(blockPos, this.getBaseTemperature());
-        int j = i + 17;
-        if (blockPos.getY() > j) {
-            float g = (float)(TEMPERATURE_NOISE.getValue(blockPos.getX() / 8.0F, blockPos.getZ() / 8.0F, false) * 8.0);
-            return f - (g + blockPos.getY() - j) * 0.05F / 40.0F;
+    private float getHeightAdjustedTemperature(final BlockPos pos, final int seaLevel) {
+        float adjustedTemperature = this.climateSettings.temperatureModifier.modifyTemperature(pos, this.getBaseTemperature());
+        int snowLevel = seaLevel + 17;
+        if (pos.getY() > snowLevel) {
+            float v = (float)(TEMPERATURE_NOISE.getValue(pos.getX() / 8.0F, pos.getZ() / 8.0F, false) * 8.0);
+            return adjustedTemperature - (v + pos.getY() - snowLevel) * 0.05F / 40.0F;
         } else {
-            return f;
+            return adjustedTemperature;
         }
     }
 
     @Deprecated
-    private float getTemperature(BlockPos blockPos, int i) {
-        long l = blockPos.asLong();
-        Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = this.temperatureCache.get();
-        float f = long2FloatLinkedOpenHashMap.get(l);
-        if (!Float.isNaN(f)) {
-            return f;
+    private float getTemperature(final BlockPos pos, final int seaLevel) {
+        long key = pos.asLong();
+        Long2FloatLinkedOpenHashMap cache = this.temperatureCache.get();
+        float cached = cache.get(key);
+        if (!Float.isNaN(cached)) {
+            return cached;
         }
 
-        float g = this.getHeightAdjustedTemperature(blockPos, i);
-        if (long2FloatLinkedOpenHashMap.size() == 1024) {
-            long2FloatLinkedOpenHashMap.removeFirstFloat();
+        float temp = this.getHeightAdjustedTemperature(pos, seaLevel);
+        if (cache.size() == 1024) {
+            cache.removeFirstFloat();
         }
 
-        long2FloatLinkedOpenHashMap.put(l, g);
-        return g;
+        cache.put(key, temp);
+        return temp;
     }
 
-    public boolean shouldFreeze(LevelReader levelReader, BlockPos blockPos) {
-        return this.shouldFreeze(levelReader, blockPos, true);
+    public boolean shouldFreeze(final LevelReader level, final BlockPos pos) {
+        return this.shouldFreeze(level, pos, true);
     }
 
-    public boolean shouldFreeze(LevelReader levelReader, BlockPos blockPos, boolean bl) {
-        if (this.warmEnoughToRain(blockPos, levelReader.getSeaLevel())) {
+    public boolean shouldFreeze(final LevelReader level, final BlockPos pos, final boolean checkNeighbors) {
+        if (this.warmEnoughToRain(pos, level.getSeaLevel())) {
             return false;
         }
 
-        if (levelReader.isInsideBuildHeight(blockPos.getY()) && levelReader.getBrightness(LightLayer.BLOCK, blockPos) < 10) {
-            BlockState blockState = levelReader.getBlockState(blockPos);
-            FluidState fluidState = levelReader.getFluidState(blockPos);
+        if (level.isInsideBuildHeight(pos.getY()) && level.getBrightness(LightLayer.BLOCK, pos) < 10) {
+            BlockState blockState = level.getBlockState(pos);
+            FluidState fluidState = level.getFluidState(pos);
             if (fluidState.getType() == Fluids.WATER && blockState.getBlock() instanceof LiquidBlock) {
-                if (!bl) {
+                if (!checkNeighbors) {
                     return true;
                 }
 
-                boolean bl2 = levelReader.isWaterAt(blockPos.west())
-                    && levelReader.isWaterAt(blockPos.east())
-                    && levelReader.isWaterAt(blockPos.north())
-                    && levelReader.isWaterAt(blockPos.south());
-                if (!bl2) {
+                boolean surroundedByWater = level.isWaterAt(pos.west())
+                    && level.isWaterAt(pos.east())
+                    && level.isWaterAt(pos.north())
+                    && level.isWaterAt(pos.south());
+                if (!surroundedByWater) {
                     return true;
                 }
             }
@@ -169,26 +169,26 @@ public final class Biome {
         return false;
     }
 
-    public boolean coldEnoughToSnow(BlockPos blockPos, int i) {
-        return !this.warmEnoughToRain(blockPos, i);
+    public boolean coldEnoughToSnow(final BlockPos pos, final int seaLevel) {
+        return !this.warmEnoughToRain(pos, seaLevel);
     }
 
-    public boolean warmEnoughToRain(BlockPos blockPos, int i) {
-        return this.getTemperature(blockPos, i) >= 0.15F;
+    public boolean warmEnoughToRain(final BlockPos pos, final int seaLevel) {
+        return this.getTemperature(pos, seaLevel) >= 0.15F;
     }
 
-    public boolean shouldMeltFrozenOceanIcebergSlightly(BlockPos blockPos, int i) {
-        return this.getTemperature(blockPos, i) > 0.1F;
+    public boolean shouldMeltFrozenOceanIcebergSlightly(final BlockPos pos, final int seaLevel) {
+        return this.getTemperature(pos, seaLevel) > 0.1F;
     }
 
-    public boolean shouldSnow(LevelReader levelReader, BlockPos blockPos) {
-        if (this.getPrecipitationAt(blockPos, levelReader.getSeaLevel()) != Biome.Precipitation.SNOW) {
+    public boolean shouldSnow(final LevelReader level, final BlockPos pos) {
+        if (this.getPrecipitationAt(pos, level.getSeaLevel()) != Biome.Precipitation.SNOW) {
             return false;
         }
 
-        if (levelReader.isInsideBuildHeight(blockPos.getY()) && levelReader.getBrightness(LightLayer.BLOCK, blockPos) < 10) {
-            BlockState blockState = levelReader.getBlockState(blockPos);
-            if ((blockState.isAir() || blockState.is(Blocks.SNOW)) && Blocks.SNOW.defaultBlockState().canSurvive(levelReader, blockPos)) {
+        if (level.isInsideBuildHeight(pos.getY()) && level.getBrightness(LightLayer.BLOCK, pos) < 10) {
+            BlockState state = level.getBlockState(pos);
+            if ((state.isAir() || state.is(Blocks.SNOW)) && Blocks.SNOW.defaultBlockState().canSurvive(level, pos)) {
                 return true;
             }
         }
@@ -200,20 +200,20 @@ public final class Biome {
         return this.generationSettings;
     }
 
-    public int getGrassColor(double d, double e) {
-        int i = this.getBaseGrassColor();
-        return this.specialEffects.grassColorModifier().modifyColor(d, e, i);
+    public int getGrassColor(final double x, final double z) {
+        int baseGrassColor = this.getBaseGrassColor();
+        return this.specialEffects.grassColorModifier().modifyColor(x, z, baseGrassColor);
     }
 
     private int getBaseGrassColor() {
-        Optional<Integer> optional = this.specialEffects.grassColorOverride();
-        return optional.isPresent() ? optional.get() : this.getGrassColorFromTexture();
+        Optional<Integer> colorOverride = this.specialEffects.grassColorOverride();
+        return colorOverride.isPresent() ? colorOverride.get() : this.getGrassColorFromTexture();
     }
 
     private int getGrassColorFromTexture() {
-        double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
-        double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
-        return GrassColor.get(d, e);
+        double temp = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
+        double rain = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
+        return GrassColor.get(temp, rain);
     }
 
     public int getFoliageColor() {
@@ -221,9 +221,9 @@ public final class Biome {
     }
 
     private int getFoliageColorFromTexture() {
-        double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
-        double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
-        return FoliageColor.get(d, e);
+        double temp = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
+        double rain = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
+        return FoliageColor.get(temp, rain);
     }
 
     public int getDryFoliageColor() {
@@ -231,9 +231,9 @@ public final class Biome {
     }
 
     private int getDryFoliageColorFromTexture() {
-        double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
-        double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
-        return DryFoliageColor.get(d, e);
+        double temp = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
+        double rain = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
+        return DryFoliageColor.get(temp, rain);
     }
 
     public float getBaseTemperature() {
@@ -262,58 +262,58 @@ public final class Biome {
         private @Nullable MobSpawnSettings mobSpawnSettings;
         private @Nullable BiomeGenerationSettings generationSettings;
 
-        public Biome.BiomeBuilder hasPrecipitation(boolean bl) {
-            this.hasPrecipitation = bl;
+        public Biome.BiomeBuilder hasPrecipitation(final boolean hasPrecipitation) {
+            this.hasPrecipitation = hasPrecipitation;
             return this;
         }
 
-        public Biome.BiomeBuilder temperature(float f) {
-            this.temperature = f;
+        public Biome.BiomeBuilder temperature(final float temperature) {
+            this.temperature = temperature;
             return this;
         }
 
-        public Biome.BiomeBuilder downfall(float f) {
-            this.downfall = f;
+        public Biome.BiomeBuilder downfall(final float downfall) {
+            this.downfall = downfall;
             return this;
         }
 
-        public Biome.BiomeBuilder putAttributes(EnvironmentAttributeMap environmentAttributeMap) {
-            this.attributes.putAll(environmentAttributeMap);
+        public Biome.BiomeBuilder putAttributes(final EnvironmentAttributeMap attributes) {
+            this.attributes.putAll(attributes);
             return this;
         }
 
-        public Biome.BiomeBuilder putAttributes(EnvironmentAttributeMap.Builder builder) {
-            return this.putAttributes(builder.build());
+        public Biome.BiomeBuilder putAttributes(final EnvironmentAttributeMap.Builder attributes) {
+            return this.putAttributes(attributes.build());
         }
 
-        public <Value> Biome.BiomeBuilder setAttribute(EnvironmentAttribute<Value> environmentAttribute, Value object) {
-            this.attributes.set(environmentAttribute, object);
+        public <Value> Biome.BiomeBuilder setAttribute(final EnvironmentAttribute<Value> attribute, final Value value) {
+            this.attributes.set(attribute, value);
             return this;
         }
 
         public <Value, Parameter> Biome.BiomeBuilder modifyAttribute(
-            EnvironmentAttribute<Value> environmentAttribute, AttributeModifier<Value, Parameter> attributeModifier, Parameter object
+            final EnvironmentAttribute<Value> attribute, final AttributeModifier<Value, Parameter> modifier, final Parameter value
         ) {
-            this.attributes.modify(environmentAttribute, attributeModifier, object);
+            this.attributes.modify(attribute, modifier, value);
             return this;
         }
 
-        public Biome.BiomeBuilder specialEffects(BiomeSpecialEffects biomeSpecialEffects) {
-            this.specialEffects = biomeSpecialEffects;
+        public Biome.BiomeBuilder specialEffects(final BiomeSpecialEffects specialEffects) {
+            this.specialEffects = specialEffects;
             return this;
         }
 
-        public Biome.BiomeBuilder mobSpawnSettings(MobSpawnSettings mobSpawnSettings) {
+        public Biome.BiomeBuilder mobSpawnSettings(final MobSpawnSettings mobSpawnSettings) {
             this.mobSpawnSettings = mobSpawnSettings;
             return this;
         }
 
-        public Biome.BiomeBuilder generationSettings(BiomeGenerationSettings biomeGenerationSettings) {
-            this.generationSettings = biomeGenerationSettings;
+        public Biome.BiomeBuilder generationSettings(final BiomeGenerationSettings generationSettings) {
+            this.generationSettings = generationSettings;
             return this;
         }
 
-        public Biome.BiomeBuilder temperatureAdjustment(Biome.TemperatureModifier temperatureModifier) {
+        public Biome.BiomeBuilder temperatureAdjustment(final Biome.TemperatureModifier temperatureModifier) {
             this.temperatureModifier = temperatureModifier;
             return this;
         }
@@ -356,17 +356,17 @@ public final class Biome {
         }
     }
 
-    record ClimateSettings(boolean hasPrecipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
+    private record ClimateSettings(boolean hasPrecipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
         public static final MapCodec<Biome.ClimateSettings> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    Codec.BOOL.fieldOf("has_precipitation").forGetter(climateSettings -> climateSettings.hasPrecipitation),
-                    Codec.FLOAT.fieldOf("temperature").forGetter(climateSettings -> climateSettings.temperature),
+            i -> i.group(
+                    Codec.BOOL.fieldOf("has_precipitation").forGetter(b -> b.hasPrecipitation),
+                    Codec.FLOAT.fieldOf("temperature").forGetter(b -> b.temperature),
                     Biome.TemperatureModifier.CODEC
                         .optionalFieldOf("temperature_modifier", Biome.TemperatureModifier.NONE)
-                        .forGetter(climateSettings -> climateSettings.temperatureModifier),
-                    Codec.FLOAT.fieldOf("downfall").forGetter(climateSettings -> climateSettings.downfall)
+                        .forGetter(b -> b.temperatureModifier),
+                    Codec.FLOAT.fieldOf("downfall").forGetter(b -> b.downfall)
                 )
-                .apply(instance, Biome.ClimateSettings::new)
+                .apply(i, Biome.ClimateSettings::new)
         );
     }
 
@@ -378,8 +378,8 @@ public final class Biome {
         public static final Codec<Biome.Precipitation> CODEC = StringRepresentable.fromEnum(Biome.Precipitation::values);
         private final String name;
 
-        Precipitation(final String string) {
-            this.name = string;
+        Precipitation(final String name) {
+            this.name = name;
         }
 
         @Override
@@ -391,34 +391,34 @@ public final class Biome {
     public enum TemperatureModifier implements StringRepresentable {
         NONE("none") {
             @Override
-            public float modifyTemperature(BlockPos blockPos, float f) {
-                return f;
+            public float modifyTemperature(final BlockPos pos, final float baseTemperature) {
+                return baseTemperature;
             }
         },
         FROZEN("frozen") {
             @Override
-            public float modifyTemperature(BlockPos blockPos, float f) {
-                double d = Biome.FROZEN_TEMPERATURE_NOISE.getValue(blockPos.getX() * 0.05, blockPos.getZ() * 0.05, false) * 7.0;
-                double e = Biome.BIOME_INFO_NOISE.getValue(blockPos.getX() * 0.2, blockPos.getZ() * 0.2, false);
-                double g = d + e;
-                if (g < 0.3) {
-                    double h = Biome.BIOME_INFO_NOISE.getValue(blockPos.getX() * 0.09, blockPos.getZ() * 0.09, false);
-                    if (h < 0.8) {
+            public float modifyTemperature(final BlockPos pos, final float baseTemperature) {
+                double groundValueLargeVariation = Biome.FROZEN_TEMPERATURE_NOISE.getValue(pos.getX() * 0.05, pos.getZ() * 0.05, false) * 7.0;
+                double groundValueEdgeVariation = Biome.BIOME_INFO_NOISE.getValue(pos.getX() * 0.2, pos.getZ() * 0.2, false);
+                double icePatches = groundValueLargeVariation + groundValueEdgeVariation;
+                if (icePatches < 0.3) {
+                    double groundValueSmallVariation = Biome.BIOME_INFO_NOISE.getValue(pos.getX() * 0.09, pos.getZ() * 0.09, false);
+                    if (groundValueSmallVariation < 0.8) {
                         return 0.2F;
                     }
                 }
 
-                return f;
+                return baseTemperature;
             }
         };
 
         private final String name;
         public static final Codec<Biome.TemperatureModifier> CODEC = StringRepresentable.fromEnum(Biome.TemperatureModifier::values);
 
-        public abstract float modifyTemperature(BlockPos blockPos, float f);
+        public abstract float modifyTemperature(final BlockPos pos, final float baseTemperature);
 
-        TemperatureModifier(final String string) {
-            this.name = string;
+        TemperatureModifier(final String name) {
+            this.name = name;
         }
 
         public String getName() {

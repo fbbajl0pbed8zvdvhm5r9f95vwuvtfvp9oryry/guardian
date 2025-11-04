@@ -14,44 +14,44 @@ import net.minecraft.world.item.ItemStack;
 public final class CustomData {
     public static final CustomData EMPTY = new CustomData(new CompoundTag());
     public static final Codec<CompoundTag> COMPOUND_TAG_CODEC = Codec.withAlternative(CompoundTag.CODEC, TagParser.FLATTENED_CODEC);
-    public static final Codec<CustomData> CODEC = COMPOUND_TAG_CODEC.xmap(CustomData::new, customData -> customData.tag);
+    public static final Codec<CustomData> CODEC = COMPOUND_TAG_CODEC.xmap(CustomData::new, data -> data.tag);
     @Deprecated
-    public static final StreamCodec<ByteBuf, CustomData> STREAM_CODEC = ByteBufCodecs.COMPOUND_TAG.map(CustomData::new, customData -> customData.tag);
+    public static final StreamCodec<ByteBuf, CustomData> STREAM_CODEC = ByteBufCodecs.COMPOUND_TAG.map(CustomData::new, data -> data.tag);
     private final CompoundTag tag;
 
-    private CustomData(CompoundTag compoundTag) {
-        this.tag = compoundTag;
+    private CustomData(final CompoundTag tag) {
+        this.tag = tag;
     }
 
-    public static CustomData of(CompoundTag compoundTag) {
-        return new CustomData(compoundTag.copy());
+    public static CustomData of(final CompoundTag tag) {
+        return new CustomData(tag.copy());
     }
 
-    public boolean matchedBy(CompoundTag compoundTag) {
-        return NbtUtils.compareNbt(compoundTag, this.tag, true);
+    public boolean matchedBy(final CompoundTag expectedTag) {
+        return NbtUtils.compareNbt(expectedTag, this.tag, true);
     }
 
-    public static void update(DataComponentType<CustomData> dataComponentType, ItemStack itemStack, Consumer<CompoundTag> consumer) {
-        CustomData customData = itemStack.getOrDefault(dataComponentType, EMPTY).update(consumer);
-        if (customData.tag.isEmpty()) {
-            itemStack.remove(dataComponentType);
+    public static void update(final DataComponentType<CustomData> component, final ItemStack itemStack, final Consumer<CompoundTag> consumer) {
+        CustomData newData = itemStack.getOrDefault(component, EMPTY).update(consumer);
+        if (newData.tag.isEmpty()) {
+            itemStack.remove(component);
         } else {
-            itemStack.set(dataComponentType, customData);
+            itemStack.set(component, newData);
         }
     }
 
-    public static void set(DataComponentType<CustomData> dataComponentType, ItemStack itemStack, CompoundTag compoundTag) {
-        if (!compoundTag.isEmpty()) {
-            itemStack.set(dataComponentType, of(compoundTag));
+    public static void set(final DataComponentType<CustomData> component, final ItemStack itemStack, final CompoundTag tag) {
+        if (!tag.isEmpty()) {
+            itemStack.set(component, of(tag));
         } else {
-            itemStack.remove(dataComponentType);
+            itemStack.remove(component);
         }
     }
 
-    public CustomData update(Consumer<CompoundTag> consumer) {
-        CompoundTag compoundTag = this.tag.copy();
-        consumer.accept(compoundTag);
-        return new CustomData(compoundTag);
+    public CustomData update(final Consumer<CompoundTag> consumer) {
+        CompoundTag newTag = this.tag.copy();
+        consumer.accept(newTag);
+        return new CustomData(newTag);
     }
 
     public boolean isEmpty() {
@@ -63,11 +63,11 @@ public final class CustomData {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (object == this) {
+    public boolean equals(final Object obj) {
+        if (obj == this) {
             return true;
         } else {
-            return object instanceof CustomData customData ? this.tag.equals(customData.tag) : false;
+            return obj instanceof CustomData customData ? this.tag.equals(customData.tag) : false;
         }
     }
 

@@ -18,39 +18,49 @@ public class ItemDisplayWidget extends AbstractWidget {
     private final boolean decorations;
     private final boolean tooltip;
 
-    public ItemDisplayWidget(Minecraft minecraft, int i, int j, int k, int l, Component component, ItemStack itemStack, boolean bl, boolean bl2) {
-        super(0, 0, k, l, component);
+    public ItemDisplayWidget(
+        final Minecraft minecraft,
+        final int offsetX,
+        final int offsetY,
+        final int width,
+        final int height,
+        final Component message,
+        final ItemStack itemStack,
+        final boolean decorations,
+        final boolean tooltip
+    ) {
+        super(0, 0, width, height, message);
         this.minecraft = minecraft;
-        this.offsetX = i;
-        this.offsetY = j;
+        this.offsetX = offsetX;
+        this.offsetY = offsetY;
         this.itemStack = itemStack;
-        this.decorations = bl;
-        this.tooltip = bl2;
+        this.decorations = decorations;
+        this.tooltip = tooltip;
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.renderItem(this.itemStack, this.getX() + this.offsetX, this.getY() + this.offsetY, 0);
+    protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        graphics.renderItem(this.itemStack, this.getX() + this.offsetX, this.getY() + this.offsetY, 0);
         if (this.decorations) {
-            guiGraphics.renderItemDecorations(this.minecraft.font, this.itemStack, this.getX() + this.offsetX, this.getY() + this.offsetY, null);
+            graphics.renderItemDecorations(this.minecraft.font, this.itemStack, this.getX() + this.offsetX, this.getY() + this.offsetY, null);
         }
 
         if (this.isFocused()) {
-            guiGraphics.renderOutline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), -1);
+            graphics.renderOutline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), -1);
         }
 
         if (this.tooltip && this.isHoveredOrFocused()) {
-            this.renderTooltip(guiGraphics, i, j);
+            this.renderTooltip(graphics, mouseX, mouseY);
         }
     }
 
-    protected void renderTooltip(GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.setTooltipForNextFrame(this.minecraft.font, this.itemStack, i, j);
+    protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
+        graphics.setTooltipForNextFrame(this.minecraft.font, this.itemStack, x, y);
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("narration.item", this.itemStack.getHoverName()));
+    protected void updateWidgetNarration(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, Component.translatable("narration.item", this.itemStack.getHoverName()));
     }
 }
 

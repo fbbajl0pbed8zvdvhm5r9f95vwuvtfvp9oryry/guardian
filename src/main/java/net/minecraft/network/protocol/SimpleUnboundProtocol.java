@@ -6,6 +6,6 @@ import net.minecraft.network.PacketListener;
 import net.minecraft.network.ProtocolInfo;
 
 public interface SimpleUnboundProtocol<T extends PacketListener, B extends ByteBuf> extends ProtocolInfo.DetailsProvider {
-    ProtocolInfo<T> bind(Function<ByteBuf, B> function);
+    ProtocolInfo<T> bind(Function<ByteBuf, B> contextWrapper);
 }
 

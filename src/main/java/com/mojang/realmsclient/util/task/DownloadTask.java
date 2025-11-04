@@ -22,16 +22,16 @@ public class DownloadTask extends LongRunningTask {
     private final Screen lastScreen;
     private final String downloadName;
 
-    public DownloadTask(long l, int i, String string, Screen screen) {
-        this.realmId = l;
-        this.slot = i;
-        this.lastScreen = screen;
-        this.downloadName = string;
+    public DownloadTask(final long realmId, final int slot, final String downloadName, final Screen lastScreen) {
+        this.realmId = realmId;
+        this.slot = slot;
+        this.lastScreen = lastScreen;
+        this.downloadName = downloadName;
     }
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+        RealmsClient client = RealmsClient.getOrCreate();
         int i = 0;
 
         while (i < 25) {
@@ -40,36 +40,36 @@ public class DownloadTask extends LongRunningTask {
                     return;
                 }
 
-                WorldDownload worldDownload = realmsClient.requestDownloadInfo(this.realmId, this.slot);
+                WorldDownload worldDownload = client.requestDownloadInfo(this.realmId, this.slot);
                 pause(1L);
                 if (this.aborted()) {
                     return;
                 }
 
-                setScreen(new RealmsDownloadLatestWorldScreen(this.lastScreen, worldDownload, this.downloadName, bl -> {}));
+                setScreen(new RealmsDownloadLatestWorldScreen(this.lastScreen, worldDownload, this.downloadName, result -> {}));
                 return;
-            } catch (RetryCallException retryCallException) {
+            } catch (RetryCallException e) {
                 if (this.aborted()) {
                     return;
                 }
 
-                pause(retryCallException.delaySeconds);
+                pause(e.delaySeconds);
                 i++;
-            } catch (RealmsServiceException realmsServiceException) {
+            } catch (RealmsServiceException ex) {
                 if (this.aborted()) {
                     return;
                 }
 
-                LOGGER.error("Couldn't download world data", realmsServiceException);
-                setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
+                LOGGER.error("Couldn't download world data", ex);
+                setScreen(new RealmsGenericErrorScreen(ex, this.lastScreen));
                 return;
-            } catch (Exception exception) {
+            } catch (Exception exx) {
                 if (this.aborted()) {
                     return;
                 }
 
-                LOGGER.error("Couldn't download world data", exception);
-                this.error(exception);
+                LOGGER.error("Couldn't download world data", exx);
+                this.error(exx);
                 return;
             }
         }

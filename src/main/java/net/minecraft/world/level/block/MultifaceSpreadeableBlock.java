@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public abstract class MultifaceSpreadeableBlock extends MultifaceBlock {
-    public MultifaceSpreadeableBlock(BlockBehaviour.Properties properties) {
+    public MultifaceSpreadeableBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 

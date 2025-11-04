@@ -7,27 +7,27 @@ import net.minecraft.world.item.enchantment.LevelBasedValue;
 
 public record RemoveBinomial(LevelBasedValue chance) implements EnchantmentValueEffect {
     public static final MapCodec<RemoveBinomial> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LevelBasedValue.CODEC.fieldOf("chance").forGetter(RemoveBinomial::chance)).apply(instance, RemoveBinomial::new)
+        i -> i.group(LevelBasedValue.CODEC.fieldOf("chance").forGetter(RemoveBinomial::chance)).apply(i, RemoveBinomial::new)
     );
 
     @Override
-    public float process(int i, RandomSource randomSource, float f) {
-        float g = this.chance.calculate(i);
-        int j = 0;
-        if (!(f <= 128.0F) && !(f * g < 20.0F) && !(f * (1.0F - g) < 20.0F)) {
-            double d = Math.floor(f * g);
-            double e = Math.sqrt(f * g * (1.0F - g));
-            j = (int)Math.round(d + randomSource.nextGaussian() * e);
-            j = Math.clamp(j, 0, (int)f);
+    public float process(final int level, final RandomSource random, final float n) {
+        float p = this.chance.calculate(level);
+        int drop = 0;
+        if (!(n <= 128.0F) && !(n * p < 20.0F) && !(n * (1.0F - p) < 20.0F)) {
+            double miu = Math.floor(n * p);
+            double sigma = Math.sqrt(n * p * (1.0F - p));
+            drop = (int)Math.round(miu + random.nextGaussian() * sigma);
+            drop = Math.clamp(drop, 0, (int)n);
         } else {
-            for (int k = 0; k < f; k++) {
-                if (randomSource.nextFloat() < g) {
-                    j++;
+            for (int y = 0; y < n; y++) {
+                if (random.nextFloat() < p) {
+                    drop++;
                 }
             }
         }
 
-        return f - j;
+        return n - drop;
     }
 
     @Override

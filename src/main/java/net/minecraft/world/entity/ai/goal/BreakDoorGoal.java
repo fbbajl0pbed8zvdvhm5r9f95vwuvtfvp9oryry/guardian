@@ -13,14 +13,14 @@ public class BreakDoorGoal extends DoorInteractGoal {
     protected int lastBreakProgress = -1;
     protected int doorBreakTime = -1;
 
-    public BreakDoorGoal(Mob mob, Predicate<Difficulty> predicate) {
+    public BreakDoorGoal(final Mob mob, final Predicate<Difficulty> validDifficulties) {
         super(mob);
-        this.validDifficulties = predicate;
+        this.validDifficulties = validDifficulties;
     }
 
-    public BreakDoorGoal(Mob mob, int i, Predicate<Difficulty> predicate) {
-        this(mob, predicate);
-        this.doorBreakTime = i;
+    public BreakDoorGoal(final Mob mob, final int seconds, final Predicate<Difficulty> validDifficulties) {
+        this(mob, validDifficulties);
+        this.doorBreakTime = seconds;
     }
 
     protected int getDoorBreakTime() {
@@ -69,10 +69,10 @@ public class BreakDoorGoal extends DoorInteractGoal {
         }
 
         this.breakTime++;
-        int i = (int)((float)this.breakTime / this.getDoorBreakTime() * 10.0F);
-        if (i != this.lastBreakProgress) {
-            this.mob.level().destroyBlockProgress(this.mob.getId(), this.doorPos, i);
-            this.lastBreakProgress = i;
+        int progress = (int)((float)this.breakTime / this.getDoorBreakTime() * 10.0F);
+        if (progress != this.lastBreakProgress) {
+            this.mob.level().destroyBlockProgress(this.mob.getId(), this.doorPos, progress);
+            this.lastBreakProgress = progress;
         }
 
         if (this.breakTime == this.getDoorBreakTime() && this.isValidDifficulty(this.mob.level().getDifficulty())) {
@@ -82,7 +82,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
         }
     }
 
-    private boolean isValidDifficulty(Difficulty difficulty) {
+    private boolean isValidDifficulty(final Difficulty difficulty) {
         return this.validDifficulties.test(difficulty);
     }
 }

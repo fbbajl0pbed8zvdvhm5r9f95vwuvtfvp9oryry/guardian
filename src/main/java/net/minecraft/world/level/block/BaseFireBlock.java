@@ -29,122 +29,125 @@ public abstract class BaseFireBlock extends Block {
     private final float fireDamage;
     protected static final VoxelShape SHAPE = Block.column(16.0, 0.0, 1.0);
 
-    public BaseFireBlock(BlockBehaviour.Properties properties, float f) {
+    public BaseFireBlock(final BlockBehaviour.Properties properties, final float fireDamage) {
         super(properties);
-        this.fireDamage = f;
+        this.fireDamage = fireDamage;
     }
 
     @Override
     protected abstract MapCodec<? extends BaseFireBlock> codec();
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return getState(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return getState(context.getLevel(), context.getClickedPos());
     }
 
-    public static BlockState getState(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState = blockGetter.getBlockState(blockPos2);
-        return SoulFireBlock.canSurviveOnBlock(blockState)
-            ? Blocks.SOUL_FIRE.defaultBlockState()
-            : ((FireBlock)Blocks.FIRE).getStateForPlacement(blockGetter, blockPos);
+    public static BlockState getState(final BlockGetter level, final BlockPos pos) {
+        BlockPos below = pos.below();
+        BlockState belowState = level.getBlockState(below);
+        return SoulFireBlock.canSurviveOnBlock(belowState) ? Blocks.SOUL_FIRE.defaultBlockState() : ((FireBlock)Blocks.FIRE).getStateForPlacement(level, pos);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(24) == 0) {
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (random.nextInt(24) == 0) {
             level.playLocalSound(
-                blockPos.getX() + 0.5,
-                blockPos.getY() + 0.5,
-                blockPos.getZ() + 0.5,
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
                 SoundEvents.FIRE_AMBIENT,
                 SoundSource.BLOCKS,
-                1.0F + randomSource.nextFloat(),
-                randomSource.nextFloat() * 0.7F + 0.3F,
+                1.0F + random.nextFloat(),
+                random.nextFloat() * 0.7F + 0.3F,
                 false
             );
         }
 
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState2 = level.getBlockState(blockPos2);
-        if (!this.canBurn(blockState2) && !blockState2.isFaceSturdy(level, blockPos2, Direction.UP)) {
-            if (this.canBurn(level.getBlockState(blockPos.west()))) {
-                for (int j = 0; j < 2; j++) {
-                    double g = blockPos.getX() + randomSource.nextDouble() * 0.1F;
-                    double h = blockPos.getY() + randomSource.nextDouble();
-                    double k = blockPos.getZ() + randomSource.nextDouble();
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, g, h, k, 0.0, 0.0, 0.0);
+        BlockPos below = pos.below();
+        BlockState belowState = level.getBlockState(below);
+        if (!this.canBurn(belowState) && !belowState.isFaceSturdy(level, below, Direction.UP)) {
+            if (this.canBurn(level.getBlockState(pos.west()))) {
+                for (int i = 0; i < 2; i++) {
+                    double xx = pos.getX() + random.nextDouble() * 0.1F;
+                    double yy = pos.getY() + random.nextDouble();
+                    double zz = pos.getZ() + random.nextDouble();
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, xx, yy, zz, 0.0, 0.0, 0.0);
                 }
             }
 
-            if (this.canBurn(level.getBlockState(blockPos.east()))) {
-                for (int l = 0; l < 2; l++) {
-                    double m = blockPos.getX() + 1 - randomSource.nextDouble() * 0.1F;
-                    double n = blockPos.getY() + randomSource.nextDouble();
-                    double o = blockPos.getZ() + randomSource.nextDouble();
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, m, n, o, 0.0, 0.0, 0.0);
+            if (this.canBurn(level.getBlockState(pos.east()))) {
+                for (int i = 0; i < 2; i++) {
+                    double xx = pos.getX() + 1 - random.nextDouble() * 0.1F;
+                    double yy = pos.getY() + random.nextDouble();
+                    double zz = pos.getZ() + random.nextDouble();
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, xx, yy, zz, 0.0, 0.0, 0.0);
                 }
             }
 
-            if (this.canBurn(level.getBlockState(blockPos.north()))) {
-                for (int p = 0; p < 2; p++) {
-                    double q = blockPos.getX() + randomSource.nextDouble();
-                    double r = blockPos.getY() + randomSource.nextDouble();
-                    double s = blockPos.getZ() + randomSource.nextDouble() * 0.1F;
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, q, r, s, 0.0, 0.0, 0.0);
+            if (this.canBurn(level.getBlockState(pos.north()))) {
+                for (int i = 0; i < 2; i++) {
+                    double xx = pos.getX() + random.nextDouble();
+                    double yy = pos.getY() + random.nextDouble();
+                    double zz = pos.getZ() + random.nextDouble() * 0.1F;
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, xx, yy, zz, 0.0, 0.0, 0.0);
                 }
             }
 
-            if (this.canBurn(level.getBlockState(blockPos.south()))) {
-                for (int t = 0; t < 2; t++) {
-                    double u = blockPos.getX() + randomSource.nextDouble();
-                    double v = blockPos.getY() + randomSource.nextDouble();
-                    double w = blockPos.getZ() + 1 - randomSource.nextDouble() * 0.1F;
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, u, v, w, 0.0, 0.0, 0.0);
+            if (this.canBurn(level.getBlockState(pos.south()))) {
+                for (int i = 0; i < 2; i++) {
+                    double xx = pos.getX() + random.nextDouble();
+                    double yy = pos.getY() + random.nextDouble();
+                    double zz = pos.getZ() + 1 - random.nextDouble() * 0.1F;
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, xx, yy, zz, 0.0, 0.0, 0.0);
                 }
             }
 
-            if (this.canBurn(level.getBlockState(blockPos.above()))) {
-                for (int x = 0; x < 2; x++) {
-                    double y = blockPos.getX() + randomSource.nextDouble();
-                    double z = blockPos.getY() + 1 - randomSource.nextDouble() * 0.1F;
-                    double ab = blockPos.getZ() + randomSource.nextDouble();
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, y, z, ab, 0.0, 0.0, 0.0);
+            if (this.canBurn(level.getBlockState(pos.above()))) {
+                for (int i = 0; i < 2; i++) {
+                    double xx = pos.getX() + random.nextDouble();
+                    double yy = pos.getY() + 1 - random.nextDouble() * 0.1F;
+                    double zz = pos.getZ() + random.nextDouble();
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, xx, yy, zz, 0.0, 0.0, 0.0);
                 }
             }
         } else {
             for (int i = 0; i < 3; i++) {
-                double d = blockPos.getX() + randomSource.nextDouble();
-                double e = blockPos.getY() + randomSource.nextDouble() * 0.5 + 0.5;
-                double f = blockPos.getZ() + randomSource.nextDouble();
-                level.addParticle(ParticleTypes.LARGE_SMOKE, d, e, f, 0.0, 0.0, 0.0);
+                double xx = pos.getX() + random.nextDouble();
+                double yy = pos.getY() + random.nextDouble() * 0.5 + 0.5;
+                double zz = pos.getZ() + random.nextDouble();
+                level.addParticle(ParticleTypes.LARGE_SMOKE, xx, yy, zz, 0.0, 0.0, 0.0);
             }
         }
     }
 
-    protected abstract boolean canBurn(BlockState blockState);
+    protected abstract boolean canBurn(final BlockState state);
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
-        insideBlockEffectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
-        insideBlockEffectApplier.apply(InsideBlockEffectType.FIRE_IGNITE);
-        insideBlockEffectApplier.runAfter(InsideBlockEffectType.FIRE_IGNITE, entityx -> entityx.hurt(entityx.level().damageSources().inFire(), this.fireDamage));
+        effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
+        effectApplier.apply(InsideBlockEffectType.FIRE_IGNITE);
+        effectApplier.runAfter(InsideBlockEffectType.FIRE_IGNITE, e -> e.hurt(e.level().damageSources().inFire(), this.fireDamage));
     }
 
-    public static void fireIgnite(Entity entity) {
+    public static void fireIgnite(final Entity entity) {
         if (!entity.fireImmune()) {
             if (entity.getRemainingFireTicks() < 0) {
                 entity.setRemainingFireTicks(entity.getRemainingFireTicks() + 1);
             } else if (entity instanceof ServerPlayer) {
-                int i = entity.level().getRandom().nextInt(1, 3);
-                entity.setRemainingFireTicks(entity.getRemainingFireTicks() + i);
+                int addedFireTicks = entity.level().getRandom().nextInt(1, 3);
+                entity.setRemainingFireTicks(entity.getRemainingFireTicks() + addedFireTicks);
             }
 
             if (entity.getRemainingFireTicks() >= 0) {
@@ -154,67 +157,67 @@ public abstract class BaseFireBlock extends Block {
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState2.is(blockState.getBlock())) {
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (!oldState.is(state.getBlock())) {
             if (inPortalDimension(level)) {
-                Optional<PortalShape> optional = PortalShape.findEmptyPortalShape(level, blockPos, Direction.Axis.X);
-                if (optional.isPresent()) {
-                    optional.get().createPortalBlocks(level);
+                Optional<PortalShape> optionalShape = PortalShape.findEmptyPortalShape(level, pos, Direction.Axis.X);
+                if (optionalShape.isPresent()) {
+                    optionalShape.get().createPortalBlocks(level);
                     return;
                 }
             }
 
-            if (!blockState.canSurvive(level, blockPos)) {
-                level.removeBlock(blockPos, false);
+            if (!state.canSurvive(level, pos)) {
+                level.removeBlock(pos, false);
             }
         }
     }
 
-    private static boolean inPortalDimension(Level level) {
+    private static boolean inPortalDimension(final Level level) {
         return level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER;
     }
 
     @Override
-    protected void spawnDestroyParticles(Level level, Player player, BlockPos blockPos, BlockState blockState) {
+    protected void spawnDestroyParticles(final Level level, final Player player, final BlockPos pos, final BlockState state) {
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+    public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
         if (!level.isClientSide()) {
-            level.levelEvent(null, 1009, blockPos, 0);
+            level.levelEvent(null, 1009, pos, 0);
         }
 
-        return super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
-    public static boolean canBePlacedAt(Level level, BlockPos blockPos, Direction direction) {
-        BlockState blockState = level.getBlockState(blockPos);
-        return !blockState.isAir() ? false : getState(level, blockPos).canSurvive(level, blockPos) || isPortal(level, blockPos, direction);
+    public static boolean canBePlacedAt(final Level level, final BlockPos pos, final Direction forwardDirection) {
+        BlockState state = level.getBlockState(pos);
+        return !state.isAir() ? false : getState(level, pos).canSurvive(level, pos) || isPortal(level, pos, forwardDirection);
     }
 
-    private static boolean isPortal(Level level, BlockPos blockPos, Direction direction) {
+    private static boolean isPortal(final Level level, final BlockPos pos, final Direction forwardDirection) {
         if (!inPortalDimension(level)) {
             return false;
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        boolean bl = false;
+        BlockPos.MutableBlockPos testPos = pos.mutable();
+        boolean hasObsidian = false;
 
-        for (Direction direction2 : Direction.values()) {
-            if (level.getBlockState(mutableBlockPos.set(blockPos).move(direction2)).is(Blocks.OBSIDIAN)) {
-                bl = true;
+        for (Direction face : Direction.values()) {
+            if (level.getBlockState(testPos.set(pos).move(face)).is(Blocks.OBSIDIAN)) {
+                hasObsidian = true;
                 break;
             }
         }
 
-        if (!bl) {
+        if (!hasObsidian) {
             return false;
         }
 
-        Direction.Axis axis = direction.getAxis().isHorizontal()
-            ? direction.getCounterClockWise().getAxis()
+        Direction.Axis preferredAxis = forwardDirection.getAxis().isHorizontal()
+            ? forwardDirection.getCounterClockWise().getAxis()
             : Direction.Plane.HORIZONTAL.getRandomAxis(level.random);
-        return PortalShape.findEmptyPortalShape(level, blockPos, axis).isPresent();
+        return PortalShape.findEmptyPortalShape(level, pos, preferredAxis).isPresent();
     }
 }
 

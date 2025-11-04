@@ -14,14 +14,14 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record UseDuration(boolean remaining) implements RangeSelectItemModelProperty {
     public static final MapCodec<UseDuration> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.BOOL.optionalFieldOf("remaining", false).forGetter(UseDuration::remaining)).apply(instance, UseDuration::new)
+        i -> i.group(Codec.BOOL.optionalFieldOf("remaining", false).forGetter(UseDuration::remaining)).apply(i, UseDuration::new)
     );
 
     @Override
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
-        LivingEntity livingEntity = itemOwner == null ? null : itemOwner.asLivingEntity();
-        if (livingEntity != null && livingEntity.getUseItem() == itemStack) {
-            return this.remaining ? livingEntity.getUseItemRemainingTicks() : useDuration(itemStack, livingEntity);
+    public float get(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
+        LivingEntity entity = owner == null ? null : owner.asLivingEntity();
+        if (entity != null && entity.getUseItem() == itemStack) {
+            return this.remaining ? entity.getUseItemRemainingTicks() : useDuration(itemStack, entity);
         } else {
             return 0.0F;
         }
@@ -32,8 +32,8 @@ public record UseDuration(boolean remaining) implements RangeSelectItemModelProp
         return MAP_CODEC;
     }
 
-    public static int useDuration(ItemStack itemStack, LivingEntity livingEntity) {
-        return itemStack.getUseDuration(livingEntity) - livingEntity.getUseItemRemainingTicks();
+    public static int useDuration(final ItemStack itemStack, final LivingEntity owner) {
+        return itemStack.getUseDuration(owner) - owner.getUseItemRemainingTicks();
     }
 }
 

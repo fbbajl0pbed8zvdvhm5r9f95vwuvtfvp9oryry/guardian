@@ -24,30 +24,35 @@ public class WaterlilyBlock extends VegetationBlock {
         return CODEC;
     }
 
-    protected WaterlilyBlock(BlockBehaviour.Properties properties) {
+    protected WaterlilyBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
-        super.entityInside(blockState, level, blockPos, entity, insideBlockEffectApplier, bl);
+        super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
         if (level instanceof ServerLevel && entity instanceof AbstractBoat) {
-            level.destroyBlock(new BlockPos(blockPos), true, entity);
+            level.destroyBlock(new BlockPos(pos), true, entity);
         }
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        FluidState fluidState = blockGetter.getFluidState(blockPos);
-        FluidState fluidState2 = blockGetter.getFluidState(blockPos.above());
-        return (fluidState.getType() == Fluids.WATER || blockState.getBlock() instanceof IceBlock) && fluidState2.getType() == Fluids.EMPTY;
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        FluidState fluidState = level.getFluidState(pos);
+        FluidState fluidAbove = level.getFluidState(pos.above());
+        return (fluidState.getType() == Fluids.WATER || state.getBlock() instanceof IceBlock) && fluidAbove.getType() == Fluids.EMPTY;
     }
 }
 

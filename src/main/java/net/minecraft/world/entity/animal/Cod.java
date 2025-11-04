@@ -9,8 +9,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class Cod extends AbstractSchoolingFish {
-    public Cod(EntityType<? extends Cod> entityType, Level level) {
-        super(entityType, level);
+    public Cod(final EntityType<? extends Cod> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -29,7 +29,7 @@ public class Cod extends AbstractSchoolingFish {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.COD_HURT;
     }
 

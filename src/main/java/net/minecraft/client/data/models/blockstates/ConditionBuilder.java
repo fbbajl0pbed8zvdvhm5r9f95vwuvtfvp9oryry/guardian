@@ -14,29 +14,29 @@ import net.minecraft.world.level.block.state.properties.Property;
 public class ConditionBuilder {
     private final Builder<String, KeyValueCondition.Terms> terms = ImmutableMap.builder();
 
-    private <T extends Comparable<T>> void putValue(Property<T> property, KeyValueCondition.Terms terms) {
-        this.terms.put(property.getName(), terms);
+    private <T extends Comparable<T>> void putValue(final Property<T> property, final KeyValueCondition.Terms term) {
+        this.terms.put(property.getName(), term);
     }
 
-    public final <T extends Comparable<T>> ConditionBuilder term(Property<T> property, T comparable) {
-        this.putValue(property, new KeyValueCondition.Terms(List.of(new KeyValueCondition.Term(property.getName(comparable), false))));
+    public final <T extends Comparable<T>> ConditionBuilder term(final Property<T> property, final T value) {
+        this.putValue(property, new KeyValueCondition.Terms(List.of(new KeyValueCondition.Term(property.getName(value), false))));
         return this;
     }
 
     @SafeVarargs
-    public final <T extends Comparable<T>> ConditionBuilder term(Property<T> property, T comparable, T... comparables) {
-        List<KeyValueCondition.Term> list = Stream.concat(Stream.of(comparable), Stream.of(comparables))
+    public final <T extends Comparable<T>> ConditionBuilder term(final Property<T> property, final T value, final T... values) {
+        List<KeyValueCondition.Term> terms = Stream.concat(Stream.of(value), Stream.of(values))
             .map(property::getName)
             .sorted()
             .distinct()
-            .map(string -> new KeyValueCondition.Term(string, false))
+            .map(v -> new KeyValueCondition.Term(v, false))
             .toList();
-        this.putValue(property, new KeyValueCondition.Terms(list));
+        this.putValue(property, new KeyValueCondition.Terms(terms));
         return this;
     }
 
-    public final <T extends Comparable<T>> ConditionBuilder negatedTerm(Property<T> property, T comparable) {
-        this.putValue(property, new KeyValueCondition.Terms(List.of(new KeyValueCondition.Term(property.getName(comparable), true))));
+    public final <T extends Comparable<T>> ConditionBuilder negatedTerm(final Property<T> property, final T value) {
+        this.putValue(property, new KeyValueCondition.Terms(List.of(new KeyValueCondition.Term(property.getName(value), true))));
         return this;
     }
 

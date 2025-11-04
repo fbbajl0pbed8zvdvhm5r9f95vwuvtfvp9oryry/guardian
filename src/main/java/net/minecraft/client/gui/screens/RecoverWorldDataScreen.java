@@ -49,42 +49,42 @@ public class RecoverWorldDataScreen extends Screen {
     private final MultiLineTextWidget issuesWidget;
     private final LevelStorageSource.LevelStorageAccess storageAccess;
 
-    public RecoverWorldDataScreen(Minecraft minecraft, BooleanConsumer booleanConsumer, LevelStorageSource.LevelStorageAccess levelStorageAccess) {
+    public RecoverWorldDataScreen(final Minecraft minecraft, final BooleanConsumer callback, final LevelStorageSource.LevelStorageAccess storageAccess) {
         super(TITLE);
-        this.callback = booleanConsumer;
-        this.message = Component.translatable("recover_world.message", Component.literal(levelStorageAccess.getLevelId()).withStyle(ChatFormatting.GRAY));
+        this.callback = callback;
+        this.message = Component.translatable("recover_world.message", Component.literal(storageAccess.getLevelId()).withStyle(ChatFormatting.GRAY));
         this.messageWidget = new MultiLineTextWidget(this.message, minecraft.font);
-        this.storageAccess = levelStorageAccess;
-        Exception exception = this.collectIssue(levelStorageAccess, false);
-        Exception exception2 = this.collectIssue(levelStorageAccess, true);
-        Component component = Component.empty()
-            .append(this.buildInfo(levelStorageAccess, false, exception))
+        this.storageAccess = storageAccess;
+        Exception levelDatIssues = this.collectIssue(storageAccess, false);
+        Exception levelDatOldIssues = this.collectIssue(storageAccess, true);
+        Component issues = Component.empty()
+            .append(this.buildInfo(storageAccess, false, levelDatIssues))
             .append("\n")
-            .append(this.buildInfo(levelStorageAccess, true, exception2));
-        this.issuesWidget = new MultiLineTextWidget(component, minecraft.font);
-        boolean bl = exception != null && exception2 == null;
+            .append(this.buildInfo(storageAccess, true, levelDatOldIssues));
+        this.issuesWidget = new MultiLineTextWidget(issues, minecraft.font);
+        boolean canRecover = levelDatIssues != null && levelDatOldIssues == null;
         this.layout.defaultCellSetting().alignHorizontallyCenter();
         this.layout.addChild(new StringWidget(this.title, minecraft.font));
         this.layout.addChild(this.messageWidget.setCentered(true));
         this.layout.addChild(this.issuesWidget);
-        LinearLayout linearLayout = LinearLayout.horizontal().spacing(5);
-        linearLayout.addChild(Button.builder(BUGTRACKER_BUTTON, ConfirmLinkScreen.confirmLink(this, CommonLinks.SNAPSHOT_BUGS_FEEDBACK)).size(120, 20).build());
-        linearLayout.addChild(
+        LinearLayout buttonGrid = LinearLayout.horizontal().spacing(5);
+        buttonGrid.addChild(Button.builder(BUGTRACKER_BUTTON, ConfirmLinkScreen.confirmLink(this, CommonLinks.SNAPSHOT_BUGS_FEEDBACK)).size(120, 20).build());
+        buttonGrid.addChild(
                 Button.builder(RESTORE_BUTTON, button -> this.attemptRestore(minecraft))
                     .size(120, 20)
-                    .tooltip(bl ? null : Tooltip.create(NO_FALLBACK_TOOLTIP))
+                    .tooltip(canRecover ? null : Tooltip.create(NO_FALLBACK_TOOLTIP))
                     .build()
             )
-            .active = bl;
-        this.layout.addChild(linearLayout);
+            .active = canRecover;
+        this.layout.addChild(buttonGrid);
         this.layout.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).size(120, 20).build());
         this.layout.visitWidgets(this::addRenderableWidget);
     }
 
-    private void attemptRestore(Minecraft minecraft) {
-        Exception exception = this.collectIssue(this.storageAccess, false);
-        Exception exception2 = this.collectIssue(this.storageAccess, true);
-        if (exception != null && exception2 == null) {
+    private void attemptRestore(final Minecraft minecraft) {
+        Exception current = this.collectIssue(this.storageAccess, false);
+        Exception old = this.collectIssue(this.storageAccess, true);
+        if (current != null && old == null) {
             minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("recover_world.restoring")));
             EditWorldScreen.makeBackupAndShowToast(this.storageAccess);
             if (this.storageAccess.restoreLevelDataFromOld()) {
@@ -95,48 +95,48 @@ public class RecoverWorldDataScreen extends Screen {
         } else {
             LOGGER.error(
                 "Failed to recover world, files not as expected. level.dat: {}, level.dat_old: {}",
-                exception != null ? exception.getMessage() : "no issues",
-                exception2 != null ? exception2.getMessage() : "no issues"
+                current != null ? current.getMessage() : "no issues",
+                old != null ? old.getMessage() : "no issues"
             );
             minecraft.setScreen(new AlertScreen(() -> this.callback.accept(false), DONE_TITLE, DONE_FAILED));
         }
     }
 
-    private Component buildInfo(LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl, @Nullable Exception exception) {
-        if (bl && exception instanceof FileNotFoundException) {
+    private Component buildInfo(final LevelStorageSource.LevelStorageAccess access, final boolean fallback, final @Nullable Exception exception) {
+        if (fallback && exception instanceof FileNotFoundException) {
             return Component.empty();
         }
 
-        MutableComponent mutableComponent = Component.empty();
-        Instant instant = levelStorageAccess.getFileModificationTime(bl);
-        MutableComponent mutableComponent2 = instant != null
-            ? Component.literal(WorldSelectionList.DATE_FORMAT.format(ZonedDateTime.ofInstant(instant, ZoneId.systemDefault())))
+        MutableComponent component = Component.empty();
+        Instant timeStamp = access.getFileModificationTime(fallback);
+        MutableComponent time = timeStamp != null
+            ? Component.literal(WorldSelectionList.DATE_FORMAT.format(ZonedDateTime.ofInstant(timeStamp, ZoneId.systemDefault())))
             : Component.translatable("recover_world.state_entry.unknown");
-        mutableComponent.append(Component.translatable("recover_world.state_entry", mutableComponent2.withStyle(ChatFormatting.GRAY)));
+        component.append(Component.translatable("recover_world.state_entry", time.withStyle(ChatFormatting.GRAY)));
         if (exception == null) {
-            mutableComponent.append(NO_ISSUES);
+            component.append(NO_ISSUES);
         } else if (exception instanceof FileNotFoundException) {
-            mutableComponent.append(MISSING_FILE);
+            component.append(MISSING_FILE);
         } else if (exception instanceof ReportedNbtException) {
-            mutableComponent.append(Component.literal(exception.getCause().toString()).withStyle(ChatFormatting.RED));
+            component.append(Component.literal(exception.getCause().toString()).withStyle(ChatFormatting.RED));
         } else {
-            mutableComponent.append(Component.literal(exception.toString()).withStyle(ChatFormatting.RED));
+            component.append(Component.literal(exception.toString()).withStyle(ChatFormatting.RED));
         }
 
-        return mutableComponent;
+        return component;
     }
 
-    private @Nullable Exception collectIssue(LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl) {
+    private @Nullable Exception collectIssue(final LevelStorageSource.LevelStorageAccess access, final boolean useFallback) {
         try {
-            if (!bl) {
-                levelStorageAccess.getSummary(levelStorageAccess.getDataTag());
+            if (!useFallback) {
+                access.getSummary(access.getDataTag());
             } else {
-                levelStorageAccess.getSummary(levelStorageAccess.getDataTagFallback());
+                access.getSummary(access.getDataTagFallback());
             }
 
             return null;
-        } catch (IOException | NbtException | ReportedNbtException exception) {
-            return exception;
+        } catch (IOException | NbtException | ReportedNbtException e) {
+            return e;
         }
     }
 

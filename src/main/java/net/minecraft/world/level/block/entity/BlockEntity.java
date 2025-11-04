@@ -46,43 +46,43 @@ public abstract class BlockEntity implements DebugValueSource {
     private BlockState blockState;
     private DataComponentMap components = DataComponentMap.EMPTY;
 
-    public BlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        this.type = blockEntityType;
-        this.worldPosition = blockPos.immutable();
+    public BlockEntity(final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState) {
+        this.type = type;
+        this.worldPosition = worldPosition.immutable();
         this.validateBlockState(blockState);
         this.blockState = blockState;
     }
 
-    private void validateBlockState(BlockState blockState) {
+    private void validateBlockState(final BlockState blockState) {
         if (!this.isValidBlockState(blockState)) {
             throw new IllegalStateException("Invalid block entity " + this.getNameForReporting() + " state at " + this.worldPosition + ", got " + blockState);
         }
     }
 
-    public boolean isValidBlockState(BlockState blockState) {
+    public boolean isValidBlockState(final BlockState blockState) {
         return this.type.isValid(blockState);
     }
 
-    public static BlockPos getPosFromTag(ChunkPos chunkPos, CompoundTag compoundTag) {
-        int i = compoundTag.getIntOr("x", 0);
-        int j = compoundTag.getIntOr("y", 0);
-        int k = compoundTag.getIntOr("z", 0);
-        int l = SectionPos.blockToSectionCoord(i);
-        int m = SectionPos.blockToSectionCoord(k);
-        if (l != chunkPos.x || m != chunkPos.z) {
-            LOGGER.warn("Block entity {} found in a wrong chunk, expected position from chunk {}", compoundTag, chunkPos);
-            i = chunkPos.getBlockX(SectionPos.sectionRelative(i));
-            k = chunkPos.getBlockZ(SectionPos.sectionRelative(k));
+    public static BlockPos getPosFromTag(final ChunkPos base, final CompoundTag entityTag) {
+        int x = entityTag.getIntOr("x", 0);
+        int y = entityTag.getIntOr("y", 0);
+        int z = entityTag.getIntOr("z", 0);
+        int sectionX = SectionPos.blockToSectionCoord(x);
+        int sectionZ = SectionPos.blockToSectionCoord(z);
+        if (sectionX != base.x || sectionZ != base.z) {
+            LOGGER.warn("Block entity {} found in a wrong chunk, expected position from chunk {}", entityTag, base);
+            x = base.getBlockX(SectionPos.sectionRelative(x));
+            z = base.getBlockZ(SectionPos.sectionRelative(z));
         }
 
-        return new BlockPos(i, j, k);
+        return new BlockPos(x, y, z);
     }
 
     public @Nullable Level getLevel() {
         return this.level;
     }
 
-    public void setLevel(Level level) {
+    public void setLevel(final Level level) {
         this.level = level;
     }
 
@@ -90,108 +90,108 @@ public abstract class BlockEntity implements DebugValueSource {
         return this.level != null;
     }
 
-    protected void loadAdditional(ValueInput valueInput) {
+    protected void loadAdditional(final ValueInput input) {
     }
 
-    public final void loadWithComponents(ValueInput valueInput) {
-        this.loadAdditional(valueInput);
-        this.components = valueInput.read("components", DataComponentMap.CODEC).orElse(DataComponentMap.EMPTY);
+    public final void loadWithComponents(final ValueInput input) {
+        this.loadAdditional(input);
+        this.components = input.read("components", DataComponentMap.CODEC).orElse(DataComponentMap.EMPTY);
     }
 
-    public final void loadCustomOnly(ValueInput valueInput) {
-        this.loadAdditional(valueInput);
+    public final void loadCustomOnly(final ValueInput input) {
+        this.loadAdditional(input);
     }
 
-    protected void saveAdditional(ValueOutput valueOutput) {
+    protected void saveAdditional(final ValueOutput output) {
     }
 
-    public final CompoundTag saveWithFullMetadata(HolderLookup.Provider provider) {
+    public final CompoundTag saveWithFullMetadata(final HolderLookup.Provider registries) {
         CompoundTag var4;
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
-            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, provider);
-            this.saveWithFullMetadata(tagValueOutput);
-            var4 = tagValueOutput.buildResult();
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+            this.saveWithFullMetadata(output);
+            var4 = output.buildResult();
         }
 
         return var4;
     }
 
-    public void saveWithFullMetadata(ValueOutput valueOutput) {
-        this.saveWithoutMetadata(valueOutput);
-        this.saveMetadata(valueOutput);
+    public void saveWithFullMetadata(final ValueOutput output) {
+        this.saveWithoutMetadata(output);
+        this.saveMetadata(output);
     }
 
-    public void saveWithId(ValueOutput valueOutput) {
-        this.saveWithoutMetadata(valueOutput);
-        this.saveId(valueOutput);
+    public void saveWithId(final ValueOutput output) {
+        this.saveWithoutMetadata(output);
+        this.saveId(output);
     }
 
-    public final CompoundTag saveWithoutMetadata(HolderLookup.Provider provider) {
+    public final CompoundTag saveWithoutMetadata(final HolderLookup.Provider registries) {
         CompoundTag var4;
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
-            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, provider);
-            this.saveWithoutMetadata(tagValueOutput);
-            var4 = tagValueOutput.buildResult();
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+            this.saveWithoutMetadata(output);
+            var4 = output.buildResult();
         }
 
         return var4;
     }
 
-    public void saveWithoutMetadata(ValueOutput valueOutput) {
-        this.saveAdditional(valueOutput);
-        valueOutput.store("components", DataComponentMap.CODEC, this.components);
+    public void saveWithoutMetadata(final ValueOutput output) {
+        this.saveAdditional(output);
+        output.store("components", DataComponentMap.CODEC, this.components);
     }
 
-    public final CompoundTag saveCustomOnly(HolderLookup.Provider provider) {
+    public final CompoundTag saveCustomOnly(final HolderLookup.Provider registries) {
         CompoundTag var4;
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
-            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, provider);
-            this.saveCustomOnly(tagValueOutput);
-            var4 = tagValueOutput.buildResult();
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+            this.saveCustomOnly(output);
+            var4 = output.buildResult();
         }
 
         return var4;
     }
 
-    public void saveCustomOnly(ValueOutput valueOutput) {
-        this.saveAdditional(valueOutput);
+    public void saveCustomOnly(final ValueOutput output) {
+        this.saveAdditional(output);
     }
 
-    private void saveId(ValueOutput valueOutput) {
-        addEntityType(valueOutput, this.getType());
+    private void saveId(final ValueOutput output) {
+        addEntityType(output, this.getType());
     }
 
-    public static void addEntityType(ValueOutput valueOutput, BlockEntityType<?> blockEntityType) {
-        valueOutput.store("id", TYPE_CODEC, blockEntityType);
+    public static void addEntityType(final ValueOutput output, final BlockEntityType<?> type) {
+        output.store("id", TYPE_CODEC, type);
     }
 
-    private void saveMetadata(ValueOutput valueOutput) {
-        this.saveId(valueOutput);
-        valueOutput.putInt("x", this.worldPosition.getX());
-        valueOutput.putInt("y", this.worldPosition.getY());
-        valueOutput.putInt("z", this.worldPosition.getZ());
+    private void saveMetadata(final ValueOutput output) {
+        this.saveId(output);
+        output.putInt("x", this.worldPosition.getX());
+        output.putInt("y", this.worldPosition.getY());
+        output.putInt("z", this.worldPosition.getZ());
     }
 
-    public static @Nullable BlockEntity loadStatic(BlockPos blockPos, BlockState blockState, CompoundTag compoundTag, HolderLookup.Provider provider) {
-        BlockEntityType<?> blockEntityType = compoundTag.read("id", TYPE_CODEC).orElse(null);
-        if (blockEntityType == null) {
-            LOGGER.error("Skipping block entity with invalid type: {}", compoundTag.get("id"));
+    public static @Nullable BlockEntity loadStatic(final BlockPos pos, final BlockState state, final CompoundTag tag, final HolderLookup.Provider registries) {
+        BlockEntityType<?> type = tag.read("id", TYPE_CODEC).orElse(null);
+        if (type == null) {
+            LOGGER.error("Skipping block entity with invalid type: {}", tag.get("id"));
             return null;
         }
 
-        BlockEntity blockEntity;
+        BlockEntity entity;
         try {
-            blockEntity = blockEntityType.create(blockPos, blockState);
-        } catch (Throwable throwable) {
-            LOGGER.error("Failed to create block entity {} for block {} at position {} ", blockEntityType, blockPos, blockState, throwable);
+            entity = type.create(pos, state);
+        } catch (Throwable t) {
+            LOGGER.error("Failed to create block entity {} for block {} at position {} ", type, pos, state, t);
             return null;
         }
 
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(blockEntity.problemPath(), LOGGER)) {
-            blockEntity.loadWithComponents(TagValueInput.create(scopedCollector, provider, compoundTag));
-            return blockEntity;
-        } catch (Throwable throwable2) {
-            LOGGER.error("Failed to load data for block entity {} for block {} at position {}", blockEntityType, blockPos, blockState, throwable2);
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
+            entity.loadWithComponents(TagValueInput.create(reporter, registries, tag));
+            return entity;
+        } catch (Throwable t) {
+            LOGGER.error("Failed to load data for block entity {} for block {} at position {}", type, pos, state, t);
             return null;
         }
     }
@@ -202,10 +202,10 @@ public abstract class BlockEntity implements DebugValueSource {
         }
     }
 
-    protected static void setChanged(Level level, BlockPos blockPos, BlockState blockState) {
-        level.blockEntityChanged(blockPos);
+    protected static void setChanged(final Level level, final BlockPos worldPosition, final BlockState blockState) {
+        level.blockEntityChanged(worldPosition);
         if (!blockState.isAir()) {
-            level.updateNeighbourForOutputSignal(blockPos, blockState.getBlock());
+            level.updateNeighbourForOutputSignal(worldPosition, blockState.getBlock());
         }
     }
 
@@ -221,7 +221,7 @@ public abstract class BlockEntity implements DebugValueSource {
         return null;
     }
 
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
         return new CompoundTag();
     }
 
@@ -237,24 +237,24 @@ public abstract class BlockEntity implements DebugValueSource {
         this.remove = false;
     }
 
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
         if (this instanceof Container container && this.level != null) {
-            Containers.dropContents(this.level, blockPos, container);
+            Containers.dropContents(this.level, pos, container);
         }
     }
 
-    public boolean triggerEvent(int i, int j) {
+    public boolean triggerEvent(final int b0, final int b1) {
         return false;
     }
 
-    public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("Name", this::getNameForReporting);
-        crashReportCategory.setDetail("Cached block", this.getBlockState()::toString);
+    public void fillCrashReportCategory(final CrashReportCategory category) {
+        category.setDetail("Name", this::getNameForReporting);
+        category.setDetail("Cached block", this.getBlockState()::toString);
         if (this.level == null) {
-            crashReportCategory.setDetail("Block location", () -> this.worldPosition + " (world missing)");
+            category.setDetail("Block location", () -> this.worldPosition + " (world missing)");
         } else {
-            crashReportCategory.setDetail("Actual block", this.level.getBlockState(this.worldPosition)::toString);
-            CrashReportCategory.populateBlockLocationDetails(crashReportCategory, this.level, this.worldPosition);
+            category.setDetail("Actual block", this.level.getBlockState(this.worldPosition)::toString);
+            CrashReportCategory.populateBlockLocationDetails(category, this.level, this.worldPosition);
         }
     }
 
@@ -267,64 +267,64 @@ public abstract class BlockEntity implements DebugValueSource {
     }
 
     @Deprecated
-    public void setBlockState(BlockState blockState) {
+    public void setBlockState(final BlockState blockState) {
         this.validateBlockState(blockState);
         this.blockState = blockState;
     }
 
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+    protected void applyImplicitComponents(final DataComponentGetter components) {
     }
 
-    public final void applyComponentsFromItemStack(ItemStack itemStack) {
-        this.applyComponents(itemStack.getPrototype(), itemStack.getComponentsPatch());
+    public final void applyComponentsFromItemStack(final ItemStack stack) {
+        this.applyComponents(stack.getPrototype(), stack.getComponentsPatch());
     }
 
-    public final void applyComponents(DataComponentMap dataComponentMap, DataComponentPatch dataComponentPatch) {
-        final Set<DataComponentType<?>> set = new HashSet<>();
-        set.add(DataComponents.BLOCK_ENTITY_DATA);
-        set.add(DataComponents.BLOCK_STATE);
-        final DataComponentMap dataComponentMap2 = PatchedDataComponentMap.fromPatch(dataComponentMap, dataComponentPatch);
+    public final void applyComponents(final DataComponentMap prototype, final DataComponentPatch patch) {
+        final Set<DataComponentType<?>> implicitComponents = new HashSet<>();
+        implicitComponents.add(DataComponents.BLOCK_ENTITY_DATA);
+        implicitComponents.add(DataComponents.BLOCK_STATE);
+        final DataComponentMap fullView = PatchedDataComponentMap.fromPatch(prototype, patch);
         this.applyImplicitComponents(new DataComponentGetter() {
             @Override
-            public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-                set.add(dataComponentType);
-                return dataComponentMap2.get(dataComponentType);
+            public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+                implicitComponents.add(type);
+                return fullView.get(type);
             }
 
             @Override
-            public <T> T getOrDefault(DataComponentType<? extends T> dataComponentType, T object) {
-                set.add(dataComponentType);
-                return dataComponentMap2.getOrDefault(dataComponentType, object);
+            public <T> T getOrDefault(final DataComponentType<? extends T> type, final T defaultValue) {
+                implicitComponents.add(type);
+                return fullView.getOrDefault(type, defaultValue);
             }
         });
-        DataComponentPatch dataComponentPatch2 = dataComponentPatch.forget(set::contains);
-        this.components = dataComponentPatch2.split().added();
+        DataComponentPatch newPatch = patch.forget(implicitComponents::contains);
+        this.components = newPatch.split().added();
     }
 
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
     }
 
     @Deprecated
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
+    public void removeComponentsFromTag(final ValueOutput output) {
     }
 
     public final DataComponentMap collectComponents() {
-        DataComponentMap.Builder builder = DataComponentMap.builder();
-        builder.addAll(this.components);
-        this.collectImplicitComponents(builder);
-        return builder.build();
+        DataComponentMap.Builder result = DataComponentMap.builder();
+        result.addAll(this.components);
+        this.collectImplicitComponents(result);
+        return result.build();
     }
 
     public DataComponentMap components() {
         return this.components;
     }
 
-    public void setComponents(DataComponentMap dataComponentMap) {
-        this.components = dataComponentMap;
+    public void setComponents(final DataComponentMap components) {
+        this.components = components;
     }
 
-    public static @Nullable Component parseCustomNameSafe(ValueInput valueInput, String string) {
-        return valueInput.read(string, ComponentSerialization.CODEC).orElse(null);
+    public static @Nullable Component parseCustomNameSafe(final ValueInput input, final String name) {
+        return input.read(name, ComponentSerialization.CODEC).orElse(null);
     }
 
     public ProblemReporter.PathElement problemPath() {
@@ -332,10 +332,10 @@ public abstract class BlockEntity implements DebugValueSource {
     }
 
     @Override
-    public void registerDebugValues(ServerLevel serverLevel, DebugValueSource.Registration registration) {
+    public void registerDebugValues(final ServerLevel level, final DebugValueSource.Registration registration) {
     }
 
-    record BlockEntityPathElement(BlockEntity blockEntity) implements ProblemReporter.PathElement {
+    private record BlockEntityPathElement(BlockEntity blockEntity) implements ProblemReporter.PathElement {
         @Override
         public String get() {
             return this.blockEntity.getNameForReporting() + "@" + this.blockEntity.getBlockPos();

@@ -33,7 +33,7 @@ import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.entity.player.StackedItemContents;
@@ -52,11 +52,11 @@ import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements Renderable, GuiEventListener, NarratableEntry {
+public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements GuiEventListener, Renderable, NarratableEntry {
     public static final WidgetSprites RECIPE_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("recipe_book/button"), ResourceLocation.withDefaultNamespace("recipe_book/button_highlighted")
+        Identifier.withDefaultNamespace("recipe_book/button"), Identifier.withDefaultNamespace("recipe_book/button_highlighted")
     );
-    protected static final ResourceLocation RECIPE_BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/recipe_book.png");
+    protected static final Identifier RECIPE_BOOK_LOCATION = Identifier.withDefaultNamespace("textures/gui/recipe_book.png");
     private static final int BACKGROUND_TEXTURE_WIDTH = 256;
     private static final int BACKGROUND_TEXTURE_HEIGHT = 256;
     private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint").withStyle(EditBox.SEARCH_HINT_STYLE);
@@ -91,19 +91,19 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     private boolean widthTooNarrow;
     private @Nullable ScreenRectangle magnifierIconPlacement;
 
-    public RecipeBookComponent(T recipeBookMenu, List<RecipeBookComponent.TabInfo> list) {
-        this.menu = recipeBookMenu;
-        this.tabInfos = list;
+    public RecipeBookComponent(final T menu, final List<RecipeBookComponent.TabInfo> tabInfos) {
+        this.menu = menu;
+        this.tabInfos = tabInfos;
         SlotSelectTime slotSelectTime = () -> Mth.floor(this.time / 30.0F);
         this.ghostSlots = new GhostSlots(slotSelectTime);
-        this.recipeBookPage = new RecipeBookPage(this, slotSelectTime, recipeBookMenu instanceof AbstractFurnaceMenu);
+        this.recipeBookPage = new RecipeBookPage(this, slotSelectTime, menu instanceof AbstractFurnaceMenu);
     }
 
-    public void init(int i, int j, Minecraft minecraft, boolean bl) {
+    public void init(final int width, final int height, final Minecraft minecraft, final boolean widthTooNarrow) {
         this.minecraft = minecraft;
-        this.width = i;
-        this.height = j;
-        this.widthTooNarrow = bl;
+        this.width = width;
+        this.height = height;
+        this.widthTooNarrow = widthTooNarrow;
         this.book = minecraft.player.getRecipeBook();
         this.timesInventoryChanged = minecraft.player.getInventory().getTimesChanged();
         this.visible = this.isVisibleAccordingToBookData();
@@ -113,25 +113,25 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     }
 
     private void initVisuals() {
-        boolean bl = this.isFiltering();
+        boolean isFiltering = this.isFiltering();
         this.xOffset = this.widthTooNarrow ? 0 : 86;
-        int i = this.getXOrigin();
-        int j = this.getYOrigin();
+        int xo = this.getXOrigin();
+        int yo = this.getYOrigin();
         this.stackedContents.clear();
         this.minecraft.player.getInventory().fillStackedContents(this.stackedContents);
         this.menu.fillCraftSlotsStackedContents(this.stackedContents);
-        String string = this.searchBox != null ? this.searchBox.getValue() : "";
-        this.searchBox = new EditBox(this.minecraft.font, i + 25, j + 13, 81, 9 + 5, Component.translatable("itemGroup.search"));
+        String oldEdit = this.searchBox != null ? this.searchBox.getValue() : "";
+        this.searchBox = new EditBox(this.minecraft.font, xo + 25, yo + 13, 81, 9 + 5, Component.translatable("itemGroup.search"));
         this.searchBox.setMaxLength(50);
         this.searchBox.setVisible(true);
         this.searchBox.setTextColor(-1);
-        this.searchBox.setValue(string);
+        this.searchBox.setValue(oldEdit);
         this.searchBox.setHint(SEARCH_HINT);
         this.magnifierIconPlacement = ScreenRectangle.of(
-            ScreenAxis.HORIZONTAL, i + 8, this.searchBox.getY(), this.searchBox.getX() - this.getXOrigin(), this.searchBox.getHeight()
+            ScreenAxis.HORIZONTAL, xo + 8, this.searchBox.getY(), this.searchBox.getX() - this.getXOrigin(), this.searchBox.getHeight()
         );
-        this.recipeBookPage.init(this.minecraft, i, j);
-        this.filterButton = new StateSwitchingButton(i + 110, j + 12, 26, 16, bl);
+        this.recipeBookPage.init(this.minecraft, xo, yo);
+        this.filterButton = new StateSwitchingButton(xo + 110, yo + 12, 26, 16, isFiltering);
         this.updateFilterButtonTooltip();
         this.initFilterButtonTextures();
         this.tabButtons.clear();
@@ -141,11 +141,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         }
 
         if (this.selectedTab != null) {
-            this.selectedTab = this.tabButtons
-                .stream()
-                .filter(recipeBookTabButton -> recipeBookTabButton.getCategory().equals(this.selectedTab.getCategory()))
-                .findFirst()
-                .orElse(null);
+            this.selectedTab = this.tabButtons.stream().filter(o -> o.getCategory().equals(this.selectedTab.getCategory())).findFirst().orElse(null);
         }
 
         if (this.selectedTab == null) {
@@ -154,8 +150,8 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
 
         this.selectedTab.setStateTriggered(true);
         this.selectMatchingRecipes();
-        this.updateTabs(bl);
-        this.updateCollections(false, bl);
+        this.updateTabs(isFiltering);
+        this.updateCollections(false, isFiltering);
     }
 
     private int getYOrigin() {
@@ -172,15 +168,15 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
 
     protected abstract void initFilterButtonTextures();
 
-    public int updateScreenPosition(int i, int j) {
-        int k;
+    public int updateScreenPosition(final int width, final int imageWidth) {
+        int leftPos;
         if (this.isVisible() && !this.widthTooNarrow) {
-            k = 177 + (i - j - 200) / 2;
+            leftPos = 177 + (width - imageWidth - 200) / 2;
         } else {
-            k = (i - j) / 2;
+            leftPos = (width - imageWidth) / 2;
         }
 
-        return k;
+        return leftPos;
     }
 
     public void toggleVisibility() {
@@ -195,14 +191,14 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         return this.book.isOpen(this.menu.getRecipeBookType());
     }
 
-    protected void setVisible(boolean bl) {
-        if (bl) {
+    protected void setVisible(final boolean visible) {
+        if (visible) {
             this.initVisuals();
         }
 
-        this.visible = bl;
-        this.book.setOpen(this.menu.getRecipeBookType(), bl);
-        if (!bl) {
+        this.visible = visible;
+        this.book.setOpen(this.menu.getRecipeBookType(), visible);
+        if (!visible) {
             this.recipeBookPage.setInvisible();
         }
 
@@ -211,7 +207,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
 
     protected abstract boolean isCraftingSlot(Slot slot);
 
-    public void slotClicked(@Nullable Slot slot) {
+    public void slotClicked(final @Nullable Slot slot) {
         if (slot != null && this.isCraftingSlot(slot)) {
             this.lastPlacedRecipe = null;
             this.ghostSlots.clear();
@@ -229,52 +225,52 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         }
     }
 
-    protected abstract void selectMatchingRecipes(RecipeCollection recipeCollection, StackedItemContents stackedItemContents);
+    protected abstract void selectMatchingRecipes(RecipeCollection collection, StackedItemContents stackedContents);
 
-    private void updateCollections(boolean bl, boolean bl2) {
-        List<RecipeCollection> list = this.book.getCollection(this.selectedTab.getCategory());
-        List<RecipeCollection> list2 = Lists.newArrayList(list);
-        list2.removeIf(recipeCollection -> !recipeCollection.hasAnySelected());
-        String string = this.searchBox.getValue();
-        if (!string.isEmpty()) {
-            ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-            if (clientPacketListener != null) {
-                ObjectSet<RecipeCollection> objectSet = new ObjectLinkedOpenHashSet<>(
-                    clientPacketListener.searchTrees().recipes().search(string.toLowerCase(Locale.ROOT))
+    private void updateCollections(final boolean resetPage, final boolean isFiltering) {
+        List<RecipeCollection> tabCollection = this.book.getCollection(this.selectedTab.getCategory());
+        List<RecipeCollection> collection = Lists.newArrayList(tabCollection);
+        collection.removeIf(c -> !c.hasAnySelected());
+        String searchTarget = this.searchBox.getValue();
+        if (!searchTarget.isEmpty()) {
+            ClientPacketListener connection = this.minecraft.getConnection();
+            if (connection != null) {
+                ObjectSet<RecipeCollection> set = new ObjectLinkedOpenHashSet<>(
+                    connection.searchTrees().recipes().search(searchTarget.toLowerCase(Locale.ROOT))
                 );
-                list2.removeIf(recipeCollection -> !objectSet.contains(recipeCollection));
+                collection.removeIf(e -> !set.contains(e));
             }
         }
 
-        if (bl2) {
-            list2.removeIf(recipeCollection -> !recipeCollection.hasCraftable());
+        if (isFiltering) {
+            collection.removeIf(c -> !c.hasCraftable());
         }
 
-        this.recipeBookPage.updateCollections(list2, bl, bl2);
+        this.recipeBookPage.updateCollections(collection, resetPage, isFiltering);
     }
 
-    private void updateTabs(boolean bl) {
-        int i = (this.width - 147) / 2 - this.xOffset - 30;
-        int j = (this.height - 166) / 2 + 3;
-        int k = 27;
-        int l = 0;
+    private void updateTabs(final boolean isFiltering) {
+        int xPosTab = (this.width - 147) / 2 - this.xOffset - 30;
+        int yPosTab = (this.height - 166) / 2 + 3;
+        int yOffset = 27;
+        int index = 0;
 
-        for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-            ExtendedRecipeBookCategory extendedRecipeBookCategory = recipeBookTabButton.getCategory();
-            if (extendedRecipeBookCategory instanceof SearchRecipeBookCategory) {
-                recipeBookTabButton.visible = true;
-                recipeBookTabButton.setPosition(i, j + 27 * l++);
-            } else if (recipeBookTabButton.updateVisibility(this.book)) {
-                recipeBookTabButton.setPosition(i, j + 27 * l++);
-                recipeBookTabButton.startAnimation(this.book, bl);
+        for (RecipeBookTabButton tabButton : this.tabButtons) {
+            ExtendedRecipeBookCategory category = tabButton.getCategory();
+            if (category instanceof SearchRecipeBookCategory) {
+                tabButton.visible = true;
+                tabButton.setPosition(xPosTab, yPosTab + 27 * index++);
+            } else if (tabButton.updateVisibility(this.book)) {
+                tabButton.setPosition(xPosTab, yPosTab + 27 * index++);
+                tabButton.startAnimation(this.book, isFiltering);
             }
         }
     }
 
     public void tick() {
-        boolean bl = this.isVisibleAccordingToBookData();
-        if (this.isVisible() != bl) {
-            this.setVisible(bl);
+        boolean shouldBeVisible = this.isVisibleAccordingToBookData();
+        if (this.isVisible() != shouldBeVisible) {
+            this.setVisible(shouldBeVisible);
         }
 
         if (this.isVisible()) {
@@ -298,52 +294,52 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (this.isVisible()) {
             if (!this.minecraft.hasControlDown()) {
-                this.time += f;
+                this.time += a;
             }
 
-            int k = this.getXOrigin();
-            int l = this.getYOrigin();
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RECIPE_BOOK_LOCATION, k, l, 1.0F, 1.0F, 147, 166, 256, 256);
-            this.searchBox.render(guiGraphics, i, j, f);
+            int xo = this.getXOrigin();
+            int yo = this.getYOrigin();
+            graphics.blit(RenderPipelines.GUI_TEXTURED, RECIPE_BOOK_LOCATION, xo, yo, 1.0F, 1.0F, 147, 166, 256, 256);
+            this.searchBox.render(graphics, mouseX, mouseY, a);
 
-            for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                recipeBookTabButton.render(guiGraphics, i, j, f);
+            for (RecipeBookTabButton tabButton : this.tabButtons) {
+                tabButton.render(graphics, mouseX, mouseY, a);
             }
 
-            this.filterButton.render(guiGraphics, i, j, f);
-            this.recipeBookPage.render(guiGraphics, k, l, i, j, f);
+            this.filterButton.render(graphics, mouseX, mouseY, a);
+            this.recipeBookPage.render(graphics, xo, yo, mouseX, mouseY, a);
         }
     }
 
-    public void renderTooltip(GuiGraphics guiGraphics, int i, int j, @Nullable Slot slot) {
+    public void renderTooltip(final GuiGraphics graphics, final int mouseX, final int mouseY, final @Nullable Slot hoveredSlot) {
         if (this.isVisible()) {
-            this.recipeBookPage.renderTooltip(guiGraphics, i, j);
-            this.ghostSlots.renderTooltip(guiGraphics, this.minecraft, i, j, slot);
+            this.recipeBookPage.renderTooltip(graphics, mouseX, mouseY);
+            this.ghostSlots.renderTooltip(graphics, this.minecraft, mouseX, mouseY, hoveredSlot);
         }
     }
 
     protected abstract Component getRecipeFilterName();
 
-    public void renderGhostRecipe(GuiGraphics guiGraphics, boolean bl) {
-        this.ghostSlots.render(guiGraphics, this.minecraft, bl);
+    public void renderGhostRecipe(final GuiGraphics graphics, final boolean isResultSlotBig) {
+        this.ghostSlots.render(graphics, this.minecraft, isResultSlotBig);
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
         if (this.isVisible() && !this.minecraft.player.isSpectator()) {
-            if (this.recipeBookPage.mouseClicked(mouseButtonEvent, this.getXOrigin(), this.getYOrigin(), 147, 166, bl)) {
-                RecipeDisplayId recipeDisplayId = this.recipeBookPage.getLastClickedRecipe();
+            if (this.recipeBookPage.mouseClicked(event, this.getXOrigin(), this.getYOrigin(), 147, 166, doubleClick)) {
+                RecipeDisplayId recipe = this.recipeBookPage.getLastClickedRecipe();
                 RecipeCollection recipeCollection = this.recipeBookPage.getLastClickedRecipeCollection();
-                if (recipeDisplayId != null && recipeCollection != null) {
-                    if (!this.tryPlaceRecipe(recipeCollection, recipeDisplayId, mouseButtonEvent.hasShiftDown())) {
+                if (recipe != null && recipeCollection != null) {
+                    if (!this.tryPlaceRecipe(recipeCollection, recipe, event.hasShiftDown())) {
                         return false;
                     }
 
                     this.lastRecipeCollection = recipeCollection;
-                    this.lastRecipe = recipeDisplayId;
+                    this.lastRecipe = recipe;
                     if (!this.isOffsetNextToMainGUI()) {
                         this.setVisible(false);
                     }
@@ -352,9 +348,9 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                 return true;
             } else {
                 if (this.searchBox != null) {
-                    boolean bl2 = this.magnifierIconPlacement != null
-                        && this.magnifierIconPlacement.containsPoint(Mth.floor(mouseButtonEvent.x()), Mth.floor(mouseButtonEvent.y()));
-                    if (bl2 || this.searchBox.mouseClicked(mouseButtonEvent, bl)) {
+                    boolean clickedMagnifierIcon = this.magnifierIconPlacement != null
+                        && this.magnifierIconPlacement.containsPoint(Mth.floor(event.x()), Mth.floor(event.y()));
+                    if (clickedMagnifierIcon || this.searchBox.mouseClicked(event, doubleClick)) {
                         this.searchBox.setFocused(true);
                         return true;
                     }
@@ -362,23 +358,23 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                     this.searchBox.setFocused(false);
                 }
 
-                if (this.filterButton.mouseClicked(mouseButtonEvent, bl)) {
-                    boolean bl3 = this.toggleFiltering();
-                    this.filterButton.setStateTriggered(bl3);
+                if (this.filterButton.mouseClicked(event, doubleClick)) {
+                    boolean newSetting = this.toggleFiltering();
+                    this.filterButton.setStateTriggered(newSetting);
                     this.updateFilterButtonTooltip();
                     this.sendUpdateSettings();
-                    this.updateCollections(false, bl3);
+                    this.updateCollections(false, newSetting);
                     return true;
                 }
 
-                for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                    if (recipeBookTabButton.mouseClicked(mouseButtonEvent, bl)) {
-                        if (this.selectedTab != recipeBookTabButton) {
+                for (RecipeBookTabButton tabButton : this.tabButtons) {
+                    if (tabButton.mouseClicked(event, doubleClick)) {
+                        if (this.selectedTab != tabButton) {
                             if (this.selectedTab != null) {
                                 this.selectedTab.setStateTriggered(false);
                             }
 
-                            this.selectedTab = recipeBookTabButton;
+                            this.selectedTab = tabButton;
                             this.selectedTab.setStateTriggered(true);
                             this.updateCollections(true, this.isFiltering());
                         }
@@ -395,90 +391,90 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     }
 
     @Override
-    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
-        return this.searchBox != null && this.searchBox.isFocused() ? this.searchBox.mouseDragged(mouseButtonEvent, d, e) : false;
+    public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
+        return this.searchBox != null && this.searchBox.isFocused() ? this.searchBox.mouseDragged(event, dx, dy) : false;
     }
 
-    private boolean tryPlaceRecipe(RecipeCollection recipeCollection, RecipeDisplayId recipeDisplayId, boolean bl) {
-        if (!recipeCollection.isCraftable(recipeDisplayId) && recipeDisplayId.equals(this.lastPlacedRecipe)) {
+    private boolean tryPlaceRecipe(final RecipeCollection recipeCollection, final RecipeDisplayId recipe, final boolean useMaxItems) {
+        if (!recipeCollection.isCraftable(recipe) && recipe.equals(this.lastPlacedRecipe)) {
             return false;
         }
 
-        this.lastPlacedRecipe = recipeDisplayId;
+        this.lastPlacedRecipe = recipe;
         this.ghostSlots.clear();
-        this.minecraft.gameMode.handlePlaceRecipe(this.minecraft.player.containerMenu.containerId, recipeDisplayId, bl);
+        this.minecraft.gameMode.handlePlaceRecipe(this.minecraft.player.containerMenu.containerId, recipe, useMaxItems);
         return true;
     }
 
     private boolean toggleFiltering() {
-        RecipeBookType recipeBookType = this.menu.getRecipeBookType();
-        boolean bl = !this.book.isFiltering(recipeBookType);
-        this.book.setFiltering(recipeBookType, bl);
-        return bl;
+        RecipeBookType type = this.menu.getRecipeBookType();
+        boolean newSetting = !this.book.isFiltering(type);
+        this.book.setFiltering(type, newSetting);
+        return newSetting;
     }
 
-    public boolean hasClickedOutside(double d, double e, int i, int j, int k, int l) {
+    public boolean hasClickedOutside(final double mx, final double my, final int leftPos, final int topPos, final int imageWidth, final int imageHeight) {
         if (!this.isVisible()) {
             return true;
         }
 
-        boolean bl = d < i || e < j || d >= i + k || e >= j + l;
-        boolean bl2 = i - 147 < d && d < i && j < e && e < j + l;
-        return bl && !bl2 && !this.selectedTab.isHoveredOrFocused();
+        boolean clickedOutside = mx < leftPos || my < topPos || mx >= leftPos + imageWidth || my >= topPos + imageHeight;
+        boolean clickedOnRecipeBook = leftPos - 147 < mx && mx < leftPos && topPos < my && my < topPos + imageHeight;
+        return clickedOutside && !clickedOnRecipeBook && !this.selectedTab.isHoveredOrFocused();
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
+    public boolean keyPressed(final KeyEvent event) {
         this.ignoreTextInput = false;
         if (!this.isVisible() || this.minecraft.player.isSpectator()) {
             return false;
-        } else if (keyEvent.isEscape() && !this.isOffsetNextToMainGUI()) {
+        } else if (event.isEscape() && !this.isOffsetNextToMainGUI()) {
             this.setVisible(false);
             return true;
-        } else if (this.searchBox.keyPressed(keyEvent)) {
+        } else if (this.searchBox.keyPressed(event)) {
             this.checkSearchStringUpdate();
             return true;
-        } else if (this.searchBox.isFocused() && this.searchBox.isVisible() && !keyEvent.isEscape()) {
+        } else if (this.searchBox.isFocused() && this.searchBox.isVisible() && !event.isEscape()) {
             return true;
-        } else if (this.minecraft.options.keyChat.matches(keyEvent) && !this.searchBox.isFocused()) {
+        } else if (this.minecraft.options.keyChat.matches(event) && !this.searchBox.isFocused()) {
             this.ignoreTextInput = true;
             this.searchBox.setFocused(true);
             return true;
-        } else if (keyEvent.isSelection() && this.lastRecipeCollection != null && this.lastRecipe != null) {
+        } else if (event.isSelection() && this.lastRecipeCollection != null && this.lastRecipe != null) {
             AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
-            return this.tryPlaceRecipe(this.lastRecipeCollection, this.lastRecipe, keyEvent.hasShiftDown());
+            return this.tryPlaceRecipe(this.lastRecipeCollection, this.lastRecipe, event.hasShiftDown());
         } else {
             return false;
         }
     }
 
     @Override
-    public boolean keyReleased(KeyEvent keyEvent) {
+    public boolean keyReleased(final KeyEvent event) {
         this.ignoreTextInput = false;
-        return GuiEventListener.super.keyReleased(keyEvent);
+        return GuiEventListener.super.keyReleased(event);
     }
 
     @Override
-    public boolean charTyped(CharacterEvent characterEvent) {
+    public boolean charTyped(final CharacterEvent event) {
         if (this.ignoreTextInput) {
             return false;
         } else if (!this.isVisible() || this.minecraft.player.isSpectator()) {
             return false;
-        } else if (this.searchBox.charTyped(characterEvent)) {
+        } else if (this.searchBox.charTyped(event)) {
             this.checkSearchStringUpdate();
             return true;
         } else {
-            return GuiEventListener.super.charTyped(characterEvent);
+            return GuiEventListener.super.charTyped(event);
         }
     }
 
     @Override
-    public boolean isMouseOver(double d, double e) {
+    public boolean isMouseOver(final double mouseX, final double mouseY) {
         return false;
     }
 
     @Override
-    public void setFocused(boolean bl) {
+    public void setFocused(final boolean focused) {
     }
 
     @Override
@@ -487,20 +483,20 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     }
 
     private void checkSearchStringUpdate() {
-        String string = this.searchBox.getValue().toLowerCase(Locale.ROOT);
-        this.pirateSpeechForThePeople(string);
-        if (!string.equals(this.lastSearch)) {
+        String searchText = this.searchBox.getValue().toLowerCase(Locale.ROOT);
+        this.pirateSpeechForThePeople(searchText);
+        if (!searchText.equals(this.lastSearch)) {
             this.updateCollections(false, this.isFiltering());
-            this.lastSearch = string;
+            this.lastSearch = searchText;
         }
     }
 
-    private void pirateSpeechForThePeople(String string) {
-        if ("excitedze".equals(string)) {
+    private void pirateSpeechForThePeople(final String searchTarget) {
+        if ("excitedze".equals(searchTarget)) {
             LanguageManager languageManager = this.minecraft.getLanguageManager();
-            String string2 = "en_pt";
-            LanguageInfo languageInfo = languageManager.getLanguage("en_pt");
-            if (languageInfo == null || languageManager.getSelected().equals("en_pt")) {
+            String arrrrCode = "en_pt";
+            LanguageInfo language = languageManager.getLanguage("en_pt");
+            if (language == null || languageManager.getSelected().equals("en_pt")) {
                 return;
             }
 
@@ -523,24 +519,24 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         }
     }
 
-    public void recipeShown(RecipeDisplayId recipeDisplayId) {
-        this.minecraft.player.removeRecipeHighlight(recipeDisplayId);
+    public void recipeShown(final RecipeDisplayId recipe) {
+        this.minecraft.player.removeRecipeHighlight(recipe);
     }
 
-    public void fillGhostRecipe(RecipeDisplay recipeDisplay) {
+    public void fillGhostRecipe(final RecipeDisplay recipe) {
         this.ghostSlots.clear();
-        ContextMap contextMap = SlotDisplayContext.fromLevel(Objects.requireNonNull(this.minecraft.level));
-        this.fillGhostRecipe(this.ghostSlots, recipeDisplay, contextMap);
+        ContextMap context = SlotDisplayContext.fromLevel(Objects.requireNonNull(this.minecraft.level));
+        this.fillGhostRecipe(this.ghostSlots, recipe, context);
     }
 
-    protected abstract void fillGhostRecipe(GhostSlots ghostSlots, RecipeDisplay recipeDisplay, ContextMap contextMap);
+    protected abstract void fillGhostRecipe(GhostSlots ghostSlots, RecipeDisplay recipe, ContextMap context);
 
     protected void sendUpdateSettings() {
         if (this.minecraft.getConnection() != null) {
-            RecipeBookType recipeBookType = this.menu.getRecipeBookType();
-            boolean bl = this.book.getBookSettings().isOpen(recipeBookType);
-            boolean bl2 = this.book.getBookSettings().isFiltering(recipeBookType);
-            this.minecraft.getConnection().send(new ServerboundRecipeBookChangeSettingsPacket(recipeBookType, bl, bl2));
+            RecipeBookType type = this.menu.getRecipeBookType();
+            boolean open = this.book.getBookSettings().isOpen(type);
+            boolean filtering = this.book.getBookSettings().isFiltering(type);
+            this.minecraft.getConnection().send(new ServerboundRecipeBookChangeSettingsPacket(type, open, filtering));
         }
     }
 
@@ -550,34 +546,34 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     }
 
     @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
-        List<NarratableEntry> list = Lists.newArrayList();
-        this.recipeBookPage.listButtons(abstractWidget -> {
-            if (abstractWidget.isActive()) {
-                list.add(abstractWidget);
+    public void updateNarration(final NarrationElementOutput output) {
+        List<NarratableEntry> narratableEntries = Lists.newArrayList();
+        this.recipeBookPage.listButtons(e -> {
+            if (e.isActive()) {
+                narratableEntries.add(e);
             }
         });
-        list.add(this.searchBox);
-        list.add(this.filterButton);
-        list.addAll(this.tabButtons);
-        Screen.NarratableSearchResult narratableSearchResult = Screen.findNarratableWidget(list, null);
-        if (narratableSearchResult != null) {
-            narratableSearchResult.entry().updateNarration(narrationElementOutput.nest());
+        narratableEntries.add(this.searchBox);
+        narratableEntries.add(this.filterButton);
+        narratableEntries.addAll(this.tabButtons);
+        Screen.NarratableSearchResult narratable = Screen.findNarratableWidget(narratableEntries, null);
+        if (narratable != null) {
+            narratable.entry().updateNarration(output.nest());
         }
     }
 
     @Environment(EnvType.CLIENT)
     public record TabInfo(ItemStack primaryIcon, Optional<ItemStack> secondaryIcon, ExtendedRecipeBookCategory category) {
-        public TabInfo(SearchRecipeBookCategory searchRecipeBookCategory) {
-            this(new ItemStack(Items.COMPASS), Optional.empty(), searchRecipeBookCategory);
+        public TabInfo(final SearchRecipeBookCategory category) {
+            this(new ItemStack(Items.COMPASS), Optional.empty(), category);
         }
 
-        public TabInfo(Item item, RecipeBookCategory recipeBookCategory) {
-            this(new ItemStack(item), Optional.empty(), recipeBookCategory);
+        public TabInfo(final Item icon, final RecipeBookCategory category) {
+            this(new ItemStack(icon), Optional.empty(), category);
         }
 
-        public TabInfo(Item item, Item item2, RecipeBookCategory recipeBookCategory) {
-            this(new ItemStack(item), Optional.of(new ItemStack(item2)), recipeBookCategory);
+        public TabInfo(final Item primaryIcon, final Item secondaryIcon, final RecipeBookCategory category) {
+            this(new ItemStack(primaryIcon), Optional.of(new ItemStack(secondaryIcon)), category);
         }
     }
 }

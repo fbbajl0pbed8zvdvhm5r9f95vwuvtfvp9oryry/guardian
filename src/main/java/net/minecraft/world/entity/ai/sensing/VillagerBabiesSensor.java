@@ -17,20 +17,20 @@ public class VillagerBabiesSensor extends Sensor<LivingEntity> {
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        livingEntity.getBrain().setMemory(MemoryModuleType.VISIBLE_VILLAGER_BABIES, this.getNearestVillagerBabies(livingEntity));
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
+        body.getBrain().setMemory(MemoryModuleType.VISIBLE_VILLAGER_BABIES, this.getNearestVillagerBabies(body));
     }
 
-    private List<LivingEntity> getNearestVillagerBabies(LivingEntity livingEntity) {
-        return ImmutableList.copyOf(this.getVisibleEntities(livingEntity).findAll(this::isVillagerBaby));
+    private List<LivingEntity> getNearestVillagerBabies(final LivingEntity myBody) {
+        return ImmutableList.copyOf(this.getVisibleEntities(myBody).findAll(this::isVillagerBaby));
     }
 
-    private boolean isVillagerBaby(LivingEntity livingEntity) {
-        return livingEntity.getType() == EntityType.VILLAGER && livingEntity.isBaby();
+    private boolean isVillagerBaby(final LivingEntity entity) {
+        return entity.getType() == EntityType.VILLAGER && entity.isBaby();
     }
 
-    private NearestVisibleLivingEntities getVisibleEntities(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(NearestVisibleLivingEntities.empty());
+    private NearestVisibleLivingEntities getVisibleEntities(final LivingEntity myBody) {
+        return myBody.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(NearestVisibleLivingEntities.empty());
     }
 }
 

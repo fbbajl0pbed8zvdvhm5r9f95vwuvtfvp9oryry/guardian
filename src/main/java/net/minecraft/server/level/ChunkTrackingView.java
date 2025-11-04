@@ -7,111 +7,111 @@ import net.minecraft.world.level.ChunkPos;
 public interface ChunkTrackingView {
     ChunkTrackingView EMPTY = new ChunkTrackingView() {
         @Override
-        public boolean contains(int i, int j, boolean bl) {
+        public boolean contains(final int chunkX, final int chunkZ, final boolean includeNeighbors) {
             return false;
         }
 
         @Override
-        public void forEach(Consumer<ChunkPos> consumer) {
+        public void forEach(final Consumer<ChunkPos> consumer) {
         }
     };
 
-    static ChunkTrackingView of(ChunkPos chunkPos, int i) {
-        return new ChunkTrackingView.Positioned(chunkPos, i);
+    static ChunkTrackingView of(final ChunkPos center, final int radius) {
+        return new ChunkTrackingView.Positioned(center, radius);
     }
 
-    static void difference(ChunkTrackingView chunkTrackingView, ChunkTrackingView chunkTrackingView2, Consumer<ChunkPos> consumer, Consumer<ChunkPos> consumer2) {
-        if (!chunkTrackingView.equals(chunkTrackingView2)) {
-            if (chunkTrackingView instanceof ChunkTrackingView.Positioned positioned
-                && chunkTrackingView2 instanceof ChunkTrackingView.Positioned positioned2
-                && positioned.squareIntersects(positioned2)) {
-                int i = Math.min(positioned.minX(), positioned2.minX());
-                int j = Math.min(positioned.minZ(), positioned2.minZ());
-                int k = Math.max(positioned.maxX(), positioned2.maxX());
-                int l = Math.max(positioned.maxZ(), positioned2.maxZ());
+    static void difference(final ChunkTrackingView from, final ChunkTrackingView to, final Consumer<ChunkPos> onEnter, final Consumer<ChunkPos> onLeave) {
+        if (!from.equals(to)) {
+            if (from instanceof ChunkTrackingView.Positioned last && to instanceof ChunkTrackingView.Positioned next && last.squareIntersects(next)) {
+                int minX = Math.min(last.minX(), next.minX());
+                int minZ = Math.min(last.minZ(), next.minZ());
+                int maxX = Math.max(last.maxX(), next.maxX());
+                int maxZ = Math.max(last.maxZ(), next.maxZ());
 
-                for (int m = i; m <= k; m++) {
-                    for (int n = j; n <= l; n++) {
-                        boolean bl = positioned.contains(m, n);
-                        boolean bl2 = positioned2.contains(m, n);
-                        if (bl != bl2) {
-                            if (bl2) {
-                                consumer.accept(new ChunkPos(m, n));
+                for (int x = minX; x <= maxX; x++) {
+                    for (int z = minZ; z <= maxZ; z++) {
+                        boolean saw = last.contains(x, z);
+                        boolean sees = next.contains(x, z);
+                        if (saw != sees) {
+                            if (sees) {
+                                onEnter.accept(new ChunkPos(x, z));
                             } else {
-                                consumer2.accept(new ChunkPos(m, n));
+                                onLeave.accept(new ChunkPos(x, z));
                             }
                         }
                     }
                 }
             } else {
-                chunkTrackingView.forEach(consumer2);
-                chunkTrackingView2.forEach(consumer);
+                from.forEach(onLeave);
+                to.forEach(onEnter);
             }
         }
     }
 
-    default boolean contains(ChunkPos chunkPos) {
-        return this.contains(chunkPos.x, chunkPos.z);
+    default boolean contains(final ChunkPos pos) {
+        return this.contains(pos.x, pos.z);
     }
 
-    default boolean contains(int i, int j) {
-        return this.contains(i, j, true);
+    default boolean contains(final int x, final int z) {
+        return this.contains(x, z, true);
     }
 
-    boolean contains(int i, int j, boolean bl);
+    boolean contains(int chunkX, int chunkZ, boolean includeNeighbors);
 
     void forEach(Consumer<ChunkPos> consumer);
 
-    default boolean isInViewDistance(int i, int j) {
-        return this.contains(i, j, false);
+    default boolean isInViewDistance(final int chunkX, final int chunkZ) {
+        return this.contains(chunkX, chunkZ, false);
     }
 
-    static boolean isInViewDistance(int i, int j, int k, int l, int m) {
-        return isWithinDistance(i, j, k, l, m, false);
+    static boolean isInViewDistance(final int centerX, final int centerZ, final int viewDistance, final int chunkX, final int chunkZ) {
+        return isWithinDistance(centerX, centerZ, viewDistance, chunkX, chunkZ, false);
     }
 
-    static boolean isWithinDistance(int i, int j, int k, int l, int m, boolean bl) {
-        int n = bl ? 2 : 1;
-        long o = Math.max(0, Math.abs(l - i) - n);
-        long p = Math.max(0, Math.abs(m - j) - n);
-        long q = o * o + p * p;
-        int r = k * k;
-        return q < r;
+    static boolean isWithinDistance(
+        final int centerX, final int centerZ, final int viewDistance, final int chunkX, final int chunkZ, final boolean includeNeighbors
+    ) {
+        int bufferRange = includeNeighbors ? 2 : 1;
+        long deltaX = Math.max(0, Math.abs(chunkX - centerX) - bufferRange);
+        long deltaZ = Math.max(0, Math.abs(chunkZ - centerZ) - bufferRange);
+        long distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
+        int radiusSquared = viewDistance * viewDistance;
+        return distanceSquared < radiusSquared;
     }
 
     record Positioned(ChunkPos center, int viewDistance) implements ChunkTrackingView {
-        int minX() {
+        private int minX() {
             return this.center.x - this.viewDistance - 1;
         }
 
-        int minZ() {
+        private int minZ() {
             return this.center.z - this.viewDistance - 1;
         }
 
-        int maxX() {
+        private int maxX() {
             return this.center.x + this.viewDistance + 1;
         }
 
-        int maxZ() {
+        private int maxZ() {
             return this.center.z + this.viewDistance + 1;
         }
 
         @VisibleForTesting
-        protected boolean squareIntersects(ChunkTrackingView.Positioned positioned) {
-            return this.minX() <= positioned.maxX() && this.maxX() >= positioned.minX() && this.minZ() <= positioned.maxZ() && this.maxZ() >= positioned.minZ();
+        protected boolean squareIntersects(final ChunkTrackingView.Positioned other) {
+            return this.minX() <= other.maxX() && this.maxX() >= other.minX() && this.minZ() <= other.maxZ() && this.maxZ() >= other.minZ();
         }
 
         @Override
-        public boolean contains(int i, int j, boolean bl) {
-            return ChunkTrackingView.isWithinDistance(this.center.x, this.center.z, this.viewDistance, i, j, bl);
+        public boolean contains(final int chunkX, final int chunkZ, final boolean includeNeighbors) {
+            return ChunkTrackingView.isWithinDistance(this.center.x, this.center.z, this.viewDistance, chunkX, chunkZ, includeNeighbors);
         }
 
         @Override
-        public void forEach(Consumer<ChunkPos> consumer) {
-            for (int i = this.minX(); i <= this.maxX(); i++) {
-                for (int j = this.minZ(); j <= this.maxZ(); j++) {
-                    if (this.contains(i, j)) {
-                        consumer.accept(new ChunkPos(i, j));
+        public void forEach(final Consumer<ChunkPos> consumer) {
+            for (int x = this.minX(); x <= this.maxX(); x++) {
+                for (int z = this.minZ(); z <= this.maxZ(); z++) {
+                    if (this.contains(x, z)) {
+                        consumer.accept(new ChunkPos(x, z));
                     }
                 }
             }

@@ -12,17 +12,13 @@ import net.minecraft.world.level.gameevent.PositionSource;
 
 public class VibrationParticleOption implements ParticleOptions {
     private static final Codec<PositionSource> SAFE_POSITION_SOURCE_CODEC = PositionSource.CODEC
-        .validate(
-            positionSource -> positionSource instanceof EntityPositionSource
-                ? DataResult.error(() -> "Entity position sources are not allowed")
-                : DataResult.success(positionSource)
-        );
+        .validate(e -> e instanceof EntityPositionSource ? DataResult.error(() -> "Entity position sources are not allowed") : DataResult.success(e));
     public static final MapCodec<VibrationParticleOption> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 SAFE_POSITION_SOURCE_CODEC.fieldOf("destination").forGetter(VibrationParticleOption::getDestination),
                 Codec.INT.fieldOf("arrival_in_ticks").forGetter(VibrationParticleOption::getArrivalInTicks)
             )
-            .apply(instance, VibrationParticleOption::new)
+            .apply(i, VibrationParticleOption::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, VibrationParticleOption> STREAM_CODEC = StreamCodec.composite(
         PositionSource.STREAM_CODEC,
@@ -34,9 +30,9 @@ public class VibrationParticleOption implements ParticleOptions {
     private final PositionSource destination;
     private final int arrivalInTicks;
 
-    public VibrationParticleOption(PositionSource positionSource, int i) {
-        this.destination = positionSource;
-        this.arrivalInTicks = i;
+    public VibrationParticleOption(final PositionSource destination, final int arrivalInTicks) {
+        this.destination = destination;
+        this.arrivalInTicks = arrivalInTicks;
     }
 
     @Override

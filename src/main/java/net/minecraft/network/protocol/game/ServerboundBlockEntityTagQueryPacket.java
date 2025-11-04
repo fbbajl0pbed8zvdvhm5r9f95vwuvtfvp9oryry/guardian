@@ -13,19 +13,19 @@ public class ServerboundBlockEntityTagQueryPacket implements Packet<ServerGamePa
     private final int transactionId;
     private final BlockPos pos;
 
-    public ServerboundBlockEntityTagQueryPacket(int i, BlockPos blockPos) {
-        this.transactionId = i;
-        this.pos = blockPos;
+    public ServerboundBlockEntityTagQueryPacket(final int transactionId, final BlockPos pos) {
+        this.transactionId = transactionId;
+        this.pos = pos;
     }
 
-    private ServerboundBlockEntityTagQueryPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.transactionId = friendlyByteBuf.readVarInt();
-        this.pos = friendlyByteBuf.readBlockPos();
+    private ServerboundBlockEntityTagQueryPacket(final FriendlyByteBuf input) {
+        this.transactionId = input.readVarInt();
+        this.pos = input.readBlockPos();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.transactionId);
-        friendlyByteBuf.writeBlockPos(this.pos);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.transactionId);
+        output.writeBlockPos(this.pos);
     }
 
     @Override
@@ -33,8 +33,8 @@ public class ServerboundBlockEntityTagQueryPacket implements Packet<ServerGamePa
         return GamePacketTypes.SERVERBOUND_BLOCK_ENTITY_TAG_QUERY;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleBlockEntityTagQuery(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleBlockEntityTagQuery(this);
     }
 
     public int getTransactionId() {

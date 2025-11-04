@@ -33,17 +33,17 @@ public abstract class AbstractSignEditScreen extends Screen {
     private int line;
     private @Nullable TextFieldHelper signField;
 
-    public AbstractSignEditScreen(SignBlockEntity signBlockEntity, boolean bl, boolean bl2) {
-        this(signBlockEntity, bl, bl2, Component.translatable("sign.edit"));
+    public AbstractSignEditScreen(final SignBlockEntity sign, final boolean isFrontText, final boolean shouldFilter) {
+        this(sign, isFrontText, shouldFilter, Component.translatable("sign.edit"));
     }
 
-    public AbstractSignEditScreen(SignBlockEntity signBlockEntity, boolean bl, boolean bl2, Component component) {
-        super(component);
-        this.sign = signBlockEntity;
-        this.text = signBlockEntity.getText(bl);
-        this.isFrontText = bl;
-        this.woodType = SignBlock.getWoodType(signBlockEntity.getBlockState().getBlock());
-        this.messages = IntStream.range(0, 4).mapToObj(i -> this.text.getMessage(i, bl2)).map(Component::getString).toArray(String[]::new);
+    public AbstractSignEditScreen(final SignBlockEntity sign, final boolean isFrontText, final boolean shouldFilter, final Component title) {
+        super(title);
+        this.sign = sign;
+        this.text = sign.getText(isFrontText);
+        this.isFrontText = isFrontText;
+        this.woodType = SignBlock.getWoodType(sign.getBlockState().getBlock());
+        this.messages = IntStream.range(0, 4).mapToObj(index -> this.text.getMessage(index, shouldFilter)).map(Component::getString).toArray(String[]::new);
     }
 
     @Override
@@ -56,7 +56,7 @@ public abstract class AbstractSignEditScreen extends Screen {
             this::setMessage,
             TextFieldHelper.createClipboardGetter(this.minecraft),
             TextFieldHelper.createClipboardSetter(this.minecraft),
-            string -> this.minecraft.font.width(string) <= this.sign.getMaxTextLineWidth()
+            s -> this.minecraft.font.width(s) <= this.sign.getMaxTextLineWidth()
         );
     }
 
@@ -73,31 +73,31 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.isUp()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.isUp()) {
             this.line = this.line - 1 & 3;
             this.signField.setCursorToEnd();
             return true;
-        } else if (keyEvent.isDown() || keyEvent.isConfirmation()) {
+        } else if (event.isDown() || event.isConfirmation()) {
             this.line = this.line + 1 & 3;
             this.signField.setCursorToEnd();
             return true;
         } else {
-            return this.signField.keyPressed(keyEvent) ? true : super.keyPressed(keyEvent);
+            return this.signField.keyPressed(event) ? true : super.keyPressed(event);
         }
     }
 
     @Override
-    public boolean charTyped(CharacterEvent characterEvent) {
-        this.signField.charTyped(characterEvent);
+    public boolean charTyped(final CharacterEvent event) {
+        this.signField.charTyped(event);
         return true;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 40, -1);
-        this.renderSign(guiGraphics);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 40, -1);
+        this.renderSign(graphics);
     }
 
     @Override
@@ -107,9 +107,9 @@ public abstract class AbstractSignEditScreen extends Screen {
 
     @Override
     public void removed() {
-        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-        if (clientPacketListener != null) {
-            clientPacketListener.send(
+        ClientPacketListener connection = this.minecraft.getConnection();
+        if (connection != null) {
+            connection.send(
                 new ServerboundSignUpdatePacket(
                     this.sign.getBlockPos(), this.isFrontText, this.messages[0], this.messages[1], this.messages[2], this.messages[3]
                 )
@@ -127,76 +127,76 @@ public abstract class AbstractSignEditScreen extends Screen {
         return true;
     }
 
-    protected abstract void renderSignBackground(GuiGraphics guiGraphics);
+    protected abstract void renderSignBackground(GuiGraphics graphics);
 
     protected abstract Vector3f getSignTextScale();
 
     protected abstract float getSignYOffset();
 
-    private void renderSign(GuiGraphics guiGraphics) {
-        guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(this.width / 2.0F, this.getSignYOffset());
-        guiGraphics.pose().pushMatrix();
-        this.renderSignBackground(guiGraphics);
-        guiGraphics.pose().popMatrix();
-        this.renderSignText(guiGraphics);
-        guiGraphics.pose().popMatrix();
+    private void renderSign(final GuiGraphics graphics) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(this.width / 2.0F, this.getSignYOffset());
+        graphics.pose().pushMatrix();
+        this.renderSignBackground(graphics);
+        graphics.pose().popMatrix();
+        this.renderSignText(graphics);
+        graphics.pose().popMatrix();
     }
 
-    private void renderSignText(GuiGraphics guiGraphics) {
-        Vector3f vector3f = this.getSignTextScale();
-        guiGraphics.pose().scale(vector3f.x(), vector3f.y());
-        int i = this.text.hasGlowingText() ? this.text.getColor().getTextColor() : AbstractSignRenderer.getDarkColor(this.text);
-        boolean bl = this.frame / 6 % 2 == 0;
-        int j = this.signField.getCursorPos();
-        int k = this.signField.getSelectionPos();
-        int l = 4 * this.sign.getTextLineHeight() / 2;
-        int m = this.line * this.sign.getTextLineHeight() - l;
+    private void renderSignText(final GuiGraphics graphics) {
+        Vector3f textScale = this.getSignTextScale();
+        graphics.pose().scale(textScale.x(), textScale.y());
+        int color = this.text.hasGlowingText() ? this.text.getColor().getTextColor() : AbstractSignRenderer.getDarkColor(this.text);
+        boolean showCursor = this.frame / 6 % 2 == 0;
+        int cursorPos = this.signField.getCursorPos();
+        int selectionPos = this.signField.getSelectionPos();
+        int signMidpoint = 4 * this.sign.getTextLineHeight() / 2;
+        int yPosition = this.line * this.sign.getTextLineHeight() - signMidpoint;
 
-        for (int n = 0; n < this.messages.length; n++) {
-            String string = this.messages[n];
-            if (string != null) {
+        for (int i = 0; i < this.messages.length; i++) {
+            String line = this.messages[i];
+            if (line != null) {
                 if (this.font.isBidirectional()) {
-                    string = this.font.bidirectionalShaping(string);
+                    line = this.font.bidirectionalShaping(line);
                 }
 
-                int o = -this.font.width(string) / 2;
-                guiGraphics.drawString(this.font, string, o, n * this.sign.getTextLineHeight() - l, i, false);
-                if (n == this.line && j >= 0 && bl) {
-                    int p = this.font.width(string.substring(0, Math.max(Math.min(j, string.length()), 0)));
-                    int q = p - this.font.width(string) / 2;
-                    if (j >= string.length()) {
-                        guiGraphics.drawString(this.font, "_", q, m, i, false);
+                int x1 = -this.font.width(line) / 2;
+                graphics.drawString(this.font, line, x1, i * this.sign.getTextLineHeight() - signMidpoint, color, false);
+                if (i == this.line && cursorPos >= 0 && showCursor) {
+                    int cursorPosition = this.font.width(line.substring(0, Math.max(Math.min(cursorPos, line.length()), 0)));
+                    int xPosition = cursorPosition - this.font.width(line) / 2;
+                    if (cursorPos >= line.length()) {
+                        graphics.drawString(this.font, "_", xPosition, yPosition, color, false);
                     }
                 }
             }
         }
 
-        for (int r = 0; r < this.messages.length; r++) {
-            String string2 = this.messages[r];
-            if (string2 != null && r == this.line && j >= 0) {
-                int s = this.font.width(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
-                int t = s - this.font.width(string2) / 2;
-                if (bl && j < string2.length()) {
-                    guiGraphics.fill(t, m - 1, t + 1, m + this.sign.getTextLineHeight(), ARGB.opaque(i));
+        for (int ix = 0; ix < this.messages.length; ix++) {
+            String line = this.messages[ix];
+            if (line != null && ix == this.line && cursorPos >= 0) {
+                int cursorPosition = this.font.width(line.substring(0, Math.max(Math.min(cursorPos, line.length()), 0)));
+                int xPosition = cursorPosition - this.font.width(line) / 2;
+                if (showCursor && cursorPos < line.length()) {
+                    graphics.fill(xPosition, yPosition - 1, xPosition + 1, yPosition + this.sign.getTextLineHeight(), ARGB.opaque(color));
                 }
 
-                if (k != j) {
-                    int u = Math.min(j, k);
-                    int v = Math.max(j, k);
-                    int w = this.font.width(string2.substring(0, u)) - this.font.width(string2) / 2;
-                    int x = this.font.width(string2.substring(0, v)) - this.font.width(string2) / 2;
-                    int y = Math.min(w, x);
-                    int z = Math.max(w, x);
-                    guiGraphics.textHighlight(y, m, z, m + this.sign.getTextLineHeight(), true);
+                if (selectionPos != cursorPos) {
+                    int startIndex = Math.min(cursorPos, selectionPos);
+                    int endIndex = Math.max(cursorPos, selectionPos);
+                    int startPosX = this.font.width(line.substring(0, startIndex)) - this.font.width(line) / 2;
+                    int endPosX = this.font.width(line.substring(0, endIndex)) - this.font.width(line) / 2;
+                    int fromX = Math.min(startPosX, endPosX);
+                    int toX = Math.max(startPosX, endPosX);
+                    graphics.textHighlight(fromX, yPosition, toX, yPosition + this.sign.getTextLineHeight(), true);
                 }
             }
         }
     }
 
-    private void setMessage(String string) {
-        this.messages[this.line] = string;
-        this.text = this.text.setMessage(this.line, Component.literal(string));
+    private void setMessage(final String message) {
+        this.messages[this.line] = message;
+        this.text = this.text.setMessage(this.line, Component.literal(message));
         this.sign.setText(this.text, this.isFrontText);
     }
 

@@ -20,20 +20,20 @@ public class StructureGridSpawner implements GameTestRunner.StructureSpawner {
     private float maxX = -1.0F;
     private final Collection<GameTestInfo> testInLastBatch = new ArrayList<>();
 
-    public StructureGridSpawner(BlockPos blockPos, int i, boolean bl) {
-        this.testsPerRow = i;
-        this.nextTestNorthWestCorner = blockPos.mutable();
+    public StructureGridSpawner(final BlockPos firstTestNorthWestCorner, final int testsPerRow, final boolean clearOnBatch) {
+        this.testsPerRow = testsPerRow;
+        this.nextTestNorthWestCorner = firstTestNorthWestCorner.mutable();
         this.rowBounds = new AABB(this.nextTestNorthWestCorner);
-        this.firstTestNorthWestCorner = blockPos;
-        this.clearOnBatch = bl;
+        this.firstTestNorthWestCorner = firstTestNorthWestCorner;
+        this.clearOnBatch = clearOnBatch;
     }
 
     @Override
-    public void onBatchStart(ServerLevel serverLevel) {
+    public void onBatchStart(final ServerLevel level) {
         if (this.clearOnBatch) {
-            this.testInLastBatch.forEach(gameTestInfo -> {
-                BoundingBox boundingBox = gameTestInfo.getTestInstanceBlockEntity().getStructureBoundingBox();
-                StructureUtils.clearSpaceForStructure(boundingBox, serverLevel);
+            this.testInLastBatch.forEach(info -> {
+                BoundingBox boundingBox = info.getTestInstanceBlockEntity().getStructureBoundingBox();
+                StructureUtils.clearSpaceForStructure(boundingBox, level);
             });
             this.testInLastBatch.clear();
             this.rowBounds = new AABB(this.firstTestNorthWestCorner);
@@ -42,18 +42,18 @@ public class StructureGridSpawner implements GameTestRunner.StructureSpawner {
     }
 
     @Override
-    public Optional<GameTestInfo> spawnStructure(GameTestInfo gameTestInfo) {
-        BlockPos blockPos = new BlockPos(this.nextTestNorthWestCorner);
-        gameTestInfo.setTestBlockPos(blockPos);
-        GameTestInfo gameTestInfo2 = gameTestInfo.prepareTestStructure();
-        if (gameTestInfo2 == null) {
+    public Optional<GameTestInfo> spawnStructure(final GameTestInfo testInfo) {
+        BlockPos northWestCorner = new BlockPos(this.nextTestNorthWestCorner);
+        testInfo.setTestBlockPos(northWestCorner);
+        GameTestInfo infoWithStructure = testInfo.prepareTestStructure();
+        if (infoWithStructure == null) {
             return Optional.empty();
         }
 
-        gameTestInfo2.startExecution(1);
-        AABB aABB = gameTestInfo.getTestInstanceBlockEntity().getStructureBounds();
-        this.rowBounds = this.rowBounds.minmax(aABB);
-        this.nextTestNorthWestCorner.move((int)aABB.getXsize() + 5, 0, 0);
+        infoWithStructure.startExecution(1);
+        AABB structureBounds = testInfo.getTestInstanceBlockEntity().getStructureBounds();
+        this.rowBounds = this.rowBounds.minmax(structureBounds);
+        this.nextTestNorthWestCorner.move((int)structureBounds.getXsize() + 5, 0, 0);
         if (this.nextTestNorthWestCorner.getX() > this.maxX) {
             this.maxX = this.nextTestNorthWestCorner.getX();
         }
@@ -65,8 +65,8 @@ public class StructureGridSpawner implements GameTestRunner.StructureSpawner {
             this.rowBounds = new AABB(this.nextTestNorthWestCorner);
         }
 
-        this.testInLastBatch.add(gameTestInfo);
-        return Optional.of(gameTestInfo);
+        this.testInLastBatch.add(testInfo);
+        return Optional.of(testInfo);
     }
 }
 

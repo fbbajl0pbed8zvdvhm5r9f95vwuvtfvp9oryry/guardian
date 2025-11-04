@@ -2,10 +2,10 @@ package net.minecraft.commands.execution;
 
 @FunctionalInterface
 public interface UnboundEntryAction<T> {
-    void execute(T object, ExecutionContext<T> executionContext, Frame frame);
+    void execute(T sender, ExecutionContext<T> context, Frame frame);
 
-    default EntryAction<T> bind(T object) {
-        return (executionContext, frame) -> this.execute(object, executionContext, frame);
+    default EntryAction<T> bind(final T sender) {
+        return (context, frame) -> this.execute(sender, context, frame);
     }
 }
 

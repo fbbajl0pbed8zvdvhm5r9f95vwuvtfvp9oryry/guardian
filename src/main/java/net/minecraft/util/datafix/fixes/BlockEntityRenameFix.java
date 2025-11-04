@@ -10,21 +10,21 @@ public class BlockEntityRenameFix extends DataFix {
     private final String name;
     private final UnaryOperator<String> nameChangeLookup;
 
-    private BlockEntityRenameFix(Schema schema, String string, UnaryOperator<String> unaryOperator) {
-        super(schema, true);
-        this.name = string;
-        this.nameChangeLookup = unaryOperator;
+    private BlockEntityRenameFix(final Schema outputSchema, final String name, final UnaryOperator<String> nameChangeLookup) {
+        super(outputSchema, true);
+        this.name = name;
+        this.nameChangeLookup = nameChangeLookup;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(References.BLOCK_ENTITY);
-        TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(References.BLOCK_ENTITY);
-        return this.fixTypeEverywhere(this.name, taggedChoiceType, taggedChoiceType2, dynamicOps -> pair -> pair.mapFirst(this.nameChangeLookup));
+        TaggedChoiceType<String> oldType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(References.BLOCK_ENTITY);
+        TaggedChoiceType<String> newType = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(References.BLOCK_ENTITY);
+        return this.fixTypeEverywhere(this.name, oldType, newType, ops -> input -> input.mapFirst(this.nameChangeLookup));
     }
 
-    public static DataFix create(Schema schema, String string, UnaryOperator<String> unaryOperator) {
-        return new BlockEntityRenameFix(schema, string, unaryOperator);
+    public static DataFix create(final Schema outputSchema, final String name, final UnaryOperator<String> nameChangeLookup) {
+        return new BlockEntityRenameFix(outputSchema, name, nameChangeLookup);
     }
 }
 

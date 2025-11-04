@@ -12,7 +12,7 @@ public interface EntityAccess extends UniquelyIdentifyable {
 
     AABB getBoundingBox();
 
-    void setLevelCallback(EntityInLevelCallback entityInLevelCallback);
+    void setLevelCallback(EntityInLevelCallback callback);
 
     Stream<? extends EntityAccess> getSelfAndPassengers();
 

@@ -29,12 +29,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public class Pufferfish extends AbstractFish {
     private static final EntityDataAccessor<Integer> PUFF_STATE = SynchedEntityData.defineId(Pufferfish.class, EntityDataSerializers.INT);
-    int inflateCounter;
-    int deflateTimer;
-    private static final TargetingConditions.Selector SCARY_MOB = (livingEntity, serverLevel) -> livingEntity instanceof Player player && player.isCreative()
+    private int inflateCounter;
+    private int deflateTimer;
+    private static final TargetingConditions.Selector SCARY_MOB = (target, level) -> target instanceof Player player && player.isCreative()
         ? false
-        : !livingEntity.getType().is(EntityTypeTags.NOT_SCARY_FOR_PUFFERFISH);
-    static final TargetingConditions TARGETING_CONDITIONS = TargetingConditions.forNonCombat()
+        : !target.getType().is(EntityTypeTags.NOT_SCARY_FOR_PUFFERFISH);
+    private static final TargetingConditions TARGETING_CONDITIONS = TargetingConditions.forNonCombat()
         .ignoreInvisibilityTesting()
         .ignoreLineOfSight()
         .selector(SCARY_MOB);
@@ -43,44 +43,44 @@ public class Pufferfish extends AbstractFish {
     public static final int STATE_FULL = 2;
     private static final int DEFAULT_PUFF_STATE = 0;
 
-    public Pufferfish(EntityType<? extends Pufferfish> entityType, Level level) {
-        super(entityType, level);
+    public Pufferfish(final EntityType<? extends Pufferfish> type, final Level level) {
+        super(type, level);
         this.refreshDimensions();
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(PUFF_STATE, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(PUFF_STATE, 0);
     }
 
     public int getPuffState() {
         return this.entityData.get(PUFF_STATE);
     }
 
-    public void setPuffState(int i) {
-        this.entityData.set(PUFF_STATE, i);
+    public void setPuffState(final int state) {
+        this.entityData.set(PUFF_STATE, state);
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (PUFF_STATE.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (PUFF_STATE.equals(accessor)) {
             this.refreshDimensions();
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("PuffState", this.getPuffState());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("PuffState", this.getPuffState());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setPuffState(Math.min(valueInput.getIntOr("PuffState", 0), 2));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setPuffState(Math.min(input.getIntOr("PuffState", 0), 2));
     }
 
     @Override
@@ -126,33 +126,35 @@ public class Pufferfish extends AbstractFish {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.level() instanceof ServerLevel serverLevel && this.isAlive() && this.getPuffState() > 0) {
+        if (this.level() instanceof ServerLevel level && this.isAlive() && this.getPuffState() > 0) {
             for (Mob mob : this.level()
-                .getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), mobx -> TARGETING_CONDITIONS.test(serverLevel, this, mobx))) {
+                .getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), target -> TARGETING_CONDITIONS.test(level, this, target))) {
                 if (mob.isAlive()) {
-                    this.touch(serverLevel, mob);
+                    this.touch(level, mob);
                 }
             }
         }
     }
 
-    private void touch(ServerLevel serverLevel, Mob mob) {
-        int i = this.getPuffState();
-        if (mob.hurtServer(serverLevel, this.damageSources().mobAttack(this), 1 + i)) {
-            mob.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0), this);
+    private void touch(final ServerLevel level, final Mob mob) {
+        int puffState = this.getPuffState();
+        if (mob.hurtServer(level, this.damageSources().mobAttack(this), 1 + puffState)) {
+            mob.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * puffState, 0), this);
             this.playSound(SoundEvents.PUFFER_FISH_STING, 1.0F, 1.0F);
         }
     }
 
     @Override
-    public void playerTouch(Player player) {
-        int i = this.getPuffState();
-        if (player instanceof ServerPlayer serverPlayer && i > 0 && player.hurtServer(serverPlayer.level(), this.damageSources().mobAttack(this), 1 + i)) {
+    public void playerTouch(final Player player) {
+        int puffState = this.getPuffState();
+        if (player instanceof ServerPlayer serverPlayer
+            && puffState > 0
+            && player.hurtServer(serverPlayer.level(), this.damageSources().mobAttack(this), 1 + puffState)) {
             if (!this.isSilent()) {
                 serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PUFFER_FISH_STING, 0.0F));
             }
 
-            player.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0), this);
+            player.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * puffState, 0), this);
         }
     }
 
@@ -162,7 +164,7 @@ public class Pufferfish extends AbstractFish {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.PUFFER_FISH_HURT;
     }
 
@@ -172,12 +174,12 @@ public class Pufferfish extends AbstractFish {
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return super.getDefaultDimensions(pose).scale(getScale(this.getPuffState()));
     }
 
-    private static float getScale(int i) {
-        switch (i) {
+    private static float getScale(final int state) {
+        switch (state) {
             case 0:
                 return 0.5F;
             case 1:
@@ -187,23 +189,23 @@ public class Pufferfish extends AbstractFish {
         }
     }
 
-    static class PufferfishPuffGoal extends Goal {
+    private static class PufferfishPuffGoal extends Goal {
         private final Pufferfish fish;
 
-        public PufferfishPuffGoal(Pufferfish pufferfish) {
-            this.fish = pufferfish;
+        public PufferfishPuffGoal(final Pufferfish fish) {
+            this.fish = fish;
         }
 
         @Override
         public boolean canUse() {
-            List<LivingEntity> list = this.fish
+            List<LivingEntity> entities = this.fish
                 .level()
                 .getEntitiesOfClass(
                     LivingEntity.class,
                     this.fish.getBoundingBox().inflate(2.0),
-                    livingEntity -> Pufferfish.TARGETING_CONDITIONS.test(getServerLevel(this.fish), this.fish, livingEntity)
+                    target -> Pufferfish.TARGETING_CONDITIONS.test(getServerLevel(this.fish), this.fish, target)
                 );
-            return !list.isEmpty();
+            return !entities.isEmpty();
         }
 
         @Override

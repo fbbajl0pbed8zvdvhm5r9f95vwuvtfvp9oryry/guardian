@@ -13,10 +13,12 @@ import net.minecraft.util.debug.DebugValueAccess;
 @Environment(EnvType.CLIENT)
 public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        debugValueAccess.forEachBlock(DebugSubscriptions.VILLAGE_SECTIONS, (blockPos, unit) -> {
-            SectionPos sectionPos = SectionPos.of(blockPos);
-            Gizmos.cuboid(sectionPos.center(), GizmoStyle.fill(ARGB.colorFromFloat(0.15F, 0.2F, 1.0F, 0.2F)));
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        debugValues.forEachBlock(DebugSubscriptions.VILLAGE_SECTIONS, (pos, ignored) -> {
+            SectionPos villageSection = SectionPos.of(pos);
+            Gizmos.cuboid(villageSection.center(), GizmoStyle.fill(ARGB.colorFromFloat(0.15F, 0.2F, 1.0F, 0.2F)));
         });
     }
 }

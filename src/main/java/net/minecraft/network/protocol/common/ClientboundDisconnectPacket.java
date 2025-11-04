@@ -16,8 +16,8 @@ public record ClientboundDisconnectPacket(Component reason) implements Packet<Cl
         return CommonPacketTypes.CLIENTBOUND_DISCONNECT;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handleDisconnect(this);
+    public void handle(final ClientCommonPacketListener listener) {
+        listener.handleDisconnect(this);
     }
 }
 

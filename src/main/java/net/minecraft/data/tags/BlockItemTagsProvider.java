@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 
 public abstract class BlockItemTagsProvider {
     protected void run() {
-        Block[] blocks = new Block[]{
+        Block[] smallFlowersInteractingWithBees = new Block[]{
             Blocks.DANDELION,
             Blocks.OPEN_EYEBLOSSOM,
             Blocks.POPPY,
@@ -26,7 +26,7 @@ public abstract class BlockItemTagsProvider {
             Blocks.WITHER_ROSE,
             Blocks.TORCHFLOWER
         };
-        Block[] blocks2 = new Block[]{
+        Block[] otherFlowers = new Block[]{
             Blocks.SUNFLOWER,
             Blocks.LILAC,
             Blocks.PEONY,
@@ -443,8 +443,8 @@ public abstract class BlockItemTagsProvider {
                 Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
                 Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR
             );
-        this.tag(BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS).add(blocks).add(Blocks.CLOSED_EYEBLOSSOM);
-        this.tag(BlockTags.FLOWERS, ItemTags.FLOWERS).addTag(BlockTags.SMALL_FLOWERS).add(blocks2);
+        this.tag(BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS).add(smallFlowersInteractingWithBees).add(Blocks.CLOSED_EYEBLOSSOM);
+        this.tag(BlockTags.FLOWERS, ItemTags.FLOWERS).addTag(BlockTags.SMALL_FLOWERS).add(otherFlowers);
         this.tag(BlockTags.BEDS, ItemTags.BEDS)
             .add(
                 Blocks.RED_BED,
@@ -636,9 +636,9 @@ public abstract class BlockItemTagsProvider {
                 Blocks.MANGROVE_HANGING_SIGN,
                 Blocks.BAMBOO_HANGING_SIGN
             );
-        this.tag(BlockTags.BEE_ATTRACTIVE, ItemTags.BEE_FOOD).add(blocks).add(blocks2);
+        this.tag(BlockTags.BEE_ATTRACTIVE, ItemTags.BEE_FOOD).add(smallFlowersInteractingWithBees).add(otherFlowers);
     }
 
-    protected abstract TagAppender<Block, Block> tag(TagKey<Block> tagKey, TagKey<Item> tagKey2);
+    protected abstract TagAppender<Block, Block> tag(TagKey<Block> blockTag, TagKey<Item> itemTag);
 }
 

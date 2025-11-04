@@ -18,22 +18,34 @@ public class TerrainParticle extends SingleQuadParticle {
     private final float uo;
     private final float vo;
 
-    public TerrainParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, BlockState blockState) {
-        this(clientLevel, d, e, f, g, h, i, blockState, BlockPos.containing(d, e, f));
+    public TerrainParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za, final BlockState blockState
+    ) {
+        this(level, x, y, z, xa, ya, za, blockState, BlockPos.containing(x, y, z));
     }
 
-    public TerrainParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, BlockState blockState, BlockPos blockPos) {
-        super(clientLevel, d, e, f, g, h, i, Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState));
-        this.pos = blockPos;
+    public TerrainParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xa,
+        final double ya,
+        final double za,
+        final BlockState blockState,
+        final BlockPos pos
+    ) {
+        super(level, x, y, z, xa, ya, za, Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState));
+        this.pos = pos;
         this.gravity = 1.0F;
         this.rCol = 0.6F;
         this.gCol = 0.6F;
         this.bCol = 0.6F;
         if (!blockState.is(Blocks.GRASS_BLOCK)) {
-            int j = Minecraft.getInstance().getBlockColors().getColor(blockState, clientLevel, blockPos, 0);
-            this.rCol *= (j >> 16 & 0xFF) / 255.0F;
-            this.gCol *= (j >> 8 & 0xFF) / 255.0F;
-            this.bCol *= (j & 0xFF) / 255.0F;
+            int col = Minecraft.getInstance().getBlockColors().getColor(blockState, level, pos, 0);
+            this.rCol *= (col >> 16 & 0xFF) / 255.0F;
+            this.gCol *= (col >> 8 & 0xFF) / 255.0F;
+            this.bCol *= (col & 0xFF) / 255.0F;
         }
 
         this.quadSize /= 2.0F;
@@ -67,37 +79,44 @@ public class TerrainParticle extends SingleQuadParticle {
     }
 
     @Override
-    public int getLightColor(float f) {
-        int i = super.getLightColor(f);
-        return i == 0 && this.level.hasChunkAt(this.pos) ? LevelRenderer.getLightColor(this.level, this.pos) : i;
+    public int getLightColor(final float a) {
+        int rawPositionColor = super.getLightColor(a);
+        return rawPositionColor == 0 && this.level.hasChunkAt(this.pos) ? LevelRenderer.getLightColor(this.level, this.pos) : rawPositionColor;
     }
 
-    static @Nullable TerrainParticle createTerrainParticle(
-        BlockParticleOption blockParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+    private static @Nullable TerrainParticle createTerrainParticle(
+        final BlockParticleOption options,
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xAux,
+        final double yAux,
+        final double zAux
     ) {
-        BlockState blockState = blockParticleOption.getState();
-        return !blockState.isAir() && !blockState.is(Blocks.MOVING_PISTON) && blockState.shouldSpawnTerrainParticles()
-            ? new TerrainParticle(clientLevel, d, e, f, g, h, i, blockState)
+        BlockState state = options.getState();
+        return !state.isAir() && !state.is(Blocks.MOVING_PISTON) && state.shouldSpawnTerrainParticles()
+            ? new TerrainParticle(level, x, y, z, xAux, yAux, zAux, state)
             : null;
     }
 
     @Environment(EnvType.CLIENT)
     public static class CrumblingProvider implements ParticleProvider<BlockParticleOption> {
         public @Nullable Particle createParticle(
-            BlockParticleOption blockParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final BlockParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            Particle particle = TerrainParticle.createTerrainParticle(blockParticleOption, clientLevel, d, e, f, g, h, i);
+            Particle particle = TerrainParticle.createTerrainParticle(options, level, x, y, z, xAux, yAux, zAux);
             if (particle != null) {
                 particle.setParticleSpeed(0.0, 0.0, 0.0);
-                particle.setLifetime(randomSource.nextInt(10) + 1);
+                particle.setLifetime(random.nextInt(10) + 1);
             }
 
             return particle;
@@ -107,20 +126,20 @@ public class TerrainParticle extends SingleQuadParticle {
     @Environment(EnvType.CLIENT)
     public static class DustPillarProvider implements ParticleProvider<BlockParticleOption> {
         public @Nullable Particle createParticle(
-            BlockParticleOption blockParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final BlockParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            Particle particle = TerrainParticle.createTerrainParticle(blockParticleOption, clientLevel, d, e, f, g, h, i);
+            Particle particle = TerrainParticle.createTerrainParticle(options, level, x, y, z, xAux, yAux, zAux);
             if (particle != null) {
-                particle.setParticleSpeed(randomSource.nextGaussian() / 30.0, h + randomSource.nextGaussian() / 2.0, randomSource.nextGaussian() / 30.0);
-                particle.setLifetime(randomSource.nextInt(20) + 20);
+                particle.setParticleSpeed(random.nextGaussian() / 30.0, yAux + random.nextGaussian() / 2.0, random.nextGaussian() / 30.0);
+                particle.setLifetime(random.nextInt(20) + 20);
             }
 
             return particle;
@@ -130,17 +149,17 @@ public class TerrainParticle extends SingleQuadParticle {
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<BlockParticleOption> {
         public @Nullable Particle createParticle(
-            BlockParticleOption blockParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final BlockParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return TerrainParticle.createTerrainParticle(blockParticleOption, clientLevel, d, e, f, g, h, i);
+            return TerrainParticle.createTerrainParticle(options, level, x, y, z, xAux, yAux, zAux);
         }
     }
 }

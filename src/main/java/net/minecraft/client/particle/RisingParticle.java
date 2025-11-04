@@ -7,12 +7,21 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 @Environment(EnvType.CLIENT)
 public abstract class RisingParticle extends SingleQuadParticle {
-    protected RisingParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
+    protected RisingParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, xd, yd, zd, sprite);
         this.friction = 0.96F;
-        this.xd = this.xd * 0.01F + g;
-        this.yd = this.yd * 0.01F + h;
-        this.zd = this.zd * 0.01F + i;
+        this.xd = this.xd * 0.01F + xd;
+        this.yd = this.yd * 0.01F + yd;
+        this.zd = this.zd * 0.01F + zd;
         this.x = this.x + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
         this.y = this.y + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
         this.z = this.z + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;

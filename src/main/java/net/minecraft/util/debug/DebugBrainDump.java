@@ -50,86 +50,86 @@ public record DebugBrainDump(
     Set<BlockPos> pois,
     Set<BlockPos> potentialPois
 ) {
-    public static final StreamCodec<FriendlyByteBuf, DebugBrainDump> STREAM_CODEC = StreamCodec.of(
-        (friendlyByteBuf, debugBrainDump) -> debugBrainDump.write(friendlyByteBuf), DebugBrainDump::new
-    );
+    public static final StreamCodec<FriendlyByteBuf, DebugBrainDump> STREAM_CODEC = StreamCodec.of((output, value) -> value.write(output), DebugBrainDump::new);
 
-    public DebugBrainDump(FriendlyByteBuf friendlyByteBuf) {
+    public DebugBrainDump(final FriendlyByteBuf input) {
         this(
-            friendlyByteBuf.readUtf(),
-            friendlyByteBuf.readUtf(),
-            friendlyByteBuf.readInt(),
-            friendlyByteBuf.readFloat(),
-            friendlyByteBuf.readFloat(),
-            friendlyByteBuf.readUtf(),
-            friendlyByteBuf.readBoolean(),
-            friendlyByteBuf.readInt(),
-            friendlyByteBuf.readList(FriendlyByteBuf::readUtf),
-            friendlyByteBuf.readList(FriendlyByteBuf::readUtf),
-            friendlyByteBuf.readList(FriendlyByteBuf::readUtf),
-            friendlyByteBuf.readList(FriendlyByteBuf::readUtf),
-            friendlyByteBuf.readCollection(HashSet::new, BlockPos.STREAM_CODEC),
-            friendlyByteBuf.readCollection(HashSet::new, BlockPos.STREAM_CODEC)
+            input.readUtf(),
+            input.readUtf(),
+            input.readInt(),
+            input.readFloat(),
+            input.readFloat(),
+            input.readUtf(),
+            input.readBoolean(),
+            input.readInt(),
+            input.readList(FriendlyByteBuf::readUtf),
+            input.readList(FriendlyByteBuf::readUtf),
+            input.readList(FriendlyByteBuf::readUtf),
+            input.readList(FriendlyByteBuf::readUtf),
+            input.readCollection(HashSet::new, BlockPos.STREAM_CODEC),
+            input.readCollection(HashSet::new, BlockPos.STREAM_CODEC)
         );
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.name);
-        friendlyByteBuf.writeUtf(this.profession);
-        friendlyByteBuf.writeInt(this.xp);
-        friendlyByteBuf.writeFloat(this.health);
-        friendlyByteBuf.writeFloat(this.maxHealth);
-        friendlyByteBuf.writeUtf(this.inventory);
-        friendlyByteBuf.writeBoolean(this.wantsGolem);
-        friendlyByteBuf.writeInt(this.angerLevel);
-        friendlyByteBuf.writeCollection(this.activities, FriendlyByteBuf::writeUtf);
-        friendlyByteBuf.writeCollection(this.behaviors, FriendlyByteBuf::writeUtf);
-        friendlyByteBuf.writeCollection(this.memories, FriendlyByteBuf::writeUtf);
-        friendlyByteBuf.writeCollection(this.gossips, FriendlyByteBuf::writeUtf);
-        friendlyByteBuf.writeCollection(this.pois, BlockPos.STREAM_CODEC);
-        friendlyByteBuf.writeCollection(this.potentialPois, BlockPos.STREAM_CODEC);
+    public void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.name);
+        output.writeUtf(this.profession);
+        output.writeInt(this.xp);
+        output.writeFloat(this.health);
+        output.writeFloat(this.maxHealth);
+        output.writeUtf(this.inventory);
+        output.writeBoolean(this.wantsGolem);
+        output.writeInt(this.angerLevel);
+        output.writeCollection(this.activities, FriendlyByteBuf::writeUtf);
+        output.writeCollection(this.behaviors, FriendlyByteBuf::writeUtf);
+        output.writeCollection(this.memories, FriendlyByteBuf::writeUtf);
+        output.writeCollection(this.gossips, FriendlyByteBuf::writeUtf);
+        output.writeCollection(this.pois, BlockPos.STREAM_CODEC);
+        output.writeCollection(this.potentialPois, BlockPos.STREAM_CODEC);
     }
 
-    public static DebugBrainDump takeBrainDump(ServerLevel serverLevel, LivingEntity livingEntity) {
-        String string = DebugEntityNameGenerator.getEntityName(livingEntity);
-        String string2;
-        int i;
-        if (livingEntity instanceof Villager villager) {
-            string2 = villager.getVillagerData().profession().getRegisteredName();
-            i = villager.getVillagerXp();
+    public static DebugBrainDump takeBrainDump(final ServerLevel serverLevel, final LivingEntity entity) {
+        String name = DebugEntityNameGenerator.getEntityName(entity);
+        String profession;
+        int xp;
+        if (entity instanceof Villager villager) {
+            profession = villager.getVillagerData().profession().getRegisteredName();
+            xp = villager.getVillagerXp();
         } else {
-            string2 = "";
-            i = 0;
+            profession = "";
+            xp = 0;
         }
 
-        float f = livingEntity.getHealth();
-        float g = livingEntity.getMaxHealth();
-        Brain<?> brain = livingEntity.getBrain();
-        long l = livingEntity.level().getGameTime();
-        String string4;
-        if (livingEntity instanceof InventoryCarrier inventoryCarrier) {
-            Container container = inventoryCarrier.getInventory();
-            string4 = container.isEmpty() ? "" : container.toString();
+        float health = entity.getHealth();
+        float maxHealth = entity.getMaxHealth();
+        Brain<?> brain = entity.getBrain();
+        long gameTime = entity.level().getGameTime();
+        String inventoryStr;
+        if (entity instanceof InventoryCarrier inventoryCarrier) {
+            Container inventory = inventoryCarrier.getInventory();
+            inventoryStr = inventory.isEmpty() ? "" : inventory.toString();
         } else {
-            string4 = "";
+            inventoryStr = "";
         }
 
-        boolean bl = livingEntity instanceof Villager villager2 && villager2.wantsToSpawnGolem(l);
-        int k = livingEntity instanceof Warden warden ? warden.getClientAngerLevel() : -1;
-        List<String> list = brain.getActiveActivities().stream().map(Activity::getName).toList();
-        List<String> list2 = brain.getRunningBehaviors().stream().map(BehaviorControl::debugString).toList();
-        List<String> list3 = getMemoryDescriptions(serverLevel, livingEntity, l)
-            .map(stringx -> StringUtil.truncateStringIfNecessary(stringx, 255, true))
+        boolean wantsGolem = entity instanceof Villager villager && villager.wantsToSpawnGolem(gameTime);
+        int angerLevel = entity instanceof Warden warden ? warden.getClientAngerLevel() : -1;
+        List<String> activities = brain.getActiveActivities().stream().map(Activity::getName).toList();
+        List<String> behaviors = brain.getRunningBehaviors().stream().map(BehaviorControl::debugString).toList();
+        List<String> memories = getMemoryDescriptions(serverLevel, entity, gameTime)
+            .map(description -> StringUtil.truncateStringIfNecessary(description, 255, true))
             .toList();
-        Set<BlockPos> set = getKnownBlockPositions(brain, MemoryModuleType.JOB_SITE, MemoryModuleType.HOME, MemoryModuleType.MEETING_POINT);
-        Set<BlockPos> set2 = getKnownBlockPositions(brain, MemoryModuleType.POTENTIAL_JOB_SITE);
-        List<String> list4 = livingEntity instanceof Villager villager3 ? getVillagerGossips(villager3) : List.of();
-        return new DebugBrainDump(string, string2, i, f, g, string4, bl, k, list, list2, list3, list4, set, set2);
+        Set<BlockPos> pois = getKnownBlockPositions(brain, MemoryModuleType.JOB_SITE, MemoryModuleType.HOME, MemoryModuleType.MEETING_POINT);
+        Set<BlockPos> potentialPois = getKnownBlockPositions(brain, MemoryModuleType.POTENTIAL_JOB_SITE);
+        List<String> gossips = entity instanceof Villager villagerx ? getVillagerGossips(villagerx) : List.of();
+        return new DebugBrainDump(
+            name, profession, xp, health, maxHealth, inventoryStr, wantsGolem, angerLevel, activities, behaviors, memories, gossips, pois, potentialPois
+        );
     }
 
     @SafeVarargs
-    private static Set<BlockPos> getKnownBlockPositions(Brain<?> brain, MemoryModuleType<GlobalPos>... memoryModuleTypes) {
-        return Stream.of(memoryModuleTypes)
+    private static Set<BlockPos> getKnownBlockPositions(final Brain<?> brain, final MemoryModuleType<GlobalPos>... memories) {
+        return Stream.of(memories)
             .filter(brain::hasMemoryValue)
             .map(brain::getMemory)
             .flatMap(Optional::stream)
@@ -137,71 +137,71 @@ public record DebugBrainDump(
             .collect(Collectors.toSet());
     }
 
-    private static List<String> getVillagerGossips(Villager villager) {
-        List<String> list = new ArrayList<>();
-        villager.getGossips().getGossipEntries().forEach((uUID, object2IntMap) -> {
-            String string = DebugEntityNameGenerator.getEntityName(uUID);
-            object2IntMap.forEach((gossipType, i) -> list.add(string + ": " + gossipType + ": " + i));
+    private static List<String> getVillagerGossips(final Villager villager) {
+        List<String> gossips = new ArrayList<>();
+        villager.getGossips().getGossipEntries().forEach((uuid, entries) -> {
+            String gossipeeName = DebugEntityNameGenerator.getEntityName(uuid);
+            entries.forEach((gossipType, value) -> gossips.add(gossipeeName + ": " + gossipType + ": " + value));
         });
-        return list;
+        return gossips;
     }
 
-    private static Stream<String> getMemoryDescriptions(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
-        return livingEntity.getBrain().getMemories().entrySet().stream().map(entry -> {
-            MemoryModuleType<?> memoryModuleType = entry.getKey();
-            Optional<? extends ExpirableValue<?>> optional = entry.getValue();
-            return getMemoryDescription(serverLevel, l, memoryModuleType, optional);
+    private static Stream<String> getMemoryDescriptions(final ServerLevel level, final LivingEntity body, final long timestamp) {
+        return body.getBrain().getMemories().entrySet().stream().map(entry -> {
+            MemoryModuleType<?> memoryType = entry.getKey();
+            Optional<? extends ExpirableValue<?>> optionalExpirableValue = entry.getValue();
+            return getMemoryDescription(level, timestamp, memoryType, optionalExpirableValue);
         }).sorted();
     }
 
     private static String getMemoryDescription(
-        ServerLevel serverLevel, long l, MemoryModuleType<?> memoryModuleType, Optional<? extends ExpirableValue<?>> optional
+        final ServerLevel level, final long timestamp, final MemoryModuleType<?> memoryType, final Optional<? extends ExpirableValue<?>> maybeValue
     ) {
-        String string;
-        if (optional.isPresent()) {
-            ExpirableValue<?> expirableValue = (ExpirableValue<?>)optional.get();
-            Object object = expirableValue.getValue();
-            if (memoryModuleType == MemoryModuleType.HEARD_BELL_TIME) {
-                long m = l - (Long)object;
-                string = m + " ticks ago";
+        String description;
+        if (maybeValue.isPresent()) {
+            ExpirableValue<?> expirableValue = (ExpirableValue<?>)maybeValue.get();
+            Object value = expirableValue.getValue();
+            if (memoryType == MemoryModuleType.HEARD_BELL_TIME) {
+                long timeSince = timestamp - (Long)value;
+                description = timeSince + " ticks ago";
             } else if (expirableValue.canExpire()) {
-                string = getShortDescription(serverLevel, object) + " (ttl: " + expirableValue.getTimeToLive() + ")";
+                description = getShortDescription(level, value) + " (ttl: " + expirableValue.getTimeToLive() + ")";
             } else {
-                string = getShortDescription(serverLevel, object);
+                description = getShortDescription(level, value);
             }
         } else {
-            string = "-";
+            description = "-";
         }
 
-        return BuiltInRegistries.MEMORY_MODULE_TYPE.getKey(memoryModuleType).getPath() + ": " + string;
+        return BuiltInRegistries.MEMORY_MODULE_TYPE.getKey(memoryType).getPath() + ": " + description;
     }
 
-    private static String getShortDescription(ServerLevel serverLevel, @Nullable Object object) {
-        return switch (object) {
+    private static String getShortDescription(final ServerLevel level, final @Nullable Object obj) {
+        return switch (obj) {
             case null -> "-";
-            case UUID uUID -> getShortDescription(serverLevel, serverLevel.getEntity(uUID));
+            case UUID uuid -> getShortDescription(level, level.getEntity(uuid));
             case Entity entity -> DebugEntityNameGenerator.getEntityName(entity);
-            case WalkTarget walkTarget -> getShortDescription(serverLevel, walkTarget.getTarget());
-            case EntityTracker entityTracker -> getShortDescription(serverLevel, entityTracker.getEntity());
-            case GlobalPos globalPos -> getShortDescription(serverLevel, globalPos.pos());
-            case BlockPosTracker blockPosTracker -> getShortDescription(serverLevel, blockPosTracker.currentBlockPosition());
+            case WalkTarget walkTarget -> getShortDescription(level, walkTarget.getTarget());
+            case EntityTracker entityTracker -> getShortDescription(level, entityTracker.getEntity());
+            case GlobalPos globalPos -> getShortDescription(level, globalPos.pos());
+            case BlockPosTracker tracker -> getShortDescription(level, tracker.currentBlockPosition());
             case DamageSource damageSource -> {
-                Entity entity2 = damageSource.getEntity();
-                yield entity2 == null ? object.toString() : getShortDescription(serverLevel, entity2);
+                Entity entity = damageSource.getEntity();
+                yield entity == null ? obj.toString() : getShortDescription(level, entity);
             }
             case Collection<?> collection -> "["
-                + (String)collection.stream().map(objectx -> getShortDescription(serverLevel, objectx)).collect(Collectors.joining(", "))
+                + (String)collection.stream().map(element -> getShortDescription(level, element)).collect(Collectors.joining(", "))
                 + "]";
-            default -> object.toString();
+            default -> obj.toString();
         };
     }
 
-    public boolean hasPoi(BlockPos blockPos) {
-        return this.pois.contains(blockPos);
+    public boolean hasPoi(final BlockPos poiPos) {
+        return this.pois.contains(poiPos);
     }
 
-    public boolean hasPotentialPoi(BlockPos blockPos) {
-        return this.potentialPois.contains(blockPos);
+    public boolean hasPotentialPoi(final BlockPos poiPos) {
+        return this.potentialPois.contains(poiPos);
     }
 }
 

@@ -25,15 +25,15 @@ public abstract class RenderTarget {
     protected @Nullable GpuTexture depthTexture;
     protected @Nullable GpuTextureView depthTextureView;
 
-    public RenderTarget(@Nullable String string, boolean bl) {
-        this.label = string == null ? "FBO " + UNNAMED_RENDER_TARGETS++ : string;
-        this.useDepth = bl;
+    public RenderTarget(final @Nullable String label, final boolean useDepth) {
+        this.label = label == null ? "FBO " + UNNAMED_RENDER_TARGETS++ : label;
+        this.useDepth = useDepth;
     }
 
-    public void resize(int i, int j) {
+    public void resize(final int width, final int height) {
         RenderSystem.assertOnRenderThread();
         this.destroyBuffers();
-        this.createBuffers(i, j);
+        this.createBuffers(width, height);
     }
 
     public void destroyBuffers() {
@@ -59,37 +59,35 @@ public abstract class RenderTarget {
         }
     }
 
-    public void copyDepthFrom(RenderTarget renderTarget) {
+    public void copyDepthFrom(final RenderTarget source) {
         RenderSystem.assertOnRenderThread();
         if (this.depthTexture == null) {
             throw new IllegalStateException("Trying to copy depth texture to a RenderTarget without a depth texture");
         }
 
-        if (renderTarget.depthTexture == null) {
+        if (source.depthTexture == null) {
             throw new IllegalStateException("Trying to copy depth texture from a RenderTarget without a depth texture");
         }
 
-        RenderSystem.getDevice()
-            .createCommandEncoder()
-            .copyTextureToTexture(renderTarget.depthTexture, this.depthTexture, 0, 0, 0, 0, 0, this.width, this.height);
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(source.depthTexture, this.depthTexture, 0, 0, 0, 0, 0, this.width, this.height);
     }
 
-    public void createBuffers(int i, int j) {
+    public void createBuffers(final int width, final int height) {
         RenderSystem.assertOnRenderThread();
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        int k = gpuDevice.getMaxTextureSize();
-        if (i > 0 && i <= k && j > 0 && j <= k) {
-            this.width = i;
-            this.height = j;
+        GpuDevice device = RenderSystem.getDevice();
+        int maxTextureSize = device.getMaxTextureSize();
+        if (width > 0 && width <= maxTextureSize && height > 0 && height <= maxTextureSize) {
+            this.width = width;
+            this.height = height;
             if (this.useDepth) {
-                this.depthTexture = gpuDevice.createTexture(() -> this.label + " / Depth", 15, TextureFormat.DEPTH32, i, j, 1, 1);
-                this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);
+                this.depthTexture = device.createTexture(() -> this.label + " / Depth", 15, TextureFormat.DEPTH32, width, height, 1, 1);
+                this.depthTextureView = device.createTextureView(this.depthTexture);
             }
 
-            this.colorTexture = gpuDevice.createTexture(() -> this.label + " / Color", 15, TextureFormat.RGBA8, i, j, 1, 1);
-            this.colorTextureView = gpuDevice.createTextureView(this.colorTexture);
+            this.colorTexture = device.createTexture(() -> this.label + " / Color", 15, TextureFormat.RGBA8, width, height, 1, 1);
+            this.colorTextureView = device.createTextureView(this.colorTexture);
         } else {
-            throw new IllegalArgumentException("Window " + i + "x" + j + " size out of bounds (max. size: " + k + ")");
+            throw new IllegalArgumentException("Window " + width + "x" + height + " size out of bounds (max. size: " + maxTextureSize + ")");
         }
     }
 
@@ -101,12 +99,10 @@ public abstract class RenderTarget {
         RenderSystem.getDevice().createCommandEncoder().presentTexture(this.colorTextureView);
     }
 
-    public void blitAndBlendToTexture(GpuTextureView gpuTextureView) {
+    public void blitAndBlendToTexture(final GpuTextureView output) {
         RenderSystem.assertOnRenderThread();
 
-        try (RenderPass renderPass = RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(() -> "Blit render target", gpuTextureView, OptionalInt.empty())) {
+        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", output, OptionalInt.empty())) {
             renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.bindTexture("InSampler", this.colorTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));

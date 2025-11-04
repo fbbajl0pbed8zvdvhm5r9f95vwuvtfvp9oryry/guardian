@@ -18,29 +18,29 @@ public interface ResolvedModel extends ModelDebugName {
 
     @Nullable ResolvedModel parent();
 
-    static TextureSlots findTopTextureSlots(ResolvedModel resolvedModel) {
-        ResolvedModel resolvedModel2 = resolvedModel;
+    static TextureSlots findTopTextureSlots(final ResolvedModel top) {
+        ResolvedModel current = top;
 
         TextureSlots.Resolver resolver;
-        for (resolver = new TextureSlots.Resolver(); resolvedModel2 != null; resolvedModel2 = resolvedModel2.parent()) {
-            resolver.addLast(resolvedModel2.wrapped().textureSlots());
+        for (resolver = new TextureSlots.Resolver(); current != null; current = current.parent()) {
+            resolver.addLast(current.wrapped().textureSlots());
         }
 
-        return resolver.resolve(resolvedModel);
+        return resolver.resolve(top);
     }
 
     default TextureSlots getTopTextureSlots() {
         return findTopTextureSlots(this);
     }
 
-    static boolean findTopAmbientOcclusion(ResolvedModel resolvedModel) {
-        while (resolvedModel != null) {
-            Boolean boolean_ = resolvedModel.wrapped().ambientOcclusion();
-            if (boolean_ != null) {
-                return boolean_;
+    static boolean findTopAmbientOcclusion(ResolvedModel current) {
+        while (current != null) {
+            Boolean hasAmbientOcclusion = current.wrapped().ambientOcclusion();
+            if (hasAmbientOcclusion != null) {
+                return hasAmbientOcclusion;
             }
 
-            resolvedModel = resolvedModel.parent();
+            current = current.parent();
         }
 
         return true;
@@ -50,14 +50,14 @@ public interface ResolvedModel extends ModelDebugName {
         return findTopAmbientOcclusion(this);
     }
 
-    static UnbakedModel.GuiLight findTopGuiLight(ResolvedModel resolvedModel) {
-        while (resolvedModel != null) {
-            UnbakedModel.GuiLight guiLight = resolvedModel.wrapped().guiLight();
+    static UnbakedModel.GuiLight findTopGuiLight(ResolvedModel current) {
+        while (current != null) {
+            UnbakedModel.GuiLight guiLight = current.wrapped().guiLight();
             if (guiLight != null) {
                 return guiLight;
             }
 
-            resolvedModel = resolvedModel.parent();
+            current = current.parent();
         }
 
         return DEFAULT_GUI_LIGHT;
@@ -67,14 +67,14 @@ public interface ResolvedModel extends ModelDebugName {
         return findTopGuiLight(this);
     }
 
-    static UnbakedGeometry findTopGeometry(ResolvedModel resolvedModel) {
-        while (resolvedModel != null) {
-            UnbakedGeometry unbakedGeometry = resolvedModel.wrapped().geometry();
-            if (unbakedGeometry != null) {
-                return unbakedGeometry;
+    static UnbakedGeometry findTopGeometry(ResolvedModel current) {
+        while (current != null) {
+            UnbakedGeometry geometry = current.wrapped().geometry();
+            if (geometry != null) {
+                return geometry;
             }
 
-            resolvedModel = resolvedModel.parent();
+            current = current.parent();
         }
 
         return UnbakedGeometry.EMPTY;
@@ -84,46 +84,46 @@ public interface ResolvedModel extends ModelDebugName {
         return findTopGeometry(this);
     }
 
-    default QuadCollection bakeTopGeometry(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState) {
-        return this.getTopGeometry().bake(textureSlots, modelBaker, modelState, this);
+    default QuadCollection bakeTopGeometry(final TextureSlots textureSlots, final ModelBaker baker, final ModelState state) {
+        return this.getTopGeometry().bake(textureSlots, baker, state, this);
     }
 
-    static TextureAtlasSprite resolveParticleSprite(TextureSlots textureSlots, ModelBaker modelBaker, ModelDebugName modelDebugName) {
-        return modelBaker.sprites().resolveSlot(textureSlots, "particle", modelDebugName);
+    static TextureAtlasSprite resolveParticleSprite(final TextureSlots textureSlots, final ModelBaker baker, final ModelDebugName resolvedModel) {
+        return baker.sprites().resolveSlot(textureSlots, "particle", resolvedModel);
     }
 
-    default TextureAtlasSprite resolveParticleSprite(TextureSlots textureSlots, ModelBaker modelBaker) {
-        return resolveParticleSprite(textureSlots, modelBaker, this);
+    default TextureAtlasSprite resolveParticleSprite(final TextureSlots textureSlots, final ModelBaker baker) {
+        return resolveParticleSprite(textureSlots, baker, this);
     }
 
-    static ItemTransform findTopTransform(ResolvedModel resolvedModel, ItemDisplayContext itemDisplayContext) {
-        while (resolvedModel != null) {
-            ItemTransforms itemTransforms = resolvedModel.wrapped().transforms();
-            if (itemTransforms != null) {
-                ItemTransform itemTransform = itemTransforms.getTransform(itemDisplayContext);
-                if (itemTransform != ItemTransform.NO_TRANSFORM) {
-                    return itemTransform;
+    static ItemTransform findTopTransform(ResolvedModel current, final ItemDisplayContext type) {
+        while (current != null) {
+            ItemTransforms transforms = current.wrapped().transforms();
+            if (transforms != null) {
+                ItemTransform transform = transforms.getTransform(type);
+                if (transform != ItemTransform.NO_TRANSFORM) {
+                    return transform;
                 }
             }
 
-            resolvedModel = resolvedModel.parent();
+            current = current.parent();
         }
 
         return ItemTransform.NO_TRANSFORM;
     }
 
-    static ItemTransforms findTopTransforms(ResolvedModel resolvedModel) {
-        ItemTransform itemTransform = findTopTransform(resolvedModel, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
-        ItemTransform itemTransform2 = findTopTransform(resolvedModel, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
-        ItemTransform itemTransform3 = findTopTransform(resolvedModel, ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
-        ItemTransform itemTransform4 = findTopTransform(resolvedModel, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
-        ItemTransform itemTransform5 = findTopTransform(resolvedModel, ItemDisplayContext.HEAD);
-        ItemTransform itemTransform6 = findTopTransform(resolvedModel, ItemDisplayContext.GUI);
-        ItemTransform itemTransform7 = findTopTransform(resolvedModel, ItemDisplayContext.GROUND);
-        ItemTransform itemTransform8 = findTopTransform(resolvedModel, ItemDisplayContext.FIXED);
-        ItemTransform itemTransform9 = findTopTransform(resolvedModel, ItemDisplayContext.ON_SHELF);
+    static ItemTransforms findTopTransforms(final ResolvedModel top) {
+        ItemTransform thirdPersonLeftHand = findTopTransform(top, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+        ItemTransform thirdPersonRightHand = findTopTransform(top, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        ItemTransform firstPersonLeftHand = findTopTransform(top, ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
+        ItemTransform firstPersonRightHand = findTopTransform(top, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
+        ItemTransform head = findTopTransform(top, ItemDisplayContext.HEAD);
+        ItemTransform gui = findTopTransform(top, ItemDisplayContext.GUI);
+        ItemTransform ground = findTopTransform(top, ItemDisplayContext.GROUND);
+        ItemTransform fixed = findTopTransform(top, ItemDisplayContext.FIXED);
+        ItemTransform fixedFromBottom = findTopTransform(top, ItemDisplayContext.ON_SHELF);
         return new ItemTransforms(
-            itemTransform, itemTransform2, itemTransform3, itemTransform4, itemTransform5, itemTransform6, itemTransform7, itemTransform8, itemTransform9
+            thirdPersonLeftHand, thirdPersonRightHand, firstPersonLeftHand, firstPersonRightHand, head, gui, ground, fixed, fixedFromBottom
         );
     }
 

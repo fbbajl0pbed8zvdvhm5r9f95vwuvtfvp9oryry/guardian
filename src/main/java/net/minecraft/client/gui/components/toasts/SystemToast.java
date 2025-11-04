@@ -10,14 +10,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SystemToast implements Toast {
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/system");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/system");
     private static final int MAX_LINE_SIZE = 200;
     private static final int LINE_SPACING = 12;
     private static final int MARGIN = 10;
@@ -30,31 +30,31 @@ public class SystemToast implements Toast {
     private boolean forceHide;
     private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
 
-    public SystemToast(SystemToast.SystemToastId systemToastId, Component component, @Nullable Component component2) {
+    public SystemToast(final SystemToast.SystemToastId id, final Component title, final @Nullable Component message) {
         this(
-            systemToastId,
-            component,
-            nullToEmpty(component2),
-            Math.max(160, 30 + Math.max(Minecraft.getInstance().font.width(component), component2 == null ? 0 : Minecraft.getInstance().font.width(component2)))
+            id,
+            title,
+            nullToEmpty(message),
+            Math.max(160, 30 + Math.max(Minecraft.getInstance().font.width(title), message == null ? 0 : Minecraft.getInstance().font.width(message)))
         );
     }
 
-    public static SystemToast multiline(Minecraft minecraft, SystemToast.SystemToastId systemToastId, Component component, Component component2) {
+    public static SystemToast multiline(final Minecraft minecraft, final SystemToast.SystemToastId id, final Component title, final Component message) {
         Font font = minecraft.font;
-        List<FormattedCharSequence> list = font.split(component2, 200);
-        int i = Math.max(200, list.stream().mapToInt(font::width).max().orElse(200));
-        return new SystemToast(systemToastId, component, list, i + 30);
+        List<FormattedCharSequence> lines = font.split(message, 200);
+        int width = Math.max(200, lines.stream().mapToInt(font::width).max().orElse(200));
+        return new SystemToast(id, title, lines, width + 30);
     }
 
-    private SystemToast(SystemToast.SystemToastId systemToastId, Component component, List<FormattedCharSequence> list, int i) {
-        this.id = systemToastId;
-        this.title = component;
-        this.messageLines = list;
-        this.width = i;
+    private SystemToast(final SystemToast.SystemToastId id, final Component title, final List<FormattedCharSequence> messageLines, final int width) {
+        this.id = id;
+        this.title = title;
+        this.messageLines = messageLines;
+        this.width = width;
     }
 
-    private static ImmutableList<FormattedCharSequence> nullToEmpty(@Nullable Component component) {
-        return component == null ? ImmutableList.of() : ImmutableList.of(component.getVisualOrderText());
+    private static ImmutableList<FormattedCharSequence> nullToEmpty(final @Nullable Component message) {
+        return message == null ? ImmutableList.of() : ImmutableList.of(message.getVisualOrderText());
     }
 
     @Override
@@ -77,34 +77,34 @@ public class SystemToast implements Toast {
     }
 
     @Override
-    public void update(ToastManager toastManager, long l) {
+    public void update(final ToastManager manager, final long fullyVisibleForMs) {
         if (this.changed) {
-            this.lastChanged = l;
+            this.lastChanged = fullyVisibleForMs;
             this.changed = false;
         }
 
-        double d = this.id.displayTime * toastManager.getNotificationDisplayTimeMultiplier();
-        long m = l - this.lastChanged;
-        this.wantedVisibility = !this.forceHide && m < d ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+        double timeToDisplayUpdate = this.id.displayTime * manager.getNotificationDisplayTimeMultiplier();
+        long timeSinceUpdate = fullyVisibleForMs - this.lastChanged;
+        this.wantedVisibility = !this.forceHide && timeSinceUpdate < timeToDisplayUpdate ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, Font font, long l) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+    public void render(final GuiGraphics graphics, final Font font, final long fullyVisibleForMs) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
         if (this.messageLines.isEmpty()) {
-            guiGraphics.drawString(font, this.title, 18, 12, -256, false);
+            graphics.drawString(font, this.title, 18, 12, -256, false);
         } else {
-            guiGraphics.drawString(font, this.title, 18, 7, -256, false);
+            graphics.drawString(font, this.title, 18, 7, -256, false);
 
             for (int i = 0; i < this.messageLines.size(); i++) {
-                guiGraphics.drawString(font, this.messageLines.get(i), 18, 18 + i * 12, -1, false);
+                graphics.drawString(font, this.messageLines.get(i), 18, 18 + i * 12, -1, false);
             }
         }
     }
 
-    public void reset(Component component, @Nullable Component component2) {
-        this.title = component;
-        this.messageLines = nullToEmpty(component2);
+    public void reset(final Component title, final @Nullable Component message) {
+        this.title = title;
+        this.messageLines = nullToEmpty(message);
         this.changed = true;
     }
 
@@ -112,58 +112,60 @@ public class SystemToast implements Toast {
         return this.id;
     }
 
-    public static void add(ToastManager toastManager, SystemToast.SystemToastId systemToastId, Component component, @Nullable Component component2) {
-        toastManager.addToast(new SystemToast(systemToastId, component, component2));
+    public static void add(final ToastManager toastManager, final SystemToast.SystemToastId id, final Component title, final @Nullable Component message) {
+        toastManager.addToast(new SystemToast(id, title, message));
     }
 
-    public static void addOrUpdate(ToastManager toastManager, SystemToast.SystemToastId systemToastId, Component component, @Nullable Component component2) {
-        SystemToast systemToast = toastManager.getToast(SystemToast.class, systemToastId);
-        if (systemToast == null) {
-            add(toastManager, systemToastId, component, component2);
+    public static void addOrUpdate(
+        final ToastManager toastManager, final SystemToast.SystemToastId id, final Component title, final @Nullable Component message
+    ) {
+        SystemToast toast = toastManager.getToast(SystemToast.class, id);
+        if (toast == null) {
+            add(toastManager, id, title, message);
         } else {
-            systemToast.reset(component, component2);
+            toast.reset(title, message);
         }
     }
 
-    public static void forceHide(ToastManager toastManager, SystemToast.SystemToastId systemToastId) {
-        SystemToast systemToast = toastManager.getToast(SystemToast.class, systemToastId);
-        if (systemToast != null) {
-            systemToast.forceHide();
+    public static void forceHide(final ToastManager toastManager, final SystemToast.SystemToastId id) {
+        SystemToast toast = toastManager.getToast(SystemToast.class, id);
+        if (toast != null) {
+            toast.forceHide();
         }
     }
 
-    public static void onWorldAccessFailure(Minecraft minecraft, String string) {
+    public static void onWorldAccessFailure(final Minecraft minecraft, final String levelId) {
         add(
             minecraft.getToastManager(),
             SystemToast.SystemToastId.WORLD_ACCESS_FAILURE,
             Component.translatable("selectWorld.access_failure"),
-            Component.literal(string)
+            Component.literal(levelId)
         );
     }
 
-    public static void onWorldDeleteFailure(Minecraft minecraft, String string) {
+    public static void onWorldDeleteFailure(final Minecraft minecraft, final String levelId) {
         add(
             minecraft.getToastManager(),
             SystemToast.SystemToastId.WORLD_ACCESS_FAILURE,
             Component.translatable("selectWorld.delete_failure"),
-            Component.literal(string)
+            Component.literal(levelId)
         );
     }
 
-    public static void onPackCopyFailure(Minecraft minecraft, String string) {
-        add(minecraft.getToastManager(), SystemToast.SystemToastId.PACK_COPY_FAILURE, Component.translatable("pack.copyFailure"), Component.literal(string));
+    public static void onPackCopyFailure(final Minecraft minecraft, final String extraInfo) {
+        add(minecraft.getToastManager(), SystemToast.SystemToastId.PACK_COPY_FAILURE, Component.translatable("pack.copyFailure"), Component.literal(extraInfo));
     }
 
-    public static void onFileDropFailure(Minecraft minecraft, int i) {
+    public static void onFileDropFailure(final Minecraft minecraft, final int count) {
         add(
             minecraft.getToastManager(),
             SystemToast.SystemToastId.FILE_DROP_FAILURE,
             Component.translatable("gui.fileDropFailure.title"),
-            Component.translatable("gui.fileDropFailure.detail", i)
+            Component.translatable("gui.fileDropFailure.detail", count)
         );
     }
 
-    public static void onLowDiskSpace(Minecraft minecraft) {
+    public static void onLowDiskSpace(final Minecraft minecraft) {
         addOrUpdate(
             minecraft.getToastManager(),
             SystemToast.SystemToastId.LOW_DISK_SPACE,
@@ -172,20 +174,20 @@ public class SystemToast implements Toast {
         );
     }
 
-    public static void onChunkLoadFailure(Minecraft minecraft, ChunkPos chunkPos) {
+    public static void onChunkLoadFailure(final Minecraft minecraft, final ChunkPos pos) {
         addOrUpdate(
             minecraft.getToastManager(),
             SystemToast.SystemToastId.CHUNK_LOAD_FAILURE,
-            Component.translatable("chunk.toast.loadFailure", Component.translationArg(chunkPos)).withStyle(ChatFormatting.RED),
+            Component.translatable("chunk.toast.loadFailure", Component.translationArg(pos)).withStyle(ChatFormatting.RED),
             Component.translatable("chunk.toast.checkLog")
         );
     }
 
-    public static void onChunkSaveFailure(Minecraft minecraft, ChunkPos chunkPos) {
+    public static void onChunkSaveFailure(final Minecraft minecraft, final ChunkPos pos) {
         addOrUpdate(
             minecraft.getToastManager(),
             SystemToast.SystemToastId.CHUNK_SAVE_FAILURE,
-            Component.translatable("chunk.toast.saveFailure", Component.translationArg(chunkPos)).withStyle(ChatFormatting.RED),
+            Component.translatable("chunk.toast.saveFailure", Component.translationArg(pos)).withStyle(ChatFormatting.RED),
             Component.translatable("chunk.toast.checkLog")
         );
     }
@@ -203,10 +205,10 @@ public class SystemToast implements Toast {
         public static final SystemToast.SystemToastId CHUNK_LOAD_FAILURE = new SystemToast.SystemToastId();
         public static final SystemToast.SystemToastId CHUNK_SAVE_FAILURE = new SystemToast.SystemToastId();
         public static final SystemToast.SystemToastId UNSECURE_SERVER_WARNING = new SystemToast.SystemToastId(10000L);
-        final long displayTime;
+        private final long displayTime;
 
-        public SystemToastId(long l) {
-            this.displayTime = l;
+        public SystemToastId(final long displayTime) {
+            this.displayTime = displayTime;
         }
 
         public SystemToastId() {

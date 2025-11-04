@@ -17,23 +17,30 @@ import net.minecraft.world.level.block.Blocks;
 public class IronGolemFlowerLayer extends RenderLayer<IronGolemRenderState, IronGolemModel> {
     private final BlockRenderDispatcher blockRenderer;
 
-    public IronGolemFlowerLayer(RenderLayerParent<IronGolemRenderState, IronGolemModel> renderLayerParent, BlockRenderDispatcher blockRenderDispatcher) {
-        super(renderLayerParent);
-        this.blockRenderer = blockRenderDispatcher;
+    public IronGolemFlowerLayer(final RenderLayerParent<IronGolemRenderState, IronGolemModel> renderer, final BlockRenderDispatcher blockRenderer) {
+        super(renderer);
+        this.blockRenderer = blockRenderer;
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, IronGolemRenderState ironGolemRenderState, float f, float g) {
-        if (ironGolemRenderState.offerFlowerTick != 0) {
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final IronGolemRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        if (state.offerFlowerTick != 0) {
             poseStack.pushPose();
-            ModelPart modelPart = this.getParentModel().getFlowerHoldingArm();
-            modelPart.translateAndRotate(poseStack);
+            ModelPart arm = this.getParentModel().getFlowerHoldingArm();
+            arm.translateAndRotate(poseStack);
             poseStack.translate(-1.1875F, 1.0625F, -0.9375F);
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            float h = 0.5F;
+            float s = 0.5F;
             poseStack.scale(0.5F, 0.5F, 0.5F);
             poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
             poseStack.translate(-0.5F, -0.5F, -0.5F);
-            submitNodeCollector.submitBlock(poseStack, Blocks.POPPY.defaultBlockState(), i, OverlayTexture.NO_OVERLAY, ironGolemRenderState.outlineColor);
+            submitNodeCollector.submitBlock(poseStack, Blocks.POPPY.defaultBlockState(), lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
     }

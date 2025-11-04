@@ -5,11 +5,11 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.world.level.ChunkPos;
 
 public interface EntityPersistentStorage<T> extends AutoCloseable {
-    CompletableFuture<ChunkEntities<T>> loadEntities(ChunkPos chunkPos);
+    CompletableFuture<ChunkEntities<T>> loadEntities(ChunkPos pos);
 
-    void storeEntities(ChunkEntities<T> chunkEntities);
+    void storeEntities(final ChunkEntities<T> chunk);
 
-    void flush(boolean bl);
+    void flush(boolean flushStorage);
 
     @Override
     default void close() throws IOException {

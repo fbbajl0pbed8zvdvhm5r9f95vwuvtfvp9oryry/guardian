@@ -21,31 +21,31 @@ public class BlindnessFogEnvironment extends MobEffectFogEnvironment {
     }
 
     @Override
-    public void setupFog(FogData fogData, Camera camera, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+    public void setupFog(final FogData fog, final Camera camera, final ClientLevel level, final float renderDistance, final DeltaTracker deltaTracker) {
         if (camera.entity() instanceof LivingEntity livingEntity) {
-            MobEffectInstance mobEffectInstance = livingEntity.getEffect(this.getMobEffect());
-            if (mobEffectInstance != null) {
-                float g = mobEffectInstance.isInfiniteDuration() ? 5.0F : Mth.lerp(Math.min(1.0F, mobEffectInstance.getDuration() / 20.0F), f, 5.0F);
-                fogData.environmentalStart = g * 0.25F;
-                fogData.environmentalEnd = g;
-                fogData.skyEnd = g * 0.8F;
-                fogData.cloudEnd = g * 0.8F;
+            MobEffectInstance effect = livingEntity.getEffect(this.getMobEffect());
+            if (effect != null) {
+                float distance = effect.isInfiniteDuration() ? 5.0F : Mth.lerp(Math.min(1.0F, effect.getDuration() / 20.0F), renderDistance, 5.0F);
+                fog.environmentalStart = distance * 0.25F;
+                fog.environmentalEnd = distance;
+                fog.skyEnd = distance * 0.8F;
+                fog.cloudEnd = distance * 0.8F;
             }
         }
     }
 
     @Override
-    public float getModifiedDarkness(LivingEntity livingEntity, float f, float g) {
-        MobEffectInstance mobEffectInstance = livingEntity.getEffect(this.getMobEffect());
-        if (mobEffectInstance != null) {
-            if (mobEffectInstance.endsWithin(19)) {
-                f = Math.max(mobEffectInstance.getDuration() / 20.0F, f);
+    public float getModifiedDarkness(final LivingEntity entity, float darkness, final float partialTickTime) {
+        MobEffectInstance instance = entity.getEffect(this.getMobEffect());
+        if (instance != null) {
+            if (instance.endsWithin(19)) {
+                darkness = Math.max(instance.getDuration() / 20.0F, darkness);
             } else {
-                f = 1.0F;
+                darkness = 1.0F;
             }
         }
 
-        return f;
+        return darkness;
     }
 }
 

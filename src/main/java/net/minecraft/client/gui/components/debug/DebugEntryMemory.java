@@ -7,43 +7,48 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryMemory implements DebugScreenEntry {
-    private static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("memory");
+    private static final Identifier GROUP = Identifier.withDefaultNamespace("memory");
     private final DebugEntryMemory.AllocationRateCalculator allocationRateCalculator = new DebugEntryMemory.AllocationRateCalculator();
 
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
-        long l = Runtime.getRuntime().maxMemory();
-        long m = Runtime.getRuntime().totalMemory();
-        long n = Runtime.getRuntime().freeMemory();
-        long o = m - n;
-        debugScreenDisplayer.addToGroup(
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
+        long max = Runtime.getRuntime().maxMemory();
+        long total = Runtime.getRuntime().totalMemory();
+        long free = Runtime.getRuntime().freeMemory();
+        long used = total - free;
+        displayer.addToGroup(
             GROUP,
             List.of(
-                String.format(Locale.ROOT, "Mem: %2d%% %03d/%03dMB", o * 100L / l, bytesToMegabytes(o), bytesToMegabytes(l)),
-                String.format(Locale.ROOT, "Allocation rate: %03dMB/s", bytesToMegabytes(this.allocationRateCalculator.bytesAllocatedPerSecond(o))),
-                String.format(Locale.ROOT, "Allocated: %2d%% %03dMB", m * 100L / l, bytesToMegabytes(m))
+                String.format(Locale.ROOT, "Mem: %2d%% %03d/%03dMB", used * 100L / max, bytesToMegabytes(used), bytesToMegabytes(max)),
+                String.format(Locale.ROOT, "Allocation rate: %03dMB/s", bytesToMegabytes(this.allocationRateCalculator.bytesAllocatedPerSecond(used))),
+                String.format(Locale.ROOT, "Allocated: %2d%% %03dMB", total * 100L / max, bytesToMegabytes(total))
             )
         );
     }
 
-    private static long bytesToMegabytes(long l) {
-        return l / 1024L / 1024L;
+    private static long bytesToMegabytes(final long used) {
+        return used / 1024L / 1024L;
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 
     @Environment(EnvType.CLIENT)
-    static class AllocationRateCalculator {
+    private static class AllocationRateCalculator {
         private static final int UPDATE_INTERVAL_MS = 500;
         private static final List<GarbageCollectorMXBean> GC_MBEANS = ManagementFactory.getGarbageCollectorMXBeans();
         private long lastTime = 0L;
@@ -51,33 +56,33 @@ public class DebugEntryMemory implements DebugScreenEntry {
         private long lastGcCounts = -1L;
         private long lastRate = 0L;
 
-        long bytesAllocatedPerSecond(long l) {
-            long m = System.currentTimeMillis();
-            if (m - this.lastTime < 500L) {
+        private long bytesAllocatedPerSecond(final long currentHeapUsage) {
+            long time = System.currentTimeMillis();
+            if (time - this.lastTime < 500L) {
                 return this.lastRate;
             }
 
-            long n = gcCounts();
-            if (this.lastTime != 0L && n == this.lastGcCounts) {
-                double d = (double)TimeUnit.SECONDS.toMillis(1L) / (m - this.lastTime);
-                long o = l - this.lastHeapUsage;
-                this.lastRate = Math.round(o * d);
+            long gcCounts = gcCounts();
+            if (this.lastTime != 0L && gcCounts == this.lastGcCounts) {
+                double multiplier = (double)TimeUnit.SECONDS.toMillis(1L) / (time - this.lastTime);
+                long delta = currentHeapUsage - this.lastHeapUsage;
+                this.lastRate = Math.round(delta * multiplier);
             }
 
-            this.lastTime = m;
-            this.lastHeapUsage = l;
-            this.lastGcCounts = n;
+            this.lastTime = time;
+            this.lastHeapUsage = currentHeapUsage;
+            this.lastGcCounts = gcCounts;
             return this.lastRate;
         }
 
         private static long gcCounts() {
-            long l = 0L;
+            long total = 0L;
 
-            for (GarbageCollectorMXBean garbageCollectorMXBean : GC_MBEANS) {
-                l += garbageCollectorMXBean.getCollectionCount();
+            for (GarbageCollectorMXBean gcBean : GC_MBEANS) {
+                total += gcBean.getCollectionCount();
             }
 
-            return l;
+            return total;
         }
     }
 }

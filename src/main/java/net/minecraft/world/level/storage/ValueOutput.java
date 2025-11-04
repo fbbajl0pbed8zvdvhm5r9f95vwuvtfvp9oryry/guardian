@@ -5,43 +5,43 @@ import com.mojang.serialization.MapCodec;
 import org.jspecify.annotations.Nullable;
 
 public interface ValueOutput {
-    <T> void store(String string, Codec<T> codec, T object);
+    <T> void store(String name, Codec<T> codec, T value);
 
-    <T> void storeNullable(String string, Codec<T> codec, @Nullable T object);
+    <T> void storeNullable(String name, Codec<T> codec, @Nullable T value);
 
     @Deprecated
-    <T> void store(MapCodec<T> mapCodec, T object);
+    <T> void store(MapCodec<T> codec, T value);
 
-    void putBoolean(String string, boolean bl);
+    void putBoolean(String name, boolean value);
 
-    void putByte(String string, byte b);
+    void putByte(String name, byte value);
 
-    void putShort(String string, short s);
+    void putShort(String name, short value);
 
-    void putInt(String string, int i);
+    void putInt(String name, int value);
 
-    void putLong(String string, long l);
+    void putLong(String name, long value);
 
-    void putFloat(String string, float f);
+    void putFloat(String name, float value);
 
-    void putDouble(String string, double d);
+    void putDouble(String name, double value);
 
-    void putString(String string, String string2);
+    void putString(String name, String value);
 
-    void putIntArray(String string, int[] is);
+    void putIntArray(String name, int[] value);
 
-    ValueOutput child(String string);
+    ValueOutput child(String name);
 
-    ValueOutput.ValueOutputList childrenList(String string);
+    ValueOutput.ValueOutputList childrenList(String name);
 
-    <T> ValueOutput.TypedOutputList<T> list(String string, Codec<T> codec);
+    <T> ValueOutput.TypedOutputList<T> list(String name, Codec<T> codec);
 
-    void discard(String string);
+    void discard(String name);
 
     boolean isEmpty();
 
     interface TypedOutputList<T> {
-        void add(T object);
+        void add(T value);
 
         boolean isEmpty();
     }

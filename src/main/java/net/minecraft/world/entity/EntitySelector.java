@@ -21,33 +21,33 @@ public final class EntitySelector {
     private EntitySelector() {
     }
 
-    public static Predicate<Entity> withinDistance(double d, double e, double f, double g) {
-        double h = g * g;
-        return entity -> entity.distanceToSqr(d, e, f) <= h;
+    public static Predicate<Entity> withinDistance(final double centerX, final double centerY, final double centerZ, final double distance) {
+        double distanceSqr = distance * distance;
+        return input -> input.distanceToSqr(centerX, centerY, centerZ) <= distanceSqr;
     }
 
-    public static Predicate<Entity> pushableBy(Entity entity) {
-        Team team = entity.getTeam();
-        Team.CollisionRule collisionRule = team == null ? Team.CollisionRule.ALWAYS : team.getCollisionRule();
-        return collisionRule == Team.CollisionRule.NEVER
+    public static Predicate<Entity> pushableBy(final Entity entity) {
+        Team ownTeam = entity.getTeam();
+        Team.CollisionRule ownCollisionRule = ownTeam == null ? Team.CollisionRule.ALWAYS : ownTeam.getCollisionRule();
+        return ownCollisionRule == Team.CollisionRule.NEVER
             ? Predicates.alwaysFalse()
             : NO_SPECTATORS.and(
-                entity2 -> {
-                    if (!entity2.isPushable()) {
+                input -> {
+                    if (!input.isPushable()) {
                         return false;
                     }
 
-                    if (!entity.level().isClientSide() || entity2 instanceof Player player && player.isLocalPlayer()) {
-                        Team team2 = entity2.getTeam();
-                        Team.CollisionRule collisionRule2 = team2 == null ? Team.CollisionRule.ALWAYS : team2.getCollisionRule();
-                        if (collisionRule2 == Team.CollisionRule.NEVER) {
+                    if (!entity.level().isClientSide() || input instanceof Player player && player.isLocalPlayer()) {
+                        Team theirTeam = input.getTeam();
+                        Team.CollisionRule theirCollisionRule = theirTeam == null ? Team.CollisionRule.ALWAYS : theirTeam.getCollisionRule();
+                        if (theirCollisionRule == Team.CollisionRule.NEVER) {
                             return false;
                         }
 
-                        boolean bl = team != null && team.isAlliedTo(team2);
-                        return (collisionRule == Team.CollisionRule.PUSH_OWN_TEAM || collisionRule2 == Team.CollisionRule.PUSH_OWN_TEAM) && bl
+                        boolean sameTeam = ownTeam != null && ownTeam.isAlliedTo(theirTeam);
+                        return (ownCollisionRule == Team.CollisionRule.PUSH_OWN_TEAM || theirCollisionRule == Team.CollisionRule.PUSH_OWN_TEAM) && sameTeam
                             ? false
-                            : collisionRule != Team.CollisionRule.PUSH_OTHER_TEAMS && collisionRule2 != Team.CollisionRule.PUSH_OTHER_TEAMS || bl;
+                            : ownCollisionRule != Team.CollisionRule.PUSH_OTHER_TEAMS && theirCollisionRule != Team.CollisionRule.PUSH_OTHER_TEAMS || sameTeam;
                     } else {
                         return false;
                     }
@@ -55,11 +55,11 @@ public final class EntitySelector {
             );
     }
 
-    public static Predicate<Entity> notRiding(Entity entity) {
-        return entity2 -> {
-            while (entity2.isPassenger()) {
-                entity2 = entity2.getVehicle();
-                if (entity2 == entity) {
+    public static Predicate<Entity> notRiding(final Entity entity) {
+        return input -> {
+            while (input.isPassenger()) {
+                input = input.getVehicle();
+                if (input == entity) {
                     return false;
                 }
             }

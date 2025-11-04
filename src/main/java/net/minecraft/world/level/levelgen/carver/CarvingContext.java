@@ -22,23 +22,25 @@ public class CarvingContext extends WorldGenerationContext {
     private final SurfaceRules.RuleSource surfaceRule;
 
     public CarvingContext(
-        NoiseBasedChunkGenerator noiseBasedChunkGenerator,
-        RegistryAccess registryAccess,
-        LevelHeightAccessor levelHeightAccessor,
-        NoiseChunk noiseChunk,
-        RandomState randomState,
-        SurfaceRules.RuleSource ruleSource
+        final NoiseBasedChunkGenerator generator,
+        final RegistryAccess registryAccess,
+        final LevelHeightAccessor heightAccessor,
+        final NoiseChunk noiseChunk,
+        final RandomState randomState,
+        final SurfaceRules.RuleSource surfaceRule
     ) {
-        super(noiseBasedChunkGenerator, levelHeightAccessor);
+        super(generator, heightAccessor);
         this.registryAccess = registryAccess;
         this.noiseChunk = noiseChunk;
         this.randomState = randomState;
-        this.surfaceRule = ruleSource;
+        this.surfaceRule = surfaceRule;
     }
 
     @Deprecated
-    public Optional<BlockState> topMaterial(Function<BlockPos, Holder<Biome>> function, ChunkAccess chunkAccess, BlockPos blockPos, boolean bl) {
-        return this.randomState.surfaceSystem().topMaterial(this.surfaceRule, this, function, chunkAccess, this.noiseChunk, blockPos, bl);
+    public Optional<BlockState> topMaterial(
+        final Function<BlockPos, Holder<Biome>> biomeGetter, final ChunkAccess chunk, final BlockPos pos, final boolean underFluid
+    ) {
+        return this.randomState.surfaceSystem().topMaterial(this.surfaceRule, this, biomeGetter, chunk, this.noiseChunk, pos, underFluid);
     }
 
     @Deprecated

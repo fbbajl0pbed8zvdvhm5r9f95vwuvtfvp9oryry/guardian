@@ -3,53 +3,53 @@ package net.minecraft.util.random;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.ToIntFunction;
-import net.minecraft.Util;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 
 public class WeightedRandom {
     private WeightedRandom() {
     }
 
-    public static <T> int getTotalWeight(List<T> list, ToIntFunction<T> toIntFunction) {
-        long l = 0L;
+    public static <T> int getTotalWeight(final List<T> items, final ToIntFunction<T> weightGetter) {
+        long totalWeight = 0L;
 
-        for (T object : list) {
-            l += toIntFunction.applyAsInt(object);
+        for (T item : items) {
+            totalWeight += weightGetter.applyAsInt(item);
         }
 
-        if (l > 2147483647L) {
+        if (totalWeight > 2147483647L) {
             throw new IllegalArgumentException("Sum of weights must be <= 2147483647");
         } else {
-            return (int)l;
+            return (int)totalWeight;
         }
     }
 
-    public static <T> Optional<T> getRandomItem(RandomSource randomSource, List<T> list, int i, ToIntFunction<T> toIntFunction) {
-        if (i < 0) {
+    public static <T> Optional<T> getRandomItem(final RandomSource random, final List<T> items, final int totalWeight, final ToIntFunction<T> weightGetter) {
+        if (totalWeight < 0) {
             throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("Negative total weight in getRandomItem"));
         }
 
-        if (i == 0) {
+        if (totalWeight == 0) {
             return Optional.empty();
         }
 
-        int j = randomSource.nextInt(i);
-        return getWeightedItem(list, j, toIntFunction);
+        int selection = random.nextInt(totalWeight);
+        return getWeightedItem(items, selection, weightGetter);
     }
 
-    public static <T> Optional<T> getWeightedItem(List<T> list, int i, ToIntFunction<T> toIntFunction) {
-        for (T object : list) {
-            i -= toIntFunction.applyAsInt(object);
-            if (i < 0) {
-                return Optional.of(object);
+    public static <T> Optional<T> getWeightedItem(final List<T> items, int index, final ToIntFunction<T> weightGetter) {
+        for (T item : items) {
+            index -= weightGetter.applyAsInt(item);
+            if (index < 0) {
+                return Optional.of(item);
             }
         }
 
         return Optional.empty();
     }
 
-    public static <T> Optional<T> getRandomItem(RandomSource randomSource, List<T> list, ToIntFunction<T> toIntFunction) {
-        return getRandomItem(randomSource, list, getTotalWeight(list, toIntFunction), toIntFunction);
+    public static <T> Optional<T> getRandomItem(final RandomSource random, final List<T> items, final ToIntFunction<T> weightGetter) {
+        return getRandomItem(random, items, getTotalWeight(items, weightGetter), weightGetter);
     }
 }
 

@@ -3,7 +3,7 @@ package net.minecraft.world.flag;
 import com.mojang.serialization.Codec;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class FeatureFlags {
     public static final FeatureFlag VANILLA;
@@ -15,18 +15,18 @@ public class FeatureFlags {
     public static final FeatureFlagSet VANILLA_SET;
     public static final FeatureFlagSet DEFAULT_FLAGS;
 
-    public static String printMissingFlags(FeatureFlagSet featureFlagSet, FeatureFlagSet featureFlagSet2) {
-        return printMissingFlags(REGISTRY, featureFlagSet, featureFlagSet2);
+    public static String printMissingFlags(final FeatureFlagSet allowedFlags, final FeatureFlagSet requestedFlags) {
+        return printMissingFlags(REGISTRY, allowedFlags, requestedFlags);
     }
 
-    public static String printMissingFlags(FeatureFlagRegistry featureFlagRegistry, FeatureFlagSet featureFlagSet, FeatureFlagSet featureFlagSet2) {
-        Set<ResourceLocation> set = featureFlagRegistry.toNames(featureFlagSet2);
-        Set<ResourceLocation> set2 = featureFlagRegistry.toNames(featureFlagSet);
-        return set.stream().filter(resourceLocation -> !set2.contains(resourceLocation)).map(ResourceLocation::toString).collect(Collectors.joining(", "));
+    public static String printMissingFlags(final FeatureFlagRegistry registry, final FeatureFlagSet allowedFlags, final FeatureFlagSet requestedFlags) {
+        Set<Identifier> requestedFlagIds = registry.toNames(requestedFlags);
+        Set<Identifier> allowedFlagsIds = registry.toNames(allowedFlags);
+        return requestedFlagIds.stream().filter(f -> !allowedFlagsIds.contains(f)).map(Identifier::toString).collect(Collectors.joining(", "));
     }
 
-    public static boolean isExperimental(FeatureFlagSet featureFlagSet) {
-        return !featureFlagSet.isSubsetOf(VANILLA_SET);
+    public static boolean isExperimental(final FeatureFlagSet features) {
+        return !features.isSubsetOf(VANILLA_SET);
     }
 
     static {

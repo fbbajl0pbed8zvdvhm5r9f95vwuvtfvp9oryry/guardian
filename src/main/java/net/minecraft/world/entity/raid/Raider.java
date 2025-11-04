@@ -43,9 +43,9 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class Raider extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
-    static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay()
-        && itemEntity.isAlive()
-        && ItemStack.matches(itemEntity.getItem(), Raid.getOminousBannerInstance(itemEntity.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
+    private static final Predicate<ItemEntity> ALLOWED_ITEMS = e -> !e.hasPickUpDelay()
+        && e.isAlive()
+        && ItemStack.matches(e.getItem(), Raid.getOminousBannerInstance(e.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
     private static final int DEFAULT_WAVE = 0;
     private static final boolean DEFAULT_CAN_JOIN_RAID = false;
     protected @Nullable Raid raid;
@@ -53,8 +53,8 @@ public abstract class Raider extends PatrollingMonster {
     private boolean canJoinRaid = false;
     private int ticksOutsideRaid;
 
-    protected Raider(EntityType<? extends Raider> entityType, Level level) {
-        super(entityType, level);
+    protected Raider(final EntityType<? extends Raider> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -67,36 +67,36 @@ public abstract class Raider extends PatrollingMonster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(IS_CELEBRATING, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(IS_CELEBRATING, false);
     }
 
-    public abstract void applyRaidBuffs(ServerLevel serverLevel, int i, boolean bl);
+    public abstract void applyRaidBuffs(final ServerLevel level, final int wave, final boolean isCaptain);
 
     public boolean canJoinRaid() {
         return this.canJoinRaid;
     }
 
-    public void setCanJoinRaid(boolean bl) {
-        this.canJoinRaid = bl;
+    public void setCanJoinRaid(final boolean canJoinRaid) {
+        this.canJoinRaid = canJoinRaid;
     }
 
     @Override
     public void aiStep() {
-        if (this.level() instanceof ServerLevel serverLevel && this.isAlive()) {
-            Raid raid = this.getCurrentRaid();
+        if (this.level() instanceof ServerLevel level && this.isAlive()) {
+            Raid currentRaid = this.getCurrentRaid();
             if (this.canJoinRaid()) {
-                if (raid == null) {
+                if (currentRaid == null) {
                     if (this.level().getGameTime() % 20L == 0L) {
-                        Raid raid2 = serverLevel.getRaidAt(this.blockPosition());
-                        if (raid2 != null && Raids.canJoinRaid(this)) {
-                            raid2.joinRaid(serverLevel, raid2.getGroupsSpawned(), this, null, true);
+                        Raid nearbyRaid = level.getRaidAt(this.blockPosition());
+                        if (nearbyRaid != null && Raids.canJoinRaid(this)) {
+                            nearbyRaid.joinRaid(level, nearbyRaid.getGroupsSpawned(), this, null, true);
                         }
                     }
                 } else {
-                    LivingEntity livingEntity = this.getTarget();
-                    if (livingEntity != null && (livingEntity.getType() == EntityType.PLAYER || livingEntity.getType() == EntityType.IRON_GOLEM)) {
+                    LivingEntity target = this.getTarget();
+                    if (target != null && (target.getType() == EntityType.PLAYER || target.getType() == EntityType.IRON_GOLEM)) {
                         this.noActionTime = 0;
                     }
                 }
@@ -112,24 +112,24 @@ public abstract class Raider extends PatrollingMonster {
     }
 
     @Override
-    public void die(DamageSource damageSource) {
+    public void die(final DamageSource source) {
         if (this.level() instanceof ServerLevel serverLevel) {
-            Entity entity = damageSource.getEntity();
-            Raid raid = this.getCurrentRaid();
-            if (raid != null) {
+            Entity killer = source.getEntity();
+            Raid raidWhenKilled = this.getCurrentRaid();
+            if (raidWhenKilled != null) {
                 if (this.isPatrolLeader()) {
-                    raid.removeLeader(this.getWave());
+                    raidWhenKilled.removeLeader(this.getWave());
                 }
 
-                if (entity != null && entity.getType() == EntityType.PLAYER) {
-                    raid.addHeroOfTheVillage(entity);
+                if (killer != null && killer.getType() == EntityType.PLAYER) {
+                    raidWhenKilled.addHeroOfTheVillage(killer);
                 }
 
-                raid.removeFromRaid(serverLevel, this, false);
+                raidWhenKilled.removeFromRaid(serverLevel, this, false);
             }
         }
 
-        super.die(damageSource);
+        super.die(source);
     }
 
     @Override
@@ -137,7 +137,7 @@ public abstract class Raider extends PatrollingMonster {
         return !this.hasActiveRaid();
     }
 
-    public void setCurrentRaid(@Nullable Raid raid) {
+    public void setCurrentRaid(final @Nullable Raid raid) {
         this.raid = raid;
     }
 
@@ -146,11 +146,11 @@ public abstract class Raider extends PatrollingMonster {
     }
 
     public boolean isCaptain() {
-        ItemStack itemStack = this.getItemBySlot(EquipmentSlot.HEAD);
-        boolean bl = !itemStack.isEmpty()
-            && ItemStack.matches(itemStack, Raid.getOminousBannerInstance(this.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
-        boolean bl2 = this.isPatrolLeader();
-        return bl && bl2;
+        ItemStack banner = this.getItemBySlot(EquipmentSlot.HEAD);
+        boolean hasCaptainBanner = !banner.isEmpty()
+            && ItemStack.matches(banner, Raid.getOminousBannerInstance(this.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
+        boolean patrolLeader = this.isPatrolLeader();
+        return hasCaptainBanner && patrolLeader;
     }
 
     public boolean hasRaid() {
@@ -163,8 +163,8 @@ public abstract class Raider extends PatrollingMonster {
         return this.getCurrentRaid() != null && this.getCurrentRaid().isActive();
     }
 
-    public void setWave(int i) {
-        this.wave = i;
+    public void setWave(final int wave) {
+        this.wave = wave;
     }
 
     public int getWave() {
@@ -175,30 +175,30 @@ public abstract class Raider extends PatrollingMonster {
         return this.entityData.get(IS_CELEBRATING);
     }
 
-    public void setCelebrating(boolean bl) {
-        this.entityData.set(IS_CELEBRATING, bl);
+    public void setCelebrating(final boolean celebrating) {
+        this.entityData.set(IS_CELEBRATING, celebrating);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Wave", this.wave);
-        valueOutput.putBoolean("CanJoinRaid", this.canJoinRaid);
-        if (this.raid != null && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.getRaids().getId(this.raid).ifPresent(i -> valueOutput.putInt("RaidId", i));
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Wave", this.wave);
+        output.putBoolean("CanJoinRaid", this.canJoinRaid);
+        if (this.raid != null && this.level() instanceof ServerLevel level) {
+            level.getRaids().getId(this.raid).ifPresent(id -> output.putInt("RaidId", id));
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.wave = valueInput.getIntOr("Wave", 0);
-        this.canJoinRaid = valueInput.getBooleanOr("CanJoinRaid", false);
-        if (this.level() instanceof ServerLevel serverLevel) {
-            valueInput.getInt("RaidId").ifPresent(integer -> {
-                this.raid = serverLevel.getRaids().get(integer);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.wave = input.getIntOr("Wave", 0);
+        this.canJoinRaid = input.getBooleanOr("CanJoinRaid", false);
+        if (this.level() instanceof ServerLevel level) {
+            input.getInt("RaidId").ifPresent(raidId -> {
+                this.raid = level.getRaids().get(raidId);
                 if (this.raid != null) {
-                    this.raid.addWaveMob(serverLevel, this.wave, this, false);
+                    this.raid.addWaveMob(level, this.wave, this, false);
                     if (this.isPatrolLeader()) {
                         this.raid.setLeader(this.wave, this);
                     }
@@ -208,33 +208,33 @@ public abstract class Raider extends PatrollingMonster {
     }
 
     @Override
-    protected void pickUpItem(ServerLevel serverLevel, ItemEntity itemEntity) {
-        ItemStack itemStack = itemEntity.getItem();
-        boolean bl = this.hasActiveRaid() && this.getCurrentRaid().getLeader(this.getWave()) != null;
+    protected void pickUpItem(final ServerLevel level, final ItemEntity entity) {
+        ItemStack itemStack = entity.getItem();
+        boolean hasRaidLeader = this.hasActiveRaid() && this.getCurrentRaid().getLeader(this.getWave()) != null;
         if (this.hasActiveRaid()
-            && !bl
+            && !hasRaidLeader
             && ItemStack.matches(itemStack, Raid.getOminousBannerInstance(this.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)))) {
-            EquipmentSlot equipmentSlot = EquipmentSlot.HEAD;
-            ItemStack itemStack2 = this.getItemBySlot(equipmentSlot);
-            double d = this.getDropChances().byEquipment(equipmentSlot);
-            if (!itemStack2.isEmpty() && Math.max(this.random.nextFloat() - 0.1F, 0.0F) < d) {
-                this.spawnAtLocation(serverLevel, itemStack2);
+            EquipmentSlot slot = EquipmentSlot.HEAD;
+            ItemStack current = this.getItemBySlot(slot);
+            double dropChance = this.getDropChances().byEquipment(slot);
+            if (!current.isEmpty() && Math.max(this.random.nextFloat() - 0.1F, 0.0F) < dropChance) {
+                this.spawnAtLocation(level, current);
             }
 
-            this.onItemPickup(itemEntity);
-            this.setItemSlot(equipmentSlot, itemStack);
-            this.take(itemEntity, itemStack.getCount());
-            itemEntity.discard();
+            this.onItemPickup(entity);
+            this.setItemSlot(slot, itemStack);
+            this.take(entity, itemStack.getCount());
+            entity.discard();
             this.getCurrentRaid().setLeader(this.getWave(), this);
             this.setPatrolLeader(true);
         } else {
-            super.pickUpItem(serverLevel, itemEntity);
+            super.pickUpItem(level, entity);
         }
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
-        return this.getCurrentRaid() == null ? super.removeWhenFarAway(d) : false;
+    public boolean removeWhenFarAway(final double distSqr) {
+        return this.getCurrentRaid() == null ? super.removeWhenFarAway(distSqr) : false;
     }
 
     @Override
@@ -246,28 +246,25 @@ public abstract class Raider extends PatrollingMonster {
         return this.ticksOutsideRaid;
     }
 
-    public void setTicksOutsideRaid(int i) {
-        this.ticksOutsideRaid = i;
+    public void setTicksOutsideRaid(final int ticksOutsideRaid) {
+        this.ticksOutsideRaid = ticksOutsideRaid;
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         if (this.hasActiveRaid()) {
             this.getCurrentRaid().updateBossbar();
         }
 
-        return super.hurtServer(serverLevel, damageSource, f);
+        return super.hurtServer(level, source, damage);
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        this.setCanJoinRaid(this.getType() != EntityType.WITCH || entitySpawnReason != EntitySpawnReason.NATURAL);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        this.setCanJoinRaid(this.getType() != EntityType.WITCH || spawnReason != EntitySpawnReason.NATURAL);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     public abstract SoundEvent getCelebrateSound();
@@ -277,20 +274,20 @@ public abstract class Raider extends PatrollingMonster {
         private final float hostileRadiusSqr;
         public final TargetingConditions shoutTargeting = TargetingConditions.forNonCombat().range(8.0).ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        public HoldGroundAttackGoal(AbstractIllager abstractIllager, float f) {
-            this.mob = abstractIllager;
-            this.hostileRadiusSqr = f * f;
+        public HoldGroundAttackGoal(final AbstractIllager mob, final float hostileRadius) {
+            this.mob = mob;
+            this.hostileRadiusSqr = hostileRadius * hostileRadius;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            LivingEntity livingEntity = this.mob.getLastHurtByMob();
+            LivingEntity lastHurtByMob = this.mob.getLastHurtByMob();
             return this.mob.getCurrentRaid() == null
                 && this.mob.isPatrolling()
                 && this.mob.getTarget() != null
                 && !this.mob.isAggressive()
-                && (livingEntity == null || livingEntity.getType() != EntityType.PLAYER);
+                && (lastHurtByMob == null || lastHurtByMob.getType() != EntityType.PLAYER);
         }
 
         @Override
@@ -298,21 +295,21 @@ public abstract class Raider extends PatrollingMonster {
             super.start();
             this.mob.getNavigation().stop();
 
-            for (Raider raider : getServerLevel(this.mob)
+            for (Raider entity : getServerLevel(this.mob)
                 .getNearbyEntities(Raider.class, this.shoutTargeting, this.mob, this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0))) {
-                raider.setTarget(this.mob.getTarget());
+                entity.setTarget(this.mob.getTarget());
             }
         }
 
         @Override
         public void stop() {
             super.stop();
-            LivingEntity livingEntity = this.mob.getTarget();
-            if (livingEntity != null) {
-                for (Raider raider : getServerLevel(this.mob)
+            LivingEntity target = this.mob.getTarget();
+            if (target != null) {
+                for (Raider entity : getServerLevel(this.mob)
                     .getNearbyEntities(Raider.class, this.shoutTargeting, this.mob, this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0))) {
-                    raider.setTarget(livingEntity);
-                    raider.setAggressive(true);
+                    entity.setTarget(target);
+                    entity.setAggressive(true);
                 }
 
                 this.mob.setAggressive(true);
@@ -326,10 +323,10 @@ public abstract class Raider extends PatrollingMonster {
 
         @Override
         public void tick() {
-            LivingEntity livingEntity = this.mob.getTarget();
-            if (livingEntity != null) {
-                if (this.mob.distanceToSqr(livingEntity) > this.hostileRadiusSqr) {
-                    this.mob.getLookControl().setLookAt(livingEntity, 30.0F, 30.0F);
+            LivingEntity target = this.mob.getTarget();
+            if (target != null) {
+                if (this.mob.distanceToSqr(target) > this.hostileRadiusSqr) {
+                    this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
                     if (this.mob.random.nextInt(50) == 0) {
                         this.mob.playAmbientSound();
                     }
@@ -348,8 +345,8 @@ public abstract class Raider extends PatrollingMonster {
         private @Nullable Path pathToBanner;
         private @Nullable ItemEntity pursuedBannerItemEntity;
 
-        public ObtainRaidLeaderBannerGoal(final T raider2) {
-            this.mob = raider2;
+        public ObtainRaidLeaderBannerGoal(final T mob) {
+            this.mob = mob;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -359,28 +356,28 @@ public abstract class Raider extends PatrollingMonster {
                 return false;
             }
 
-            Int2LongOpenHashMap int2LongOpenHashMap = new Int2LongOpenHashMap();
-            double d = Raider.this.getAttributeValue(Attributes.FOLLOW_RANGE);
+            Int2LongOpenHashMap tempCache = new Int2LongOpenHashMap();
+            double followRange = Raider.this.getAttributeValue(Attributes.FOLLOW_RANGE);
 
-            for (ItemEntity itemEntity : this.mob
+            for (ItemEntity banner : this.mob
                 .level()
-                .getEntitiesOfClass(ItemEntity.class, this.mob.getBoundingBox().inflate(d, 8.0, d), Raider.ALLOWED_ITEMS)) {
-                long l = this.unreachableBannerCache.getOrDefault(itemEntity.getId(), Long.MIN_VALUE);
-                if (Raider.this.level().getGameTime() < l) {
-                    int2LongOpenHashMap.put(itemEntity.getId(), l);
+                .getEntitiesOfClass(ItemEntity.class, this.mob.getBoundingBox().inflate(followRange, 8.0, followRange), Raider.ALLOWED_ITEMS)) {
+                long unreachableUntilTime = this.unreachableBannerCache.getOrDefault(banner.getId(), Long.MIN_VALUE);
+                if (Raider.this.level().getGameTime() < unreachableUntilTime) {
+                    tempCache.put(banner.getId(), unreachableUntilTime);
                 } else {
-                    Path path = this.mob.getNavigation().createPath(itemEntity, 1);
+                    Path path = this.mob.getNavigation().createPath(banner, 1);
                     if (path != null && path.canReach()) {
                         this.pathToBanner = path;
-                        this.pursuedBannerItemEntity = itemEntity;
+                        this.pursuedBannerItemEntity = banner;
                         return true;
                     }
 
-                    int2LongOpenHashMap.put(itemEntity.getId(), Raider.this.level().getGameTime() + 600L);
+                    tempCache.put(banner.getId(), Raider.this.level().getGameTime() + 600L);
                 }
             }
 
-            this.unreachableBannerCache = int2LongOpenHashMap;
+            this.unreachableBannerCache = tempCache;
             return false;
         }
 
@@ -414,8 +411,8 @@ public abstract class Raider extends PatrollingMonster {
                 return true;
             }
 
-            Raider raider = Raider.this.raid.getLeader(this.mob.getWave());
-            return raider != null && raider.isAlive();
+            Raider leader = Raider.this.raid.getLeader(this.mob.getWave());
+            return leader != null && leader.isAlive();
         }
 
         @Override
@@ -440,15 +437,15 @@ public abstract class Raider extends PatrollingMonster {
     public class RaiderCelebration extends Goal {
         private final Raider mob;
 
-        RaiderCelebration(final Raider raider2) {
-            this.mob = raider2;
+        RaiderCelebration(final Raider mob) {
+            this.mob = mob;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
         @Override
         public boolean canUse() {
-            Raid raid = this.mob.getCurrentRaid();
-            return this.mob.isAlive() && this.mob.getTarget() == null && raid != null && raid.isLoss();
+            Raid currentRaid = this.mob.getCurrentRaid();
+            return this.mob.isAlive() && this.mob.getTarget() == null && currentRaid != null && currentRaid.isLoss();
         }
 
         @Override
@@ -477,7 +474,7 @@ public abstract class Raider extends PatrollingMonster {
         }
     }
 
-    static class RaiderMoveThroughVillageGoal extends Goal {
+    private static class RaiderMoveThroughVillageGoal extends Goal {
         private final Raider raider;
         private final double speedModifier;
         private BlockPos poiPos;
@@ -485,10 +482,10 @@ public abstract class Raider extends PatrollingMonster {
         private final int distanceToPoi;
         private boolean stuck;
 
-        public RaiderMoveThroughVillageGoal(Raider raider, double d, int i) {
-            this.raider = raider;
-            this.speedModifier = d;
-            this.distanceToPoi = i;
+        public RaiderMoveThroughVillageGoal(final Raider mob, final double speedModifier, final int distanceToPoi) {
+            this.raider = mob;
+            this.speedModifier = speedModifier;
+            this.distanceToPoi = distanceToPoi;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -503,15 +500,15 @@ public abstract class Raider extends PatrollingMonster {
         }
 
         private boolean hasSuitablePoi() {
-            ServerLevel serverLevel = (ServerLevel)this.raider.level();
-            BlockPos blockPos = this.raider.blockPosition();
-            Optional<BlockPos> optional = serverLevel.getPoiManager()
-                .getRandom(holder -> holder.is(PoiTypes.HOME), this::hasNotVisited, PoiManager.Occupancy.ANY, blockPos, 48, this.raider.random);
-            if (optional.isEmpty()) {
+            ServerLevel level = (ServerLevel)this.raider.level();
+            BlockPos pos = this.raider.blockPosition();
+            Optional<BlockPos> homePos = level.getPoiManager()
+                .getRandom(p -> p.is(PoiTypes.HOME), this::hasNotVisited, PoiManager.Occupancy.ANY, pos, 48, this.raider.random);
+            if (homePos.isEmpty()) {
                 return false;
             }
 
-            this.poiPos = optional.get().immutable();
+            this.poiPos = homePos.get().immutable();
             return true;
         }
 
@@ -542,24 +539,24 @@ public abstract class Raider extends PatrollingMonster {
         @Override
         public void tick() {
             if (this.raider.getNavigation().isDone()) {
-                Vec3 vec3 = Vec3.atBottomCenterOf(this.poiPos);
-                Vec3 vec32 = DefaultRandomPos.getPosTowards(this.raider, 16, 7, vec3, (float) (Math.PI / 10));
-                if (vec32 == null) {
-                    vec32 = DefaultRandomPos.getPosTowards(this.raider, 8, 7, vec3, (float) (Math.PI / 2));
+                Vec3 poiVec = Vec3.atBottomCenterOf(this.poiPos);
+                Vec3 nextPos = DefaultRandomPos.getPosTowards(this.raider, 16, 7, poiVec, (float) (Math.PI / 10));
+                if (nextPos == null) {
+                    nextPos = DefaultRandomPos.getPosTowards(this.raider, 8, 7, poiVec, (float) (Math.PI / 2));
                 }
 
-                if (vec32 == null) {
+                if (nextPos == null) {
                     this.stuck = true;
                     return;
                 }
 
-                this.raider.getNavigation().moveTo(vec32.x, vec32.y, vec32.z, this.speedModifier);
+                this.raider.getNavigation().moveTo(nextPos.x, nextPos.y, nextPos.z, this.speedModifier);
             }
         }
 
-        private boolean hasNotVisited(BlockPos blockPos) {
-            for (BlockPos blockPos2 : this.visited) {
-                if (Objects.equals(blockPos, blockPos2)) {
+        private boolean hasNotVisited(final BlockPos poi) {
+            for (BlockPos visitedPoi : this.visited) {
+                if (Objects.equals(poi, visitedPoi)) {
                     return false;
                 }
             }

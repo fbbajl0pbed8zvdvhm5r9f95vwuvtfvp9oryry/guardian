@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.util.function.LongSupplier;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -16,10 +16,10 @@ public class SingleTickProfiler {
     private final File location;
     private ProfileCollector profiler = InactiveProfiler.INSTANCE;
 
-    public SingleTickProfiler(LongSupplier longSupplier, String string, long l) {
-        this.realTime = longSupplier;
-        this.location = new File("debug", string);
-        this.saveThreshold = l;
+    public SingleTickProfiler(final LongSupplier realTime, final String location, final long saveThresholdNs) {
+        this.realTime = realTime;
+        this.location = new File("debug", location);
+        this.saveThreshold = saveThresholdNs;
     }
 
     public ProfilerFiller startTick() {
@@ -30,22 +30,22 @@ public class SingleTickProfiler {
 
     public void endTick() {
         if (this.profiler != InactiveProfiler.INSTANCE) {
-            ProfileResults profileResults = this.profiler.getResults();
+            ProfileResults results = this.profiler.getResults();
             this.profiler = InactiveProfiler.INSTANCE;
-            if (profileResults.getNanoDuration() >= this.saveThreshold) {
+            if (results.getNanoDuration() >= this.saveThreshold) {
                 File file = new File(this.location, "tick-results-" + Util.getFilenameFormattedDateTime() + ".txt");
-                profileResults.saveResults(file.toPath());
+                results.saveResults(file.toPath());
                 LOGGER.info("Recorded long tick -- wrote info to: {}", file.getAbsolutePath());
             }
         }
     }
 
-    public static @Nullable SingleTickProfiler createTickProfiler(String string) {
-        return SharedConstants.DEBUG_MONITOR_TICK_TIMES ? new SingleTickProfiler(Util.timeSource, string, SharedConstants.MAXIMUM_TICK_TIME_NANOS) : null;
+    public static @Nullable SingleTickProfiler createTickProfiler(final String name) {
+        return SharedConstants.DEBUG_MONITOR_TICK_TIMES ? new SingleTickProfiler(Util.timeSource, name, SharedConstants.MAXIMUM_TICK_TIME_NANOS) : null;
     }
 
-    public static ProfilerFiller decorateFiller(ProfilerFiller profilerFiller, @Nullable SingleTickProfiler singleTickProfiler) {
-        return singleTickProfiler != null ? ProfilerFiller.combine(singleTickProfiler.startTick(), profilerFiller) : profilerFiller;
+    public static ProfilerFiller decorateFiller(final ProfilerFiller filler, final @Nullable SingleTickProfiler tickProfiler) {
+        return tickProfiler != null ? ProfilerFiller.combine(tickProfiler.startTick(), filler) : filler;
     }
 }
 

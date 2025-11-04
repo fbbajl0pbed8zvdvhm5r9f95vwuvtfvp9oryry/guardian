@@ -14,16 +14,16 @@ public class ClientboundSetCameraPacket implements Packet<ClientGamePacketListen
     );
     private final int cameraId;
 
-    public ClientboundSetCameraPacket(Entity entity) {
-        this.cameraId = entity.getId();
+    public ClientboundSetCameraPacket(final Entity camera) {
+        this.cameraId = camera.getId();
     }
 
-    private ClientboundSetCameraPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.cameraId = friendlyByteBuf.readVarInt();
+    private ClientboundSetCameraPacket(final FriendlyByteBuf input) {
+        this.cameraId = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.cameraId);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.cameraId);
     }
 
     @Override
@@ -31,11 +31,11 @@ public class ClientboundSetCameraPacket implements Packet<ClientGamePacketListen
         return GamePacketTypes.CLIENTBOUND_SET_CAMERA;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetCamera(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetCamera(this);
     }
 
-    public @Nullable Entity getEntity(Level level) {
+    public @Nullable Entity getEntity(final Level level) {
         return level.getEntity(this.cameraId);
     }
 }

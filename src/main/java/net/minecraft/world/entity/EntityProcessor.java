@@ -4,8 +4,8 @@ import org.jspecify.annotations.Nullable;
 
 @FunctionalInterface
 public interface EntityProcessor {
-    EntityProcessor NOP = entity -> entity;
+    EntityProcessor NOP = input -> input;
 
-    @Nullable Entity process(Entity entity);
+    @Nullable Entity process(Entity input);
 }
 

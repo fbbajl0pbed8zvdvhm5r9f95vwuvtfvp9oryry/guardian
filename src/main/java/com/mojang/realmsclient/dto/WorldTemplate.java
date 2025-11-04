@@ -22,22 +22,22 @@ public record WorldTemplate(
 ) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static @Nullable WorldTemplate parse(JsonObject jsonObject) {
+    public static @Nullable WorldTemplate parse(final JsonObject node) {
         try {
-            String string = JsonUtils.getStringOr("type", jsonObject, null);
+            String templateTypeName = JsonUtils.getStringOr("type", node, null);
             return new WorldTemplate(
-                JsonUtils.getStringOr("id", jsonObject, ""),
-                JsonUtils.getStringOr("name", jsonObject, ""),
-                JsonUtils.getStringOr("version", jsonObject, ""),
-                JsonUtils.getStringOr("author", jsonObject, ""),
-                JsonUtils.getStringOr("link", jsonObject, ""),
-                JsonUtils.getStringOr("image", jsonObject, null),
-                JsonUtils.getStringOr("trailer", jsonObject, ""),
-                JsonUtils.getStringOr("recommendedPlayers", jsonObject, ""),
-                string == null ? WorldTemplate.WorldTemplateType.WORLD_TEMPLATE : WorldTemplate.WorldTemplateType.valueOf(string)
+                JsonUtils.getStringOr("id", node, ""),
+                JsonUtils.getStringOr("name", node, ""),
+                JsonUtils.getStringOr("version", node, ""),
+                JsonUtils.getStringOr("author", node, ""),
+                JsonUtils.getStringOr("link", node, ""),
+                JsonUtils.getStringOr("image", node, null),
+                JsonUtils.getStringOr("trailer", node, ""),
+                JsonUtils.getStringOr("recommendedPlayers", node, ""),
+                templateTypeName == null ? WorldTemplate.WorldTemplateType.WORLD_TEMPLATE : WorldTemplate.WorldTemplateType.valueOf(templateTypeName)
             );
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse WorldTemplate", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse WorldTemplate", e);
             return null;
         }
     }

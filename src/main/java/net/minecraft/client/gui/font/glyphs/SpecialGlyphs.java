@@ -13,33 +13,33 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public enum SpecialGlyphs implements GlyphInfo {
-    WHITE(() -> generate(5, 8, (i, j) -> -1)),
+    WHITE(() -> generate(5, 8, (x, y) -> -1)),
     MISSING(() -> {
-        int i = 5;
-        int j = 8;
-        return generate(5, 8, (ix, jx) -> {
-            boolean bl = ix == 0 || ix + 1 == 5 || jx == 0 || jx + 1 == 8;
-            return bl ? -1 : 0;
+        int width = 5;
+        int height = 8;
+        return generate(5, 8, (x, y) -> {
+            boolean edge = x == 0 || x + 1 == 5 || y == 0 || y + 1 == 8;
+            return edge ? -1 : 0;
         });
     });
 
-    final NativeImage image;
+    private final NativeImage image;
 
-    private static NativeImage generate(int i, int j, SpecialGlyphs.PixelProvider pixelProvider) {
-        NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, i, j, false);
+    private static NativeImage generate(final int width, final int height, final SpecialGlyphs.PixelProvider pixelProvider) {
+        NativeImage result = new NativeImage(NativeImage.Format.RGBA, width, height, false);
 
-        for (int k = 0; k < j; k++) {
-            for (int l = 0; l < i; l++) {
-                nativeImage.setPixel(l, k, pixelProvider.getColor(l, k));
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                result.setPixel(x, y, pixelProvider.getColor(x, y));
             }
         }
 
-        nativeImage.untrack();
-        return nativeImage;
+        result.untrack();
+        return result;
     }
 
-    SpecialGlyphs(final Supplier<NativeImage> supplier) {
-        this.image = supplier.get();
+    SpecialGlyphs(final Supplier<NativeImage> image) {
+        this.image = image.get();
     }
 
     @Override
@@ -47,8 +47,8 @@ public enum SpecialGlyphs implements GlyphInfo {
         return this.image.getWidth() + 1;
     }
 
-    public @Nullable BakedSheetGlyph bake(GlyphStitcher glyphStitcher) {
-        return glyphStitcher.stitch(
+    public @Nullable BakedSheetGlyph bake(final GlyphStitcher stitcher) {
+        return stitcher.stitch(
             this,
             new GlyphBitmap() {
                 @Override
@@ -67,11 +67,11 @@ public enum SpecialGlyphs implements GlyphInfo {
                 }
 
                 @Override
-                public void upload(int i, int j, GpuTexture gpuTexture) {
+                public void upload(final int x, final int y, final GpuTexture texture) {
                     RenderSystem.getDevice()
                         .createCommandEncoder()
                         .writeToTexture(
-                            gpuTexture, SpecialGlyphs.this.image, 0, 0, i, j, SpecialGlyphs.this.image.getWidth(), SpecialGlyphs.this.image.getHeight(), 0, 0
+                            texture, SpecialGlyphs.this.image, 0, 0, x, y, SpecialGlyphs.this.image.getWidth(), SpecialGlyphs.this.image.getHeight(), 0, 0
                         );
                 }
 
@@ -85,8 +85,8 @@ public enum SpecialGlyphs implements GlyphInfo {
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    interface PixelProvider {
-        int getColor(int i, int j);
+    private interface PixelProvider {
+        int getColor(int x, int y);
     }
 }
 

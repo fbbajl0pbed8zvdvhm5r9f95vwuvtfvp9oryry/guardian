@@ -13,12 +13,12 @@ public record ClientboundPlayerInfoRemovePacket(List<UUID> profileIds) implement
         ClientboundPlayerInfoRemovePacket::write, ClientboundPlayerInfoRemovePacket::new
     );
 
-    private ClientboundPlayerInfoRemovePacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readList(UUIDUtil.STREAM_CODEC));
+    private ClientboundPlayerInfoRemovePacket(final FriendlyByteBuf input) {
+        this(input.readList(UUIDUtil.STREAM_CODEC));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeCollection(this.profileIds, UUIDUtil.STREAM_CODEC);
+    private void write(final FriendlyByteBuf output) {
+        output.writeCollection(this.profileIds, UUIDUtil.STREAM_CODEC);
     }
 
     @Override
@@ -26,8 +26,8 @@ public record ClientboundPlayerInfoRemovePacket(List<UUID> profileIds) implement
         return GamePacketTypes.CLIENTBOUND_PLAYER_INFO_REMOVE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handlePlayerInfoRemove(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handlePlayerInfoRemove(this);
     }
 }
 

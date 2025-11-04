@@ -21,7 +21,7 @@ public record PositionMoveRotation(Vec3 position, Vec3 deltaMovement, float yRot
         PositionMoveRotation::new
     );
 
-    public static PositionMoveRotation of(Entity entity) {
+    public static PositionMoveRotation of(final Entity entity) {
         return entity.isInterpolating()
             ? new PositionMoveRotation(
                 entity.getInterpolation().position(), entity.getKnownMovement(), entity.getInterpolation().yRot(), entity.getInterpolation().xRot()
@@ -29,43 +29,41 @@ public record PositionMoveRotation(Vec3 position, Vec3 deltaMovement, float yRot
             : new PositionMoveRotation(entity.position(), entity.getKnownMovement(), entity.getYRot(), entity.getXRot());
     }
 
-    public PositionMoveRotation withRotation(float f, float g) {
-        return new PositionMoveRotation(this.position(), this.deltaMovement(), f, g);
+    public PositionMoveRotation withRotation(final float yRot, final float xRot) {
+        return new PositionMoveRotation(this.position(), this.deltaMovement(), yRot, xRot);
     }
 
-    public static PositionMoveRotation of(TeleportTransition teleportTransition) {
-        return new PositionMoveRotation(teleportTransition.position(), teleportTransition.deltaMovement(), teleportTransition.yRot(), teleportTransition.xRot());
+    public static PositionMoveRotation of(final TeleportTransition transition) {
+        return new PositionMoveRotation(transition.position(), transition.deltaMovement(), transition.yRot(), transition.xRot());
     }
 
-    public static PositionMoveRotation calculateAbsolute(
-        PositionMoveRotation positionMoveRotation, PositionMoveRotation positionMoveRotation2, Set<Relative> set
-    ) {
-        double d = set.contains(Relative.X) ? positionMoveRotation.position.x : 0.0;
-        double e = set.contains(Relative.Y) ? positionMoveRotation.position.y : 0.0;
-        double f = set.contains(Relative.Z) ? positionMoveRotation.position.z : 0.0;
-        float g = set.contains(Relative.Y_ROT) ? positionMoveRotation.yRot : 0.0F;
-        float h = set.contains(Relative.X_ROT) ? positionMoveRotation.xRot : 0.0F;
-        Vec3 vec3 = new Vec3(d + positionMoveRotation2.position.x, e + positionMoveRotation2.position.y, f + positionMoveRotation2.position.z);
-        float i = g + positionMoveRotation2.yRot;
-        float j = Mth.clamp(h + positionMoveRotation2.xRot, -90.0F, 90.0F);
-        Vec3 vec32 = positionMoveRotation.deltaMovement;
-        if (set.contains(Relative.ROTATE_DELTA)) {
-            float k = positionMoveRotation.yRot - i;
-            float l = positionMoveRotation.xRot - j;
-            vec32 = vec32.xRot((float)Math.toRadians(l));
-            vec32 = vec32.yRot((float)Math.toRadians(k));
+    public static PositionMoveRotation calculateAbsolute(final PositionMoveRotation source, final PositionMoveRotation change, final Set<Relative> relatives) {
+        double offsetX = relatives.contains(Relative.X) ? source.position.x : 0.0;
+        double offsetY = relatives.contains(Relative.Y) ? source.position.y : 0.0;
+        double offsetZ = relatives.contains(Relative.Z) ? source.position.z : 0.0;
+        float offsetYRot = relatives.contains(Relative.Y_ROT) ? source.yRot : 0.0F;
+        float offsetXRot = relatives.contains(Relative.X_ROT) ? source.xRot : 0.0F;
+        Vec3 absolutePosition = new Vec3(offsetX + change.position.x, offsetY + change.position.y, offsetZ + change.position.z);
+        float absoluteYRot = offsetYRot + change.yRot;
+        float absoluteXRot = Mth.clamp(offsetXRot + change.xRot, -90.0F, 90.0F);
+        Vec3 rotatedCurrentMovement = source.deltaMovement;
+        if (relatives.contains(Relative.ROTATE_DELTA)) {
+            float diffYRot = source.yRot - absoluteYRot;
+            float diffXRot = source.xRot - absoluteXRot;
+            rotatedCurrentMovement = rotatedCurrentMovement.xRot((float)Math.toRadians(diffXRot));
+            rotatedCurrentMovement = rotatedCurrentMovement.yRot((float)Math.toRadians(diffYRot));
         }
 
-        Vec3 vec33 = new Vec3(
-            calculateDelta(vec32.x, positionMoveRotation2.deltaMovement.x, set, Relative.DELTA_X),
-            calculateDelta(vec32.y, positionMoveRotation2.deltaMovement.y, set, Relative.DELTA_Y),
-            calculateDelta(vec32.z, positionMoveRotation2.deltaMovement.z, set, Relative.DELTA_Z)
+        Vec3 absoluteDeltaMovement = new Vec3(
+            calculateDelta(rotatedCurrentMovement.x, change.deltaMovement.x, relatives, Relative.DELTA_X),
+            calculateDelta(rotatedCurrentMovement.y, change.deltaMovement.y, relatives, Relative.DELTA_Y),
+            calculateDelta(rotatedCurrentMovement.z, change.deltaMovement.z, relatives, Relative.DELTA_Z)
         );
-        return new PositionMoveRotation(vec3, vec33, i, j);
+        return new PositionMoveRotation(absolutePosition, absoluteDeltaMovement, absoluteYRot, absoluteXRot);
     }
 
-    private static double calculateDelta(double d, double e, Set<Relative> set, Relative relative) {
-        return set.contains(relative) ? d + e : e;
+    private static double calculateDelta(final double currentDelta, final double deltaChange, final Set<Relative> relatives, final Relative relative) {
+        return relatives.contains(relative) ? currentDelta + deltaChange : deltaChange;
     }
 }
 

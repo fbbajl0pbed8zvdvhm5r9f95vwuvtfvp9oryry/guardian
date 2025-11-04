@@ -3,7 +3,6 @@ package net.minecraft.world.level.block.entity;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.OptionalInt;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +14,7 @@ import net.minecraft.tags.GameEventTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SpawnUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -44,11 +44,11 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     private static final int WARDEN_SPAWN_RANGE_Y = 6;
     private static final int DARKNESS_RADIUS = 40;
     private static final int SHRIEKING_TICKS = 90;
-    private static final Int2ObjectMap<SoundEvent> SOUND_BY_LEVEL = Util.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
-        int2ObjectOpenHashMap.put(1, SoundEvents.WARDEN_NEARBY_CLOSE);
-        int2ObjectOpenHashMap.put(2, SoundEvents.WARDEN_NEARBY_CLOSER);
-        int2ObjectOpenHashMap.put(3, SoundEvents.WARDEN_NEARBY_CLOSEST);
-        int2ObjectOpenHashMap.put(4, SoundEvents.WARDEN_LISTENING_ANGRY);
+    private static final Int2ObjectMap<SoundEvent> SOUND_BY_LEVEL = Util.make(new Int2ObjectOpenHashMap<>(), map -> {
+        map.put(1, SoundEvents.WARDEN_NEARBY_CLOSE);
+        map.put(2, SoundEvents.WARDEN_NEARBY_CLOSER);
+        map.put(3, SoundEvents.WARDEN_NEARBY_CLOSEST);
+        map.put(4, SoundEvents.WARDEN_LISTENING_ANGRY);
     });
     private static final int DEFAULT_WARNING_LEVEL = 0;
     private int warningLevel = 0;
@@ -56,8 +56,8 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     private VibrationSystem.Data vibrationData = new VibrationSystem.Data();
     private final VibrationSystem.Listener vibrationListener = new VibrationSystem.Listener(this);
 
-    public SculkShriekerBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SCULK_SHRIEKER, blockPos, blockState);
+    public SculkShriekerBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.SCULK_SHRIEKER, worldPosition, blockState);
     }
 
     @Override
@@ -71,97 +71,97 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.warningLevel = valueInput.getIntOr("warning_level", 0);
-        this.vibrationData = valueInput.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.warningLevel = input.getIntOr("warning_level", 0);
+        this.vibrationData = input.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putInt("warning_level", this.warningLevel);
-        valueOutput.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("warning_level", this.warningLevel);
+        output.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
     }
 
-    public static @Nullable ServerPlayer tryGetPlayer(@Nullable Entity entity) {
-        if (entity instanceof ServerPlayer serverPlayer) {
-            return serverPlayer;
-        } else if (entity != null && entity.getControllingPassenger() instanceof ServerPlayer serverPlayer2) {
-            return serverPlayer2;
-        } else if (entity instanceof Projectile projectile && projectile.getOwner() instanceof ServerPlayer serverPlayer3) {
-            return serverPlayer3;
+    public static @Nullable ServerPlayer tryGetPlayer(final @Nullable Entity sourceEntity) {
+        if (sourceEntity instanceof ServerPlayer player) {
+            return player;
+        } else if (sourceEntity != null && sourceEntity.getControllingPassenger() instanceof ServerPlayer player) {
+            return player;
+        } else if (sourceEntity instanceof Projectile projectile && projectile.getOwner() instanceof ServerPlayer player) {
+            return player;
         } else {
-            return entity instanceof ItemEntity itemEntity && itemEntity.getOwner() instanceof ServerPlayer serverPlayer4 ? serverPlayer4 : null;
+            return sourceEntity instanceof ItemEntity item && item.getOwner() instanceof ServerPlayer player ? player : null;
         }
     }
 
-    public void tryShriek(ServerLevel serverLevel, @Nullable ServerPlayer serverPlayer) {
-        if (serverPlayer != null) {
-            BlockState blockState = this.getBlockState();
-            if (!blockState.getValue(SculkShriekerBlock.SHRIEKING)) {
+    public void tryShriek(final ServerLevel level, final @Nullable ServerPlayer player) {
+        if (player != null) {
+            BlockState state = this.getBlockState();
+            if (!state.getValue(SculkShriekerBlock.SHRIEKING)) {
                 this.warningLevel = 0;
-                if (!this.canRespond(serverLevel) || this.tryToWarn(serverLevel, serverPlayer)) {
-                    this.shriek(serverLevel, serverPlayer);
+                if (!this.canRespond(level) || this.tryToWarn(level, player)) {
+                    this.shriek(level, player);
                 }
             }
         }
     }
 
-    private boolean tryToWarn(ServerLevel serverLevel, ServerPlayer serverPlayer) {
-        OptionalInt optionalInt = WardenSpawnTracker.tryWarn(serverLevel, this.getBlockPos(), serverPlayer);
-        optionalInt.ifPresent(i -> this.warningLevel = i);
-        return optionalInt.isPresent();
+    private boolean tryToWarn(final ServerLevel level, final ServerPlayer player) {
+        OptionalInt maybeWarningLevel = WardenSpawnTracker.tryWarn(level, this.getBlockPos(), player);
+        maybeWarningLevel.ifPresent(warningLevel -> this.warningLevel = warningLevel);
+        return maybeWarningLevel.isPresent();
     }
 
-    private void shriek(ServerLevel serverLevel, @Nullable Entity entity) {
-        BlockPos blockPos = this.getBlockPos();
-        BlockState blockState = this.getBlockState();
-        serverLevel.setBlock(blockPos, blockState.setValue(SculkShriekerBlock.SHRIEKING, true), 2);
-        serverLevel.scheduleTick(blockPos, blockState.getBlock(), 90);
-        serverLevel.levelEvent(3007, blockPos, 0);
-        serverLevel.gameEvent(GameEvent.SHRIEK, blockPos, GameEvent.Context.of(entity));
+    private void shriek(final ServerLevel level, final @Nullable Entity sourceEntity) {
+        BlockPos pos = this.getBlockPos();
+        BlockState state = this.getBlockState();
+        level.setBlock(pos, state.setValue(SculkShriekerBlock.SHRIEKING, true), 2);
+        level.scheduleTick(pos, state.getBlock(), 90);
+        level.levelEvent(3007, pos, 0);
+        level.gameEvent(GameEvent.SHRIEK, pos, GameEvent.Context.of(sourceEntity));
     }
 
-    private boolean canRespond(ServerLevel serverLevel) {
+    private boolean canRespond(final ServerLevel level) {
         return this.getBlockState().getValue(SculkShriekerBlock.CAN_SUMMON)
-            && serverLevel.getDifficulty() != Difficulty.PEACEFUL
-            && serverLevel.getGameRules().get(GameRules.SPAWN_WARDENS);
+            && level.getDifficulty() != Difficulty.PEACEFUL
+            && level.getGameRules().get(GameRules.SPAWN_WARDENS);
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
-        if (blockState.getValue(SculkShriekerBlock.SHRIEKING) && this.level instanceof ServerLevel serverLevel) {
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
+        if (state.getValue(SculkShriekerBlock.SHRIEKING) && this.level instanceof ServerLevel serverLevel) {
             this.tryRespond(serverLevel);
         }
     }
 
-    public void tryRespond(ServerLevel serverLevel) {
-        if (this.canRespond(serverLevel) && this.warningLevel > 0) {
-            if (!this.trySummonWarden(serverLevel)) {
-                this.playWardenReplySound(serverLevel);
+    public void tryRespond(final ServerLevel level) {
+        if (this.canRespond(level) && this.warningLevel > 0) {
+            if (!this.trySummonWarden(level)) {
+                this.playWardenReplySound(level);
             }
 
-            Warden.applyDarknessAround(serverLevel, Vec3.atCenterOf(this.getBlockPos()), null, 40);
+            Warden.applyDarknessAround(level, Vec3.atCenterOf(this.getBlockPos()), null, 40);
         }
     }
 
-    private void playWardenReplySound(Level level) {
-        SoundEvent soundEvent = SOUND_BY_LEVEL.get(this.warningLevel);
-        if (soundEvent != null) {
-            BlockPos blockPos = this.getBlockPos();
-            int i = blockPos.getX() + Mth.randomBetweenInclusive(level.random, -10, 10);
-            int j = blockPos.getY() + Mth.randomBetweenInclusive(level.random, -10, 10);
-            int k = blockPos.getZ() + Mth.randomBetweenInclusive(level.random, -10, 10);
-            level.playSound(null, i, j, k, soundEvent, SoundSource.HOSTILE, 5.0F, 1.0F);
+    private void playWardenReplySound(final Level level) {
+        SoundEvent sound = SOUND_BY_LEVEL.get(this.warningLevel);
+        if (sound != null) {
+            BlockPos pos = this.getBlockPos();
+            int x = pos.getX() + Mth.randomBetweenInclusive(level.random, -10, 10);
+            int y = pos.getY() + Mth.randomBetweenInclusive(level.random, -10, 10);
+            int z = pos.getZ() + Mth.randomBetweenInclusive(level.random, -10, 10);
+            level.playSound(null, x, y, z, sound, SoundSource.HOSTILE, 5.0F, 1.0F);
         }
     }
 
-    private boolean trySummonWarden(ServerLevel serverLevel) {
+    private boolean trySummonWarden(final ServerLevel level) {
         return this.warningLevel < 4
             ? false
             : SpawnUtil.trySpawnMob(
-                    EntityType.WARDEN, EntitySpawnReason.TRIGGERED, serverLevel, this.getBlockPos(), 20, 5, 6, SpawnUtil.Strategy.ON_TOP_OF_COLLIDER, false
+                    EntityType.WARDEN, EntitySpawnReason.TRIGGERED, level, this.getBlockPos(), 20, 5, 6, SpawnUtil.Strategy.ON_TOP_OF_COLLIDER, false
                 )
                 .isPresent();
     }
@@ -170,7 +170,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         return this.vibrationListener;
     }
 
-    class VibrationUser implements VibrationSystem.User {
+    private class VibrationUser implements VibrationSystem.User {
         private static final int LISTENER_RADIUS = 8;
         private final PositionSource positionSource = new BlockPositionSource(SculkShriekerBlockEntity.this.worldPosition);
 
@@ -193,16 +193,21 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         }
 
         @Override
-        public boolean canReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, Holder<GameEvent> holder, GameEvent.Context context) {
+        public boolean canReceiveVibration(final ServerLevel level, final BlockPos pos, final Holder<GameEvent> event, final GameEvent.Context context) {
             return !SculkShriekerBlockEntity.this.getBlockState().getValue(SculkShriekerBlock.SHRIEKING)
                 && SculkShriekerBlockEntity.tryGetPlayer(context.sourceEntity()) != null;
         }
 
         @Override
         public void onReceiveVibration(
-            ServerLevel serverLevel, BlockPos blockPos, Holder<GameEvent> holder, @Nullable Entity entity, @Nullable Entity entity2, float f
+            final ServerLevel level,
+            final BlockPos pos,
+            final Holder<GameEvent> event,
+            final @Nullable Entity sourceEntity,
+            final @Nullable Entity projectileOwner,
+            final float receivingDistance
         ) {
-            SculkShriekerBlockEntity.this.tryShriek(serverLevel, SculkShriekerBlockEntity.tryGetPlayer(entity2 != null ? entity2 : entity));
+            SculkShriekerBlockEntity.this.tryShriek(level, SculkShriekerBlockEntity.tryGetPlayer(projectileOwner != null ? projectileOwner : sourceEntity));
         }
 
         @Override

@@ -29,22 +29,22 @@ public class ResultContainer implements Container, RecipeCraftingHolder {
     }
 
     @Override
-    public ItemStack getItem(int i) {
+    public ItemStack getItem(final int slot) {
         return this.itemStacks.get(0);
     }
 
     @Override
-    public ItemStack removeItem(int i, int j) {
+    public ItemStack removeItem(final int slot, final int count) {
         return ContainerHelper.takeItem(this.itemStacks, 0);
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int i) {
+    public ItemStack removeItemNoUpdate(final int slot) {
         return ContainerHelper.takeItem(this.itemStacks, 0);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(final int slot, final ItemStack itemStack) {
         this.itemStacks.set(0, itemStack);
     }
 
@@ -53,7 +53,7 @@ public class ResultContainer implements Container, RecipeCraftingHolder {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return true;
     }
 
@@ -63,8 +63,8 @@ public class ResultContainer implements Container, RecipeCraftingHolder {
     }
 
     @Override
-    public void setRecipeUsed(@Nullable RecipeHolder<?> recipeHolder) {
-        this.recipeUsed = recipeHolder;
+    public void setRecipeUsed(final @Nullable RecipeHolder<?> recipeUsed) {
+        this.recipeUsed = recipeUsed;
     }
 
     @Override

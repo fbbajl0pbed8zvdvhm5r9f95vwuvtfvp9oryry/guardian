@@ -11,26 +11,28 @@ public class EntityAttributeBaseValueFix extends NamedEntityFix {
     private final String attributeId;
     private final DoubleUnaryOperator valueFixer;
 
-    public EntityAttributeBaseValueFix(Schema schema, String string, String string2, String string3, DoubleUnaryOperator doubleUnaryOperator) {
-        super(schema, false, string, References.ENTITY, string2);
-        this.attributeId = string3;
-        this.valueFixer = doubleUnaryOperator;
+    public EntityAttributeBaseValueFix(
+        final Schema outputSchema, final String name, final String entityName, final String attributeId, final DoubleUnaryOperator valueFixer
+    ) {
+        super(outputSchema, false, name, References.ENTITY, entityName);
+        this.attributeId = attributeId;
+        this.valueFixer = valueFixer;
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixValue);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixValue);
     }
 
-    private Dynamic<?> fixValue(Dynamic<?> dynamic) {
-        return dynamic.update("attributes", dynamic2 -> dynamic.createList(dynamic2.asStream().map(dynamicxx -> {
-            String string = NamespacedSchema.ensureNamespaced(dynamicxx.get("id").asString(""));
-            if (!string.equals(this.attributeId)) {
-                return dynamicxx;
+    private Dynamic<?> fixValue(final Dynamic<?> tag) {
+        return tag.update("attributes", attributes -> tag.createList(attributes.asStream().map(attribute -> {
+            String attributeId = NamespacedSchema.ensureNamespaced(attribute.get("id").asString(""));
+            if (!attributeId.equals(this.attributeId)) {
+                return attribute;
             }
 
-            double d = dynamicxx.get("base").asDouble(0.0);
-            return dynamicxx.set("base", dynamicxx.createDouble(this.valueFixer.applyAsDouble(d)));
+            double base = attribute.get("base").asDouble(0.0);
+            return attribute.set("base", attribute.createDouble(this.valueFixer.applyAsDouble(base)));
         })));
     }
 }

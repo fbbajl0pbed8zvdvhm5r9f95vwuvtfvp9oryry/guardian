@@ -9,12 +9,12 @@ public class FeatureSizeType<P extends FeatureSize> {
     public static final FeatureSizeType<ThreeLayersFeatureSize> THREE_LAYERS_FEATURE_SIZE = register("three_layers_feature_size", ThreeLayersFeatureSize.CODEC);
     private final MapCodec<P> codec;
 
-    private static <P extends FeatureSize> FeatureSizeType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.FEATURE_SIZE_TYPE, string, new FeatureSizeType<>(mapCodec));
+    private static <P extends FeatureSize> FeatureSizeType<P> register(final String name, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.FEATURE_SIZE_TYPE, name, new FeatureSizeType<>(codec));
     }
 
-    private FeatureSizeType(MapCodec<P> mapCodec) {
-        this.codec = mapCodec;
+    private FeatureSizeType(final MapCodec<P> codec) {
+        this.codec = codec;
     }
 
     public MapCodec<P> codec() {

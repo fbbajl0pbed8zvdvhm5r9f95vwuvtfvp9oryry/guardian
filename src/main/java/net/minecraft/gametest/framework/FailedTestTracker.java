@@ -12,8 +12,8 @@ public class FailedTestTracker {
         return LAST_FAILED_TESTS.stream();
     }
 
-    public static void rememberFailedTest(Holder.Reference<GameTestInstance> reference) {
-        LAST_FAILED_TESTS.add(reference);
+    public static void rememberFailedTest(final Holder.Reference<GameTestInstance> test) {
+        LAST_FAILED_TESTS.add(test);
     }
 
     public static void forgetFailedTests() {

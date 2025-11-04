@@ -17,8 +17,8 @@ import java.util.concurrent.CompletionException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.User;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -35,26 +35,28 @@ public class RealmsWorldUpload {
     private volatile boolean cancelled;
     private volatile @Nullable CompletableFuture<?> uploadTask;
 
-    public RealmsWorldUpload(Path path, RealmsSlot realmsSlot, User user, long l, RealmsWorldUploadStatusTracker realmsWorldUploadStatusTracker) {
-        this.worldFolder = path;
+    public RealmsWorldUpload(
+        final Path worldFolder, final RealmsSlot realmsSlot, final User user, final long realmId, final RealmsWorldUploadStatusTracker statusCallback
+    ) {
+        this.worldFolder = worldFolder;
         this.realmsSlot = realmsSlot;
         this.user = user;
-        this.realmId = l;
-        this.statusCallback = realmsWorldUploadStatusTracker;
+        this.realmId = realmId;
+        this.statusCallback = statusCallback;
     }
 
     public CompletableFuture<?> packAndUpload() {
         return CompletableFuture.runAsync(
             () -> {
-                File file = null;
+                File archive = null;
 
                 try {
                     UploadInfo uploadInfo = this.requestUploadInfoWithRetries();
-                    file = RealmsUploadWorldPacker.pack(this.worldFolder, () -> this.cancelled);
+                    archive = RealmsUploadWorldPacker.pack(this.worldFolder, () -> this.cancelled);
                     this.statusCallback.setUploading();
 
                     try (FileUpload fileUpload = new FileUpload(
-                            file,
+                            archive,
                             this.realmId,
                             this.realmsSlot.slotId,
                             uploadInfo,
@@ -63,19 +65,19 @@ public class RealmsWorldUpload {
                             this.realmsSlot.options.version,
                             this.statusCallback.getUploadStatus()
                         )) {
-                        CompletableFuture<UploadResult> completableFuture = fileUpload.startUpload();
-                        this.uploadTask = completableFuture;
+                        CompletableFuture<UploadResult> uploadTask = fileUpload.startUpload();
+                        this.uploadTask = uploadTask;
                         if (!this.cancelled) {
-                            UploadResult uploadResult;
+                            UploadResult join;
                             try {
-                                uploadResult = completableFuture.join();
-                            } catch (CompletionException completionException) {
-                                throw completionException.getCause();
+                                join = uploadTask.join();
+                            } catch (CompletionException exxxx) {
+                                throw exxxx.getCause();
                             }
 
-                            String string = uploadResult.getSimplifiedErrorMessage();
-                            if (string != null) {
-                                throw new RealmsUploadFailedException(string);
+                            String errorMessage = join.getSimplifiedErrorMessage();
+                            if (errorMessage != null) {
+                                throw new RealmsUploadFailedException(errorMessage);
                             }
 
                             UploadTokenCache.invalidate(this.realmId);
@@ -83,24 +85,24 @@ public class RealmsWorldUpload {
                             return;
                         }
 
-                        completableFuture.cancel(true);
+                        uploadTask.cancel(true);
                     }
-                } catch (RealmsServiceException realmsServiceException) {
-                    throw new RealmsUploadFailedException(realmsServiceException.realmsError.errorMessage());
-                } catch (InterruptedException | CancellationException exception) {
+                } catch (RealmsServiceException e) {
+                    throw new RealmsUploadFailedException(e.realmsError.errorMessage());
+                } catch (InterruptedException | CancellationException ex) {
                     throw new RealmsUploadCanceledException();
-                } catch (RealmsUploadException realmsUploadException) {
-                    throw realmsUploadException;
-                } catch (Throwable throwable) {
-                    if (throwable instanceof Error error) {
+                } catch (RealmsUploadException exx) {
+                    throw exx;
+                } catch (Throwable exxx) {
+                    if (exxx instanceof Error error) {
                         throw error;
                     }
 
-                    throw new RealmsUploadFailedException(throwable.getMessage());
+                    throw new RealmsUploadFailedException(exxx.getMessage());
                 } finally {
-                    if (file != null) {
-                        LOGGER.debug("Deleting file {}", file.getAbsolutePath());
-                        file.delete();
+                    if (archive != null) {
+                        LOGGER.debug("Deleting file {}", archive.getAbsolutePath());
+                        archive.delete();
                     }
                 }
             },
@@ -110,9 +112,9 @@ public class RealmsWorldUpload {
 
     public void cancel() {
         this.cancelled = true;
-        CompletableFuture<?> completableFuture = this.uploadTask;
-        if (completableFuture != null) {
-            completableFuture.cancel(true);
+        CompletableFuture<?> uploadTask = this.uploadTask;
+        if (uploadTask != null) {
+            uploadTask.cancel(true);
         }
     }
 
@@ -131,8 +133,8 @@ public class RealmsWorldUpload {
 
                     return uploadInfo;
                 }
-            } catch (RetryCallException retryCallException) {
-                Thread.sleep(retryCallException.delaySeconds * 1000L);
+            } catch (RetryCallException e) {
+                Thread.sleep(e.delaySeconds * 1000L);
             }
         }
 

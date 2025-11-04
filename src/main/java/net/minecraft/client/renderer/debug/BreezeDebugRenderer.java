@@ -22,27 +22,29 @@ public class BreezeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int OUTER_CIRCLE_COLOR = ARGB.color(255, 255, 0, 0);
     private final Minecraft minecraft;
 
-    public BreezeDebugRenderer(Minecraft minecraft) {
+    public BreezeDebugRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        ClientLevel clientLevel = this.minecraft.level;
-        debugValueAccess.forEachEntity(
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        ClientLevel level = this.minecraft.level;
+        debugValues.forEachEntity(
             DebugSubscriptions.BREEZES,
-            (entity, debugBreezeInfo) -> {
-                debugBreezeInfo.attackTarget()
-                    .map(clientLevel::getEntity)
-                    .map(entityx -> entityx.getPosition(this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)))
-                    .ifPresent(vec3 -> {
-                        Gizmos.arrow(entity.position(), vec3, TARGET_LINE_COLOR);
-                        Vec3 vec32 = vec3.add(0.0, 0.01F, 0.0);
-                        Gizmos.circle(vec32, 4.0F, GizmoStyle.stroke(INNER_CIRCLE_COLOR));
-                        Gizmos.circle(vec32, 8.0F, GizmoStyle.stroke(MIDDLE_CIRCLE_COLOR));
-                        Gizmos.circle(vec32, 24.0F, GizmoStyle.stroke(OUTER_CIRCLE_COLOR));
+            (entity, info) -> {
+                info.attackTarget()
+                    .map(level::getEntity)
+                    .map(targetEntity -> targetEntity.getPosition(this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)))
+                    .ifPresent(attackTargetPosition -> {
+                        Gizmos.arrow(entity.position(), attackTargetPosition, TARGET_LINE_COLOR);
+                        Vec3 drawCenter = attackTargetPosition.add(0.0, 0.01F, 0.0);
+                        Gizmos.circle(drawCenter, 4.0F, GizmoStyle.stroke(INNER_CIRCLE_COLOR));
+                        Gizmos.circle(drawCenter, 8.0F, GizmoStyle.stroke(MIDDLE_CIRCLE_COLOR));
+                        Gizmos.circle(drawCenter, 24.0F, GizmoStyle.stroke(OUTER_CIRCLE_COLOR));
                     });
-                debugBreezeInfo.jumpTarget().ifPresent(blockPos -> {
+                info.jumpTarget().ifPresent(blockPos -> {
                     Gizmos.arrow(entity.position(), blockPos.getCenter(), JUMP_TARGET_LINE_COLOR);
                     Gizmos.cuboid(AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(blockPos)), GizmoStyle.fill(ARGB.colorFromFloat(1.0F, 1.0F, 0.0F, 0.0F)));
                 });

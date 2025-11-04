@@ -7,21 +7,21 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.WitchItemLayer;
 import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.WitchRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class WitchRenderer extends MobRenderer<Witch, WitchRenderState, WitchModel> {
-    private static final ResourceLocation WITCH_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/witch.png");
+    private static final Identifier WITCH_LOCATION = Identifier.withDefaultNamespace("textures/entity/witch.png");
 
-    public WitchRenderer(EntityRendererProvider.Context context) {
+    public WitchRenderer(final EntityRendererProvider.Context context) {
         super(context, new WitchModel(context.bakeLayer(ModelLayers.WITCH)), 0.5F);
         this.addLayer(new WitchItemLayer(this));
     }
 
-    public ResourceLocation getTextureLocation(WitchRenderState witchRenderState) {
+    public Identifier getTextureLocation(final WitchRenderState state) {
         return WITCH_LOCATION;
     }
 
@@ -29,13 +29,13 @@ public class WitchRenderer extends MobRenderer<Witch, WitchRenderState, WitchMod
         return new WitchRenderState();
     }
 
-    public void extractRenderState(Witch witch, WitchRenderState witchRenderState, float f) {
-        super.extractRenderState(witch, witchRenderState, f);
-        HoldingEntityRenderState.extractHoldingEntityRenderState(witch, witchRenderState, this.itemModelResolver);
-        witchRenderState.entityId = witch.getId();
-        ItemStack itemStack = witch.getMainHandItem();
-        witchRenderState.isHoldingItem = !itemStack.isEmpty();
-        witchRenderState.isHoldingPotion = itemStack.is(Items.POTION);
+    public void extractRenderState(final Witch entity, final WitchRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        HoldingEntityRenderState.extractHoldingEntityRenderState(entity, state, this.itemModelResolver);
+        state.entityId = entity.getId();
+        ItemStack mainHandItem = entity.getMainHandItem();
+        state.isHoldingItem = !mainHandItem.isEmpty();
+        state.isHoldingPotion = mainHandItem.is(Items.POTION);
     }
 }
 

@@ -23,24 +23,24 @@ public class MerchantOffers extends ArrayList<MerchantOffer> {
     public MerchantOffers() {
     }
 
-    private MerchantOffers(int i) {
-        super(i);
+    private MerchantOffers(final int initialCapacity) {
+        super(initialCapacity);
     }
 
-    private MerchantOffers(Collection<MerchantOffer> collection) {
-        super(collection);
+    private MerchantOffers(final Collection<MerchantOffer> offers) {
+        super(offers);
     }
 
-    public @Nullable MerchantOffer getRecipeFor(ItemStack itemStack, ItemStack itemStack2, int i) {
-        if (i > 0 && i < this.size()) {
-            MerchantOffer merchantOffer = this.get(i);
-            return merchantOffer.satisfiedBy(itemStack, itemStack2) ? merchantOffer : null;
+    public @Nullable MerchantOffer getRecipeFor(final ItemStack buyA, final ItemStack buyB, final int selectionHint) {
+        if (selectionHint > 0 && selectionHint < this.size()) {
+            MerchantOffer offer = this.get(selectionHint);
+            return offer.satisfiedBy(buyA, buyB) ? offer : null;
         }
 
-        for (int j = 0; j < this.size(); j++) {
-            MerchantOffer merchantOffer2 = this.get(j);
-            if (merchantOffer2.satisfiedBy(itemStack, itemStack2)) {
-                return merchantOffer2;
+        for (int i = 0; i < this.size(); i++) {
+            MerchantOffer offer = this.get(i);
+            if (offer.satisfiedBy(buyA, buyB)) {
+                return offer;
             }
         }
 
@@ -48,13 +48,13 @@ public class MerchantOffers extends ArrayList<MerchantOffer> {
     }
 
     public MerchantOffers copy() {
-        MerchantOffers merchantOffers = new MerchantOffers(this.size());
+        MerchantOffers offers = new MerchantOffers(this.size());
 
-        for (MerchantOffer merchantOffer : this) {
-            merchantOffers.add(merchantOffer.copy());
+        for (MerchantOffer offer : this) {
+            offers.add(offer.copy());
         }
 
-        return merchantOffers;
+        return offers;
     }
 }
 

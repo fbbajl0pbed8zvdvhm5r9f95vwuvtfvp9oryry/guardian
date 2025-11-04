@@ -8,8 +8,8 @@ import java.util.Optional;
 import net.minecraft.commands.CacheableFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,65 +26,65 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> loot, List<ResourceKey<Recipe<?>>> recipes, Optional<CacheableFunction> function) {
     public static final Codec<AdvancementRewards> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.INT.optionalFieldOf("experience", 0).forGetter(AdvancementRewards::experience),
                 LootTable.KEY_CODEC.listOf().optionalFieldOf("loot", List.of()).forGetter(AdvancementRewards::loot),
                 Recipe.KEY_CODEC.listOf().optionalFieldOf("recipes", List.of()).forGetter(AdvancementRewards::recipes),
                 CacheableFunction.CODEC.optionalFieldOf("function").forGetter(AdvancementRewards::function)
             )
-            .apply(instance, AdvancementRewards::new)
+            .apply(i, AdvancementRewards::new)
     );
     public static final AdvancementRewards EMPTY = new AdvancementRewards(0, List.of(), List.of(), Optional.empty());
 
-    public void grant(ServerPlayer serverPlayer) {
-        serverPlayer.giveExperiencePoints(this.experience);
-        ServerLevel serverLevel = serverPlayer.level();
-        MinecraftServer minecraftServer = serverLevel.getServer();
-        LootParams lootParams = new LootParams.Builder(serverLevel)
-            .withParameter(LootContextParams.THIS_ENTITY, serverPlayer)
-            .withParameter(LootContextParams.ORIGIN, serverPlayer.position())
+    public void grant(final ServerPlayer player) {
+        player.giveExperiencePoints(this.experience);
+        ServerLevel level = player.level();
+        MinecraftServer server = level.getServer();
+        LootParams params = new LootParams.Builder(level)
+            .withParameter(LootContextParams.THIS_ENTITY, player)
+            .withParameter(LootContextParams.ORIGIN, player.position())
             .create(LootContextParamSets.ADVANCEMENT_REWARD);
-        boolean bl = false;
+        boolean changes = false;
 
-        for (ResourceKey<LootTable> resourceKey : this.loot) {
-            for (ItemStack itemStack : minecraftServer.reloadableRegistries().getLootTable(resourceKey).getRandomItems(lootParams)) {
-                if (serverPlayer.addItem(itemStack)) {
-                    serverLevel.playSound(
+        for (ResourceKey<LootTable> lootTable : this.loot) {
+            for (ItemStack itemStack : server.reloadableRegistries().getLootTable(lootTable).getRandomItems(params)) {
+                if (player.addItem(itemStack)) {
+                    level.playSound(
                         null,
-                        serverPlayer.getX(),
-                        serverPlayer.getY(),
-                        serverPlayer.getZ(),
+                        player.getX(),
+                        player.getY(),
+                        player.getZ(),
                         SoundEvents.ITEM_PICKUP,
                         SoundSource.PLAYERS,
                         0.2F,
-                        ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
+                        ((player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
                     );
-                    bl = true;
+                    changes = true;
                 } else {
-                    ItemEntity itemEntity = serverPlayer.drop(itemStack, false);
-                    if (itemEntity != null) {
-                        itemEntity.setNoPickUpDelay();
-                        itemEntity.setTarget(serverPlayer.getUUID());
+                    ItemEntity drop = player.drop(itemStack, false);
+                    if (drop != null) {
+                        drop.setNoPickUpDelay();
+                        drop.setTarget(player.getUUID());
                     }
                 }
             }
         }
 
-        if (bl) {
-            serverPlayer.containerMenu.broadcastChanges();
+        if (changes) {
+            player.containerMenu.broadcastChanges();
         }
 
         if (!this.recipes.isEmpty()) {
-            serverPlayer.awardRecipesByKey(this.recipes);
+            player.awardRecipesByKey(this.recipes);
         }
 
         this.function
-            .flatMap(cacheableFunction -> cacheableFunction.get(minecraftServer.getFunctions()))
+            .flatMap(function -> function.get(server.getFunctions()))
             .ifPresent(
-                commandFunction -> minecraftServer.getFunctions()
+                function -> server.getFunctions()
                     .execute(
-                        (CommandFunction<CommandSourceStack>)commandFunction,
-                        serverPlayer.createCommandSourceStack().withSuppressedOutput().withPermission(LevelBasedPermissionSet.GAMEMASTER)
+                        (CommandFunction<CommandSourceStack>)function,
+                        player.createCommandSourceStack().withSuppressedOutput().withPermission(LevelBasedPermissionSet.GAMEMASTER)
                     )
             );
     }
@@ -93,41 +93,41 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
         private int experience;
         private final ImmutableList.Builder<ResourceKey<LootTable>> loot = ImmutableList.builder();
         private final ImmutableList.Builder<ResourceKey<Recipe<?>>> recipes = ImmutableList.builder();
-        private Optional<ResourceLocation> function = Optional.empty();
+        private Optional<Identifier> function = Optional.empty();
 
-        public static AdvancementRewards.Builder experience(int i) {
-            return new AdvancementRewards.Builder().addExperience(i);
+        public static AdvancementRewards.Builder experience(final int amount) {
+            return new AdvancementRewards.Builder().addExperience(amount);
         }
 
-        public AdvancementRewards.Builder addExperience(int i) {
-            this.experience += i;
+        public AdvancementRewards.Builder addExperience(final int amount) {
+            this.experience += amount;
             return this;
         }
 
-        public static AdvancementRewards.Builder loot(ResourceKey<LootTable> resourceKey) {
-            return new AdvancementRewards.Builder().addLootTable(resourceKey);
+        public static AdvancementRewards.Builder loot(final ResourceKey<LootTable> id) {
+            return new AdvancementRewards.Builder().addLootTable(id);
         }
 
-        public AdvancementRewards.Builder addLootTable(ResourceKey<LootTable> resourceKey) {
-            this.loot.add(resourceKey);
+        public AdvancementRewards.Builder addLootTable(final ResourceKey<LootTable> id) {
+            this.loot.add(id);
             return this;
         }
 
-        public static AdvancementRewards.Builder recipe(ResourceKey<Recipe<?>> resourceKey) {
-            return new AdvancementRewards.Builder().addRecipe(resourceKey);
+        public static AdvancementRewards.Builder recipe(final ResourceKey<Recipe<?>> id) {
+            return new AdvancementRewards.Builder().addRecipe(id);
         }
 
-        public AdvancementRewards.Builder addRecipe(ResourceKey<Recipe<?>> resourceKey) {
-            this.recipes.add(resourceKey);
+        public AdvancementRewards.Builder addRecipe(final ResourceKey<Recipe<?>> id) {
+            this.recipes.add(id);
             return this;
         }
 
-        public static AdvancementRewards.Builder function(ResourceLocation resourceLocation) {
-            return new AdvancementRewards.Builder().runs(resourceLocation);
+        public static AdvancementRewards.Builder function(final Identifier id) {
+            return new AdvancementRewards.Builder().runs(id);
         }
 
-        public AdvancementRewards.Builder runs(ResourceLocation resourceLocation) {
-            this.function = Optional.of(resourceLocation);
+        public AdvancementRewards.Builder runs(final Identifier function) {
+            this.function = Optional.of(function);
             return this;
         }
 

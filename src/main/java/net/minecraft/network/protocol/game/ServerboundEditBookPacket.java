@@ -28,8 +28,8 @@ public record ServerboundEditBookPacket(int slot, List<String> pages, Optional<S
         return GamePacketTypes.SERVERBOUND_EDIT_BOOK;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleEditBook(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleEditBook(this);
     }
 }
 

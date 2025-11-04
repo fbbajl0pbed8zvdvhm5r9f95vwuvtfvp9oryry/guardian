@@ -1,15 +1,15 @@
 package net.minecraft.commands.execution;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface TraceCallbacks extends AutoCloseable {
-    void onCommand(int i, String string);
+    void onCommand(int depth, String command);
 
-    void onReturn(int i, String string, int j);
+    void onReturn(int depth, String command, int result);
 
-    void onError(String string);
+    void onError(String message);
 
-    void onCall(int i, ResourceLocation resourceLocation, int j);
+    void onCall(int depth, Identifier function, int size);
 
     @Override
     void close();

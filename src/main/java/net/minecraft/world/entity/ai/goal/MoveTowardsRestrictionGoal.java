@@ -12,9 +12,9 @@ public class MoveTowardsRestrictionGoal extends Goal {
     private double wantedZ;
     private final double speedModifier;
 
-    public MoveTowardsRestrictionGoal(PathfinderMob pathfinderMob, double d) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
+    public MoveTowardsRestrictionGoal(final PathfinderMob mob, final double moveSpeedModifier) {
+        this.mob = mob;
+        this.speedModifier = moveSpeedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
@@ -24,14 +24,14 @@ public class MoveTowardsRestrictionGoal extends Goal {
             return false;
         }
 
-        Vec3 vec3 = DefaultRandomPos.getPosTowards(this.mob, 16, 7, Vec3.atBottomCenterOf(this.mob.getHomePosition()), (float) (Math.PI / 2));
-        if (vec3 == null) {
+        Vec3 pos = DefaultRandomPos.getPosTowards(this.mob, 16, 7, Vec3.atBottomCenterOf(this.mob.getHomePosition()), (float) (Math.PI / 2));
+        if (pos == null) {
             return false;
         }
 
-        this.wantedX = vec3.x;
-        this.wantedY = vec3.y;
-        this.wantedZ = vec3.z;
+        this.wantedX = pos.x;
+        this.wantedY = pos.y;
+        this.wantedZ = pos.z;
         return true;
     }
 

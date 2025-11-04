@@ -16,8 +16,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public record VanillaArchaeologyLoot(HolderLookup.Provider registries) implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        biConsumer.accept(
+    public void generate(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        output.accept(
             BuiltInLootTables.DESERT_WELL_ARCHAEOLOGY,
             LootTable.lootTable()
                 .withPool(
@@ -42,7 +42,7 @@ public record VanillaArchaeologyLoot(HolderLookup.Provider registries) implement
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY,
             LootTable.lootTable()
                 .withPool(
@@ -58,7 +58,7 @@ public record VanillaArchaeologyLoot(HolderLookup.Provider registries) implement
                         .add(LootItem.lootTableItem(Items.EMERALD))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON,
             LootTable.lootTable()
                 .withPool(
@@ -97,7 +97,7 @@ public record VanillaArchaeologyLoot(HolderLookup.Provider registries) implement
                         .add(LootItem.lootTableItem(Items.LEAD))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE,
             LootTable.lootTable()
                 .withPool(
@@ -117,7 +117,7 @@ public record VanillaArchaeologyLoot(HolderLookup.Provider registries) implement
                         .add(LootItem.lootTableItem(Items.MUSIC_DISC_RELIC))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY,
             LootTable.lootTable()
                 .withPool(
@@ -135,7 +135,7 @@ public record VanillaArchaeologyLoot(HolderLookup.Provider registries) implement
                         .add(LootItem.lootTableItem(Items.GOLD_NUGGET).setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY,
             LootTable.lootTable()
                 .withPool(

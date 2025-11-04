@@ -32,7 +32,7 @@ import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
 import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 
-@SuppressForbidden(a = "System.out setup")
+@SuppressForbidden(reason = "System.out setup")
 public class Bootstrap {
     public static final PrintStream STDOUT = System.out;
     private static volatile boolean isBootstrapped;
@@ -42,7 +42,7 @@ public class Bootstrap {
     public static void bootStrap() {
         if (!isBootstrapped) {
             isBootstrapped = true;
-            Instant instant = Instant.now();
+            Instant start = Instant.now();
             if (BuiltInRegistries.REGISTRY.keySet().isEmpty()) {
                 throw new IllegalStateException("Unable to load registries");
             }
@@ -59,66 +59,66 @@ public class Bootstrap {
             BuiltInRegistries.bootStrap();
             CreativeModeTabs.validate();
             wrapStreams();
-            bootstrapDuration.set(Duration.between(instant, Instant.now()).toMillis());
+            bootstrapDuration.set(Duration.between(start, Instant.now()).toMillis());
         }
     }
 
-    private static <T> void checkTranslations(Iterable<T> iterable, Function<T, String> function, Set<String> set) {
+    private static <T> void checkTranslations(final Iterable<T> registry, final Function<T, String> descriptionGetter, final Set<String> output) {
         Language language = Language.getInstance();
-        iterable.forEach(object -> {
-            String string = function.apply((T)object);
-            if (!language.has(string)) {
-                set.add(string);
+        registry.forEach(t -> {
+            String id = descriptionGetter.apply((T)t);
+            if (!language.has(id)) {
+                output.add(id);
             }
         });
     }
 
-    private static void checkGameruleTranslations(final Set<String> set) {
+    private static void checkGameruleTranslations(final Set<String> missing) {
         final Language language = Language.getInstance();
-        GameRules gameRules = new GameRules(FeatureFlags.REGISTRY.allFlags());
-        gameRules.visitGameRuleTypes(new GameRuleTypeVisitor() {
+        GameRules rules = new GameRules(FeatureFlags.REGISTRY.allFlags());
+        rules.visitGameRuleTypes(new GameRuleTypeVisitor() {
             @Override
-            public <T> void visit(GameRule<T> gameRule) {
+            public <T> void visit(final GameRule<T> gameRule) {
                 if (!language.has(gameRule.getDescriptionId())) {
-                    set.add(gameRule.id());
+                    missing.add(gameRule.id());
                 }
             }
         });
     }
 
     public static Set<String> getMissingTranslations() {
-        Set<String> set = new TreeSet<>();
-        checkTranslations(BuiltInRegistries.ATTRIBUTE, Attribute::getDescriptionId, set);
-        checkTranslations(BuiltInRegistries.ENTITY_TYPE, EntityType::getDescriptionId, set);
-        checkTranslations(BuiltInRegistries.MOB_EFFECT, MobEffect::getDescriptionId, set);
-        checkTranslations(BuiltInRegistries.ITEM, Item::getDescriptionId, set);
-        checkTranslations(BuiltInRegistries.BLOCK, BlockBehaviour::getDescriptionId, set);
-        checkTranslations(BuiltInRegistries.CUSTOM_STAT, resourceLocation -> "stat." + resourceLocation.toString().replace(':', '.'), set);
-        checkGameruleTranslations(set);
-        return set;
+        Set<String> missing = new TreeSet<>();
+        checkTranslations(BuiltInRegistries.ATTRIBUTE, Attribute::getDescriptionId, missing);
+        checkTranslations(BuiltInRegistries.ENTITY_TYPE, EntityType::getDescriptionId, missing);
+        checkTranslations(BuiltInRegistries.MOB_EFFECT, MobEffect::getDescriptionId, missing);
+        checkTranslations(BuiltInRegistries.ITEM, Item::getDescriptionId, missing);
+        checkTranslations(BuiltInRegistries.BLOCK, BlockBehaviour::getDescriptionId, missing);
+        checkTranslations(BuiltInRegistries.CUSTOM_STAT, id -> "stat." + id.toString().replace(':', '.'), missing);
+        checkGameruleTranslations(missing);
+        return missing;
     }
 
-    public static void checkBootstrapCalled(Supplier<String> supplier) {
+    public static void checkBootstrapCalled(final Supplier<String> location) {
         if (!isBootstrapped) {
-            throw createBootstrapException(supplier);
+            throw createBootstrapException(location);
         }
     }
 
-    private static RuntimeException createBootstrapException(Supplier<String> supplier) {
+    private static RuntimeException createBootstrapException(final Supplier<String> location) {
         try {
-            String string = supplier.get();
-            return new IllegalArgumentException("Not bootstrapped (called from " + string + ")");
-        } catch (Exception exception) {
-            RuntimeException runtimeException = new IllegalArgumentException("Not bootstrapped (failed to resolve location)");
-            runtimeException.addSuppressed(exception);
-            return runtimeException;
+            String resolvedLocation = location.get();
+            return new IllegalArgumentException("Not bootstrapped (called from " + resolvedLocation + ")");
+        } catch (Exception e) {
+            RuntimeException result = new IllegalArgumentException("Not bootstrapped (failed to resolve location)");
+            result.addSuppressed(e);
+            return result;
         }
     }
 
     public static void validate() {
         checkBootstrapCalled(() -> "validate");
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            getMissingTranslations().forEach(string -> LOGGER.error("Missing translations: {}", string));
+            getMissingTranslations().forEach(key -> LOGGER.error("Missing translations: {}", key));
             Commands.validate();
         }
 
@@ -135,7 +135,7 @@ public class Bootstrap {
         }
     }
 
-    public static void realStdoutPrintln(String string) {
+    public static void realStdoutPrintln(final String string) {
         STDOUT.println(string);
     }
 }

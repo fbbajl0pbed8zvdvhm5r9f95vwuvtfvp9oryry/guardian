@@ -26,33 +26,33 @@ public class PlayTagWithOtherKids {
 
     public static BehaviorControl<PathfinderMob> create() {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.present(MemoryModuleType.VISIBLE_VILLAGER_BABIES),
-                    instance.absent(MemoryModuleType.WALK_TARGET),
-                    instance.registered(MemoryModuleType.LOOK_TARGET),
-                    instance.registered(MemoryModuleType.INTERACTION_TARGET)
+            i -> i.group(
+                    i.present(MemoryModuleType.VISIBLE_VILLAGER_BABIES),
+                    i.absent(MemoryModuleType.WALK_TARGET),
+                    i.registered(MemoryModuleType.LOOK_TARGET),
+                    i.registered(MemoryModuleType.INTERACTION_TARGET)
                 )
-                .apply(instance, (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> (serverLevel, pathfinderMob, l) -> {
-                    if (serverLevel.getRandom().nextInt(10) != 0) {
+                .apply(i, (babies, walkTarget, lookTarget, interactionTarget) -> (level, me, timestamp) -> {
+                    if (level.getRandom().nextInt(10) != 0) {
                         return false;
                     }
 
-                    List<LivingEntity> list = instance.get(memoryAccessor);
-                    Optional<LivingEntity> optional = list.stream().filter(livingEntity -> isFriendChasingMe(pathfinderMob, livingEntity)).findAny();
-                    if (!optional.isPresent()) {
-                        Optional<LivingEntity> optional2 = findSomeoneBeingChased(list);
-                        if (optional2.isPresent()) {
-                            chaseKid(memoryAccessor4, memoryAccessor3, memoryAccessor2, optional2.get());
+                    List<LivingEntity> friendsNearby = i.get(babies);
+                    Optional<LivingEntity> otherKidChasingMe = friendsNearby.stream().filter(friend -> isFriendChasingMe(me, friend)).findAny();
+                    if (!otherKidChasingMe.isPresent()) {
+                        Optional<LivingEntity> otherKidBeingChased = findSomeoneBeingChased(friendsNearby);
+                        if (otherKidBeingChased.isPresent()) {
+                            chaseKid(interactionTarget, lookTarget, walkTarget, otherKidBeingChased.get());
                             return true;
                         } else {
-                            list.stream().findAny().ifPresent(livingEntity -> chaseKid(memoryAccessor4, memoryAccessor3, memoryAccessor2, livingEntity));
+                            friendsNearby.stream().findAny().ifPresent(entity -> chaseKid(interactionTarget, lookTarget, walkTarget, entity));
                             return true;
                         }
                     } else {
-                        for (int i = 0; i < 10; i++) {
-                            Vec3 vec3 = LandRandomPos.getPos(pathfinderMob, 20, 8);
-                            if (vec3 != null && serverLevel.isVillage(BlockPos.containing(vec3))) {
-                                memoryAccessor2.set(new WalkTarget(vec3, 0.6F, 0));
+                        for (int j = 0; j < 10; j++) {
+                            Vec3 pos = LandRandomPos.getPos(me, 20, 8);
+                            if (pos != null && level.isVillage(BlockPos.containing(pos))) {
+                                walkTarget.set(new WalkTarget(pos, 0.6F, 0));
                                 break;
                             }
                         }
@@ -64,19 +64,19 @@ public class PlayTagWithOtherKids {
     }
 
     private static void chaseKid(
-        MemoryAccessor<?, LivingEntity> memoryAccessor,
-        MemoryAccessor<?, PositionTracker> memoryAccessor2,
-        MemoryAccessor<?, WalkTarget> memoryAccessor3,
-        LivingEntity livingEntity
+        final MemoryAccessor<?, LivingEntity> interactionTarget,
+        final MemoryAccessor<?, PositionTracker> lookTarget,
+        final MemoryAccessor<?, WalkTarget> walkTarget,
+        final LivingEntity kidToChase
     ) {
-        memoryAccessor.set(livingEntity);
-        memoryAccessor2.set(new EntityTracker(livingEntity, true));
-        memoryAccessor3.set(new WalkTarget(new EntityTracker(livingEntity, false), 0.6F, 1));
+        interactionTarget.set(kidToChase);
+        lookTarget.set(new EntityTracker(kidToChase, true));
+        walkTarget.set(new WalkTarget(new EntityTracker(kidToChase, false), 0.6F, 1));
     }
 
-    private static Optional<LivingEntity> findSomeoneBeingChased(List<LivingEntity> list) {
-        Map<LivingEntity, Integer> map = checkHowManyChasersEachFriendHas(list);
-        return map.entrySet()
+    private static Optional<LivingEntity> findSomeoneBeingChased(final List<LivingEntity> friendsNearby) {
+        Map<LivingEntity, Integer> chasedKids = checkHowManyChasersEachFriendHas(friendsNearby);
+        return chasedKids.entrySet()
             .stream()
             .sorted(Comparator.comparingInt(Entry::getValue))
             .filter(entry -> entry.getValue() > 0 && entry.getValue() <= 5)
@@ -84,24 +84,24 @@ public class PlayTagWithOtherKids {
             .findFirst();
     }
 
-    private static Map<LivingEntity, Integer> checkHowManyChasersEachFriendHas(List<LivingEntity> list) {
-        Map<LivingEntity, Integer> map = Maps.newHashMap();
-        list.stream()
+    private static Map<LivingEntity, Integer> checkHowManyChasersEachFriendHas(final List<LivingEntity> friendsNearby) {
+        Map<LivingEntity, Integer> chasedKids = Maps.newHashMap();
+        friendsNearby.stream()
             .filter(PlayTagWithOtherKids::isChasingSomeone)
-            .forEach(livingEntity -> map.compute(whoAreYouChasing(livingEntity), (livingEntityx, integer) -> integer == null ? 1 : integer + 1));
-        return map;
+            .forEach(chaser -> chasedKids.compute(whoAreYouChasing(chaser), (k, count) -> count == null ? 1 : count + 1));
+        return chasedKids;
     }
 
-    private static LivingEntity whoAreYouChasing(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
+    private static LivingEntity whoAreYouChasing(final LivingEntity friend) {
+        return friend.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
     }
 
-    private static boolean isChasingSomeone(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).isPresent();
+    private static boolean isChasingSomeone(final LivingEntity friend) {
+        return friend.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).isPresent();
     }
 
-    private static boolean isFriendChasingMe(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return livingEntity2.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).filter(livingEntity2x -> livingEntity2x == livingEntity).isPresent();
+    private static boolean isFriendChasingMe(final LivingEntity me, final LivingEntity friend) {
+        return friend.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).filter(mob -> mob == me).isPresent();
     }
 }
 

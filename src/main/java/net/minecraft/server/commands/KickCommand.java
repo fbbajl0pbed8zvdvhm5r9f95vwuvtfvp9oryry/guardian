@@ -17,52 +17,42 @@ public class KickCommand {
         Component.translatable("commands.kick.singleplayer.failed")
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("kick")
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .executes(
-                            commandContext -> kickPlayers(
-                                commandContext.getSource(),
-                                EntityArgument.getPlayers(commandContext, "targets"),
-                                Component.translatable("multiplayer.disconnect.kicked")
-                            )
+                            c -> kickPlayers(c.getSource(), EntityArgument.getPlayers(c, "targets"), Component.translatable("multiplayer.disconnect.kicked"))
                         )
                         .then(
                             Commands.argument("reason", MessageArgument.message())
-                                .executes(
-                                    commandContext -> kickPlayers(
-                                        commandContext.getSource(),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                        MessageArgument.getMessage(commandContext, "reason")
-                                    )
-                                )
+                                .executes(c -> kickPlayers(c.getSource(), EntityArgument.getPlayers(c, "targets"), MessageArgument.getMessage(c, "reason")))
                         )
                 )
         );
     }
 
-    private static int kickPlayers(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Component component) throws CommandSyntaxException {
-        if (!commandSourceStack.getServer().isPublished()) {
+    private static int kickPlayers(final CommandSourceStack source, final Collection<ServerPlayer> players, final Component reason) throws CommandSyntaxException {
+        if (!source.getServer().isPublished()) {
             throw ERROR_SINGLEPLAYER.create();
         }
 
-        int i = 0;
+        int count = 0;
 
-        for (ServerPlayer serverPlayer : collection) {
-            if (!commandSourceStack.getServer().isSingleplayerOwner(serverPlayer.nameAndId())) {
-                serverPlayer.connection.disconnect(component);
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.kick.success", serverPlayer.getDisplayName(), component), true);
-                i++;
+        for (ServerPlayer player : players) {
+            if (!source.getServer().isSingleplayerOwner(player.nameAndId())) {
+                player.connection.disconnect(reason);
+                source.sendSuccess(() -> Component.translatable("commands.kick.success", player.getDisplayName(), reason), true);
+                count++;
             }
         }
 
-        if (i == 0) {
+        if (count == 0) {
             throw ERROR_KICKING_OWNER.create();
         } else {
-            return i;
+            return count;
         }
     }
 }

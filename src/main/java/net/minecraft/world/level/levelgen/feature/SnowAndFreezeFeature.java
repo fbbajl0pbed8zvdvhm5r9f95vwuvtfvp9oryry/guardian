@@ -12,34 +12,34 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class SnowAndFreezeFeature extends Feature<NoneFeatureConfiguration> {
-    public SnowAndFreezeFeature(Codec<NoneFeatureConfiguration> codec) {
+    public SnowAndFreezeFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        BlockPos.MutableBlockPos topPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos belowPos = new BlockPos.MutableBlockPos();
 
-        for (int i = 0; i < 16; i++) {
-            for (int j = 0; j < 16; j++) {
-                int k = blockPos.getX() + i;
-                int l = blockPos.getZ() + j;
-                int m = worldGenLevel.getHeight(Heightmap.Types.MOTION_BLOCKING, k, l);
-                mutableBlockPos.set(k, m, l);
-                mutableBlockPos2.set(mutableBlockPos).move(Direction.DOWN, 1);
-                Biome biome = worldGenLevel.getBiome(mutableBlockPos).value();
-                if (biome.shouldFreeze(worldGenLevel, mutableBlockPos2, false)) {
-                    worldGenLevel.setBlock(mutableBlockPos2, Blocks.ICE.defaultBlockState(), 2);
+        for (int dx = 0; dx < 16; dx++) {
+            for (int dz = 0; dz < 16; dz++) {
+                int x = origin.getX() + dx;
+                int z = origin.getZ() + dz;
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                topPos.set(x, y, z);
+                belowPos.set(topPos).move(Direction.DOWN, 1);
+                Biome biome = level.getBiome(topPos).value();
+                if (biome.shouldFreeze(level, belowPos, false)) {
+                    level.setBlock(belowPos, Blocks.ICE.defaultBlockState(), 2);
                 }
 
-                if (biome.shouldSnow(worldGenLevel, mutableBlockPos)) {
-                    worldGenLevel.setBlock(mutableBlockPos, Blocks.SNOW.defaultBlockState(), 2);
-                    BlockState blockState = worldGenLevel.getBlockState(mutableBlockPos2);
-                    if (blockState.hasProperty(SnowyDirtBlock.SNOWY)) {
-                        worldGenLevel.setBlock(mutableBlockPos2, blockState.setValue(SnowyDirtBlock.SNOWY, true), 2);
+                if (biome.shouldSnow(level, topPos)) {
+                    level.setBlock(topPos, Blocks.SNOW.defaultBlockState(), 2);
+                    BlockState belowState = level.getBlockState(belowPos);
+                    if (belowState.hasProperty(SnowyDirtBlock.SNOWY)) {
+                        level.setBlock(belowPos, belowState.setValue(SnowyDirtBlock.SNOWY, true), 2);
                     }
                 }
             }

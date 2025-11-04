@@ -10,12 +10,12 @@ public record ClientboundBlockChangedAckPacket(int sequence) implements Packet<C
         ClientboundBlockChangedAckPacket::write, ClientboundBlockChangedAckPacket::new
     );
 
-    private ClientboundBlockChangedAckPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readVarInt());
+    private ClientboundBlockChangedAckPacket(final FriendlyByteBuf input) {
+        this(input.readVarInt());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.sequence);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.sequence);
     }
 
     @Override
@@ -23,8 +23,8 @@ public record ClientboundBlockChangedAckPacket(int sequence) implements Packet<C
         return GamePacketTypes.CLIENTBOUND_BLOCK_CHANGED_ACK;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleBlockChangedAck(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleBlockChangedAck(this);
     }
 }
 

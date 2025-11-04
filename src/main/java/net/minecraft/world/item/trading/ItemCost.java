@@ -16,12 +16,12 @@ import net.minecraft.world.level.ItemLike;
 
 public record ItemCost(Holder<Item> item, int count, DataComponentExactPredicate components, ItemStack itemStack) {
     public static final Codec<ItemCost> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Item.CODEC.fieldOf("id").forGetter(ItemCost::item),
                 ExtraCodecs.POSITIVE_INT.fieldOf("count").orElse(1).forGetter(ItemCost::count),
                 DataComponentExactPredicate.CODEC.optionalFieldOf("components", DataComponentExactPredicate.EMPTY).forGetter(ItemCost::components)
             )
-            .apply(instance, ItemCost::new)
+            .apply(i, ItemCost::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemCost> STREAM_CODEC = StreamCodec.composite(
         Item.STREAM_CODEC,
@@ -34,27 +34,27 @@ public record ItemCost(Holder<Item> item, int count, DataComponentExactPredicate
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<ItemCost>> OPTIONAL_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs::optional);
 
-    public ItemCost(ItemLike itemLike) {
-        this(itemLike, 1);
+    public ItemCost(final ItemLike item) {
+        this(item, 1);
     }
 
-    public ItemCost(ItemLike itemLike, int i) {
-        this(itemLike.asItem().builtInRegistryHolder(), i, DataComponentExactPredicate.EMPTY);
+    public ItemCost(final ItemLike item, final int count) {
+        this(item.asItem().builtInRegistryHolder(), count, DataComponentExactPredicate.EMPTY);
     }
 
-    public ItemCost(Holder<Item> holder, int i, DataComponentExactPredicate dataComponentExactPredicate) {
-        this(holder, i, dataComponentExactPredicate, createStack(holder, i, dataComponentExactPredicate));
+    public ItemCost(final Holder<Item> item, final int count, final DataComponentExactPredicate components) {
+        this(item, count, components, createStack(item, count, components));
     }
 
-    public ItemCost withComponents(UnaryOperator<DataComponentExactPredicate.Builder> unaryOperator) {
-        return new ItemCost(this.item, this.count, unaryOperator.apply(DataComponentExactPredicate.builder()).build());
+    public ItemCost withComponents(final UnaryOperator<DataComponentExactPredicate.Builder> components) {
+        return new ItemCost(this.item, this.count, components.apply(DataComponentExactPredicate.builder()).build());
     }
 
-    private static ItemStack createStack(Holder<Item> holder, int i, DataComponentExactPredicate dataComponentExactPredicate) {
-        return new ItemStack(holder, i, dataComponentExactPredicate.asPatch());
+    private static ItemStack createStack(final Holder<Item> item, final int count, final DataComponentExactPredicate components) {
+        return new ItemStack(item, count, components.asPatch());
     }
 
-    public boolean test(ItemStack itemStack) {
+    public boolean test(final ItemStack itemStack) {
         return itemStack.is(this.item) && this.components.test(itemStack);
     }
 }

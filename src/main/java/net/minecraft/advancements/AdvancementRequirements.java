@@ -17,33 +17,33 @@ public record AdvancementRequirements(List<List<String>> requirements) {
         .xmap(AdvancementRequirements::new, AdvancementRequirements::requirements);
     public static final AdvancementRequirements EMPTY = new AdvancementRequirements(List.of());
 
-    public AdvancementRequirements(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readList(friendlyByteBufx -> friendlyByteBufx.readList(FriendlyByteBuf::readUtf)));
+    public AdvancementRequirements(final FriendlyByteBuf input) {
+        this(input.readList(in -> in.readList(FriendlyByteBuf::readUtf)));
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeCollection(this.requirements, (friendlyByteBufx, list) -> friendlyByteBufx.writeCollection(list, FriendlyByteBuf::writeUtf));
+    public void write(final FriendlyByteBuf output) {
+        output.writeCollection(this.requirements, (out, set) -> out.writeCollection(set, FriendlyByteBuf::writeUtf));
     }
 
-    public static AdvancementRequirements allOf(Collection<String> collection) {
-        return new AdvancementRequirements(collection.stream().map(List::of).toList());
+    public static AdvancementRequirements allOf(final Collection<String> criteria) {
+        return new AdvancementRequirements(criteria.stream().map(List::of).toList());
     }
 
-    public static AdvancementRequirements anyOf(Collection<String> collection) {
-        return new AdvancementRequirements(List.of(List.copyOf(collection)));
+    public static AdvancementRequirements anyOf(final Collection<String> criteria) {
+        return new AdvancementRequirements(List.of(List.copyOf(criteria)));
     }
 
     public int size() {
         return this.requirements.size();
     }
 
-    public boolean test(Predicate<String> predicate) {
+    public boolean test(final Predicate<String> predicate) {
         if (this.requirements.isEmpty()) {
             return false;
         }
 
-        for (List<String> list : this.requirements) {
-            if (!anyMatch(list, predicate)) {
+        for (List<String> set : this.requirements) {
+            if (!anyMatch(set, predicate)) {
                 return false;
             }
         }
@@ -51,21 +51,21 @@ public record AdvancementRequirements(List<List<String>> requirements) {
         return true;
     }
 
-    public int count(Predicate<String> predicate) {
-        int i = 0;
+    public int count(final Predicate<String> predicate) {
+        int count = 0;
 
-        for (List<String> list : this.requirements) {
-            if (anyMatch(list, predicate)) {
-                i++;
+        for (List<String> set : this.requirements) {
+            if (anyMatch(set, predicate)) {
+                count++;
             }
         }
 
-        return i;
+        return count;
     }
 
-    private static boolean anyMatch(List<String> list, Predicate<String> predicate) {
-        for (String string : list) {
-            if (predicate.test(string)) {
+    private static boolean anyMatch(final List<String> criteria, final Predicate<String> predicate) {
+        for (String criterion : criteria) {
+            if (predicate.test(criterion)) {
                 return true;
             }
         }
@@ -73,22 +73,25 @@ public record AdvancementRequirements(List<List<String>> requirements) {
         return false;
     }
 
-    public DataResult<AdvancementRequirements> validate(Set<String> set) {
-        Set<String> set2 = new ObjectOpenHashSet<>();
+    public DataResult<AdvancementRequirements> validate(final Set<String> expectedCriteria) {
+        Set<String> referencedCriteria = new ObjectOpenHashSet<>();
 
-        for (List<String> list : this.requirements) {
-            if (list.isEmpty() && set.isEmpty()) {
+        for (List<String> set : this.requirements) {
+            if (set.isEmpty() && expectedCriteria.isEmpty()) {
                 return DataResult.error(() -> "Requirement entry cannot be empty");
             }
 
-            set2.addAll(list);
+            referencedCriteria.addAll(set);
         }
 
-        if (!set.equals(set2)) {
-            Set<String> set3 = Sets.difference(set, set2);
-            Set<String> set4 = Sets.difference(set2, set);
+        if (!expectedCriteria.equals(referencedCriteria)) {
+            Set<String> missingCriteria = Sets.difference(expectedCriteria, referencedCriteria);
+            Set<String> unknownCriteria = Sets.difference(referencedCriteria, expectedCriteria);
             return DataResult.error(
-                () -> "Advancement completion requirements did not exactly match specified criteria. Missing: " + set3 + ". Unknown: " + set4
+                () -> "Advancement completion requirements did not exactly match specified criteria. Missing: "
+                    + missingCriteria
+                    + ". Unknown: "
+                    + unknownCriteria
             );
         } else {
             return DataResult.success(this);
@@ -105,20 +108,20 @@ public record AdvancementRequirements(List<List<String>> requirements) {
     }
 
     public Set<String> names() {
-        Set<String> set = new ObjectOpenHashSet<>();
+        Set<String> names = new ObjectOpenHashSet<>();
 
-        for (List<String> list : this.requirements) {
-            set.addAll(list);
+        for (List<String> set : this.requirements) {
+            names.addAll(set);
         }
 
-        return set;
+        return names;
     }
 
     public interface Strategy {
         AdvancementRequirements.Strategy AND = AdvancementRequirements::allOf;
         AdvancementRequirements.Strategy OR = AdvancementRequirements::anyOf;
 
-        AdvancementRequirements create(Collection<String> collection);
+        AdvancementRequirements create(Collection<String> criteria);
     }
 }
 

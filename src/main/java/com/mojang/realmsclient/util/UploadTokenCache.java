@@ -10,16 +10,16 @@ import org.jspecify.annotations.Nullable;
 public class UploadTokenCache {
     private static final Long2ObjectMap<String> TOKEN_CACHE = new Long2ObjectOpenHashMap<>();
 
-    public static String get(long l) {
-        return TOKEN_CACHE.get(l);
+    public static String get(final long realmId) {
+        return TOKEN_CACHE.get(realmId);
     }
 
-    public static void invalidate(long l) {
-        TOKEN_CACHE.remove(l);
+    public static void invalidate(final long realmId) {
+        TOKEN_CACHE.remove(realmId);
     }
 
-    public static void put(long l, @Nullable String string) {
-        TOKEN_CACHE.put(l, string);
+    public static void put(final long realmId, final @Nullable String token) {
+        TOKEN_CACHE.put(realmId, token);
     }
 }
 

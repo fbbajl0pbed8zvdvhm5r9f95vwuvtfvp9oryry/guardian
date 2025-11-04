@@ -14,22 +14,22 @@ public class ServerboundJigsawGeneratePacket implements Packet<ServerGamePacketL
     private final int levels;
     private final boolean keepJigsaws;
 
-    public ServerboundJigsawGeneratePacket(BlockPos blockPos, int i, boolean bl) {
+    public ServerboundJigsawGeneratePacket(final BlockPos blockPos, final int levels, final boolean keepJigsaws) {
         this.pos = blockPos;
-        this.levels = i;
-        this.keepJigsaws = bl;
+        this.levels = levels;
+        this.keepJigsaws = keepJigsaws;
     }
 
-    private ServerboundJigsawGeneratePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.levels = friendlyByteBuf.readVarInt();
-        this.keepJigsaws = friendlyByteBuf.readBoolean();
+    private ServerboundJigsawGeneratePacket(final FriendlyByteBuf input) {
+        this.pos = input.readBlockPos();
+        this.levels = input.readVarInt();
+        this.keepJigsaws = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeVarInt(this.levels);
-        friendlyByteBuf.writeBoolean(this.keepJigsaws);
+    private void write(final FriendlyByteBuf output) {
+        output.writeBlockPos(this.pos);
+        output.writeVarInt(this.levels);
+        output.writeBoolean(this.keepJigsaws);
     }
 
     @Override
@@ -37,8 +37,8 @@ public class ServerboundJigsawGeneratePacket implements Packet<ServerGamePacketL
         return GamePacketTypes.SERVERBOUND_JIGSAW_GENERATE;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleJigsawGenerate(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleJigsawGenerate(this);
     }
 
     public BlockPos getPos() {

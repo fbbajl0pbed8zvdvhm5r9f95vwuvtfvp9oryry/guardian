@@ -9,11 +9,11 @@ import net.minecraft.world.level.gamerules.GameRule;
 
 public class EmptyNotificationService implements NotificationService {
     @Override
-    public void playerJoined(ServerPlayer serverPlayer) {
+    public void playerJoined(final ServerPlayer player) {
     }
 
     @Override
-    public void playerLeft(ServerPlayer serverPlayer) {
+    public void playerLeft(final ServerPlayer player) {
     }
 
     @Override
@@ -37,39 +37,39 @@ public class EmptyNotificationService implements NotificationService {
     }
 
     @Override
-    public void playerOped(ServerOpListEntry serverOpListEntry) {
+    public void playerOped(final ServerOpListEntry operator) {
     }
 
     @Override
-    public void playerDeoped(ServerOpListEntry serverOpListEntry) {
+    public void playerDeoped(final ServerOpListEntry operator) {
     }
 
     @Override
-    public void playerAddedToAllowlist(NameAndId nameAndId) {
+    public void playerAddedToAllowlist(final NameAndId player) {
     }
 
     @Override
-    public void playerRemovedFromAllowlist(NameAndId nameAndId) {
+    public void playerRemovedFromAllowlist(final NameAndId player) {
     }
 
     @Override
-    public void ipBanned(IpBanListEntry ipBanListEntry) {
+    public void ipBanned(final IpBanListEntry ban) {
     }
 
     @Override
-    public void ipUnbanned(String string) {
+    public void ipUnbanned(final String ip) {
     }
 
     @Override
-    public void playerBanned(UserBanListEntry userBanListEntry) {
+    public void playerBanned(final UserBanListEntry ban) {
     }
 
     @Override
-    public void playerUnbanned(NameAndId nameAndId) {
+    public void playerUnbanned(final NameAndId player) {
     }
 
     @Override
-    public <T> void onGameRuleChanged(GameRule<T> gameRule, T object) {
+    public <T> void onGameRuleChanged(final GameRule<T> gameRule, final T value) {
     }
 
     @Override

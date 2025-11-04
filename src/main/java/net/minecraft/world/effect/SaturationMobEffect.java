@@ -5,14 +5,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 class SaturationMobEffect extends InstantenousMobEffect {
-    protected SaturationMobEffect(MobEffectCategory mobEffectCategory, int i) {
-        super(mobEffectCategory, i);
+    protected SaturationMobEffect(final MobEffectCategory category, final int color) {
+        super(category, color);
     }
 
     @Override
-    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity livingEntity, int i) {
-        if (livingEntity instanceof Player player) {
-            player.getFoodData().eat(i + 1, 1.0F);
+    public boolean applyEffectTick(final ServerLevel level, final LivingEntity mob, final int amplification) {
+        if (mob instanceof Player player) {
+            player.getFoodData().eat(amplification + 1, 1.0F);
         }
 
         return true;

@@ -14,10 +14,10 @@ public class StatsRenameFix extends DataFix {
     private final String name;
     private final Map<String, String> renames;
 
-    public StatsRenameFix(Schema schema, String string, Map<String, String> map) {
-        super(schema, false);
-        this.name = string;
-        this.renames = map;
+    public StatsRenameFix(final Schema outputSchema, final String name, final Map<String, String> renames) {
+        super(outputSchema, false);
+        this.name = name;
+        this.renames = renames;
     }
 
     @Override
@@ -26,43 +26,42 @@ public class StatsRenameFix extends DataFix {
     }
 
     private TypeRewriteRule createCriteriaRule() {
-        Type<?> type = this.getOutputSchema().getType(References.OBJECTIVE);
-        Type<?> type2 = this.getInputSchema().getType(References.OBJECTIVE);
-        OpticFinder<?> opticFinder = type2.findField("CriteriaType");
-        TaggedChoiceType<?> taggedChoiceType = opticFinder.type()
+        Type<?> outputType = this.getOutputSchema().getType(References.OBJECTIVE);
+        Type<?> inputType = this.getInputSchema().getType(References.OBJECTIVE);
+        OpticFinder<?> criteriaTypeFinder = inputType.findField("CriteriaType");
+        TaggedChoiceType<?> choiceType = criteriaTypeFinder.type()
             .findChoiceType("type", -1)
             .orElseThrow(() -> new IllegalStateException("Can't find choice type for criteria"));
-        Type<?> type3 = taggedChoiceType.types().get("minecraft:custom");
-        if (type3 == null) {
+        Type<?> customFieldType = choiceType.types().get("minecraft:custom");
+        if (customFieldType == null) {
             throw new IllegalStateException("Failed to find custom criterion type variant");
         }
 
-        OpticFinder<?> opticFinder2 = DSL.namedChoice("minecraft:custom", type3);
-        OpticFinder<String> opticFinder3 = DSL.fieldFinder("id", NamespacedSchema.namespacedString());
+        OpticFinder<?> customTypeFinder = DSL.namedChoice("minecraft:custom", customFieldType);
+        OpticFinder<String> idFinder = DSL.fieldFinder("id", NamespacedSchema.namespacedString());
         return this.fixTypeEverywhereTyped(
             this.name,
-            type2,
-            type,
-            typed -> typed.updateTyped(
-                opticFinder,
-                typedx -> typedx.updateTyped(opticFinder2, typedxx -> typedxx.update(opticFinder3, string -> this.renames.getOrDefault(string, string)))
+            inputType,
+            outputType,
+            input -> input.updateTyped(
+                criteriaTypeFinder,
+                stats -> stats.updateTyped(customTypeFinder, custom -> custom.update(idFinder, value -> this.renames.getOrDefault(value, value)))
             )
         );
     }
 
     private TypeRewriteRule createStatRule() {
-        Type<?> type = this.getOutputSchema().getType(References.STATS);
-        Type<?> type2 = this.getInputSchema().getType(References.STATS);
-        OpticFinder<?> opticFinder = type2.findField("stats");
-        OpticFinder<?> opticFinder2 = opticFinder.type().findField("minecraft:custom");
-        OpticFinder<String> opticFinder3 = NamespacedSchema.namespacedString().finder();
+        Type<?> outputType = this.getOutputSchema().getType(References.STATS);
+        Type<?> inputType = this.getInputSchema().getType(References.STATS);
+        OpticFinder<?> statsFinder = inputType.findField("stats");
+        OpticFinder<?> customFinder = statsFinder.type().findField("minecraft:custom");
+        OpticFinder<String> nameFinder = NamespacedSchema.namespacedString().finder();
         return this.fixTypeEverywhereTyped(
             this.name,
-            type2,
-            type,
-            typed -> typed.updateTyped(
-                opticFinder,
-                typedx -> typedx.updateTyped(opticFinder2, typedxx -> typedxx.update(opticFinder3, string -> this.renames.getOrDefault(string, string)))
+            inputType,
+            outputType,
+            input -> input.updateTyped(
+                statsFinder, stats -> stats.updateTyped(customFinder, custom -> custom.update(nameFinder, value -> this.renames.getOrDefault(value, value)))
             )
         );
     }

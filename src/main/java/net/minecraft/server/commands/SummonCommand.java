@@ -32,29 +32,25 @@ public class SummonCommand {
     private static final SimpleCommandExceptionType ERROR_DUPLICATE_UUID = new SimpleCommandExceptionType(Component.translatable("commands.summon.failed.uuid"));
     private static final SimpleCommandExceptionType INVALID_POSITION = new SimpleCommandExceptionType(Component.translatable("commands.summon.invalidPosition"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("summon")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
-                    Commands.argument("entity", ResourceArgument.resource(commandBuildContext, Registries.ENTITY_TYPE))
+                    Commands.argument("entity", ResourceArgument.resource(context, Registries.ENTITY_TYPE))
                         .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
                         .executes(
-                            commandContext -> spawnEntity(
-                                commandContext.getSource(),
-                                ResourceArgument.getSummonableEntityType(commandContext, "entity"),
-                                commandContext.getSource().getPosition(),
-                                new CompoundTag(),
-                                true
+                            c -> spawnEntity(
+                                c.getSource(), ResourceArgument.getSummonableEntityType(c, "entity"), c.getSource().getPosition(), new CompoundTag(), true
                             )
                         )
                         .then(
                             Commands.argument("pos", Vec3Argument.vec3())
                                 .executes(
-                                    commandContext -> spawnEntity(
-                                        commandContext.getSource(),
-                                        ResourceArgument.getSummonableEntityType(commandContext, "entity"),
-                                        Vec3Argument.getVec3(commandContext, "pos"),
+                                    c -> spawnEntity(
+                                        c.getSource(),
+                                        ResourceArgument.getSummonableEntityType(c, "entity"),
+                                        Vec3Argument.getVec3(c, "pos"),
                                         new CompoundTag(),
                                         true
                                     )
@@ -62,11 +58,11 @@ public class SummonCommand {
                                 .then(
                                     Commands.argument("nbt", CompoundTagArgument.compoundTag())
                                         .executes(
-                                            commandContext -> spawnEntity(
-                                                commandContext.getSource(),
-                                                ResourceArgument.getSummonableEntityType(commandContext, "entity"),
-                                                Vec3Argument.getVec3(commandContext, "pos"),
-                                                CompoundTagArgument.getCompoundTag(commandContext, "nbt"),
+                                            c -> spawnEntity(
+                                                c.getSource(),
+                                                ResourceArgument.getSummonableEntityType(c, "entity"),
+                                                Vec3Argument.getVec3(c, "pos"),
+                                                CompoundTagArgument.getCompoundTag(c, "nbt"),
                                                 false
                                             )
                                         )
@@ -77,35 +73,33 @@ public class SummonCommand {
     }
 
     public static Entity createEntity(
-        CommandSourceStack commandSourceStack, Holder.Reference<EntityType<?>> reference, Vec3 vec3, CompoundTag compoundTag, boolean bl
+        final CommandSourceStack source, final Holder.Reference<EntityType<?>> type, final Vec3 pos, final CompoundTag nbt, final boolean finalize
     ) throws CommandSyntaxException {
-        BlockPos blockPos = BlockPos.containing(vec3);
+        BlockPos blockPos = BlockPos.containing(pos);
         if (!Level.isInSpawnableBounds(blockPos)) {
             throw INVALID_POSITION.create();
         }
 
-        if (commandSourceStack.getLevel().getDifficulty() == Difficulty.PEACEFUL && !reference.value().isAllowedInPeaceful()) {
+        if (source.getLevel().getDifficulty() == Difficulty.PEACEFUL && !type.value().isAllowedInPeaceful()) {
             throw ERROR_FAILED_PEACEFUL.create();
         }
 
-        CompoundTag compoundTag2 = compoundTag.copy();
-        compoundTag2.putString("id", reference.key().location().toString());
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        Entity entity = EntityType.loadEntityRecursive(compoundTag2, serverLevel, EntitySpawnReason.COMMAND, entityx -> {
-            entityx.snapTo(vec3.x, vec3.y, vec3.z, entityx.getYRot(), entityx.getXRot());
-            return entityx;
+        CompoundTag entityTag = nbt.copy();
+        entityTag.putString("id", type.key().identifier().toString());
+        ServerLevel level = source.getLevel();
+        Entity entity = EntityType.loadEntityRecursive(entityTag, level, EntitySpawnReason.COMMAND, e -> {
+            e.snapTo(pos.x, pos.y, pos.z, e.getYRot(), e.getXRot());
+            return e;
         });
         if (entity == null) {
             throw ERROR_FAILED.create();
         }
 
-        if (bl && entity instanceof Mob mob) {
-            mob.finalizeSpawn(
-                commandSourceStack.getLevel(), commandSourceStack.getLevel().getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.COMMAND, null
-            );
+        if (finalize && entity instanceof Mob mob) {
+            mob.finalizeSpawn(source.getLevel(), source.getLevel().getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.COMMAND, null);
         }
 
-        if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {
+        if (!level.tryAddFreshEntityWithPassengers(entity)) {
             throw ERROR_DUPLICATE_UUID.create();
         } else {
             return entity;
@@ -113,10 +107,10 @@ public class SummonCommand {
     }
 
     private static int spawnEntity(
-        CommandSourceStack commandSourceStack, Holder.Reference<EntityType<?>> reference, Vec3 vec3, CompoundTag compoundTag, boolean bl
+        final CommandSourceStack source, final Holder.Reference<EntityType<?>> type, final Vec3 pos, final CompoundTag nbt, final boolean finalize
     ) throws CommandSyntaxException {
-        Entity entity = createEntity(commandSourceStack, reference, vec3, compoundTag, bl);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.summon.success", entity.getDisplayName()), true);
+        Entity entity = createEntity(source, type, pos, nbt, finalize);
+        source.sendSuccess(() -> Component.translatable("commands.summon.success", entity.getDisplayName()), true);
         return 1;
     }
 }

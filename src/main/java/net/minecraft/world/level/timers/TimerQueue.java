@@ -29,16 +29,16 @@ public class TimerQueue<T> {
     private final Table<String, Long, TimerQueue.Event<T>> events = HashBasedTable.create();
 
     private static <T> Comparator<TimerQueue.Event<T>> createComparator() {
-        return Comparator.<TimerQueue.Event<T>>comparingLong(event -> event.triggerTime).thenComparing(event -> event.sequentialId);
+        return Comparator.<TimerQueue.Event<T>>comparingLong(l -> l.triggerTime).thenComparing(l -> l.sequentialId);
     }
 
-    public TimerQueue(TimerCallbacks<T> timerCallbacks, Stream<? extends Dynamic<?>> stream) {
-        this(timerCallbacks);
+    public TimerQueue(final TimerCallbacks<T> callbacksRegistry, final Stream<? extends Dynamic<?>> eventData) {
+        this(callbacksRegistry);
         this.queue.clear();
         this.events.clear();
         this.sequentialId = UnsignedLong.ZERO;
-        stream.forEach(dynamic -> {
-            Tag tag = dynamic.convert(NbtOps.INSTANCE).getValue();
+        eventData.forEach(input -> {
+            Tag tag = input.convert(NbtOps.INSTANCE).getValue();
             if (tag instanceof CompoundTag compoundTag) {
                 this.loadEvent(compoundTag);
             } else {
@@ -47,65 +47,65 @@ public class TimerQueue<T> {
         });
     }
 
-    public TimerQueue(TimerCallbacks<T> timerCallbacks) {
-        this.callbacksRegistry = timerCallbacks;
+    public TimerQueue(final TimerCallbacks<T> callbacksRegistry) {
+        this.callbacksRegistry = callbacksRegistry;
     }
 
-    public void tick(T object, long l) {
+    public void tick(final T context, final long currentTick) {
         while (true) {
             TimerQueue.Event<T> event = this.queue.peek();
-            if (event == null || event.triggerTime > l) {
+            if (event == null || event.triggerTime > currentTick) {
                 return;
             }
 
             this.queue.remove();
-            this.events.remove(event.id, l);
-            event.callback.handle(object, this, l);
+            this.events.remove(event.id, currentTick);
+            event.callback.handle(context, this, currentTick);
         }
     }
 
-    public void schedule(String string, long l, TimerCallback<T> timerCallback) {
-        if (!this.events.contains(string, l)) {
+    public void schedule(final String id, final long time, final TimerCallback<T> callback) {
+        if (!this.events.contains(id, time)) {
             this.sequentialId = this.sequentialId.plus(UnsignedLong.ONE);
-            TimerQueue.Event<T> event = new TimerQueue.Event<>(l, this.sequentialId, string, timerCallback);
-            this.events.put(string, l, event);
-            this.queue.add(event);
+            TimerQueue.Event<T> newEvent = new TimerQueue.Event<>(time, this.sequentialId, id, callback);
+            this.events.put(id, time, newEvent);
+            this.queue.add(newEvent);
         }
     }
 
-    public int remove(String string) {
-        Collection<TimerQueue.Event<T>> collection = this.events.row(string).values();
-        collection.forEach(this.queue::remove);
-        int i = collection.size();
-        collection.clear();
-        return i;
+    public int remove(final String id) {
+        Collection<TimerQueue.Event<T>> eventsToRemove = this.events.row(id).values();
+        eventsToRemove.forEach(this.queue::remove);
+        int size = eventsToRemove.size();
+        eventsToRemove.clear();
+        return size;
     }
 
     public Set<String> getEventsIds() {
         return Collections.unmodifiableSet(this.events.rowKeySet());
     }
 
-    private void loadEvent(CompoundTag compoundTag) {
-        TimerCallback<T> timerCallback = compoundTag.read("Callback", this.callbacksRegistry.codec()).orElse(null);
-        if (timerCallback != null) {
-            String string = compoundTag.getStringOr("Name", "");
-            long l = compoundTag.getLongOr("TriggerTime", 0L);
-            this.schedule(string, l, timerCallback);
+    private void loadEvent(final CompoundTag tag) {
+        TimerCallback<T> callback = tag.read("Callback", this.callbacksRegistry.codec()).orElse(null);
+        if (callback != null) {
+            String id = tag.getStringOr("Name", "");
+            long time = tag.getLongOr("TriggerTime", 0L);
+            this.schedule(id, time, callback);
         }
     }
 
-    private CompoundTag storeEvent(TimerQueue.Event<T> event) {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("Name", event.id);
-        compoundTag.putLong("TriggerTime", event.triggerTime);
-        compoundTag.store("Callback", this.callbacksRegistry.codec(), event.callback);
-        return compoundTag;
+    private CompoundTag storeEvent(final TimerQueue.Event<T> event) {
+        CompoundTag result = new CompoundTag();
+        result.putString("Name", event.id);
+        result.putLong("TriggerTime", event.triggerTime);
+        result.store("Callback", this.callbacksRegistry.codec(), event.callback);
+        return result;
     }
 
     public ListTag store() {
-        ListTag listTag = new ListTag();
-        this.queue.stream().sorted(createComparator()).map(this::storeEvent).forEach(listTag::add);
-        return listTag;
+        ListTag result = new ListTag();
+        this.queue.stream().sorted(createComparator()).map(this::storeEvent).forEach(result::add);
+        return result;
     }
 
     public static class Event<T> {
@@ -114,11 +114,11 @@ public class TimerQueue<T> {
         public final String id;
         public final TimerCallback<T> callback;
 
-        Event(long l, UnsignedLong unsignedLong, String string, TimerCallback<T> timerCallback) {
-            this.triggerTime = l;
-            this.sequentialId = unsignedLong;
-            this.id = string;
-            this.callback = timerCallback;
+        private Event(final long triggerTime, final UnsignedLong sequentialId, final String id, final TimerCallback<T> callback) {
+            this.triggerTime = triggerTime;
+            this.sequentialId = sequentialId;
+            this.id = id;
+            this.callback = callback;
         }
     }
 }

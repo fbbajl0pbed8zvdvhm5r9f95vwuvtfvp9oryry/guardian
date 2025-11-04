@@ -10,8 +10,17 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class FlameParticle extends RisingParticle {
-    FlameParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
+    private FlameParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, xd, yd, zd, sprite);
     }
 
     @Override
@@ -20,52 +29,52 @@ public class FlameParticle extends RisingParticle {
     }
 
     @Override
-    public void move(double d, double e, double f) {
-        this.setBoundingBox(this.getBoundingBox().move(d, e, f));
+    public void move(final double xa, final double ya, final double za) {
+        this.setBoundingBox(this.getBoundingBox().move(xa, ya, za));
         this.setLocationFromBoundingbox();
     }
 
     @Override
-    public float getQuadSize(float f) {
-        float g = (this.age + f) / this.lifetime;
-        return this.quadSize * (1.0F - g * g * 0.5F);
+    public float getQuadSize(final float a) {
+        float s = (this.age + a) / this.lifetime;
+        return this.quadSize * (1.0F - s * s * 0.5F);
     }
 
     @Override
-    public int getLightColor(float f) {
-        float g = (this.age + f) / this.lifetime;
-        g = Mth.clamp(g, 0.0F, 1.0F);
-        int i = super.getLightColor(f);
-        int j = i & 0xFF;
-        int k = i >> 16 & 0xFF;
-        j += (int)(g * 15.0F * 16.0F);
-        if (j > 240) {
-            j = 240;
+    public int getLightColor(final float a) {
+        float l = (this.age + a) / this.lifetime;
+        l = Mth.clamp(l, 0.0F, 1.0F);
+        int br = super.getLightColor(a);
+        int br1 = br & 0xFF;
+        int br2 = br >> 16 & 0xFF;
+        br1 += (int)(l * 15.0F * 16.0F);
+        if (br1 > 240) {
+            br1 = 240;
         }
 
-        return j | k << 16;
+        return br1 | br2 << 16;
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new FlameParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
+            return new FlameParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
         }
     }
 
@@ -73,24 +82,24 @@ public class FlameParticle extends RisingParticle {
     public static class SmallFlameProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public SmallFlameProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public SmallFlameProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            FlameParticle flameParticle = new FlameParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
-            flameParticle.scale(0.5F);
-            return flameParticle;
+            FlameParticle particle = new FlameParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
+            particle.scale(0.5F);
+            return particle;
         }
     }
 }

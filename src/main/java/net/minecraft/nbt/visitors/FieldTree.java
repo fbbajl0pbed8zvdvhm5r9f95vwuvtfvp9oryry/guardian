@@ -5,24 +5,24 @@ import java.util.Map;
 import net.minecraft.nbt.TagType;
 
 public record FieldTree(int depth, Map<String, TagType<?>> selectedFields, Map<String, FieldTree> fieldsToRecurse) {
-    private FieldTree(int i) {
-        this(i, new HashMap<>(), new HashMap<>());
+    private FieldTree(final int depth) {
+        this(depth, new HashMap<>(), new HashMap<>());
     }
 
     public static FieldTree createRoot() {
         return new FieldTree(1);
     }
 
-    public void addEntry(FieldSelector fieldSelector) {
-        if (this.depth <= fieldSelector.path().size()) {
-            this.fieldsToRecurse.computeIfAbsent(fieldSelector.path().get(this.depth - 1), string -> new FieldTree(this.depth + 1)).addEntry(fieldSelector);
+    public void addEntry(final FieldSelector field) {
+        if (this.depth <= field.path().size()) {
+            this.fieldsToRecurse.computeIfAbsent(field.path().get(this.depth - 1), s -> new FieldTree(this.depth + 1)).addEntry(field);
         } else {
-            this.selectedFields.put(fieldSelector.name(), fieldSelector.type());
+            this.selectedFields.put(field.name(), field.type());
         }
     }
 
-    public boolean isSelected(TagType<?> tagType, String string) {
-        return tagType.equals(this.selectedFields().get(string));
+    public boolean isSelected(final TagType<?> type, final String id) {
+        return type.equals(this.selectedFields().get(id));
     }
 }
 

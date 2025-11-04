@@ -41,50 +41,46 @@ public enum DataFixTypes {
     public static final Set<TypeReference> TYPES_FOR_LEVEL_LIST;
     private final TypeReference type;
 
-    DataFixTypes(final TypeReference typeReference) {
-        this.type = typeReference;
+    DataFixTypes(final TypeReference type) {
+        this.type = type;
     }
 
-    static int currentVersion() {
+    private static int currentVersion() {
         return SharedConstants.getCurrentVersion().dataVersion().version();
     }
 
-    public <A> Codec<A> wrapCodec(final Codec<A> codec, final DataFixer dataFixer, final int i) {
+    public <A> Codec<A> wrapCodec(final Codec<A> codec, final DataFixer dataFixer, final int defaultVersion) {
         return new Codec<A>() {
             @Override
-            public <T> DataResult<T> encode(A object, DynamicOps<T> dynamicOps, T object2) {
-                return codec.encode(object, dynamicOps, object2)
-                    .flatMap(
-                        objectx -> dynamicOps.mergeToMap(
-                            (T)objectx, dynamicOps.createString("DataVersion"), dynamicOps.createInt(DataFixTypes.currentVersion())
-                        )
-                    );
+            public <T> DataResult<T> encode(final A input, final DynamicOps<T> ops, final T prefix) {
+                return codec.encode(input, ops, prefix)
+                    .flatMap(data -> ops.mergeToMap((T)data, ops.createString("DataVersion"), ops.createInt(DataFixTypes.currentVersion())));
             }
 
             @Override
-            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
-                int ix = dynamicOps.get(object, "DataVersion").flatMap(dynamicOps::getNumberValue).map(Number::intValue).result().orElse(i);
-                Dynamic<T> dynamic = new Dynamic<>(dynamicOps, dynamicOps.remove(object, "DataVersion"));
-                Dynamic<T> dynamic2 = DataFixTypes.this.updateToCurrentVersion(dataFixer, dynamic, ix);
-                return codec.decode(dynamic2);
+            public <T> DataResult<Pair<A, T>> decode(final DynamicOps<T> ops, final T input) {
+                int fromVersion = ops.get(input, "DataVersion").flatMap(ops::getNumberValue).map(Number::intValue).result().orElse(defaultVersion);
+                Dynamic<T> dataWithoutVersion = new Dynamic<>(ops, ops.remove(input, "DataVersion"));
+                Dynamic<T> fixedData = DataFixTypes.this.updateToCurrentVersion(dataFixer, dataWithoutVersion, fromVersion);
+                return codec.decode(fixedData);
             }
         };
     }
 
-    public <T> Dynamic<T> update(DataFixer dataFixer, Dynamic<T> dynamic, int i, int j) {
-        return dataFixer.update(this.type, dynamic, i, j);
+    public <T> Dynamic<T> update(final DataFixer fixerUpper, final Dynamic<T> input, final int fromVersion, final int toVersion) {
+        return fixerUpper.update(this.type, input, fromVersion, toVersion);
     }
 
-    public <T> Dynamic<T> updateToCurrentVersion(DataFixer dataFixer, Dynamic<T> dynamic, int i) {
-        return this.update(dataFixer, dynamic, i, currentVersion());
+    public <T> Dynamic<T> updateToCurrentVersion(final DataFixer fixerUpper, final Dynamic<T> input, final int dataVersion) {
+        return this.update(fixerUpper, input, dataVersion, currentVersion());
     }
 
-    public CompoundTag update(DataFixer dataFixer, CompoundTag compoundTag, int i, int j) {
-        return (CompoundTag)this.update(dataFixer, new Dynamic<>(NbtOps.INSTANCE, compoundTag), i, j).getValue();
+    public CompoundTag update(final DataFixer fixer, final CompoundTag tag, final int fromVersion, final int toVersion) {
+        return (CompoundTag)this.update(fixer, new Dynamic<>(NbtOps.INSTANCE, tag), fromVersion, toVersion).getValue();
     }
 
-    public CompoundTag updateToCurrentVersion(DataFixer dataFixer, CompoundTag compoundTag, int i) {
-        return this.update(dataFixer, compoundTag, i, currentVersion());
+    public CompoundTag updateToCurrentVersion(final DataFixer fixer, final CompoundTag tag, final int fromVersion) {
+        return this.update(fixer, tag, fromVersion, currentVersion());
     }
 
     static {

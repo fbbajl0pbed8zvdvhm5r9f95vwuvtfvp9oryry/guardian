@@ -44,43 +44,43 @@ public class ExperienceOrb extends Entity {
     private @Nullable Player followingPlayer;
     private final InterpolationHandler interpolation = new InterpolationHandler(this);
 
-    public ExperienceOrb(Level level, double d, double e, double f, int i) {
-        this(level, new Vec3(d, e, f), Vec3.ZERO, i);
+    public ExperienceOrb(final Level level, final double x, final double y, final double z, final int value) {
+        this(level, new Vec3(x, y, z), Vec3.ZERO, value);
     }
 
-    public ExperienceOrb(Level level, Vec3 vec3, Vec3 vec32, int i) {
+    public ExperienceOrb(final Level level, final Vec3 pos, final Vec3 roughly, final int value) {
         this(EntityType.EXPERIENCE_ORB, level);
-        this.setPos(vec3);
+        this.setPos(pos);
         if (!level.isClientSide()) {
             this.setYRot(this.random.nextFloat() * 360.0F);
-            Vec3 vec33 = new Vec3(
+            Vec3 randomMovement = new Vec3(
                 (this.random.nextDouble() * 0.2 - 0.1) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2 - 0.1) * 2.0
             );
-            if (vec32.lengthSqr() > 0.0 && vec32.dot(vec33) < 0.0) {
-                vec33 = vec33.scale(-1.0);
+            if (roughly.lengthSqr() > 0.0 && roughly.dot(randomMovement) < 0.0) {
+                randomMovement = randomMovement.scale(-1.0);
             }
 
-            double d = this.getBoundingBox().getSize();
-            this.setPos(vec3.add(vec32.normalize().scale(d * 0.5)));
-            this.setDeltaMovement(vec33);
+            double size = this.getBoundingBox().getSize();
+            this.setPos(pos.add(roughly.normalize().scale(size * 0.5)));
+            this.setDeltaMovement(randomMovement);
             if (!level.noCollision(this.getBoundingBox())) {
-                this.unstuckIfPossible(d);
+                this.unstuckIfPossible(size);
             }
         }
 
-        this.setValue(i);
+        this.setValue(value);
     }
 
-    public ExperienceOrb(EntityType<? extends ExperienceOrb> entityType, Level level) {
-        super(entityType, level);
+    public ExperienceOrb(final EntityType<? extends ExperienceOrb> type, final Level level) {
+        super(type, level);
     }
 
-    protected void unstuckIfPossible(double d) {
-        Vec3 vec3 = this.position().add(0.0, this.getBbHeight() / 2.0, 0.0);
-        VoxelShape voxelShape = Shapes.create(AABB.ofSize(vec3, d, d, d));
+    protected void unstuckIfPossible(final double maxDistance) {
+        Vec3 center = this.position().add(0.0, this.getBbHeight() / 2.0, 0.0);
+        VoxelShape allowedCenters = Shapes.create(AABB.ofSize(center, maxDistance, maxDistance, maxDistance));
         this.level()
-            .findFreePosition(this, voxelShape, vec3, this.getBbWidth(), this.getBbHeight(), this.getBbWidth())
-            .ifPresent(vec3x -> this.setPos(vec3x.add(0.0, -this.getBbHeight() / 2.0, 0.0)));
+            .findFreePosition(this, allowedCenters, center, this.getBbWidth(), this.getBbHeight(), this.getBbWidth())
+            .ifPresent(pos -> this.setPos(pos.add(0.0, -this.getBbHeight() / 2.0, 0.0)));
     }
 
     @Override
@@ -89,8 +89,8 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_VALUE, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_VALUE, 0);
     }
 
     @Override
@@ -105,10 +105,10 @@ public class ExperienceOrb extends Entity {
             this.firstTick = false;
         } else {
             super.tick();
-            boolean bl = !this.level().noCollision(this.getBoundingBox());
+            boolean colliding = !this.level().noCollision(this.getBoundingBox());
             if (this.isEyeInFluid(FluidTags.WATER)) {
                 this.setUnderwaterMovement();
-            } else if (!bl) {
+            } else if (!colliding) {
                 this.applyGravity();
             }
 
@@ -123,25 +123,25 @@ public class ExperienceOrb extends Entity {
             }
 
             this.followNearbyPlayer();
-            if (this.followingPlayer == null && !this.level().isClientSide() && bl) {
-                boolean bl2 = !this.level().noCollision(this.getBoundingBox().move(this.getDeltaMovement()));
-                if (bl2) {
+            if (this.followingPlayer == null && !this.level().isClientSide() && colliding) {
+                boolean nextColliding = !this.level().noCollision(this.getBoundingBox().move(this.getDeltaMovement()));
+                if (nextColliding) {
                     this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
-                    this.hasImpulse = true;
+                    this.needsSync = true;
                 }
             }
 
-            double d = this.getDeltaMovement().y;
+            double fallSpeed = this.getDeltaMovement().y;
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.applyEffectsFromBlocks();
-            float f = 0.98F;
+            float friction = 0.98F;
             if (this.onGround()) {
-                f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
+                friction = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
             }
 
-            this.setDeltaMovement(this.getDeltaMovement().scale(f));
-            if (this.verticalCollisionBelow && d < -this.getGravity()) {
-                this.setDeltaMovement(new Vec3(this.getDeltaMovement().x, -d * 0.4, this.getDeltaMovement().z));
+            this.setDeltaMovement(this.getDeltaMovement().scale(friction));
+            if (this.verticalCollisionBelow && fallSpeed < -this.getGravity()) {
+                this.setDeltaMovement(new Vec3(this.getDeltaMovement().x, -fallSpeed * 0.4, this.getDeltaMovement().z));
             }
 
             this.age++;
@@ -153,23 +153,23 @@ public class ExperienceOrb extends Entity {
 
     private void followNearbyPlayer() {
         if (this.followingPlayer == null || this.followingPlayer.isSpectator() || this.followingPlayer.distanceToSqr(this) > 64.0) {
-            Player player = this.level().getNearestPlayer(this, 8.0);
-            if (player != null && !player.isSpectator() && !player.isDeadOrDying()) {
-                this.followingPlayer = player;
+            Player nearestPlayer = this.level().getNearestPlayer(this, 8.0);
+            if (nearestPlayer != null && !nearestPlayer.isSpectator() && !nearestPlayer.isDeadOrDying()) {
+                this.followingPlayer = nearestPlayer;
             } else {
                 this.followingPlayer = null;
             }
         }
 
         if (this.followingPlayer != null) {
-            Vec3 vec3 = new Vec3(
+            Vec3 delta = new Vec3(
                 this.followingPlayer.getX() - this.getX(),
                 this.followingPlayer.getY() + this.followingPlayer.getEyeHeight() / 2.0 - this.getY(),
                 this.followingPlayer.getZ() - this.getZ()
             );
-            double d = vec3.lengthSqr();
-            double e = 1.0 - Math.sqrt(d) / 8.0;
-            this.setDeltaMovement(this.getDeltaMovement().add(vec3.normalize().scale(e * e * 0.1)));
+            double length = delta.lengthSqr();
+            double power = 1.0 - Math.sqrt(length) / 8.0;
+            this.setDeltaMovement(this.getDeltaMovement().add(delta.normalize().scale(power * power * 0.1)));
         }
     }
 
@@ -180,58 +180,57 @@ public class ExperienceOrb extends Entity {
 
     private void scanForMerges() {
         if (this.level() instanceof ServerLevel) {
-            for (ExperienceOrb experienceOrb : this.level()
-                .getEntities(EntityTypeTest.forClass(ExperienceOrb.class), this.getBoundingBox().inflate(0.5), this::canMerge)) {
-                this.merge(experienceOrb);
+            for (ExperienceOrb orb : this.level().getEntities(EntityTypeTest.forClass(ExperienceOrb.class), this.getBoundingBox().inflate(0.5), this::canMerge)) {
+                this.merge(orb);
             }
         }
     }
 
-    public static void award(ServerLevel serverLevel, Vec3 vec3, int i) {
-        awardWithDirection(serverLevel, vec3, Vec3.ZERO, i);
+    public static void award(final ServerLevel level, final Vec3 pos, final int amount) {
+        awardWithDirection(level, pos, Vec3.ZERO, amount);
     }
 
-    public static void awardWithDirection(ServerLevel serverLevel, Vec3 vec3, Vec3 vec32, int i) {
-        while (i > 0) {
-            int j = getExperienceValue(i);
-            i -= j;
-            if (!tryMergeToExisting(serverLevel, vec3, j)) {
-                serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, vec3, vec32, j));
+    public static void awardWithDirection(final ServerLevel level, final Vec3 pos, final Vec3 roughDirection, int amount) {
+        while (amount > 0) {
+            int newCount = getExperienceValue(amount);
+            amount -= newCount;
+            if (!tryMergeToExisting(level, pos, newCount)) {
+                level.addFreshEntity(new ExperienceOrb(level, pos, roughDirection, newCount));
             }
         }
     }
 
-    private static boolean tryMergeToExisting(ServerLevel serverLevel, Vec3 vec3, int i) {
-        AABB aABB = AABB.ofSize(vec3, 1.0, 1.0, 1.0);
-        int j = serverLevel.getRandom().nextInt(40);
-        List<ExperienceOrb> list = serverLevel.getEntities(EntityTypeTest.forClass(ExperienceOrb.class), aABB, experienceOrbx -> canMerge(experienceOrbx, j, i));
-        if (!list.isEmpty()) {
-            ExperienceOrb experienceOrb = list.get(0);
-            experienceOrb.count++;
-            experienceOrb.age = 0;
+    private static boolean tryMergeToExisting(final ServerLevel level, final Vec3 pos, final int value) {
+        AABB box = AABB.ofSize(pos, 1.0, 1.0, 1.0);
+        int id = level.getRandom().nextInt(40);
+        List<ExperienceOrb> orbs = level.getEntities(EntityTypeTest.forClass(ExperienceOrb.class), box, orbx -> canMerge(orbx, id, value));
+        if (!orbs.isEmpty()) {
+            ExperienceOrb orb = orbs.get(0);
+            orb.count++;
+            orb.age = 0;
             return true;
         } else {
             return false;
         }
     }
 
-    private boolean canMerge(ExperienceOrb experienceOrb) {
-        return experienceOrb != this && canMerge(experienceOrb, this.getId(), this.getValue());
+    private boolean canMerge(final ExperienceOrb orb) {
+        return orb != this && canMerge(orb, this.getId(), this.getValue());
     }
 
-    private static boolean canMerge(ExperienceOrb experienceOrb, int i, int j) {
-        return !experienceOrb.isRemoved() && (experienceOrb.getId() - i) % 40 == 0 && experienceOrb.getValue() == j;
+    private static boolean canMerge(final ExperienceOrb orb, final int id, final int value) {
+        return !orb.isRemoved() && (orb.getId() - id) % 40 == 0 && orb.getValue() == value;
     }
 
-    private void merge(ExperienceOrb experienceOrb) {
-        this.count = this.count + experienceOrb.count;
-        this.age = Math.min(this.age, experienceOrb.age);
-        experienceOrb.discard();
+    private void merge(final ExperienceOrb orb) {
+        this.count = this.count + orb.count;
+        this.age = Math.min(this.age, orb.age);
+        orb.discard();
     }
 
     private void setUnderwaterMovement() {
-        Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(vec3.x * 0.99F, Math.min(vec3.y + 5.0E-4F, 0.06F), vec3.z * 0.99F);
+        Vec3 movement = this.getDeltaMovement();
+        this.setDeltaMovement(movement.x * 0.99F, Math.min(movement.y + 5.0E-4F, 0.06F), movement.z * 0.99F);
     }
 
     @Override
@@ -239,18 +238,18 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    public final boolean hurtClient(DamageSource damageSource) {
-        return !this.isInvulnerableToBase(damageSource);
+    public final boolean hurtClient(final DamageSource source) {
+        return !this.isInvulnerableToBase(source);
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (this.isInvulnerableToBase(damageSource)) {
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        if (this.isInvulnerableToBase(source)) {
             return false;
         }
 
         this.markHurt();
-        this.health = (int)(this.health - f);
+        this.health = (int)(this.health - damage);
         if (this.health <= 0) {
             this.discard();
         }
@@ -259,30 +258,30 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putShort("Health", (short)this.health);
-        valueOutput.putShort("Age", (short)this.age);
-        valueOutput.putShort("Value", (short)this.getValue());
-        valueOutput.putInt("Count", this.count);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.putShort("Health", (short)this.health);
+        output.putShort("Age", (short)this.age);
+        output.putShort("Value", (short)this.getValue());
+        output.putInt("Count", this.count);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.health = valueInput.getShortOr("Health", (short)5);
-        this.age = valueInput.getShortOr("Age", (short)0);
-        this.setValue(valueInput.getShortOr("Value", (short)0));
-        this.count = valueInput.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.health = input.getShortOr("Health", (short)5);
+        this.age = input.getShortOr("Age", (short)0);
+        this.setValue(input.getShortOr("Value", (short)0));
+        this.count = input.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
     }
 
     @Override
-    public void playerTouch(Player player) {
+    public void playerTouch(final Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             if (player.takeXpDelay == 0) {
                 player.takeXpDelay = 2;
                 player.take(this, 1);
-                int i = this.repairPlayerItems(serverPlayer, this.getValue());
-                if (i > 0) {
-                    player.giveExperiencePoints(i);
+                int remaining = this.repairPlayerItems(serverPlayer, this.getValue());
+                if (remaining > 0) {
+                    player.giveExperiencePoints(remaining);
                 }
 
                 this.count--;
@@ -293,25 +292,23 @@ public class ExperienceOrb extends Entity {
         }
     }
 
-    private int repairPlayerItems(ServerPlayer serverPlayer, int i) {
-        Optional<EnchantedItemInUse> optional = EnchantmentHelper.getRandomItemWith(
-            EnchantmentEffectComponents.REPAIR_WITH_XP, serverPlayer, ItemStack::isDamaged
-        );
-        if (optional.isPresent()) {
-            ItemStack itemStack = optional.get().itemStack();
-            int j = EnchantmentHelper.modifyDurabilityToRepairFromXp(serverPlayer.level(), itemStack, i);
-            int k = Math.min(j, itemStack.getDamageValue());
-            itemStack.setDamageValue(itemStack.getDamageValue() - k);
-            if (k > 0) {
-                int l = i - k * i / j;
-                if (l > 0) {
-                    return this.repairPlayerItems(serverPlayer, l);
+    private int repairPlayerItems(final ServerPlayer player, final int amount) {
+        Optional<EnchantedItemInUse> selected = EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, player, ItemStack::isDamaged);
+        if (selected.isPresent()) {
+            ItemStack itemStack = selected.get().itemStack();
+            int toRepairFromXpAmount = EnchantmentHelper.modifyDurabilityToRepairFromXp(player.level(), itemStack, amount);
+            int repair = Math.min(toRepairFromXpAmount, itemStack.getDamageValue());
+            itemStack.setDamageValue(itemStack.getDamageValue() - repair);
+            if (repair > 0) {
+                int remaining = amount - repair * amount / toRepairFromXpAmount;
+                if (remaining > 0) {
+                    return this.repairPlayerItems(player, remaining);
                 }
             }
 
             return 0;
         } else {
-            return i;
+            return amount;
         }
     }
 
@@ -319,56 +316,56 @@ public class ExperienceOrb extends Entity {
         return this.entityData.get(DATA_VALUE);
     }
 
-    private void setValue(int i) {
-        this.entityData.set(DATA_VALUE, i);
+    private void setValue(final int value) {
+        this.entityData.set(DATA_VALUE, value);
     }
 
     public int getIcon() {
-        int i = this.getValue();
-        if (i >= 2477) {
+        int value = this.getValue();
+        if (value >= 2477) {
             return 10;
-        } else if (i >= 1237) {
+        } else if (value >= 1237) {
             return 9;
-        } else if (i >= 617) {
+        } else if (value >= 617) {
             return 8;
-        } else if (i >= 307) {
+        } else if (value >= 307) {
             return 7;
-        } else if (i >= 149) {
+        } else if (value >= 149) {
             return 6;
-        } else if (i >= 73) {
+        } else if (value >= 73) {
             return 5;
-        } else if (i >= 37) {
+        } else if (value >= 37) {
             return 4;
-        } else if (i >= 17) {
+        } else if (value >= 17) {
             return 3;
-        } else if (i >= 7) {
+        } else if (value >= 7) {
             return 2;
         } else {
-            return i >= 3 ? 1 : 0;
+            return value >= 3 ? 1 : 0;
         }
     }
 
-    public static int getExperienceValue(int i) {
-        if (i >= 2477) {
+    public static int getExperienceValue(final int maxValue) {
+        if (maxValue >= 2477) {
             return 2477;
-        } else if (i >= 1237) {
+        } else if (maxValue >= 1237) {
             return 1237;
-        } else if (i >= 617) {
+        } else if (maxValue >= 617) {
             return 617;
-        } else if (i >= 307) {
+        } else if (maxValue >= 307) {
             return 307;
-        } else if (i >= 149) {
+        } else if (maxValue >= 149) {
             return 149;
-        } else if (i >= 73) {
+        } else if (maxValue >= 73) {
             return 73;
-        } else if (i >= 37) {
+        } else if (maxValue >= 37) {
             return 37;
-        } else if (i >= 17) {
+        } else if (maxValue >= 17) {
             return 17;
-        } else if (i >= 7) {
+        } else if (maxValue >= 7) {
             return 7;
         } else {
-            return i >= 3 ? 3 : 1;
+            return maxValue >= 3 ? 3 : 1;
         }
     }
 

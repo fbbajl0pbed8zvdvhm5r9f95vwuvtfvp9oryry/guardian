@@ -17,28 +17,26 @@ import net.minecraft.client.renderer.entity.state.SheepRenderState;
 public class SheepModel extends QuadrupedModel<SheepRenderState> {
     public static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(false, 8.0F, 4.0F, 2.0F, 2.0F, 24.0F, Set.of("head"));
 
-    public SheepModel(ModelPart modelPart) {
-        super(modelPart);
+    public SheepModel(final ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = QuadrupedModel.createBodyMesh(12, false, true, CubeDeformation.NONE);
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild(
-            "head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -4.0F, -6.0F, 6.0F, 6.0F, 8.0F), PartPose.offset(0.0F, 6.0F, -8.0F)
-        );
-        partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = QuadrupedModel.createBodyMesh(12, false, true, CubeDeformation.NONE);
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -4.0F, -6.0F, 6.0F, 6.0F, 8.0F), PartPose.offset(0.0F, 6.0F, -8.0F));
+        root.addOrReplaceChild(
             "body",
             CubeListBuilder.create().texOffs(28, 8).addBox(-4.0F, -10.0F, -7.0F, 8.0F, 16.0F, 6.0F),
             PartPose.offsetAndRotation(0.0F, 5.0F, 2.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
-    public void setupAnim(SheepRenderState sheepRenderState) {
-        super.setupAnim(sheepRenderState);
-        this.head.y = this.head.y + sheepRenderState.headEatPositionScale * 9.0F * sheepRenderState.ageScale;
-        this.head.xRot = sheepRenderState.headEatAngleScale;
+    public void setupAnim(final SheepRenderState state) {
+        super.setupAnim(state);
+        this.head.y = this.head.y + state.headEatPositionScale * 9.0F * state.ageScale;
+        this.head.xRot = state.headEatAngleScale;
     }
 }
 

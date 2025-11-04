@@ -30,55 +30,55 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         "PIP - " + this.getClass().getSimpleName(), -1000.0F, 1000.0F, true
     );
 
-    protected PictureInPictureRenderer(MultiBufferSource.BufferSource bufferSource) {
+    protected PictureInPictureRenderer(final MultiBufferSource.BufferSource bufferSource) {
         this.bufferSource = bufferSource;
     }
 
-    public void prepare(T pictureInPictureRenderState, GuiRenderState guiRenderState, int i) {
-        int j = (pictureInPictureRenderState.x1() - pictureInPictureRenderState.x0()) * i;
-        int k = (pictureInPictureRenderState.y1() - pictureInPictureRenderState.y0()) * i;
-        boolean bl = this.texture == null || this.texture.getWidth(0) != j || this.texture.getHeight(0) != k;
-        if (!bl && this.textureIsReadyToBlit(pictureInPictureRenderState)) {
-            this.blitTexture(pictureInPictureRenderState, guiRenderState);
+    public void prepare(final T renderState, final GuiRenderState guiRenderState, final int guiScale) {
+        int width = (renderState.x1() - renderState.x0()) * guiScale;
+        int height = (renderState.y1() - renderState.y0()) * guiScale;
+        boolean needsAResize = this.texture == null || this.texture.getWidth(0) != width || this.texture.getHeight(0) != height;
+        if (!needsAResize && this.textureIsReadyToBlit(renderState)) {
+            this.blitTexture(renderState, guiRenderState);
         } else {
-            this.prepareTexturesAndProjection(bl, j, k);
+            this.prepareTexturesAndProjection(needsAResize, width, height);
             RenderSystem.outputColorTextureOverride = this.textureView;
             RenderSystem.outputDepthTextureOverride = this.depthTextureView;
             PoseStack poseStack = new PoseStack();
-            poseStack.translate(j / 2.0F, this.getTranslateY(k, i), 0.0F);
-            float f = i * pictureInPictureRenderState.scale();
-            poseStack.scale(f, f, -f);
-            this.renderToTexture(pictureInPictureRenderState, poseStack);
+            poseStack.translate(width / 2.0F, this.getTranslateY(height, guiScale), 0.0F);
+            float scale = guiScale * renderState.scale();
+            poseStack.scale(scale, scale, -scale);
+            this.renderToTexture(renderState, poseStack);
             this.bufferSource.endBatch();
             RenderSystem.outputColorTextureOverride = null;
             RenderSystem.outputDepthTextureOverride = null;
-            this.blitTexture(pictureInPictureRenderState, guiRenderState);
+            this.blitTexture(renderState, guiRenderState);
         }
     }
 
-    protected void blitTexture(T pictureInPictureRenderState, GuiRenderState guiRenderState) {
+    protected void blitTexture(final T renderState, final GuiRenderState guiRenderState) {
         guiRenderState.submitBlitToCurrentLayer(
             new BlitRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                 TextureSetup.singleTexture(this.textureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
-                pictureInPictureRenderState.pose(),
-                pictureInPictureRenderState.x0(),
-                pictureInPictureRenderState.y0(),
-                pictureInPictureRenderState.x1(),
-                pictureInPictureRenderState.y1(),
+                renderState.pose(),
+                renderState.x0(),
+                renderState.y0(),
+                renderState.x1(),
+                renderState.y1(),
                 0.0F,
                 1.0F,
                 1.0F,
                 0.0F,
                 -1,
-                pictureInPictureRenderState.scissorArea(),
+                renderState.scissorArea(),
                 null
             )
         );
     }
 
-    private void prepareTexturesAndProjection(boolean bl, int i, int j) {
-        if (this.texture != null && bl) {
+    private void prepareTexturesAndProjection(final boolean needsAResize, final int width, final int height) {
+        if (this.texture != null && needsAResize) {
             this.texture.close();
             this.texture = null;
             this.textureView.close();
@@ -89,24 +89,24 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
             this.depthTextureView = null;
         }
 
-        GpuDevice gpuDevice = RenderSystem.getDevice();
+        GpuDevice device = RenderSystem.getDevice();
         if (this.texture == null) {
-            this.texture = gpuDevice.createTexture(() -> "UI " + this.getTextureLabel() + " texture", 12, TextureFormat.RGBA8, i, j, 1, 1);
-            this.textureView = gpuDevice.createTextureView(this.texture);
-            this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getTextureLabel() + " depth texture", 8, TextureFormat.DEPTH32, i, j, 1, 1);
-            this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);
+            this.texture = device.createTexture(() -> "UI " + this.getTextureLabel() + " texture", 12, TextureFormat.RGBA8, width, height, 1, 1);
+            this.textureView = device.createTextureView(this.texture);
+            this.depthTexture = device.createTexture(() -> "UI " + this.getTextureLabel() + " depth texture", 8, TextureFormat.DEPTH32, width, height, 1, 1);
+            this.depthTextureView = device.createTextureView(this.depthTexture);
         }
 
-        gpuDevice.createCommandEncoder().clearColorAndDepthTextures(this.texture, 0, this.depthTexture, 1.0);
-        RenderSystem.setProjectionMatrix(this.projectionMatrixBuffer.getBuffer(i, j), ProjectionType.ORTHOGRAPHIC);
+        device.createCommandEncoder().clearColorAndDepthTextures(this.texture, 0, this.depthTexture, 1.0);
+        RenderSystem.setProjectionMatrix(this.projectionMatrixBuffer.getBuffer(width, height), ProjectionType.ORTHOGRAPHIC);
     }
 
-    protected boolean textureIsReadyToBlit(T pictureInPictureRenderState) {
+    protected boolean textureIsReadyToBlit(final T renderState) {
         return false;
     }
 
-    protected float getTranslateY(int i, int j) {
-        return i;
+    protected float getTranslateY(final int height, final int guiScale) {
+        return height;
     }
 
     @Override
@@ -132,7 +132,7 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
 
     public abstract Class<T> getRenderStateClass();
 
-    protected abstract void renderToTexture(T pictureInPictureRenderState, PoseStack poseStack);
+    protected abstract void renderToTexture(final T renderState, final PoseStack poseStack);
 
     protected abstract String getTextureLabel();
 }

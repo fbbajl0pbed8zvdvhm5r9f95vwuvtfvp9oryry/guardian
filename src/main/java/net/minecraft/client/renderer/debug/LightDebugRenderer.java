@@ -23,44 +23,48 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final boolean showSkyLight;
     private static final int MAX_RENDER_DIST = 10;
 
-    public LightDebugRenderer(Minecraft minecraft, boolean bl, boolean bl2) {
+    public LightDebugRenderer(final Minecraft minecraft, final boolean showBlockLight, final boolean showSkyLight) {
         this.minecraft = minecraft;
-        this.showBlockLight = bl;
-        this.showSkyLight = bl2;
+        this.showBlockLight = showBlockLight;
+        this.showSkyLight = showSkyLight;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
         Level level = this.minecraft.level;
-        BlockPos blockPos = BlockPos.containing(d, e, f);
-        LongSet longSet = new LongOpenHashSet();
+        BlockPos playerPos = BlockPos.containing(camX, camY, camZ);
+        LongSet set = new LongOpenHashSet();
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10))) {
-            int i = level.getBrightness(LightLayer.SKY, blockPos2);
-            long l = SectionPos.blockToSection(blockPos2.asLong());
-            if (longSet.add(l)) {
+        for (BlockPos blockPos : BlockPos.betweenClosed(playerPos.offset(-10, -10, -10), playerPos.offset(10, 10, 10))) {
+            int skyBrightness = level.getBrightness(LightLayer.SKY, blockPos);
+            long sectionNode = SectionPos.blockToSection(blockPos.asLong());
+            if (set.add(sectionNode)) {
                 Gizmos.billboardText(
-                    level.getChunkSource().getLightEngine().getDebugData(LightLayer.SKY, SectionPos.of(l)),
+                    level.getChunkSource().getLightEngine().getDebugData(LightLayer.SKY, SectionPos.of(sectionNode)),
                     new Vec3(
-                        SectionPos.sectionToBlockCoord(SectionPos.x(l), 8),
-                        SectionPos.sectionToBlockCoord(SectionPos.y(l), 8),
-                        SectionPos.sectionToBlockCoord(SectionPos.z(l), 8)
+                        SectionPos.sectionToBlockCoord(SectionPos.x(sectionNode), 8),
+                        SectionPos.sectionToBlockCoord(SectionPos.y(sectionNode), 8),
+                        SectionPos.sectionToBlockCoord(SectionPos.z(sectionNode), 8)
                     ),
                     TextGizmo.Style.forColorAndCentered(-65536).withScale(4.8F)
                 );
             }
 
-            if (i != 15 && this.showSkyLight) {
-                int j = ARGB.srgbLerp(i / 15.0F, -16776961, -16711681);
-                Gizmos.billboardText(String.valueOf(i), Vec3.atLowerCornerWithOffset(blockPos2, 0.5, 0.25, 0.5), TextGizmo.Style.forColorAndCentered(j));
+            if (skyBrightness != 15 && this.showSkyLight) {
+                int color = ARGB.srgbLerp(skyBrightness / 15.0F, -16776961, -16711681);
+                Gizmos.billboardText(
+                    String.valueOf(skyBrightness), Vec3.atLowerCornerWithOffset(blockPos, 0.5, 0.25, 0.5), TextGizmo.Style.forColorAndCentered(color)
+                );
             }
 
             if (this.showBlockLight) {
-                int k = level.getBrightness(LightLayer.BLOCK, blockPos2);
-                if (k != 0) {
-                    int m = ARGB.srgbLerp(k / 15.0F, -5636096, -256);
+                int blockBrightness = level.getBrightness(LightLayer.BLOCK, blockPos);
+                if (blockBrightness != 0) {
+                    int color = ARGB.srgbLerp(blockBrightness / 15.0F, -5636096, -256);
                     Gizmos.billboardText(
-                        String.valueOf(level.getBrightness(LightLayer.BLOCK, blockPos2)), Vec3.atCenterOf(blockPos2), TextGizmo.Style.forColorAndCentered(m)
+                        String.valueOf(level.getBrightness(LightLayer.BLOCK, blockPos)), Vec3.atCenterOf(blockPos), TextGizmo.Style.forColorAndCentered(color)
                     );
                 }
             }

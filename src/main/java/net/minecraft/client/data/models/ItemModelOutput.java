@@ -8,12 +8,12 @@ import net.minecraft.world.item.Item;
 
 @Environment(EnvType.CLIENT)
 public interface ItemModelOutput {
-    default void accept(Item item, ItemModel.Unbaked unbaked) {
-        this.accept(item, unbaked, ClientItem.Properties.DEFAULT);
+    default void accept(final Item item, final ItemModel.Unbaked generator) {
+        this.accept(item, generator, ClientItem.Properties.DEFAULT);
     }
 
-    void accept(Item item, ItemModel.Unbaked unbaked, ClientItem.Properties properties);
+    void accept(Item item, ItemModel.Unbaked generator, ClientItem.Properties properties);
 
-    void copy(Item item, Item item2);
+    void copy(Item donor, Item acceptor);
 }
 

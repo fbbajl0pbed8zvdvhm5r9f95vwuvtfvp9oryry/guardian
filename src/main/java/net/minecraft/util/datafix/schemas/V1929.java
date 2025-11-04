@@ -8,17 +8,17 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V1929 extends NamespacedSchema {
-    public V1929(int i, Schema schema) {
-        super(i, schema);
+    public V1929(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         schema.register(
             map,
             "minecraft:wandering_trader",
-            string -> DSL.optionalFields(
+            name -> DSL.optionalFields(
                 "Inventory",
                 DSL.list(References.ITEM_STACK.in(schema)),
                 "Offers",
@@ -28,7 +28,7 @@ public class V1929 extends NamespacedSchema {
         schema.register(
             map,
             "minecraft:trader_llama",
-            string -> DSL.optionalFields(
+            name -> DSL.optionalFields(
                 "Items",
                 DSL.list(References.ITEM_STACK.in(schema)),
                 "SaddleItem",

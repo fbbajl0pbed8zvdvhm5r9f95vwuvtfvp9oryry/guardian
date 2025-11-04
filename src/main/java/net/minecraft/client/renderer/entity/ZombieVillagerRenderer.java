@@ -7,16 +7,14 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.VillagerProfessionLayer;
 import net.minecraft.client.renderer.entity.state.ZombieVillagerRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.ZombieVillager;
 
 @Environment(EnvType.CLIENT)
 public class ZombieVillagerRenderer extends HumanoidMobRenderer<ZombieVillager, ZombieVillagerRenderState, ZombieVillagerModel<ZombieVillagerRenderState>> {
-    private static final ResourceLocation ZOMBIE_VILLAGER_LOCATION = ResourceLocation.withDefaultNamespace(
-        "textures/entity/zombie_villager/zombie_villager.png"
-    );
+    private static final Identifier ZOMBIE_VILLAGER_LOCATION = Identifier.withDefaultNamespace("textures/entity/zombie_villager/zombie_villager.png");
 
-    public ZombieVillagerRenderer(EntityRendererProvider.Context context) {
+    public ZombieVillagerRenderer(final EntityRendererProvider.Context context) {
         super(
             context,
             new ZombieVillagerModel<>(context.bakeLayer(ModelLayers.ZOMBIE_VILLAGER)),
@@ -43,7 +41,7 @@ public class ZombieVillagerRenderer extends HumanoidMobRenderer<ZombieVillager, 
         );
     }
 
-    public ResourceLocation getTextureLocation(ZombieVillagerRenderState zombieVillagerRenderState) {
+    public Identifier getTextureLocation(final ZombieVillagerRenderState state) {
         return ZOMBIE_VILLAGER_LOCATION;
     }
 
@@ -51,15 +49,15 @@ public class ZombieVillagerRenderer extends HumanoidMobRenderer<ZombieVillager, 
         return new ZombieVillagerRenderState();
     }
 
-    public void extractRenderState(ZombieVillager zombieVillager, ZombieVillagerRenderState zombieVillagerRenderState, float f) {
-        super.extractRenderState(zombieVillager, zombieVillagerRenderState, f);
-        zombieVillagerRenderState.isConverting = zombieVillager.isConverting();
-        zombieVillagerRenderState.villagerData = zombieVillager.getVillagerData();
-        zombieVillagerRenderState.isAggressive = zombieVillager.isAggressive();
+    public void extractRenderState(final ZombieVillager entity, final ZombieVillagerRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.isConverting = entity.isConverting();
+        state.villagerData = entity.getVillagerData();
+        state.isAggressive = entity.isAggressive();
     }
 
-    protected boolean isShaking(ZombieVillagerRenderState zombieVillagerRenderState) {
-        return super.isShaking(zombieVillagerRenderState) || zombieVillagerRenderState.isConverting;
+    protected boolean isShaking(final ZombieVillagerRenderState state) {
+        return super.isShaking(state) || state.isConverting;
     }
 }
 

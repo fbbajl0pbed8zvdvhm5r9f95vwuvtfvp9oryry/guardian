@@ -19,7 +19,7 @@ public interface BlockModelPart {
 
     @Environment(EnvType.CLIENT)
     interface Unbaked extends ResolvableModel {
-        BlockModelPart bake(ModelBaker modelBaker);
+        BlockModelPart bake(ModelBaker modelBakery);
     }
 }
 

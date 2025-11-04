@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.PigVariant;
@@ -24,7 +24,7 @@ import net.minecraft.world.entity.animal.PigVariant;
 public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
     private final Map<PigVariant.ModelType, AdultAndBabyModelPair<PigModel>> models;
 
-    public PigRenderer(EntityRendererProvider.Context context) {
+    public PigRenderer(final EntityRendererProvider.Context context) {
         super(context, new PigModel(context.bakeLayer(ModelLayers.PIG)), 0.7F);
         this.models = bakeModels(context);
         this.addLayer(
@@ -32,14 +32,14 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
                 this,
                 context.getEquipmentRenderer(),
                 EquipmentClientInfo.LayerType.PIG_SADDLE,
-                pigRenderState -> pigRenderState.saddle,
+                state -> state.saddle,
                 new PigModel(context.bakeLayer(ModelLayers.PIG_SADDLE)),
                 new PigModel(context.bakeLayer(ModelLayers.PIG_BABY_SADDLE))
             )
         );
     }
 
-    private static Map<PigVariant.ModelType, AdultAndBabyModelPair<PigModel>> bakeModels(EntityRendererProvider.Context context) {
+    private static Map<PigVariant.ModelType, AdultAndBabyModelPair<PigModel>> bakeModels(final EntityRendererProvider.Context context) {
         return Maps.newEnumMap(
             Map.of(
                 PigVariant.ModelType.NORMAL,
@@ -52,25 +52,25 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
         );
     }
 
-    public void submit(PigRenderState pigRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        if (pigRenderState.variant != null) {
-            this.model = this.models.get(pigRenderState.variant.modelAndTexture().model()).getModel(pigRenderState.isBaby);
-            super.submit(pigRenderState, poseStack, submitNodeCollector, cameraRenderState);
+    public void submit(final PigRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        if (state.variant != null) {
+            this.model = this.models.get(state.variant.modelAndTexture().model()).getModel(state.isBaby);
+            super.submit(state, poseStack, submitNodeCollector, camera);
         }
     }
 
-    public ResourceLocation getTextureLocation(PigRenderState pigRenderState) {
-        return pigRenderState.variant == null ? MissingTextureAtlasSprite.getLocation() : pigRenderState.variant.modelAndTexture().asset().texturePath();
+    public Identifier getTextureLocation(final PigRenderState state) {
+        return state.variant == null ? MissingTextureAtlasSprite.getLocation() : state.variant.modelAndTexture().asset().texturePath();
     }
 
     public PigRenderState createRenderState() {
         return new PigRenderState();
     }
 
-    public void extractRenderState(Pig pig, PigRenderState pigRenderState, float f) {
-        super.extractRenderState(pig, pigRenderState, f);
-        pigRenderState.saddle = pig.getItemBySlot(EquipmentSlot.SADDLE).copy();
-        pigRenderState.variant = pig.getVariant().value();
+    public void extractRenderState(final Pig entity, final PigRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.saddle = entity.getItemBySlot(EquipmentSlot.SADDLE).copy();
+        state.variant = entity.getVariant().value();
     }
 }
 

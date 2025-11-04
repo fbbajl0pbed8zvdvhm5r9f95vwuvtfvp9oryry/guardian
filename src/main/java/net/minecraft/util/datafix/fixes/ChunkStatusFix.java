@@ -10,24 +10,24 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 
 public class ChunkStatusFix extends DataFix {
-    public ChunkStatusFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkStatusFix(final Schema schema, final boolean changesType) {
+        super(schema, changesType);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        Type<?> type2 = type.findFieldType("Level");
-        OpticFinder<?> opticFinder = DSL.fieldFinder("Level", type2);
+        Type<?> chunkType = this.getInputSchema().getType(References.CHUNK);
+        Type<?> levelType = chunkType.findFieldType("Level");
+        OpticFinder<?> levelF = DSL.fieldFinder("Level", levelType);
         return this.fixTypeEverywhereTyped(
-            "ChunkStatusFix", type, this.getOutputSchema().getType(References.CHUNK), typed -> typed.updateTyped(opticFinder, typedx -> {
-                Dynamic<?> dynamic = typedx.get(DSL.remainderFinder());
-                String string = dynamic.get("Status").asString("empty");
-                if (Objects.equals(string, "postprocessed")) {
-                    dynamic = dynamic.set("Status", dynamic.createString("fullchunk"));
+            "ChunkStatusFix", chunkType, this.getOutputSchema().getType(References.CHUNK), input -> input.updateTyped(levelF, level -> {
+                Dynamic<?> tag = level.get(DSL.remainderFinder());
+                String status = tag.get("Status").asString("empty");
+                if (Objects.equals(status, "postprocessed")) {
+                    tag = tag.set("Status", tag.createString("fullchunk"));
                 }
 
-                return typedx.set(DSL.remainderFinder(), dynamic);
+                return level.set(DSL.remainderFinder(), tag);
             })
         );
     }

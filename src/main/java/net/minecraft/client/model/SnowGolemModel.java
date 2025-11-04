@@ -20,51 +20,51 @@ public class SnowGolemModel extends EntityModel<LivingEntityRenderState> {
     private final ModelPart leftArm;
     private final ModelPart rightArm;
 
-    public SnowGolemModel(ModelPart modelPart) {
-        super(modelPart);
-        this.head = modelPart.getChild("head");
-        this.leftArm = modelPart.getChild("left_arm");
-        this.rightArm = modelPart.getChild("right_arm");
-        this.upperBody = modelPart.getChild("upper_body");
+    public SnowGolemModel(final ModelPart root) {
+        super(root);
+        this.head = root.getChild("head");
+        this.leftArm = root.getChild("left_arm");
+        this.rightArm = root.getChild("right_arm");
+        this.upperBody = root.getChild("upper_body");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        float f = 4.0F;
-        CubeDeformation cubeDeformation = new CubeDeformation(-0.5F);
-        partDefinition.addOrReplaceChild(
-            "head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, cubeDeformation), PartPose.offset(0.0F, 4.0F, 0.0F)
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        float yOffset = 4.0F;
+        CubeDeformation deformation = new CubeDeformation(-0.5F);
+        root.addOrReplaceChild(
+            "head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, deformation), PartPose.offset(0.0F, 4.0F, 0.0F)
         );
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(32, 0).addBox(-1.0F, 0.0F, -1.0F, 12.0F, 2.0F, 2.0F, cubeDeformation);
-        partDefinition.addOrReplaceChild("left_arm", cubeListBuilder, PartPose.offsetAndRotation(5.0F, 6.0F, 1.0F, 0.0F, 0.0F, 1.0F));
-        partDefinition.addOrReplaceChild("right_arm", cubeListBuilder, PartPose.offsetAndRotation(-5.0F, 6.0F, -1.0F, 0.0F, (float) Math.PI, -1.0F));
-        partDefinition.addOrReplaceChild(
+        CubeListBuilder arm = CubeListBuilder.create().texOffs(32, 0).addBox(-1.0F, 0.0F, -1.0F, 12.0F, 2.0F, 2.0F, deformation);
+        root.addOrReplaceChild("left_arm", arm, PartPose.offsetAndRotation(5.0F, 6.0F, 1.0F, 0.0F, 0.0F, 1.0F));
+        root.addOrReplaceChild("right_arm", arm, PartPose.offsetAndRotation(-5.0F, 6.0F, -1.0F, 0.0F, (float) Math.PI, -1.0F));
+        root.addOrReplaceChild(
             "upper_body",
-            CubeListBuilder.create().texOffs(0, 16).addBox(-5.0F, -10.0F, -5.0F, 10.0F, 10.0F, 10.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 16).addBox(-5.0F, -10.0F, -5.0F, 10.0F, 10.0F, 10.0F, deformation),
             PartPose.offset(0.0F, 13.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "lower_body",
-            CubeListBuilder.create().texOffs(0, 36).addBox(-6.0F, -12.0F, -6.0F, 12.0F, 12.0F, 12.0F, cubeDeformation),
+            CubeListBuilder.create().texOffs(0, 36).addBox(-6.0F, -12.0F, -6.0F, 12.0F, 12.0F, 12.0F, deformation),
             PartPose.offset(0.0F, 24.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
-    public void setupAnim(LivingEntityRenderState livingEntityRenderState) {
-        super.setupAnim(livingEntityRenderState);
-        this.head.yRot = livingEntityRenderState.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = livingEntityRenderState.xRot * (float) (Math.PI / 180.0);
-        this.upperBody.yRot = livingEntityRenderState.yRot * (float) (Math.PI / 180.0) * 0.25F;
-        float f = Mth.sin(this.upperBody.yRot);
-        float g = Mth.cos(this.upperBody.yRot);
+    public void setupAnim(final LivingEntityRenderState state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        this.upperBody.yRot = state.yRot * (float) (Math.PI / 180.0) * 0.25F;
+        float sin = Mth.sin(this.upperBody.yRot);
+        float cos = Mth.cos(this.upperBody.yRot);
         this.leftArm.yRot = this.upperBody.yRot;
         this.rightArm.yRot = this.upperBody.yRot + (float) Math.PI;
-        this.leftArm.x = g * 5.0F;
-        this.leftArm.z = -f * 5.0F;
-        this.rightArm.x = -g * 5.0F;
-        this.rightArm.z = f * 5.0F;
+        this.leftArm.x = cos * 5.0F;
+        this.leftArm.z = -sin * 5.0F;
+        this.rightArm.x = -cos * 5.0F;
+        this.rightArm.z = sin * 5.0F;
     }
 
     public ModelPart getHead() {

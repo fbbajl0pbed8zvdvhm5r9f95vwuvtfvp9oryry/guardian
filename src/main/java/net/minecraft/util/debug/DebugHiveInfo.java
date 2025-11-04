@@ -20,12 +20,9 @@ public record DebugHiveInfo(Block type, int occupantCount, int honeyLevel, boole
         DebugHiveInfo::new
     );
 
-    public static DebugHiveInfo pack(BeehiveBlockEntity beehiveBlockEntity) {
+    public static DebugHiveInfo pack(final BeehiveBlockEntity beehive) {
         return new DebugHiveInfo(
-            beehiveBlockEntity.getBlockState().getBlock(),
-            beehiveBlockEntity.getOccupantCount(),
-            BeehiveBlockEntity.getHoneyLevel(beehiveBlockEntity.getBlockState()),
-            beehiveBlockEntity.isSedated()
+            beehive.getBlockState().getBlock(), beehive.getOccupantCount(), BeehiveBlockEntity.getHoneyLevel(beehive.getBlockState()), beehive.isSedated()
         );
     }
 }

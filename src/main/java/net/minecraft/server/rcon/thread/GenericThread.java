@@ -14,8 +14,8 @@ public abstract class GenericThread implements Runnable {
     protected final String name;
     protected @Nullable Thread thread;
 
-    protected GenericThread(String string) {
-        this.name = string;
+    protected GenericThread(final String name) {
+        this.name = name;
     }
 
     public synchronized boolean start() {
@@ -34,15 +34,15 @@ public abstract class GenericThread implements Runnable {
     public synchronized void stop() {
         this.running = false;
         if (null != this.thread) {
-            int i = 0;
+            int waited = 0;
 
             while (this.thread.isAlive()) {
                 try {
                     this.thread.join(1000L);
-                    if (++i >= 5) {
-                        LOGGER.warn("Waited {} seconds attempting force stop!", i);
+                    if (++waited >= 5) {
+                        LOGGER.warn("Waited {} seconds attempting force stop!", waited);
                     } else if (this.thread.isAlive()) {
-                        LOGGER.warn("Thread {} ({}) failed to exit after {} second(s)", this, this.thread.getState(), i, new Exception("Stack:"));
+                        LOGGER.warn("Thread {} ({}) failed to exit after {} second(s)", this, this.thread.getState(), waited, new Exception("Stack:"));
                         this.thread.interrupt();
                     }
                 } catch (InterruptedException var3) {

@@ -15,19 +15,19 @@ public class JigsawRotationFix extends AbstractBlockPropertyFix {
         .put("east", "east_up")
         .build();
 
-    public JigsawRotationFix(Schema schema) {
-        super(schema, "jigsaw_rotation_fix");
+    public JigsawRotationFix(final Schema outputSchema) {
+        super(outputSchema, "jigsaw_rotation_fix");
     }
 
     @Override
-    protected boolean shouldFix(String string) {
-        return string.equals("minecraft:jigsaw");
+    protected boolean shouldFix(final String blockId) {
+        return blockId.equals("minecraft:jigsaw");
     }
 
     @Override
-    protected <T> Dynamic<T> fixProperties(String string, Dynamic<T> dynamic) {
-        String string2 = dynamic.get("facing").asString("north");
-        return dynamic.remove("facing").set("orientation", dynamic.createString(RENAMES.getOrDefault(string2, string2)));
+    protected <T> Dynamic<T> fixProperties(final String blockId, final Dynamic<T> properties) {
+        String facing = properties.get("facing").asString("north");
+        return properties.remove("facing").set("orientation", properties.createString(RENAMES.getOrDefault(facing, facing)));
     }
 }
 

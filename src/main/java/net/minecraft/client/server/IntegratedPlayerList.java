@@ -23,30 +23,30 @@ public class IntegratedPlayerList extends PlayerList {
     private @Nullable CompoundTag playerData;
 
     public IntegratedPlayerList(
-        IntegratedServer integratedServer, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, PlayerDataStorage playerDataStorage
+        final IntegratedServer server, final LayeredRegistryAccess<RegistryLayer> registryHolder, final PlayerDataStorage playerDataStorage
     ) {
-        super(integratedServer, layeredRegistryAccess, playerDataStorage, integratedServer.notificationManager());
+        super(server, registryHolder, playerDataStorage, server.notificationManager());
         this.setViewDistance(10);
     }
 
     @Override
-    protected void save(ServerPlayer serverPlayer) {
-        if (this.getServer().isSingleplayerOwner(serverPlayer.nameAndId())) {
-            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(serverPlayer.problemPath(), LOGGER)) {
-                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, serverPlayer.registryAccess());
-                serverPlayer.saveWithoutId(tagValueOutput);
-                this.playerData = tagValueOutput.buildResult();
+    protected void save(final ServerPlayer player) {
+        if (this.getServer().isSingleplayerOwner(player.nameAndId())) {
+            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(player.problemPath(), LOGGER)) {
+                TagValueOutput output = TagValueOutput.createWithContext(reporter, player.registryAccess());
+                player.saveWithoutId(output);
+                this.playerData = output.buildResult();
             }
         }
 
-        super.save(serverPlayer);
+        super.save(player);
     }
 
     @Override
-    public Component canPlayerLogin(SocketAddress socketAddress, NameAndId nameAndId) {
+    public Component canPlayerLogin(final SocketAddress address, final NameAndId nameAndId) {
         return this.getServer().isSingleplayerOwner(nameAndId) && this.getPlayerByName(nameAndId.name()) != null
             ? Component.translatable("multiplayer.disconnect.name_taken")
-            : super.canPlayerLogin(socketAddress, nameAndId);
+            : super.canPlayerLogin(address, nameAndId);
     }
 
     public IntegratedServer getServer() {

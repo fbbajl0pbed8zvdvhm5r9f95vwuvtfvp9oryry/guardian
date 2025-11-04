@@ -5,8 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -40,76 +40,79 @@ public class PlacementUtils {
         VerticalAnchor.bottom(), VerticalAnchor.absolute(256)
     );
 
-    public static void bootstrap(BootstrapContext<PlacedFeature> bootstrapContext) {
-        AquaticPlacements.bootstrap(bootstrapContext);
-        CavePlacements.bootstrap(bootstrapContext);
-        EndPlacements.bootstrap(bootstrapContext);
-        MiscOverworldPlacements.bootstrap(bootstrapContext);
-        NetherPlacements.bootstrap(bootstrapContext);
-        OrePlacements.bootstrap(bootstrapContext);
-        TreePlacements.bootstrap(bootstrapContext);
-        VegetationPlacements.bootstrap(bootstrapContext);
-        VillagePlacements.bootstrap(bootstrapContext);
+    public static void bootstrap(final BootstrapContext<PlacedFeature> context) {
+        AquaticPlacements.bootstrap(context);
+        CavePlacements.bootstrap(context);
+        EndPlacements.bootstrap(context);
+        MiscOverworldPlacements.bootstrap(context);
+        NetherPlacements.bootstrap(context);
+        OrePlacements.bootstrap(context);
+        TreePlacements.bootstrap(context);
+        VegetationPlacements.bootstrap(context);
+        VillagePlacements.bootstrap(context);
     }
 
-    public static ResourceKey<PlacedFeature> createKey(String string) {
-        return ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.withDefaultNamespace(string));
-    }
-
-    public static void register(
-        BootstrapContext<PlacedFeature> bootstrapContext,
-        ResourceKey<PlacedFeature> resourceKey,
-        Holder<ConfiguredFeature<?, ?>> holder,
-        List<PlacementModifier> list
-    ) {
-        bootstrapContext.register(resourceKey, new PlacedFeature(holder, List.copyOf(list)));
+    public static ResourceKey<PlacedFeature> createKey(final String name) {
+        return ResourceKey.create(Registries.PLACED_FEATURE, Identifier.withDefaultNamespace(name));
     }
 
     public static void register(
-        BootstrapContext<PlacedFeature> bootstrapContext,
-        ResourceKey<PlacedFeature> resourceKey,
-        Holder<ConfiguredFeature<?, ?>> holder,
-        PlacementModifier... placementModifiers
+        final BootstrapContext<PlacedFeature> context,
+        final ResourceKey<PlacedFeature> id,
+        final Holder<ConfiguredFeature<?, ?>> feature,
+        final List<PlacementModifier> placementModifiers
     ) {
-        register(bootstrapContext, resourceKey, holder, List.of(placementModifiers));
+        context.register(id, new PlacedFeature(feature, List.copyOf(placementModifiers)));
     }
 
-    public static PlacementModifier countExtra(int i, float f, int j) {
-        float g = 1.0F / f;
-        if (Math.abs(g - (int)g) > 1.0E-5F) {
+    public static void register(
+        final BootstrapContext<PlacedFeature> context,
+        final ResourceKey<PlacedFeature> id,
+        final Holder<ConfiguredFeature<?, ?>> feature,
+        final PlacementModifier... placementModifiers
+    ) {
+        register(context, id, feature, List.of(placementModifiers));
+    }
+
+    public static PlacementModifier countExtra(final int count, final float chance, final int extra) {
+        float weight = 1.0F / chance;
+        if (Math.abs(weight - (int)weight) > 1.0E-5F) {
             throw new IllegalStateException("Chance data cannot be represented as list weight");
         }
 
-        WeightedList<IntProvider> weightedList = WeightedList.<IntProvider>builder().add(ConstantInt.of(i), (int)g - 1).add(ConstantInt.of(i + j), 1).build();
-        return CountPlacement.of(new WeightedListInt(weightedList));
+        WeightedList<IntProvider> distribution = WeightedList.<IntProvider>builder()
+            .add(ConstantInt.of(count), (int)weight - 1)
+            .add(ConstantInt.of(count + extra), 1)
+            .build();
+        return CountPlacement.of(new WeightedListInt(distribution));
     }
 
     public static PlacementFilter isEmpty() {
         return BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE);
     }
 
-    public static BlockPredicateFilter filteredByBlockSurvival(Block block) {
+    public static BlockPredicateFilter filteredByBlockSurvival(final Block block) {
         return BlockPredicateFilter.forPredicate(BlockPredicate.wouldSurvive(block.defaultBlockState(), BlockPos.ZERO));
     }
 
-    public static Holder<PlacedFeature> inlinePlaced(Holder<ConfiguredFeature<?, ?>> holder, PlacementModifier... placementModifiers) {
-        return Holder.direct(new PlacedFeature(holder, List.of(placementModifiers)));
+    public static Holder<PlacedFeature> inlinePlaced(final Holder<ConfiguredFeature<?, ?>> configuredFeature, final PlacementModifier... placedFeatures) {
+        return Holder.direct(new PlacedFeature(configuredFeature, List.of(placedFeatures)));
     }
 
     public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> inlinePlaced(
-        F feature, FC featureConfiguration, PlacementModifier... placementModifiers
+        final F feature, final FC config, final PlacementModifier... placedFeatures
     ) {
-        return inlinePlaced(Holder.direct(new ConfiguredFeature(feature, featureConfiguration)), placementModifiers);
+        return inlinePlaced(Holder.direct(new ConfiguredFeature(feature, config)), placedFeatures);
     }
 
-    public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> onlyWhenEmpty(F feature, FC featureConfiguration) {
-        return filtered(feature, featureConfiguration, BlockPredicate.ONLY_IN_AIR_PREDICATE);
+    public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> onlyWhenEmpty(final F feature, final FC config) {
+        return filtered(feature, config, BlockPredicate.ONLY_IN_AIR_PREDICATE);
     }
 
     public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> filtered(
-        F feature, FC featureConfiguration, BlockPredicate blockPredicate
+        final F feature, final FC config, final BlockPredicate predicate
     ) {
-        return inlinePlaced(feature, featureConfiguration, BlockPredicateFilter.forPredicate(blockPredicate));
+        return inlinePlaced(feature, config, BlockPredicateFilter.forPredicate(predicate));
     }
 }
 

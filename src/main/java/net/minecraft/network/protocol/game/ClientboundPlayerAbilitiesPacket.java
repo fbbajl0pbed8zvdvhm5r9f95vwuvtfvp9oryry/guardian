@@ -21,7 +21,7 @@ public class ClientboundPlayerAbilitiesPacket implements Packet<ClientGamePacket
     private final float flyingSpeed;
     private final float walkingSpeed;
 
-    public ClientboundPlayerAbilitiesPacket(Abilities abilities) {
+    public ClientboundPlayerAbilitiesPacket(final Abilities abilities) {
         this.invulnerable = abilities.invulnerable;
         this.isFlying = abilities.flying;
         this.canFly = abilities.mayfly;
@@ -30,37 +30,37 @@ public class ClientboundPlayerAbilitiesPacket implements Packet<ClientGamePacket
         this.walkingSpeed = abilities.getWalkingSpeed();
     }
 
-    private ClientboundPlayerAbilitiesPacket(FriendlyByteBuf friendlyByteBuf) {
-        byte b = friendlyByteBuf.readByte();
-        this.invulnerable = (b & 1) != 0;
-        this.isFlying = (b & 2) != 0;
-        this.canFly = (b & 4) != 0;
-        this.instabuild = (b & 8) != 0;
-        this.flyingSpeed = friendlyByteBuf.readFloat();
-        this.walkingSpeed = friendlyByteBuf.readFloat();
+    private ClientboundPlayerAbilitiesPacket(final FriendlyByteBuf input) {
+        byte bitfield = input.readByte();
+        this.invulnerable = (bitfield & 1) != 0;
+        this.isFlying = (bitfield & 2) != 0;
+        this.canFly = (bitfield & 4) != 0;
+        this.instabuild = (bitfield & 8) != 0;
+        this.flyingSpeed = input.readFloat();
+        this.walkingSpeed = input.readFloat();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        byte b = 0;
+    private void write(final FriendlyByteBuf output) {
+        byte bitfield = 0;
         if (this.invulnerable) {
-            b = (byte)(b | 1);
+            bitfield = (byte)(bitfield | 1);
         }
 
         if (this.isFlying) {
-            b = (byte)(b | 2);
+            bitfield = (byte)(bitfield | 2);
         }
 
         if (this.canFly) {
-            b = (byte)(b | 4);
+            bitfield = (byte)(bitfield | 4);
         }
 
         if (this.instabuild) {
-            b = (byte)(b | 8);
+            bitfield = (byte)(bitfield | 8);
         }
 
-        friendlyByteBuf.writeByte(b);
-        friendlyByteBuf.writeFloat(this.flyingSpeed);
-        friendlyByteBuf.writeFloat(this.walkingSpeed);
+        output.writeByte(bitfield);
+        output.writeFloat(this.flyingSpeed);
+        output.writeFloat(this.walkingSpeed);
     }
 
     @Override
@@ -68,8 +68,8 @@ public class ClientboundPlayerAbilitiesPacket implements Packet<ClientGamePacket
         return GamePacketTypes.CLIENTBOUND_PLAYER_ABILITIES;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handlePlayerAbilities(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handlePlayerAbilities(this);
     }
 
     public boolean isInvulnerable() {

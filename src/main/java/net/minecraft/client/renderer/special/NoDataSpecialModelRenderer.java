@@ -10,23 +10,31 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface NoDataSpecialModelRenderer extends SpecialModelRenderer<Void> {
-    default @Nullable Void extractArgument(ItemStack itemStack) {
+    default @Nullable Void extractArgument(final ItemStack stack) {
         return null;
     }
 
     default void submit(
-        @Nullable Void void_,
-        ItemDisplayContext itemDisplayContext,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        boolean bl,
-        int k
+        final @Nullable Void argument,
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
     ) {
-        this.submit(itemDisplayContext, poseStack, submitNodeCollector, i, j, bl, k);
+        this.submit(type, poseStack, submitNodeCollector, lightCoords, overlayCoords, hasFoil, outlineColor);
     }
 
-    void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k);
+    void submit(
+        ItemDisplayContext type,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        int lightCoords,
+        int overlayCoords,
+        boolean hasFoil,
+        final int outlineColor
+    );
 }
 

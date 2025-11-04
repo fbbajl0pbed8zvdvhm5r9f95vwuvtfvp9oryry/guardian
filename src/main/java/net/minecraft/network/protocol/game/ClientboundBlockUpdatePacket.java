@@ -21,13 +21,13 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
     private final BlockPos pos;
     private final BlockState blockState;
 
-    public ClientboundBlockUpdatePacket(BlockPos blockPos, BlockState blockState) {
-        this.pos = blockPos;
-        this.blockState = blockState;
+    public ClientboundBlockUpdatePacket(final BlockPos pos, final BlockState state) {
+        this.pos = pos;
+        this.blockState = state;
     }
 
-    public ClientboundBlockUpdatePacket(BlockGetter blockGetter, BlockPos blockPos) {
-        this(blockPos, blockGetter.getBlockState(blockPos));
+    public ClientboundBlockUpdatePacket(final BlockGetter level, final BlockPos pos) {
+        this(pos, level.getBlockState(pos));
     }
 
     @Override
@@ -35,8 +35,8 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
         return GamePacketTypes.CLIENTBOUND_BLOCK_UPDATE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleBlockUpdate(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleBlockUpdate(this);
     }
 
     public BlockState getBlockState() {

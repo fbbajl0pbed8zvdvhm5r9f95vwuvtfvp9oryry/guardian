@@ -111,11 +111,11 @@ public class Fox extends Animal {
     private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_TRUSTED_ID_1 = SynchedEntityData.defineId(
         Fox.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE
     );
-    static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive();
+    private static final Predicate<ItemEntity> ALLOWED_ITEMS = e -> !e.hasPickUpDelay() && e.isAlive();
     private static final Predicate<Entity> TRUSTED_TARGET_SELECTOR = entity -> !(entity instanceof LivingEntity livingEntity)
         ? false
         : livingEntity.getLastHurtMob() != null && livingEntity.getLastHurtMobTimestamp() < livingEntity.tickCount + 600;
-    static final Predicate<Entity> STALKABLE_PREY = entity -> entity instanceof Chicken || entity instanceof Rabbit;
+    private static final Predicate<Entity> STALKABLE_PREY = entity -> entity instanceof Chicken || entity instanceof Rabbit;
     private static final Predicate<Entity> AVOID_PLAYERS = entity -> !entity.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity);
     private static final int MIN_TICKS_BEFORE_EAT = 600;
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.FOX.getDimensions().scale(0.5F).withEyeHeight(0.2975F);
@@ -128,12 +128,12 @@ public class Fox extends Animal {
     private Goal fishTargetGoal;
     private float interestedAngle;
     private float interestedAngleO;
-    float crouchAmount;
-    float crouchAmountO;
+    private float crouchAmount;
+    private float crouchAmountO;
     private int ticksSinceEaten;
 
-    public Fox(EntityType<? extends Fox> entityType, Level level) {
-        super(entityType, level);
+    public Fox(final EntityType<? extends Fox> type, final Level level) {
+        super(type, level);
         this.lookControl = new Fox.FoxLookControl();
         this.moveControl = new Fox.FoxMoveControl();
         this.setPathfindingMalus(PathType.DANGER_OTHER, 0.0F);
@@ -143,22 +143,22 @@ public class Fox extends Animal {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_TRUSTED_ID_0, Optional.empty());
-        builder.define(DATA_TRUSTED_ID_1, Optional.empty());
-        builder.define(DATA_TYPE_ID, Fox.Variant.DEFAULT.getId());
-        builder.define(DATA_FLAGS_ID, (byte)0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_TRUSTED_ID_0, Optional.empty());
+        entityData.define(DATA_TRUSTED_ID_1, Optional.empty());
+        entityData.define(DATA_TYPE_ID, Fox.Variant.DEFAULT.getId());
+        entityData.define(DATA_FLAGS_ID, (byte)0);
     }
 
     @Override
     protected void registerGoals() {
         this.landTargetGoal = new NearestAttackableTargetGoal<>(
-            this, Animal.class, 10, false, false, (livingEntity, serverLevel) -> livingEntity instanceof Chicken || livingEntity instanceof Rabbit
+            this, Animal.class, 10, false, false, (target, level) -> target instanceof Chicken || target instanceof Rabbit
         );
         this.turtleEggTargetGoal = new NearestAttackableTargetGoal<>(this, Turtle.class, 10, false, false, Turtle.BABY_ON_LAND_SELECTOR);
         this.fishTargetGoal = new NearestAttackableTargetGoal<>(
-            this, AbstractFish.class, 20, false, false, (livingEntity, serverLevel) -> livingEntity instanceof AbstractSchoolingFish
+            this, AbstractFish.class, 20, false, false, (target, level) -> target instanceof AbstractSchoolingFish
         );
         this.goalSelector.addGoal(0, new Fox.FoxFloatGoal());
         this.goalSelector.addGoal(0, new ClimbOnTopOfPowderSnowGoal(this, this.level()));
@@ -168,13 +168,10 @@ public class Fox extends Animal {
         this.goalSelector
             .addGoal(
                 4,
-                new AvoidEntityGoal<>(
-                    this, Player.class, 16.0F, 1.6, 1.4, livingEntity -> AVOID_PLAYERS.test(livingEntity) && !this.trusts(livingEntity) && !this.isDefending()
-                )
+                new AvoidEntityGoal<>(this, Player.class, 16.0F, 1.6, 1.4, entity -> AVOID_PLAYERS.test(entity) && !this.trusts(entity) && !this.isDefending())
             );
-        this.goalSelector
-            .addGoal(4, new AvoidEntityGoal<>(this, Wolf.class, 8.0F, 1.6, 1.4, livingEntity -> !((Wolf)livingEntity).isTame() && !this.isDefending()));
-        this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, PolarBear.class, 8.0F, 1.6, 1.4, livingEntity -> !this.isDefending()));
+        this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Wolf.class, 8.0F, 1.6, 1.4, entity -> !((Wolf)entity).isTame() && !this.isDefending()));
+        this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, PolarBear.class, 8.0F, 1.6, 1.4, entity -> !this.isDefending()));
         this.goalSelector.addGoal(5, new Fox.StalkPreyGoal());
         this.goalSelector.addGoal(6, new Fox.FoxPounceGoal());
         this.goalSelector.addGoal(6, new Fox.SeekShelterGoal(1.25));
@@ -192,7 +189,7 @@ public class Fox extends Animal {
             .addGoal(
                 3,
                 new Fox.DefendTrustedTargetGoal(
-                    LivingEntity.class, false, false, (livingEntity, serverLevel) -> TRUSTED_TARGET_SELECTOR.test(livingEntity) && !this.trusts(livingEntity)
+                    LivingEntity.class, false, false, (target, level) -> TRUSTED_TARGET_SELECTOR.test(target) && !this.trusts(target)
                 )
             );
     }
@@ -201,12 +198,12 @@ public class Fox extends Animal {
     public void aiStep() {
         if (!this.level().isClientSide() && this.isAlive() && this.isEffectiveAi()) {
             this.ticksSinceEaten++;
-            ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
-            if (this.canEat(itemStack)) {
+            ItemStack itemInMouth = this.getItemBySlot(EquipmentSlot.MAINHAND);
+            if (this.canEat(itemInMouth)) {
                 if (this.ticksSinceEaten > 600) {
-                    ItemStack itemStack2 = itemStack.finishUsingItem(this.level(), this);
-                    if (!itemStack2.isEmpty()) {
-                        this.setItemSlot(EquipmentSlot.MAINHAND, itemStack2);
+                    ItemStack remainingFood = itemInMouth.finishUsingItem(this.level(), this);
+                    if (!remainingFood.isEmpty()) {
+                        this.setItemSlot(EquipmentSlot.MAINHAND, remainingFood);
                     }
 
                     this.ticksSinceEaten = 0;
@@ -216,8 +213,8 @@ public class Fox extends Animal {
                 }
             }
 
-            LivingEntity livingEntity = this.getTarget();
-            if (livingEntity == null || !livingEntity.isAlive()) {
+            LivingEntity target = this.getTarget();
+            if (target == null || !target.isAlive()) {
                 this.setIsCrouching(false);
                 this.setIsInterested(false);
             }
@@ -240,56 +237,56 @@ public class Fox extends Animal {
         return this.isDeadOrDying();
     }
 
-    private boolean canEat(ItemStack itemStack) {
-        return itemStack.has(DataComponents.FOOD) && this.getTarget() == null && this.onGround() && !this.isSleeping();
+    private boolean canEat(final ItemStack itemInMouth) {
+        return itemInMouth.has(DataComponents.FOOD) && this.getTarget() == null && this.onGround() && !this.isSleeping();
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
-        if (randomSource.nextFloat() < 0.2F) {
-            float f = randomSource.nextFloat();
-            ItemStack itemStack;
-            if (f < 0.05F) {
-                itemStack = new ItemStack(Items.EMERALD);
-            } else if (f < 0.2F) {
-                itemStack = new ItemStack(Items.EGG);
-            } else if (f < 0.4F) {
-                itemStack = randomSource.nextBoolean() ? new ItemStack(Items.RABBIT_FOOT) : new ItemStack(Items.RABBIT_HIDE);
-            } else if (f < 0.6F) {
-                itemStack = new ItemStack(Items.WHEAT);
-            } else if (f < 0.8F) {
-                itemStack = new ItemStack(Items.LEATHER);
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
+        if (random.nextFloat() < 0.2F) {
+            float odds = random.nextFloat();
+            ItemStack heldInMouth;
+            if (odds < 0.05F) {
+                heldInMouth = new ItemStack(Items.EMERALD);
+            } else if (odds < 0.2F) {
+                heldInMouth = new ItemStack(Items.EGG);
+            } else if (odds < 0.4F) {
+                heldInMouth = random.nextBoolean() ? new ItemStack(Items.RABBIT_FOOT) : new ItemStack(Items.RABBIT_HIDE);
+            } else if (odds < 0.6F) {
+                heldInMouth = new ItemStack(Items.WHEAT);
+            } else if (odds < 0.8F) {
+                heldInMouth = new ItemStack(Items.LEATHER);
             } else {
-                itemStack = new ItemStack(Items.FEATHER);
+                heldInMouth = new ItemStack(Items.FEATHER);
             }
 
-            this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+            this.setItemSlot(EquipmentSlot.MAINHAND, heldInMouth);
         }
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 45) {
-            ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
-            if (!itemStack.isEmpty()) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 45) {
+            ItemStack mouthItem = this.getItemBySlot(EquipmentSlot.MAINHAND);
+            if (!mouthItem.isEmpty()) {
                 for (int i = 0; i < 8; i++) {
-                    Vec3 vec3 = new Vec3((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0)
+                    Vec3 direction = new Vec3((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0)
                         .xRot(-this.getXRot() * (float) (Math.PI / 180.0))
                         .yRot(-this.getYRot() * (float) (Math.PI / 180.0));
                     this.level()
                         .addParticle(
-                            new ItemParticleOption(ParticleTypes.ITEM, itemStack),
+                            new ItemParticleOption(ParticleTypes.ITEM, mouthItem),
                             this.getX() + this.getLookAngle().x / 2.0,
                             this.getY(),
                             this.getZ() + this.getLookAngle().z / 2.0,
-                            vec3.x,
-                            vec3.y + 0.05,
-                            vec3.z
+                            direction.x,
+                            direction.y + 0.05,
+                            direction.z
                         );
                 }
             }
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
@@ -302,51 +299,48 @@ public class Fox extends Animal {
             .add(Attributes.FOLLOW_RANGE, 32.0);
     }
 
-    public @Nullable Fox getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Fox fox = EntityType.FOX.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (fox != null) {
-            fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)ageableMob).getVariant());
+    public @Nullable Fox getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        Fox baby = EntityType.FOX.create(level, EntitySpawnReason.BREEDING);
+        if (baby != null) {
+            baby.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)partner).getVariant());
         }
 
-        return fox;
+        return baby;
     }
 
     public static boolean checkFoxSpawnRules(
-        EntityType<Fox> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Fox> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.FOXES_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+        return level.getBlockState(pos.below()).is(BlockTags.FOXES_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        Holder<Biome> holder = serverLevelAccessor.getBiome(this.blockPosition());
-        Fox.Variant variant = Fox.Variant.byBiome(holder);
-        boolean bl = false;
-        if (spawnGroupData instanceof Fox.FoxGroupData foxGroupData) {
+        Holder<Biome> biome = level.getBiome(this.blockPosition());
+        Fox.Variant variant = Fox.Variant.byBiome(biome);
+        boolean isBaby = false;
+        if (groupData instanceof Fox.FoxGroupData foxGroupData) {
             variant = foxGroupData.variant;
             if (foxGroupData.getGroupSize() >= 2) {
-                bl = true;
+                isBaby = true;
             }
         } else {
-            spawnGroupData = new Fox.FoxGroupData(variant);
+            groupData = new Fox.FoxGroupData(variant);
         }
 
         this.setVariant(variant);
-        if (bl) {
+        if (isBaby) {
             this.setAge(-24000);
         }
 
-        if (serverLevelAccessor instanceof ServerLevel) {
+        if (level instanceof ServerLevel) {
             this.setTargetGoals();
         }
 
-        this.populateDefaultEquipmentSlots(serverLevelAccessor.getRandom(), difficultyInstance);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        this.populateDefaultEquipmentSlots(level.getRandom(), difficulty);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     private void setTargetGoals() {
@@ -367,7 +361,7 @@ public class Fox extends Animal {
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
@@ -375,68 +369,66 @@ public class Fox extends Animal {
         return Fox.Variant.byId(this.entityData.get(DATA_TYPE_ID));
     }
 
-    private void setVariant(Fox.Variant variant) {
+    private void setVariant(final Fox.Variant variant) {
         this.entityData.set(DATA_TYPE_ID, variant.getId());
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.FOX_VARIANT
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.FOX_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.FOX_VARIANT);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.FOX_VARIANT);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.FOX_VARIANT) {
-            this.setVariant(castComponentValue(DataComponents.FOX_VARIANT, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.FOX_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.FOX_VARIANT, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
-    Stream<EntityReference<LivingEntity>> getTrustedEntities() {
+    private Stream<EntityReference<LivingEntity>> getTrustedEntities() {
         return Stream.concat(this.entityData.get(DATA_TRUSTED_ID_0).stream(), this.entityData.get(DATA_TRUSTED_ID_1).stream());
     }
 
-    void addTrustedEntity(LivingEntity livingEntity) {
-        this.addTrustedEntity(EntityReference.of(livingEntity));
+    private void addTrustedEntity(final LivingEntity entity) {
+        this.addTrustedEntity(EntityReference.of(entity));
     }
 
-    private void addTrustedEntity(EntityReference<LivingEntity> entityReference) {
+    private void addTrustedEntity(final EntityReference<LivingEntity> reference) {
         if (this.entityData.get(DATA_TRUSTED_ID_0).isPresent()) {
-            this.entityData.set(DATA_TRUSTED_ID_1, Optional.of(entityReference));
+            this.entityData.set(DATA_TRUSTED_ID_1, Optional.of(reference));
         } else {
-            this.entityData.set(DATA_TRUSTED_ID_0, Optional.of(entityReference));
+            this.entityData.set(DATA_TRUSTED_ID_0, Optional.of(reference));
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("Trusted", TRUSTED_LIST_CODEC, this.getTrustedEntities().toList());
-        valueOutput.putBoolean("Sleeping", this.isSleeping());
-        valueOutput.store("Type", Fox.Variant.CODEC, this.getVariant());
-        valueOutput.putBoolean("Sitting", this.isSitting());
-        valueOutput.putBoolean("Crouching", this.isCrouching());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("Trusted", TRUSTED_LIST_CODEC, this.getTrustedEntities().toList());
+        output.putBoolean("Sleeping", this.isSleeping());
+        output.store("Type", Fox.Variant.CODEC, this.getVariant());
+        output.putBoolean("Sitting", this.isSitting());
+        output.putBoolean("Crouching", this.isCrouching());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
         this.clearTrusted();
-        valueInput.read("Trusted", TRUSTED_LIST_CODEC).orElse(List.of()).forEach(this::addTrustedEntity);
-        this.setSleeping(valueInput.getBooleanOr("Sleeping", false));
-        this.setVariant(valueInput.read("Type", Fox.Variant.CODEC).orElse(Fox.Variant.DEFAULT));
-        this.setSitting(valueInput.getBooleanOr("Sitting", false));
-        this.setIsCrouching(valueInput.getBooleanOr("Crouching", false));
+        input.read("Trusted", TRUSTED_LIST_CODEC).orElse(List.of()).forEach(this::addTrustedEntity);
+        this.setSleeping(input.getBooleanOr("Sleeping", false));
+        this.setVariant(input.read("Type", Fox.Variant.CODEC).orElse(Fox.Variant.DEFAULT));
+        this.setSitting(input.getBooleanOr("Sitting", false));
+        this.setIsCrouching(input.getBooleanOr("Crouching", false));
         if (this.level() instanceof ServerLevel) {
             this.setTargetGoals();
         }
@@ -451,24 +443,24 @@ public class Fox extends Animal {
         return this.getFlag(1);
     }
 
-    public void setSitting(boolean bl) {
-        this.setFlag(1, bl);
+    public void setSitting(final boolean value) {
+        this.setFlag(1, value);
     }
 
     public boolean isFaceplanted() {
         return this.getFlag(64);
     }
 
-    void setFaceplanted(boolean bl) {
-        this.setFlag(64, bl);
+    private void setFaceplanted(final boolean faceplanted) {
+        this.setFlag(64, faceplanted);
     }
 
-    boolean isDefending() {
+    private boolean isDefending() {
         return this.getFlag(128);
     }
 
-    void setDefending(boolean bl) {
-        this.setFlag(128, bl);
+    private void setDefending(final boolean defending) {
+        this.setFlag(128, defending);
     }
 
     @Override
@@ -476,65 +468,65 @@ public class Fox extends Animal {
         return this.getFlag(32);
     }
 
-    void setSleeping(boolean bl) {
-        this.setFlag(32, bl);
+    private void setSleeping(final boolean sleeping) {
+        this.setFlag(32, sleeping);
     }
 
-    private void setFlag(int i, boolean bl) {
-        if (bl) {
-            this.entityData.set(DATA_FLAGS_ID, (byte)(this.entityData.get(DATA_FLAGS_ID) | i));
+    private void setFlag(final int flag, final boolean value) {
+        if (value) {
+            this.entityData.set(DATA_FLAGS_ID, (byte)(this.entityData.get(DATA_FLAGS_ID) | flag));
         } else {
-            this.entityData.set(DATA_FLAGS_ID, (byte)(this.entityData.get(DATA_FLAGS_ID) & ~i));
+            this.entityData.set(DATA_FLAGS_ID, (byte)(this.entityData.get(DATA_FLAGS_ID) & ~flag));
         }
     }
 
-    private boolean getFlag(int i) {
-        return (this.entityData.get(DATA_FLAGS_ID) & i) != 0;
+    private boolean getFlag(final int flag) {
+        return (this.entityData.get(DATA_FLAGS_ID) & flag) != 0;
     }
 
     @Override
-    protected boolean canDispenserEquipIntoSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == EquipmentSlot.MAINHAND && this.canPickUpLoot();
+    protected boolean canDispenserEquipIntoSlot(final EquipmentSlot slot) {
+        return slot == EquipmentSlot.MAINHAND && this.canPickUpLoot();
     }
 
     @Override
-    public boolean canHoldItem(ItemStack itemStack) {
-        ItemStack itemStack2 = this.getItemBySlot(EquipmentSlot.MAINHAND);
-        return itemStack2.isEmpty() || this.ticksSinceEaten > 0 && itemStack.has(DataComponents.FOOD) && !itemStack2.has(DataComponents.FOOD);
+    public boolean canHoldItem(final ItemStack itemStack) {
+        ItemStack heldItemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
+        return heldItemStack.isEmpty() || this.ticksSinceEaten > 0 && itemStack.has(DataComponents.FOOD) && !heldItemStack.has(DataComponents.FOOD);
     }
 
-    private void spitOutItem(ItemStack itemStack) {
+    private void spitOutItem(final ItemStack itemStack) {
         if (!itemStack.isEmpty() && !this.level().isClientSide()) {
-            ItemEntity itemEntity = new ItemEntity(
+            ItemEntity thrownItem = new ItemEntity(
                 this.level(), this.getX() + this.getLookAngle().x, this.getY() + 1.0, this.getZ() + this.getLookAngle().z, itemStack
             );
-            itemEntity.setPickUpDelay(40);
-            itemEntity.setThrower(this);
+            thrownItem.setPickUpDelay(40);
+            thrownItem.setThrower(this);
             this.playSound(SoundEvents.FOX_SPIT, 1.0F, 1.0F);
-            this.level().addFreshEntity(itemEntity);
+            this.level().addFreshEntity(thrownItem);
         }
     }
 
-    private void dropItemStack(ItemStack itemStack) {
+    private void dropItemStack(final ItemStack itemStack) {
         ItemEntity itemEntity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), itemStack);
         this.level().addFreshEntity(itemEntity);
     }
 
     @Override
-    protected void pickUpItem(ServerLevel serverLevel, ItemEntity itemEntity) {
-        ItemStack itemStack = itemEntity.getItem();
+    protected void pickUpItem(final ServerLevel level, final ItemEntity entity) {
+        ItemStack itemStack = entity.getItem();
         if (this.canHoldItem(itemStack)) {
-            int i = itemStack.getCount();
-            if (i > 1) {
-                this.dropItemStack(itemStack.split(i - 1));
+            int count = itemStack.getCount();
+            if (count > 1) {
+                this.dropItemStack(itemStack.split(count - 1));
             }
 
             this.spitOutItem(this.getItemBySlot(EquipmentSlot.MAINHAND));
-            this.onItemPickup(itemEntity);
+            this.onItemPickup(entity);
             this.setItemSlot(EquipmentSlot.MAINHAND, itemStack.split(1));
             this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
-            this.take(itemEntity, itemStack.getCount());
-            itemEntity.discard();
+            this.take(entity, itemStack.getCount());
+            entity.discard();
             this.ticksSinceEaten = 0;
         }
     }
@@ -543,19 +535,19 @@ public class Fox extends Animal {
     public void tick() {
         super.tick();
         if (this.isEffectiveAi()) {
-            boolean bl = this.isInWater();
-            if (bl || this.getTarget() != null || this.level().isThundering()) {
+            boolean inWater = this.isInWater();
+            if (inWater || this.getTarget() != null || this.level().isThundering()) {
                 this.wakeUp();
             }
 
-            if (bl || this.isSleeping()) {
+            if (inWater || this.isSleeping()) {
                 this.setSitting(false);
             }
 
             if (this.isFaceplanted() && this.level().random.nextFloat() < 0.2F) {
-                BlockPos blockPos = this.blockPosition();
-                BlockState blockState = this.level().getBlockState(blockPos);
-                this.level().levelEvent(2001, blockPos, Block.getId(blockState));
+                BlockPos pos = this.blockPosition();
+                BlockState state = this.level().getBlockState(pos);
+                this.level().levelEvent(2001, pos, Block.getId(state));
             }
         }
 
@@ -578,29 +570,29 @@ public class Fox extends Animal {
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.FOX_FOOD);
     }
 
     @Override
-    protected void onOffspringSpawnedFromEgg(Player player, Mob mob) {
-        ((Fox)mob).addTrustedEntity(player);
+    protected void onOffspringSpawnedFromEgg(final Player spawner, final Mob offspring) {
+        ((Fox)offspring).addTrustedEntity(spawner);
     }
 
     public boolean isPouncing() {
         return this.getFlag(16);
     }
 
-    public void setIsPouncing(boolean bl) {
-        this.setFlag(16, bl);
+    public void setIsPouncing(final boolean pouncing) {
+        this.setFlag(16, pouncing);
     }
 
     public boolean isFullyCrouched() {
         return this.crouchAmount == 3.0F;
     }
 
-    public void setIsCrouching(boolean bl) {
-        this.setFlag(4, bl);
+    public void setIsCrouching(final boolean isCrouching) {
+        this.setFlag(4, isCrouching);
     }
 
     @Override
@@ -608,36 +600,36 @@ public class Fox extends Animal {
         return this.getFlag(4);
     }
 
-    public void setIsInterested(boolean bl) {
-        this.setFlag(8, bl);
+    public void setIsInterested(final boolean value) {
+        this.setFlag(8, value);
     }
 
     public boolean isInterested() {
         return this.getFlag(8);
     }
 
-    public float getHeadRollAngle(float f) {
-        return Mth.lerp(f, this.interestedAngleO, this.interestedAngle) * 0.11F * (float) Math.PI;
+    public float getHeadRollAngle(final float a) {
+        return Mth.lerp(a, this.interestedAngleO, this.interestedAngle) * 0.11F * (float) Math.PI;
     }
 
-    public float getCrouchAmount(float f) {
-        return Mth.lerp(f, this.crouchAmountO, this.crouchAmount);
+    public float getCrouchAmount(final float a) {
+        return Mth.lerp(a, this.crouchAmountO, this.crouchAmount);
     }
 
     @Override
-    public void setTarget(@Nullable LivingEntity livingEntity) {
-        if (this.isDefending() && livingEntity == null) {
+    public void setTarget(final @Nullable LivingEntity target) {
+        if (this.isDefending() && target == null) {
             this.setDefending(false);
         }
 
-        super.setTarget(livingEntity);
+        super.setTarget(target);
     }
 
-    void wakeUp() {
+    private void wakeUp() {
         this.setSleeping(false);
     }
 
-    void clearStates() {
+    private void clearStates() {
         this.setIsInterested(false);
         this.setIsCrouching(false);
         this.setSitting(false);
@@ -646,15 +638,15 @@ public class Fox extends Animal {
         this.setFaceplanted(false);
     }
 
-    boolean canMove() {
+    private boolean canMove() {
         return !this.isSleeping() && !this.isSitting() && !this.isFaceplanted();
     }
 
     @Override
     public void playAmbientSound() {
-        SoundEvent soundEvent = this.getAmbientSound();
-        if (soundEvent == SoundEvents.FOX_SCREECH) {
-            this.playSound(soundEvent, 2.0F, this.getVoicePitch());
+        SoundEvent ambient = this.getAmbientSound();
+        if (ambient == SoundEvents.FOX_SCREECH) {
+            this.playSound(ambient, 2.0F, this.getVoicePitch());
         } else {
             super.playAmbientSound();
         }
@@ -667,8 +659,9 @@ public class Fox extends Animal {
         }
 
         if (!this.level().isBrightOutside() && this.random.nextFloat() < 0.1F) {
-            List<Player> list = this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(16.0, 16.0, 16.0), EntitySelector.NO_SPECTATORS);
-            if (list.isEmpty()) {
+            List<Player> nearbyEntities = this.level()
+                .getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(16.0, 16.0, 16.0), EntitySelector.NO_SPECTATORS);
+            if (nearbyEntities.isEmpty()) {
                 return SoundEvents.FOX_SCREECH;
             }
         }
@@ -677,7 +670,7 @@ public class Fox extends Animal {
     }
 
     @Override
-    protected @Nullable SoundEvent getHurtSound(DamageSource damageSource) {
+    protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.FOX_HURT;
     }
 
@@ -686,33 +679,33 @@ public class Fox extends Animal {
         return SoundEvents.FOX_DEATH;
     }
 
-    boolean trusts(LivingEntity livingEntity) {
-        return this.getTrustedEntities().anyMatch(entityReference -> entityReference.matches(livingEntity));
+    private boolean trusts(final LivingEntity entity) {
+        return this.getTrustedEntities().anyMatch(trusted -> trusted.matches(entity));
     }
 
     @Override
-    protected void dropAllDeathLoot(ServerLevel serverLevel, DamageSource damageSource) {
+    protected void dropAllDeathLoot(final ServerLevel level, final DamageSource source) {
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
         if (!itemStack.isEmpty()) {
-            this.spawnAtLocation(serverLevel, itemStack);
+            this.spawnAtLocation(level, itemStack);
             this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
 
-        super.dropAllDeathLoot(serverLevel, damageSource);
+        super.dropAllDeathLoot(level, source);
     }
 
-    public static boolean isPathClear(Fox fox, LivingEntity livingEntity) {
-        double d = livingEntity.getZ() - fox.getZ();
-        double e = livingEntity.getX() - fox.getX();
-        double f = d / e;
-        int i = 6;
+    public static boolean isPathClear(final Fox fox, final LivingEntity target) {
+        double zdiff = target.getZ() - fox.getZ();
+        double xdiff = target.getX() - fox.getX();
+        double slope = zdiff / xdiff;
+        int increments = 6;
 
-        for (int j = 0; j < 6; j++) {
-            double g = f == 0.0 ? 0.0 : d * (j / 6.0F);
-            double h = f == 0.0 ? e * (j / 6.0F) : g / f;
+        for (int i = 0; i < 6; i++) {
+            double z = slope == 0.0 ? 0.0 : zdiff * (i / 6.0F);
+            double x = slope == 0.0 ? xdiff * (i / 6.0F) : z / slope;
 
-            for (int k = 1; k < 4; k++) {
-                if (!fox.level().getBlockState(BlockPos.containing(fox.getX() + h, fox.getY() + k, fox.getZ() + g)).canBeReplaced()) {
+            for (int j = 1; j < 4; j++) {
+                if (!fox.level().getBlockState(BlockPos.containing(fox.getX() + x, fox.getY() + j, fox.getZ() + z)).canBeReplaced()) {
                     return false;
                 }
             }
@@ -726,15 +719,15 @@ public class Fox extends Animal {
         return new Vec3(0.0, 0.55F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
-    class DefendTrustedTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
+    private class DefendTrustedTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
         private @Nullable LivingEntity trustedLastHurtBy;
         private @Nullable LivingEntity trustedLastHurt;
         private int timestamp;
 
         public DefendTrustedTargetGoal(
-            final Class<LivingEntity> class_, final boolean bl, final boolean bl2, final TargetingConditions.@Nullable Selector selector
+            final Class<LivingEntity> targetType, final boolean mustSee, final boolean mustReach, final TargetingConditions.@Nullable Selector subselector
         ) {
-            super(Fox.this, class_, 10, bl, bl2, selector);
+            super(Fox.this, targetType, 10, mustSee, mustReach, subselector);
         }
 
         @Override
@@ -743,15 +736,15 @@ public class Fox extends Animal {
                 return false;
             }
 
-            ServerLevel serverLevel = getServerLevel(Fox.this.level());
+            ServerLevel level = getServerLevel(Fox.this.level());
 
-            for (EntityReference<LivingEntity> entityReference : Fox.this.getTrustedEntities().toList()) {
-                LivingEntity livingEntity = entityReference.getEntity(serverLevel, LivingEntity.class);
-                if (livingEntity != null) {
-                    this.trustedLastHurt = livingEntity;
-                    this.trustedLastHurtBy = livingEntity.getLastHurtByMob();
-                    int i = livingEntity.getLastHurtByMobTimestamp();
-                    return i != this.timestamp && this.canAttack(this.trustedLastHurtBy, this.targetConditions);
+            for (EntityReference<LivingEntity> trustedReference : Fox.this.getTrustedEntities().toList()) {
+                LivingEntity trustedEntity = trustedReference.getEntity(level, LivingEntity.class);
+                if (trustedEntity != null) {
+                    this.trustedLastHurt = trustedEntity;
+                    this.trustedLastHurtBy = trustedEntity.getLastHurtByMob();
+                    int timestamp = trustedEntity.getLastHurtByMobTimestamp();
+                    return timestamp != this.timestamp && this.canAttack(this.trustedLastHurtBy, this.targetConditions);
                 }
             }
 
@@ -773,7 +766,7 @@ public class Fox extends Animal {
         }
     }
 
-    class FaceplantGoal extends Goal {
+    private class FaceplantGoal extends Goal {
         int countdown;
 
         public FaceplantGoal() {
@@ -808,30 +801,30 @@ public class Fox extends Animal {
 
     public class FoxAlertableEntitiesSelector implements TargetingConditions.Selector {
         @Override
-        public boolean test(LivingEntity livingEntity, ServerLevel serverLevel) {
-            if (livingEntity instanceof Fox) {
+        public boolean test(final LivingEntity target, final ServerLevel level) {
+            if (target instanceof Fox) {
                 return false;
-            } else if (livingEntity instanceof Chicken || livingEntity instanceof Rabbit || livingEntity instanceof Monster) {
+            } else if (target instanceof Chicken || target instanceof Rabbit || target instanceof Monster) {
                 return true;
-            } else if (livingEntity instanceof TamableAnimal) {
-                return !((TamableAnimal)livingEntity).isTame();
-            } else if (livingEntity instanceof Player player && (player.isSpectator() || player.isCreative())) {
+            } else if (target instanceof TamableAnimal) {
+                return !((TamableAnimal)target).isTame();
+            } else if (target instanceof Player player && (player.isSpectator() || player.isCreative())) {
                 return false;
             } else {
-                return Fox.this.trusts(livingEntity) ? false : !livingEntity.isSleeping() && !livingEntity.isDiscrete();
+                return Fox.this.trusts(target) ? false : !target.isSleeping() && !target.isDiscrete();
             }
         }
     }
 
-    abstract class FoxBehaviorGoal extends Goal {
+    private abstract class FoxBehaviorGoal extends Goal {
         private final TargetingConditions alertableTargeting = TargetingConditions.forCombat()
             .range(12.0)
             .ignoreLineOfSight()
             .selector(Fox.this.new FoxAlertableEntitiesSelector());
 
         protected boolean hasShelter() {
-            BlockPos blockPos = BlockPos.containing(Fox.this.getX(), Fox.this.getBoundingBox().maxY, Fox.this.getZ());
-            return !Fox.this.level().canSeeSky(blockPos) && Fox.this.getWalkTargetValue(blockPos) >= 0.0F;
+            BlockPos foxPos = BlockPos.containing(Fox.this.getX(), Fox.this.getBoundingBox().maxY, Fox.this.getZ());
+            return !Fox.this.level().canSeeSky(foxPos) && Fox.this.getWalkTargetValue(foxPos) >= 0.0F;
         }
 
         protected boolean alertable() {
@@ -841,9 +834,9 @@ public class Fox extends Animal {
         }
     }
 
-    class FoxBreedGoal extends BreedGoal {
-        public FoxBreedGoal(final double d) {
-            super(Fox.this, d);
+    private class FoxBreedGoal extends BreedGoal {
+        public FoxBreedGoal(final double speedModifier) {
+            super(Fox.this, speedModifier);
         }
 
         @Override
@@ -855,33 +848,33 @@ public class Fox extends Animal {
 
         @Override
         protected void breed() {
-            Fox fox = (Fox)this.animal.getBreedOffspring(this.level, this.partner);
-            if (fox != null) {
-                ServerPlayer serverPlayer = this.animal.getLoveCause();
-                ServerPlayer serverPlayer2 = this.partner.getLoveCause();
-                ServerPlayer serverPlayer3 = serverPlayer;
-                if (serverPlayer != null) {
-                    fox.addTrustedEntity(serverPlayer);
+            Fox offspring = (Fox)this.animal.getBreedOffspring(this.level, this.partner);
+            if (offspring != null) {
+                ServerPlayer animalLoveCause = this.animal.getLoveCause();
+                ServerPlayer partnerLoveCause = this.partner.getLoveCause();
+                ServerPlayer loveCause = animalLoveCause;
+                if (animalLoveCause != null) {
+                    offspring.addTrustedEntity(animalLoveCause);
                 } else {
-                    serverPlayer3 = serverPlayer2;
+                    loveCause = partnerLoveCause;
                 }
 
-                if (serverPlayer2 != null && serverPlayer != serverPlayer2) {
-                    fox.addTrustedEntity(serverPlayer2);
+                if (partnerLoveCause != null && animalLoveCause != partnerLoveCause) {
+                    offspring.addTrustedEntity(partnerLoveCause);
                 }
 
-                if (serverPlayer3 != null) {
-                    serverPlayer3.awardStat(Stats.ANIMALS_BRED);
-                    CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer3, this.animal, this.partner, fox);
+                if (loveCause != null) {
+                    loveCause.awardStat(Stats.ANIMALS_BRED);
+                    CriteriaTriggers.BRED_ANIMALS.trigger(loveCause, this.animal, this.partner, offspring);
                 }
 
                 this.animal.setAge(6000);
                 this.partner.setAge(6000);
                 this.animal.resetLove();
                 this.partner.resetLove();
-                fox.setAge(-24000);
-                fox.snapTo(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
-                this.level.addFreshEntityWithPassengers(fox);
+                offspring.setAge(-24000);
+                offspring.snapTo(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
+                this.level.addFreshEntityWithPassengers(offspring);
                 this.level.broadcastEntityEvent(this.animal, (byte)18);
                 if (this.level.getGameRules().get(GameRules.MOB_DROPS)) {
                     this.level
@@ -897,8 +890,8 @@ public class Fox extends Animal {
         private static final int WAIT_TICKS = 40;
         protected int ticksWaited;
 
-        public FoxEatBerriesGoal(final double d, final int i, final int j) {
-            super(Fox.this, d, i, j);
+        public FoxEatBerriesGoal(final double speedModifier, final int searchRange, final int verticalSearchRange) {
+            super(Fox.this, speedModifier, searchRange, verticalSearchRange);
         }
 
         @Override
@@ -912,8 +905,8 @@ public class Fox extends Animal {
         }
 
         @Override
-        protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-            BlockState blockState = levelReader.getBlockState(blockPos);
+        protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
+            BlockState blockState = level.getBlockState(pos);
             return blockState.is(Blocks.SWEET_BERRY_BUSH) && blockState.getValue(SweetBerryBushBlock.AGE) >= 2 || CaveVines.hasGlowBerries(blockState);
         }
 
@@ -934,35 +927,35 @@ public class Fox extends Animal {
 
         protected void onReachedTarget() {
             if (getServerLevel(Fox.this.level()).getGameRules().get(GameRules.MOB_GRIEFING)) {
-                BlockState blockState = Fox.this.level().getBlockState(this.blockPos);
-                if (blockState.is(Blocks.SWEET_BERRY_BUSH)) {
-                    this.pickSweetBerries(blockState);
-                } else if (CaveVines.hasGlowBerries(blockState)) {
-                    this.pickGlowBerry(blockState);
+                BlockState state = Fox.this.level().getBlockState(this.blockPos);
+                if (state.is(Blocks.SWEET_BERRY_BUSH)) {
+                    this.pickSweetBerries(state);
+                } else if (CaveVines.hasGlowBerries(state)) {
+                    this.pickGlowBerry(state);
                 }
             }
         }
 
-        private void pickGlowBerry(BlockState blockState) {
-            CaveVines.use(Fox.this, blockState, Fox.this.level(), this.blockPos);
+        private void pickGlowBerry(final BlockState state) {
+            CaveVines.use(Fox.this, state, Fox.this.level(), this.blockPos);
         }
 
-        private void pickSweetBerries(BlockState blockState) {
-            int i = blockState.getValue(SweetBerryBushBlock.AGE);
-            blockState.setValue(SweetBerryBushBlock.AGE, 1);
-            int j = 1 + Fox.this.level().random.nextInt(2) + (i == 3 ? 1 : 0);
-            ItemStack itemStack = Fox.this.getItemBySlot(EquipmentSlot.MAINHAND);
-            if (itemStack.isEmpty()) {
+        private void pickSweetBerries(final BlockState state) {
+            int age = state.getValue(SweetBerryBushBlock.AGE);
+            state.setValue(SweetBerryBushBlock.AGE, 1);
+            int count = 1 + Fox.this.level().random.nextInt(2) + (age == 3 ? 1 : 0);
+            ItemStack heldItem = Fox.this.getItemBySlot(EquipmentSlot.MAINHAND);
+            if (heldItem.isEmpty()) {
                 Fox.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SWEET_BERRIES));
-                j--;
+                count--;
             }
 
-            if (j > 0) {
-                Block.popResource(Fox.this.level(), this.blockPos, new ItemStack(Items.SWEET_BERRIES, j));
+            if (count > 0) {
+                Block.popResource(Fox.this.level(), this.blockPos, new ItemStack(Items.SWEET_BERRIES, count));
             }
 
             Fox.this.playSound(SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, 1.0F, 1.0F);
-            Fox.this.level().setBlock(this.blockPos, blockState.setValue(SweetBerryBushBlock.AGE, 1), 2);
+            Fox.this.level().setBlock(this.blockPos, state.setValue(SweetBerryBushBlock.AGE, 1), 2);
             Fox.this.level().gameEvent(GameEvent.BLOCK_CHANGE, this.blockPos, GameEvent.Context.of(Fox.this));
         }
 
@@ -979,7 +972,7 @@ public class Fox extends Animal {
         }
     }
 
-    class FoxFloatGoal extends FloatGoal {
+    private class FoxFloatGoal extends FloatGoal {
         public FoxFloatGoal() {
             super(Fox.this);
         }
@@ -996,11 +989,11 @@ public class Fox extends Animal {
         }
     }
 
-    static class FoxFollowParentGoal extends FollowParentGoal {
+    private static class FoxFollowParentGoal extends FollowParentGoal {
         private final Fox fox;
 
-        public FoxFollowParentGoal(Fox fox, double d) {
-            super(fox, d);
+        public FoxFollowParentGoal(final Fox fox, final double speedModifier) {
+            super(fox, speedModifier);
             this.fox = fox;
         }
 
@@ -1024,15 +1017,15 @@ public class Fox extends Animal {
     public static class FoxGroupData extends AgeableMob.AgeableMobGroupData {
         public final Fox.Variant variant;
 
-        public FoxGroupData(Fox.Variant variant) {
+        public FoxGroupData(final Fox.Variant variant) {
             super(false);
             this.variant = variant;
         }
     }
 
-    class FoxLookAtPlayerGoal extends LookAtPlayerGoal {
-        public FoxLookAtPlayerGoal(final Mob mob, final Class<? extends LivingEntity> class_, final float f) {
-            super(mob, class_, f);
+    private class FoxLookAtPlayerGoal extends LookAtPlayerGoal {
+        public FoxLookAtPlayerGoal(final Mob mob, final Class<? extends LivingEntity> lookAtType, final float lookDistance) {
+            super(mob, lookAtType, lookDistance);
         }
 
         @Override
@@ -1064,16 +1057,16 @@ public class Fox extends Animal {
         }
     }
 
-    class FoxMeleeAttackGoal extends MeleeAttackGoal {
-        public FoxMeleeAttackGoal(final double d, final boolean bl) {
-            super(Fox.this, d, bl);
+    private class FoxMeleeAttackGoal extends MeleeAttackGoal {
+        public FoxMeleeAttackGoal(final double speedModifier, final boolean trackTarget) {
+            super(Fox.this, speedModifier, trackTarget);
         }
 
         @Override
-        protected void checkAndPerformAttack(LivingEntity livingEntity) {
-            if (this.canPerformAttack(livingEntity)) {
+        protected void checkAndPerformAttack(final LivingEntity target) {
+            if (this.canPerformAttack(target)) {
                 this.resetAttackCooldown();
-                this.mob.doHurtTarget(getServerLevel(this.mob), livingEntity);
+                this.mob.doHurtTarget(getServerLevel(this.mob), target);
                 Fox.this.playSound(SoundEvents.FOX_BITE, 1.0F, 1.0F);
             }
         }
@@ -1090,7 +1083,7 @@ public class Fox extends Animal {
         }
     }
 
-    class FoxMoveControl extends MoveControl {
+    private class FoxMoveControl extends MoveControl {
         public FoxMoveControl() {
             super(Fox.this);
         }
@@ -1103,9 +1096,9 @@ public class Fox extends Animal {
         }
     }
 
-    class FoxPanicGoal extends PanicGoal {
-        public FoxPanicGoal(final double d) {
-            super(Fox.this, d);
+    private class FoxPanicGoal extends PanicGoal {
+        public FoxPanicGoal(final double speedModifier) {
+            super(Fox.this, speedModifier);
         }
 
         @Override
@@ -1121,20 +1114,20 @@ public class Fox extends Animal {
                 return false;
             }
 
-            LivingEntity livingEntity = Fox.this.getTarget();
-            if (livingEntity != null && livingEntity.isAlive()) {
-                if (livingEntity.getMotionDirection() != livingEntity.getDirection()) {
+            LivingEntity target = Fox.this.getTarget();
+            if (target != null && target.isAlive()) {
+                if (target.getMotionDirection() != target.getDirection()) {
                     return false;
                 }
 
-                boolean bl = Fox.isPathClear(Fox.this, livingEntity);
-                if (!bl) {
-                    Fox.this.getNavigation().createPath(livingEntity, 0);
+                boolean hasClearPath = Fox.isPathClear(Fox.this, target);
+                if (!hasClearPath) {
+                    Fox.this.getNavigation().createPath(target, 0);
                     Fox.this.setIsCrouching(false);
                     Fox.this.setIsInterested(false);
                 }
 
-                return bl;
+                return hasClearPath;
             } else {
                 return false;
             }
@@ -1142,10 +1135,10 @@ public class Fox extends Animal {
 
         @Override
         public boolean canContinueToUse() {
-            LivingEntity livingEntity = Fox.this.getTarget();
-            if (livingEntity != null && livingEntity.isAlive()) {
-                double d = Fox.this.getDeltaMovement().y;
-                return (!(d * d < 0.05F) || !(Math.abs(Fox.this.getXRot()) < 15.0F) || !Fox.this.onGround()) && !Fox.this.isFaceplanted();
+            LivingEntity target = Fox.this.getTarget();
+            if (target != null && target.isAlive()) {
+                double yd = Fox.this.getDeltaMovement().y;
+                return (!(yd * yd < 0.05F) || !(Math.abs(Fox.this.getXRot()) < 15.0F) || !Fox.this.onGround()) && !Fox.this.isFaceplanted();
             } else {
                 return false;
             }
@@ -1161,12 +1154,11 @@ public class Fox extends Animal {
             Fox.this.setJumping(true);
             Fox.this.setIsPouncing(true);
             Fox.this.setIsInterested(false);
-            LivingEntity livingEntity = Fox.this.getTarget();
-            if (livingEntity != null) {
-                Fox.this.getLookControl().setLookAt(livingEntity, 60.0F, 30.0F);
-                Vec3 vec3 = new Vec3(livingEntity.getX() - Fox.this.getX(), livingEntity.getY() - Fox.this.getY(), livingEntity.getZ() - Fox.this.getZ())
-                    .normalize();
-                Fox.this.setDeltaMovement(Fox.this.getDeltaMovement().add(vec3.x * 0.8, 0.9, vec3.z * 0.8));
+            LivingEntity target = Fox.this.getTarget();
+            if (target != null) {
+                Fox.this.getLookControl().setLookAt(target, 60.0F, 30.0F);
+                Vec3 uv = new Vec3(target.getX() - Fox.this.getX(), target.getY() - Fox.this.getY(), target.getZ() - Fox.this.getZ()).normalize();
+                Fox.this.setDeltaMovement(Fox.this.getDeltaMovement().add(uv.x * 0.8, 0.9, uv.z * 0.8));
             }
 
             Fox.this.getNavigation().stop();
@@ -1183,24 +1175,24 @@ public class Fox extends Animal {
 
         @Override
         public void tick() {
-            LivingEntity livingEntity = Fox.this.getTarget();
-            if (livingEntity != null) {
-                Fox.this.getLookControl().setLookAt(livingEntity, 60.0F, 30.0F);
+            LivingEntity target = Fox.this.getTarget();
+            if (target != null) {
+                Fox.this.getLookControl().setLookAt(target, 60.0F, 30.0F);
             }
 
             if (!Fox.this.isFaceplanted()) {
-                Vec3 vec3 = Fox.this.getDeltaMovement();
-                if (vec3.y * vec3.y < 0.03F && Fox.this.getXRot() != 0.0F) {
+                Vec3 movement = Fox.this.getDeltaMovement();
+                if (movement.y * movement.y < 0.03F && Fox.this.getXRot() != 0.0F) {
                     Fox.this.setXRot(Mth.rotLerp(0.2F, Fox.this.getXRot(), 0.0F));
                 } else {
-                    double d = vec3.horizontalDistance();
-                    double e = Math.signum(-vec3.y) * Math.acos(d / vec3.length()) * 180.0F / (float)Math.PI;
-                    Fox.this.setXRot((float)e);
+                    double direction = movement.horizontalDistance();
+                    double rotation = Math.signum(-movement.y) * Math.acos(direction / movement.length()) * 180.0F / (float)Math.PI;
+                    Fox.this.setXRot((float)rotation);
                 }
             }
 
-            if (livingEntity != null && Fox.this.distanceTo(livingEntity) <= 2.0F) {
-                Fox.this.doHurtTarget(getServerLevel(Fox.this.level()), livingEntity);
+            if (target != null && Fox.this.distanceTo(target) <= 2.0F) {
+                Fox.this.doHurtTarget(getServerLevel(Fox.this.level()), target);
             } else if (Fox.this.getXRot() > 0.0F
                 && Fox.this.onGround()
                 && (float)Fox.this.getDeltaMovement().y != 0.0F
@@ -1212,7 +1204,7 @@ public class Fox extends Animal {
         }
     }
 
-    class FoxSearchForItemsGoal extends Goal {
+    private class FoxSearchForItemsGoal extends Goal {
         public FoxSearchForItemsGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
@@ -1235,31 +1227,31 @@ public class Fox extends Animal {
                 return false;
             }
 
-            List<ItemEntity> list = Fox.this.level().getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
-            return !list.isEmpty() && Fox.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
+            List<ItemEntity> items = Fox.this.level().getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
+            return !items.isEmpty() && Fox.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
         }
 
         @Override
         public void tick() {
-            List<ItemEntity> list = Fox.this.level().getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
+            List<ItemEntity> items = Fox.this.level().getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
             ItemStack itemStack = Fox.this.getItemBySlot(EquipmentSlot.MAINHAND);
-            if (itemStack.isEmpty() && !list.isEmpty()) {
-                Fox.this.getNavigation().moveTo(list.get(0), 1.2F);
+            if (itemStack.isEmpty() && !items.isEmpty()) {
+                Fox.this.getNavigation().moveTo(items.get(0), 1.2F);
             }
         }
 
         @Override
         public void start() {
-            List<ItemEntity> list = Fox.this.level().getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
-            if (!list.isEmpty()) {
-                Fox.this.getNavigation().moveTo(list.get(0), 1.2F);
+            List<ItemEntity> items = Fox.this.level().getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
+            if (!items.isEmpty()) {
+                Fox.this.getNavigation().moveTo(items.get(0), 1.2F);
             }
         }
     }
 
-    class FoxStrollThroughVillageGoal extends StrollThroughVillageGoal {
-        public FoxStrollThroughVillageGoal(final int i, final int j) {
-            super(Fox.this, j);
+    private class FoxStrollThroughVillageGoal extends StrollThroughVillageGoal {
+        public FoxStrollThroughVillageGoal(final int searchRadius, final int interval) {
+            super(Fox.this, interval);
         }
 
         @Override
@@ -1283,7 +1275,7 @@ public class Fox extends Animal {
         }
     }
 
-    class PerchAndSearchGoal extends Fox.FoxBehaviorGoal {
+    private class PerchAndSearchGoal extends Fox.FoxBehaviorGoal {
         private double relX;
         private double relZ;
         private int lookTime;
@@ -1336,18 +1328,18 @@ public class Fox extends Animal {
         }
 
         private void resetLook() {
-            double d = (Math.PI * 2) * Fox.this.getRandom().nextDouble();
-            this.relX = Math.cos(d);
-            this.relZ = Math.sin(d);
+            double rnd = (Math.PI * 2) * Fox.this.getRandom().nextDouble();
+            this.relX = Math.cos(rnd);
+            this.relZ = Math.sin(rnd);
             this.lookTime = this.adjustedTickDelay(80 + Fox.this.getRandom().nextInt(20));
         }
     }
 
-    class SeekShelterGoal extends FleeSunGoal {
+    private class SeekShelterGoal extends FleeSunGoal {
         private int interval = reducedTickDelay(100);
 
-        public SeekShelterGoal(final double d) {
-            super(Fox.this, d);
+        public SeekShelterGoal(final double speedModifier) {
+            super(Fox.this, speedModifier);
         }
 
         @Override
@@ -1360,10 +1352,10 @@ public class Fox extends Animal {
                     return false;
                 } else {
                     this.interval = 100;
-                    BlockPos blockPos = this.mob.blockPosition();
+                    BlockPos pos = this.mob.blockPosition();
                     return Fox.this.level().isBrightOutside()
-                        && Fox.this.level().canSeeSky(blockPos)
-                        && !((ServerLevel)Fox.this.level()).isVillage(blockPos)
+                        && Fox.this.level().canSeeSky(pos)
+                        && !((ServerLevel)Fox.this.level()).isVillage(pos)
                         && this.setWantedPos();
                 }
             } else {
@@ -1378,7 +1370,7 @@ public class Fox extends Animal {
         }
     }
 
-    class SleepGoal extends Fox.FoxBehaviorGoal {
+    private class SleepGoal extends Fox.FoxBehaviorGoal {
         private static final int WAIT_TIME_BEFORE_SLEEP = reducedTickDelay(140);
         private int countdown = Fox.this.random.nextInt(WAIT_TIME_BEFORE_SLEEP);
 
@@ -1423,7 +1415,7 @@ public class Fox extends Animal {
         }
     }
 
-    class StalkPreyGoal extends Goal {
+    private class StalkPreyGoal extends Goal {
         public StalkPreyGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
@@ -1434,11 +1426,11 @@ public class Fox extends Animal {
                 return false;
             }
 
-            LivingEntity livingEntity = Fox.this.getTarget();
-            return livingEntity != null
-                && livingEntity.isAlive()
-                && Fox.STALKABLE_PREY.test(livingEntity)
-                && Fox.this.distanceToSqr(livingEntity) > 36.0
+            LivingEntity target = Fox.this.getTarget();
+            return target != null
+                && target.isAlive()
+                && Fox.STALKABLE_PREY.test(target)
+                && Fox.this.distanceToSqr(target) > 36.0
                 && !Fox.this.isCrouching()
                 && !Fox.this.isInterested()
                 && !Fox.this.jumping;
@@ -1452,12 +1444,12 @@ public class Fox extends Animal {
 
         @Override
         public void stop() {
-            LivingEntity livingEntity = Fox.this.getTarget();
-            if (livingEntity != null && Fox.isPathClear(Fox.this, livingEntity)) {
+            LivingEntity target = Fox.this.getTarget();
+            if (target != null && Fox.isPathClear(Fox.this, target)) {
                 Fox.this.setIsInterested(true);
                 Fox.this.setIsCrouching(true);
                 Fox.this.getNavigation().stop();
-                Fox.this.getLookControl().setLookAt(livingEntity, Fox.this.getMaxHeadYRot(), Fox.this.getMaxHeadXRot());
+                Fox.this.getLookControl().setLookAt(target, Fox.this.getMaxHeadYRot(), Fox.this.getMaxHeadXRot());
             } else {
                 Fox.this.setIsInterested(false);
                 Fox.this.setIsCrouching(false);
@@ -1466,15 +1458,15 @@ public class Fox extends Animal {
 
         @Override
         public void tick() {
-            LivingEntity livingEntity = Fox.this.getTarget();
-            if (livingEntity != null) {
-                Fox.this.getLookControl().setLookAt(livingEntity, Fox.this.getMaxHeadYRot(), Fox.this.getMaxHeadXRot());
-                if (Fox.this.distanceToSqr(livingEntity) <= 36.0) {
+            LivingEntity target = Fox.this.getTarget();
+            if (target != null) {
+                Fox.this.getLookControl().setLookAt(target, Fox.this.getMaxHeadYRot(), Fox.this.getMaxHeadXRot());
+                if (Fox.this.distanceToSqr(target) <= 36.0) {
                     Fox.this.setIsInterested(true);
                     Fox.this.setIsCrouching(true);
                     Fox.this.getNavigation().stop();
                 } else {
-                    Fox.this.getNavigation().moveTo(livingEntity, 1.5);
+                    Fox.this.getNavigation().moveTo(target, 1.5);
                 }
             }
         }
@@ -1491,9 +1483,9 @@ public class Fox extends Animal {
         private final int id;
         private final String name;
 
-        Variant(final int i, final String string) {
-            this.id = i;
-            this.name = string;
+        Variant(final int id, final String name) {
+            this.id = id;
+            this.name = name;
         }
 
         @Override
@@ -1505,12 +1497,12 @@ public class Fox extends Animal {
             return this.id;
         }
 
-        public static Fox.Variant byId(int i) {
-            return BY_ID.apply(i);
+        public static Fox.Variant byId(final int id) {
+            return BY_ID.apply(id);
         }
 
-        public static Fox.Variant byBiome(Holder<Biome> holder) {
-            return holder.is(BiomeTags.SPAWNS_SNOW_FOXES) ? SNOW : RED;
+        public static Fox.Variant byBiome(final Holder<Biome> biome) {
+            return biome.is(BiomeTags.SPAWNS_SNOW_FOXES) ? SNOW : RED;
         }
     }
 }

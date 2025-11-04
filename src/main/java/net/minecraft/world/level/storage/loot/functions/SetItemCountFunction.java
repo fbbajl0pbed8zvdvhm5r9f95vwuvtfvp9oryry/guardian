@@ -14,22 +14,17 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public class SetItemCountFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetItemCountFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(
-                instance.group(
-                    NumberProviders.CODEC.fieldOf("count").forGetter(setItemCountFunction -> setItemCountFunction.value),
-                    Codec.BOOL.fieldOf("add").orElse(false).forGetter(setItemCountFunction -> setItemCountFunction.add)
-                )
-            )
-            .apply(instance, SetItemCountFunction::new)
+        i -> commonFields(i)
+            .and(i.group(NumberProviders.CODEC.fieldOf("count").forGetter(f -> f.value), Codec.BOOL.fieldOf("add").orElse(false).forGetter(f -> f.add)))
+            .apply(i, SetItemCountFunction::new)
     );
     private final NumberProvider value;
     private final boolean add;
 
-    private SetItemCountFunction(List<LootItemCondition> list, NumberProvider numberProvider, boolean bl) {
-        super(list);
-        this.value = numberProvider;
-        this.add = bl;
+    private SetItemCountFunction(final List<LootItemCondition> predicates, final NumberProvider value, final boolean add) {
+        super(predicates);
+        this.value = value;
+        this.add = add;
     }
 
     @Override
@@ -43,18 +38,18 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        int i = this.add ? itemStack.getCount() : 0;
-        itemStack.setCount(i + this.value.getInt(lootContext));
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        int base = this.add ? itemStack.getCount() : 0;
+        itemStack.setCount(base + this.value.getInt(context));
         return itemStack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider numberProvider) {
-        return simpleBuilder(list -> new SetItemCountFunction(list, numberProvider, false));
+    public static LootItemConditionalFunction.Builder<?> setCount(final NumberProvider value) {
+        return simpleBuilder(conditions -> new SetItemCountFunction(conditions, value, false));
     }
 
-    public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider numberProvider, boolean bl) {
-        return simpleBuilder(list -> new SetItemCountFunction(list, numberProvider, bl));
+    public static LootItemConditionalFunction.Builder<?> setCount(final NumberProvider value, final boolean add) {
+        return simpleBuilder(conditions -> new SetItemCountFunction(conditions, value, add));
     }
 }
 

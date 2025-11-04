@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ChickenRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.ChickenVariant;
@@ -22,12 +22,12 @@ import net.minecraft.world.entity.animal.ChickenVariant;
 public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, ChickenModel> {
     private final Map<ChickenVariant.ModelType, AdultAndBabyModelPair<ChickenModel>> models;
 
-    public ChickenRenderer(EntityRendererProvider.Context context) {
+    public ChickenRenderer(final EntityRendererProvider.Context context) {
         super(context, new ChickenModel(context.bakeLayer(ModelLayers.CHICKEN)), 0.3F);
         this.models = bakeModels(context);
     }
 
-    private static Map<ChickenVariant.ModelType, AdultAndBabyModelPair<ChickenModel>> bakeModels(EntityRendererProvider.Context context) {
+    private static Map<ChickenVariant.ModelType, AdultAndBabyModelPair<ChickenModel>> bakeModels(final EntityRendererProvider.Context context) {
         return Maps.newEnumMap(
             Map.of(
                 ChickenVariant.ModelType.NORMAL,
@@ -42,28 +42,26 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
         );
     }
 
-    public void submit(ChickenRenderState chickenRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        if (chickenRenderState.variant != null) {
-            this.model = this.models.get(chickenRenderState.variant.modelAndTexture().model()).getModel(chickenRenderState.isBaby);
-            super.submit(chickenRenderState, poseStack, submitNodeCollector, cameraRenderState);
+    public void submit(final ChickenRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        if (state.variant != null) {
+            this.model = this.models.get(state.variant.modelAndTexture().model()).getModel(state.isBaby);
+            super.submit(state, poseStack, submitNodeCollector, camera);
         }
     }
 
-    public ResourceLocation getTextureLocation(ChickenRenderState chickenRenderState) {
-        return chickenRenderState.variant == null
-            ? MissingTextureAtlasSprite.getLocation()
-            : chickenRenderState.variant.modelAndTexture().asset().texturePath();
+    public Identifier getTextureLocation(final ChickenRenderState state) {
+        return state.variant == null ? MissingTextureAtlasSprite.getLocation() : state.variant.modelAndTexture().asset().texturePath();
     }
 
     public ChickenRenderState createRenderState() {
         return new ChickenRenderState();
     }
 
-    public void extractRenderState(Chicken chicken, ChickenRenderState chickenRenderState, float f) {
-        super.extractRenderState(chicken, chickenRenderState, f);
-        chickenRenderState.flap = Mth.lerp(f, chicken.oFlap, chicken.flap);
-        chickenRenderState.flapSpeed = Mth.lerp(f, chicken.oFlapSpeed, chicken.flapSpeed);
-        chickenRenderState.variant = chicken.getVariant().value();
+    public void extractRenderState(final Chicken entity, final ChickenRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.flap = Mth.lerp(partialTicks, entity.oFlap, entity.flap);
+        state.flapSpeed = Mth.lerp(partialTicks, entity.oFlapSpeed, entity.flapSpeed);
+        state.variant = entity.getVariant().value();
     }
 }
 

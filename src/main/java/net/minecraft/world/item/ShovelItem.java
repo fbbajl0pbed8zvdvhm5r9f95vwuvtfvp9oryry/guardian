@@ -29,40 +29,40 @@ public class ShovelItem extends Item {
             .build()
     );
 
-    public ShovelItem(ToolMaterial toolMaterial, float f, float g, Item.Properties properties) {
-        super(properties.shovel(toolMaterial, f, g));
+    public ShovelItem(final ToolMaterial material, final float attackDamageBaseline, final float attackSpeedBaseline, final Item.Properties properties) {
+        super(properties.shovel(material, attackDamageBaseline, attackSpeedBaseline));
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        BlockState blockState = level.getBlockState(blockPos);
-        if (useOnContext.getClickedFace() == Direction.DOWN) {
+    public InteractionResult useOn(final UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState blockState = level.getBlockState(pos);
+        if (context.getClickedFace() == Direction.DOWN) {
             return InteractionResult.PASS;
         }
 
-        Player player = useOnContext.getPlayer();
-        BlockState blockState2 = FLATTENABLES.get(blockState.getBlock());
-        BlockState blockState3 = null;
-        if (blockState2 != null && level.getBlockState(blockPos.above()).isAir()) {
-            level.playSound(player, blockPos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
-            blockState3 = blockState2;
+        Player player = context.getPlayer();
+        BlockState newState = FLATTENABLES.get(blockState.getBlock());
+        BlockState updatedState = null;
+        if (newState != null && level.getBlockState(pos.above()).isAir()) {
+            level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+            updatedState = newState;
         } else if (blockState.getBlock() instanceof CampfireBlock && blockState.getValue(CampfireBlock.LIT)) {
             if (!level.isClientSide()) {
-                level.levelEvent(null, 1009, blockPos, 0);
+                level.levelEvent(null, 1009, pos, 0);
             }
 
-            CampfireBlock.dowse(useOnContext.getPlayer(), level, blockPos, blockState);
-            blockState3 = blockState.setValue(CampfireBlock.LIT, false);
+            CampfireBlock.dowse(context.getPlayer(), level, pos, blockState);
+            updatedState = blockState.setValue(CampfireBlock.LIT, false);
         }
 
-        if (blockState3 != null) {
+        if (updatedState != null) {
             if (!level.isClientSide()) {
-                level.setBlock(blockPos, blockState3, 11);
-                level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState3));
+                level.setBlock(pos, updatedState, 11);
+                level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, updatedState));
                 if (player != null) {
-                    useOnContext.getItemInHand().hurtAndBreak(1, player, useOnContext.getHand().asEquipmentSlot());
+                    context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
                 }
             }
 

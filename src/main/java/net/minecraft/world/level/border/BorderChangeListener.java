@@ -1,18 +1,18 @@
 package net.minecraft.world.level.border;
 
 public interface BorderChangeListener {
-    void onSetSize(WorldBorder worldBorder, double d);
+    void onSetSize(WorldBorder border, double newSize);
 
-    void onLerpSize(WorldBorder worldBorder, double d, double e, long l, long m);
+    void onLerpSize(WorldBorder border, double fromSize, double targetSize, long ticks, long gameTime);
 
-    void onSetCenter(WorldBorder worldBorder, double d, double e);
+    void onSetCenter(WorldBorder border, double x, double z);
 
-    void onSetWarningTime(WorldBorder worldBorder, int i);
+    void onSetWarningTime(WorldBorder border, int time);
 
-    void onSetWarningBlocks(WorldBorder worldBorder, int i);
+    void onSetWarningBlocks(WorldBorder border, int blocks);
 
-    void onSetDamagePerBlock(WorldBorder worldBorder, double d);
+    void onSetDamagePerBlock(WorldBorder border, double damagePerBlock);
 
-    void onSetSafeZone(WorldBorder worldBorder, double d);
+    void onSetSafeZone(WorldBorder border, double safeZone);
 }
 

@@ -13,8 +13,8 @@ public abstract class OneShot<E extends LivingEntity> implements BehaviorControl
     }
 
     @Override
-    public final boolean tryStart(ServerLevel serverLevel, E livingEntity, long l) {
-        if (this.trigger(serverLevel, livingEntity, l)) {
+    public final boolean tryStart(final ServerLevel level, final E body, final long timestamp) {
+        if (this.trigger(level, body, timestamp)) {
             this.status = Behavior.Status.RUNNING;
             return true;
         } else {
@@ -23,12 +23,12 @@ public abstract class OneShot<E extends LivingEntity> implements BehaviorControl
     }
 
     @Override
-    public final void tickOrStop(ServerLevel serverLevel, E livingEntity, long l) {
-        this.doStop(serverLevel, livingEntity, l);
+    public final void tickOrStop(final ServerLevel level, final E body, final long timestamp) {
+        this.doStop(level, body, timestamp);
     }
 
     @Override
-    public final void doStop(ServerLevel serverLevel, E livingEntity, long l) {
+    public final void doStop(final ServerLevel level, final E body, final long timestamp) {
         this.status = Behavior.Status.STOPPED;
     }
 

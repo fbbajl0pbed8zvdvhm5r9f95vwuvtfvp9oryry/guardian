@@ -52,29 +52,29 @@ public class OptionsScreen extends Screen {
     private @Nullable CycleButton<Difficulty> difficultyButton;
     private @Nullable LockIconButton lockButton;
 
-    public OptionsScreen(Screen screen, Options options) {
+    public OptionsScreen(final Screen lastScreen, final Options options) {
         super(TITLE);
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.options = options;
     }
 
     @Override
     protected void init() {
-        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(8));
-        linearLayout.addChild(new StringWidget(TITLE, this.font), LayoutSettings::alignHorizontallyCenter);
-        LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal()).spacing(8);
-        linearLayout2.addChild(this.options.fov().createButton(this.minecraft.options));
-        linearLayout2.addChild(this.createOnlineButton());
+        LinearLayout header = this.layout.addToHeader(LinearLayout.vertical().spacing(8));
+        header.addChild(new StringWidget(TITLE, this.font), LayoutSettings::alignHorizontallyCenter);
+        LinearLayout subHeader = header.addChild(LinearLayout.horizontal()).spacing(8);
+        subHeader.addChild(this.options.fov().createButton(this.minecraft.options));
+        subHeader.addChild(this.createOnlineButton());
         GridLayout gridLayout = new GridLayout();
         gridLayout.defaultCellSetting().paddingHorizontal(4).paddingBottom(4).alignHorizontallyCenter();
-        GridLayout.RowHelper rowHelper = gridLayout.createRowHelper(2);
-        rowHelper.addChild(this.openScreenButton(SKIN_CUSTOMIZATION, () -> new SkinCustomizationScreen(this, this.options)));
-        rowHelper.addChild(this.openScreenButton(SOUNDS, () -> new SoundOptionsScreen(this, this.options)));
-        rowHelper.addChild(this.openScreenButton(VIDEO, () -> new VideoSettingsScreen(this, this.minecraft, this.options)));
-        rowHelper.addChild(this.openScreenButton(CONTROLS, () -> new ControlsScreen(this, this.options)));
-        rowHelper.addChild(this.openScreenButton(LANGUAGE, () -> new LanguageSelectScreen(this, this.options, this.minecraft.getLanguageManager())));
-        rowHelper.addChild(this.openScreenButton(CHAT, () -> new ChatOptionsScreen(this, this.options)));
-        rowHelper.addChild(
+        GridLayout.RowHelper helper = gridLayout.createRowHelper(2);
+        helper.addChild(this.openScreenButton(SKIN_CUSTOMIZATION, () -> new SkinCustomizationScreen(this, this.options)));
+        helper.addChild(this.openScreenButton(SOUNDS, () -> new SoundOptionsScreen(this, this.options)));
+        helper.addChild(this.openScreenButton(VIDEO, () -> new VideoSettingsScreen(this, this.minecraft, this.options)));
+        helper.addChild(this.openScreenButton(CONTROLS, () -> new ControlsScreen(this, this.options)));
+        helper.addChild(this.openScreenButton(LANGUAGE, () -> new LanguageSelectScreen(this, this.options, this.minecraft.getLanguageManager())));
+        helper.addChild(this.openScreenButton(CHAT, () -> new ChatOptionsScreen(this, this.options)));
+        helper.addChild(
             this.openScreenButton(
                 RESOURCEPACK,
                 () -> new PackSelectionScreen(
@@ -85,18 +85,18 @@ public class OptionsScreen extends Screen {
                 )
             )
         );
-        rowHelper.addChild(this.openScreenButton(ACCESSIBILITY, () -> new AccessibilityOptionsScreen(this, this.options)));
-        Button button = rowHelper.addChild(this.openScreenButton(TELEMETRY, () -> new TelemetryInfoScreen(this, this.options)));
+        helper.addChild(this.openScreenButton(ACCESSIBILITY, () -> new AccessibilityOptionsScreen(this, this.options)));
+        Button telemetryButton = helper.addChild(this.openScreenButton(TELEMETRY, () -> new TelemetryInfoScreen(this, this.options)));
         if (!this.minecraft.allowsTelemetry()) {
-            button.active = false;
-            button.setTooltip(TELEMETRY_DISABLED_TOOLTIP);
+            telemetryButton.active = false;
+            telemetryButton.setTooltip(TELEMETRY_DISABLED_TOOLTIP);
         }
 
-        rowHelper.addChild(this.openScreenButton(CREDITS_AND_ATTRIBUTION, () -> new CreditsAndAttributionScreen(this)));
+        helper.addChild(this.openScreenButton(CREDITS_AND_ATTRIBUTION, () -> new CreditsAndAttributionScreen(this)));
         this.layout.addToContents(gridLayout);
-        this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, buttonx -> this.onClose()).width(200).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(200).build());
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -111,7 +111,7 @@ public class OptionsScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    private void applyPacks(PackRepository packRepository) {
+    private void applyPacks(final PackRepository packRepository) {
         this.options.updateResourcePacks(packRepository);
         this.minecraft.setScreen(this);
     }
@@ -136,10 +136,10 @@ public class OptionsScreen extends Screen {
                 this.lockButton.setLocked(this.minecraft.level.getLevelData().isDifficultyLocked());
                 this.lockButton.active = !this.lockButton.isLocked();
                 this.difficultyButton.active = !this.lockButton.isLocked();
-                EqualSpacingLayout equalSpacingLayout = new EqualSpacingLayout(150, 0, EqualSpacingLayout.Orientation.HORIZONTAL);
-                equalSpacingLayout.addChild(this.difficultyButton);
-                equalSpacingLayout.addChild(this.lockButton);
-                return equalSpacingLayout;
+                EqualSpacingLayout linearLayout = new EqualSpacingLayout(150, 0, EqualSpacingLayout.Orientation.HORIZONTAL);
+                linearLayout.addChild(this.difficultyButton);
+                linearLayout.addChild(this.lockButton);
+                return linearLayout;
             } else {
                 this.difficultyButton.active = false;
                 return this.difficultyButton;
@@ -151,22 +151,17 @@ public class OptionsScreen extends Screen {
         }
     }
 
-    public static CycleButton<Difficulty> createDifficultyButton(int i, int j, String string, Minecraft minecraft) {
+    public static CycleButton<Difficulty> createDifficultyButton(final int x, final int y, final String title, final Minecraft minecraft) {
         return CycleButton.builder(Difficulty::getDisplayName, minecraft.level.getDifficulty())
             .withValues(Difficulty.values())
             .create(
-                i,
-                j,
-                150,
-                20,
-                Component.translatable(string),
-                (cycleButton, difficulty) -> minecraft.getConnection().send(new ServerboundChangeDifficultyPacket(difficulty))
+                x, y, 150, 20, Component.translatable(title), (button, value) -> minecraft.getConnection().send(new ServerboundChangeDifficultyPacket(value))
             );
     }
 
-    private void lockCallback(boolean bl) {
+    private void lockCallback(final boolean result) {
         this.minecraft.setScreen(this);
-        if (bl && this.minecraft.level != null && this.lockButton != null && this.difficultyButton != null) {
+        if (result && this.minecraft.level != null && this.lockButton != null && this.difficultyButton != null) {
             this.minecraft.getConnection().send(new ServerboundLockDifficultyPacket(true));
             this.lockButton.setLocked(true);
             this.lockButton.active = false;
@@ -179,8 +174,8 @@ public class OptionsScreen extends Screen {
         this.options.save();
     }
 
-    private Button openScreenButton(Component component, Supplier<Screen> supplier) {
-        return Button.builder(component, button -> this.minecraft.setScreen(supplier.get())).build();
+    private Button openScreenButton(final Component message, final Supplier<Screen> screenToScreen) {
+        return Button.builder(message, button -> this.minecraft.setScreen(screenToScreen.get())).build();
     }
 }
 

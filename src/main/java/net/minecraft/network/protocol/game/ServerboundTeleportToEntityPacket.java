@@ -15,16 +15,16 @@ public class ServerboundTeleportToEntityPacket implements Packet<ServerGamePacke
     );
     private final UUID uuid;
 
-    public ServerboundTeleportToEntityPacket(UUID uUID) {
-        this.uuid = uUID;
+    public ServerboundTeleportToEntityPacket(final UUID uuid) {
+        this.uuid = uuid;
     }
 
-    private ServerboundTeleportToEntityPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.uuid = friendlyByteBuf.readUUID();
+    private ServerboundTeleportToEntityPacket(final FriendlyByteBuf input) {
+        this.uuid = input.readUUID();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUUID(this.uuid);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUUID(this.uuid);
     }
 
     @Override
@@ -32,12 +32,12 @@ public class ServerboundTeleportToEntityPacket implements Packet<ServerGamePacke
         return GamePacketTypes.SERVERBOUND_TELEPORT_TO_ENTITY;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleTeleportToEntityPacket(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleTeleportToEntityPacket(this);
     }
 
-    public @Nullable Entity getEntity(ServerLevel serverLevel) {
-        return serverLevel.getEntity(this.uuid);
+    public @Nullable Entity getEntity(final ServerLevel level) {
+        return level.getEntity(this.uuid);
     }
 }
 

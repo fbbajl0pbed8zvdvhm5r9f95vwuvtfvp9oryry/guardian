@@ -12,39 +12,39 @@ public class HashMapPalette<T> implements Palette<T> {
     private final CrudeIncrementalIntIdentityHashBiMap<T> values;
     private final int bits;
 
-    public HashMapPalette(int i, List<T> list) {
-        this(i);
-        list.forEach(this.values::add);
+    public HashMapPalette(final int bits, final List<T> values) {
+        this(bits);
+        values.forEach(this.values::add);
     }
 
-    public HashMapPalette(int i) {
-        this(i, CrudeIncrementalIntIdentityHashBiMap.create(1 << i));
+    public HashMapPalette(final int bits) {
+        this(bits, CrudeIncrementalIntIdentityHashBiMap.create(1 << bits));
     }
 
-    private HashMapPalette(int i, CrudeIncrementalIntIdentityHashBiMap<T> crudeIncrementalIntIdentityHashBiMap) {
-        this.bits = i;
-        this.values = crudeIncrementalIntIdentityHashBiMap;
+    private HashMapPalette(final int bits, final CrudeIncrementalIntIdentityHashBiMap<T> values) {
+        this.bits = bits;
+        this.values = values;
     }
 
-    public static <A> Palette<A> create(int i, List<A> list) {
-        return new HashMapPalette<>(i, list);
+    public static <A> Palette<A> create(final int bits, final List<A> paletteEntries) {
+        return new HashMapPalette<>(bits, paletteEntries);
     }
 
     @Override
-    public int idFor(T object, PaletteResize<T> paletteResize) {
-        int i = this.values.getId(object);
-        if (i == -1) {
-            i = this.values.add(object);
-            if (i >= 1 << this.bits) {
-                i = paletteResize.onResize(this.bits + 1, object);
+    public int idFor(final T value, final PaletteResize<T> resizeHandler) {
+        int id = this.values.getId(value);
+        if (id == -1) {
+            id = this.values.add(value);
+            if (id >= 1 << this.bits) {
+                id = resizeHandler.onResize(this.bits + 1, value);
             }
         }
 
-        return i;
+        return id;
     }
 
     @Override
-    public boolean maybeHas(Predicate<T> predicate) {
+    public boolean maybeHas(final Predicate<T> predicate) {
         for (int i = 0; i < this.getSize(); i++) {
             if (predicate.test(this.values.byId(i))) {
                 return true;
@@ -55,50 +55,50 @@ public class HashMapPalette<T> implements Palette<T> {
     }
 
     @Override
-    public T valueFor(int i) {
-        T object = this.values.byId(i);
-        if (object == null) {
-            throw new MissingPaletteEntryException(i);
+    public T valueFor(final int index) {
+        T value = this.values.byId(index);
+        if (value == null) {
+            throw new MissingPaletteEntryException(index);
         } else {
-            return object;
+            return value;
         }
     }
 
     @Override
-    public void read(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
+    public void read(final FriendlyByteBuf buffer, final IdMap<T> globalMap) {
         this.values.clear();
-        int i = friendlyByteBuf.readVarInt();
+        int size = buffer.readVarInt();
 
-        for (int j = 0; j < i; j++) {
-            this.values.add(idMap.byIdOrThrow(friendlyByteBuf.readVarInt()));
+        for (int i = 0; i < size; i++) {
+            this.values.add(globalMap.byIdOrThrow(buffer.readVarInt()));
         }
     }
 
     @Override
-    public void write(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
-        int i = this.getSize();
-        friendlyByteBuf.writeVarInt(i);
+    public void write(final FriendlyByteBuf buffer, final IdMap<T> globalMap) {
+        int size = this.getSize();
+        buffer.writeVarInt(size);
 
-        for (int j = 0; j < i; j++) {
-            friendlyByteBuf.writeVarInt(idMap.getId(this.values.byId(j)));
+        for (int i = 0; i < size; i++) {
+            buffer.writeVarInt(globalMap.getId(this.values.byId(i)));
         }
     }
 
     @Override
-    public int getSerializedSize(IdMap<T> idMap) {
-        int i = VarInt.getByteSize(this.getSize());
+    public int getSerializedSize(final IdMap<T> globalMap) {
+        int size = VarInt.getByteSize(this.getSize());
 
-        for (int j = 0; j < this.getSize(); j++) {
-            i += VarInt.getByteSize(idMap.getId(this.values.byId(j)));
+        for (int i = 0; i < this.getSize(); i++) {
+            size += VarInt.getByteSize(globalMap.getId(this.values.byId(i)));
         }
 
-        return i;
+        return size;
     }
 
     public List<T> getEntries() {
-        ArrayList<T> arrayList = new ArrayList<>();
-        this.values.iterator().forEachRemaining(arrayList::add);
-        return arrayList;
+        ArrayList<T> list = new ArrayList<>();
+        this.values.iterator().forEachRemaining(list::add);
+        return list;
     }
 
     @Override

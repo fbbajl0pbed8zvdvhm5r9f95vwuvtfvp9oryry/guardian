@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Mob;
 public class FloatGoal extends Goal {
     private final Mob mob;
 
-    public FloatGoal(Mob mob) {
+    public FloatGoal(final Mob mob) {
         this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.JUMP));
         mob.getNavigation().setCanFloat(true);

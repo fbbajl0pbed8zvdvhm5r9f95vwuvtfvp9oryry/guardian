@@ -12,41 +12,51 @@ import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.Vec3;
 
 public class SetWalkTargetAwayFrom {
-    public static BehaviorControl<PathfinderMob> pos(MemoryModuleType<BlockPos> memoryModuleType, float f, int i, boolean bl) {
-        return create(memoryModuleType, f, i, bl, Vec3::atBottomCenterOf);
+    public static BehaviorControl<PathfinderMob> pos(
+        final MemoryModuleType<BlockPos> memory, final float speedModifier, final int desiredDistance, final boolean interruptCurrentWalk
+    ) {
+        return create(memory, speedModifier, desiredDistance, interruptCurrentWalk, Vec3::atBottomCenterOf);
     }
 
-    public static OneShot<PathfinderMob> entity(MemoryModuleType<? extends Entity> memoryModuleType, float f, int i, boolean bl) {
-        return create(memoryModuleType, f, i, bl, Entity::position);
+    public static OneShot<PathfinderMob> entity(
+        final MemoryModuleType<? extends Entity> memory, final float speedModifier, final int desiredDistance, final boolean interruptCurrentWalk
+    ) {
+        return create(memory, speedModifier, desiredDistance, interruptCurrentWalk, Entity::position);
     }
 
-    private static <T> OneShot<PathfinderMob> create(MemoryModuleType<T> memoryModuleType, float f, int i, boolean bl, Function<T, Vec3> function) {
+    private static <T> OneShot<PathfinderMob> create(
+        final MemoryModuleType<T> walkAwayFromMemory,
+        final float speedModifier,
+        final int desiredDistance,
+        final boolean interruptCurrentWalk,
+        final Function<T, Vec3> toPosition
+    ) {
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.registered(MemoryModuleType.WALK_TARGET), instance.present(memoryModuleType))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, pathfinderMob, l) -> {
-                    Optional<WalkTarget> optional = instance.tryGet(memoryAccessor);
-                    if (optional.isPresent() && !bl) {
+            i -> i.group(i.registered(MemoryModuleType.WALK_TARGET), i.present(walkAwayFromMemory))
+                .apply(i, (walkTarget, walkAwayFrom) -> (level, body, timestamp) -> {
+                    Optional<WalkTarget> target = i.tryGet(walkTarget);
+                    if (target.isPresent() && !interruptCurrentWalk) {
                         return false;
                     }
 
-                    Vec3 vec3 = pathfinderMob.position();
-                    Vec3 vec32 = function.apply(instance.get(memoryAccessor2));
-                    if (!vec3.closerThan(vec32, i)) {
+                    Vec3 bodyPosition = body.position();
+                    Vec3 avoidPosition = toPosition.apply(i.get(walkAwayFrom));
+                    if (!bodyPosition.closerThan(avoidPosition, desiredDistance)) {
                         return false;
                     }
 
-                    if (optional.isPresent() && optional.get().getSpeedModifier() == f) {
-                        Vec3 vec33 = optional.get().getTarget().currentPosition().subtract(vec3);
-                        Vec3 vec34 = vec32.subtract(vec3);
-                        if (vec33.dot(vec34) < 0.0) {
+                    if (target.isPresent() && target.get().getSpeedModifier() == speedModifier) {
+                        Vec3 currentDirection = target.get().getTarget().currentPosition().subtract(bodyPosition);
+                        Vec3 avoidDirection = avoidPosition.subtract(bodyPosition);
+                        if (currentDirection.dot(avoidDirection) < 0.0) {
                             return false;
                         }
                     }
 
                     for (int j = 0; j < 10; j++) {
-                        Vec3 vec35 = LandRandomPos.getPosAway(pathfinderMob, 16, 7, vec32);
-                        if (vec35 != null) {
-                            memoryAccessor.set(new WalkTarget(vec35, f, 0));
+                        Vec3 fleeToPos = LandRandomPos.getPosAway(body, 16, 7, avoidPosition);
+                        if (fleeToPos != null) {
+                            walkTarget.set(new WalkTarget(fleeToPos, speedModifier, 0));
                             break;
                         }
                     }

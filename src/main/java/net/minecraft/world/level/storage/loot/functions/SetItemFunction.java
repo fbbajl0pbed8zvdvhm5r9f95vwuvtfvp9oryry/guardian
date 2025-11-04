@@ -11,15 +11,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetItemFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetItemFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(Item.CODEC.fieldOf("item").forGetter(setItemFunction -> setItemFunction.item))
-            .apply(instance, SetItemFunction::new)
+        i -> commonFields(i).and(Item.CODEC.fieldOf("item").forGetter(f -> f.item)).apply(i, SetItemFunction::new)
     );
     private final Holder<Item> item;
 
-    private SetItemFunction(List<LootItemCondition> list, Holder<Item> holder) {
-        super(list);
-        this.item = holder;
+    private SetItemFunction(final List<LootItemCondition> predicates, final Holder<Item> item) {
+        super(predicates);
+        this.item = item;
     }
 
     @Override
@@ -28,7 +26,7 @@ public class SetItemFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         return itemStack.transmuteCopy(this.item.value());
     }
 }

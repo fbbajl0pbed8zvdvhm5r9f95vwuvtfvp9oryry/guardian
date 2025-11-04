@@ -6,9 +6,9 @@ public class ConsoleInput {
     public final String msg;
     public final CommandSourceStack source;
 
-    public ConsoleInput(String string, CommandSourceStack commandSourceStack) {
-        this.msg = string;
-        this.source = commandSourceStack;
+    public ConsoleInput(final String msg, final CommandSourceStack source) {
+        this.msg = msg;
+        this.source = source;
     }
 }
 

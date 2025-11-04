@@ -10,14 +10,14 @@ public class Fluids {
     public static final FlowingFluid FLOWING_LAVA = register("flowing_lava", new LavaFluid.Flowing());
     public static final FlowingFluid LAVA = register("lava", new LavaFluid.Source());
 
-    private static <T extends Fluid> T register(String string, T fluid) {
-        return Registry.register(BuiltInRegistries.FLUID, string, fluid);
+    private static <T extends Fluid> T register(final String name, final T fluid) {
+        return Registry.register(BuiltInRegistries.FLUID, name, fluid);
     }
 
     static {
         for (Fluid fluid : BuiltInRegistries.FLUID) {
-            for (FluidState fluidState : fluid.getStateDefinition().getPossibleStates()) {
-                Fluid.FLUID_STATE_REGISTRY.add(fluidState);
+            for (FluidState state : fluid.getStateDefinition().getPossibleStates()) {
+                Fluid.FLUID_STATE_REGISTRY.add(state);
             }
         }
     }

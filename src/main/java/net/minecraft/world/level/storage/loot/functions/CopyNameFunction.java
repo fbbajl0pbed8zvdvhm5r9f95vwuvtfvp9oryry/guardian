@@ -14,15 +14,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class CopyNameFunction extends LootItemConditionalFunction {
     public static final MapCodec<CopyNameFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(LootContextArg.ENTITY_OR_BLOCK.fieldOf("source").forGetter(copyNameFunction -> copyNameFunction.source))
-            .apply(instance, CopyNameFunction::new)
+        i -> commonFields(i).and(LootContextArg.ENTITY_OR_BLOCK.fieldOf("source").forGetter(f -> f.source)).apply(i, CopyNameFunction::new)
     );
     private final LootContextArg<Object> source;
 
-    private CopyNameFunction(List<LootItemCondition> list, LootContextArg<?> lootContextArg) {
-        super(list);
-        this.source = LootContextArg.cast((LootContextArg<? extends Object>)lootContextArg);
+    private CopyNameFunction(final List<LootItemCondition> predicates, final LootContextArg<?> source) {
+        super(predicates);
+        this.source = LootContextArg.cast((LootContextArg<? extends Object>)source);
     }
 
     @Override
@@ -36,16 +34,16 @@ public class CopyNameFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        if (this.source.get(lootContext) instanceof Nameable nameable) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        if (this.source.get(context) instanceof Nameable nameable) {
             itemStack.set(DataComponents.CUSTOM_NAME, nameable.getCustomName());
         }
 
         return itemStack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> copyName(LootContextArg<?> lootContextArg) {
-        return simpleBuilder(list -> new CopyNameFunction(list, lootContextArg));
+    public static LootItemConditionalFunction.Builder<?> copyName(final LootContextArg<?> target) {
+        return simpleBuilder(conditions -> new CopyNameFunction(conditions, target));
     }
 }
 

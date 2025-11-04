@@ -10,22 +10,22 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 
 public class ForcePoiRebuild extends DataFix {
-    public ForcePoiRebuild(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ForcePoiRebuild(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<Pair<String, Dynamic<?>>> type = DSL.named(References.POI_CHUNK.typeName(), DSL.remainderType());
-        if (!Objects.equals(type, this.getInputSchema().getType(References.POI_CHUNK))) {
+        Type<Pair<String, Dynamic<?>>> poiChunkType = DSL.named(References.POI_CHUNK.typeName(), DSL.remainderType());
+        if (!Objects.equals(poiChunkType, this.getInputSchema().getType(References.POI_CHUNK))) {
             throw new IllegalStateException("Poi type is not what was expected.");
         } else {
-            return this.fixTypeEverywhere("POI rebuild", type, dynamicOps -> pair -> pair.mapSecond(ForcePoiRebuild::cap));
+            return this.fixTypeEverywhere("POI rebuild", poiChunkType, ops -> input -> input.mapSecond(ForcePoiRebuild::cap));
         }
     }
 
-    private static <T> Dynamic<T> cap(Dynamic<T> dynamic) {
-        return dynamic.update("Sections", dynamicx -> dynamicx.updateMapValues(pair -> pair.mapSecond(dynamicxx -> dynamicxx.remove("Valid"))));
+    private static <T> Dynamic<T> cap(final Dynamic<T> input) {
+        return input.update("Sections", sections -> sections.updateMapValues(entry -> entry.mapSecond(section -> section.remove("Valid"))));
     }
 }
 

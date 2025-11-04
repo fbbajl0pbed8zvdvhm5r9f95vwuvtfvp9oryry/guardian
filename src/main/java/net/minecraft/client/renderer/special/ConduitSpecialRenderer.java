@@ -19,36 +19,44 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
     private final MaterialSet materials;
     private final ModelPart model;
 
-    public ConduitSpecialRenderer(MaterialSet materialSet, ModelPart modelPart) {
-        this.materials = materialSet;
-        this.model = modelPart;
+    public ConduitSpecialRenderer(final MaterialSet materials, final ModelPart model) {
+        this.materials = materials;
+        this.model = model;
     }
 
     @Override
-    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
+    public void submit(
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
+    ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
         submitNodeCollector.submitModelPart(
             this.model,
             poseStack,
             ConduitRenderer.SHELL_TEXTURE.renderType(RenderTypes::entitySolid),
-            i,
-            j,
+            lightCoords,
+            overlayCoords,
             this.materials.get(ConduitRenderer.SHELL_TEXTURE),
             false,
             false,
             -1,
             null,
-            k
+            outlineColor
         );
         poseStack.popPose();
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(final Set<Vector3f> result) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        this.model.getExtentsForGui(poseStack, set);
+        this.model.getExtentsForGui(poseStack, result);
     }
 
     @Environment(EnvType.CLIENT)
@@ -61,8 +69,8 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            return new ConduitSpecialRenderer(bakingContext.materials(), bakingContext.entityModelSet().bakeLayer(ModelLayers.CONDUIT_SHELL));
+        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+            return new ConduitSpecialRenderer(context.materials(), context.entityModelSet().bakeLayer(ModelLayers.CONDUIT_SHELL));
         }
     }
 }

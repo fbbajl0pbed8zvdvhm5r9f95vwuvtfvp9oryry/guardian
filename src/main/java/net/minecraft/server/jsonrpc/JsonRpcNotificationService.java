@@ -20,19 +20,19 @@ public class JsonRpcNotificationService implements NotificationService {
     private final ManagementServer managementServer;
     private final MinecraftApi minecraftApi;
 
-    public JsonRpcNotificationService(MinecraftApi minecraftApi, ManagementServer managementServer) {
+    public JsonRpcNotificationService(final MinecraftApi minecraftApi, final ManagementServer managementServer) {
         this.minecraftApi = minecraftApi;
         this.managementServer = managementServer;
     }
 
     @Override
-    public void playerJoined(ServerPlayer serverPlayer) {
-        this.broadcastNotification(OutgoingRpcMethods.PLAYER_JOINED, PlayerDto.from(serverPlayer));
+    public void playerJoined(final ServerPlayer player) {
+        this.broadcastNotification(OutgoingRpcMethods.PLAYER_JOINED, PlayerDto.from(player));
     }
 
     @Override
-    public void playerLeft(ServerPlayer serverPlayer) {
-        this.broadcastNotification(OutgoingRpcMethods.PLAYER_LEFT, PlayerDto.from(serverPlayer));
+    public void playerLeft(final ServerPlayer player) {
+        this.broadcastNotification(OutgoingRpcMethods.PLAYER_LEFT, PlayerDto.from(player));
     }
 
     @Override
@@ -61,48 +61,48 @@ public class JsonRpcNotificationService implements NotificationService {
     }
 
     @Override
-    public void playerOped(ServerOpListEntry serverOpListEntry) {
-        this.broadcastNotification(OutgoingRpcMethods.PLAYER_OPED, OperatorService.OperatorDto.from(serverOpListEntry));
+    public void playerOped(final ServerOpListEntry operator) {
+        this.broadcastNotification(OutgoingRpcMethods.PLAYER_OPED, OperatorService.OperatorDto.from(operator));
     }
 
     @Override
-    public void playerDeoped(ServerOpListEntry serverOpListEntry) {
-        this.broadcastNotification(OutgoingRpcMethods.PLAYER_DEOPED, OperatorService.OperatorDto.from(serverOpListEntry));
+    public void playerDeoped(final ServerOpListEntry operator) {
+        this.broadcastNotification(OutgoingRpcMethods.PLAYER_DEOPED, OperatorService.OperatorDto.from(operator));
     }
 
     @Override
-    public void playerAddedToAllowlist(NameAndId nameAndId) {
-        this.broadcastNotification(OutgoingRpcMethods.PLAYER_ADDED_TO_ALLOWLIST, PlayerDto.from(nameAndId));
+    public void playerAddedToAllowlist(final NameAndId player) {
+        this.broadcastNotification(OutgoingRpcMethods.PLAYER_ADDED_TO_ALLOWLIST, PlayerDto.from(player));
     }
 
     @Override
-    public void playerRemovedFromAllowlist(NameAndId nameAndId) {
-        this.broadcastNotification(OutgoingRpcMethods.PLAYER_REMOVED_FROM_ALLOWLIST, PlayerDto.from(nameAndId));
+    public void playerRemovedFromAllowlist(final NameAndId player) {
+        this.broadcastNotification(OutgoingRpcMethods.PLAYER_REMOVED_FROM_ALLOWLIST, PlayerDto.from(player));
     }
 
     @Override
-    public void ipBanned(IpBanListEntry ipBanListEntry) {
-        this.broadcastNotification(OutgoingRpcMethods.IP_BANNED, IpBanlistService.IpBanDto.from(ipBanListEntry));
+    public void ipBanned(final IpBanListEntry ban) {
+        this.broadcastNotification(OutgoingRpcMethods.IP_BANNED, IpBanlistService.IpBanDto.from(ban));
     }
 
     @Override
-    public void ipUnbanned(String string) {
-        this.broadcastNotification(OutgoingRpcMethods.IP_UNBANNED, string);
+    public void ipUnbanned(final String ip) {
+        this.broadcastNotification(OutgoingRpcMethods.IP_UNBANNED, ip);
     }
 
     @Override
-    public void playerBanned(UserBanListEntry userBanListEntry) {
-        this.broadcastNotification(OutgoingRpcMethods.PLAYER_BANNED, BanlistService.UserBanDto.from(userBanListEntry));
+    public void playerBanned(final UserBanListEntry ban) {
+        this.broadcastNotification(OutgoingRpcMethods.PLAYER_BANNED, BanlistService.UserBanDto.from(ban));
     }
 
     @Override
-    public void playerUnbanned(NameAndId nameAndId) {
-        this.broadcastNotification(OutgoingRpcMethods.PLAYER_UNBANNED, PlayerDto.from(nameAndId));
+    public void playerUnbanned(final NameAndId player) {
+        this.broadcastNotification(OutgoingRpcMethods.PLAYER_UNBANNED, PlayerDto.from(player));
     }
 
     @Override
-    public <T> void onGameRuleChanged(GameRule<T> gameRule, T object) {
-        this.broadcastNotification(OutgoingRpcMethods.GAMERULE_CHANGED, GameRulesService.getTypedRule(this.minecraftApi, gameRule, object));
+    public <T> void onGameRuleChanged(final GameRule<T> gameRule, final T value) {
+        this.broadcastNotification(OutgoingRpcMethods.GAMERULE_CHANGED, GameRulesService.getTypedRule(this.minecraftApi, gameRule, value));
     }
 
     @Override
@@ -110,12 +110,12 @@ public class JsonRpcNotificationService implements NotificationService {
         this.broadcastNotification(OutgoingRpcMethods.STATUS_HEARTBEAT, ServerStateService.status(this.minecraftApi));
     }
 
-    private void broadcastNotification(Holder.Reference<? extends OutgoingRpcMethod<Void, ?>> reference) {
-        this.managementServer.forEachConnection(connection -> connection.sendNotification(reference));
+    private void broadcastNotification(final Holder.Reference<? extends OutgoingRpcMethod<Void, ?>> method) {
+        this.managementServer.forEachConnection(connection -> connection.sendNotification(method));
     }
 
-    private <Params> void broadcastNotification(Holder.Reference<? extends OutgoingRpcMethod<Params, ?>> reference, Params object) {
-        this.managementServer.forEachConnection(connection -> connection.sendNotification(reference, object));
+    private <Params> void broadcastNotification(final Holder.Reference<? extends OutgoingRpcMethod<Params, ?>> method, final Params params) {
+        this.managementServer.forEachConnection(connection -> connection.sendNotification(method, params));
     }
 }
 

@@ -24,14 +24,16 @@ public class CraftingTableBlock extends Block {
         return CODEC;
     }
 
-    protected CraftingTableBlock(BlockBehaviour.Properties properties) {
+    protected CraftingTableBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
         if (!level.isClientSide()) {
-            player.openMenu(blockState.getMenuProvider(level, blockPos));
+            player.openMenu(state.getMenuProvider(level, pos));
             player.awardStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
         }
 
@@ -39,8 +41,10 @@ public class CraftingTableBlock extends Block {
     }
 
     @Override
-    protected MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-        return new SimpleMenuProvider((i, inventory, player) -> new CraftingMenu(i, inventory, ContainerLevelAccess.create(level, blockPos)), CONTAINER_TITLE);
+    protected MenuProvider getMenuProvider(final BlockState state, final Level level, final BlockPos pos) {
+        return new SimpleMenuProvider(
+            (containerId, inventory, player) -> new CraftingMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)), CONTAINER_TITLE
+        );
     }
 }
 

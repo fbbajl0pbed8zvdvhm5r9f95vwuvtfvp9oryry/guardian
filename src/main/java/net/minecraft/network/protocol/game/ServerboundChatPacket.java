@@ -15,22 +15,16 @@ public record ServerboundChatPacket(String message, Instant timeStamp, long salt
         ServerboundChatPacket::write, ServerboundChatPacket::new
     );
 
-    private ServerboundChatPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(
-            friendlyByteBuf.readUtf(256),
-            friendlyByteBuf.readInstant(),
-            friendlyByteBuf.readLong(),
-            friendlyByteBuf.readNullable(MessageSignature::read),
-            new LastSeenMessages.Update(friendlyByteBuf)
-        );
+    private ServerboundChatPacket(final FriendlyByteBuf input) {
+        this(input.readUtf(256), input.readInstant(), input.readLong(), input.readNullable(MessageSignature::read), new LastSeenMessages.Update(input));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.message, 256);
-        friendlyByteBuf.writeInstant(this.timeStamp);
-        friendlyByteBuf.writeLong(this.salt);
-        friendlyByteBuf.writeNullable(this.signature, MessageSignature::write);
-        this.lastSeenMessages.write(friendlyByteBuf);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.message, 256);
+        output.writeInstant(this.timeStamp);
+        output.writeLong(this.salt);
+        output.writeNullable(this.signature, MessageSignature::write);
+        this.lastSeenMessages.write(output);
     }
 
     @Override
@@ -38,8 +32,8 @@ public record ServerboundChatPacket(String message, Instant timeStamp, long salt
         return GamePacketTypes.SERVERBOUND_CHAT;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleChat(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleChat(this);
     }
 }
 

@@ -17,20 +17,24 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class TagEntry extends LootPoolSingletonContainer {
     public static final MapCodec<TagEntry> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                TagKey.codec(Registries.ITEM).fieldOf("name").forGetter(tagEntry -> tagEntry.tag),
-                Codec.BOOL.fieldOf("expand").forGetter(tagEntry -> tagEntry.expand)
-            )
-            .and(singletonFields(instance))
-            .apply(instance, TagEntry::new)
+        i -> i.group(TagKey.codec(Registries.ITEM).fieldOf("name").forGetter(e -> e.tag), Codec.BOOL.fieldOf("expand").forGetter(e -> e.expand))
+            .and(singletonFields(i))
+            .apply(i, TagEntry::new)
     );
     private final TagKey<Item> tag;
     private final boolean expand;
 
-    private TagEntry(TagKey<Item> tagKey, boolean bl, int i, int j, List<LootItemCondition> list, List<LootItemFunction> list2) {
-        super(i, j, list, list2);
-        this.tag = tagKey;
-        this.expand = bl;
+    private TagEntry(
+        final TagKey<Item> tag,
+        final boolean expand,
+        final int weight,
+        final int quality,
+        final List<LootItemCondition> conditions,
+        final List<LootItemFunction> functions
+    ) {
+        super(weight, quality, conditions, functions);
+        this.tag = tag;
+        this.expand = expand;
     }
 
     @Override
@@ -39,20 +43,20 @@ public class TagEntry extends LootPoolSingletonContainer {
     }
 
     @Override
-    public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
-        BuiltInRegistries.ITEM.getTagOrEmpty(this.tag).forEach(holder -> consumer.accept(new ItemStack((Holder<Item>)holder)));
+    public void createItemStack(final Consumer<ItemStack> output, final LootContext context) {
+        BuiltInRegistries.ITEM.getTagOrEmpty(this.tag).forEach(item -> output.accept(new ItemStack((Holder<Item>)item)));
     }
 
-    private boolean expandTag(LootContext lootContext, Consumer<LootPoolEntry> consumer) {
-        if (!this.canRun(lootContext)) {
+    private boolean expandTag(final LootContext context, final Consumer<LootPoolEntry> output) {
+        if (!this.canRun(context)) {
             return false;
         }
 
-        for (final Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(this.tag)) {
-            consumer.accept(new LootPoolSingletonContainer.EntryBase() {
+        for (final Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(this.tag)) {
+            output.accept(new LootPoolSingletonContainer.EntryBase() {
                 @Override
-                public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContextx) {
-                    consumer.accept(new ItemStack(holder));
+                public void createItemStack(final Consumer<ItemStack> output, final LootContext contextx) {
+                    output.accept(new ItemStack(item));
                 }
             });
         }
@@ -61,16 +65,16 @@ public class TagEntry extends LootPoolSingletonContainer {
     }
 
     @Override
-    public boolean expand(LootContext lootContext, Consumer<LootPoolEntry> consumer) {
-        return this.expand ? this.expandTag(lootContext, consumer) : super.expand(lootContext, consumer);
+    public boolean expand(final LootContext context, final Consumer<LootPoolEntry> output) {
+        return this.expand ? this.expandTag(context, output) : super.expand(context, output);
     }
 
-    public static LootPoolSingletonContainer.Builder<?> tagContents(TagKey<Item> tagKey) {
-        return simpleBuilder((i, j, list, list2) -> new TagEntry(tagKey, false, i, j, list, list2));
+    public static LootPoolSingletonContainer.Builder<?> tagContents(final TagKey<Item> tag) {
+        return simpleBuilder((weight, quality, conditions, functions) -> new TagEntry(tag, false, weight, quality, conditions, functions));
     }
 
-    public static LootPoolSingletonContainer.Builder<?> expandTag(TagKey<Item> tagKey) {
-        return simpleBuilder((i, j, list, list2) -> new TagEntry(tagKey, true, i, j, list, list2));
+    public static LootPoolSingletonContainer.Builder<?> expandTag(final TagKey<Item> tag) {
+        return simpleBuilder((weight, quality, conditions, functions) -> new TagEntry(tag, true, weight, quality, conditions, functions));
     }
 }
 

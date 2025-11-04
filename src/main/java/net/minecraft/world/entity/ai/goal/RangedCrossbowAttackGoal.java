@@ -24,10 +24,10 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
     private int attackDelay;
     private int updatePathDelay;
 
-    public RangedCrossbowAttackGoal(T monster, double d, float f) {
-        this.mob = monster;
-        this.speedModifier = d;
-        this.attackRadiusSqr = f * f;
+    public RangedCrossbowAttackGoal(final T mob, final double speedModifier, final float attackRadius) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.attackRadiusSqr = attackRadius * attackRadius;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 
@@ -69,26 +69,26 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
 
     @Override
     public void tick() {
-        LivingEntity livingEntity = this.mob.getTarget();
-        if (livingEntity != null) {
-            boolean bl = this.mob.getSensing().hasLineOfSight(livingEntity);
-            boolean bl2 = this.seeTime > 0;
-            if (bl != bl2) {
+        LivingEntity target = this.mob.getTarget();
+        if (target != null) {
+            boolean hasLineOfSight = this.mob.getSensing().hasLineOfSight(target);
+            boolean hadLineOfSight = this.seeTime > 0;
+            if (hasLineOfSight != hadLineOfSight) {
                 this.seeTime = 0;
             }
 
-            if (bl) {
+            if (hasLineOfSight) {
                 this.seeTime++;
             } else {
                 this.seeTime--;
             }
 
-            double d = this.mob.distanceToSqr(livingEntity);
-            boolean bl3 = (d > this.attackRadiusSqr || this.seeTime < 5) && this.attackDelay == 0;
-            if (bl3) {
+            double distanceToSqr = this.mob.distanceToSqr(target);
+            boolean needsToMove = (distanceToSqr > this.attackRadiusSqr || this.seeTime < 5) && this.attackDelay == 0;
+            if (needsToMove) {
                 this.updatePathDelay--;
                 if (this.updatePathDelay <= 0) {
-                    this.mob.getNavigation().moveTo(livingEntity, this.canRun() ? this.speedModifier : this.speedModifier * 0.5);
+                    this.mob.getNavigation().moveTo(target, this.canRun() ? this.speedModifier : this.speedModifier * 0.5);
                     this.updatePathDelay = PATHFINDING_DELAY_RANGE.sample(this.mob.getRandom());
                 }
             } else {
@@ -96,9 +96,9 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
                 this.mob.getNavigation().stop();
             }
 
-            this.mob.getLookControl().setLookAt(livingEntity, 30.0F, 30.0F);
+            this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
             if (this.crossbowState == RangedCrossbowAttackGoal.CrossbowState.UNCHARGED) {
-                if (!bl3) {
+                if (!needsToMove) {
                     this.mob.startUsingItem(ProjectileUtil.getWeaponHoldingHand(this.mob, Items.CROSSBOW));
                     this.crossbowState = RangedCrossbowAttackGoal.CrossbowState.CHARGING;
                     this.mob.setChargingCrossbow(true);
@@ -108,9 +108,9 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
                     this.crossbowState = RangedCrossbowAttackGoal.CrossbowState.UNCHARGED;
                 }
 
-                int i = this.mob.getTicksUsingItem();
-                ItemStack itemStack = this.mob.getUseItem();
-                if (i >= CrossbowItem.getChargeDuration(itemStack, this.mob)) {
+                int pullTime = this.mob.getTicksUsingItem();
+                ItemStack useItem = this.mob.getUseItem();
+                if (pullTime >= CrossbowItem.getChargeDuration(useItem, this.mob)) {
                     this.mob.releaseUsingItem();
                     this.crossbowState = RangedCrossbowAttackGoal.CrossbowState.CHARGED;
                     this.attackDelay = 20 + this.mob.getRandom().nextInt(20);
@@ -121,8 +121,8 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
                 if (this.attackDelay == 0) {
                     this.crossbowState = RangedCrossbowAttackGoal.CrossbowState.READY_TO_ATTACK;
                 }
-            } else if (this.crossbowState == RangedCrossbowAttackGoal.CrossbowState.READY_TO_ATTACK && bl) {
-                this.mob.performRangedAttack(livingEntity, 1.0F);
+            } else if (this.crossbowState == RangedCrossbowAttackGoal.CrossbowState.READY_TO_ATTACK && hasLineOfSight) {
+                this.mob.performRangedAttack(target, 1.0F);
                 this.crossbowState = RangedCrossbowAttackGoal.CrossbowState.UNCHARGED;
             }
         }
@@ -132,7 +132,7 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
         return this.crossbowState == RangedCrossbowAttackGoal.CrossbowState.UNCHARGED;
     }
 
-    enum CrossbowState {
+    private enum CrossbowState {
         UNCHARGED,
         CHARGING,
         CHARGED,

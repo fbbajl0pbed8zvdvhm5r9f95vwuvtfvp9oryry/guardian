@@ -7,17 +7,15 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Deprecated
 public class SolidPredicate extends StateTestingPredicate {
-    public static final MapCodec<SolidPredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> stateTestingCodec(instance).apply(instance, SolidPredicate::new)
-    );
+    public static final MapCodec<SolidPredicate> CODEC = RecordCodecBuilder.mapCodec(i -> stateTestingCodec(i).apply(i, SolidPredicate::new));
 
-    public SolidPredicate(Vec3i vec3i) {
-        super(vec3i);
+    public SolidPredicate(final Vec3i offset) {
+        super(offset);
     }
 
     @Override
-    protected boolean test(BlockState blockState) {
-        return blockState.isSolid();
+    protected boolean test(final BlockState state) {
+        return state.isSolid();
     }
 
     @Override

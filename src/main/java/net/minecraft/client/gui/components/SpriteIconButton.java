@@ -6,7 +6,7 @@ import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -15,35 +15,35 @@ public abstract class SpriteIconButton extends Button {
     protected final int spriteWidth;
     protected final int spriteHeight;
 
-    SpriteIconButton(
-        int i,
-        int j,
-        Component component,
-        int k,
-        int l,
-        WidgetSprites widgetSprites,
-        Button.OnPress onPress,
-        @Nullable Component component2,
-        Button.@Nullable CreateNarration createNarration
+    private SpriteIconButton(
+        final int width,
+        final int height,
+        final Component message,
+        final int spriteWidth,
+        final int spriteHeight,
+        final WidgetSprites sprite,
+        final Button.OnPress onPress,
+        final @Nullable Component tooltip,
+        final Button.@Nullable CreateNarration narration
     ) {
-        super(0, 0, i, j, component, onPress, createNarration == null ? DEFAULT_NARRATION : createNarration);
-        if (component2 != null) {
-            this.setTooltip(Tooltip.create(component2));
+        super(0, 0, width, height, message, onPress, narration == null ? DEFAULT_NARRATION : narration);
+        if (tooltip != null) {
+            this.setTooltip(Tooltip.create(tooltip));
         }
 
-        this.spriteWidth = k;
-        this.spriteHeight = l;
-        this.sprite = widgetSprites;
+        this.spriteWidth = spriteWidth;
+        this.spriteHeight = spriteHeight;
+        this.sprite = sprite;
     }
 
-    protected void renderSprite(GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED, this.sprite.get(this.isActive(), this.isHoveredOrFocused()), i, j, this.spriteWidth, this.spriteHeight, this.alpha
+    protected void renderSprite(final GuiGraphics graphics, final int x, final int y) {
+        graphics.blitSprite(
+            RenderPipelines.GUI_TEXTURED, this.sprite.get(this.isActive(), this.isHoveredOrFocused()), x, y, this.spriteWidth, this.spriteHeight, this.alpha
         );
     }
 
-    public static SpriteIconButton.Builder builder(Component component, Button.OnPress onPress, boolean bl) {
-        return new SpriteIconButton.Builder(component, onPress, bl);
+    public static SpriteIconButton.Builder builder(final Component message, final Button.OnPress onPress, final boolean iconOnly) {
+        return new SpriteIconButton.Builder(message, onPress, iconOnly);
     }
 
     @Environment(EnvType.CLIENT)
@@ -59,34 +59,34 @@ public abstract class SpriteIconButton extends Button {
         private @Nullable Component tooltip;
         private Button.@Nullable CreateNarration narration;
 
-        public Builder(Component component, Button.OnPress onPress, boolean bl) {
-            this.message = component;
+        public Builder(final Component message, final Button.OnPress onPress, final boolean iconOnly) {
+            this.message = message;
             this.onPress = onPress;
-            this.iconOnly = bl;
+            this.iconOnly = iconOnly;
         }
 
-        public SpriteIconButton.Builder width(int i) {
-            this.width = i;
+        public SpriteIconButton.Builder width(final int width) {
+            this.width = width;
             return this;
         }
 
-        public SpriteIconButton.Builder size(int i, int j) {
-            this.width = i;
-            this.height = j;
+        public SpriteIconButton.Builder size(final int width, final int height) {
+            this.width = width;
+            this.height = height;
             return this;
         }
 
-        public SpriteIconButton.Builder sprite(ResourceLocation resourceLocation, int i, int j) {
-            this.sprite = new WidgetSprites(resourceLocation);
-            this.spriteWidth = i;
-            this.spriteHeight = j;
+        public SpriteIconButton.Builder sprite(final Identifier sprite, final int spriteWidth, final int spriteHeight) {
+            this.sprite = new WidgetSprites(sprite);
+            this.spriteWidth = spriteWidth;
+            this.spriteHeight = spriteHeight;
             return this;
         }
 
-        public SpriteIconButton.Builder sprite(WidgetSprites widgetSprites, int i, int j) {
-            this.sprite = widgetSprites;
-            this.spriteWidth = i;
-            this.spriteHeight = j;
+        public SpriteIconButton.Builder sprite(final WidgetSprites sprite, final int spriteWidth, final int spriteHeight) {
+            this.sprite = sprite;
+            this.spriteWidth = spriteWidth;
+            this.spriteHeight = spriteHeight;
             return this;
         }
 
@@ -95,8 +95,8 @@ public abstract class SpriteIconButton extends Button {
             return this;
         }
 
-        public SpriteIconButton.Builder narration(Button.CreateNarration createNarration) {
-            this.narration = createNarration;
+        public SpriteIconButton.Builder narration(final Button.CreateNarration narration) {
+            this.narration = narration;
             return this;
         }
 
@@ -118,55 +118,55 @@ public abstract class SpriteIconButton extends Button {
     @Environment(EnvType.CLIENT)
     public static class CenteredIcon extends SpriteIconButton {
         protected CenteredIcon(
-            int i,
-            int j,
-            Component component,
-            int k,
-            int l,
-            WidgetSprites widgetSprites,
-            Button.OnPress onPress,
-            @Nullable Component component2,
-            Button.@Nullable CreateNarration createNarration
+            final int width,
+            final int height,
+            final Component message,
+            final int spriteWidth,
+            final int spriteHeight,
+            final WidgetSprites sprite,
+            final Button.OnPress onPress,
+            final @Nullable Component tooltip,
+            final Button.@Nullable CreateNarration narration
         ) {
-            super(i, j, component, k, l, widgetSprites, onPress, component2, createNarration);
+            super(width, height, message, spriteWidth, spriteHeight, sprite, onPress, tooltip, narration);
         }
 
         @Override
-        public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-            this.renderDefaultSprite(guiGraphics);
-            int k = this.getX() + this.getWidth() / 2 - this.spriteWidth / 2;
-            int l = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
-            this.renderSprite(guiGraphics, k, l);
+        public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+            this.renderDefaultSprite(graphics);
+            int x = this.getX() + this.getWidth() / 2 - this.spriteWidth / 2;
+            int y = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
+            this.renderSprite(graphics, x, y);
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class TextAndIcon extends SpriteIconButton {
         protected TextAndIcon(
-            int i,
-            int j,
-            Component component,
-            int k,
-            int l,
-            WidgetSprites widgetSprites,
-            Button.OnPress onPress,
-            @Nullable Component component2,
-            Button.@Nullable CreateNarration createNarration
+            final int width,
+            final int height,
+            final Component message,
+            final int spriteWidth,
+            final int spriteHeight,
+            final WidgetSprites sprite,
+            final Button.OnPress onPress,
+            final @Nullable Component tooltip,
+            final Button.@Nullable CreateNarration narration
         ) {
-            super(i, j, component, k, l, widgetSprites, onPress, component2, createNarration);
+            super(width, height, message, spriteWidth, spriteHeight, sprite, onPress, tooltip, narration);
         }
 
         @Override
-        public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-            this.renderDefaultSprite(guiGraphics);
-            int k = this.getX() + 2;
-            int l = this.getX() + this.getWidth() - this.spriteWidth - 4;
-            int m = this.getX() + this.getWidth() / 2;
-            ActiveTextCollector activeTextCollector = guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE);
-            activeTextCollector.acceptScrolling(this.getMessage(), m, k, l, this.getY(), this.getY() + this.getHeight());
-            int n = this.getX() + this.getWidth() - this.spriteWidth - 2;
-            int o = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
-            this.renderSprite(guiGraphics, n, o);
+        public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+            this.renderDefaultSprite(graphics);
+            int left = this.getX() + 2;
+            int right = this.getX() + this.getWidth() - this.spriteWidth - 4;
+            int centerX = this.getX() + this.getWidth() / 2;
+            ActiveTextCollector output = graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE);
+            output.acceptScrolling(this.getMessage(), centerX, left, right, this.getY(), this.getY() + this.getHeight());
+            int x = this.getX() + this.getWidth() - this.spriteWidth - 2;
+            int y = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
+            this.renderSprite(graphics, x, y);
         }
     }
 }

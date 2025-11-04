@@ -14,44 +14,44 @@ public class CompileTaskDynamicQueue {
     private int recompileQuota = 2;
     private final List<SectionRenderDispatcher.RenderSection.CompileTask> tasks = new ObjectArrayList<>();
 
-    public synchronized void add(SectionRenderDispatcher.RenderSection.CompileTask compileTask) {
-        this.tasks.add(compileTask);
+    public synchronized void add(final SectionRenderDispatcher.RenderSection.CompileTask task) {
+        this.tasks.add(task);
     }
 
-    public synchronized SectionRenderDispatcher.RenderSection.@Nullable CompileTask poll(Vec3 vec3) {
-        int i = -1;
-        int j = -1;
-        double d = Double.MAX_VALUE;
-        double e = Double.MAX_VALUE;
-        ListIterator<SectionRenderDispatcher.RenderSection.CompileTask> listIterator = this.tasks.listIterator();
+    public synchronized SectionRenderDispatcher.RenderSection.@Nullable CompileTask poll(final Vec3 cameraPos) {
+        int bestInitialCompileTaskIndex = -1;
+        int bestRecompileTaskIndex = -1;
+        double bestInitialCompileDistance = Double.MAX_VALUE;
+        double bestRecompileDistance = Double.MAX_VALUE;
+        ListIterator<SectionRenderDispatcher.RenderSection.CompileTask> iterator = this.tasks.listIterator();
 
-        while (listIterator.hasNext()) {
-            int k = listIterator.nextIndex();
-            SectionRenderDispatcher.RenderSection.CompileTask compileTask = listIterator.next();
-            if (compileTask.isCancelled.get()) {
-                listIterator.remove();
+        while (iterator.hasNext()) {
+            int taskIndex = iterator.nextIndex();
+            SectionRenderDispatcher.RenderSection.CompileTask task = iterator.next();
+            if (task.isCancelled.get()) {
+                iterator.remove();
             } else {
-                double f = compileTask.getRenderOrigin().distToCenterSqr(vec3);
-                if (!compileTask.isRecompile() && f < d) {
-                    d = f;
-                    i = k;
+                double distance = task.getRenderOrigin().distToCenterSqr(cameraPos);
+                if (!task.isRecompile() && distance < bestInitialCompileDistance) {
+                    bestInitialCompileDistance = distance;
+                    bestInitialCompileTaskIndex = taskIndex;
                 }
 
-                if (compileTask.isRecompile() && f < e) {
-                    e = f;
-                    j = k;
+                if (task.isRecompile() && distance < bestRecompileDistance) {
+                    bestRecompileDistance = distance;
+                    bestRecompileTaskIndex = taskIndex;
                 }
             }
         }
 
-        boolean bl = j >= 0;
-        boolean bl2 = i >= 0;
-        if (!bl || bl2 && (this.recompileQuota <= 0 || !(e < d))) {
+        boolean hasRecompileTask = bestRecompileTaskIndex >= 0;
+        boolean hasInitialCompileTask = bestInitialCompileTaskIndex >= 0;
+        if (!hasRecompileTask || hasInitialCompileTask && (this.recompileQuota <= 0 || !(bestRecompileDistance < bestInitialCompileDistance))) {
             this.recompileQuota = 2;
-            return this.removeTaskByIndex(i);
+            return this.removeTaskByIndex(bestInitialCompileTaskIndex);
         } else {
             this.recompileQuota--;
-            return this.removeTaskByIndex(j);
+            return this.removeTaskByIndex(bestRecompileTaskIndex);
         }
     }
 
@@ -59,13 +59,13 @@ public class CompileTaskDynamicQueue {
         return this.tasks.size();
     }
 
-    private SectionRenderDispatcher.RenderSection.@Nullable CompileTask removeTaskByIndex(int i) {
-        return i >= 0 ? this.tasks.remove(i) : null;
+    private SectionRenderDispatcher.RenderSection.@Nullable CompileTask removeTaskByIndex(final int taskIndex) {
+        return taskIndex >= 0 ? this.tasks.remove(taskIndex) : null;
     }
 
     public synchronized void clear() {
-        for (SectionRenderDispatcher.RenderSection.CompileTask compileTask : this.tasks) {
-            compileTask.cancel();
+        for (SectionRenderDispatcher.RenderSection.CompileTask task : this.tasks) {
+            task.cancel();
         }
 
         this.tasks.clear();

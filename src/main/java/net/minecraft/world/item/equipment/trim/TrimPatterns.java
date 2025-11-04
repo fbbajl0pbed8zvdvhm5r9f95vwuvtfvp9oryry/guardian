@@ -1,11 +1,11 @@
 package net.minecraft.world.item.equipment.trim;
 
-import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
 
 public class TrimPatterns {
     public static final ResourceKey<TrimPattern> SENTRY = registryKey("sentry");
@@ -27,40 +27,40 @@ public class TrimPatterns {
     public static final ResourceKey<TrimPattern> FLOW = registryKey("flow");
     public static final ResourceKey<TrimPattern> BOLT = registryKey("bolt");
 
-    public static void bootstrap(BootstrapContext<TrimPattern> bootstrapContext) {
-        register(bootstrapContext, SENTRY);
-        register(bootstrapContext, DUNE);
-        register(bootstrapContext, COAST);
-        register(bootstrapContext, WILD);
-        register(bootstrapContext, WARD);
-        register(bootstrapContext, EYE);
-        register(bootstrapContext, VEX);
-        register(bootstrapContext, TIDE);
-        register(bootstrapContext, SNOUT);
-        register(bootstrapContext, RIB);
-        register(bootstrapContext, SPIRE);
-        register(bootstrapContext, WAYFINDER);
-        register(bootstrapContext, SHAPER);
-        register(bootstrapContext, SILENCE);
-        register(bootstrapContext, RAISER);
-        register(bootstrapContext, HOST);
-        register(bootstrapContext, FLOW);
-        register(bootstrapContext, BOLT);
+    public static void bootstrap(final BootstrapContext<TrimPattern> context) {
+        register(context, SENTRY);
+        register(context, DUNE);
+        register(context, COAST);
+        register(context, WILD);
+        register(context, WARD);
+        register(context, EYE);
+        register(context, VEX);
+        register(context, TIDE);
+        register(context, SNOUT);
+        register(context, RIB);
+        register(context, SPIRE);
+        register(context, WAYFINDER);
+        register(context, SHAPER);
+        register(context, SILENCE);
+        register(context, RAISER);
+        register(context, HOST);
+        register(context, FLOW);
+        register(context, BOLT);
     }
 
-    public static void register(BootstrapContext<TrimPattern> bootstrapContext, ResourceKey<TrimPattern> resourceKey) {
-        TrimPattern trimPattern = new TrimPattern(
-            defaultAssetId(resourceKey), Component.translatable(Util.makeDescriptionId("trim_pattern", resourceKey.location())), false
+    public static void register(final BootstrapContext<TrimPattern> context, final ResourceKey<TrimPattern> registryKey) {
+        TrimPattern pattern = new TrimPattern(
+            defaultAssetId(registryKey), Component.translatable(Util.makeDescriptionId("trim_pattern", registryKey.identifier())), false
         );
-        bootstrapContext.register(resourceKey, trimPattern);
+        context.register(registryKey, pattern);
     }
 
-    private static ResourceKey<TrimPattern> registryKey(String string) {
-        return ResourceKey.create(Registries.TRIM_PATTERN, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<TrimPattern> registryKey(final String id) {
+        return ResourceKey.create(Registries.TRIM_PATTERN, Identifier.withDefaultNamespace(id));
     }
 
-    public static ResourceLocation defaultAssetId(ResourceKey<TrimPattern> resourceKey) {
-        return resourceKey.location();
+    public static Identifier defaultAssetId(final ResourceKey<TrimPattern> registryKey) {
+        return registryKey.identifier();
     }
 }
 

@@ -11,12 +11,14 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public class RedstoneWireOrientationsRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        debugValueAccess.forEachBlock(DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, (blockPos, orientation) -> {
-            Vec3 vec3 = blockPos.getBottomCenter().subtract(0.0, 0.1, 0.0);
-            Gizmos.arrow(vec3, vec3.add(orientation.getFront().getUnitVec3().scale(0.5)), -16776961);
-            Gizmos.arrow(vec3, vec3.add(orientation.getUp().getUnitVec3().scale(0.4)), -65536);
-            Gizmos.arrow(vec3, vec3.add(orientation.getSide().getUnitVec3().scale(0.3)), -256);
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        debugValues.forEachBlock(DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, (wirePos, orientation) -> {
+            Vec3 center = wirePos.getBottomCenter().subtract(0.0, 0.1, 0.0);
+            Gizmos.arrow(center, center.add(orientation.getFront().getUnitVec3().scale(0.5)), -16776961);
+            Gizmos.arrow(center, center.add(orientation.getUp().getUnitVec3().scale(0.4)), -65536);
+            Gizmos.arrow(center, center.add(orientation.getSide().getUnitVec3().scale(0.3)), -256);
         });
     }
 }

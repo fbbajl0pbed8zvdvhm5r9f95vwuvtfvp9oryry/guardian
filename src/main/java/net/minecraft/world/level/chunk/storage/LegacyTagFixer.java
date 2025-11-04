@@ -6,11 +6,11 @@ import net.minecraft.world.level.ChunkPos;
 
 @FunctionalInterface
 public interface LegacyTagFixer {
-    Supplier<LegacyTagFixer> EMPTY = () -> compoundTag -> compoundTag;
+    Supplier<LegacyTagFixer> EMPTY = () -> tag -> tag;
 
-    CompoundTag applyFix(CompoundTag compoundTag);
+    CompoundTag applyFix(CompoundTag tag);
 
-    default void markChunkDone(ChunkPos chunkPos) {
+    default void markChunkDone(final ChunkPos pos) {
     }
 
     default int targetDataVersion() {

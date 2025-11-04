@@ -7,7 +7,6 @@ import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.function.ToIntFunction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -20,6 +19,7 @@ import net.minecraft.server.WorldStem;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -30,48 +30,52 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class OptimizeWorldScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ToIntFunction<ResourceKey<Level>> DIMENSION_COLORS = Util.make(new Reference2IntOpenHashMap<>(), reference2IntOpenHashMap -> {
-        reference2IntOpenHashMap.put(Level.OVERWORLD, -13408734);
-        reference2IntOpenHashMap.put(Level.NETHER, -10075085);
-        reference2IntOpenHashMap.put(Level.END, -8943531);
-        reference2IntOpenHashMap.defaultReturnValue(-2236963);
+    private static final ToIntFunction<ResourceKey<Level>> DIMENSION_COLORS = Util.make(new Reference2IntOpenHashMap<>(), map -> {
+        map.put(Level.OVERWORLD, -13408734);
+        map.put(Level.NETHER, -10075085);
+        map.put(Level.END, -8943531);
+        map.defaultReturnValue(-2236963);
     });
     private final BooleanConsumer callback;
     private final WorldUpgrader upgrader;
 
     public static @Nullable OptimizeWorldScreen create(
-        Minecraft minecraft, BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl
+        final Minecraft minecraft,
+        final BooleanConsumer callback,
+        final DataFixer dataFixer,
+        final LevelStorageSource.LevelStorageAccess levelSourceAccess,
+        final boolean eraseCache
     ) {
         try {
             WorldOpenFlows worldOpenFlows = minecraft.createWorldOpenFlows();
-            PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
+            PackRepository packRepository = ServerPacksSource.createPackRepository(levelSourceAccess);
 
             OptimizeWorldScreen var10;
-            try (WorldStem worldStem = worldOpenFlows.loadWorldStem(levelStorageAccess.getDataTag(), false, packRepository)) {
+            try (WorldStem worldStem = worldOpenFlows.loadWorldStem(levelSourceAccess.getDataTag(), false, packRepository)) {
                 WorldData worldData = worldStem.worldData();
-                RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
-                levelStorageAccess.saveDataTag(frozen, worldData);
-                var10 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData, bl, frozen);
+                RegistryAccess.Frozen registryAccess = worldStem.registries().compositeAccess();
+                levelSourceAccess.saveDataTag(registryAccess, worldData);
+                var10 = new OptimizeWorldScreen(callback, dataFixer, levelSourceAccess, worldData, eraseCache, registryAccess);
             }
 
             return var10;
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to load datapacks, can't optimize world", e);
             return null;
         }
     }
 
     private OptimizeWorldScreen(
-        BooleanConsumer booleanConsumer,
-        DataFixer dataFixer,
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        WorldData worldData,
-        boolean bl,
-        RegistryAccess registryAccess
+        final BooleanConsumer callback,
+        final DataFixer dataFixer,
+        final LevelStorageSource.LevelStorageAccess levelSource,
+        final WorldData worldData,
+        final boolean eraseCache,
+        final RegistryAccess registryAccess
     ) {
         super(Component.translatable("optimizeWorld.title", worldData.getLevelSettings().levelName()));
-        this.callback = booleanConsumer;
-        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldData, registryAccess, bl, false);
+        this.callback = callback;
+        this.upgrader = new WorldUpgrader(levelSource, dataFixer, worldData, registryAccess, eraseCache, false);
     }
 
     @Override
@@ -102,32 +106,32 @@ public class OptimizeWorldScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, -1);
-        int k = this.width / 2 - 150;
-        int l = this.width / 2 + 150;
-        int m = this.height / 4 + 100;
-        int n = m + 10;
-        guiGraphics.drawCenteredString(this.font, this.upgrader.getStatus(), this.width / 2, m - 9 - 2, -6250336);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, -1);
+        int x0 = this.width / 2 - 150;
+        int x1 = this.width / 2 + 150;
+        int y0 = this.height / 4 + 100;
+        int y1 = y0 + 10;
+        graphics.drawCenteredString(this.font, this.upgrader.getStatus(), this.width / 2, y0 - 9 - 2, -6250336);
         if (this.upgrader.getTotalChunks() > 0) {
-            guiGraphics.fill(k - 1, m - 1, l + 1, n + 1, -16777216);
-            guiGraphics.drawString(this.font, Component.translatable("optimizeWorld.info.converted", this.upgrader.getConverted()), k, 40, -6250336);
-            guiGraphics.drawString(this.font, Component.translatable("optimizeWorld.info.skipped", this.upgrader.getSkipped()), k, 40 + 9 + 3, -6250336);
-            guiGraphics.drawString(this.font, Component.translatable("optimizeWorld.info.total", this.upgrader.getTotalChunks()), k, 40 + (9 + 3) * 2, -6250336);
-            int o = 0;
+            graphics.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, -16777216);
+            graphics.drawString(this.font, Component.translatable("optimizeWorld.info.converted", this.upgrader.getConverted()), x0, 40, -6250336);
+            graphics.drawString(this.font, Component.translatable("optimizeWorld.info.skipped", this.upgrader.getSkipped()), x0, 40 + 9 + 3, -6250336);
+            graphics.drawString(this.font, Component.translatable("optimizeWorld.info.total", this.upgrader.getTotalChunks()), x0, 40 + (9 + 3) * 2, -6250336);
+            int progress = 0;
 
-            for (ResourceKey<Level> resourceKey : this.upgrader.levels()) {
-                int p = Mth.floor(this.upgrader.dimensionProgress(resourceKey) * (l - k));
-                guiGraphics.fill(k + o, m, k + o + p, n, DIMENSION_COLORS.applyAsInt(resourceKey));
-                o += p;
+            for (ResourceKey<Level> dimension : this.upgrader.levels()) {
+                int length = Mth.floor(this.upgrader.dimensionProgress(dimension) * (x1 - x0));
+                graphics.fill(x0 + progress, y0, x0 + progress + length, y1, DIMENSION_COLORS.applyAsInt(dimension));
+                progress += length;
             }
 
-            int q = this.upgrader.getConverted() + this.upgrader.getSkipped();
-            Component component = Component.translatable("optimizeWorld.progress.counter", q, this.upgrader.getTotalChunks());
-            Component component2 = Component.translatable("optimizeWorld.progress.percentage", Mth.floor(this.upgrader.getProgress() * 100.0F));
-            guiGraphics.drawCenteredString(this.font, component, this.width / 2, m + 2 * 9 + 2, -6250336);
-            guiGraphics.drawCenteredString(this.font, component2, this.width / 2, m + (n - m) / 2 - 9 / 2, -6250336);
+            int totalProgress = this.upgrader.getConverted() + this.upgrader.getSkipped();
+            Component countStr = Component.translatable("optimizeWorld.progress.counter", totalProgress, this.upgrader.getTotalChunks());
+            Component progressStr = Component.translatable("optimizeWorld.progress.percentage", Mth.floor(this.upgrader.getProgress() * 100.0F));
+            graphics.drawCenteredString(this.font, countStr, this.width / 2, y0 + 2 * 9 + 2, -6250336);
+            graphics.drawCenteredString(this.font, progressStr, this.width / 2, y0 + (y1 - y0) / 2 - 9 / 2, -6250336);
         }
     }
 }

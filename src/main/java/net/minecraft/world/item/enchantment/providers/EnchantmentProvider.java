@@ -14,7 +14,7 @@ public interface EnchantmentProvider {
         .byNameCodec()
         .dispatch(EnchantmentProvider::codec, Function.identity());
 
-    void enchant(ItemStack itemStack, ItemEnchantments.Mutable mutable, RandomSource randomSource, DifficultyInstance difficultyInstance);
+    void enchant(ItemStack item, ItemEnchantments.Mutable itemEnchantments, RandomSource random, final DifficultyInstance difficulty);
 
     MapCodec<? extends EnchantmentProvider> codec();
 }

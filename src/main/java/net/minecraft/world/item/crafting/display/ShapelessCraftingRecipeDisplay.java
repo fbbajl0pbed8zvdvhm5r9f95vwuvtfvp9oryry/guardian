@@ -10,12 +10,12 @@ import net.minecraft.world.flag.FeatureFlagSet;
 
 public record ShapelessCraftingRecipeDisplay(List<SlotDisplay> ingredients, SlotDisplay result, SlotDisplay craftingStation) implements RecipeDisplay {
     public static final MapCodec<ShapelessCraftingRecipeDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 SlotDisplay.CODEC.listOf().fieldOf("ingredients").forGetter(ShapelessCraftingRecipeDisplay::ingredients),
                 SlotDisplay.CODEC.fieldOf("result").forGetter(ShapelessCraftingRecipeDisplay::result),
                 SlotDisplay.CODEC.fieldOf("crafting_station").forGetter(ShapelessCraftingRecipeDisplay::craftingStation)
             )
-            .apply(instance, ShapelessCraftingRecipeDisplay::new)
+            .apply(i, ShapelessCraftingRecipeDisplay::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ShapelessCraftingRecipeDisplay> STREAM_CODEC = StreamCodec.composite(
         SlotDisplay.STREAM_CODEC.apply(ByteBufCodecs.list()),
@@ -34,8 +34,8 @@ public record ShapelessCraftingRecipeDisplay(List<SlotDisplay> ingredients, Slot
     }
 
     @Override
-    public boolean isEnabled(FeatureFlagSet featureFlagSet) {
-        return this.ingredients.stream().allMatch(slotDisplay -> slotDisplay.isEnabled(featureFlagSet)) && RecipeDisplay.super.isEnabled(featureFlagSet);
+    public boolean isEnabled(final FeatureFlagSet enabledFeatures) {
+        return this.ingredients.stream().allMatch(e -> e.isEnabled(enabledFeatures)) && RecipeDisplay.super.isEnabled(enabledFeatures);
     }
 }
 

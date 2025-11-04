@@ -8,21 +8,21 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 public record FileIOStat(Duration duration, @Nullable String path, long bytes) {
-    public static FileIOStat.Summary summary(Duration duration, List<FileIOStat> list) {
-        long l = list.stream().mapToLong(fileIOStat -> fileIOStat.bytes).sum();
+    public static FileIOStat.Summary summary(final Duration recordingDuration, final List<FileIOStat> ioStats) {
+        long totalBytes = ioStats.stream().mapToLong(it -> it.bytes).sum();
         return new FileIOStat.Summary(
-            l,
-            (double)l / duration.getSeconds(),
-            list.size(),
-            (double)list.size() / duration.getSeconds(),
-            list.stream().map(FileIOStat::duration).reduce(Duration.ZERO, Duration::plus),
-            list.stream()
-                .filter(fileIOStat -> fileIOStat.path != null)
-                .collect(Collectors.groupingBy(fileIOStat -> fileIOStat.path, Collectors.summingLong(fileIOStat -> fileIOStat.bytes)))
+            totalBytes,
+            (double)totalBytes / recordingDuration.getSeconds(),
+            ioStats.size(),
+            (double)ioStats.size() / recordingDuration.getSeconds(),
+            ioStats.stream().map(FileIOStat::duration).reduce(Duration.ZERO, Duration::plus),
+            ioStats.stream()
+                .filter(it -> it.path != null)
+                .collect(Collectors.groupingBy(stat -> stat.path, Collectors.summingLong(it -> it.bytes)))
                 .entrySet()
                 .stream()
                 .sorted(Entry.<String, Long>comparingByValue().reversed())
-                .map(entry -> Pair.of(entry.getKey(), entry.getValue()))
+                .map(e -> Pair.of(e.getKey(), e.getValue()))
                 .limit(10L)
                 .toList()
         );

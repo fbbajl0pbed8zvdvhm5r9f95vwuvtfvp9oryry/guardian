@@ -4,48 +4,54 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public record EntityDimensions(float width, float height, float eyeHeight, EntityAttachments attachments, boolean fixed) {
-    private EntityDimensions(float f, float g, boolean bl) {
-        this(f, g, defaultEyeHeight(g), EntityAttachments.createDefault(f, g), bl);
+    private EntityDimensions(final float width, final float height, final boolean fixed) {
+        this(width, height, defaultEyeHeight(height), EntityAttachments.createDefault(width, height), fixed);
     }
 
-    private static float defaultEyeHeight(float f) {
-        return f * 0.85F;
+    private static float defaultEyeHeight(final float height) {
+        return height * 0.85F;
     }
 
-    public AABB makeBoundingBox(Vec3 vec3) {
-        return this.makeBoundingBox(vec3.x, vec3.y, vec3.z);
+    public AABB makeBoundingBox(final Vec3 pos) {
+        return this.makeBoundingBox(pos.x, pos.y, pos.z);
     }
 
-    public AABB makeBoundingBox(double d, double e, double f) {
-        float g = this.width / 2.0F;
+    public AABB makeBoundingBox(final double x, final double y, final double z) {
+        float w = this.width / 2.0F;
         float h = this.height;
-        return new AABB(d - g, e, f - g, d + g, e + h, f + g);
+        return new AABB(x - w, y, z - w, x + w, y + h, z + w);
     }
 
-    public EntityDimensions scale(float f) {
-        return this.scale(f, f);
+    public EntityDimensions scale(final float scaleFactor) {
+        return this.scale(scaleFactor, scaleFactor);
     }
 
-    public EntityDimensions scale(float f, float g) {
-        return !this.fixed && (f != 1.0F || g != 1.0F)
-            ? new EntityDimensions(this.width * f, this.height * g, this.eyeHeight * g, this.attachments.scale(f, g, f), false)
+    public EntityDimensions scale(final float widthScaleFactor, final float heightScaleFactor) {
+        return !this.fixed && (widthScaleFactor != 1.0F || heightScaleFactor != 1.0F)
+            ? new EntityDimensions(
+                this.width * widthScaleFactor,
+                this.height * heightScaleFactor,
+                this.eyeHeight * heightScaleFactor,
+                this.attachments.scale(widthScaleFactor, heightScaleFactor, widthScaleFactor),
+                false
+            )
             : this;
     }
 
-    public static EntityDimensions scalable(float f, float g) {
-        return new EntityDimensions(f, g, false);
+    public static EntityDimensions scalable(final float width, final float height) {
+        return new EntityDimensions(width, height, false);
     }
 
-    public static EntityDimensions fixed(float f, float g) {
-        return new EntityDimensions(f, g, true);
+    public static EntityDimensions fixed(final float width, final float height) {
+        return new EntityDimensions(width, height, true);
     }
 
-    public EntityDimensions withEyeHeight(float f) {
-        return new EntityDimensions(this.width, this.height, f, this.attachments, this.fixed);
+    public EntityDimensions withEyeHeight(final float eyeHeight) {
+        return new EntityDimensions(this.width, this.height, eyeHeight, this.attachments, this.fixed);
     }
 
-    public EntityDimensions withAttachments(EntityAttachments.Builder builder) {
-        return new EntityDimensions(this.width, this.height, this.eyeHeight, builder.build(this.width, this.height), this.fixed);
+    public EntityDimensions withAttachments(final EntityAttachments.Builder attachments) {
+        return new EntityDimensions(this.width, this.height, this.eyeHeight, attachments.build(this.width, this.height), this.fixed);
     }
 }
 

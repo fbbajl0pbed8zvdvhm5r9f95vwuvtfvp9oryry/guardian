@@ -15,48 +15,46 @@ import net.minecraft.util.SignatureUpdater;
 
 public record SignedMessageBody(String content, Instant timeStamp, long salt, LastSeenMessages lastSeen) {
     public static final MapCodec<SignedMessageBody> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.STRING.fieldOf("content").forGetter(SignedMessageBody::content),
                 ExtraCodecs.INSTANT_ISO8601.fieldOf("time_stamp").forGetter(SignedMessageBody::timeStamp),
                 Codec.LONG.fieldOf("salt").forGetter(SignedMessageBody::salt),
                 LastSeenMessages.CODEC.optionalFieldOf("last_seen", LastSeenMessages.EMPTY).forGetter(SignedMessageBody::lastSeen)
             )
-            .apply(instance, SignedMessageBody::new)
+            .apply(i, SignedMessageBody::new)
     );
 
-    public static SignedMessageBody unsigned(String string) {
-        return new SignedMessageBody(string, Instant.now(), 0L, LastSeenMessages.EMPTY);
+    public static SignedMessageBody unsigned(final String content) {
+        return new SignedMessageBody(content, Instant.now(), 0L, LastSeenMessages.EMPTY);
     }
 
-    public void updateSignature(SignatureUpdater.Output output) throws SignatureException {
+    public void updateSignature(final SignatureUpdater.Output output) throws SignatureException {
         output.update(Longs.toByteArray(this.salt));
         output.update(Longs.toByteArray(this.timeStamp.getEpochSecond()));
-        byte[] bs = this.content.getBytes(StandardCharsets.UTF_8);
-        output.update(Ints.toByteArray(bs.length));
-        output.update(bs);
+        byte[] contentBytes = this.content.getBytes(StandardCharsets.UTF_8);
+        output.update(Ints.toByteArray(contentBytes.length));
+        output.update(contentBytes);
         this.lastSeen.updateSignature(output);
     }
 
-    public SignedMessageBody.Packed pack(MessageSignatureCache messageSignatureCache) {
-        return new SignedMessageBody.Packed(this.content, this.timeStamp, this.salt, this.lastSeen.pack(messageSignatureCache));
+    public SignedMessageBody.Packed pack(final MessageSignatureCache cache) {
+        return new SignedMessageBody.Packed(this.content, this.timeStamp, this.salt, this.lastSeen.pack(cache));
     }
 
     public record Packed(String content, Instant timeStamp, long salt, LastSeenMessages.Packed lastSeen) {
-        public Packed(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readUtf(256), friendlyByteBuf.readInstant(), friendlyByteBuf.readLong(), new LastSeenMessages.Packed(friendlyByteBuf));
+        public Packed(final FriendlyByteBuf input) {
+            this(input.readUtf(256), input.readInstant(), input.readLong(), new LastSeenMessages.Packed(input));
         }
 
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeUtf(this.content, 256);
-            friendlyByteBuf.writeInstant(this.timeStamp);
-            friendlyByteBuf.writeLong(this.salt);
-            this.lastSeen.write(friendlyByteBuf);
+        public void write(final FriendlyByteBuf output) {
+            output.writeUtf(this.content, 256);
+            output.writeInstant(this.timeStamp);
+            output.writeLong(this.salt);
+            this.lastSeen.write(output);
         }
 
-        public Optional<SignedMessageBody> unpack(MessageSignatureCache messageSignatureCache) {
-            return this.lastSeen
-                .unpack(messageSignatureCache)
-                .map(lastSeenMessages -> new SignedMessageBody(this.content, this.timeStamp, this.salt, lastSeenMessages));
+        public Optional<SignedMessageBody> unpack(final MessageSignatureCache cache) {
+            return this.lastSeen.unpack(cache).map(lastSeen -> new SignedMessageBody(this.content, this.timeStamp, this.salt, lastSeen));
         }
     }
 }

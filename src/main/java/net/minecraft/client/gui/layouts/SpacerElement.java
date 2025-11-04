@@ -12,33 +12,33 @@ public class SpacerElement implements LayoutElement {
     private final int width;
     private final int height;
 
-    public SpacerElement(int i, int j) {
-        this(0, 0, i, j);
+    public SpacerElement(final int width, final int height) {
+        this(0, 0, width, height);
     }
 
-    public SpacerElement(int i, int j, int k, int l) {
-        this.x = i;
-        this.y = j;
-        this.width = k;
-        this.height = l;
+    public SpacerElement(final int x, final int y, final int width, final int height) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
     }
 
-    public static SpacerElement width(int i) {
-        return new SpacerElement(i, 0);
+    public static SpacerElement width(final int width) {
+        return new SpacerElement(width, 0);
     }
 
-    public static SpacerElement height(int i) {
-        return new SpacerElement(0, i);
-    }
-
-    @Override
-    public void setX(int i) {
-        this.x = i;
+    public static SpacerElement height(final int height) {
+        return new SpacerElement(0, height);
     }
 
     @Override
-    public void setY(int i) {
-        this.y = i;
+    public void setX(final int x) {
+        this.x = x;
+    }
+
+    @Override
+    public void setY(final int y) {
+        this.y = y;
     }
 
     @Override
@@ -62,7 +62,7 @@ public class SpacerElement implements LayoutElement {
     }
 
     @Override
-    public void visitWidgets(Consumer<AbstractWidget> consumer) {
+    public void visitWidgets(final Consumer<AbstractWidget> widgetVisitor) {
     }
 }
 

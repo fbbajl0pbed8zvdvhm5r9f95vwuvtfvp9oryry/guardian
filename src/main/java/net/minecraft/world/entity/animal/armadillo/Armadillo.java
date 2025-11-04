@@ -66,15 +66,15 @@ public class Armadillo extends Animal {
     private int scuteTime;
     private boolean peekReceivedClient = false;
 
-    public Armadillo(EntityType<? extends Animal> entityType, Level level) {
-        super(entityType, level);
+    public Armadillo(final EntityType<? extends Animal> type, final Level level) {
+        super(type, level);
         this.getNavigation().setCanFloat(true);
         this.scuteTime = this.pickNextScuteDropTime();
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.ARMADILLO.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.ARMADILLO.create(level, EntitySpawnReason.BREEDING);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -82,9 +82,9 @@ public class Armadillo extends Animal {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(ARMADILLO_STATE, Armadillo.ArmadilloState.IDLE);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(ARMADILLO_STATE, Armadillo.ArmadilloState.IDLE);
     }
 
     public boolean isScared() {
@@ -103,17 +103,17 @@ public class Armadillo extends Animal {
         return this.entityData.get(ARMADILLO_STATE);
     }
 
-    public void switchToState(Armadillo.ArmadilloState armadilloState) {
-        this.entityData.set(ARMADILLO_STATE, armadilloState);
+    public void switchToState(final Armadillo.ArmadilloState state) {
+        this.entityData.set(ARMADILLO_STATE, state);
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (ARMADILLO_STATE.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (ARMADILLO_STATE.equals(accessor)) {
             this.inStateTicks = 0L;
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     @Override
@@ -122,21 +122,21 @@ public class Armadillo extends Animal {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return ArmadilloAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return ArmadilloAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("armadilloBrain");
-        ((Brain<Armadillo>)this.brain).tick(serverLevel, this);
-        profilerFiller.pop();
-        profilerFiller.push("armadilloActivityUpdate");
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("armadilloBrain");
+        ((Brain<Armadillo>)this.brain).tick(level, this);
+        profiler.pop();
+        profiler.push("armadilloActivityUpdate");
         ArmadilloAi.updateActivity(this);
-        profilerFiller.pop();
-        if (this.isAlive() && !this.isBaby() && --this.scuteTime <= 0) {
-            if (this.dropFromGiftLootTable(serverLevel, BuiltInLootTables.ARMADILLO_SHED, this::spawnAtLocation)) {
+        profiler.pop();
+        if (this.isAlive() && --this.scuteTime <= 0 && this.shouldDropLoot(level)) {
+            if (this.dropFromGiftLootTable(level, BuiltInLootTables.ARMADILLO_SHED, this::spawnAtLocation)) {
                 this.playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 this.gameEvent(GameEvent.ENTITY_PLACE);
             }
@@ -144,7 +144,7 @@ public class Armadillo extends Animal {
             this.scuteTime = this.pickNextScuteDropTime();
         }
 
-        super.customServerAiStep(serverLevel);
+        super.customServerAiStep(level);
     }
 
     private int pickNextScuteDropTime() {
@@ -205,27 +205,27 @@ public class Armadillo extends Animal {
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 64 && this.level().isClientSide()) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 64 && this.level().isClientSide()) {
             this.peekReceivedClient = true;
             this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ARMADILLO_PEEK, this.getSoundSource(), 1.0F, 1.0F, false);
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.ARMADILLO_FOOD);
     }
 
     public static boolean checkArmadilloSpawnRules(
-        EntityType<Armadillo> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Armadillo> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.ARMADILLO_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+        return level.getBlockState(pos.below()).is(BlockTags.ARMADILLO_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
-    public boolean isScaredBy(LivingEntity livingEntity) {
+    public boolean isScaredBy(final LivingEntity livingEntity) {
         if (!this.getBoundingBox().inflate(7.0, 2.0, 7.0).intersects(livingEntity.getBoundingBox())) {
             return false;
         } else if (livingEntity.getType().is(EntityTypeTags.UNDEAD)) {
@@ -240,17 +240,17 @@ public class Armadillo extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("state", Armadillo.ArmadilloState.CODEC, this.getState());
-        valueOutput.putInt("scute_time", this.scuteTime);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("state", Armadillo.ArmadilloState.CODEC, this.getState());
+        output.putInt("scute_time", this.scuteTime);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.switchToState(valueInput.read("state", Armadillo.ArmadilloState.CODEC).orElse(Armadillo.ArmadilloState.IDLE));
-        valueInput.getInt("scute_time").ifPresent(integer -> this.scuteTime = integer);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.switchToState(input.read("state", Armadillo.ArmadilloState.CODEC).orElse(Armadillo.ArmadilloState.IDLE));
+        input.getInt("scute_time").ifPresent(time -> this.scuteTime = time);
     }
 
     public void rollUp() {
@@ -272,47 +272,47 @@ public class Armadillo extends Animal {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, float damage) {
         if (this.isScared()) {
-            f = (f - 1.0F) / 2.0F;
+            damage = (damage - 1.0F) / 2.0F;
         }
 
-        return super.hurtServer(serverLevel, damageSource, f);
+        return super.hurtServer(level, source, damage);
     }
 
     @Override
-    protected void actuallyHurt(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        super.actuallyHurt(serverLevel, damageSource, f);
+    protected void actuallyHurt(final ServerLevel level, final DamageSource source, final float dmg) {
+        super.actuallyHurt(level, source, dmg);
         if (!this.isNoAi() && !this.isDeadOrDying()) {
-            if (damageSource.getEntity() instanceof LivingEntity) {
+            if (source.getEntity() instanceof LivingEntity) {
                 this.getBrain().setMemoryWithExpiry(MemoryModuleType.DANGER_DETECTED_RECENTLY, true, 80L);
                 if (this.canStayRolledUp()) {
                     this.rollUp();
                 }
-            } else if (damageSource.is(DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES)) {
+            } else if (source.is(DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES)) {
                 this.rollOut();
             }
         }
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.BRUSH) && this.brushOffScute(player, itemStack)) {
-            itemStack.hurtAndBreak(16, player, interactionHand.asEquipmentSlot());
+            itemStack.hurtAndBreak(16, player, hand.asEquipmentSlot());
             return InteractionResult.SUCCESS;
         } else {
-            return this.isScared() ? InteractionResult.FAIL : super.mobInteract(player, interactionHand);
+            return this.isScared() ? InteractionResult.FAIL : super.mobInteract(player, hand);
         }
     }
 
-    public boolean brushOffScute(@Nullable Entity entity, ItemStack itemStack) {
+    public boolean brushOffScute(final @Nullable Entity interactingEntity, final ItemStack tool) {
         if (this.isBaby()) {
             return false;
         }
 
-        if (this.level() instanceof ServerLevel serverLevel) {
-            this.dropFromEntityInteractLootTable(serverLevel, BuiltInLootTables.ARMADILLO_BRUSH, entity, itemStack, this::spawnAtLocation);
+        if (this.level() instanceof ServerLevel level) {
+            this.dropFromEntityInteractLootTable(level, BuiltInLootTables.ARMADILLO_BRUSH, interactingEntity, tool, this::spawnAtLocation);
             this.playSound(SoundEvents.ARMADILLO_BRUSH);
             this.gameEvent(GameEvent.ENTITY_INTERACT);
         }
@@ -345,12 +345,12 @@ public class Armadillo extends Animal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return this.isScared() ? SoundEvents.ARMADILLO_HURT_REDUCED : SoundEvents.ARMADILLO_HURT;
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.ARMADILLO_STEP, 0.15F, 1.0F);
     }
 
@@ -374,30 +374,30 @@ public class Armadillo extends Animal {
     public enum ArmadilloState implements StringRepresentable {
         IDLE("idle", false, 0, 0) {
             @Override
-            public boolean shouldHideInShell(long l) {
+            public boolean shouldHideInShell(final long ticksInState) {
                 return false;
             }
         },
         ROLLING("rolling", true, 10, 1) {
             @Override
-            public boolean shouldHideInShell(long l) {
-                return l > 5L;
+            public boolean shouldHideInShell(final long ticksInState) {
+                return ticksInState > 5L;
             }
         },
         SCARED("scared", true, 50, 2) {
             @Override
-            public boolean shouldHideInShell(long l) {
+            public boolean shouldHideInShell(final long ticksInState) {
                 return true;
             }
         },
         UNROLLING("unrolling", true, 30, 3) {
             @Override
-            public boolean shouldHideInShell(long l) {
-                return l < 26L;
+            public boolean shouldHideInShell(final long ticksInState) {
+                return ticksInState < 26L;
             }
         };
 
-        static final Codec<Armadillo.ArmadilloState> CODEC = StringRepresentable.fromEnum(Armadillo.ArmadilloState::values);
+        private static final Codec<Armadillo.ArmadilloState> CODEC = StringRepresentable.fromEnum(Armadillo.ArmadilloState::values);
         private static final IntFunction<Armadillo.ArmadilloState> BY_ID = ByIdMap.continuous(
             Armadillo.ArmadilloState::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
         );
@@ -407,11 +407,11 @@ public class Armadillo extends Animal {
         private final int animationDuration;
         private final int id;
 
-        ArmadilloState(final String string, final boolean bl, final int i, final int j) {
-            this.name = string;
-            this.isThreatened = bl;
-            this.animationDuration = i;
-            this.id = j;
+        ArmadilloState(final String name, final boolean isThreatened, final int animationDuration, final int id) {
+            this.name = name;
+            this.isThreatened = isThreatened;
+            this.animationDuration = animationDuration;
+            this.id = id;
         }
 
         @Override
@@ -423,7 +423,7 @@ public class Armadillo extends Animal {
             return this.id;
         }
 
-        public abstract boolean shouldHideInShell(long l);
+        public abstract boolean shouldHideInShell(final long ticksInState);
 
         public boolean isThreatened() {
             return this.isThreatened;

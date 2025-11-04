@@ -20,8 +20,8 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     protected @Nullable ResourceKey<LootTable> lootTable;
     protected long lootTableSeed = 0L;
 
-    protected RandomizableContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected RandomizableContainerBlockEntity(final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState) {
+        super(type, worldPosition, blockState);
     }
 
     @Override
@@ -30,8 +30,8 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     }
 
     @Override
-    public void setLootTable(@Nullable ResourceKey<LootTable> resourceKey) {
-        this.lootTable = resourceKey;
+    public void setLootTable(final @Nullable ResourceKey<LootTable> lootTable) {
+        this.lootTable = lootTable;
     }
 
     @Override
@@ -40,8 +40,8 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     }
 
     @Override
-    public void setLootTableSeed(long l) {
-        this.lootTableSeed = l;
+    public void setLootTableSeed(final long lootTableSeed) {
+        this.lootTableSeed = lootTableSeed;
     }
 
     @Override
@@ -51,67 +51,67 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     }
 
     @Override
-    public ItemStack getItem(int i) {
+    public ItemStack getItem(final int slot) {
         this.unpackLootTable(null);
-        return super.getItem(i);
+        return super.getItem(slot);
     }
 
     @Override
-    public ItemStack removeItem(int i, int j) {
+    public ItemStack removeItem(final int slot, final int count) {
         this.unpackLootTable(null);
-        return super.removeItem(i, j);
+        return super.removeItem(slot, count);
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int i) {
+    public ItemStack removeItemNoUpdate(final int slot) {
         this.unpackLootTable(null);
-        return super.removeItemNoUpdate(i);
+        return super.removeItemNoUpdate(slot);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(final int slot, final ItemStack itemStack) {
         this.unpackLootTable(null);
-        super.setItem(i, itemStack);
+        super.setItem(slot, itemStack);
     }
 
     @Override
-    public boolean canOpen(Player player) {
+    public boolean canOpen(final Player player) {
         return super.canOpen(player) && (this.lootTable == null || !player.isSpectator());
     }
 
     @Override
-    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+    public @Nullable AbstractContainerMenu createMenu(final int containerId, final Inventory inventory, final Player player) {
         if (this.canOpen(player)) {
             this.unpackLootTable(inventory.player);
-            return this.createMenu(i, inventory);
+            return this.createMenu(containerId, inventory);
         } else {
             return null;
         }
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        SeededContainerLoot seededContainerLoot = dataComponentGetter.get(DataComponents.CONTAINER_LOOT);
-        if (seededContainerLoot != null) {
-            this.lootTable = seededContainerLoot.lootTable();
-            this.lootTableSeed = seededContainerLoot.seed();
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        SeededContainerLoot loot = components.get(DataComponents.CONTAINER_LOOT);
+        if (loot != null) {
+            this.lootTable = loot.lootTable();
+            this.lootTableSeed = loot.seed();
         }
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
         if (this.lootTable != null) {
-            builder.set(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(this.lootTable, this.lootTableSeed));
+            components.set(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(this.lootTable, this.lootTableSeed));
         }
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        super.removeComponentsFromTag(valueOutput);
-        valueOutput.discard("LootTable");
-        valueOutput.discard("LootTableSeed");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        output.discard("LootTable");
+        output.discard("LootTableSeed");
     }
 }
 

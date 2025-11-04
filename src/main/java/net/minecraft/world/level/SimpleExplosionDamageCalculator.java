@@ -15,38 +15,40 @@ public class SimpleExplosionDamageCalculator extends ExplosionDamageCalculator {
     private final Optional<Float> knockbackMultiplier;
     private final Optional<HolderSet<Block>> immuneBlocks;
 
-    public SimpleExplosionDamageCalculator(boolean bl, boolean bl2, Optional<Float> optional, Optional<HolderSet<Block>> optional2) {
-        this.explodesBlocks = bl;
-        this.damagesEntities = bl2;
-        this.knockbackMultiplier = optional;
-        this.immuneBlocks = optional2;
+    public SimpleExplosionDamageCalculator(
+        final boolean explodesBlocks, final boolean damagesEntities, final Optional<Float> knockbackMultiplier, final Optional<HolderSet<Block>> immuneBlocks
+    ) {
+        this.explodesBlocks = explodesBlocks;
+        this.damagesEntities = damagesEntities;
+        this.knockbackMultiplier = knockbackMultiplier;
+        this.immuneBlocks = immuneBlocks;
     }
 
     @Override
     public Optional<Float> getBlockExplosionResistance(
-        Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, FluidState fluidState
+        final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState block, final FluidState fluid
     ) {
         if (this.immuneBlocks.isPresent()) {
-            return blockState.is(this.immuneBlocks.get()) ? Optional.of(3600000.0F) : Optional.empty();
+            return block.is(this.immuneBlocks.get()) ? Optional.of(3600000.0F) : Optional.empty();
         } else {
-            return super.getBlockExplosionResistance(explosion, blockGetter, blockPos, blockState, fluidState);
+            return super.getBlockExplosionResistance(explosion, level, pos, block, fluid);
         }
     }
 
     @Override
-    public boolean shouldBlockExplode(Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, float f) {
+    public boolean shouldBlockExplode(final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState state, final float power) {
         return this.explodesBlocks;
     }
 
     @Override
-    public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
+    public boolean shouldDamageEntity(final Explosion explosion, final Entity entity) {
         return this.damagesEntities;
     }
 
     @Override
-    public float getKnockbackMultiplier(Entity entity) {
-        boolean bl = entity instanceof Player player && player.getAbilities().flying;
-        return bl ? 0.0F : this.knockbackMultiplier.orElseGet(() -> super.getKnockbackMultiplier(entity));
+    public float getKnockbackMultiplier(final Entity entity) {
+        boolean creativeFlying = entity instanceof Player player && player.getAbilities().flying;
+        return creativeFlying ? 0.0F : this.knockbackMultiplier.orElseGet(() -> super.getKnockbackMultiplier(entity));
     }
 }
 

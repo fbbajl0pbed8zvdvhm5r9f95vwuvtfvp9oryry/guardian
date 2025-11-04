@@ -11,27 +11,27 @@ import org.jspecify.annotations.Nullable;
 public class Cloner<T> {
     private final Codec<T> directCodec;
 
-    Cloner(Codec<T> codec) {
-        this.directCodec = codec;
+    private Cloner(final Codec<T> directCodec) {
+        this.directCodec = directCodec;
     }
 
-    public T clone(T object, HolderLookup.Provider provider, HolderLookup.Provider provider2) {
-        DynamicOps<Object> dynamicOps = provider.createSerializationContext(JavaOps.INSTANCE);
-        DynamicOps<Object> dynamicOps2 = provider2.createSerializationContext(JavaOps.INSTANCE);
-        Object object2 = this.directCodec.encodeStart(dynamicOps, object).getOrThrow(string -> new IllegalStateException("Failed to encode: " + string));
-        return this.directCodec.parse(dynamicOps2, object2).getOrThrow(string -> new IllegalStateException("Failed to decode: " + string));
+    public T clone(final T value, final HolderLookup.Provider from, final HolderLookup.Provider to) {
+        DynamicOps<Object> sourceOps = from.createSerializationContext(JavaOps.INSTANCE);
+        DynamicOps<Object> targetOps = to.createSerializationContext(JavaOps.INSTANCE);
+        Object serialized = this.directCodec.encodeStart(sourceOps, value).getOrThrow(error -> new IllegalStateException("Failed to encode: " + error));
+        return this.directCodec.parse(targetOps, serialized).getOrThrow(error -> new IllegalStateException("Failed to decode: " + error));
     }
 
     public static class Factory {
         private final Map<ResourceKey<? extends Registry<?>>, Cloner<?>> codecs = new HashMap<>();
 
-        public <T> Cloner.Factory addCodec(ResourceKey<? extends Registry<? extends T>> resourceKey, Codec<T> codec) {
-            this.codecs.put(resourceKey, new Cloner<>(codec));
+        public <T> Cloner.Factory addCodec(final ResourceKey<? extends Registry<? extends T>> key, final Codec<T> codec) {
+            this.codecs.put(key, new Cloner<>(codec));
             return this;
         }
 
-        public <T> @Nullable Cloner<T> cloner(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-            return (Cloner<T>)this.codecs.get(resourceKey);
+        public <T> @Nullable Cloner<T> cloner(final ResourceKey<? extends Registry<? extends T>> key) {
+            return (Cloner<T>)this.codecs.get(key);
         }
     }
 }

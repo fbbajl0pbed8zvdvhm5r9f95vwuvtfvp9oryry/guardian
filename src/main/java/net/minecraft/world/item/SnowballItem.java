@@ -16,13 +16,13 @@ import net.minecraft.world.level.Level;
 public class SnowballItem extends Item implements ProjectileItem {
     public static float PROJECTILE_SHOOT_POWER = 1.5F;
 
-    public SnowballItem(Item.Properties properties) {
+    public SnowballItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         level.playSound(
             null,
             player.getX(),
@@ -43,7 +43,7 @@ public class SnowballItem extends Item implements ProjectileItem {
     }
 
     @Override
-    public Projectile asProjectile(Level level, Position position, ItemStack itemStack, Direction direction) {
+    public Projectile asProjectile(final Level level, final Position position, final ItemStack itemStack, final Direction direction) {
         return new Snowball(level, position.x(), position.y(), position.z(), itemStack);
     }
 }

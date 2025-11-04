@@ -18,14 +18,14 @@ public class OutputTarget {
         "item_entity_target", () -> Minecraft.getInstance().levelRenderer.getItemEntityTarget()
     );
 
-    public OutputTarget(String string, Supplier<@Nullable RenderTarget> supplier) {
-        this.name = string;
-        this.renderTargetSupplier = supplier;
+    public OutputTarget(final String name, final Supplier<@Nullable RenderTarget> renderTargetSupplier) {
+        this.name = name;
+        this.renderTargetSupplier = renderTargetSupplier;
     }
 
     public RenderTarget getRenderTarget() {
-        RenderTarget renderTarget = this.renderTargetSupplier.get();
-        return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget preferredTarget = this.renderTargetSupplier.get();
+        return preferredTarget != null ? preferredTarget : Minecraft.getInstance().getMainRenderTarget();
     }
 
     @Override

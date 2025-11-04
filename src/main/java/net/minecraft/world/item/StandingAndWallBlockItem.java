@@ -14,38 +14,38 @@ public class StandingAndWallBlockItem extends BlockItem {
     protected final Block wallBlock;
     private final Direction attachmentDirection;
 
-    public StandingAndWallBlockItem(Block block, Block block2, Direction direction, Item.Properties properties) {
+    public StandingAndWallBlockItem(final Block block, final Block wallBlock, final Direction attachmentDirection, final Item.Properties properties) {
         super(block, properties);
-        this.wallBlock = block2;
-        this.attachmentDirection = direction;
+        this.wallBlock = wallBlock;
+        this.attachmentDirection = attachmentDirection;
     }
 
-    protected boolean canPlace(LevelReader levelReader, BlockState blockState, BlockPos blockPos) {
-        return blockState.canSurvive(levelReader, blockPos);
+    protected boolean canPlace(final LevelReader level, final BlockState possibleState, final BlockPos pos) {
+        return possibleState.canSurvive(level, pos);
     }
 
     @Override
-    protected @Nullable BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = this.wallBlock.getStateForPlacement(blockPlaceContext);
-        BlockState blockState2 = null;
-        LevelReader levelReader = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
+    protected @Nullable BlockState getPlacementState(final BlockPlaceContext context) {
+        BlockState wallState = this.wallBlock.getStateForPlacement(context);
+        BlockState stateForPlacement = null;
+        LevelReader level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
 
-        for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
+        for (Direction direction : context.getNearestLookingDirections()) {
             if (direction != this.attachmentDirection.getOpposite()) {
-                BlockState blockState3 = direction == this.attachmentDirection ? this.getBlock().getStateForPlacement(blockPlaceContext) : blockState;
-                if (blockState3 != null && this.canPlace(levelReader, blockState3, blockPos)) {
-                    blockState2 = blockState3;
+                BlockState possibleState = direction == this.attachmentDirection ? this.getBlock().getStateForPlacement(context) : wallState;
+                if (possibleState != null && this.canPlace(level, possibleState, pos)) {
+                    stateForPlacement = possibleState;
                     break;
                 }
             }
         }
 
-        return blockState2 != null && levelReader.isUnobstructed(blockState2, blockPos, CollisionContext.empty()) ? blockState2 : null;
+        return stateForPlacement != null && level.isUnobstructed(stateForPlacement, pos, CollisionContext.empty()) ? stateForPlacement : null;
     }
 
     @Override
-    public void registerBlocks(Map<Block, Item> map, Item item) {
+    public void registerBlocks(final Map<Block, Item> map, final Item item) {
         super.registerBlocks(map, item);
         map.put(this.wallBlock, item);
     }

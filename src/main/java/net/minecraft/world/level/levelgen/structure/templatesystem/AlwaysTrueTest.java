@@ -12,7 +12,7 @@ public class AlwaysTrueTest extends RuleTest {
     }
 
     @Override
-    public boolean test(BlockState blockState, RandomSource randomSource) {
+    public boolean test(final BlockState blockState, final RandomSource random) {
         return true;
     }
 

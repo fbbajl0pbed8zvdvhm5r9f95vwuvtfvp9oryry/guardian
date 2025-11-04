@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -94,14 +94,14 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         .map(ItemLike::asItem)
         .collect(Collectors.toSet());
 
-    public VanillaBlockLoot(HolderLookup.Provider provider) {
-        super(EXPLOSION_RESISTANT, FeatureFlags.REGISTRY.allFlags(), provider);
+    public VanillaBlockLoot(final HolderLookup.Provider registries) {
+        super(EXPLOSION_RESISTANT, FeatureFlags.REGISTRY.allFlags(), registries);
     }
 
     @Override
     protected void generate() {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-        HolderLookup.RegistryLookup<Item> registryLookup2 = this.registries.lookupOrThrow(Registries.ITEM);
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Item> items = this.registries.lookupOrThrow(Registries.ITEM);
         this.dropSelf(Blocks.GRANITE);
         this.dropSelf(Blocks.POLISHED_GRANITE);
         this.dropSelf(Blocks.DIORITE);
@@ -316,7 +316,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.CRACKED_STONE_BRICKS);
         this.dropSelf(Blocks.CHISELED_STONE_BRICKS);
         this.dropSelf(Blocks.IRON_BARS);
-        Blocks.COPPER_BARS.forEach(block -> this.dropSelf(block));
+        Blocks.COPPER_BARS.forEach(x$0 -> this.dropSelf(x$0));
         this.dropSelf(Blocks.OAK_FENCE_GATE);
         this.dropSelf(Blocks.MANGROVE_FENCE_GATE);
         this.dropSelf(Blocks.BAMBOO_FENCE_GATE);
@@ -579,7 +579,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.CRACKED_NETHER_BRICKS);
         this.dropSelf(Blocks.QUARTZ_BRICKS);
         this.dropSelf(Blocks.IRON_CHAIN);
-        Blocks.COPPER_CHAIN.forEach(block -> this.dropSelf(block));
+        Blocks.COPPER_CHAIN.forEach(x$0 -> this.dropSelf(x$0));
         this.dropSelf(Blocks.WARPED_ROOTS);
         this.dropSelf(Blocks.CRIMSON_ROOTS);
         this.dropSelf(Blocks.MUD_BRICKS);
@@ -639,8 +639,8 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.LEAF_LITTER, this.createSegmentedBlockDrops(Blocks.LEAF_LITTER));
         this.dropSelf(Blocks.BIG_DRIPLEAF);
         this.dropSelf(Blocks.MOSS_BLOCK);
-        this.add(Blocks.PALE_MOSS_CARPET, block -> this.createMossyCarpetBlockDrops(block));
-        this.add(Blocks.PALE_HANGING_MOSS, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
+        this.add(Blocks.PALE_MOSS_CARPET, x$0 -> this.createMossyCarpetBlockDrops(x$0));
+        this.add(Blocks.PALE_HANGING_MOSS, x$0 -> this.createShearsOrSilkTouchOnlyDrop(x$0));
         this.dropSelf(Blocks.PALE_MOSS_BLOCK);
         this.dropSelf(Blocks.ROOTED_DIRT);
         this.dropSelf(Blocks.COBBLED_DEEPSLATE);
@@ -679,9 +679,9 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.TUFF_BRICK_STAIRS);
         this.dropSelf(Blocks.TUFF_BRICK_WALL);
         this.dropSelf(Blocks.CHISELED_TUFF_BRICKS);
-        this.add(Blocks.TUFF_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.TUFF_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.POLISHED_TUFF_SLAB, block -> this.createSlabItemTable(block));
+        this.add(Blocks.TUFF_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.TUFF_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.POLISHED_TUFF_SLAB, x$0 -> this.createSlabItemTable(x$0));
         this.dropSelf(Blocks.CHISELED_COPPER);
         this.dropSelf(Blocks.EXPOSED_CHISELED_COPPER);
         this.dropSelf(Blocks.WEATHERED_CHISELED_COPPER);
@@ -706,14 +706,14 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.WAXED_EXPOSED_COPPER_BULB);
         this.dropSelf(Blocks.WAXED_WEATHERED_COPPER_BULB);
         this.dropSelf(Blocks.WAXED_OXIDIZED_COPPER_BULB);
-        this.add(Blocks.COPPER_GOLEM_STATUE, block -> this.createCopperGolemStatueBlock(block));
-        this.add(Blocks.EXPOSED_COPPER_GOLEM_STATUE, block -> this.createCopperGolemStatueBlock(block));
-        this.add(Blocks.WEATHERED_COPPER_GOLEM_STATUE, block -> this.createCopperGolemStatueBlock(block));
-        this.add(Blocks.OXIDIZED_COPPER_GOLEM_STATUE, block -> this.createCopperGolemStatueBlock(block));
-        this.add(Blocks.WAXED_COPPER_GOLEM_STATUE, block -> this.createCopperGolemStatueBlock(block));
-        this.add(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE, block -> this.createCopperGolemStatueBlock(block));
-        this.add(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE, block -> this.createCopperGolemStatueBlock(block));
-        this.add(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE, block -> this.createCopperGolemStatueBlock(block));
+        this.add(Blocks.COPPER_GOLEM_STATUE, x$0 -> this.createCopperGolemStatueBlock(x$0));
+        this.add(Blocks.EXPOSED_COPPER_GOLEM_STATUE, x$0 -> this.createCopperGolemStatueBlock(x$0));
+        this.add(Blocks.WEATHERED_COPPER_GOLEM_STATUE, x$0 -> this.createCopperGolemStatueBlock(x$0));
+        this.add(Blocks.OXIDIZED_COPPER_GOLEM_STATUE, x$0 -> this.createCopperGolemStatueBlock(x$0));
+        this.add(Blocks.WAXED_COPPER_GOLEM_STATUE, x$0 -> this.createCopperGolemStatueBlock(x$0));
+        this.add(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE, x$0 -> this.createCopperGolemStatueBlock(x$0));
+        this.add(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE, x$0 -> this.createCopperGolemStatueBlock(x$0));
+        this.add(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE, x$0 -> this.createCopperGolemStatueBlock(x$0));
         this.dropSelf(Blocks.HEAVY_CORE);
         this.dropSelf(Blocks.FIREFLY_BUSH);
         this.dropSelf(Blocks.CACTUS_FLOWER);
@@ -780,86 +780,86 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropPottedContents(Blocks.POTTED_AZALEA);
         this.dropPottedContents(Blocks.POTTED_FLOWERING_AZALEA);
         this.dropPottedContents(Blocks.POTTED_TORCHFLOWER);
-        this.add(Blocks.OAK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.PETRIFIED_OAK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.SPRUCE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.BIRCH_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.JUNGLE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.ACACIA_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.DARK_OAK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.PALE_OAK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.MANGROVE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.CHERRY_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.BAMBOO_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.BAMBOO_MOSAIC_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.COBBLESTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.DARK_PRISMARINE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.NETHER_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.PRISMARINE_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.PRISMARINE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.PURPUR_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.QUARTZ_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.RED_SANDSTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.SANDSTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.CUT_RED_SANDSTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.CUT_SANDSTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.STONE_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.STONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.SMOOTH_STONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.POLISHED_GRANITE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.SMOOTH_RED_SANDSTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.MOSSY_STONE_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.POLISHED_DIORITE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.MOSSY_COBBLESTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.END_STONE_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.SMOOTH_SANDSTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.SMOOTH_QUARTZ_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.GRANITE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.ANDESITE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.RED_NETHER_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.POLISHED_ANDESITE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.DIORITE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.CRIMSON_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.WARPED_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.BLACKSTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.POLISHED_BLACKSTONE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.OXIDIZED_CUT_COPPER_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.WEATHERED_CUT_COPPER_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.EXPOSED_CUT_COPPER_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.CUT_COPPER_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.WAXED_CUT_COPPER_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.COBBLED_DEEPSLATE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.POLISHED_DEEPSLATE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.DEEPSLATE_TILE_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.DEEPSLATE_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.MUD_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.RESIN_BRICK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.OAK_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.SPRUCE_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.BIRCH_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.JUNGLE_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.ACACIA_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.DARK_OAK_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.PALE_OAK_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.MANGROVE_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.CHERRY_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.BAMBOO_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.WARPED_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.CRIMSON_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.IRON_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.COPPER_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.EXPOSED_COPPER_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.WEATHERED_COPPER_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.OXIDIZED_COPPER_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.WAXED_COPPER_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.WAXED_EXPOSED_COPPER_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.WAXED_WEATHERED_COPPER_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.WAXED_OXIDIZED_COPPER_DOOR, block -> this.createDoorTable(block));
+        this.add(Blocks.OAK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.PETRIFIED_OAK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.SPRUCE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.BIRCH_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.JUNGLE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.ACACIA_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.DARK_OAK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.PALE_OAK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.MANGROVE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.CHERRY_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.BAMBOO_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.BAMBOO_MOSAIC_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.COBBLESTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.DARK_PRISMARINE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.NETHER_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.PRISMARINE_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.PRISMARINE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.PURPUR_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.QUARTZ_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.RED_SANDSTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.SANDSTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.CUT_RED_SANDSTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.CUT_SANDSTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.STONE_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.STONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.SMOOTH_STONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.POLISHED_GRANITE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.SMOOTH_RED_SANDSTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.MOSSY_STONE_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.POLISHED_DIORITE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.MOSSY_COBBLESTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.END_STONE_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.SMOOTH_SANDSTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.SMOOTH_QUARTZ_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.GRANITE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.ANDESITE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.RED_NETHER_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.POLISHED_ANDESITE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.DIORITE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.CRIMSON_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.WARPED_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.BLACKSTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.POLISHED_BLACKSTONE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.OXIDIZED_CUT_COPPER_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.WEATHERED_CUT_COPPER_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.EXPOSED_CUT_COPPER_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.CUT_COPPER_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.WAXED_CUT_COPPER_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.COBBLED_DEEPSLATE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.POLISHED_DEEPSLATE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.DEEPSLATE_TILE_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.DEEPSLATE_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.MUD_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.RESIN_BRICK_SLAB, x$0 -> this.createSlabItemTable(x$0));
+        this.add(Blocks.OAK_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.SPRUCE_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.BIRCH_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.JUNGLE_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.ACACIA_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.DARK_OAK_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.PALE_OAK_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.MANGROVE_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.CHERRY_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.BAMBOO_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.WARPED_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.CRIMSON_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.IRON_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.COPPER_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.EXPOSED_COPPER_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.WEATHERED_COPPER_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.OXIDIZED_COPPER_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.WAXED_COPPER_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.WAXED_EXPOSED_COPPER_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.WAXED_WEATHERED_COPPER_DOOR, x$0 -> this.createDoorTable(x$0));
+        this.add(Blocks.WAXED_OXIDIZED_COPPER_DOOR, x$0 -> this.createDoorTable(x$0));
         this.add(Blocks.BLACK_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
         this.add(Blocks.BLUE_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
         this.add(Blocks.BROWN_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
@@ -931,11 +931,11 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                                 LootItem.lootTableItem(block)
                                     .apply(
                                         List.of(2, 3, 4),
-                                        integer -> SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue()))
+                                        count -> SetItemCountFunction.setCount(ConstantValue.exactly(count.intValue()))
                                             .when(
                                                 LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                                                     .setProperties(
-                                                        StatePropertiesPredicate.Builder.properties().hasProperty(SeaPickleBlock.PICKLES, integer.intValue())
+                                                        StatePropertiesPredicate.Builder.properties().hasProperty(SeaPickleBlock.PICKLES, count.intValue())
                                                     )
                                             )
                                     )
@@ -956,45 +956,45 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                         )
                 )
         );
-        this.add(Blocks.CAVE_VINES, block -> this.createCaveVinesDrop(block));
-        this.add(Blocks.CAVE_VINES_PLANT, block -> this.createCaveVinesDrop(block));
-        this.add(Blocks.CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.WHITE_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.ORANGE_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.MAGENTA_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.LIGHT_BLUE_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.YELLOW_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.LIME_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.PINK_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.GRAY_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.LIGHT_GRAY_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.CYAN_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.PURPLE_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.BLUE_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.BROWN_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.GREEN_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.RED_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.BLACK_CANDLE, block -> this.createCandleDrops(block));
-        this.add(Blocks.BEACON, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.BREWING_STAND, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.COPPER_CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.EXPOSED_COPPER_CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.WEATHERED_COPPER_CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.OXIDIZED_COPPER_CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.WAXED_COPPER_CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.WAXED_EXPOSED_COPPER_CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.WAXED_WEATHERED_COPPER_CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.WAXED_OXIDIZED_COPPER_CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.DISPENSER, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.DROPPER, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.ENCHANTING_TABLE, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.FURNACE, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.HOPPER, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.TRAPPED_CHEST, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.SMOKER, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.BLAST_FURNACE, block -> this.createNameableBlockEntityTable(block));
-        this.add(Blocks.BARREL, block -> this.createNameableBlockEntityTable(block));
+        this.add(Blocks.CAVE_VINES, x$0 -> this.createCaveVinesDrop(x$0));
+        this.add(Blocks.CAVE_VINES_PLANT, x$0 -> this.createCaveVinesDrop(x$0));
+        this.add(Blocks.CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.WHITE_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.ORANGE_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.MAGENTA_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.LIGHT_BLUE_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.YELLOW_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.LIME_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.PINK_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.GRAY_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.LIGHT_GRAY_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.CYAN_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.PURPLE_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.BLUE_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.BROWN_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.GREEN_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.RED_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.BLACK_CANDLE, x$0 -> this.createCandleDrops(x$0));
+        this.add(Blocks.BEACON, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.BREWING_STAND, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.COPPER_CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.EXPOSED_COPPER_CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.WEATHERED_COPPER_CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.OXIDIZED_COPPER_CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.WAXED_COPPER_CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.WAXED_EXPOSED_COPPER_CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.WAXED_WEATHERED_COPPER_CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.WAXED_OXIDIZED_COPPER_CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.DISPENSER, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.DROPPER, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.ENCHANTING_TABLE, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.FURNACE, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.HOPPER, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.TRAPPED_CHEST, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.SMOKER, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.BLAST_FURNACE, x$0 -> this.createNameableBlockEntityTable(x$0));
+        this.add(Blocks.BARREL, x$0 -> this.createNameableBlockEntityTable(x$0));
         this.dropSelf(Blocks.CARTOGRAPHY_TABLE);
         this.dropSelf(Blocks.FLETCHING_TABLE);
         this.dropSelf(Blocks.GRINDSTONE);
@@ -1017,39 +1017,39 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.LANTERN, this::createSingleItemTable);
         this.add(Blocks.SOUL_LANTERN, this::createSingleItemTable);
         Blocks.COPPER_LANTERN.forEach(block -> this.add(block, this::createSingleItemTable));
-        this.add(Blocks.SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.BLACK_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.BLUE_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.BROWN_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.CYAN_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.GRAY_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.GREEN_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.LIGHT_BLUE_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.LIGHT_GRAY_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.LIME_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.MAGENTA_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.ORANGE_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.PINK_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.PURPLE_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.RED_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.WHITE_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.YELLOW_SHULKER_BOX, block -> this.createShulkerBoxDrop(block));
-        this.add(Blocks.BLACK_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.BLUE_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.BROWN_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.CYAN_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.GRAY_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.GREEN_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.LIGHT_BLUE_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.LIGHT_GRAY_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.LIME_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.MAGENTA_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.ORANGE_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.PINK_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.PURPLE_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.RED_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.WHITE_BANNER, block -> this.createBannerDrop(block));
-        this.add(Blocks.YELLOW_BANNER, block -> this.createBannerDrop(block));
+        this.add(Blocks.SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.BLACK_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.BLUE_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.BROWN_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.CYAN_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.GRAY_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.GREEN_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.LIGHT_BLUE_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.LIGHT_GRAY_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.LIME_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.MAGENTA_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.ORANGE_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.PINK_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.PURPLE_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.RED_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.WHITE_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.YELLOW_SHULKER_BOX, x$0 -> this.createShulkerBoxDrop(x$0));
+        this.add(Blocks.BLACK_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.BLUE_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.BROWN_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.CYAN_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.GRAY_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.GREEN_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.LIGHT_BLUE_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.LIGHT_GRAY_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.LIME_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.MAGENTA_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.ORANGE_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.PINK_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.PURPLE_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.RED_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.WHITE_BANNER, x$0 -> this.createBannerDrop(x$0));
+        this.add(Blocks.YELLOW_BANNER, x$0 -> this.createBannerDrop(x$0));
         this.add(
             Blocks.PLAYER_HEAD,
             block -> LootTable.lootTable()
@@ -1076,8 +1076,8 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.CREEPER_HEAD, this::createMobSkullDrop);
         this.add(Blocks.PIGLIN_HEAD, this::createMobSkullDrop);
         this.add(Blocks.DRAGON_HEAD, this::createMobSkullDrop);
-        this.add(Blocks.BEE_NEST, block -> this.createBeeNestDrop(block));
-        this.add(Blocks.BEEHIVE, block -> this.createBeeHiveDrop(block));
+        this.add(Blocks.BEE_NEST, x$0 -> this.createBeeNestDrop(x$0));
+        this.add(Blocks.BEEHIVE, x$0 -> this.createBeeHiveDrop(x$0));
         this.add(Blocks.OAK_LEAVES, block -> this.createOakLeavesDrops(block, Blocks.OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.SPRUCE_LEAVES, block -> this.createLeavesDrops(block, Blocks.SPRUCE_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.BIRCH_LEAVES, block -> this.createLeavesDrops(block, Blocks.BIRCH_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
@@ -1088,21 +1088,21 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.CHERRY_LEAVES, block -> this.createLeavesDrops(block, Blocks.CHERRY_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.AZALEA_LEAVES, block -> this.createLeavesDrops(block, Blocks.AZALEA, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.FLOWERING_AZALEA_LEAVES, block -> this.createLeavesDrops(block, Blocks.FLOWERING_AZALEA, NORMAL_LEAVES_SAPLING_CHANCES));
-        LootItemCondition.Builder builder = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.BEETROOTS)
+        LootItemCondition.Builder isBeetrootMaxAge = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.BEETROOTS)
             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(BeetrootBlock.AGE, 3));
-        this.add(Blocks.BEETROOTS, this.createCropDrops(Blocks.BEETROOTS, Items.BEETROOT, Items.BEETROOT_SEEDS, builder));
-        LootItemCondition.Builder builder2 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.WHEAT)
+        this.add(Blocks.BEETROOTS, this.createCropDrops(Blocks.BEETROOTS, Items.BEETROOT, Items.BEETROOT_SEEDS, isBeetrootMaxAge));
+        LootItemCondition.Builder isWheatMaxAge = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.WHEAT)
             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CropBlock.AGE, 7));
-        this.add(Blocks.WHEAT, this.createCropDrops(Blocks.WHEAT, Items.WHEAT, Items.WHEAT_SEEDS, builder2));
-        LootItemCondition.Builder builder3 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.CARROTS)
+        this.add(Blocks.WHEAT, this.createCropDrops(Blocks.WHEAT, Items.WHEAT, Items.WHEAT_SEEDS, isWheatMaxAge));
+        LootItemCondition.Builder isCarrotMaxAge = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.CARROTS)
             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CarrotBlock.AGE, 7));
-        LootItemCondition.Builder builder4 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.MANGROVE_PROPAGULE)
+        LootItemCondition.Builder isMangrovePropaguleMaxAge = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.MANGROVE_PROPAGULE)
             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(MangrovePropaguleBlock.AGE, 4));
         this.add(
             Blocks.MANGROVE_PROPAGULE,
             this.applyExplosionDecay(
                 Blocks.MANGROVE_PROPAGULE,
-                LootTable.lootTable().withPool(LootPool.lootPool().when(builder4).add(LootItem.lootTableItem(Items.MANGROVE_PROPAGULE)))
+                LootTable.lootTable().withPool(LootPool.lootPool().when(isMangrovePropaguleMaxAge).add(LootItem.lootTableItem(Items.MANGROVE_PROPAGULE)))
             )
         );
         this.add(
@@ -1142,15 +1142,15 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.CARROT)))
                     .withPool(
                         LootPool.lootPool()
-                            .when(builder3)
+                            .when(isCarrotMaxAge)
                             .add(
                                 LootItem.lootTableItem(Items.CARROT)
-                                    .apply(ApplyBonusCount.addBonusBinomialDistributionCount(registryLookup.getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))
+                                    .apply(ApplyBonusCount.addBonusBinomialDistributionCount(enchantments.getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))
                             )
                     )
             )
         );
-        LootItemCondition.Builder builder5 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.POTATOES)
+        LootItemCondition.Builder isPotatoMaxAge = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.POTATOES)
             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PotatoBlock.AGE, 7));
         this.add(
             Blocks.POTATOES,
@@ -1160,15 +1160,15 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.POTATO)))
                     .withPool(
                         LootPool.lootPool()
-                            .when(builder5)
+                            .when(isPotatoMaxAge)
                             .add(
                                 LootItem.lootTableItem(Items.POTATO)
-                                    .apply(ApplyBonusCount.addBonusBinomialDistributionCount(registryLookup.getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))
+                                    .apply(ApplyBonusCount.addBonusBinomialDistributionCount(enchantments.getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))
                             )
                     )
                     .withPool(
                         LootPool.lootPool()
-                            .when(builder5)
+                            .when(isPotatoMaxAge)
                             .add(LootItem.lootTableItem(Items.POISONOUS_POTATO).when(LootItemRandomChanceCondition.randomChance(0.02F)))
                     )
             )
@@ -1186,7 +1186,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                             )
                             .add(LootItem.lootTableItem(Items.SWEET_BERRIES))
                             .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F)))
-                            .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
+                            .apply(ApplyBonusCount.addUniformBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
                     )
                     .withPool(
                         LootPool.lootPool()
@@ -1196,7 +1196,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                             )
                             .add(LootItem.lootTableItem(Items.SWEET_BERRIES))
                             .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
-                            .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
+                            .apply(ApplyBonusCount.addUniformBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
                     )
             )
         );
@@ -1209,8 +1209,8 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.NETHER_QUARTZ_ORE, block -> this.createOreDrop(block, Items.QUARTZ));
         this.add(Blocks.DIAMOND_ORE, block -> this.createOreDrop(block, Items.DIAMOND));
         this.add(Blocks.DEEPSLATE_DIAMOND_ORE, block -> this.createOreDrop(block, Items.DIAMOND));
-        this.add(Blocks.COPPER_ORE, block -> this.createCopperOreDrops(block));
-        this.add(Blocks.DEEPSLATE_COPPER_ORE, block -> this.createCopperOreDrops(block));
+        this.add(Blocks.COPPER_ORE, x$0 -> this.createCopperOreDrops(x$0));
+        this.add(Blocks.DEEPSLATE_COPPER_ORE, x$0 -> this.createCopperOreDrops(x$0));
         this.add(Blocks.IRON_ORE, block -> this.createOreDrop(block, Items.RAW_IRON));
         this.add(Blocks.DEEPSLATE_IRON_ORE, block -> this.createOreDrop(block, Items.RAW_IRON));
         this.add(Blocks.GOLD_ORE, block -> this.createOreDrop(block, Items.RAW_GOLD));
@@ -1223,12 +1223,12 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     block,
                     LootItem.lootTableItem(Items.GOLD_NUGGET)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F)))
-                        .apply(ApplyBonusCount.addOreBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
+                        .apply(ApplyBonusCount.addOreBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
                 )
             )
         );
-        this.add(Blocks.LAPIS_ORE, block -> this.createLapisOreDrops(block));
-        this.add(Blocks.DEEPSLATE_LAPIS_ORE, block -> this.createLapisOreDrops(block));
+        this.add(Blocks.LAPIS_ORE, x$0 -> this.createLapisOreDrops(x$0));
+        this.add(Blocks.DEEPSLATE_LAPIS_ORE, x$0 -> this.createLapisOreDrops(x$0));
         this.add(
             Blocks.COBWEB,
             block -> this.createSilkTouchOrShearsDispatchTable(
@@ -1244,17 +1244,17 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                 )
             )
         );
-        this.add(Blocks.SHORT_DRY_GRASS, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
-        this.add(Blocks.TALL_DRY_GRASS, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
-        this.add(Blocks.BUSH, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
-        this.add(Blocks.NETHER_SPROUTS, itemLike -> this.createShearsOnlyDrop(itemLike));
-        this.add(Blocks.SEAGRASS, itemLike -> this.createShearsOnlyDrop(itemLike));
-        this.add(Blocks.VINE, itemLike -> this.createShearsOnlyDrop(itemLike));
+        this.add(Blocks.SHORT_DRY_GRASS, x$0 -> this.createShearsOrSilkTouchOnlyDrop(x$0));
+        this.add(Blocks.TALL_DRY_GRASS, x$0 -> this.createShearsOrSilkTouchOnlyDrop(x$0));
+        this.add(Blocks.BUSH, x$0 -> this.createShearsOrSilkTouchOnlyDrop(x$0));
+        this.add(Blocks.NETHER_SPROUTS, x$0 -> this.createShearsOnlyDrop(x$0));
+        this.add(Blocks.SEAGRASS, x$0 -> this.createShearsOnlyDrop(x$0));
+        this.add(Blocks.VINE, x$0 -> this.createShearsOnlyDrop(x$0));
         this.add(Blocks.GLOW_LICHEN, block -> this.createMultifaceBlockDrops(block, this.hasShears()));
-        this.add(Blocks.RESIN_CLUMP, block -> this.createMultifaceBlockDrops(block));
-        this.add(Blocks.HANGING_ROOTS, itemLike -> this.createShearsOnlyDrop(itemLike));
-        this.add(Blocks.SMALL_DRIPLEAF, itemLike -> this.createShearsOnlyDrop(itemLike));
-        this.add(Blocks.MANGROVE_LEAVES, block -> this.createMangroveLeavesDrops(block));
+        this.add(Blocks.RESIN_CLUMP, x$0 -> this.createMultifaceBlockDrops(x$0));
+        this.add(Blocks.HANGING_ROOTS, x$0 -> this.createShearsOnlyDrop(x$0));
+        this.add(Blocks.SMALL_DRIPLEAF, x$0 -> this.createShearsOnlyDrop(x$0));
+        this.add(Blocks.MANGROVE_LEAVES, x$0 -> this.createMangroveLeavesDrops(x$0));
         this.add(Blocks.TALL_SEAGRASS, this.createDoublePlantShearsDrop(Blocks.SEAGRASS));
         this.add(Blocks.LARGE_FERN, block -> this.createDoublePlantWithSeedDrops(block, Blocks.FERN));
         this.add(Blocks.TALL_GRASS, block -> this.createDoublePlantWithSeedDrops(block, Blocks.SHORT_GRASS));
@@ -1274,8 +1274,8 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                         )
                 )
         );
-        this.add(Blocks.FERN, block -> this.createGrassDrops(block));
-        this.add(Blocks.SHORT_GRASS, block -> this.createGrassDrops(block));
+        this.add(Blocks.FERN, x$0 -> this.createGrassDrops(x$0));
+        this.add(Blocks.SHORT_GRASS, x$0 -> this.createGrassDrops(x$0));
         this.add(
             Blocks.GLOWSTONE,
             block -> this.createSilkTouchDispatchTable(
@@ -1284,7 +1284,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     block,
                     LootItem.lootTableItem(Items.GLOWSTONE_DUST)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F)))
-                        .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
+                        .apply(ApplyBonusCount.addUniformBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
                         .apply(LimitCount.limitCount(IntRange.range(1, 4)))
                 )
             )
@@ -1297,13 +1297,13 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     block,
                     LootItem.lootTableItem(Items.MELON_SLICE)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(3.0F, 7.0F)))
-                        .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
+                        .apply(ApplyBonusCount.addUniformBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
                         .apply(LimitCount.limitCount(IntRange.upperBound(9)))
                 )
             )
         );
-        this.add(Blocks.REDSTONE_ORE, block -> this.createRedstoneOreDrops(block));
-        this.add(Blocks.DEEPSLATE_REDSTONE_ORE, block -> this.createRedstoneOreDrops(block));
+        this.add(Blocks.REDSTONE_ORE, x$0 -> this.createRedstoneOreDrops(x$0));
+        this.add(Blocks.DEEPSLATE_REDSTONE_ORE, x$0 -> this.createRedstoneOreDrops(x$0));
         this.add(
             Blocks.SEA_LANTERN,
             block -> this.createSilkTouchDispatchTable(
@@ -1312,7 +1312,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     block,
                     LootItem.lootTableItem(Items.PRISMARINE_CRYSTALS)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F)))
-                        .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
+                        .apply(ApplyBonusCount.addUniformBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
                         .apply(LimitCount.limitCount(IntRange.range(1, 5)))
                 )
             )
@@ -1325,7 +1325,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     block,
                     LootItem.lootTableItem(Items.RESIN_CLUMP)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
-                        .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
+                        .apply(ApplyBonusCount.addUniformBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
                         .apply(LimitCount.limitCount(IntRange.upperBound(9)))
                 )
             )
@@ -1348,7 +1348,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                                             )
                                     )
                                     .apply(
-                                        ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE))
+                                        ApplyBonusCount.addUniformBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE))
                                             .when(
                                                 LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                                                     .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(NetherWartBlock.AGE, 3))
@@ -1368,26 +1368,26 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                             AlternativesEntry.alternatives(
                                 AlternativesEntry.alternatives(
                                         SnowLayerBlock.LAYERS.getPossibleValues(),
-                                        integer -> LootItem.lootTableItem(Items.SNOWBALL)
+                                        layers -> LootItem.lootTableItem(Items.SNOWBALL)
                                             .when(
                                                 LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                                                     .setProperties(
-                                                        StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, integer.intValue())
+                                                        StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, layers.intValue())
                                                     )
                                             )
-                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue())))
+                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(layers.intValue())))
                                     )
                                     .when(this.doesNotHaveSilkTouch()),
                                 AlternativesEntry.alternatives(
                                     SnowLayerBlock.LAYERS.getPossibleValues(),
-                                    integer -> integer == 8
+                                    layers -> layers == 8
                                         ? LootItem.lootTableItem(Blocks.SNOW_BLOCK)
                                         : LootItem.lootTableItem(Blocks.SNOW)
-                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue())))
+                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(layers.intValue())))
                                             .when(
                                                 LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                                                     .setProperties(
-                                                        StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, integer.intValue())
+                                                        StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, layers.intValue())
                                                     )
                                             )
                                 )
@@ -1402,7 +1402,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                 this.applyExplosionCondition(
                     block,
                     LootItem.lootTableItem(Items.FLINT)
-                        .when(BonusLevelTableCondition.bonusLevelFlatChance(registryLookup.getOrThrow(Enchantments.FORTUNE), 0.1F, 0.14285715F, 0.25F, 1.0F))
+                        .when(BonusLevelTableCondition.bonusLevelFlatChance(enchantments.getOrThrow(Enchantments.FORTUNE), 0.1F, 0.14285715F, 0.25F, 1.0F))
                         .otherwise(LootItem.lootTableItem(block))
                 )
             )
@@ -1424,7 +1424,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     block,
                     LootItem.lootTableItem(Items.GOLD_NUGGET)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 5.0F)))
-                        .when(BonusLevelTableCondition.bonusLevelFlatChance(registryLookup.getOrThrow(Enchantments.FORTUNE), 0.1F, 0.14285715F, 0.25F, 1.0F))
+                        .when(BonusLevelTableCondition.bonusLevelFlatChance(enchantments.getOrThrow(Enchantments.FORTUNE), 0.1F, 0.14285715F, 0.25F, 1.0F))
                         .otherwise(LootItem.lootTableItem(block))
                 )
             )
@@ -1444,8 +1444,8 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                 block,
                 LootItem.lootTableItem(Items.AMETHYST_SHARD)
                     .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F)))
-                    .apply(ApplyBonusCount.addOreBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
-                    .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(registryLookup2, ItemTags.CLUSTER_MAX_HARVESTABLES)))
+                    .apply(ApplyBonusCount.addOreBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
+                    .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(items, ItemTags.CLUSTER_MAX_HARVESTABLES)))
                     .otherwise(
                         (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
                             block, LootItem.lootTableItem(Items.AMETHYST_SHARD).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
@@ -1557,7 +1557,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.SUSPICIOUS_GRAVEL, noDrop());
     }
 
-    private LootTable.Builder createDecoratedPotTable(Block block) {
+    private LootTable.Builder createDecoratedPotTable(final Block original) {
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
@@ -1565,11 +1565,11 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     .add(
                         DynamicLoot.dynamicEntry(DecoratedPotBlock.SHERDS_DYNAMIC_DROP_ID)
                             .when(
-                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(original)
                                     .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DecoratedPotBlock.CRACKED, true))
                             )
                             .otherwise(
-                                LootItem.lootTableItem(block)
+                                LootItem.lootTableItem(original)
                                     .apply(
                                         CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                             .include(DataComponents.POT_DECORATIONS)
@@ -1588,23 +1588,23 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                         .add(
                             AlternativesEntry.alternatives(
                                 PitcherCropBlock.AGE.getPossibleValues(),
-                                integer -> {
-                                    LootItemBlockStatePropertyCondition.Builder builder = LootItemBlockStatePropertyCondition.hasBlockStateProperties(
+                                age -> {
+                                    LootItemBlockStatePropertyCondition.Builder isLowerPart = LootItemBlockStatePropertyCondition.hasBlockStateProperties(
                                             Blocks.PITCHER_CROP
                                         )
                                         .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER));
-                                    LootItemBlockStatePropertyCondition.Builder builder2 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(
+                                    LootItemBlockStatePropertyCondition.Builder isAge = LootItemBlockStatePropertyCondition.hasBlockStateProperties(
                                             Blocks.PITCHER_CROP
                                         )
-                                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PitcherCropBlock.AGE, integer.intValue()));
-                                    return integer == 4
+                                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PitcherCropBlock.AGE, age.intValue()));
+                                    return age == 4
                                         ? LootItem.lootTableItem(Items.PITCHER_PLANT)
-                                            .when(builder2)
-                                            .when(builder)
+                                            .when(isAge)
+                                            .when(isLowerPart)
                                             .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
                                         : LootItem.lootTableItem(Items.PITCHER_POD)
-                                            .when(builder2)
-                                            .when(builder)
+                                            .when(isAge)
+                                            .when(isLowerPart)
                                             .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)));
                                 }
                             )
@@ -1613,7 +1613,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         );
     }
 
-    private LootTable.Builder createMobSkullDrop(Block block) {
+    private LootTable.Builder createMobSkullDrop(final Block block) {
         return LootTable.lootTable()
             .withPool(
                 this.applyExplosionCondition(

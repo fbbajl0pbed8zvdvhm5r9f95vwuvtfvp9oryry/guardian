@@ -15,38 +15,38 @@ import org.slf4j.Logger;
 public class ReloadCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static void reloadPacks(Collection<String> collection, CommandSourceStack commandSourceStack) {
-        commandSourceStack.getServer().reloadResources(collection).exceptionally(throwable -> {
+    public static void reloadPacks(final Collection<String> selectedPacks, final CommandSourceStack source) {
+        source.getServer().reloadResources(selectedPacks).exceptionally(throwable -> {
             LOGGER.warn("Failed to execute reload", throwable);
-            commandSourceStack.sendFailure(Component.translatable("commands.reload.failure"));
+            source.sendFailure(Component.translatable("commands.reload.failure"));
             return null;
         });
     }
 
-    private static Collection<String> discoverNewPacks(PackRepository packRepository, WorldData worldData, Collection<String> collection) {
+    private static Collection<String> discoverNewPacks(final PackRepository packRepository, final WorldData worldData, final Collection<String> currentPacks) {
         packRepository.reload();
-        Collection<String> collection2 = Lists.newArrayList(collection);
-        Collection<String> collection3 = worldData.getDataConfiguration().dataPacks().getDisabled();
+        Collection<String> selected = Lists.newArrayList(currentPacks);
+        Collection<String> disabled = worldData.getDataConfiguration().dataPacks().getDisabled();
 
-        for (String string : packRepository.getAvailableIds()) {
-            if (!collection3.contains(string) && !collection2.contains(string)) {
-                collection2.add(string);
+        for (String pack : packRepository.getAvailableIds()) {
+            if (!disabled.contains(pack) && !selected.contains(pack)) {
+                selected.add(pack);
             }
         }
 
-        return collection2;
+        return selected;
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(commandContext -> {
-            CommandSourceStack commandSourceStack = commandContext.getSource();
-            MinecraftServer minecraftServer = commandSourceStack.getServer();
-            PackRepository packRepository = minecraftServer.getPackRepository();
-            WorldData worldData = minecraftServer.getWorldData();
-            Collection<String> collection = packRepository.getSelectedIds();
-            Collection<String> collection2 = discoverNewPacks(packRepository, worldData, collection);
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.reload.success"), true);
-            reloadPacks(collection2, commandSourceStack);
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(s -> {
+            CommandSourceStack source = s.getSource();
+            MinecraftServer server = source.getServer();
+            PackRepository packRepository = server.getPackRepository();
+            WorldData worldData = server.getWorldData();
+            Collection<String> currentPacks = packRepository.getSelectedIds();
+            Collection<String> newSelectedPacks = discoverNewPacks(packRepository, worldData, currentPacks);
+            source.sendSuccess(() -> Component.translatable("commands.reload.success"), true);
+            reloadPacks(newSelectedPacks, source);
             return 0;
         }));
     }

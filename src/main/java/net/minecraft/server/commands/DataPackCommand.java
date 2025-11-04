@@ -24,7 +24,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -38,6 +37,7 @@ import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -47,55 +47,55 @@ import org.slf4j.Logger;
 public class DataPackCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PACK = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.unknown", object)
+        id -> Component.translatableEscape("commands.datapack.unknown", id)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_ENABLED = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.enable.failed", object)
+        id -> Component.translatableEscape("commands.datapack.enable.failed", id)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_DISABLED = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.disable.failed", object)
+        id -> Component.translatableEscape("commands.datapack.disable.failed", id)
     );
     private static final DynamicCommandExceptionType ERROR_CANNOT_DISABLE_FEATURE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.disable.failed.feature", object)
+        id -> Component.translatableEscape("commands.datapack.disable.failed.feature", id)
     );
     private static final Dynamic2CommandExceptionType ERROR_PACK_FEATURES_NOT_ENABLED = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("commands.datapack.enable.failed.no_flags", object, object2)
+        (id, flags) -> Component.translatableEscape("commands.datapack.enable.failed.no_flags", id, flags)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_INVALID_NAME = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.create.invalid_name", object)
+        id -> Component.translatableEscape("commands.datapack.create.invalid_name", id)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_INVALID_FULL_NAME = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.create.invalid_full_name", object)
+        id -> Component.translatableEscape("commands.datapack.create.invalid_full_name", id)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_EXISTS = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.create.already_exists", object)
+        id -> Component.translatableEscape("commands.datapack.create.already_exists", id)
     );
     private static final Dynamic2CommandExceptionType ERROR_PACK_METADATA_ENCODE_FAILURE = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("commands.datapack.create.metadata_encode_failure", object, object2)
+        (id, error) -> Component.translatableEscape("commands.datapack.create.metadata_encode_failure", id, error)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_IO_FAILURE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.create.io_failure", object)
+        id -> Component.translatableEscape("commands.datapack.create.io_failure", id)
     );
-    private static final SuggestionProvider<CommandSourceStack> SELECTED_PACKS = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-        commandContext.getSource().getServer().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), suggestionsBuilder
+    private static final SuggestionProvider<CommandSourceStack> SELECTED_PACKS = (c, p) -> SharedSuggestionProvider.suggest(
+        c.getSource().getServer().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), p
     );
-    private static final SuggestionProvider<CommandSourceStack> UNSELECTED_PACKS = (commandContext, suggestionsBuilder) -> {
-        PackRepository packRepository = commandContext.getSource().getServer().getPackRepository();
-        Collection<String> collection = packRepository.getSelectedIds();
-        FeatureFlagSet featureFlagSet = commandContext.getSource().enabledFeatures();
+    private static final SuggestionProvider<CommandSourceStack> UNSELECTED_PACKS = (c, p) -> {
+        PackRepository packRepository = c.getSource().getServer().getPackRepository();
+        Collection<String> selectedIds = packRepository.getSelectedIds();
+        FeatureFlagSet enabledFeatures = c.getSource().enabledFeatures();
         return SharedSuggestionProvider.suggest(
             packRepository.getAvailablePacks()
                 .stream()
-                .filter(pack -> pack.getRequestedFeatures().isSubsetOf(featureFlagSet))
+                .filter(pack -> pack.getRequestedFeatures().isSubsetOf(enabledFeatures))
                 .map(Pack::getId)
-                .filter(string -> !collection.contains(string))
+                .filter(id -> !selectedIds.contains(id))
                 .map(StringArgumentType::escapeIfRequired),
-            suggestionsBuilder
+            p
         );
     };
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("datapack")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
@@ -104,10 +104,8 @@ public class DataPackCommand {
                             Commands.argument("name", StringArgumentType.string())
                                 .suggests(UNSELECTED_PACKS)
                                 .executes(
-                                    commandContext -> enablePack(
-                                        commandContext.getSource(),
-                                        getPack(commandContext, "name", true),
-                                        (list, pack) -> pack.getDefaultPosition().insert(list, pack, Pack::selectionConfig, false)
+                                    c -> enablePack(
+                                        c.getSource(), getPack(c, "name", true), (l, p) -> p.getDefaultPosition().insert(l, p, Pack::selectionConfig, false)
                                     )
                                 )
                                 .then(
@@ -116,10 +114,10 @@ public class DataPackCommand {
                                             Commands.argument("existing", StringArgumentType.string())
                                                 .suggests(SELECTED_PACKS)
                                                 .executes(
-                                                    commandContext -> enablePack(
-                                                        commandContext.getSource(),
-                                                        getPack(commandContext, "name", true),
-                                                        (list, pack) -> list.add(list.indexOf(getPack(commandContext, "existing", false)) + 1, pack)
+                                                    c -> enablePack(
+                                                        c.getSource(),
+                                                        getPack(c, "name", true),
+                                                        (l, p) -> l.add(l.indexOf(getPack(c, "existing", false)) + 1, p)
                                                     )
                                                 )
                                         )
@@ -130,26 +128,14 @@ public class DataPackCommand {
                                             Commands.argument("existing", StringArgumentType.string())
                                                 .suggests(SELECTED_PACKS)
                                                 .executes(
-                                                    commandContext -> enablePack(
-                                                        commandContext.getSource(),
-                                                        getPack(commandContext, "name", true),
-                                                        (list, pack) -> list.add(list.indexOf(getPack(commandContext, "existing", false)), pack)
+                                                    c -> enablePack(
+                                                        c.getSource(), getPack(c, "name", true), (l, p) -> l.add(l.indexOf(getPack(c, "existing", false)), p)
                                                     )
                                                 )
                                         )
                                 )
-                                .then(
-                                    Commands.literal("last")
-                                        .executes(commandContext -> enablePack(commandContext.getSource(), getPack(commandContext, "name", true), List::add))
-                                )
-                                .then(
-                                    Commands.literal("first")
-                                        .executes(
-                                            commandContext -> enablePack(
-                                                commandContext.getSource(), getPack(commandContext, "name", true), (list, pack) -> list.add(0, pack)
-                                            )
-                                        )
-                                )
+                                .then(Commands.literal("last").executes(c -> enablePack(c.getSource(), getPack(c, "name", true), List::add)))
+                                .then(Commands.literal("first").executes(c -> enablePack(c.getSource(), getPack(c, "name", true), (l, p) -> l.add(0, p))))
                         )
                 )
                 .then(
@@ -157,14 +143,14 @@ public class DataPackCommand {
                         .then(
                             Commands.argument("name", StringArgumentType.string())
                                 .suggests(SELECTED_PACKS)
-                                .executes(commandContext -> disablePack(commandContext.getSource(), getPack(commandContext, "name", false)))
+                                .executes(c -> disablePack(c.getSource(), getPack(c, "name", false)))
                         )
                 )
                 .then(
                     Commands.literal("list")
-                        .executes(commandContext -> listPacks(commandContext.getSource()))
-                        .then(Commands.literal("available").executes(commandContext -> listAvailablePacks(commandContext.getSource())))
-                        .then(Commands.literal("enabled").executes(commandContext -> listEnabledPacks(commandContext.getSource())))
+                        .executes(c -> listPacks(c.getSource()))
+                        .then(Commands.literal("available").executes(c -> listAvailablePacks(c.getSource())))
+                        .then(Commands.literal("enabled").executes(c -> listEnabledPacks(c.getSource())))
                 )
                 .then(
                     Commands.literal("create")
@@ -172,12 +158,10 @@ public class DataPackCommand {
                         .then(
                             Commands.argument("id", StringArgumentType.string())
                                 .then(
-                                    Commands.argument("description", ComponentArgument.textComponent(commandBuildContext))
+                                    Commands.argument("description", ComponentArgument.textComponent(context))
                                         .executes(
-                                            commandContext -> createPack(
-                                                commandContext.getSource(),
-                                                StringArgumentType.getString(commandContext, "id"),
-                                                ComponentArgument.getResolvedComponent(commandContext, "description")
+                                            c -> createPack(
+                                                c.getSource(), StringArgumentType.getString(c, "id"), ComponentArgument.getResolvedComponent(c, "description")
                                             )
                                         )
                                 )
@@ -186,134 +170,136 @@ public class DataPackCommand {
         );
     }
 
-    private static int createPack(CommandSourceStack commandSourceStack, String string, Component component) throws CommandSyntaxException {
-        Path path = commandSourceStack.getServer().getWorldPath(LevelResource.DATAPACK_DIR);
-        if (!FileUtil.isValidPathSegment(string)) {
-            throw ERROR_PACK_INVALID_NAME.create(string);
+    private static int createPack(final CommandSourceStack source, final String id, final Component description) throws CommandSyntaxException {
+        Path datapackDir = source.getServer().getWorldPath(LevelResource.DATAPACK_DIR);
+        if (!FileUtil.isValidPathSegment(id)) {
+            throw ERROR_PACK_INVALID_NAME.create(id);
         }
 
-        if (!FileUtil.isPathPartPortable(string)) {
-            throw ERROR_PACK_INVALID_FULL_NAME.create(string);
+        if (!FileUtil.isPathPartPortable(id)) {
+            throw ERROR_PACK_INVALID_FULL_NAME.create(id);
         }
 
-        Path path2 = path.resolve(string);
-        if (Files.exists(path2)) {
-            throw ERROR_PACK_ALREADY_EXISTS.create(string);
+        Path packDir = datapackDir.resolve(id);
+        if (Files.exists(packDir)) {
+            throw ERROR_PACK_ALREADY_EXISTS.create(id);
         }
 
         PackMetadataSection packMetadataSection = new PackMetadataSection(
-            component, SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA).minorRange()
+            description, SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA).minorRange()
         );
-        DataResult<JsonElement> dataResult = PackMetadataSection.SERVER_TYPE.codec().encodeStart(JsonOps.INSTANCE, packMetadataSection);
-        Optional<Error<JsonElement>> optional = dataResult.error();
-        if (optional.isPresent()) {
-            throw ERROR_PACK_METADATA_ENCODE_FAILURE.create(string, optional.get().message());
+        DataResult<JsonElement> encodedMeta = PackMetadataSection.SERVER_TYPE.codec().encodeStart(JsonOps.INSTANCE, packMetadataSection);
+        Optional<Error<JsonElement>> error = encodedMeta.error();
+        if (error.isPresent()) {
+            throw ERROR_PACK_METADATA_ENCODE_FAILURE.create(id, error.get().message());
         }
 
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.add(PackMetadataSection.SERVER_TYPE.name(), dataResult.getOrThrow());
+        JsonObject topMcmeta = new JsonObject();
+        topMcmeta.add(PackMetadataSection.SERVER_TYPE.name(), encodedMeta.getOrThrow());
 
         try {
-            Files.createDirectory(path2);
-            Files.createDirectory(path2.resolve(PackType.SERVER_DATA.getDirectory()));
+            Files.createDirectory(packDir);
+            Files.createDirectory(packDir.resolve(PackType.SERVER_DATA.getDirectory()));
 
             try (
-                BufferedWriter bufferedWriter = Files.newBufferedWriter(path2.resolve("pack.mcmeta"), StandardCharsets.UTF_8);
-                JsonWriter jsonWriter = new JsonWriter(bufferedWriter);
+                BufferedWriter mcmetaFile = Files.newBufferedWriter(packDir.resolve("pack.mcmeta"), StandardCharsets.UTF_8);
+                JsonWriter jsonWriter = new JsonWriter(mcmetaFile);
             ) {
                 jsonWriter.setSerializeNulls(false);
                 jsonWriter.setIndent("  ");
-                GsonHelper.writeValue(jsonWriter, jsonObject, null);
+                GsonHelper.writeValue(jsonWriter, topMcmeta, null);
             }
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to create pack at {}", path.toAbsolutePath(), iOException);
-            throw ERROR_PACK_IO_FAILURE.create(string);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to create pack at {}", datapackDir.toAbsolutePath(), e);
+            throw ERROR_PACK_IO_FAILURE.create(id);
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.datapack.create.success", string), true);
+        source.sendSuccess(() -> Component.translatable("commands.datapack.create.success", id), true);
         return 1;
     }
 
-    private static int enablePack(CommandSourceStack commandSourceStack, Pack pack, DataPackCommand.Inserter inserter) throws CommandSyntaxException {
-        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
-        List<Pack> list = Lists.newArrayList(packRepository.getSelectedPacks());
-        inserter.apply(list, pack);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.datapack.modify.enable", pack.getChatLink(true)), true);
-        ReloadCommand.reloadPacks(list.stream().map(Pack::getId).collect(Collectors.toList()), commandSourceStack);
-        return list.size();
+    private static int enablePack(final CommandSourceStack source, final Pack unopened, final DataPackCommand.Inserter inserter) throws CommandSyntaxException {
+        PackRepository packRepository = source.getServer().getPackRepository();
+        List<Pack> selected = Lists.newArrayList(packRepository.getSelectedPacks());
+        inserter.apply(selected, unopened);
+        source.sendSuccess(() -> Component.translatable("commands.datapack.modify.enable", unopened.getChatLink(true)), true);
+        ReloadCommand.reloadPacks(selected.stream().map(Pack::getId).collect(Collectors.toList()), source);
+        return selected.size();
     }
 
-    private static int disablePack(CommandSourceStack commandSourceStack, Pack pack) {
-        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
-        List<Pack> list = Lists.newArrayList(packRepository.getSelectedPacks());
-        list.remove(pack);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.datapack.modify.disable", pack.getChatLink(true)), true);
-        ReloadCommand.reloadPacks(list.stream().map(Pack::getId).collect(Collectors.toList()), commandSourceStack);
-        return list.size();
+    private static int disablePack(final CommandSourceStack source, final Pack unopened) {
+        PackRepository packRepository = source.getServer().getPackRepository();
+        List<Pack> selected = Lists.newArrayList(packRepository.getSelectedPacks());
+        selected.remove(unopened);
+        source.sendSuccess(() -> Component.translatable("commands.datapack.modify.disable", unopened.getChatLink(true)), true);
+        ReloadCommand.reloadPacks(selected.stream().map(Pack::getId).collect(Collectors.toList()), source);
+        return selected.size();
     }
 
-    private static int listPacks(CommandSourceStack commandSourceStack) {
-        return listEnabledPacks(commandSourceStack) + listAvailablePacks(commandSourceStack);
+    private static int listPacks(final CommandSourceStack source) {
+        return listEnabledPacks(source) + listAvailablePacks(source);
     }
 
-    private static int listAvailablePacks(CommandSourceStack commandSourceStack) {
-        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
-        packRepository.reload();
-        Collection<Pack> collection = packRepository.getSelectedPacks();
-        Collection<Pack> collection2 = packRepository.getAvailablePacks();
-        FeatureFlagSet featureFlagSet = commandSourceStack.enabledFeatures();
-        List<Pack> list = collection2.stream().filter(pack -> !collection.contains(pack) && pack.getRequestedFeatures().isSubsetOf(featureFlagSet)).toList();
-        if (list.isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.datapack.list.available.none"), false);
+    private static int listAvailablePacks(final CommandSourceStack source) {
+        PackRepository repository = source.getServer().getPackRepository();
+        repository.reload();
+        Collection<Pack> selectedPacks = repository.getSelectedPacks();
+        Collection<Pack> availablePacks = repository.getAvailablePacks();
+        FeatureFlagSet enabledFeatures = source.enabledFeatures();
+        List<Pack> unselectedPacks = availablePacks.stream()
+            .filter(p -> !selectedPacks.contains(p) && p.getRequestedFeatures().isSubsetOf(enabledFeatures))
+            .toList();
+        if (unselectedPacks.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.datapack.list.available.none"), false);
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.datapack.list.available.success", list.size(), ComponentUtils.formatList(list, pack -> pack.getChatLink(false))
+                    "commands.datapack.list.available.success", unselectedPacks.size(), ComponentUtils.formatList(unselectedPacks, p -> p.getChatLink(false))
                 ),
                 false
             );
         }
 
-        return list.size();
+        return unselectedPacks.size();
     }
 
-    private static int listEnabledPacks(CommandSourceStack commandSourceStack) {
-        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
-        packRepository.reload();
-        Collection<? extends Pack> collection = packRepository.getSelectedPacks();
-        if (collection.isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.datapack.list.enabled.none"), false);
+    private static int listEnabledPacks(final CommandSourceStack source) {
+        PackRepository repository = source.getServer().getPackRepository();
+        repository.reload();
+        Collection<? extends Pack> selectedPacks = repository.getSelectedPacks();
+        if (selectedPacks.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.datapack.list.enabled.none"), false);
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.datapack.list.enabled.success", collection.size(), ComponentUtils.formatList(collection, pack -> pack.getChatLink(true))
+                    "commands.datapack.list.enabled.success", selectedPacks.size(), ComponentUtils.formatList(selectedPacks, p -> p.getChatLink(true))
                 ),
                 false
             );
         }
 
-        return collection.size();
+        return selectedPacks.size();
     }
 
-    private static Pack getPack(CommandContext<CommandSourceStack> commandContext, String string, boolean bl) throws CommandSyntaxException {
-        String string2 = StringArgumentType.getString(commandContext, string);
-        PackRepository packRepository = commandContext.getSource().getServer().getPackRepository();
-        Pack pack = packRepository.getPack(string2);
+    private static Pack getPack(final CommandContext<CommandSourceStack> context, final String name, final boolean enabling) throws CommandSyntaxException {
+        String id = StringArgumentType.getString(context, name);
+        PackRepository repository = context.getSource().getServer().getPackRepository();
+        Pack pack = repository.getPack(id);
         if (pack == null) {
-            throw ERROR_UNKNOWN_PACK.create(string2);
+            throw ERROR_UNKNOWN_PACK.create(id);
         } else {
-            boolean bl2 = packRepository.getSelectedPacks().contains(pack);
-            if (bl && bl2) {
-                throw ERROR_PACK_ALREADY_ENABLED.create(string2);
-            } else if (!bl && !bl2) {
-                throw ERROR_PACK_ALREADY_DISABLED.create(string2);
+            boolean enabled = repository.getSelectedPacks().contains(pack);
+            if (enabling && enabled) {
+                throw ERROR_PACK_ALREADY_ENABLED.create(id);
+            } else if (!enabling && !enabled) {
+                throw ERROR_PACK_ALREADY_DISABLED.create(id);
             } else {
-                FeatureFlagSet featureFlagSet = commandContext.getSource().enabledFeatures();
-                FeatureFlagSet featureFlagSet2 = pack.getRequestedFeatures();
-                if (!bl && !featureFlagSet2.isEmpty() && pack.getPackSource() == PackSource.FEATURE) {
-                    throw ERROR_CANNOT_DISABLE_FEATURE.create(string2);
-                } else if (!featureFlagSet2.isSubsetOf(featureFlagSet)) {
-                    throw ERROR_PACK_FEATURES_NOT_ENABLED.create(string2, FeatureFlags.printMissingFlags(featureFlagSet, featureFlagSet2));
+                FeatureFlagSet availableFeatures = context.getSource().enabledFeatures();
+                FeatureFlagSet requestedFeatures = pack.getRequestedFeatures();
+                if (!enabling && !requestedFeatures.isEmpty() && pack.getPackSource() == PackSource.FEATURE) {
+                    throw ERROR_CANNOT_DISABLE_FEATURE.create(id);
+                } else if (!requestedFeatures.isSubsetOf(availableFeatures)) {
+                    throw ERROR_PACK_FEATURES_NOT_ENABLED.create(id, FeatureFlags.printMissingFlags(availableFeatures, requestedFeatures));
                 } else {
                     return pack;
                 }
@@ -321,8 +307,8 @@ public class DataPackCommand {
         }
     }
 
-    interface Inserter {
-        void apply(List<Pack> list, Pack pack) throws CommandSyntaxException;
+    private interface Inserter {
+        void apply(final List<Pack> selected, final Pack pack) throws CommandSyntaxException;
     }
 }
 

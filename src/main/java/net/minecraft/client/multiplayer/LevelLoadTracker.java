@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
@@ -12,6 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.progress.ChunkLoadStatusView;
 import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.server.level.progress.LevelLoadProgressTracker;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
@@ -19,7 +19,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LevelLoadTracker implements LevelLoadListener {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final long CLIENT_WAIT_TIMEOUT_MS = TimeUnit.SECONDS.toMillis(30L);
     public static final long LEVEL_LOAD_CLOSE_DELAY_MS = 500L;
     private final LevelLoadProgressTracker serverProgressTracker = new LevelLoadProgressTracker(true);
@@ -32,16 +32,16 @@ public class LevelLoadTracker implements LevelLoadListener {
         this(0L);
     }
 
-    public LevelLoadTracker(long l) {
-        this.closeDelayMs = l;
+    public LevelLoadTracker(final long closeDelayMs) {
+        this.closeDelayMs = closeDelayMs;
     }
 
-    public void setServerChunkStatusView(ChunkLoadStatusView chunkLoadStatusView) {
-        this.serverChunkStatusView = chunkLoadStatusView;
+    public void setServerChunkStatusView(final ChunkLoadStatusView serverChunkStatusView) {
+        this.serverChunkStatusView = serverChunkStatusView;
     }
 
-    public void startClientLoad(LocalPlayer localPlayer, ClientLevel clientLevel, LevelRenderer levelRenderer) {
-        this.clientState = new LevelLoadTracker.WaitingForServer(localPlayer, clientLevel, levelRenderer, Util.getMillis() + CLIENT_WAIT_TIMEOUT_MS);
+    public void startClientLoad(final LocalPlayer player, final ClientLevel level, final LevelRenderer levelRenderer) {
+        this.clientState = new LevelLoadTracker.WaitingForServer(player, level, levelRenderer, Util.getMillis() + CLIENT_WAIT_TIMEOUT_MS);
     }
 
     public void tickClientLoad() {
@@ -51,7 +51,7 @@ public class LevelLoadTracker implements LevelLoadListener {
     }
 
     public boolean isLevelReady() {
-        return this.clientState instanceof LevelLoadTracker.ClientLevelReady(long l) && Util.getMillis() >= l + this.closeDelayMs;
+        return this.clientState instanceof LevelLoadTracker.ClientLevelReady(long readyAt) && Util.getMillis() >= readyAt + this.closeDelayMs;
     }
 
     public void loadingPacketsReceived() {
@@ -61,25 +61,25 @@ public class LevelLoadTracker implements LevelLoadListener {
     }
 
     @Override
-    public void start(LevelLoadListener.Stage stage, int i) {
-        this.serverProgressTracker.start(stage, i);
+    public void start(final LevelLoadListener.Stage stage, final int totalChunks) {
+        this.serverProgressTracker.start(stage, totalChunks);
         this.serverStage = stage;
     }
 
     @Override
-    public void update(LevelLoadListener.Stage stage, int i, int j) {
-        this.serverProgressTracker.update(stage, i, j);
+    public void update(final LevelLoadListener.Stage stage, final int currentChunks, final int totalChunks) {
+        this.serverProgressTracker.update(stage, currentChunks, totalChunks);
     }
 
     @Override
-    public void finish(LevelLoadListener.Stage stage) {
+    public void finish(final LevelLoadListener.Stage stage) {
         this.serverProgressTracker.finish(stage);
     }
 
     @Override
-    public void updateFocus(ResourceKey<Level> resourceKey, ChunkPos chunkPos) {
+    public void updateFocus(final ResourceKey<Level> dimension, final ChunkPos chunkPos) {
         if (this.serverChunkStatusView != null) {
-            this.serverChunkStatusView.moveTo(resourceKey, chunkPos);
+            this.serverChunkStatusView.moveTo(dimension, chunkPos);
         }
     }
 
@@ -96,11 +96,11 @@ public class LevelLoadTracker implements LevelLoadListener {
     }
 
     @Environment(EnvType.CLIENT)
-    record ClientLevelReady(long readyAt) implements LevelLoadTracker.ClientState {
+    private record ClientLevelReady(long readyAt) implements LevelLoadTracker.ClientState {
     }
 
     @Environment(EnvType.CLIENT)
-    sealed interface ClientState permits LevelLoadTracker.WaitingForServer, LevelLoadTracker.WaitingForPlayerChunk, LevelLoadTracker.ClientLevelReady {
+    private sealed interface ClientState permits LevelLoadTracker.WaitingForServer, LevelLoadTracker.WaitingForPlayerChunk, LevelLoadTracker.ClientLevelReady {
         default LevelLoadTracker.ClientState tick() {
             return this;
         }
@@ -111,7 +111,8 @@ public class LevelLoadTracker implements LevelLoadListener {
     }
 
     @Environment(EnvType.CLIENT)
-    record WaitingForPlayerChunk(LocalPlayer player, ClientLevel level, LevelRenderer levelRenderer, long timeoutAfter) implements LevelLoadTracker.ClientState {
+    private record WaitingForPlayerChunk(LocalPlayer player, ClientLevel level, LevelRenderer levelRenderer, long timeoutAfter)
+        implements LevelLoadTracker.ClientState {
         @Override
         public LevelLoadTracker.ClientState tick() {
             return this.isReady() ? new LevelLoadTracker.ClientLevelReady(Util.getMillis()) : this;
@@ -122,16 +123,17 @@ public class LevelLoadTracker implements LevelLoadListener {
                 LevelLoadTracker.LOGGER.warn("Timed out while waiting for the client to load chunks, letting the player into the world anyway");
                 return true;
             } else {
-                BlockPos blockPos = this.player.blockPosition();
-                return !this.level.isOutsideBuildHeight(blockPos.getY()) && !this.player.isSpectator() && this.player.isAlive()
-                    ? this.levelRenderer.isSectionCompiled(blockPos)
+                BlockPos playerPos = this.player.blockPosition();
+                return !this.level.isOutsideBuildHeight(playerPos.getY()) && !this.player.isSpectator() && this.player.isAlive()
+                    ? this.levelRenderer.isSectionCompiledAndVisible(playerPos)
                     : true;
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record WaitingForServer(LocalPlayer player, ClientLevel level, LevelRenderer levelRenderer, long timeoutAfter) implements LevelLoadTracker.ClientState {
+    private record WaitingForServer(LocalPlayer player, ClientLevel level, LevelRenderer levelRenderer, long timeoutAfter)
+        implements LevelLoadTracker.ClientState {
         @Override
         public LevelLoadTracker.ClientState loadingPacketsReceived() {
             return new LevelLoadTracker.WaitingForPlayerChunk(this.player, this.level, this.levelRenderer, this.timeoutAfter);

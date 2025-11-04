@@ -17,80 +17,80 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
     private static final String WRAPPER_MARKER = "";
     private static final int SELF_SIZE_IN_BYTES = 36;
     public static final TagType<ListTag> TYPE = new TagType.VariableSize<ListTag>() {
-        public ListTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.pushDepth();
+        public ListTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
 
             ListTag var3;
             try {
-                var3 = loadList(dataInput, nbtAccounter);
+                var3 = loadList(input, accounter);
             } finally {
-                nbtAccounter.popDepth();
+                accounter.popDepth();
             }
 
             return var3;
         }
 
-        private static ListTag loadList(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(36L);
-            byte b = dataInput.readByte();
-            int i = readListCount(dataInput);
-            if (b == 0 && i > 0) {
+        private static ListTag loadList(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(36L);
+            byte typeId = input.readByte();
+            int count = readListCount(input);
+            if (typeId == 0 && count > 0) {
                 throw new NbtFormatException("Missing type on ListTag");
             }
 
-            nbtAccounter.accountBytes(4L, i);
-            TagType<?> tagType = TagTypes.getType(b);
-            ListTag listTag = new ListTag(new ArrayList<>(i));
+            accounter.accountBytes(4L, count);
+            TagType<?> type = TagTypes.getType(typeId);
+            ListTag list = new ListTag(new ArrayList<>(count));
 
-            for (int j = 0; j < i; j++) {
-                listTag.addAndUnwrap(tagType.load(dataInput, nbtAccounter));
+            for (int i = 0; i < count; i++) {
+                list.addAndUnwrap(type.load(input, accounter));
             }
 
-            return listTag;
+            return list;
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.pushDepth();
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
 
             StreamTagVisitor.ValueResult var4;
             try {
-                var4 = parseList(dataInput, streamTagVisitor, nbtAccounter);
+                var4 = parseList(input, output, accounter);
             } finally {
-                nbtAccounter.popDepth();
+                accounter.popDepth();
             }
 
             return var4;
         }
 
-        private static StreamTagVisitor.ValueResult parseList(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(36L);
-            TagType<?> tagType = TagTypes.getType(dataInput.readByte());
-            int i = readListCount(dataInput);
-            switch (streamTagVisitor.visitList(tagType, i)) {
+        private static StreamTagVisitor.ValueResult parseList(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(36L);
+            TagType<?> elementType = TagTypes.getType(input.readByte());
+            int count = readListCount(input);
+            switch (output.visitList(elementType, count)) {
                 case HALT:
                     return StreamTagVisitor.ValueResult.HALT;
                 case BREAK:
-                    tagType.skip(dataInput, i, nbtAccounter);
-                    return streamTagVisitor.visitContainerEnd();
+                    elementType.skip(input, count, accounter);
+                    return output.visitContainerEnd();
                 default:
-                    nbtAccounter.accountBytes(4L, i);
-                    int j = 0;
+                    accounter.accountBytes(4L, count);
+                    int i = 0;
 
                     while (true) {
                         label41: {
-                            if (j < i) {
-                                switch (streamTagVisitor.visitElement(tagType, j)) {
+                            if (i < count) {
+                                switch (output.visitElement(elementType, i)) {
                                     case HALT:
                                         return StreamTagVisitor.ValueResult.HALT;
                                     case BREAK:
-                                        tagType.skip(dataInput, nbtAccounter);
+                                        elementType.skip(input, accounter);
                                         break;
                                     case SKIP:
-                                        tagType.skip(dataInput, nbtAccounter);
+                                        elementType.skip(input, accounter);
                                         break label41;
                                     default:
-                                        switch (tagType.parse(dataInput, streamTagVisitor, nbtAccounter)) {
+                                        switch (elementType.parse(input, output, accounter)) {
                                             case HALT:
                                                 return StreamTagVisitor.ValueResult.HALT;
                                             case BREAK:
@@ -101,38 +101,38 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
                                 }
                             }
 
-                            int k = i - 1 - j;
-                            if (k > 0) {
-                                tagType.skip(dataInput, k, nbtAccounter);
+                            int amountToSkip = count - 1 - i;
+                            if (amountToSkip > 0) {
+                                elementType.skip(input, amountToSkip, accounter);
                             }
 
-                            return streamTagVisitor.visitContainerEnd();
+                            return output.visitContainerEnd();
                         }
 
-                        j++;
+                        i++;
                     }
             }
         }
 
-        private static int readListCount(DataInput dataInput) throws IOException {
-            int i = dataInput.readInt();
-            if (i < 0) {
-                throw new NbtFormatException("ListTag length cannot be negative: " + i);
+        private static int readListCount(final DataInput input) throws IOException {
+            int count = input.readInt();
+            if (count < 0) {
+                throw new NbtFormatException("ListTag length cannot be negative: " + count);
             } else {
-                return i;
+                return count;
             }
         }
 
         @Override
-        public void skip(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.pushDepth();
+        public void skip(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
 
             try {
-                TagType<?> tagType = TagTypes.getType(dataInput.readByte());
-                int i = dataInput.readInt();
-                tagType.skip(dataInput, i, nbtAccounter);
+                TagType<?> type = TagTypes.getType(input.readByte());
+                int count = input.readInt();
+                type.skip(input, count, accounter);
             } finally {
-                nbtAccounter.popDepth();
+                accounter.popDepth();
             }
         }
 
@@ -152,67 +152,67 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
         this(new ArrayList<>());
     }
 
-    ListTag(List<Tag> list) {
+    ListTag(final List<Tag> list) {
         this.list = list;
     }
 
-    private static Tag tryUnwrap(CompoundTag compoundTag) {
-        if (compoundTag.size() == 1) {
-            Tag tag = compoundTag.get("");
-            if (tag != null) {
-                return tag;
+    private static Tag tryUnwrap(final CompoundTag tag) {
+        if (tag.size() == 1) {
+            Tag value = tag.get("");
+            if (value != null) {
+                return value;
             }
         }
 
-        return compoundTag;
+        return tag;
     }
 
-    private static boolean isWrapper(CompoundTag compoundTag) {
-        return compoundTag.size() == 1 && compoundTag.contains("");
+    private static boolean isWrapper(final CompoundTag tag) {
+        return tag.size() == 1 && tag.contains("");
     }
 
-    private static Tag wrapIfNeeded(byte b, Tag tag) {
-        if (b != 10) {
+    private static Tag wrapIfNeeded(final byte elementType, final Tag tag) {
+        if (elementType != 10) {
             return tag;
         } else {
             return tag instanceof CompoundTag compoundTag && !isWrapper(compoundTag) ? compoundTag : wrapElement(tag);
         }
     }
 
-    private static CompoundTag wrapElement(Tag tag) {
+    private static CompoundTag wrapElement(final Tag tag) {
         return new CompoundTag(Map.of("", tag));
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        byte b = this.identifyRawElementType();
-        dataOutput.writeByte(b);
-        dataOutput.writeInt(this.list.size());
+    public void write(final DataOutput output) throws IOException {
+        byte elementType = this.identifyRawElementType();
+        output.writeByte(elementType);
+        output.writeInt(this.list.size());
 
-        for (Tag tag : this.list) {
-            wrapIfNeeded(b, tag).write(dataOutput);
+        for (Tag element : this.list) {
+            wrapIfNeeded(elementType, element).write(output);
         }
     }
 
     @VisibleForTesting
     byte identifyRawElementType() {
-        byte b = 0;
+        byte homogenousType = 0;
 
-        for (Tag tag : this.list) {
-            byte c = tag.getId();
-            if (b == 0) {
-                b = c;
-            } else if (b != c) {
+        for (Tag element : this.list) {
+            byte elementType = element.getId();
+            if (homogenousType == 0) {
+                homogenousType = elementType;
+            } else if (homogenousType != elementType) {
                 return 10;
             }
         }
 
-        return b;
+        return homogenousType;
     }
 
-    public void addAndUnwrap(Tag tag) {
-        if (tag instanceof CompoundTag compoundTag) {
-            this.add(tryUnwrap(compoundTag));
+    public void addAndUnwrap(final Tag tag) {
+        if (tag instanceof CompoundTag compound) {
+            this.add(tryUnwrap(compound));
         } else {
             this.add(tag);
         }
@@ -220,14 +220,14 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
 
     @Override
     public int sizeInBytes() {
-        int i = 36;
-        i += 4 * this.list.size();
+        int size = 36;
+        size += 4 * this.list.size();
 
-        for (Tag tag : this.list) {
-            i += tag.sizeInBytes();
+        for (Tag child : this.list) {
+            size += child.sizeInBytes();
         }
 
-        return i;
+        return size;
     }
 
     @Override
@@ -242,14 +242,14 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitList(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitList(this);
+        return visitor.build();
     }
 
     @Override
-    public Tag remove(int i) {
-        return this.list.remove(i);
+    public Tag remove(final int index) {
+        return this.list.remove(index);
     }
 
     @Override
@@ -257,76 +257,76 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
         return this.list.isEmpty();
     }
 
-    public Optional<CompoundTag> getCompound(int i) {
-        return this.getNullable(i) instanceof CompoundTag compoundTag ? Optional.of(compoundTag) : Optional.empty();
+    public Optional<CompoundTag> getCompound(final int index) {
+        return this.getNullable(index) instanceof CompoundTag tag ? Optional.of(tag) : Optional.empty();
     }
 
-    public CompoundTag getCompoundOrEmpty(int i) {
-        return this.getCompound(i).orElseGet(CompoundTag::new);
+    public CompoundTag getCompoundOrEmpty(final int index) {
+        return this.getCompound(index).orElseGet(CompoundTag::new);
     }
 
-    public Optional<ListTag> getList(int i) {
-        return this.getNullable(i) instanceof ListTag listTag ? Optional.of(listTag) : Optional.empty();
+    public Optional<ListTag> getList(final int index) {
+        return this.getNullable(index) instanceof ListTag tag ? Optional.of(tag) : Optional.empty();
     }
 
-    public ListTag getListOrEmpty(int i) {
-        return this.getList(i).orElseGet(ListTag::new);
+    public ListTag getListOrEmpty(final int index) {
+        return this.getList(index).orElseGet(ListTag::new);
     }
 
-    public Optional<Short> getShort(int i) {
-        return this.getOptional(i).flatMap(Tag::asShort);
+    public Optional<Short> getShort(final int index) {
+        return this.getOptional(index).flatMap(Tag::asShort);
     }
 
-    public short getShortOr(int i, short s) {
-        return this.getNullable(i) instanceof NumericTag numericTag ? numericTag.shortValue() : s;
+    public short getShortOr(final int index, final short defaultValue) {
+        return this.getNullable(index) instanceof NumericTag tag ? tag.shortValue() : defaultValue;
     }
 
-    public Optional<Integer> getInt(int i) {
-        return this.getOptional(i).flatMap(Tag::asInt);
+    public Optional<Integer> getInt(final int index) {
+        return this.getOptional(index).flatMap(Tag::asInt);
     }
 
-    public int getIntOr(int i, int j) {
-        return this.getNullable(i) instanceof NumericTag numericTag ? numericTag.intValue() : j;
+    public int getIntOr(final int index, final int defaultValue) {
+        return this.getNullable(index) instanceof NumericTag tag ? tag.intValue() : defaultValue;
     }
 
-    public Optional<int[]> getIntArray(int i) {
-        return this.getNullable(i) instanceof IntArrayTag intArrayTag ? Optional.of(intArrayTag.getAsIntArray()) : Optional.empty();
+    public Optional<int[]> getIntArray(final int index) {
+        return this.getNullable(index) instanceof IntArrayTag tag ? Optional.of(tag.getAsIntArray()) : Optional.empty();
     }
 
-    public Optional<long[]> getLongArray(int i) {
-        return this.getNullable(i) instanceof LongArrayTag longArrayTag ? Optional.of(longArrayTag.getAsLongArray()) : Optional.empty();
+    public Optional<long[]> getLongArray(final int index) {
+        return this.getNullable(index) instanceof LongArrayTag tag ? Optional.of(tag.getAsLongArray()) : Optional.empty();
     }
 
-    public Optional<Double> getDouble(int i) {
-        return this.getOptional(i).flatMap(Tag::asDouble);
+    public Optional<Double> getDouble(final int index) {
+        return this.getOptional(index).flatMap(Tag::asDouble);
     }
 
-    public double getDoubleOr(int i, double d) {
-        return this.getNullable(i) instanceof NumericTag numericTag ? numericTag.doubleValue() : d;
+    public double getDoubleOr(final int index, final double defaultValue) {
+        return this.getNullable(index) instanceof NumericTag tag ? tag.doubleValue() : defaultValue;
     }
 
-    public Optional<Float> getFloat(int i) {
-        return this.getOptional(i).flatMap(Tag::asFloat);
+    public Optional<Float> getFloat(final int index) {
+        return this.getOptional(index).flatMap(Tag::asFloat);
     }
 
-    public float getFloatOr(int i, float f) {
-        return this.getNullable(i) instanceof NumericTag numericTag ? numericTag.floatValue() : f;
+    public float getFloatOr(final int index, final float defaultValue) {
+        return this.getNullable(index) instanceof NumericTag tag ? tag.floatValue() : defaultValue;
     }
 
-    public Optional<String> getString(int i) {
-        return this.getOptional(i).flatMap(Tag::asString);
+    public Optional<String> getString(final int index) {
+        return this.getOptional(index).flatMap(Tag::asString);
     }
 
-    public String getStringOr(int i, String string) {
-        return this.getNullable(i) instanceof StringTag(String var8) ? var8 : string;
+    public String getStringOr(final int index, final String defaultValue) {
+        return this.getNullable(index) instanceof StringTag(String var8) ? var8 : defaultValue;
     }
 
-    private @Nullable Tag getNullable(int i) {
-        return i >= 0 && i < this.list.size() ? this.list.get(i) : null;
+    private @Nullable Tag getNullable(final int index) {
+        return index >= 0 && index < this.list.size() ? this.list.get(index) : null;
     }
 
-    private Optional<Tag> getOptional(int i) {
-        return Optional.ofNullable(this.getNullable(i));
+    private Optional<Tag> getOptional(final int index) {
+        return Optional.ofNullable(this.getNullable(index));
     }
 
     @Override
@@ -335,38 +335,38 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
     }
 
     @Override
-    public Tag get(int i) {
-        return this.list.get(i);
+    public Tag get(final int index) {
+        return this.list.get(index);
     }
 
-    public Tag set(int i, Tag tag) {
-        return this.list.set(i, tag);
+    public Tag set(final int index, final Tag tag) {
+        return this.list.set(index, tag);
     }
 
-    public void add(int i, Tag tag) {
-        this.list.add(i, tag);
+    public void add(final int index, final Tag tag) {
+        this.list.add(index, tag);
     }
 
     @Override
-    public boolean setTag(int i, Tag tag) {
-        this.list.set(i, tag);
+    public boolean setTag(final int index, final Tag tag) {
+        this.list.set(index, tag);
         return true;
     }
 
     @Override
-    public boolean addTag(int i, Tag tag) {
-        this.list.add(i, tag);
+    public boolean addTag(final int index, final Tag tag) {
+        this.list.add(index, tag);
         return true;
     }
 
     public ListTag copy() {
-        List<Tag> list = new ArrayList<>(this.list.size());
+        List<Tag> copy = new ArrayList<>(this.list.size());
 
         for (Tag tag : this.list) {
-            list.add(tag.copy());
+            copy.add(tag.copy());
         }
 
-        return new ListTag(list);
+        return new ListTag(copy);
     }
 
     @Override
@@ -375,8 +375,8 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof ListTag && Objects.equals(this.list, ((ListTag)object).list);
+    public boolean equals(final Object obj) {
+        return this == obj ? true : obj instanceof ListTag && Objects.equals(this.list, ((ListTag)obj).list);
     }
 
     @Override
@@ -390,16 +390,16 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
     }
 
     public Stream<CompoundTag> compoundStream() {
-        return this.stream().mapMulti((tag, consumer) -> {
-            if (tag instanceof CompoundTag compoundTag) {
-                consumer.accept(compoundTag);
+        return this.stream().mapMulti((tag, output) -> {
+            if (tag instanceof CompoundTag compound) {
+                output.accept(compound);
             }
         });
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitList(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitList(this);
     }
 
     @Override
@@ -408,36 +408,36 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        byte b = this.identifyRawElementType();
-        switch (streamTagVisitor.visitList(TagTypes.getType(b), this.list.size())) {
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        byte elementType = this.identifyRawElementType();
+        switch (visitor.visitList(TagTypes.getType(elementType), this.list.size())) {
             case HALT:
                 return StreamTagVisitor.ValueResult.HALT;
             case BREAK:
-                return streamTagVisitor.visitContainerEnd();
+                return visitor.visitContainerEnd();
             default:
                 int i = 0;
 
                 while (i < this.list.size()) {
-                    Tag tag = wrapIfNeeded(b, this.list.get(i));
-                    switch (streamTagVisitor.visitElement(tag.getType(), i)) {
+                    Tag tag = wrapIfNeeded(elementType, this.list.get(i));
+                    switch (visitor.visitElement(tag.getType(), i)) {
                         case HALT:
                             return StreamTagVisitor.ValueResult.HALT;
                         case BREAK:
-                            return streamTagVisitor.visitContainerEnd();
+                            return visitor.visitContainerEnd();
                         default:
-                            switch (tag.accept(streamTagVisitor)) {
+                            switch (tag.accept(visitor)) {
                                 case HALT:
                                     return StreamTagVisitor.ValueResult.HALT;
                                 case BREAK:
-                                    return streamTagVisitor.visitContainerEnd();
+                                    return visitor.visitContainerEnd();
                             }
                         case SKIP:
                             i++;
                     }
                 }
 
-                return streamTagVisitor.visitContainerEnd();
+                return visitor.visitContainerEnd();
         }
     }
 }

@@ -20,76 +20,76 @@ public class SculkBlock extends DropExperienceBlock implements SculkBehaviour {
         return CODEC;
     }
 
-    public SculkBlock(BlockBehaviour.Properties properties) {
+    public SculkBlock(final BlockBehaviour.Properties properties) {
         super(ConstantInt.of(1), properties);
     }
 
     @Override
     public int attemptUseCharge(
-        SculkSpreader.ChargeCursor chargeCursor,
-        LevelAccessor levelAccessor,
-        BlockPos blockPos,
-        RandomSource randomSource,
-        SculkSpreader sculkSpreader,
-        boolean bl
+        final SculkSpreader.ChargeCursor cursor,
+        final LevelAccessor level,
+        final BlockPos originPos,
+        final RandomSource random,
+        final SculkSpreader spreader,
+        final boolean spreadVein
     ) {
-        int i = chargeCursor.getCharge();
-        if (i != 0 && randomSource.nextInt(sculkSpreader.chargeDecayRate()) == 0) {
-            BlockPos blockPos2 = chargeCursor.getPos();
-            boolean bl2 = blockPos2.closerThan(blockPos, sculkSpreader.noGrowthRadius());
-            if (!bl2 && canPlaceGrowth(levelAccessor, blockPos2)) {
-                int j = sculkSpreader.growthSpawnCost();
-                if (randomSource.nextInt(j) < i) {
-                    BlockPos blockPos3 = blockPos2.above();
-                    BlockState blockState = this.getRandomGrowthState(levelAccessor, blockPos3, randomSource, sculkSpreader.isWorldGeneration());
-                    levelAccessor.setBlock(blockPos3, blockState, 3);
-                    levelAccessor.playSound(null, blockPos2, blockState.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        int charge = cursor.getCharge();
+        if (charge != 0 && random.nextInt(spreader.chargeDecayRate()) == 0) {
+            BlockPos chargePos = cursor.getPos();
+            boolean isCloseToCatalyst = chargePos.closerThan(originPos, spreader.noGrowthRadius());
+            if (!isCloseToCatalyst && canPlaceGrowth(level, chargePos)) {
+                int xpPerGrowthSpawn = spreader.growthSpawnCost();
+                if (random.nextInt(xpPerGrowthSpawn) < charge) {
+                    BlockPos growthPlacement = chargePos.above();
+                    BlockState growthState = this.getRandomGrowthState(level, growthPlacement, random, spreader.isWorldGeneration());
+                    level.setBlock(growthPlacement, growthState, 3);
+                    level.playSound(null, chargePos, growthState.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 }
 
-                return Math.max(0, i - j);
+                return Math.max(0, charge - xpPerGrowthSpawn);
             } else {
-                return randomSource.nextInt(sculkSpreader.additionalDecayRate()) != 0
-                    ? i
-                    : i - (bl2 ? 1 : getDecayPenalty(sculkSpreader, blockPos2, blockPos, i));
+                return random.nextInt(spreader.additionalDecayRate()) != 0
+                    ? charge
+                    : charge - (isCloseToCatalyst ? 1 : getDecayPenalty(spreader, chargePos, originPos, charge));
             }
         } else {
-            return i;
+            return charge;
         }
     }
 
-    private static int getDecayPenalty(SculkSpreader sculkSpreader, BlockPos blockPos, BlockPos blockPos2, int i) {
-        int j = sculkSpreader.noGrowthRadius();
-        float f = Mth.square((float)Math.sqrt(blockPos.distSqr(blockPos2)) - j);
-        int k = Mth.square(24 - j);
-        float g = Math.min(1.0F, f / k);
-        return Math.max(1, (int)(i * g * 0.5F));
+    private static int getDecayPenalty(final SculkSpreader spreader, final BlockPos pos, final BlockPos originPos, final int charge) {
+        int noGrowthRadius = spreader.noGrowthRadius();
+        float outerDistanceSquared = Mth.square((float)Math.sqrt(pos.distSqr(originPos)) - noGrowthRadius);
+        int maxReachSquared = Mth.square(24 - noGrowthRadius);
+        float distanceFactor = Math.min(1.0F, outerDistanceSquared / maxReachSquared);
+        return Math.max(1, (int)(charge * distanceFactor * 0.5F));
     }
 
-    private BlockState getRandomGrowthState(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, boolean bl) {
-        BlockState blockState;
-        if (randomSource.nextInt(11) == 0) {
-            blockState = Blocks.SCULK_SHRIEKER.defaultBlockState().setValue(SculkShriekerBlock.CAN_SUMMON, bl);
+    private BlockState getRandomGrowthState(final LevelAccessor level, final BlockPos pos, final RandomSource random, final boolean isWorldGen) {
+        BlockState state;
+        if (random.nextInt(11) == 0) {
+            state = Blocks.SCULK_SHRIEKER.defaultBlockState().setValue(SculkShriekerBlock.CAN_SUMMON, isWorldGen);
         } else {
-            blockState = Blocks.SCULK_SENSOR.defaultBlockState();
+            state = Blocks.SCULK_SENSOR.defaultBlockState();
         }
 
-        return blockState.hasProperty(BlockStateProperties.WATERLOGGED) && !levelAccessor.getFluidState(blockPos).isEmpty()
-            ? blockState.setValue(BlockStateProperties.WATERLOGGED, true)
-            : blockState;
+        return state.hasProperty(BlockStateProperties.WATERLOGGED) && !level.getFluidState(pos).isEmpty()
+            ? state.setValue(BlockStateProperties.WATERLOGGED, true)
+            : state;
     }
 
-    private static boolean canPlaceGrowth(LevelAccessor levelAccessor, BlockPos blockPos) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos.above());
-        if (blockState.isAir() || blockState.is(Blocks.WATER) && blockState.getFluidState().is(Fluids.WATER)) {
-            int i = 0;
+    private static boolean canPlaceGrowth(final LevelAccessor level, final BlockPos pos) {
+        BlockState stateAbove = level.getBlockState(pos.above());
+        if (stateAbove.isAir() || stateAbove.is(Blocks.WATER) && stateAbove.getFluidState().is(Fluids.WATER)) {
+            int growthCount = 0;
 
-            for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-4, 0, -4), blockPos.offset(4, 2, 4))) {
-                BlockState blockState2 = levelAccessor.getBlockState(blockPos2);
-                if (blockState2.is(Blocks.SCULK_SENSOR) || blockState2.is(Blocks.SCULK_SHRIEKER)) {
-                    i++;
+            for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-4, 0, -4), pos.offset(4, 2, 4))) {
+                BlockState state = level.getBlockState(blockPos);
+                if (state.is(Blocks.SCULK_SENSOR) || state.is(Blocks.SCULK_SHRIEKER)) {
+                    growthCount++;
                 }
 
-                if (i > 2) {
+                if (growthCount > 2) {
                     return false;
                 }
             }

@@ -3,22 +3,22 @@ package net.minecraft.gametest.framework;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public record GeneratedTest(
-    Map<ResourceLocation, TestData<ResourceKey<TestEnvironmentDefinition>>> tests,
+    Map<Identifier, TestData<ResourceKey<TestEnvironmentDefinition>>> tests,
     ResourceKey<Consumer<GameTestHelper>> functionKey,
     Consumer<GameTestHelper> function
 ) {
     public GeneratedTest(
-        Map<ResourceLocation, TestData<ResourceKey<TestEnvironmentDefinition>>> map, ResourceLocation resourceLocation, Consumer<GameTestHelper> consumer
+        final Map<Identifier, TestData<ResourceKey<TestEnvironmentDefinition>>> tests, final Identifier functionId, final Consumer<GameTestHelper> function
     ) {
-        this(map, ResourceKey.create(Registries.TEST_FUNCTION, resourceLocation), consumer);
+        this(tests, ResourceKey.create(Registries.TEST_FUNCTION, functionId), function);
     }
 
-    public GeneratedTest(ResourceLocation resourceLocation, TestData<ResourceKey<TestEnvironmentDefinition>> testData, Consumer<GameTestHelper> consumer) {
-        this(Map.of(resourceLocation, testData), resourceLocation, consumer);
+    public GeneratedTest(final Identifier id, final TestData<ResourceKey<TestEnvironmentDefinition>> testData, final Consumer<GameTestHelper> function) {
+        this(Map.of(id, testData), id, function);
     }
 }
 

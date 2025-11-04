@@ -42,9 +42,8 @@ public class CopperGolemAi {
     private static final int TRANSPORT_ITEM_VERTICAL_SEARCH_RADIUS = 8;
     private static final int TICK_TO_START_ON_REACHED_INTERACTION = 1;
     private static final int TICK_TO_PLAY_ON_REACHED_SOUND = 9;
-    private static final Predicate<BlockState> TRANSPORT_ITEM_SOURCE_BLOCK = blockState -> blockState.is(BlockTags.COPPER_CHESTS);
-    private static final Predicate<BlockState> TRANSPORT_ITEM_DESTINATION_BLOCK = blockState -> blockState.is(Blocks.CHEST)
-        || blockState.is(Blocks.TRAPPED_CHEST);
+    private static final Predicate<BlockState> TRANSPORT_ITEM_SOURCE_BLOCK = block -> block.is(BlockTags.COPPER_CHESTS);
+    private static final Predicate<BlockState> TRANSPORT_ITEM_DESTINATION_BLOCK = block -> block.is(Blocks.CHEST) || block.is(Blocks.TRAPPED_CHEST);
     private static final ImmutableList<SensorType<? extends Sensor<? super CopperGolem>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY
     );
@@ -69,7 +68,7 @@ public class CopperGolemAi {
         return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
     }
 
-    protected static Brain<?> makeBrain(Brain<CopperGolem> brain) {
+    protected static Brain<?> makeBrain(final Brain<CopperGolem> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         brain.setCoreActivities(Set.of(Activity.CORE));
@@ -78,11 +77,11 @@ public class CopperGolemAi {
         return brain;
     }
 
-    public static void updateActivity(CopperGolem copperGolem) {
-        copperGolem.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
+    public static void updateActivity(final CopperGolem body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
     }
 
-    private static void initCoreActivity(Brain<CopperGolem> brain) {
+    private static void initCoreActivity(final Brain<CopperGolem> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -97,7 +96,7 @@ public class CopperGolemAi {
         );
     }
 
-    private static void initIdleActivity(Brain<CopperGolem> brain) {
+    private static void initIdleActivity(final Brain<CopperGolem> brain) {
         brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
@@ -145,23 +144,23 @@ public class CopperGolemAi {
     }
 
     private static TransportItemsBetweenContainers.OnTargetReachedInteraction onReachedTargetInteraction(
-        CopperGolemState copperGolemState, @Nullable SoundEvent soundEvent
+        final CopperGolemState state, final @Nullable SoundEvent sound
     ) {
-        return (pathfinderMob, transportItemTarget, integer) -> {
-            if (pathfinderMob instanceof CopperGolem copperGolem) {
-                Container container = transportItemTarget.container();
-                if (integer == 1) {
+        return (body, target, ticksSinceReachingTarget) -> {
+            if (body instanceof CopperGolem copperGolem) {
+                Container container = target.container();
+                if (ticksSinceReachingTarget == 1) {
                     container.startOpen(copperGolem);
-                    copperGolem.setOpenedChestPos(transportItemTarget.pos());
-                    copperGolem.setState(copperGolemState);
+                    copperGolem.setOpenedChestPos(target.pos());
+                    copperGolem.setState(state);
                 }
 
-                if (integer == 9 && soundEvent != null) {
-                    copperGolem.playSound(soundEvent);
+                if (ticksSinceReachingTarget == 9 && sound != null) {
+                    copperGolem.playSound(sound);
                 }
 
-                if (integer == 60) {
-                    if (container.getEntitiesWithContainerOpen().contains(pathfinderMob)) {
+                if (ticksSinceReachingTarget == 60) {
+                    if (container.getEntitiesWithContainerOpen().contains(body)) {
                         container.stopOpen(copperGolem);
                     }
 
@@ -172,8 +171,8 @@ public class CopperGolemAi {
     }
 
     private static Consumer<PathfinderMob> onTravelling() {
-        return pathfinderMob -> {
-            if (pathfinderMob instanceof CopperGolem copperGolem) {
+        return body -> {
+            if (body instanceof CopperGolem copperGolem) {
                 copperGolem.clearOpenedChestPos();
                 copperGolem.setState(CopperGolemState.IDLE);
             }
@@ -181,7 +180,7 @@ public class CopperGolemAi {
     }
 
     private static Predicate<TransportItemsBetweenContainers.TransportItemTarget> shouldQueueForTarget() {
-        return transportItemTarget -> transportItemTarget.blockEntity() instanceof ChestBlockEntity chestBlockEntity
+        return transportTarget -> transportTarget.blockEntity() instanceof ChestBlockEntity chestBlockEntity
             ? !chestBlockEntity.getEntitiesWithContainerOpen().isEmpty()
             : false;
     }

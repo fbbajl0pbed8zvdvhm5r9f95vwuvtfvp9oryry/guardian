@@ -15,10 +15,10 @@ public class BlockInWorld {
     private @Nullable BlockEntity entity;
     private boolean cachedEntity;
 
-    public BlockInWorld(LevelReader levelReader, BlockPos blockPos, boolean bl) {
-        this.level = levelReader;
-        this.pos = blockPos.immutable();
-        this.loadChunks = bl;
+    public BlockInWorld(final LevelReader level, final BlockPos pos, final boolean loadChunks) {
+        this.level = level;
+        this.pos = pos.immutable();
+        this.loadChunks = loadChunks;
     }
 
     public BlockState getState() {
@@ -46,8 +46,8 @@ public class BlockInWorld {
         return this.pos;
     }
 
-    public static Predicate<@Nullable BlockInWorld> hasState(Predicate<BlockState> predicate) {
-        return blockInWorld -> blockInWorld != null && predicate.test(blockInWorld.getState());
+    public static Predicate<@Nullable BlockInWorld> hasState(final Predicate<BlockState> predicate) {
+        return input -> input != null && predicate.test(input.getState());
     }
 }
 

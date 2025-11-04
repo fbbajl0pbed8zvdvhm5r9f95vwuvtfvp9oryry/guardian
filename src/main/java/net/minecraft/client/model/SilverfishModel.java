@@ -20,67 +20,64 @@ public class SilverfishModel extends EntityModel<EntityRenderState> {
     private static final int[][] BODY_SIZES = new int[][]{{3, 2, 2}, {4, 3, 2}, {6, 4, 3}, {3, 3, 3}, {2, 2, 3}, {2, 1, 2}, {1, 1, 2}};
     private static final int[][] BODY_TEXS = new int[][]{{0, 0}, {0, 4}, {0, 9}, {0, 16}, {0, 22}, {11, 0}, {13, 4}};
 
-    public SilverfishModel(ModelPart modelPart) {
-        super(modelPart);
-        Arrays.setAll(this.bodyParts, i -> modelPart.getChild(getSegmentName(i)));
-        Arrays.setAll(this.bodyLayers, i -> modelPart.getChild(getLayerName(i)));
+    public SilverfishModel(final ModelPart root) {
+        super(root);
+        Arrays.setAll(this.bodyParts, i -> root.getChild(getSegmentName(i)));
+        Arrays.setAll(this.bodyLayers, i -> root.getChild(getLayerName(i)));
     }
 
-    private static String getLayerName(int i) {
+    private static String getLayerName(final int i) {
         return "layer" + i;
     }
 
-    private static String getSegmentName(int i) {
+    private static String getSegmentName(final int i) {
         return "segment" + i;
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        float[] fs = new float[7];
-        float f = -3.5F;
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        float[] zPlacement = new float[7];
+        float placement = -3.5F;
 
         for (int i = 0; i < 7; i++) {
-            partDefinition.addOrReplaceChild(
+            root.addOrReplaceChild(
                 getSegmentName(i),
                 CubeListBuilder.create()
                     .texOffs(BODY_TEXS[i][0], BODY_TEXS[i][1])
                     .addBox(BODY_SIZES[i][0] * -0.5F, 0.0F, BODY_SIZES[i][2] * -0.5F, BODY_SIZES[i][0], BODY_SIZES[i][1], BODY_SIZES[i][2]),
-                PartPose.offset(0.0F, 24 - BODY_SIZES[i][1], f)
+                PartPose.offset(0.0F, 24 - BODY_SIZES[i][1], placement)
             );
-            fs[i] = f;
+            zPlacement[i] = placement;
             if (i < 6) {
-                f += (BODY_SIZES[i][2] + BODY_SIZES[i + 1][2]) * 0.5F;
+                placement += (BODY_SIZES[i][2] + BODY_SIZES[i + 1][2]) * 0.5F;
             }
         }
 
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             getLayerName(0),
             CubeListBuilder.create().texOffs(20, 0).addBox(-5.0F, 0.0F, BODY_SIZES[2][2] * -0.5F, 10.0F, 8.0F, BODY_SIZES[2][2]),
-            PartPose.offset(0.0F, 16.0F, fs[2])
+            PartPose.offset(0.0F, 16.0F, zPlacement[2])
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             getLayerName(1),
             CubeListBuilder.create().texOffs(20, 11).addBox(-3.0F, 0.0F, BODY_SIZES[4][2] * -0.5F, 6.0F, 4.0F, BODY_SIZES[4][2]),
-            PartPose.offset(0.0F, 20.0F, fs[4])
+            PartPose.offset(0.0F, 20.0F, zPlacement[4])
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             getLayerName(2),
             CubeListBuilder.create().texOffs(20, 18).addBox(-3.0F, 0.0F, BODY_SIZES[4][2] * -0.5F, 6.0F, 5.0F, BODY_SIZES[1][2]),
-            PartPose.offset(0.0F, 19.0F, fs[1])
+            PartPose.offset(0.0F, 19.0F, zPlacement[1])
         );
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
-    public void setupAnim(EntityRenderState entityRenderState) {
-        super.setupAnim(entityRenderState);
+    public void setupAnim(final EntityRenderState state) {
+        super.setupAnim(state);
 
         for (int i = 0; i < this.bodyParts.length; i++) {
-            this.bodyParts[i].yRot = Mth.cos(entityRenderState.ageInTicks * 0.9F + i * 0.15F * (float) Math.PI)
-                * (float) Math.PI
-                * 0.05F
-                * (1 + Math.abs(i - 2));
-            this.bodyParts[i].x = Mth.sin(entityRenderState.ageInTicks * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(i - 2);
+            this.bodyParts[i].yRot = Mth.cos(state.ageInTicks * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(i - 2));
+            this.bodyParts[i].x = Mth.sin(state.ageInTicks * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(i - 2);
         }
 
         this.bodyLayers[0].yRot = this.bodyParts[2].yRot;

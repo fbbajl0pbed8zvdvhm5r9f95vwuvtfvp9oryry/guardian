@@ -9,17 +9,17 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.minecraft.Util;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public class SimpleReloadInstance<S> implements ReloadInstance {
     private static final int PREPARATION_PROGRESS_WEIGHT = 2;
     private static final int EXTRA_RELOAD_PROGRESS_WEIGHT = 2;
     private static final int LISTENER_PROGRESS_WEIGHT = 1;
-    final CompletableFuture<Unit> allPreparations = new CompletableFuture<>();
+    private final CompletableFuture<Unit> allPreparations = new CompletableFuture<>();
     private @Nullable CompletableFuture<List<S>> allDone;
-    final Set<PreparableReloadListener> preparingListeners;
+    private final Set<PreparableReloadListener> preparingListeners;
     private final int listenerCount;
     private final AtomicInteger startedTasks = new AtomicInteger();
     private final AtomicInteger finishedTasks = new AtomicInteger();
@@ -27,83 +27,85 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
     private final AtomicInteger finishedReloads = new AtomicInteger();
 
     public static ReloadInstance of(
-        ResourceManager resourceManager, List<PreparableReloadListener> list, Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture
+        final ResourceManager resourceManager,
+        final List<PreparableReloadListener> listeners,
+        final Executor taskExecutor,
+        final Executor mainThreadExecutor,
+        final CompletableFuture<Unit> initialTask
     ) {
-        SimpleReloadInstance<Void> simpleReloadInstance = new SimpleReloadInstance<>(list);
-        simpleReloadInstance.startTasks(executor, executor2, resourceManager, list, SimpleReloadInstance.StateFactory.SIMPLE, completableFuture);
-        return simpleReloadInstance;
+        SimpleReloadInstance<Void> result = new SimpleReloadInstance<>(listeners);
+        result.startTasks(taskExecutor, mainThreadExecutor, resourceManager, listeners, SimpleReloadInstance.StateFactory.SIMPLE, initialTask);
+        return result;
     }
 
-    protected SimpleReloadInstance(List<PreparableReloadListener> list) {
-        this.listenerCount = list.size();
-        this.preparingListeners = new HashSet<>(list);
+    protected SimpleReloadInstance(final List<PreparableReloadListener> listeners) {
+        this.listenerCount = listeners.size();
+        this.preparingListeners = new HashSet<>(listeners);
     }
 
     protected void startTasks(
-        Executor executor,
-        Executor executor2,
-        ResourceManager resourceManager,
-        List<PreparableReloadListener> list,
-        SimpleReloadInstance.StateFactory<S> stateFactory,
-        CompletableFuture<?> completableFuture
+        final Executor taskExecutor,
+        final Executor mainThreadExecutor,
+        final ResourceManager resourceManager,
+        final List<PreparableReloadListener> listeners,
+        final SimpleReloadInstance.StateFactory<S> stateFactory,
+        final CompletableFuture<?> initialTask
     ) {
-        this.allDone = this.prepareTasks(executor, executor2, resourceManager, list, stateFactory, completableFuture);
+        this.allDone = this.prepareTasks(taskExecutor, mainThreadExecutor, resourceManager, listeners, stateFactory, initialTask);
     }
 
     protected CompletableFuture<List<S>> prepareTasks(
-        Executor executor,
-        Executor executor2,
-        ResourceManager resourceManager,
-        List<PreparableReloadListener> list,
-        SimpleReloadInstance.StateFactory<S> stateFactory,
-        CompletableFuture<?> completableFuture
+        final Executor taskExecutor,
+        final Executor mainThreadExecutor,
+        final ResourceManager resourceManager,
+        final List<PreparableReloadListener> listeners,
+        final SimpleReloadInstance.StateFactory<S> stateFactory,
+        final CompletableFuture<?> initialTask
     ) {
-        Executor executor3 = runnable -> {
+        Executor countingTaskExecutor = r -> {
             this.startedTasks.incrementAndGet();
-            executor.execute(() -> {
-                runnable.run();
+            taskExecutor.execute(() -> {
+                r.run();
                 this.finishedTasks.incrementAndGet();
             });
         };
-        Executor executor4 = runnable -> {
+        Executor countingReloadExecutor = r -> {
             this.startedReloads.incrementAndGet();
-            executor2.execute(() -> {
-                runnable.run();
+            mainThreadExecutor.execute(() -> {
+                r.run();
                 this.finishedReloads.incrementAndGet();
             });
         };
         this.startedTasks.incrementAndGet();
-        completableFuture.thenRun(this.finishedTasks::incrementAndGet);
+        initialTask.thenRun(this.finishedTasks::incrementAndGet);
         PreparableReloadListener.SharedState sharedState = new PreparableReloadListener.SharedState(resourceManager);
-        list.forEach(preparableReloadListenerx -> preparableReloadListenerx.prepareSharedState(sharedState));
-        CompletableFuture<?> completableFuture2 = completableFuture;
-        List<CompletableFuture<S>> list2 = new ArrayList<>();
+        listeners.forEach(listenerx -> listenerx.prepareSharedState(sharedState));
+        CompletableFuture<?> barrier = initialTask;
+        List<CompletableFuture<S>> allSteps = new ArrayList<>();
 
-        for (PreparableReloadListener preparableReloadListener : list) {
-            PreparableReloadListener.PreparationBarrier preparationBarrier = this.createBarrierForListener(
-                preparableReloadListener, completableFuture2, executor2
-            );
-            CompletableFuture<S> completableFuture3 = stateFactory.create(sharedState, preparationBarrier, preparableReloadListener, executor3, executor4);
-            list2.add(completableFuture3);
-            completableFuture2 = completableFuture3;
+        for (PreparableReloadListener listener : listeners) {
+            PreparableReloadListener.PreparationBarrier barrierForCurrentTask = this.createBarrierForListener(listener, barrier, mainThreadExecutor);
+            CompletableFuture<S> state = stateFactory.create(sharedState, barrierForCurrentTask, listener, countingTaskExecutor, countingReloadExecutor);
+            allSteps.add(state);
+            barrier = state;
         }
 
-        return Util.sequenceFailFast(list2);
+        return Util.sequenceFailFast(allSteps);
     }
 
     private PreparableReloadListener.PreparationBarrier createBarrierForListener(
-        final PreparableReloadListener preparableReloadListener, final CompletableFuture<?> completableFuture, final Executor executor
+        final PreparableReloadListener listener, final CompletableFuture<?> previousBarrier, final Executor mainThreadExecutor
     ) {
         return new PreparableReloadListener.PreparationBarrier() {
             @Override
-            public <T> CompletableFuture<T> wait(T object) {
-                executor.execute(() -> {
-                    SimpleReloadInstance.this.preparingListeners.remove(preparableReloadListener);
+            public <T> CompletableFuture<T> wait(final T t) {
+                mainThreadExecutor.execute(() -> {
+                    SimpleReloadInstance.this.preparingListeners.remove(listener);
                     if (SimpleReloadInstance.this.preparingListeners.isEmpty()) {
                         SimpleReloadInstance.this.allPreparations.complete(Unit.INSTANCE);
                     }
                 });
-                return SimpleReloadInstance.this.allPreparations.thenCombine((CompletionStage<? extends T>)completableFuture, (unit, object2) -> object);
+                return SimpleReloadInstance.this.allPreparations.thenCombine((CompletionStage<? extends T>)previousBarrier, (v1, v2) -> t);
             }
         };
     }
@@ -115,41 +117,41 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
 
     @Override
     public float getActualProgress() {
-        int i = this.listenerCount - this.preparingListeners.size();
-        float f = weightProgress(this.finishedTasks.get(), this.finishedReloads.get(), i);
-        float g = weightProgress(this.startedTasks.get(), this.startedReloads.get(), this.listenerCount);
-        return f / g;
+        int preparationsDone = this.listenerCount - this.preparingListeners.size();
+        float doneCount = weightProgress(this.finishedTasks.get(), this.finishedReloads.get(), preparationsDone);
+        float totalCount = weightProgress(this.startedTasks.get(), this.startedReloads.get(), this.listenerCount);
+        return doneCount / totalCount;
     }
 
-    private static int weightProgress(int i, int j, int k) {
-        return i * 2 + j * 2 + k * 1;
+    private static int weightProgress(final int preparationTasks, final int reloadTasks, final int listeners) {
+        return preparationTasks * 2 + reloadTasks * 2 + listeners * 1;
     }
 
     public static ReloadInstance create(
-        ResourceManager resourceManager,
-        List<PreparableReloadListener> list,
-        Executor executor,
-        Executor executor2,
-        CompletableFuture<Unit> completableFuture,
-        boolean bl
+        final ResourceManager resourceManager,
+        final List<PreparableReloadListener> listeners,
+        final Executor backgroundExecutor,
+        final Executor mainThreadExecutor,
+        final CompletableFuture<Unit> initialTask,
+        final boolean enableProfiling
     ) {
-        return bl
-            ? ProfiledReloadInstance.of(resourceManager, list, executor, executor2, completableFuture)
-            : of(resourceManager, list, executor, executor2, completableFuture);
+        return enableProfiling
+            ? ProfiledReloadInstance.of(resourceManager, listeners, backgroundExecutor, mainThreadExecutor, initialTask)
+            : of(resourceManager, listeners, backgroundExecutor, mainThreadExecutor, initialTask);
     }
 
     @FunctionalInterface
     protected interface StateFactory<S> {
-        SimpleReloadInstance.StateFactory<Void> SIMPLE = (sharedState, preparationBarrier, preparableReloadListener, executor, executor2) -> preparableReloadListener.reload(
-            sharedState, executor, preparationBarrier, executor2
+        SimpleReloadInstance.StateFactory<Void> SIMPLE = (currentReload, previousStep, listener, taskExecutor, reloadExecutor) -> listener.reload(
+            currentReload, taskExecutor, previousStep, reloadExecutor
         );
 
         CompletableFuture<S> create(
             PreparableReloadListener.SharedState sharedState,
-            PreparableReloadListener.PreparationBarrier preparationBarrier,
-            PreparableReloadListener preparableReloadListener,
-            Executor executor,
-            Executor executor2
+            PreparableReloadListener.PreparationBarrier previousStep,
+            PreparableReloadListener listener,
+            Executor taskExecutor,
+            Executor reloadExecutor
         );
     }
 }

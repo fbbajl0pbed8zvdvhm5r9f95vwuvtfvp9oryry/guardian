@@ -22,17 +22,17 @@ public class Arrow extends AbstractArrow {
     private static final EntityDataAccessor<Integer> ID_EFFECT_COLOR = SynchedEntityData.defineId(Arrow.class, EntityDataSerializers.INT);
     private static final byte EVENT_POTION_PUFF = 0;
 
-    public Arrow(EntityType<? extends Arrow> entityType, Level level) {
-        super(entityType, level);
+    public Arrow(final EntityType<? extends Arrow> type, final Level level) {
+        super(type, level);
     }
 
-    public Arrow(Level level, double d, double e, double f, ItemStack itemStack, @Nullable ItemStack itemStack2) {
-        super(EntityType.ARROW, d, e, f, level, itemStack, itemStack2);
+    public Arrow(final Level level, final double x, final double y, final double z, final ItemStack pickupItemStack, final @Nullable ItemStack firedFromWeapon) {
+        super(EntityType.ARROW, x, y, z, level, pickupItemStack, firedFromWeapon);
         this.updateColor();
     }
 
-    public Arrow(Level level, LivingEntity livingEntity, ItemStack itemStack, @Nullable ItemStack itemStack2) {
-        super(EntityType.ARROW, livingEntity, level, itemStack, itemStack2);
+    public Arrow(final Level level, final LivingEntity owner, final ItemStack pickupItemStack, final @Nullable ItemStack firedFromWeapon) {
+        super(EntityType.ARROW, owner, level, pickupItemStack, firedFromWeapon);
         this.updateColor();
     }
 
@@ -44,13 +44,13 @@ public class Arrow extends AbstractArrow {
         return this.getPickupItemStackOrigin().getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F);
     }
 
-    private void setPotionContents(PotionContents potionContents) {
+    private void setPotionContents(final PotionContents potionContents) {
         this.getPickupItemStackOrigin().set(DataComponents.POTION_CONTENTS, potionContents);
         this.updateColor();
     }
 
     @Override
-    protected void setPickupItemStack(ItemStack itemStack) {
+    protected void setPickupItemStack(final ItemStack itemStack) {
         super.setPickupItemStack(itemStack);
         this.updateColor();
     }
@@ -60,14 +60,14 @@ public class Arrow extends AbstractArrow {
         this.entityData.set(ID_EFFECT_COLOR, potionContents.equals(PotionContents.EMPTY) ? -1 : potionContents.getColor());
     }
 
-    public void addEffect(MobEffectInstance mobEffectInstance) {
-        this.setPotionContents(this.getPotionContents().withEffectAdded(mobEffectInstance));
+    public void addEffect(final MobEffectInstance effect) {
+        this.setPotionContents(this.getPotionContents().withEffectAdded(effect));
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(ID_EFFECT_COLOR, -1);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(ID_EFFECT_COLOR, -1);
     }
 
     @Override
@@ -87,13 +87,13 @@ public class Arrow extends AbstractArrow {
         }
     }
 
-    private void makeParticle(int i) {
-        int j = this.getColor();
-        if (j != -1 && i > 0) {
-            for (int k = 0; k < i; k++) {
+    private void makeParticle(final int amount) {
+        int colorValue = this.getColor();
+        if (colorValue != -1 && amount > 0) {
+            for (int i = 0; i < amount; i++) {
                 this.level()
                     .addParticle(
-                        ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, j),
+                        ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, colorValue),
                         this.getRandomX(0.5),
                         this.getRandomY(),
                         this.getRandomZ(0.5),
@@ -110,12 +110,12 @@ public class Arrow extends AbstractArrow {
     }
 
     @Override
-    protected void doPostHurtEffects(LivingEntity livingEntity) {
-        super.doPostHurtEffects(livingEntity);
-        Entity entity = this.getEffectSource();
+    protected void doPostHurtEffects(final LivingEntity mob) {
+        super.doPostHurtEffects(mob);
+        Entity effectSource = this.getEffectSource();
         PotionContents potionContents = this.getPotionContents();
-        float f = this.getPotionDurationScale();
-        potionContents.forEachEffect(mobEffectInstance -> livingEntity.addEffect(mobEffectInstance, entity), f);
+        float durationScale = this.getPotionDurationScale();
+        potionContents.forEachEffect(effect -> mob.addEffect(effect, effectSource), durationScale);
     }
 
     @Override
@@ -124,18 +124,18 @@ public class Arrow extends AbstractArrow {
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 0) {
-            int i = this.getColor();
-            if (i != -1) {
-                float f = (i >> 16 & 0xFF) / 255.0F;
-                float g = (i >> 8 & 0xFF) / 255.0F;
-                float h = (i >> 0 & 0xFF) / 255.0F;
+    public void handleEntityEvent(final byte id) {
+        if (id == 0) {
+            int colorValue = this.getColor();
+            if (colorValue != -1) {
+                float red = (colorValue >> 16 & 0xFF) / 255.0F;
+                float green = (colorValue >> 8 & 0xFF) / 255.0F;
+                float blue = (colorValue >> 0 & 0xFF) / 255.0F;
 
-                for (int j = 0; j < 20; j++) {
+                for (int i = 0; i < 20; i++) {
                     this.level()
                         .addParticle(
-                            ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, f, g, h),
+                            ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, red, green, blue),
                             this.getRandomX(0.5),
                             this.getRandomY(),
                             this.getRandomZ(0.5),
@@ -146,7 +146,7 @@ public class Arrow extends AbstractArrow {
                 }
             }
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 }

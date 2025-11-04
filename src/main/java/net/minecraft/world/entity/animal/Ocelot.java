@@ -57,41 +57,41 @@ public class Ocelot extends Animal {
     private Ocelot.@Nullable OcelotAvoidEntityGoal<Player> ocelotAvoidPlayersGoal;
     private Ocelot.@Nullable OcelotTemptGoal temptGoal;
 
-    public Ocelot(EntityType<? extends Ocelot> entityType, Level level) {
-        super(entityType, level);
+    public Ocelot(final EntityType<? extends Ocelot> type, final Level level) {
+        super(type, level);
         this.reassessTrustingGoals();
     }
 
-    boolean isTrusting() {
+    private boolean isTrusting() {
         return this.entityData.get(DATA_TRUSTING);
     }
 
-    private void setTrusting(boolean bl) {
-        this.entityData.set(DATA_TRUSTING, bl);
+    private void setTrusting(final boolean trusting) {
+        this.entityData.set(DATA_TRUSTING, trusting);
         this.reassessTrustingGoals();
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("Trusting", this.isTrusting());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Trusting", this.isTrusting());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setTrusting(valueInput.getBooleanOr("Trusting", false));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setTrusting(input.getBooleanOr("Trusting", false));
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_TRUSTING, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_TRUSTING, false);
     }
 
     @Override
     protected void registerGoals() {
-        this.temptGoal = new Ocelot.OcelotTemptGoal(this, 0.6, itemStack -> itemStack.is(ItemTags.OCELOT_FOOD), true);
+        this.temptGoal = new Ocelot.OcelotTemptGoal(this, 0.6, i -> i.is(ItemTags.OCELOT_FOOD), true);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(3, this.temptGoal);
         this.goalSelector.addGoal(7, new LeapAtTargetGoal(this, 0.3F));
@@ -104,13 +104,13 @@ public class Ocelot extends Animal {
     }
 
     @Override
-    public void customServerAiStep(ServerLevel serverLevel) {
+    public void customServerAiStep(final ServerLevel level) {
         if (this.getMoveControl().hasWanted()) {
-            double d = this.getMoveControl().getSpeedModifier();
-            if (d == 0.6) {
+            double speed = this.getMoveControl().getSpeedModifier();
+            if (speed == 0.6) {
                 this.setPose(Pose.CROUCHING);
                 this.setSprinting(false);
-            } else if (d == 1.33) {
+            } else if (speed == 1.33) {
                 this.setPose(Pose.STANDING);
                 this.setSprinting(true);
             } else {
@@ -124,7 +124,7 @@ public class Ocelot extends Animal {
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return !this.isTrusting() && this.tickCount > 2400;
     }
 
@@ -143,7 +143,7 @@ public class Ocelot extends Animal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.OCELOT_HURT;
     }
 
@@ -153,10 +153,10 @@ public class Ocelot extends Animal {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if ((this.temptGoal == null || this.temptGoal.isRunning()) && !this.isTrusting() && this.isFood(itemStack) && player.distanceToSqr(this) < 9.0) {
-            this.usePlayerItem(player, interactionHand, itemStack);
+            this.usePlayerItem(player, hand, itemStack);
             if (!this.level().isClientSide()) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTrusting(true);
@@ -170,32 +170,32 @@ public class Ocelot extends Animal {
 
             return InteractionResult.SUCCESS;
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 41) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 41) {
             this.spawnTrustingParticles(true);
-        } else if (b == 40) {
+        } else if (id == 40) {
             this.spawnTrustingParticles(false);
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
-    private void spawnTrustingParticles(boolean bl) {
-        ParticleOptions particleOptions = ParticleTypes.HEART;
-        if (!bl) {
-            particleOptions = ParticleTypes.SMOKE;
+    private void spawnTrustingParticles(final boolean success) {
+        ParticleOptions particle = ParticleTypes.HEART;
+        if (!success) {
+            particle = ParticleTypes.SMOKE;
         }
 
         for (int i = 0; i < 7; i++) {
-            double d = this.random.nextGaussian() * 0.02;
-            double e = this.random.nextGaussian() * 0.02;
-            double f = this.random.nextGaussian() * 0.02;
-            this.level().addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
+            double xa = this.random.nextGaussian() * 0.02;
+            double ya = this.random.nextGaussian() * 0.02;
+            double za = this.random.nextGaussian() * 0.02;
+            this.level().addParticle(particle, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), xa, ya, za);
         }
     }
 
@@ -210,31 +210,31 @@ public class Ocelot extends Animal {
         }
     }
 
-    public @Nullable Ocelot getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.OCELOT.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable Ocelot getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.OCELOT.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.OCELOT_FOOD);
     }
 
     public static boolean checkOcelotSpawnRules(
-        EntityType<Ocelot> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Ocelot> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return randomSource.nextInt(3) != 0;
+        return random.nextInt(3) != 0;
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        if (levelReader.isUnobstructed(this) && !levelReader.containsAnyLiquid(this.getBoundingBox())) {
-            BlockPos blockPos = this.blockPosition();
-            if (blockPos.getY() < levelReader.getSeaLevel()) {
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        if (level.isUnobstructed(this) && !level.containsAnyLiquid(this.getBoundingBox())) {
+            BlockPos pos = this.blockPosition();
+            if (pos.getY() < level.getSeaLevel()) {
                 return false;
             }
 
-            BlockState blockState = levelReader.getBlockState(blockPos.below());
-            if (blockState.is(Blocks.GRASS_BLOCK) || blockState.is(BlockTags.LEAVES)) {
+            BlockState state = level.getBlockState(pos.below());
+            if (state.is(Blocks.GRASS_BLOCK) || state.is(BlockTags.LEAVES)) {
                 return true;
             }
         }
@@ -244,16 +244,13 @@ public class Ocelot extends Animal {
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        if (spawnGroupData == null) {
-            spawnGroupData = new AgeableMob.AgeableMobGroupData(1.0F);
+        if (groupData == null) {
+            groupData = new AgeableMob.AgeableMobGroupData(1.0F);
         }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
@@ -266,11 +263,13 @@ public class Ocelot extends Animal {
         return this.isCrouching() || super.isSteppingCarefully();
     }
 
-    static class OcelotAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
+    private static class OcelotAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Ocelot ocelot;
 
-        public OcelotAvoidEntityGoal(Ocelot ocelot, Class<T> class_, float f, double d, double e) {
-            super(ocelot, class_, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+        public OcelotAvoidEntityGoal(
+            final Ocelot ocelot, final Class<T> avoidClass, final float maxDist, final double walkSpeedModifier, final double sprintSpeedModifier
+        ) {
+            super(ocelot, avoidClass, maxDist, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
             this.ocelot = ocelot;
         }
 
@@ -285,11 +284,11 @@ public class Ocelot extends Animal {
         }
     }
 
-    static class OcelotTemptGoal extends TemptGoal {
+    private static class OcelotTemptGoal extends TemptGoal {
         private final Ocelot ocelot;
 
-        public OcelotTemptGoal(Ocelot ocelot, double d, Predicate<ItemStack> predicate, boolean bl) {
-            super(ocelot, d, predicate, bl);
+        public OcelotTemptGoal(final Ocelot ocelot, final double speedModifier, final Predicate<ItemStack> items, final boolean canScare) {
+            super(ocelot, speedModifier, items, canScare);
             this.ocelot = ocelot;
         }
 

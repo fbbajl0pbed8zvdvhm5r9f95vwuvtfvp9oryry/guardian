@@ -24,7 +24,7 @@ public class IceBlock extends HalfTransparentBlock {
         return CODEC;
     }
 
-    public IceBlock(BlockBehaviour.Properties properties) {
+    public IceBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -33,34 +33,41 @@ public class IceBlock extends HalfTransparentBlock {
     }
 
     @Override
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack) {
-        super.playerDestroy(level, player, blockPos, blockState, blockEntity, itemStack);
-        if (!EnchantmentHelper.hasTag(itemStack, EnchantmentTags.PREVENTS_ICE_MELTING)) {
-            if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, blockPos)) {
-                level.removeBlock(blockPos, false);
+    public void playerDestroy(
+        final Level level,
+        final Player player,
+        final BlockPos pos,
+        final BlockState state,
+        final @Nullable BlockEntity blockEntity,
+        final ItemStack destroyedWith
+    ) {
+        super.playerDestroy(level, player, pos, state, blockEntity, destroyedWith);
+        if (!EnchantmentHelper.hasTag(destroyedWith, EnchantmentTags.PREVENTS_ICE_MELTING)) {
+            if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) {
+                level.removeBlock(pos, false);
                 return;
             }
 
-            BlockState blockState2 = level.getBlockState(blockPos.below());
-            if (blockState2.blocksMotion() || blockState2.liquid()) {
-                level.setBlockAndUpdate(blockPos, meltsInto());
+            BlockState belowState = level.getBlockState(pos.below());
+            if (belowState.blocksMotion() || belowState.liquid()) {
+                level.setBlockAndUpdate(pos, meltsInto());
             }
         }
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.getBrightness(LightLayer.BLOCK, blockPos) > 11 - blockState.getLightBlock()) {
-            this.melt(blockState, serverLevel, blockPos);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (level.getBrightness(LightLayer.BLOCK, pos) > 11 - state.getLightBlock()) {
+            this.melt(state, level, pos);
         }
     }
 
-    protected void melt(BlockState blockState, Level level, BlockPos blockPos) {
-        if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, blockPos)) {
-            level.removeBlock(blockPos, false);
+    protected void melt(final BlockState state, final Level level, final BlockPos pos) {
+        if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) {
+            level.removeBlock(pos, false);
         } else {
-            level.setBlockAndUpdate(blockPos, meltsInto());
-            level.neighborChanged(blockPos, meltsInto().getBlock(), null);
+            level.setBlockAndUpdate(pos, meltsInto());
+            level.neighborChanged(pos, meltsInto().getBlock(), null);
         }
     }
 }

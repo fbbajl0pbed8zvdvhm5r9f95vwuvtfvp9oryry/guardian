@@ -56,8 +56,8 @@ public class Creeper extends Monster {
     private int explosionRadius = 3;
     private boolean droppedSkulls;
 
-    public Creeper(EntityType<? extends Creeper> entityType, Level level) {
-        super(entityType, level);
+    public Creeper(final EntityType<? extends Creeper> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -84,40 +84,40 @@ public class Creeper extends Monster {
     }
 
     @Override
-    public boolean causeFallDamage(double d, float f, DamageSource damageSource) {
-        boolean bl = super.causeFallDamage(d, f, damageSource);
-        this.swell += (int)(d * 1.5);
+    public boolean causeFallDamage(final double fallDistance, final float damageModifier, final DamageSource damageSource) {
+        boolean damaged = super.causeFallDamage(fallDistance, damageModifier, damageSource);
+        this.swell += (int)(fallDistance * 1.5);
         if (this.swell > this.maxSwell - 5) {
             this.swell = this.maxSwell - 5;
         }
 
-        return bl;
+        return damaged;
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_SWELL_DIR, -1);
-        builder.define(DATA_IS_POWERED, false);
-        builder.define(DATA_IS_IGNITED, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_SWELL_DIR, -1);
+        entityData.define(DATA_IS_POWERED, false);
+        entityData.define(DATA_IS_IGNITED, false);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("powered", this.isPowered());
-        valueOutput.putShort("Fuse", (short)this.maxSwell);
-        valueOutput.putByte("ExplosionRadius", (byte)this.explosionRadius);
-        valueOutput.putBoolean("ignited", this.isIgnited());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("powered", this.isPowered());
+        output.putShort("Fuse", (short)this.maxSwell);
+        output.putByte("ExplosionRadius", (byte)this.explosionRadius);
+        output.putBoolean("ignited", this.isIgnited());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.entityData.set(DATA_IS_POWERED, valueInput.getBooleanOr("powered", false));
-        this.maxSwell = valueInput.getShortOr("Fuse", (short)30);
-        this.explosionRadius = valueInput.getByteOr("ExplosionRadius", (byte)3);
-        if (valueInput.getBooleanOr("ignited", false)) {
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(DATA_IS_POWERED, input.getBooleanOr("powered", false));
+        this.maxSwell = input.getShortOr("Fuse", (short)30);
+        this.explosionRadius = input.getByteOr("ExplosionRadius", (byte)3);
+        if (input.getBooleanOr("ignited", false)) {
             this.ignite();
         }
     }
@@ -130,13 +130,13 @@ public class Creeper extends Monster {
                 this.setSwellDir(1);
             }
 
-            int i = this.getSwellDir();
-            if (i > 0 && this.swell == 0) {
+            int swellDir = this.getSwellDir();
+            if (swellDir > 0 && this.swell == 0) {
                 this.playSound(SoundEvents.CREEPER_PRIMED, 1.0F, 0.5F);
                 this.gameEvent(GameEvent.PRIME_FUSE);
             }
 
-            this.swell += i;
+            this.swell += swellDir;
             if (this.swell < 0) {
                 this.swell = 0;
             }
@@ -151,14 +151,14 @@ public class Creeper extends Monster {
     }
 
     @Override
-    public void setTarget(@Nullable LivingEntity livingEntity) {
-        if (!(livingEntity instanceof Goat)) {
-            super.setTarget(livingEntity);
+    public void setTarget(final @Nullable LivingEntity target) {
+        if (!(target instanceof Goat)) {
+            super.setTarget(target);
         }
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.CREEPER_HURT;
     }
 
@@ -168,19 +168,19 @@ public class Creeper extends Monster {
     }
 
     @Override
-    public boolean killedEntity(ServerLevel serverLevel, LivingEntity livingEntity, DamageSource damageSource) {
-        if (this.shouldDropLoot(serverLevel) && this.isPowered() && !this.droppedSkulls) {
-            livingEntity.dropFromLootTable(serverLevel, damageSource, false, BuiltInLootTables.CHARGED_CREEPER, itemStack -> {
-                livingEntity.spawnAtLocation(serverLevel, itemStack);
+    public boolean killedEntity(final ServerLevel level, final LivingEntity entity, final DamageSource source) {
+        if (this.shouldDropLoot(level) && this.isPowered() && !this.droppedSkulls) {
+            entity.dropFromLootTable(level, source, false, BuiltInLootTables.CHARGED_CREEPER, itemStack -> {
+                entity.spawnAtLocation(level, itemStack);
                 this.droppedSkulls = true;
             });
         }
 
-        return super.killedEntity(serverLevel, livingEntity, damageSource);
+        return super.killedEntity(level, entity, source);
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel serverLevel, Entity entity) {
+    public boolean doHurtTarget(final ServerLevel level, final Entity target) {
         return true;
     }
 
@@ -188,27 +188,27 @@ public class Creeper extends Monster {
         return this.entityData.get(DATA_IS_POWERED);
     }
 
-    public float getSwelling(float f) {
-        return Mth.lerp(f, this.oldSwell, this.swell) / (this.maxSwell - 2);
+    public float getSwelling(final float a) {
+        return Mth.lerp(a, this.oldSwell, this.swell) / (this.maxSwell - 2);
     }
 
     public int getSwellDir() {
         return this.entityData.get(DATA_SWELL_DIR);
     }
 
-    public void setSwellDir(int i) {
-        this.entityData.set(DATA_SWELL_DIR, i);
+    public void setSwellDir(final int dir) {
+        this.entityData.set(DATA_SWELL_DIR, dir);
     }
 
     @Override
-    public void thunderHit(ServerLevel serverLevel, LightningBolt lightningBolt) {
-        super.thunderHit(serverLevel, lightningBolt);
+    public void thunderHit(final ServerLevel level, final LightningBolt lightningBolt) {
+        super.thunderHit(level, lightningBolt);
         this.entityData.set(DATA_IS_POWERED, true);
     }
 
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(ItemTags.CREEPER_IGNITERS)) {
             SoundEvent soundEvent = itemStack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE;
             this.level()
@@ -218,43 +218,43 @@ public class Creeper extends Monster {
                 if (!itemStack.isDamageableItem()) {
                     itemStack.shrink(1);
                 } else {
-                    itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
+                    itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 }
             }
 
             return InteractionResult.SUCCESS;
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
     private void explodeCreeper() {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            float f = this.isPowered() ? 2.0F : 1.0F;
+        if (this.level() instanceof ServerLevel level) {
+            float explosionMultiplier = this.isPowered() ? 2.0F : 1.0F;
             this.dead = true;
-            serverLevel.explode(this, this.getX(), this.getY(), this.getZ(), this.explosionRadius * f, Level.ExplosionInteraction.MOB);
+            level.explode(this, this.getX(), this.getY(), this.getZ(), this.explosionRadius * explosionMultiplier, Level.ExplosionInteraction.MOB);
             this.spawnLingeringCloud();
-            this.triggerOnDeathMobEffects(serverLevel, Entity.RemovalReason.KILLED);
+            this.triggerOnDeathMobEffects(level, Entity.RemovalReason.KILLED);
             this.discard();
         }
     }
 
     private void spawnLingeringCloud() {
-        Collection<MobEffectInstance> collection = this.getActiveEffects();
-        if (!collection.isEmpty()) {
-            AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
-            areaEffectCloud.setRadius(2.5F);
-            areaEffectCloud.setRadiusOnUse(-0.5F);
-            areaEffectCloud.setWaitTime(10);
-            areaEffectCloud.setDuration(300);
-            areaEffectCloud.setPotionDurationScale(0.25F);
-            areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / areaEffectCloud.getDuration());
+        Collection<MobEffectInstance> activeEffects = this.getActiveEffects();
+        if (!activeEffects.isEmpty()) {
+            AreaEffectCloud cloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
+            cloud.setRadius(2.5F);
+            cloud.setRadiusOnUse(-0.5F);
+            cloud.setWaitTime(10);
+            cloud.setDuration(300);
+            cloud.setPotionDurationScale(0.25F);
+            cloud.setRadiusPerTick(-cloud.getRadius() / cloud.getDuration());
 
-            for (MobEffectInstance mobEffectInstance : collection) {
-                areaEffectCloud.addEffect(new MobEffectInstance(mobEffectInstance));
+            for (MobEffectInstance mobEffect : activeEffects) {
+                cloud.addEffect(new MobEffectInstance(mobEffect));
             }
 
-            this.level().addFreshEntity(areaEffectCloud);
+            this.level().addFreshEntity(cloud);
         }
     }
 

@@ -7,9 +7,9 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.jspecify.annotations.Nullable;
 
 public interface ChunkLoadStatusView {
-    void moveTo(ResourceKey<Level> resourceKey, ChunkPos chunkPos);
+    void moveTo(ResourceKey<Level> dimension, ChunkPos centerChunk);
 
-    @Nullable ChunkStatus get(int i, int j);
+    @Nullable ChunkStatus get(int x, int z);
 
     int radius();
 }

@@ -8,24 +8,25 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import org.apache.commons.lang3.mutable.MutableLong;
 
 public class StrollToPoi {
-    public static BehaviorControl<PathfinderMob> create(MemoryModuleType<GlobalPos> memoryModuleType, float f, int i, int j) {
-        MutableLong mutableLong = new MutableLong(0L);
+    public static BehaviorControl<PathfinderMob> create(
+        final MemoryModuleType<GlobalPos> memoryType, final float speedModifier, final int closeEnoughDist, final int maxDistanceFromPoi
+    ) {
+        MutableLong nextOkStartTime = new MutableLong(0L);
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.registered(MemoryModuleType.WALK_TARGET), instance.present(memoryModuleType))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, pathfinderMob, l) -> {
-                    GlobalPos globalPos = instance.get(memoryAccessor2);
-                    if (serverLevel.dimension() != globalPos.dimension() || !globalPos.pos().closerToCenterThan(pathfinderMob.position(), j)) {
-                        return false;
-                    }
+            i -> i.group(i.registered(MemoryModuleType.WALK_TARGET), i.present(memoryType)).apply(i, (walkTarget, memory) -> (level, body, timestamp) -> {
+                GlobalPos pos = i.get(memory);
+                if (level.dimension() != pos.dimension() || !pos.pos().closerToCenterThan(body.position(), maxDistanceFromPoi)) {
+                    return false;
+                }
 
-                    if (l <= mutableLong.longValue()) {
-                        return true;
-                    }
-
-                    memoryAccessor.set(new WalkTarget(globalPos.pos(), f, i));
-                    mutableLong.setValue(l + 80L);
+                if (timestamp <= nextOkStartTime.longValue()) {
                     return true;
-                })
+                }
+
+                walkTarget.set(new WalkTarget(pos.pos(), speedModifier, closeEnoughDist));
+                nextOkStartTime.setValue(timestamp + 80L);
+                return true;
+            })
         );
     }
 }

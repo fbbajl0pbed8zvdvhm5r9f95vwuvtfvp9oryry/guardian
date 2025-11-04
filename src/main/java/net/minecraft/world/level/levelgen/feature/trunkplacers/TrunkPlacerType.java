@@ -18,12 +18,12 @@ public class TrunkPlacerType<P extends TrunkPlacer> {
     public static final TrunkPlacerType<CherryTrunkPlacer> CHERRY_TRUNK_PLACER = register("cherry_trunk_placer", CherryTrunkPlacer.CODEC);
     private final MapCodec<P> codec;
 
-    private static <P extends TrunkPlacer> TrunkPlacerType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, string, new TrunkPlacerType<>(mapCodec));
+    private static <P extends TrunkPlacer> TrunkPlacerType<P> register(final String name, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, name, new TrunkPlacerType<>(codec));
     }
 
-    private TrunkPlacerType(MapCodec<P> mapCodec) {
-        this.codec = mapCodec;
+    private TrunkPlacerType(final MapCodec<P> codec) {
+        this.codec = codec;
     }
 
     public MapCodec<P> codec() {

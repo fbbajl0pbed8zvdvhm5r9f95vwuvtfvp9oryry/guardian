@@ -10,54 +10,54 @@ public interface ProfilerFiller {
 
     void endTick();
 
-    void push(String string);
+    void push(String name);
 
-    void push(Supplier<String> supplier);
+    void push(Supplier<String> name);
 
     void pop();
 
-    void popPush(String string);
+    void popPush(String name);
 
-    void popPush(Supplier<String> supplier);
+    void popPush(Supplier<String> name);
 
-    default void addZoneText(String string) {
+    default void addZoneText(final String text) {
     }
 
-    default void addZoneValue(long l) {
+    default void addZoneValue(final long value) {
     }
 
-    default void setZoneColor(int i) {
+    default void setZoneColor(final int color) {
     }
 
-    default Zone zone(String string) {
-        this.push(string);
+    default Zone zone(final String name) {
+        this.push(name);
         return new Zone(this);
     }
 
-    default Zone zone(Supplier<String> supplier) {
-        this.push(supplier);
+    default Zone zone(final Supplier<String> name) {
+        this.push(name);
         return new Zone(this);
     }
 
-    void markForCharting(MetricCategory metricCategory);
+    void markForCharting(MetricCategory category);
 
-    default void incrementCounter(String string) {
-        this.incrementCounter(string, 1);
+    default void incrementCounter(final String name) {
+        this.incrementCounter(name, 1);
     }
 
-    void incrementCounter(String string, int i);
+    void incrementCounter(String name, int amount);
 
-    default void incrementCounter(Supplier<String> supplier) {
-        this.incrementCounter(supplier, 1);
+    default void incrementCounter(final Supplier<String> name) {
+        this.incrementCounter(name, 1);
     }
 
-    void incrementCounter(Supplier<String> supplier, int i);
+    void incrementCounter(Supplier<String> name, int amount);
 
-    static ProfilerFiller combine(ProfilerFiller profilerFiller, ProfilerFiller profilerFiller2) {
-        if (profilerFiller == InactiveProfiler.INSTANCE) {
-            return profilerFiller2;
+    static ProfilerFiller combine(final ProfilerFiller first, final ProfilerFiller second) {
+        if (first == InactiveProfiler.INSTANCE) {
+            return second;
         } else {
-            return profilerFiller2 == InactiveProfiler.INSTANCE ? profilerFiller : new ProfilerFiller.CombinedProfileFiller(profilerFiller, profilerFiller2);
+            return second == InactiveProfiler.INSTANCE ? first : new ProfilerFiller.CombinedProfileFiller(first, second);
         }
     }
 
@@ -65,9 +65,9 @@ public interface ProfilerFiller {
         private final ProfilerFiller first;
         private final ProfilerFiller second;
 
-        public CombinedProfileFiller(ProfilerFiller profilerFiller, ProfilerFiller profilerFiller2) {
-            this.first = profilerFiller;
-            this.second = profilerFiller2;
+        public CombinedProfileFiller(final ProfilerFiller first, final ProfilerFiller second) {
+            this.first = first;
+            this.second = second;
         }
 
         @Override
@@ -83,21 +83,21 @@ public interface ProfilerFiller {
         }
 
         @Override
-        public void push(String string) {
-            this.first.push(string);
-            this.second.push(string);
+        public void push(final String name) {
+            this.first.push(name);
+            this.second.push(name);
         }
 
         @Override
-        public void push(Supplier<String> supplier) {
-            this.first.push(supplier);
-            this.second.push(supplier);
+        public void push(final Supplier<String> name) {
+            this.first.push(name);
+            this.second.push(name);
         }
 
         @Override
-        public void markForCharting(MetricCategory metricCategory) {
-            this.first.markForCharting(metricCategory);
-            this.second.markForCharting(metricCategory);
+        public void markForCharting(final MetricCategory category) {
+            this.first.markForCharting(category);
+            this.second.markForCharting(category);
         }
 
         @Override
@@ -107,45 +107,45 @@ public interface ProfilerFiller {
         }
 
         @Override
-        public void popPush(String string) {
-            this.first.popPush(string);
-            this.second.popPush(string);
+        public void popPush(final String name) {
+            this.first.popPush(name);
+            this.second.popPush(name);
         }
 
         @Override
-        public void popPush(Supplier<String> supplier) {
-            this.first.popPush(supplier);
-            this.second.popPush(supplier);
+        public void popPush(final Supplier<String> name) {
+            this.first.popPush(name);
+            this.second.popPush(name);
         }
 
         @Override
-        public void incrementCounter(String string, int i) {
-            this.first.incrementCounter(string, i);
-            this.second.incrementCounter(string, i);
+        public void incrementCounter(final String name, final int amount) {
+            this.first.incrementCounter(name, amount);
+            this.second.incrementCounter(name, amount);
         }
 
         @Override
-        public void incrementCounter(Supplier<String> supplier, int i) {
-            this.first.incrementCounter(supplier, i);
-            this.second.incrementCounter(supplier, i);
+        public void incrementCounter(final Supplier<String> name, final int amount) {
+            this.first.incrementCounter(name, amount);
+            this.second.incrementCounter(name, amount);
         }
 
         @Override
-        public void addZoneText(String string) {
-            this.first.addZoneText(string);
-            this.second.addZoneText(string);
+        public void addZoneText(final String text) {
+            this.first.addZoneText(text);
+            this.second.addZoneText(text);
         }
 
         @Override
-        public void addZoneValue(long l) {
-            this.first.addZoneValue(l);
-            this.second.addZoneValue(l);
+        public void addZoneValue(final long value) {
+            this.first.addZoneValue(value);
+            this.second.addZoneValue(value);
         }
 
         @Override
-        public void setZoneColor(int i) {
-            this.first.setZoneColor(i);
-            this.second.setZoneColor(i);
+        public void setZoneColor(final int color) {
+            this.first.setZoneColor(color);
+            this.second.setZoneColor(color);
         }
     }
 }

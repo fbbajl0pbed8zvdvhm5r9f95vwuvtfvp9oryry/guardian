@@ -30,110 +30,110 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
         return (StreamCodec<ByteBuf, EntityReference<Type>>)STREAM_CODEC;
     }
 
-    private EntityReference(StoredEntityType uniquelyIdentifyable) {
-        this.entity = Either.right(uniquelyIdentifyable);
+    private EntityReference(final StoredEntityType entity) {
+        this.entity = Either.right(entity);
     }
 
-    private EntityReference(UUID uUID) {
-        this.entity = Either.left(uUID);
+    private EntityReference(final UUID uuid) {
+        this.entity = Either.left(uuid);
     }
 
-    public static <T extends UniquelyIdentifyable> @Nullable EntityReference<T> of(@Nullable T uniquelyIdentifyable) {
-        return uniquelyIdentifyable != null ? new EntityReference<>(uniquelyIdentifyable) : null;
+    public static <T extends UniquelyIdentifyable> @Nullable EntityReference<T> of(final @Nullable T entity) {
+        return entity != null ? new EntityReference<>(entity) : null;
     }
 
-    public static <T extends UniquelyIdentifyable> EntityReference<T> of(UUID uUID) {
-        return new EntityReference<>(uUID);
+    public static <T extends UniquelyIdentifyable> EntityReference<T> of(final UUID uuid) {
+        return new EntityReference<>(uuid);
     }
 
     public UUID getUUID() {
-        return this.entity.map(uUID -> (UUID)uUID, UniquelyIdentifyable::getUUID);
+        return this.entity.map(uuid -> (UUID)uuid, UniquelyIdentifyable::getUUID);
     }
 
-    public @Nullable StoredEntityType getEntity(UUIDLookup<? extends UniquelyIdentifyable> uUIDLookup, Class<StoredEntityType> class_) {
-        Optional<StoredEntityType> optional = this.entity.right();
-        if (optional.isPresent()) {
-            StoredEntityType uniquelyIdentifyable = optional.get();
-            if (!uniquelyIdentifyable.isRemoved()) {
-                return uniquelyIdentifyable;
+    public @Nullable StoredEntityType getEntity(final UUIDLookup<? extends UniquelyIdentifyable> lookup, final Class<StoredEntityType> clazz) {
+        Optional<StoredEntityType> stored = this.entity.right();
+        if (stored.isPresent()) {
+            StoredEntityType storedEntity = stored.get();
+            if (!storedEntity.isRemoved()) {
+                return storedEntity;
             }
 
-            this.entity = Either.left(uniquelyIdentifyable.getUUID());
+            this.entity = Either.left(storedEntity.getUUID());
         }
 
-        Optional<UUID> optional2 = this.entity.left();
-        if (optional2.isPresent()) {
-            StoredEntityType uniquelyIdentifyable2 = this.resolve(uUIDLookup.lookup(optional2.get()), class_);
-            if (uniquelyIdentifyable2 != null && !uniquelyIdentifyable2.isRemoved()) {
-                this.entity = Either.right(uniquelyIdentifyable2);
-                return uniquelyIdentifyable2;
+        Optional<UUID> uuid = this.entity.left();
+        if (uuid.isPresent()) {
+            StoredEntityType resolved = this.resolve(lookup.lookup(uuid.get()), clazz);
+            if (resolved != null && !resolved.isRemoved()) {
+                this.entity = Either.right(resolved);
+                return resolved;
             }
         }
 
         return null;
     }
 
-    public @Nullable StoredEntityType getEntity(Level level, Class<StoredEntityType> class_) {
-        return Player.class.isAssignableFrom(class_)
-            ? this.getEntity(level::getPlayerInAnyDimension, class_)
-            : this.getEntity(level::getEntityInAnyDimension, class_);
+    public @Nullable StoredEntityType getEntity(final Level level, final Class<StoredEntityType> clazz) {
+        return Player.class.isAssignableFrom(clazz)
+            ? this.getEntity(level::getPlayerInAnyDimension, clazz)
+            : this.getEntity(level::getEntityInAnyDimension, clazz);
     }
 
-    private @Nullable StoredEntityType resolve(@Nullable UniquelyIdentifyable uniquelyIdentifyable, Class<StoredEntityType> class_) {
-        return uniquelyIdentifyable != null && class_.isAssignableFrom(uniquelyIdentifyable.getClass()) ? class_.cast(uniquelyIdentifyable) : null;
+    private @Nullable StoredEntityType resolve(final @Nullable UniquelyIdentifyable entity, final Class<StoredEntityType> clazz) {
+        return entity != null && clazz.isAssignableFrom(entity.getClass()) ? clazz.cast(entity) : null;
     }
 
-    public boolean matches(StoredEntityType uniquelyIdentifyable) {
-        return this.getUUID().equals(uniquelyIdentifyable.getUUID());
+    public boolean matches(final StoredEntityType entity) {
+        return this.getUUID().equals(entity.getUUID());
     }
 
-    public void store(ValueOutput valueOutput, String string) {
-        valueOutput.store(string, UUIDUtil.CODEC, this.getUUID());
+    public void store(final ValueOutput output, final String key) {
+        output.store(key, UUIDUtil.CODEC, this.getUUID());
     }
 
-    public static void store(@Nullable EntityReference<?> entityReference, ValueOutput valueOutput, String string) {
-        if (entityReference != null) {
-            entityReference.store(valueOutput, string);
+    public static void store(final @Nullable EntityReference<?> reference, final ValueOutput output, final String key) {
+        if (reference != null) {
+            reference.store(output, key);
         }
     }
 
     public static <StoredEntityType extends UniquelyIdentifyable> @Nullable StoredEntityType get(
-        @Nullable EntityReference<StoredEntityType> entityReference, Level level, Class<StoredEntityType> class_
+        final @Nullable EntityReference<StoredEntityType> reference, final Level level, final Class<StoredEntityType> clazz
     ) {
-        return entityReference != null ? entityReference.getEntity(level, class_) : null;
+        return reference != null ? reference.getEntity(level, clazz) : null;
     }
 
-    public static @Nullable Entity getEntity(@Nullable EntityReference<Entity> entityReference, Level level) {
-        return get(entityReference, level, Entity.class);
+    public static @Nullable Entity getEntity(final @Nullable EntityReference<Entity> reference, final Level level) {
+        return get(reference, level, Entity.class);
     }
 
-    public static @Nullable LivingEntity getLivingEntity(@Nullable EntityReference<LivingEntity> entityReference, Level level) {
-        return get(entityReference, level, LivingEntity.class);
+    public static @Nullable LivingEntity getLivingEntity(final @Nullable EntityReference<LivingEntity> reference, final Level level) {
+        return get(reference, level, LivingEntity.class);
     }
 
-    public static @Nullable Player getPlayer(@Nullable EntityReference<Player> entityReference, Level level) {
-        return get(entityReference, level, Player.class);
+    public static @Nullable Player getPlayer(final @Nullable EntityReference<Player> reference, final Level level) {
+        return get(reference, level, Player.class);
     }
 
-    public static <StoredEntityType extends UniquelyIdentifyable> @Nullable EntityReference<StoredEntityType> read(ValueInput valueInput, String string) {
-        return valueInput.read(string, codec()).orElse(null);
+    public static <StoredEntityType extends UniquelyIdentifyable> @Nullable EntityReference<StoredEntityType> read(final ValueInput input, final String key) {
+        return input.read(key, codec()).orElse(null);
     }
 
     public static <StoredEntityType extends UniquelyIdentifyable> @Nullable EntityReference<StoredEntityType> readWithOldOwnerConversion(
-        ValueInput valueInput, String string, Level level
+        final ValueInput input, final String key, final Level level
     ) {
-        Optional<UUID> optional = valueInput.read(string, UUIDUtil.CODEC);
-        return optional.isPresent()
-            ? of(optional.get())
-            : valueInput.getString(string)
-                .map(stringx -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), stringx))
+        Optional<UUID> uuid = input.read(key, UUIDUtil.CODEC);
+        return uuid.isPresent()
+            ? of(uuid.get())
+            : input.getString(key)
+                .map(oldName -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), oldName))
                 .map(EntityReference::new)
                 .orElse(null);
     }
 
     @Override
-    public boolean equals(Object object) {
-        return object == this ? true : object instanceof EntityReference<?> entityReference && this.getUUID().equals(entityReference.getUUID());
+    public boolean equals(final Object obj) {
+        return obj == this ? true : obj instanceof EntityReference<?> reference && this.getUUID().equals(reference.getUUID());
     }
 
     @Override

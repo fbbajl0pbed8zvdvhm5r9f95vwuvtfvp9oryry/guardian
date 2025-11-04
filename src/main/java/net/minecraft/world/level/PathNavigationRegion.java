@@ -31,27 +31,27 @@ public class PathNavigationRegion implements CollisionGetter {
     protected final Level level;
     private final Supplier<Holder<Biome>> plains;
 
-    public PathNavigationRegion(Level level, BlockPos blockPos, BlockPos blockPos2) {
+    public PathNavigationRegion(final Level level, final BlockPos start, final BlockPos end) {
         this.level = level;
         this.plains = Suppliers.memoize(() -> level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
-        this.centerX = SectionPos.blockToSectionCoord(blockPos.getX());
-        this.centerZ = SectionPos.blockToSectionCoord(blockPos.getZ());
-        int i = SectionPos.blockToSectionCoord(blockPos2.getX());
-        int j = SectionPos.blockToSectionCoord(blockPos2.getZ());
-        this.chunks = new ChunkAccess[i - this.centerX + 1][j - this.centerZ + 1];
+        this.centerX = SectionPos.blockToSectionCoord(start.getX());
+        this.centerZ = SectionPos.blockToSectionCoord(start.getZ());
+        int xc2 = SectionPos.blockToSectionCoord(end.getX());
+        int zc2 = SectionPos.blockToSectionCoord(end.getZ());
+        this.chunks = new ChunkAccess[xc2 - this.centerX + 1][zc2 - this.centerZ + 1];
         ChunkSource chunkSource = level.getChunkSource();
         this.allEmpty = true;
 
-        for (int k = this.centerX; k <= i; k++) {
-            for (int l = this.centerZ; l <= j; l++) {
-                this.chunks[k - this.centerX][l - this.centerZ] = chunkSource.getChunkNow(k, l);
+        for (int xc = this.centerX; xc <= xc2; xc++) {
+            for (int zc = this.centerZ; zc <= zc2; zc++) {
+                this.chunks[xc - this.centerX][zc - this.centerZ] = chunkSource.getChunkNow(xc, zc);
             }
         }
 
-        for (int m = SectionPos.blockToSectionCoord(blockPos.getX()); m <= SectionPos.blockToSectionCoord(blockPos2.getX()); m++) {
-            for (int n = SectionPos.blockToSectionCoord(blockPos.getZ()); n <= SectionPos.blockToSectionCoord(blockPos2.getZ()); n++) {
-                ChunkAccess chunkAccess = this.chunks[m - this.centerX][n - this.centerZ];
-                if (chunkAccess != null && !chunkAccess.isYSpaceEmpty(blockPos.getY(), blockPos2.getY())) {
+        for (int xc = SectionPos.blockToSectionCoord(start.getX()); xc <= SectionPos.blockToSectionCoord(end.getX()); xc++) {
+            for (int zc = SectionPos.blockToSectionCoord(start.getZ()); zc <= SectionPos.blockToSectionCoord(end.getZ()); zc++) {
+                ChunkAccess chunk = this.chunks[xc - this.centerX][zc - this.centerZ];
+                if (chunk != null && !chunk.isYSpaceEmpty(start.getY(), end.getY())) {
                     this.allEmpty = false;
                     return;
                 }
@@ -59,18 +59,18 @@ public class PathNavigationRegion implements CollisionGetter {
         }
     }
 
-    private ChunkAccess getChunk(BlockPos blockPos) {
-        return this.getChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()));
+    private ChunkAccess getChunk(final BlockPos pos) {
+        return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
-    private ChunkAccess getChunk(int i, int j) {
-        int k = i - this.centerX;
-        int l = j - this.centerZ;
-        if (k >= 0 && k < this.chunks.length && l >= 0 && l < this.chunks[k].length) {
-            ChunkAccess chunkAccess = this.chunks[k][l];
-            return chunkAccess != null ? chunkAccess : new EmptyLevelChunk(this.level, new ChunkPos(i, j), this.plains.get());
+    private ChunkAccess getChunk(final int chunkX, final int chunkZ) {
+        int xc = chunkX - this.centerX;
+        int zc = chunkZ - this.centerZ;
+        if (xc >= 0 && xc < this.chunks.length && zc >= 0 && zc < this.chunks[xc].length) {
+            ChunkAccess chunk = this.chunks[xc][zc];
+            return chunk != null ? chunk : new EmptyLevelChunk(this.level, new ChunkPos(chunkX, chunkZ), this.plains.get());
         } else {
-            return new EmptyLevelChunk(this.level, new ChunkPos(i, j), this.plains.get());
+            return new EmptyLevelChunk(this.level, new ChunkPos(chunkX, chunkZ), this.plains.get());
         }
     }
 
@@ -80,39 +80,39 @@ public class PathNavigationRegion implements CollisionGetter {
     }
 
     @Override
-    public BlockGetter getChunkForCollisions(int i, int j) {
-        return this.getChunk(i, j);
+    public BlockGetter getChunkForCollisions(final int chunkX, final int chunkZ) {
+        return this.getChunk(chunkX, chunkZ);
     }
 
     @Override
-    public List<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB) {
+    public List<VoxelShape> getEntityCollisions(final @Nullable Entity source, final AABB testArea) {
         return List.of();
     }
 
     @Override
-    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
-        ChunkAccess chunkAccess = this.getChunk(blockPos);
-        return chunkAccess.getBlockEntity(blockPos);
+    public @Nullable BlockEntity getBlockEntity(final BlockPos pos) {
+        ChunkAccess chunk = this.getChunk(pos);
+        return chunk.getBlockEntity(pos);
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
-        if (this.isOutsideBuildHeight(blockPos)) {
+    public BlockState getBlockState(final BlockPos pos) {
+        if (this.isOutsideBuildHeight(pos)) {
             return Blocks.AIR.defaultBlockState();
         }
 
-        ChunkAccess chunkAccess = this.getChunk(blockPos);
-        return chunkAccess.getBlockState(blockPos);
+        ChunkAccess chunk = this.getChunk(pos);
+        return chunk.getBlockState(pos);
     }
 
     @Override
-    public FluidState getFluidState(BlockPos blockPos) {
-        if (this.isOutsideBuildHeight(blockPos)) {
+    public FluidState getFluidState(final BlockPos pos) {
+        if (this.isOutsideBuildHeight(pos)) {
             return Fluids.EMPTY.defaultFluidState();
         }
 
-        ChunkAccess chunkAccess = this.getChunk(blockPos);
-        return chunkAccess.getFluidState(blockPos);
+        ChunkAccess chunk = this.getChunk(pos);
+        return chunk.getFluidState(pos);
     }
 
     @Override

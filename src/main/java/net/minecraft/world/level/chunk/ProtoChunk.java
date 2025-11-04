@@ -51,28 +51,28 @@ public class ProtoChunk extends ChunkAccess {
     private final ProtoChunkTicks<Fluid> fluidTicks;
 
     public ProtoChunk(
-        ChunkPos chunkPos,
-        UpgradeData upgradeData,
-        LevelHeightAccessor levelHeightAccessor,
-        PalettedContainerFactory palettedContainerFactory,
-        @Nullable BlendingData blendingData
+        final ChunkPos chunkPos,
+        final UpgradeData upgradeData,
+        final LevelHeightAccessor levelHeightAccessor,
+        final PalettedContainerFactory containerFactory,
+        final @Nullable BlendingData blendingData
     ) {
-        this(chunkPos, upgradeData, null, new ProtoChunkTicks<>(), new ProtoChunkTicks<>(), levelHeightAccessor, palettedContainerFactory, blendingData);
+        this(chunkPos, upgradeData, null, new ProtoChunkTicks<>(), new ProtoChunkTicks<>(), levelHeightAccessor, containerFactory, blendingData);
     }
 
     public ProtoChunk(
-        ChunkPos chunkPos,
-        UpgradeData upgradeData,
-        LevelChunkSection @Nullable [] levelChunkSections,
-        ProtoChunkTicks<Block> protoChunkTicks,
-        ProtoChunkTicks<Fluid> protoChunkTicks2,
-        LevelHeightAccessor levelHeightAccessor,
-        PalettedContainerFactory palettedContainerFactory,
-        @Nullable BlendingData blendingData
+        final ChunkPos chunkPos,
+        final UpgradeData upgradeData,
+        final LevelChunkSection @Nullable [] sections,
+        final ProtoChunkTicks<Block> blockTicks,
+        final ProtoChunkTicks<Fluid> fluidTicks,
+        final LevelHeightAccessor levelHeightAccessor,
+        final PalettedContainerFactory containerFactory,
+        final @Nullable BlendingData blendingData
     ) {
-        super(chunkPos, upgradeData, levelHeightAccessor, palettedContainerFactory, 0L, levelChunkSections, blendingData);
-        this.blockTicks = protoChunkTicks;
-        this.fluidTicks = protoChunkTicks2;
+        super(chunkPos, upgradeData, levelHeightAccessor, containerFactory, 0L, sections, blendingData);
+        this.blockTicks = blockTicks;
+        this.fluidTicks = fluidTicks;
     }
 
     @Override
@@ -86,130 +86,126 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     @Override
-    public ChunkAccess.PackedTicks getTicksForSerialization(long l) {
-        return new ChunkAccess.PackedTicks(this.blockTicks.pack(l), this.fluidTicks.pack(l));
+    public ChunkAccess.PackedTicks getTicksForSerialization(final long currentTick) {
+        return new ChunkAccess.PackedTicks(this.blockTicks.pack(currentTick), this.fluidTicks.pack(currentTick));
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
-        int i = blockPos.getY();
-        if (this.isOutsideBuildHeight(i)) {
+    public BlockState getBlockState(final BlockPos pos) {
+        int y = pos.getY();
+        if (this.isOutsideBuildHeight(y)) {
             return Blocks.VOID_AIR.defaultBlockState();
         }
 
-        LevelChunkSection levelChunkSection = this.getSection(this.getSectionIndex(i));
-        return levelChunkSection.hasOnlyAir()
-            ? Blocks.AIR.defaultBlockState()
-            : levelChunkSection.getBlockState(blockPos.getX() & 15, i & 15, blockPos.getZ() & 15);
+        LevelChunkSection section = this.getSection(this.getSectionIndex(y));
+        return section.hasOnlyAir() ? Blocks.AIR.defaultBlockState() : section.getBlockState(pos.getX() & 15, y & 15, pos.getZ() & 15);
     }
 
     @Override
-    public FluidState getFluidState(BlockPos blockPos) {
-        int i = blockPos.getY();
-        if (this.isOutsideBuildHeight(i)) {
+    public FluidState getFluidState(final BlockPos pos) {
+        int y = pos.getY();
+        if (this.isOutsideBuildHeight(y)) {
             return Fluids.EMPTY.defaultFluidState();
         }
 
-        LevelChunkSection levelChunkSection = this.getSection(this.getSectionIndex(i));
-        return levelChunkSection.hasOnlyAir()
-            ? Fluids.EMPTY.defaultFluidState()
-            : levelChunkSection.getFluidState(blockPos.getX() & 15, i & 15, blockPos.getZ() & 15);
+        LevelChunkSection section = this.getSection(this.getSectionIndex(y));
+        return section.hasOnlyAir() ? Fluids.EMPTY.defaultFluidState() : section.getFluidState(pos.getX() & 15, y & 15, pos.getZ() & 15);
     }
 
     @Override
-    public @Nullable BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
-        int j = blockPos.getX();
-        int k = blockPos.getY();
-        int l = blockPos.getZ();
-        if (this.isOutsideBuildHeight(k)) {
+    public @Nullable BlockState setBlockState(final BlockPos pos, final BlockState state, @Block.UpdateFlags final int flags) {
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        if (this.isOutsideBuildHeight(y)) {
             return Blocks.VOID_AIR.defaultBlockState();
         }
 
-        int m = this.getSectionIndex(k);
-        LevelChunkSection levelChunkSection = this.getSection(m);
-        boolean bl = levelChunkSection.hasOnlyAir();
-        if (bl && blockState.is(Blocks.AIR)) {
-            return blockState;
+        int sectionIndex = this.getSectionIndex(y);
+        LevelChunkSection section = this.getSection(sectionIndex);
+        boolean wasEmpty = section.hasOnlyAir();
+        if (wasEmpty && state.is(Blocks.AIR)) {
+            return state;
         }
 
-        int n = SectionPos.sectionRelative(j);
-        int o = SectionPos.sectionRelative(k);
-        int p = SectionPos.sectionRelative(l);
-        BlockState blockState2 = levelChunkSection.setBlockState(n, o, p, blockState);
+        int localX = SectionPos.sectionRelative(x);
+        int localY = SectionPos.sectionRelative(y);
+        int localZ = SectionPos.sectionRelative(z);
+        BlockState oldState = section.setBlockState(localX, localY, localZ, state);
         if (this.status.isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
-            boolean bl2 = levelChunkSection.hasOnlyAir();
-            if (bl2 != bl) {
-                this.lightEngine.updateSectionStatus(blockPos, bl2);
+            boolean isEmpty = section.hasOnlyAir();
+            if (isEmpty != wasEmpty) {
+                this.lightEngine.updateSectionStatus(pos, isEmpty);
             }
 
-            if (LightEngine.hasDifferentLightProperties(blockState2, blockState)) {
-                this.skyLightSources.update(this, n, k, p);
-                this.lightEngine.checkBlock(blockPos);
+            if (LightEngine.hasDifferentLightProperties(oldState, state)) {
+                this.skyLightSources.update(this, localX, y, localZ);
+                this.lightEngine.checkBlock(pos);
             }
         }
 
-        EnumSet<Heightmap.Types> enumSet = this.getPersistedStatus().heightmapsAfter();
-        EnumSet<Heightmap.Types> enumSet2 = null;
+        EnumSet<Heightmap.Types> heightmapsAfter = this.getPersistedStatus().heightmapsAfter();
+        EnumSet<Heightmap.Types> toPrime = null;
 
-        for (Heightmap.Types types : enumSet) {
-            Heightmap heightmap = this.heightmaps.get(types);
+        for (Heightmap.Types type : heightmapsAfter) {
+            Heightmap heightmap = this.heightmaps.get(type);
             if (heightmap == null) {
-                if (enumSet2 == null) {
-                    enumSet2 = EnumSet.noneOf(Heightmap.Types.class);
+                if (toPrime == null) {
+                    toPrime = EnumSet.noneOf(Heightmap.Types.class);
                 }
 
-                enumSet2.add(types);
+                toPrime.add(type);
             }
         }
 
-        if (enumSet2 != null) {
-            Heightmap.primeHeightmaps(this, enumSet2);
+        if (toPrime != null) {
+            Heightmap.primeHeightmaps(this, toPrime);
         }
 
-        for (Heightmap.Types types2 : enumSet) {
-            this.heightmaps.get(types2).update(n, k, p, blockState);
+        for (Heightmap.Types typex : heightmapsAfter) {
+            this.heightmaps.get(typex).update(localX, y, localZ, state);
         }
 
-        return blockState2;
+        return oldState;
     }
 
     @Override
-    public void setBlockEntity(BlockEntity blockEntity) {
+    public void setBlockEntity(final BlockEntity blockEntity) {
         this.pendingBlockEntities.remove(blockEntity.getBlockPos());
         this.blockEntities.put(blockEntity.getBlockPos(), blockEntity);
     }
 
     @Override
-    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
-        return this.blockEntities.get(blockPos);
+    public @Nullable BlockEntity getBlockEntity(final BlockPos pos) {
+        return this.blockEntities.get(pos);
     }
 
     public Map<BlockPos, BlockEntity> getBlockEntities() {
         return this.blockEntities;
     }
 
-    public void addEntity(CompoundTag compoundTag) {
-        this.entities.add(compoundTag);
+    public void addEntity(final CompoundTag tag) {
+        this.entities.add(tag);
     }
 
     @Override
-    public void addEntity(Entity entity) {
+    public void addEntity(final Entity entity) {
         if (!entity.isPassenger()) {
-            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
-                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, entity.registryAccess());
-                entity.save(tagValueOutput);
-                this.addEntity(tagValueOutput.buildResult());
+            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
+                TagValueOutput output = TagValueOutput.createWithContext(reporter, entity.registryAccess());
+                entity.save(output);
+                this.addEntity(output.buildResult());
             }
         }
     }
 
     @Override
-    public void setStartForStructure(Structure structure, StructureStart structureStart) {
+    public void setStartForStructure(final Structure structure, final StructureStart structureStart) {
         BelowZeroRetrogen belowZeroRetrogen = this.getBelowZeroRetrogen();
         if (belowZeroRetrogen != null && structureStart.isValid()) {
             BoundingBox boundingBox = structureStart.getBoundingBox();
-            LevelHeightAccessor levelHeightAccessor = this.getHeightAccessorForGeneration();
-            if (boundingBox.minY() < levelHeightAccessor.getMinY() || boundingBox.maxY() > levelHeightAccessor.getMaxY()) {
+            LevelHeightAccessor heightAccessor = this.getHeightAccessorForGeneration();
+            if (boundingBox.minY() < heightAccessor.getMinY() || boundingBox.maxY() > heightAccessor.getMaxY()) {
                 return;
             }
         }
@@ -226,9 +222,9 @@ public class ProtoChunk extends ChunkAccess {
         return this.status;
     }
 
-    public void setPersistedStatus(ChunkStatus chunkStatus) {
-        this.status = chunkStatus;
-        if (this.belowZeroRetrogen != null && chunkStatus.isOrAfter(this.belowZeroRetrogen.targetStatus())) {
+    public void setPersistedStatus(final ChunkStatus status) {
+        this.status = status;
+        if (this.belowZeroRetrogen != null && status.isOrAfter(this.belowZeroRetrogen.targetStatus())) {
             this.setBelowZeroRetrogen(null);
         }
 
@@ -236,41 +232,41 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int i, int j, int k) {
+    public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ) {
         if (this.getHighestGeneratedStatus().isOrAfter(ChunkStatus.BIOMES)) {
-            return super.getNoiseBiome(i, j, k);
+            return super.getNoiseBiome(quartX, quartY, quartZ);
         } else {
             throw new IllegalStateException("Asking for biomes before we have biomes");
         }
     }
 
-    public static short packOffsetCoordinates(BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        int l = i & 15;
-        int m = j & 15;
-        int n = k & 15;
-        return (short)(l | m << 4 | n << 8);
+    public static short packOffsetCoordinates(final BlockPos blockPos) {
+        int x = blockPos.getX();
+        int y = blockPos.getY();
+        int z = blockPos.getZ();
+        int dx = x & 15;
+        int dy = y & 15;
+        int dz = z & 15;
+        return (short)(dx | dy << 4 | dz << 8);
     }
 
-    public static BlockPos unpackOffsetCoordinates(short s, int i, ChunkPos chunkPos) {
-        int j = SectionPos.sectionToBlockCoord(chunkPos.x, s & 15);
-        int k = SectionPos.sectionToBlockCoord(i, s >>> 4 & 15);
-        int l = SectionPos.sectionToBlockCoord(chunkPos.z, s >>> 8 & 15);
-        return new BlockPos(j, k, l);
+    public static BlockPos unpackOffsetCoordinates(final short packedCoord, final int sectionY, final ChunkPos chunkPos) {
+        int posX = SectionPos.sectionToBlockCoord(chunkPos.x, packedCoord & 15);
+        int posY = SectionPos.sectionToBlockCoord(sectionY, packedCoord >>> 4 & 15);
+        int posZ = SectionPos.sectionToBlockCoord(chunkPos.z, packedCoord >>> 8 & 15);
+        return new BlockPos(posX, posY, posZ);
     }
 
     @Override
-    public void markPosForPostprocessing(BlockPos blockPos) {
+    public void markPosForPostprocessing(final BlockPos blockPos) {
         if (!this.isOutsideBuildHeight(blockPos)) {
             ChunkAccess.getOrCreateOffsetList(this.postProcessing, this.getSectionIndex(blockPos.getY())).add(packOffsetCoordinates(blockPos));
         }
     }
 
     @Override
-    public void addPackedPostProcess(ShortList shortList, int i) {
-        ChunkAccess.getOrCreateOffsetList(this.postProcessing, i).addAll(shortList);
+    public void addPackedPostProcess(final ShortList packedOffsets, final int sectionIndex) {
+        ChunkAccess.getOrCreateOffsetList(this.postProcessing, sectionIndex).addAll(packedOffsets);
     }
 
     public Map<BlockPos, CompoundTag> getBlockEntityNbts() {
@@ -278,15 +274,15 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     @Override
-    public @Nullable CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos, HolderLookup.Provider provider) {
+    public @Nullable CompoundTag getBlockEntityNbtForSaving(final BlockPos blockPos, final HolderLookup.Provider registryAccess) {
         BlockEntity blockEntity = this.getBlockEntity(blockPos);
-        return blockEntity != null ? blockEntity.saveWithFullMetadata(provider) : this.pendingBlockEntities.get(blockPos);
+        return blockEntity != null ? blockEntity.saveWithFullMetadata(registryAccess) : this.pendingBlockEntities.get(blockPos);
     }
 
     @Override
-    public void removeBlockEntity(BlockPos blockPos) {
-        this.blockEntities.remove(blockPos);
-        this.pendingBlockEntities.remove(blockPos);
+    public void removeBlockEntity(final BlockPos pos) {
+        this.blockEntities.remove(pos);
+        this.pendingBlockEntities.remove(pos);
     }
 
     public @Nullable CarvingMask getCarvingMask() {
@@ -301,15 +297,15 @@ public class ProtoChunk extends ChunkAccess {
         return this.carvingMask;
     }
 
-    public void setCarvingMask(CarvingMask carvingMask) {
-        this.carvingMask = carvingMask;
+    public void setCarvingMask(final CarvingMask data) {
+        this.carvingMask = data;
     }
 
-    public void setLightEngine(LevelLightEngine levelLightEngine) {
-        this.lightEngine = levelLightEngine;
+    public void setLightEngine(final LevelLightEngine lightEngine) {
+        this.lightEngine = lightEngine;
     }
 
-    public void setBelowZeroRetrogen(@Nullable BelowZeroRetrogen belowZeroRetrogen) {
+    public void setBelowZeroRetrogen(final @Nullable BelowZeroRetrogen belowZeroRetrogen) {
         this.belowZeroRetrogen = belowZeroRetrogen;
     }
 
@@ -318,8 +314,8 @@ public class ProtoChunk extends ChunkAccess {
         return this.belowZeroRetrogen;
     }
 
-    private static <T> LevelChunkTicks<T> unpackTicks(ProtoChunkTicks<T> protoChunkTicks) {
-        return new LevelChunkTicks<>(protoChunkTicks.scheduledTicks());
+    private static <T> LevelChunkTicks<T> unpackTicks(final ProtoChunkTicks<T> ticks) {
+        return new LevelChunkTicks<>(ticks.scheduledTicks());
     }
 
     public LevelChunkTicks<Block> unpackBlockTicks() {

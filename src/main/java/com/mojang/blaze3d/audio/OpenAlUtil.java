@@ -13,8 +13,8 @@ import org.slf4j.Logger;
 public class OpenAlUtil {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private static String alErrorToString(int i) {
-        switch (i) {
+    private static String alErrorToString(final int error) {
+        switch (error) {
             case 40961:
                 return "Invalid name parameter.";
             case 40962:
@@ -30,18 +30,18 @@ public class OpenAlUtil {
         }
     }
 
-    static boolean checkALError(String string) {
-        int i = AL10.alGetError();
-        if (i != 0) {
-            LOGGER.error("{}: {}", string, alErrorToString(i));
+    static boolean checkALError(final String location) {
+        int error = AL10.alGetError();
+        if (error != 0) {
+            LOGGER.error("{}: {}", location, alErrorToString(error));
             return true;
         } else {
             return false;
         }
     }
 
-    private static String alcErrorToString(int i) {
-        switch (i) {
+    private static String alcErrorToString(final int error) {
+        switch (error) {
             case 40961:
                 return "Invalid device.";
             case 40962:
@@ -57,35 +57,35 @@ public class OpenAlUtil {
         }
     }
 
-    static boolean checkALCError(long l, String string) {
-        int i = ALC10.alcGetError(l);
-        if (i != 0) {
-            LOGGER.error("{} ({}): {}", string, l, alcErrorToString(i));
+    static boolean checkALCError(final long device, final String location) {
+        int error = ALC10.alcGetError(device);
+        if (error != 0) {
+            LOGGER.error("{} ({}): {}", location, device, alcErrorToString(error));
             return true;
         } else {
             return false;
         }
     }
 
-    static int audioFormatToOpenAl(AudioFormat audioFormat) {
+    static int audioFormatToOpenAl(final AudioFormat audioFormat) {
         Encoding encoding = audioFormat.getEncoding();
-        int i = audioFormat.getChannels();
-        int j = audioFormat.getSampleSizeInBits();
+        int channels = audioFormat.getChannels();
+        int sampleSizeInBits = audioFormat.getSampleSizeInBits();
         if (encoding.equals(Encoding.PCM_UNSIGNED) || encoding.equals(Encoding.PCM_SIGNED)) {
-            if (i == 1) {
-                if (j == 8) {
+            if (channels == 1) {
+                if (sampleSizeInBits == 8) {
                     return 4352;
                 }
 
-                if (j == 16) {
+                if (sampleSizeInBits == 16) {
                     return 4353;
                 }
-            } else if (i == 2) {
-                if (j == 8) {
+            } else if (channels == 2) {
+                if (sampleSizeInBits == 8) {
                     return 4354;
                 }
 
-                if (j == 16) {
+                if (sampleSizeInBits == 16) {
                     return 4355;
                 }
             }

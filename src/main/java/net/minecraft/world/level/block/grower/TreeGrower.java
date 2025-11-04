@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class TreeGrower {
     private static final Map<String, TreeGrower> GROWERS = new Object2ObjectArrayMap<>();
-    public static final Codec<TreeGrower> CODEC = Codec.stringResolver(treeGrower -> treeGrower.name, GROWERS::get);
+    public static final Codec<TreeGrower> CODEC = Codec.stringResolver(g -> g.name, GROWERS::get);
     public static final TreeGrower OAK = new TreeGrower(
         "oak",
         0.1F,
@@ -75,38 +75,38 @@ public final class TreeGrower {
     private final Optional<ResourceKey<ConfiguredFeature<?, ?>>> secondaryFlowers;
 
     public TreeGrower(
-        String string,
-        Optional<ResourceKey<ConfiguredFeature<?, ?>>> optional,
-        Optional<ResourceKey<ConfiguredFeature<?, ?>>> optional2,
-        Optional<ResourceKey<ConfiguredFeature<?, ?>>> optional3
+        final String name,
+        final Optional<ResourceKey<ConfiguredFeature<?, ?>>> megaTree,
+        final Optional<ResourceKey<ConfiguredFeature<?, ?>>> tree,
+        final Optional<ResourceKey<ConfiguredFeature<?, ?>>> flowers
     ) {
-        this(string, 0.0F, optional, Optional.empty(), optional2, Optional.empty(), optional3, Optional.empty());
+        this(name, 0.0F, megaTree, Optional.empty(), tree, Optional.empty(), flowers, Optional.empty());
     }
 
     public TreeGrower(
-        String string,
-        float f,
-        Optional<ResourceKey<ConfiguredFeature<?, ?>>> optional,
-        Optional<ResourceKey<ConfiguredFeature<?, ?>>> optional2,
-        Optional<ResourceKey<ConfiguredFeature<?, ?>>> optional3,
-        Optional<ResourceKey<ConfiguredFeature<?, ?>>> optional4,
-        Optional<ResourceKey<ConfiguredFeature<?, ?>>> optional5,
-        Optional<ResourceKey<ConfiguredFeature<?, ?>>> optional6
+        final String name,
+        final float secondaryChance,
+        final Optional<ResourceKey<ConfiguredFeature<?, ?>>> megaTree,
+        final Optional<ResourceKey<ConfiguredFeature<?, ?>>> secondaryMegaTree,
+        final Optional<ResourceKey<ConfiguredFeature<?, ?>>> tree,
+        final Optional<ResourceKey<ConfiguredFeature<?, ?>>> secondaryTree,
+        final Optional<ResourceKey<ConfiguredFeature<?, ?>>> flowers,
+        final Optional<ResourceKey<ConfiguredFeature<?, ?>>> secondaryFlowers
     ) {
-        this.name = string;
-        this.secondaryChance = f;
-        this.megaTree = optional;
-        this.secondaryMegaTree = optional2;
-        this.tree = optional3;
-        this.secondaryTree = optional4;
-        this.flowers = optional5;
-        this.secondaryFlowers = optional6;
-        GROWERS.put(string, this);
+        this.name = name;
+        this.secondaryChance = secondaryChance;
+        this.megaTree = megaTree;
+        this.secondaryMegaTree = secondaryMegaTree;
+        this.tree = tree;
+        this.secondaryTree = secondaryTree;
+        this.flowers = flowers;
+        this.secondaryFlowers = secondaryFlowers;
+        GROWERS.put(name, this);
     }
 
-    private @Nullable ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource randomSource, boolean bl) {
-        if (randomSource.nextFloat() < this.secondaryChance) {
-            if (bl && this.secondaryFlowers.isPresent()) {
+    private @Nullable ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(final RandomSource random, final boolean hasFlowers) {
+        if (random.nextFloat() < this.secondaryChance) {
+            if (hasFlowers && this.secondaryFlowers.isPresent()) {
                 return this.secondaryFlowers.get();
             }
 
@@ -115,37 +115,38 @@ public final class TreeGrower {
             }
         }
 
-        return bl && this.flowers.isPresent() ? this.flowers.get() : this.tree.orElse(null);
+        return hasFlowers && this.flowers.isPresent() ? this.flowers.get() : this.tree.orElse(null);
     }
 
-    private @Nullable ResourceKey<ConfiguredFeature<?, ?>> getConfiguredMegaFeature(RandomSource randomSource) {
-        return this.secondaryMegaTree.isPresent() && randomSource.nextFloat() < this.secondaryChance
-            ? this.secondaryMegaTree.get()
-            : this.megaTree.orElse(null);
+    private @Nullable ResourceKey<ConfiguredFeature<?, ?>> getConfiguredMegaFeature(final RandomSource random) {
+        return this.secondaryMegaTree.isPresent() && random.nextFloat() < this.secondaryChance ? this.secondaryMegaTree.get() : this.megaTree.orElse(null);
     }
 
-    public boolean growTree(ServerLevel serverLevel, ChunkGenerator chunkGenerator, BlockPos blockPos, BlockState blockState, RandomSource randomSource) {
-        ResourceKey<ConfiguredFeature<?, ?>> resourceKey = this.getConfiguredMegaFeature(randomSource);
-        if (resourceKey != null) {
-            Holder<ConfiguredFeature<?, ?>> holder = serverLevel.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(resourceKey).orElse(null);
-            if (holder != null) {
-                for (int i = 0; i >= -1; i--) {
-                    for (int j = 0; j >= -1; j--) {
-                        if (isTwoByTwoSapling(blockState, serverLevel, blockPos, i, j)) {
-                            ConfiguredFeature<?, ?> configuredFeature = holder.value();
-                            BlockState blockState2 = Blocks.AIR.defaultBlockState();
-                            serverLevel.setBlock(blockPos.offset(i, 0, j), blockState2, 260);
-                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j), blockState2, 260);
-                            serverLevel.setBlock(blockPos.offset(i, 0, j + 1), blockState2, 260);
-                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j + 1), blockState2, 260);
-                            if (configuredFeature.place(serverLevel, chunkGenerator, randomSource, blockPos.offset(i, 0, j))) {
+    public boolean growTree(final ServerLevel level, final ChunkGenerator generator, final BlockPos pos, final BlockState state, final RandomSource random) {
+        ResourceKey<ConfiguredFeature<?, ?>> megaFeatureKey = this.getConfiguredMegaFeature(random);
+        if (megaFeatureKey != null) {
+            Holder<ConfiguredFeature<?, ?>> featureHolder = level.registryAccess()
+                .lookupOrThrow(Registries.CONFIGURED_FEATURE)
+                .get(megaFeatureKey)
+                .orElse(null);
+            if (featureHolder != null) {
+                for (int dx = 0; dx >= -1; dx--) {
+                    for (int dz = 0; dz >= -1; dz--) {
+                        if (isTwoByTwoSapling(state, level, pos, dx, dz)) {
+                            ConfiguredFeature<?, ?> feature = featureHolder.value();
+                            BlockState air = Blocks.AIR.defaultBlockState();
+                            level.setBlock(pos.offset(dx, 0, dz), air, 260);
+                            level.setBlock(pos.offset(dx + 1, 0, dz), air, 260);
+                            level.setBlock(pos.offset(dx, 0, dz + 1), air, 260);
+                            level.setBlock(pos.offset(dx + 1, 0, dz + 1), air, 260);
+                            if (feature.place(level, generator, random, pos.offset(dx, 0, dz))) {
                                 return true;
                             }
 
-                            serverLevel.setBlock(blockPos.offset(i, 0, j), blockState, 260);
-                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j), blockState, 260);
-                            serverLevel.setBlock(blockPos.offset(i, 0, j + 1), blockState, 260);
-                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j + 1), blockState, 260);
+                            level.setBlock(pos.offset(dx, 0, dz), state, 260);
+                            level.setBlock(pos.offset(dx + 1, 0, dz), state, 260);
+                            level.setBlock(pos.offset(dx, 0, dz + 1), state, 260);
+                            level.setBlock(pos.offset(dx + 1, 0, dz + 1), state, 260);
                             return false;
                         }
                     }
@@ -153,42 +154,42 @@ public final class TreeGrower {
             }
         }
 
-        ResourceKey<ConfiguredFeature<?, ?>> resourceKey2 = this.getConfiguredFeature(randomSource, this.hasFlowers(serverLevel, blockPos));
-        if (resourceKey2 == null) {
+        ResourceKey<ConfiguredFeature<?, ?>> featureKey = this.getConfiguredFeature(random, this.hasFlowers(level, pos));
+        if (featureKey == null) {
             return false;
         }
 
-        Holder<ConfiguredFeature<?, ?>> holder2 = serverLevel.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(resourceKey2).orElse(null);
-        if (holder2 == null) {
+        Holder<ConfiguredFeature<?, ?>> featureHolder = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(featureKey).orElse(null);
+        if (featureHolder == null) {
             return false;
         }
 
-        ConfiguredFeature<?, ?> configuredFeature2 = holder2.value();
-        BlockState blockState3 = serverLevel.getFluidState(blockPos).createLegacyBlock();
-        serverLevel.setBlock(blockPos, blockState3, 260);
-        if (configuredFeature2.place(serverLevel, chunkGenerator, randomSource, blockPos)) {
-            if (serverLevel.getBlockState(blockPos) == blockState3) {
-                serverLevel.sendBlockUpdated(blockPos, blockState, blockState3, 2);
+        ConfiguredFeature<?, ?> feature = featureHolder.value();
+        BlockState emptyBlock = level.getFluidState(pos).createLegacyBlock();
+        level.setBlock(pos, emptyBlock, 260);
+        if (feature.place(level, generator, random, pos)) {
+            if (level.getBlockState(pos) == emptyBlock) {
+                level.sendBlockUpdated(pos, state, emptyBlock, 2);
             }
 
             return true;
         } else {
-            serverLevel.setBlock(blockPos, blockState, 260);
+            level.setBlock(pos, state, 260);
             return false;
         }
     }
 
-    private static boolean isTwoByTwoSapling(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, int i, int j) {
-        Block block = blockState.getBlock();
-        return blockGetter.getBlockState(blockPos.offset(i, 0, j)).is(block)
-            && blockGetter.getBlockState(blockPos.offset(i + 1, 0, j)).is(block)
-            && blockGetter.getBlockState(blockPos.offset(i, 0, j + 1)).is(block)
-            && blockGetter.getBlockState(blockPos.offset(i + 1, 0, j + 1)).is(block);
+    private static boolean isTwoByTwoSapling(final BlockState state, final BlockGetter level, final BlockPos pos, final int ox, final int oz) {
+        Block block = state.getBlock();
+        return level.getBlockState(pos.offset(ox, 0, oz)).is(block)
+            && level.getBlockState(pos.offset(ox + 1, 0, oz)).is(block)
+            && level.getBlockState(pos.offset(ox, 0, oz + 1)).is(block)
+            && level.getBlockState(pos.offset(ox + 1, 0, oz + 1)).is(block);
     }
 
-    private boolean hasFlowers(LevelAccessor levelAccessor, BlockPos blockPos) {
-        for (BlockPos blockPos2 : BlockPos.MutableBlockPos.betweenClosed(blockPos.below().north(2).west(2), blockPos.above().south(2).east(2))) {
-            if (levelAccessor.getBlockState(blockPos2).is(BlockTags.FLOWERS)) {
+    private boolean hasFlowers(final LevelAccessor level, final BlockPos pos) {
+        for (BlockPos p : BlockPos.MutableBlockPos.betweenClosed(pos.below().north(2).west(2), pos.above().south(2).east(2))) {
+            if (level.getBlockState(p).is(BlockTags.FLOWERS)) {
                 return true;
             }
         }

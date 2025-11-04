@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Map;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.LerpFunction;
 
 public interface AttributeModifier<Subject, Argument> {
     Map<AttributeModifier.OperationId, AttributeModifier<Boolean, ?>> BOOLEAN_LIBRARY = Map.of(
@@ -42,7 +43,9 @@ public interface AttributeModifier<Subject, Argument> {
         AttributeModifier.OperationId.SUBTRACT,
         ColorModifier.SUBTRACT,
         AttributeModifier.OperationId.MULTIPLY,
-        ColorModifier.MULTIPLY
+        ColorModifier.MULTIPLY_RGB,
+        AttributeModifier.OperationId.BLEND_TO_GRAY,
+        ColorModifier.BLEND_TO_GRAY
     );
     Map<AttributeModifier.OperationId, AttributeModifier<Integer, ?>> ARGB_COLOR_LIBRARY = Map.of(
         AttributeModifier.OperationId.ALPHA_BLEND,
@@ -52,16 +55,20 @@ public interface AttributeModifier<Subject, Argument> {
         AttributeModifier.OperationId.SUBTRACT,
         ColorModifier.SUBTRACT,
         AttributeModifier.OperationId.MULTIPLY,
-        ColorModifier.MULTIPLY_ARGB
+        ColorModifier.MULTIPLY_ARGB,
+        AttributeModifier.OperationId.BLEND_TO_GRAY,
+        ColorModifier.BLEND_TO_GRAY
     );
 
     static <Value> AttributeModifier<Value, Value> override() {
         return AttributeModifier.OverrideModifier.INSTANCE;
     }
 
-    Subject apply(Subject object, Argument object2);
+    Subject apply(Subject subject, Argument argument);
 
-    Codec<Argument> argumentCodec(EnvironmentAttribute<Subject> environmentAttribute);
+    Codec<Argument> argumentCodec(EnvironmentAttribute<Subject> attribute);
+
+    LerpFunction<Argument> argumentKeyframeLerp(EnvironmentAttribute<Subject> attribute);
 
     enum OperationId implements StringRepresentable {
         OVERRIDE("override"),
@@ -69,6 +76,7 @@ public interface AttributeModifier<Subject, Argument> {
         ADD("add"),
         SUBTRACT("subtract"),
         MULTIPLY("multiply"),
+        BLEND_TO_GRAY("blend_to_gray"),
         MINIMUM("minimum"),
         MAXIMUM("maximum"),
         AND("and"),
@@ -81,8 +89,8 @@ public interface AttributeModifier<Subject, Argument> {
         public static final Codec<AttributeModifier.OperationId> CODEC = StringRepresentable.fromEnum(AttributeModifier.OperationId::values);
         private final String name;
 
-        OperationId(final String string) {
-            this.name = string;
+        OperationId(final String name) {
+            this.name = name;
         }
 
         @Override
@@ -92,16 +100,21 @@ public interface AttributeModifier<Subject, Argument> {
     }
 
     record OverrideModifier<Value>() implements AttributeModifier<Value, Value> {
-        static final AttributeModifier.OverrideModifier<?> INSTANCE = new AttributeModifier.OverrideModifier();
+        private static final AttributeModifier.OverrideModifier<?> INSTANCE = new AttributeModifier.OverrideModifier();
 
         @Override
-        public Value apply(Value object, Value object2) {
-            return object2;
+        public Value apply(final Value subject, final Value argument) {
+            return argument;
         }
 
         @Override
-        public Codec<Value> argumentCodec(EnvironmentAttribute<Value> environmentAttribute) {
-            return environmentAttribute.valueCodec();
+        public Codec<Value> argumentCodec(final EnvironmentAttribute<Value> attribute) {
+            return attribute.valueCodec();
+        }
+
+        @Override
+        public LerpFunction<Value> argumentKeyframeLerp(final EnvironmentAttribute<Value> attribute) {
+            return attribute.type().keyframeLerp();
         }
     }
 }

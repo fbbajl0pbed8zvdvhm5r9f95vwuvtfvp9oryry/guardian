@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -18,11 +17,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -51,19 +51,19 @@ public class MobEffect implements FeatureElement {
     private Optional<SoundEvent> soundOnAdded = Optional.empty();
     private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
 
-    protected MobEffect(MobEffectCategory mobEffectCategory, int i) {
-        this.category = mobEffectCategory;
-        this.color = i;
-        this.particleFactory = mobEffectInstance -> {
-            int j = mobEffectInstance.isAmbient() ? AMBIENT_ALPHA : 255;
-            return ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, ARGB.color(j, i));
+    protected MobEffect(final MobEffectCategory category, final int color) {
+        this.category = category;
+        this.color = color;
+        this.particleFactory = effectInstance -> {
+            int alpha = effectInstance.isAmbient() ? AMBIENT_ALPHA : 255;
+            return ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, ARGB.color(alpha, color));
         };
     }
 
-    protected MobEffect(MobEffectCategory mobEffectCategory, int i, ParticleOptions particleOptions) {
-        this.category = mobEffectCategory;
-        this.color = i;
-        this.particleFactory = mobEffectInstance -> particleOptions;
+    protected MobEffect(final MobEffectCategory category, final int color, final ParticleOptions particleOptions) {
+        this.category = category;
+        this.color = color;
+        this.particleFactory = ignored -> particleOptions;
     }
 
     public int getBlendInDurationTicks() {
@@ -78,33 +78,37 @@ public class MobEffect implements FeatureElement {
         return this.blendOutAdvanceTicks;
     }
 
-    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity livingEntity, int i) {
+    public boolean applyEffectTick(final ServerLevel serverLevel, final LivingEntity mob, final int amplification) {
         return true;
     }
 
-    public void applyInstantenousEffect(ServerLevel serverLevel, @Nullable Entity entity, @Nullable Entity entity2, LivingEntity livingEntity, int i, double d) {
-        this.applyEffectTick(serverLevel, livingEntity, i);
+    public void applyInstantenousEffect(
+        final ServerLevel level,
+        final @Nullable Entity source,
+        final @Nullable Entity owner,
+        final LivingEntity mob,
+        final int amplification,
+        final double scale
+    ) {
+        this.applyEffectTick(level, mob, amplification);
     }
 
-    public boolean shouldApplyEffectTickThisTick(int i, int j) {
+    public boolean shouldApplyEffectTickThisTick(final int tickCount, final int amplification) {
         return false;
     }
 
-    public void onEffectStarted(LivingEntity livingEntity, int i) {
+    public void onEffectStarted(final LivingEntity mob, final int amplifier) {
     }
 
-    public void onEffectAdded(LivingEntity livingEntity, int i) {
+    public void onEffectAdded(final LivingEntity mob, final int amplifier) {
         this.soundOnAdded
-            .ifPresent(
-                soundEvent -> livingEntity.level()
-                    .playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), soundEvent, livingEntity.getSoundSource(), 1.0F, 1.0F)
-            );
+            .ifPresent(soundEvent -> mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), soundEvent, mob.getSoundSource(), 1.0F, 1.0F));
     }
 
-    public void onMobRemoved(ServerLevel serverLevel, LivingEntity livingEntity, int i, Entity.RemovalReason removalReason) {
+    public void onMobRemoved(final ServerLevel level, final LivingEntity mob, final int amplifier, final Entity.RemovalReason reason) {
     }
 
-    public void onMobHurt(ServerLevel serverLevel, LivingEntity livingEntity, int i, DamageSource damageSource, float f) {
+    public void onMobHurt(final ServerLevel level, final LivingEntity mob, final int amplifier, final DamageSource source, final float damage) {
     }
 
     public boolean isInstantenous() {
@@ -135,41 +139,43 @@ public class MobEffect implements FeatureElement {
         return this.color;
     }
 
-    public MobEffect addAttributeModifier(Holder<Attribute> holder, ResourceLocation resourceLocation, double d, AttributeModifier.Operation operation) {
-        this.attributeModifiers.put(holder, new MobEffect.AttributeTemplate(resourceLocation, d, operation));
+    public MobEffect addAttributeModifier(
+        final Holder<Attribute> attribute, final Identifier id, final double amount, final AttributeModifier.Operation operation
+    ) {
+        this.attributeModifiers.put(attribute, new MobEffect.AttributeTemplate(id, amount, operation));
         return this;
     }
 
-    public MobEffect setBlendDuration(int i) {
-        return this.setBlendDuration(i, i, i);
+    public MobEffect setBlendDuration(final int ticks) {
+        return this.setBlendDuration(ticks, ticks, ticks);
     }
 
-    public MobEffect setBlendDuration(int i, int j, int k) {
-        this.blendInDurationTicks = i;
-        this.blendOutDurationTicks = j;
-        this.blendOutAdvanceTicks = k;
+    public MobEffect setBlendDuration(final int inTicks, final int outTicks, final int outAdvanceTicks) {
+        this.blendInDurationTicks = inTicks;
+        this.blendOutDurationTicks = outTicks;
+        this.blendOutAdvanceTicks = outAdvanceTicks;
         return this;
     }
 
-    public void createModifiers(int i, BiConsumer<Holder<Attribute>, AttributeModifier> biConsumer) {
-        this.attributeModifiers.forEach((holder, attributeTemplate) -> biConsumer.accept((Holder<Attribute>)holder, attributeTemplate.create(i)));
+    public void createModifiers(final int amplifier, final BiConsumer<Holder<Attribute>, AttributeModifier> consumer) {
+        this.attributeModifiers.forEach((attribute, template) -> consumer.accept((Holder<Attribute>)attribute, template.create(amplifier)));
     }
 
-    public void removeAttributeModifiers(AttributeMap attributeMap) {
+    public void removeAttributeModifiers(final AttributeMap attributes) {
         for (Entry<Holder<Attribute>, MobEffect.AttributeTemplate> entry : this.attributeModifiers.entrySet()) {
-            AttributeInstance attributeInstance = attributeMap.getInstance(entry.getKey());
-            if (attributeInstance != null) {
-                attributeInstance.removeModifier(entry.getValue().id());
+            AttributeInstance attribute = attributes.getInstance(entry.getKey());
+            if (attribute != null) {
+                attribute.removeModifier(entry.getValue().id());
             }
         }
     }
 
-    public void addAttributeModifiers(AttributeMap attributeMap, int i) {
+    public void addAttributeModifiers(final AttributeMap attributes, final int amplifier) {
         for (Entry<Holder<Attribute>, MobEffect.AttributeTemplate> entry : this.attributeModifiers.entrySet()) {
-            AttributeInstance attributeInstance = attributeMap.getInstance(entry.getKey());
-            if (attributeInstance != null) {
-                attributeInstance.removeModifier(entry.getValue().id());
-                attributeInstance.addPermanentModifier(entry.getValue().create(i));
+            AttributeInstance attribute = attributes.getInstance(entry.getKey());
+            if (attribute != null) {
+                attribute.removeModifier(entry.getValue().id());
+                attribute.addPermanentModifier(entry.getValue().create(amplifier));
             }
         }
     }
@@ -178,17 +184,17 @@ public class MobEffect implements FeatureElement {
         return this.category == MobEffectCategory.BENEFICIAL;
     }
 
-    public ParticleOptions createParticleOptions(MobEffectInstance mobEffectInstance) {
+    public ParticleOptions createParticleOptions(final MobEffectInstance mobEffectInstance) {
         return this.particleFactory.apply(mobEffectInstance);
     }
 
-    public MobEffect withSoundOnAdded(SoundEvent soundEvent) {
+    public MobEffect withSoundOnAdded(final SoundEvent soundEvent) {
         this.soundOnAdded = Optional.of(soundEvent);
         return this;
     }
 
-    public MobEffect requiredFeatures(FeatureFlag... featureFlags) {
-        this.requiredFeatures = FeatureFlags.REGISTRY.subset(featureFlags);
+    public MobEffect requiredFeatures(final FeatureFlag... flags) {
+        this.requiredFeatures = FeatureFlags.REGISTRY.subset(flags);
         return this;
     }
 
@@ -197,9 +203,9 @@ public class MobEffect implements FeatureElement {
         return this.requiredFeatures;
     }
 
-    record AttributeTemplate(ResourceLocation id, double amount, AttributeModifier.Operation operation) {
-        public AttributeModifier create(int i) {
-            return new AttributeModifier(this.id, this.amount * (i + 1), this.operation);
+    private record AttributeTemplate(Identifier id, double amount, AttributeModifier.Operation operation) {
+        public AttributeModifier create(final int amplifier) {
+            return new AttributeModifier(this.id, this.amount * (amplifier + 1), this.operation);
         }
     }
 }

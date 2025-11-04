@@ -18,35 +18,35 @@ public class ClientboundSetEquipmentPacket implements Packet<ClientGamePacketLis
     private final int entity;
     private final List<Pair<EquipmentSlot, ItemStack>> slots;
 
-    public ClientboundSetEquipmentPacket(int i, List<Pair<EquipmentSlot, ItemStack>> list) {
-        this.entity = i;
-        this.slots = list;
+    public ClientboundSetEquipmentPacket(final int entity, final List<Pair<EquipmentSlot, ItemStack>> slots) {
+        this.entity = entity;
+        this.slots = slots;
     }
 
-    private ClientboundSetEquipmentPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.entity = registryFriendlyByteBuf.readVarInt();
+    private ClientboundSetEquipmentPacket(final RegistryFriendlyByteBuf input) {
+        this.entity = input.readVarInt();
         this.slots = Lists.newArrayList();
 
-        int i;
+        int slotId;
         do {
-            i = registryFriendlyByteBuf.readByte();
-            EquipmentSlot equipmentSlot = EquipmentSlot.VALUES.get(i & 127);
-            ItemStack itemStack = ItemStack.OPTIONAL_STREAM_CODEC.decode(registryFriendlyByteBuf);
-            this.slots.add(Pair.of(equipmentSlot, itemStack));
-        } while ((i & -128) != 0);
+            slotId = input.readByte();
+            EquipmentSlot slot = EquipmentSlot.VALUES.get(slotId & 127);
+            ItemStack itemStack = ItemStack.OPTIONAL_STREAM_CODEC.decode(input);
+            this.slots.add(Pair.of(slot, itemStack));
+        } while ((slotId & -128) != 0);
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeVarInt(this.entity);
-        int i = this.slots.size();
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeVarInt(this.entity);
+        int size = this.slots.size();
 
-        for (int j = 0; j < i; j++) {
-            Pair<EquipmentSlot, ItemStack> pair = this.slots.get(j);
-            EquipmentSlot equipmentSlot = pair.getFirst();
-            boolean bl = j != i - 1;
-            int k = equipmentSlot.ordinal();
-            registryFriendlyByteBuf.writeByte(bl ? k | -128 : k);
-            ItemStack.OPTIONAL_STREAM_CODEC.encode(registryFriendlyByteBuf, pair.getSecond());
+        for (int i = 0; i < size; i++) {
+            Pair<EquipmentSlot, ItemStack> e = this.slots.get(i);
+            EquipmentSlot slotType = e.getFirst();
+            boolean shouldContinue = i != size - 1;
+            int slotId = slotType.ordinal();
+            output.writeByte(shouldContinue ? slotId | -128 : slotId);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(output, e.getSecond());
         }
     }
 
@@ -55,8 +55,8 @@ public class ClientboundSetEquipmentPacket implements Packet<ClientGamePacketLis
         return GamePacketTypes.CLIENTBOUND_SET_EQUIPMENT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetEquipment(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetEquipment(this);
     }
 
     public int getEntity() {

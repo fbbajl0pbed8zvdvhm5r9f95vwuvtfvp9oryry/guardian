@@ -15,26 +15,24 @@ public class CallFunction<T extends ExecutionCommandSource<T>> implements Unboun
     private final CommandResultCallback resultCallback;
     private final boolean returnParentFrame;
 
-    public CallFunction(InstantiatedFunction<T> instantiatedFunction, CommandResultCallback commandResultCallback, boolean bl) {
-        this.function = instantiatedFunction;
-        this.resultCallback = commandResultCallback;
-        this.returnParentFrame = bl;
+    public CallFunction(final InstantiatedFunction<T> function, final CommandResultCallback resultCallback, final boolean returnParentFrame) {
+        this.function = function;
+        this.resultCallback = resultCallback;
+        this.returnParentFrame = returnParentFrame;
     }
 
-    public void execute(T executionCommandSource, ExecutionContext<T> executionContext, Frame frame) {
-        executionContext.incrementCost();
-        List<UnboundEntryAction<T>> list = this.function.entries();
-        TraceCallbacks traceCallbacks = executionContext.tracer();
-        if (traceCallbacks != null) {
-            traceCallbacks.onCall(frame.depth(), this.function.id(), this.function.entries().size());
+    public void execute(final T sender, final ExecutionContext<T> context, final Frame frame) {
+        context.incrementCost();
+        List<UnboundEntryAction<T>> contents = this.function.entries();
+        TraceCallbacks tracer = context.tracer();
+        if (tracer != null) {
+            tracer.onCall(frame.depth(), this.function.id(), this.function.entries().size());
         }
 
-        int i = frame.depth() + 1;
-        Frame.FrameControl frameControl = this.returnParentFrame ? frame.frameControl() : executionContext.frameControlForDepth(i);
-        Frame frame2 = new Frame(i, this.resultCallback, frameControl);
-        ContinuationTask.schedule(
-            executionContext, frame2, list, (framex, unboundEntryAction) -> new CommandQueueEntry<>(framex, unboundEntryAction.bind(executionCommandSource))
-        );
+        int newDepth = frame.depth() + 1;
+        Frame.FrameControl frameControl = this.returnParentFrame ? frame.frameControl() : context.frameControlForDepth(newDepth);
+        Frame newFrame = new Frame(newDepth, this.resultCallback, frameControl);
+        ContinuationTask.schedule(context, newFrame, contents, (frame1, entryAction) -> new CommandQueueEntry<>(frame1, entryAction.bind(sender)));
     }
 }
 

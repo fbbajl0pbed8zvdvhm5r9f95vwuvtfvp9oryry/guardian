@@ -7,14 +7,14 @@ import com.mojang.datafixers.types.Type;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 
 public class NamedEntityConvertUncheckedFix extends NamedEntityFix {
-    public NamedEntityConvertUncheckedFix(Schema schema, String string, TypeReference typeReference, String string2) {
-        super(schema, true, string, typeReference, string2);
+    public NamedEntityConvertUncheckedFix(final Schema outputSchema, final String name, final TypeReference type, final String entityName) {
+        super(outputSchema, true, name, type, entityName);
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        Type<?> type = this.getOutputSchema().getChoiceType(this.type, this.entityName);
-        return ExtraDataFixUtils.cast(type, typed);
+    protected Typed<?> fix(final Typed<?> entity) {
+        Type<?> outputType = this.getOutputSchema().getChoiceType(this.type, this.entityName);
+        return ExtraDataFixUtils.cast(outputType, entity);
     }
 }
 

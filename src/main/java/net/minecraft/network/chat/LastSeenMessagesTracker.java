@@ -12,31 +12,31 @@ public class LastSeenMessagesTracker {
     private int offset;
     private @Nullable MessageSignature lastTrackedMessage;
 
-    public LastSeenMessagesTracker(int i) {
-        this.trackedMessages = new LastSeenTrackedEntry[i];
+    public LastSeenMessagesTracker(final int lastSeenCount) {
+        this.trackedMessages = new LastSeenTrackedEntry[lastSeenCount];
     }
 
-    public boolean addPending(MessageSignature messageSignature, boolean bl) {
-        if (Objects.equals(messageSignature, this.lastTrackedMessage)) {
+    public boolean addPending(final MessageSignature message, final boolean wasShown) {
+        if (Objects.equals(message, this.lastTrackedMessage)) {
             return false;
         }
 
-        this.lastTrackedMessage = messageSignature;
-        this.addEntry(bl ? new LastSeenTrackedEntry(messageSignature, true) : null);
+        this.lastTrackedMessage = message;
+        this.addEntry(wasShown ? new LastSeenTrackedEntry(message, true) : null);
         return true;
     }
 
-    private void addEntry(@Nullable LastSeenTrackedEntry lastSeenTrackedEntry) {
-        int i = this.tail;
-        this.tail = (i + 1) % this.trackedMessages.length;
+    private void addEntry(final @Nullable LastSeenTrackedEntry entry) {
+        int index = this.tail;
+        this.tail = (index + 1) % this.trackedMessages.length;
         this.offset++;
-        this.trackedMessages[i] = lastSeenTrackedEntry;
+        this.trackedMessages[index] = entry;
     }
 
-    public void ignorePending(MessageSignature messageSignature) {
+    public void ignorePending(final MessageSignature pendingMessage) {
         for (int i = 0; i < this.trackedMessages.length; i++) {
-            LastSeenTrackedEntry lastSeenTrackedEntry = this.trackedMessages[i];
-            if (lastSeenTrackedEntry != null && lastSeenTrackedEntry.pending() && messageSignature.equals(lastSeenTrackedEntry.signature())) {
+            LastSeenTrackedEntry entry = this.trackedMessages[i];
+            if (entry != null && entry.pending() && pendingMessage.equals(entry.signature())) {
                 this.trackedMessages[i] = null;
                 break;
             }
@@ -44,29 +44,29 @@ public class LastSeenMessagesTracker {
     }
 
     public int getAndClearOffset() {
-        int i = this.offset;
+        int originalOffset = this.offset;
         this.offset = 0;
-        return i;
+        return originalOffset;
     }
 
     public LastSeenMessagesTracker.Update generateAndApplyUpdate() {
-        int i = this.getAndClearOffset();
-        BitSet bitSet = new BitSet(this.trackedMessages.length);
-        ObjectList<MessageSignature> objectList = new ObjectArrayList<>(this.trackedMessages.length);
+        int offset = this.getAndClearOffset();
+        BitSet acknowledged = new BitSet(this.trackedMessages.length);
+        ObjectList<MessageSignature> lastSeenEntries = new ObjectArrayList<>(this.trackedMessages.length);
 
-        for (int j = 0; j < this.trackedMessages.length; j++) {
-            int k = (this.tail + j) % this.trackedMessages.length;
-            LastSeenTrackedEntry lastSeenTrackedEntry = this.trackedMessages[k];
-            if (lastSeenTrackedEntry != null) {
-                bitSet.set(j, true);
-                objectList.add(lastSeenTrackedEntry.signature());
-                this.trackedMessages[k] = lastSeenTrackedEntry.acknowledge();
+        for (int i = 0; i < this.trackedMessages.length; i++) {
+            int index = (this.tail + i) % this.trackedMessages.length;
+            LastSeenTrackedEntry message = this.trackedMessages[index];
+            if (message != null) {
+                acknowledged.set(i, true);
+                lastSeenEntries.add(message.signature());
+                this.trackedMessages[index] = message.acknowledge();
             }
         }
 
-        LastSeenMessages lastSeenMessages = new LastSeenMessages(objectList);
-        LastSeenMessages.Update update = new LastSeenMessages.Update(i, bitSet, lastSeenMessages.computeChecksum());
-        return new LastSeenMessagesTracker.Update(lastSeenMessages, update);
+        LastSeenMessages lastSeen = new LastSeenMessages(lastSeenEntries);
+        LastSeenMessages.Update update = new LastSeenMessages.Update(offset, acknowledged, lastSeen.computeChecksum());
+        return new LastSeenMessagesTracker.Update(lastSeen, update);
     }
 
     public int offset() {

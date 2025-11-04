@@ -16,33 +16,32 @@ import org.jspecify.annotations.Nullable;
 public class CompositeModel implements ItemModel {
     private final List<ItemModel> models;
 
-    public CompositeModel(List<ItemModel> list) {
-        this.models = list;
+    public CompositeModel(final List<ItemModel> models) {
+        this.models = models;
     }
 
     @Override
     public void update(
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        ItemModelResolver itemModelResolver,
-        ItemDisplayContext itemDisplayContext,
-        @Nullable ClientLevel clientLevel,
-        @Nullable ItemOwner itemOwner,
-        int i
+        final ItemStackRenderState output,
+        final ItemStack item,
+        final ItemModelResolver resolver,
+        final ItemDisplayContext displayContext,
+        final @Nullable ClientLevel level,
+        final @Nullable ItemOwner owner,
+        final int seed
     ) {
-        itemStackRenderState.appendModelIdentityElement(this);
-        itemStackRenderState.ensureCapacity(this.models.size());
+        output.appendModelIdentityElement(this);
+        output.ensureCapacity(this.models.size());
 
-        for (ItemModel itemModel : this.models) {
-            itemModel.update(itemStackRenderState, itemStack, itemModelResolver, itemDisplayContext, clientLevel, itemOwner, i);
+        for (ItemModel model : this.models) {
+            model.update(output, item, resolver, displayContext, level, owner, seed);
         }
     }
 
     @Environment(EnvType.CLIENT)
     public record Unbaked(List<ItemModel.Unbaked> models) implements ItemModel.Unbaked {
         public static final MapCodec<CompositeModel.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ItemModels.CODEC.listOf().fieldOf("models").forGetter(CompositeModel.Unbaked::models))
-                .apply(instance, CompositeModel.Unbaked::new)
+            i -> i.group(ItemModels.CODEC.listOf().fieldOf("models").forGetter(CompositeModel.Unbaked::models)).apply(i, CompositeModel.Unbaked::new)
         );
 
         @Override
@@ -51,15 +50,15 @@ public class CompositeModel implements ItemModel {
         }
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
-            for (ItemModel.Unbaked unbaked : this.models) {
-                unbaked.resolveDependencies(resolver);
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
+            for (ItemModel.Unbaked model : this.models) {
+                model.resolveDependencies(resolver);
             }
         }
 
         @Override
-        public ItemModel bake(ItemModel.BakingContext bakingContext) {
-            return new CompositeModel(this.models.stream().map(unbaked -> unbaked.bake(bakingContext)).toList());
+        public ItemModel bake(final ItemModel.BakingContext context) {
+            return new CompositeModel(this.models.stream().map(m -> m.bake(context)).toList());
         }
     }
 }

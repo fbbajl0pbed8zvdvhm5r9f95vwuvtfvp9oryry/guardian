@@ -18,29 +18,29 @@ public class UuidArgument implements ArgumentType<UUID> {
     private static final Collection<String> EXAMPLES = Arrays.asList("dd12be42-52a9-4a91-a8a1-11c01849e498");
     private static final Pattern ALLOWED_CHARACTERS = Pattern.compile("^([-A-Fa-f0-9]+)");
 
-    public static UUID getUuid(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, UUID.class);
+    public static UUID getUuid(final CommandContext<CommandSourceStack> source, final String name) {
+        return source.getArgument(name, UUID.class);
     }
 
     public static UuidArgument uuid() {
         return new UuidArgument();
     }
 
-    public UUID parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.getRemaining();
-        Matcher matcher = ALLOWED_CHARACTERS.matcher(string);
+    public UUID parse(final StringReader reader) throws CommandSyntaxException {
+        String remaining = reader.getRemaining();
+        Matcher matcher = ALLOWED_CHARACTERS.matcher(remaining);
         if (matcher.find()) {
-            String string2 = matcher.group(1);
+            String maybeUUID = matcher.group(1);
 
             try {
-                UUID uUID = UUID.fromString(string2);
-                stringReader.setCursor(stringReader.getCursor() + string2.length());
-                return uUID;
+                UUID result = UUID.fromString(maybeUUID);
+                reader.setCursor(reader.getCursor() + maybeUUID.length());
+                return result;
             } catch (IllegalArgumentException var6) {
             }
         }
 
-        throw ERROR_INVALID_UUID.createWithContext(stringReader);
+        throw ERROR_INVALID_UUID.createWithContext(reader);
     }
 
     @Override

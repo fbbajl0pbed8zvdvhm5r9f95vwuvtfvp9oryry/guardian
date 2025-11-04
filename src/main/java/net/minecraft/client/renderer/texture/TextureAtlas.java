@@ -27,24 +27,26 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class TextureAtlas extends AbstractTexture implements Dumpable, TickableTexture {
+public class TextureAtlas extends AbstractTexture implements TickableTexture, Dumpable {
     private static final Logger LOGGER = LogUtils.getLogger();
     @Deprecated
-    public static final ResourceLocation LOCATION_BLOCKS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
+    public static final Identifier LOCATION_BLOCKS = Identifier.withDefaultNamespace("textures/atlas/blocks.png");
     @Deprecated
-    public static final ResourceLocation LOCATION_PARTICLES = ResourceLocation.withDefaultNamespace("textures/atlas/particles.png");
+    public static final Identifier LOCATION_ITEMS = Identifier.withDefaultNamespace("textures/atlas/items.png");
+    @Deprecated
+    public static final Identifier LOCATION_PARTICLES = Identifier.withDefaultNamespace("textures/atlas/particles.png");
     private List<TextureAtlasSprite> sprites = List.of();
     private List<SpriteContents.AnimationState> animatedTexturesStates = List.of();
-    private Map<ResourceLocation, TextureAtlasSprite> texturesByName = Map.of();
+    private Map<Identifier, TextureAtlasSprite> texturesByName = Map.of();
     private @Nullable TextureAtlasSprite missingSprite;
-    private final ResourceLocation location;
+    private final Identifier location;
     private final int maxSupportedTextureSize;
     private int width;
     private int height;
@@ -53,29 +55,29 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
     private GpuTextureView[] mipViews = new GpuTextureView[0];
     private @Nullable GpuBuffer spriteUbos;
 
-    public TextureAtlas(ResourceLocation resourceLocation) {
-        this.location = resourceLocation;
+    public TextureAtlas(final Identifier location) {
+        this.location = location;
         this.maxSupportedTextureSize = RenderSystem.getDevice().getMaxTextureSize();
     }
 
-    private void createTexture(int i, int j, int k) {
-        LOGGER.info("Created: {}x{}x{} {}-atlas", i, j, k, this.location);
-        GpuDevice gpuDevice = RenderSystem.getDevice();
+    private void createTexture(final int newWidth, final int newHeight, final int newMipLevel) {
+        LOGGER.info("Created: {}x{}x{} {}-atlas", newWidth, newHeight, newMipLevel, this.location);
+        GpuDevice device = RenderSystem.getDevice();
         this.close();
-        this.texture = gpuDevice.createTexture(this.location::toString, 15, TextureFormat.RGBA8, i, j, 1, k + 1);
-        this.textureView = gpuDevice.createTextureView(this.texture);
-        this.width = i;
-        this.height = j;
-        this.maxMipLevel = k;
-        this.mipLevelCount = k + 1;
+        this.texture = device.createTexture(this.location::toString, 15, TextureFormat.RGBA8, newWidth, newHeight, 1, newMipLevel + 1);
+        this.textureView = device.createTextureView(this.texture);
+        this.width = newWidth;
+        this.height = newHeight;
+        this.maxMipLevel = newMipLevel;
+        this.mipLevelCount = newMipLevel + 1;
         this.mipViews = new GpuTextureView[this.mipLevelCount];
 
-        for (int l = 0; l <= this.maxMipLevel; l++) {
-            this.mipViews[l] = gpuDevice.createTextureView(this.texture, l, 1);
+        for (int level = 0; level <= this.maxMipLevel; level++) {
+            this.mipViews[level] = device.createTextureView(this.texture, level, 1);
         }
     }
 
-    public void upload(SpriteLoader.Preparations preparations) {
+    public void upload(final SpriteLoader.Preparations preparations) {
         this.createTexture(preparations.width(), preparations.height(), preparations.mipLevel());
         this.clearTextureData();
         this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
@@ -85,135 +87,131 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
             throw new IllegalStateException("Atlas '" + this.location + "' (" + this.texturesByName.size() + " sprites) has no missing texture sprite");
         }
 
-        List<TextureAtlasSprite> list = new ArrayList<>();
-        List<SpriteContents.AnimationState> list2 = new ArrayList<>();
-        int i = (int)preparations.regions().values().stream().filter(TextureAtlasSprite::isAnimated).count();
-        int j = Mth.roundToward(SpriteContents.UBO_SIZE, RenderSystem.getDevice().getUniformOffsetAlignment());
-        int k = j * this.mipLevelCount;
-        ByteBuffer byteBuffer = MemoryUtil.memAlloc(i * k);
-        int l = 0;
+        List<TextureAtlasSprite> sprites = new ArrayList<>();
+        List<SpriteContents.AnimationState> animationStates = new ArrayList<>();
+        int animatedSpriteCount = (int)preparations.regions().values().stream().filter(TextureAtlasSprite::isAnimated).count();
+        int spriteUboSize = Mth.roundToward(SpriteContents.UBO_SIZE, RenderSystem.getDevice().getUniformOffsetAlignment());
+        int uboBlockSize = spriteUboSize * this.mipLevelCount;
+        ByteBuffer spriteUboBuffer = MemoryUtil.memAlloc(animatedSpriteCount * uboBlockSize);
+        int animationIndex = 0;
 
-        for (TextureAtlasSprite textureAtlasSprite : preparations.regions().values()) {
-            if (textureAtlasSprite.isAnimated()) {
-                textureAtlasSprite.uploadSpriteUbo(byteBuffer, l * k, this.maxMipLevel, this.width, this.height, j);
-                l++;
+        for (TextureAtlasSprite sprite : preparations.regions().values()) {
+            if (sprite.isAnimated()) {
+                sprite.uploadSpriteUbo(spriteUboBuffer, animationIndex * uboBlockSize, this.maxMipLevel, this.width, this.height, spriteUboSize);
+                animationIndex++;
             }
         }
 
-        GpuBuffer gpuBuffer = l > 0 ? RenderSystem.getDevice().createBuffer(() -> this.location + " sprite UBOs", 128, byteBuffer) : null;
-        l = 0;
+        GpuBuffer spriteUbos = animationIndex > 0 ? RenderSystem.getDevice().createBuffer(() -> this.location + " sprite UBOs", 128, spriteUboBuffer) : null;
+        animationIndex = 0;
 
-        for (TextureAtlasSprite textureAtlasSprite2 : preparations.regions().values()) {
-            list.add(textureAtlasSprite2);
-            if (textureAtlasSprite2.isAnimated() && gpuBuffer != null) {
-                SpriteContents.AnimationState animationState = textureAtlasSprite2.createAnimationState(gpuBuffer.slice(l * k, k), j);
-                l++;
+        for (TextureAtlasSprite spritex : preparations.regions().values()) {
+            sprites.add(spritex);
+            if (spritex.isAnimated() && spriteUbos != null) {
+                SpriteContents.AnimationState animationState = spritex.createAnimationState(
+                    spriteUbos.slice(animationIndex * uboBlockSize, uboBlockSize), spriteUboSize
+                );
+                animationIndex++;
                 if (animationState != null) {
-                    list2.add(animationState);
+                    animationStates.add(animationState);
                 }
             }
         }
 
-        this.spriteUbos = gpuBuffer;
-        this.sprites = list;
-        this.animatedTexturesStates = List.copyOf(list2);
+        this.spriteUbos = spriteUbos;
+        this.sprites = sprites;
+        this.animatedTexturesStates = List.copyOf(animationStates);
         this.uploadInitialContents();
         if (SharedConstants.DEBUG_DUMP_TEXTURE_ATLAS) {
-            Path path = TextureUtil.getDebugTexturePath();
+            Path dumpDir = TextureUtil.getDebugTexturePath();
 
             try {
-                Files.createDirectories(path);
-                this.dumpContents(this.location, path);
-            } catch (IOException iOException) {
-                LOGGER.warn("Failed to dump atlas contents to {}", path);
+                Files.createDirectories(dumpDir);
+                this.dumpContents(this.location, dumpDir);
+            } catch (IOException e) {
+                LOGGER.warn("Failed to dump atlas contents to {}", dumpDir);
             }
         }
     }
 
     private void uploadInitialContents() {
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        int i = Mth.roundToward(SpriteContents.UBO_SIZE, RenderSystem.getDevice().getUniformOffsetAlignment());
-        int j = i * this.mipLevelCount;
-        GpuSampler gpuSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-        List<TextureAtlasSprite> list = this.sprites.stream().filter(textureAtlasSprite -> !textureAtlasSprite.isAnimated()).toList();
-        List<GpuTextureView[]> list2 = new ArrayList<>();
-        ByteBuffer byteBuffer = MemoryUtil.memAlloc(list.size() * j);
+        GpuDevice device = RenderSystem.getDevice();
+        int spriteUboSize = Mth.roundToward(SpriteContents.UBO_SIZE, RenderSystem.getDevice().getUniformOffsetAlignment());
+        int uboBlockSize = spriteUboSize * this.mipLevelCount;
+        GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true);
+        List<TextureAtlasSprite> staticSprites = this.sprites.stream().filter(s -> !s.isAnimated()).toList();
+        List<GpuTextureView[]> scratchTextures = new ArrayList<>();
+        ByteBuffer buffer = MemoryUtil.memAlloc(staticSprites.size() * uboBlockSize);
 
-        for (int k = 0; k < list.size(); k++) {
-            TextureAtlasSprite textureAtlasSprite = list.get(k);
-            textureAtlasSprite.uploadSpriteUbo(byteBuffer, k * j, this.maxMipLevel, this.width, this.height, i);
-            GpuTexture gpuTexture = gpuDevice.createTexture(
-                () -> textureAtlasSprite.contents().name().toString(),
-                5,
-                TextureFormat.RGBA8,
-                textureAtlasSprite.contents().width(),
-                textureAtlasSprite.contents().height(),
-                1,
-                this.mipLevelCount
+        for (int i = 0; i < staticSprites.size(); i++) {
+            TextureAtlasSprite sprite = staticSprites.get(i);
+            sprite.uploadSpriteUbo(buffer, i * uboBlockSize, this.maxMipLevel, this.width, this.height, spriteUboSize);
+            GpuTexture scratchTexture = device.createTexture(
+                () -> sprite.contents().name().toString(), 5, TextureFormat.RGBA8, sprite.contents().width(), sprite.contents().height(), 1, this.mipLevelCount
             );
-            GpuTextureView[] gpuTextureViews = new GpuTextureView[this.mipLevelCount];
+            GpuTextureView[] views = new GpuTextureView[this.mipLevelCount];
 
-            for (int l = 0; l <= this.maxMipLevel; l++) {
-                textureAtlasSprite.uploadFirstFrame(gpuTexture, l);
-                gpuTextureViews[l] = gpuDevice.createTextureView(gpuTexture);
+            for (int level = 0; level <= this.maxMipLevel; level++) {
+                sprite.uploadFirstFrame(scratchTexture, level);
+                views[level] = device.createTextureView(scratchTexture);
             }
 
-            list2.add(gpuTextureViews);
+            scratchTextures.add(views);
         }
 
-        try (GpuBuffer gpuBuffer = gpuDevice.createBuffer(() -> "SpriteAnimationInfo", 128, byteBuffer)) {
-            for (int m = 0; m < this.mipLevelCount; m++) {
+        try (GpuBuffer ubo = device.createBuffer(() -> "SpriteAnimationInfo", 128, buffer)) {
+            for (int level = 0; level < this.mipLevelCount; level++) {
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> "Animate " + this.location, this.mipViews[m], OptionalInt.empty())) {
+                        .createRenderPass(() -> "Animate " + this.location, this.mipViews[level], OptionalInt.empty())) {
                     renderPass.setPipeline(RenderPipelines.ANIMATE_SPRITE_BLIT);
 
-                    for (int n = 0; n < list.size(); n++) {
-                        renderPass.bindTexture("Sprite", list2.get(n)[m], gpuSampler);
-                        renderPass.setUniform("SpriteAnimationInfo", gpuBuffer.slice(n * j + m * i, SpriteContents.UBO_SIZE));
+                    for (int i = 0; i < staticSprites.size(); i++) {
+                        renderPass.bindTexture("Sprite", scratchTextures.get(i)[level], sampler);
+                        renderPass.setUniform("SpriteAnimationInfo", ubo.slice(i * uboBlockSize + level * spriteUboSize, SpriteContents.UBO_SIZE));
                         renderPass.draw(0, 6);
                     }
                 }
             }
         }
 
-        for (GpuTextureView[] gpuTextureViews2 : list2) {
-            for (GpuTextureView gpuTextureView : gpuTextureViews2) {
-                gpuTextureView.close();
-                gpuTextureView.texture().close();
+        for (GpuTextureView[] views : scratchTextures) {
+            for (GpuTextureView view : views) {
+                view.close();
+                view.texture().close();
             }
         }
 
-        MemoryUtil.memFree(byteBuffer);
+        MemoryUtil.memFree(buffer);
     }
 
     @Override
-    public void dumpContents(ResourceLocation resourceLocation, Path path) throws IOException {
-        String string = resourceLocation.toDebugFileName();
-        TextureUtil.writeAsPNG(path, string, this.getTexture(), this.maxMipLevel, i -> i);
-        dumpSpriteNames(path, string, this.texturesByName);
+    public void dumpContents(final Identifier selfId, final Path dir) throws IOException {
+        String outputId = selfId.toDebugFileName();
+        TextureUtil.writeAsPNG(dir, outputId, this.getTexture(), this.maxMipLevel, argb -> argb);
+        dumpSpriteNames(dir, outputId, this.texturesByName);
     }
 
-    private static void dumpSpriteNames(Path path, String string, Map<ResourceLocation, TextureAtlasSprite> map) {
-        Path path2 = path.resolve(string + ".txt");
+    private static void dumpSpriteNames(final Path dir, final String outputId, final Map<Identifier, TextureAtlasSprite> regions) {
+        Path outputPath = dir.resolve(outputId + ".txt");
 
-        try (Writer writer = Files.newBufferedWriter(path2)) {
-            for (Entry<ResourceLocation, TextureAtlasSprite> entry : map.entrySet().stream().sorted(Entry.comparingByKey()).toList()) {
-                TextureAtlasSprite textureAtlasSprite = entry.getValue();
-                writer.write(
+        try (Writer output = Files.newBufferedWriter(outputPath)) {
+            for (Entry<Identifier, TextureAtlasSprite> ex : regions.entrySet().stream().sorted(Entry.comparingByKey()).toList()) {
+                TextureAtlasSprite value = ex.getValue();
+                output.write(
                     String.format(
                         Locale.ROOT,
                         "%s\tx=%d\ty=%d\tw=%d\th=%d%n",
-                        entry.getKey(),
-                        textureAtlasSprite.getX(),
-                        textureAtlasSprite.getY(),
-                        textureAtlasSprite.contents().width(),
-                        textureAtlasSprite.contents().height()
+                        ex.getKey(),
+                        value.getX(),
+                        value.getY(),
+                        value.contents().width(),
+                        value.contents().height()
                     )
                 );
             }
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to write file {}", path2, iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to write file {}", outputPath, e);
         }
     }
 
@@ -224,13 +222,13 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
             }
 
             if (this.animatedTexturesStates.stream().anyMatch(SpriteContents.AnimationState::needsToDraw)) {
-                for (int i = 0; i <= this.maxMipLevel; i++) {
+                for (int level = 0; level <= this.maxMipLevel; level++) {
                     try (RenderPass renderPass = RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .createRenderPass(() -> "Animate " + this.location, this.mipViews[i], OptionalInt.empty())) {
-                        for (SpriteContents.AnimationState animationState2 : this.animatedTexturesStates) {
-                            if (animationState2.needsToDraw()) {
-                                animationState2.drawToAtlas(renderPass, animationState2.getDrawUbo(i));
+                            .createRenderPass(() -> "Animate " + this.location, this.mipViews[level], OptionalInt.empty())) {
+                        for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
+                            if (animationState.needsToDraw()) {
+                                animationState.drawToAtlas(renderPass, animationState.getDrawUbo(level));
                             }
                         }
                     }
@@ -244,12 +242,12 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
         this.cycleAnimationFrames();
     }
 
-    public TextureAtlasSprite getSprite(ResourceLocation resourceLocation) {
-        TextureAtlasSprite textureAtlasSprite = this.texturesByName.getOrDefault(resourceLocation, this.missingSprite);
-        if (textureAtlasSprite == null) {
+    public TextureAtlasSprite getSprite(final Identifier location) {
+        TextureAtlasSprite result = this.texturesByName.getOrDefault(location, this.missingSprite);
+        if (result == null) {
             throw new IllegalStateException("Tried to lookup sprite, but atlas is not initialized");
         } else {
-            return textureAtlasSprite;
+            return result;
         }
     }
 
@@ -269,8 +267,8 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
     public void close() {
         super.close();
 
-        for (GpuTextureView gpuTextureView : this.mipViews) {
-            gpuTextureView.close();
+        for (GpuTextureView view : this.mipViews) {
+            view.close();
         }
 
         for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
@@ -283,7 +281,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
         }
     }
 
-    public ResourceLocation location() {
+    public Identifier location() {
         return this.location;
     }
 

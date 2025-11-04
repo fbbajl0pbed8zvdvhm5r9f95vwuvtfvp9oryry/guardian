@@ -31,17 +31,17 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
     private final MaterialSet materials;
     private final ShulkerBoxRenderer.ShulkerBoxModel model;
 
-    public ShulkerBoxRenderer(BlockEntityRendererProvider.Context context) {
+    public ShulkerBoxRenderer(final BlockEntityRendererProvider.Context context) {
         this(context.entityModelSet(), context.materials());
     }
 
-    public ShulkerBoxRenderer(SpecialModelRenderer.BakingContext bakingContext) {
-        this(bakingContext.entityModelSet(), bakingContext.materials());
+    public ShulkerBoxRenderer(final SpecialModelRenderer.BakingContext context) {
+        this(context.entityModelSet(), context.materials());
     }
 
-    public ShulkerBoxRenderer(EntityModelSet entityModelSet, MaterialSet materialSet) {
-        this.materials = materialSet;
-        this.model = new ShulkerBoxRenderer.ShulkerBoxModel(entityModelSet.bakeLayer(ModelLayers.SHULKER_BOX));
+    public ShulkerBoxRenderer(final EntityModelSet context, final MaterialSet materials) {
+        this.materials = materials;
+        this.model = new ShulkerBoxRenderer.ShulkerBoxModel(context.bakeLayer(ModelLayers.SHULKER_BOX));
     }
 
     public ShulkerBoxRenderState createRenderState() {
@@ -49,90 +49,91 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
     }
 
     public void extractRenderState(
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity,
-        ShulkerBoxRenderState shulkerBoxRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final ShulkerBoxBlockEntity blockEntity,
+        final ShulkerBoxRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(shulkerBoxBlockEntity, shulkerBoxRenderState, f, vec3, crumblingOverlay);
-        shulkerBoxRenderState.direction = shulkerBoxBlockEntity.getBlockState().getValueOrElse(ShulkerBoxBlock.FACING, Direction.UP);
-        shulkerBoxRenderState.color = shulkerBoxBlockEntity.getColor();
-        shulkerBoxRenderState.progress = shulkerBoxBlockEntity.getProgress(f);
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.direction = blockEntity.getBlockState().getValueOrElse(ShulkerBoxBlock.FACING, Direction.UP);
+        state.color = blockEntity.getColor();
+        state.progress = blockEntity.getProgress(partialTicks);
     }
 
     public void submit(
-        ShulkerBoxRenderState shulkerBoxRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final ShulkerBoxRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        DyeColor dyeColor = shulkerBoxRenderState.color;
+        DyeColor color = state.color;
         Material material;
-        if (dyeColor == null) {
+        if (color == null) {
             material = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION;
         } else {
-            material = Sheets.getShulkerBoxMaterial(dyeColor);
+            material = Sheets.getShulkerBoxMaterial(color);
         }
 
         this.submit(
-            poseStack,
-            submitNodeCollector,
-            shulkerBoxRenderState.lightCoords,
-            OverlayTexture.NO_OVERLAY,
-            shulkerBoxRenderState.direction,
-            shulkerBoxRenderState.progress,
-            shulkerBoxRenderState.breakProgress,
-            material,
-            0
+            poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.direction, state.progress, state.breakProgress, material, 0
         );
     }
 
     public void submit(
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        Direction direction,
-        float f,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
-        Material material,
-        int k
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final Direction direction,
+        final float progress,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress,
+        final Material material,
+        final int outlineColor
     ) {
         poseStack.pushPose();
-        this.prepareModel(poseStack, direction, f);
+        this.prepareModel(poseStack, direction, progress);
         submitNodeCollector.submitModel(
-            this.model, f, poseStack, material.renderType(this.model::renderType), i, j, -1, this.materials.get(material), k, crumblingOverlay
+            this.model,
+            progress,
+            poseStack,
+            material.renderType(this.model::renderType),
+            lightCoords,
+            overlayCoords,
+            -1,
+            this.materials.get(material),
+            outlineColor,
+            breakProgress
         );
         poseStack.popPose();
     }
 
-    private void prepareModel(PoseStack poseStack, Direction direction, float f) {
+    private void prepareModel(final PoseStack poseStack, final Direction direction, final float progress) {
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        float g = 0.9995F;
+        float scale = 0.9995F;
         poseStack.scale(0.9995F, 0.9995F, 0.9995F);
         poseStack.mulPose(direction.getRotation());
         poseStack.scale(1.0F, -1.0F, -1.0F);
         poseStack.translate(0.0F, -1.0F, 0.0F);
-        this.model.setupAnim(f);
+        this.model.setupAnim(progress);
     }
 
-    public void getExtents(Direction direction, float f, Set<Vector3f> set) {
+    public void getExtents(final Direction direction, final float progress, final Set<Vector3f> result) {
         PoseStack poseStack = new PoseStack();
-        this.prepareModel(poseStack, direction, f);
-        this.model.root().getExtentsForGui(poseStack, set);
+        this.prepareModel(poseStack, direction, progress);
+        this.model.root().getExtentsForGui(poseStack, result);
     }
 
     @Environment(EnvType.CLIENT)
-    static class ShulkerBoxModel extends Model<Float> {
+    private static class ShulkerBoxModel extends Model<Float> {
         private final ModelPart lid;
 
-        public ShulkerBoxModel(ModelPart modelPart) {
-            super(modelPart, RenderTypes::entityCutoutNoCull);
-            this.lid = modelPart.getChild("lid");
+        public ShulkerBoxModel(final ModelPart root) {
+            super(root, RenderTypes::entityCutoutNoCull);
+            this.lid = root.getChild("lid");
         }
 
-        public void setupAnim(Float float_) {
-            super.setupAnim(float_);
-            this.lid.setPos(0.0F, 24.0F - float_ * 0.5F * 16.0F, 0.0F);
-            this.lid.yRot = 270.0F * float_ * (float) (Math.PI / 180.0);
+        public void setupAnim(final Float progress) {
+            super.setupAnim(progress);
+            this.lid.setPos(0.0F, 24.0F - progress * 0.5F * 16.0F, 0.0F);
+            this.lid.yRot = 270.0F * progress * (float) (Math.PI / 180.0);
         }
     }
 }

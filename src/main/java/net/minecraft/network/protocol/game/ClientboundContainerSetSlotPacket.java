@@ -15,25 +15,25 @@ public class ClientboundContainerSetSlotPacket implements Packet<ClientGamePacke
     private final int slot;
     private final ItemStack itemStack;
 
-    public ClientboundContainerSetSlotPacket(int i, int j, int k, ItemStack itemStack) {
-        this.containerId = i;
-        this.stateId = j;
-        this.slot = k;
+    public ClientboundContainerSetSlotPacket(final int containerId, final int stateId, final int slot, final ItemStack itemStack) {
+        this.containerId = containerId;
+        this.stateId = stateId;
+        this.slot = slot;
         this.itemStack = itemStack.copy();
     }
 
-    private ClientboundContainerSetSlotPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.containerId = registryFriendlyByteBuf.readContainerId();
-        this.stateId = registryFriendlyByteBuf.readVarInt();
-        this.slot = registryFriendlyByteBuf.readShort();
-        this.itemStack = ItemStack.OPTIONAL_STREAM_CODEC.decode(registryFriendlyByteBuf);
+    private ClientboundContainerSetSlotPacket(final RegistryFriendlyByteBuf input) {
+        this.containerId = input.readContainerId();
+        this.stateId = input.readVarInt();
+        this.slot = input.readShort();
+        this.itemStack = ItemStack.OPTIONAL_STREAM_CODEC.decode(input);
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeContainerId(this.containerId);
-        registryFriendlyByteBuf.writeVarInt(this.stateId);
-        registryFriendlyByteBuf.writeShort(this.slot);
-        ItemStack.OPTIONAL_STREAM_CODEC.encode(registryFriendlyByteBuf, this.itemStack);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeContainerId(this.containerId);
+        output.writeVarInt(this.stateId);
+        output.writeShort(this.slot);
+        ItemStack.OPTIONAL_STREAM_CODEC.encode(output, this.itemStack);
     }
 
     @Override
@@ -41,8 +41,8 @@ public class ClientboundContainerSetSlotPacket implements Packet<ClientGamePacke
         return GamePacketTypes.CLIENTBOUND_CONTAINER_SET_SLOT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleContainerSetSlot(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleContainerSetSlot(this);
     }
 
     public int getContainerId() {

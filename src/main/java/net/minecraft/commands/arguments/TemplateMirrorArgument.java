@@ -13,8 +13,8 @@ public class TemplateMirrorArgument extends StringRepresentableArgument<Mirror> 
         return new TemplateMirrorArgument();
     }
 
-    public static Mirror getMirror(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Mirror.class);
+    public static Mirror getMirror(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, Mirror.class);
     }
 }
 

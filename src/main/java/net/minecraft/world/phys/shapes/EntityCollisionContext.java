@@ -19,29 +19,36 @@ public class EntityCollisionContext implements CollisionContext {
     private final boolean alwaysCollideWithFluid;
     private final @Nullable Entity entity;
 
-    protected EntityCollisionContext(boolean bl, boolean bl2, double d, ItemStack itemStack, boolean bl3, @Nullable Entity entity) {
-        this.descending = bl;
-        this.placement = bl2;
-        this.entityBottom = d;
-        this.heldItem = itemStack;
-        this.alwaysCollideWithFluid = bl3;
+    protected EntityCollisionContext(
+        final boolean descending,
+        final boolean placement,
+        final double entityBottom,
+        final ItemStack heldItem,
+        final boolean alwaysCollideWithFluid,
+        final @Nullable Entity entity
+    ) {
+        this.descending = descending;
+        this.placement = placement;
+        this.entityBottom = entityBottom;
+        this.heldItem = heldItem;
+        this.alwaysCollideWithFluid = alwaysCollideWithFluid;
         this.entity = entity;
     }
 
     @Deprecated
-    protected EntityCollisionContext(Entity entity, boolean bl, boolean bl2) {
+    protected EntityCollisionContext(final Entity entity, final boolean alwaysCollideWithFluid, final boolean placement) {
         this(
             entity.isDescending(),
-            bl2,
+            placement,
             entity.getY(),
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
-            bl,
+            alwaysCollideWithFluid,
             entity
         );
     }
 
     @Override
-    public boolean isHoldingItem(Item item) {
+    public boolean isHoldingItem(final Item item) {
         return this.heldItem.is(item);
     }
 
@@ -51,15 +58,15 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     @Override
-    public boolean canStandOnFluid(FluidState fluidState, FluidState fluidState2) {
+    public boolean canStandOnFluid(final FluidState fluidStateAbove, final FluidState fluid) {
         return !(this.entity instanceof LivingEntity livingEntity)
             ? false
-            : livingEntity.canStandOnFluid(fluidState2) && !fluidState.getType().isSame(fluidState2.getType());
+            : livingEntity.canStandOnFluid(fluid) && !fluidStateAbove.getType().isSame(fluid.getType());
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, CollisionGetter collisionGetter, BlockPos blockPos) {
-        return blockState.getCollisionShape(collisionGetter, blockPos, this);
+    public VoxelShape getCollisionShape(final BlockState state, final CollisionGetter collisionGetter, final BlockPos pos) {
+        return state.getCollisionShape(collisionGetter, pos, this);
     }
 
     @Override
@@ -68,8 +75,8 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     @Override
-    public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {
-        return this.entityBottom > blockPos.getY() + voxelShape.max(Direction.Axis.Y) - 1.0E-5F;
+    public boolean isAbove(final VoxelShape shape, final BlockPos pos, final boolean defaultValue) {
+        return this.entityBottom > pos.getY() + shape.max(Direction.Axis.Y) - 1.0E-5F;
     }
 
     public @Nullable Entity getEntity() {
@@ -85,13 +92,13 @@ public class EntityCollisionContext implements CollisionContext {
         protected static final CollisionContext WITHOUT_FLUID_COLLISIONS = new EntityCollisionContext.Empty(false);
         protected static final CollisionContext WITH_FLUID_COLLISIONS = new EntityCollisionContext.Empty(true);
 
-        public Empty(boolean bl) {
-            super(false, false, -Double.MAX_VALUE, ItemStack.EMPTY, bl, null);
+        public Empty(final boolean alwaysCollideWithFluid) {
+            super(false, false, -Double.MAX_VALUE, ItemStack.EMPTY, alwaysCollideWithFluid, null);
         }
 
         @Override
-        public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {
-            return bl;
+        public boolean isAbove(final VoxelShape shape, final BlockPos pos, final boolean defaultValue) {
+            return defaultValue;
         }
     }
 }

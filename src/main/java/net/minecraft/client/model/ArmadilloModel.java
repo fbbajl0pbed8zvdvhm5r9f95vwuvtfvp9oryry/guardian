@@ -36,24 +36,24 @@ public class ArmadilloModel extends EntityModel<ArmadilloRenderState> {
     private final KeyframeAnimation rollUpAnimation;
     private final KeyframeAnimation peekAnimation;
 
-    public ArmadilloModel(ModelPart modelPart) {
-        super(modelPart);
-        this.body = modelPart.getChild("body");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
+    public ArmadilloModel(final ModelPart root) {
+        super(root);
+        this.body = root.getChild("body");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
         this.head = this.body.getChild("head");
         this.tail = this.body.getChild("tail");
-        this.cube = modelPart.getChild("cube");
-        this.walkAnimation = ArmadilloAnimation.ARMADILLO_WALK.bake(modelPart);
-        this.rollOutAnimation = ArmadilloAnimation.ARMADILLO_ROLL_OUT.bake(modelPart);
-        this.rollUpAnimation = ArmadilloAnimation.ARMADILLO_ROLL_UP.bake(modelPart);
-        this.peekAnimation = ArmadilloAnimation.ARMADILLO_PEEK.bake(modelPart);
+        this.cube = root.getChild("cube");
+        this.walkAnimation = ArmadilloAnimation.ARMADILLO_WALK.bake(root);
+        this.rollOutAnimation = ArmadilloAnimation.ARMADILLO_ROLL_OUT.bake(root);
+        this.rollUpAnimation = ArmadilloAnimation.ARMADILLO_ROLL_UP.bake(root);
+        this.peekAnimation = ArmadilloAnimation.ARMADILLO_PEEK.bake(root);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+        PartDefinition body = partdefinition.addOrReplaceChild(
             "body",
             CubeListBuilder.create()
                 .texOffs(0, 20)
@@ -62,60 +62,60 @@ public class ArmadilloModel extends EntityModel<ArmadilloRenderState> {
                 .addBox(-4.0F, -7.0F, -10.0F, 8.0F, 8.0F, 12.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 21.0F, 4.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             "tail",
             CubeListBuilder.create().texOffs(44, 53).addBox(-0.5F, -0.0865F, 0.0933F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.0F, -3.0F, 1.0F, 0.5061F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(0.0F, -2.0F, -11.0F));
-        partDefinition3.addOrReplaceChild(
+        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(0.0F, -2.0F, -11.0F));
+        head.addOrReplaceChild(
             "head_cube",
             CubeListBuilder.create().texOffs(43, 15).addBox(-1.5F, -1.0F, -1.0F, 3.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.3927F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition4 = partDefinition3.addOrReplaceChild("right_ear", CubeListBuilder.create(), PartPose.offset(-1.0F, -1.0F, 0.0F));
-        partDefinition4.addOrReplaceChild(
+        PartDefinition right_ear = head.addOrReplaceChild("right_ear", CubeListBuilder.create(), PartPose.offset(-1.0F, -1.0F, 0.0F));
+        right_ear.addOrReplaceChild(
             "right_ear_cube",
             CubeListBuilder.create().texOffs(43, 10).addBox(-2.0F, -3.0F, 0.0F, 2.0F, 5.0F, 0.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(-0.5F, 0.0F, -0.6F, 0.1886F, -0.3864F, -0.0718F)
         );
-        PartDefinition partDefinition5 = partDefinition3.addOrReplaceChild("left_ear", CubeListBuilder.create(), PartPose.offset(1.0F, -2.0F, 0.0F));
-        partDefinition5.addOrReplaceChild(
+        PartDefinition left_ear = head.addOrReplaceChild("left_ear", CubeListBuilder.create(), PartPose.offset(1.0F, -2.0F, 0.0F));
+        left_ear.addOrReplaceChild(
             "left_ear_cube",
             CubeListBuilder.create().texOffs(47, 10).addBox(0.0F, -3.0F, 0.0F, 2.0F, 5.0F, 0.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.5F, 1.0F, -0.6F, 0.1886F, 0.3864F, 0.0718F)
         );
-        partDefinition.addOrReplaceChild(
+        partdefinition.addOrReplaceChild(
             "right_hind_leg",
             CubeListBuilder.create().texOffs(51, 31).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offset(-2.0F, 21.0F, 4.0F)
         );
-        partDefinition.addOrReplaceChild(
+        partdefinition.addOrReplaceChild(
             "left_hind_leg",
             CubeListBuilder.create().texOffs(42, 31).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offset(2.0F, 21.0F, 4.0F)
         );
-        partDefinition.addOrReplaceChild(
+        partdefinition.addOrReplaceChild(
             "right_front_leg",
             CubeListBuilder.create().texOffs(51, 43).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offset(-2.0F, 21.0F, -4.0F)
         );
-        partDefinition.addOrReplaceChild(
+        partdefinition.addOrReplaceChild(
             "left_front_leg",
             CubeListBuilder.create().texOffs(42, 43).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offset(2.0F, 21.0F, -4.0F)
         );
-        partDefinition.addOrReplaceChild(
+        partdefinition.addOrReplaceChild(
             "cube",
             CubeListBuilder.create().texOffs(0, 0).addBox(-5.0F, -10.0F, -6.0F, 10.0F, 10.0F, 10.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 24.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
-    public void setupAnim(ArmadilloRenderState armadilloRenderState) {
-        super.setupAnim(armadilloRenderState);
-        if (armadilloRenderState.isHidingInShell) {
+    public void setupAnim(final ArmadilloRenderState state) {
+        super.setupAnim(state);
+        if (state.isHidingInShell) {
             this.body.skipDraw = true;
             this.leftHindLeg.visible = false;
             this.rightHindLeg.visible = false;
@@ -127,14 +127,14 @@ public class ArmadilloModel extends EntityModel<ArmadilloRenderState> {
             this.rightHindLeg.visible = true;
             this.tail.visible = true;
             this.cube.visible = false;
-            this.head.xRot = Mth.clamp(armadilloRenderState.xRot, -22.5F, 25.0F) * (float) (Math.PI / 180.0);
-            this.head.yRot = Mth.clamp(armadilloRenderState.yRot, -32.5F, 32.5F) * (float) (Math.PI / 180.0);
+            this.head.xRot = Mth.clamp(state.xRot, -22.5F, 25.0F) * (float) (Math.PI / 180.0);
+            this.head.yRot = Mth.clamp(state.yRot, -32.5F, 32.5F) * (float) (Math.PI / 180.0);
         }
 
-        this.walkAnimation.applyWalk(armadilloRenderState.walkAnimationPos, armadilloRenderState.walkAnimationSpeed, 16.5F, 2.5F);
-        this.rollOutAnimation.apply(armadilloRenderState.rollOutAnimationState, armadilloRenderState.ageInTicks);
-        this.rollUpAnimation.apply(armadilloRenderState.rollUpAnimationState, armadilloRenderState.ageInTicks);
-        this.peekAnimation.apply(armadilloRenderState.peekAnimationState, armadilloRenderState.ageInTicks);
+        this.walkAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 16.5F, 2.5F);
+        this.rollOutAnimation.apply(state.rollOutAnimationState, state.ageInTicks);
+        this.rollUpAnimation.apply(state.rollUpAnimationState, state.ageInTicks);
+        this.peekAnimation.apply(state.peekAnimationState, state.ageInTicks);
     }
 }
 

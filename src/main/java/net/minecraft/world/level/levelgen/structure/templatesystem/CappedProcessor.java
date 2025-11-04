@@ -6,26 +6,26 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntIterator;
 import java.util.List;
 import java.util.stream.IntStream;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 public class CappedProcessor extends StructureProcessor {
     public static final MapCodec<CappedProcessor> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                StructureProcessorType.SINGLE_CODEC.fieldOf("delegate").forGetter(cappedProcessor -> cappedProcessor.delegate),
-                IntProvider.POSITIVE_CODEC.fieldOf("limit").forGetter(cappedProcessor -> cappedProcessor.limit)
+        i -> i.group(
+                StructureProcessorType.SINGLE_CODEC.fieldOf("delegate").forGetter(c -> c.delegate),
+                IntProvider.POSITIVE_CODEC.fieldOf("limit").forGetter(c -> c.limit)
             )
-            .apply(instance, CappedProcessor::new)
+            .apply(i, CappedProcessor::new)
     );
     private final StructureProcessor delegate;
     private final IntProvider limit;
 
-    public CappedProcessor(StructureProcessor structureProcessor, IntProvider intProvider) {
-        this.delegate = structureProcessor;
-        this.limit = intProvider;
+    public CappedProcessor(final StructureProcessor delegate, final IntProvider limit) {
+        this.delegate = delegate;
+        this.limit = limit;
     }
 
     @Override
@@ -35,49 +35,49 @@ public class CappedProcessor extends StructureProcessor {
 
     @Override
     public final List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
-        ServerLevelAccessor serverLevelAccessor,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        List<StructureTemplate.StructureBlockInfo> list,
-        List<StructureTemplate.StructureBlockInfo> list2,
-        StructurePlaceSettings structurePlaceSettings
+        final ServerLevelAccessor level,
+        final BlockPos position,
+        final BlockPos referencePos,
+        final List<StructureTemplate.StructureBlockInfo> originalBlockInfoList,
+        final List<StructureTemplate.StructureBlockInfo> processedBlockInfoList,
+        final StructurePlaceSettings settings
     ) {
-        if (this.limit.getMaxValue() != 0 && !list2.isEmpty()) {
-            if (list.size() != list2.size()) {
+        if (this.limit.getMaxValue() != 0 && !processedBlockInfoList.isEmpty()) {
+            if (originalBlockInfoList.size() != processedBlockInfoList.size()) {
                 Util.logAndPauseIfInIde(
                     "Original block info list not in sync with processed list, skipping processing. Original size: "
-                        + list.size()
+                        + originalBlockInfoList.size()
                         + ", Processed size: "
-                        + list2.size()
+                        + processedBlockInfoList.size()
                 );
-                return list2;
+                return processedBlockInfoList;
             }
 
-            RandomSource randomSource = RandomSource.create(serverLevelAccessor.getLevel().getSeed()).forkPositional().at(blockPos);
-            int i = Math.min(this.limit.sample(randomSource), list2.size());
-            if (i < 1) {
-                return list2;
+            RandomSource random = RandomSource.create(level.getLevel().getSeed()).forkPositional().at(position);
+            int maxToReplace = Math.min(this.limit.sample(random), processedBlockInfoList.size());
+            if (maxToReplace < 1) {
+                return processedBlockInfoList;
             }
 
-            IntArrayList intArrayList = Util.toShuffledList(IntStream.range(0, list2.size()), randomSource);
-            IntIterator intIterator = intArrayList.intIterator();
-            int j = 0;
+            IntArrayList indices = Util.toShuffledList(IntStream.range(0, processedBlockInfoList.size()), random);
+            IntIterator indexIterator = indices.intIterator();
+            int replaced = 0;
 
-            while (intIterator.hasNext() && j < i) {
-                int k = intIterator.nextInt();
-                StructureTemplate.StructureBlockInfo structureBlockInfo = list.get(k);
-                StructureTemplate.StructureBlockInfo structureBlockInfo2 = list2.get(k);
-                StructureTemplate.StructureBlockInfo structureBlockInfo3 = this.delegate
-                    .processBlock(serverLevelAccessor, blockPos, blockPos2, structureBlockInfo, structureBlockInfo2, structurePlaceSettings);
-                if (structureBlockInfo3 != null && !structureBlockInfo2.equals(structureBlockInfo3)) {
-                    j++;
-                    list2.set(k, structureBlockInfo3);
+            while (indexIterator.hasNext() && replaced < maxToReplace) {
+                int index = indexIterator.nextInt();
+                StructureTemplate.StructureBlockInfo originalBlockInfo = originalBlockInfoList.get(index);
+                StructureTemplate.StructureBlockInfo processedBlockInfo = processedBlockInfoList.get(index);
+                StructureTemplate.StructureBlockInfo maybeAltered = this.delegate
+                    .processBlock(level, position, referencePos, originalBlockInfo, processedBlockInfo, settings);
+                if (maybeAltered != null && !processedBlockInfo.equals(maybeAltered)) {
+                    replaced++;
+                    processedBlockInfoList.set(index, maybeAltered);
                 }
             }
 
-            return list2;
+            return processedBlockInfoList;
         } else {
-            return list2;
+            return processedBlockInfoList;
         }
     }
 }

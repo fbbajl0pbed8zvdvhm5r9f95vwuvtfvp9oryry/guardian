@@ -35,94 +35,91 @@ public class BellBlockEntity extends BlockEntity {
     private boolean resonating;
     private int resonationTicks;
 
-    public BellBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BELL, blockPos, blockState);
+    public BellBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.BELL, worldPosition, blockState);
     }
 
     @Override
-    public boolean triggerEvent(int i, int j) {
-        if (i == 1) {
+    public boolean triggerEvent(final int b0, final int b1) {
+        if (b0 == 1) {
             this.updateEntities();
             this.resonationTicks = 0;
-            this.clickDirection = Direction.from3DDataValue(j);
+            this.clickDirection = Direction.from3DDataValue(b1);
             this.ticks = 0;
             this.shaking = true;
             return true;
         } else {
-            return super.triggerEvent(i, j);
+            return super.triggerEvent(b0, b1);
         }
     }
 
     private static void tick(
-        Level level, BlockPos blockPos, BlockState blockState, BellBlockEntity bellBlockEntity, BellBlockEntity.ResonationEndAction resonationEndAction
+        final Level level, final BlockPos pos, final BlockState state, final BellBlockEntity entity, final BellBlockEntity.ResonationEndAction onResonationEnd
     ) {
-        if (bellBlockEntity.shaking) {
-            bellBlockEntity.ticks++;
+        if (entity.shaking) {
+            entity.ticks++;
         }
 
-        if (bellBlockEntity.ticks >= 50) {
-            bellBlockEntity.shaking = false;
-            bellBlockEntity.ticks = 0;
+        if (entity.ticks >= 50) {
+            entity.shaking = false;
+            entity.ticks = 0;
         }
 
-        if (bellBlockEntity.ticks >= 5 && bellBlockEntity.resonationTicks == 0 && areRaidersNearby(blockPos, bellBlockEntity.nearbyEntities)) {
-            bellBlockEntity.resonating = true;
-            level.playSound(null, blockPos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        if (entity.ticks >= 5 && entity.resonationTicks == 0 && areRaidersNearby(pos, entity.nearbyEntities)) {
+            entity.resonating = true;
+            level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
-        if (bellBlockEntity.resonating) {
-            if (bellBlockEntity.resonationTicks < 40) {
-                bellBlockEntity.resonationTicks++;
+        if (entity.resonating) {
+            if (entity.resonationTicks < 40) {
+                entity.resonationTicks++;
             } else {
-                resonationEndAction.run(level, blockPos, bellBlockEntity.nearbyEntities);
-                bellBlockEntity.resonating = false;
+                onResonationEnd.run(level, pos, entity.nearbyEntities);
+                entity.resonating = false;
             }
         }
     }
 
-    public static void clientTick(Level level, BlockPos blockPos, BlockState blockState, BellBlockEntity bellBlockEntity) {
-        tick(level, blockPos, blockState, bellBlockEntity, BellBlockEntity::showBellParticles);
+    public static void clientTick(final Level level, final BlockPos pos, final BlockState state, final BellBlockEntity entity) {
+        tick(level, pos, state, entity, BellBlockEntity::showBellParticles);
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, BellBlockEntity bellBlockEntity) {
-        tick(level, blockPos, blockState, bellBlockEntity, BellBlockEntity::makeRaidersGlow);
+    public static void serverTick(final Level level, final BlockPos pos, final BlockState state, final BellBlockEntity entity) {
+        tick(level, pos, state, entity, BellBlockEntity::makeRaidersGlow);
     }
 
-    public void onHit(Direction direction) {
-        BlockPos blockPos = this.getBlockPos();
-        this.clickDirection = direction;
+    public void onHit(final Direction clickDirection) {
+        BlockPos bellPos = this.getBlockPos();
+        this.clickDirection = clickDirection;
         if (this.shaking) {
             this.ticks = 0;
         } else {
             this.shaking = true;
         }
 
-        this.level.blockEvent(blockPos, this.getBlockState().getBlock(), 1, direction.get3DDataValue());
+        this.level.blockEvent(bellPos, this.getBlockState().getBlock(), 1, clickDirection.get3DDataValue());
     }
 
     private void updateEntities() {
         BlockPos blockPos = this.getBlockPos();
         if (this.level.getGameTime() > this.lastRingTimestamp + 60L || this.nearbyEntities == null) {
             this.lastRingTimestamp = this.level.getGameTime();
-            AABB aABB = new AABB(blockPos).inflate(48.0);
-            this.nearbyEntities = this.level.getEntitiesOfClass(LivingEntity.class, aABB);
+            AABB aabb = new AABB(blockPos).inflate(48.0);
+            this.nearbyEntities = this.level.getEntitiesOfClass(LivingEntity.class, aabb);
         }
 
         if (!this.level.isClientSide()) {
-            for (LivingEntity livingEntity : this.nearbyEntities) {
-                if (livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.closerToCenterThan(livingEntity.position(), 32.0)) {
-                    livingEntity.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, this.level.getGameTime());
+            for (LivingEntity entity : this.nearbyEntities) {
+                if (entity.isAlive() && !entity.isRemoved() && blockPos.closerToCenterThan(entity.position(), 32.0)) {
+                    entity.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, this.level.getGameTime());
                 }
             }
         }
     }
 
-    private static boolean areRaidersNearby(BlockPos blockPos, List<LivingEntity> list) {
-        for (LivingEntity livingEntity : list) {
-            if (livingEntity.isAlive()
-                && !livingEntity.isRemoved()
-                && blockPos.closerToCenterThan(livingEntity.position(), 32.0)
-                && livingEntity.getType().is(EntityTypeTags.RAIDERS)) {
+    private static boolean areRaidersNearby(final BlockPos bellPos, final List<LivingEntity> nearbyEntities) {
+        for (LivingEntity entity : nearbyEntities) {
+            if (entity.isAlive() && !entity.isRemoved() && bellPos.closerToCenterThan(entity.position(), 32.0) && entity.getType().is(EntityTypeTags.RAIDERS)) {
                 return true;
             }
         }
@@ -130,48 +127,45 @@ public class BellBlockEntity extends BlockEntity {
         return false;
     }
 
-    private static void makeRaidersGlow(Level level, BlockPos blockPos, List<LivingEntity> list) {
-        list.stream().filter(livingEntity -> isRaiderWithinRange(blockPos, livingEntity)).forEach(BellBlockEntity::glow);
+    private static void makeRaidersGlow(final Level level, final BlockPos blockPos, final List<LivingEntity> nearbyEntities) {
+        nearbyEntities.stream().filter(e -> isRaiderWithinRange(blockPos, e)).forEach(BellBlockEntity::glow);
     }
 
-    private static void showBellParticles(Level level, BlockPos blockPos, List<LivingEntity> list) {
-        MutableInt mutableInt = new MutableInt(16700985);
-        int i = (int)list.stream().filter(livingEntity -> blockPos.closerToCenterThan(livingEntity.position(), 48.0)).count();
-        list.stream()
-            .filter(livingEntity -> isRaiderWithinRange(blockPos, livingEntity))
+    private static void showBellParticles(final Level level, final BlockPos bellPos, final List<LivingEntity> nearbyEntities) {
+        MutableInt particleColor = new MutableInt(16700985);
+        int nearbyRaiderCount = (int)nearbyEntities.stream().filter(p -> bellPos.closerToCenterThan(p.position(), 48.0)).count();
+        nearbyEntities.stream()
+            .filter(e -> isRaiderWithinRange(bellPos, e))
             .forEach(
-                livingEntity -> {
-                    float f = 1.0F;
-                    double d = Math.sqrt(
-                        (livingEntity.getX() - blockPos.getX()) * (livingEntity.getX() - blockPos.getX())
-                            + (livingEntity.getZ() - blockPos.getZ()) * (livingEntity.getZ() - blockPos.getZ())
+                entity -> {
+                    float distAway = 1.0F;
+                    double distBtwn = Math.sqrt(
+                        (entity.getX() - bellPos.getX()) * (entity.getX() - bellPos.getX())
+                            + (entity.getZ() - bellPos.getZ()) * (entity.getZ() - bellPos.getZ())
                     );
-                    double e = blockPos.getX() + 0.5F + 1.0 / d * (livingEntity.getX() - blockPos.getX());
-                    double g = blockPos.getZ() + 0.5F + 1.0 / d * (livingEntity.getZ() - blockPos.getZ());
-                    int j = Mth.clamp((i - 21) / -2, 3, 15);
+                    double x3 = bellPos.getX() + 0.5F + 1.0 / distBtwn * (entity.getX() - bellPos.getX());
+                    double z3 = bellPos.getZ() + 0.5F + 1.0 / distBtwn * (entity.getZ() - bellPos.getZ());
+                    int particleCount = Mth.clamp((nearbyRaiderCount - 21) / -2, 3, 15);
 
-                    for (int k = 0; k < j; k++) {
-                        int l = mutableInt.addAndGet(5);
-                        level.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, l), e, blockPos.getY() + 0.5F, g, 0.0, 0.0, 0.0);
+                    for (int i = 0; i < particleCount; i++) {
+                        int color = particleColor.addAndGet(5);
+                        level.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, color), x3, bellPos.getY() + 0.5F, z3, 0.0, 0.0, 0.0);
                     }
                 }
             );
     }
 
-    private static boolean isRaiderWithinRange(BlockPos blockPos, LivingEntity livingEntity) {
-        return livingEntity.isAlive()
-            && !livingEntity.isRemoved()
-            && blockPos.closerToCenterThan(livingEntity.position(), 48.0)
-            && livingEntity.getType().is(EntityTypeTags.RAIDERS);
+    private static boolean isRaiderWithinRange(final BlockPos blockPos, final LivingEntity entity) {
+        return entity.isAlive() && !entity.isRemoved() && blockPos.closerToCenterThan(entity.position(), 48.0) && entity.getType().is(EntityTypeTags.RAIDERS);
     }
 
-    private static void glow(LivingEntity livingEntity) {
-        livingEntity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60));
+    private static void glow(final LivingEntity raider) {
+        raider.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60));
     }
 
     @FunctionalInterface
-    interface ResonationEndAction {
-        void run(Level level, BlockPos blockPos, List<LivingEntity> list);
+    private interface ResonationEndAction {
+        void run(final Level level, final BlockPos pos, List<LivingEntity> nearbyEntities);
     }
 }
 

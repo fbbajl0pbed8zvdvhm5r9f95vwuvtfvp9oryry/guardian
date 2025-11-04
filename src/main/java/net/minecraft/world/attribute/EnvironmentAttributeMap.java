@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.world.attribute.modifier.AttributeModifier;
 import org.jspecify.annotations.Nullable;
 
@@ -18,47 +18,44 @@ public final class EnvironmentAttributeMap {
     public static final EnvironmentAttributeMap EMPTY = new EnvironmentAttributeMap(Map.of());
     public static final Codec<EnvironmentAttributeMap> CODEC = Codec.lazyInitialized(
         () -> Codec.dispatchedMap(EnvironmentAttributes.CODEC, Util.memoize(EnvironmentAttributeMap.Entry::createCodec))
-            .xmap(EnvironmentAttributeMap::new, environmentAttributeMap -> environmentAttributeMap.entries)
+            .xmap(EnvironmentAttributeMap::new, v -> v.entries)
     );
     public static final Codec<EnvironmentAttributeMap> NETWORK_CODEC = CODEC.xmap(
         EnvironmentAttributeMap::filterSyncable, EnvironmentAttributeMap::filterSyncable
     );
     public static final Codec<EnvironmentAttributeMap> CODEC_ONLY_POSITIONAL = CODEC.validate(
-        environmentAttributeMap -> {
-            List<EnvironmentAttribute<?>> list = environmentAttributeMap.keySet()
-                .stream()
-                .filter(environmentAttribute -> !environmentAttribute.isPositional())
-                .toList();
-            return !list.isEmpty()
-                ? DataResult.error(() -> "The following attributes cannot be positional: " + list)
-                : DataResult.success(environmentAttributeMap);
+        map -> {
+            List<EnvironmentAttribute<?>> illegalAttributes = map.keySet().stream().filter(attribute -> !attribute.isPositional()).toList();
+            return !illegalAttributes.isEmpty()
+                ? DataResult.error(() -> "The following attributes cannot be positional: " + illegalAttributes)
+                : DataResult.success(map);
         }
     );
-    final Map<EnvironmentAttribute<?>, EnvironmentAttributeMap.Entry<?, ?>> entries;
+    private final Map<EnvironmentAttribute<?>, EnvironmentAttributeMap.Entry<?, ?>> entries;
 
-    private static EnvironmentAttributeMap filterSyncable(EnvironmentAttributeMap environmentAttributeMap) {
-        return new EnvironmentAttributeMap(Map.copyOf(Maps.filterKeys(environmentAttributeMap.entries, EnvironmentAttribute::isSyncable)));
+    private static EnvironmentAttributeMap filterSyncable(final EnvironmentAttributeMap attributes) {
+        return new EnvironmentAttributeMap(Map.copyOf(Maps.filterKeys(attributes.entries, EnvironmentAttribute::isSyncable)));
     }
 
-    EnvironmentAttributeMap(Map<EnvironmentAttribute<?>, EnvironmentAttributeMap.Entry<?, ?>> map) {
-        this.entries = map;
+    private EnvironmentAttributeMap(final Map<EnvironmentAttribute<?>, EnvironmentAttributeMap.Entry<?, ?>> entries) {
+        this.entries = entries;
     }
 
     public static EnvironmentAttributeMap.Builder builder() {
         return new EnvironmentAttributeMap.Builder();
     }
 
-    public <Value> EnvironmentAttributeMap.@Nullable Entry<Value, ?> get(EnvironmentAttribute<Value> environmentAttribute) {
-        return (EnvironmentAttributeMap.Entry<Value, ?>)this.entries.get(environmentAttribute);
+    public <Value> EnvironmentAttributeMap.@Nullable Entry<Value, ?> get(final EnvironmentAttribute<Value> attribute) {
+        return (EnvironmentAttributeMap.Entry<Value, ?>)this.entries.get(attribute);
     }
 
-    public <Value> Value applyModifier(EnvironmentAttribute<Value> environmentAttribute, Value object) {
-        EnvironmentAttributeMap.Entry<Value, ?> entry = this.get(environmentAttribute);
-        return entry != null ? entry.applyModifier(object) : object;
+    public <Value> Value applyModifier(final EnvironmentAttribute<Value> attribute, final Value baseValue) {
+        EnvironmentAttributeMap.Entry<Value, ?> entry = this.get(attribute);
+        return entry != null ? entry.applyModifier(baseValue) : baseValue;
     }
 
-    public boolean contains(EnvironmentAttribute<?> environmentAttribute) {
-        return this.entries.containsKey(environmentAttribute);
+    public boolean contains(final EnvironmentAttribute<?> attribute) {
+        return this.entries.containsKey(attribute);
     }
 
     public Set<EnvironmentAttribute<?>> keySet() {
@@ -66,10 +63,8 @@ public final class EnvironmentAttributeMap {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return object == this
-            ? true
-            : object instanceof EnvironmentAttributeMap environmentAttributeMap && this.entries.equals(environmentAttributeMap.entries);
+    public boolean equals(final Object obj) {
+        return obj == this ? true : obj instanceof EnvironmentAttributeMap attributes && this.entries.equals(attributes.entries);
     }
 
     @Override
@@ -85,24 +80,24 @@ public final class EnvironmentAttributeMap {
     public static class Builder {
         private final Map<EnvironmentAttribute<?>, EnvironmentAttributeMap.Entry<?, ?>> entries = new HashMap<>();
 
-        Builder() {
+        private Builder() {
         }
 
-        public EnvironmentAttributeMap.Builder putAll(EnvironmentAttributeMap environmentAttributeMap) {
-            this.entries.putAll(environmentAttributeMap.entries);
+        public EnvironmentAttributeMap.Builder putAll(final EnvironmentAttributeMap map) {
+            this.entries.putAll(map.entries);
             return this;
         }
 
         public <Value, Parameter> EnvironmentAttributeMap.Builder modify(
-            EnvironmentAttribute<Value> environmentAttribute, AttributeModifier<Value, Parameter> attributeModifier, Parameter object
+            final EnvironmentAttribute<Value> attribute, final AttributeModifier<Value, Parameter> modifier, final Parameter value
         ) {
-            environmentAttribute.type().checkAllowedModifier(attributeModifier);
-            this.entries.put(environmentAttribute, new EnvironmentAttributeMap.Entry<>(object, attributeModifier));
+            attribute.type().checkAllowedModifier(modifier);
+            this.entries.put(attribute, new EnvironmentAttributeMap.Entry<>(value, modifier));
             return this;
         }
 
-        public <Value> EnvironmentAttributeMap.Builder set(EnvironmentAttribute<Value> environmentAttribute, Value object) {
-            return this.modify(environmentAttribute, AttributeModifier.override(), object);
+        public <Value> EnvironmentAttributeMap.Builder set(final EnvironmentAttribute<Value> attribute, final Value value) {
+            return this.modify(attribute, AttributeModifier.override(), value);
         }
 
         public EnvironmentAttributeMap build() {
@@ -111,17 +106,17 @@ public final class EnvironmentAttributeMap {
     }
 
     public record Entry<Value, Argument>(Argument argument, AttributeModifier<Value, Argument> modifier) {
-        private static <Value> Codec<EnvironmentAttributeMap.Entry<Value, ?>> createCodec(EnvironmentAttribute<Value> environmentAttribute) {
-            Codec<EnvironmentAttributeMap.Entry<Value, ?>> codec = environmentAttribute.type()
+        private static <Value> Codec<EnvironmentAttributeMap.Entry<Value, ?>> createCodec(final EnvironmentAttribute<Value> attribute) {
+            Codec<EnvironmentAttributeMap.Entry<Value, ?>> fullCodec = attribute.type()
                 .modifierCodec()
                 .dispatch(
                     "modifier",
                     EnvironmentAttributeMap.Entry::modifier,
-                    Util.memoize(attributeModifier -> createFullCodec(environmentAttribute, (AttributeModifier<Value, ?>)attributeModifier))
+                    Util.memoize(modifier -> createFullCodec(attribute, (AttributeModifier<Value, ?>)modifier))
                 );
-            return Codec.either(environmentAttribute.valueCodec(), codec)
+            return Codec.either(attribute.valueCodec(), fullCodec)
                 .xmap(
-                    either -> either.map(object -> new EnvironmentAttributeMap.Entry<>(object, AttributeModifier.override()), entry -> entry),
+                    either -> either.map(value -> new EnvironmentAttributeMap.Entry<>(value, AttributeModifier.override()), e -> e),
                     entry -> entry.modifier == AttributeModifier.override()
                         ? Either.left((Value)entry.argument())
                         : Either.right((EnvironmentAttributeMap.Entry<Value, ?>)entry)
@@ -129,18 +124,16 @@ public final class EnvironmentAttributeMap {
         }
 
         private static <Value, Argument> MapCodec<EnvironmentAttributeMap.Entry<Value, Argument>> createFullCodec(
-            EnvironmentAttribute<Value> environmentAttribute, AttributeModifier<Value, Argument> attributeModifier
+            final EnvironmentAttribute<Value> attribute, final AttributeModifier<Value, Argument> modifier
         ) {
             return RecordCodecBuilder.mapCodec(
-                instance -> instance.group(
-                        attributeModifier.argumentCodec(environmentAttribute).fieldOf("argument").forGetter(EnvironmentAttributeMap.Entry::argument)
-                    )
-                    .apply(instance, object -> new EnvironmentAttributeMap.Entry<>(object, attributeModifier))
+                i -> i.group(modifier.argumentCodec(attribute).fieldOf("argument").forGetter(EnvironmentAttributeMap.Entry::argument))
+                    .apply(i, value -> new EnvironmentAttributeMap.Entry<>(value, modifier))
             );
         }
 
-        public Value applyModifier(Value object) {
-            return this.modifier.apply(object, this.argument);
+        public Value applyModifier(final Value subject) {
+            return this.modifier.apply(subject, this.argument);
         }
     }
 }

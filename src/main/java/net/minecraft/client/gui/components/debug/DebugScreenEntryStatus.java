@@ -13,8 +13,8 @@ public enum DebugScreenEntryStatus implements StringRepresentable {
     public static final StringRepresentable.EnumCodec<DebugScreenEntryStatus> CODEC = StringRepresentable.fromEnum(DebugScreenEntryStatus::values);
     private final String name;
 
-    DebugScreenEntryStatus(final String string) {
-        this.name = string;
+    DebugScreenEntryStatus(final String name) {
+        this.name = name;
     }
 
     @Override

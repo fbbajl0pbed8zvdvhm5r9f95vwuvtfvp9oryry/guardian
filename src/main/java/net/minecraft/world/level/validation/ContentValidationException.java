@@ -8,9 +8,9 @@ public class ContentValidationException extends Exception {
     private final Path directory;
     private final List<ForbiddenSymlinkInfo> entries;
 
-    public ContentValidationException(Path path, List<ForbiddenSymlinkInfo> list) {
-        this.directory = path;
-        this.entries = list;
+    public ContentValidationException(final Path directory, final List<ForbiddenSymlinkInfo> entries) {
+        this.directory = directory;
+        this.entries = entries;
     }
 
     @Override
@@ -18,11 +18,11 @@ public class ContentValidationException extends Exception {
         return getMessage(this.directory, this.entries);
     }
 
-    public static String getMessage(Path path, List<ForbiddenSymlinkInfo> list) {
+    public static String getMessage(final Path directory, final List<ForbiddenSymlinkInfo> entries) {
         return "Failed to validate '"
-            + path
+            + directory
             + "'. Found forbidden symlinks: "
-            + list.stream().map(forbiddenSymlinkInfo -> forbiddenSymlinkInfo.link() + "->" + forbiddenSymlinkInfo.target()).collect(Collectors.joining(", "));
+            + entries.stream().map(e -> e.link() + "->" + e.target()).collect(Collectors.joining(", "));
     }
 }
 

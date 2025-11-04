@@ -45,85 +45,85 @@ public class HarvestFarmland extends Behavior<Villager> {
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        if (!serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Villager body) {
+        if (!level.getGameRules().get(GameRules.MOB_GRIEFING)) {
             return false;
         }
 
-        if (!villager.getVillagerData().profession().is(VillagerProfession.FARMER)) {
+        if (!body.getVillagerData().profession().is(VillagerProfession.FARMER)) {
             return false;
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = villager.blockPosition().mutable();
+        BlockPos.MutableBlockPos mutPos = body.blockPosition().mutable();
         this.validFarmlandAroundVillager.clear();
 
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                for (int k = -1; k <= 1; k++) {
-                    mutableBlockPos.set(villager.getX() + i, villager.getY() + j, villager.getZ() + k);
-                    if (this.validPos(mutableBlockPos, serverLevel)) {
-                        this.validFarmlandAroundVillager.add(new BlockPos(mutableBlockPos));
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    mutPos.set(body.getX() + x, body.getY() + y, body.getZ() + z);
+                    if (this.validPos(mutPos, level)) {
+                        this.validFarmlandAroundVillager.add(new BlockPos(mutPos));
                     }
                 }
             }
         }
 
-        this.aboveFarmlandPos = this.getValidFarmland(serverLevel);
+        this.aboveFarmlandPos = this.getValidFarmland(level);
         return this.aboveFarmlandPos != null;
     }
 
-    private @Nullable BlockPos getValidFarmland(ServerLevel serverLevel) {
+    private @Nullable BlockPos getValidFarmland(final ServerLevel level) {
         return this.validFarmlandAroundVillager.isEmpty()
             ? null
-            : this.validFarmlandAroundVillager.get(serverLevel.getRandom().nextInt(this.validFarmlandAroundVillager.size()));
+            : this.validFarmlandAroundVillager.get(level.getRandom().nextInt(this.validFarmlandAroundVillager.size()));
     }
 
-    private boolean validPos(BlockPos blockPos, ServerLevel serverLevel) {
-        BlockState blockState = serverLevel.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        Block block2 = serverLevel.getBlockState(blockPos.below()).getBlock();
-        return block instanceof CropBlock && ((CropBlock)block).isMaxAge(blockState) || blockState.isAir() && block2 instanceof FarmBlock;
+    private boolean validPos(final BlockPos blockPos, final ServerLevel level) {
+        BlockState state = level.getBlockState(blockPos);
+        Block block = state.getBlock();
+        Block blockBelow = level.getBlockState(blockPos.below()).getBlock();
+        return block instanceof CropBlock && ((CropBlock)block).isMaxAge(state) || state.isAir() && blockBelow instanceof FarmBlock;
     }
 
-    protected void start(ServerLevel serverLevel, Villager villager, long l) {
-        if (l > this.nextOkStartTime && this.aboveFarmlandPos != null) {
-            villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(this.aboveFarmlandPos));
-            villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(this.aboveFarmlandPos), 0.5F, 1));
+    protected void start(final ServerLevel level, final Villager body, final long timestamp) {
+        if (timestamp > this.nextOkStartTime && this.aboveFarmlandPos != null) {
+            body.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(this.aboveFarmlandPos));
+            body.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(this.aboveFarmlandPos), 0.5F, 1));
         }
     }
 
-    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
-        villager.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
-        villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+    protected void stop(final ServerLevel level, final Villager body, final long timestamp) {
+        body.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+        body.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         this.timeWorkedSoFar = 0;
-        this.nextOkStartTime = l + 40L;
+        this.nextOkStartTime = timestamp + 40L;
     }
 
-    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
-        if (this.aboveFarmlandPos == null || this.aboveFarmlandPos.closerToCenterThan(villager.position(), 1.0)) {
-            if (this.aboveFarmlandPos != null && l > this.nextOkStartTime) {
-                BlockState blockState = serverLevel.getBlockState(this.aboveFarmlandPos);
+    protected void tick(final ServerLevel level, final Villager body, final long timestamp) {
+        if (this.aboveFarmlandPos == null || this.aboveFarmlandPos.closerToCenterThan(body.position(), 1.0)) {
+            if (this.aboveFarmlandPos != null && timestamp > this.nextOkStartTime) {
+                BlockState blockState = level.getBlockState(this.aboveFarmlandPos);
                 Block block = blockState.getBlock();
-                Block block2 = serverLevel.getBlockState(this.aboveFarmlandPos.below()).getBlock();
+                Block blockBelow = level.getBlockState(this.aboveFarmlandPos.below()).getBlock();
                 if (block instanceof CropBlock && ((CropBlock)block).isMaxAge(blockState)) {
-                    serverLevel.destroyBlock(this.aboveFarmlandPos, true, villager);
+                    level.destroyBlock(this.aboveFarmlandPos, true, body);
                 }
 
-                if (blockState.isAir() && block2 instanceof FarmBlock && villager.hasFarmSeeds()) {
-                    SimpleContainer simpleContainer = villager.getInventory();
+                if (blockState.isAir() && blockBelow instanceof FarmBlock && body.hasFarmSeeds()) {
+                    SimpleContainer inventory = body.getInventory();
 
-                    for (int i = 0; i < simpleContainer.getContainerSize(); i++) {
-                        ItemStack itemStack = simpleContainer.getItem(i);
-                        boolean bl = false;
+                    for (int i = 0; i < inventory.getContainerSize(); i++) {
+                        ItemStack itemStack = inventory.getItem(i);
+                        boolean ok = false;
                         if (!itemStack.isEmpty() && itemStack.is(ItemTags.VILLAGER_PLANTABLE_SEEDS) && itemStack.getItem() instanceof BlockItem blockItem) {
-                            BlockState blockState2 = blockItem.getBlock().defaultBlockState();
-                            serverLevel.setBlockAndUpdate(this.aboveFarmlandPos, blockState2);
-                            serverLevel.gameEvent(GameEvent.BLOCK_PLACE, this.aboveFarmlandPos, GameEvent.Context.of(villager, blockState2));
-                            bl = true;
+                            BlockState place = blockItem.getBlock().defaultBlockState();
+                            level.setBlockAndUpdate(this.aboveFarmlandPos, place);
+                            level.gameEvent(GameEvent.BLOCK_PLACE, this.aboveFarmlandPos, GameEvent.Context.of(body, place));
+                            ok = true;
                         }
 
-                        if (bl) {
-                            serverLevel.playSound(
+                        if (ok) {
+                            level.playSound(
                                 null,
                                 this.aboveFarmlandPos.getX(),
                                 this.aboveFarmlandPos.getY(),
@@ -135,7 +135,7 @@ public class HarvestFarmland extends Behavior<Villager> {
                             );
                             itemStack.shrink(1);
                             if (itemStack.isEmpty()) {
-                                simpleContainer.setItem(i, ItemStack.EMPTY);
+                                inventory.setItem(i, ItemStack.EMPTY);
                             }
                             break;
                         }
@@ -144,11 +144,11 @@ public class HarvestFarmland extends Behavior<Villager> {
 
                 if (block instanceof CropBlock && !((CropBlock)block).isMaxAge(blockState)) {
                     this.validFarmlandAroundVillager.remove(this.aboveFarmlandPos);
-                    this.aboveFarmlandPos = this.getValidFarmland(serverLevel);
+                    this.aboveFarmlandPos = this.getValidFarmland(level);
                     if (this.aboveFarmlandPos != null) {
-                        this.nextOkStartTime = l + 20L;
-                        villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(this.aboveFarmlandPos), 0.5F, 1));
-                        villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(this.aboveFarmlandPos));
+                        this.nextOkStartTime = timestamp + 20L;
+                        body.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(this.aboveFarmlandPos), 0.5F, 1));
+                        body.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(this.aboveFarmlandPos));
                     }
                 }
             }
@@ -157,7 +157,7 @@ public class HarvestFarmland extends Behavior<Villager> {
         }
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
+    protected boolean canStillUse(final ServerLevel level, final Villager body, final long timestamp) {
         return this.timeWorkedSoFar < 200;
     }
 }

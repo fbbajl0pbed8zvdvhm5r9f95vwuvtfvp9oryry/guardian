@@ -8,15 +8,13 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.status.ChunkStep;
 
 public interface GeneratingChunkMap {
-    GenerationChunkHolder acquireGeneration(long l);
+    GenerationChunkHolder acquireGeneration(long chunkNode);
 
-    void releaseGeneration(GenerationChunkHolder generationChunkHolder);
+    void releaseGeneration(GenerationChunkHolder chunkHolder);
 
-    CompletableFuture<ChunkAccess> applyStep(
-        GenerationChunkHolder generationChunkHolder, ChunkStep chunkStep, StaticCache2D<GenerationChunkHolder> staticCache2D
-    );
+    CompletableFuture<ChunkAccess> applyStep(GenerationChunkHolder chunkHolder, ChunkStep step, StaticCache2D<GenerationChunkHolder> cache);
 
-    ChunkGenerationTask scheduleGenerationTask(ChunkStatus chunkStatus, ChunkPos chunkPos);
+    ChunkGenerationTask scheduleGenerationTask(ChunkStatus targetStatus, ChunkPos pos);
 
     void runGenerationTasks();
 }

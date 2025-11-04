@@ -30,11 +30,11 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
     private final byte yHeadRot;
     private final int data;
 
-    public ClientboundAddEntityPacket(Entity entity, ServerEntity serverEntity) {
+    public ClientboundAddEntityPacket(final Entity entity, final ServerEntity serverEntity) {
         this(entity, serverEntity, 0);
     }
 
-    public ClientboundAddEntityPacket(Entity entity, ServerEntity serverEntity, int i) {
+    public ClientboundAddEntityPacket(final Entity entity, final ServerEntity serverEntity, final int data) {
         this(
             entity.getId(),
             entity.getUUID(),
@@ -44,68 +44,80 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
             serverEntity.getLastSentXRot(),
             serverEntity.getLastSentYRot(),
             entity.getType(),
-            i,
+            data,
             serverEntity.getLastSentMovement(),
             serverEntity.getLastSentYHeadRot()
         );
     }
 
-    public ClientboundAddEntityPacket(Entity entity, int i, BlockPos blockPos) {
+    public ClientboundAddEntityPacket(final Entity entity, final int data, final BlockPos pos) {
         this(
             entity.getId(),
             entity.getUUID(),
-            blockPos.getX(),
-            blockPos.getY(),
-            blockPos.getZ(),
+            pos.getX(),
+            pos.getY(),
+            pos.getZ(),
             entity.getXRot(),
             entity.getYRot(),
             entity.getType(),
-            i,
+            data,
             entity.getDeltaMovement(),
             entity.getYHeadRot()
         );
     }
 
-    public ClientboundAddEntityPacket(int i, UUID uUID, double d, double e, double f, float g, float h, EntityType<?> entityType, int j, Vec3 vec3, double k) {
-        this.id = i;
-        this.uuid = uUID;
-        this.x = d;
-        this.y = e;
-        this.z = f;
-        this.movement = vec3;
-        this.xRot = Mth.packDegrees(g);
-        this.yRot = Mth.packDegrees(h);
-        this.yHeadRot = Mth.packDegrees((float)k);
-        this.type = entityType;
-        this.data = j;
+    public ClientboundAddEntityPacket(
+        final int id,
+        final UUID uuid,
+        final double x,
+        final double y,
+        final double z,
+        final float xRot,
+        final float yRot,
+        final EntityType<?> type,
+        final int data,
+        final Vec3 movement,
+        final double yHeadRot
+    ) {
+        this.id = id;
+        this.uuid = uuid;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.movement = movement;
+        this.xRot = Mth.packDegrees(xRot);
+        this.yRot = Mth.packDegrees(yRot);
+        this.yHeadRot = Mth.packDegrees((float)yHeadRot);
+        this.type = type;
+        this.data = data;
     }
 
-    private ClientboundAddEntityPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.id = registryFriendlyByteBuf.readVarInt();
-        this.uuid = registryFriendlyByteBuf.readUUID();
-        this.type = ByteBufCodecs.registry(Registries.ENTITY_TYPE).decode(registryFriendlyByteBuf);
-        this.x = registryFriendlyByteBuf.readDouble();
-        this.y = registryFriendlyByteBuf.readDouble();
-        this.z = registryFriendlyByteBuf.readDouble();
-        this.movement = registryFriendlyByteBuf.readLpVec3();
-        this.xRot = registryFriendlyByteBuf.readByte();
-        this.yRot = registryFriendlyByteBuf.readByte();
-        this.yHeadRot = registryFriendlyByteBuf.readByte();
-        this.data = registryFriendlyByteBuf.readVarInt();
+    private ClientboundAddEntityPacket(final RegistryFriendlyByteBuf input) {
+        this.id = input.readVarInt();
+        this.uuid = input.readUUID();
+        this.type = ByteBufCodecs.registry(Registries.ENTITY_TYPE).decode(input);
+        this.x = input.readDouble();
+        this.y = input.readDouble();
+        this.z = input.readDouble();
+        this.movement = input.readLpVec3();
+        this.xRot = input.readByte();
+        this.yRot = input.readByte();
+        this.yHeadRot = input.readByte();
+        this.data = input.readVarInt();
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeVarInt(this.id);
-        registryFriendlyByteBuf.writeUUID(this.uuid);
-        ByteBufCodecs.registry(Registries.ENTITY_TYPE).encode(registryFriendlyByteBuf, this.type);
-        registryFriendlyByteBuf.writeDouble(this.x);
-        registryFriendlyByteBuf.writeDouble(this.y);
-        registryFriendlyByteBuf.writeDouble(this.z);
-        registryFriendlyByteBuf.writeLpVec3(this.movement);
-        registryFriendlyByteBuf.writeByte(this.xRot);
-        registryFriendlyByteBuf.writeByte(this.yRot);
-        registryFriendlyByteBuf.writeByte(this.yHeadRot);
-        registryFriendlyByteBuf.writeVarInt(this.data);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeVarInt(this.id);
+        output.writeUUID(this.uuid);
+        ByteBufCodecs.registry(Registries.ENTITY_TYPE).encode(output, this.type);
+        output.writeDouble(this.x);
+        output.writeDouble(this.y);
+        output.writeDouble(this.z);
+        output.writeLpVec3(this.movement);
+        output.writeByte(this.xRot);
+        output.writeByte(this.yRot);
+        output.writeByte(this.yHeadRot);
+        output.writeVarInt(this.data);
     }
 
     @Override
@@ -113,8 +125,8 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
         return GamePacketTypes.CLIENTBOUND_ADD_ENTITY;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleAddEntity(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleAddEntity(this);
     }
 
     public int getId() {

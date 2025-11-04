@@ -27,7 +27,7 @@ public abstract class BaseCommandBlock {
     private boolean updateLastExecution = true;
     private int successCount;
     private boolean trackOutput = true;
-    @Nullable Component lastOutput;
+    private @Nullable Component lastOutput;
     private String command = "";
     private @Nullable Component customName;
 
@@ -35,50 +35,50 @@ public abstract class BaseCommandBlock {
         return this.successCount;
     }
 
-    public void setSuccessCount(int i) {
-        this.successCount = i;
+    public void setSuccessCount(final int successCount) {
+        this.successCount = successCount;
     }
 
     public Component getLastOutput() {
         return this.lastOutput == null ? CommonComponents.EMPTY : this.lastOutput;
     }
 
-    public void save(ValueOutput valueOutput) {
-        valueOutput.putString("Command", this.command);
-        valueOutput.putInt("SuccessCount", this.successCount);
-        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.customName);
-        valueOutput.putBoolean("TrackOutput", this.trackOutput);
+    public void save(final ValueOutput output) {
+        output.putString("Command", this.command);
+        output.putInt("SuccessCount", this.successCount);
+        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.customName);
+        output.putBoolean("TrackOutput", this.trackOutput);
         if (this.trackOutput) {
-            valueOutput.storeNullable("LastOutput", ComponentSerialization.CODEC, this.lastOutput);
+            output.storeNullable("LastOutput", ComponentSerialization.CODEC, this.lastOutput);
         }
 
-        valueOutput.putBoolean("UpdateLastExecution", this.updateLastExecution);
+        output.putBoolean("UpdateLastExecution", this.updateLastExecution);
         if (this.updateLastExecution && this.lastExecution != -1L) {
-            valueOutput.putLong("LastExecution", this.lastExecution);
+            output.putLong("LastExecution", this.lastExecution);
         }
     }
 
-    public void load(ValueInput valueInput) {
-        this.command = valueInput.getStringOr("Command", "");
-        this.successCount = valueInput.getIntOr("SuccessCount", 0);
-        this.setCustomName(BlockEntity.parseCustomNameSafe(valueInput, "CustomName"));
-        this.trackOutput = valueInput.getBooleanOr("TrackOutput", true);
+    public void load(final ValueInput input) {
+        this.command = input.getStringOr("Command", "");
+        this.successCount = input.getIntOr("SuccessCount", 0);
+        this.setCustomName(BlockEntity.parseCustomNameSafe(input, "CustomName"));
+        this.trackOutput = input.getBooleanOr("TrackOutput", true);
         if (this.trackOutput) {
-            this.lastOutput = BlockEntity.parseCustomNameSafe(valueInput, "LastOutput");
+            this.lastOutput = BlockEntity.parseCustomNameSafe(input, "LastOutput");
         } else {
             this.lastOutput = null;
         }
 
-        this.updateLastExecution = valueInput.getBooleanOr("UpdateLastExecution", true);
+        this.updateLastExecution = input.getBooleanOr("UpdateLastExecution", true);
         if (this.updateLastExecution) {
-            this.lastExecution = valueInput.getLongOr("LastExecution", -1L);
+            this.lastExecution = input.getLongOr("LastExecution", -1L);
         } else {
             this.lastExecution = -1L;
         }
     }
 
-    public void setCommand(String string) {
-        this.command = string;
+    public void setCommand(final String command) {
+        this.command = command;
         this.successCount = 0;
     }
 
@@ -86,8 +86,8 @@ public abstract class BaseCommandBlock {
         return this.command;
     }
 
-    public boolean performCommand(ServerLevel serverLevel) {
-        if (serverLevel.getGameTime() == this.lastExecution) {
+    public boolean performCommand(final ServerLevel level) {
+        if (level.getGameTime() == this.lastExecution) {
             return false;
         }
 
@@ -98,30 +98,30 @@ public abstract class BaseCommandBlock {
         }
 
         this.successCount = 0;
-        if (serverLevel.isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
+        if (level.isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
             try {
                 this.lastOutput = null;
 
-                try (BaseCommandBlock.CloseableCommandBlockSource closeableCommandBlockSource = this.createSource(serverLevel)) {
-                    CommandSource commandSource = Objects.requireNonNullElse(closeableCommandBlockSource, CommandSource.NULL);
-                    CommandSourceStack commandSourceStack = this.createCommandSourceStack(serverLevel, commandSource).withCallback((bl, i) -> {
-                        if (bl) {
+                try (BaseCommandBlock.CloseableCommandBlockSource commandSource = this.createSource(level)) {
+                    CommandSource effectiveCommandSource = Objects.requireNonNullElse(commandSource, CommandSource.NULL);
+                    CommandSourceStack commandSourceStack = this.createCommandSourceStack(level, effectiveCommandSource).withCallback((success, result) -> {
+                        if (success) {
                             this.successCount++;
                         }
                     });
-                    serverLevel.getServer().getCommands().performPrefixedCommand(commandSourceStack, this.command);
+                    level.getServer().getCommands().performPrefixedCommand(commandSourceStack, this.command);
                 }
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.forThrowable(throwable, "Executing command block");
-                CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
-                crashReportCategory.setDetail("Command", this::getCommand);
-                crashReportCategory.setDetail("Name", () -> this.getName().getString());
-                throw new ReportedException(crashReport);
+            } catch (Throwable t) {
+                CrashReport report = CrashReport.forThrowable(t, "Executing command block");
+                CrashReportCategory category = report.addCategory("Command to be executed");
+                category.setDetail("Command", this::getCommand);
+                category.setDetail("Name", () -> this.getName().getString());
+                throw new ReportedException(report);
             }
         }
 
         if (this.updateLastExecution) {
-            this.lastExecution = serverLevel.getGameTime();
+            this.lastExecution = level.getGameTime();
         } else {
             this.lastExecution = -1L;
         }
@@ -129,8 +129,8 @@ public abstract class BaseCommandBlock {
         return true;
     }
 
-    private BaseCommandBlock.@Nullable CloseableCommandBlockSource createSource(ServerLevel serverLevel) {
-        return this.trackOutput ? new BaseCommandBlock.CloseableCommandBlockSource(serverLevel) : null;
+    private BaseCommandBlock.@Nullable CloseableCommandBlockSource createSource(final ServerLevel level) {
+        return this.trackOutput ? new BaseCommandBlock.CloseableCommandBlockSource(level) : null;
     }
 
     public Component getName() {
@@ -141,25 +141,25 @@ public abstract class BaseCommandBlock {
         return this.customName;
     }
 
-    public void setCustomName(@Nullable Component component) {
-        this.customName = component;
+    public void setCustomName(final @Nullable Component name) {
+        this.customName = name;
     }
 
-    public abstract void onUpdated(ServerLevel serverLevel);
+    public abstract void onUpdated(ServerLevel level);
 
-    public void setLastOutput(@Nullable Component component) {
-        this.lastOutput = component;
+    public void setLastOutput(final @Nullable Component lastOutput) {
+        this.lastOutput = lastOutput;
     }
 
-    public void setTrackOutput(boolean bl) {
-        this.trackOutput = bl;
+    public void setTrackOutput(final boolean trackOutput) {
+        this.trackOutput = trackOutput;
     }
 
     public boolean isTrackOutput() {
         return this.trackOutput;
     }
 
-    public abstract CommandSourceStack createCommandSourceStack(ServerLevel serverLevel, CommandSource commandSource);
+    public abstract CommandSourceStack createCommandSourceStack(ServerLevel level, CommandSource source);
 
     public abstract boolean isValid();
 
@@ -168,8 +168,8 @@ public abstract class BaseCommandBlock {
         private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
         private boolean closed;
 
-        protected CloseableCommandBlockSource(final ServerLevel serverLevel) {
-            this.level = serverLevel;
+        protected CloseableCommandBlockSource(final ServerLevel level) {
+            this.level = level;
         }
 
         @Override
@@ -188,9 +188,9 @@ public abstract class BaseCommandBlock {
         }
 
         @Override
-        public void sendSystemMessage(Component component) {
+        public void sendSystemMessage(final Component message) {
             if (!this.closed) {
-                BaseCommandBlock.this.lastOutput = Component.literal("[" + TIME_FORMAT.format(ZonedDateTime.now()) + "] ").append(component);
+                BaseCommandBlock.this.lastOutput = Component.literal("[" + TIME_FORMAT.format(ZonedDateTime.now()) + "] ").append(message);
                 BaseCommandBlock.this.onUpdated(this.level);
             }
         }

@@ -17,13 +17,13 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public class DualNoiseProvider extends NoiseProvider {
     public static final MapCodec<DualNoiseProvider> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                InclusiveRange.codec(Codec.INT, 1, 64).fieldOf("variety").forGetter(dualNoiseProvider -> dualNoiseProvider.variety),
-                NormalNoise.NoiseParameters.DIRECT_CODEC.fieldOf("slow_noise").forGetter(dualNoiseProvider -> dualNoiseProvider.slowNoiseParameters),
-                ExtraCodecs.POSITIVE_FLOAT.fieldOf("slow_scale").forGetter(dualNoiseProvider -> dualNoiseProvider.slowScale)
+        i -> i.group(
+                InclusiveRange.codec(Codec.INT, 1, 64).fieldOf("variety").forGetter(p -> p.variety),
+                NormalNoise.NoiseParameters.DIRECT_CODEC.fieldOf("slow_noise").forGetter(p -> p.slowNoiseParameters),
+                ExtraCodecs.POSITIVE_FLOAT.fieldOf("slow_scale").forGetter(p -> p.slowScale)
             )
-            .and(noiseProviderCodec(instance))
-            .apply(instance, DualNoiseProvider::new)
+            .and(noiseProviderCodec(i))
+            .apply(i, DualNoiseProvider::new)
     );
     private final InclusiveRange<Integer> variety;
     private final NormalNoise.NoiseParameters slowNoiseParameters;
@@ -31,19 +31,19 @@ public class DualNoiseProvider extends NoiseProvider {
     private final NormalNoise slowNoise;
 
     public DualNoiseProvider(
-        InclusiveRange<Integer> inclusiveRange,
-        NormalNoise.NoiseParameters noiseParameters,
-        float f,
-        long l,
-        NormalNoise.NoiseParameters noiseParameters2,
-        float g,
-        List<BlockState> list
+        final InclusiveRange<Integer> variety,
+        final NormalNoise.NoiseParameters slowNoiseParameters,
+        final float slowScale,
+        final long seed,
+        final NormalNoise.NoiseParameters parameters,
+        final float scale,
+        final List<BlockState> states
     ) {
-        super(l, noiseParameters2, g, list);
-        this.variety = inclusiveRange;
-        this.slowNoiseParameters = noiseParameters;
-        this.slowScale = f;
-        this.slowNoise = NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(l)), noiseParameters);
+        super(seed, parameters, scale, states);
+        this.variety = variety;
+        this.slowNoiseParameters = slowNoiseParameters;
+        this.slowScale = slowScale;
+        this.slowNoise = NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(seed)), slowNoiseParameters);
     }
 
     @Override
@@ -52,20 +52,20 @@ public class DualNoiseProvider extends NoiseProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource randomSource, BlockPos blockPos) {
-        double d = this.getSlowNoiseValue(blockPos);
-        int i = (int)Mth.clampedMap(d, -1.0, 1.0, this.variety.minInclusive().intValue(), this.variety.maxInclusive() + 1);
-        List<BlockState> list = Lists.newArrayListWithCapacity(i);
+    public BlockState getState(final RandomSource random, final BlockPos pos) {
+        double varietyNoise = this.getSlowNoiseValue(pos);
+        int localVariety = (int)Mth.clampedMap(varietyNoise, -1.0, 1.0, this.variety.minInclusive().intValue(), this.variety.maxInclusive() + 1);
+        List<BlockState> possibleStates = Lists.newArrayListWithCapacity(localVariety);
 
-        for (int j = 0; j < i; j++) {
-            list.add(this.getRandomState(this.states, this.getSlowNoiseValue(blockPos.offset(j * 54545, 0, j * 34234))));
+        for (int i = 0; i < localVariety; i++) {
+            possibleStates.add(this.getRandomState(this.states, this.getSlowNoiseValue(pos.offset(i * 54545, 0, i * 34234))));
         }
 
-        return this.getRandomState(list, blockPos, this.scale);
+        return this.getRandomState(possibleStates, pos, this.scale);
     }
 
-    protected double getSlowNoiseValue(BlockPos blockPos) {
-        return this.slowNoise.getValue(blockPos.getX() * this.slowScale, blockPos.getY() * this.slowScale, blockPos.getZ() * this.slowScale);
+    protected double getSlowNoiseValue(final BlockPos pos) {
+        return this.slowNoise.getValue(pos.getX() * this.slowScale, pos.getY() * this.slowScale, pos.getZ() * this.slowScale);
     }
 }
 

@@ -15,28 +15,30 @@ public class ServerboundSignUpdatePacket implements Packet<ServerGamePacketListe
     private final String[] lines;
     private final boolean isFrontText;
 
-    public ServerboundSignUpdatePacket(BlockPos blockPos, boolean bl, String string, String string2, String string3, String string4) {
-        this.pos = blockPos;
-        this.isFrontText = bl;
-        this.lines = new String[]{string, string2, string3, string4};
+    public ServerboundSignUpdatePacket(
+        final BlockPos pos, final boolean isFrontText, final String line0, final String line1, final String line2, final String line3
+    ) {
+        this.pos = pos;
+        this.isFrontText = isFrontText;
+        this.lines = new String[]{line0, line1, line2, line3};
     }
 
-    private ServerboundSignUpdatePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.isFrontText = friendlyByteBuf.readBoolean();
+    private ServerboundSignUpdatePacket(final FriendlyByteBuf input) {
+        this.pos = input.readBlockPos();
+        this.isFrontText = input.readBoolean();
         this.lines = new String[4];
 
         for (int i = 0; i < 4; i++) {
-            this.lines[i] = friendlyByteBuf.readUtf(384);
+            this.lines[i] = input.readUtf(384);
         }
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeBoolean(this.isFrontText);
+    private void write(final FriendlyByteBuf output) {
+        output.writeBlockPos(this.pos);
+        output.writeBoolean(this.isFrontText);
 
         for (int i = 0; i < 4; i++) {
-            friendlyByteBuf.writeUtf(this.lines[i]);
+            output.writeUtf(this.lines[i]);
         }
     }
 
@@ -45,8 +47,8 @@ public class ServerboundSignUpdatePacket implements Packet<ServerGamePacketListe
         return GamePacketTypes.SERVERBOUND_SIGN_UPDATE;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSignUpdate(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSignUpdate(this);
     }
 
     public BlockPos getPos() {

@@ -18,25 +18,21 @@ import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
 public class Stray extends AbstractSkeleton {
-    public Stray(EntityType<? extends Stray> entityType, Level level) {
-        super(entityType, level);
+    public Stray(final EntityType<? extends Stray> type, final Level level) {
+        super(type, level);
     }
 
     public static boolean checkStraySpawnRules(
-        EntityType<Stray> entityType,
-        ServerLevelAccessor serverLevelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<Stray> type, final ServerLevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        BlockPos blockPos2 = blockPos;
+        BlockPos checkSkyPos = pos;
 
         do {
-            blockPos2 = blockPos2.above();
-        } while (serverLevelAccessor.getBlockState(blockPos2).is(Blocks.POWDER_SNOW));
+            checkSkyPos = checkSkyPos.above();
+        } while (level.getBlockState(checkSkyPos).is(Blocks.POWDER_SNOW));
 
-        return checkMonsterSpawnRules(entityType, serverLevelAccessor, entitySpawnReason, blockPos, randomSource)
-            && (EntitySpawnReason.isSpawner(entitySpawnReason) || serverLevelAccessor.canSeeSky(blockPos2.below()));
+        return checkMonsterSpawnRules(type, level, spawnReason, pos, random)
+            && (EntitySpawnReason.isSpawner(spawnReason) || level.canSeeSky(checkSkyPos.below()));
     }
 
     @Override
@@ -45,7 +41,7 @@ public class Stray extends AbstractSkeleton {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.STRAY_HURT;
     }
 
@@ -60,13 +56,13 @@ public class Stray extends AbstractSkeleton {
     }
 
     @Override
-    protected AbstractArrow getArrow(ItemStack itemStack, float f, @Nullable ItemStack itemStack2) {
-        AbstractArrow abstractArrow = super.getArrow(itemStack, f, itemStack2);
-        if (abstractArrow instanceof Arrow) {
-            ((Arrow)abstractArrow).addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 600));
+    protected AbstractArrow getArrow(final ItemStack projectile, final float power, final @Nullable ItemStack firingWeapon) {
+        AbstractArrow arrow = super.getArrow(projectile, power, firingWeapon);
+        if (arrow instanceof Arrow) {
+            ((Arrow)arrow).addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 600));
         }
 
-        return abstractArrow;
+        return arrow;
     }
 }
 

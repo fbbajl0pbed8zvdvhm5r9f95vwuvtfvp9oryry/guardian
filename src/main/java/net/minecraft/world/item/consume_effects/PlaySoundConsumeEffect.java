@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 
 public record PlaySoundConsumeEffect(Holder<SoundEvent> sound) implements ConsumeEffect {
     public static final MapCodec<PlaySoundConsumeEffect> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(SoundEvent.CODEC.fieldOf("sound").forGetter(PlaySoundConsumeEffect::sound)).apply(instance, PlaySoundConsumeEffect::new)
+        i -> i.group(SoundEvent.CODEC.fieldOf("sound").forGetter(PlaySoundConsumeEffect::sound)).apply(i, PlaySoundConsumeEffect::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, PlaySoundConsumeEffect> STREAM_CODEC = StreamCodec.composite(
         SoundEvent.STREAM_CODEC, PlaySoundConsumeEffect::sound, PlaySoundConsumeEffect::new
@@ -24,8 +24,8 @@ public record PlaySoundConsumeEffect(Holder<SoundEvent> sound) implements Consum
     }
 
     @Override
-    public boolean apply(Level level, ItemStack itemStack, LivingEntity livingEntity) {
-        level.playSound(null, livingEntity.blockPosition(), this.sound.value(), livingEntity.getSoundSource(), 1.0F, 1.0F);
+    public boolean apply(final Level level, final ItemStack stack, final LivingEntity user) {
+        level.playSound(null, user.blockPosition(), this.sound.value(), user.getSoundSource(), 1.0F, 1.0F);
         return true;
     }
 }

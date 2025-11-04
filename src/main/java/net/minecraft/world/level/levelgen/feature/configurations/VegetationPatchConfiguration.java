@@ -13,25 +13,19 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class VegetationPatchConfiguration implements FeatureConfiguration {
     public static final Codec<VegetationPatchConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                TagKey.hashedCodec(Registries.BLOCK).fieldOf("replaceable").forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.replaceable),
-                BlockStateProvider.CODEC.fieldOf("ground_state").forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.groundState),
-                PlacedFeature.CODEC.fieldOf("vegetation_feature").forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.vegetationFeature),
-                CaveSurface.CODEC.fieldOf("surface").forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.surface),
-                IntProvider.codec(1, 128).fieldOf("depth").forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.depth),
-                Codec.floatRange(0.0F, 1.0F)
-                    .fieldOf("extra_bottom_block_chance")
-                    .forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.extraBottomBlockChance),
-                Codec.intRange(1, 256).fieldOf("vertical_range").forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.verticalRange),
-                Codec.floatRange(0.0F, 1.0F)
-                    .fieldOf("vegetation_chance")
-                    .forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.vegetationChance),
-                IntProvider.CODEC.fieldOf("xz_radius").forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.xzRadius),
-                Codec.floatRange(0.0F, 1.0F)
-                    .fieldOf("extra_edge_column_chance")
-                    .forGetter(vegetationPatchConfiguration -> vegetationPatchConfiguration.extraEdgeColumnChance)
+        i -> i.group(
+                TagKey.hashedCodec(Registries.BLOCK).fieldOf("replaceable").forGetter(c -> c.replaceable),
+                BlockStateProvider.CODEC.fieldOf("ground_state").forGetter(c -> c.groundState),
+                PlacedFeature.CODEC.fieldOf("vegetation_feature").forGetter(c -> c.vegetationFeature),
+                CaveSurface.CODEC.fieldOf("surface").forGetter(c -> c.surface),
+                IntProvider.codec(1, 128).fieldOf("depth").forGetter(c -> c.depth),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("extra_bottom_block_chance").forGetter(c -> c.extraBottomBlockChance),
+                Codec.intRange(1, 256).fieldOf("vertical_range").forGetter(c -> c.verticalRange),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("vegetation_chance").forGetter(c -> c.vegetationChance),
+                IntProvider.CODEC.fieldOf("xz_radius").forGetter(c -> c.xzRadius),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("extra_edge_column_chance").forGetter(c -> c.extraEdgeColumnChance)
             )
-            .apply(instance, VegetationPatchConfiguration::new)
+            .apply(i, VegetationPatchConfiguration::new)
     );
     public final TagKey<Block> replaceable;
     public final BlockStateProvider groundState;
@@ -45,27 +39,27 @@ public class VegetationPatchConfiguration implements FeatureConfiguration {
     public final float extraEdgeColumnChance;
 
     public VegetationPatchConfiguration(
-        TagKey<Block> tagKey,
-        BlockStateProvider blockStateProvider,
-        Holder<PlacedFeature> holder,
-        CaveSurface caveSurface,
-        IntProvider intProvider,
-        float f,
-        int i,
-        float g,
-        IntProvider intProvider2,
-        float h
+        final TagKey<Block> replaceable,
+        final BlockStateProvider groundState,
+        final Holder<PlacedFeature> vegetationFeature,
+        final CaveSurface surface,
+        final IntProvider depth,
+        final float extraBottomBlockChance,
+        final int verticalRange,
+        final float vegetationChance,
+        final IntProvider xzRadius,
+        final float extraEdgeColumnChance
     ) {
-        this.replaceable = tagKey;
-        this.groundState = blockStateProvider;
-        this.vegetationFeature = holder;
-        this.surface = caveSurface;
-        this.depth = intProvider;
-        this.extraBottomBlockChance = f;
-        this.verticalRange = i;
-        this.vegetationChance = g;
-        this.xzRadius = intProvider2;
-        this.extraEdgeColumnChance = h;
+        this.replaceable = replaceable;
+        this.groundState = groundState;
+        this.vegetationFeature = vegetationFeature;
+        this.surface = surface;
+        this.depth = depth;
+        this.extraBottomBlockChance = extraBottomBlockChance;
+        this.verticalRange = verticalRange;
+        this.vegetationChance = vegetationChance;
+        this.xzRadius = xzRadius;
+        this.extraEdgeColumnChance = extraEdgeColumnChance;
     }
 }
 

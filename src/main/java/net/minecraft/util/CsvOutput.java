@@ -15,41 +15,41 @@ public class CsvOutput {
     private final Writer output;
     private final int columnCount;
 
-    CsvOutput(Writer writer, List<String> list) throws IOException {
-        this.output = writer;
-        this.columnCount = list.size();
-        this.writeLine(list.stream());
+    private CsvOutput(final Writer output, final List<String> headers) throws IOException {
+        this.output = output;
+        this.columnCount = headers.size();
+        this.writeLine(headers.stream());
     }
 
     public static CsvOutput.Builder builder() {
         return new CsvOutput.Builder();
     }
 
-    public void writeRow(@Nullable Object... objects) throws IOException {
-        if (objects.length != this.columnCount) {
-            throw new IllegalArgumentException("Invalid number of columns, expected " + this.columnCount + ", but got " + objects.length);
+    public void writeRow(final @Nullable Object... values) throws IOException {
+        if (values.length != this.columnCount) {
+            throw new IllegalArgumentException("Invalid number of columns, expected " + this.columnCount + ", but got " + values.length);
         }
 
-        this.writeLine(Stream.of(objects));
+        this.writeLine(Stream.of(values));
     }
 
-    private void writeLine(Stream<? extends @Nullable Object> stream) throws IOException {
-        this.output.write(stream.map(CsvOutput::getStringValue).collect(Collectors.joining(",")) + "\r\n");
+    private void writeLine(final Stream<? extends @Nullable Object> values) throws IOException {
+        this.output.write(values.map(CsvOutput::getStringValue).collect(Collectors.joining(",")) + "\r\n");
     }
 
-    private static String getStringValue(@Nullable Object object) {
-        return StringEscapeUtils.escapeCsv(object != null ? object.toString() : "[null]");
+    private static String getStringValue(final @Nullable Object value) {
+        return StringEscapeUtils.escapeCsv(value != null ? value.toString() : "[null]");
     }
 
     public static class Builder {
         private final List<String> headers = Lists.newArrayList();
 
-        public CsvOutput.Builder addColumn(String string) {
-            this.headers.add(string);
+        public CsvOutput.Builder addColumn(final String header) {
+            this.headers.add(header);
             return this;
         }
 
-        public CsvOutput build(Writer writer) throws IOException {
+        public CsvOutput build(final Writer writer) throws IOException {
             return new CsvOutput(writer, this.headers);
         }
     }

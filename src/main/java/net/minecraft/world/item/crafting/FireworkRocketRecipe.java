@@ -15,29 +15,29 @@ public class FireworkRocketRecipe extends CustomRecipe {
     private static final Ingredient GUNPOWDER_INGREDIENT = Ingredient.of(Items.GUNPOWDER);
     private static final Ingredient STAR_INGREDIENT = Ingredient.of(Items.FIREWORK_STAR);
 
-    public FireworkRocketRecipe(CraftingBookCategory craftingBookCategory) {
-        super(craftingBookCategory);
+    public FireworkRocketRecipe(final CraftingBookCategory category) {
+        super(category);
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        if (craftingInput.ingredientCount() < 2) {
+    public boolean matches(final CraftingInput input, final Level level) {
+        if (input.ingredientCount() < 2) {
             return false;
         }
 
-        boolean bl = false;
-        int i = 0;
+        boolean paper = false;
+        int gunPowder = 0;
 
-        for (int j = 0; j < craftingInput.size(); j++) {
-            ItemStack itemStack = craftingInput.getItem(j);
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
                 if (PAPER_INGREDIENT.test(itemStack)) {
-                    if (bl) {
+                    if (paper) {
                         return false;
                     }
 
-                    bl = true;
+                    paper = true;
                 } else if (GUNPOWDER_INGREDIENT.test(itemStack)) {
-                    if (++i > 3) {
+                    if (++gunPowder > 3) {
                         return false;
                     }
                 } else if (!STAR_INGREDIENT.test(itemStack)) {
@@ -46,30 +46,30 @@ public class FireworkRocketRecipe extends CustomRecipe {
             }
         }
 
-        return bl && i >= 1;
+        return paper && gunPowder >= 1;
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        List<FireworkExplosion> list = new ArrayList<>();
-        int i = 0;
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+        List<FireworkExplosion> explosions = new ArrayList<>();
+        int gunPowder = 0;
 
-        for (int j = 0; j < craftingInput.size(); j++) {
-            ItemStack itemStack = craftingInput.getItem(j);
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
                 if (GUNPOWDER_INGREDIENT.test(itemStack)) {
-                    i++;
+                    gunPowder++;
                 } else if (STAR_INGREDIENT.test(itemStack)) {
-                    FireworkExplosion fireworkExplosion = itemStack.get(DataComponents.FIREWORK_EXPLOSION);
-                    if (fireworkExplosion != null) {
-                        list.add(fireworkExplosion);
+                    FireworkExplosion explosion = itemStack.get(DataComponents.FIREWORK_EXPLOSION);
+                    if (explosion != null) {
+                        explosions.add(explosion);
                     }
                 }
             }
         }
 
-        ItemStack itemStack2 = new ItemStack(Items.FIREWORK_ROCKET, 3);
-        itemStack2.set(DataComponents.FIREWORKS, new Fireworks(i, list));
-        return itemStack2;
+        ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET, 3);
+        rocket.set(DataComponents.FIREWORKS, new Fireworks(gunPowder, explosions));
+        return rocket;
     }
 
     @Override

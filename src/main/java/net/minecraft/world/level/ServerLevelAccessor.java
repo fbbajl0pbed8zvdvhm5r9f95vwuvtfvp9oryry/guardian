@@ -8,9 +8,9 @@ import net.minecraft.world.entity.Entity;
 public interface ServerLevelAccessor extends LevelAccessor {
     ServerLevel getLevel();
 
-    DifficultyInstance getCurrentDifficultyAt(BlockPos blockPos);
+    DifficultyInstance getCurrentDifficultyAt(BlockPos pos);
 
-    default void addFreshEntityWithPassengers(Entity entity) {
+    default void addFreshEntityWithPassengers(final Entity entity) {
         entity.getSelfAndPassengers().forEach(this::addFreshEntity);
     }
 }

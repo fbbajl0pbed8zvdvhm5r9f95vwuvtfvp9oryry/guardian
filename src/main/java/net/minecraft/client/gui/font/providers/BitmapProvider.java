@@ -23,20 +23,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BitmapProvider implements GlyphProvider {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final NativeImage image;
     private final CodepointMap<BitmapProvider.Glyph> glyphs;
 
-    BitmapProvider(NativeImage nativeImage, CodepointMap<BitmapProvider.Glyph> codepointMap) {
-        this.image = nativeImage;
-        this.glyphs = codepointMap;
+    private BitmapProvider(final NativeImage image, final CodepointMap<BitmapProvider.Glyph> glyphs) {
+        this.image = image;
+        this.glyphs = glyphs;
     }
 
     @Override
@@ -45,8 +45,8 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Override
-    public @Nullable UnbakedGlyph getGlyph(int i) {
-        return this.glyphs.get(i);
+    public @Nullable UnbakedGlyph getGlyph(final int codepoint) {
+        return this.glyphs.get(codepoint);
     }
 
     @Override
@@ -55,64 +55,68 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Definition(ResourceLocation file, int height, int ascent, int[][] codepointGrid) implements GlyphProviderDefinition {
-        private static final Codec<int[][]> CODEPOINT_GRID_CODEC = Codec.STRING.listOf().xmap(list -> {
-            int i = list.size();
-            int[][] is = new int[i][];
+    public record Definition(Identifier file, int height, int ascent, int[][] codepointGrid) implements GlyphProviderDefinition {
+        private static final Codec<int[][]> CODEPOINT_GRID_CODEC = Codec.STRING.listOf().xmap(input -> {
+            int lineCount = input.size();
+            int[][] result = new int[lineCount][];
 
-            for (int j = 0; j < i; j++) {
-                is[j] = list.get(j).codePoints().toArray();
+            for (int i = 0; i < lineCount; i++) {
+                result[i] = input.get(i).codePoints().toArray();
             }
 
-            return is;
-        }, is -> {
-            List<String> list = new ArrayList<>(is.length);
+            return result;
+        }, grid -> {
+            List<String> result = new ArrayList<>(grid.length);
 
-            for (int[] js : is) {
-                list.add(new String(js, 0, js.length));
+            for (int[] line : grid) {
+                result.add(new String(line, 0, line.length));
             }
 
-            return list;
+            return result;
         }).validate(BitmapProvider.Definition::validateDimensions);
         public static final MapCodec<BitmapProvider.Definition> CODEC = RecordCodecBuilder.<BitmapProvider.Definition>mapCodec(
-                instance -> instance.group(
-                        ResourceLocation.CODEC.fieldOf("file").forGetter(BitmapProvider.Definition::file),
+                i -> i.group(
+                        Identifier.CODEC.fieldOf("file").forGetter(BitmapProvider.Definition::file),
                         Codec.INT.optionalFieldOf("height", 8).forGetter(BitmapProvider.Definition::height),
                         Codec.INT.fieldOf("ascent").forGetter(BitmapProvider.Definition::ascent),
                         CODEPOINT_GRID_CODEC.fieldOf("chars").forGetter(BitmapProvider.Definition::codepointGrid)
                     )
-                    .apply(instance, BitmapProvider.Definition::new)
+                    .apply(i, BitmapProvider.Definition::new)
             )
             .validate(BitmapProvider.Definition::validate);
 
-        private static DataResult<int[][]> validateDimensions(int[][] is) {
-            int i = is.length;
-            if (i == 0) {
+        private static DataResult<int[][]> validateDimensions(final int[][] grid) {
+            int lineCount = grid.length;
+            if (lineCount == 0) {
                 return DataResult.error(() -> "Expected to find data in codepoint grid");
             }
 
-            int[] js = is[0];
-            int j = js.length;
-            if (j == 0) {
+            int[] firstLine = grid[0];
+            int lineWidth = firstLine.length;
+            if (lineWidth == 0) {
                 return DataResult.error(() -> "Expected to find data in codepoint grid");
             }
 
-            for (int k = 1; k < i; k++) {
-                int[] ks = is[k];
-                if (ks.length != j) {
+            for (int i = 1; i < lineCount; i++) {
+                int[] line = grid[i];
+                if (line.length != lineWidth) {
                     return DataResult.error(
-                        () -> "Lines in codepoint grid have to be the same length (found: " + ks.length + " codepoints, expected: " + j + "), pad with \\u0000"
+                        () -> "Lines in codepoint grid have to be the same length (found: "
+                            + line.length
+                            + " codepoints, expected: "
+                            + lineWidth
+                            + "), pad with \\u0000"
                     );
                 }
             }
 
-            return DataResult.success(is);
+            return DataResult.success(grid);
         }
 
-        private static DataResult<BitmapProvider.Definition> validate(BitmapProvider.Definition definition) {
-            return definition.ascent > definition.height
-                ? DataResult.error(() -> "Ascent " + definition.ascent + " higher than height " + definition.height)
-                : DataResult.success(definition);
+        private static DataResult<BitmapProvider.Definition> validate(final BitmapProvider.Definition builder) {
+            return builder.ascent > builder.height
+                ? DataResult.error(() -> "Ascent " + builder.ascent + " higher than height " + builder.height)
+                : DataResult.success(builder);
         }
 
         @Override
@@ -125,68 +129,78 @@ public class BitmapProvider implements GlyphProvider {
             return Either.left(this::load);
         }
 
-        private GlyphProvider load(ResourceManager resourceManager) throws IOException {
-            ResourceLocation resourceLocation = this.file.withPrefix("textures/");
+        private GlyphProvider load(final ResourceManager resourceManager) throws IOException {
+            Identifier texture = this.file.withPrefix("textures/");
 
             BitmapProvider var22;
-            try (InputStream inputStream = resourceManager.open(resourceLocation)) {
-                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
-                int i = nativeImage.getWidth();
-                int j = nativeImage.getHeight();
-                int k = i / this.codepointGrid[0].length;
-                int l = j / this.codepointGrid.length;
-                float f = (float)this.height / l;
-                CodepointMap<BitmapProvider.Glyph> codepointMap = new CodepointMap<>(BitmapProvider.Glyph[]::new, BitmapProvider.Glyph[][]::new);
+            try (InputStream resource = resourceManager.open(texture)) {
+                NativeImage image = NativeImage.read(NativeImage.Format.RGBA, resource);
+                int w = image.getWidth();
+                int h = image.getHeight();
+                int glyphWidth = w / this.codepointGrid[0].length;
+                int glyphHeight = h / this.codepointGrid.length;
+                float pixelScale = (float)this.height / glyphHeight;
+                CodepointMap<BitmapProvider.Glyph> charMap = new CodepointMap<>(BitmapProvider.Glyph[]::new, BitmapProvider.Glyph[][]::new);
 
-                for (int m = 0; m < this.codepointGrid.length; m++) {
-                    int n = 0;
+                for (int slotY = 0; slotY < this.codepointGrid.length; slotY++) {
+                    int linePos = 0;
 
-                    for (int o : this.codepointGrid[m]) {
-                        int p = n++;
-                        if (o != 0) {
-                            int q = this.getActualGlyphWidth(nativeImage, k, l, p, m);
-                            BitmapProvider.Glyph glyph = codepointMap.put(
-                                o, new BitmapProvider.Glyph(f, nativeImage, p * k, m * l, k, l, (int)(0.5 + q * f) + 1, this.ascent)
+                    for (int c : this.codepointGrid[slotY]) {
+                        int slotX = linePos++;
+                        if (c != 0) {
+                            int actualGlyphWidth = this.getActualGlyphWidth(image, glyphWidth, glyphHeight, slotX, slotY);
+                            BitmapProvider.Glyph prev = charMap.put(
+                                c,
+                                new BitmapProvider.Glyph(
+                                    pixelScale,
+                                    image,
+                                    slotX * glyphWidth,
+                                    slotY * glyphHeight,
+                                    glyphWidth,
+                                    glyphHeight,
+                                    (int)(0.5 + actualGlyphWidth * pixelScale) + 1,
+                                    this.ascent
+                                )
                             );
-                            if (glyph != null) {
-                                BitmapProvider.LOGGER.warn("Codepoint '{}' declared multiple times in {}", Integer.toHexString(o), resourceLocation);
+                            if (prev != null) {
+                                BitmapProvider.LOGGER.warn("Codepoint '{}' declared multiple times in {}", Integer.toHexString(c), texture);
                             }
                         }
                     }
                 }
 
-                var22 = new BitmapProvider(nativeImage, codepointMap);
+                var22 = new BitmapProvider(image, charMap);
             }
 
             return var22;
         }
 
-        private int getActualGlyphWidth(NativeImage nativeImage, int i, int j, int k, int l) {
-            int m;
-            for (m = i - 1; m >= 0; m--) {
-                int n = k * i + m;
+        private int getActualGlyphWidth(final NativeImage image, final int glyphWidth, final int glyphHeight, final int xGlyph, final int yGlyph) {
+            int width;
+            for (width = glyphWidth - 1; width >= 0; width--) {
+                int xPixel = xGlyph * glyphWidth + width;
 
-                for (int o = 0; o < j; o++) {
-                    int p = l * j + o;
-                    if (nativeImage.getLuminanceOrAlpha(n, p) != 0) {
-                        return m + 1;
+                for (int y = 0; y < glyphHeight; y++) {
+                    int yPixel = yGlyph * glyphHeight + y;
+                    if (image.getLuminanceOrAlpha(xPixel, yPixel) != 0) {
+                        return width + 1;
                     }
                 }
             }
 
-            return m + 1;
+            return width + 1;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements UnbakedGlyph {
+    private record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements UnbakedGlyph {
         @Override
         public GlyphInfo info() {
             return GlyphInfo.simple(this.advance);
         }
 
         @Override
-        public BakedGlyph bake(UnbakedGlyph.Stitcher stitcher) {
+        public BakedGlyph bake(final UnbakedGlyph.Stitcher stitcher) {
             return stitcher.stitch(
                 this.info(),
                 new GlyphBitmap() {
@@ -211,12 +225,10 @@ public class BitmapProvider implements GlyphProvider {
                     }
 
                     @Override
-                    public void upload(int i, int j, GpuTexture gpuTexture) {
+                    public void upload(final int x, final int y, final GpuTexture texture) {
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(
-                                gpuTexture, Glyph.this.image, 0, 0, i, j, Glyph.this.width, Glyph.this.height, Glyph.this.offsetX, Glyph.this.offsetY
-                            );
+                            .writeToTexture(texture, Glyph.this.image, 0, 0, x, y, Glyph.this.width, Glyph.this.height, Glyph.this.offsetX, Glyph.this.offsetY);
                     }
 
                     @Override

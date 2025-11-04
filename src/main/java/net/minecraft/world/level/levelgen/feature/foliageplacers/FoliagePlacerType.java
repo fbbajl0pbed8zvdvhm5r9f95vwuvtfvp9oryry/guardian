@@ -20,12 +20,12 @@ public class FoliagePlacerType<P extends FoliagePlacer> {
     public static final FoliagePlacerType<CherryFoliagePlacer> CHERRY_FOLIAGE_PLACER = register("cherry_foliage_placer", CherryFoliagePlacer.CODEC);
     private final MapCodec<P> codec;
 
-    private static <P extends FoliagePlacer> FoliagePlacerType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, string, new FoliagePlacerType<>(mapCodec));
+    private static <P extends FoliagePlacer> FoliagePlacerType<P> register(final String name, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, name, new FoliagePlacerType<>(codec));
     }
 
-    private FoliagePlacerType(MapCodec<P> mapCodec) {
-        this.codec = mapCodec;
+    private FoliagePlacerType(final MapCodec<P> codec) {
+        this.codec = codec;
     }
 
     public MapCodec<P> codec() {

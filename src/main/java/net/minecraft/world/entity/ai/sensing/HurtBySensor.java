@@ -16,21 +16,21 @@ public class HurtBySensor extends Sensor<LivingEntity> {
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        Brain<?> brain = livingEntity.getBrain();
-        DamageSource damageSource = livingEntity.getLastDamageSource();
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
+        Brain<?> brain = body.getBrain();
+        DamageSource damageSource = body.getLastDamageSource();
         if (damageSource != null) {
-            brain.setMemory(MemoryModuleType.HURT_BY, livingEntity.getLastDamageSource());
-            Entity entity = damageSource.getEntity();
-            if (entity instanceof LivingEntity) {
-                brain.setMemory(MemoryModuleType.HURT_BY_ENTITY, (LivingEntity)entity);
+            brain.setMemory(MemoryModuleType.HURT_BY, body.getLastDamageSource());
+            Entity entitySource = damageSource.getEntity();
+            if (entitySource instanceof LivingEntity) {
+                brain.setMemory(MemoryModuleType.HURT_BY_ENTITY, (LivingEntity)entitySource);
             }
         } else {
             brain.eraseMemory(MemoryModuleType.HURT_BY);
         }
 
-        brain.getMemory(MemoryModuleType.HURT_BY_ENTITY).ifPresent(livingEntityx -> {
-            if (!livingEntityx.isAlive() || livingEntityx.level() != serverLevel) {
+        brain.getMemory(MemoryModuleType.HURT_BY_ENTITY).ifPresent(hurtByEntity -> {
+            if (!hurtByEntity.isAlive() || hurtByEntity.level() != level) {
                 brain.eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
             }
         });

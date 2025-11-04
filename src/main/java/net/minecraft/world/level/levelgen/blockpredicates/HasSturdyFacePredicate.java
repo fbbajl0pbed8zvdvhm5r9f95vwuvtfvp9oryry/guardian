@@ -11,21 +11,21 @@ public class HasSturdyFacePredicate implements BlockPredicate {
     private final Vec3i offset;
     private final Direction direction;
     public static final MapCodec<HasSturdyFacePredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Vec3i.offsetCodec(16).optionalFieldOf("offset", Vec3i.ZERO).forGetter(hasSturdyFacePredicate -> hasSturdyFacePredicate.offset),
-                Direction.CODEC.fieldOf("direction").forGetter(hasSturdyFacePredicate -> hasSturdyFacePredicate.direction)
+        i -> i.group(
+                Vec3i.offsetCodec(16).optionalFieldOf("offset", Vec3i.ZERO).forGetter(c -> c.offset),
+                Direction.CODEC.fieldOf("direction").forGetter(c -> c.direction)
             )
-            .apply(instance, HasSturdyFacePredicate::new)
+            .apply(i, HasSturdyFacePredicate::new)
     );
 
-    public HasSturdyFacePredicate(Vec3i vec3i, Direction direction) {
-        this.offset = vec3i;
+    public HasSturdyFacePredicate(final Vec3i offset, final Direction direction) {
+        this.offset = offset;
         this.direction = direction;
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.offset(this.offset);
-        return worldGenLevel.getBlockState(blockPos2).isFaceSturdy(worldGenLevel, blockPos2, this.direction);
+    public boolean test(final WorldGenLevel level, final BlockPos origin) {
+        BlockPos testPosition = origin.offset(this.offset);
+        return level.getBlockState(testPosition).isFaceSturdy(level, testPosition, this.direction);
     }
 
     @Override

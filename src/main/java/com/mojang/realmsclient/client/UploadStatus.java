@@ -2,7 +2,7 @@ package com.mojang.realmsclient.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class UploadStatus {
@@ -12,8 +12,8 @@ public class UploadStatus {
     private long previousBytesWritten;
     private long bytesPerSecond;
 
-    public void setTotalBytes(long l) {
-        this.totalBytes = l;
+    public void setTotalBytes(final long totalBytes) {
+        this.totalBytes = totalBytes;
     }
 
     public void restart() {
@@ -31,8 +31,8 @@ public class UploadStatus {
         return this.bytesWritten;
     }
 
-    public void onWrite(long l) {
-        this.bytesWritten = l;
+    public void onWrite(final long bytesWritten) {
+        this.bytesWritten = bytesWritten;
     }
 
     public boolean uploadStarted() {
@@ -48,13 +48,13 @@ public class UploadStatus {
     }
 
     public void refreshBytesPerSecond() {
-        long l = Util.getMillis();
-        long m = l - this.previousTimeSnapshot;
-        if (m >= 1000L) {
-            long n = this.bytesWritten;
-            this.bytesPerSecond = 1000L * (n - this.previousBytesWritten) / m;
-            this.previousBytesWritten = n;
-            this.previousTimeSnapshot = l;
+        long currentMillis = Util.getMillis();
+        long timeElapsed = currentMillis - this.previousTimeSnapshot;
+        if (timeElapsed >= 1000L) {
+            long bytesWritten = this.bytesWritten;
+            this.bytesPerSecond = 1000L * (bytesWritten - this.previousBytesWritten) / timeElapsed;
+            this.previousBytesWritten = bytesWritten;
+            this.previousTimeSnapshot = currentMillis;
         }
     }
 

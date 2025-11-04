@@ -18,91 +18,92 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class DismountHelper {
-    public static int[][] offsetsForDirection(Direction direction) {
-        Direction direction2 = direction.getClockWise();
-        Direction direction3 = direction2.getOpposite();
-        Direction direction4 = direction.getOpposite();
+    public static int[][] offsetsForDirection(final Direction forward) {
+        Direction right = forward.getClockWise();
+        Direction left = right.getOpposite();
+        Direction back = forward.getOpposite();
         return new int[][]{
-            {direction2.getStepX(), direction2.getStepZ()},
-            {direction3.getStepX(), direction3.getStepZ()},
-            {direction4.getStepX() + direction2.getStepX(), direction4.getStepZ() + direction2.getStepZ()},
-            {direction4.getStepX() + direction3.getStepX(), direction4.getStepZ() + direction3.getStepZ()},
-            {direction.getStepX() + direction2.getStepX(), direction.getStepZ() + direction2.getStepZ()},
-            {direction.getStepX() + direction3.getStepX(), direction.getStepZ() + direction3.getStepZ()},
-            {direction4.getStepX(), direction4.getStepZ()},
-            {direction.getStepX(), direction.getStepZ()}
+            {right.getStepX(), right.getStepZ()},
+            {left.getStepX(), left.getStepZ()},
+            {back.getStepX() + right.getStepX(), back.getStepZ() + right.getStepZ()},
+            {back.getStepX() + left.getStepX(), back.getStepZ() + left.getStepZ()},
+            {forward.getStepX() + right.getStepX(), forward.getStepZ() + right.getStepZ()},
+            {forward.getStepX() + left.getStepX(), forward.getStepZ() + left.getStepZ()},
+            {back.getStepX(), back.getStepZ()},
+            {forward.getStepX(), forward.getStepZ()}
         };
     }
 
-    public static boolean isBlockFloorValid(double d) {
-        return !Double.isInfinite(d) && d < 1.0;
+    public static boolean isBlockFloorValid(final double blockFloorHeight) {
+        return !Double.isInfinite(blockFloorHeight) && blockFloorHeight < 1.0;
     }
 
-    public static boolean canDismountTo(CollisionGetter collisionGetter, LivingEntity livingEntity, AABB aABB) {
-        for (VoxelShape voxelShape : collisionGetter.getBlockCollisions(livingEntity, aABB)) {
-            if (!voxelShape.isEmpty()) {
+    public static boolean canDismountTo(final CollisionGetter level, final LivingEntity passenger, final AABB box) {
+        for (VoxelShape collision : level.getBlockCollisions(passenger, box)) {
+            if (!collision.isEmpty()) {
                 return false;
             }
         }
 
-        return collisionGetter.getWorldBorder().isWithinBounds(aABB);
+        return level.getWorldBorder().isWithinBounds(box);
     }
 
-    public static boolean canDismountTo(CollisionGetter collisionGetter, Vec3 vec3, LivingEntity livingEntity, Pose pose) {
-        return canDismountTo(collisionGetter, livingEntity, livingEntity.getLocalBoundsForPose(pose).move(vec3));
+    public static boolean canDismountTo(final CollisionGetter level, final Vec3 location, final LivingEntity passenger, final Pose dismountPose) {
+        return canDismountTo(level, passenger, passenger.getLocalBoundsForPose(dismountPose).move(location));
     }
 
-    public static VoxelShape nonClimbableShape(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockState blockState = blockGetter.getBlockState(blockPos);
+    public static VoxelShape nonClimbableShape(final BlockGetter level, final BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos);
         return !blockState.is(BlockTags.CLIMBABLE) && (!(blockState.getBlock() instanceof TrapDoorBlock) || !blockState.getValue(TrapDoorBlock.OPEN))
-            ? blockState.getCollisionShape(blockGetter, blockPos)
+            ? blockState.getCollisionShape(level, pos)
             : Shapes.empty();
     }
 
-    public static double findCeilingFrom(BlockPos blockPos, int i, Function<BlockPos, VoxelShape> function) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        int j = 0;
+    public static double findCeilingFrom(final BlockPos pos, final int blocks, final Function<BlockPos, VoxelShape> shapeGetter) {
+        BlockPos.MutableBlockPos cursor = pos.mutable();
+        int y = 0;
 
-        while (j < i) {
-            VoxelShape voxelShape = function.apply(mutableBlockPos);
-            if (!voxelShape.isEmpty()) {
-                return blockPos.getY() + j + voxelShape.min(Direction.Axis.Y);
+        while (y < blocks) {
+            VoxelShape collisionShape = shapeGetter.apply(cursor);
+            if (!collisionShape.isEmpty()) {
+                return pos.getY() + y + collisionShape.min(Direction.Axis.Y);
             }
 
-            j++;
-            mutableBlockPos.move(Direction.UP);
+            y++;
+            cursor.move(Direction.UP);
         }
 
         return Double.POSITIVE_INFINITY;
     }
 
-    public static @Nullable Vec3 findSafeDismountLocation(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, boolean bl) {
-        if (bl && entityType.isBlockDangerous(collisionGetter.getBlockState(blockPos))) {
+    public static @Nullable Vec3 findSafeDismountLocation(
+        final EntityType<?> type, final CollisionGetter level, final BlockPos blockPos, final boolean checkDangerous
+    ) {
+        if (checkDangerous && type.isBlockDangerous(level.getBlockState(blockPos))) {
             return null;
         }
 
-        double d = collisionGetter.getBlockFloorHeight(nonClimbableShape(collisionGetter, blockPos), () -> nonClimbableShape(collisionGetter, blockPos.below()));
-        if (!isBlockFloorValid(d)) {
+        double floorHeight = level.getBlockFloorHeight(nonClimbableShape(level, blockPos), () -> nonClimbableShape(level, blockPos.below()));
+        if (!isBlockFloorValid(floorHeight)) {
             return null;
         }
 
-        if (bl && d <= 0.0 && entityType.isBlockDangerous(collisionGetter.getBlockState(blockPos.below()))) {
+        if (checkDangerous && floorHeight <= 0.0 && type.isBlockDangerous(level.getBlockState(blockPos.below()))) {
             return null;
         }
 
-        Vec3 vec3 = Vec3.upFromBottomCenterOf(blockPos, d);
-        AABB aABB = entityType.getDimensions().makeBoundingBox(vec3);
+        Vec3 position = Vec3.upFromBottomCenterOf(blockPos, floorHeight);
+        AABB aabb = type.getDimensions().makeBoundingBox(position);
 
-        for (VoxelShape voxelShape : collisionGetter.getBlockCollisions(null, aABB)) {
-            if (!voxelShape.isEmpty()) {
+        for (VoxelShape shape : level.getBlockCollisions(null, aabb)) {
+            if (!shape.isEmpty()) {
                 return null;
             }
         }
 
-        if (entityType != EntityType.PLAYER
-            || !collisionGetter.getBlockState(blockPos).is(BlockTags.INVALID_SPAWN_INSIDE)
-                && !collisionGetter.getBlockState(blockPos.above()).is(BlockTags.INVALID_SPAWN_INSIDE)) {
-            return !collisionGetter.getWorldBorder().isWithinBounds(aABB) ? null : vec3;
+        if (type != EntityType.PLAYER
+            || !level.getBlockState(blockPos).is(BlockTags.INVALID_SPAWN_INSIDE) && !level.getBlockState(blockPos.above()).is(BlockTags.INVALID_SPAWN_INSIDE)) {
+            return !level.getWorldBorder().isWithinBounds(aabb) ? null : position;
         } else {
             return null;
         }

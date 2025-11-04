@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.MappedRegistry;
@@ -21,9 +20,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.RandomSequence;
 import net.minecraft.world.level.levelgen.RandomSupport;
@@ -40,68 +40,68 @@ public class LootTableProvider implements DataProvider {
     private final CompletableFuture<HolderLookup.Provider> registries;
 
     public LootTableProvider(
-        PackOutput packOutput,
-        Set<ResourceKey<LootTable>> set,
-        List<LootTableProvider.SubProviderEntry> list,
-        CompletableFuture<HolderLookup.Provider> completableFuture
+        final PackOutput output,
+        final Set<ResourceKey<LootTable>> requiredTables,
+        final List<LootTableProvider.SubProviderEntry> subProviders,
+        final CompletableFuture<HolderLookup.Provider> registries
     ) {
-        this.pathProvider = packOutput.createRegistryElementsPathProvider(Registries.LOOT_TABLE);
-        this.subProviders = list;
-        this.requiredTables = set;
-        this.registries = completableFuture;
+        this.pathProvider = output.createRegistryElementsPathProvider(Registries.LOOT_TABLE);
+        this.subProviders = subProviders;
+        this.requiredTables = requiredTables;
+        this.registries = registries;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
-        return this.registries.thenCompose(provider -> this.run(cachedOutput, provider));
+    public CompletableFuture<?> run(final CachedOutput cache) {
+        return this.registries.thenCompose(registries -> this.run(cache, registries));
     }
 
-    private CompletableFuture<?> run(CachedOutput cachedOutput, HolderLookup.Provider provider) {
-        WritableRegistry<LootTable> writableRegistry = new MappedRegistry<>(Registries.LOOT_TABLE, Lifecycle.experimental());
-        Map<RandomSupport.Seed128bit, ResourceLocation> map = new Object2ObjectOpenHashMap<>();
-        this.subProviders.forEach(subProviderEntry -> subProviderEntry.provider().apply(provider).generate((resourceKeyx, builder) -> {
-            ResourceLocation resourceLocation = sequenceIdForLootTable(resourceKeyx);
-            ResourceLocation resourceLocation2 = map.put(RandomSequence.seedForKey(resourceLocation), resourceLocation);
-            if (resourceLocation2 != null) {
-                Util.logAndPauseIfInIde("Loot table random sequence seed collision on " + resourceLocation2 + " and " + resourceKeyx.location());
+    private CompletableFuture<?> run(final CachedOutput cache, final HolderLookup.Provider registries) {
+        WritableRegistry<LootTable> tables = new MappedRegistry<>(Registries.LOOT_TABLE, Lifecycle.experimental());
+        Map<RandomSupport.Seed128bit, Identifier> randomSequenceSeeds = new Object2ObjectOpenHashMap<>();
+        this.subProviders.forEach(subProvider -> subProvider.provider().apply(registries).generate((id, lootTable) -> {
+            Identifier sequenceId = sequenceIdForLootTable(id);
+            Identifier previous = randomSequenceSeeds.put(RandomSequence.seedForKey(sequenceId), sequenceId);
+            if (previous != null) {
+                Util.logAndPauseIfInIde("Loot table random sequence seed collision on " + previous + " and " + id.identifier());
             }
 
-            builder.setRandomSequence(resourceLocation);
-            LootTable lootTable = builder.setParamSet(subProviderEntry.paramSet).build();
-            writableRegistry.register(resourceKeyx, lootTable, RegistrationInfo.BUILT_IN);
+            lootTable.setRandomSequence(sequenceId);
+            LootTable table = lootTable.setParamSet(subProvider.paramSet).build();
+            tables.register(id, table, RegistrationInfo.BUILT_IN);
         }));
-        writableRegistry.freeze();
-        ProblemReporter.Collector collector = new ProblemReporter.Collector();
-        HolderGetter.Provider provider2 = new RegistryAccess.ImmutableRegistryAccess(List.of(writableRegistry)).freeze();
-        ValidationContext validationContext = new ValidationContext(collector, LootContextParamSets.ALL_PARAMS, provider2);
+        tables.freeze();
+        ProblemReporter.Collector problems = new ProblemReporter.Collector();
+        HolderGetter.Provider validationProvider = new RegistryAccess.ImmutableRegistryAccess(List.of(tables)).freeze();
+        ValidationContext validationContext = new ValidationContext(problems, LootContextParamSets.ALL_PARAMS, validationProvider);
 
-        for (ResourceKey<LootTable> resourceKey : Sets.difference(this.requiredTables, writableRegistry.registryKeySet())) {
-            collector.report(new LootTableProvider.MissingTableProblem(resourceKey));
+        for (ResourceKey<LootTable> missingTable : Sets.difference(this.requiredTables, tables.registryKeySet())) {
+            problems.report(new LootTableProvider.MissingTableProblem(missingTable));
         }
 
-        writableRegistry.listElements()
+        tables.listElements()
             .forEach(
-                reference -> reference.value()
+                tableHolder -> tableHolder.value()
                     .validate(
-                        validationContext.setContextKeySet(reference.value().getParamSet())
-                            .enterElement(new ProblemReporter.RootElementPathElement(reference.key()), reference.key())
+                        validationContext.setContextKeySet(tableHolder.value().getParamSet())
+                            .enterElement(new ProblemReporter.RootElementPathElement(tableHolder.key()), tableHolder.key())
                     )
             );
-        if (!collector.isEmpty()) {
-            collector.forEach((string, problem) -> LOGGER.warn("Found validation problem in {}: {}", string, problem.description()));
+        if (!problems.isEmpty()) {
+            problems.forEach((id, problem) -> LOGGER.warn("Found validation problem in {}: {}", id, problem.description()));
             throw new IllegalStateException("Failed to validate loot tables, see logs");
         } else {
-            return CompletableFuture.allOf(writableRegistry.entrySet().stream().map(entry -> {
-                ResourceKey<LootTable> resourceKeyx = entry.getKey();
-                LootTable lootTable = entry.getValue();
-                Path path = this.pathProvider.json(resourceKeyx.location());
-                return DataProvider.saveStable(cachedOutput, provider, LootTable.DIRECT_CODEC, lootTable, path);
+            return CompletableFuture.allOf(tables.entrySet().stream().map(entry -> {
+                ResourceKey<LootTable> id = entry.getKey();
+                LootTable table = entry.getValue();
+                Path path = this.pathProvider.json(id.identifier());
+                return DataProvider.saveStable(cache, registries, LootTable.DIRECT_CODEC, table, path);
             }).toArray(CompletableFuture[]::new));
         }
     }
 
-    private static ResourceLocation sequenceIdForLootTable(ResourceKey<LootTable> resourceKey) {
-        return resourceKey.location();
+    private static Identifier sequenceIdForLootTable(final ResourceKey<LootTable> id) {
+        return id.identifier();
     }
 
     @Override
@@ -112,7 +112,7 @@ public class LootTableProvider implements DataProvider {
     public record MissingTableProblem(ResourceKey<LootTable> id) implements ProblemReporter.Problem {
         @Override
         public String description() {
-            return "Missing built-in table: " + this.id.location();
+            return "Missing built-in table: " + this.id.identifier();
         }
     }
 

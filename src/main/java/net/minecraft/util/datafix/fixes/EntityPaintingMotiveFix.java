@@ -12,29 +12,29 @@ import java.util.Optional;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class EntityPaintingMotiveFix extends NamedEntityFix {
-    private static final Map<String, String> MAP = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("donkeykong", "donkey_kong");
-        hashMap.put("burningskull", "burning_skull");
-        hashMap.put("skullandroses", "skull_and_roses");
+    private static final Map<String, String> MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
+        map.put("donkeykong", "donkey_kong");
+        map.put("burningskull", "burning_skull");
+        map.put("skullandroses", "skull_and_roses");
     });
 
-    public EntityPaintingMotiveFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityPaintingMotiveFix", References.ENTITY, "minecraft:painting");
+    public EntityPaintingMotiveFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "EntityPaintingMotiveFix", References.ENTITY, "minecraft:painting");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        Optional<String> optional = dynamic.get("Motive").asString().result();
-        if (optional.isPresent()) {
-            String string = optional.get().toLowerCase(Locale.ROOT);
-            return dynamic.set("Motive", dynamic.createString(NamespacedSchema.ensureNamespaced(MAP.getOrDefault(string, string))));
+    public Dynamic<?> fixTag(final Dynamic<?> input) {
+        Optional<String> motive = input.get("Motive").asString().result();
+        if (motive.isPresent()) {
+            String lowerCaseMotive = motive.get().toLowerCase(Locale.ROOT);
+            return input.set("Motive", input.createString(NamespacedSchema.ensureNamespaced(MAP.getOrDefault(lowerCaseMotive, lowerCaseMotive))));
         } else {
-            return dynamic;
+            return input;
         }
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixTag);
     }
 }
 

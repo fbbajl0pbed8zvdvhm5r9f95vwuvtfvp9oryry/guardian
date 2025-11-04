@@ -26,19 +26,19 @@ public record ChunkSectionsToRender(
     int maxIndicesRequired,
     GpuBufferSlice[] chunkSectionInfos
 ) {
-    public void renderGroup(ChunkSectionLayerGroup chunkSectionLayerGroup, GpuSampler gpuSampler) {
-        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        GpuBuffer gpuBuffer = this.maxIndicesRequired == 0 ? null : autoStorageIndexBuffer.getBuffer(this.maxIndicesRequired);
-        VertexFormat.IndexType indexType = this.maxIndicesRequired == 0 ? null : autoStorageIndexBuffer.type();
-        ChunkSectionLayer[] chunkSectionLayers = chunkSectionLayerGroup.layers();
+    public void renderGroup(final ChunkSectionLayerGroup group, final GpuSampler sampler) {
+        RenderSystem.AutoStorageIndexBuffer autoIndices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        GpuBuffer defaultIndexBuffer = this.maxIndicesRequired == 0 ? null : autoIndices.getBuffer(this.maxIndicesRequired);
+        VertexFormat.IndexType defaultIndexType = this.maxIndicesRequired == 0 ? null : autoIndices.type();
+        ChunkSectionLayer[] layers = group.layers();
         Minecraft minecraft = Minecraft.getInstance();
-        boolean bl = SharedConstants.DEBUG_HOTKEYS && minecraft.wireframe;
-        RenderTarget renderTarget = chunkSectionLayerGroup.outputTarget();
+        boolean wireframe = SharedConstants.DEBUG_HOTKEYS && minecraft.wireframe;
+        RenderTarget renderTarget = group.outputTarget();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    () -> "Section layers for " + chunkSectionLayerGroup.label(),
+                    () -> "Section layers for " + group.label(),
                     renderTarget.getColorTextureView(),
                     OptionalInt.empty(),
                     renderTarget.getDepthTextureView(),
@@ -49,16 +49,16 @@ public record ChunkSectionsToRender(
                 "Sampler2", minecraft.gameRenderer.lightTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
 
-            for (ChunkSectionLayer chunkSectionLayer : chunkSectionLayers) {
-                List<RenderPass.Draw<GpuBufferSlice[]>> list = this.drawsPerLayer.get(chunkSectionLayer);
-                if (!list.isEmpty()) {
-                    if (chunkSectionLayer == ChunkSectionLayer.TRANSLUCENT) {
-                        list = list.reversed();
+            for (ChunkSectionLayer layer : layers) {
+                List<RenderPass.Draw<GpuBufferSlice[]>> draws = this.drawsPerLayer.get(layer);
+                if (!draws.isEmpty()) {
+                    if (layer == ChunkSectionLayer.TRANSLUCENT) {
+                        draws = draws.reversed();
                     }
 
-                    renderPass.setPipeline(bl ? RenderPipelines.WIREFRAME : chunkSectionLayer.pipeline());
-                    renderPass.bindTexture("Sampler0", this.textureView, gpuSampler);
-                    renderPass.drawMultipleIndexed(list, gpuBuffer, indexType, List.of("ChunkSection"), this.chunkSectionInfos);
+                    renderPass.setPipeline(wireframe ? RenderPipelines.WIREFRAME : layer.pipeline());
+                    renderPass.bindTexture("Sampler0", this.textureView, sampler);
+                    renderPass.drawMultipleIndexed(draws, defaultIndexBuffer, defaultIndexType, List.of("ChunkSection"), this.chunkSectionInfos);
                 }
             }
         }

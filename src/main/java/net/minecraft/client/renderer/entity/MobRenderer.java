@@ -10,22 +10,23 @@ import net.minecraft.world.entity.Mob;
 
 @Environment(EnvType.CLIENT)
 public abstract class MobRenderer<T extends Mob, S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends LivingEntityRenderer<T, S, M> {
-    public MobRenderer(EntityRendererProvider.Context context, M entityModel, float f) {
-        super(context, entityModel, f);
+    public MobRenderer(final EntityRendererProvider.Context context, final M model, final float shadow) {
+        super(context, model, shadow);
     }
 
-    protected boolean shouldShowName(T mob, double d) {
-        return super.shouldShowName(mob, d) && (mob.shouldShowName() || mob.hasCustomName() && mob == this.entityRenderDispatcher.crosshairPickEntity);
+    protected boolean shouldShowName(final T entity, final double distanceToCameraSq) {
+        return super.shouldShowName(entity, distanceToCameraSq)
+            && (entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity);
     }
 
     @Override
-    protected float getShadowRadius(S livingEntityRenderState) {
-        return super.getShadowRadius(livingEntityRenderState) * livingEntityRenderState.ageScale;
+    protected float getShadowRadius(final S state) {
+        return super.getShadowRadius(state) * state.ageScale;
     }
 
-    protected static boolean checkMagicName(Entity entity, String string) {
-        Component component = entity.getCustomName();
-        return component != null && string.equals(component.getString());
+    protected static boolean checkMagicName(final Entity entity, final String magicName) {
+        Component customName = entity.getCustomName();
+        return customName != null && magicName.equals(customName.getString());
     }
 }
 

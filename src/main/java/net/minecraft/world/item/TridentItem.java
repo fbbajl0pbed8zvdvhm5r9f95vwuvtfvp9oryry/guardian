@@ -33,7 +33,7 @@ public class TridentItem extends Item implements ProjectileItem {
     public static final float BASE_DAMAGE = 8.0F;
     public static final float PROJECTILE_SHOOT_POWER = 2.5F;
 
-    public TridentItem(Item.Properties properties) {
+    public TridentItem(final Item.Properties properties) {
         super(properties);
     }
 
@@ -53,25 +53,25 @@ public class TridentItem extends Item implements ProjectileItem {
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
+    public ItemUseAnimation getUseAnimation(final ItemStack itemStack) {
         return ItemUseAnimation.TRIDENT;
     }
 
     @Override
-    public int getUseDuration(ItemStack itemStack, LivingEntity livingEntity) {
+    public int getUseDuration(final ItemStack itemStack, final LivingEntity user) {
         return 72000;
     }
 
     @Override
-    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i) {
-        if (livingEntity instanceof Player player) {
-            int j = this.getUseDuration(itemStack, livingEntity) - i;
-            if (j < 10) {
+    public boolean releaseUsing(final ItemStack itemStack, final Level level, final LivingEntity entity, final int remainingTime) {
+        if (entity instanceof Player player) {
+            int timeHeld = this.getUseDuration(itemStack, entity) - remainingTime;
+            if (timeHeld < 10) {
                 return false;
             }
 
-            float f = EnchantmentHelper.getTridentSpinAttackStrength(itemStack, player);
-            if (f > 0.0F && !player.isInWaterOrRain()) {
+            float riptideStrength = EnchantmentHelper.getTridentSpinAttackStrength(itemStack, player);
+            if (riptideStrength > 0.0F && !player.isInWaterOrRain()) {
                 return false;
             }
 
@@ -79,41 +79,41 @@ public class TridentItem extends Item implements ProjectileItem {
                 return false;
             }
 
-            Holder<SoundEvent> holder = EnchantmentHelper.pickHighestLevel(itemStack, EnchantmentEffectComponents.TRIDENT_SOUND)
+            Holder<SoundEvent> sound = EnchantmentHelper.pickHighestLevel(itemStack, EnchantmentEffectComponents.TRIDENT_SOUND)
                 .orElse(SoundEvents.TRIDENT_THROW);
             player.awardStat(Stats.ITEM_USED.get(this));
             if (level instanceof ServerLevel serverLevel) {
                 itemStack.hurtWithoutBreaking(1, player);
-                if (f == 0.0F) {
-                    ItemStack itemStack2 = itemStack.consumeAndReturn(1, player);
-                    ThrownTrident thrownTrident = Projectile.spawnProjectileFromRotation(ThrownTrident::new, serverLevel, itemStack2, player, 0.0F, 2.5F, 1.0F);
+                if (riptideStrength == 0.0F) {
+                    ItemStack thrownItemStack = itemStack.consumeAndReturn(1, player);
+                    ThrownTrident trident = Projectile.spawnProjectileFromRotation(ThrownTrident::new, serverLevel, thrownItemStack, player, 0.0F, 2.5F, 1.0F);
                     if (player.hasInfiniteMaterials()) {
-                        thrownTrident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+                        trident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                     }
 
-                    level.playSound(null, thrownTrident, holder.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                    level.playSound(null, trident, sound.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
                     return true;
                 }
             }
 
-            if (f > 0.0F) {
-                float g = player.getYRot();
-                float h = player.getXRot();
-                float k = -Mth.sin(g * (float) (Math.PI / 180.0)) * Mth.cos(h * (float) (Math.PI / 180.0));
-                float l = -Mth.sin(h * (float) (Math.PI / 180.0));
-                float m = Mth.cos(g * (float) (Math.PI / 180.0)) * Mth.cos(h * (float) (Math.PI / 180.0));
-                float n = Mth.sqrt(k * k + l * l + m * m);
-                k *= f / n;
-                l *= f / n;
-                m *= f / n;
-                player.push(k, l, m);
+            if (riptideStrength > 0.0F) {
+                float yRot = player.getYRot();
+                float xRot = player.getXRot();
+                float xd = -Mth.sin(yRot * (float) (Math.PI / 180.0)) * Mth.cos(xRot * (float) (Math.PI / 180.0));
+                float yd = -Mth.sin(xRot * (float) (Math.PI / 180.0));
+                float zd = Mth.cos(yRot * (float) (Math.PI / 180.0)) * Mth.cos(xRot * (float) (Math.PI / 180.0));
+                float dist = Mth.sqrt(xd * xd + yd * yd + zd * zd);
+                xd *= riptideStrength / dist;
+                yd *= riptideStrength / dist;
+                zd *= riptideStrength / dist;
+                player.push(xd, yd, zd);
                 player.startAutoSpinAttack(20, 8.0F, itemStack);
                 if (player.onGround()) {
-                    float o = 1.1999999F;
+                    float heightDifference = 1.1999999F;
                     player.move(MoverType.SELF, new Vec3(0.0, 1.1999999F, 0.0));
                 }
 
-                level.playSound(null, player, holder.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                level.playSound(null, player, sound.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 return true;
             } else {
                 return false;
@@ -124,25 +124,25 @@ public class TridentItem extends Item implements ProjectileItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (itemStack.nextDamageWillBreak()) {
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemInHand = player.getItemInHand(hand);
+        if (itemInHand.nextDamageWillBreak()) {
             return InteractionResult.FAIL;
         }
 
-        if (EnchantmentHelper.getTridentSpinAttackStrength(itemStack, player) > 0.0F && !player.isInWaterOrRain()) {
+        if (EnchantmentHelper.getTridentSpinAttackStrength(itemInHand, player) > 0.0F && !player.isInWaterOrRain()) {
             return InteractionResult.FAIL;
         }
 
-        player.startUsingItem(interactionHand);
+        player.startUsingItem(hand);
         return InteractionResult.CONSUME;
     }
 
     @Override
-    public Projectile asProjectile(Level level, Position position, ItemStack itemStack, Direction direction) {
-        ThrownTrident thrownTrident = new ThrownTrident(level, position.x(), position.y(), position.z(), itemStack.copyWithCount(1));
-        thrownTrident.pickup = AbstractArrow.Pickup.ALLOWED;
-        return thrownTrident;
+    public Projectile asProjectile(final Level level, final Position position, final ItemStack itemStack, final Direction direction) {
+        ThrownTrident trident = new ThrownTrident(level, position.x(), position.y(), position.z(), itemStack.copyWithCount(1));
+        trident.pickup = AbstractArrow.Pickup.ALLOWED;
+        return trident;
     }
 }
 

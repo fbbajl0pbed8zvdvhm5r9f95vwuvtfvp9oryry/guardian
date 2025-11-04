@@ -17,37 +17,37 @@ public class MultipleTestTracker {
     public MultipleTestTracker() {
     }
 
-    public MultipleTestTracker(Collection<GameTestInfo> collection) {
-        this.tests.addAll(collection);
+    public MultipleTestTracker(final Collection<GameTestInfo> tests) {
+        this.tests.addAll(tests);
     }
 
-    public void addTestToTrack(GameTestInfo gameTestInfo) {
-        this.tests.add(gameTestInfo);
-        this.listeners.forEach(gameTestInfo::addListener);
+    public void addTestToTrack(final GameTestInfo testInfo) {
+        this.tests.add(testInfo);
+        this.listeners.forEach(testInfo::addListener);
     }
 
-    public void addListener(GameTestListener gameTestListener) {
-        this.listeners.add(gameTestListener);
-        this.tests.forEach(gameTestInfo -> gameTestInfo.addListener(gameTestListener));
+    public void addListener(final GameTestListener listener) {
+        this.listeners.add(listener);
+        this.tests.forEach(testInfo -> testInfo.addListener(listener));
     }
 
-    public void addFailureListener(final Consumer<GameTestInfo> consumer) {
+    public void addFailureListener(final Consumer<GameTestInfo> listener) {
         this.addListener(new GameTestListener() {
             @Override
-            public void testStructureLoaded(GameTestInfo gameTestInfo) {
+            public void testStructureLoaded(final GameTestInfo testInfo) {
             }
 
             @Override
-            public void testPassed(GameTestInfo gameTestInfo, GameTestRunner gameTestRunner) {
+            public void testPassed(final GameTestInfo testInfo, final GameTestRunner runner) {
             }
 
             @Override
-            public void testFailed(GameTestInfo gameTestInfo, GameTestRunner gameTestRunner) {
-                consumer.accept(gameTestInfo);
+            public void testFailed(final GameTestInfo testInfo, final GameTestRunner runner) {
+                listener.accept(testInfo);
             }
 
             @Override
-            public void testAddedForRerun(GameTestInfo gameTestInfo, GameTestInfo gameTestInfo2, GameTestRunner gameTestRunner) {
+            public void testAddedForRerun(final GameTestInfo original, final GameTestInfo copy, final GameTestRunner runner) {
             }
         });
     }
@@ -89,21 +89,21 @@ public class MultipleTestTracker {
     }
 
     public String getProgressBar() {
-        StringBuffer stringBuffer = new StringBuffer();
-        stringBuffer.append('[');
-        this.tests.forEach(gameTestInfo -> {
-            if (!gameTestInfo.hasStarted()) {
-                stringBuffer.append(' ');
-            } else if (gameTestInfo.hasSucceeded()) {
-                stringBuffer.append('+');
-            } else if (gameTestInfo.hasFailed()) {
-                stringBuffer.append((char)(gameTestInfo.isRequired() ? 'X' : 'x'));
+        StringBuffer buf = new StringBuffer();
+        buf.append('[');
+        this.tests.forEach(test -> {
+            if (!test.hasStarted()) {
+                buf.append(' ');
+            } else if (test.hasSucceeded()) {
+                buf.append('+');
+            } else if (test.hasFailed()) {
+                buf.append((char)(test.isRequired() ? 'X' : 'x'));
             } else {
-                stringBuffer.append('_');
+                buf.append('_');
             }
         });
-        stringBuffer.append(']');
-        return stringBuffer.toString();
+        buf.append(']');
+        return buf.toString();
     }
 
     @Override
@@ -111,8 +111,8 @@ public class MultipleTestTracker {
         return this.getProgressBar();
     }
 
-    public void remove(GameTestInfo gameTestInfo) {
-        this.tests.remove(gameTestInfo);
+    public void remove(final GameTestInfo testInfo) {
+        this.tests.remove(testInfo);
     }
 }
 

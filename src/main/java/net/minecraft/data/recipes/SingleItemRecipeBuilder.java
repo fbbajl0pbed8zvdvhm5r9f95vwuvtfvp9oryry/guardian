@@ -7,7 +7,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,29 +27,31 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     private @Nullable String group;
     private final SingleItemRecipe.Factory<?> factory;
 
-    public SingleItemRecipeBuilder(RecipeCategory recipeCategory, SingleItemRecipe.Factory<?> factory, Ingredient ingredient, ItemLike itemLike, int i) {
-        this.category = recipeCategory;
+    public SingleItemRecipeBuilder(
+        final RecipeCategory category, final SingleItemRecipe.Factory<?> factory, final Ingredient ingredient, final ItemLike result, final int count
+    ) {
+        this.category = category;
         this.factory = factory;
-        this.result = itemLike.asItem();
+        this.result = result.asItem();
         this.ingredient = ingredient;
-        this.count = i;
+        this.count = count;
     }
 
-    public static SingleItemRecipeBuilder stonecutting(Ingredient ingredient, RecipeCategory recipeCategory, ItemLike itemLike) {
-        return new SingleItemRecipeBuilder(recipeCategory, StonecutterRecipe::new, ingredient, itemLike, 1);
+    public static SingleItemRecipeBuilder stonecutting(final Ingredient ingredient, final RecipeCategory category, final ItemLike result) {
+        return new SingleItemRecipeBuilder(category, StonecutterRecipe::new, ingredient, result, 1);
     }
 
-    public static SingleItemRecipeBuilder stonecutting(Ingredient ingredient, RecipeCategory recipeCategory, ItemLike itemLike, int i) {
-        return new SingleItemRecipeBuilder(recipeCategory, StonecutterRecipe::new, ingredient, itemLike, i);
+    public static SingleItemRecipeBuilder stonecutting(final Ingredient ingredient, final RecipeCategory category, final ItemLike result, final int count) {
+        return new SingleItemRecipeBuilder(category, StonecutterRecipe::new, ingredient, result, count);
     }
 
-    public SingleItemRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
-        this.criteria.put(string, criterion);
+    public SingleItemRecipeBuilder unlockedBy(final String name, final Criterion<?> criterion) {
+        this.criteria.put(name, criterion);
         return this;
     }
 
-    public SingleItemRecipeBuilder group(@Nullable String string) {
-        this.group = string;
+    public SingleItemRecipeBuilder group(final @Nullable String group) {
+        this.group = group;
         return this;
     }
 
@@ -59,21 +61,20 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> resourceKey) {
-        this.ensureValid(resourceKey);
-        Advancement.Builder builder = recipeOutput.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceKey))
-            .rewards(AdvancementRewards.Builder.recipe(resourceKey))
+    public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
+        this.ensureValid(id);
+        Advancement.Builder advancement = output.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+            .rewards(AdvancementRewards.Builder.recipe(id))
             .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(builder::addCriterion);
-        SingleItemRecipe singleItemRecipe = this.factory
-            .create(Objects.requireNonNullElse(this.group, ""), this.ingredient, new ItemStack(this.result, this.count));
-        recipeOutput.accept(resourceKey, singleItemRecipe, builder.build(resourceKey.location().withPrefix("recipes/" + this.category.getFolderName() + "/")));
+        this.criteria.forEach(advancement::addCriterion);
+        SingleItemRecipe recipe = this.factory.create(Objects.requireNonNullElse(this.group, ""), this.ingredient, new ItemStack(this.result, this.count));
+        output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
-    private void ensureValid(ResourceKey<Recipe<?>> resourceKey) {
+    private void ensureValid(final ResourceKey<Recipe<?>> id) {
         if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + resourceKey.location());
+            throw new IllegalStateException("No way of obtaining recipe " + id.identifier());
         }
     }
 }

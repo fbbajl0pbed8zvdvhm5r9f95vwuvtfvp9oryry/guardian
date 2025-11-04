@@ -7,7 +7,7 @@ class LoadingChunkTracker extends ChunkTracker {
     private final DistanceManager distanceManager;
     private final TicketStorage ticketStorage;
 
-    public LoadingChunkTracker(DistanceManager distanceManager, TicketStorage ticketStorage) {
+    public LoadingChunkTracker(final DistanceManager distanceManager, final TicketStorage ticketStorage) {
         super(MAX_LEVEL + 1, 16, 256);
         this.distanceManager = distanceManager;
         this.ticketStorage = ticketStorage;
@@ -15,16 +15,16 @@ class LoadingChunkTracker extends ChunkTracker {
     }
 
     @Override
-    protected int getLevelFromSource(long l) {
-        return this.ticketStorage.getTicketLevelAt(l, false);
+    protected int getLevelFromSource(final long to) {
+        return this.ticketStorage.getTicketLevelAt(to, false);
     }
 
     @Override
-    protected int getLevel(long l) {
-        if (!this.distanceManager.isChunkToRemove(l)) {
-            ChunkHolder chunkHolder = this.distanceManager.getChunk(l);
-            if (chunkHolder != null) {
-                return chunkHolder.getTicketLevel();
+    protected int getLevel(final long node) {
+        if (!this.distanceManager.isChunkToRemove(node)) {
+            ChunkHolder chunk = this.distanceManager.getChunk(node);
+            if (chunk != null) {
+                return chunk.getTicketLevel();
             }
         }
 
@@ -32,19 +32,19 @@ class LoadingChunkTracker extends ChunkTracker {
     }
 
     @Override
-    protected void setLevel(long l, int i) {
-        ChunkHolder chunkHolder = this.distanceManager.getChunk(l);
-        int j = chunkHolder == null ? MAX_LEVEL : chunkHolder.getTicketLevel();
-        if (j != i) {
-            chunkHolder = this.distanceManager.updateChunkScheduling(l, i, chunkHolder, j);
-            if (chunkHolder != null) {
-                this.distanceManager.chunksToUpdateFutures.add(chunkHolder);
+    protected void setLevel(final long node, final int level) {
+        ChunkHolder chunk = this.distanceManager.getChunk(node);
+        int oldLevel = chunk == null ? MAX_LEVEL : chunk.getTicketLevel();
+        if (oldLevel != level) {
+            chunk = this.distanceManager.updateChunkScheduling(node, level, chunk, oldLevel);
+            if (chunk != null) {
+                this.distanceManager.chunksToUpdateFutures.add(chunk);
             }
         }
     }
 
-    public int runDistanceUpdates(int i) {
-        return this.runUpdates(i);
+    public int runDistanceUpdates(final int count) {
+        return this.runUpdates(count);
     }
 }
 

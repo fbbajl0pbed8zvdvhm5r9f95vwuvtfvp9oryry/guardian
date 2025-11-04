@@ -10,44 +10,42 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RegistryDumpReport implements DataProvider {
     private final PackOutput output;
 
-    public RegistryDumpReport(PackOutput packOutput) {
-        this.output = packOutput;
+    public RegistryDumpReport(final PackOutput output) {
+        this.output = output;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
-        JsonObject jsonObject = new JsonObject();
-        BuiltInRegistries.REGISTRY
-            .listElements()
-            .forEach(reference -> jsonObject.add(reference.key().location().toString(), dumpRegistry((Registry<?>)reference.value())));
+    public CompletableFuture<?> run(final CachedOutput cache) {
+        JsonObject root = new JsonObject();
+        BuiltInRegistries.REGISTRY.listElements().forEach(e -> root.add(e.key().identifier().toString(), dumpRegistry((Registry<?>)e.value())));
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("registries.json");
-        return DataProvider.saveStable(cachedOutput, jsonObject, path);
+        return DataProvider.saveStable(cache, root, path);
     }
 
-    private static <T> JsonElement dumpRegistry(Registry<T> registry) {
-        JsonObject jsonObject = new JsonObject();
+    private static <T> JsonElement dumpRegistry(final Registry<T> registry) {
+        JsonObject result = new JsonObject();
         if (registry instanceof DefaultedRegistry) {
-            ResourceLocation resourceLocation = ((DefaultedRegistry)registry).getDefaultKey();
-            jsonObject.addProperty("default", resourceLocation.toString());
+            Identifier defaultKey = ((DefaultedRegistry)registry).getDefaultKey();
+            result.addProperty("default", defaultKey.toString());
         }
 
-        int i = BuiltInRegistries.REGISTRY.getId(registry);
-        jsonObject.addProperty("protocol_id", i);
-        JsonObject jsonObject2 = new JsonObject();
-        registry.listElements().forEach(reference -> {
-            T object = reference.value();
-            int ix = registry.getId(object);
-            JsonObject jsonObject2x = new JsonObject();
-            jsonObject2x.addProperty("protocol_id", ix);
-            jsonObject2.add(reference.key().location().toString(), jsonObject2x);
+        int registryId = BuiltInRegistries.REGISTRY.getId(registry);
+        result.addProperty("protocol_id", registryId);
+        JsonObject entries = new JsonObject();
+        registry.listElements().forEach(holder -> {
+            T value = holder.value();
+            int protocolId = registry.getId(value);
+            JsonObject entry = new JsonObject();
+            entry.addProperty("protocol_id", protocolId);
+            entries.add(holder.key().identifier().toString(), entry);
         });
-        jsonObject.add("entries", jsonObject2);
-        return jsonObject;
+        result.add("entries", entries);
+        return result;
     }
 
     @Override

@@ -6,21 +6,21 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class CopperGolemWeatherStateFix extends NamedEntityFix {
-    public CopperGolemWeatherStateFix(Schema schema) {
-        super(schema, false, "CopperGolemWeatherStateFix", References.ENTITY, "minecraft:copper_golem");
+    public CopperGolemWeatherStateFix(final Schema outputSchema) {
+        super(outputSchema, false, "CopperGolemWeatherStateFix", References.ENTITY, "minecraft:copper_golem");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), dynamic -> dynamic.update("weather_state", CopperGolemWeatherStateFix::fixWeatherState));
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), tag -> tag.update("weather_state", CopperGolemWeatherStateFix::fixWeatherState));
     }
 
-    private static Dynamic<?> fixWeatherState(Dynamic<?> dynamic) {
-        return switch (dynamic.asInt(0)) {
-            case 1 -> dynamic.createString("exposed");
-            case 2 -> dynamic.createString("weathered");
-            case 3 -> dynamic.createString("oxidized");
-            default -> dynamic.createString("unaffected");
+    private static Dynamic<?> fixWeatherState(final Dynamic<?> value) {
+        return switch (value.asInt(0)) {
+            case 1 -> value.createString("exposed");
+            case 2 -> value.createString("weathered");
+            case 3 -> value.createString("oxidized");
+            default -> value.createString("unaffected");
         };
     }
 }

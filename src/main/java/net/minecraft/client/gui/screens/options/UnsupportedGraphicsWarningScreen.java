@@ -27,12 +27,12 @@ public class UnsupportedGraphicsWarningScreen extends Screen {
     private int buttonWidth;
 
     protected UnsupportedGraphicsWarningScreen(
-        Component component, List<Component> list, ImmutableList<UnsupportedGraphicsWarningScreen.ButtonOption> immutableList
+        final Component title, final List<Component> message, final ImmutableList<UnsupportedGraphicsWarningScreen.ButtonOption> buttonOptions
     ) {
-        super(component);
-        this.message = list;
-        this.narrationMessage = CommonComponents.joinForNarration(component, ComponentUtils.formatList(list, CommonComponents.EMPTY));
-        this.buttonOptions = immutableList;
+        super(title);
+        this.message = message;
+        this.narrationMessage = CommonComponents.joinForNarration(title, ComponentUtils.formatList(message, CommonComponents.EMPTY));
+        this.buttonOptions = buttonOptions;
     }
 
     @Override
@@ -46,26 +46,26 @@ public class UnsupportedGraphicsWarningScreen extends Screen {
             this.buttonWidth = Math.max(this.buttonWidth, 20 + this.font.width(buttonOption.message) + 20);
         }
 
-        int i = 5 + this.buttonWidth + 5;
-        int j = i * this.buttonOptions.size();
-        this.messageLines = MultiLineLabel.create(this.font, j, this.message.toArray(new Component[0]));
-        int k = this.messageLines.getLineCount() * 9;
-        this.contentTop = (int)(this.height / 2.0 - k / 2.0);
-        int l = this.contentTop + k + 9 * 2;
-        int m = (int)(this.width / 2.0 - j / 2.0);
+        int buttonAdvance = 5 + this.buttonWidth + 5;
+        int contentWidth = buttonAdvance * this.buttonOptions.size();
+        this.messageLines = MultiLineLabel.create(this.font, contentWidth, this.message.toArray(new Component[0]));
+        int messageHeight = this.messageLines.getLineCount() * 9;
+        this.contentTop = (int)(this.height / 2.0 - messageHeight / 2.0);
+        int buttonTop = this.contentTop + messageHeight + 9 * 2;
+        int x = (int)(this.width / 2.0 - contentWidth / 2.0);
 
-        for (UnsupportedGraphicsWarningScreen.ButtonOption buttonOption2 : this.buttonOptions) {
-            this.addRenderableWidget(Button.builder(buttonOption2.message, buttonOption2.onPress).bounds(m, l, this.buttonWidth, 20).build());
-            m += i;
+        for (UnsupportedGraphicsWarningScreen.ButtonOption buttonOption : this.buttonOptions) {
+            this.addRenderableWidget(Button.builder(buttonOption.message, buttonOption.onPress).bounds(x, buttonTop, this.buttonWidth, 20).build());
+            x += buttonAdvance;
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, this.contentTop - 9 * 2, -1);
-        this.messageLines.visitLines(TextAlignment.CENTER, this.width / 2, this.contentTop, 9, activeTextCollector);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        ActiveTextCollector textRenderer = graphics.textRenderer();
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, this.contentTop - 9 * 2, -1);
+        this.messageLines.visitLines(TextAlignment.CENTER, this.width / 2, this.contentTop, 9, textRenderer);
     }
 
     @Override
@@ -75,11 +75,11 @@ public class UnsupportedGraphicsWarningScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public static final class ButtonOption {
-        final Component message;
-        final Button.OnPress onPress;
+        private final Component message;
+        private final Button.OnPress onPress;
 
-        public ButtonOption(Component component, Button.OnPress onPress) {
-            this.message = component;
+        public ButtonOption(final Component message, final Button.OnPress onPress) {
+            this.message = message;
             this.onPress = onPress;
         }
     }

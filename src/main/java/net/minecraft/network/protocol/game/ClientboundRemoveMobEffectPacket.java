@@ -25,11 +25,11 @@ public record ClientboundRemoveMobEffectPacket(int entityId, Holder<MobEffect> e
         return GamePacketTypes.CLIENTBOUND_REMOVE_MOB_EFFECT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleRemoveMobEffect(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleRemoveMobEffect(this);
     }
 
-    public @Nullable Entity getEntity(Level level) {
+    public @Nullable Entity getEntity(final Level level) {
         return level.getEntity(this.entityId);
     }
 }

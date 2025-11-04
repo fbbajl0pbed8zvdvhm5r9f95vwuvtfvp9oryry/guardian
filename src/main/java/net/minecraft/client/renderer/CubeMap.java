@@ -21,7 +21,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.CubeMapTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
@@ -32,43 +32,43 @@ public class CubeMap implements AutoCloseable {
     private static final int SIDES = 6;
     private final GpuBuffer vertexBuffer;
     private final CachedPerspectiveProjectionMatrixBuffer projectionMatrixUbo;
-    private final ResourceLocation location;
+    private final Identifier location;
 
-    public CubeMap(ResourceLocation resourceLocation) {
-        this.location = resourceLocation;
+    public CubeMap(final Identifier base) {
+        this.location = base;
         this.projectionMatrixUbo = new CachedPerspectiveProjectionMatrixBuffer("cubemap", 0.05F, 10.0F);
         this.vertexBuffer = initializeVertices();
     }
 
-    public void render(Minecraft minecraft, float f, float g) {
+    public void render(final Minecraft minecraft, final float rotXInDegrees, final float rotYInDegrees) {
         RenderSystem.setProjectionMatrix(
             this.projectionMatrixUbo.getBuffer(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(), 85.0F), ProjectionType.PERSPECTIVE
         );
         RenderPipeline renderPipeline = RenderPipelines.PANORAMA;
-        RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
-        GpuTextureView gpuTextureView = renderTarget.getColorTextureView();
-        GpuTextureView gpuTextureView2 = renderTarget.getDepthTextureView();
-        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(36);
-        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
-        matrix4fStack.pushMatrix();
-        matrix4fStack.rotationX((float) Math.PI);
-        matrix4fStack.rotateX(f * (float) (Math.PI / 180.0));
-        matrix4fStack.rotateY(g * (float) (Math.PI / 180.0));
-        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-            .writeTransform(new Matrix4f(matrix4fStack), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
-        matrix4fStack.popMatrix();
+        RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+        GpuTextureView colorTexture = mainRenderTarget.getColorTextureView();
+        GpuTextureView depthTexture = mainRenderTarget.getDepthTextureView();
+        RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        GpuBuffer indexBuffer = indices.getBuffer(36);
+        Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
+        modelViewStack.pushMatrix();
+        modelViewStack.rotationX((float) Math.PI);
+        modelViewStack.rotateX(rotXInDegrees * (float) (Math.PI / 180.0));
+        modelViewStack.rotateY(rotYInDegrees * (float) (Math.PI / 180.0));
+        GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()
+            .writeTransform(new Matrix4f(modelViewStack), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
+        modelViewStack.popMatrix();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(() -> "Cubemap", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "Cubemap", colorTexture, OptionalInt.empty(), depthTexture, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.vertexBuffer);
-            renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
-            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-            AbstractTexture abstractTexture = minecraft.getTextureManager().getTexture(this.location);
-            renderPass.bindTexture("Sampler0", abstractTexture.getTextureView(), abstractTexture.getSampler());
+            renderPass.setIndexBuffer(indexBuffer, indices.type());
+            renderPass.setUniform("DynamicTransforms", dynamicTransforms);
+            AbstractTexture texture = minecraft.getTextureManager().getTexture(this.location);
+            renderPass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
             renderPass.drawIndexed(0, 0, 36, 1);
         }
     }
@@ -110,7 +110,7 @@ public class CubeMap implements AutoCloseable {
         return var3;
     }
 
-    public void registerTextures(TextureManager textureManager) {
+    public void registerTextures(final TextureManager textureManager) {
         textureManager.register(this.location, new CubeMapTexture(this.location));
     }
 

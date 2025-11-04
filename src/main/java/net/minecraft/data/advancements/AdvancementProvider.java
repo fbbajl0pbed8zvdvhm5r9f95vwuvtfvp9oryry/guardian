@@ -14,38 +14,40 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class AdvancementProvider implements DataProvider {
     private final PackOutput.PathProvider pathProvider;
     private final List<AdvancementSubProvider> subProviders;
     private final CompletableFuture<HolderLookup.Provider> registries;
 
-    public AdvancementProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture, List<AdvancementSubProvider> list) {
-        this.pathProvider = packOutput.createRegistryElementsPathProvider(Registries.ADVANCEMENT);
-        this.subProviders = list;
-        this.registries = completableFuture;
+    public AdvancementProvider(
+        final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries, final List<AdvancementSubProvider> subProviders
+    ) {
+        this.pathProvider = output.createRegistryElementsPathProvider(Registries.ADVANCEMENT);
+        this.subProviders = subProviders;
+        this.registries = registries;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
-        return this.registries.thenCompose(provider -> {
-            Set<ResourceLocation> set = new HashSet<>();
-            List<CompletableFuture<?>> list = new ArrayList<>();
-            Consumer<AdvancementHolder> consumer = advancementHolder -> {
-                if (!set.add(advancementHolder.id())) {
-                    throw new IllegalStateException("Duplicate advancement " + advancementHolder.id());
+    public CompletableFuture<?> run(final CachedOutput cache) {
+        return this.registries.thenCompose(lookup -> {
+            Set<Identifier> allAdvancements = new HashSet<>();
+            List<CompletableFuture<?>> tasks = new ArrayList<>();
+            Consumer<AdvancementHolder> consumer = holder -> {
+                if (!allAdvancements.add(holder.id())) {
+                    throw new IllegalStateException("Duplicate advancement " + holder.id());
                 }
 
-                Path path = this.pathProvider.json(advancementHolder.id());
-                list.add(DataProvider.saveStable(cachedOutput, provider, Advancement.CODEC, advancementHolder.value(), path));
+                Path path = this.pathProvider.json(holder.id());
+                tasks.add(DataProvider.saveStable(cache, lookup, Advancement.CODEC, holder.value(), path));
             };
 
-            for (AdvancementSubProvider advancementSubProvider : this.subProviders) {
-                advancementSubProvider.generate(provider, consumer);
+            for (AdvancementSubProvider subProvider : this.subProviders) {
+                subProvider.generate(lookup, consumer);
             }
 
-            return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
+            return CompletableFuture.allOf(tasks.toArray(CompletableFuture[]::new));
         });
     }
 

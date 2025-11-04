@@ -11,13 +11,13 @@ import net.minecraft.world.level.gameevent.GameEventListener;
 import org.jspecify.annotations.Nullable;
 
 public interface EntityBlock {
-    @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState);
+    @Nullable BlockEntity newBlockEntity(BlockPos worldPosition, BlockState blockState);
 
-    default <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    default <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
         return null;
     }
 
-    default <T extends BlockEntity> @Nullable GameEventListener getListener(ServerLevel serverLevel, T blockEntity) {
+    default <T extends BlockEntity> @Nullable GameEventListener getListener(final ServerLevel level, final T blockEntity) {
         return blockEntity instanceof GameEventListener.Provider<?> provider ? provider.getListener() : null;
     }
 }

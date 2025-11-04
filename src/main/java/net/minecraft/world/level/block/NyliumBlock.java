@@ -25,60 +25,60 @@ public class NyliumBlock extends Block implements BonemealableBlock {
         return CODEC;
     }
 
-    protected NyliumBlock(BlockBehaviour.Properties properties) {
+    protected NyliumBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
-    private static boolean canBeNylium(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.above();
-        BlockState blockState2 = levelReader.getBlockState(blockPos2);
-        int i = LightEngine.getLightBlockInto(blockState, blockState2, Direction.UP, blockState2.getLightBlock());
-        return i < 15;
+    private static boolean canBeNylium(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos above = pos.above();
+        BlockState aboveState = level.getBlockState(above);
+        int lightBlockInto = LightEngine.getLightBlockInto(state, aboveState, Direction.UP, aboveState.getLightBlock());
+        return lightBlockInto < 15;
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!canBeNylium(blockState, serverLevel, blockPos)) {
-            serverLevel.setBlockAndUpdate(blockPos, Blocks.NETHERRACK.defaultBlockState());
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!canBeNylium(state, level, pos)) {
+            level.setBlockAndUpdate(pos, Blocks.NETHERRACK.defaultBlockState());
         }
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return levelReader.getBlockState(blockPos.above()).isAir();
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return level.getBlockState(pos.above()).isAir();
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BlockState blockState2 = serverLevel.getBlockState(blockPos);
-        BlockPos blockPos2 = blockPos.above();
-        ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
-        Registry<ConfiguredFeature<?, ?>> registry = serverLevel.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE);
-        if (blockState2.is(Blocks.CRIMSON_NYLIUM)) {
-            this.place(registry, NetherFeatures.CRIMSON_FOREST_VEGETATION_BONEMEAL, serverLevel, chunkGenerator, randomSource, blockPos2);
-        } else if (blockState2.is(Blocks.WARPED_NYLIUM)) {
-            this.place(registry, NetherFeatures.WARPED_FOREST_VEGETATION_BONEMEAL, serverLevel, chunkGenerator, randomSource, blockPos2);
-            this.place(registry, NetherFeatures.NETHER_SPROUTS_BONEMEAL, serverLevel, chunkGenerator, randomSource, blockPos2);
-            if (randomSource.nextInt(8) == 0) {
-                this.place(registry, NetherFeatures.TWISTING_VINES_BONEMEAL, serverLevel, chunkGenerator, randomSource, blockPos2);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        BlockState blockState = level.getBlockState(pos);
+        BlockPos abovePos = pos.above();
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        Registry<ConfiguredFeature<?, ?>> configuredFeatures = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE);
+        if (blockState.is(Blocks.CRIMSON_NYLIUM)) {
+            this.place(configuredFeatures, NetherFeatures.CRIMSON_FOREST_VEGETATION_BONEMEAL, level, generator, random, abovePos);
+        } else if (blockState.is(Blocks.WARPED_NYLIUM)) {
+            this.place(configuredFeatures, NetherFeatures.WARPED_FOREST_VEGETATION_BONEMEAL, level, generator, random, abovePos);
+            this.place(configuredFeatures, NetherFeatures.NETHER_SPROUTS_BONEMEAL, level, generator, random, abovePos);
+            if (random.nextInt(8) == 0) {
+                this.place(configuredFeatures, NetherFeatures.TWISTING_VINES_BONEMEAL, level, generator, random, abovePos);
             }
         }
     }
 
     private void place(
-        Registry<ConfiguredFeature<?, ?>> registry,
-        ResourceKey<ConfiguredFeature<?, ?>> resourceKey,
-        ServerLevel serverLevel,
-        ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
-        BlockPos blockPos
+        final Registry<ConfiguredFeature<?, ?>> configuredFeatures,
+        final ResourceKey<ConfiguredFeature<?, ?>> id,
+        final ServerLevel level,
+        final ChunkGenerator generator,
+        final RandomSource random,
+        final BlockPos pos
     ) {
-        registry.get(resourceKey).ifPresent(reference -> reference.value().place(serverLevel, chunkGenerator, randomSource, blockPos));
+        configuredFeatures.get(id).ifPresent(h -> h.value().place(level, generator, random, pos));
     }
 
     @Override

@@ -10,48 +10,46 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.SuppressForbidden;
-import net.minecraft.Util;
 import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.data.models.EquipmentAssetProvider;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.WaypointStyleProvider;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class Main {
-    @DontObfuscate
-    @SuppressForbidden(a = "System.out needed before bootstrap")
-    public static void main(String[] strings) throws IOException {
+    @SuppressForbidden(reason = "System.out needed before bootstrap")
+    public static void main(final String[] args) throws IOException {
         SharedConstants.tryDetectVersion();
-        OptionParser optionParser = new OptionParser();
-        OptionSpec<Void> optionSpec = optionParser.accepts("help", "Show the help menu").forHelp();
-        OptionSpec<Void> optionSpec2 = optionParser.accepts("client", "Include client generators");
-        OptionSpec<Void> optionSpec3 = optionParser.accepts("all", "Include all generators");
-        OptionSpec<String> optionSpec4 = optionParser.accepts("output", "Output folder").withRequiredArg().defaultsTo("generated");
-        OptionSet optionSet = optionParser.parse(strings);
-        if (!optionSet.has(optionSpec) && optionSet.hasOptions()) {
-            Path path = Paths.get(optionSpec4.value(optionSet));
-            boolean bl = optionSet.has(optionSpec3);
-            boolean bl2 = bl || optionSet.has(optionSpec2);
+        OptionParser parser = new OptionParser();
+        OptionSpec<Void> helpOption = parser.accepts("help", "Show the help menu").forHelp();
+        OptionSpec<Void> clientOption = parser.accepts("client", "Include client generators");
+        OptionSpec<Void> allOption = parser.accepts("all", "Include all generators");
+        OptionSpec<String> outputOption = parser.accepts("output", "Output folder").withRequiredArg().defaultsTo("generated");
+        OptionSet optionSet = parser.parse(args);
+        if (!optionSet.has(helpOption) && optionSet.hasOptions()) {
+            Path output = Paths.get(outputOption.value(optionSet));
+            boolean allOptions = optionSet.has(allOption);
+            boolean client = allOptions || optionSet.has(clientOption);
             Bootstrap.bootStrap();
             ClientBootstrap.bootstrap();
-            DataGenerator dataGenerator = new DataGenerator(path, SharedConstants.getCurrentVersion(), true);
-            addClientProviders(dataGenerator, bl2);
-            dataGenerator.run();
+            DataGenerator generator = new DataGenerator(output, SharedConstants.getCurrentVersion(), true);
+            addClientProviders(generator, client);
+            generator.run();
             Util.shutdownExecutors();
         } else {
-            optionParser.printHelpOn(System.out);
+            parser.printHelpOn(System.out);
         }
     }
 
-    public static void addClientProviders(DataGenerator dataGenerator, boolean bl) {
-        DataGenerator.PackGenerator packGenerator = dataGenerator.getVanillaPack(bl);
-        packGenerator.addProvider(ModelProvider::new);
-        packGenerator.addProvider(EquipmentAssetProvider::new);
-        packGenerator.addProvider(WaypointStyleProvider::new);
-        packGenerator.addProvider(AtlasProvider::new);
+    public static void addClientProviders(final DataGenerator generator, final boolean client) {
+        DataGenerator.PackGenerator clientVanillaPack = generator.getVanillaPack(client);
+        clientVanillaPack.addProvider(ModelProvider::new);
+        clientVanillaPack.addProvider(EquipmentAssetProvider::new);
+        clientVanillaPack.addProvider(WaypointStyleProvider::new);
+        clientVanillaPack.addProvider(AtlasProvider::new);
     }
 }
 

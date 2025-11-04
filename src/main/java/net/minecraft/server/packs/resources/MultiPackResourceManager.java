@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import org.jspecify.annotations.Nullable;
@@ -21,47 +21,45 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     private final Map<String, FallbackResourceManager> namespacedManagers;
     private final List<PackResources> packs;
 
-    public MultiPackResourceManager(PackType packType, List<PackResources> list) {
-        this.packs = List.copyOf(list);
-        Map<String, FallbackResourceManager> map = new HashMap<>();
-        List<String> list2 = list.stream().flatMap(packResourcesx -> packResourcesx.getNamespaces(packType).stream()).distinct().toList();
+    public MultiPackResourceManager(final PackType type, final List<PackResources> packs) {
+        this.packs = List.copyOf(packs);
+        Map<String, FallbackResourceManager> namespacedManagers = new HashMap<>();
+        List<String> namespaces = packs.stream().flatMap(p -> p.getNamespaces(type).stream()).distinct().toList();
 
-        for (PackResources packResources : list) {
-            ResourceFilterSection resourceFilterSection = this.getPackFilterSection(packResources);
-            Set<String> set = packResources.getNamespaces(packType);
-            Predicate<ResourceLocation> predicate = resourceFilterSection != null
-                ? resourceLocation -> resourceFilterSection.isPathFiltered(resourceLocation.getPath())
-                : null;
+        for (PackResources pack : packs) {
+            ResourceFilterSection filterSection = this.getPackFilterSection(pack);
+            Set<String> providedNamespaces = pack.getNamespaces(type);
+            Predicate<Identifier> pathFilter = filterSection != null ? location -> filterSection.isPathFiltered(location.getPath()) : null;
 
-            for (String string : list2) {
-                boolean bl = set.contains(string);
-                boolean bl2 = resourceFilterSection != null && resourceFilterSection.isNamespaceFiltered(string);
-                if (bl || bl2) {
-                    FallbackResourceManager fallbackResourceManager = map.get(string);
+            for (String namespace : namespaces) {
+                boolean packContainsNamespace = providedNamespaces.contains(namespace);
+                boolean filterMatchesNamespace = filterSection != null && filterSection.isNamespaceFiltered(namespace);
+                if (packContainsNamespace || filterMatchesNamespace) {
+                    FallbackResourceManager fallbackResourceManager = namespacedManagers.get(namespace);
                     if (fallbackResourceManager == null) {
-                        fallbackResourceManager = new FallbackResourceManager(packType, string);
-                        map.put(string, fallbackResourceManager);
+                        fallbackResourceManager = new FallbackResourceManager(type, namespace);
+                        namespacedManagers.put(namespace, fallbackResourceManager);
                     }
 
-                    if (bl && bl2) {
-                        fallbackResourceManager.push(packResources, predicate);
-                    } else if (bl) {
-                        fallbackResourceManager.push(packResources);
+                    if (packContainsNamespace && filterMatchesNamespace) {
+                        fallbackResourceManager.push(pack, pathFilter);
+                    } else if (packContainsNamespace) {
+                        fallbackResourceManager.push(pack);
                     } else {
-                        fallbackResourceManager.pushFilterOnly(packResources.packId(), predicate);
+                        fallbackResourceManager.pushFilterOnly(pack.packId(), pathFilter);
                     }
                 }
             }
         }
 
-        this.namespacedManagers = map;
+        this.namespacedManagers = namespacedManagers;
     }
 
-    private @Nullable ResourceFilterSection getPackFilterSection(PackResources packResources) {
+    private @Nullable ResourceFilterSection getPackFilterSection(final PackResources pack) {
         try {
-            return packResources.getMetadataSection(ResourceFilterSection.TYPE);
-        } catch (IOException iOException) {
-            LOGGER.error("Failed to get filter section from pack {}", packResources.packId());
+            return pack.getMetadataSection(ResourceFilterSection.TYPE);
+        } catch (IOException e) {
+            LOGGER.error("Failed to get filter section from pack {}", pack.packId());
             return null;
         }
     }
@@ -72,44 +70,44 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     }
 
     @Override
-    public Optional<Resource> getResource(ResourceLocation resourceLocation) {
-        ResourceManager resourceManager = this.namespacedManagers.get(resourceLocation.getNamespace());
-        return resourceManager != null ? resourceManager.getResource(resourceLocation) : Optional.empty();
+    public Optional<Resource> getResource(final Identifier location) {
+        ResourceManager pack = this.namespacedManagers.get(location.getNamespace());
+        return pack != null ? pack.getResource(location) : Optional.empty();
     }
 
     @Override
-    public List<Resource> getResourceStack(ResourceLocation resourceLocation) {
-        ResourceManager resourceManager = this.namespacedManagers.get(resourceLocation.getNamespace());
-        return resourceManager != null ? resourceManager.getResourceStack(resourceLocation) : List.of();
+    public List<Resource> getResourceStack(final Identifier location) {
+        ResourceManager pack = this.namespacedManagers.get(location.getNamespace());
+        return pack != null ? pack.getResourceStack(location) : List.of();
     }
 
     @Override
-    public Map<ResourceLocation, Resource> listResources(String string, Predicate<ResourceLocation> predicate) {
-        checkTrailingDirectoryPath(string);
-        Map<ResourceLocation, Resource> map = new TreeMap<>();
+    public Map<Identifier, Resource> listResources(final String directory, final Predicate<Identifier> filter) {
+        checkTrailingDirectoryPath(directory);
+        Map<Identifier, Resource> result = new TreeMap<>();
 
-        for (FallbackResourceManager fallbackResourceManager : this.namespacedManagers.values()) {
-            map.putAll(fallbackResourceManager.listResources(string, predicate));
+        for (FallbackResourceManager manager : this.namespacedManagers.values()) {
+            result.putAll(manager.listResources(directory, filter));
         }
 
-        return map;
+        return result;
     }
 
     @Override
-    public Map<ResourceLocation, List<Resource>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
-        checkTrailingDirectoryPath(string);
-        Map<ResourceLocation, List<Resource>> map = new TreeMap<>();
+    public Map<Identifier, List<Resource>> listResourceStacks(final String directory, final Predicate<Identifier> filter) {
+        checkTrailingDirectoryPath(directory);
+        Map<Identifier, List<Resource>> result = new TreeMap<>();
 
-        for (FallbackResourceManager fallbackResourceManager : this.namespacedManagers.values()) {
-            map.putAll(fallbackResourceManager.listResourceStacks(string, predicate));
+        for (FallbackResourceManager manager : this.namespacedManagers.values()) {
+            result.putAll(manager.listResourceStacks(directory, filter));
         }
 
-        return map;
+        return result;
     }
 
-    private static void checkTrailingDirectoryPath(String string) {
-        if (string.endsWith("/")) {
-            throw new IllegalArgumentException("Trailing slash in path " + string);
+    private static void checkTrailingDirectoryPath(final String directory) {
+        if (directory.endsWith("/")) {
+            throw new IllegalArgumentException("Trailing slash in path " + directory);
         }
     }
 

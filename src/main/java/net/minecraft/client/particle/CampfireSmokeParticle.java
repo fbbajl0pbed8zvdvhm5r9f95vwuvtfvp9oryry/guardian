@@ -9,22 +9,30 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class CampfireSmokeParticle extends SingleQuadParticle {
-    CampfireSmokeParticle(
-        ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, boolean bl, TextureAtlasSprite textureAtlasSprite
+    private CampfireSmokeParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xa,
+        final double ya,
+        final double za,
+        final boolean isSignalFire,
+        final TextureAtlasSprite sprite
     ) {
-        super(clientLevel, d, e, f, textureAtlasSprite);
+        super(level, x, y, z, sprite);
         this.scale(3.0F);
         this.setSize(0.25F, 0.25F);
-        if (bl) {
+        if (isSignalFire) {
             this.lifetime = this.random.nextInt(50) + 280;
         } else {
             this.lifetime = this.random.nextInt(50) + 80;
         }
 
         this.gravity = 3.0E-6F;
-        this.xd = g;
-        this.yd = h + this.random.nextFloat() / 500.0F;
-        this.zd = i;
+        this.xd = xa;
+        this.yd = ya + this.random.nextFloat() / 500.0F;
+        this.zd = za;
     }
 
     @Override
@@ -54,24 +62,24 @@ public class CampfireSmokeParticle extends SingleQuadParticle {
     public static class CosyProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public CosyProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public CosyProvider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientLevel, d, e, f, g, h, i, false, this.sprites.get(randomSource));
-            campfireSmokeParticle.setAlpha(0.9F);
-            return campfireSmokeParticle;
+            CampfireSmokeParticle particle = new CampfireSmokeParticle(level, x, y, z, xAux, yAux, zAux, false, this.sprites.get(random));
+            particle.setAlpha(0.9F);
+            return particle;
         }
     }
 
@@ -79,24 +87,24 @@ public class CampfireSmokeParticle extends SingleQuadParticle {
     public static class SignalProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public SignalProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public SignalProvider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientLevel, d, e, f, g, h, i, true, this.sprites.get(randomSource));
-            campfireSmokeParticle.setAlpha(0.95F);
-            return campfireSmokeParticle;
+            CampfireSmokeParticle particle = new CampfireSmokeParticle(level, x, y, z, xAux, yAux, zAux, true, this.sprites.get(random));
+            particle.setAlpha(0.95F);
+            return particle;
         }
     }
 }

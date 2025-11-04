@@ -13,15 +13,15 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.realms.RealmsScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsNotificationsScreen extends RealmsScreen {
-    private static final ResourceLocation UNSEEN_NOTIFICATION_SPRITE = ResourceLocation.withDefaultNamespace("icon/unseen_notification");
-    private static final ResourceLocation NEWS_SPRITE = ResourceLocation.withDefaultNamespace("icon/news");
-    private static final ResourceLocation INVITE_SPRITE = ResourceLocation.withDefaultNamespace("icon/invite");
-    private static final ResourceLocation TRIAL_AVAILABLE_SPRITE = ResourceLocation.withDefaultNamespace("icon/trial_available");
+    private static final Identifier UNSEEN_NOTIFICATION_SPRITE = Identifier.withDefaultNamespace("icon/unseen_notification");
+    private static final Identifier NEWS_SPRITE = Identifier.withDefaultNamespace("icon/news");
+    private static final Identifier INVITE_SPRITE = Identifier.withDefaultNamespace("icon/invite");
+    private static final Identifier TRIAL_AVAILABLE_SPRITE = Identifier.withDefaultNamespace("icon/trial_available");
     private final CompletableFuture<Boolean> validClient = RealmsAvailability.get().thenApply(result -> result.type() == RealmsAvailability.Type.SUCCESS);
     private DataFetcher.@Nullable Subscription realmsDataSubscription;
     private RealmsNotificationsScreen.@Nullable DataFetcherConfiguration currentConfiguration;
@@ -31,11 +31,11 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     private static boolean hasUnseenNotifications;
     private final RealmsNotificationsScreen.DataFetcherConfiguration showAll = new RealmsNotificationsScreen.DataFetcherConfiguration() {
         @Override
-        public DataFetcher.Subscription initDataFetcher(RealmsDataFetcher realmsDataFetcher) {
-            DataFetcher.Subscription subscription = realmsDataFetcher.dataFetcher.createSubscription();
-            RealmsNotificationsScreen.this.addNewsAndInvitesSubscriptions(realmsDataFetcher, subscription);
-            RealmsNotificationsScreen.this.addNotificationsSubscriptions(realmsDataFetcher, subscription);
-            return subscription;
+        public DataFetcher.Subscription initDataFetcher(final RealmsDataFetcher dataSource) {
+            DataFetcher.Subscription result = dataSource.dataFetcher.createSubscription();
+            RealmsNotificationsScreen.this.addNewsAndInvitesSubscriptions(dataSource, result);
+            RealmsNotificationsScreen.this.addNotificationsSubscriptions(dataSource, result);
+            return result;
         }
 
         @Override
@@ -45,10 +45,10 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     };
     private final RealmsNotificationsScreen.DataFetcherConfiguration onlyNotifications = new RealmsNotificationsScreen.DataFetcherConfiguration() {
         @Override
-        public DataFetcher.Subscription initDataFetcher(RealmsDataFetcher realmsDataFetcher) {
-            DataFetcher.Subscription subscription = realmsDataFetcher.dataFetcher.createSubscription();
-            RealmsNotificationsScreen.this.addNotificationsSubscriptions(realmsDataFetcher, subscription);
-            return subscription;
+        public DataFetcher.Subscription initDataFetcher(final RealmsDataFetcher dataSource) {
+            DataFetcher.Subscription result = dataSource.dataFetcher.createSubscription();
+            RealmsNotificationsScreen.this.addNotificationsSubscriptions(dataSource, result);
+            return result;
         }
 
         @Override
@@ -75,8 +75,8 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     }
 
     private RealmsNotificationsScreen.@Nullable DataFetcherConfiguration getConfiguration() {
-        boolean bl = this.inTitleScreen() && this.validClient.getNow(false);
-        if (!bl) {
+        boolean realmsEnabled = this.inTitleScreen() && this.validClient.getNow(false);
+        if (!realmsEnabled) {
             return null;
         } else {
             return this.getRealmsNotificationsEnabled() ? this.showAll : this.onlyNotifications;
@@ -109,61 +109,61 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
+    public void render(final GuiGraphics graphics, final int xm, final int ym, final float a) {
+        super.render(graphics, xm, ym, a);
         if (this.validClient.getNow(false)) {
-            this.drawIcons(guiGraphics);
+            this.drawIcons(graphics);
         }
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
     }
 
-    private void drawIcons(GuiGraphics guiGraphics) {
-        int i = this.numberOfPendingInvites;
-        int j = 24;
-        int k = this.height / 4 + 48;
-        int l = this.width / 2 + 100;
-        int m = k + 48 + 2;
-        int n = l - 3;
+    private void drawIcons(final GuiGraphics graphics) {
+        int pendingInvitesCount = this.numberOfPendingInvites;
+        int spacing = 24;
+        int topPos = this.height / 4 + 48;
+        int buttonRight = this.width / 2 + 100;
+        int baseY = topPos + 48 + 2;
+        int iconRight = buttonRight - 3;
         if (hasUnseenNotifications) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, UNSEEN_NOTIFICATION_SPRITE, n - 12, m + 3, 10, 10);
-            n -= 16;
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, UNSEEN_NOTIFICATION_SPRITE, iconRight - 12, baseY + 3, 10, 10);
+            iconRight -= 16;
         }
 
         if (this.currentConfiguration != null && this.currentConfiguration.showOldNotifications()) {
             if (hasUnreadNews) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, NEWS_SPRITE, n - 14, m + 1, 14, 14);
-                n -= 16;
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NEWS_SPRITE, iconRight - 14, baseY + 1, 14, 14);
+                iconRight -= 16;
             }
 
-            if (i != 0) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, INVITE_SPRITE, n - 14, m + 1, 14, 14);
-                n -= 16;
+            if (pendingInvitesCount != 0) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, INVITE_SPRITE, iconRight - 14, baseY + 1, 14, 14);
+                iconRight -= 16;
             }
 
             if (trialAvailable) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TRIAL_AVAILABLE_SPRITE, n - 10, m + 4, 8, 8);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TRIAL_AVAILABLE_SPRITE, iconRight - 10, baseY + 4, 8, 8);
             }
         }
     }
 
-    void addNewsAndInvitesSubscriptions(RealmsDataFetcher realmsDataFetcher, DataFetcher.Subscription subscription) {
-        subscription.subscribe(realmsDataFetcher.pendingInvitesTask, integer -> this.numberOfPendingInvites = integer);
-        subscription.subscribe(realmsDataFetcher.trialAvailabilityTask, boolean_ -> trialAvailable = boolean_);
-        subscription.subscribe(realmsDataFetcher.newsTask, realmsNews -> {
-            realmsDataFetcher.newsManager.updateUnreadNews(realmsNews);
-            hasUnreadNews = realmsDataFetcher.newsManager.hasUnreadNews();
+    private void addNewsAndInvitesSubscriptions(final RealmsDataFetcher dataSource, final DataFetcher.Subscription result) {
+        result.subscribe(dataSource.pendingInvitesTask, value -> this.numberOfPendingInvites = value);
+        result.subscribe(dataSource.trialAvailabilityTask, value -> trialAvailable = value);
+        result.subscribe(dataSource.newsTask, value -> {
+            dataSource.newsManager.updateUnreadNews(value);
+            hasUnreadNews = dataSource.newsManager.hasUnreadNews();
         });
     }
 
-    void addNotificationsSubscriptions(RealmsDataFetcher realmsDataFetcher, DataFetcher.Subscription subscription) {
-        subscription.subscribe(realmsDataFetcher.notificationsTask, list -> {
+    private void addNotificationsSubscriptions(final RealmsDataFetcher dataSource, final DataFetcher.Subscription result) {
+        result.subscribe(dataSource.notificationsTask, notifications -> {
             hasUnseenNotifications = false;
 
-            for (RealmsNotification realmsNotification : list) {
-                if (!realmsNotification.seen()) {
+            for (RealmsNotification notification : notifications) {
+                if (!notification.seen()) {
                     hasUnseenNotifications = true;
                     break;
                 }
@@ -172,7 +172,7 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    interface DataFetcherConfiguration {
+    private interface DataFetcherConfiguration {
         DataFetcher.Subscription initDataFetcher(RealmsDataFetcher realmsDataFetcher);
 
         boolean showOldNotifications();

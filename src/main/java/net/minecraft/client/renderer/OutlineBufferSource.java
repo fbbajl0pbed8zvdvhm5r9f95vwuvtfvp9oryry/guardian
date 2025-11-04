@@ -13,23 +13,23 @@ public class OutlineBufferSource implements MultiBufferSource {
     private int outlineColor = -1;
 
     @Override
-    public VertexConsumer getBuffer(RenderType renderType) {
+    public VertexConsumer getBuffer(final RenderType renderType) {
         if (renderType.isOutline()) {
-            VertexConsumer vertexConsumer = this.outlineBufferSource.getBuffer(renderType);
-            return new OutlineBufferSource.EntityOutlineGenerator(vertexConsumer, this.outlineColor);
+            VertexConsumer delegate = this.outlineBufferSource.getBuffer(renderType);
+            return new OutlineBufferSource.EntityOutlineGenerator(delegate, this.outlineColor);
         } else {
-            Optional<RenderType> optional = renderType.outline();
-            if (optional.isPresent()) {
-                VertexConsumer vertexConsumer2 = this.outlineBufferSource.getBuffer(optional.get());
-                return new OutlineBufferSource.EntityOutlineGenerator(vertexConsumer2, this.outlineColor);
+            Optional<RenderType> outline = renderType.outline();
+            if (outline.isPresent()) {
+                VertexConsumer delegate = this.outlineBufferSource.getBuffer(outline.get());
+                return new OutlineBufferSource.EntityOutlineGenerator(delegate, this.outlineColor);
             } else {
                 throw new IllegalStateException("Can't render an outline for this rendertype!");
             }
         }
     }
 
-    public void setColor(int i) {
-        this.outlineColor = i;
+    public void setColor(final int color) {
+        this.outlineColor = color;
     }
 
     public void endOutlineBatch() {
@@ -37,46 +37,46 @@ public class OutlineBufferSource implements MultiBufferSource {
     }
 
     @Environment(EnvType.CLIENT)
-    record EntityOutlineGenerator(VertexConsumer delegate, int color) implements VertexConsumer {
+    private record EntityOutlineGenerator(VertexConsumer delegate, int color) implements VertexConsumer {
         @Override
-        public VertexConsumer addVertex(float f, float g, float h) {
-            this.delegate.addVertex(f, g, h).setColor(this.color);
+        public VertexConsumer addVertex(final float x, final float y, final float z) {
+            this.delegate.addVertex(x, y, z).setColor(this.color);
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int i, int j, int k, int l) {
+        public VertexConsumer setColor(final int r, final int g, final int b, final int a) {
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int i) {
+        public VertexConsumer setColor(final int color) {
             return this;
         }
 
         @Override
-        public VertexConsumer setUv(float f, float g) {
-            this.delegate.setUv(f, g);
+        public VertexConsumer setUv(final float u, final float v) {
+            this.delegate.setUv(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv1(int i, int j) {
+        public VertexConsumer setUv1(final int u, final int v) {
             return this;
         }
 
         @Override
-        public VertexConsumer setUv2(int i, int j) {
+        public VertexConsumer setUv2(final int u, final int v) {
             return this;
         }
 
         @Override
-        public VertexConsumer setNormal(float f, float g, float h) {
+        public VertexConsumer setNormal(final float x, final float y, final float z) {
             return this;
         }
 
         @Override
-        public VertexConsumer setLineWidth(float f) {
+        public VertexConsumer setLineWidth(final float width) {
             return this;
         }
     }

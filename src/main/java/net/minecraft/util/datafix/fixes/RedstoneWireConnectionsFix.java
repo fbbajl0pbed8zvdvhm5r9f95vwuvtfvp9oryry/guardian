@@ -7,45 +7,47 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class RedstoneWireConnectionsFix extends DataFix {
-    public RedstoneWireConnectionsFix(Schema schema) {
-        super(schema, false);
+    public RedstoneWireConnectionsFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Schema schema = this.getInputSchema();
+        Schema inputSchema = this.getInputSchema();
         return this.fixTypeEverywhereTyped(
-            "RedstoneConnectionsFix", schema.getType(References.BLOCK_STATE), typed -> typed.update(DSL.remainderFinder(), this::updateRedstoneConnections)
+            "RedstoneConnectionsFix",
+            inputSchema.getType(References.BLOCK_STATE),
+            input -> input.update(DSL.remainderFinder(), this::updateRedstoneConnections)
         );
     }
 
-    private <T> Dynamic<T> updateRedstoneConnections(Dynamic<T> dynamic) {
-        boolean bl = dynamic.get("Name").asString().result().filter("minecraft:redstone_wire"::equals).isPresent();
-        return !bl
-            ? dynamic
-            : dynamic.update(
+    private <T> Dynamic<T> updateRedstoneConnections(final Dynamic<T> state) {
+        boolean isRedstone = state.get("Name").asString().result().filter("minecraft:redstone_wire"::equals).isPresent();
+        return !isRedstone
+            ? state
+            : state.update(
                 "Properties",
-                dynamicx -> {
-                    String string = dynamicx.get("east").asString("none");
-                    String string2 = dynamicx.get("west").asString("none");
-                    String string3 = dynamicx.get("north").asString("none");
-                    String string4 = dynamicx.get("south").asString("none");
-                    boolean blx = isConnected(string) || isConnected(string2);
-                    boolean bl2 = isConnected(string3) || isConnected(string4);
-                    String string5 = !isConnected(string) && !bl2 ? "side" : string;
-                    String string6 = !isConnected(string2) && !bl2 ? "side" : string2;
-                    String string7 = !isConnected(string3) && !blx ? "side" : string3;
-                    String string8 = !isConnected(string4) && !blx ? "side" : string4;
-                    return dynamicx.update("east", dynamicxx -> dynamicxx.createString(string5))
-                        .update("west", dynamicxx -> dynamicxx.createString(string6))
-                        .update("north", dynamicxx -> dynamicxx.createString(string7))
-                        .update("south", dynamicxx -> dynamicxx.createString(string8));
+                props -> {
+                    String east = props.get("east").asString("none");
+                    String west = props.get("west").asString("none");
+                    String north = props.get("north").asString("none");
+                    String south = props.get("south").asString("none");
+                    boolean eastwest = isConnected(east) || isConnected(west);
+                    boolean northsouth = isConnected(north) || isConnected(south);
+                    String newEast = !isConnected(east) && !northsouth ? "side" : east;
+                    String newWest = !isConnected(west) && !northsouth ? "side" : west;
+                    String newNorth = !isConnected(north) && !eastwest ? "side" : north;
+                    String newSouth = !isConnected(south) && !eastwest ? "side" : south;
+                    return props.update("east", value -> value.createString(newEast))
+                        .update("west", value -> value.createString(newWest))
+                        .update("north", value -> value.createString(newNorth))
+                        .update("south", value -> value.createString(newSouth));
                 }
             );
     }
 
-    private static boolean isConnected(String string) {
-        return !"none".equals(string);
+    private static boolean isConnected(final String connectionType) {
+        return !"none".equals(connectionType);
     }
 }
 

@@ -29,7 +29,7 @@ public class RepeaterBlock extends DiodeBlock {
         return CODEC;
     }
 
-    protected RepeaterBlock(BlockBehaviour.Properties properties) {
+    protected RepeaterBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(DELAY, 1).setValue(LOCKED, false).setValue(POWERED, false)
@@ -37,49 +37,51 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
         if (!player.getAbilities().mayBuild) {
             return InteractionResult.PASS;
         }
 
-        level.setBlock(blockPos, blockState.cycle(DELAY), 3);
+        level.setBlock(pos, state.cycle(DELAY), 3);
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected int getDelay(BlockState blockState) {
-        return blockState.getValue(DELAY) * 2;
+    protected int getDelay(final BlockState state) {
+        return state.getValue(DELAY) * 2;
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = super.getStateForPlacement(blockPlaceContext);
-        return blockState.setValue(LOCKED, this.isLocked(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos(), blockState));
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        return state.setValue(LOCKED, this.isLocked(context.getLevel(), context.getClickedPos(), state));
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (direction == Direction.DOWN && !this.canSurviveOn(levelReader, blockPos2, blockState2)) {
+        if (directionToNeighbour == Direction.DOWN && !this.canSurviveOn(level, neighbourPos, neighbourState)) {
             return Blocks.AIR.defaultBlockState();
         } else {
-            return !levelReader.isClientSide() && direction.getAxis() != blockState.getValue(FACING).getAxis()
-                ? blockState.setValue(LOCKED, this.isLocked(levelReader, blockPos, blockState))
-                : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            return !level.isClientSide() && directionToNeighbour.getAxis() != state.getValue(FACING).getAxis()
+                ? state.setValue(LOCKED, this.isLocked(level, pos, state))
+                : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
         }
     }
 
     @Override
-    public boolean isLocked(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return this.getAlternateSignal(levelReader, blockPos, blockState) > 0;
+    public boolean isLocked(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return this.getAlternateSignal(level, pos, state) > 0;
     }
 
     @Override
@@ -88,26 +90,26 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(POWERED)) {
-            Direction direction = blockState.getValue(FACING);
-            double d = blockPos.getX() + 0.5 + (randomSource.nextDouble() - 0.5) * 0.2;
-            double e = blockPos.getY() + 0.4 + (randomSource.nextDouble() - 0.5) * 0.2;
-            double f = blockPos.getZ() + 0.5 + (randomSource.nextDouble() - 0.5) * 0.2;
-            float g = -5.0F;
-            if (randomSource.nextBoolean()) {
-                g = blockState.getValue(DELAY) * 2 - 1;
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(POWERED)) {
+            Direction direction = state.getValue(FACING);
+            double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
+            double y = pos.getY() + 0.4 + (random.nextDouble() - 0.5) * 0.2;
+            double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
+            float offset = -5.0F;
+            if (random.nextBoolean()) {
+                offset = state.getValue(DELAY) * 2 - 1;
             }
 
-            g /= 16.0F;
-            double h = g * direction.getStepX();
-            double i = g * direction.getStepZ();
-            level.addParticle(DustParticleOptions.REDSTONE, d + h, e, f + i, 0.0, 0.0, 0.0);
+            offset /= 16.0F;
+            double xo = offset * direction.getStepX();
+            double zo = offset * direction.getStepZ();
+            level.addParticle(DustParticleOptions.REDSTONE, x + xo, y, z + zo, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, DELAY, LOCKED, POWERED);
     }
 }

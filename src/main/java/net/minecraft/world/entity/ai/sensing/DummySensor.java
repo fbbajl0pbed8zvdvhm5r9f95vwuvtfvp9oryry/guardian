@@ -8,7 +8,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 public class DummySensor extends Sensor<LivingEntity> {
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
     }
 
     @Override

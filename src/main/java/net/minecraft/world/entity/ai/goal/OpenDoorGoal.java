@@ -6,10 +6,10 @@ public class OpenDoorGoal extends DoorInteractGoal {
     private final boolean closeDoor;
     private int forgetTime;
 
-    public OpenDoorGoal(Mob mob, boolean bl) {
+    public OpenDoorGoal(final Mob mob, final boolean closeDoorAfter) {
         super(mob);
         this.mob = mob;
-        this.closeDoor = bl;
+        this.closeDoor = closeDoorAfter;
     }
 
     @Override

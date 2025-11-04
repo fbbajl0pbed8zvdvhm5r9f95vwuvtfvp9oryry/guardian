@@ -37,30 +37,28 @@ import net.minecraft.network.protocol.ping.PingPacketTypes;
 import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket;
 
 public class GameProtocols {
-    public static final CodecModifier<RegistryFriendlyByteBuf, ServerboundSetCreativeModeSlotPacket, GameProtocols.Context> HAS_INFINITE_MATERIALS = (streamCodec, context) -> new StreamCodec<RegistryFriendlyByteBuf, ServerboundSetCreativeModeSlotPacket>(
+    public static final CodecModifier<RegistryFriendlyByteBuf, ServerboundSetCreativeModeSlotPacket, GameProtocols.Context> HAS_INFINITE_MATERIALS = (original, context) -> new StreamCodec<RegistryFriendlyByteBuf, ServerboundSetCreativeModeSlotPacket>(
         
     ) {
-        public ServerboundSetCreativeModeSlotPacket decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+        public ServerboundSetCreativeModeSlotPacket decode(final RegistryFriendlyByteBuf input) {
             if (!context.hasInfiniteMaterials()) {
                 throw new SkipPacketDecoderException("Not in creative mode");
             } else {
-                return (ServerboundSetCreativeModeSlotPacket)streamCodec.decode(registryFriendlyByteBuf);
+                return (ServerboundSetCreativeModeSlotPacket)original.decode(input);
             }
         }
 
-        public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, ServerboundSetCreativeModeSlotPacket serverboundSetCreativeModeSlotPacket) {
+        public void encode(final RegistryFriendlyByteBuf output, final ServerboundSetCreativeModeSlotPacket value) {
             if (!context.hasInfiniteMaterials()) {
                 throw new SkipPacketEncoderException("Not in creative mode");
             }
 
-            streamCodec.encode(registryFriendlyByteBuf, serverboundSetCreativeModeSlotPacket);
+            original.encode(output, value);
         }
     };
     public static final UnboundProtocol<ServerGamePacketListener, RegistryFriendlyByteBuf, GameProtocols.Context> SERVERBOUND_TEMPLATE = ProtocolInfoBuilder.contextServerboundProtocol(
         ConnectionProtocol.PLAY,
-        protocolInfoBuilder -> protocolInfoBuilder.addPacket(
-                GamePacketTypes.SERVERBOUND_ACCEPT_TELEPORTATION, ServerboundAcceptTeleportationPacket.STREAM_CODEC
-            )
+        builder -> builder.addPacket(GamePacketTypes.SERVERBOUND_ACCEPT_TELEPORTATION, ServerboundAcceptTeleportationPacket.STREAM_CODEC)
             .addPacket(GamePacketTypes.SERVERBOUND_BLOCK_ENTITY_TAG_QUERY, ServerboundBlockEntityTagQueryPacket.STREAM_CODEC)
             .addPacket(GamePacketTypes.SERVERBOUND_BUNDLE_ITEM_SELECTED, ServerboundSelectBundleItemPacket.STREAM_CODEC)
             .addPacket(GamePacketTypes.SERVERBOUND_CHANGE_DIFFICULTY, ServerboundChangeDifficultyPacket.STREAM_CODEC)
@@ -129,9 +127,7 @@ public class GameProtocols {
     );
     public static final SimpleUnboundProtocol<ClientGamePacketListener, RegistryFriendlyByteBuf> CLIENTBOUND_TEMPLATE = ProtocolInfoBuilder.clientboundProtocol(
         ConnectionProtocol.PLAY,
-        protocolInfoBuilder -> protocolInfoBuilder.withBundlePacket(
-                GamePacketTypes.CLIENTBOUND_BUNDLE, ClientboundBundlePacket::new, new ClientboundBundleDelimiterPacket()
-            )
+        builder -> builder.withBundlePacket(GamePacketTypes.CLIENTBOUND_BUNDLE, ClientboundBundlePacket::new, new ClientboundBundleDelimiterPacket())
             .addPacket(GamePacketTypes.CLIENTBOUND_ADD_ENTITY, ClientboundAddEntityPacket.STREAM_CODEC)
             .addPacket(GamePacketTypes.CLIENTBOUND_ANIMATE, ClientboundAnimatePacket.STREAM_CODEC)
             .addPacket(GamePacketTypes.CLIENTBOUND_AWARD_STATS, ClientboundAwardStatsPacket.STREAM_CODEC)

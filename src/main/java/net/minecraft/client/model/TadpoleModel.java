@@ -16,30 +16,26 @@ import net.minecraft.util.Mth;
 public class TadpoleModel extends EntityModel<LivingEntityRenderState> {
     private final ModelPart tail;
 
-    public TadpoleModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entityCutoutNoCull);
-        this.tail = modelPart.getChild("tail");
+    public TadpoleModel(final ModelPart root) {
+        super(root, RenderTypes::entityCutoutNoCull);
+        this.tail = root.getChild("tail");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        float f = 0.0F;
-        float g = 22.0F;
-        float h = -3.0F;
-        partDefinition.addOrReplaceChild(
-            "body", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, -1.0F, 0.0F, 3.0F, 2.0F, 3.0F), PartPose.offset(0.0F, 22.0F, -3.0F)
-        );
-        partDefinition.addOrReplaceChild(
-            "tail", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, -1.0F, 0.0F, 0.0F, 2.0F, 7.0F), PartPose.offset(0.0F, 22.0F, 0.0F)
-        );
-        return LayerDefinition.create(meshDefinition, 16, 16);
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        float xo = 0.0F;
+        float yo = 22.0F;
+        float zo = -3.0F;
+        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, -1.0F, 0.0F, 3.0F, 2.0F, 3.0F), PartPose.offset(0.0F, 22.0F, -3.0F));
+        root.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, -1.0F, 0.0F, 0.0F, 2.0F, 7.0F), PartPose.offset(0.0F, 22.0F, 0.0F));
+        return LayerDefinition.create(mesh, 16, 16);
     }
 
-    public void setupAnim(LivingEntityRenderState livingEntityRenderState) {
-        super.setupAnim(livingEntityRenderState);
-        float f = livingEntityRenderState.isInWater ? 1.0F : 1.5F;
-        this.tail.yRot = -f * 0.25F * Mth.sin(0.3F * livingEntityRenderState.ageInTicks);
+    public void setupAnim(final LivingEntityRenderState state) {
+        super.setupAnim(state);
+        float amplitudeMultiplier = state.isInWater ? 1.0F : 1.5F;
+        this.tail.yRot = -amplitudeMultiplier * 0.25F * Mth.sin(0.3F * state.ageInTicks);
     }
 }
 

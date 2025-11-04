@@ -15,8 +15,8 @@ public record PlayerScoreEntry(String owner, int value, @Nullable Component disp
         return this.display != null ? this.display : Component.literal(this.owner());
     }
 
-    public MutableComponent formatValue(NumberFormat numberFormat) {
-        return Objects.requireNonNullElse(this.numberFormatOverride, numberFormat).format(this.value);
+    public MutableComponent formatValue(final NumberFormat _default) {
+        return Objects.requireNonNullElse(this.numberFormatOverride, _default).format(this.value);
     }
 }
 

@@ -27,13 +27,13 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entry<E>> extends AbstractContainerWidget {
-    private static final ResourceLocation MENU_LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/menu_list_background.png");
-    private static final ResourceLocation INWORLD_MENU_LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_list_background.png");
+    private static final Identifier MENU_LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/menu_list_background.png");
+    private static final Identifier INWORLD_MENU_LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/inworld_menu_list_background.png");
     private static final int SEPARATOR_HEIGHT = 2;
     protected final Minecraft minecraft;
     protected final int defaultEntryHeight;
@@ -42,23 +42,23 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     private @Nullable E selected;
     private @Nullable E hovered;
 
-    public AbstractSelectionList(Minecraft minecraft, int i, int j, int k, int l) {
-        super(0, k, i, j, CommonComponents.EMPTY);
+    public AbstractSelectionList(final Minecraft minecraft, final int width, final int height, final int y, final int defaultEntryHeight) {
+        super(0, y, width, height, CommonComponents.EMPTY);
         this.minecraft = minecraft;
-        this.defaultEntryHeight = l;
+        this.defaultEntryHeight = defaultEntryHeight;
     }
 
     public @Nullable E getSelected() {
         return this.selected;
     }
 
-    public void setSelected(@Nullable E entry) {
-        this.selected = entry;
-        if (entry != null) {
-            boolean bl = entry.getContentY() < this.getY();
-            boolean bl2 = entry.getContentBottom() > this.getBottom();
-            if (this.minecraft.getLastInputType().isKeyboard() || bl || bl2) {
-                this.scrollToEntry(entry);
+    public void setSelected(final @Nullable E selected) {
+        this.selected = selected;
+        if (selected != null) {
+            boolean topClipped = selected.getContentY() < this.getY();
+            boolean bottomClipped = selected.getContentBottom() > this.getBottom();
+            if (this.minecraft.getLastInputType().isKeyboard() || topClipped || bottomClipped) {
+                this.scrollToEntry(selected);
             }
         }
     }
@@ -72,15 +72,15 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return Collections.unmodifiableList(this.children);
     }
 
-    protected void sort(Comparator<E> comparator) {
+    protected void sort(final Comparator<E> comparator) {
         this.children.sort(comparator);
         this.repositionEntries();
     }
 
-    protected void swap(int i, int j) {
-        Collections.swap(this.children, i, j);
+    protected void swap(final int firstIndex, final int secondIndex) {
+        Collections.swap(this.children, firstIndex, secondIndex);
         this.repositionEntries();
-        this.scrollToEntry(this.children.get(j));
+        this.scrollToEntry(this.children.get(secondIndex));
     }
 
     protected void clearEntries() {
@@ -88,18 +88,18 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.selected = null;
     }
 
-    protected void clearEntriesExcept(E entry) {
-        this.children.removeIf(entry2 -> entry2 != entry);
-        if (this.selected != entry) {
+    protected void clearEntriesExcept(final E exception) {
+        this.children.removeIf(entry -> entry != exception);
+        if (this.selected != exception) {
             this.setSelected(null);
         }
     }
 
-    public void replaceEntries(Collection<E> collection) {
+    public void replaceEntries(final Collection<E> newChildren) {
         this.clearEntries();
 
-        for (E entry : collection) {
-            this.addEntry(entry);
+        for (E newChild : newChildren) {
+            this.addEntry(newChild);
         }
     }
 
@@ -108,55 +108,55 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     public int getNextY() {
-        int i = this.getFirstEntryY() - (int)this.scrollAmount();
+        int y = this.getFirstEntryY() - (int)this.scrollAmount();
 
-        for (E entry : this.children) {
-            i += entry.getHeight();
+        for (E child : this.children) {
+            y += child.getHeight();
         }
 
-        return i;
+        return y;
     }
 
-    protected int addEntry(E entry) {
+    protected int addEntry(final E entry) {
         return this.addEntry(entry, this.defaultEntryHeight);
     }
 
-    protected int addEntry(E entry, int i) {
+    protected int addEntry(final E entry, final int height) {
         entry.setX(this.getRowLeft());
         entry.setWidth(this.getRowWidth());
         entry.setY(this.getNextY());
-        entry.setHeight(i);
+        entry.setHeight(height);
         this.children.add(entry);
         return this.children.size() - 1;
     }
 
-    protected void addEntryToTop(E entry) {
+    protected void addEntryToTop(final E entry) {
         this.addEntryToTop(entry, this.defaultEntryHeight);
     }
 
-    protected void addEntryToTop(E entry, int i) {
-        double d = this.maxScrollAmount() - this.scrollAmount();
-        entry.setHeight(i);
+    protected void addEntryToTop(final E entry, final int height) {
+        double scrollFromBottom = this.maxScrollAmount() - this.scrollAmount();
+        entry.setHeight(height);
         this.children.addFirst(entry);
         this.repositionEntries();
-        this.setScrollAmount(this.maxScrollAmount() - d);
+        this.setScrollAmount(this.maxScrollAmount() - scrollFromBottom);
     }
 
     private void repositionEntries() {
-        int i = this.getFirstEntryY() - (int)this.scrollAmount();
+        int y = this.getFirstEntryY() - (int)this.scrollAmount();
 
-        for (E entry : this.children) {
-            entry.setY(i);
-            i += entry.getHeight();
-            entry.setX(this.getRowLeft());
-            entry.setWidth(this.getRowWidth());
+        for (E child : this.children) {
+            child.setY(y);
+            y += child.getHeight();
+            child.setX(this.getRowLeft());
+            child.setWidth(this.getRowWidth());
         }
     }
 
-    protected void removeEntryFromTop(E entry) {
-        double d = this.maxScrollAmount() - this.scrollAmount();
+    protected void removeEntryFromTop(final E entry) {
+        double scrollFromBottom = this.maxScrollAmount() - this.scrollAmount();
         this.removeEntry(entry);
-        this.setScrollAmount(this.maxScrollAmount() - d);
+        this.setScrollAmount(this.maxScrollAmount() - scrollFromBottom);
     }
 
     protected int getItemCount() {
@@ -167,27 +167,27 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return true;
     }
 
-    protected final @Nullable E getEntryAtPosition(double d, double e) {
-        for (E entry : this.children) {
-            if (entry.isMouseOver(d, e)) {
-                return entry;
+    protected final @Nullable E getEntryAtPosition(final double posX, final double posY) {
+        for (E child : this.children) {
+            if (child.isMouseOver(posX, posY)) {
+                return child;
             }
         }
 
         return null;
     }
 
-    public void updateSize(int i, HeaderAndFooterLayout headerAndFooterLayout) {
-        this.updateSizeAndPosition(i, headerAndFooterLayout.getContentHeight(), headerAndFooterLayout.getHeaderHeight());
+    public void updateSize(final int width, final HeaderAndFooterLayout layout) {
+        this.updateSizeAndPosition(width, layout.getContentHeight(), layout.getHeaderHeight());
     }
 
-    public void updateSizeAndPosition(int i, int j, int k) {
-        this.updateSizeAndPosition(i, j, 0, k);
+    public void updateSizeAndPosition(final int width, final int height, final int y) {
+        this.updateSizeAndPosition(width, height, 0, y);
     }
 
-    public void updateSizeAndPosition(int i, int j, int k, int l) {
-        this.setSize(i, j);
-        this.setPosition(k, l);
+    public void updateSizeAndPosition(final int width, final int height, final int x, final int y) {
+        this.setSize(width, height);
+        this.setPosition(x, y);
         this.repositionEntries();
         if (this.getSelected() != null) {
             this.scrollToEntry(this.getSelected());
@@ -198,38 +198,38 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     @Override
     protected int contentHeight() {
-        int i = 0;
+        int totalHeight = 0;
 
-        for (E entry : this.children) {
-            i += entry.getHeight();
+        for (E child : this.children) {
+            totalHeight += child.getHeight();
         }
 
-        return i + 4;
+        return totalHeight + 4;
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.hovered = this.isMouseOver(i, j) ? this.getEntryAtPosition(i, j) : null;
-        this.renderListBackground(guiGraphics);
-        this.enableScissor(guiGraphics);
-        this.renderListItems(guiGraphics, i, j, f);
-        guiGraphics.disableScissor();
-        this.renderListSeparators(guiGraphics);
-        this.renderScrollbar(guiGraphics, i, j);
+    public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        this.hovered = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
+        this.renderListBackground(graphics);
+        this.enableScissor(graphics);
+        this.renderListItems(graphics, mouseX, mouseY, a);
+        graphics.disableScissor();
+        this.renderListSeparators(graphics);
+        this.renderScrollbar(graphics, mouseX, mouseY);
     }
 
-    protected void renderListSeparators(GuiGraphics guiGraphics) {
-        ResourceLocation resourceLocation = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
-        ResourceLocation resourceLocation2 = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY() - 2, 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation2, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+    protected void renderListSeparators(final GuiGraphics graphics) {
+        Identifier headerSeparator = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
+        Identifier footerSeparator = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, headerSeparator, this.getX(), this.getY() - 2, 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, footerSeparator, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
     }
 
-    protected void renderListBackground(GuiGraphics guiGraphics) {
-        ResourceLocation resourceLocation = this.minecraft.level == null ? MENU_LIST_BACKGROUND : INWORLD_MENU_LIST_BACKGROUND;
-        guiGraphics.blit(
+    protected void renderListBackground(final GuiGraphics graphics) {
+        Identifier menuListBackground = this.minecraft.level == null ? MENU_LIST_BACKGROUND : INWORLD_MENU_LIST_BACKGROUND;
+        graphics.blit(
             RenderPipelines.GUI_TEXTURED,
-            resourceLocation,
+            menuListBackground,
             this.getX(),
             this.getY(),
             this.getRight(),
@@ -241,44 +241,44 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         );
     }
 
-    protected void enableScissor(GuiGraphics guiGraphics) {
-        guiGraphics.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
+    protected void enableScissor(final GuiGraphics graphics) {
+        graphics.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
     }
 
-    protected void scrollToEntry(E entry) {
-        int i = entry.getY() - this.getY() - 2;
-        if (i < 0) {
-            this.scroll(i);
+    protected void scrollToEntry(final E entry) {
+        int topDelta = entry.getY() - this.getY() - 2;
+        if (topDelta < 0) {
+            this.scroll(topDelta);
         }
 
-        int j = this.getBottom() - entry.getY() - entry.getHeight() - 2;
-        if (j < 0) {
-            this.scroll(-j);
+        int bottomDelta = this.getBottom() - entry.getY() - entry.getHeight() - 2;
+        if (bottomDelta < 0) {
+            this.scroll(-bottomDelta);
         }
     }
 
-    protected void centerScrollOn(E entry) {
-        int i = 0;
+    protected void centerScrollOn(final E entry) {
+        int y = 0;
 
-        for (E entry2 : this.children) {
-            if (entry2 == entry) {
-                i += entry2.getHeight() / 2;
+        for (E child : this.children) {
+            if (child == entry) {
+                y += child.getHeight() / 2;
                 break;
             }
 
-            i += entry2.getHeight();
+            y += child.getHeight();
         }
 
-        this.setScrollAmount(i - this.height / 2.0);
+        this.setScrollAmount(y - this.height / 2.0);
     }
 
-    private void scroll(int i) {
-        this.setScrollAmount(this.scrollAmount() + i);
+    private void scroll(final int amount) {
+        this.setScrollAmount(this.scrollAmount() + amount);
     }
 
     @Override
-    public void setScrollAmount(double d) {
-        super.setScrollAmount(d);
+    public void setScrollAmount(final double scrollAmount) {
+        super.setScrollAmount(scrollAmount);
         this.repositionEntries();
     }
 
@@ -293,59 +293,59 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     @Override
-    public Optional<GuiEventListener> getChildAt(double d, double e) {
-        return Optional.ofNullable(this.getEntryAtPosition(d, e));
+    public Optional<GuiEventListener> getChildAt(final double x, final double y) {
+        return Optional.ofNullable(this.getEntryAtPosition(x, y));
     }
 
     @Override
-    public void setFocused(boolean bl) {
-        super.setFocused(bl);
-        if (!bl) {
+    public void setFocused(final boolean focused) {
+        super.setFocused(focused);
+        if (!focused) {
             this.setFocused(null);
         }
     }
 
     @Override
-    public void setFocused(@Nullable GuiEventListener guiEventListener) {
-        E entry = this.getFocused();
-        if (entry != guiEventListener && entry instanceof ContainerEventHandler containerEventHandler) {
-            containerEventHandler.setFocused(null);
+    public void setFocused(final @Nullable GuiEventListener focused) {
+        E oldFocus = this.getFocused();
+        if (oldFocus != focused && oldFocus instanceof ContainerEventHandler oldFocusContainer) {
+            oldFocusContainer.setFocused(null);
         }
 
-        super.setFocused(guiEventListener);
-        int i = this.children.indexOf(guiEventListener);
-        if (i >= 0) {
-            E entry2 = this.children.get(i);
-            this.setSelected(entry2);
+        super.setFocused(focused);
+        int index = this.children.indexOf(focused);
+        if (index >= 0) {
+            E magicallyCastEntry = this.children.get(index);
+            this.setSelected(magicallyCastEntry);
         }
     }
 
-    protected @Nullable E nextEntry(ScreenDirection screenDirection) {
-        return this.nextEntry(screenDirection, entry -> true);
+    protected @Nullable E nextEntry(final ScreenDirection dir) {
+        return this.nextEntry(dir, entry -> true);
     }
 
-    protected @Nullable E nextEntry(ScreenDirection screenDirection, Predicate<E> predicate) {
-        return this.nextEntry(screenDirection, predicate, this.getSelected());
+    protected @Nullable E nextEntry(final ScreenDirection dir, final Predicate<E> canSelect) {
+        return this.nextEntry(dir, canSelect, this.getSelected());
     }
 
-    protected @Nullable E nextEntry(ScreenDirection screenDirection, Predicate<E> predicate, @Nullable E entry) {
-        int i = switch (screenDirection) {
+    protected @Nullable E nextEntry(final ScreenDirection dir, final Predicate<E> canSelect, final @Nullable E startEntry) {
+        int delta = switch (dir) {
             case RIGHT, LEFT -> 0;
             case UP -> -1;
             case DOWN -> 1;
         };
-        if (!this.children().isEmpty() && i != 0) {
-            int j;
-            if (entry == null) {
-                j = i > 0 ? 0 : this.children().size() - 1;
+        if (!this.children().isEmpty() && delta != 0) {
+            int index;
+            if (startEntry == null) {
+                index = delta > 0 ? 0 : this.children().size() - 1;
             } else {
-                j = this.children().indexOf(entry) + i;
+                index = this.children().indexOf(startEntry) + delta;
             }
 
-            for (int l = j; l >= 0 && l < this.children.size(); l += i) {
-                E entry2 = this.children().get(l);
-                if (predicate.test(entry2)) {
-                    return entry2;
+            for (int i = index; i >= 0 && i < this.children.size(); i += delta) {
+                E selected = this.children().get(i);
+                if (canSelect.test(selected)) {
+                    return selected;
                 }
             }
         }
@@ -353,30 +353,30 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return null;
     }
 
-    protected void renderListItems(GuiGraphics guiGraphics, int i, int j, float f) {
-        for (E entry : this.children) {
-            if (entry.getY() + entry.getHeight() >= this.getY() && entry.getY() <= this.getBottom()) {
-                this.renderItem(guiGraphics, i, j, f, entry);
+    protected void renderListItems(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        for (E child : this.children) {
+            if (child.getY() + child.getHeight() >= this.getY() && child.getY() <= this.getBottom()) {
+                this.renderItem(graphics, mouseX, mouseY, a, child);
             }
         }
     }
 
-    protected void renderItem(GuiGraphics guiGraphics, int i, int j, float f, E entry) {
+    protected void renderItem(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a, final E entry) {
         if (this.entriesCanBeSelected() && this.getSelected() == entry) {
-            int k = this.isFocused() ? -1 : -8355712;
-            this.renderSelection(guiGraphics, entry, k);
+            int outlineColor = this.isFocused() ? -1 : -8355712;
+            this.renderSelection(graphics, entry, outlineColor);
         }
 
-        entry.renderContent(guiGraphics, i, j, Objects.equals(this.hovered, entry), f);
+        entry.renderContent(graphics, mouseX, mouseY, Objects.equals(this.hovered, entry), a);
     }
 
-    protected void renderSelection(GuiGraphics guiGraphics, E entry, int i) {
-        int j = entry.getX();
-        int k = entry.getY();
-        int l = j + entry.getWidth();
-        int m = k + entry.getHeight();
-        guiGraphics.fill(j, k, l, m, i);
-        guiGraphics.fill(j + 1, k + 1, l - 1, m - 1, -16777216);
+    protected void renderSelection(final GuiGraphics graphics, final E entry, final int outlineColor) {
+        int outlineX0 = entry.getX();
+        int outlineY0 = entry.getY();
+        int outlineX1 = outlineX0 + entry.getWidth();
+        int outlineY1 = outlineY0 + entry.getHeight();
+        graphics.fill(outlineX0, outlineY0, outlineX1, outlineY1, outlineColor);
+        graphics.fill(outlineX0 + 1, outlineY0 + 1, outlineX1 - 1, outlineY1 - 1, -16777216);
     }
 
     public int getRowLeft() {
@@ -387,13 +387,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.getRowLeft() + this.getRowWidth();
     }
 
-    public int getRowTop(int i) {
-        return this.children.get(i).getY();
+    public int getRowTop(final int row) {
+        return this.children.get(row).getY();
     }
 
-    public int getRowBottom(int i) {
-        E entry = this.children.get(i);
-        return entry.getY() + entry.getHeight();
+    public int getRowBottom(final int row) {
+        E child = this.children.get(row);
+        return child.getY() + child.getHeight();
     }
 
     public int getRowWidth() {
@@ -409,13 +409,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
-    protected void removeEntries(List<E> list) {
-        list.forEach(this::removeEntry);
+    protected void removeEntries(final List<E> entries) {
+        entries.forEach(this::removeEntry);
     }
 
-    protected void removeEntry(E entry) {
-        boolean bl = this.children.remove(entry);
-        if (bl) {
+    protected void removeEntry(final E entry) {
+        boolean removed = this.children.remove(entry);
+        if (removed) {
             this.repositionEntries();
             if (entry == this.getSelected()) {
                 this.setSelected(null);
@@ -427,32 +427,32 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.hovered;
     }
 
-    void bindEntryToSelf(AbstractSelectionList.Entry<E> entry) {
+    private void bindEntryToSelf(final AbstractSelectionList.Entry<E> entry) {
         entry.list = this;
     }
 
-    protected void narrateListElementPosition(NarrationElementOutput narrationElementOutput, E entry) {
-        List<E> list = this.children();
-        if (list.size() > 1) {
-            int i = list.indexOf(entry);
-            if (i != -1) {
-                narrationElementOutput.add(NarratedElementType.POSITION, Component.translatable("narrator.position.list", i + 1, list.size()));
+    protected void narrateListElementPosition(final NarrationElementOutput output, final E element) {
+        List<E> children = this.children();
+        if (children.size() > 1) {
+            int index = children.indexOf(element);
+            if (index != -1) {
+                output.add(NarratedElementType.POSITION, Component.translatable("narrator.position.list", index + 1, children.size()));
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    protected abstract static class Entry<E extends AbstractSelectionList.Entry<E>> implements GuiEventListener, LayoutElement {
+    protected abstract static class Entry<E extends AbstractSelectionList.Entry<E>> implements LayoutElement, GuiEventListener {
         public static final int CONTENT_PADDING = 2;
         private int x = 0;
         private int y = 0;
         private int width = 0;
         private int height;
         @Deprecated
-        AbstractSelectionList<E> list;
+        private AbstractSelectionList<E> list;
 
         @Override
-        public void setFocused(boolean bl) {
+        public void setFocused(final boolean focused) {
         }
 
         @Override
@@ -460,29 +460,29 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
             return this.list.getFocused() == this;
         }
 
-        public abstract void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f);
+        public abstract void renderContent(final GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float a);
 
         @Override
-        public boolean isMouseOver(double d, double e) {
-            return this.getRectangle().containsPoint((int)d, (int)e);
-        }
-
-        @Override
-        public void setX(int i) {
-            this.x = i;
+        public boolean isMouseOver(final double mx, final double my) {
+            return this.getRectangle().containsPoint((int)mx, (int)my);
         }
 
         @Override
-        public void setY(int i) {
-            this.y = i;
+        public void setX(final int x) {
+            this.x = x;
         }
 
-        public void setWidth(int i) {
-            this.width = i;
+        @Override
+        public void setY(final int y) {
+            this.y = y;
         }
 
-        public void setHeight(int i) {
-            this.height = i;
+        public void setWidth(final int width) {
+            this.width = width;
+        }
+
+        public void setHeight(final int height) {
+            this.height = height;
         }
 
         public int getContentX() {
@@ -538,7 +538,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
 
         @Override
-        public void visitWidgets(Consumer<AbstractWidget> consumer) {
+        public void visitWidgets(final Consumer<AbstractWidget> widgetVisitor) {
         }
 
         @Override
@@ -548,11 +548,11 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     @Environment(EnvType.CLIENT)
-    class TrackedList extends AbstractList<E> {
+    private class TrackedList extends AbstractList<E> {
         private final List<E> delegate = Lists.newArrayList();
 
-        public E get(int i) {
-            return this.delegate.get(i);
+        public E get(final int index) {
+            return this.delegate.get(index);
         }
 
         @Override
@@ -560,19 +560,19 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
             return this.delegate.size();
         }
 
-        public E set(int i, E entry) {
-            E entry2 = this.delegate.set(i, entry);
-            AbstractSelectionList.this.bindEntryToSelf(entry);
-            return entry2;
+        public E set(final int index, final E element) {
+            E entry = this.delegate.set(index, element);
+            AbstractSelectionList.this.bindEntryToSelf(element);
+            return entry;
         }
 
-        public void add(int i, E entry) {
-            this.delegate.add(i, entry);
-            AbstractSelectionList.this.bindEntryToSelf(entry);
+        public void add(final int index, final E element) {
+            this.delegate.add(index, element);
+            AbstractSelectionList.this.bindEntryToSelf(element);
         }
 
-        public E remove(int i) {
-            return this.delegate.remove(i);
+        public E remove(final int index) {
+            return this.delegate.remove(index);
         }
     }
 }

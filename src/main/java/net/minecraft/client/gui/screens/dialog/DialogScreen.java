@@ -23,7 +23,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.Input;
@@ -36,9 +36,9 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     public static final Component DISCONNECT = Component.translatable("menu.custom_screen_info.disconnect");
     private static final int WARNING_BUTTON_SIZE = 20;
     private static final WidgetSprites WARNING_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("dialog/warning_button"),
-        ResourceLocation.withDefaultNamespace("dialog/warning_button_disabled"),
-        ResourceLocation.withDefaultNamespace("dialog/warning_button_highlighted")
+        Identifier.withDefaultNamespace("dialog/warning_button"),
+        Identifier.withDefaultNamespace("dialog/warning_button_disabled"),
+        Identifier.withDefaultNamespace("dialog/warning_button_highlighted")
     );
     private final T dialog;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
@@ -48,11 +48,11 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     private final DialogConnectionAccess connectionAccess;
     private Supplier<Optional<ClickEvent>> onClose = DialogControlSet.EMPTY_ACTION;
 
-    public DialogScreen(@Nullable Screen screen, T dialog, DialogConnectionAccess dialogConnectionAccess) {
+    public DialogScreen(final @Nullable Screen previousScreen, final T dialog, final DialogConnectionAccess connectionAccess) {
         super(dialog.common().title());
         this.dialog = dialog;
-        this.previousScreen = screen;
-        this.connectionAccess = dialogConnectionAccess;
+        this.previousScreen = previousScreen;
+        this.connectionAccess = connectionAccess;
     }
 
     @Override
@@ -60,41 +60,43 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         super.init();
         this.warningButton = this.createWarningButton();
         this.warningButton.setTabOrderGroup(-10);
-        DialogControlSet dialogControlSet = new DialogControlSet(this);
-        LinearLayout linearLayout = LinearLayout.vertical().spacing(10);
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
+        DialogControlSet controlSet = new DialogControlSet(this);
+        LinearLayout body = LinearLayout.vertical().spacing(10);
+        body.defaultCellSetting().alignHorizontallyCenter();
         this.layout.addToHeader(this.createTitleWithWarningButton());
 
         for (DialogBody dialogBody : this.dialog.common().body()) {
-            LayoutElement layoutElement = DialogBodyHandlers.createBodyElement(this, dialogBody);
-            if (layoutElement != null) {
-                linearLayout.addChild(layoutElement);
+            LayoutElement bodyElement = DialogBodyHandlers.createBodyElement(this, dialogBody);
+            if (bodyElement != null) {
+                body.addChild(bodyElement);
             }
         }
 
         for (Input input : this.dialog.common().inputs()) {
-            dialogControlSet.addInput(input, linearLayout::addChild);
+            controlSet.addInput(input, body::addChild);
         }
 
-        this.populateBodyElements(linearLayout, dialogControlSet, this.dialog, this.connectionAccess);
-        this.bodyScroll = new ScrollableLayout(this.minecraft, linearLayout, this.layout.getContentHeight());
+        this.populateBodyElements(body, controlSet, this.dialog, this.connectionAccess);
+        this.bodyScroll = new ScrollableLayout(this.minecraft, body, this.layout.getContentHeight());
         this.layout.addToContents(this.bodyScroll);
-        this.updateHeaderAndFooter(this.layout, dialogControlSet, this.dialog, this.connectionAccess);
-        this.onClose = dialogControlSet.bindAction(this.dialog.onCancel());
-        this.layout.visitWidgets(abstractWidget -> {
-            if (abstractWidget != this.warningButton) {
-                this.addRenderableWidget(abstractWidget);
+        this.updateHeaderAndFooter(this.layout, controlSet, this.dialog, this.connectionAccess);
+        this.onClose = controlSet.bindAction(this.dialog.onCancel());
+        this.layout.visitWidgets(widget -> {
+            if (widget != this.warningButton) {
+                this.addRenderableWidget(widget);
             }
         });
         this.addRenderableWidget(this.warningButton);
         this.repositionElements();
     }
 
-    protected void populateBodyElements(LinearLayout linearLayout, DialogControlSet dialogControlSet, T dialog, DialogConnectionAccess dialogConnectionAccess) {
+    protected void populateBodyElements(
+        final LinearLayout layout, final DialogControlSet controlSet, final T dialog, final DialogConnectionAccess connectionAccess
+    ) {
     }
 
     protected void updateHeaderAndFooter(
-        HeaderAndFooterLayout headerAndFooterLayout, DialogControlSet dialogControlSet, T dialog, DialogConnectionAccess dialogConnectionAccess
+        final HeaderAndFooterLayout layout, final DialogControlSet controlSet, final T dialog, final DialogConnectionAccess connectionAccess
     ) {
     }
 
@@ -106,24 +108,24 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     }
 
     protected LayoutElement createTitleWithWarningButton() {
-        LinearLayout linearLayout = LinearLayout.horizontal().spacing(10);
-        linearLayout.defaultCellSetting().alignHorizontallyCenter().alignVerticallyMiddle();
-        linearLayout.addChild(new StringWidget(this.title, this.font));
-        linearLayout.addChild(this.warningButton);
-        return linearLayout;
+        LinearLayout layout = LinearLayout.horizontal().spacing(10);
+        layout.defaultCellSetting().alignHorizontallyCenter().alignVerticallyMiddle();
+        layout.addChild(new StringWidget(this.title, this.font));
+        layout.addChild(this.warningButton);
+        return layout;
     }
 
     protected void makeSureWarningButtonIsInBounds() {
-        int i = this.warningButton.getX();
-        int j = this.warningButton.getY();
-        if (i < 0 || j < 0 || i > this.width - 20 || j > this.height - 20) {
+        int x = this.warningButton.getX();
+        int y = this.warningButton.getY();
+        if (x < 0 || y < 0 || x > this.width - 20 || y > this.height - 20) {
             this.warningButton.setX(Math.max(0, this.width - 40));
             this.warningButton.setY(Math.min(5, this.height));
         }
     }
 
     private Button createWarningButton() {
-        ImageButton imageButton = new ImageButton(
+        ImageButton result = new ImageButton(
             0,
             0,
             20,
@@ -132,8 +134,8 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             button -> this.minecraft.setScreen(DialogScreen.WarningScreen.create(this.minecraft, this.connectionAccess, this)),
             Component.translatable("menu.custom_screen_info.button_narration")
         );
-        imageButton.setTooltip(Tooltip.create(Component.translatable("menu.custom_screen_info.tooltip")));
-        return imageButton;
+        result.setTooltip(Tooltip.create(Component.translatable("menu.custom_screen_info.tooltip")));
+        return result;
     }
 
     @Override
@@ -151,37 +153,37 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         this.runAction(this.onClose.get(), DialogAction.CLOSE);
     }
 
-    public void runAction(Optional<ClickEvent> optional) {
-        this.runAction(optional, this.dialog.common().afterAction());
+    public void runAction(final Optional<ClickEvent> closeAction) {
+        this.runAction(closeAction, this.dialog.common().afterAction());
     }
 
-    public void runAction(Optional<ClickEvent> optional, DialogAction dialogAction) {
-        Screen screen = switch (dialogAction) {
+    public void runAction(final Optional<ClickEvent> closeAction, final DialogAction afterAction) {
+        Screen screenToActivate = switch (afterAction) {
             case NONE -> this;
             case CLOSE -> this.previousScreen;
             case WAIT_FOR_RESPONSE -> new WaitingForResponseScreen(this.previousScreen);
         };
-        if (optional.isPresent()) {
-            this.handleDialogClickEvent(optional.get(), screen);
+        if (closeAction.isPresent()) {
+            this.handleDialogClickEvent(closeAction.get(), screenToActivate);
         } else {
-            this.minecraft.setScreen(screen);
+            this.minecraft.setScreen(screenToActivate);
         }
     }
 
-    private void handleDialogClickEvent(ClickEvent clickEvent, @Nullable Screen screen) {
-        switch (clickEvent) {
-            case ClickEvent.RunCommand(String string):
-                this.connectionAccess.runCommand(Commands.trimOptionalPrefix(string), screen);
+    private void handleDialogClickEvent(final ClickEvent event, final @Nullable Screen activeScreen) {
+        switch (event) {
+            case ClickEvent.RunCommand(String command):
+                this.connectionAccess.runCommand(Commands.trimOptionalPrefix(command), activeScreen);
                 break;
-            case ClickEvent.ShowDialog showDialog:
-                this.connectionAccess.openDialog(showDialog.dialog(), screen);
+            case ClickEvent.ShowDialog dialog:
+                this.connectionAccess.openDialog(dialog.dialog(), activeScreen);
                 break;
             case ClickEvent.Custom custom:
                 this.connectionAccess.sendCustomAction(custom.id(), custom.payload());
-                this.minecraft.setScreen(screen);
+                this.minecraft.setScreen(activeScreen);
                 break;
             default:
-                defaultHandleClickEvent(clickEvent, this.minecraft, screen);
+                defaultHandleClickEvent(event, this.minecraft, activeScreen);
         }
     }
 
@@ -189,27 +191,27 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         return this.previousScreen;
     }
 
-    protected static LayoutElement packControlsIntoColumns(List<? extends LayoutElement> list, int i) {
+    protected static LayoutElement packControlsIntoColumns(final List<? extends LayoutElement> controls, final int columns) {
         GridLayout gridLayout = new GridLayout();
         gridLayout.defaultCellSetting().alignHorizontallyCenter();
         gridLayout.columnSpacing(2).rowSpacing(2);
-        int j = list.size();
-        int k = j / i;
-        int l = k * i;
+        int count = controls.size();
+        int lastFullRow = count / columns;
+        int countInFullRows = lastFullRow * columns;
 
-        for (int m = 0; m < l; m++) {
-            gridLayout.addChild(list.get(m), m / i, m % i);
+        for (int i = 0; i < countInFullRows; i++) {
+            gridLayout.addChild(controls.get(i), i / columns, i % columns);
         }
 
-        if (j != l) {
-            LinearLayout linearLayout = LinearLayout.horizontal().spacing(2);
-            linearLayout.defaultCellSetting().alignHorizontallyCenter();
+        if (count != countInFullRows) {
+            LinearLayout lastRow = LinearLayout.horizontal().spacing(2);
+            lastRow.defaultCellSetting().alignHorizontallyCenter();
 
-            for (int n = l; n < j; n++) {
-                linearLayout.addChild(list.get(n));
+            for (int i = countInFullRows; i < count; i++) {
+                lastRow.addChild(controls.get(i));
             }
 
-            gridLayout.addChild(linearLayout, k, 0, 1, i);
+            gridLayout.addChild(lastRow, lastFullRow, 0, 1, columns);
         }
 
         return gridLayout;
@@ -219,17 +221,17 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     public static class WarningScreen extends ConfirmScreen {
         private final MutableObject<@Nullable Screen> returnScreen;
 
-        public static Screen create(Minecraft minecraft, DialogConnectionAccess dialogConnectionAccess, Screen screen) {
-            return new DialogScreen.WarningScreen(minecraft, dialogConnectionAccess, new MutableObject<>(screen));
+        public static Screen create(final Minecraft minecraft, final DialogConnectionAccess connectionAccess, final Screen returnScreen) {
+            return new DialogScreen.WarningScreen(minecraft, connectionAccess, new MutableObject<>(returnScreen));
         }
 
-        private WarningScreen(Minecraft minecraft, DialogConnectionAccess dialogConnectionAccess, MutableObject<Screen> mutableObject) {
+        private WarningScreen(final Minecraft minecraft, final DialogConnectionAccess connectionAccess, final MutableObject<Screen> returnScreen) {
             super(
-                bl -> {
-                    if (bl) {
-                        dialogConnectionAccess.disconnect(DialogScreen.DISCONNECT);
+                disconnect -> {
+                    if (disconnect) {
+                        connectionAccess.disconnect(DialogScreen.DISCONNECT);
                     } else {
-                        minecraft.setScreen(mutableObject.get());
+                        minecraft.setScreen(returnScreen.get());
                     }
                 },
                 Component.translatable("menu.custom_screen_info.title"),
@@ -237,15 +239,15 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
                 CommonComponents.disconnectButtonLabel(minecraft.isLocalServer()),
                 CommonComponents.GUI_BACK
             );
-            this.returnScreen = mutableObject;
+            this.returnScreen = returnScreen;
         }
 
         public @Nullable Screen returnScreen() {
             return this.returnScreen.get();
         }
 
-        public void updateReturnScreen(@Nullable Screen screen) {
-            this.returnScreen.setValue(screen);
+        public void updateReturnScreen(final @Nullable Screen newReturnScreen) {
+            this.returnScreen.setValue(newReturnScreen);
         }
     }
 }

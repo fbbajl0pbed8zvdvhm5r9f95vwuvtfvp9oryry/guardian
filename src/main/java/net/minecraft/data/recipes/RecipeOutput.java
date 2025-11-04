@@ -7,7 +7,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import org.jspecify.annotations.Nullable;
 
 public interface RecipeOutput {
-    void accept(ResourceKey<Recipe<?>> resourceKey, Recipe<?> recipe, @Nullable AdvancementHolder advancementHolder);
+    void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement);
 
     Advancement.Builder advancement();
 

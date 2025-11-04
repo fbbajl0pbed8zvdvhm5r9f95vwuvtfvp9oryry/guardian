@@ -14,15 +14,15 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 public class LlamaSpitModel extends EntityModel<EntityRenderState> {
     private static final String MAIN = "main";
 
-    public LlamaSpitModel(ModelPart modelPart) {
-        super(modelPart);
+    public LlamaSpitModel(final ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        int i = 2;
-        partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        int edge = 2;
+        root.addOrReplaceChild(
             "main",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -35,7 +35,7 @@ public class LlamaSpitModel extends EntityModel<EntityRenderState> {
                 .addBox(0.0F, 0.0F, 2.0F, 2.0F, 2.0F, 2.0F),
             PartPose.ZERO
         );
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        return LayerDefinition.create(mesh, 64, 32);
     }
 }
 

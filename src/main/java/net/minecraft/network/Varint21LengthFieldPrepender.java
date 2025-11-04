@@ -10,16 +10,16 @@ import io.netty.handler.codec.MessageToByteEncoder;
 public class Varint21LengthFieldPrepender extends MessageToByteEncoder<ByteBuf> {
     public static final int MAX_VARINT21_BYTES = 3;
 
-    protected void encode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, ByteBuf byteBuf2) {
-        int i = byteBuf.readableBytes();
-        int j = VarInt.getByteSize(i);
-        if (j > 3) {
-            throw new EncoderException("Packet too large: size " + i + " is over 8");
+    protected void encode(final ChannelHandlerContext ctx, final ByteBuf msg, final ByteBuf out) {
+        int bodyLength = msg.readableBytes();
+        int headerLength = VarInt.getByteSize(bodyLength);
+        if (headerLength > 3) {
+            throw new EncoderException("Packet too large: size " + bodyLength + " is over 8");
         }
 
-        byteBuf2.ensureWritable(j + i);
-        VarInt.write(byteBuf2, i);
-        byteBuf2.writeBytes(byteBuf, byteBuf.readerIndex(), i);
+        out.ensureWritable(headerLength + bodyLength);
+        VarInt.write(out, bodyLength);
+        out.writeBytes(msg, msg.readerIndex(), bodyLength);
     }
 }
 

@@ -31,105 +31,103 @@ public class HangingMossBlock extends Block implements BonemealableBlock {
         return CODEC;
     }
 
-    public HangingMossBlock(BlockBehaviour.Properties properties) {
+    public HangingMossBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(TIP, true));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return blockState.getValue(TIP) ? SHAPE_TIP : SHAPE_BASE;
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return state.getValue(TIP) ? SHAPE_TIP : SHAPE_BASE;
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(500) == 0) {
-            BlockState blockState2 = level.getBlockState(blockPos.above());
-            if (blockState2.is(BlockTags.PALE_OAK_LOGS) || blockState2.is(Blocks.PALE_OAK_LEAVES)) {
-                level.playLocalSound(
-                    blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.PALE_HANGING_MOSS_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false
-                );
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (random.nextInt(500) == 0) {
+            BlockState above = level.getBlockState(pos.above());
+            if (above.is(BlockTags.PALE_OAK_LOGS) || above.is(Blocks.PALE_OAK_LEAVES)) {
+                level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.PALE_HANGING_MOSS_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             }
         }
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
+    protected boolean propagatesSkylightDown(final BlockState state) {
         return true;
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return this.canStayAtPosition(levelReader, blockPos);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return this.canStayAtPosition(level, pos);
     }
 
-    private boolean canStayAtPosition(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.relative(Direction.UP);
-        BlockState blockState = blockGetter.getBlockState(blockPos2);
-        return MultifaceBlock.canAttachTo(blockGetter, Direction.UP, blockPos2, blockState) || blockState.is(Blocks.PALE_HANGING_MOSS);
+    private boolean canStayAtPosition(final BlockGetter level, final BlockPos pos) {
+        BlockPos neighbourPos = pos.relative(Direction.UP);
+        BlockState blockState = level.getBlockState(neighbourPos);
+        return MultifaceBlock.canAttachTo(level, Direction.UP, neighbourPos, blockState) || blockState.is(Blocks.PALE_HANGING_MOSS);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (!this.canStayAtPosition(levelReader, blockPos)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        if (!this.canStayAtPosition(level, pos)) {
+            ticks.scheduleTick(pos, this, 1);
         }
 
-        return blockState.setValue(TIP, !levelReader.getBlockState(blockPos.below()).is(this));
+        return state.setValue(TIP, !level.getBlockState(pos.below()).is(this));
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!this.canStayAtPosition(serverLevel, blockPos)) {
-            serverLevel.destroyBlock(blockPos, true);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!this.canStayAtPosition(level, pos)) {
+            level.destroyBlock(pos, true);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(TIP);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return this.canGrowInto(levelReader.getBlockState(this.getTip(levelReader, blockPos).below()));
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return this.canGrowInto(level.getBlockState(this.getTip(level, pos).below()));
     }
 
-    private boolean canGrowInto(BlockState blockState) {
-        return blockState.isAir();
+    private boolean canGrowInto(final BlockState state) {
+        return state.isAir();
     }
 
-    public BlockPos getTip(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+    public BlockPos getTip(final BlockGetter level, final BlockPos pos) {
+        BlockPos.MutableBlockPos forwardPos = pos.mutable();
 
-        BlockState blockState;
+        BlockState forwardState;
         do {
-            mutableBlockPos.move(Direction.DOWN);
-            blockState = blockGetter.getBlockState(mutableBlockPos);
-        } while (blockState.is(this));
+            forwardPos.move(Direction.DOWN);
+            forwardState = level.getBlockState(forwardPos);
+        } while (forwardState.is(this));
 
-        return mutableBlockPos.relative(Direction.UP).immutable();
+        return forwardPos.relative(Direction.UP).immutable();
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BlockPos blockPos2 = this.getTip(serverLevel, blockPos).below();
-        if (this.canGrowInto(serverLevel.getBlockState(blockPos2))) {
-            serverLevel.setBlockAndUpdate(blockPos2, blockState.setValue(TIP, true));
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        BlockPos tipPos = this.getTip(level, pos).below();
+        if (this.canGrowInto(level.getBlockState(tipPos))) {
+            level.setBlockAndUpdate(tipPos, state.setValue(TIP, true));
         }
     }
 }

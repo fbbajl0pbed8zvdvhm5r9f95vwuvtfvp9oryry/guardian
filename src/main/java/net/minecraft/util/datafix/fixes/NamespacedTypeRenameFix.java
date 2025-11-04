@@ -16,20 +16,20 @@ public class NamespacedTypeRenameFix extends DataFix {
     private final TypeReference type;
     private final UnaryOperator<String> renamer;
 
-    public NamespacedTypeRenameFix(Schema schema, String string, TypeReference typeReference, UnaryOperator<String> unaryOperator) {
-        super(schema, false);
-        this.name = string;
-        this.type = typeReference;
-        this.renamer = unaryOperator;
+    public NamespacedTypeRenameFix(final Schema outputSchema, final String name, final TypeReference type, final UnaryOperator<String> renamer) {
+        super(outputSchema, false);
+        this.name = name;
+        this.type = type;
+        this.renamer = renamer;
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<Pair<String, String>> type = DSL.named(this.type.typeName(), NamespacedSchema.namespacedString());
-        if (!Objects.equals(type, this.getInputSchema().getType(this.type))) {
+        Type<Pair<String, String>> fieldType = DSL.named(this.type.typeName(), NamespacedSchema.namespacedString());
+        if (!Objects.equals(fieldType, this.getInputSchema().getType(this.type))) {
             throw new IllegalStateException("\"" + this.type.typeName() + "\" is not what was expected.");
         } else {
-            return this.fixTypeEverywhere(this.name, type, dynamicOps -> pair -> pair.mapSecond(this.renamer));
+            return this.fixTypeEverywhere(this.name, fieldType, ops -> input -> input.mapSecond(this.renamer));
         }
     }
 }

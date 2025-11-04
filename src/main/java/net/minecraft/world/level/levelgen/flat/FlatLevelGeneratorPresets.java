@@ -8,8 +8,8 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.biome.Biome;
@@ -30,50 +30,50 @@ public class FlatLevelGeneratorPresets {
     public static final ResourceKey<FlatLevelGeneratorPreset> REDSTONE_READY = register("redstone_ready");
     public static final ResourceKey<FlatLevelGeneratorPreset> THE_VOID = register("the_void");
 
-    public static void bootstrap(BootstrapContext<FlatLevelGeneratorPreset> bootstrapContext) {
-        new FlatLevelGeneratorPresets.Bootstrap(bootstrapContext).run();
+    public static void bootstrap(final BootstrapContext<FlatLevelGeneratorPreset> context) {
+        new FlatLevelGeneratorPresets.Bootstrap(context).run();
     }
 
-    private static ResourceKey<FlatLevelGeneratorPreset> register(String string) {
-        return ResourceKey.create(Registries.FLAT_LEVEL_GENERATOR_PRESET, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<FlatLevelGeneratorPreset> register(final String name) {
+        return ResourceKey.create(Registries.FLAT_LEVEL_GENERATOR_PRESET, Identifier.withDefaultNamespace(name));
     }
 
-    static class Bootstrap {
+    private static class Bootstrap {
         private final BootstrapContext<FlatLevelGeneratorPreset> context;
 
-        Bootstrap(BootstrapContext<FlatLevelGeneratorPreset> bootstrapContext) {
-            this.context = bootstrapContext;
+        private Bootstrap(final BootstrapContext<FlatLevelGeneratorPreset> context) {
+            this.context = context;
         }
 
         private void register(
-            ResourceKey<FlatLevelGeneratorPreset> resourceKey,
-            ItemLike itemLike,
-            ResourceKey<Biome> resourceKey2,
-            Set<ResourceKey<StructureSet>> set,
-            boolean bl,
-            boolean bl2,
-            FlatLayerInfo... flatLayerInfos
+            final ResourceKey<FlatLevelGeneratorPreset> key,
+            final ItemLike icon,
+            final ResourceKey<Biome> biome,
+            final Set<ResourceKey<StructureSet>> structures,
+            final boolean decoration,
+            final boolean addLakes,
+            final FlatLayerInfo... layers
         ) {
-            HolderGetter<StructureSet> holderGetter = this.context.lookup(Registries.STRUCTURE_SET);
-            HolderGetter<PlacedFeature> holderGetter2 = this.context.lookup(Registries.PLACED_FEATURE);
-            HolderGetter<Biome> holderGetter3 = this.context.lookup(Registries.BIOME);
-            HolderSet.Direct<StructureSet> direct = HolderSet.direct(set.stream().map(holderGetter::getOrThrow).collect(Collectors.toList()));
-            FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(
-                Optional.of(direct), holderGetter3.getOrThrow(resourceKey2), FlatLevelGeneratorSettings.createLakesList(holderGetter2)
+            HolderGetter<StructureSet> structureSets = this.context.lookup(Registries.STRUCTURE_SET);
+            HolderGetter<PlacedFeature> placedFeatures = this.context.lookup(Registries.PLACED_FEATURE);
+            HolderGetter<Biome> biomes = this.context.lookup(Registries.BIOME);
+            HolderSet.Direct<StructureSet> structuresHolder = HolderSet.direct(structures.stream().map(structureSets::getOrThrow).collect(Collectors.toList()));
+            FlatLevelGeneratorSettings generator = new FlatLevelGeneratorSettings(
+                Optional.of(structuresHolder), biomes.getOrThrow(biome), FlatLevelGeneratorSettings.createLakesList(placedFeatures)
             );
-            if (bl) {
-                flatLevelGeneratorSettings.setDecoration();
+            if (decoration) {
+                generator.setDecoration();
             }
 
-            if (bl2) {
-                flatLevelGeneratorSettings.setAddLakes();
+            if (addLakes) {
+                generator.setAddLakes();
             }
 
-            for (int i = flatLayerInfos.length - 1; i >= 0; i--) {
-                flatLevelGeneratorSettings.getLayersInfo().add(flatLayerInfos[i]);
+            for (int i = layers.length - 1; i >= 0; i--) {
+                generator.getLayersInfo().add(layers[i]);
             }
 
-            this.context.register(resourceKey, new FlatLevelGeneratorPreset(itemLike.asItem().builtInRegistryHolder(), flatLevelGeneratorSettings));
+            this.context.register(key, new FlatLevelGeneratorPreset(icon.asItem().builtInRegistryHolder(), generator));
         }
 
         public void run() {

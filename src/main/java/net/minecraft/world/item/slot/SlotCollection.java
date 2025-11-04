@@ -13,40 +13,40 @@ public interface SlotCollection {
 
     Stream<ItemStack> itemCopies();
 
-    default SlotCollection filter(Predicate<ItemStack> predicate) {
+    default SlotCollection filter(final Predicate<ItemStack> predicate) {
         return new SlotCollection.Filtered(this, predicate);
     }
 
-    default SlotCollection flatMap(Function<ItemStack, ? extends SlotCollection> function) {
-        return new SlotCollection.FlatMapped(this, function);
+    default SlotCollection flatMap(final Function<ItemStack, ? extends SlotCollection> mapper) {
+        return new SlotCollection.FlatMapped(this, mapper);
     }
 
-    default SlotCollection limit(int i) {
-        return new SlotCollection.Limited(this, i);
+    default SlotCollection limit(final int limit) {
+        return new SlotCollection.Limited(this, limit);
     }
 
-    static SlotCollection of(SlotAccess slotAccess) {
+    static SlotCollection of(final SlotAccess slotAccess) {
         return () -> Stream.of(slotAccess.get().copy());
     }
 
-    static SlotCollection of(Collection<? extends SlotAccess> collection) {
-        return switch (collection.size()) {
+    static SlotCollection of(final Collection<? extends SlotAccess> slots) {
+        return switch (slots.size()) {
             case 0 -> EMPTY;
-            case 1 -> of(collection.iterator().next());
-            default -> () -> collection.stream().map(SlotAccess::get).map(ItemStack::copy);
+            case 1 -> of(slots.iterator().next());
+            default -> () -> slots.stream().map(SlotAccess::get).map(ItemStack::copy);
         };
     }
 
-    static SlotCollection concat(SlotCollection slotCollection, SlotCollection slotCollection2) {
-        return () -> Stream.concat(slotCollection.itemCopies(), slotCollection2.itemCopies());
+    static SlotCollection concat(final SlotCollection first, final SlotCollection second) {
+        return () -> Stream.concat(first.itemCopies(), second.itemCopies());
     }
 
-    static SlotCollection concat(List<? extends SlotCollection> list) {
-        return switch (list.size()) {
+    static SlotCollection concat(final List<? extends SlotCollection> terms) {
+        return switch (terms.size()) {
             case 0 -> EMPTY;
-            case 1 -> (SlotCollection)list.getFirst();
-            case 2 -> concat(list.get(0), list.get(1));
-            default -> () -> list.stream().flatMap(SlotCollection::itemCopies);
+            case 1 -> (SlotCollection)terms.getFirst();
+            case 2 -> concat(terms.get(0), terms.get(1));
+            default -> () -> terms.stream().flatMap(SlotCollection::itemCopies);
         };
     }
 
@@ -57,7 +57,7 @@ public interface SlotCollection {
         }
 
         @Override
-        public SlotCollection filter(Predicate<ItemStack> predicate) {
+        public SlotCollection filter(final Predicate<ItemStack> predicate) {
             return new SlotCollection.Filtered(this.slots, this.filter.and(predicate));
         }
     }
@@ -76,8 +76,8 @@ public interface SlotCollection {
         }
 
         @Override
-        public SlotCollection limit(int i) {
-            return new SlotCollection.Limited(this.slots, Math.min(this.limit, i));
+        public SlotCollection limit(final int limit) {
+            return new SlotCollection.Limited(this.slots, Math.min(this.limit, limit));
         }
     }
 }

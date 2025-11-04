@@ -17,27 +17,36 @@ public class FlyStraightTowardsParticle extends SingleQuadParticle {
     private final int startColor;
     private final int endColor;
 
-    FlyStraightTowardsParticle(
-        ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, int j, int k, TextureAtlasSprite textureAtlasSprite
+    private FlyStraightTowardsParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd,
+        final int startColor,
+        final int endColor,
+        final TextureAtlasSprite sprite
     ) {
-        super(clientLevel, d, e, f, textureAtlasSprite);
-        this.xd = g;
-        this.yd = h;
-        this.zd = i;
-        this.xStart = d;
-        this.yStart = e;
-        this.zStart = f;
-        this.xo = d + g;
-        this.yo = e + h;
-        this.zo = f + i;
+        super(level, x, y, z, sprite);
+        this.xd = xd;
+        this.yd = yd;
+        this.zd = zd;
+        this.xStart = x;
+        this.yStart = y;
+        this.zStart = z;
+        this.xo = x + xd;
+        this.yo = y + yd;
+        this.zo = z + zd;
         this.x = this.xo;
         this.y = this.yo;
         this.z = this.zo;
         this.quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.2F);
         this.hasPhysics = false;
         this.lifetime = (int)(Math.random() * 5.0) + 25;
-        this.startColor = j;
-        this.endColor = k;
+        this.startColor = startColor;
+        this.endColor = endColor;
     }
 
     @Override
@@ -46,11 +55,11 @@ public class FlyStraightTowardsParticle extends SingleQuadParticle {
     }
 
     @Override
-    public void move(double d, double e, double f) {
+    public void move(final double xa, final double ya, final double za) {
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 240;
     }
 
@@ -62,14 +71,14 @@ public class FlyStraightTowardsParticle extends SingleQuadParticle {
         if (this.age++ >= this.lifetime) {
             this.remove();
         } else {
-            float f = (float)this.age / this.lifetime;
-            float g = 1.0F - f;
-            this.x = this.xStart + this.xd * g;
-            this.y = this.yStart + this.yd * g;
-            this.z = this.zStart + this.zd * g;
-            int i = ARGB.srgbLerp(f, this.startColor, this.endColor);
-            this.setColor(ARGB.red(i) / 255.0F, ARGB.green(i) / 255.0F, ARGB.blue(i) / 255.0F);
-            this.setAlpha(ARGB.alpha(i) / 255.0F);
+            float normalizedAge = (float)this.age / this.lifetime;
+            float posAlpha = 1.0F - normalizedAge;
+            this.x = this.xStart + this.xd * posAlpha;
+            this.y = this.yStart + this.yd * posAlpha;
+            this.z = this.zStart + this.zd * posAlpha;
+            int color = ARGB.srgbLerp(normalizedAge, this.startColor, this.endColor);
+            this.setColor(ARGB.red(color) / 255.0F, ARGB.green(color) / 255.0F, ARGB.blue(color) / 255.0F);
+            this.setAlpha(ARGB.alpha(color) / 255.0F);
         }
     }
 
@@ -77,26 +86,24 @@ public class FlyStraightTowardsParticle extends SingleQuadParticle {
     public static class OminousSpawnProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public OminousSpawnProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public OminousSpawnProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            FlyStraightTowardsParticle flyStraightTowardsParticle = new FlyStraightTowardsParticle(
-                clientLevel, d, e, f, g, h, i, -12210434, -1, this.sprite.get(randomSource)
-            );
-            flyStraightTowardsParticle.scale(Mth.randomBetween(clientLevel.getRandom(), 3.0F, 5.0F));
-            return flyStraightTowardsParticle;
+            FlyStraightTowardsParticle particle = new FlyStraightTowardsParticle(level, x, y, z, xAux, yAux, zAux, -12210434, -1, this.sprite.get(random));
+            particle.scale(Mth.randomBetween(level.getRandom(), 3.0F, 5.0F));
+            return particle;
         }
     }
 }

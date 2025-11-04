@@ -13,28 +13,28 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 public class PillagerOutpostPools {
     public static final ResourceKey<StructureTemplatePool> START = Pools.createKey("pillager_outpost/base_plates");
 
-    public static void bootstrap(BootstrapContext<StructureTemplatePool> bootstrapContext) {
-        HolderGetter<StructureProcessorList> holderGetter = bootstrapContext.lookup(Registries.PROCESSOR_LIST);
-        Holder<StructureProcessorList> holder = holderGetter.getOrThrow(ProcessorLists.OUTPOST_ROT);
-        HolderGetter<StructureTemplatePool> holderGetter2 = bootstrapContext.lookup(Registries.TEMPLATE_POOL);
-        Holder<StructureTemplatePool> holder2 = holderGetter2.getOrThrow(Pools.EMPTY);
-        bootstrapContext.register(
+    public static void bootstrap(final BootstrapContext<StructureTemplatePool> context) {
+        HolderGetter<StructureProcessorList> processorLists = context.lookup(Registries.PROCESSOR_LIST);
+        Holder<StructureProcessorList> outpostRot = processorLists.getOrThrow(ProcessorLists.OUTPOST_ROT);
+        HolderGetter<StructureTemplatePool> pools = context.lookup(Registries.TEMPLATE_POOL);
+        Holder<StructureTemplatePool> empty = pools.getOrThrow(Pools.EMPTY);
+        context.register(
             START,
             new StructureTemplatePool(
-                holder2, ImmutableList.of(Pair.of(StructurePoolElement.legacy("pillager_outpost/base_plate"), 1)), StructureTemplatePool.Projection.RIGID
+                empty, ImmutableList.of(Pair.of(StructurePoolElement.legacy("pillager_outpost/base_plate"), 1)), StructureTemplatePool.Projection.RIGID
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "pillager_outpost/towers",
             new StructureTemplatePool(
-                holder2,
+                empty,
                 ImmutableList.of(
                     Pair.of(
                         StructurePoolElement.list(
                             ImmutableList.of(
                                 StructurePoolElement.legacy("pillager_outpost/watchtower"),
-                                StructurePoolElement.legacy("pillager_outpost/watchtower_overgrown", holder)
+                                StructurePoolElement.legacy("pillager_outpost/watchtower_overgrown", outpostRot)
                             )
                         ),
                         1
@@ -44,19 +44,19 @@ public class PillagerOutpostPools {
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "pillager_outpost/feature_plates",
             new StructureTemplatePool(
-                holder2,
+                empty,
                 ImmutableList.of(Pair.of(StructurePoolElement.legacy("pillager_outpost/feature_plate"), 1)),
                 StructureTemplatePool.Projection.TERRAIN_MATCHING
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "pillager_outpost/features",
             new StructureTemplatePool(
-                holder2,
+                empty,
                 ImmutableList.of(
                     Pair.of(StructurePoolElement.legacy("pillager_outpost/feature_cage1"), 1),
                     Pair.of(StructurePoolElement.legacy("pillager_outpost/feature_cage2"), 1),

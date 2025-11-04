@@ -12,39 +12,39 @@ public class SpatialAttributeInterpolator {
         this.weightsBySource.clear();
     }
 
-    public SpatialAttributeInterpolator accumulate(double d, EnvironmentAttributeMap environmentAttributeMap) {
-        this.weightsBySource.mergeDouble(environmentAttributeMap, d, Double::sum);
+    public SpatialAttributeInterpolator accumulate(final double weight, final EnvironmentAttributeMap attributes) {
+        this.weightsBySource.mergeDouble(attributes, weight, Double::sum);
         return this;
     }
 
-    public <Value> Value applyAttributeLayer(EnvironmentAttribute<Value> environmentAttribute, Value object) {
+    public <Value> Value applyAttributeLayer(final EnvironmentAttribute<Value> attribute, final Value baseValue) {
         if (this.weightsBySource.isEmpty()) {
-            return object;
+            return baseValue;
         }
 
         if (this.weightsBySource.size() == 1) {
-            EnvironmentAttributeMap environmentAttributeMap = this.weightsBySource.keySet().iterator().next();
-            return environmentAttributeMap.applyModifier(environmentAttribute, object);
+            EnvironmentAttributeMap sourceAttributes = this.weightsBySource.keySet().iterator().next();
+            return sourceAttributes.applyModifier(attribute, baseValue);
         }
 
-        LerpFunction<Value> lerpFunction = environmentAttribute.type().spatialLerp();
-        Value object2 = null;
-        double d = 0.0;
+        LerpFunction<Value> lerp = attribute.type().spatialLerp();
+        Value resultValue = null;
+        double accumulatedWeight = 0.0;
 
         for (Entry<EnvironmentAttributeMap> entry : Reference2DoubleMaps.fastIterable(this.weightsBySource)) {
-            EnvironmentAttributeMap environmentAttributeMap2 = entry.getKey();
-            double e = entry.getDoubleValue();
-            Value object3 = environmentAttributeMap2.applyModifier(environmentAttribute, object);
-            d += e;
-            if (object2 == null) {
-                object2 = object3;
+            EnvironmentAttributeMap sourceAttributes = entry.getKey();
+            double sourceWeight = entry.getDoubleValue();
+            Value sourceValue = sourceAttributes.applyModifier(attribute, baseValue);
+            accumulatedWeight += sourceWeight;
+            if (resultValue == null) {
+                resultValue = sourceValue;
             } else {
-                float f = (float)(e / d);
-                object2 = lerpFunction.apply(f, object2, object3);
+                float relativeFraction = (float)(sourceWeight / accumulatedWeight);
+                resultValue = lerp.apply(relativeFraction, resultValue, sourceValue);
             }
         }
 
-        return Objects.requireNonNull(object2);
+        return Objects.requireNonNull(resultValue);
     }
 }
 

@@ -17,23 +17,24 @@ public class FollowBoatGoal extends Goal {
     private @Nullable Player following;
     private BoatGoals currentGoal;
 
-    public FollowBoatGoal(PathfinderMob pathfinderMob) {
-        this.mob = pathfinderMob;
+    public FollowBoatGoal(final PathfinderMob mob) {
+        this.mob = mob;
     }
 
     @Override
     public boolean canUse() {
-        List<AbstractBoat> list = this.mob.level().getEntitiesOfClass(AbstractBoat.class, this.mob.getBoundingBox().inflate(5.0));
-        boolean bl = false;
+        List<AbstractBoat> boats = this.mob.level().getEntitiesOfClass(AbstractBoat.class, this.mob.getBoundingBox().inflate(5.0));
+        boolean isBoatMoving = false;
 
-        for (AbstractBoat abstractBoat : list) {
-            if (abstractBoat.getControllingPassenger() instanceof Player player && (Mth.abs(player.xxa) > 0.0F || Mth.abs(player.zza) > 0.0F)) {
-                bl = true;
+        for (AbstractBoat boat : boats) {
+            if (boat.getControllingPassenger() instanceof Player controllingPlayer
+                && (Mth.abs(controllingPlayer.xxa) > 0.0F || Mth.abs(controllingPlayer.zza) > 0.0F)) {
+                isBoatMoving = true;
                 break;
             }
         }
 
-        return this.following != null && (Mth.abs(this.following.xxa) > 0.0F || Mth.abs(this.following.zza) > 0.0F) || bl;
+        return this.following != null && (Mth.abs(this.following.xxa) > 0.0F || Mth.abs(this.following.zza) > 0.0F) || isBoatMoving;
     }
 
     @Override
@@ -48,8 +49,8 @@ public class FollowBoatGoal extends Goal {
 
     @Override
     public void start() {
-        for (AbstractBoat abstractBoat : this.mob.level().getEntitiesOfClass(AbstractBoat.class, this.mob.getBoundingBox().inflate(5.0))) {
-            if (abstractBoat.getControllingPassenger() instanceof Player player) {
+        for (AbstractBoat boat : this.mob.level().getEntitiesOfClass(AbstractBoat.class, this.mob.getBoundingBox().inflate(5.0))) {
+            if (boat.getControllingPassenger() instanceof Player player) {
                 this.following = player;
                 break;
             }
@@ -66,24 +67,24 @@ public class FollowBoatGoal extends Goal {
 
     @Override
     public void tick() {
-        boolean bl = Mth.abs(this.following.xxa) > 0.0F || Mth.abs(this.following.zza) > 0.0F;
-        float f = this.currentGoal == BoatGoals.GO_IN_BOAT_DIRECTION ? (bl ? 0.01F : 0.0F) : 0.015F;
-        this.mob.moveRelative(f, new Vec3(this.mob.xxa, this.mob.yya, this.mob.zza));
+        boolean goingForward = Mth.abs(this.following.xxa) > 0.0F || Mth.abs(this.following.zza) > 0.0F;
+        float speed = this.currentGoal == BoatGoals.GO_IN_BOAT_DIRECTION ? (goingForward ? 0.01F : 0.0F) : 0.015F;
+        this.mob.moveRelative(speed, new Vec3(this.mob.xxa, this.mob.yya, this.mob.zza));
         this.mob.move(MoverType.SELF, this.mob.getDeltaMovement());
         if (--this.timeToRecalcPath <= 0) {
             this.timeToRecalcPath = this.adjustedTickDelay(10);
             if (this.currentGoal == BoatGoals.GO_TO_BOAT) {
-                BlockPos blockPos = this.following.blockPosition().relative(this.following.getDirection().getOpposite());
-                blockPos = blockPos.offset(0, -1, 0);
-                this.mob.getNavigation().moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0);
+                BlockPos behindBoatPos = this.following.blockPosition().relative(this.following.getDirection().getOpposite());
+                behindBoatPos = behindBoatPos.offset(0, -1, 0);
+                this.mob.getNavigation().moveTo(behindBoatPos.getX(), behindBoatPos.getY(), behindBoatPos.getZ(), 1.0);
                 if (this.mob.distanceTo(this.following) < 4.0F) {
                     this.timeToRecalcPath = 0;
                     this.currentGoal = BoatGoals.GO_IN_BOAT_DIRECTION;
                 }
             } else if (this.currentGoal == BoatGoals.GO_IN_BOAT_DIRECTION) {
                 Direction direction = this.following.getMotionDirection();
-                BlockPos blockPos2 = this.following.blockPosition().relative(direction, 10);
-                this.mob.getNavigation().moveTo(blockPos2.getX(), blockPos2.getY() - 1, blockPos2.getZ(), 1.0);
+                BlockPos goTo = this.following.blockPosition().relative(direction, 10);
+                this.mob.getNavigation().moveTo(goTo.getX(), goTo.getY() - 1, goTo.getZ(), 1.0);
                 if (this.mob.distanceTo(this.following) > 12.0F) {
                     this.timeToRecalcPath = 0;
                     this.currentGoal = BoatGoals.GO_TO_BOAT;

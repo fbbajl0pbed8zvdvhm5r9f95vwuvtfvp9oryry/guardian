@@ -8,6 +8,6 @@ import net.minecraft.server.dialog.body.DialogBody;
 
 @Environment(EnvType.CLIENT)
 public interface DialogBodyHandler<T extends DialogBody> {
-    LayoutElement createControls(DialogScreen<?> dialogScreen, T dialogBody);
+    LayoutElement createControls(DialogScreen<?> parent, T body);
 }
 

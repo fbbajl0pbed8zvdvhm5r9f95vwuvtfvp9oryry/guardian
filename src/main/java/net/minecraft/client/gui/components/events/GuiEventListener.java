@@ -14,46 +14,46 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface GuiEventListener extends TabOrderedElement {
-    default void mouseMoved(double d, double e) {
+    default void mouseMoved(final double x, final double y) {
     }
 
-    default boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+    default boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
         return false;
     }
 
-    default boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+    default boolean mouseReleased(final MouseButtonEvent event) {
         return false;
     }
 
-    default boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
+    default boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
         return false;
     }
 
-    default boolean mouseScrolled(double d, double e, double f, double g) {
+    default boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
         return false;
     }
 
-    default boolean keyPressed(KeyEvent keyEvent) {
+    default boolean keyPressed(final KeyEvent event) {
         return false;
     }
 
-    default boolean keyReleased(KeyEvent keyEvent) {
+    default boolean keyReleased(final KeyEvent event) {
         return false;
     }
 
-    default boolean charTyped(CharacterEvent characterEvent) {
+    default boolean charTyped(final CharacterEvent event) {
         return false;
     }
 
-    default @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    default @Nullable ComponentPath nextFocusPath(final FocusNavigationEvent navigationEvent) {
         return null;
     }
 
-    default boolean isMouseOver(double d, double e) {
+    default boolean isMouseOver(final double mouseX, final double mouseY) {
         return false;
     }
 
-    void setFocused(boolean bl);
+    void setFocused(final boolean focused);
 
     boolean isFocused();
 
@@ -69,8 +69,8 @@ public interface GuiEventListener extends TabOrderedElement {
         return ScreenRectangle.empty();
     }
 
-    default ScreenRectangle getBorderForArrowNavigation(ScreenDirection screenDirection) {
-        return this.getRectangle().getBorder(screenDirection);
+    default ScreenRectangle getBorderForArrowNavigation(final ScreenDirection opposite) {
+        return this.getRectangle().getBorder(opposite);
     }
 }
 

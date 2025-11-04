@@ -17,13 +17,13 @@ public class Cursor3D {
     private int y;
     private int z;
 
-    public Cursor3D(int i, int j, int k, int l, int m, int n) {
-        this.originX = i;
-        this.originY = j;
-        this.originZ = k;
-        this.width = l - i + 1;
-        this.height = m - j + 1;
-        this.depth = n - k + 1;
+    public Cursor3D(final int minX, final int minY, final int minZ, final int maxX, final int maxY, final int maxZ) {
+        this.originX = minX;
+        this.originY = minY;
+        this.originZ = minZ;
+        this.width = maxX - minX + 1;
+        this.height = maxY - minY + 1;
+        this.depth = maxZ - minZ + 1;
         this.end = this.width * this.height * this.depth;
     }
 
@@ -33,9 +33,9 @@ public class Cursor3D {
         }
 
         this.x = this.index % this.width;
-        int i = this.index / this.width;
-        this.y = i % this.height;
-        this.z = i / this.height;
+        int slice = this.index / this.width;
+        this.y = slice % this.height;
+        this.z = slice / this.height;
         this.index++;
         return true;
     }
@@ -53,20 +53,20 @@ public class Cursor3D {
     }
 
     public int getNextType() {
-        int i = 0;
+        int type = 0;
         if (this.x == 0 || this.x == this.width - 1) {
-            i++;
+            type++;
         }
 
         if (this.y == 0 || this.y == this.height - 1) {
-            i++;
+            type++;
         }
 
         if (this.z == 0 || this.z == this.depth - 1) {
-            i++;
+            type++;
         }
 
-        return i;
+        return type;
     }
 }
 

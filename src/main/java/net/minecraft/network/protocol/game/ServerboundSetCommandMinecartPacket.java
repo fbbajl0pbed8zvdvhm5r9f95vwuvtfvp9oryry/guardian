@@ -18,22 +18,22 @@ public class ServerboundSetCommandMinecartPacket implements Packet<ServerGamePac
     private final String command;
     private final boolean trackOutput;
 
-    public ServerboundSetCommandMinecartPacket(int i, String string, boolean bl) {
-        this.entity = i;
-        this.command = string;
-        this.trackOutput = bl;
+    public ServerboundSetCommandMinecartPacket(final int entity, final String command, final boolean trackOutput) {
+        this.entity = entity;
+        this.command = command;
+        this.trackOutput = trackOutput;
     }
 
-    private ServerboundSetCommandMinecartPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.entity = friendlyByteBuf.readVarInt();
-        this.command = friendlyByteBuf.readUtf();
-        this.trackOutput = friendlyByteBuf.readBoolean();
+    private ServerboundSetCommandMinecartPacket(final FriendlyByteBuf input) {
+        this.entity = input.readVarInt();
+        this.command = input.readUtf();
+        this.trackOutput = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.entity);
-        friendlyByteBuf.writeUtf(this.command);
-        friendlyByteBuf.writeBoolean(this.trackOutput);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.entity);
+        output.writeUtf(this.command);
+        output.writeBoolean(this.trackOutput);
     }
 
     @Override
@@ -41,11 +41,11 @@ public class ServerboundSetCommandMinecartPacket implements Packet<ServerGamePac
         return GamePacketTypes.SERVERBOUND_SET_COMMAND_MINECART;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSetCommandMinecart(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSetCommandMinecart(this);
     }
 
-    public @Nullable BaseCommandBlock getCommandBlock(Level level) {
+    public @Nullable BaseCommandBlock getCommandBlock(final Level level) {
         Entity entity = level.getEntity(this.entity);
         return entity instanceof MinecartCommandBlock ? ((MinecartCommandBlock)entity).getCommandBlock() : null;
     }

@@ -12,52 +12,52 @@ public class PlacementInfo {
     private final List<Ingredient> ingredients;
     private final IntList slotsToIngredientIndex;
 
-    private PlacementInfo(List<Ingredient> list, IntList intList) {
-        this.ingredients = list;
-        this.slotsToIngredientIndex = intList;
+    private PlacementInfo(final List<Ingredient> ingredients, final IntList slotsToIngredientIndex) {
+        this.ingredients = ingredients;
+        this.slotsToIngredientIndex = slotsToIngredientIndex;
     }
 
-    public static PlacementInfo create(Ingredient ingredient) {
+    public static PlacementInfo create(final Ingredient ingredient) {
         return ingredient.isEmpty() ? NOT_PLACEABLE : new PlacementInfo(List.of(ingredient), IntList.of(0));
     }
 
-    public static PlacementInfo createFromOptionals(List<Optional<Ingredient>> list) {
-        int i = list.size();
-        List<Ingredient> list2 = new ArrayList<>(i);
-        IntList intList = new IntArrayList(i);
-        int j = 0;
+    public static PlacementInfo createFromOptionals(final List<Optional<Ingredient>> ingredients) {
+        int ingredientCount = ingredients.size();
+        List<Ingredient> presentIngredients = new ArrayList<>(ingredientCount);
+        IntList slotsToIngredientIndex = new IntArrayList(ingredientCount);
+        int placementIndex = 0;
 
-        for (Optional<Ingredient> optional : list) {
-            if (optional.isPresent()) {
-                Ingredient ingredient = optional.get();
+        for (Optional<Ingredient> maybeIngredient : ingredients) {
+            if (maybeIngredient.isPresent()) {
+                Ingredient ingredient = maybeIngredient.get();
                 if (ingredient.isEmpty()) {
                     return NOT_PLACEABLE;
                 }
 
-                list2.add(ingredient);
-                intList.add(j++);
+                presentIngredients.add(ingredient);
+                slotsToIngredientIndex.add(placementIndex++);
             } else {
-                intList.add(-1);
+                slotsToIngredientIndex.add(-1);
             }
         }
 
-        return new PlacementInfo(list2, intList);
+        return new PlacementInfo(presentIngredients, slotsToIngredientIndex);
     }
 
-    public static PlacementInfo create(List<Ingredient> list) {
-        int i = list.size();
-        IntList intList = new IntArrayList(i);
+    public static PlacementInfo create(final List<Ingredient> ingredients) {
+        int ingredientCount = ingredients.size();
+        IntList slotsToIngredientIndex = new IntArrayList(ingredientCount);
 
-        for (int j = 0; j < i; j++) {
-            Ingredient ingredient = list.get(j);
+        for (int i = 0; i < ingredientCount; i++) {
+            Ingredient ingredient = ingredients.get(i);
             if (ingredient.isEmpty()) {
                 return NOT_PLACEABLE;
             }
 
-            intList.add(j);
+            slotsToIngredientIndex.add(i);
         }
 
-        return new PlacementInfo(list, intList);
+        return new PlacementInfo(ingredients, slotsToIngredientIndex);
     }
 
     public IntList slotsToIngredientIndex() {

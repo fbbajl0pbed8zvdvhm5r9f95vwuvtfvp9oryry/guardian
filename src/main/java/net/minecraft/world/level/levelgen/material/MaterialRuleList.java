@@ -7,11 +7,11 @@ import org.jspecify.annotations.Nullable;
 
 public record MaterialRuleList(NoiseChunk.BlockStateFiller[] materialRuleList) implements NoiseChunk.BlockStateFiller {
     @Override
-    public @Nullable BlockState calculate(DensityFunction.FunctionContext functionContext) {
-        for (NoiseChunk.BlockStateFiller blockStateFiller : this.materialRuleList) {
-            BlockState blockState = blockStateFiller.calculate(functionContext);
-            if (blockState != null) {
-                return blockState;
+    public @Nullable BlockState calculate(final DensityFunction.FunctionContext context) {
+        for (NoiseChunk.BlockStateFiller rule : this.materialRuleList) {
+            BlockState state = rule.calculate(context);
+            if (state != null) {
+                return state;
             }
         }
 

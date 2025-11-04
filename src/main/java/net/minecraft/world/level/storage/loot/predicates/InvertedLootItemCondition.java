@@ -9,8 +9,7 @@ import net.minecraft.world.level.storage.loot.ValidationContext;
 
 public record InvertedLootItemCondition(LootItemCondition term) implements LootItemCondition {
     public static final MapCodec<InvertedLootItemCondition> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LootItemCondition.DIRECT_CODEC.fieldOf("term").forGetter(InvertedLootItemCondition::term))
-            .apply(instance, InvertedLootItemCondition::new)
+        i -> i.group(LootItemCondition.DIRECT_CODEC.fieldOf("term").forGetter(InvertedLootItemCondition::term)).apply(i, InvertedLootItemCondition::new)
     );
 
     @Override
@@ -18,8 +17,8 @@ public record InvertedLootItemCondition(LootItemCondition term) implements LootI
         return LootItemConditions.INVERTED;
     }
 
-    public boolean test(LootContext lootContext) {
-        return !this.term.test(lootContext);
+    public boolean test(final LootContext context) {
+        return !this.term.test(context);
     }
 
     @Override
@@ -28,14 +27,14 @@ public record InvertedLootItemCondition(LootItemCondition term) implements LootI
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        LootItemCondition.super.validate(validationContext);
-        this.term.validate(validationContext);
+    public void validate(final ValidationContext output) {
+        LootItemCondition.super.validate(output);
+        this.term.validate(output);
     }
 
-    public static LootItemCondition.Builder invert(LootItemCondition.Builder builder) {
-        InvertedLootItemCondition invertedLootItemCondition = new InvertedLootItemCondition(builder.build());
-        return () -> invertedLootItemCondition;
+    public static LootItemCondition.Builder invert(final LootItemCondition.Builder term) {
+        InvertedLootItemCondition result = new InvertedLootItemCondition(term.build());
+        return () -> result;
     }
 }
 

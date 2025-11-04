@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -21,7 +22,7 @@ public class FireflyBushBlock extends VegetationBlock implements BonemealableBlo
     private static final int FIREFLY_AMBIENT_SOUND_CHANCE_ONE_IN = 30;
     public static final MapCodec<FireflyBushBlock> CODEC = simpleCodec(FireflyBushBlock::new);
 
-    public FireflyBushBlock(BlockBehaviour.Properties properties) {
+    public FireflyBushBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -31,33 +32,34 @@ public class FireflyBushBlock extends VegetationBlock implements BonemealableBlo
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(30) == 0 && level.isMoonVisible() && level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos) <= blockPos.getY()) {
-            level.playLocalSound(blockPos, SoundEvents.FIREFLY_BUSH_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (random.nextInt(30) == 0
+            && level.environmentAttributes().getValue(EnvironmentAttributes.FIREFLY_BUSH_SOUNDS, pos)
+            && level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos) <= pos.getY()) {
+            level.playLocalSound(pos, SoundEvents.FIREFLY_BUSH_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
         }
 
-        if (level.getMaxLocalRawBrightness(blockPos) <= 13 && randomSource.nextDouble() <= 0.7) {
-            double d = blockPos.getX() + randomSource.nextDouble() * 10.0 - 5.0;
-            double e = blockPos.getY() + randomSource.nextDouble() * 5.0;
-            double f = blockPos.getZ() + randomSource.nextDouble() * 10.0 - 5.0;
-            level.addParticle(ParticleTypes.FIREFLY, d, e, f, 0.0, 0.0, 0.0);
+        if (level.getMaxLocalRawBrightness(pos) <= 13 && random.nextDouble() <= 0.7) {
+            double fireflyX = pos.getX() + random.nextDouble() * 10.0 - 5.0;
+            double fireflyY = pos.getY() + random.nextDouble() * 5.0;
+            double fireflyZ = pos.getZ() + random.nextDouble() * 10.0 - 5.0;
+            level.addParticle(ParticleTypes.FIREFLY, fireflyX, fireflyY, fireflyZ, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return BonemealableBlock.hasSpreadableNeighbourPos(levelReader, blockPos, blockState);
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return BonemealableBlock.hasSpreadableNeighbourPos(level, pos, state);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BonemealableBlock.findSpreadableNeighbourPos(serverLevel, blockPos, blockState)
-            .ifPresent(blockPosx -> serverLevel.setBlockAndUpdate(blockPosx, this.defaultBlockState()));
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        BonemealableBlock.findSpreadableNeighbourPos(level, pos, state).ifPresent(blockPos -> level.setBlockAndUpdate(blockPos, this.defaultBlockState()));
     }
 }
 

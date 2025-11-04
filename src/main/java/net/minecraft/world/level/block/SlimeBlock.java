@@ -18,43 +18,43 @@ public class SlimeBlock extends HalfTransparentBlock {
         return CODEC;
     }
 
-    public SlimeBlock(BlockBehaviour.Properties properties) {
+    public SlimeBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
+    public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
         if (!entity.isSuppressingBounce()) {
-            entity.causeFallDamage(d, 0.0F, level.damageSources().fall());
+            entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
         }
     }
 
     @Override
-    public void updateEntityMovementAfterFallOn(BlockGetter blockGetter, Entity entity) {
+    public void updateEntityMovementAfterFallOn(final BlockGetter level, final Entity entity) {
         if (entity.isSuppressingBounce()) {
-            super.updateEntityMovementAfterFallOn(blockGetter, entity);
+            super.updateEntityMovementAfterFallOn(level, entity);
         } else {
             this.bounceUp(entity);
         }
     }
 
-    private void bounceUp(Entity entity) {
-        Vec3 vec3 = entity.getDeltaMovement();
-        if (vec3.y < 0.0) {
-            double d = entity instanceof LivingEntity ? 1.0 : 0.8;
-            entity.setDeltaMovement(vec3.x, -vec3.y * d, vec3.z);
+    private void bounceUp(final Entity entity) {
+        Vec3 movement = entity.getDeltaMovement();
+        if (movement.y < 0.0) {
+            double factor = entity instanceof LivingEntity ? 1.0 : 0.8;
+            entity.setDeltaMovement(movement.x, -movement.y * factor, movement.z);
         }
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
-        double d = Math.abs(entity.getDeltaMovement().y);
-        if (d < 0.1 && !entity.isSteppingCarefully()) {
-            double e = 0.4 + d * 0.2;
-            entity.setDeltaMovement(entity.getDeltaMovement().multiply(e, 1.0, e));
+    public void stepOn(final Level level, final BlockPos pos, final BlockState onState, final Entity entity) {
+        double absDeltaY = Math.abs(entity.getDeltaMovement().y);
+        if (absDeltaY < 0.1 && !entity.isSteppingCarefully()) {
+            double scale = 0.4 + absDeltaY * 0.2;
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(scale, 1.0, scale));
         }
 
-        super.stepOn(level, blockPos, blockState, entity);
+        super.stepOn(level, pos, onState, entity);
     }
 }
 

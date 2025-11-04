@@ -22,52 +22,58 @@ public class ExperimentalRedstoneWireEvaluator extends RedstoneWireEvaluator {
     private final Deque<BlockPos> wiresToTurnOn = new ArrayDeque<>();
     private final Object2IntMap<BlockPos> updatedWires = new Object2IntLinkedOpenHashMap<>();
 
-    public ExperimentalRedstoneWireEvaluator(RedStoneWireBlock redStoneWireBlock) {
-        super(redStoneWireBlock);
+    public ExperimentalRedstoneWireEvaluator(final RedStoneWireBlock wireBlock) {
+        super(wireBlock);
     }
 
     @Override
-    public void updatePowerStrength(Level level, BlockPos blockPos, BlockState blockState, @Nullable Orientation orientation, boolean bl) {
-        Orientation orientation2 = getInitialOrientation(level, orientation);
-        this.calculateCurrentChanges(level, blockPos, orientation2);
-        ObjectIterator<Entry<BlockPos>> objectIterator = this.updatedWires.object2IntEntrySet().iterator();
+    public void updatePowerStrength(
+        final Level level,
+        final BlockPos initialPos,
+        final BlockState ignored,
+        final @Nullable Orientation orientation,
+        final boolean shapeUpdateWiresAroundInitialPosition
+    ) {
+        Orientation initialOrientation = getInitialOrientation(level, orientation);
+        this.calculateCurrentChanges(level, initialPos, initialOrientation);
+        ObjectIterator<Entry<BlockPos>> iterator = this.updatedWires.object2IntEntrySet().iterator();
 
-        for (boolean bl2 = true; objectIterator.hasNext(); bl2 = false) {
-            Entry<BlockPos> entry = objectIterator.next();
-            BlockPos blockPos2 = entry.getKey();
-            int i = entry.getIntValue();
-            int j = unpackPower(i);
-            BlockState blockState2 = level.getBlockState(blockPos2);
-            if (blockState2.is(this.wireBlock) && !blockState2.getValue(RedStoneWireBlock.POWER).equals(j)) {
-                int k = 2;
-                if (!bl || !bl2) {
-                    k |= 128;
+        for (boolean initialWire = true; iterator.hasNext(); initialWire = false) {
+            Entry<BlockPos> next = iterator.next();
+            BlockPos pos = next.getKey();
+            int packed = next.getIntValue();
+            int newLevel = unpackPower(packed);
+            BlockState state = level.getBlockState(pos);
+            if (state.is(this.wireBlock) && !state.getValue(RedStoneWireBlock.POWER).equals(newLevel)) {
+                int updateFlags = 2;
+                if (!shapeUpdateWiresAroundInitialPosition || !initialWire) {
+                    updateFlags |= 128;
                 }
 
-                level.setBlock(blockPos2, blockState2.setValue(RedStoneWireBlock.POWER, j), k);
+                level.setBlock(pos, state.setValue(RedStoneWireBlock.POWER, newLevel), updateFlags);
             } else {
-                objectIterator.remove();
+                iterator.remove();
             }
         }
 
         this.causeNeighborUpdates(level);
     }
 
-    private void causeNeighborUpdates(Level level) {
-        this.updatedWires.forEach((blockPos, i) -> {
-            Orientation orientation = unpackOrientation(i);
-            BlockState blockState = level.getBlockState(blockPos);
+    private void causeNeighborUpdates(final Level level) {
+        this.updatedWires.forEach((wirePos, packed) -> {
+            Orientation orientation = unpackOrientation(packed);
+            BlockState state = level.getBlockState(wirePos);
 
-            for (Direction direction : orientation.getDirections()) {
-                if (isConnected(blockState, direction)) {
-                    BlockPos blockPos2 = blockPos.relative(direction);
-                    BlockState blockState2 = level.getBlockState(blockPos2);
-                    Orientation orientation2 = orientation.withFrontPreserveUp(direction);
-                    level.neighborChanged(blockState2, blockPos2, this.wireBlock, orientation2, false);
-                    if (blockState2.isRedstoneConductor(level, blockPos2)) {
-                        for (Direction direction2 : orientation2.getDirections()) {
-                            if (direction2 != direction.getOpposite()) {
-                                level.neighborChanged(blockPos2.relative(direction2), this.wireBlock, orientation2.withFrontPreserveUp(direction2));
+            for (Direction neighborDirection : orientation.getDirections()) {
+                if (isConnected(state, neighborDirection)) {
+                    BlockPos neighborPos = wirePos.relative(neighborDirection);
+                    BlockState neighborState = level.getBlockState(neighborPos);
+                    Orientation neighborOrientation = orientation.withFrontPreserveUp(neighborDirection);
+                    level.neighborChanged(neighborState, neighborPos, this.wireBlock, neighborOrientation, false);
+                    if (neighborState.isRedstoneConductor(level, neighborPos)) {
+                        for (Direction direction : neighborOrientation.getDirections()) {
+                            if (direction != neighborDirection.getOpposite()) {
+                                level.neighborChanged(neighborPos.relative(direction), this.wireBlock, neighborOrientation.withFrontPreserveUp(direction));
                             }
                         }
                     }
@@ -77,144 +83,148 @@ public class ExperimentalRedstoneWireEvaluator extends RedstoneWireEvaluator {
         if (level instanceof ServerLevel serverLevel && serverLevel.debugSynchronizers().hasAnySubscriberFor(DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS)) {
             this.updatedWires
                 .forEach(
-                    (blockPos, i) -> serverLevel.debugSynchronizers()
-                        .sendBlockValue(blockPos, DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, unpackOrientation(i))
+                    (wirePos, packed) -> serverLevel.debugSynchronizers()
+                        .sendBlockValue(wirePos, DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, unpackOrientation(packed))
                 );
         }
     }
 
-    private static boolean isConnected(BlockState blockState, Direction direction) {
-        EnumProperty<RedstoneSide> enumProperty = RedStoneWireBlock.PROPERTY_BY_DIRECTION.get(direction);
-        return enumProperty == null ? direction == Direction.DOWN : blockState.getValue(enumProperty).isConnected();
+    private static boolean isConnected(final BlockState state, final Direction direction) {
+        EnumProperty<RedstoneSide> property = RedStoneWireBlock.PROPERTY_BY_DIRECTION.get(direction);
+        return property == null ? direction == Direction.DOWN : state.getValue(property).isConnected();
     }
 
-    private static Orientation getInitialOrientation(Level level, @Nullable Orientation orientation) {
-        Orientation orientation2;
-        if (orientation != null) {
-            orientation2 = orientation;
+    private static Orientation getInitialOrientation(final Level level, final @Nullable Orientation incomingOrigination) {
+        Orientation orientation;
+        if (incomingOrigination != null) {
+            orientation = incomingOrigination;
         } else {
-            orientation2 = Orientation.random(level.random);
+            orientation = Orientation.random(level.random);
         }
 
-        return orientation2.withUp(Direction.UP).withSideBias(Orientation.SideBias.LEFT);
+        return orientation.withUp(Direction.UP).withSideBias(Orientation.SideBias.LEFT);
     }
 
-    private void calculateCurrentChanges(Level level, BlockPos blockPos, Orientation orientation) {
-        BlockState blockState = level.getBlockState(blockPos);
-        if (blockState.is(this.wireBlock)) {
-            this.setPower(blockPos, blockState.getValue(RedStoneWireBlock.POWER), orientation);
-            this.wiresToTurnOff.add(blockPos);
+    private void calculateCurrentChanges(final Level level, final BlockPos initialPosition, final Orientation initialOrientation) {
+        BlockState initialState = level.getBlockState(initialPosition);
+        if (initialState.is(this.wireBlock)) {
+            this.setPower(initialPosition, initialState.getValue(RedStoneWireBlock.POWER), initialOrientation);
+            this.wiresToTurnOff.add(initialPosition);
         } else {
-            this.propagateChangeToNeighbors(level, blockPos, 0, orientation, true);
+            this.propagateChangeToNeighbors(level, initialPosition, 0, initialOrientation, true);
         }
 
         while (!this.wiresToTurnOff.isEmpty()) {
-            BlockPos blockPos2 = this.wiresToTurnOff.removeFirst();
-            int i = this.updatedWires.getInt(blockPos2);
-            Orientation orientation2 = unpackOrientation(i);
-            int j = unpackPower(i);
-            int k = this.getBlockSignal(level, blockPos2);
-            int l = this.getIncomingWireSignal(level, blockPos2);
-            int m = Math.max(k, l);
-            int n;
-            if (m < j) {
-                if (k > 0 && !this.wiresToTurnOn.contains(blockPos2)) {
-                    this.wiresToTurnOn.add(blockPos2);
+            BlockPos pos = this.wiresToTurnOff.removeFirst();
+            int packed = this.updatedWires.getInt(pos);
+            Orientation orientation = unpackOrientation(packed);
+            int oldPower = unpackPower(packed);
+            int blockPower = this.getBlockSignal(level, pos);
+            int wirePower = this.getIncomingWireSignal(level, pos);
+            int newPower = Math.max(blockPower, wirePower);
+            int powerToSet;
+            if (newPower < oldPower) {
+                if (blockPower > 0 && !this.wiresToTurnOn.contains(pos)) {
+                    this.wiresToTurnOn.add(pos);
                 }
 
-                n = 0;
+                powerToSet = 0;
             } else {
-                n = m;
+                powerToSet = newPower;
             }
 
-            if (n != j) {
-                this.setPower(blockPos2, n, orientation2);
+            if (powerToSet != oldPower) {
+                this.setPower(pos, powerToSet, orientation);
             }
 
-            this.propagateChangeToNeighbors(level, blockPos2, n, orientation2, j > m);
+            this.propagateChangeToNeighbors(level, pos, powerToSet, orientation, oldPower > newPower);
         }
 
         while (!this.wiresToTurnOn.isEmpty()) {
-            BlockPos blockPos3 = this.wiresToTurnOn.removeFirst();
-            int p = this.updatedWires.getInt(blockPos3);
-            int q = unpackPower(p);
-            int r = this.getBlockSignal(level, blockPos3);
-            int s = this.getIncomingWireSignal(level, blockPos3);
-            int t = Math.max(r, s);
-            Orientation orientation3 = unpackOrientation(p);
-            if (t > q) {
-                this.setPower(blockPos3, t, orientation3);
-            } else if (t < q) {
+            BlockPos posx = this.wiresToTurnOn.removeFirst();
+            int packedx = this.updatedWires.getInt(posx);
+            int oldPowerx = unpackPower(packedx);
+            int blockPowerx = this.getBlockSignal(level, posx);
+            int wirePowerx = this.getIncomingWireSignal(level, posx);
+            int newPowerx = Math.max(blockPowerx, wirePowerx);
+            Orientation orientationx = unpackOrientation(packedx);
+            if (newPowerx > oldPowerx) {
+                this.setPower(posx, newPowerx, orientationx);
+            } else if (newPowerx < oldPowerx) {
                 throw new IllegalStateException("Turning off wire while trying to turn it on. Should not happen.");
             }
 
-            this.propagateChangeToNeighbors(level, blockPos3, t, orientation3, false);
+            this.propagateChangeToNeighbors(level, posx, newPowerx, orientationx, false);
         }
     }
 
-    private static int packOrientationAndPower(Orientation orientation, int i) {
-        return orientation.getIndex() << 4 | i;
+    private static int packOrientationAndPower(final Orientation orientation, final int power) {
+        return orientation.getIndex() << 4 | power;
     }
 
-    private static Orientation unpackOrientation(int i) {
-        return Orientation.fromIndex(i >> 4);
+    private static Orientation unpackOrientation(final int packed) {
+        return Orientation.fromIndex(packed >> 4);
     }
 
-    private static int unpackPower(int i) {
-        return i & 15;
+    private static int unpackPower(final int packed) {
+        return packed & 15;
     }
 
-    private void setPower(BlockPos blockPos, int i, Orientation orientation) {
+    private void setPower(final BlockPos pos, final int newPower, final Orientation orientation) {
         this.updatedWires
             .compute(
-                blockPos,
-                (blockPosx, integer) -> integer == null ? packOrientationAndPower(orientation, i) : packOrientationAndPower(unpackOrientation(integer), i)
+                pos,
+                (key, packed) -> packed == null ? packOrientationAndPower(orientation, newPower) : packOrientationAndPower(unpackOrientation(packed), newPower)
             );
     }
 
-    private void propagateChangeToNeighbors(Level level, BlockPos blockPos, int i, Orientation orientation, boolean bl) {
-        for (Direction direction : orientation.getHorizontalDirections()) {
-            BlockPos blockPos2 = blockPos.relative(direction);
-            this.enqueueNeighborWire(level, blockPos2, i, orientation.withFront(direction), bl);
+    private void propagateChangeToNeighbors(
+        final Level level, final BlockPos pos, final int newPower, final Orientation orientation, final boolean allowTurningOff
+    ) {
+        for (Direction directionHorizontal : orientation.getHorizontalDirections()) {
+            BlockPos offsetPos = pos.relative(directionHorizontal);
+            this.enqueueNeighborWire(level, offsetPos, newPower, orientation.withFront(directionHorizontal), allowTurningOff);
         }
 
-        for (Direction direction2 : orientation.getVerticalDirections()) {
-            BlockPos blockPos3 = blockPos.relative(direction2);
-            boolean bl2 = level.getBlockState(blockPos3).isRedstoneConductor(level, blockPos3);
+        for (Direction directionVertical : orientation.getVerticalDirections()) {
+            BlockPos offsetPos = pos.relative(directionVertical);
+            boolean solidBlock = level.getBlockState(offsetPos).isRedstoneConductor(level, offsetPos);
 
-            for (Direction direction3 : orientation.getHorizontalDirections()) {
-                BlockPos blockPos4 = blockPos.relative(direction3);
-                if (direction2 == Direction.UP && !bl2) {
-                    BlockPos blockPos5 = blockPos3.relative(direction3);
-                    this.enqueueNeighborWire(level, blockPos5, i, orientation.withFront(direction3), bl);
-                } else if (direction2 == Direction.DOWN && !level.getBlockState(blockPos4).isRedstoneConductor(level, blockPos4)) {
-                    BlockPos blockPos6 = blockPos3.relative(direction3);
-                    this.enqueueNeighborWire(level, blockPos6, i, orientation.withFront(direction3), bl);
+            for (Direction directionHorizontal : orientation.getHorizontalDirections()) {
+                BlockPos neighbor = pos.relative(directionHorizontal);
+                if (directionVertical == Direction.UP && !solidBlock) {
+                    BlockPos neighborWire = offsetPos.relative(directionHorizontal);
+                    this.enqueueNeighborWire(level, neighborWire, newPower, orientation.withFront(directionHorizontal), allowTurningOff);
+                } else if (directionVertical == Direction.DOWN && !level.getBlockState(neighbor).isRedstoneConductor(level, neighbor)) {
+                    BlockPos neighborWire = offsetPos.relative(directionHorizontal);
+                    this.enqueueNeighborWire(level, neighborWire, newPower, orientation.withFront(directionHorizontal), allowTurningOff);
                 }
             }
         }
     }
 
-    private void enqueueNeighborWire(Level level, BlockPos blockPos, int i, Orientation orientation, boolean bl) {
-        BlockState blockState = level.getBlockState(blockPos);
-        if (blockState.is(this.wireBlock)) {
-            int j = this.getWireSignal(blockPos, blockState);
-            if (j < i - 1 && !this.wiresToTurnOn.contains(blockPos)) {
-                this.wiresToTurnOn.add(blockPos);
-                this.setPower(blockPos, j, orientation);
+    private void enqueueNeighborWire(
+        final Level level, final BlockPos pos, final int newFromPower, final Orientation orientation, final boolean allowTurningOff
+    ) {
+        BlockState state = level.getBlockState(pos);
+        if (state.is(this.wireBlock)) {
+            int toPower = this.getWireSignal(pos, state);
+            if (toPower < newFromPower - 1 && !this.wiresToTurnOn.contains(pos)) {
+                this.wiresToTurnOn.add(pos);
+                this.setPower(pos, toPower, orientation);
             }
 
-            if (bl && j > i && !this.wiresToTurnOff.contains(blockPos)) {
-                this.wiresToTurnOff.add(blockPos);
-                this.setPower(blockPos, j, orientation);
+            if (allowTurningOff && toPower > newFromPower && !this.wiresToTurnOff.contains(pos)) {
+                this.wiresToTurnOff.add(pos);
+                this.setPower(pos, toPower, orientation);
             }
         }
     }
 
     @Override
-    protected int getWireSignal(BlockPos blockPos, BlockState blockState) {
-        int i = this.updatedWires.getOrDefault(blockPos, -1);
-        return i != -1 ? unpackPower(i) : super.getWireSignal(blockPos, blockState);
+    protected int getWireSignal(final BlockPos pos, final BlockState state) {
+        int packed = this.updatedWires.getOrDefault(pos, -1);
+        return packed != -1 ? unpackPower(packed) : super.getWireSignal(pos, state);
     }
 }
 

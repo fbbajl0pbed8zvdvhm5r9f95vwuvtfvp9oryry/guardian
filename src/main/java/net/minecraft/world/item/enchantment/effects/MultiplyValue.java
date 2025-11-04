@@ -7,12 +7,12 @@ import net.minecraft.world.item.enchantment.LevelBasedValue;
 
 public record MultiplyValue(LevelBasedValue factor) implements EnchantmentValueEffect {
     public static final MapCodec<MultiplyValue> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LevelBasedValue.CODEC.fieldOf("factor").forGetter(MultiplyValue::factor)).apply(instance, MultiplyValue::new)
+        i -> i.group(LevelBasedValue.CODEC.fieldOf("factor").forGetter(MultiplyValue::factor)).apply(i, MultiplyValue::new)
     );
 
     @Override
-    public float process(int i, RandomSource randomSource, float f) {
-        return f * this.factor.calculate(i);
+    public float process(final int enchantmentLevel, final RandomSource random, final float inputValue) {
+        return inputValue * this.factor.calculate(enchantmentLevel);
     }
 
     @Override

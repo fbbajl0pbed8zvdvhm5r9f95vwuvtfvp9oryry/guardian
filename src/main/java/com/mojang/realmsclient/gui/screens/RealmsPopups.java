@@ -14,32 +14,34 @@ public class RealmsPopups {
     private static final Component INFO = Component.translatable("mco.info").withColor(8226750);
     private static final Component WARNING = Component.translatable("mco.warning").withColor(-65536);
 
-    public static PopupScreen customPopupScreen(Screen screen, Component component, Component component2, Consumer<PopupScreen> consumer) {
-        return new PopupScreen.Builder(screen, component)
-            .setMessage(component2)
-            .addButton(CommonComponents.GUI_CONTINUE, consumer)
+    public static PopupScreen customPopupScreen(
+        final Screen backgroundScreen, final Component popupTitle, final Component popupMessage, final Consumer<PopupScreen> onContinue
+    ) {
+        return new PopupScreen.Builder(backgroundScreen, popupTitle)
+            .setMessage(popupMessage)
+            .addButton(CommonComponents.GUI_CONTINUE, onContinue)
             .addButton(CommonComponents.GUI_CANCEL, PopupScreen::onClose)
             .build();
     }
 
-    public static PopupScreen infoPopupScreen(Screen screen, Component component, Consumer<PopupScreen> consumer) {
-        return new PopupScreen.Builder(screen, INFO)
-            .setMessage(component)
-            .addButton(CommonComponents.GUI_CONTINUE, consumer)
+    public static PopupScreen infoPopupScreen(final Screen backgroundScreen, final Component popupMessage, final Consumer<PopupScreen> onContinue) {
+        return new PopupScreen.Builder(backgroundScreen, INFO)
+            .setMessage(popupMessage)
+            .addButton(CommonComponents.GUI_CONTINUE, onContinue)
             .addButton(CommonComponents.GUI_CANCEL, PopupScreen::onClose)
             .build();
     }
 
-    public static PopupScreen warningPopupScreen(Screen screen, Component component, Consumer<PopupScreen> consumer) {
-        return new PopupScreen.Builder(screen, WARNING)
-            .setMessage(component)
-            .addButton(CommonComponents.GUI_CONTINUE, consumer)
+    public static PopupScreen warningPopupScreen(final Screen backgroundScreen, final Component popupMessage, final Consumer<PopupScreen> onContinue) {
+        return new PopupScreen.Builder(backgroundScreen, WARNING)
+            .setMessage(popupMessage)
+            .addButton(CommonComponents.GUI_CONTINUE, onContinue)
             .addButton(CommonComponents.GUI_CANCEL, PopupScreen::onClose)
             .build();
     }
 
-    public static PopupScreen warningAcknowledgePopupScreen(Screen screen, Component component, Consumer<PopupScreen> consumer) {
-        return new PopupScreen.Builder(screen, WARNING).setMessage(component).addButton(CommonComponents.GUI_OK, consumer).build();
+    public static PopupScreen warningAcknowledgePopupScreen(final Screen backgroundScreen, final Component popupMessage, final Consumer<PopupScreen> onContinue) {
+        return new PopupScreen.Builder(backgroundScreen, WARNING).setMessage(popupMessage).addButton(CommonComponents.GUI_OK, onContinue).build();
     }
 }
 

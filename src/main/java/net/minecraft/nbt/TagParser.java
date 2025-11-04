@@ -20,14 +20,14 @@ public class TagParser<T> {
     private static final TagParser<Tag> NBT_OPS_PARSER = create(NbtOps.INSTANCE);
     public static final Codec<CompoundTag> FLATTENED_CODEC = Codec.STRING
         .comapFlatMap(
-            string -> {
+            s -> {
                 try {
-                    Tag tag = NBT_OPS_PARSER.parseFully(string);
-                    return tag instanceof CompoundTag compoundTag
+                    Tag result = NBT_OPS_PARSER.parseFully(s);
+                    return result instanceof CompoundTag compoundTag
                         ? DataResult.success(compoundTag, Lifecycle.stable())
-                        : DataResult.error(() -> "Expected compound tag, got " + tag);
-                } catch (CommandSyntaxException commandSyntaxException) {
-                    return DataResult.error(commandSyntaxException::getMessage);
+                        : DataResult.error(() -> "Expected compound tag, got " + result);
+                } catch (CommandSyntaxException e) {
+                    return DataResult.error(e::getMessage);
                 }
             },
             CompoundTag::toString
@@ -36,8 +36,8 @@ public class TagParser<T> {
     private final DynamicOps<T> ops;
     private final Grammar<T> grammar;
 
-    private TagParser(DynamicOps<T> dynamicOps, Grammar<T> grammar) {
-        this.ops = dynamicOps;
+    private TagParser(final DynamicOps<T> ops, final Grammar<T> grammar) {
+        this.ops = ops;
         this.grammar = grammar;
     }
 
@@ -45,44 +45,44 @@ public class TagParser<T> {
         return this.ops;
     }
 
-    public static <T> TagParser<T> create(DynamicOps<T> dynamicOps) {
-        return new TagParser<>(dynamicOps, SnbtGrammar.createParser(dynamicOps));
+    public static <T> TagParser<T> create(final DynamicOps<T> ops) {
+        return new TagParser<>(ops, SnbtGrammar.createParser(ops));
     }
 
-    private static CompoundTag castToCompoundOrThrow(StringReader stringReader, Tag tag) throws CommandSyntaxException {
-        if (tag instanceof CompoundTag compoundTag) {
+    private static CompoundTag castToCompoundOrThrow(final StringReader reader, final Tag result) throws CommandSyntaxException {
+        if (result instanceof CompoundTag compoundTag) {
             return compoundTag;
         } else {
-            throw ERROR_EXPECTED_COMPOUND.createWithContext(stringReader);
+            throw ERROR_EXPECTED_COMPOUND.createWithContext(reader);
         }
     }
 
-    public static CompoundTag parseCompoundFully(String string) throws CommandSyntaxException {
-        StringReader stringReader = new StringReader(string);
-        return castToCompoundOrThrow(stringReader, NBT_OPS_PARSER.parseFully(stringReader));
+    public static CompoundTag parseCompoundFully(final String input) throws CommandSyntaxException {
+        StringReader reader = new StringReader(input);
+        return castToCompoundOrThrow(reader, NBT_OPS_PARSER.parseFully(reader));
     }
 
-    public T parseFully(String string) throws CommandSyntaxException {
-        return this.parseFully(new StringReader(string));
+    public T parseFully(final String input) throws CommandSyntaxException {
+        return this.parseFully(new StringReader(input));
     }
 
-    public T parseFully(StringReader stringReader) throws CommandSyntaxException {
-        T object = this.grammar.parseForCommands(stringReader);
-        stringReader.skipWhitespace();
-        if (stringReader.canRead()) {
-            throw ERROR_TRAILING_DATA.createWithContext(stringReader);
+    public T parseFully(final StringReader reader) throws CommandSyntaxException {
+        T result = this.grammar.parseForCommands(reader);
+        reader.skipWhitespace();
+        if (reader.canRead()) {
+            throw ERROR_TRAILING_DATA.createWithContext(reader);
         } else {
-            return object;
+            return result;
         }
     }
 
-    public T parseAsArgument(StringReader stringReader) throws CommandSyntaxException {
-        return this.grammar.parseForCommands(stringReader);
+    public T parseAsArgument(final StringReader reader) throws CommandSyntaxException {
+        return this.grammar.parseForCommands(reader);
     }
 
-    public static CompoundTag parseCompoundAsArgument(StringReader stringReader) throws CommandSyntaxException {
-        Tag tag = NBT_OPS_PARSER.parseAsArgument(stringReader);
-        return castToCompoundOrThrow(stringReader, tag);
+    public static CompoundTag parseCompoundAsArgument(final StringReader reader) throws CommandSyntaxException {
+        Tag result = NBT_OPS_PARSER.parseAsArgument(reader);
+        return castToCompoundOrThrow(reader, result);
     }
 }
 

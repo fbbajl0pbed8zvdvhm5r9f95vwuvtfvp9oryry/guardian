@@ -10,27 +10,24 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
 
 public class DebugMobSpawningCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("debugmobspawning")
-            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> base = Commands.literal("debugmobspawning").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
         for (MobCategory mobCategory : MobCategory.values()) {
-            literalArgumentBuilder.then(
+            base.then(
                 Commands.literal(mobCategory.getName())
                     .then(
                         Commands.argument("at", BlockPosArgument.blockPos())
-                            .executes(
-                                commandContext -> spawnMobs(commandContext.getSource(), mobCategory, BlockPosArgument.getLoadedBlockPos(commandContext, "at"))
-                            )
+                            .executes(c -> spawnMobs(c.getSource(), mobCategory, BlockPosArgument.getLoadedBlockPos(c, "at")))
                     )
             );
         }
 
-        commandDispatcher.register(literalArgumentBuilder);
+        dispatcher.register(base);
     }
 
-    private static int spawnMobs(CommandSourceStack commandSourceStack, MobCategory mobCategory, BlockPos blockPos) {
-        NaturalSpawner.spawnCategoryForPosition(mobCategory, commandSourceStack.getLevel(), blockPos);
+    private static int spawnMobs(final CommandSourceStack source, final MobCategory mobCategory, final BlockPos at) {
+        NaturalSpawner.spawnCategoryForPosition(mobCategory, source.getLevel(), at);
         return 1;
     }
 }

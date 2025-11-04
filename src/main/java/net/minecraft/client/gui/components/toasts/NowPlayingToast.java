@@ -9,14 +9,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class NowPlayingToast implements Toast {
-    private static final ResourceLocation NOW_PLAYING_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/now_playing");
-    private static final ResourceLocation MUSIC_NOTES_SPRITE = ResourceLocation.parse("icon/music_notes");
+    private static final Identifier NOW_PLAYING_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/now_playing");
+    private static final Identifier MUSIC_NOTES_SPRITE = Identifier.parse("icon/music_notes");
     private static final int PADDING = 7;
     private static final int MUSIC_NOTES_SIZE = 16;
     private static final int HEIGHT = 30;
@@ -37,48 +37,48 @@ public class NowPlayingToast implements Toast {
         this.minecraft = Minecraft.getInstance();
     }
 
-    public static void renderToast(Minecraft minecraft, GuiGraphics guiGraphics, Font font) {
+    public static void renderToast(final Minecraft minecraft, final GuiGraphics graphics, final Font font) {
         currentSong = minecraft.getMusicManager().getCurrentMusicTranslationKey();
         if (currentSong != null) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, NOW_PLAYING_BACKGROUND_SPRITE, 0, 0, getWidth(currentSong, font), 30);
-            int i = 7;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, MUSIC_NOTES_SPRITE, 7, 7, 16, 16, musicNoteColor);
-            guiGraphics.drawString(font, getNowPlayingString(currentSong), 30, 15 - 9 / 2, TEXT_COLOR);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NOW_PLAYING_BACKGROUND_SPRITE, 0, 0, getWidth(currentSong, font), 30);
+            int notesOffset = 7;
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MUSIC_NOTES_SPRITE, 7, 7, 16, 16, musicNoteColor);
+            graphics.drawString(font, getNowPlayingString(currentSong), 30, 15 - 9 / 2, TEXT_COLOR);
         }
     }
 
     public static void tickMusicNotes() {
         if (currentSong != null) {
-            long l = System.currentTimeMillis();
-            if (l > lastMusicNoteColorChange + 25L) {
+            long now = System.currentTimeMillis();
+            if (now > lastMusicNoteColorChange + 25L) {
                 musicNoteColorTick++;
-                lastMusicNoteColorChange = l;
+                lastMusicNoteColorChange = now;
                 musicNoteColor = ColorLerper.getLerpedColor(ColorLerper.Type.MUSIC_NOTE, musicNoteColorTick);
             }
         }
     }
 
-    private static Component getNowPlayingString(@Nullable String string) {
-        return string == null ? Component.empty() : Component.translatable(string.replace("/", "."));
+    private static Component getNowPlayingString(final @Nullable String currentSongKey) {
+        return currentSongKey == null ? Component.empty() : Component.translatable(currentSongKey.replace("/", "."));
     }
 
-    public void showToast(Options options) {
+    public void showToast(final Options options) {
         this.updateToast = true;
         this.notificationDisplayTimeMultiplier = options.notificationDisplayTime().get();
         this.setWantedVisibility(Toast.Visibility.SHOW);
     }
 
     @Override
-    public void update(ToastManager toastManager, long l) {
+    public void update(final ToastManager manager, final long fullyVisibleForMs) {
         if (this.updateToast) {
-            this.wantedVisibility = l < 5000.0 * this.notificationDisplayTimeMultiplier ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+            this.wantedVisibility = fullyVisibleForMs < 5000.0 * this.notificationDisplayTimeMultiplier ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
             tickMusicNotes();
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, Font font, long l) {
-        renderToast(this.minecraft, guiGraphics, font);
+    public void render(final GuiGraphics graphics, final Font font, final long fullyVisibleForMs) {
+        renderToast(this.minecraft, graphics, font);
     }
 
     @Override
@@ -91,8 +91,8 @@ public class NowPlayingToast implements Toast {
         return getWidth(currentSong, this.minecraft.font);
     }
 
-    private static int getWidth(@Nullable String string, Font font) {
-        return 30 + font.width(getNowPlayingString(string)) + 7;
+    private static int getWidth(final @Nullable String currentSong, final Font font) {
+        return 30 + font.width(getNowPlayingString(currentSong)) + 7;
     }
 
     @Override
@@ -101,12 +101,12 @@ public class NowPlayingToast implements Toast {
     }
 
     @Override
-    public float xPos(int i, float f) {
-        return this.width() * f - this.width();
+    public float xPos(final int screenWidth, final float visiblePortion) {
+        return this.width() * visiblePortion - this.width();
     }
 
     @Override
-    public float yPos(int i) {
+    public float yPos(final int firstSlotIndex) {
         return 0.0F;
     }
 
@@ -115,7 +115,7 @@ public class NowPlayingToast implements Toast {
         return this.wantedVisibility;
     }
 
-    public void setWantedVisibility(Toast.Visibility visibility) {
+    public void setWantedVisibility(final Toast.Visibility visibility) {
         this.wantedVisibility = visibility;
     }
 }

@@ -66,53 +66,53 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private @Nullable MerchantOffers tradeOffers;
     private int villagerXp = 0;
 
-    public ZombieVillager(EntityType<? extends ZombieVillager> entityType, Level level) {
-        super(entityType, level);
+    public ZombieVillager(final EntityType<? extends ZombieVillager> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_CONVERTING_ID, false);
-        builder.define(DATA_VILLAGER_DATA, this.initializeVillagerData());
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_CONVERTING_ID, false);
+        entityData.define(DATA_VILLAGER_DATA, this.initializeVillagerData());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
-        valueOutput.storeNullable("Offers", MerchantOffers.CODEC, this.tradeOffers);
-        valueOutput.storeNullable("Gossips", GossipContainer.CODEC, this.gossips);
-        valueOutput.putInt("ConversionTime", this.isConverting() ? this.villagerConversionTime : -1);
-        valueOutput.storeNullable("ConversionPlayer", UUIDUtil.CODEC, this.conversionStarter);
-        valueOutput.putInt("Xp", this.villagerXp);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
+        output.storeNullable("Offers", MerchantOffers.CODEC, this.tradeOffers);
+        output.storeNullable("Gossips", GossipContainer.CODEC, this.gossips);
+        output.putInt("ConversionTime", this.isConverting() ? this.villagerConversionTime : -1);
+        output.storeNullable("ConversionPlayer", UUIDUtil.CODEC, this.conversionStarter);
+        output.putInt("Xp", this.villagerXp);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.entityData.set(DATA_VILLAGER_DATA, valueInput.read("VillagerData", VillagerData.CODEC).orElseGet(this::initializeVillagerData));
-        this.tradeOffers = valueInput.read("Offers", MerchantOffers.CODEC).orElse(null);
-        this.gossips = valueInput.read("Gossips", GossipContainer.CODEC).orElse(null);
-        int i = valueInput.getIntOr("ConversionTime", -1);
-        if (i != -1) {
-            UUID uUID = valueInput.read("ConversionPlayer", UUIDUtil.CODEC).orElse(null);
-            this.startConverting(uUID, i);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(DATA_VILLAGER_DATA, input.read("VillagerData", VillagerData.CODEC).orElseGet(this::initializeVillagerData));
+        this.tradeOffers = input.read("Offers", MerchantOffers.CODEC).orElse(null);
+        this.gossips = input.read("Gossips", GossipContainer.CODEC).orElse(null);
+        int conversionTime = input.getIntOr("ConversionTime", -1);
+        if (conversionTime != -1) {
+            UUID conversionStarter = input.read("ConversionPlayer", UUIDUtil.CODEC).orElse(null);
+            this.startConverting(conversionStarter, conversionTime);
         } else {
             this.getEntityData().set(DATA_CONVERTING_ID, false);
             this.villagerConversionTime = -1;
         }
 
-        this.villagerXp = valueInput.getIntOr("Xp", 0);
+        this.villagerXp = input.getIntOr("Xp", 0);
     }
 
     private VillagerData initializeVillagerData() {
         Level level = this.level();
-        Optional<Holder.Reference<VillagerProfession>> optional = BuiltInRegistries.VILLAGER_PROFESSION.getRandom(this.random);
+        Optional<Holder.Reference<VillagerProfession>> profession = BuiltInRegistries.VILLAGER_PROFESSION.getRandom(this.random);
         VillagerData villagerData = Villager.createDefaultVillagerData()
             .withType(level.registryAccess(), VillagerType.byBiome(level.getBiome(this.blockPosition())));
-        if (optional.isPresent()) {
-            villagerData = villagerData.withProfession(optional.get());
+        if (profession.isPresent()) {
+            villagerData = villagerData.withProfession(profession.get());
         }
 
         return villagerData;
@@ -121,8 +121,8 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     @Override
     public void tick() {
         if (!this.level().isClientSide() && this.isAlive() && this.isConverting()) {
-            int i = this.getConversionProgress();
-            this.villagerConversionTime -= i;
+            int amount = this.getConversionProgress();
+            this.villagerConversionTime -= amount;
             if (this.villagerConversionTime <= 0) {
                 this.finishConversion((ServerLevel)this.level());
             }
@@ -132,8 +132,8 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.GOLDEN_APPLE)) {
             if (this.hasEffect(MobEffects.WEAKNESS)) {
                 itemStack.consume(1, player);
@@ -146,7 +146,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
                 return InteractionResult.CONSUME;
             }
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
@@ -156,7 +156,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return !this.isConverting() && this.villagerXp == 0;
     }
 
@@ -164,18 +164,18 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         return this.getEntityData().get(DATA_CONVERTING_ID);
     }
 
-    private void startConverting(@Nullable UUID uUID, int i) {
-        this.conversionStarter = uUID;
-        this.villagerConversionTime = i;
+    private void startConverting(final @Nullable UUID player, final int time) {
+        this.conversionStarter = player;
+        this.villagerConversionTime = time;
         this.getEntityData().set(DATA_CONVERTING_ID, true);
         this.removeEffect(MobEffects.WEAKNESS);
-        this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, i, Math.min(this.level().getDifficulty().getId() - 1, 0)));
+        this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, time, Math.min(this.level().getDifficulty().getId() - 1, 0)));
         this.level().broadcastEntityEvent(this, (byte)16);
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 16) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 16) {
             if (!this.isSilent()) {
                 this.level()
                     .playLocalSound(
@@ -190,21 +190,21 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
                     );
             }
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
-    private void finishConversion(ServerLevel serverLevel) {
+    private void finishConversion(final ServerLevel level) {
         this.convertTo(
             EntityType.VILLAGER,
             ConversionParams.single(this, false, false),
             villager -> {
-                for (EquipmentSlot equipmentSlot : this.dropPreservedEquipment(
-                    serverLevel, itemStack -> !EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)
+                for (EquipmentSlot undroppedSlot : this.dropPreservedEquipment(
+                    level, stack -> !EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)
                 )) {
-                    SlotAccess slotAccess = villager.getSlot(equipmentSlot.getIndex() + 300);
-                    if (slotAccess != null) {
-                        slotAccess.set(this.getItemBySlot(equipmentSlot));
+                    SlotAccess offsetSlot = villager.getSlot(undroppedSlot.getIndex() + 300);
+                    if (offsetSlot != null) {
+                        offsetSlot.set(this.getItemBySlot(undroppedSlot));
                     }
                 }
 
@@ -218,52 +218,52 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
                 }
 
                 villager.setVillagerXp(this.villagerXp);
-                villager.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.CONVERSION, null);
-                villager.refreshBrain(serverLevel);
+                villager.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.CONVERSION, null);
+                villager.refreshBrain(level);
                 if (this.conversionStarter != null) {
-                    Player player = serverLevel.getPlayerByUUID(this.conversionStarter);
+                    Player player = level.getPlayerByUUID(this.conversionStarter);
                     if (player instanceof ServerPlayer) {
                         CriteriaTriggers.CURED_ZOMBIE_VILLAGER.trigger((ServerPlayer)player, this, villager);
-                        serverLevel.onReputationEvent(ReputationEventType.ZOMBIE_VILLAGER_CURED, player, villager);
+                        level.onReputationEvent(ReputationEventType.ZOMBIE_VILLAGER_CURED, player, villager);
                     }
                 }
 
                 villager.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
                 if (!this.isSilent()) {
-                    serverLevel.levelEvent(null, 1027, this.blockPosition(), 0);
+                    level.levelEvent(null, 1027, this.blockPosition(), 0);
                 }
             }
         );
     }
 
     @VisibleForTesting
-    public void setVillagerConversionTime(int i) {
-        this.villagerConversionTime = i;
+    public void setVillagerConversionTime(final int conversionTime) {
+        this.villagerConversionTime = conversionTime;
     }
 
     private int getConversionProgress() {
-        int i = 1;
+        int amount = 1;
         if (this.random.nextFloat() < 0.01F) {
-            int j = 0;
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            int specialBlocksCount = 0;
+            BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
 
-            for (int k = (int)this.getX() - 4; k < (int)this.getX() + 4 && j < 14; k++) {
-                for (int l = (int)this.getY() - 4; l < (int)this.getY() + 4 && j < 14; l++) {
-                    for (int m = (int)this.getZ() - 4; m < (int)this.getZ() + 4 && j < 14; m++) {
-                        BlockState blockState = this.level().getBlockState(mutableBlockPos.set(k, l, m));
-                        if (blockState.is(Blocks.IRON_BARS) || blockState.getBlock() instanceof BedBlock) {
+            for (int xx = (int)this.getX() - 4; xx < (int)this.getX() + 4 && specialBlocksCount < 14; xx++) {
+                for (int yy = (int)this.getY() - 4; yy < (int)this.getY() + 4 && specialBlocksCount < 14; yy++) {
+                    for (int zz = (int)this.getZ() - 4; zz < (int)this.getZ() + 4 && specialBlocksCount < 14; zz++) {
+                        BlockState state = this.level().getBlockState(blockPos.set(xx, yy, zz));
+                        if (state.is(Blocks.IRON_BARS) || state.getBlock() instanceof BedBlock) {
                             if (this.random.nextFloat() < 0.3F) {
-                                i++;
+                                amount++;
                             }
 
-                            j++;
+                            specialBlocksCount++;
                         }
                     }
                 }
             }
         }
 
-        return i;
+        return amount;
     }
 
     @Override
@@ -279,7 +279,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     }
 
     @Override
-    public SoundEvent getHurtSound(DamageSource damageSource) {
+    public SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.ZOMBIE_VILLAGER_HURT;
     }
 
@@ -293,18 +293,18 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         return SoundEvents.ZOMBIE_VILLAGER_STEP;
     }
 
-    public void setTradeOffers(MerchantOffers merchantOffers) {
-        this.tradeOffers = merchantOffers;
+    public void setTradeOffers(final MerchantOffers tradeOffers) {
+        this.tradeOffers = tradeOffers;
     }
 
-    public void setGossips(GossipContainer gossipContainer) {
-        this.gossips = gossipContainer;
+    public void setGossips(final GossipContainer gossips) {
+        this.gossips = gossips;
     }
 
     @Override
-    public void setVillagerData(VillagerData villagerData) {
-        VillagerData villagerData2 = this.getVillagerData();
-        if (!villagerData2.profession().equals(villagerData.profession())) {
+    public void setVillagerData(final VillagerData villagerData) {
+        VillagerData currentData = this.getVillagerData();
+        if (!currentData.profession().equals(villagerData.profession())) {
             this.tradeOffers = null;
         }
 
@@ -320,31 +320,29 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         return this.villagerXp;
     }
 
-    public void setVillagerXp(int i) {
-        this.villagerXp = i;
+    public void setVillagerXp(final int villagerXp) {
+        this.villagerXp = villagerXp;
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.VILLAGER_VARIANT
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVillagerData().type())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.VILLAGER_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVillagerData().type()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.VILLAGER_VARIANT);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.VILLAGER_VARIANT);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.VILLAGER_VARIANT) {
-            Holder<VillagerType> holder = castComponentValue(DataComponents.VILLAGER_VARIANT, object);
-            this.setVillagerData(this.getVillagerData().withType(holder));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.VILLAGER_VARIANT) {
+            Holder<VillagerType> variant = castComponentValue(DataComponents.VILLAGER_VARIANT, value);
+            this.setVillagerData(this.getVillagerData().withType(variant));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 }

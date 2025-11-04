@@ -25,58 +25,60 @@ import net.minecraft.world.level.block.state.properties.Property;
 import org.jspecify.annotations.Nullable;
 
 public class StateDefinition<O, S extends StateHolder<O, S>> {
-    static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
+    private static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
     private final O owner;
     private final ImmutableSortedMap<String, Property<?>> propertiesByName;
     private final ImmutableList<S> states;
 
-    protected StateDefinition(Function<O, S> function, O object, StateDefinition.Factory<O, S> factory, Map<String, Property<?>> map) {
-        this.owner = object;
-        this.propertiesByName = ImmutableSortedMap.copyOf(map);
-        Supplier<S> supplier = () -> function.apply(object);
-        MapCodec<S> mapCodec = MapCodec.of(Encoder.empty(), Decoder.unit(supplier));
+    protected StateDefinition(
+        final Function<O, S> defaultState, final O owner, final StateDefinition.Factory<O, S> factory, final Map<String, Property<?>> properties
+    ) {
+        this.owner = owner;
+        this.propertiesByName = ImmutableSortedMap.copyOf(properties);
+        Supplier<S> defaultSupplier = () -> defaultState.apply(owner);
+        MapCodec<S> codec = MapCodec.of(Encoder.empty(), Decoder.unit(defaultSupplier));
 
         for (Entry<String, Property<?>> entry : this.propertiesByName.entrySet()) {
-            mapCodec = appendPropertyCodec(mapCodec, supplier, entry.getKey(), entry.getValue());
+            codec = appendPropertyCodec(codec, defaultSupplier, entry.getKey(), entry.getValue());
         }
 
-        MapCodec<S> mapCodec2 = mapCodec;
-        Map<Map<Property<?>, Comparable<?>>, S> map2 = Maps.newLinkedHashMap();
-        List<S> list = Lists.newArrayList();
+        MapCodec<S> propertiesCodec = codec;
+        Map<Map<Property<?>, Comparable<?>>, S> statesByValues = Maps.newLinkedHashMap();
+        List<S> states = Lists.newArrayList();
         Stream<List<Pair<Property<?>, Comparable<?>>>> stream = Stream.of(Collections.emptyList());
 
         for (Property<?> property : this.propertiesByName.values()) {
-            stream = stream.flatMap(listx -> property.getPossibleValues().stream().map(comparable -> {
-                List<Pair<Property<?>, Comparable<?>>> list2 = Lists.newArrayList(listx);
-                list2.add(Pair.of(property, comparable));
-                return list2;
+            stream = stream.flatMap(list -> property.getPossibleValues().stream().map(value -> {
+                List<Pair<Property<?>, Comparable<?>>> newList = Lists.newArrayList(list);
+                newList.add(Pair.of(property, value));
+                return newList;
             }));
         }
 
-        stream.forEach(list2 -> {
-            Reference2ObjectArrayMap<Property<?>, Comparable<?>> reference2ObjectArrayMap = new Reference2ObjectArrayMap<>(list2.size());
+        stream.forEach(list -> {
+            Reference2ObjectArrayMap<Property<?>, Comparable<?>> map = new Reference2ObjectArrayMap<>(list.size());
 
-            for (Pair<Property<?>, Comparable<?>> pair : list2) {
-                reference2ObjectArrayMap.put(pair.getFirst(), pair.getSecond());
+            for (Pair<Property<?>, Comparable<?>> pair : list) {
+                map.put(pair.getFirst(), pair.getSecond());
             }
 
-            S stateHolderx = factory.create(object, reference2ObjectArrayMap, mapCodec2);
-            map2.put(reference2ObjectArrayMap, stateHolderx);
-            list.add(stateHolderx);
+            S blockStatex = factory.create(owner, map, propertiesCodec);
+            statesByValues.put(map, blockStatex);
+            states.add(blockStatex);
         });
 
-        for (S stateHolder : list) {
-            stateHolder.populateNeighbours(map2);
+        for (S blockState : states) {
+            blockState.populateNeighbours(statesByValues);
         }
 
-        this.states = ImmutableList.copyOf(list);
+        this.states = ImmutableList.copyOf(states);
     }
 
     private static <S extends StateHolder<?, S>, T extends Comparable<T>> MapCodec<S> appendPropertyCodec(
-        MapCodec<S> mapCodec, Supplier<S> supplier, String string, Property<T> property
+        final MapCodec<S> codec, final Supplier<S> defaultSupplier, final String name, final Property<T> property
     ) {
-        return Codec.mapPair(mapCodec, property.valueCodec().fieldOf(string).orElseGet(stringx -> {}, () -> property.value(supplier.get())))
-            .xmap(pair -> pair.getFirst().setValue(property, pair.getSecond().value()), stateHolder -> Pair.of((S)stateHolder, property.value(stateHolder)));
+        return Codec.mapPair(codec, property.valueCodec().fieldOf(name).orElseGet(e -> {}, () -> property.value(defaultSupplier.get())))
+            .xmap(pair -> pair.getFirst().setValue(property, pair.getSecond().value()), state -> Pair.of((S)state, property.value(state)));
     }
 
     public ImmutableList<S> getPossibleStates() {
@@ -103,20 +105,20 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
             .toString();
     }
 
-    public @Nullable Property<?> getProperty(String string) {
-        return this.propertiesByName.get(string);
+    public @Nullable Property<?> getProperty(final String name) {
+        return this.propertiesByName.get(name);
     }
 
     public static class Builder<O, S extends StateHolder<O, S>> {
         private final O owner;
         private final Map<String, Property<?>> properties = Maps.newHashMap();
 
-        public Builder(O object) {
-            this.owner = object;
+        public Builder(final O owner) {
+            this.owner = owner;
         }
 
-        public StateDefinition.Builder<O, S> add(Property<?>... propertys) {
-            for (Property<?> property : propertys) {
+        public StateDefinition.Builder<O, S> add(final Property<?>... properties) {
+            for (Property<?> property : properties) {
                 this.validateProperty(property);
                 this.properties.put(property.getName(), property);
             }
@@ -124,36 +126,36 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
             return this;
         }
 
-        private <T extends Comparable<T>> void validateProperty(Property<T> property) {
-            String string = property.getName();
-            if (!StateDefinition.NAME_PATTERN.matcher(string).matches()) {
-                throw new IllegalArgumentException(this.owner + " has invalidly named property: " + string);
+        private <T extends Comparable<T>> void validateProperty(final Property<T> property) {
+            String name = property.getName();
+            if (!StateDefinition.NAME_PATTERN.matcher(name).matches()) {
+                throw new IllegalArgumentException(this.owner + " has invalidly named property: " + name);
             }
 
-            Collection<T> collection = property.getPossibleValues();
-            if (collection.size() <= 1) {
-                throw new IllegalArgumentException(this.owner + " attempted use property " + string + " with <= 1 possible values");
+            Collection<T> values = property.getPossibleValues();
+            if (values.size() <= 1) {
+                throw new IllegalArgumentException(this.owner + " attempted use property " + name + " with <= 1 possible values");
             }
 
-            for (T comparable : collection) {
-                String string2 = property.getName(comparable);
-                if (!StateDefinition.NAME_PATTERN.matcher(string2).matches()) {
-                    throw new IllegalArgumentException(this.owner + " has property: " + string + " with invalidly named value: " + string2);
+            for (T comparable : values) {
+                String valueName = property.getName(comparable);
+                if (!StateDefinition.NAME_PATTERN.matcher(valueName).matches()) {
+                    throw new IllegalArgumentException(this.owner + " has property: " + name + " with invalidly named value: " + valueName);
                 }
             }
 
-            if (this.properties.containsKey(string)) {
-                throw new IllegalArgumentException(this.owner + " has duplicate property: " + string);
+            if (this.properties.containsKey(name)) {
+                throw new IllegalArgumentException(this.owner + " has duplicate property: " + name);
             }
         }
 
-        public StateDefinition<O, S> create(Function<O, S> function, StateDefinition.Factory<O, S> factory) {
-            return new StateDefinition<>(function, this.owner, factory, this.properties);
+        public StateDefinition<O, S> create(final Function<O, S> defaultState, final StateDefinition.Factory<O, S> factory) {
+            return new StateDefinition<>(defaultState, this.owner, factory, this.properties);
         }
     }
 
     public interface Factory<O, S> {
-        S create(O object, Reference2ObjectArrayMap<Property<?>, Comparable<?>> reference2ObjectArrayMap, MapCodec<S> mapCodec);
+        S create(O type, Reference2ObjectArrayMap<Property<?>, Comparable<?>> values, final MapCodec<S> propertiesCodec);
     }
 }
 

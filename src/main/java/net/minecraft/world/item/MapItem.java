@@ -36,139 +36,151 @@ public class MapItem extends Item {
     public static final int IMAGE_WIDTH = 128;
     public static final int IMAGE_HEIGHT = 128;
 
-    public MapItem(Item.Properties properties) {
+    public MapItem(final Item.Properties properties) {
         super(properties);
     }
 
-    public static ItemStack create(ServerLevel serverLevel, int i, int j, byte b, boolean bl, boolean bl2) {
-        ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
-        MapId mapId = createNewSavedData(serverLevel, i, j, b, bl, bl2, serverLevel.dimension());
-        itemStack.set(DataComponents.MAP_ID, mapId);
-        return itemStack;
+    public static ItemStack create(
+        final ServerLevel level, final int originX, final int originZ, final byte scale, final boolean trackPosition, final boolean unlimitedTracking
+    ) {
+        ItemStack map = new ItemStack(Items.FILLED_MAP);
+        MapId newId = createNewSavedData(level, originX, originZ, scale, trackPosition, unlimitedTracking, level.dimension());
+        map.set(DataComponents.MAP_ID, newId);
+        return map;
     }
 
-    public static @Nullable MapItemSavedData getSavedData(@Nullable MapId mapId, Level level) {
-        return mapId == null ? null : level.getMapData(mapId);
+    public static @Nullable MapItemSavedData getSavedData(final @Nullable MapId id, final Level level) {
+        return id == null ? null : level.getMapData(id);
     }
 
-    public static @Nullable MapItemSavedData getSavedData(ItemStack itemStack, Level level) {
-        MapId mapId = itemStack.get(DataComponents.MAP_ID);
-        return getSavedData(mapId, level);
+    public static @Nullable MapItemSavedData getSavedData(final ItemStack itemStack, final Level level) {
+        MapId id = itemStack.get(DataComponents.MAP_ID);
+        return getSavedData(id, level);
     }
 
-    private static MapId createNewSavedData(ServerLevel serverLevel, int i, int j, int k, boolean bl, boolean bl2, ResourceKey<Level> resourceKey) {
-        MapItemSavedData mapItemSavedData = MapItemSavedData.createFresh(i, j, (byte)k, bl, bl2, resourceKey);
-        MapId mapId = serverLevel.getFreeMapId();
-        serverLevel.setMapData(mapId, mapItemSavedData);
-        return mapId;
+    private static MapId createNewSavedData(
+        final ServerLevel level,
+        final int xSpawn,
+        final int zSpawn,
+        final int scale,
+        final boolean trackingPosition,
+        final boolean unlimitedTracking,
+        final ResourceKey<Level> dimension
+    ) {
+        MapItemSavedData newData = MapItemSavedData.createFresh(xSpawn, zSpawn, (byte)scale, trackingPosition, unlimitedTracking, dimension);
+        MapId id = level.getFreeMapId();
+        level.setMapData(id, newData);
+        return id;
     }
 
-    public void update(Level level, Entity entity, MapItemSavedData mapItemSavedData) {
-        if (level.dimension() == mapItemSavedData.dimension && entity instanceof Player) {
-            int i = 1 << mapItemSavedData.scale;
-            int j = mapItemSavedData.centerX;
-            int k = mapItemSavedData.centerZ;
-            int l = Mth.floor(entity.getX() - j) / i + 64;
-            int m = Mth.floor(entity.getZ() - k) / i + 64;
-            int n = 128 / i;
+    public void update(final Level level, final Entity player, final MapItemSavedData data) {
+        if (level.dimension() == data.dimension && player instanceof Player) {
+            int scale = 1 << data.scale;
+            int centerX = data.centerX;
+            int centerZ = data.centerZ;
+            int playerImgX = Mth.floor(player.getX() - centerX) / scale + 64;
+            int playerImgY = Mth.floor(player.getZ() - centerZ) / scale + 64;
+            int radius = 128 / scale;
             if (level.dimensionType().hasCeiling()) {
-                n /= 2;
+                radius /= 2;
             }
 
-            MapItemSavedData.HoldingPlayer holdingPlayer = mapItemSavedData.getHoldingPlayer((Player)entity);
+            MapItemSavedData.HoldingPlayer holdingPlayer = data.getHoldingPlayer((Player)player);
             holdingPlayer.step++;
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-            BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
-            boolean bl = false;
+            BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
+            BlockPos.MutableBlockPos belowPos = new BlockPos.MutableBlockPos();
+            boolean foundConsecutiveChanges = false;
 
-            for (int o = l - n + 1; o < l + n; o++) {
-                if ((o & 15) == (holdingPlayer.step & 15) || bl) {
-                    bl = false;
-                    double d = 0.0;
+            for (int imgX = playerImgX - radius + 1; imgX < playerImgX + radius; imgX++) {
+                if ((imgX & 15) == (holdingPlayer.step & 15) || foundConsecutiveChanges) {
+                    foundConsecutiveChanges = false;
+                    double previousAverageAreaHeight = 0.0;
 
-                    for (int p = m - n - 1; p < m + n; p++) {
-                        if (o >= 0 && p >= -1 && o < 128 && p < 128) {
-                            int q = Mth.square(o - l) + Mth.square(p - m);
-                            boolean bl2 = q > (n - 2) * (n - 2);
-                            int r = (j / i + o - 64) * i;
-                            int s = (k / i + p - 64) * i;
-                            Multiset<MapColor> multiset = LinkedHashMultiset.create();
-                            LevelChunk levelChunk = level.getChunk(SectionPos.blockToSectionCoord(r), SectionPos.blockToSectionCoord(s));
-                            if (!levelChunk.isEmpty()) {
-                                int t = 0;
-                                double e = 0.0;
+                    for (int imgY = playerImgY - radius - 1; imgY < playerImgY + radius; imgY++) {
+                        if (imgX >= 0 && imgY >= -1 && imgX < 128 && imgY < 128) {
+                            int distanceToPlayerSqr = Mth.square(imgX - playerImgX) + Mth.square(imgY - playerImgY);
+                            boolean ditherBlack = distanceToPlayerSqr > (radius - 2) * (radius - 2);
+                            int averagingAreaMinX = (centerX / scale + imgX - 64) * scale;
+                            int averagingAreaMinZ = (centerZ / scale + imgY - 64) * scale;
+                            Multiset<MapColor> colorCount = LinkedHashMultiset.create();
+                            LevelChunk chunk = level.getChunk(
+                                SectionPos.blockToSectionCoord(averagingAreaMinX), SectionPos.blockToSectionCoord(averagingAreaMinZ)
+                            );
+                            if (!chunk.isEmpty()) {
+                                int waterDepth = 0;
+                                double averageAreaHeight = 0.0;
                                 if (level.dimensionType().hasCeiling()) {
-                                    int u = r + s * 231871;
-                                    u = u * u * 31287121 + u * 11;
-                                    if ((u >> 20 & 1) == 0) {
-                                        multiset.add(Blocks.DIRT.defaultBlockState().getMapColor(level, BlockPos.ZERO), 10);
+                                    int ceilingNoise = averagingAreaMinX + averagingAreaMinZ * 231871;
+                                    ceilingNoise = ceilingNoise * ceilingNoise * 31287121 + ceilingNoise * 11;
+                                    if ((ceilingNoise >> 20 & 1) == 0) {
+                                        colorCount.add(Blocks.DIRT.defaultBlockState().getMapColor(level, BlockPos.ZERO), 10);
                                     } else {
-                                        multiset.add(Blocks.STONE.defaultBlockState().getMapColor(level, BlockPos.ZERO), 100);
+                                        colorCount.add(Blocks.STONE.defaultBlockState().getMapColor(level, BlockPos.ZERO), 100);
                                     }
 
-                                    e = 100.0;
+                                    averageAreaHeight = 100.0;
                                 } else {
-                                    for (int v = 0; v < i; v++) {
-                                        for (int w = 0; w < i; w++) {
-                                            mutableBlockPos.set(r + v, 0, s + w);
-                                            int x = levelChunk.getHeight(Heightmap.Types.WORLD_SURFACE, mutableBlockPos.getX(), mutableBlockPos.getZ()) + 1;
-                                            BlockState blockState3;
-                                            if (x <= level.getMinY()) {
-                                                blockState3 = Blocks.BEDROCK.defaultBlockState();
+                                    for (int averagingAreaDeltaX = 0; averagingAreaDeltaX < scale; averagingAreaDeltaX++) {
+                                        for (int averagingAreaDeltaZ = 0; averagingAreaDeltaZ < scale; averagingAreaDeltaZ++) {
+                                            blockPos.set(averagingAreaMinX + averagingAreaDeltaX, 0, averagingAreaMinZ + averagingAreaDeltaZ);
+                                            int columnY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ()) + 1;
+                                            BlockState state;
+                                            if (columnY <= level.getMinY()) {
+                                                state = Blocks.BEDROCK.defaultBlockState();
                                             } else {
                                                 do {
-                                                    mutableBlockPos.setY(--x);
-                                                    blockState3 = levelChunk.getBlockState(mutableBlockPos);
-                                                } while (blockState3.getMapColor(level, mutableBlockPos) == MapColor.NONE && x > level.getMinY());
+                                                    blockPos.setY(--columnY);
+                                                    state = chunk.getBlockState(blockPos);
+                                                } while (state.getMapColor(level, blockPos) == MapColor.NONE && columnY > level.getMinY());
 
-                                                if (x > level.getMinY() && !blockState3.getFluidState().isEmpty()) {
-                                                    int y = x - 1;
-                                                    mutableBlockPos2.set(mutableBlockPos);
+                                                if (columnY > level.getMinY() && !state.getFluidState().isEmpty()) {
+                                                    int solidY = columnY - 1;
+                                                    belowPos.set(blockPos);
 
-                                                    BlockState blockState2;
+                                                    BlockState belowBlock;
                                                     do {
-                                                        mutableBlockPos2.setY(y--);
-                                                        blockState2 = levelChunk.getBlockState(mutableBlockPos2);
-                                                        t++;
-                                                    } while (y > level.getMinY() && !blockState2.getFluidState().isEmpty());
+                                                        belowPos.setY(solidY--);
+                                                        belowBlock = chunk.getBlockState(belowPos);
+                                                        waterDepth++;
+                                                    } while (solidY > level.getMinY() && !belowBlock.getFluidState().isEmpty());
 
-                                                    blockState3 = this.getCorrectStateForFluidBlock(level, blockState3, mutableBlockPos);
+                                                    state = this.getCorrectStateForFluidBlock(level, state, blockPos);
                                                 }
                                             }
 
-                                            mapItemSavedData.checkBanners(level, mutableBlockPos.getX(), mutableBlockPos.getZ());
-                                            e += (double)x / (i * i);
-                                            multiset.add(blockState3.getMapColor(level, mutableBlockPos));
+                                            data.checkBanners(level, blockPos.getX(), blockPos.getZ());
+                                            averageAreaHeight += (double)columnY / (scale * scale);
+                                            colorCount.add(state.getMapColor(level, blockPos));
                                         }
                                     }
                                 }
 
-                                t /= i * i;
-                                MapColor mapColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MapColor.NONE);
+                                waterDepth /= scale * scale;
+                                MapColor color = Iterables.getFirst(Multisets.copyHighestCountFirst(colorCount), MapColor.NONE);
                                 MapColor.Brightness brightness;
-                                if (mapColor == MapColor.WATER) {
-                                    double f = t * 0.1 + (o + p & 1) * 0.2;
-                                    if (f < 0.5) {
+                                if (color == MapColor.WATER) {
+                                    double diff = waterDepth * 0.1 + (imgX + imgY & 1) * 0.2;
+                                    if (diff < 0.5) {
                                         brightness = MapColor.Brightness.HIGH;
-                                    } else if (f > 0.9) {
+                                    } else if (diff > 0.9) {
                                         brightness = MapColor.Brightness.LOW;
                                     } else {
                                         brightness = MapColor.Brightness.NORMAL;
                                     }
                                 } else {
-                                    double g = (e - d) * 4.0 / (i + 4) + ((o + p & 1) - 0.5) * 0.4;
-                                    if (g > 0.6) {
+                                    double diff = (averageAreaHeight - previousAverageAreaHeight) * 4.0 / (scale + 4) + ((imgX + imgY & 1) - 0.5) * 0.4;
+                                    if (diff > 0.6) {
                                         brightness = MapColor.Brightness.HIGH;
-                                    } else if (g < -0.6) {
+                                    } else if (diff < -0.6) {
                                         brightness = MapColor.Brightness.LOW;
                                     } else {
                                         brightness = MapColor.Brightness.NORMAL;
                                     }
                                 }
 
-                                d = e;
-                                if (p >= 0 && q < n * n && (!bl2 || (o + p & 1) != 0)) {
-                                    bl |= mapItemSavedData.updateColor(o, p, mapColor.getPackedId(brightness));
+                                previousAverageAreaHeight = averageAreaHeight;
+                                if (imgY >= 0 && distanceToPlayerSqr < radius * radius && (!ditherBlack || (imgX + imgY & 1) != 0)) {
+                                    foundConsecutiveChanges |= data.updateColor(imgX, imgY, color.getPackedId(brightness));
                                 }
                             }
                         }
@@ -178,52 +190,52 @@ public class MapItem extends Item {
         }
     }
 
-    private BlockState getCorrectStateForFluidBlock(Level level, BlockState blockState, BlockPos blockPos) {
-        FluidState fluidState = blockState.getFluidState();
-        return !fluidState.isEmpty() && !blockState.isFaceSturdy(level, blockPos, Direction.UP) ? fluidState.createLegacyBlock() : blockState;
+    private BlockState getCorrectStateForFluidBlock(final Level level, final BlockState state, final BlockPos pos) {
+        FluidState fluidState = state.getFluidState();
+        return !fluidState.isEmpty() && !state.isFaceSturdy(level, pos, Direction.UP) ? fluidState.createLegacyBlock() : state;
     }
 
-    private static boolean isBiomeWatery(boolean[] bls, int i, int j) {
-        return bls[j * 128 + i];
+    private static boolean isBiomeWatery(final boolean[] isBiomeWatery, final int x, final int z) {
+        return isBiomeWatery[z * 128 + x];
     }
 
-    public static void renderBiomePreviewMap(ServerLevel serverLevel, ItemStack itemStack) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, serverLevel);
-        if (mapItemSavedData != null) {
-            if (serverLevel.dimension() == mapItemSavedData.dimension) {
-                int i = 1 << mapItemSavedData.scale;
-                int j = mapItemSavedData.centerX;
-                int k = mapItemSavedData.centerZ;
-                boolean[] bls = new boolean[16384];
-                int l = j / i - 64;
-                int m = k / i - 64;
-                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public static void renderBiomePreviewMap(final ServerLevel level, final ItemStack mapItemStack) {
+        MapItemSavedData data = getSavedData(mapItemStack, level);
+        if (data != null) {
+            if (level.dimension() == data.dimension) {
+                int scale = 1 << data.scale;
+                int centerX = data.centerX;
+                int centerZ = data.centerZ;
+                boolean[] isBiomeWatery = new boolean[16384];
+                int unscaledStartX = centerX / scale - 64;
+                int unscaledStartZ = centerZ / scale - 64;
+                BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-                for (int n = 0; n < 128; n++) {
-                    for (int o = 0; o < 128; o++) {
-                        Holder<Biome> holder = serverLevel.getBiome(mutableBlockPos.set((l + o) * i, 0, (m + n) * i));
-                        bls[n * 128 + o] = holder.is(BiomeTags.WATER_ON_MAP_OUTLINES);
+                for (int row = 0; row < 128; row++) {
+                    for (int column = 0; column < 128; column++) {
+                        Holder<Biome> biome = level.getBiome(pos.set((unscaledStartX + column) * scale, 0, (unscaledStartZ + row) * scale));
+                        isBiomeWatery[row * 128 + column] = biome.is(BiomeTags.WATER_ON_MAP_OUTLINES);
                     }
                 }
 
-                for (int p = 1; p < 127; p++) {
-                    for (int q = 1; q < 127; q++) {
-                        int r = 0;
+                for (int mx = 1; mx < 127; mx++) {
+                    for (int mz = 1; mz < 127; mz++) {
+                        int waterCount = 0;
 
-                        for (int s = -1; s < 2; s++) {
-                            for (int t = -1; t < 2; t++) {
-                                if ((s != 0 || t != 0) && isBiomeWatery(bls, p + s, q + t)) {
-                                    r++;
+                        for (int dx = -1; dx < 2; dx++) {
+                            for (int dz = -1; dz < 2; dz++) {
+                                if ((dx != 0 || dz != 0) && isBiomeWatery(isBiomeWatery, mx + dx, mz + dz)) {
+                                    waterCount++;
                                 }
                             }
                         }
 
                         MapColor.Brightness brightness = MapColor.Brightness.LOWEST;
-                        MapColor mapColor = MapColor.NONE;
-                        if (isBiomeWatery(bls, p, q)) {
-                            mapColor = MapColor.COLOR_ORANGE;
-                            if (r > 7 && q % 2 == 0) {
-                                switch ((p + (int)(Mth.sin(q + 0.0F) * 7.0F)) / 8 % 5) {
+                        MapColor newColor = MapColor.NONE;
+                        if (isBiomeWatery(isBiomeWatery, mx, mz)) {
+                            newColor = MapColor.COLOR_ORANGE;
+                            if (waterCount > 7 && mz % 2 == 0) {
+                                switch ((mx + (int)(Mth.sin(mz + 0.0F) * 7.0F)) / 8 % 5) {
                                     case 0:
                                     case 4:
                                         brightness = MapColor.Brightness.LOW;
@@ -235,26 +247,26 @@ public class MapItem extends Item {
                                     case 2:
                                         brightness = MapColor.Brightness.HIGH;
                                 }
-                            } else if (r > 7) {
-                                mapColor = MapColor.NONE;
-                            } else if (r > 5) {
+                            } else if (waterCount > 7) {
+                                newColor = MapColor.NONE;
+                            } else if (waterCount > 5) {
                                 brightness = MapColor.Brightness.NORMAL;
-                            } else if (r > 3) {
+                            } else if (waterCount > 3) {
                                 brightness = MapColor.Brightness.LOW;
-                            } else if (r > 1) {
+                            } else if (waterCount > 1) {
                                 brightness = MapColor.Brightness.LOW;
                             }
-                        } else if (r > 0) {
-                            mapColor = MapColor.COLOR_BROWN;
-                            if (r > 3) {
+                        } else if (waterCount > 0) {
+                            newColor = MapColor.COLOR_BROWN;
+                            if (waterCount > 3) {
                                 brightness = MapColor.Brightness.NORMAL;
                             } else {
                                 brightness = MapColor.Brightness.LOWEST;
                             }
                         }
 
-                        if (mapColor != MapColor.NONE) {
-                            mapItemSavedData.setColor(p, q, mapColor.getPackedId(brightness));
+                        if (newColor != MapColor.NONE) {
+                            data.setColor(mx, mz, newColor.getPackedId(brightness));
                         }
                     }
                 }
@@ -263,25 +275,25 @@ public class MapItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack itemStack, ServerLevel serverLevel, Entity entity, @Nullable EquipmentSlot equipmentSlot) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, serverLevel);
-        if (mapItemSavedData != null) {
-            if (entity instanceof Player player) {
-                mapItemSavedData.tickCarriedBy(player, itemStack);
+    public void inventoryTick(final ItemStack itemStack, final ServerLevel level, final Entity owner, final @Nullable EquipmentSlot slot) {
+        MapItemSavedData data = getSavedData(itemStack, level);
+        if (data != null) {
+            if (owner instanceof Player player) {
+                data.tickCarriedBy(player, itemStack);
             }
 
-            if (!mapItemSavedData.locked && equipmentSlot != null && equipmentSlot.getType() == EquipmentSlot.Type.HAND) {
-                this.update(serverLevel, entity, mapItemSavedData);
+            if (!data.locked && slot != null && slot.getType() == EquipmentSlot.Type.HAND) {
+                this.update(level, owner, data);
             }
         }
     }
 
     @Override
-    public void onCraftedPostProcess(ItemStack itemStack, Level level) {
-        MapPostProcessing mapPostProcessing = itemStack.remove(DataComponents.MAP_POST_PROCESSING);
-        if (mapPostProcessing != null) {
+    public void onCraftedPostProcess(final ItemStack itemStack, final Level level) {
+        MapPostProcessing postProcessing = itemStack.remove(DataComponents.MAP_POST_PROCESSING);
+        if (postProcessing != null) {
             if (level instanceof ServerLevel serverLevel) {
-                switch (mapPostProcessing) {
+                switch (postProcessing) {
                     case LOCK:
                         lockMap(itemStack, serverLevel);
                         break;
@@ -292,39 +304,39 @@ public class MapItem extends Item {
         }
     }
 
-    private static void scaleMap(ItemStack itemStack, ServerLevel serverLevel) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, serverLevel);
-        if (mapItemSavedData != null) {
-            MapId mapId = serverLevel.getFreeMapId();
-            serverLevel.setMapData(mapId, mapItemSavedData.scaled());
-            itemStack.set(DataComponents.MAP_ID, mapId);
+    private static void scaleMap(final ItemStack itemStack, final ServerLevel level) {
+        MapItemSavedData original = getSavedData(itemStack, level);
+        if (original != null) {
+            MapId id = level.getFreeMapId();
+            level.setMapData(id, original.scaled());
+            itemStack.set(DataComponents.MAP_ID, id);
         }
     }
 
-    private static void lockMap(ItemStack itemStack, ServerLevel serverLevel) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, serverLevel);
-        if (mapItemSavedData != null) {
-            MapId mapId = serverLevel.getFreeMapId();
-            MapItemSavedData mapItemSavedData2 = mapItemSavedData.locked();
-            serverLevel.setMapData(mapId, mapItemSavedData2);
-            itemStack.set(DataComponents.MAP_ID, mapId);
+    private static void lockMap(final ItemStack map, final ServerLevel level) {
+        MapItemSavedData mapData = getSavedData(map, level);
+        if (mapData != null) {
+            MapId id = level.getFreeMapId();
+            MapItemSavedData newData = mapData.locked();
+            level.setMapData(id, newData);
+            map.set(DataComponents.MAP_ID, id);
         }
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        BlockState blockState = useOnContext.getLevel().getBlockState(useOnContext.getClickedPos());
-        if (blockState.is(BlockTags.BANNERS)) {
-            if (!useOnContext.getLevel().isClientSide()) {
-                MapItemSavedData mapItemSavedData = getSavedData(useOnContext.getItemInHand(), useOnContext.getLevel());
-                if (mapItemSavedData != null && !mapItemSavedData.toggleBanner(useOnContext.getLevel(), useOnContext.getClickedPos())) {
+    public InteractionResult useOn(final UseOnContext context) {
+        BlockState clicked = context.getLevel().getBlockState(context.getClickedPos());
+        if (clicked.is(BlockTags.BANNERS)) {
+            if (!context.getLevel().isClientSide()) {
+                MapItemSavedData data = getSavedData(context.getItemInHand(), context.getLevel());
+                if (data != null && !data.toggleBanner(context.getLevel(), context.getClickedPos())) {
                     return InteractionResult.FAIL;
                 }
             }
 
             return InteractionResult.SUCCESS;
         } else {
-            return super.useOn(useOnContext);
+            return super.useOn(context);
         }
     }
 }

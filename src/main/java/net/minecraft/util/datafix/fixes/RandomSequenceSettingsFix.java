@@ -6,8 +6,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class RandomSequenceSettingsFix extends DataFix {
-    public RandomSequenceSettingsFix(Schema schema) {
-        super(schema, false);
+    public RandomSequenceSettingsFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -15,7 +15,7 @@ public class RandomSequenceSettingsFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "RandomSequenceSettingsFix",
             this.getInputSchema().getType(References.SAVED_DATA_RANDOM_SEQUENCES),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.update("data", dynamicx -> dynamicx.emptyMap().set("sequences", dynamicx)))
+            input -> input.update(DSL.remainderFinder(), container -> container.update("data", tag -> tag.emptyMap().set("sequences", tag)))
         );
     }
 }

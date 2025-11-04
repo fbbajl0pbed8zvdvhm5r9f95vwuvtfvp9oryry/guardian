@@ -21,12 +21,12 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementsScreen extends Screen implements ClientAdvancements.Listener {
-    private static final ResourceLocation WINDOW_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/advancements/window.png");
+    private static final Identifier WINDOW_LOCATION = Identifier.withDefaultNamespace("textures/gui/advancements/window.png");
     public static final int WINDOW_WIDTH = 252;
     public static final int WINDOW_HEIGHT = 140;
     private static final int WINDOW_INSIDE_X = 9;
@@ -52,14 +52,14 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     private @Nullable AdvancementTab selectedTab;
     private boolean isScrolling;
 
-    public AdvancementsScreen(ClientAdvancements clientAdvancements) {
-        this(clientAdvancements, null);
+    public AdvancementsScreen(final ClientAdvancements advancements) {
+        this(advancements, null);
     }
 
-    public AdvancementsScreen(ClientAdvancements clientAdvancements, @Nullable Screen screen) {
+    public AdvancementsScreen(final ClientAdvancements advancements, final @Nullable Screen lastScreen) {
         super(TITLE);
-        this.advancements = clientAdvancements;
-        this.lastScreen = screen;
+        this.advancements = advancements;
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -69,15 +69,15 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         this.selectedTab = null;
         this.advancements.setListener(this);
         if (this.selectedTab == null && !this.tabs.isEmpty()) {
-            AdvancementTab advancementTab = this.tabs.values().iterator().next();
-            this.advancements.setSelectedTab(advancementTab.getRootNode().holder(), true);
+            AdvancementTab firstTab = this.tabs.values().iterator().next();
+            this.advancements.setSelectedTab(firstTab.getRootNode().holder(), true);
         } else {
             this.advancements.setSelectedTab(this.selectedTab == null ? null : this.selectedTab.getRootNode().holder(), true);
         }
 
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(200).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -95,65 +95,65 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     @Override
     public void removed() {
         this.advancements.setListener(null);
-        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-        if (clientPacketListener != null) {
-            clientPacketListener.send(ServerboundSeenAdvancementsPacket.closedScreen());
+        ClientPacketListener connection = this.minecraft.getConnection();
+        if (connection != null) {
+            connection.send(ServerboundSeenAdvancementsPacket.closedScreen());
         }
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        if (mouseButtonEvent.button() == 0) {
-            int i = (this.width - 252) / 2;
-            int j = (this.height - 140) / 2;
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (event.button() == 0) {
+            int xo = (this.width - 252) / 2;
+            int yo = (this.height - 140) / 2;
 
-            for (AdvancementTab advancementTab : this.tabs.values()) {
-                if (advancementTab.isMouseOver(i, j, mouseButtonEvent.x(), mouseButtonEvent.y())) {
-                    this.advancements.setSelectedTab(advancementTab.getRootNode().holder(), true);
+            for (AdvancementTab tab : this.tabs.values()) {
+                if (tab.isMouseOver(xo, yo, event.x(), event.y())) {
+                    this.advancements.setSelectedTab(tab.getRootNode().holder(), true);
                     break;
                 }
             }
         }
 
-        return super.mouseClicked(mouseButtonEvent, bl);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (this.minecraft.options.keyAdvancements.matches(keyEvent)) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (this.minecraft.options.keyAdvancements.matches(event)) {
             this.minecraft.setScreen(null);
             this.minecraft.mouseHandler.grabMouse();
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        int k = (this.width - 252) / 2;
-        int l = (this.height - 140) / 2;
-        guiGraphics.nextStratum();
-        this.renderInside(guiGraphics, k, l);
-        guiGraphics.nextStratum();
-        this.renderWindow(guiGraphics, k, l);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        int xo = (this.width - 252) / 2;
+        int yo = (this.height - 140) / 2;
+        graphics.nextStratum();
+        this.renderInside(graphics, xo, yo);
+        graphics.nextStratum();
+        this.renderWindow(graphics, xo, yo);
         if (this.isScrolling && this.selectedTab != null) {
             if (this.selectedTab.canScrollHorizontally() && this.selectedTab.canScrollVertically()) {
-                guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
+                graphics.requestCursor(CursorTypes.RESIZE_ALL);
             } else if (this.selectedTab.canScrollHorizontally()) {
-                guiGraphics.requestCursor(CursorTypes.RESIZE_EW);
+                graphics.requestCursor(CursorTypes.RESIZE_EW);
             } else if (this.selectedTab.canScrollVertically()) {
-                guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
+                graphics.requestCursor(CursorTypes.RESIZE_NS);
             }
         }
 
-        this.renderTooltips(guiGraphics, i, j, k, l);
+        this.renderTooltips(graphics, mouseX, mouseY, xo, yo);
     }
 
     @Override
-    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
-        if (mouseButtonEvent.button() != 0) {
+    public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
+        if (event.button() != 0) {
             this.isScrolling = false;
             return false;
         }
@@ -161,108 +161,108 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         if (!this.isScrolling) {
             this.isScrolling = true;
         } else if (this.selectedTab != null) {
-            this.selectedTab.scroll(d, e);
+            this.selectedTab.scroll(dx, dy);
         }
 
         return true;
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+    public boolean mouseReleased(final MouseButtonEvent event) {
         this.isScrolling = false;
-        return super.mouseReleased(mouseButtonEvent);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseScrolled(double d, double e, double f, double g) {
+    public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
         if (this.selectedTab != null) {
-            this.selectedTab.scroll(f * 16.0, g * 16.0);
+            this.selectedTab.scroll(scrollX * 16.0, scrollY * 16.0);
             return true;
         } else {
             return false;
         }
     }
 
-    private void renderInside(GuiGraphics guiGraphics, int i, int j) {
-        AdvancementTab advancementTab = this.selectedTab;
-        if (advancementTab == null) {
-            guiGraphics.fill(i + 9, j + 18, i + 9 + 234, j + 18 + 113, -16777216);
-            int k = i + 9 + 117;
-            guiGraphics.drawCenteredString(this.font, NO_ADVANCEMENTS_LABEL, k, j + 18 + 56 - 9 / 2, -1);
-            guiGraphics.drawCenteredString(this.font, VERY_SAD_LABEL, k, j + 18 + 113 - 9, -1);
+    private void renderInside(final GuiGraphics graphics, final int xo, final int yo) {
+        AdvancementTab tab = this.selectedTab;
+        if (tab == null) {
+            graphics.fill(xo + 9, yo + 18, xo + 9 + 234, yo + 18 + 113, -16777216);
+            int midX = xo + 9 + 117;
+            graphics.drawCenteredString(this.font, NO_ADVANCEMENTS_LABEL, midX, yo + 18 + 56 - 9 / 2, -1);
+            graphics.drawCenteredString(this.font, VERY_SAD_LABEL, midX, yo + 18 + 113 - 9, -1);
         } else {
-            advancementTab.drawContents(guiGraphics, i + 9, j + 18);
+            tab.drawContents(graphics, xo + 9, yo + 18);
         }
     }
 
-    public void renderWindow(GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WINDOW_LOCATION, i, j, 0.0F, 0.0F, 252, 140, 256, 256);
+    public void renderWindow(final GuiGraphics graphics, final int xo, final int yo) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, WINDOW_LOCATION, xo, yo, 0.0F, 0.0F, 252, 140, 256, 256);
         if (this.tabs.size() > 1) {
-            for (AdvancementTab advancementTab : this.tabs.values()) {
-                advancementTab.drawTab(guiGraphics, i, j, advancementTab == this.selectedTab);
+            for (AdvancementTab tab : this.tabs.values()) {
+                tab.drawTab(graphics, xo, yo, tab == this.selectedTab);
             }
 
-            for (AdvancementTab advancementTab2 : this.tabs.values()) {
-                advancementTab2.drawIcon(guiGraphics, i, j);
+            for (AdvancementTab tab : this.tabs.values()) {
+                tab.drawIcon(graphics, xo, yo);
             }
         }
 
-        guiGraphics.drawString(this.font, this.selectedTab != null ? this.selectedTab.getTitle() : TITLE, i + 8, j + 6, -12566464, false);
+        graphics.drawString(this.font, this.selectedTab != null ? this.selectedTab.getTitle() : TITLE, xo + 8, yo + 6, -12566464, false);
     }
 
-    private void renderTooltips(GuiGraphics guiGraphics, int i, int j, int k, int l) {
+    private void renderTooltips(final GuiGraphics graphics, final int mouseX, final int mouseY, final int xo, final int yo) {
         if (this.selectedTab != null) {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(k + 9, l + 18);
-            guiGraphics.nextStratum();
-            this.selectedTab.drawTooltips(guiGraphics, i - k - 9, j - l - 18, k, l);
-            guiGraphics.pose().popMatrix();
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(xo + 9, yo + 18);
+            graphics.nextStratum();
+            this.selectedTab.drawTooltips(graphics, mouseX - xo - 9, mouseY - yo - 18, xo, yo);
+            graphics.pose().popMatrix();
         }
 
         if (this.tabs.size() > 1) {
-            for (AdvancementTab advancementTab : this.tabs.values()) {
-                if (advancementTab.isMouseOver(k, l, i, j)) {
-                    guiGraphics.setTooltipForNextFrame(this.font, advancementTab.getTitle(), i, j);
+            for (AdvancementTab tab : this.tabs.values()) {
+                if (tab.isMouseOver(xo, yo, mouseX, mouseY)) {
+                    graphics.setTooltipForNextFrame(this.font, tab.getTitle(), mouseX, mouseY);
                 }
             }
         }
     }
 
     @Override
-    public void onAddAdvancementRoot(AdvancementNode advancementNode) {
-        AdvancementTab advancementTab = AdvancementTab.create(this.minecraft, this, this.tabs.size(), advancementNode);
-        if (advancementTab != null) {
-            this.tabs.put(advancementNode.holder(), advancementTab);
+    public void onAddAdvancementRoot(final AdvancementNode root) {
+        AdvancementTab tab = AdvancementTab.create(this.minecraft, this, this.tabs.size(), root);
+        if (tab != null) {
+            this.tabs.put(root.holder(), tab);
         }
     }
 
     @Override
-    public void onRemoveAdvancementRoot(AdvancementNode advancementNode) {
+    public void onRemoveAdvancementRoot(final AdvancementNode root) {
     }
 
     @Override
-    public void onAddAdvancementTask(AdvancementNode advancementNode) {
-        AdvancementTab advancementTab = this.getTab(advancementNode);
-        if (advancementTab != null) {
-            advancementTab.addAdvancement(advancementNode);
+    public void onAddAdvancementTask(final AdvancementNode task) {
+        AdvancementTab tab = this.getTab(task);
+        if (tab != null) {
+            tab.addAdvancement(task);
         }
     }
 
     @Override
-    public void onRemoveAdvancementTask(AdvancementNode advancementNode) {
+    public void onRemoveAdvancementTask(final AdvancementNode task) {
     }
 
     @Override
-    public void onUpdateAdvancementProgress(AdvancementNode advancementNode, AdvancementProgress advancementProgress) {
-        AdvancementWidget advancementWidget = this.getAdvancementWidget(advancementNode);
-        if (advancementWidget != null) {
-            advancementWidget.setProgress(advancementProgress);
+    public void onUpdateAdvancementProgress(final AdvancementNode advancement, final AdvancementProgress progress) {
+        AdvancementWidget widget = this.getAdvancementWidget(advancement);
+        if (widget != null) {
+            widget.setProgress(progress);
         }
     }
 
     @Override
-    public void onSelectedTabChanged(@Nullable AdvancementHolder advancementHolder) {
-        this.selectedTab = this.tabs.get(advancementHolder);
+    public void onSelectedTabChanged(final @Nullable AdvancementHolder selectedTab) {
+        this.selectedTab = this.tabs.get(selectedTab);
     }
 
     @Override
@@ -271,14 +271,14 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         this.selectedTab = null;
     }
 
-    public @Nullable AdvancementWidget getAdvancementWidget(AdvancementNode advancementNode) {
-        AdvancementTab advancementTab = this.getTab(advancementNode);
-        return advancementTab == null ? null : advancementTab.getWidget(advancementNode.holder());
+    public @Nullable AdvancementWidget getAdvancementWidget(final AdvancementNode node) {
+        AdvancementTab tab = this.getTab(node);
+        return tab == null ? null : tab.getWidget(node.holder());
     }
 
-    private @Nullable AdvancementTab getTab(AdvancementNode advancementNode) {
-        AdvancementNode advancementNode2 = advancementNode.root();
-        return this.tabs.get(advancementNode2.holder());
+    private @Nullable AdvancementTab getTab(final AdvancementNode node) {
+        AdvancementNode root = node.root();
+        return this.tabs.get(root.holder());
     }
 }
 

@@ -29,34 +29,34 @@ public class EntitySectionStorage<T extends EntityAccess> {
     private final Long2ObjectMap<EntitySection<T>> sections = new Long2ObjectOpenHashMap<>();
     private final LongSortedSet sectionIds = new LongAVLTreeSet();
 
-    public EntitySectionStorage(Class<T> class_, Long2ObjectFunction<Visibility> long2ObjectFunction) {
-        this.entityClass = class_;
-        this.intialSectionVisibility = long2ObjectFunction;
+    public EntitySectionStorage(final Class<T> entityClass, final Long2ObjectFunction<Visibility> intialSectionVisibility) {
+        this.entityClass = entityClass;
+        this.intialSectionVisibility = intialSectionVisibility;
     }
 
-    public void forEachAccessibleNonEmptySection(AABB aABB, AbortableIterationConsumer<EntitySection<T>> abortableIterationConsumer) {
-        int i = SectionPos.posToSectionCoord(aABB.minX - 2.0);
-        int j = SectionPos.posToSectionCoord(aABB.minY - 4.0);
-        int k = SectionPos.posToSectionCoord(aABB.minZ - 2.0);
-        int l = SectionPos.posToSectionCoord(aABB.maxX + 2.0);
-        int m = SectionPos.posToSectionCoord(aABB.maxY + 0.0);
-        int n = SectionPos.posToSectionCoord(aABB.maxZ + 2.0);
+    public void forEachAccessibleNonEmptySection(final AABB bb, final AbortableIterationConsumer<EntitySection<T>> output) {
+        int xMin = SectionPos.posToSectionCoord(bb.minX - 2.0);
+        int yMin = SectionPos.posToSectionCoord(bb.minY - 4.0);
+        int zMin = SectionPos.posToSectionCoord(bb.minZ - 2.0);
+        int xMax = SectionPos.posToSectionCoord(bb.maxX + 2.0);
+        int yMax = SectionPos.posToSectionCoord(bb.maxY + 0.0);
+        int zMax = SectionPos.posToSectionCoord(bb.maxZ + 2.0);
 
-        for (int o = i; o <= l; o++) {
-            long p = SectionPos.asLong(o, 0, 0);
-            long q = SectionPos.asLong(o, -1, -1);
-            LongIterator longIterator = this.sectionIds.subSet(p, q + 1L).iterator();
+        for (int x = xMin; x <= xMax; x++) {
+            long lowestAbsoluteSectionKey = SectionPos.asLong(x, 0, 0);
+            long highestAbsoluteSectionKey = SectionPos.asLong(x, -1, -1);
+            LongIterator it = this.sectionIds.subSet(lowestAbsoluteSectionKey, highestAbsoluteSectionKey + 1L).iterator();
 
-            while (longIterator.hasNext()) {
-                long r = longIterator.nextLong();
-                int s = SectionPos.y(r);
-                int t = SectionPos.z(r);
-                if (s >= j && s <= m && t >= k && t <= n) {
-                    EntitySection<T> entitySection = this.sections.get(r);
+            while (it.hasNext()) {
+                long sectionKey = it.nextLong();
+                int y = SectionPos.y(sectionKey);
+                int z = SectionPos.z(sectionKey);
+                if (y >= yMin && y <= yMax && z >= zMin && z <= zMax) {
+                    EntitySection<T> entitySection = this.sections.get(sectionKey);
                     if (entitySection != null
                         && !entitySection.isEmpty()
                         && entitySection.getStatus().isAccessible()
-                        && abortableIterationConsumer.accept(entitySection).shouldAbort()) {
+                        && output.accept(entitySection).shouldAbort()) {
                         return;
                     }
                 }
@@ -64,64 +64,64 @@ public class EntitySectionStorage<T extends EntityAccess> {
         }
     }
 
-    public LongStream getExistingSectionPositionsInChunk(long l) {
-        int i = ChunkPos.getX(l);
-        int j = ChunkPos.getZ(l);
-        LongSortedSet longSortedSet = this.getChunkSections(i, j);
-        if (longSortedSet.isEmpty()) {
+    public LongStream getExistingSectionPositionsInChunk(final long chunkKey) {
+        int x = ChunkPos.getX(chunkKey);
+        int z = ChunkPos.getZ(chunkKey);
+        LongSortedSet chunkSections = this.getChunkSections(x, z);
+        if (chunkSections.isEmpty()) {
             return LongStream.empty();
         }
 
-        OfLong ofLong = longSortedSet.iterator();
-        return StreamSupport.longStream(Spliterators.spliteratorUnknownSize(ofLong, 1301), false);
+        OfLong iterator = chunkSections.iterator();
+        return StreamSupport.longStream(Spliterators.spliteratorUnknownSize(iterator, 1301), false);
     }
 
-    private LongSortedSet getChunkSections(int i, int j) {
-        long l = SectionPos.asLong(i, 0, j);
-        long m = SectionPos.asLong(i, -1, j);
-        return this.sectionIds.subSet(l, m + 1L);
+    private LongSortedSet getChunkSections(final int x, final int z) {
+        long lowestAbsoluteSectionKey = SectionPos.asLong(x, 0, z);
+        long highestAbsoluteSectionKey = SectionPos.asLong(x, -1, z);
+        return this.sectionIds.subSet(lowestAbsoluteSectionKey, highestAbsoluteSectionKey + 1L);
     }
 
-    public Stream<EntitySection<T>> getExistingSectionsInChunk(long l) {
-        return this.getExistingSectionPositionsInChunk(l).mapToObj(this.sections::get).filter(Objects::nonNull);
+    public Stream<EntitySection<T>> getExistingSectionsInChunk(final long chunkKey) {
+        return this.getExistingSectionPositionsInChunk(chunkKey).mapToObj(this.sections::get).filter(Objects::nonNull);
     }
 
-    private static long getChunkKeyFromSectionKey(long l) {
-        return ChunkPos.asLong(SectionPos.x(l), SectionPos.z(l));
+    private static long getChunkKeyFromSectionKey(final long sectionPos) {
+        return ChunkPos.asLong(SectionPos.x(sectionPos), SectionPos.z(sectionPos));
     }
 
-    public EntitySection<T> getOrCreateSection(long l) {
-        return this.sections.computeIfAbsent(l, this::createSection);
+    public EntitySection<T> getOrCreateSection(final long key) {
+        return this.sections.computeIfAbsent(key, this::createSection);
     }
 
-    public @Nullable EntitySection<T> getSection(long l) {
-        return this.sections.get(l);
+    public @Nullable EntitySection<T> getSection(final long key) {
+        return this.sections.get(key);
     }
 
-    private EntitySection<T> createSection(long l) {
-        long m = getChunkKeyFromSectionKey(l);
-        Visibility visibility = this.intialSectionVisibility.get(m);
-        this.sectionIds.add(l);
-        return new EntitySection<>(this.entityClass, visibility);
+    private EntitySection<T> createSection(final long sectionPos) {
+        long chunkPos = getChunkKeyFromSectionKey(sectionPos);
+        Visibility chunkStatus = this.intialSectionVisibility.get(chunkPos);
+        this.sectionIds.add(sectionPos);
+        return new EntitySection<>(this.entityClass, chunkStatus);
     }
 
     public LongSet getAllChunksWithExistingSections() {
-        LongSet longSet = new LongOpenHashSet();
-        this.sections.keySet().forEach(l -> longSet.add(getChunkKeyFromSectionKey(l)));
-        return longSet;
+        LongSet chunks = new LongOpenHashSet();
+        this.sections.keySet().forEach(sectionKey -> chunks.add(getChunkKeyFromSectionKey(sectionKey)));
+        return chunks;
     }
 
-    public void getEntities(AABB aABB, AbortableIterationConsumer<T> abortableIterationConsumer) {
-        this.forEachAccessibleNonEmptySection(aABB, entitySection -> entitySection.getEntities(aABB, abortableIterationConsumer));
+    public void getEntities(final AABB bb, final AbortableIterationConsumer<T> output) {
+        this.forEachAccessibleNonEmptySection(bb, section -> section.getEntities(bb, output));
     }
 
-    public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, AABB aABB, AbortableIterationConsumer<U> abortableIterationConsumer) {
-        this.forEachAccessibleNonEmptySection(aABB, entitySection -> entitySection.getEntities(entityTypeTest, aABB, abortableIterationConsumer));
+    public <U extends T> void getEntities(final EntityTypeTest<T, U> type, final AABB bb, final AbortableIterationConsumer<U> consumer) {
+        this.forEachAccessibleNonEmptySection(bb, section -> section.getEntities(type, bb, consumer));
     }
 
-    public void remove(long l) {
-        this.sections.remove(l);
-        this.sectionIds.remove(l);
+    public void remove(final long sectionKey) {
+        this.sections.remove(sectionKey);
+        this.sectionIds.remove(sectionKey);
     }
 
     @VisibleForDebug

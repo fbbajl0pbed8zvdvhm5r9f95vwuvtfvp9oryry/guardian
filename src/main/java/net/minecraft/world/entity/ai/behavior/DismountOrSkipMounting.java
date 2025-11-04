@@ -7,29 +7,27 @@ import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 public class DismountOrSkipMounting {
-    public static <E extends LivingEntity> BehaviorControl<E> create(int i, BiPredicate<E, Entity> biPredicate) {
-        return BehaviorBuilder.create(
-            instance -> instance.group(instance.registered(MemoryModuleType.RIDE_TARGET)).apply(instance, memoryAccessor -> (serverLevel, livingEntity, l) -> {
-                Entity entity = livingEntity.getVehicle();
-                Entity entity2 = instance.<Entity>tryGet(memoryAccessor).orElse(null);
-                if (entity == null && entity2 == null) {
-                    return false;
-                }
+    public static <E extends LivingEntity> BehaviorControl<E> create(final int maxWalkDistToRideTarget, final BiPredicate<E, Entity> dontRideIf) {
+        return BehaviorBuilder.create(i -> i.group(i.registered(MemoryModuleType.RIDE_TARGET)).apply(i, rideTarget -> (level, body, timestamp) -> {
+            Entity currentVehicle = body.getVehicle();
+            Entity targetVehicle = i.<Entity>tryGet(rideTarget).orElse(null);
+            if (currentVehicle == null && targetVehicle == null) {
+                return false;
+            }
 
-                Entity entity3 = entity == null ? entity2 : entity;
-                if (isVehicleValid(livingEntity, entity3, i) && !biPredicate.test(livingEntity, entity3)) {
-                    return false;
-                }
+            Entity vehicle = currentVehicle == null ? targetVehicle : currentVehicle;
+            if (isVehicleValid(body, vehicle, maxWalkDistToRideTarget) && !dontRideIf.test(body, vehicle)) {
+                return false;
+            }
 
-                livingEntity.stopRiding();
-                memoryAccessor.erase();
-                return true;
-            })
-        );
+            body.stopRiding();
+            rideTarget.erase();
+            return true;
+        }));
     }
 
-    private static boolean isVehicleValid(LivingEntity livingEntity, Entity entity, int i) {
-        return entity.isAlive() && entity.closerThan(livingEntity, i) && entity.level() == livingEntity.level();
+    private static boolean isVehicleValid(final LivingEntity body, final Entity vehicle, final int maxWalkDistToRideTarget) {
+        return vehicle.isAlive() && vehicle.closerThan(body, maxWalkDistToRideTarget) && vehicle.level() == body.level();
     }
 }
 

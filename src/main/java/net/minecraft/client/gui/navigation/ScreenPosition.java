@@ -5,15 +5,15 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public record ScreenPosition(int x, int y) {
-    public static ScreenPosition of(ScreenAxis screenAxis, int i, int j) {
-        return switch (screenAxis) {
-            case HORIZONTAL -> new ScreenPosition(i, j);
-            case VERTICAL -> new ScreenPosition(j, i);
+    public static ScreenPosition of(final ScreenAxis axis, final int primaryValue, final int secondaryValue) {
+        return switch (axis) {
+            case HORIZONTAL -> new ScreenPosition(primaryValue, secondaryValue);
+            case VERTICAL -> new ScreenPosition(secondaryValue, primaryValue);
         };
     }
 
-    public ScreenPosition step(ScreenDirection screenDirection) {
-        return switch (screenDirection) {
+    public ScreenPosition step(final ScreenDirection direction) {
+        return switch (direction) {
             case DOWN -> new ScreenPosition(this.x, this.y + 1);
             case UP -> new ScreenPosition(this.x, this.y - 1);
             case LEFT -> new ScreenPosition(this.x - 1, this.y);
@@ -21,8 +21,8 @@ public record ScreenPosition(int x, int y) {
         };
     }
 
-    public int getCoordinate(ScreenAxis screenAxis) {
-        return switch (screenAxis) {
+    public int getCoordinate(final ScreenAxis axis) {
+        return switch (axis) {
             case HORIZONTAL -> this.x;
             case VERTICAL -> this.y;
         };

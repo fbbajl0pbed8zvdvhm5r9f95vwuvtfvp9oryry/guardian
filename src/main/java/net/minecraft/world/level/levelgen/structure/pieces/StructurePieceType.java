@@ -81,35 +81,35 @@ public interface StructurePieceType {
     StructurePieceType NETHER_FOSSIL = setTemplatePieceId(NetherFossilPieces.NetherFossilPiece::new, "NeFos");
     StructurePieceType JIGSAW = setFullContextPieceId(PoolElementStructurePiece::new, "jigsaw");
 
-    StructurePiece load(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag);
+    StructurePiece load(final StructurePieceSerializationContext context, final CompoundTag tag);
 
-    private static StructurePieceType setFullContextPieceId(StructurePieceType structurePieceType, String string) {
-        return Registry.register(BuiltInRegistries.STRUCTURE_PIECE, string.toLowerCase(Locale.ROOT), structurePieceType);
+    private static StructurePieceType setFullContextPieceId(final StructurePieceType type, final String id) {
+        return Registry.register(BuiltInRegistries.STRUCTURE_PIECE, id.toLowerCase(Locale.ROOT), type);
     }
 
-    private static StructurePieceType setPieceId(StructurePieceType.ContextlessType contextlessType, String string) {
-        return setFullContextPieceId(contextlessType, string);
+    private static StructurePieceType setPieceId(final StructurePieceType.ContextlessType type, final String id) {
+        return setFullContextPieceId(type, id);
     }
 
-    private static StructurePieceType setTemplatePieceId(StructurePieceType.StructureTemplateType structureTemplateType, String string) {
-        return setFullContextPieceId(structureTemplateType, string);
+    private static StructurePieceType setTemplatePieceId(final StructurePieceType.StructureTemplateType type, final String id) {
+        return setFullContextPieceId(type, id);
     }
 
     interface ContextlessType extends StructurePieceType {
-        StructurePiece load(CompoundTag compoundTag);
+        StructurePiece load(final CompoundTag tag);
 
         @Override
-        default StructurePiece load(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-            return this.load(compoundTag);
+        default StructurePiece load(final StructurePieceSerializationContext context, final CompoundTag tag) {
+            return this.load(tag);
         }
     }
 
     interface StructureTemplateType extends StructurePieceType {
-        StructurePiece load(StructureTemplateManager structureTemplateManager, CompoundTag compoundTag);
+        StructurePiece load(final StructureTemplateManager structureTemplateManager, final CompoundTag tag);
 
         @Override
-        default StructurePiece load(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-            return this.load(structurePieceSerializationContext.structureTemplateManager(), compoundTag);
+        default StructurePiece load(final StructurePieceSerializationContext context, final CompoundTag tag) {
+            return this.load(context.structureTemplateManager(), tag);
         }
     }
 }

@@ -13,8 +13,8 @@ public class TemplateRotationArgument extends StringRepresentableArgument<Rotati
         return new TemplateRotationArgument();
     }
 
-    public static Rotation getRotation(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Rotation.class);
+    public static Rotation getRotation(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, Rotation.class);
     }
 }
 

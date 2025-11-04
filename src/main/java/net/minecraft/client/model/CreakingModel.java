@@ -21,23 +21,23 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
     private final KeyframeAnimation invulnerableAnimation;
     private final KeyframeAnimation deathAnimation;
 
-    public CreakingModel(ModelPart modelPart) {
-        super(modelPart);
-        ModelPart modelPart2 = modelPart.getChild("root");
-        ModelPart modelPart3 = modelPart2.getChild("upper_body");
-        this.head = modelPart3.getChild("head");
-        this.walkAnimation = CreakingAnimation.CREAKING_WALK.bake(modelPart2);
-        this.attackAnimation = CreakingAnimation.CREAKING_ATTACK.bake(modelPart2);
-        this.invulnerableAnimation = CreakingAnimation.CREAKING_INVULNERABLE.bake(modelPart2);
-        this.deathAnimation = CreakingAnimation.CREAKING_DEATH.bake(modelPart2);
+    public CreakingModel(final ModelPart roots) {
+        super(roots);
+        ModelPart root = roots.getChild("root");
+        ModelPart upperBody = root.getChild("upper_body");
+        this.head = upperBody.getChild("head");
+        this.walkAnimation = CreakingAnimation.CREAKING_WALK.bake(root);
+        this.attackAnimation = CreakingAnimation.CREAKING_ATTACK.bake(root);
+        this.invulnerableAnimation = CreakingAnimation.CREAKING_INVULNERABLE.bake(root);
+        this.deathAnimation = CreakingAnimation.CREAKING_DEATH.bake(root);
     }
 
     private static MeshDefinition createMesh() {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("upper_body", CubeListBuilder.create(), PartPose.offset(-1.0F, -19.0F, 0.0F));
-        partDefinition3.addOrReplaceChild(
+        PartDefinition root = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition upperBody = root.addOrReplaceChild("upper_body", CubeListBuilder.create(), PartPose.offset(-1.0F, -19.0F, 0.0F));
+        upperBody.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -50,12 +50,12 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
                 .addBox(-12.0F, -14.0F, 0.0F, 9.0F, 14.0F, 0.0F),
             PartPose.offset(-3.0F, -11.0F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        upperBody.addOrReplaceChild(
             "body",
             CubeListBuilder.create().texOffs(0, 16).addBox(0.0F, -3.0F, -3.0F, 6.0F, 13.0F, 5.0F).texOffs(24, 0).addBox(-6.0F, -4.0F, -3.0F, 6.0F, 7.0F, 5.0F),
             PartPose.offset(0.0F, -7.0F, 1.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        upperBody.addOrReplaceChild(
             "right_arm",
             CubeListBuilder.create()
                 .texOffs(22, 13)
@@ -64,7 +64,7 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
                 .addBox(-2.0F, 19.5F, -1.5F, 3.0F, 4.0F, 3.0F),
             PartPose.offset(-7.0F, -9.5F, 1.5F)
         );
-        partDefinition3.addOrReplaceChild(
+        upperBody.addOrReplaceChild(
             "left_arm",
             CubeListBuilder.create()
                 .texOffs(30, 40)
@@ -75,7 +75,7 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
                 .addBox(0.0F, 15.0F, -1.5F, 3.0F, 4.0F, 3.0F),
             PartPose.offset(6.0F, -9.0F, 0.5F)
         );
-        partDefinition2.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_leg",
             CubeListBuilder.create()
                 .texOffs(42, 40)
@@ -84,7 +84,7 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
                 .addBox(-1.5F, 15.7F, -4.5F, 5.0F, 0.0F, 9.0F),
             PartPose.offset(1.5F, -16.0F, 0.5F)
         );
-        partDefinition2.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_leg",
             CubeListBuilder.create()
                 .texOffs(0, 34)
@@ -99,27 +99,27 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = createMesh();
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        MeshDefinition mesh = createMesh();
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public static LayerDefinition createEyesLayer() {
-        MeshDefinition meshDefinition = createMesh();
-        meshDefinition.getRoot().retainExactParts(Set.of("head"));
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        MeshDefinition mesh = createMesh();
+        mesh.getRoot().retainExactParts(Set.of("head"));
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
-    public void setupAnim(CreakingRenderState creakingRenderState) {
-        super.setupAnim(creakingRenderState);
-        this.head.xRot = creakingRenderState.xRot * (float) (Math.PI / 180.0);
-        this.head.yRot = creakingRenderState.yRot * (float) (Math.PI / 180.0);
-        if (creakingRenderState.canMove) {
-            this.walkAnimation.applyWalk(creakingRenderState.walkAnimationPos, creakingRenderState.walkAnimationSpeed, 1.0F, 1.0F);
+    public void setupAnim(final CreakingRenderState state) {
+        super.setupAnim(state);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        if (state.canMove) {
+            this.walkAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 1.0F, 1.0F);
         }
 
-        this.attackAnimation.apply(creakingRenderState.attackAnimationState, creakingRenderState.ageInTicks);
-        this.invulnerableAnimation.apply(creakingRenderState.invulnerabilityAnimationState, creakingRenderState.ageInTicks);
-        this.deathAnimation.apply(creakingRenderState.deathAnimationState, creakingRenderState.ageInTicks);
+        this.attackAnimation.apply(state.attackAnimationState, state.ageInTicks);
+        this.invulnerableAnimation.apply(state.invulnerabilityAnimationState, state.ageInTicks);
+        this.deathAnimation.apply(state.deathAnimationState, state.ageInTicks);
     }
 }
 

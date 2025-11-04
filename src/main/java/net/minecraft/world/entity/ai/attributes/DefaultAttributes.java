@@ -3,8 +3,8 @@ package net.minecraft.world.entity.ai.attributes;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.GlowSquid;
 import net.minecraft.world.entity.LivingEntity;
@@ -186,12 +186,12 @@ public class DefaultAttributes {
         .put(EntityType.ZOMBIFIED_PIGLIN, ZombifiedPiglin.createAttributes().build())
         .build();
 
-    public static AttributeSupplier getSupplier(EntityType<? extends LivingEntity> entityType) {
-        return SUPPLIERS.get(entityType);
+    public static AttributeSupplier getSupplier(final EntityType<? extends LivingEntity> type) {
+        return SUPPLIERS.get(type);
     }
 
-    public static boolean hasSupplier(EntityType<?> entityType) {
-        return SUPPLIERS.containsKey(entityType);
+    public static boolean hasSupplier(final EntityType<?> type) {
+        return SUPPLIERS.containsKey(type);
     }
 
     public static void validate() {
@@ -200,7 +200,7 @@ public class DefaultAttributes {
             .filter(entityType -> entityType.getCategory() != MobCategory.MISC)
             .filter(entityType -> !hasSupplier((EntityType<?>)entityType))
             .map(BuiltInRegistries.ENTITY_TYPE::getKey)
-            .forEach(resourceLocation -> Util.logAndPauseIfInIde("Entity " + resourceLocation + " has no attributes"));
+            .forEach(id -> Util.logAndPauseIfInIde("Entity " + id + " has no attributes"));
     }
 }
 

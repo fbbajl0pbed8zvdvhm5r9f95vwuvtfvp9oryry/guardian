@@ -24,7 +24,7 @@ import net.minecraft.world.item.component.TooltipProvider;
 import org.slf4j.Logger;
 
 public record BannerPatternLayers(List<BannerPatternLayers.Layer> layers) implements TooltipProvider {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final BannerPatternLayers EMPTY = new BannerPatternLayers(List.of());
     public static final Codec<BannerPatternLayers> CODEC = BannerPatternLayers.Layer.CODEC.listOf().xmap(BannerPatternLayers::new, BannerPatternLayers::layers);
     public static final StreamCodec<RegistryFriendlyByteBuf, BannerPatternLayers> STREAM_CODEC = BannerPatternLayers.Layer.STREAM_CODEC
@@ -36,7 +36,9 @@ public record BannerPatternLayers(List<BannerPatternLayers.Layer> layers) implem
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
         for (int i = 0; i < Math.min(this.layers().size(), 6); i++) {
             consumer.accept(this.layers().get(i).description().withStyle(ChatFormatting.GRAY));
         }
@@ -46,27 +48,29 @@ public record BannerPatternLayers(List<BannerPatternLayers.Layer> layers) implem
         private final ImmutableList.Builder<BannerPatternLayers.Layer> layers = ImmutableList.builder();
 
         @Deprecated
-        public BannerPatternLayers.Builder addIfRegistered(HolderGetter<BannerPattern> holderGetter, ResourceKey<BannerPattern> resourceKey, DyeColor dyeColor) {
-            Optional<Holder.Reference<BannerPattern>> optional = holderGetter.get(resourceKey);
-            if (optional.isEmpty()) {
-                BannerPatternLayers.LOGGER.warn("Unable to find banner pattern with id: '{}'", resourceKey.location());
+        public BannerPatternLayers.Builder addIfRegistered(
+            final HolderGetter<BannerPattern> patternGetter, final ResourceKey<BannerPattern> patternKey, final DyeColor color
+        ) {
+            Optional<Holder.Reference<BannerPattern>> pattern = patternGetter.get(patternKey);
+            if (pattern.isEmpty()) {
+                BannerPatternLayers.LOGGER.warn("Unable to find banner pattern with id: '{}'", patternKey.identifier());
                 return this;
             } else {
-                return this.add(optional.get(), dyeColor);
+                return this.add(pattern.get(), color);
             }
         }
 
-        public BannerPatternLayers.Builder add(Holder<BannerPattern> holder, DyeColor dyeColor) {
-            return this.add(new BannerPatternLayers.Layer(holder, dyeColor));
+        public BannerPatternLayers.Builder add(final Holder<BannerPattern> pattern, final DyeColor color) {
+            return this.add(new BannerPatternLayers.Layer(pattern, color));
         }
 
-        public BannerPatternLayers.Builder add(BannerPatternLayers.Layer layer) {
+        public BannerPatternLayers.Builder add(final BannerPatternLayers.Layer layer) {
             this.layers.add(layer);
             return this;
         }
 
-        public BannerPatternLayers.Builder addAll(BannerPatternLayers bannerPatternLayers) {
-            this.layers.addAll(bannerPatternLayers.layers);
+        public BannerPatternLayers.Builder addAll(final BannerPatternLayers layers) {
+            this.layers.addAll(layers.layers);
             return this;
         }
 
@@ -77,11 +81,11 @@ public record BannerPatternLayers(List<BannerPatternLayers.Layer> layers) implem
 
     public record Layer(Holder<BannerPattern> pattern, DyeColor color) {
         public static final Codec<BannerPatternLayers.Layer> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     BannerPattern.CODEC.fieldOf("pattern").forGetter(BannerPatternLayers.Layer::pattern),
                     DyeColor.CODEC.fieldOf("color").forGetter(BannerPatternLayers.Layer::color)
                 )
-                .apply(instance, BannerPatternLayers.Layer::new)
+                .apply(i, BannerPatternLayers.Layer::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, BannerPatternLayers.Layer> STREAM_CODEC = StreamCodec.composite(
             BannerPattern.STREAM_CODEC,
@@ -92,8 +96,8 @@ public record BannerPatternLayers(List<BannerPatternLayers.Layer> layers) implem
         );
 
         public MutableComponent description() {
-            String string = this.pattern.value().translationKey();
-            return Component.translatable(string + "." + this.color.getName());
+            String prefix = this.pattern.value().translationKey();
+            return Component.translatable(prefix + "." + this.color.getName());
         }
     }
 }

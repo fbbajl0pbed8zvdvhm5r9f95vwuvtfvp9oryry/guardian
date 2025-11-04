@@ -12,54 +12,54 @@ public class MerchantResultSlot extends Slot {
     private int removeCount;
     private final Merchant merchant;
 
-    public MerchantResultSlot(Player player, Merchant merchant, MerchantContainer merchantContainer, int i, int j, int k) {
-        super(merchantContainer, i, j, k);
+    public MerchantResultSlot(final Player player, final Merchant merchant, final MerchantContainer slots, final int id, final int x, final int y) {
+        super(slots, id, x, y);
         this.player = player;
         this.merchant = merchant;
-        this.slots = merchantContainer;
+        this.slots = slots;
     }
 
     @Override
-    public boolean mayPlace(ItemStack itemStack) {
+    public boolean mayPlace(final ItemStack itemStack) {
         return false;
     }
 
     @Override
-    public ItemStack remove(int i) {
+    public ItemStack remove(final int amount) {
         if (this.hasItem()) {
-            this.removeCount = this.removeCount + Math.min(i, this.getItem().getCount());
+            this.removeCount = this.removeCount + Math.min(amount, this.getItem().getCount());
         }
 
-        return super.remove(i);
+        return super.remove(amount);
     }
 
     @Override
-    protected void onQuickCraft(ItemStack itemStack, int i) {
-        this.removeCount += i;
-        this.checkTakeAchievements(itemStack);
+    protected void onQuickCraft(final ItemStack picked, final int count) {
+        this.removeCount += count;
+        this.checkTakeAchievements(picked);
     }
 
     @Override
-    protected void checkTakeAchievements(ItemStack itemStack) {
-        itemStack.onCraftedBy(this.player, this.removeCount);
+    protected void checkTakeAchievements(final ItemStack carried) {
+        carried.onCraftedBy(this.player, this.removeCount);
         this.removeCount = 0;
     }
 
     @Override
-    public void onTake(Player player, ItemStack itemStack) {
-        this.checkTakeAchievements(itemStack);
-        MerchantOffer merchantOffer = this.slots.getActiveOffer();
-        if (merchantOffer != null) {
-            ItemStack itemStack2 = this.slots.getItem(0);
-            ItemStack itemStack3 = this.slots.getItem(1);
-            if (merchantOffer.take(itemStack2, itemStack3) || merchantOffer.take(itemStack3, itemStack2)) {
-                this.merchant.notifyTrade(merchantOffer);
+    public void onTake(final Player player, final ItemStack carried) {
+        this.checkTakeAchievements(carried);
+        MerchantOffer offer = this.slots.getActiveOffer();
+        if (offer != null) {
+            ItemStack buyA = this.slots.getItem(0);
+            ItemStack buyB = this.slots.getItem(1);
+            if (offer.take(buyA, buyB) || offer.take(buyB, buyA)) {
+                this.merchant.notifyTrade(offer);
                 player.awardStat(Stats.TRADED_WITH_VILLAGER);
-                this.slots.setItem(0, itemStack2);
-                this.slots.setItem(1, itemStack3);
+                this.slots.setItem(0, buyA);
+                this.slots.setItem(1, buyB);
             }
 
-            this.merchant.overrideXp(this.merchant.getVillagerXp() + merchantOffer.getXp());
+            this.merchant.overrideXp(this.merchant.getVillagerXp() + offer.getXp());
         }
     }
 }

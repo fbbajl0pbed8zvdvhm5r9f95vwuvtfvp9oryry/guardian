@@ -29,8 +29,8 @@ public interface StructureProcessorType<P extends StructureProcessor> {
 
     MapCodec<P> codec();
 
-    static <P extends StructureProcessor> StructureProcessorType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR, string, () -> mapCodec);
+    static <P extends StructureProcessor> StructureProcessorType<P> register(final String id, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR, id, () -> codec);
     }
 }
 

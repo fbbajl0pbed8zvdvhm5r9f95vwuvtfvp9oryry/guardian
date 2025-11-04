@@ -31,8 +31,8 @@ public class Endermite extends Monster {
     private static final int DEFAULT_LIFE = 0;
     private int life = 0;
 
-    public Endermite(EntityType<? extends Endermite> entityType, Level level) {
-        super(entityType, level);
+    public Endermite(final EntityType<? extends Endermite> type, final Level level) {
+        super(type, level);
         this.xpReward = 3;
     }
 
@@ -63,7 +63,7 @@ public class Endermite extends Monster {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.ENDERMITE_HURT;
     }
 
@@ -73,20 +73,20 @@ public class Endermite extends Monster {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.ENDERMITE_STEP, 0.15F, 1.0F);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.life = valueInput.getIntOr("Lifetime", 0);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.life = input.getIntOr("Lifetime", 0);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Lifetime", this.life);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Lifetime", this.life);
     }
 
     @Override
@@ -96,9 +96,9 @@ public class Endermite extends Monster {
     }
 
     @Override
-    public void setYBodyRot(float f) {
-        this.setYRot(f);
-        super.setYBodyRot(f);
+    public void setYBodyRot(final float yBodyRot) {
+        this.setYRot(yBodyRot);
+        super.setYBodyRot(yBodyRot);
     }
 
     @Override
@@ -129,18 +129,18 @@ public class Endermite extends Monster {
     }
 
     public static boolean checkEndermiteSpawnRules(
-        EntityType<Endermite> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Endermite> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        if (!checkAnyLightMonsterSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource)) {
+        if (!checkAnyLightMonsterSpawnRules(type, level, spawnReason, pos, random)) {
             return false;
         }
 
-        if (EntitySpawnReason.isSpawner(entitySpawnReason)) {
+        if (EntitySpawnReason.isSpawner(spawnReason)) {
             return true;
         }
 
-        Player player = levelAccessor.getNearestPlayer(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0, true);
-        return player == null;
+        Player nearestPlayer = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0, true);
+        return nearestPlayer == null;
     }
 }
 

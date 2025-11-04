@@ -21,60 +21,62 @@ public record UploadInfo(boolean worldClosed, @Nullable String token, URI upload
     private static final int DEFAULT_PORT = 8080;
     private static final Pattern URI_SCHEMA_PATTERN = Pattern.compile("^[a-zA-Z][-a-zA-Z0-9+.]+:");
 
-    public static @Nullable UploadInfo parse(String string) {
+    public static @Nullable UploadInfo parse(final String json) {
         try {
-            JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
-            String string2 = JsonUtils.getStringOr("uploadEndpoint", jsonObject, null);
-            if (string2 != null) {
-                int i = JsonUtils.getIntOr("port", jsonObject, -1);
-                URI uRI = assembleUri(string2, i);
-                if (uRI != null) {
-                    boolean bl = JsonUtils.getBooleanOr("worldClosed", jsonObject, false);
-                    String string3 = JsonUtils.getStringOr("token", jsonObject, null);
-                    return new UploadInfo(bl, string3, uRI);
+            JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
+            String endpointStr = JsonUtils.getStringOr("uploadEndpoint", jsonObject, null);
+            if (endpointStr != null) {
+                int endpointPort = JsonUtils.getIntOr("port", jsonObject, -1);
+                URI uploadEndpoint = assembleUri(endpointStr, endpointPort);
+                if (uploadEndpoint != null) {
+                    boolean worldClosed = JsonUtils.getBooleanOr("worldClosed", jsonObject, false);
+                    String token = JsonUtils.getStringOr("token", jsonObject, null);
+                    return new UploadInfo(worldClosed, token, uploadEndpoint);
                 }
             }
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse UploadInfo", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse UploadInfo", e);
         }
 
         return null;
     }
 
     @VisibleForTesting
-    public static @Nullable URI assembleUri(String string, int i) {
-        Matcher matcher = URI_SCHEMA_PATTERN.matcher(string);
-        String string2 = ensureEndpointSchema(string, matcher);
+    public static @Nullable URI assembleUri(final String endpoint, final int portOverride) {
+        Matcher matcher = URI_SCHEMA_PATTERN.matcher(endpoint);
+        String endpointWithSchema = ensureEndpointSchema(endpoint, matcher);
 
         try {
-            URI uRI = new URI(string2);
-            int j = selectPortOrDefault(i, uRI.getPort());
-            return j != uRI.getPort() ? new URI(uRI.getScheme(), uRI.getUserInfo(), uRI.getHost(), j, uRI.getPath(), uRI.getQuery(), uRI.getFragment()) : uRI;
-        } catch (URISyntaxException uRISyntaxException) {
-            LOGGER.warn("Failed to parse URI {}", string2, uRISyntaxException);
+            URI result = new URI(endpointWithSchema);
+            int selectedPort = selectPortOrDefault(portOverride, result.getPort());
+            return selectedPort != result.getPort()
+                ? new URI(result.getScheme(), result.getUserInfo(), result.getHost(), selectedPort, result.getPath(), result.getQuery(), result.getFragment())
+                : result;
+        } catch (URISyntaxException e) {
+            LOGGER.warn("Failed to parse URI {}", endpointWithSchema, e);
             return null;
         }
     }
 
-    private static int selectPortOrDefault(int i, int j) {
-        if (i != -1) {
-            return i;
+    private static int selectPortOrDefault(final int portOverride, final int parsedPort) {
+        if (portOverride != -1) {
+            return portOverride;
         } else {
-            return j != -1 ? j : 8080;
+            return parsedPort != -1 ? parsedPort : 8080;
         }
     }
 
-    private static String ensureEndpointSchema(String string, Matcher matcher) {
-        return matcher.find() ? string : "http://" + string;
+    private static String ensureEndpointSchema(final String endpoint, final Matcher matcher) {
+        return matcher.find() ? endpoint : "http://" + endpoint;
     }
 
-    public static String createRequest(@Nullable String string) {
-        JsonObject jsonObject = new JsonObject();
-        if (string != null) {
-            jsonObject.addProperty("token", string);
+    public static String createRequest(final @Nullable String uploadToken) {
+        JsonObject request = new JsonObject();
+        if (uploadToken != null) {
+            request.addProperty("token", uploadToken);
         }
 
-        return jsonObject.toString();
+        return request.toString();
     }
 }
 

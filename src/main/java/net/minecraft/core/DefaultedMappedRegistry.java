@@ -2,51 +2,53 @@ package net.minecraft.core;
 
 import com.mojang.serialization.Lifecycle;
 import java.util.Optional;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
 
 public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements DefaultedRegistry<T> {
-    private final ResourceLocation defaultKey;
+    private final Identifier defaultKey;
     private Holder.Reference<T> defaultValue;
 
-    public DefaultedMappedRegistry(String string, ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, boolean bl) {
-        super(resourceKey, lifecycle, bl);
-        this.defaultKey = ResourceLocation.parse(string);
+    public DefaultedMappedRegistry(
+        final String defaultKey, final ResourceKey<? extends Registry<T>> key, final Lifecycle lifecycle, final boolean intrusiveHolders
+    ) {
+        super(key, lifecycle, intrusiveHolders);
+        this.defaultKey = Identifier.parse(defaultKey);
     }
 
     @Override
-    public Holder.Reference<T> register(ResourceKey<T> resourceKey, T object, RegistrationInfo registrationInfo) {
-        Holder.Reference<T> reference = super.register(resourceKey, object, registrationInfo);
-        if (this.defaultKey.equals(resourceKey.location())) {
-            this.defaultValue = reference;
+    public Holder.Reference<T> register(final ResourceKey<T> key, final T value, final RegistrationInfo registrationInfo) {
+        Holder.Reference<T> result = super.register(key, value, registrationInfo);
+        if (this.defaultKey.equals(key.identifier())) {
+            this.defaultValue = result;
         }
 
-        return reference;
+        return result;
     }
 
     @Override
-    public int getId(@Nullable T object) {
-        int i = super.getId(object);
-        return i == -1 ? super.getId(this.defaultValue.value()) : i;
+    public int getId(final @Nullable T thing) {
+        int id = super.getId(thing);
+        return id == -1 ? super.getId(this.defaultValue.value()) : id;
     }
 
     @Override
-    public ResourceLocation getKey(T object) {
-        ResourceLocation resourceLocation = super.getKey(object);
-        return resourceLocation == null ? this.defaultKey : resourceLocation;
+    public Identifier getKey(final T thing) {
+        Identifier k = super.getKey(thing);
+        return k == null ? this.defaultKey : k;
     }
 
     @Override
-    public T getValue(@Nullable ResourceLocation resourceLocation) {
-        T object = super.getValue(resourceLocation);
-        return object == null ? this.defaultValue.value() : object;
+    public T getValue(final @Nullable Identifier key) {
+        T t = super.getValue(key);
+        return t == null ? this.defaultValue.value() : t;
     }
 
     @Override
-    public Optional<T> getOptional(@Nullable ResourceLocation resourceLocation) {
-        return Optional.ofNullable(super.getValue(resourceLocation));
+    public Optional<T> getOptional(final @Nullable Identifier key) {
+        return Optional.ofNullable(super.getValue(key));
     }
 
     @Override
@@ -55,18 +57,18 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
     }
 
     @Override
-    public T byId(int i) {
-        T object = super.byId(i);
-        return object == null ? this.defaultValue.value() : object;
+    public T byId(final int id) {
+        T t = super.byId(id);
+        return t == null ? this.defaultValue.value() : t;
     }
 
     @Override
-    public Optional<Holder.Reference<T>> getRandom(RandomSource randomSource) {
-        return super.getRandom(randomSource).or(() -> Optional.of(this.defaultValue));
+    public Optional<Holder.Reference<T>> getRandom(final RandomSource random) {
+        return super.getRandom(random).or(() -> Optional.of(this.defaultValue));
     }
 
     @Override
-    public ResourceLocation getDefaultKey() {
+    public Identifier getDefaultKey() {
         return this.defaultKey;
     }
 }

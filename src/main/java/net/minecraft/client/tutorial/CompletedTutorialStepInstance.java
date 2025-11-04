@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class CompletedTutorialStepInstance implements TutorialStepInstance {
-    public CompletedTutorialStepInstance(Tutorial tutorial) {
+    public CompletedTutorialStepInstance(final Tutorial tutorial) {
     }
 }
 

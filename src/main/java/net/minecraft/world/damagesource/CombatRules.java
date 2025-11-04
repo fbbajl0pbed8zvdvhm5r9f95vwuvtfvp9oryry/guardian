@@ -13,25 +13,27 @@ public class CombatRules {
     public static final float MIN_ARMOR_RATIO = 0.2F;
     private static final int NUM_ARMOR_ITEMS = 4;
 
-    public static float getDamageAfterAbsorb(LivingEntity livingEntity, float f, DamageSource damageSource, float g, float h) {
-        float i = 2.0F + h / 4.0F;
-        float j = Mth.clamp(g - f / i, g * 0.2F, 20.0F);
-        float k = j / 25.0F;
-        ItemStack itemStack = damageSource.getWeaponItem();
-        float l;
-        if (itemStack != null && livingEntity.level() instanceof ServerLevel serverLevel) {
-            l = Mth.clamp(EnchantmentHelper.modifyArmorEffectiveness(serverLevel, itemStack, livingEntity, damageSource, k), 0.0F, 1.0F);
+    public static float getDamageAfterAbsorb(
+        final LivingEntity victim, final float damage, final DamageSource source, final float totalArmor, final float armorToughness
+    ) {
+        float toughness = 2.0F + armorToughness / 4.0F;
+        float realArmor = Mth.clamp(totalArmor - damage / toughness, totalArmor * 0.2F, 20.0F);
+        float armorFraction = realArmor / 25.0F;
+        ItemStack weaponItem = source.getWeaponItem();
+        float modifiedArmorFraction;
+        if (weaponItem != null && victim.level() instanceof ServerLevel level) {
+            modifiedArmorFraction = Mth.clamp(EnchantmentHelper.modifyArmorEffectiveness(level, weaponItem, victim, source, armorFraction), 0.0F, 1.0F);
         } else {
-            l = k;
+            modifiedArmorFraction = armorFraction;
         }
 
-        float n = 1.0F - l;
-        return f * n;
+        float damageMultiplier = 1.0F - modifiedArmorFraction;
+        return damage * damageMultiplier;
     }
 
-    public static float getDamageAfterMagicAbsorb(float f, float g) {
-        float h = Mth.clamp(g, 0.0F, 20.0F);
-        return f * (1.0F - h / 25.0F);
+    public static float getDamageAfterMagicAbsorb(final float damage, final float totalMagicArmor) {
+        float realArmor = Mth.clamp(totalMagicArmor, 0.0F, 20.0F);
+        return damage * (1.0F - realArmor / 25.0F);
     }
 }
 

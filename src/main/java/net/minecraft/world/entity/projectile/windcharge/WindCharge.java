@@ -27,16 +27,16 @@ public class WindCharge extends AbstractWindCharge {
     private static final float MIN_CAMERA_DISTANCE_SQUARED = Mth.square(3.5F);
     private int noDeflectTicks = 5;
 
-    public WindCharge(EntityType<? extends AbstractWindCharge> entityType, Level level) {
-        super(entityType, level);
+    public WindCharge(final EntityType<? extends AbstractWindCharge> type, final Level level) {
+        super(type, level);
     }
 
-    public WindCharge(Player player, Level level, double d, double e, double f) {
-        super(EntityType.WIND_CHARGE, level, player, d, e, f);
+    public WindCharge(final Player player, final Level level, final double x, final double y, final double z) {
+        super(EntityType.WIND_CHARGE, level, player, x, y, z);
     }
 
-    public WindCharge(Level level, double d, double e, double f, Vec3 vec3) {
-        super(EntityType.WIND_CHARGE, d, e, f, vec3, level);
+    public WindCharge(final Level level, final double x, final double y, final double z, final Vec3 direction) {
+        super(EntityType.WIND_CHARGE, x, y, z, direction, level);
     }
 
     @Override
@@ -48,20 +48,25 @@ public class WindCharge extends AbstractWindCharge {
     }
 
     @Override
-    public boolean deflect(ProjectileDeflection projectileDeflection, @Nullable Entity entity, @Nullable EntityReference<Entity> entityReference, boolean bl) {
-        return this.noDeflectTicks > 0 ? false : super.deflect(projectileDeflection, entity, entityReference, bl);
+    public boolean deflect(
+        final ProjectileDeflection deflection,
+        final @Nullable Entity deflectingEntity,
+        final @Nullable EntityReference<Entity> newOwner,
+        final boolean byAttack
+    ) {
+        return this.noDeflectTicks > 0 ? false : super.deflect(deflection, deflectingEntity, newOwner, byAttack);
     }
 
     @Override
-    protected void explode(Vec3 vec3) {
+    protected void explode(final Vec3 position) {
         this.level()
             .explode(
                 this,
                 null,
                 EXPLOSION_DAMAGE_CALCULATOR,
-                vec3.x(),
-                vec3.y(),
-                vec3.z(),
+                position.x(),
+                position.y(),
+                position.z(),
                 1.2F,
                 false,
                 Level.ExplosionInteraction.TRIGGER,
@@ -73,8 +78,8 @@ public class WindCharge extends AbstractWindCharge {
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        return this.tickCount < 2 && d < MIN_CAMERA_DISTANCE_SQUARED ? false : super.shouldRenderAtSqrDistance(d);
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        return this.tickCount < 2 && distance < MIN_CAMERA_DISTANCE_SQUARED ? false : super.shouldRenderAtSqrDistance(distance);
     }
 }
 

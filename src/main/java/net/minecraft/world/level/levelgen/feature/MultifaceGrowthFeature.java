@@ -11,39 +11,39 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.MultifaceGrowthConfiguration;
 
 public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration> {
-    public MultifaceGrowthFeature(Codec<MultifaceGrowthConfiguration> codec) {
+    public MultifaceGrowthFeature(final Codec<MultifaceGrowthConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<MultifaceGrowthConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        RandomSource randomSource = featurePlaceContext.random();
-        MultifaceGrowthConfiguration multifaceGrowthConfiguration = featurePlaceContext.config();
-        if (!isAirOrWater(worldGenLevel.getBlockState(blockPos))) {
+    public boolean place(final FeaturePlaceContext<MultifaceGrowthConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        RandomSource random = context.random();
+        MultifaceGrowthConfiguration config = context.config();
+        if (!isAirOrWater(level.getBlockState(origin))) {
             return false;
         }
 
-        List<Direction> list = multifaceGrowthConfiguration.getShuffledDirections(randomSource);
-        if (placeGrowthIfPossible(worldGenLevel, blockPos, worldGenLevel.getBlockState(blockPos), multifaceGrowthConfiguration, randomSource, list)) {
+        List<Direction> searchDirections = config.getShuffledDirections(random);
+        if (placeGrowthIfPossible(level, origin, level.getBlockState(origin), config, random, searchDirections)) {
             return true;
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        BlockPos.MutableBlockPos pos = origin.mutable();
 
-        for (Direction direction : list) {
-            mutableBlockPos.set(blockPos);
-            List<Direction> list2 = multifaceGrowthConfiguration.getShuffledDirectionsExcept(randomSource, direction.getOpposite());
+        for (Direction searchDirection : searchDirections) {
+            pos.set(origin);
+            List<Direction> placementDirections = config.getShuffledDirectionsExcept(random, searchDirection.getOpposite());
 
-            for (int i = 0; i < multifaceGrowthConfiguration.searchRange; i++) {
-                mutableBlockPos.setWithOffset(blockPos, direction);
-                BlockState blockState = worldGenLevel.getBlockState(mutableBlockPos);
-                if (!isAirOrWater(blockState) && !blockState.is(multifaceGrowthConfiguration.placeBlock)) {
+            for (int i = 0; i < config.searchRange; i++) {
+                pos.setWithOffset(origin, searchDirection);
+                BlockState state = level.getBlockState(pos);
+                if (!isAirOrWater(state) && !state.is(config.placeBlock)) {
                     break;
                 }
 
-                if (placeGrowthIfPossible(worldGenLevel, mutableBlockPos, blockState, multifaceGrowthConfiguration, randomSource, list2)) {
+                if (placeGrowthIfPossible(level, pos, state, config, random, placementDirections)) {
                     return true;
                 }
             }
@@ -53,29 +53,27 @@ public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration
     }
 
     public static boolean placeGrowthIfPossible(
-        WorldGenLevel worldGenLevel,
-        BlockPos blockPos,
-        BlockState blockState,
-        MultifaceGrowthConfiguration multifaceGrowthConfiguration,
-        RandomSource randomSource,
-        List<Direction> list
+        final WorldGenLevel level,
+        final BlockPos pos,
+        final BlockState oldState,
+        final MultifaceGrowthConfiguration config,
+        final RandomSource random,
+        final List<Direction> placementDirections
     ) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        BlockPos.MutableBlockPos mutable = pos.mutable();
 
-        for (Direction direction : list) {
-            BlockState blockState2 = worldGenLevel.getBlockState(mutableBlockPos.setWithOffset(blockPos, direction));
-            if (blockState2.is(multifaceGrowthConfiguration.canBePlacedOn)) {
-                BlockState blockState3 = multifaceGrowthConfiguration.placeBlock.getStateForPlacement(blockState, worldGenLevel, blockPos, direction);
-                if (blockState3 == null) {
+        for (Direction placementDirection : placementDirections) {
+            BlockState neighbourState = level.getBlockState(mutable.setWithOffset(pos, placementDirection));
+            if (neighbourState.is(config.canBePlacedOn)) {
+                BlockState newState = config.placeBlock.getStateForPlacement(oldState, level, pos, placementDirection);
+                if (newState == null) {
                     return false;
                 }
 
-                worldGenLevel.setBlock(blockPos, blockState3, 3);
-                worldGenLevel.getChunk(blockPos).markPosForPostprocessing(blockPos);
-                if (randomSource.nextFloat() < multifaceGrowthConfiguration.chanceOfSpreading) {
-                    multifaceGrowthConfiguration.placeBlock
-                        .getSpreader()
-                        .spreadFromFaceTowardRandomDirection(blockState3, worldGenLevel, blockPos, direction, randomSource, true);
+                level.setBlock(pos, newState, 3);
+                level.getChunk(pos).markPosForPostprocessing(pos);
+                if (random.nextFloat() < config.chanceOfSpreading) {
+                    config.placeBlock.getSpreader().spreadFromFaceTowardRandomDirection(newState, level, pos, placementDirection, random, true);
                 }
 
                 return true;
@@ -85,8 +83,8 @@ public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration
         return false;
     }
 
-    private static boolean isAirOrWater(BlockState blockState) {
-        return blockState.isAir() || blockState.is(Blocks.WATER);
+    private static boolean isAirOrWater(final BlockState state) {
+        return state.isAir() || state.is(Blocks.WATER);
     }
 }
 

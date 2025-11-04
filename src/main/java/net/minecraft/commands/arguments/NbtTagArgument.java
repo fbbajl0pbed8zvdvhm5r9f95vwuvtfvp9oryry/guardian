@@ -21,8 +21,8 @@ public class NbtTagArgument extends ParserBasedArgument<Tag> {
         return new NbtTagArgument();
     }
 
-    public static <S> Tag getNbtTag(CommandContext<S> commandContext, String string) {
-        return commandContext.getArgument(string, Tag.class);
+    public static <S> Tag getNbtTag(final CommandContext<S> context, final String name) {
+        return context.getArgument(name, Tag.class);
     }
 
     @Override

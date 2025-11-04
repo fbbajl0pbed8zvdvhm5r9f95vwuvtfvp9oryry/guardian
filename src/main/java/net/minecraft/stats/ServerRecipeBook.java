@@ -33,109 +33,106 @@ public class ServerRecipeBook extends RecipeBook {
     @VisibleForTesting
     protected final Set<ResourceKey<Recipe<?>>> highlight = Sets.newIdentityHashSet();
 
-    public ServerRecipeBook(ServerRecipeBook.DisplayResolver displayResolver) {
+    public ServerRecipeBook(final ServerRecipeBook.DisplayResolver displayResolver) {
         this.displayResolver = displayResolver;
     }
 
-    public void add(ResourceKey<Recipe<?>> resourceKey) {
-        this.known.add(resourceKey);
+    public void add(final ResourceKey<Recipe<?>> id) {
+        this.known.add(id);
     }
 
-    public boolean contains(ResourceKey<Recipe<?>> resourceKey) {
-        return this.known.contains(resourceKey);
+    public boolean contains(final ResourceKey<Recipe<?>> id) {
+        return this.known.contains(id);
     }
 
-    public void remove(ResourceKey<Recipe<?>> resourceKey) {
-        this.known.remove(resourceKey);
-        this.highlight.remove(resourceKey);
+    public void remove(final ResourceKey<Recipe<?>> id) {
+        this.known.remove(id);
+        this.highlight.remove(id);
     }
 
-    public void removeHighlight(ResourceKey<Recipe<?>> resourceKey) {
-        this.highlight.remove(resourceKey);
+    public void removeHighlight(final ResourceKey<Recipe<?>> id) {
+        this.highlight.remove(id);
     }
 
-    private void addHighlight(ResourceKey<Recipe<?>> resourceKey) {
-        this.highlight.add(resourceKey);
+    private void addHighlight(final ResourceKey<Recipe<?>> id) {
+        this.highlight.add(id);
     }
 
-    public int addRecipes(Collection<RecipeHolder<?>> collection, ServerPlayer serverPlayer) {
-        List<ClientboundRecipeBookAddPacket.Entry> list = new ArrayList<>();
+    public int addRecipes(final Collection<RecipeHolder<?>> recipes, final ServerPlayer player) {
+        List<ClientboundRecipeBookAddPacket.Entry> recipesToAdd = new ArrayList<>();
 
-        for (RecipeHolder<?> recipeHolder : collection) {
-            ResourceKey<Recipe<?>> resourceKey = recipeHolder.id();
-            if (!this.known.contains(resourceKey) && !recipeHolder.value().isSpecial()) {
-                this.add(resourceKey);
-                this.addHighlight(resourceKey);
+        for (RecipeHolder<?> recipe : recipes) {
+            ResourceKey<Recipe<?>> id = recipe.id();
+            if (!this.known.contains(id) && !recipe.value().isSpecial()) {
+                this.add(id);
+                this.addHighlight(id);
                 this.displayResolver
                     .displaysForRecipe(
-                        resourceKey,
-                        recipeDisplayEntry -> list.add(
-                            new ClientboundRecipeBookAddPacket.Entry(recipeDisplayEntry, recipeHolder.value().showNotification(), true)
-                        )
+                        id, display -> recipesToAdd.add(new ClientboundRecipeBookAddPacket.Entry(display, recipe.value().showNotification(), true))
                     );
-                CriteriaTriggers.RECIPE_UNLOCKED.trigger(serverPlayer, recipeHolder);
+                CriteriaTriggers.RECIPE_UNLOCKED.trigger(player, recipe);
             }
         }
 
-        if (!list.isEmpty()) {
-            serverPlayer.connection.send(new ClientboundRecipeBookAddPacket(list, false));
+        if (!recipesToAdd.isEmpty()) {
+            player.connection.send(new ClientboundRecipeBookAddPacket(recipesToAdd, false));
         }
 
-        return list.size();
+        return recipesToAdd.size();
     }
 
-    public int removeRecipes(Collection<RecipeHolder<?>> collection, ServerPlayer serverPlayer) {
-        List<RecipeDisplayId> list = Lists.newArrayList();
+    public int removeRecipes(final Collection<RecipeHolder<?>> recipes, final ServerPlayer player) {
+        List<RecipeDisplayId> recipesToRemove = Lists.newArrayList();
 
-        for (RecipeHolder<?> recipeHolder : collection) {
-            ResourceKey<Recipe<?>> resourceKey = recipeHolder.id();
-            if (this.known.contains(resourceKey)) {
-                this.remove(resourceKey);
-                this.displayResolver.displaysForRecipe(resourceKey, recipeDisplayEntry -> list.add(recipeDisplayEntry.id()));
+        for (RecipeHolder<?> recipe : recipes) {
+            ResourceKey<Recipe<?>> id = recipe.id();
+            if (this.known.contains(id)) {
+                this.remove(id);
+                this.displayResolver.displaysForRecipe(id, display -> recipesToRemove.add(display.id()));
             }
         }
 
-        if (!list.isEmpty()) {
-            serverPlayer.connection.send(new ClientboundRecipeBookRemovePacket(list));
+        if (!recipesToRemove.isEmpty()) {
+            player.connection.send(new ClientboundRecipeBookRemovePacket(recipesToRemove));
         }
 
-        return list.size();
+        return recipesToRemove.size();
     }
 
-    private void loadRecipes(List<ResourceKey<Recipe<?>>> list, Consumer<ResourceKey<Recipe<?>>> consumer, Predicate<ResourceKey<Recipe<?>>> predicate) {
-        for (ResourceKey<Recipe<?>> resourceKey : list) {
-            if (!predicate.test(resourceKey)) {
-                LOGGER.error("Tried to load unrecognized recipe: {} removed now.", resourceKey);
+    private void loadRecipes(
+        final List<ResourceKey<Recipe<?>>> recipes,
+        final Consumer<ResourceKey<Recipe<?>>> recipeAddingMethod,
+        final Predicate<ResourceKey<Recipe<?>>> validator
+    ) {
+        for (ResourceKey<Recipe<?>> recipe : recipes) {
+            if (!validator.test(recipe)) {
+                LOGGER.error("Tried to load unrecognized recipe: {} removed now.", recipe);
             } else {
-                consumer.accept(resourceKey);
+                recipeAddingMethod.accept(recipe);
             }
         }
     }
 
-    public void sendInitialRecipeBook(ServerPlayer serverPlayer) {
-        serverPlayer.connection.send(new ClientboundRecipeBookSettingsPacket(this.getBookSettings().copy()));
-        List<ClientboundRecipeBookAddPacket.Entry> list = new ArrayList<>(this.known.size());
+    public void sendInitialRecipeBook(final ServerPlayer player) {
+        player.connection.send(new ClientboundRecipeBookSettingsPacket(this.getBookSettings().copy()));
+        List<ClientboundRecipeBookAddPacket.Entry> recipesToSend = new ArrayList<>(this.known.size());
 
-        for (ResourceKey<Recipe<?>> resourceKey : this.known) {
-            this.displayResolver
-                .displaysForRecipe(
-                    resourceKey,
-                    recipeDisplayEntry -> list.add(new ClientboundRecipeBookAddPacket.Entry(recipeDisplayEntry, false, this.highlight.contains(resourceKey)))
-                );
+        for (ResourceKey<Recipe<?>> id : this.known) {
+            this.displayResolver.displaysForRecipe(id, r -> recipesToSend.add(new ClientboundRecipeBookAddPacket.Entry(r, false, this.highlight.contains(id))));
         }
 
-        serverPlayer.connection.send(new ClientboundRecipeBookAddPacket(list, true));
+        player.connection.send(new ClientboundRecipeBookAddPacket(recipesToSend, true));
     }
 
-    public void copyOverData(ServerRecipeBook serverRecipeBook) {
-        this.apply(serverRecipeBook.pack());
+    public void copyOverData(final ServerRecipeBook bookToCopy) {
+        this.apply(bookToCopy.pack());
     }
 
     public ServerRecipeBook.Packed pack() {
         return new ServerRecipeBook.Packed(this.bookSettings.copy(), List.copyOf(this.known), List.copyOf(this.highlight));
     }
 
-    private void apply(ServerRecipeBook.Packed packed) {
+    private void apply(final ServerRecipeBook.Packed packed) {
         this.known.clear();
         this.highlight.clear();
         this.bookSettings.replaceFrom(packed.settings);
@@ -143,25 +140,25 @@ public class ServerRecipeBook extends RecipeBook {
         this.highlight.addAll(packed.highlight);
     }
 
-    public void loadUntrusted(ServerRecipeBook.Packed packed, Predicate<ResourceKey<Recipe<?>>> predicate) {
+    public void loadUntrusted(final ServerRecipeBook.Packed packed, final Predicate<ResourceKey<Recipe<?>>> validator) {
         this.bookSettings.replaceFrom(packed.settings);
-        this.loadRecipes(packed.known, this.known::add, predicate);
-        this.loadRecipes(packed.highlight, this.highlight::add, predicate);
+        this.loadRecipes(packed.known, this.known::add, validator);
+        this.loadRecipes(packed.highlight, this.highlight::add, validator);
     }
 
     @FunctionalInterface
     public interface DisplayResolver {
-        void displaysForRecipe(ResourceKey<Recipe<?>> resourceKey, Consumer<RecipeDisplayEntry> consumer);
+        void displaysForRecipe(ResourceKey<Recipe<?>> id, Consumer<RecipeDisplayEntry> output);
     }
 
     public record Packed(RecipeBookSettings settings, List<ResourceKey<Recipe<?>>> known, List<ResourceKey<Recipe<?>>> highlight) {
         public static final Codec<ServerRecipeBook.Packed> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     RecipeBookSettings.MAP_CODEC.forGetter(ServerRecipeBook.Packed::settings),
                     Recipe.KEY_CODEC.listOf().fieldOf("recipes").forGetter(ServerRecipeBook.Packed::known),
                     Recipe.KEY_CODEC.listOf().fieldOf("toBeDisplayed").forGetter(ServerRecipeBook.Packed::highlight)
                 )
-                .apply(instance, ServerRecipeBook.Packed::new)
+                .apply(i, ServerRecipeBook.Packed::new)
         );
     }
 }

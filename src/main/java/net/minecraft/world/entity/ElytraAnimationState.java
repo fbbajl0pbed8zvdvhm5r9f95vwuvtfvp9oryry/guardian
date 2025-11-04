@@ -14,53 +14,53 @@ public class ElytraAnimationState {
     private float rotZOld;
     private final LivingEntity entity;
 
-    public ElytraAnimationState(LivingEntity livingEntity) {
-        this.entity = livingEntity;
+    public ElytraAnimationState(final LivingEntity entity) {
+        this.entity = entity;
     }
 
     public void tick() {
         this.rotXOld = this.rotX;
         this.rotYOld = this.rotY;
         this.rotZOld = this.rotZ;
-        float g;
-        float h;
-        float i;
+        float targetXRot;
+        float targetZRot;
+        float targetYRot;
         if (this.entity.isFallFlying()) {
-            float f = 1.0F;
-            Vec3 vec3 = this.entity.getDeltaMovement();
-            if (vec3.y < 0.0) {
-                Vec3 vec32 = vec3.normalize();
-                f = 1.0F - (float)Math.pow(-vec32.y, 1.5);
+            float ratio = 1.0F;
+            Vec3 movement = this.entity.getDeltaMovement();
+            if (movement.y < 0.0) {
+                Vec3 vec = movement.normalize();
+                ratio = 1.0F - (float)Math.pow(-vec.y, 1.5);
             }
 
-            g = Mth.lerp(f, (float) (Math.PI / 12), (float) (Math.PI / 9));
-            h = Mth.lerp(f, (float) (-Math.PI / 12), (float) (-Math.PI / 2));
-            i = 0.0F;
+            targetXRot = Mth.lerp(ratio, (float) (Math.PI / 12), (float) (Math.PI / 9));
+            targetZRot = Mth.lerp(ratio, (float) (-Math.PI / 12), (float) (-Math.PI / 2));
+            targetYRot = 0.0F;
         } else if (this.entity.isCrouching()) {
-            g = (float) (Math.PI * 2.0 / 9.0);
-            h = (float) (-Math.PI / 4);
-            i = 0.08726646F;
+            targetXRot = (float) (Math.PI * 2.0 / 9.0);
+            targetZRot = (float) (-Math.PI / 4);
+            targetYRot = 0.08726646F;
         } else {
-            g = (float) (Math.PI / 12);
-            h = (float) (-Math.PI / 12);
-            i = 0.0F;
+            targetXRot = (float) (Math.PI / 12);
+            targetZRot = (float) (-Math.PI / 12);
+            targetYRot = 0.0F;
         }
 
-        this.rotX = this.rotX + (g - this.rotX) * 0.3F;
-        this.rotY = this.rotY + (i - this.rotY) * 0.3F;
-        this.rotZ = this.rotZ + (h - this.rotZ) * 0.3F;
+        this.rotX = this.rotX + (targetXRot - this.rotX) * 0.3F;
+        this.rotY = this.rotY + (targetYRot - this.rotY) * 0.3F;
+        this.rotZ = this.rotZ + (targetZRot - this.rotZ) * 0.3F;
     }
 
-    public float getRotX(float f) {
-        return Mth.lerp(f, this.rotXOld, this.rotX);
+    public float getRotX(final float partialTicks) {
+        return Mth.lerp(partialTicks, this.rotXOld, this.rotX);
     }
 
-    public float getRotY(float f) {
-        return Mth.lerp(f, this.rotYOld, this.rotY);
+    public float getRotY(final float partialTicks) {
+        return Mth.lerp(partialTicks, this.rotYOld, this.rotY);
     }
 
-    public float getRotZ(float f) {
-        return Mth.lerp(f, this.rotZOld, this.rotZ);
+    public float getRotZ(final float partialTicks) {
+        return Mth.lerp(partialTicks, this.rotZOld, this.rotZ);
     }
 }
 

@@ -11,7 +11,7 @@ import net.minecraft.world.flag.FeatureFlagSet;
 public record FurnaceRecipeDisplay(SlotDisplay ingredient, SlotDisplay fuel, SlotDisplay result, SlotDisplay craftingStation, int duration, float experience)
     implements RecipeDisplay {
     public static final MapCodec<FurnaceRecipeDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 SlotDisplay.CODEC.fieldOf("ingredient").forGetter(FurnaceRecipeDisplay::ingredient),
                 SlotDisplay.CODEC.fieldOf("fuel").forGetter(FurnaceRecipeDisplay::fuel),
                 SlotDisplay.CODEC.fieldOf("result").forGetter(FurnaceRecipeDisplay::result),
@@ -19,7 +19,7 @@ public record FurnaceRecipeDisplay(SlotDisplay ingredient, SlotDisplay fuel, Slo
                 Codec.INT.fieldOf("duration").forGetter(FurnaceRecipeDisplay::duration),
                 Codec.FLOAT.fieldOf("experience").forGetter(FurnaceRecipeDisplay::experience)
             )
-            .apply(instance, FurnaceRecipeDisplay::new)
+            .apply(i, FurnaceRecipeDisplay::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, FurnaceRecipeDisplay> STREAM_CODEC = StreamCodec.composite(
         SlotDisplay.STREAM_CODEC,
@@ -44,8 +44,8 @@ public record FurnaceRecipeDisplay(SlotDisplay ingredient, SlotDisplay fuel, Slo
     }
 
     @Override
-    public boolean isEnabled(FeatureFlagSet featureFlagSet) {
-        return this.ingredient.isEnabled(featureFlagSet) && this.fuel().isEnabled(featureFlagSet) && RecipeDisplay.super.isEnabled(featureFlagSet);
+    public boolean isEnabled(final FeatureFlagSet enabledFeatures) {
+        return this.ingredient.isEnabled(enabledFeatures) && this.fuel().isEnabled(enabledFeatures) && RecipeDisplay.super.isEnabled(enabledFeatures);
     }
 }
 

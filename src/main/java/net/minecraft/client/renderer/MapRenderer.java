@@ -27,86 +27,83 @@ public class MapRenderer {
     private final TextureAtlas decorationSprites;
     private final MapTextureManager mapTextureManager;
 
-    public MapRenderer(AtlasManager atlasManager, MapTextureManager mapTextureManager) {
+    public MapRenderer(final AtlasManager atlasManager, final MapTextureManager mapTextureManager) {
         this.decorationSprites = atlasManager.getAtlasOrThrow(AtlasIds.MAP_DECORATIONS);
         this.mapTextureManager = mapTextureManager;
     }
 
-    public void render(MapRenderState mapRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, boolean bl, int i) {
-        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.text(mapRenderState.texture), (pose, vertexConsumer) -> {
-            vertexConsumer.addVertex(pose, 0.0F, 128.0F, -0.01F).setColor(-1).setUv(0.0F, 1.0F).setLight(i);
-            vertexConsumer.addVertex(pose, 128.0F, 128.0F, -0.01F).setColor(-1).setUv(1.0F, 1.0F).setLight(i);
-            vertexConsumer.addVertex(pose, 128.0F, 0.0F, -0.01F).setColor(-1).setUv(1.0F, 0.0F).setLight(i);
-            vertexConsumer.addVertex(pose, 0.0F, 0.0F, -0.01F).setColor(-1).setUv(0.0F, 0.0F).setLight(i);
+    public void render(
+        final MapRenderState mapRenderState,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final boolean showOnlyFrame,
+        final int lightCoords
+    ) {
+        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.text(mapRenderState.texture), (pose, buffer) -> {
+            buffer.addVertex(pose, 0.0F, 128.0F, -0.01F).setColor(-1).setUv(0.0F, 1.0F).setLight(lightCoords);
+            buffer.addVertex(pose, 128.0F, 128.0F, -0.01F).setColor(-1).setUv(1.0F, 1.0F).setLight(lightCoords);
+            buffer.addVertex(pose, 128.0F, 0.0F, -0.01F).setColor(-1).setUv(1.0F, 0.0F).setLight(lightCoords);
+            buffer.addVertex(pose, 0.0F, 0.0F, -0.01F).setColor(-1).setUv(0.0F, 0.0F).setLight(lightCoords);
         });
-        int j = 0;
+        int count = 0;
 
-        for (MapRenderState.MapDecorationRenderState mapDecorationRenderState : mapRenderState.decorations) {
-            if (!bl || mapDecorationRenderState.renderOnFrame) {
+        for (MapRenderState.MapDecorationRenderState decoration : mapRenderState.decorations) {
+            if (!showOnlyFrame || decoration.renderOnFrame) {
                 poseStack.pushPose();
-                poseStack.translate(mapDecorationRenderState.x / 2.0F + 64.0F, mapDecorationRenderState.y / 2.0F + 64.0F, -0.02F);
-                poseStack.mulPose(Axis.ZP.rotationDegrees(mapDecorationRenderState.rot * 360 / 16.0F));
+                poseStack.translate(decoration.x / 2.0F + 64.0F, decoration.y / 2.0F + 64.0F, -0.02F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(decoration.rot * 360 / 16.0F));
                 poseStack.scale(4.0F, 4.0F, 3.0F);
                 poseStack.translate(-0.125F, 0.125F, 0.0F);
-                TextureAtlasSprite textureAtlasSprite = mapDecorationRenderState.atlasSprite;
-                if (textureAtlasSprite != null) {
-                    float f = j * -0.001F;
-                    submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.text(textureAtlasSprite.atlasLocation()), (pose, vertexConsumer) -> {
-                        vertexConsumer.addVertex(pose, -1.0F, 1.0F, f).setColor(-1).setUv(textureAtlasSprite.getU0(), textureAtlasSprite.getV0()).setLight(i);
-                        vertexConsumer.addVertex(pose, 1.0F, 1.0F, f).setColor(-1).setUv(textureAtlasSprite.getU1(), textureAtlasSprite.getV0()).setLight(i);
-                        vertexConsumer.addVertex(pose, 1.0F, -1.0F, f).setColor(-1).setUv(textureAtlasSprite.getU1(), textureAtlasSprite.getV1()).setLight(i);
-                        vertexConsumer.addVertex(pose, -1.0F, -1.0F, f).setColor(-1).setUv(textureAtlasSprite.getU0(), textureAtlasSprite.getV1()).setLight(i);
+                TextureAtlasSprite atlasSprite = decoration.atlasSprite;
+                if (atlasSprite != null) {
+                    float z = count * -0.001F;
+                    submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.text(atlasSprite.atlasLocation()), (pose, buffer) -> {
+                        buffer.addVertex(pose, -1.0F, 1.0F, z).setColor(-1).setUv(atlasSprite.getU0(), atlasSprite.getV0()).setLight(lightCoords);
+                        buffer.addVertex(pose, 1.0F, 1.0F, z).setColor(-1).setUv(atlasSprite.getU1(), atlasSprite.getV0()).setLight(lightCoords);
+                        buffer.addVertex(pose, 1.0F, -1.0F, z).setColor(-1).setUv(atlasSprite.getU1(), atlasSprite.getV1()).setLight(lightCoords);
+                        buffer.addVertex(pose, -1.0F, -1.0F, z).setColor(-1).setUv(atlasSprite.getU0(), atlasSprite.getV1()).setLight(lightCoords);
                     });
                     poseStack.popPose();
                 }
 
-                if (mapDecorationRenderState.name != null) {
+                if (decoration.name != null) {
                     Font font = Minecraft.getInstance().font;
-                    float g = font.width(mapDecorationRenderState.name);
-                    float h = Mth.clamp(25.0F / g, 0.0F, 6.0F / 9.0F);
+                    float width = font.width(decoration.name);
+                    float scale = Mth.clamp(25.0F / width, 0.0F, 6.0F / 9.0F);
                     poseStack.pushPose();
-                    poseStack.translate(mapDecorationRenderState.x / 2.0F + 64.0F - g * h / 2.0F, mapDecorationRenderState.y / 2.0F + 64.0F + 4.0F, -0.025F);
-                    poseStack.scale(h, h, -1.0F);
+                    poseStack.translate(decoration.x / 2.0F + 64.0F - width * scale / 2.0F, decoration.y / 2.0F + 64.0F + 4.0F, -0.025F);
+                    poseStack.scale(scale, scale, -1.0F);
                     poseStack.translate(0.0F, 0.0F, 0.1F);
                     submitNodeCollector.order(1)
                         .submitText(
-                            poseStack,
-                            0.0F,
-                            0.0F,
-                            mapDecorationRenderState.name.getVisualOrderText(),
-                            false,
-                            Font.DisplayMode.NORMAL,
-                            i,
-                            -1,
-                            Integer.MIN_VALUE,
-                            0
+                            poseStack, 0.0F, 0.0F, decoration.name.getVisualOrderText(), false, Font.DisplayMode.NORMAL, lightCoords, -1, Integer.MIN_VALUE, 0
                         );
                     poseStack.popPose();
                 }
 
-                j++;
+                count++;
             }
         }
     }
 
-    public void extractRenderState(MapId mapId, MapItemSavedData mapItemSavedData, MapRenderState mapRenderState) {
-        mapRenderState.texture = this.mapTextureManager.prepareMapTexture(mapId, mapItemSavedData);
+    public void extractRenderState(final MapId mapId, final MapItemSavedData mapData, final MapRenderState mapRenderState) {
+        mapRenderState.texture = this.mapTextureManager.prepareMapTexture(mapId, mapData);
         mapRenderState.decorations.clear();
 
-        for (MapDecoration mapDecoration : mapItemSavedData.getDecorations()) {
-            mapRenderState.decorations.add(this.extractDecorationRenderState(mapDecoration));
+        for (MapDecoration decoration : mapData.getDecorations()) {
+            mapRenderState.decorations.add(this.extractDecorationRenderState(decoration));
         }
     }
 
-    private MapRenderState.MapDecorationRenderState extractDecorationRenderState(MapDecoration mapDecoration) {
-        MapRenderState.MapDecorationRenderState mapDecorationRenderState = new MapRenderState.MapDecorationRenderState();
-        mapDecorationRenderState.atlasSprite = this.decorationSprites.getSprite(mapDecoration.getSpriteLocation());
-        mapDecorationRenderState.x = mapDecoration.x();
-        mapDecorationRenderState.y = mapDecoration.y();
-        mapDecorationRenderState.rot = mapDecoration.rot();
-        mapDecorationRenderState.name = mapDecoration.name().orElse(null);
-        mapDecorationRenderState.renderOnFrame = mapDecoration.renderOnFrame();
-        return mapDecorationRenderState;
+    private MapRenderState.MapDecorationRenderState extractDecorationRenderState(final MapDecoration decoration) {
+        MapRenderState.MapDecorationRenderState state = new MapRenderState.MapDecorationRenderState();
+        state.atlasSprite = this.decorationSprites.getSprite(decoration.getSpriteLocation());
+        state.x = decoration.x();
+        state.y = decoration.y();
+        state.rot = decoration.rot();
+        state.name = decoration.name().orElse(null);
+        state.renderOnFrame = decoration.renderOnFrame();
+        return state;
     }
 }
 

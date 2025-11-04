@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
 
 public class DoorBlock extends Block {
     public static final MapCodec<DoorBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(DoorBlock::type), propertiesCodec()).apply(instance, DoorBlock::new)
+        i -> i.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(DoorBlock::type), propertiesCodec()).apply(i, DoorBlock::new)
     );
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
@@ -57,9 +57,9 @@ public class DoorBlock extends Block {
         return CODEC;
     }
 
-    protected DoorBlock(BlockSetType blockSetType, BlockBehaviour.Properties properties) {
-        super(properties.sound(blockSetType.soundType()));
-        this.type = blockSetType;
+    protected DoorBlock(final BlockSetType type, final BlockBehaviour.Properties properties) {
+        super(properties.sound(type.soundType()));
+        this.type = type;
         this.registerDefaultState(
             this.stateDefinition
                 .any()
@@ -76,79 +76,76 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        Direction direction = blockState.getValue(FACING);
-        Direction direction2 = blockState.getValue(OPEN)
-            ? (blockState.getValue(HINGE) == DoorHingeSide.RIGHT ? direction.getCounterClockWise() : direction.getClockWise())
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        Direction direction = state.getValue(FACING);
+        Direction doorDirection = state.getValue(OPEN)
+            ? (state.getValue(HINGE) == DoorHingeSide.RIGHT ? direction.getCounterClockWise() : direction.getClockWise())
             : direction;
-        return SHAPES.get(direction2);
+        return SHAPES.get(doorDirection);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        DoubleBlockHalf doubleBlockHalf = blockState.getValue(HALF);
-        if (direction.getAxis() != Direction.Axis.Y || doubleBlockHalf == DoubleBlockHalf.LOWER != (direction == Direction.UP)) {
-            return doubleBlockHalf == DoubleBlockHalf.LOWER && direction == Direction.DOWN && !blockState.canSurvive(levelReader, blockPos)
+        DoubleBlockHalf half = state.getValue(HALF);
+        if (directionToNeighbour.getAxis() != Direction.Axis.Y || half == DoubleBlockHalf.LOWER != (directionToNeighbour == Direction.UP)) {
+            return half == DoubleBlockHalf.LOWER && directionToNeighbour == Direction.DOWN && !state.canSurvive(level, pos)
                 ? Blocks.AIR.defaultBlockState()
-                : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+                : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
         } else {
-            return blockState2.getBlock() instanceof DoorBlock && blockState2.getValue(HALF) != doubleBlockHalf
-                ? blockState2.setValue(HALF, doubleBlockHalf)
+            return neighbourState.getBlock() instanceof DoorBlock && neighbourState.getValue(HALF) != half
+                ? neighbourState.setValue(HALF, half)
                 : Blocks.AIR.defaultBlockState();
         }
     }
 
     @Override
     protected void onExplosionHit(
-        BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Explosion explosion, BiConsumer<ItemStack, BlockPos> biConsumer
+        final BlockState state, final ServerLevel level, final BlockPos pos, final Explosion explosion, final BiConsumer<ItemStack, BlockPos> onHit
     ) {
-        if (explosion.canTriggerBlocks()
-            && blockState.getValue(HALF) == DoubleBlockHalf.LOWER
-            && this.type.canOpenByWindCharge()
-            && !blockState.getValue(POWERED)) {
-            this.setOpen(null, serverLevel, blockState, blockPos, !this.isOpen(blockState));
+        if (explosion.canTriggerBlocks() && state.getValue(HALF) == DoubleBlockHalf.LOWER && this.type.canOpenByWindCharge() && !state.getValue(POWERED)) {
+            this.setOpen(null, level, state, pos, !this.isOpen(state));
         }
 
-        super.onExplosionHit(blockState, serverLevel, blockPos, explosion, biConsumer);
+        super.onExplosionHit(state, level, pos, explosion, onHit);
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        if (!level.isClientSide() && (player.preventsBlockDrops() || !player.hasCorrectToolForDrops(blockState))) {
-            DoublePlantBlock.preventDropFromBottomPart(level, blockPos, blockState, player);
+    public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
+        if (!level.isClientSide() && (player.preventsBlockDrops() || !player.hasCorrectToolForDrops(state))) {
+            DoublePlantBlock.preventDropFromBottomPart(level, pos, state, player);
         }
 
-        return super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
-        return switch (pathComputationType) {
-            case LAND, AIR -> blockState.getValue(OPEN);
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
+        return switch (type) {
+            case LAND, AIR -> state.getValue(OPEN);
             case WATER -> false;
         };
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        Level level = blockPlaceContext.getLevel();
-        if (blockPos.getY() < level.getMaxY() && level.getBlockState(blockPos.above()).canBeReplaced(blockPlaceContext)) {
-            boolean bl = level.hasNeighborSignal(blockPos) || level.hasNeighborSignal(blockPos.above());
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        Level level = context.getLevel();
+        if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
+            boolean powered = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
             return this.defaultBlockState()
-                .setValue(FACING, blockPlaceContext.getHorizontalDirection())
-                .setValue(HINGE, this.getHinge(blockPlaceContext))
-                .setValue(POWERED, bl)
-                .setValue(OPEN, bl)
+                .setValue(FACING, context.getHorizontalDirection())
+                .setValue(HINGE, this.getHinge(context))
+                .setValue(POWERED, powered)
+                .setValue(OPEN, powered)
                 .setValue(HALF, DoubleBlockHalf.LOWER);
         } else {
             return null;
@@ -156,39 +153,39 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        level.setBlock(blockPos.above(), blockState.setValue(HALF, DoubleBlockHalf.UPPER), 3);
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
+        level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), 3);
     }
 
-    private DoorHingeSide getHinge(BlockPlaceContext blockPlaceContext) {
-        BlockGetter blockGetter = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        Direction direction = blockPlaceContext.getHorizontalDirection();
-        BlockPos blockPos2 = blockPos.above();
-        Direction direction2 = direction.getCounterClockWise();
-        BlockPos blockPos3 = blockPos.relative(direction2);
-        BlockState blockState = blockGetter.getBlockState(blockPos3);
-        BlockPos blockPos4 = blockPos2.relative(direction2);
-        BlockState blockState2 = blockGetter.getBlockState(blockPos4);
-        Direction direction3 = direction.getClockWise();
-        BlockPos blockPos5 = blockPos.relative(direction3);
-        BlockState blockState3 = blockGetter.getBlockState(blockPos5);
-        BlockPos blockPos6 = blockPos2.relative(direction3);
-        BlockState blockState4 = blockGetter.getBlockState(blockPos6);
-        int i = (blockState.isCollisionShapeFullBlock(blockGetter, blockPos3) ? -1 : 0)
-            + (blockState2.isCollisionShapeFullBlock(blockGetter, blockPos4) ? -1 : 0)
-            + (blockState3.isCollisionShapeFullBlock(blockGetter, blockPos5) ? 1 : 0)
-            + (blockState4.isCollisionShapeFullBlock(blockGetter, blockPos6) ? 1 : 0);
-        boolean bl = blockState.getBlock() instanceof DoorBlock && blockState.getValue(HALF) == DoubleBlockHalf.LOWER;
-        boolean bl2 = blockState3.getBlock() instanceof DoorBlock && blockState3.getValue(HALF) == DoubleBlockHalf.LOWER;
-        if ((!bl || bl2) && i <= 0) {
-            if ((!bl2 || bl) && i >= 0) {
-                int j = direction.getStepX();
-                int k = direction.getStepZ();
-                Vec3 vec3 = blockPlaceContext.getClickLocation();
-                double d = vec3.x - blockPos.getX();
-                double e = vec3.z - blockPos.getZ();
-                return (j >= 0 || !(e < 0.5)) && (j <= 0 || !(e > 0.5)) && (k >= 0 || !(d > 0.5)) && (k <= 0 || !(d < 0.5))
+    private DoorHingeSide getHinge(final BlockPlaceContext context) {
+        BlockGetter level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Direction placeDirection = context.getHorizontalDirection();
+        BlockPos abovePos = pos.above();
+        Direction leftDirection = placeDirection.getCounterClockWise();
+        BlockPos leftPos = pos.relative(leftDirection);
+        BlockState leftState = level.getBlockState(leftPos);
+        BlockPos leftAbovePos = abovePos.relative(leftDirection);
+        BlockState leftAboveState = level.getBlockState(leftAbovePos);
+        Direction rightDirection = placeDirection.getClockWise();
+        BlockPos rightPos = pos.relative(rightDirection);
+        BlockState rightState = level.getBlockState(rightPos);
+        BlockPos rightAbovePos = abovePos.relative(rightDirection);
+        BlockState rightAboveState = level.getBlockState(rightAbovePos);
+        int solidBlockBalance = (leftState.isCollisionShapeFullBlock(level, leftPos) ? -1 : 0)
+            + (leftAboveState.isCollisionShapeFullBlock(level, leftAbovePos) ? -1 : 0)
+            + (rightState.isCollisionShapeFullBlock(level, rightPos) ? 1 : 0)
+            + (rightAboveState.isCollisionShapeFullBlock(level, rightAbovePos) ? 1 : 0);
+        boolean doorLeft = leftState.getBlock() instanceof DoorBlock && leftState.getValue(HALF) == DoubleBlockHalf.LOWER;
+        boolean doorRight = rightState.getBlock() instanceof DoorBlock && rightState.getValue(HALF) == DoubleBlockHalf.LOWER;
+        if ((!doorLeft || doorRight) && solidBlockBalance <= 0) {
+            if ((!doorRight || doorLeft) && solidBlockBalance >= 0) {
+                int stepX = placeDirection.getStepX();
+                int stepZ = placeDirection.getStepZ();
+                Vec3 clickLocation = context.getClickLocation();
+                double clickX = clickLocation.x - pos.getX();
+                double clickZ = clickLocation.z - pos.getZ();
+                return (stepX >= 0 || !(clickZ < 0.5)) && (stepX <= 0 || !(clickZ > 0.5)) && (stepZ >= 0 || !(clickX > 0.5)) && (stepZ <= 0 || !(clickX < 0.5))
                     ? DoorHingeSide.LEFT
                     : DoorHingeSide.RIGHT;
             } else {
@@ -200,83 +197,83 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult) {
         if (!this.type.canOpenByHand()) {
             return InteractionResult.PASS;
         }
 
-        blockState = blockState.cycle(OPEN);
-        level.setBlock(blockPos, blockState, 10);
-        this.playSound(player, level, blockPos, blockState.getValue(OPEN));
-        level.gameEvent(player, this.isOpen(blockState) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
+        state = state.cycle(OPEN);
+        level.setBlock(pos, state, 10);
+        this.playSound(player, level, pos, state.getValue(OPEN));
+        level.gameEvent(player, this.isOpen(state) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         return InteractionResult.SUCCESS;
     }
 
-    public boolean isOpen(BlockState blockState) {
-        return blockState.getValue(OPEN);
+    public boolean isOpen(final BlockState state) {
+        return state.getValue(OPEN);
     }
 
-    public void setOpen(@Nullable Entity entity, Level level, BlockState blockState, BlockPos blockPos, boolean bl) {
-        if (blockState.is(this) && blockState.getValue(OPEN) != bl) {
-            level.setBlock(blockPos, blockState.setValue(OPEN, bl), 10);
-            this.playSound(entity, level, blockPos, bl);
-            level.gameEvent(entity, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
+    public void setOpen(final @Nullable Entity sourceEntity, final Level level, final BlockState state, final BlockPos pos, final boolean shouldOpen) {
+        if (state.is(this) && state.getValue(OPEN) != shouldOpen) {
+            level.setBlock(pos, state.setValue(OPEN, shouldOpen), 10);
+            this.playSound(sourceEntity, level, pos, shouldOpen);
+            level.gameEvent(sourceEntity, shouldOpen ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         }
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        boolean bl2 = level.hasNeighborSignal(blockPos)
-            || level.hasNeighborSignal(blockPos.relative(blockState.getValue(HALF) == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN));
-        if (!this.defaultBlockState().is(block) && bl2 != blockState.getValue(POWERED)) {
-            if (bl2 != blockState.getValue(OPEN)) {
-                this.playSound(null, level, blockPos, bl2);
-                level.gameEvent(null, bl2 ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        boolean signal = level.hasNeighborSignal(pos)
+            || level.hasNeighborSignal(pos.relative(state.getValue(HALF) == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN));
+        if (!this.defaultBlockState().is(block) && signal != state.getValue(POWERED)) {
+            if (signal != state.getValue(OPEN)) {
+                this.playSound(null, level, pos, signal);
+                level.gameEvent(null, signal ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
             }
 
-            level.setBlock(blockPos, blockState.setValue(POWERED, bl2).setValue(OPEN, bl2), 2);
+            level.setBlock(pos, state.setValue(POWERED, signal).setValue(OPEN, signal), 2);
         }
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState2 = levelReader.getBlockState(blockPos2);
-        return blockState.getValue(HALF) == DoubleBlockHalf.LOWER ? blockState2.isFaceSturdy(levelReader, blockPos2, Direction.UP) : blockState2.is(this);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos below = pos.below();
+        BlockState belowState = level.getBlockState(below);
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER ? belowState.isFaceSturdy(level, below, Direction.UP) : belowState.is(this);
     }
 
-    private void playSound(@Nullable Entity entity, Level level, BlockPos blockPos, boolean bl) {
-        level.playSound(
-            entity, blockPos, bl ? this.type.doorOpen() : this.type.doorClose(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F
-        );
-    }
-
-    @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    private void playSound(final @Nullable Entity entity, final Level level, final BlockPos pos, final boolean open) {
+        level.playSound(entity, pos, open ? this.type.doorOpen() : this.type.doorClose(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return mirror == Mirror.NONE ? blockState : blockState.rotate(mirror.getRotation(blockState.getValue(FACING))).cycle(HINGE);
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected long getSeed(BlockState blockState, BlockPos blockPos) {
-        return Mth.getSeed(blockPos.getX(), blockPos.below(blockState.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1).getY(), blockPos.getZ());
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return mirror == Mirror.NONE ? state : state.rotate(mirror.getRotation(state.getValue(FACING))).cycle(HINGE);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected long getSeed(final BlockState state, final BlockPos pos) {
+        return Mth.getSeed(pos.getX(), pos.below(state.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1).getY(), pos.getZ());
+    }
+
+    @Override
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(HALF, FACING, OPEN, HINGE, POWERED);
     }
 
-    public static boolean isWoodenDoor(Level level, BlockPos blockPos) {
-        return isWoodenDoor(level.getBlockState(blockPos));
+    public static boolean isWoodenDoor(final Level level, final BlockPos pos) {
+        return isWoodenDoor(level.getBlockState(pos));
     }
 
-    public static boolean isWoodenDoor(BlockState blockState) {
-        return blockState.getBlock() instanceof DoorBlock doorBlock && doorBlock.type().canOpenByHand();
+    public static boolean isWoodenDoor(final BlockState state) {
+        return state.getBlock() instanceof DoorBlock door && door.type().canOpenByHand();
     }
 }
 

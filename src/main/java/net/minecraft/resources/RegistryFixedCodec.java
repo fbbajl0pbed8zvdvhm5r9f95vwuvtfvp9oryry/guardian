@@ -14,26 +14,26 @@ import net.minecraft.core.Registry;
 public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
     private final ResourceKey<? extends Registry<E>> registryKey;
 
-    public static <E> RegistryFixedCodec<E> create(ResourceKey<? extends Registry<E>> resourceKey) {
-        return new RegistryFixedCodec<>(resourceKey);
+    public static <E> RegistryFixedCodec<E> create(final ResourceKey<? extends Registry<E>> registryKey) {
+        return new RegistryFixedCodec<>(registryKey);
     }
 
-    private RegistryFixedCodec(ResourceKey<? extends Registry<E>> resourceKey) {
-        this.registryKey = resourceKey;
+    private RegistryFixedCodec(final ResourceKey<? extends Registry<E>> registryKey) {
+        this.registryKey = registryKey;
     }
 
-    public <T> DataResult<T> encode(Holder<E> holder, DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<?> registryOps) {
-            Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
-            if (optional.isPresent()) {
-                if (!holder.canSerializeIn(optional.get())) {
-                    return DataResult.error(() -> "Element " + holder + " is not valid in current registry set");
+    public <T> DataResult<T> encode(final Holder<E> input, final DynamicOps<T> ops, final T prefix) {
+        if (ops instanceof RegistryOps<?> registryOps) {
+            Optional<HolderOwner<E>> maybeOwner = registryOps.owner(this.registryKey);
+            if (maybeOwner.isPresent()) {
+                if (!input.canSerializeIn(maybeOwner.get())) {
+                    return DataResult.error(() -> "Element " + input + " is not valid in current registry set");
                 }
 
-                return holder.unwrap()
+                return input.unwrap()
                     .map(
-                        resourceKey -> ResourceLocation.CODEC.encode(resourceKey.location(), dynamicOps, object),
-                        objectx -> DataResult.error(() -> "Elements from registry " + this.registryKey + " can't be serialized to a value")
+                        id -> Identifier.CODEC.encode(id.identifier(), ops, prefix),
+                        value -> DataResult.error(() -> "Elements from registry " + this.registryKey + " can't be serialized to a value")
                     );
             }
         }
@@ -42,20 +42,20 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
     }
 
     @Override
-    public <T> DataResult<Pair<Holder<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<?> registryOps) {
-            Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
-            if (optional.isPresent()) {
-                return ResourceLocation.CODEC
-                    .decode(dynamicOps, object)
+    public <T> DataResult<Pair<Holder<E>, T>> decode(final DynamicOps<T> ops, final T input) {
+        if (ops instanceof RegistryOps<?> registryOps) {
+            Optional<HolderGetter<E>> lookup = registryOps.getter(this.registryKey);
+            if (lookup.isPresent()) {
+                return Identifier.CODEC
+                    .decode(ops, input)
                     .flatMap(
                         pair -> {
-                            ResourceLocation resourceLocation = pair.getFirst();
-                            return optional.get()
-                                .get(ResourceKey.create(this.registryKey, resourceLocation))
+                            Identifier id = pair.getFirst();
+                            return lookup.get()
+                                .get(ResourceKey.create(this.registryKey, id))
                                 .map(DataResult::success)
-                                .orElseGet(() -> DataResult.error(() -> "Failed to get element " + resourceLocation))
-                                .<Pair<Holder<E>, T>>map(reference -> Pair.of(reference, (T)pair.getSecond()))
+                                .orElseGet(() -> DataResult.error(() -> "Failed to get element " + id))
+                                .<Pair<Holder<E>, T>>map(h -> Pair.of(h, (T)pair.getSecond()))
                                 .setLifecycle(Lifecycle.stable());
                         }
                     );

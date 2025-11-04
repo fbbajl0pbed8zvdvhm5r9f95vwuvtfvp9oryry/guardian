@@ -24,9 +24,9 @@ public class HotbarManager {
     private final Hotbar[] hotbars = new Hotbar[9];
     private boolean loaded;
 
-    public HotbarManager(Path path, DataFixer dataFixer) {
-        this.optionsFile = path.resolve("hotbar.nbt");
-        this.fixerUpper = dataFixer;
+    public HotbarManager(final Path workingDirectory, final DataFixer fixerUpper) {
+        this.optionsFile = workingDirectory.resolve("hotbar.nbt");
+        this.fixerUpper = fixerUpper;
 
         for (int i = 0; i < 9; i++) {
             this.hotbars[i] = new Hotbar();
@@ -35,48 +35,48 @@ public class HotbarManager {
 
     private void load() {
         try {
-            CompoundTag compoundTag = NbtIo.read(this.optionsFile);
-            if (compoundTag == null) {
+            CompoundTag tag = NbtIo.read(this.optionsFile);
+            if (tag == null) {
                 return;
             }
 
-            int i = NbtUtils.getDataVersion(compoundTag, 1343);
-            compoundTag = DataFixTypes.HOTBAR.updateToCurrentVersion(this.fixerUpper, compoundTag, i);
+            int version = NbtUtils.getDataVersion(tag, 1343);
+            tag = DataFixTypes.HOTBAR.updateToCurrentVersion(this.fixerUpper, tag, version);
 
-            for (int j = 0; j < 9; j++) {
-                this.hotbars[j] = Hotbar.CODEC
-                    .parse(NbtOps.INSTANCE, compoundTag.get(String.valueOf(j)))
-                    .resultOrPartial(string -> LOGGER.warn("Failed to parse hotbar: {}", string))
+            for (int i = 0; i < 9; i++) {
+                this.hotbars[i] = Hotbar.CODEC
+                    .parse(NbtOps.INSTANCE, tag.get(String.valueOf(i)))
+                    .resultOrPartial(error -> LOGGER.warn("Failed to parse hotbar: {}", error))
                     .orElseGet(Hotbar::new);
             }
-        } catch (Exception exception) {
-            LOGGER.error("Failed to load creative mode options", exception);
+        } catch (Exception e) {
+            LOGGER.error("Failed to load creative mode options", e);
         }
     }
 
     public void save() {
         try {
-            CompoundTag compoundTag = NbtUtils.addCurrentDataVersion(new CompoundTag());
+            CompoundTag tag = NbtUtils.addCurrentDataVersion(new CompoundTag());
 
             for (int i = 0; i < 9; i++) {
                 Hotbar hotbar = this.get(i);
-                DataResult<Tag> dataResult = Hotbar.CODEC.encodeStart(NbtOps.INSTANCE, hotbar);
-                compoundTag.put(String.valueOf(i), dataResult.getOrThrow());
+                DataResult<Tag> result = Hotbar.CODEC.encodeStart(NbtOps.INSTANCE, hotbar);
+                tag.put(String.valueOf(i), result.getOrThrow());
             }
 
-            NbtIo.write(compoundTag, this.optionsFile);
-        } catch (Exception exception) {
-            LOGGER.error("Failed to save creative mode options", exception);
+            NbtIo.write(tag, this.optionsFile);
+        } catch (Exception e) {
+            LOGGER.error("Failed to save creative mode options", e);
         }
     }
 
-    public Hotbar get(int i) {
+    public Hotbar get(final int id) {
         if (!this.loaded) {
             this.load();
             this.loaded = true;
         }
 
-        return this.hotbars[i];
+        return this.hotbars[id];
     }
 }
 

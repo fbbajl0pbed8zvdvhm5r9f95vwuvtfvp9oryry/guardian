@@ -8,15 +8,15 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V2688 extends NamespacedSchema {
-    public V2688(int i, Schema schema) {
-        super(i, schema);
+    public V2688(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         schema.registerSimple(map, "minecraft:glow_squid");
-        schema.register(map, "minecraft:glow_item_frame", string -> DSL.optionalFields("Item", References.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:glow_item_frame", name -> DSL.optionalFields("Item", References.ITEM_STACK.in(schema)));
         return map;
     }
 }

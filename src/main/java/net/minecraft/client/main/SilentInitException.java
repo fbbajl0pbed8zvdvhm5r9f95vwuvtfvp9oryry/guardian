@@ -5,12 +5,12 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SilentInitException extends RuntimeException {
-    public SilentInitException(String string) {
-        super(string);
+    public SilentInitException(final String message) {
+        super(message);
     }
 
-    public SilentInitException(String string, Throwable throwable) {
-        super(string, throwable);
+    public SilentInitException(final String message, final Throwable cause) {
+        super(message, cause);
     }
 }
 

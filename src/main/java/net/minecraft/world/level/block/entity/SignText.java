@@ -6,13 +6,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import org.jspecify.annotations.Nullable;
@@ -21,18 +21,18 @@ public class SignText {
     private static final Codec<Component[]> LINES_CODEC = ComponentSerialization.CODEC
         .listOf()
         .comapFlatMap(
-            list -> Util.fixedSize((List<Component>)list, 4)
-                .map(listx -> new Component[]{(Component)listx.get(0), (Component)listx.get(1), (Component)listx.get(2), (Component)listx.get(3)}),
+            input -> Util.fixedSize((List<Component>)input, 4)
+                .map(components -> new Component[]{components.get(0), components.get(1), components.get(2), components.get(3)}),
             components -> List.of(components[0], components[1], components[2], components[3])
         );
     public static final Codec<SignText> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                LINES_CODEC.fieldOf("messages").forGetter(signText -> signText.messages),
+        i -> i.group(
+                LINES_CODEC.fieldOf("messages").forGetter(o -> o.messages),
                 LINES_CODEC.lenientOptionalFieldOf("filtered_messages").forGetter(SignText::filteredMessages),
-                DyeColor.CODEC.fieldOf("color").orElse(DyeColor.BLACK).forGetter(signText -> signText.color),
-                Codec.BOOL.fieldOf("has_glowing_text").orElse(false).forGetter(signText -> signText.hasGlowingText)
+                DyeColor.CODEC.fieldOf("color").orElse(DyeColor.BLACK).forGetter(o -> o.color),
+                Codec.BOOL.fieldOf("has_glowing_text").orElse(false).forGetter(o -> o.hasGlowingText)
             )
-            .apply(instance, SignText::load)
+            .apply(i, SignText::load)
     );
     public static final int LINES = 4;
     private final Component[] messages;
@@ -46,68 +46,68 @@ public class SignText {
         this(emptyMessages(), emptyMessages(), DyeColor.BLACK, false);
     }
 
-    public SignText(Component[] components, Component[] components2, DyeColor dyeColor, boolean bl) {
-        this.messages = components;
-        this.filteredMessages = components2;
-        this.color = dyeColor;
-        this.hasGlowingText = bl;
+    public SignText(final Component[] messages, final Component[] filteredMessages, final DyeColor color, final boolean hasGlowingText) {
+        this.messages = messages;
+        this.filteredMessages = filteredMessages;
+        this.color = color;
+        this.hasGlowingText = hasGlowingText;
     }
 
     private static Component[] emptyMessages() {
         return new Component[]{CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY};
     }
 
-    private static SignText load(Component[] components, Optional<Component[]> optional, DyeColor dyeColor, boolean bl) {
-        return new SignText(components, optional.orElse(Arrays.copyOf(components, components.length)), dyeColor, bl);
+    private static SignText load(final Component[] messages, final Optional<Component[]> filteredMessages, final DyeColor color, final boolean hasGlowingText) {
+        return new SignText(messages, filteredMessages.orElse(Arrays.copyOf(messages, messages.length)), color, hasGlowingText);
     }
 
     public boolean hasGlowingText() {
         return this.hasGlowingText;
     }
 
-    public SignText setHasGlowingText(boolean bl) {
-        return bl == this.hasGlowingText ? this : new SignText(this.messages, this.filteredMessages, this.color, bl);
+    public SignText setHasGlowingText(final boolean hasGlowingText) {
+        return hasGlowingText == this.hasGlowingText ? this : new SignText(this.messages, this.filteredMessages, this.color, hasGlowingText);
     }
 
     public DyeColor getColor() {
         return this.color;
     }
 
-    public SignText setColor(DyeColor dyeColor) {
-        return dyeColor == this.getColor() ? this : new SignText(this.messages, this.filteredMessages, dyeColor, this.hasGlowingText);
+    public SignText setColor(final DyeColor color) {
+        return color == this.getColor() ? this : new SignText(this.messages, this.filteredMessages, color, this.hasGlowingText);
     }
 
-    public Component getMessage(int i, boolean bl) {
-        return this.getMessages(bl)[i];
+    public Component getMessage(final int index, final boolean shouldFilter) {
+        return this.getMessages(shouldFilter)[index];
     }
 
-    public SignText setMessage(int i, Component component) {
-        return this.setMessage(i, component, component);
+    public SignText setMessage(final int index, final Component message) {
+        return this.setMessage(index, message, message);
     }
 
-    public SignText setMessage(int i, Component component, Component component2) {
-        Component[] components = Arrays.copyOf(this.messages, this.messages.length);
-        Component[] components2 = Arrays.copyOf(this.filteredMessages, this.filteredMessages.length);
-        components[i] = component;
-        components2[i] = component2;
-        return new SignText(components, components2, this.color, this.hasGlowingText);
+    public SignText setMessage(final int index, final Component rawMessage, final Component filteredMessage) {
+        Component[] messages = Arrays.copyOf(this.messages, this.messages.length);
+        Component[] filteredMessages = Arrays.copyOf(this.filteredMessages, this.filteredMessages.length);
+        messages[index] = rawMessage;
+        filteredMessages[index] = filteredMessage;
+        return new SignText(messages, filteredMessages, this.color, this.hasGlowingText);
     }
 
-    public boolean hasMessage(Player player) {
+    public boolean hasMessage(final Player player) {
         return Arrays.stream(this.getMessages(player.isTextFilteringEnabled())).anyMatch(component -> !component.getString().isEmpty());
     }
 
-    public Component[] getMessages(boolean bl) {
-        return bl ? this.filteredMessages : this.messages;
+    public Component[] getMessages(final boolean shouldFilter) {
+        return shouldFilter ? this.filteredMessages : this.messages;
     }
 
-    public FormattedCharSequence[] getRenderMessages(boolean bl, Function<Component, FormattedCharSequence> function) {
-        if (this.renderMessages == null || this.renderMessagedFiltered != bl) {
-            this.renderMessagedFiltered = bl;
+    public FormattedCharSequence[] getRenderMessages(final boolean shouldFilter, final Function<Component, FormattedCharSequence> prepare) {
+        if (this.renderMessages == null || this.renderMessagedFiltered != shouldFilter) {
+            this.renderMessagedFiltered = shouldFilter;
             this.renderMessages = new FormattedCharSequence[4];
 
             for (int i = 0; i < 4; i++) {
-                this.renderMessages[i] = function.apply(this.getMessage(i, bl));
+                this.renderMessages[i] = prepare.apply(this.getMessage(i, shouldFilter));
             }
         }
 
@@ -124,11 +124,11 @@ public class SignText {
         return Optional.empty();
     }
 
-    public boolean hasAnyClickCommands(Player player) {
-        for (Component component : this.getMessages(player.isTextFilteringEnabled())) {
-            Style style = component.getStyle();
-            ClickEvent clickEvent = style.getClickEvent();
-            if (clickEvent != null && clickEvent.action() == ClickEvent.Action.RUN_COMMAND) {
+    public boolean hasAnyClickCommands(final Player player) {
+        for (Component message : this.getMessages(player.isTextFilteringEnabled())) {
+            Style style = message.getStyle();
+            ClickEvent event = style.getClickEvent();
+            if (event != null && event.action() == ClickEvent.Action.RUN_COMMAND) {
                 return true;
             }
         }

@@ -19,23 +19,21 @@ import net.minecraft.world.entity.variant.SpawnPrioritySelectors;
 public record ChickenVariant(ModelAndTexture<ChickenVariant.ModelType> modelAndTexture, SpawnPrioritySelectors spawnConditions)
     implements PriorityProvider<SpawnContext, SpawnCondition> {
     public static final Codec<ChickenVariant> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ModelAndTexture.codec(ChickenVariant.ModelType.CODEC, ChickenVariant.ModelType.NORMAL).forGetter(ChickenVariant::modelAndTexture),
                 SpawnPrioritySelectors.CODEC.fieldOf("spawn_conditions").forGetter(ChickenVariant::spawnConditions)
             )
-            .apply(instance, ChickenVariant::new)
+            .apply(i, ChickenVariant::new)
     );
     public static final Codec<ChickenVariant> NETWORK_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ModelAndTexture.codec(ChickenVariant.ModelType.CODEC, ChickenVariant.ModelType.NORMAL).forGetter(ChickenVariant::modelAndTexture)
-            )
-            .apply(instance, ChickenVariant::new)
+        i -> i.group(ModelAndTexture.codec(ChickenVariant.ModelType.CODEC, ChickenVariant.ModelType.NORMAL).forGetter(ChickenVariant::modelAndTexture))
+            .apply(i, ChickenVariant::new)
     );
     public static final Codec<Holder<ChickenVariant>> CODEC = RegistryFixedCodec.create(Registries.CHICKEN_VARIANT);
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<ChickenVariant>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.CHICKEN_VARIANT);
 
-    private ChickenVariant(ModelAndTexture<ChickenVariant.ModelType> modelAndTexture) {
-        this(modelAndTexture, SpawnPrioritySelectors.EMPTY);
+    private ChickenVariant(final ModelAndTexture<ChickenVariant.ModelType> assetInfo) {
+        this(assetInfo, SpawnPrioritySelectors.EMPTY);
     }
 
     @Override
@@ -50,8 +48,8 @@ public record ChickenVariant(ModelAndTexture<ChickenVariant.ModelType> modelAndT
         public static final Codec<ChickenVariant.ModelType> CODEC = StringRepresentable.fromEnum(ChickenVariant.ModelType::values);
         private final String name;
 
-        ModelType(final String string) {
-            this.name = string;
+        ModelType(final String name) {
+            this.name = name;
         }
 
         @Override

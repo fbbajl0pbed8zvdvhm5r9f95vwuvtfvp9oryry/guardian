@@ -15,62 +15,62 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
 
 public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
-    public WaterloggedVegetationPatchFeature(Codec<VegetationPatchConfiguration> codec) {
+    public WaterloggedVegetationPatchFeature(final Codec<VegetationPatchConfiguration> codec) {
         super(codec);
     }
 
     @Override
     protected Set<BlockPos> placeGroundPatch(
-        WorldGenLevel worldGenLevel,
-        VegetationPatchConfiguration vegetationPatchConfiguration,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        Predicate<BlockState> predicate,
-        int i,
-        int j
+        final WorldGenLevel level,
+        final VegetationPatchConfiguration config,
+        final RandomSource random,
+        final BlockPos origin,
+        final Predicate<BlockState> replaceable,
+        final int xRadius,
+        final int zRadius
     ) {
-        Set<BlockPos> set = super.placeGroundPatch(worldGenLevel, vegetationPatchConfiguration, randomSource, blockPos, predicate, i, j);
-        Set<BlockPos> set2 = new HashSet<>();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Set<BlockPos> surface = super.placeGroundPatch(level, config, random, origin, replaceable, xRadius, zRadius);
+        Set<BlockPos> waterSurface = new HashSet<>();
+        BlockPos.MutableBlockPos testPos = new BlockPos.MutableBlockPos();
 
-        for (BlockPos blockPos2 : set) {
-            if (!isExposed(worldGenLevel, set, blockPos2, mutableBlockPos)) {
-                set2.add(blockPos2);
+        for (BlockPos surfacePos : surface) {
+            if (!isExposed(level, surface, surfacePos, testPos)) {
+                waterSurface.add(surfacePos);
             }
         }
 
-        for (BlockPos blockPos3 : set2) {
-            worldGenLevel.setBlock(blockPos3, Blocks.WATER.defaultBlockState(), 2);
+        for (BlockPos surfacePosx : waterSurface) {
+            level.setBlock(surfacePosx, Blocks.WATER.defaultBlockState(), 2);
         }
 
-        return set2;
+        return waterSurface;
     }
 
-    private static boolean isExposed(WorldGenLevel worldGenLevel, Set<BlockPos> set, BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos) {
-        return isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.NORTH)
-            || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.EAST)
-            || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.SOUTH)
-            || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.WEST)
-            || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.DOWN);
+    private static boolean isExposed(final WorldGenLevel level, final Set<BlockPos> surface, final BlockPos pos, final BlockPos.MutableBlockPos testPos) {
+        return isExposedDirection(level, pos, testPos, Direction.NORTH)
+            || isExposedDirection(level, pos, testPos, Direction.EAST)
+            || isExposedDirection(level, pos, testPos, Direction.SOUTH)
+            || isExposedDirection(level, pos, testPos, Direction.WEST)
+            || isExposedDirection(level, pos, testPos, Direction.DOWN);
     }
 
-    private static boolean isExposedDirection(WorldGenLevel worldGenLevel, BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos, Direction direction) {
-        mutableBlockPos.setWithOffset(blockPos, direction);
-        return !worldGenLevel.getBlockState(mutableBlockPos).isFaceSturdy(worldGenLevel, mutableBlockPos, direction.getOpposite());
+    private static boolean isExposedDirection(final WorldGenLevel level, final BlockPos pos, final BlockPos.MutableBlockPos testPos, final Direction direction) {
+        testPos.setWithOffset(pos, direction);
+        return !level.getBlockState(testPos).isFaceSturdy(level, testPos, direction.getOpposite());
     }
 
     @Override
     protected boolean placeVegetation(
-        WorldGenLevel worldGenLevel,
-        VegetationPatchConfiguration vegetationPatchConfiguration,
-        ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
-        BlockPos blockPos
+        final WorldGenLevel level,
+        final VegetationPatchConfiguration config,
+        final ChunkGenerator generator,
+        final RandomSource random,
+        final BlockPos placementPos
     ) {
-        if (super.placeVegetation(worldGenLevel, vegetationPatchConfiguration, chunkGenerator, randomSource, blockPos.below())) {
-            BlockState blockState = worldGenLevel.getBlockState(blockPos);
-            if (blockState.hasProperty(BlockStateProperties.WATERLOGGED) && !blockState.getValue(BlockStateProperties.WATERLOGGED)) {
-                worldGenLevel.setBlock(blockPos, blockState.setValue(BlockStateProperties.WATERLOGGED, true), 2);
+        if (super.placeVegetation(level, config, generator, random, placementPos.below())) {
+            BlockState placed = level.getBlockState(placementPos);
+            if (placed.hasProperty(BlockStateProperties.WATERLOGGED) && !placed.getValue(BlockStateProperties.WATERLOGGED)) {
+                level.setBlock(placementPos, placed.setValue(BlockStateProperties.WATERLOGGED, true), 2);
             }
 
             return true;

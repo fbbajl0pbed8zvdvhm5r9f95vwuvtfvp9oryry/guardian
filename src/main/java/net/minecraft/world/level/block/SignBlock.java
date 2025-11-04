@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import java.util.Arrays;
 import java.util.UUID;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.CommonComponents;
@@ -12,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -45,9 +45,9 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     private static final VoxelShape SHAPE = Block.column(8.0, 0.0, 16.0);
     private final WoodType type;
 
-    protected SignBlock(WoodType woodType, BlockBehaviour.Properties properties) {
+    protected SignBlock(final WoodType type, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.type = woodType;
+        this.type = type;
     }
 
     @Override
@@ -55,60 +55,58 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public boolean isPossibleToRespawnInThis(BlockState blockState) {
+    public boolean isPossibleToRespawnInThis(final BlockState state) {
         return true;
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new SignBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new SignBlockEntity(worldPosition, blockState);
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        if (level.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity) {
-            SignApplicator signApplicator2 = itemStack.getItem() instanceof SignApplicator signApplicator ? signApplicator : null;
-            boolean bl = signApplicator2 != null && player.mayBuild();
+        if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
+            SignApplicator signApplicator = itemStack.getItem() instanceof SignApplicator applicator ? applicator : null;
+            boolean hasApplicatorToUse = signApplicator != null && player.mayBuild();
             if (level instanceof ServerLevel serverLevel) {
-                if (bl && !signBlockEntity.isWaxed() && !this.otherPlayerIsEditingSign(player, signBlockEntity)) {
-                    boolean bl2 = signBlockEntity.isFacingFrontText(player);
-                    if (signApplicator2.canApplyToSign(signBlockEntity.getText(bl2), player)
-                        && signApplicator2.tryApplyToSign(serverLevel, signBlockEntity, bl2, player)) {
-                        signBlockEntity.executeClickCommandsIfPresent(serverLevel, player, blockPos, bl2);
+                if (hasApplicatorToUse && !sign.isWaxed() && !this.otherPlayerIsEditingSign(player, sign)) {
+                    boolean isFrontText = sign.isFacingFrontText(player);
+                    if (signApplicator.canApplyToSign(sign.getText(isFrontText), player)
+                        && signApplicator.tryApplyToSign(serverLevel, sign, isFrontText, player)) {
+                        sign.executeClickCommandsIfPresent(serverLevel, player, pos, isFrontText);
                         player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
-                        serverLevel.gameEvent(
-                            GameEvent.BLOCK_CHANGE, signBlockEntity.getBlockPos(), GameEvent.Context.of(player, signBlockEntity.getBlockState())
-                        );
+                        serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, sign.getBlockPos(), GameEvent.Context.of(player, sign.getBlockState()));
                         itemStack.consume(1, player);
                         return InteractionResult.SUCCESS;
                     } else {
@@ -118,7 +116,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
                     return InteractionResult.TRY_WITH_EMPTY_HAND;
                 }
             } else {
-                return !bl && !signBlockEntity.isWaxed() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
+                return !hasApplicatorToUse && !sign.isWaxed() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
             }
         } else {
             return InteractionResult.PASS;
@@ -126,18 +124,20 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (level.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
             if (level instanceof ServerLevel serverLevel) {
-                boolean bl = signBlockEntity.isFacingFrontText(player);
-                boolean bl2 = signBlockEntity.executeClickCommandsIfPresent(serverLevel, player, blockPos, bl);
-                if (signBlockEntity.isWaxed()) {
-                    serverLevel.playSound(null, signBlockEntity.getBlockPos(), signBlockEntity.getSignInteractionFailedSoundEvent(), SoundSource.BLOCKS);
+                boolean isFrontText = sign.isFacingFrontText(player);
+                boolean executedClickCommand = sign.executeClickCommandsIfPresent(serverLevel, player, pos, isFrontText);
+                if (sign.isWaxed()) {
+                    serverLevel.playSound(null, sign.getBlockPos(), sign.getSignInteractionFailedSoundEvent(), SoundSource.BLOCKS);
                     return InteractionResult.SUCCESS_SERVER;
-                } else if (bl2) {
+                } else if (executedClickCommand) {
                     return InteractionResult.SUCCESS_SERVER;
-                } else if (!this.otherPlayerIsEditingSign(player, signBlockEntity) && player.mayBuild() && this.hasEditableText(player, signBlockEntity, bl)) {
-                    this.openTextEdit(player, signBlockEntity, bl);
+                } else if (!this.otherPlayerIsEditingSign(player, sign) && player.mayBuild() && this.hasEditableText(player, sign, isFrontText)) {
+                    this.openTextEdit(player, sign, isFrontText);
                     return InteractionResult.SUCCESS_SERVER;
                 } else {
                     return InteractionResult.PASS;
@@ -151,51 +151,51 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
         }
     }
 
-    private boolean hasEditableText(Player player, SignBlockEntity signBlockEntity, boolean bl) {
-        SignText signText = signBlockEntity.getText(bl);
-        return Arrays.stream(signText.getMessages(player.isTextFilteringEnabled()))
-            .allMatch(component -> component.equals(CommonComponents.EMPTY) || component.getContents() instanceof PlainTextContents);
+    private boolean hasEditableText(final Player player, final SignBlockEntity sign, final boolean isFrontText) {
+        SignText text = sign.getText(isFrontText);
+        return Arrays.stream(text.getMessages(player.isTextFilteringEnabled()))
+            .allMatch(message -> message.equals(CommonComponents.EMPTY) || message.getContents() instanceof PlainTextContents);
     }
 
-    public abstract float getYRotationDegrees(BlockState blockState);
+    public abstract float getYRotationDegrees(final BlockState state);
 
-    public Vec3 getSignHitboxCenterPosition(BlockState blockState) {
+    public Vec3 getSignHitboxCenterPosition(final BlockState state) {
         return new Vec3(0.5, 0.5, 0.5);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     public WoodType type() {
         return this.type;
     }
 
-    public static WoodType getWoodType(Block block) {
-        WoodType woodType;
+    public static WoodType getWoodType(final Block block) {
+        WoodType type;
         if (block instanceof SignBlock) {
-            woodType = ((SignBlock)block).type();
+            type = ((SignBlock)block).type();
         } else {
-            woodType = WoodType.OAK;
+            type = WoodType.OAK;
         }
 
-        return woodType;
+        return type;
     }
 
-    public void openTextEdit(Player player, SignBlockEntity signBlockEntity, boolean bl) {
-        signBlockEntity.setAllowedPlayerEditor(player.getUUID());
-        player.openTextEdit(signBlockEntity, bl);
+    public void openTextEdit(final Player player, final SignBlockEntity sign, final boolean isFrontText) {
+        sign.setAllowedPlayerEditor(player.getUUID());
+        player.openTextEdit(sign, isFrontText);
     }
 
-    private boolean otherPlayerIsEditingSign(Player player, SignBlockEntity signBlockEntity) {
-        UUID uUID = signBlockEntity.getPlayerWhoMayEdit();
-        return uUID != null && !uUID.equals(player.getUUID());
+    private boolean otherPlayerIsEditingSign(final Player player, final SignBlockEntity sign) {
+        UUID playerWhoMayEdit = sign.getPlayerWhoMayEdit();
+        return playerWhoMayEdit != null && !playerWhoMayEdit.equals(player.getUUID());
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return createTickerHelper(blockEntityType, BlockEntityType.SIGN, SignBlockEntity::tick);
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
+        return createTickerHelper(type, BlockEntityType.SIGN, SignBlockEntity::tick);
     }
 }
 

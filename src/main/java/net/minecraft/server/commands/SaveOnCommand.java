@@ -9,15 +9,15 @@ import net.minecraft.network.chat.Component;
 public class SaveOnCommand {
     private static final SimpleCommandExceptionType ERROR_ALREADY_ON = new SimpleCommandExceptionType(Component.translatable("commands.save.alreadyOn"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(Commands.literal("save-on").requires(Commands.hasPermission(Commands.LEVEL_OWNERS)).executes(commandContext -> {
-            CommandSourceStack commandSourceStack = commandContext.getSource();
-            boolean bl = commandSourceStack.getServer().setAutoSave(true);
-            if (!bl) {
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("save-on").requires(Commands.hasPermission(Commands.LEVEL_OWNERS)).executes(c -> {
+            CommandSourceStack source = c.getSource();
+            boolean success = source.getServer().setAutoSave(true);
+            if (!success) {
                 throw ERROR_ALREADY_ON.create();
             }
 
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.save.enabled"), true);
+            source.sendSuccess(() -> Component.translatable("commands.save.enabled"), true);
             return 1;
         }));
     }

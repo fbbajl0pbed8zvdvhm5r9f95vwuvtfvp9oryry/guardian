@@ -17,7 +17,7 @@ public interface MemoryCondition<F extends K1, Value> {
 
     MemoryStatus condition();
 
-    @Nullable MemoryAccessor<F, Value> createAccessor(Brain<?> brain, Optional<Value> optional);
+    @Nullable MemoryAccessor<F, Value> createAccessor(Brain<?> brain, final Optional<Value> value);
 
     record Absent<Value>(MemoryModuleType<Value> memory) implements MemoryCondition<Mu<Unit>, Value> {
         @Override
@@ -26,8 +26,8 @@ public interface MemoryCondition<F extends K1, Value> {
         }
 
         @Override
-        public MemoryAccessor<Mu<Unit>, Value> createAccessor(Brain<?> brain, Optional<Value> optional) {
-            return optional.isPresent() ? null : new MemoryAccessor<>(brain, this.memory, Const.create(Unit.INSTANCE));
+        public MemoryAccessor<Mu<Unit>, Value> createAccessor(final Brain<?> brain, final Optional<Value> value) {
+            return value.isPresent() ? null : new MemoryAccessor<>(brain, this.memory, Const.create(Unit.INSTANCE));
         }
     }
 
@@ -38,8 +38,8 @@ public interface MemoryCondition<F extends K1, Value> {
         }
 
         @Override
-        public MemoryAccessor<com.mojang.datafixers.kinds.IdF.Mu, Value> createAccessor(Brain<?> brain, Optional<Value> optional) {
-            return optional.isEmpty() ? null : new MemoryAccessor<>(brain, this.memory, IdF.create(optional.get()));
+        public MemoryAccessor<com.mojang.datafixers.kinds.IdF.Mu, Value> createAccessor(final Brain<?> brain, final Optional<Value> value) {
+            return value.isEmpty() ? null : new MemoryAccessor<>(brain, this.memory, IdF.create(value.get()));
         }
     }
 
@@ -50,8 +50,8 @@ public interface MemoryCondition<F extends K1, Value> {
         }
 
         @Override
-        public MemoryAccessor<com.mojang.datafixers.kinds.OptionalBox.Mu, Value> createAccessor(Brain<?> brain, Optional<Value> optional) {
-            return new MemoryAccessor<>(brain, this.memory, OptionalBox.create(optional));
+        public MemoryAccessor<com.mojang.datafixers.kinds.OptionalBox.Mu, Value> createAccessor(final Brain<?> brain, final Optional<Value> value) {
+            return new MemoryAccessor<>(brain, this.memory, OptionalBox.create(value));
         }
     }
 }

@@ -7,11 +7,11 @@ public interface ReputationEventType {
     ReputationEventType VILLAGER_KILLED = register("villager_killed");
     ReputationEventType TRADE = register("trade");
 
-    static ReputationEventType register(final String string) {
+    static ReputationEventType register(final String name) {
         return new ReputationEventType() {
             @Override
             public String toString() {
-                return string;
+                return name;
             }
         };
     }

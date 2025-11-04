@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ARGB;
@@ -31,93 +31,93 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public record PalettedPermutations(List<ResourceLocation> textures, ResourceLocation paletteKey, Map<String, ResourceLocation> permutations, String separator)
+public record PalettedPermutations(List<Identifier> textures, Identifier paletteKey, Map<String, Identifier> permutations, String separator)
     implements SpriteSource {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String DEFAULT_SEPARATOR = "_";
     public static final MapCodec<PalettedPermutations> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.list(ResourceLocation.CODEC).fieldOf("textures").forGetter(PalettedPermutations::textures),
-                ResourceLocation.CODEC.fieldOf("palette_key").forGetter(PalettedPermutations::paletteKey),
-                Codec.unboundedMap(Codec.STRING, ResourceLocation.CODEC).fieldOf("permutations").forGetter(PalettedPermutations::permutations),
+        i -> i.group(
+                Codec.list(Identifier.CODEC).fieldOf("textures").forGetter(PalettedPermutations::textures),
+                Identifier.CODEC.fieldOf("palette_key").forGetter(PalettedPermutations::paletteKey),
+                Codec.unboundedMap(Codec.STRING, Identifier.CODEC).fieldOf("permutations").forGetter(PalettedPermutations::permutations),
                 Codec.STRING.optionalFieldOf("separator", "_").forGetter(PalettedPermutations::separator)
             )
-            .apply(instance, PalettedPermutations::new)
+            .apply(i, PalettedPermutations::new)
     );
 
-    public PalettedPermutations(List<ResourceLocation> list, ResourceLocation resourceLocation, Map<String, ResourceLocation> map) {
-        this(list, resourceLocation, map, "_");
+    public PalettedPermutations(final List<Identifier> textures, final Identifier paletteKey, final Map<String, Identifier> permutations) {
+        this(textures, paletteKey, permutations, "_");
     }
 
     @Override
-    public void run(ResourceManager resourceManager, SpriteSource.Output output) {
-        Supplier<int[]> supplier = Suppliers.memoize(() -> loadPaletteEntryFromImage(resourceManager, this.paletteKey));
-        Map<String, Supplier<IntUnaryOperator>> map = new HashMap<>();
+    public void run(final ResourceManager resourceManager, final SpriteSource.Output output) {
+        Supplier<int[]> paletteKeySupplier = Suppliers.memoize(() -> loadPaletteEntryFromImage(resourceManager, this.paletteKey));
+        Map<String, Supplier<IntUnaryOperator>> palettes = new HashMap<>();
         this.permutations
             .forEach(
-                (string, resourceLocationx) -> map.put(
-                    string, Suppliers.memoize(() -> createPaletteMapping(supplier.get(), loadPaletteEntryFromImage(resourceManager, resourceLocationx)))
+                (suffix, palette) -> palettes.put(
+                    suffix, Suppliers.memoize(() -> createPaletteMapping(paletteKeySupplier.get(), loadPaletteEntryFromImage(resourceManager, palette)))
                 )
             );
 
-        for (ResourceLocation resourceLocation : this.textures) {
-            ResourceLocation resourceLocation2 = TEXTURE_ID_CONVERTER.idToFile(resourceLocation);
-            Optional<Resource> optional = resourceManager.getResource(resourceLocation2);
-            if (optional.isEmpty()) {
-                LOGGER.warn("Unable to find texture {}", resourceLocation2);
+        for (Identifier textureLocation : this.textures) {
+            Identifier textureId = TEXTURE_ID_CONVERTER.idToFile(textureLocation);
+            Optional<Resource> resource = resourceManager.getResource(textureId);
+            if (resource.isEmpty()) {
+                LOGGER.warn("Unable to find texture {}", textureId);
             } else {
-                LazyLoadedImage lazyLoadedImage = new LazyLoadedImage(resourceLocation2, optional.get(), map.size());
+                LazyLoadedImage baseImage = new LazyLoadedImage(textureId, resource.get(), palettes.size());
 
-                for (Entry<String, Supplier<IntUnaryOperator>> entry : map.entrySet()) {
-                    ResourceLocation resourceLocation3 = resourceLocation.withSuffix(this.separator + entry.getKey());
-                    output.add(resourceLocation3, new PalettedPermutations.PalettedSpriteSupplier(lazyLoadedImage, entry.getValue(), resourceLocation3));
+                for (Entry<String, Supplier<IntUnaryOperator>> entry : palettes.entrySet()) {
+                    Identifier permutationLocation = textureLocation.withSuffix(this.separator + entry.getKey());
+                    output.add(permutationLocation, new PalettedPermutations.PalettedSpriteSupplier(baseImage, entry.getValue(), permutationLocation));
                 }
             }
         }
     }
 
-    private static IntUnaryOperator createPaletteMapping(int[] is, int[] js) {
-        if (js.length != is.length) {
-            LOGGER.warn("Palette mapping has different sizes: {} and {}", is.length, js.length);
+    private static IntUnaryOperator createPaletteMapping(final int[] keys, final int[] values) {
+        if (values.length != keys.length) {
+            LOGGER.warn("Palette mapping has different sizes: {} and {}", keys.length, values.length);
             throw new IllegalArgumentException();
         }
 
-        Int2IntMap int2IntMap = new Int2IntOpenHashMap(js.length);
+        Int2IntMap palette = new Int2IntOpenHashMap(values.length);
 
-        for (int i = 0; i < is.length; i++) {
-            int j = is[i];
-            if (ARGB.alpha(j) != 0) {
-                int2IntMap.put(ARGB.transparent(j), js[i]);
+        for (int i = 0; i < keys.length; i++) {
+            int key = keys[i];
+            if (ARGB.alpha(key) != 0) {
+                palette.put(ARGB.transparent(key), values[i]);
             }
         }
 
-        return ix -> {
-            int jx = ARGB.alpha(ix);
-            if (jx == 0) {
-                return ix;
+        return pixel -> {
+            int pixelAlpha = ARGB.alpha(pixel);
+            if (pixelAlpha == 0) {
+                return pixel;
             }
 
-            int k = ARGB.transparent(ix);
-            int l = int2IntMap.getOrDefault(k, ARGB.opaque(k));
-            int m = ARGB.alpha(l);
-            return ARGB.color(jx * m / 255, l);
+            int pixelRGB = ARGB.transparent(pixel);
+            int value = palette.getOrDefault(pixelRGB, ARGB.opaque(pixelRGB));
+            int valueAlpha = ARGB.alpha(value);
+            return ARGB.color(pixelAlpha * valueAlpha / 255, value);
         };
     }
 
-    private static int[] loadPaletteEntryFromImage(ResourceManager resourceManager, ResourceLocation resourceLocation) {
-        Optional<Resource> optional = resourceManager.getResource(TEXTURE_ID_CONVERTER.idToFile(resourceLocation));
-        if (optional.isEmpty()) {
-            LOGGER.error("Failed to load palette image {}", resourceLocation);
+    private static int[] loadPaletteEntryFromImage(final ResourceManager resourceManager, final Identifier location) {
+        Optional<Resource> resource = resourceManager.getResource(TEXTURE_ID_CONVERTER.idToFile(location));
+        if (resource.isEmpty()) {
+            LOGGER.error("Failed to load palette image {}", location);
             throw new IllegalArgumentException();
         }
 
         try (
-            InputStream inputStream = optional.get().open();
-            NativeImage nativeImage = NativeImage.read(inputStream);
+            InputStream is = resource.get().open();
+            NativeImage image = NativeImage.read(is);
         ) {
-            return nativeImage.getPixels();
+            return image.getPixels();
         } catch (Exception exception) {
-            LOGGER.error("Couldn't load texture {}", resourceLocation, exception);
+            LOGGER.error("Couldn't load texture {}", location, exception);
             throw new IllegalArgumentException();
         }
     }
@@ -128,16 +128,16 @@ public record PalettedPermutations(List<ResourceLocation> textures, ResourceLoca
     }
 
     @Environment(EnvType.CLIENT)
-    record PalettedSpriteSupplier(LazyLoadedImage baseImage, Supplier<IntUnaryOperator> palette, ResourceLocation permutationLocation)
+    private record PalettedSpriteSupplier(LazyLoadedImage baseImage, Supplier<IntUnaryOperator> palette, Identifier permutationLocation)
         implements SpriteSource.DiscardableLoader {
         @Override
-        public @Nullable SpriteContents get(SpriteResourceLoader spriteResourceLoader) {
+        public @Nullable SpriteContents get(final SpriteResourceLoader loader) {
             Object var3;
             try {
-                NativeImage nativeImage = this.baseImage.get().mappedCopy(this.palette.get());
-                return new SpriteContents(this.permutationLocation, new FrameSize(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage);
-            } catch (IOException | IllegalArgumentException exception) {
-                PalettedPermutations.LOGGER.error("unable to apply palette to {}", this.permutationLocation, exception);
+                NativeImage image = this.baseImage.get().mappedCopy(this.palette.get());
+                return new SpriteContents(this.permutationLocation, new FrameSize(image.getWidth(), image.getHeight()), image);
+            } catch (IOException | IllegalArgumentException e) {
+                PalettedPermutations.LOGGER.error("unable to apply palette to {}", this.permutationLocation, e);
                 var3 = null;
             } finally {
                 this.baseImage.release();

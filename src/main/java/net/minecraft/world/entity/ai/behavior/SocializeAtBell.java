@@ -13,30 +13,27 @@ public class SocializeAtBell {
 
     public static OneShot<LivingEntity> create() {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.registered(MemoryModuleType.WALK_TARGET),
-                    instance.registered(MemoryModuleType.LOOK_TARGET),
-                    instance.present(MemoryModuleType.MEETING_POINT),
-                    instance.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES),
-                    instance.absent(MemoryModuleType.INTERACTION_TARGET)
+            i -> i.group(
+                    i.registered(MemoryModuleType.WALK_TARGET),
+                    i.registered(MemoryModuleType.LOOK_TARGET),
+                    i.present(MemoryModuleType.MEETING_POINT),
+                    i.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES),
+                    i.absent(MemoryModuleType.INTERACTION_TARGET)
                 )
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4, memoryAccessor5) -> (serverLevel, livingEntity, l) -> {
-                        GlobalPos globalPos = instance.get(memoryAccessor3);
-                        NearestVisibleLivingEntities nearestVisibleLivingEntities = instance.get(memoryAccessor4);
-                        if (serverLevel.getRandom().nextInt(100) == 0
-                            && serverLevel.dimension() == globalPos.dimension()
-                            && globalPos.pos().closerToCenterThan(livingEntity.position(), 4.0)
-                            && nearestVisibleLivingEntities.contains(livingEntityx -> EntityType.VILLAGER.equals(livingEntityx.getType()))) {
-                            nearestVisibleLivingEntities.findClosest(
-                                    livingEntity2 -> EntityType.VILLAGER.equals(livingEntity2.getType()) && livingEntity2.distanceToSqr(livingEntity) <= 32.0
-                                )
-                                .ifPresent(livingEntityx -> {
-                                    memoryAccessor5.set(livingEntityx);
-                                    memoryAccessor2.set(new EntityTracker(livingEntityx, true));
-                                    memoryAccessor.set(new WalkTarget(new EntityTracker(livingEntityx, false), 0.3F, 1));
-                                });
+                    i,
+                    (walkTarget, lookTarget, meetingPoint, nearestEntities, interactionTarget) -> (level, body, timestamp) -> {
+                        GlobalPos memory = i.get(meetingPoint);
+                        NearestVisibleLivingEntities visibleEntities = i.get(nearestEntities);
+                        if (level.getRandom().nextInt(100) == 0
+                            && level.dimension() == memory.dimension()
+                            && memory.pos().closerToCenterThan(body.position(), 4.0)
+                            && visibleEntities.contains(mob -> EntityType.VILLAGER.equals(mob.getType()))) {
+                            visibleEntities.findClosest(mob -> EntityType.VILLAGER.equals(mob.getType()) && mob.distanceToSqr(body) <= 32.0).ifPresent(mob -> {
+                                interactionTarget.set(mob);
+                                lookTarget.set(new EntityTracker(mob, true));
+                                walkTarget.set(new WalkTarget(new EntityTracker(mob, false), 0.3F, 1));
+                            });
                             return true;
                         } else {
                             return false;

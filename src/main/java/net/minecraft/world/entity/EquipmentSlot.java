@@ -21,25 +21,25 @@ public enum EquipmentSlot implements StringRepresentable {
 
     public static final int NO_COUNT_LIMIT = 0;
     public static final List<EquipmentSlot> VALUES = List.of(values());
-    public static final IntFunction<EquipmentSlot> BY_ID = ByIdMap.continuous(equipmentSlot -> equipmentSlot.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+    public static final IntFunction<EquipmentSlot> BY_ID = ByIdMap.continuous(s -> s.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     public static final StringRepresentable.EnumCodec<EquipmentSlot> CODEC = StringRepresentable.fromEnum(EquipmentSlot::values);
-    public static final StreamCodec<ByteBuf, EquipmentSlot> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, equipmentSlot -> equipmentSlot.id);
+    public static final StreamCodec<ByteBuf, EquipmentSlot> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, s -> s.id);
     private final EquipmentSlot.Type type;
     private final int index;
     private final int countLimit;
     private final int id;
     private final String name;
 
-    EquipmentSlot(final EquipmentSlot.Type type, final int i, final int j, final int k, final String string) {
+    EquipmentSlot(final EquipmentSlot.Type type, final int index, final int countLimit, final int id, final String name) {
         this.type = type;
-        this.index = i;
-        this.countLimit = j;
-        this.id = k;
-        this.name = string;
+        this.index = index;
+        this.countLimit = countLimit;
+        this.id = id;
+        this.name = name;
     }
 
-    EquipmentSlot(final EquipmentSlot.Type type, final int i, final int j, final String string) {
-        this(type, i, 0, j, string);
+    EquipmentSlot(final EquipmentSlot.Type type, final int index, final int filterFlag, final String name) {
+        this(type, index, 0, filterFlag, name);
     }
 
     public EquipmentSlot.Type getType() {
@@ -50,20 +50,20 @@ public enum EquipmentSlot implements StringRepresentable {
         return this.index;
     }
 
-    public int getIndex(int i) {
-        return i + this.index;
+    public int getIndex(final int base) {
+        return base + this.index;
     }
 
-    public ItemStack limit(ItemStack itemStack) {
-        return this.countLimit > 0 ? itemStack.split(this.countLimit) : itemStack;
+    public ItemStack limit(final ItemStack toEquip) {
+        return this.countLimit > 0 ? toEquip.split(this.countLimit) : toEquip;
     }
 
     public int getId() {
         return this.id;
     }
 
-    public int getFilterBit(int i) {
-        return this.id + i;
+    public int getFilterBit(final int offset) {
+        return this.id + offset;
     }
 
     public String getName() {
@@ -83,12 +83,12 @@ public enum EquipmentSlot implements StringRepresentable {
         return this.type != EquipmentSlot.Type.SADDLE;
     }
 
-    public static EquipmentSlot byName(String string) {
-        EquipmentSlot equipmentSlot = CODEC.byName(string);
-        if (equipmentSlot != null) {
-            return equipmentSlot;
+    public static EquipmentSlot byName(final String name) {
+        EquipmentSlot slot = CODEC.byName(name);
+        if (slot != null) {
+            return slot;
         } else {
-            throw new IllegalArgumentException("Invalid slot '" + string + "'");
+            throw new IllegalArgumentException("Invalid slot '" + name + "'");
         }
     }
 

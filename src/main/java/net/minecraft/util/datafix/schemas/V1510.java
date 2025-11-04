@@ -6,12 +6,12 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class V1510 extends NamespacedSchema {
-    public V1510(int i, Schema schema) {
-        super(i, schema);
+    public V1510(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         map.put("minecraft:command_block_minecart", map.remove("minecraft:commandblock_minecart"));
         map.put("minecraft:end_crystal", map.remove("minecraft:ender_crystal"));

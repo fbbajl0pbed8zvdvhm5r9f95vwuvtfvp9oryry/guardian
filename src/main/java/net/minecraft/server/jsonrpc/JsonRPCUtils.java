@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import org.jspecify.annotations.Nullable;
 
@@ -12,67 +12,67 @@ public class JsonRPCUtils {
     public static final String JSON_RPC_VERSION = "2.0";
     public static final String OPEN_RPC_VERSION = "1.3.2";
 
-    public static JsonObject createSuccessResult(JsonElement jsonElement, JsonElement jsonElement2) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("jsonrpc", "2.0");
-        jsonObject.add("id", jsonElement);
-        jsonObject.add("result", jsonElement2);
-        return jsonObject;
+    public static JsonObject createSuccessResult(final JsonElement id, final JsonElement result) {
+        JsonObject response = new JsonObject();
+        response.addProperty("jsonrpc", "2.0");
+        response.add("id", id);
+        response.add("result", result);
+        return response;
     }
 
-    public static JsonObject createRequest(@Nullable Integer integer, ResourceLocation resourceLocation, List<JsonElement> list) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("jsonrpc", "2.0");
-        if (integer != null) {
-            jsonObject.addProperty("id", integer);
+    public static JsonObject createRequest(final @Nullable Integer id, final Identifier method, final List<JsonElement> params) {
+        JsonObject request = new JsonObject();
+        request.addProperty("jsonrpc", "2.0");
+        if (id != null) {
+            request.addProperty("id", id);
         }
 
-        jsonObject.addProperty("method", resourceLocation.toString());
-        if (!list.isEmpty()) {
-            JsonArray jsonArray = new JsonArray(list.size());
+        request.addProperty("method", method.toString());
+        if (!params.isEmpty()) {
+            JsonArray jsonArray = new JsonArray(params.size());
 
-            for (JsonElement jsonElement : list) {
-                jsonArray.add(jsonElement);
+            for (JsonElement param : params) {
+                jsonArray.add(param);
             }
 
-            jsonObject.add("params", jsonArray);
+            request.add("params", jsonArray);
         }
 
-        return jsonObject;
+        return request;
     }
 
-    public static JsonObject createError(JsonElement jsonElement, String string, int i, @Nullable String string2) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("jsonrpc", "2.0");
-        jsonObject.add("id", jsonElement);
-        JsonObject jsonObject2 = new JsonObject();
-        jsonObject2.addProperty("code", i);
-        jsonObject2.addProperty("message", string);
-        if (string2 != null && !string2.isBlank()) {
-            jsonObject2.addProperty("data", string2);
+    public static JsonObject createError(final JsonElement id, final String message, final int errorCode, final @Nullable String data) {
+        JsonObject errorResponse = new JsonObject();
+        errorResponse.addProperty("jsonrpc", "2.0");
+        errorResponse.add("id", id);
+        JsonObject error = new JsonObject();
+        error.addProperty("code", errorCode);
+        error.addProperty("message", message);
+        if (data != null && !data.isBlank()) {
+            error.addProperty("data", data);
         }
 
-        jsonObject.add("error", jsonObject2);
-        return jsonObject;
+        errorResponse.add("error", error);
+        return errorResponse;
     }
 
-    public static @Nullable JsonElement getRequestId(JsonObject jsonObject) {
+    public static @Nullable JsonElement getRequestId(final JsonObject jsonObject) {
         return jsonObject.get("id");
     }
 
-    public static @Nullable String getMethodName(JsonObject jsonObject) {
+    public static @Nullable String getMethodName(final JsonObject jsonObject) {
         return GsonHelper.getAsString(jsonObject, "method", null);
     }
 
-    public static @Nullable JsonElement getParams(JsonObject jsonObject) {
+    public static @Nullable JsonElement getParams(final JsonObject jsonObject) {
         return jsonObject.get("params");
     }
 
-    public static @Nullable JsonElement getResult(JsonObject jsonObject) {
+    public static @Nullable JsonElement getResult(final JsonObject jsonObject) {
         return jsonObject.get("result");
     }
 
-    public static @Nullable JsonObject getError(JsonObject jsonObject) {
+    public static @Nullable JsonObject getError(final JsonObject jsonObject) {
         return GsonHelper.getAsJsonObject(jsonObject, "error", null);
     }
 }

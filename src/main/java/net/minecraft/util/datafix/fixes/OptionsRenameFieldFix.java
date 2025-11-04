@@ -10,11 +10,11 @@ public class OptionsRenameFieldFix extends DataFix {
     private final String fieldFrom;
     private final String fieldTo;
 
-    public OptionsRenameFieldFix(Schema schema, boolean bl, String string, String string2, String string3) {
-        super(schema, bl);
-        this.fixName = string;
-        this.fieldFrom = string2;
-        this.fieldTo = string3;
+    public OptionsRenameFieldFix(final Schema outputSchema, final boolean changesType, final String fixName, final String fieldFrom, final String fieldTo) {
+        super(outputSchema, changesType);
+        this.fixName = fixName;
+        this.fieldFrom = fieldFrom;
+        this.fieldTo = fieldTo;
     }
 
     @Override
@@ -22,7 +22,7 @@ public class OptionsRenameFieldFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             this.fixName,
             this.getInputSchema().getType(References.OPTIONS),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.renameField(this.fieldFrom, this.fieldTo))
+            input -> input.update(DSL.remainderFinder(), tag -> tag.renameField(this.fieldFrom, this.fieldTo))
         );
     }
 }

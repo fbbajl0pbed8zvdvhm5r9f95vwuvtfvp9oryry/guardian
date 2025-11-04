@@ -20,8 +20,8 @@ public record DebugBeeInfo(Optional<BlockPos> hivePos, Optional<BlockPos> flower
         DebugBeeInfo::new
     );
 
-    public boolean hasHive(BlockPos blockPos) {
-        return this.hivePos.isPresent() && blockPos.equals(this.hivePos.get());
+    public boolean hasHive(final BlockPos hivePos) {
+        return this.hivePos.isPresent() && hivePos.equals(this.hivePos.get());
     }
 }
 

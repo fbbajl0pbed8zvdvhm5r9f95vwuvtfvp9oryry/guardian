@@ -9,7 +9,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.DrownedOuterLayer;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.Drowned;
@@ -18,9 +18,9 @@ import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class DrownedRenderer extends AbstractZombieRenderer<Drowned, ZombieRenderState, DrownedModel> {
-    private static final ResourceLocation DROWNED_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/zombie/drowned.png");
+    private static final Identifier DROWNED_LOCATION = Identifier.withDefaultNamespace("textures/entity/zombie/drowned.png");
 
-    public DrownedRenderer(EntityRendererProvider.Context context) {
+    public DrownedRenderer(final EntityRendererProvider.Context context) {
         super(
             context,
             new DrownedModel(context.bakeLayer(ModelLayers.DROWNED)),
@@ -36,25 +36,23 @@ public class DrownedRenderer extends AbstractZombieRenderer<Drowned, ZombieRende
     }
 
     @Override
-    public ResourceLocation getTextureLocation(ZombieRenderState zombieRenderState) {
+    public Identifier getTextureLocation(final ZombieRenderState state) {
         return DROWNED_LOCATION;
     }
 
-    protected void setupRotations(ZombieRenderState zombieRenderState, PoseStack poseStack, float f, float g) {
-        super.setupRotations(zombieRenderState, poseStack, f, g);
-        float h = zombieRenderState.swimAmount;
-        if (h > 0.0F) {
-            float i = -10.0F - zombieRenderState.xRot;
-            float j = Mth.lerp(h, 0.0F, i);
-            poseStack.rotateAround(Axis.XP.rotationDegrees(j), 0.0F, zombieRenderState.boundingBoxHeight / 2.0F / g, 0.0F);
+    protected void setupRotations(final ZombieRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+        float swimAmount = state.swimAmount;
+        if (swimAmount > 0.0F) {
+            float targetRotationX = -10.0F - state.xRot;
+            float rotationX = Mth.lerp(swimAmount, 0.0F, targetRotationX);
+            poseStack.rotateAround(Axis.XP.rotationDegrees(rotationX), 0.0F, state.boundingBoxHeight / 2.0F / entityScale, 0.0F);
         }
     }
 
-    protected HumanoidModel.ArmPose getArmPose(Drowned drowned, HumanoidArm humanoidArm) {
-        ItemStack itemStack = drowned.getItemHeldByArm(humanoidArm);
-        return drowned.getMainArm() == humanoidArm && drowned.isAggressive() && itemStack.is(Items.TRIDENT)
-            ? HumanoidModel.ArmPose.THROW_TRIDENT
-            : super.getArmPose(drowned, humanoidArm);
+    protected HumanoidModel.ArmPose getArmPose(final Drowned mob, final HumanoidArm arm) {
+        ItemStack item = mob.getItemHeldByArm(arm);
+        return mob.getMainArm() == arm && mob.isAggressive() && item.is(Items.TRIDENT) ? HumanoidModel.ArmPose.THROW_TRIDENT : super.getArmPose(mob, arm);
     }
 }
 

@@ -3,7 +3,7 @@ package net.minecraft.world.entity.ai.attributes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class Attributes {
     public static final double DEFAULT_ATTACK_SPEED = 4.0;
@@ -102,11 +102,11 @@ public class Attributes {
         "waypoint_receive_range", new RangedAttribute("attribute.name.waypoint_receive_range", 0.0, 0.0, 6.0E7).setSentiment(Attribute.Sentiment.NEUTRAL)
     );
 
-    private static Holder<Attribute> register(String string, Attribute attribute) {
-        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, ResourceLocation.withDefaultNamespace(string), attribute);
+    private static Holder<Attribute> register(final String name, final Attribute attribute) {
+        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.withDefaultNamespace(name), attribute);
     }
 
-    public static Holder<Attribute> bootstrap(Registry<Attribute> registry) {
+    public static Holder<Attribute> bootstrap(final Registry<Attribute> registry) {
         return MAX_HEALTH;
     }
 }

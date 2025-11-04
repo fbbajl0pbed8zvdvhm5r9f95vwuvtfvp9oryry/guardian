@@ -11,11 +11,11 @@ public class RealmsNewsManager {
     private boolean hasUnreadNews;
     private String newsLink;
 
-    public RealmsNewsManager(RealmsPersistence realmsPersistence) {
-        this.newsLocalStorage = realmsPersistence;
-        RealmsPersistence.RealmsPersistenceData realmsPersistenceData = realmsPersistence.read();
-        this.hasUnreadNews = realmsPersistenceData.hasUnreadNews;
-        this.newsLink = realmsPersistenceData.newsLink;
+    public RealmsNewsManager(final RealmsPersistence newsLocalStorage) {
+        this.newsLocalStorage = newsLocalStorage;
+        RealmsPersistence.RealmsPersistenceData news = newsLocalStorage.read();
+        this.hasUnreadNews = news.hasUnreadNews;
+        this.newsLink = news.newsLink;
     }
 
     public boolean hasUnreadNews() {
@@ -26,22 +26,22 @@ public class RealmsNewsManager {
         return this.newsLink;
     }
 
-    public void updateUnreadNews(RealmsNews realmsNews) {
-        RealmsPersistence.RealmsPersistenceData realmsPersistenceData = this.updateNewsStorage(realmsNews);
-        this.hasUnreadNews = realmsPersistenceData.hasUnreadNews;
-        this.newsLink = realmsPersistenceData.newsLink;
+    public void updateUnreadNews(final RealmsNews newsResponse) {
+        RealmsPersistence.RealmsPersistenceData news = this.updateNewsStorage(newsResponse);
+        this.hasUnreadNews = news.hasUnreadNews;
+        this.newsLink = news.newsLink;
     }
 
-    private RealmsPersistence.RealmsPersistenceData updateNewsStorage(RealmsNews realmsNews) {
-        RealmsPersistence.RealmsPersistenceData realmsPersistenceData = this.newsLocalStorage.read();
-        if (realmsNews.newsLink() != null && !realmsNews.newsLink().equals(realmsPersistenceData.newsLink)) {
-            RealmsPersistence.RealmsPersistenceData realmsPersistenceData2 = new RealmsPersistence.RealmsPersistenceData();
-            realmsPersistenceData2.newsLink = realmsNews.newsLink();
-            realmsPersistenceData2.hasUnreadNews = true;
-            this.newsLocalStorage.save(realmsPersistenceData2);
-            return realmsPersistenceData2;
+    private RealmsPersistence.RealmsPersistenceData updateNewsStorage(final RealmsNews newsResponse) {
+        RealmsPersistence.RealmsPersistenceData previousNews = this.newsLocalStorage.read();
+        if (newsResponse.newsLink() != null && !newsResponse.newsLink().equals(previousNews.newsLink)) {
+            RealmsPersistence.RealmsPersistenceData realmsNews = new RealmsPersistence.RealmsPersistenceData();
+            realmsNews.newsLink = newsResponse.newsLink();
+            realmsNews.hasUnreadNews = true;
+            this.newsLocalStorage.save(realmsNews);
+            return realmsNews;
         } else {
-            return realmsPersistenceData;
+            return previousNews;
         }
     }
 }

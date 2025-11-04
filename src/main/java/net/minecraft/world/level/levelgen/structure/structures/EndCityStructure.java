@@ -14,29 +14,25 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class EndCityStructure extends Structure {
     public static final MapCodec<EndCityStructure> CODEC = simpleCodec(EndCityStructure::new);
 
-    public EndCityStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public EndCityStructure(final Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        Rotation rotation = Rotation.getRandom(generationContext.random());
-        BlockPos blockPos = this.getLowestYIn5by5BoxOffset7Blocks(generationContext, rotation);
-        return blockPos.getY() < 60
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        Rotation rotation = Rotation.getRandom(context.random());
+        BlockPos startPos = this.getLowestYIn5by5BoxOffset7Blocks(context, rotation);
+        return startPos.getY() < 60
             ? Optional.empty()
-            : Optional.of(
-                new Structure.GenerationStub(
-                    blockPos, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, blockPos, rotation, generationContext)
-                )
-            );
+            : Optional.of(new Structure.GenerationStub(startPos, builder -> this.generatePieces(builder, startPos, rotation, context)));
     }
 
     private void generatePieces(
-        StructurePiecesBuilder structurePiecesBuilder, BlockPos blockPos, Rotation rotation, Structure.GenerationContext generationContext
+        final StructurePiecesBuilder builder, final BlockPos startPos, final Rotation rotation, final Structure.GenerationContext context
     ) {
-        List<StructurePiece> list = Lists.newArrayList();
-        EndCityPieces.startHouseTower(generationContext.structureTemplateManager(), blockPos, rotation, list, generationContext.random());
-        list.forEach(structurePiecesBuilder::addPiece);
+        List<StructurePiece> pieces = Lists.newArrayList();
+        EndCityPieces.startHouseTower(context.structureTemplateManager(), startPos, rotation, pieces, context.random());
+        pieces.forEach(builder::addPiece);
     }
 
     @Override

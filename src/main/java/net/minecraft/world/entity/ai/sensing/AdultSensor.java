@@ -15,17 +15,15 @@ public class AdultSensor extends Sensor<LivingEntity> {
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        livingEntity.getBrain()
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
+        body.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-            .ifPresent(nearestVisibleLivingEntities -> this.setNearestVisibleAdult(livingEntity, nearestVisibleLivingEntities));
+            .ifPresent(livingEntities -> this.setNearestVisibleAdult(body, livingEntities));
     }
 
-    protected void setNearestVisibleAdult(LivingEntity livingEntity, NearestVisibleLivingEntities nearestVisibleLivingEntities) {
-        Optional<LivingEntity> optional = nearestVisibleLivingEntities.findClosest(
-            livingEntity2 -> livingEntity2.getType() == livingEntity.getType() && !livingEntity2.isBaby()
-        );
-        livingEntity.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
+    protected void setNearestVisibleAdult(final LivingEntity body, final NearestVisibleLivingEntities visibleLivingEntities) {
+        Optional<LivingEntity> adult = visibleLivingEntities.findClosest(entity -> entity.getType() == body.getType() && !entity.isBaby());
+        body.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, adult);
     }
 }
 

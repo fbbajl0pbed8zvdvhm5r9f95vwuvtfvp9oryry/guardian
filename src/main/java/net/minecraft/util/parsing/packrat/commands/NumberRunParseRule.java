@@ -11,31 +11,33 @@ public abstract class NumberRunParseRule implements Rule<StringReader, String> {
     private final DelayedException<CommandSyntaxException> noValueError;
     private final DelayedException<CommandSyntaxException> underscoreNotAllowedError;
 
-    public NumberRunParseRule(DelayedException<CommandSyntaxException> delayedException, DelayedException<CommandSyntaxException> delayedException2) {
-        this.noValueError = delayedException;
-        this.underscoreNotAllowedError = delayedException2;
+    public NumberRunParseRule(
+        final DelayedException<CommandSyntaxException> noValueError, final DelayedException<CommandSyntaxException> underscoreNotAllowedError
+    ) {
+        this.noValueError = noValueError;
+        this.underscoreNotAllowedError = underscoreNotAllowedError;
     }
 
-    public @Nullable String parse(ParseState<StringReader> parseState) {
-        StringReader stringReader = parseState.input();
-        stringReader.skipWhitespace();
-        String string = stringReader.getString();
-        int i = stringReader.getCursor();
-        int j = i;
+    public @Nullable String parse(final ParseState<StringReader> state) {
+        StringReader input = state.input();
+        input.skipWhitespace();
+        String fullString = input.getString();
+        int start = input.getCursor();
+        int pos = start;
 
-        while (j < string.length() && this.isAccepted(string.charAt(j))) {
-            j++;
+        while (pos < fullString.length() && this.isAccepted(fullString.charAt(pos))) {
+            pos++;
         }
 
-        int k = j - i;
-        if (k == 0) {
-            parseState.errorCollector().store(parseState.mark(), this.noValueError);
+        int length = pos - start;
+        if (length == 0) {
+            state.errorCollector().store(state.mark(), this.noValueError);
             return null;
-        } else if (string.charAt(i) != '_' && string.charAt(j - 1) != '_') {
-            stringReader.setCursor(j);
-            return string.substring(i, j);
+        } else if (fullString.charAt(start) != '_' && fullString.charAt(pos - 1) != '_') {
+            input.setCursor(pos);
+            return fullString.substring(start, pos);
         } else {
-            parseState.errorCollector().store(parseState.mark(), this.underscoreNotAllowedError);
+            state.errorCollector().store(state.mark(), this.underscoreNotAllowedError);
             return null;
         }
     }

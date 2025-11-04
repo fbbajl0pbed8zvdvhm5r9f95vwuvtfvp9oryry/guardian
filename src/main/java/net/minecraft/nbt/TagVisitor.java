@@ -1,30 +1,30 @@
 package net.minecraft.nbt;
 
 public interface TagVisitor {
-    void visitString(StringTag stringTag);
+    void visitString(StringTag tag);
 
-    void visitByte(ByteTag byteTag);
+    void visitByte(ByteTag tag);
 
-    void visitShort(ShortTag shortTag);
+    void visitShort(ShortTag tag);
 
-    void visitInt(IntTag intTag);
+    void visitInt(IntTag tag);
 
-    void visitLong(LongTag longTag);
+    void visitLong(LongTag tag);
 
-    void visitFloat(FloatTag floatTag);
+    void visitFloat(FloatTag tag);
 
-    void visitDouble(DoubleTag doubleTag);
+    void visitDouble(DoubleTag tag);
 
-    void visitByteArray(ByteArrayTag byteArrayTag);
+    void visitByteArray(ByteArrayTag tag);
 
-    void visitIntArray(IntArrayTag intArrayTag);
+    void visitIntArray(IntArrayTag tag);
 
-    void visitLongArray(LongArrayTag longArrayTag);
+    void visitLongArray(LongArrayTag tag);
 
-    void visitList(ListTag listTag);
+    void visitList(ListTag tag);
 
-    void visitCompound(CompoundTag compoundTag);
+    void visitCompound(CompoundTag tag);
 
-    void visitEnd(EndTag endTag);
+    void visitEnd(EndTag tag);
 }
 

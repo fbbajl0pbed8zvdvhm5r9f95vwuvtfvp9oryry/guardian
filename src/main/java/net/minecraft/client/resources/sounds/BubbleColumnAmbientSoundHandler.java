@@ -15,21 +15,21 @@ public class BubbleColumnAmbientSoundHandler implements AmbientSoundHandler {
     private boolean wasInBubbleColumn;
     private boolean firstTick = true;
 
-    public BubbleColumnAmbientSoundHandler(LocalPlayer localPlayer) {
-        this.player = localPlayer;
+    public BubbleColumnAmbientSoundHandler(final LocalPlayer player) {
+        this.player = player;
     }
 
     @Override
     public void tick() {
         Level level = this.player.level();
-        BlockState blockState = level.getBlockStatesIfLoaded(this.player.getBoundingBox().inflate(0.0, -0.4F, 0.0).deflate(1.0E-6))
-            .filter(blockStatex -> blockStatex.is(Blocks.BUBBLE_COLUMN))
+        BlockState state = level.getBlockStatesIfLoaded(this.player.getBoundingBox().inflate(0.0, -0.4F, 0.0).deflate(1.0E-6))
+            .filter(s -> s.is(Blocks.BUBBLE_COLUMN))
             .findFirst()
             .orElse(null);
-        if (blockState != null) {
-            if (!this.wasInBubbleColumn && !this.firstTick && blockState.is(Blocks.BUBBLE_COLUMN) && !this.player.isSpectator()) {
-                boolean bl = blockState.getValue(BubbleColumnBlock.DRAG_DOWN);
-                if (bl) {
+        if (state != null) {
+            if (!this.wasInBubbleColumn && !this.firstTick && state.is(Blocks.BUBBLE_COLUMN) && !this.player.isSpectator()) {
+                boolean dragDown = state.getValue(BubbleColumnBlock.DRAG_DOWN);
+                if (dragDown) {
                     this.player.playSound(SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, 1.0F, 1.0F);
                 } else {
                     this.player.playSound(SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1.0F, 1.0F);

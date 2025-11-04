@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.critereon.BlockPredicate;
+import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -26,9 +26,9 @@ public class AdventureModePredicate {
     public static final Codec<AdventureModePredicate> CODEC = ExtraCodecs.compactListCodec(
             BlockPredicate.CODEC, ExtraCodecs.nonEmptyList(BlockPredicate.CODEC.listOf())
         )
-        .xmap(AdventureModePredicate::new, adventureModePredicate -> adventureModePredicate.predicates);
+        .xmap(AdventureModePredicate::new, p -> p.predicates);
     public static final StreamCodec<RegistryFriendlyByteBuf, AdventureModePredicate> STREAM_CODEC = StreamCodec.composite(
-        BlockPredicate.STREAM_CODEC.apply(ByteBufCodecs.list()), adventureModePredicate -> adventureModePredicate.predicates, AdventureModePredicate::new
+        BlockPredicate.STREAM_CODEC.apply(ByteBufCodecs.list()), predicate -> predicate.predicates, AdventureModePredicate::new
     );
     public static final Component CAN_BREAK_HEADER = Component.translatable("item.canBreak").withStyle(ChatFormatting.GRAY);
     public static final Component CAN_PLACE_HEADER = Component.translatable("item.canPlace").withStyle(ChatFormatting.GRAY);
@@ -39,30 +39,30 @@ public class AdventureModePredicate {
     private boolean lastResult;
     private boolean checksBlockEntity;
 
-    public AdventureModePredicate(List<BlockPredicate> list) {
-        this.predicates = list;
+    public AdventureModePredicate(final List<BlockPredicate> predicates) {
+        this.predicates = predicates;
     }
 
-    private static boolean areSameBlocks(BlockInWorld blockInWorld, @Nullable BlockInWorld blockInWorld2, boolean bl) {
-        if (blockInWorld2 == null || blockInWorld.getState() != blockInWorld2.getState()) {
+    private static boolean areSameBlocks(final BlockInWorld blockInWorld, final @Nullable BlockInWorld cachedBlock, final boolean checkBlockEntity) {
+        if (cachedBlock == null || blockInWorld.getState() != cachedBlock.getState()) {
             return false;
         }
 
-        if (!bl) {
+        if (!checkBlockEntity) {
             return true;
         }
 
-        if (blockInWorld.getEntity() == null && blockInWorld2.getEntity() == null) {
+        if (blockInWorld.getEntity() == null && cachedBlock.getEntity() == null) {
             return true;
         }
 
-        if (blockInWorld.getEntity() != null && blockInWorld2.getEntity() != null) {
+        if (blockInWorld.getEntity() != null && cachedBlock.getEntity() != null) {
             boolean var7;
-            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
+            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
                 RegistryAccess registryAccess = blockInWorld.getLevel().registryAccess();
-                CompoundTag compoundTag = saveBlockEntity(blockInWorld.getEntity(), registryAccess, scopedCollector);
-                CompoundTag compoundTag2 = saveBlockEntity(blockInWorld2.getEntity(), registryAccess, scopedCollector);
-                var7 = Objects.equals(compoundTag, compoundTag2);
+                CompoundTag inWorldTag = saveBlockEntity(blockInWorld.getEntity(), registryAccess, reporter);
+                CompoundTag cachedTag = saveBlockEntity(cachedBlock.getEntity(), registryAccess, reporter);
+                var7 = Objects.equals(inWorldTag, cachedTag);
             }
 
             return var7;
@@ -71,13 +71,13 @@ public class AdventureModePredicate {
         }
     }
 
-    private static CompoundTag saveBlockEntity(BlockEntity blockEntity, RegistryAccess registryAccess, ProblemReporter problemReporter) {
-        TagValueOutput tagValueOutput = TagValueOutput.createWithContext(problemReporter.forChild(blockEntity.problemPath()), registryAccess);
-        blockEntity.saveWithId(tagValueOutput);
-        return tagValueOutput.buildResult();
+    private static CompoundTag saveBlockEntity(final BlockEntity blockEntity, final RegistryAccess registryAccess, final ProblemReporter reporter) {
+        TagValueOutput inWorldOutput = TagValueOutput.createWithContext(reporter.forChild(blockEntity.problemPath()), registryAccess);
+        blockEntity.saveWithId(inWorldOutput);
+        return inWorldOutput.buildResult();
     }
 
-    public boolean test(BlockInWorld blockInWorld) {
+    public boolean test(final BlockInWorld blockInWorld) {
         if (areSameBlocks(blockInWorld, this.lastCheckedBlock, this.checksBlockEntity)) {
             return this.lastResult;
         }
@@ -85,9 +85,9 @@ public class AdventureModePredicate {
         this.lastCheckedBlock = blockInWorld;
         this.checksBlockEntity = false;
 
-        for (BlockPredicate blockPredicate : this.predicates) {
-            if (blockPredicate.matches(blockInWorld)) {
-                this.checksBlockEntity = this.checksBlockEntity | blockPredicate.requiresNbt();
+        for (BlockPredicate predicate : this.predicates) {
+            if (predicate.matches(blockInWorld)) {
+                this.checksBlockEntity = this.checksBlockEntity | predicate.requiresNbt();
                 this.lastResult = true;
                 return true;
             }
@@ -105,30 +105,30 @@ public class AdventureModePredicate {
         return this.cachedTooltip;
     }
 
-    public void addToTooltip(Consumer<Component> consumer) {
+    public void addToTooltip(final Consumer<Component> consumer) {
         this.tooltip().forEach(consumer);
     }
 
-    private static List<Component> computeTooltip(List<BlockPredicate> list) {
-        for (BlockPredicate blockPredicate : list) {
-            if (blockPredicate.blocks().isEmpty()) {
+    private static List<Component> computeTooltip(final List<BlockPredicate> predicates) {
+        for (BlockPredicate predicate : predicates) {
+            if (predicate.blocks().isEmpty()) {
                 return List.of(UNKNOWN_USE);
             }
         }
 
-        return list.stream()
-            .flatMap(blockPredicatex -> blockPredicatex.blocks().orElseThrow().stream())
+        return predicates.stream()
+            .flatMap(predicatex -> predicatex.blocks().orElseThrow().stream())
             .distinct()
-            .map(holder -> holder.value().getName().withStyle(ChatFormatting.DARK_GRAY))
+            .map(block -> block.value().getName().withStyle(ChatFormatting.DARK_GRAY))
             .toList();
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object obj) {
+        if (this == obj) {
             return true;
         } else {
-            return object instanceof AdventureModePredicate adventureModePredicate ? this.predicates.equals(adventureModePredicate.predicates) : false;
+            return obj instanceof AdventureModePredicate predicate ? this.predicates.equals(predicate.predicates) : false;
         }
     }
 

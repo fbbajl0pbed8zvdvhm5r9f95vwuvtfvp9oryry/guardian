@@ -7,38 +7,38 @@ import net.minecraft.core.BlockPos;
 public class PotentialCalculator {
     private final List<PotentialCalculator.PointCharge> charges = Lists.newArrayList();
 
-    public void addCharge(BlockPos blockPos, double d) {
-        if (d != 0.0) {
-            this.charges.add(new PotentialCalculator.PointCharge(blockPos, d));
+    public void addCharge(final BlockPos pos, final double charge) {
+        if (charge != 0.0) {
+            this.charges.add(new PotentialCalculator.PointCharge(pos, charge));
         }
     }
 
-    public double getPotentialEnergyChange(BlockPos blockPos, double d) {
-        if (d == 0.0) {
+    public double getPotentialEnergyChange(final BlockPos pos, final double charge) {
+        if (charge == 0.0) {
             return 0.0;
         }
 
-        double e = 0.0;
+        double potentialChange = 0.0;
 
-        for (PotentialCalculator.PointCharge pointCharge : this.charges) {
-            e += pointCharge.getPotentialChange(blockPos);
+        for (PotentialCalculator.PointCharge point : this.charges) {
+            potentialChange += point.getPotentialChange(pos);
         }
 
-        return e * d;
+        return potentialChange * charge;
     }
 
-    static class PointCharge {
+    private static class PointCharge {
         private final BlockPos pos;
         private final double charge;
 
-        public PointCharge(BlockPos blockPos, double d) {
-            this.pos = blockPos;
-            this.charge = d;
+        public PointCharge(final BlockPos pos, final double charge) {
+            this.pos = pos;
+            this.charge = charge;
         }
 
-        public double getPotentialChange(BlockPos blockPos) {
-            double d = this.pos.distSqr(blockPos);
-            return d == 0.0 ? Double.POSITIVE_INFINITY : this.charge / Math.sqrt(d);
+        public double getPotentialChange(final BlockPos pos) {
+            double distSqr = this.pos.distSqr(pos);
+            return distSqr == 0.0 ? Double.POSITIVE_INFINITY : this.charge / Math.sqrt(distSqr);
         }
     }
 }

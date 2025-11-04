@@ -26,16 +26,16 @@ class SectionCopy {
     private final boolean debug;
     private final LevelHeightAccessor levelHeightAccessor;
 
-    SectionCopy(LevelChunk levelChunk, int i) {
+    SectionCopy(final LevelChunk levelChunk, final int sectionIndex) {
         this.levelHeightAccessor = levelChunk;
         this.debug = levelChunk.getLevel().isDebug();
         this.blockEntities = ImmutableMap.copyOf(levelChunk.getBlockEntities());
         if (levelChunk instanceof EmptyLevelChunk) {
             this.section = null;
         } else {
-            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
-            if (i >= 0 && i < levelChunkSections.length) {
-                LevelChunkSection levelChunkSection = levelChunkSections[i];
+            LevelChunkSection[] sections = levelChunk.getSections();
+            if (sectionIndex >= 0 && sectionIndex < sections.length) {
+                LevelChunkSection levelChunkSection = sections[sectionIndex];
                 this.section = levelChunkSection.hasOnlyAir() ? null : levelChunkSection.getStates().copy();
             } else {
                 this.section = null;
@@ -43,22 +43,22 @@ class SectionCopy {
         }
     }
 
-    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
-        return this.blockEntities.get(blockPos);
+    public @Nullable BlockEntity getBlockEntity(final BlockPos pos) {
+        return this.blockEntities.get(pos);
     }
 
-    public BlockState getBlockState(BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
+    public BlockState getBlockState(final BlockPos pos) {
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
         if (this.debug) {
             BlockState blockState = null;
-            if (j == 60) {
+            if (y == 60) {
                 blockState = Blocks.BARRIER.defaultBlockState();
             }
 
-            if (j == 70) {
-                blockState = DebugLevelSource.getBlockStateFor(i, k);
+            if (y == 70) {
+                blockState = DebugLevelSource.getBlockStateFor(x, z);
             }
 
             return blockState == null ? Blocks.AIR.defaultBlockState() : blockState;
@@ -68,12 +68,12 @@ class SectionCopy {
             }
 
             try {
-                return this.section.get(i & 15, j & 15, k & 15);
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.forThrowable(throwable, "Getting block state");
-                CrashReportCategory crashReportCategory = crashReport.addCategory("Block being got");
-                crashReportCategory.setDetail("Location", () -> CrashReportCategory.formatLocation(this.levelHeightAccessor, i, j, k));
-                throw new ReportedException(crashReport);
+                return this.section.get(x & 15, y & 15, z & 15);
+            } catch (Throwable t) {
+                CrashReport report = CrashReport.forThrowable(t, "Getting block state");
+                CrashReportCategory category = report.addCategory("Block being got");
+                category.setDetail("Location", () -> CrashReportCategory.formatLocation(this.levelHeightAccessor, x, y, z));
+                throw new ReportedException(report);
             }
         }
     }

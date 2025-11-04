@@ -8,8 +8,8 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 
 public class IglooMetadataRemovalFix extends DataFix {
-    public IglooMetadataRemovalFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public IglooMetadataRemovalFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
@@ -18,19 +18,19 @@ public class IglooMetadataRemovalFix extends DataFix {
         return this.fixTypeEverywhereTyped("IglooMetadataRemovalFix", type, typed -> typed.update(DSL.remainderFinder(), IglooMetadataRemovalFix::fixTag));
     }
 
-    private static <T> Dynamic<T> fixTag(Dynamic<T> dynamic) {
-        boolean bl = dynamic.get("Children").asStreamOpt().map(stream -> stream.allMatch(IglooMetadataRemovalFix::isIglooPiece)).result().orElse(false);
-        return bl
-            ? dynamic.set("id", dynamic.createString("Igloo")).remove("Children")
-            : dynamic.update("Children", IglooMetadataRemovalFix::removeIglooPieces);
+    private static <T> Dynamic<T> fixTag(final Dynamic<T> input) {
+        boolean isIglooOnly = input.get("Children").asStreamOpt().map(s -> s.allMatch(IglooMetadataRemovalFix::isIglooPiece)).result().orElse(false);
+        return isIglooOnly
+            ? input.set("id", input.createString("Igloo")).remove("Children")
+            : input.update("Children", IglooMetadataRemovalFix::removeIglooPieces);
     }
 
-    private static <T> Dynamic<T> removeIglooPieces(Dynamic<T> dynamic) {
-        return dynamic.asStreamOpt().map(stream -> stream.filter(dynamicx -> !isIglooPiece(dynamicx))).map(dynamic::createList).result().orElse(dynamic);
+    private static <T> Dynamic<T> removeIglooPieces(final Dynamic<T> children) {
+        return children.asStreamOpt().map(s -> s.filter(v -> !isIglooPiece((Dynamic<?>)v))).map(children::createList).result().orElse(children);
     }
 
-    private static boolean isIglooPiece(Dynamic<?> dynamic) {
-        return dynamic.get("id").asString("").equals("Iglu");
+    private static boolean isIglooPiece(final Dynamic<?> tag) {
+        return tag.get("id").asString("").equals("Iglu");
     }
 }
 

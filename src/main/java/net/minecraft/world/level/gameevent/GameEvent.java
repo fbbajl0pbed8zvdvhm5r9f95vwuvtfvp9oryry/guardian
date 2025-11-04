@@ -5,8 +5,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFixedCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -76,29 +76,29 @@ public record GameEvent(int notificationRadius) {
     public static final int DEFAULT_NOTIFICATION_RADIUS = 16;
     public static final Codec<Holder<GameEvent>> CODEC = RegistryFixedCodec.create(Registries.GAME_EVENT);
 
-    public static Holder<GameEvent> bootstrap(Registry<GameEvent> registry) {
+    public static Holder<GameEvent> bootstrap(final Registry<GameEvent> registry) {
         return BLOCK_ACTIVATE;
     }
 
-    private static Holder.Reference<GameEvent> register(String string) {
-        return register(string, 16);
+    private static Holder.Reference<GameEvent> register(final String name) {
+        return register(name, 16);
     }
 
-    private static Holder.Reference<GameEvent> register(String string, int i) {
-        return Registry.registerForHolder(BuiltInRegistries.GAME_EVENT, ResourceLocation.withDefaultNamespace(string), new GameEvent(i));
+    private static Holder.Reference<GameEvent> register(final String name, final int notificationRadius) {
+        return Registry.registerForHolder(BuiltInRegistries.GAME_EVENT, Identifier.withDefaultNamespace(name), new GameEvent(notificationRadius));
     }
 
     public record Context(@Nullable Entity sourceEntity, @Nullable BlockState affectedState) {
-        public static GameEvent.Context of(@Nullable Entity entity) {
-            return new GameEvent.Context(entity, null);
+        public static GameEvent.Context of(final @Nullable Entity sourceEntity) {
+            return new GameEvent.Context(sourceEntity, null);
         }
 
-        public static GameEvent.Context of(@Nullable BlockState blockState) {
-            return new GameEvent.Context(null, blockState);
+        public static GameEvent.Context of(final @Nullable BlockState state) {
+            return new GameEvent.Context(null, state);
         }
 
-        public static GameEvent.Context of(@Nullable Entity entity, @Nullable BlockState blockState) {
-            return new GameEvent.Context(entity, blockState);
+        public static GameEvent.Context of(final @Nullable Entity sourceEntity, final @Nullable BlockState state) {
+            return new GameEvent.Context(sourceEntity, state);
         }
     }
 
@@ -109,16 +109,18 @@ public record GameEvent(int notificationRadius) {
         private final GameEventListener recipient;
         private final double distanceToRecipient;
 
-        public ListenerInfo(Holder<GameEvent> holder, Vec3 vec3, GameEvent.Context context, GameEventListener gameEventListener, Vec3 vec32) {
-            this.gameEvent = holder;
-            this.source = vec3;
+        public ListenerInfo(
+            final Holder<GameEvent> gameEvent, final Vec3 source, final GameEvent.Context context, final GameEventListener recipient, final Vec3 recipientPos
+        ) {
+            this.gameEvent = gameEvent;
+            this.source = source;
             this.context = context;
-            this.recipient = gameEventListener;
-            this.distanceToRecipient = vec3.distanceToSqr(vec32);
+            this.recipient = recipient;
+            this.distanceToRecipient = source.distanceToSqr(recipientPos);
         }
 
-        public int compareTo(GameEvent.ListenerInfo listenerInfo) {
-            return Double.compare(this.distanceToRecipient, listenerInfo.distanceToRecipient);
+        public int compareTo(final GameEvent.ListenerInfo other) {
+            return Double.compare(this.distanceToRecipient, other.distanceToRecipient);
         }
 
         public Holder<GameEvent> gameEvent() {

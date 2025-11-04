@@ -20,62 +20,77 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class NameTagFeatureRenderer {
-    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource, Font font) {
-        NameTagFeatureRenderer.Storage storage = submitNodeCollection.getNameTagSubmits();
+    public void render(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final Font font) {
+        NameTagFeatureRenderer.Storage storage = nodeCollection.getNameTagSubmits();
         storage.nameTagSubmitsSeethrough.sort(Comparator.comparing(SubmitNodeStorage.NameTagSubmit::distanceToCameraSq).reversed());
 
-        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit : storage.nameTagSubmitsSeethrough) {
+        for (SubmitNodeStorage.NameTagSubmit nameTag : storage.nameTagSubmitsSeethrough) {
             font.drawInBatch(
-                nameTagSubmit.text(),
-                nameTagSubmit.x(),
-                nameTagSubmit.y(),
-                nameTagSubmit.color(),
+                nameTag.text(),
+                nameTag.x(),
+                nameTag.y(),
+                nameTag.color(),
                 false,
-                nameTagSubmit.pose(),
+                nameTag.pose(),
                 bufferSource,
                 Font.DisplayMode.SEE_THROUGH,
-                nameTagSubmit.backgroundColor(),
-                nameTagSubmit.lightCoords()
+                nameTag.backgroundColor(),
+                nameTag.lightCoords()
             );
         }
 
-        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit2 : storage.nameTagSubmitsNormal) {
+        for (SubmitNodeStorage.NameTagSubmit nameTag : storage.nameTagSubmitsNormal) {
             font.drawInBatch(
-                nameTagSubmit2.text(),
-                nameTagSubmit2.x(),
-                nameTagSubmit2.y(),
-                nameTagSubmit2.color(),
+                nameTag.text(),
+                nameTag.x(),
+                nameTag.y(),
+                nameTag.color(),
                 false,
-                nameTagSubmit2.pose(),
+                nameTag.pose(),
                 bufferSource,
                 Font.DisplayMode.NORMAL,
-                nameTagSubmit2.backgroundColor(),
-                nameTagSubmit2.lightCoords()
+                nameTag.backgroundColor(),
+                nameTag.lightCoords()
             );
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Storage {
-        final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsSeethrough = new ArrayList<>();
-        final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsNormal = new ArrayList<>();
+        private final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsSeethrough = new ArrayList<>();
+        private final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsNormal = new ArrayList<>();
 
-        public void add(PoseStack poseStack, @Nullable Vec3 vec3, int i, Component component, boolean bl, int j, double d, CameraRenderState cameraRenderState) {
-            if (vec3 != null) {
+        public void add(
+            final PoseStack poseStack,
+            final @Nullable Vec3 nameTagAttachment,
+            final int offset,
+            final Component name,
+            final boolean seeThrough,
+            final int lightCoords,
+            final double distanceToCameraSq,
+            final CameraRenderState camera
+        ) {
+            if (nameTagAttachment != null) {
                 Minecraft minecraft = Minecraft.getInstance();
                 poseStack.pushPose();
-                poseStack.translate(vec3.x, vec3.y + 0.5, vec3.z);
-                poseStack.mulPose(cameraRenderState.orientation);
+                poseStack.translate(nameTagAttachment.x, nameTagAttachment.y + 0.5, nameTagAttachment.z);
+                poseStack.mulPose(camera.orientation);
                 poseStack.scale(0.025F, -0.025F, 0.025F);
-                Matrix4f matrix4f = new Matrix4f(poseStack.last().pose());
-                float f = -minecraft.font.width(component) / 2.0F;
-                int k = (int)(minecraft.options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
-                if (bl) {
+                Matrix4f pose = new Matrix4f(poseStack.last().pose());
+                float x = -minecraft.font.width(name) / 2.0F;
+                int backgroundColor = (int)(minecraft.options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
+                if (seeThrough) {
                     this.nameTagSubmitsNormal
-                        .add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, i, component, LightTexture.lightCoordsWithEmission(j, 2), -1, 0, d));
-                    this.nameTagSubmitsSeethrough.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, i, component, j, -2130706433, k, d));
+                        .add(
+                            new SubmitNodeStorage.NameTagSubmit(
+                                pose, x, offset, name, LightTexture.lightCoordsWithEmission(lightCoords, 2), -1, 0, distanceToCameraSq
+                            )
+                        );
+                    this.nameTagSubmitsSeethrough
+                        .add(new SubmitNodeStorage.NameTagSubmit(pose, x, offset, name, lightCoords, -2130706433, backgroundColor, distanceToCameraSq));
                 } else {
-                    this.nameTagSubmitsNormal.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, i, component, j, -2130706433, k, d));
+                    this.nameTagSubmitsNormal
+                        .add(new SubmitNodeStorage.NameTagSubmit(pose, x, offset, name, lightCoords, -2130706433, backgroundColor, distanceToCameraSq));
                 }
 
                 poseStack.popPose();

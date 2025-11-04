@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -33,43 +33,45 @@ public class DebugEntryHeightmap implements DebugScreenEntry {
             "ML"
         )
     );
-    private static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("heightmaps");
+    private static final Identifier GROUP = Identifier.withDefaultNamespace("heightmaps");
 
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.getCameraEntity();
-        if (entity != null && minecraft.level != null && levelChunk != null) {
-            BlockPos blockPos = entity.blockPosition();
-            List<String> list = new ArrayList<>();
-            StringBuilder stringBuilder = new StringBuilder("CH");
+        if (entity != null && minecraft.level != null && clientChunk != null) {
+            BlockPos feetPos = entity.blockPosition();
+            List<String> result = new ArrayList<>();
+            StringBuilder heightmaps = new StringBuilder("CH");
 
-            for (Heightmap.Types types : Heightmap.Types.values()) {
-                if (types.sendToClient()) {
-                    stringBuilder.append(" ")
-                        .append(HEIGHTMAP_NAMES.get(types))
-                        .append(": ")
-                        .append(levelChunk.getHeight(types, blockPos.getX(), blockPos.getZ()));
+            for (Heightmap.Types type : Heightmap.Types.values()) {
+                if (type.sendToClient()) {
+                    heightmaps.append(" ").append(HEIGHTMAP_NAMES.get(type)).append(": ").append(clientChunk.getHeight(type, feetPos.getX(), feetPos.getZ()));
                 }
             }
 
-            list.add(stringBuilder.toString());
-            stringBuilder.setLength(0);
-            stringBuilder.append("SH");
+            result.add(heightmaps.toString());
+            heightmaps.setLength(0);
+            heightmaps.append("SH");
 
-            for (Heightmap.Types types2 : Heightmap.Types.values()) {
-                if (types2.keepAfterWorldgen()) {
-                    stringBuilder.append(" ").append(HEIGHTMAP_NAMES.get(types2)).append(": ");
-                    if (levelChunk2 != null) {
-                        stringBuilder.append(levelChunk2.getHeight(types2, blockPos.getX(), blockPos.getZ()));
+            for (Heightmap.Types typex : Heightmap.Types.values()) {
+                if (typex.keepAfterWorldgen()) {
+                    heightmaps.append(" ").append(HEIGHTMAP_NAMES.get(typex)).append(": ");
+                    if (serverChunk != null) {
+                        heightmaps.append(serverChunk.getHeight(typex, feetPos.getX(), feetPos.getZ()));
                     } else {
-                        stringBuilder.append("??");
+                        heightmaps.append("??");
                     }
                 }
             }
 
-            list.add(stringBuilder.toString());
-            debugScreenDisplayer.addToGroup(GROUP, list);
+            result.add(heightmaps.toString());
+            displayer.addToGroup(GROUP, result);
         }
     }
 }

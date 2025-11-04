@@ -6,9 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public interface PermissionCheck {
-    Codec<PermissionCheck> CODEC = BuiltInRegistries.PERMISSION_CHECK_TYPE.byNameCodec().dispatch(PermissionCheck::codec, mapCodec -> mapCodec);
+    Codec<PermissionCheck> CODEC = BuiltInRegistries.PERMISSION_CHECK_TYPE.byNameCodec().dispatch(PermissionCheck::codec, c -> c);
 
-    boolean check(PermissionSet permissionSet);
+    boolean check(PermissionSet source);
 
     MapCodec<? extends PermissionCheck> codec();
 
@@ -20,7 +20,7 @@ public interface PermissionCheck {
         }
 
         @Override
-        public boolean check(PermissionSet permissionSet) {
+        public boolean check(final PermissionSet source) {
             return true;
         }
 
@@ -32,8 +32,7 @@ public interface PermissionCheck {
 
     record Require(Permission permission) implements PermissionCheck {
         public static final MapCodec<PermissionCheck.Require> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Permission.CODEC.fieldOf("permission").forGetter(PermissionCheck.Require::permission))
-                .apply(instance, PermissionCheck.Require::new)
+            i -> i.group(Permission.CODEC.fieldOf("permission").forGetter(PermissionCheck.Require::permission)).apply(i, PermissionCheck.Require::new)
         );
 
         @Override
@@ -42,8 +41,8 @@ public interface PermissionCheck {
         }
 
         @Override
-        public boolean check(PermissionSet permissionSet) {
-            return permissionSet.hasPermission(this.permission);
+        public boolean check(final PermissionSet source) {
+            return source.hasPermission(this.permission);
         }
     }
 }

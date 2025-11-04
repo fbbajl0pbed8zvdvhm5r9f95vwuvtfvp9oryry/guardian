@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.platform.MacosUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.jtracy.Plot;
@@ -24,7 +23,6 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public class GlStateManager {
     private static final Plot PLOT_TEXTURES = TracyClient.createPlot("GPU Textures");
     private static int numTextures = 0;
@@ -55,9 +53,9 @@ public class GlStateManager {
         SCISSOR.mode.enable();
     }
 
-    public static void _scissorBox(int i, int j, int k, int l) {
+    public static void _scissorBox(final int x, final int y, final int width, final int height) {
         RenderSystem.assertOnRenderThread();
-        GL20.glScissor(i, j, k, l);
+        GL20.glScissor(x, y, width, height);
     }
 
     public static void _disableDepthTest() {
@@ -70,19 +68,19 @@ public class GlStateManager {
         DEPTH.mode.enable();
     }
 
-    public static void _depthFunc(int i) {
+    public static void _depthFunc(final int func) {
         RenderSystem.assertOnRenderThread();
-        if (i != DEPTH.func) {
-            DEPTH.func = i;
-            GL11.glDepthFunc(i);
+        if (func != DEPTH.func) {
+            DEPTH.func = func;
+            GL11.glDepthFunc(func);
         }
     }
 
-    public static void _depthMask(boolean bl) {
+    public static void _depthMask(final boolean mask) {
         RenderSystem.assertOnRenderThread();
-        if (bl != DEPTH.mask) {
-            DEPTH.mask = bl;
-            GL11.glDepthMask(bl);
+        if (mask != DEPTH.mask) {
+            DEPTH.mask = mask;
+            GL11.glDepthMask(mask);
         }
     }
 
@@ -96,67 +94,67 @@ public class GlStateManager {
         BLEND.mode.enable();
     }
 
-    public static void _blendFuncSeparate(int i, int j, int k, int l) {
+    public static void _blendFuncSeparate(final int srcRgb, final int dstRgb, final int srcAlpha, final int dstAlpha) {
         RenderSystem.assertOnRenderThread();
-        if (i != BLEND.srcRgb || j != BLEND.dstRgb || k != BLEND.srcAlpha || l != BLEND.dstAlpha) {
-            BLEND.srcRgb = i;
-            BLEND.dstRgb = j;
-            BLEND.srcAlpha = k;
-            BLEND.dstAlpha = l;
-            glBlendFuncSeparate(i, j, k, l);
+        if (srcRgb != BLEND.srcRgb || dstRgb != BLEND.dstRgb || srcAlpha != BLEND.srcAlpha || dstAlpha != BLEND.dstAlpha) {
+            BLEND.srcRgb = srcRgb;
+            BLEND.dstRgb = dstRgb;
+            BLEND.srcAlpha = srcAlpha;
+            BLEND.dstAlpha = dstAlpha;
+            glBlendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
         }
     }
 
-    public static int glGetProgrami(int i, int j) {
+    public static int glGetProgrami(final int program, final int pname) {
         RenderSystem.assertOnRenderThread();
-        return GL20.glGetProgrami(i, j);
+        return GL20.glGetProgrami(program, pname);
     }
 
-    public static void glAttachShader(int i, int j) {
+    public static void glAttachShader(final int program, final int shader) {
         RenderSystem.assertOnRenderThread();
-        GL20.glAttachShader(i, j);
+        GL20.glAttachShader(program, shader);
     }
 
-    public static void glDeleteShader(int i) {
+    public static void glDeleteShader(final int shader) {
         RenderSystem.assertOnRenderThread();
-        GL20.glDeleteShader(i);
+        GL20.glDeleteShader(shader);
     }
 
-    public static int glCreateShader(int i) {
+    public static int glCreateShader(final int type) {
         RenderSystem.assertOnRenderThread();
-        return GL20.glCreateShader(i);
+        return GL20.glCreateShader(type);
     }
 
-    public static void glShaderSource(int i, String string) {
+    public static void glShaderSource(final int shader, final String source) {
         RenderSystem.assertOnRenderThread();
-        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
-        ByteBuffer byteBuffer = MemoryUtil.memAlloc(bs.length + 1);
-        byteBuffer.put(bs);
-        byteBuffer.put((byte)0);
-        byteBuffer.flip();
+        byte[] encoded = source.getBytes(StandardCharsets.UTF_8);
+        ByteBuffer buffer = MemoryUtil.memAlloc(encoded.length + 1);
+        buffer.put(encoded);
+        buffer.put((byte)0);
+        buffer.flip();
 
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
-            pointerBuffer.put(byteBuffer);
-            GL20C.nglShaderSource(i, 1, pointerBuffer.address0(), 0L);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            PointerBuffer pointers = stack.mallocPointer(1);
+            pointers.put(buffer);
+            GL20C.nglShaderSource(shader, 1, pointers.address0(), 0L);
         } finally {
-            MemoryUtil.memFree(byteBuffer);
+            MemoryUtil.memFree(buffer);
         }
     }
 
-    public static void glCompileShader(int i) {
+    public static void glCompileShader(final int shader) {
         RenderSystem.assertOnRenderThread();
-        GL20.glCompileShader(i);
+        GL20.glCompileShader(shader);
     }
 
-    public static int glGetShaderi(int i, int j) {
+    public static int glGetShaderi(final int shader, final int pname) {
         RenderSystem.assertOnRenderThread();
-        return GL20.glGetShaderi(i, j);
+        return GL20.glGetShaderi(shader, pname);
     }
 
-    public static void _glUseProgram(int i) {
+    public static void _glUseProgram(final int program) {
         RenderSystem.assertOnRenderThread();
-        GL20.glUseProgram(i);
+        GL20.glUseProgram(program);
     }
 
     public static int glCreateProgram() {
@@ -164,32 +162,32 @@ public class GlStateManager {
         return GL20.glCreateProgram();
     }
 
-    public static void glDeleteProgram(int i) {
+    public static void glDeleteProgram(final int program) {
         RenderSystem.assertOnRenderThread();
-        GL20.glDeleteProgram(i);
+        GL20.glDeleteProgram(program);
     }
 
-    public static void glLinkProgram(int i) {
+    public static void glLinkProgram(final int program) {
         RenderSystem.assertOnRenderThread();
-        GL20.glLinkProgram(i);
+        GL20.glLinkProgram(program);
     }
 
-    public static int _glGetUniformLocation(int i, CharSequence charSequence) {
+    public static int _glGetUniformLocation(final int program, final CharSequence name) {
         RenderSystem.assertOnRenderThread();
-        return GL20.glGetUniformLocation(i, charSequence);
+        return GL20.glGetUniformLocation(program, name);
     }
 
-    public static void _glUniform1i(int i, int j) {
+    public static void _glUniform1i(final int location, final int v0) {
         RenderSystem.assertOnRenderThread();
-        GL20.glUniform1i(i, j);
+        GL20.glUniform1i(location, v0);
     }
 
-    public static void _glBindAttribLocation(int i, int j, CharSequence charSequence) {
+    public static void _glBindAttribLocation(final int program, final int location, final CharSequence name) {
         RenderSystem.assertOnRenderThread();
-        GL20.glBindAttribLocation(i, j, charSequence);
+        GL20.glBindAttribLocation(program, location, name);
     }
 
-    public static void incrementTrackedBuffers() {
+    static void incrementTrackedBuffers() {
         numBuffers++;
         PLOT_BUFFERS.setValue(numBuffers);
     }
@@ -205,81 +203,92 @@ public class GlStateManager {
         return GL30.glGenVertexArrays();
     }
 
-    public static void _glBindBuffer(int i, int j) {
+    public static void _glBindBuffer(final int target, final int buffer) {
         RenderSystem.assertOnRenderThread();
-        GL15.glBindBuffer(i, j);
+        GL15.glBindBuffer(target, buffer);
     }
 
-    public static void _glBindVertexArray(int i) {
+    public static void _glBindVertexArray(final int arrayId) {
         RenderSystem.assertOnRenderThread();
-        GL30.glBindVertexArray(i);
+        GL30.glBindVertexArray(arrayId);
     }
 
-    public static void _glBufferData(int i, ByteBuffer byteBuffer, int j) {
+    public static void _glBufferData(final int target, final ByteBuffer data, final int usage) {
         RenderSystem.assertOnRenderThread();
-        GL15.glBufferData(i, byteBuffer, j);
+        GL15.glBufferData(target, data, usage);
     }
 
-    public static void _glBufferSubData(int i, int j, ByteBuffer byteBuffer) {
+    public static void _glBufferSubData(final int target, final int offset, final ByteBuffer data) {
         RenderSystem.assertOnRenderThread();
-        GL15.glBufferSubData(i, j, byteBuffer);
+        GL15.glBufferSubData(target, offset, data);
     }
 
-    public static void _glBufferData(int i, long l, int j) {
+    public static void _glBufferData(final int target, final long size, final int usage) {
         RenderSystem.assertOnRenderThread();
-        GL15.glBufferData(i, l, j);
+        GL15.glBufferData(target, size, usage);
     }
 
-    public static @Nullable ByteBuffer _glMapBufferRange(int i, int j, int k, int l) {
+    public static @Nullable ByteBuffer _glMapBufferRange(final int target, final int offset, final int length, final int access) {
         RenderSystem.assertOnRenderThread();
-        return GL30.glMapBufferRange(i, j, k, l);
+        return GL30.glMapBufferRange(target, offset, length, access);
     }
 
-    public static void _glUnmapBuffer(int i) {
+    public static void _glUnmapBuffer(final int target) {
         RenderSystem.assertOnRenderThread();
-        GL15.glUnmapBuffer(i);
+        GL15.glUnmapBuffer(target);
     }
 
-    public static void _glDeleteBuffers(int i) {
+    public static void _glDeleteBuffers(final int buffer) {
         RenderSystem.assertOnRenderThread();
         numBuffers--;
         PLOT_BUFFERS.setValue(numBuffers);
-        GL15.glDeleteBuffers(i);
+        GL15.glDeleteBuffers(buffer);
     }
 
-    public static void _glBindFramebuffer(int i, int j) {
-        if ((i == 36008 || i == 36160) && readFbo != j) {
-            GL30.glBindFramebuffer(36008, j);
-            readFbo = j;
+    public static void _glBindFramebuffer(final int target, final int framebuffer) {
+        if ((target == 36008 || target == 36160) && readFbo != framebuffer) {
+            GL30.glBindFramebuffer(36008, framebuffer);
+            readFbo = framebuffer;
         }
 
-        if ((i == 36009 || i == 36160) && writeFbo != j) {
-            GL30.glBindFramebuffer(36009, j);
-            writeFbo = j;
+        if ((target == 36009 || target == 36160) && writeFbo != framebuffer) {
+            GL30.glBindFramebuffer(36009, framebuffer);
+            writeFbo = framebuffer;
         }
     }
 
-    public static int getFrameBuffer(int i) {
-        if (i == 36008) {
+    public static int getFrameBuffer(final int target) {
+        if (target == 36008) {
             return readFbo;
         } else {
-            return i == 36009 ? writeFbo : 0;
+            return target == 36009 ? writeFbo : 0;
         }
     }
 
-    public static void _glBlitFrameBuffer(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r) {
+    public static void _glBlitFrameBuffer(
+        final int srcX0,
+        final int srcY0,
+        final int srcX1,
+        final int srcY1,
+        final int dstX0,
+        final int dstY0,
+        final int dstX1,
+        final int dstY1,
+        final int mask,
+        final int filter
+    ) {
         RenderSystem.assertOnRenderThread();
-        GL30.glBlitFramebuffer(i, j, k, l, m, n, o, p, q, r);
+        GL30.glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
     }
 
-    public static void _glDeleteFramebuffers(int i) {
+    public static void _glDeleteFramebuffers(final int framebuffer) {
         RenderSystem.assertOnRenderThread();
-        GL30.glDeleteFramebuffers(i);
-        if (readFbo == i) {
+        GL30.glDeleteFramebuffers(framebuffer);
+        if (readFbo == framebuffer) {
             readFbo = 0;
         }
 
-        if (writeFbo == i) {
+        if (writeFbo == framebuffer) {
             writeFbo = 0;
         }
     }
@@ -289,24 +298,24 @@ public class GlStateManager {
         return GL30.glGenFramebuffers();
     }
 
-    public static void _glFramebufferTexture2D(int i, int j, int k, int l, int m) {
+    public static void _glFramebufferTexture2D(final int target, final int attachment, final int textarget, final int texture, final int level) {
         RenderSystem.assertOnRenderThread();
-        GL30.glFramebufferTexture2D(i, j, k, l, m);
+        GL30.glFramebufferTexture2D(target, attachment, textarget, texture, level);
     }
 
-    public static void glBlendFuncSeparate(int i, int j, int k, int l) {
+    public static void glBlendFuncSeparate(final int srcColor, final int dstColor, final int srcAlpha, final int dstAlpha) {
         RenderSystem.assertOnRenderThread();
-        GL14.glBlendFuncSeparate(i, j, k, l);
+        GL14.glBlendFuncSeparate(srcColor, dstColor, srcAlpha, dstAlpha);
     }
 
-    public static String glGetShaderInfoLog(int i, int j) {
+    public static String glGetShaderInfoLog(final int shader, final int maxLength) {
         RenderSystem.assertOnRenderThread();
-        return GL20.glGetShaderInfoLog(i, j);
+        return GL20.glGetShaderInfoLog(shader, maxLength);
     }
 
-    public static String glGetProgramInfoLog(int i, int j) {
+    public static String glGetProgramInfoLog(final int program, final int maxLength) {
         RenderSystem.assertOnRenderThread();
-        return GL20.glGetProgramInfoLog(i, j);
+        return GL20.glGetProgramInfoLog(program, maxLength);
     }
 
     public static void _enableCull() {
@@ -319,9 +328,9 @@ public class GlStateManager {
         CULL.enable.disable();
     }
 
-    public static void _polygonMode(int i, int j) {
+    public static void _polygonMode(final int face, final int mode) {
         RenderSystem.assertOnRenderThread();
-        GL11.glPolygonMode(i, j);
+        GL11.glPolygonMode(face, mode);
     }
 
     public static void _enablePolygonOffset() {
@@ -334,12 +343,12 @@ public class GlStateManager {
         POLY_OFFSET.fill.disable();
     }
 
-    public static void _polygonOffset(float f, float g) {
+    public static void _polygonOffset(final float factor, final float units) {
         RenderSystem.assertOnRenderThread();
-        if (f != POLY_OFFSET.factor || g != POLY_OFFSET.units) {
-            POLY_OFFSET.factor = f;
-            POLY_OFFSET.units = g;
-            GL11.glPolygonOffset(f, g);
+        if (factor != POLY_OFFSET.factor || units != POLY_OFFSET.units) {
+            POLY_OFFSET.factor = factor;
+            POLY_OFFSET.units = units;
+            GL11.glPolygonOffset(factor, units);
         }
     }
 
@@ -353,29 +362,29 @@ public class GlStateManager {
         COLOR_LOGIC.enable.disable();
     }
 
-    public static void _logicOp(int i) {
+    public static void _logicOp(final int op) {
         RenderSystem.assertOnRenderThread();
-        if (i != COLOR_LOGIC.op) {
-            COLOR_LOGIC.op = i;
-            GL11.glLogicOp(i);
+        if (op != COLOR_LOGIC.op) {
+            COLOR_LOGIC.op = op;
+            GL11.glLogicOp(op);
         }
     }
 
-    public static void _activeTexture(int i) {
+    public static void _activeTexture(final int texture) {
         RenderSystem.assertOnRenderThread();
-        if (activeTexture != i - 33984) {
-            activeTexture = i - 33984;
-            GL13.glActiveTexture(i);
+        if (activeTexture != texture - 33984) {
+            activeTexture = texture - 33984;
+            GL13.glActiveTexture(texture);
         }
     }
 
-    public static void _texParameter(int i, int j, int k) {
+    public static void _texParameter(final int target, final int name, final int value) {
         RenderSystem.assertOnRenderThread();
-        GL11.glTexParameteri(i, j, k);
+        GL11.glTexParameteri(target, name, value);
     }
 
-    public static int _getTexLevelParameter(int i, int j, int k) {
-        return GL11.glGetTexLevelParameteri(i, j, k);
+    public static int _getTexLevelParameter(final int target, final int level, final int name) {
+        return GL11.glGetTexLevelParameteri(target, level, name);
     }
 
     public static int _genTexture() {
@@ -385,13 +394,13 @@ public class GlStateManager {
         return GL11.glGenTextures();
     }
 
-    public static void _deleteTexture(int i) {
+    public static void _deleteTexture(final int id) {
         RenderSystem.assertOnRenderThread();
-        GL11.glDeleteTextures(i);
+        GL11.glDeleteTextures(id);
 
-        for (GlStateManager.TextureState textureState : TEXTURES) {
-            if (textureState.binding == i) {
-                textureState.binding = -1;
+        for (GlStateManager.TextureState state : TEXTURES) {
+            if (state.binding == id) {
+                state.binding = -1;
             }
         }
 
@@ -399,85 +408,115 @@ public class GlStateManager {
         PLOT_TEXTURES.setValue(numTextures);
     }
 
-    public static void _bindTexture(int i) {
+    public static void _bindTexture(final int id) {
         RenderSystem.assertOnRenderThread();
-        if (i != TEXTURES[activeTexture].binding) {
-            TEXTURES[activeTexture].binding = i;
-            GL11.glBindTexture(3553, i);
+        if (id != TEXTURES[activeTexture].binding) {
+            TEXTURES[activeTexture].binding = id;
+            GL11.glBindTexture(3553, id);
         }
     }
 
-    public static void _texImage2D(int i, int j, int k, int l, int m, int n, int o, int p, @Nullable ByteBuffer byteBuffer) {
+    public static void _texImage2D(
+        final int target,
+        final int level,
+        final int internalformat,
+        final int width,
+        final int height,
+        final int border,
+        final int format,
+        final int type,
+        final @Nullable ByteBuffer pixels
+    ) {
         RenderSystem.assertOnRenderThread();
-        GL11.glTexImage2D(i, j, k, l, m, n, o, p, byteBuffer);
+        GL11.glTexImage2D(target, level, internalformat, width, height, border, format, type, pixels);
     }
 
-    public static void _texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, long q) {
+    public static void _texSubImage2D(
+        final int target,
+        final int level,
+        final int xoffset,
+        final int yoffset,
+        final int width,
+        final int height,
+        final int format,
+        final int type,
+        final long pixels
+    ) {
         RenderSystem.assertOnRenderThread();
-        GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, q);
+        GL11.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels);
     }
 
-    public static void _texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, ByteBuffer byteBuffer) {
+    public static void _texSubImage2D(
+        final int target,
+        final int level,
+        final int xoffset,
+        final int yoffset,
+        final int width,
+        final int height,
+        final int format,
+        final int type,
+        final ByteBuffer pixels
+    ) {
         RenderSystem.assertOnRenderThread();
-        GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, byteBuffer);
+        GL11.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels);
     }
 
-    public static void _viewport(int i, int j, int k, int l) {
-        GL11.glViewport(i, j, k, l);
+    public static void _viewport(final int x, final int y, final int width, final int height) {
+        GL11.glViewport(x, y, width, height);
     }
 
-    public static void _colorMask(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+    public static void _colorMask(final boolean red, final boolean green, final boolean blue, final boolean alpha) {
         RenderSystem.assertOnRenderThread();
-        if (bl != COLOR_MASK.red || bl2 != COLOR_MASK.green || bl3 != COLOR_MASK.blue || bl4 != COLOR_MASK.alpha) {
-            COLOR_MASK.red = bl;
-            COLOR_MASK.green = bl2;
-            COLOR_MASK.blue = bl3;
-            COLOR_MASK.alpha = bl4;
-            GL11.glColorMask(bl, bl2, bl3, bl4);
+        if (red != COLOR_MASK.red || green != COLOR_MASK.green || blue != COLOR_MASK.blue || alpha != COLOR_MASK.alpha) {
+            COLOR_MASK.red = red;
+            COLOR_MASK.green = green;
+            COLOR_MASK.blue = blue;
+            COLOR_MASK.alpha = alpha;
+            GL11.glColorMask(red, green, blue, alpha);
         }
     }
 
-    public static void _clear(int i) {
+    public static void _clear(final int mask) {
         RenderSystem.assertOnRenderThread();
-        GL11.glClear(i);
+        GL11.glClear(mask);
         if (MacosUtil.IS_MACOS) {
             _getError();
         }
     }
 
-    public static void _vertexAttribPointer(int i, int j, int k, boolean bl, int l, long m) {
+    public static void _vertexAttribPointer(final int index, final int size, final int type, final boolean normalized, final int stride, final long value) {
         RenderSystem.assertOnRenderThread();
-        GL20.glVertexAttribPointer(i, j, k, bl, l, m);
+        GL20.glVertexAttribPointer(index, size, type, normalized, stride, value);
     }
 
-    public static void _vertexAttribIPointer(int i, int j, int k, int l, long m) {
+    public static void _vertexAttribIPointer(final int index, final int size, final int type, final int stride, final long value) {
         RenderSystem.assertOnRenderThread();
-        GL30.glVertexAttribIPointer(i, j, k, l, m);
+        GL30.glVertexAttribIPointer(index, size, type, stride, value);
     }
 
-    public static void _enableVertexAttribArray(int i) {
+    public static void _enableVertexAttribArray(final int index) {
         RenderSystem.assertOnRenderThread();
-        GL20.glEnableVertexAttribArray(i);
+        GL20.glEnableVertexAttribArray(index);
     }
 
-    public static void _drawElements(int i, int j, int k, long l) {
+    public static void _drawElements(final int mode, final int count, final int type, final long indices) {
         RenderSystem.assertOnRenderThread();
-        GL11.glDrawElements(i, j, k, l);
+        GL11.glDrawElements(mode, count, type, indices);
     }
 
-    public static void _drawArrays(int i, int j, int k) {
+    public static void _drawArrays(final int mode, final int first, final int count) {
         RenderSystem.assertOnRenderThread();
-        GL11.glDrawArrays(i, j, k);
+        GL11.glDrawArrays(mode, first, count);
     }
 
-    public static void _pixelStore(int i, int j) {
+    public static void _pixelStore(final int name, final int value) {
         RenderSystem.assertOnRenderThread();
-        GL11.glPixelStorei(i, j);
+        GL11.glPixelStorei(name, value);
     }
 
-    public static void _readPixels(int i, int j, int k, int l, int m, int n, long o) {
+    public static void _readPixels(final int x, final int y, final int width, final int height, final int format, final int type, final long pixels) {
         RenderSystem.assertOnRenderThread();
-        GL11.glReadPixels(i, j, k, l, m, n, o);
+        GL11.glReadPixels(x, y, width, height, format, type, pixels);
     }
 
     public static int _getError() {
@@ -492,33 +531,33 @@ public class GlStateManager {
         }
     }
 
-    public static String _getString(int i) {
+    public static String _getString(final int id) {
         RenderSystem.assertOnRenderThread();
-        return GL11.glGetString(i);
+        return GL11.glGetString(id);
     }
 
-    public static int _getInteger(int i) {
+    public static int _getInteger(final int name) {
         RenderSystem.assertOnRenderThread();
-        return GL11.glGetInteger(i);
+        return GL11.glGetInteger(name);
     }
 
-    public static long _glFenceSync(int i, int j) {
+    public static long _glFenceSync(final int condition, final int flags) {
         RenderSystem.assertOnRenderThread();
-        return GL32.glFenceSync(i, j);
+        return GL32.glFenceSync(condition, flags);
     }
 
-    public static int _glClientWaitSync(long l, int i, long m) {
+    public static int _glClientWaitSync(final long sync, final int flags, final long timeout) {
         RenderSystem.assertOnRenderThread();
-        return GL32.glClientWaitSync(l, i, m);
+        return GL32.glClientWaitSync(sync, flags, timeout);
     }
 
-    public static void _glDeleteSync(long l) {
+    public static void _glDeleteSync(final long sync) {
         RenderSystem.assertOnRenderThread();
-        GL32.glDeleteSync(l);
+        GL32.glDeleteSync(sync);
     }
 
     @Environment(EnvType.CLIENT)
-    static class BlendState {
+    private static class BlendState {
         public final GlStateManager.BooleanState mode = new GlStateManager.BooleanState(3042);
         public int srcRgb = 1;
         public int dstRgb = 0;
@@ -527,12 +566,12 @@ public class GlStateManager {
     }
 
     @Environment(EnvType.CLIENT)
-    static class BooleanState {
+    private static class BooleanState {
         private final int state;
         private boolean enabled;
 
-        public BooleanState(int i) {
-            this.state = i;
+        public BooleanState(final int state) {
+            this.state = state;
         }
 
         public void disable() {
@@ -543,11 +582,11 @@ public class GlStateManager {
             this.setEnabled(true);
         }
 
-        public void setEnabled(boolean bl) {
+        public void setEnabled(final boolean enabled) {
             RenderSystem.assertOnRenderThread();
-            if (bl != this.enabled) {
-                this.enabled = bl;
-                if (bl) {
+            if (enabled != this.enabled) {
+                this.enabled = enabled;
+                if (enabled) {
                     GL11.glEnable(this.state);
                 } else {
                     GL11.glDisable(this.state);
@@ -557,13 +596,13 @@ public class GlStateManager {
     }
 
     @Environment(EnvType.CLIENT)
-    static class ColorLogicState {
+    private static class ColorLogicState {
         public final GlStateManager.BooleanState enable = new GlStateManager.BooleanState(3058);
         public int op = 5379;
     }
 
     @Environment(EnvType.CLIENT)
-    static class ColorMask {
+    private static class ColorMask {
         public boolean red = true;
         public boolean green = true;
         public boolean blue = true;
@@ -571,31 +610,31 @@ public class GlStateManager {
     }
 
     @Environment(EnvType.CLIENT)
-    static class CullState {
+    private static class CullState {
         public final GlStateManager.BooleanState enable = new GlStateManager.BooleanState(2884);
     }
 
     @Environment(EnvType.CLIENT)
-    static class DepthState {
+    private static class DepthState {
         public final GlStateManager.BooleanState mode = new GlStateManager.BooleanState(2929);
         public boolean mask = true;
         public int func = 513;
     }
 
     @Environment(EnvType.CLIENT)
-    static class PolygonOffsetState {
+    private static class PolygonOffsetState {
         public final GlStateManager.BooleanState fill = new GlStateManager.BooleanState(32823);
         public float factor;
         public float units;
     }
 
     @Environment(EnvType.CLIENT)
-    static class ScissorState {
+    private static class ScissorState {
         public final GlStateManager.BooleanState mode = new GlStateManager.BooleanState(3089);
     }
 
     @Environment(EnvType.CLIENT)
-    static class TextureState {
+    private static class TextureState {
         public int binding;
     }
 }

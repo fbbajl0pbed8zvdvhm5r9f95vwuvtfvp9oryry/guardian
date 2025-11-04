@@ -21,57 +21,53 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class WoodlandMansionStructure extends Structure {
     public static final MapCodec<WoodlandMansionStructure> CODEC = simpleCodec(WoodlandMansionStructure::new);
 
-    public WoodlandMansionStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public WoodlandMansionStructure(final Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        Rotation rotation = Rotation.getRandom(generationContext.random());
-        BlockPos blockPos = this.getLowestYIn5by5BoxOffset7Blocks(generationContext, rotation);
-        return blockPos.getY() < 60
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        Rotation rotation = Rotation.getRandom(context.random());
+        BlockPos startPos = this.getLowestYIn5by5BoxOffset7Blocks(context, rotation);
+        return startPos.getY() < 60
             ? Optional.empty()
-            : Optional.of(
-                new Structure.GenerationStub(
-                    blockPos, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, generationContext, blockPos, rotation)
-                )
-            );
+            : Optional.of(new Structure.GenerationStub(startPos, builder -> this.generatePieces(builder, context, startPos, rotation)));
     }
 
     private void generatePieces(
-        StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext, BlockPos blockPos, Rotation rotation
+        final StructurePiecesBuilder builder, final Structure.GenerationContext context, final BlockPos startPos, final Rotation rotation
     ) {
-        List<WoodlandMansionPieces.WoodlandMansionPiece> list = Lists.newLinkedList();
-        WoodlandMansionPieces.generateMansion(generationContext.structureTemplateManager(), blockPos, rotation, list, generationContext.random());
-        list.forEach(structurePiecesBuilder::addPiece);
+        List<WoodlandMansionPieces.WoodlandMansionPiece> wmPieces = Lists.newLinkedList();
+        WoodlandMansionPieces.generateMansion(context.structureTemplateManager(), startPos, rotation, wmPieces, context.random());
+        wmPieces.forEach(builder::addPiece);
     }
 
     @Override
     public void afterPlace(
-        WorldGenLevel worldGenLevel,
-        StructureManager structureManager,
-        ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
-        BoundingBox boundingBox,
-        ChunkPos chunkPos,
-        PiecesContainer piecesContainer
+        final WorldGenLevel level,
+        final StructureManager structureManager,
+        final ChunkGenerator generator,
+        final RandomSource random,
+        final BoundingBox chunkBB,
+        final ChunkPos chunkPos,
+        final PiecesContainer pieces
     ) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int i = worldGenLevel.getMinY();
-        BoundingBox boundingBox2 = piecesContainer.calculateBoundingBox();
-        int j = boundingBox2.minY();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int minY = level.getMinY();
+        BoundingBox boundingBox = pieces.calculateBoundingBox();
+        int yStart = boundingBox.minY();
 
-        for (int k = boundingBox.minX(); k <= boundingBox.maxX(); k++) {
-            for (int l = boundingBox.minZ(); l <= boundingBox.maxZ(); l++) {
-                mutableBlockPos.set(k, j, l);
-                if (!worldGenLevel.isEmptyBlock(mutableBlockPos) && boundingBox2.isInside(mutableBlockPos) && piecesContainer.isInsidePiece(mutableBlockPos)) {
-                    for (int m = j - 1; m > i; m--) {
-                        mutableBlockPos.setY(m);
-                        if (!worldGenLevel.isEmptyBlock(mutableBlockPos) && !worldGenLevel.getBlockState(mutableBlockPos).liquid()) {
+        for (int x = chunkBB.minX(); x <= chunkBB.maxX(); x++) {
+            for (int z = chunkBB.minZ(); z <= chunkBB.maxZ(); z++) {
+                pos.set(x, yStart, z);
+                if (!level.isEmptyBlock(pos) && boundingBox.isInside(pos) && pieces.isInsidePiece(pos)) {
+                    for (int y = yStart - 1; y > minY; y--) {
+                        pos.setY(y);
+                        if (!level.isEmptyBlock(pos) && !level.getBlockState(pos).liquid()) {
                             break;
                         }
 
-                        worldGenLevel.setBlock(mutableBlockPos, Blocks.COBBLESTONE.defaultBlockState(), 2);
+                        level.setBlock(pos, Blocks.COBBLESTONE.defaultBlockState(), 2);
                     }
                 }
             }

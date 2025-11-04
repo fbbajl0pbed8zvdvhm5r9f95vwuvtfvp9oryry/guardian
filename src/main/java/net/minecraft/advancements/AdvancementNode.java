@@ -11,9 +11,9 @@ public class AdvancementNode {
     private final Set<AdvancementNode> children = new ReferenceOpenHashSet<>();
 
     @VisibleForTesting
-    public AdvancementNode(AdvancementHolder advancementHolder, @Nullable AdvancementNode advancementNode) {
-        this.holder = advancementHolder;
-        this.parent = advancementNode;
+    public AdvancementNode(final AdvancementHolder holder, final @Nullable AdvancementNode parent) {
+        this.holder = holder;
+        this.parent = parent;
     }
 
     public Advancement advancement() {
@@ -32,16 +32,16 @@ public class AdvancementNode {
         return getRoot(this);
     }
 
-    public static AdvancementNode getRoot(AdvancementNode advancementNode) {
-        AdvancementNode advancementNode2 = advancementNode;
+    public static AdvancementNode getRoot(final AdvancementNode advancement) {
+        AdvancementNode root = advancement;
 
         while (true) {
-            AdvancementNode advancementNode3 = advancementNode2.parent();
-            if (advancementNode3 == null) {
-                return advancementNode2;
+            AdvancementNode parent = root.parent();
+            if (parent == null) {
+                return root;
             }
 
-            advancementNode2 = advancementNode3;
+            root = parent;
         }
     }
 
@@ -50,13 +50,13 @@ public class AdvancementNode {
     }
 
     @VisibleForTesting
-    public void addChild(AdvancementNode advancementNode) {
-        this.children.add(advancementNode);
+    public void addChild(final AdvancementNode child) {
+        this.children.add(child);
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof AdvancementNode advancementNode && this.holder.equals(advancementNode.holder);
+    public boolean equals(final Object obj) {
+        return this == obj ? true : obj instanceof AdvancementNode that && this.holder.equals(that.holder);
     }
 
     @Override

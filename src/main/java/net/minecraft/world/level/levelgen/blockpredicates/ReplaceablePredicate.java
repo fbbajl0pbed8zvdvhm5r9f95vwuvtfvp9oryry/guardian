@@ -6,17 +6,15 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.state.BlockState;
 
 class ReplaceablePredicate extends StateTestingPredicate {
-    public static final MapCodec<ReplaceablePredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> stateTestingCodec(instance).apply(instance, ReplaceablePredicate::new)
-    );
+    public static final MapCodec<ReplaceablePredicate> CODEC = RecordCodecBuilder.mapCodec(i -> stateTestingCodec(i).apply(i, ReplaceablePredicate::new));
 
-    public ReplaceablePredicate(Vec3i vec3i) {
-        super(vec3i);
+    public ReplaceablePredicate(final Vec3i offset) {
+        super(offset);
     }
 
     @Override
-    protected boolean test(BlockState blockState) {
-        return blockState.canBeReplaced();
+    protected boolean test(final BlockState state) {
+        return state.canBeReplaced();
     }
 
     @Override

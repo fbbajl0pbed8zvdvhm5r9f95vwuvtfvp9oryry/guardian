@@ -21,10 +21,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class MushroomBlock extends VegetationBlock implements BonemealableBlock {
     public static final MapCodec<MushroomBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ResourceKey.codec(Registries.CONFIGURED_FEATURE).fieldOf("feature").forGetter(mushroomBlock -> mushroomBlock.feature), propertiesCodec()
-            )
-            .apply(instance, MushroomBlock::new)
+        i -> i.group(ResourceKey.codec(Registries.CONFIGURED_FEATURE).fieldOf("feature").forGetter(b -> b.feature), propertiesCodec())
+            .apply(i, MushroomBlock::new)
     );
     private static final VoxelShape SHAPE = Block.column(6.0, 0.0, 6.0);
     private final ResourceKey<ConfiguredFeature<?, ?>> feature;
@@ -34,90 +32,86 @@ public class MushroomBlock extends VegetationBlock implements BonemealableBlock 
         return CODEC;
     }
 
-    public MushroomBlock(ResourceKey<ConfiguredFeature<?, ?>> resourceKey, BlockBehaviour.Properties properties) {
+    public MushroomBlock(final ResourceKey<ConfiguredFeature<?, ?>> feature, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.feature = resourceKey;
+        this.feature = feature;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(25) == 0) {
-            int i = 5;
-            int j = 4;
+    protected void randomTick(final BlockState state, final ServerLevel level, BlockPos pos, final RandomSource random) {
+        if (random.nextInt(25) == 0) {
+            int max = 5;
+            int r = 4;
 
-            for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-4, -1, -4), blockPos.offset(4, 1, 4))) {
-                if (serverLevel.getBlockState(blockPos2).is(this)) {
-                    if (--i <= 0) {
+            for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-4, -1, -4), pos.offset(4, 1, 4))) {
+                if (level.getBlockState(blockPos).is(this)) {
+                    if (--max <= 0) {
                         return;
                     }
                 }
             }
 
-            BlockPos blockPos3 = blockPos.offset(randomSource.nextInt(3) - 1, randomSource.nextInt(2) - randomSource.nextInt(2), randomSource.nextInt(3) - 1);
+            BlockPos offset = pos.offset(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
 
-            for (int k = 0; k < 4; k++) {
-                if (serverLevel.isEmptyBlock(blockPos3) && blockState.canSurvive(serverLevel, blockPos3)) {
-                    blockPos = blockPos3;
+            for (int i = 0; i < 4; i++) {
+                if (level.isEmptyBlock(offset) && state.canSurvive(level, offset)) {
+                    pos = offset;
                 }
 
-                blockPos3 = blockPos.offset(randomSource.nextInt(3) - 1, randomSource.nextInt(2) - randomSource.nextInt(2), randomSource.nextInt(3) - 1);
+                offset = pos.offset(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
             }
 
-            if (serverLevel.isEmptyBlock(blockPos3) && blockState.canSurvive(serverLevel, blockPos3)) {
-                serverLevel.setBlock(blockPos3, blockState, 2);
+            if (level.isEmptyBlock(offset) && state.canSurvive(level, offset)) {
+                level.setBlock(offset, state, 2);
             }
         }
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.isSolidRender();
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.isSolidRender();
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState2 = levelReader.getBlockState(blockPos2);
-        return blockState2.is(BlockTags.MUSHROOM_GROW_BLOCK)
-            ? true
-            : levelReader.getRawBrightness(blockPos, 0) < 13 && this.mayPlaceOn(blockState2, levelReader, blockPos2);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos belowPos = pos.below();
+        BlockState below = level.getBlockState(belowPos);
+        return below.is(BlockTags.MUSHROOM_GROW_BLOCK) ? true : level.getRawBrightness(pos, 0) < 13 && this.mayPlaceOn(below, level, belowPos);
     }
 
-    public boolean growMushroom(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState, RandomSource randomSource) {
-        Optional<? extends Holder<ConfiguredFeature<?, ?>>> optional = serverLevel.registryAccess()
-            .lookupOrThrow(Registries.CONFIGURED_FEATURE)
-            .get(this.feature);
-        if (optional.isEmpty()) {
+    public boolean growMushroom(final ServerLevel level, final BlockPos pos, final BlockState state, final RandomSource random) {
+        Optional<? extends Holder<ConfiguredFeature<?, ?>>> feature = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(this.feature);
+        if (feature.isEmpty()) {
             return false;
         }
 
-        serverLevel.removeBlock(blockPos, false);
-        if (optional.get().value().place(serverLevel, serverLevel.getChunkSource().getGenerator(), randomSource, blockPos)) {
+        level.removeBlock(pos, false);
+        if (feature.get().value().place(level, level.getChunkSource().getGenerator(), random, pos)) {
             return true;
         }
 
-        serverLevel.setBlock(blockPos, blockState, 3);
+        level.setBlock(pos, state, 3);
         return false;
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        return randomSource.nextFloat() < 0.4;
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        return random.nextFloat() < 0.4;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        this.growMushroom(serverLevel, blockPos, blockState, randomSource);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        this.growMushroom(level, pos, state, random);
     }
 }
 

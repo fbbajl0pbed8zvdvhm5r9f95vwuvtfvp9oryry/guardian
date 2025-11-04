@@ -28,14 +28,16 @@ public record OminousBottleAmplifier(int value) implements ConsumableListener, T
     );
 
     @Override
-    public void onConsume(Level level, LivingEntity livingEntity, ItemStack itemStack, Consumable consumable) {
-        livingEntity.addEffect(new MobEffectInstance(MobEffects.BAD_OMEN, 120000, this.value, false, false, true));
+    public void onConsume(final Level level, final LivingEntity user, final ItemStack stack, final Consumable consumable) {
+        user.addEffect(new MobEffectInstance(MobEffects.BAD_OMEN, 120000, this.value, false, false, true));
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        List<MobEffectInstance> list = List.of(new MobEffectInstance(MobEffects.BAD_OMEN, 120000, this.value, false, false, true));
-        PotionContents.addPotionTooltip(list, consumer, 1.0F, tooltipContext.tickRate());
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        List<MobEffectInstance> effects = List.of(new MobEffectInstance(MobEffects.BAD_OMEN, 120000, this.value, false, false, true));
+        PotionContents.addPotionTooltip(effects, consumer, 1.0F, context.tickRate());
     }
 }
 

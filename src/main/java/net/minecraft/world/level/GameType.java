@@ -31,11 +31,11 @@ public enum GameType implements StringRepresentable {
     private final Component shortName;
     private final Component longName;
 
-    GameType(final int i, final String string) {
-        this.id = i;
-        this.name = string;
-        this.shortName = Component.translatable("selectWorld.gameMode." + string);
-        this.longName = Component.translatable("gameMode." + string);
+    GameType(final int id, final String name) {
+        this.id = id;
+        this.name = name;
+        this.shortName = Component.translatable("selectWorld.gameMode." + name);
+        this.longName = Component.translatable("gameMode." + name);
     }
 
     public int getId() {
@@ -59,7 +59,7 @@ public enum GameType implements StringRepresentable {
         return this.shortName;
     }
 
-    public void updatePlayerAbilities(Abilities abilities) {
+    public void updatePlayerAbilities(final Abilities abilities) {
         if (this == CREATIVE) {
             abilities.mayfly = true;
             abilities.instabuild = true;
@@ -91,30 +91,30 @@ public enum GameType implements StringRepresentable {
         return this == SURVIVAL || this == ADVENTURE;
     }
 
-    public static GameType byId(int i) {
-        return BY_ID.apply(i);
+    public static GameType byId(final int id) {
+        return BY_ID.apply(id);
     }
 
-    public static GameType byName(String string) {
-        return byName(string, SURVIVAL);
+    public static GameType byName(final String name) {
+        return byName(name, SURVIVAL);
     }
 
     @Contract("_,!null->!null;_,null->_")
-    public static @Nullable GameType byName(String string, @Nullable GameType gameType) {
-        GameType gameType2 = CODEC.byName(string);
-        return gameType2 != null ? gameType2 : gameType;
+    public static @Nullable GameType byName(final String name, final @Nullable GameType defaultMode) {
+        GameType result = CODEC.byName(name);
+        return result != null ? result : defaultMode;
     }
 
-    public static int getNullableId(@Nullable GameType gameType) {
+    public static int getNullableId(final @Nullable GameType gameType) {
         return gameType != null ? gameType.id : -1;
     }
 
-    public static @Nullable GameType byNullableId(int i) {
-        return i == -1 ? null : byId(i);
+    public static @Nullable GameType byNullableId(final int id) {
+        return id == -1 ? null : byId(id);
     }
 
-    public static boolean isValidId(int i) {
-        return Arrays.stream(values()).anyMatch(gameType -> gameType.id == i);
+    public static boolean isValidId(final int id) {
+        return Arrays.stream(values()).anyMatch(gameType -> gameType.id == id);
     }
 }
 

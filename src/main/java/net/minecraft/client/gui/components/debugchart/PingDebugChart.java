@@ -11,28 +11,28 @@ import net.minecraft.util.debugchart.SampleStorage;
 public class PingDebugChart extends AbstractDebugChart {
     private static final int CHART_TOP_VALUE = 500;
 
-    public PingDebugChart(Font font, SampleStorage sampleStorage) {
+    public PingDebugChart(final Font font, final SampleStorage sampleStorage) {
         super(font, sampleStorage);
     }
 
     @Override
-    protected void renderAdditionalLinesAndLabels(GuiGraphics guiGraphics, int i, int j, int k) {
-        this.drawStringWithShade(guiGraphics, "500 ms", i + 1, k - 60 + 1);
+    protected void renderAdditionalLinesAndLabels(final GuiGraphics graphics, final int left, final int width, final int bottom) {
+        this.drawStringWithShade(graphics, "500 ms", left + 1, bottom - 60 + 1);
     }
 
     @Override
-    protected String toDisplayString(double d) {
-        return String.format(Locale.ROOT, "%d ms", (int)Math.round(d));
+    protected String toDisplayString(final double millis) {
+        return String.format(Locale.ROOT, "%d ms", (int)Math.round(millis));
     }
 
     @Override
-    protected int getSampleHeight(double d) {
-        return (int)Math.round(d * 60.0 / 500.0);
+    protected int getSampleHeight(final double millis) {
+        return (int)Math.round(millis * 60.0 / 500.0);
     }
 
     @Override
-    protected int getSampleColor(long l) {
-        return this.getSampleColor(l, 0.0, -16711936, 250.0, -256, 500.0, -65536);
+    protected int getSampleColor(final long millis) {
+        return this.getSampleColor(millis, 0.0, -16711936, 250.0, -256, 500.0, -65536);
     }
 }
 

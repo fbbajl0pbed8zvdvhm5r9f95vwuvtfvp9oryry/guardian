@@ -13,10 +13,10 @@ public final class SectionBuffers implements AutoCloseable {
     private int indexCount;
     private VertexFormat.IndexType indexType;
 
-    public SectionBuffers(GpuBuffer gpuBuffer, @Nullable GpuBuffer gpuBuffer2, int i, VertexFormat.IndexType indexType) {
-        this.vertexBuffer = gpuBuffer;
-        this.indexBuffer = gpuBuffer2;
-        this.indexCount = i;
+    public SectionBuffers(final GpuBuffer vertexBuffer, final @Nullable GpuBuffer indexBuffer, final int indexCount, final VertexFormat.IndexType indexType) {
+        this.vertexBuffer = vertexBuffer;
+        this.indexBuffer = indexBuffer;
+        this.indexCount = indexCount;
         this.indexType = indexType;
     }
 
@@ -28,8 +28,8 @@ public final class SectionBuffers implements AutoCloseable {
         return this.indexBuffer;
     }
 
-    public void setIndexBuffer(@Nullable GpuBuffer gpuBuffer) {
-        this.indexBuffer = gpuBuffer;
+    public void setIndexBuffer(final @Nullable GpuBuffer indexBuffer) {
+        this.indexBuffer = indexBuffer;
     }
 
     public int getIndexCount() {
@@ -40,16 +40,16 @@ public final class SectionBuffers implements AutoCloseable {
         return this.indexType;
     }
 
-    public void setIndexType(VertexFormat.IndexType indexType) {
+    public void setIndexType(final VertexFormat.IndexType indexType) {
         this.indexType = indexType;
     }
 
-    public void setIndexCount(int i) {
-        this.indexCount = i;
+    public void setIndexCount(final int indexCount) {
+        this.indexCount = indexCount;
     }
 
-    public void setVertexBuffer(GpuBuffer gpuBuffer) {
-        this.vertexBuffer = gpuBuffer;
+    public void setVertexBuffer(final GpuBuffer vertexBuffer) {
+        this.vertexBuffer = vertexBuffer;
     }
 
     @Override

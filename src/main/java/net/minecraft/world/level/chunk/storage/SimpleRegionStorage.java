@@ -25,81 +25,88 @@ public class SimpleRegionStorage implements AutoCloseable {
     private final DataFixTypes dataFixType;
     private final Supplier<LegacyTagFixer> legacyFixer;
 
-    public SimpleRegionStorage(RegionStorageInfo regionStorageInfo, Path path, DataFixer dataFixer, boolean bl, DataFixTypes dataFixTypes) {
-        this(regionStorageInfo, path, dataFixer, bl, dataFixTypes, LegacyTagFixer.EMPTY);
+    public SimpleRegionStorage(
+        final RegionStorageInfo info, final Path folder, final DataFixer fixerUpper, final boolean syncWrites, final DataFixTypes dataFixType
+    ) {
+        this(info, folder, fixerUpper, syncWrites, dataFixType, LegacyTagFixer.EMPTY);
     }
 
     public SimpleRegionStorage(
-        RegionStorageInfo regionStorageInfo, Path path, DataFixer dataFixer, boolean bl, DataFixTypes dataFixTypes, Supplier<LegacyTagFixer> supplier
+        final RegionStorageInfo info,
+        final Path folder,
+        final DataFixer fixerUpper,
+        final boolean syncWrites,
+        final DataFixTypes dataFixType,
+        final Supplier<LegacyTagFixer> legacyFixer
     ) {
-        this.fixerUpper = dataFixer;
-        this.dataFixType = dataFixTypes;
-        this.worker = new IOWorker(regionStorageInfo, path, bl);
-        this.legacyFixer = Suppliers.memoize(supplier::get);
+        this.fixerUpper = fixerUpper;
+        this.dataFixType = dataFixType;
+        this.worker = new IOWorker(info, folder, syncWrites);
+        this.legacyFixer = Suppliers.memoize(legacyFixer::get);
     }
 
-    public boolean isOldChunkAround(ChunkPos chunkPos, int i) {
-        return this.worker.isOldChunkAround(chunkPos, i);
+    public boolean isOldChunkAround(final ChunkPos pos, final int range) {
+        return this.worker.isOldChunkAround(pos, range);
     }
 
-    public CompletableFuture<Optional<CompoundTag>> read(ChunkPos chunkPos) {
-        return this.worker.loadAsync(chunkPos);
+    public CompletableFuture<Optional<CompoundTag>> read(final ChunkPos pos) {
+        return this.worker.loadAsync(pos);
     }
 
-    public CompletableFuture<Void> write(ChunkPos chunkPos, CompoundTag compoundTag) {
-        return this.write(chunkPos, () -> compoundTag);
+    public CompletableFuture<Void> write(final ChunkPos pos, final CompoundTag value) {
+        return this.write(pos, () -> value);
     }
 
-    public CompletableFuture<Void> write(ChunkPos chunkPos, Supplier<CompoundTag> supplier) {
-        this.markChunkDone(chunkPos);
-        return this.worker.store(chunkPos, supplier);
+    public CompletableFuture<Void> write(final ChunkPos pos, final Supplier<CompoundTag> supplier) {
+        this.markChunkDone(pos);
+        return this.worker.store(pos, supplier);
     }
 
-    public CompoundTag upgradeChunkTag(CompoundTag compoundTag, int i, @Nullable CompoundTag compoundTag2) {
-        int j = NbtUtils.getDataVersion(compoundTag, i);
-        if (j == SharedConstants.getCurrentVersion().dataVersion().version()) {
-            return compoundTag;
+    public CompoundTag upgradeChunkTag(CompoundTag chunkTag, final int defaultVersion, final @Nullable CompoundTag dataFixContextTag) {
+        int version = NbtUtils.getDataVersion(chunkTag, defaultVersion);
+        if (version == SharedConstants.getCurrentVersion().dataVersion().version()) {
+            return chunkTag;
         }
 
         try {
-            compoundTag = this.legacyFixer.get().applyFix(compoundTag);
-            injectDatafixingContext(compoundTag, compoundTag2);
-            compoundTag = this.dataFixType.updateToCurrentVersion(this.fixerUpper, compoundTag, Math.max(this.legacyFixer.get().targetDataVersion(), j));
-            removeDatafixingContext(compoundTag);
-            NbtUtils.addCurrentDataVersion(compoundTag);
-            return compoundTag;
-        } catch (Exception exception) {
-            CrashReport crashReport = CrashReport.forThrowable(exception, "Updated chunk");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Updated chunk details");
-            crashReportCategory.setDetail("Data version", j);
-            throw new ReportedException(crashReport);
+            chunkTag = this.legacyFixer.get().applyFix(chunkTag);
+            injectDatafixingContext(chunkTag, dataFixContextTag);
+            chunkTag = this.dataFixType.updateToCurrentVersion(this.fixerUpper, chunkTag, Math.max(this.legacyFixer.get().targetDataVersion(), version));
+            removeDatafixingContext(chunkTag);
+            NbtUtils.addCurrentDataVersion(chunkTag);
+            return chunkTag;
+        } catch (Exception e) {
+            CrashReport report = CrashReport.forThrowable(e, "Updated chunk");
+            CrashReportCategory details = report.addCategory("Updated chunk details");
+            details.setDetail("Data version", version);
+            throw new ReportedException(report);
         }
     }
 
-    public CompoundTag upgradeChunkTag(CompoundTag compoundTag, int i) {
-        return this.upgradeChunkTag(compoundTag, i, null);
+    public CompoundTag upgradeChunkTag(final CompoundTag chunkTag, final int defaultVersion) {
+        return this.upgradeChunkTag(chunkTag, defaultVersion, null);
     }
 
-    public Dynamic<Tag> upgradeChunkTag(Dynamic<Tag> dynamic, int i) {
-        return new Dynamic<>(dynamic.getOps(), this.upgradeChunkTag((CompoundTag)dynamic.getValue(), i, null));
+    public Dynamic<Tag> upgradeChunkTag(final Dynamic<Tag> chunkTag, final int defaultVersion) {
+        return new Dynamic<>(chunkTag.getOps(), this.upgradeChunkTag((CompoundTag)chunkTag.getValue(), defaultVersion, null));
     }
 
-    public static void injectDatafixingContext(CompoundTag compoundTag, @Nullable CompoundTag compoundTag2) {
-        if (compoundTag2 != null) {
-            compoundTag.put("__context", compoundTag2);
+    public static void injectDatafixingContext(final CompoundTag chunkTag, final @Nullable CompoundTag contextTag) {
+        if (contextTag != null) {
+            chunkTag.put("__context", contextTag);
         }
     }
 
-    private static void removeDatafixingContext(CompoundTag compoundTag) {
-        compoundTag.remove("__context");
+    private static void removeDatafixingContext(final CompoundTag chunkTag) {
+        chunkTag.remove("__context");
     }
 
-    protected void markChunkDone(ChunkPos chunkPos) {
-        this.legacyFixer.get().markChunkDone(chunkPos);
+    protected void markChunkDone(final ChunkPos pos) {
+        this.legacyFixer.get().markChunkDone(pos);
     }
 
-    public CompletableFuture<Void> synchronize(boolean bl) {
-        return this.worker.synchronize(bl);
+    public CompletableFuture<Void> synchronize(final boolean flush) {
+        return this.worker.synchronize(flush);
     }
 
     @Override

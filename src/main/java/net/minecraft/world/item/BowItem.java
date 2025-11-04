@@ -18,29 +18,29 @@ public class BowItem extends ProjectileWeaponItem {
     public static final int MAX_DRAW_DURATION = 20;
     public static final int DEFAULT_RANGE = 15;
 
-    public BowItem(Item.Properties properties) {
+    public BowItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i) {
-        if (!(livingEntity instanceof Player player)) {
+    public boolean releaseUsing(final ItemStack itemStack, final Level level, final LivingEntity entity, final int remainingTime) {
+        if (!(entity instanceof Player player)) {
             return false;
         } else {
-            ItemStack itemStack2 = player.getProjectile(itemStack);
-            if (itemStack2.isEmpty()) {
+            ItemStack projectile = player.getProjectile(itemStack);
+            if (projectile.isEmpty()) {
                 return false;
             }
 
-            int j = this.getUseDuration(itemStack, livingEntity) - i;
-            float f = getPowerForTime(j);
-            if (f < 0.1) {
+            int timeHeld = this.getUseDuration(itemStack, entity) - remainingTime;
+            float pow = getPowerForTime(timeHeld);
+            if (pow < 0.1) {
                 return false;
             }
 
-            List<ItemStack> list = draw(itemStack, itemStack2, player);
-            if (level instanceof ServerLevel serverLevel && !list.isEmpty()) {
-                this.shoot(serverLevel, player, player.getUsedItemHand(), itemStack, list, f * 3.0F, 1.0F, f == 1.0F, null);
+            List<ItemStack> firedProjectiles = draw(itemStack, projectile, player);
+            if (level instanceof ServerLevel serverLevel && !firedProjectiles.isEmpty()) {
+                this.shoot(serverLevel, player, player.getUsedItemHand(), itemStack, firedProjectiles, pow * 3.0F, 1.0F, pow == 1.0F, null);
             }
 
             level.playSound(
@@ -51,7 +51,7 @@ public class BowItem extends ProjectileWeaponItem {
                 SoundEvents.ARROW_SHOOT,
                 SoundSource.PLAYERS,
                 1.0F,
-                1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + f * 0.5F
+                1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + pow * 0.5F
             );
             player.awardStat(Stats.ITEM_USED.get(this));
             return true;
@@ -59,39 +59,47 @@ public class BowItem extends ProjectileWeaponItem {
     }
 
     @Override
-    protected void shootProjectile(LivingEntity livingEntity, Projectile projectile, int i, float f, float g, float h, @Nullable LivingEntity livingEntity2) {
-        projectile.shootFromRotation(livingEntity, livingEntity.getXRot(), livingEntity.getYRot() + h, 0.0F, f, g);
+    protected void shootProjectile(
+        final LivingEntity shooter,
+        final Projectile projectileEntity,
+        final int index,
+        final float power,
+        final float uncertainty,
+        final float angle,
+        final @Nullable LivingEntity targetOverrride
+    ) {
+        projectileEntity.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot() + angle, 0.0F, power, uncertainty);
     }
 
-    public static float getPowerForTime(int i) {
-        float f = i / 20.0F;
-        f = (f * f + f * 2.0F) / 3.0F;
-        if (f > 1.0F) {
-            f = 1.0F;
+    public static float getPowerForTime(final int timeHeld) {
+        float pow = timeHeld / 20.0F;
+        pow = (pow * pow + pow * 2.0F) / 3.0F;
+        if (pow > 1.0F) {
+            pow = 1.0F;
         }
 
-        return f;
+        return pow;
     }
 
     @Override
-    public int getUseDuration(ItemStack itemStack, LivingEntity livingEntity) {
+    public int getUseDuration(final ItemStack itemStack, final LivingEntity user) {
         return 72000;
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
+    public ItemUseAnimation getUseAnimation(final ItemStack itemStack) {
         return ItemUseAnimation.BOW;
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        boolean bl = !player.getProjectile(itemStack).isEmpty();
-        if (!player.hasInfiniteMaterials() && !bl) {
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        boolean foundProjectile = !player.getProjectile(itemStack).isEmpty();
+        if (!player.hasInfiniteMaterials() && !foundProjectile) {
             return InteractionResult.FAIL;
         }
 
-        player.startUsingItem(interactionHand);
+        player.startUsingItem(hand);
         return InteractionResult.CONSUME;
     }
 

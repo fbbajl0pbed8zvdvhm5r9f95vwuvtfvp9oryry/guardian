@@ -11,83 +11,77 @@ import org.jspecify.annotations.Nullable;
 public record ScreenRectangle(ScreenPosition position, int width, int height) {
     private static final ScreenRectangle EMPTY = new ScreenRectangle(0, 0, 0, 0);
 
-    public ScreenRectangle(int i, int j, int k, int l) {
-        this(new ScreenPosition(i, j), k, l);
+    public ScreenRectangle(final int x, final int y, final int width, final int height) {
+        this(new ScreenPosition(x, y), width, height);
     }
 
     public static ScreenRectangle empty() {
         return EMPTY;
     }
 
-    public static ScreenRectangle of(ScreenAxis screenAxis, int i, int j, int k, int l) {
-        return switch (screenAxis) {
-            case HORIZONTAL -> new ScreenRectangle(i, j, k, l);
-            case VERTICAL -> new ScreenRectangle(j, i, l, k);
+    public static ScreenRectangle of(
+        final ScreenAxis primaryAxis, final int primaryIndex, final int secondaryIndex, final int primaryLength, final int secondaryLength
+    ) {
+        return switch (primaryAxis) {
+            case HORIZONTAL -> new ScreenRectangle(primaryIndex, secondaryIndex, primaryLength, secondaryLength);
+            case VERTICAL -> new ScreenRectangle(secondaryIndex, primaryIndex, secondaryLength, primaryLength);
         };
     }
 
-    public ScreenRectangle step(ScreenDirection screenDirection) {
-        return new ScreenRectangle(this.position.step(screenDirection), this.width, this.height);
+    public ScreenRectangle step(final ScreenDirection direction) {
+        return new ScreenRectangle(this.position.step(direction), this.width, this.height);
     }
 
-    public int getLength(ScreenAxis screenAxis) {
-        return switch (screenAxis) {
+    public int getLength(final ScreenAxis axis) {
+        return switch (axis) {
             case HORIZONTAL -> this.width;
             case VERTICAL -> this.height;
         };
     }
 
-    public int getBoundInDirection(ScreenDirection screenDirection) {
-        ScreenAxis screenAxis = screenDirection.getAxis();
-        return screenDirection.isPositive()
-            ? this.position.getCoordinate(screenAxis) + this.getLength(screenAxis) - 1
-            : this.position.getCoordinate(screenAxis);
+    public int getBoundInDirection(final ScreenDirection direction) {
+        ScreenAxis axis = direction.getAxis();
+        return direction.isPositive() ? this.position.getCoordinate(axis) + this.getLength(axis) - 1 : this.position.getCoordinate(axis);
     }
 
-    public ScreenRectangle getBorder(ScreenDirection screenDirection) {
-        int i = this.getBoundInDirection(screenDirection);
-        ScreenAxis screenAxis = screenDirection.getAxis().orthogonal();
-        int j = this.getBoundInDirection(screenAxis.getNegative());
-        int k = this.getLength(screenAxis);
-        return of(screenDirection.getAxis(), i, j, 1, k).step(screenDirection);
+    public ScreenRectangle getBorder(final ScreenDirection direction) {
+        int startFirst = this.getBoundInDirection(direction);
+        ScreenAxis orthogonalAxis = direction.getAxis().orthogonal();
+        int startSecond = this.getBoundInDirection(orthogonalAxis.getNegative());
+        int length = this.getLength(orthogonalAxis);
+        return of(direction.getAxis(), startFirst, startSecond, 1, length).step(direction);
     }
 
-    public boolean overlaps(ScreenRectangle screenRectangle) {
-        return this.overlapsInAxis(screenRectangle, ScreenAxis.HORIZONTAL) && this.overlapsInAxis(screenRectangle, ScreenAxis.VERTICAL);
+    public boolean overlaps(final ScreenRectangle other) {
+        return this.overlapsInAxis(other, ScreenAxis.HORIZONTAL) && this.overlapsInAxis(other, ScreenAxis.VERTICAL);
     }
 
-    public boolean overlapsInAxis(ScreenRectangle screenRectangle, ScreenAxis screenAxis) {
-        int i = this.getBoundInDirection(screenAxis.getNegative());
-        int j = screenRectangle.getBoundInDirection(screenAxis.getNegative());
-        int k = this.getBoundInDirection(screenAxis.getPositive());
-        int l = screenRectangle.getBoundInDirection(screenAxis.getPositive());
-        return Math.max(i, j) <= Math.min(k, l);
+    public boolean overlapsInAxis(final ScreenRectangle other, final ScreenAxis axis) {
+        int thisLower = this.getBoundInDirection(axis.getNegative());
+        int otherLower = other.getBoundInDirection(axis.getNegative());
+        int thisHigher = this.getBoundInDirection(axis.getPositive());
+        int otherHigher = other.getBoundInDirection(axis.getPositive());
+        return Math.max(thisLower, otherLower) <= Math.min(thisHigher, otherHigher);
     }
 
-    public int getCenterInAxis(ScreenAxis screenAxis) {
-        return (this.getBoundInDirection(screenAxis.getPositive()) + this.getBoundInDirection(screenAxis.getNegative())) / 2;
+    public int getCenterInAxis(final ScreenAxis axis) {
+        return (this.getBoundInDirection(axis.getPositive()) + this.getBoundInDirection(axis.getNegative())) / 2;
     }
 
-    public @Nullable ScreenRectangle intersection(ScreenRectangle screenRectangle) {
-        int i = Math.max(this.left(), screenRectangle.left());
-        int j = Math.max(this.top(), screenRectangle.top());
-        int k = Math.min(this.right(), screenRectangle.right());
-        int l = Math.min(this.bottom(), screenRectangle.bottom());
-        return i < k && j < l ? new ScreenRectangle(i, j, k - i, l - j) : null;
+    public @Nullable ScreenRectangle intersection(final ScreenRectangle other) {
+        int left = Math.max(this.left(), other.left());
+        int top = Math.max(this.top(), other.top());
+        int right = Math.min(this.right(), other.right());
+        int bottom = Math.min(this.bottom(), other.bottom());
+        return left < right && top < bottom ? new ScreenRectangle(left, top, right - left, bottom - top) : null;
     }
 
-    public boolean intersects(ScreenRectangle screenRectangle) {
-        return this.left() < screenRectangle.right()
-            && this.right() > screenRectangle.left()
-            && this.top() < screenRectangle.bottom()
-            && this.bottom() > screenRectangle.top();
+    public boolean intersects(final ScreenRectangle other) {
+        return this.left() < other.right() && this.right() > other.left() && this.top() < other.bottom() && this.bottom() > other.top();
     }
 
-    public boolean encompasses(ScreenRectangle screenRectangle) {
-        return screenRectangle.left() >= this.left()
-            && screenRectangle.top() >= this.top()
-            && screenRectangle.right() <= this.right()
-            && screenRectangle.bottom() <= this.bottom();
+    public boolean encompasses(final ScreenRectangle other) {
+        return other.left() >= this.left() && other.top() >= this.top() && other.right() <= this.right() && other.bottom() <= this.bottom();
     }
 
     public int top() {
@@ -106,26 +100,26 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
         return this.position.x() + this.width;
     }
 
-    public boolean containsPoint(int i, int j) {
-        return i >= this.left() && i < this.right() && j >= this.top() && j < this.bottom();
+    public boolean containsPoint(final int x, final int y) {
+        return x >= this.left() && x < this.right() && y >= this.top() && y < this.bottom();
     }
 
-    public ScreenRectangle transformAxisAligned(Matrix3x2fc matrix3x2fc) {
-        Vector2f vector2f = matrix3x2fc.transformPosition(this.left(), this.top(), new Vector2f());
-        Vector2f vector2f2 = matrix3x2fc.transformPosition(this.right(), this.bottom(), new Vector2f());
-        return new ScreenRectangle(Mth.floor(vector2f.x), Mth.floor(vector2f.y), Mth.floor(vector2f2.x - vector2f.x), Mth.floor(vector2f2.y - vector2f.y));
+    public ScreenRectangle transformAxisAligned(final Matrix3x2fc matrix) {
+        Vector2f topLeft = matrix.transformPosition(this.left(), this.top(), new Vector2f());
+        Vector2f bottomRight = matrix.transformPosition(this.right(), this.bottom(), new Vector2f());
+        return new ScreenRectangle(Mth.floor(topLeft.x), Mth.floor(topLeft.y), Mth.floor(bottomRight.x - topLeft.x), Mth.floor(bottomRight.y - topLeft.y));
     }
 
-    public ScreenRectangle transformMaxBounds(Matrix3x2fc matrix3x2fc) {
-        Vector2f vector2f = matrix3x2fc.transformPosition(this.left(), this.top(), new Vector2f());
-        Vector2f vector2f2 = matrix3x2fc.transformPosition(this.right(), this.top(), new Vector2f());
-        Vector2f vector2f3 = matrix3x2fc.transformPosition(this.left(), this.bottom(), new Vector2f());
-        Vector2f vector2f4 = matrix3x2fc.transformPosition(this.right(), this.bottom(), new Vector2f());
-        float f = Math.min(Math.min(vector2f.x(), vector2f3.x()), Math.min(vector2f2.x(), vector2f4.x()));
-        float g = Math.max(Math.max(vector2f.x(), vector2f3.x()), Math.max(vector2f2.x(), vector2f4.x()));
-        float h = Math.min(Math.min(vector2f.y(), vector2f3.y()), Math.min(vector2f2.y(), vector2f4.y()));
-        float i = Math.max(Math.max(vector2f.y(), vector2f3.y()), Math.max(vector2f2.y(), vector2f4.y()));
-        return new ScreenRectangle(Mth.floor(f), Mth.floor(h), Mth.ceil(g - f), Mth.ceil(i - h));
+    public ScreenRectangle transformMaxBounds(final Matrix3x2fc matrix) {
+        Vector2f topLeft = matrix.transformPosition(this.left(), this.top(), new Vector2f());
+        Vector2f topRight = matrix.transformPosition(this.right(), this.top(), new Vector2f());
+        Vector2f bottomLeft = matrix.transformPosition(this.left(), this.bottom(), new Vector2f());
+        Vector2f bottomRight = matrix.transformPosition(this.right(), this.bottom(), new Vector2f());
+        float minX = Math.min(Math.min(topLeft.x(), bottomLeft.x()), Math.min(topRight.x(), bottomRight.x()));
+        float maxX = Math.max(Math.max(topLeft.x(), bottomLeft.x()), Math.max(topRight.x(), bottomRight.x()));
+        float minY = Math.min(Math.min(topLeft.y(), bottomLeft.y()), Math.min(topRight.y(), bottomRight.y()));
+        float maxY = Math.max(Math.max(topLeft.y(), bottomLeft.y()), Math.max(topRight.y(), bottomRight.y()));
+        return new ScreenRectangle(Mth.floor(minX), Mth.floor(minY), Mth.ceil(maxX - minX), Mth.ceil(maxY - minY));
     }
 }
 

@@ -22,7 +22,6 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
-import net.minecraft.FileUtil;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -78,6 +77,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.util.FileUtil;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -129,244 +129,237 @@ public abstract class PlayerList {
     private int sendAllPlayerInfoIn;
 
     public PlayerList(
-        MinecraftServer minecraftServer,
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
-        PlayerDataStorage playerDataStorage,
-        NotificationService notificationService
+        final MinecraftServer server,
+        final LayeredRegistryAccess<RegistryLayer> registries,
+        final PlayerDataStorage playerIo,
+        final NotificationService notificationService
     ) {
-        this.server = minecraftServer;
-        this.registries = layeredRegistryAccess;
-        this.playerIo = playerDataStorage;
+        this.server = server;
+        this.registries = registries;
+        this.playerIo = playerIo;
         this.whitelist = new UserWhiteList(WHITELIST_FILE, notificationService);
         this.ops = new ServerOpList(OPLIST_FILE, notificationService);
         this.bans = new UserBanList(USERBANLIST_FILE, notificationService);
         this.ipBans = new IpBanList(IPBANLIST_FILE, notificationService);
     }
 
-    public void placeNewPlayer(Connection connection, ServerPlayer serverPlayer, CommonListenerCookie commonListenerCookie) {
-        NameAndId nameAndId = serverPlayer.nameAndId();
-        UserNameToIdResolver userNameToIdResolver = this.server.services().nameToIdCache();
-        Optional<NameAndId> optional = userNameToIdResolver.get(nameAndId.id());
-        String string = optional.map(NameAndId::name).orElse(nameAndId.name());
-        userNameToIdResolver.add(nameAndId);
-        ServerLevel serverLevel = serverPlayer.level();
-        String string2 = connection.getLoggableAddress(this.server.logIPs());
+    public void placeNewPlayer(final Connection connection, final ServerPlayer player, final CommonListenerCookie cookie) {
+        NameAndId gameProfile = player.nameAndId();
+        UserNameToIdResolver profileCache = this.server.services().nameToIdCache();
+        Optional<NameAndId> oldProfile = profileCache.get(gameProfile.id());
+        String oldName = oldProfile.map(NameAndId::name).orElse(gameProfile.name());
+        profileCache.add(gameProfile);
+        ServerLevel level = player.level();
+        String address = connection.getLoggableAddress(this.server.logIPs());
         LOGGER.info(
             "{}[{}] logged in with entity id {} at ({}, {}, {})",
-            serverPlayer.getPlainTextName(),
-            string2,
-            serverPlayer.getId(),
-            serverPlayer.getX(),
-            serverPlayer.getY(),
-            serverPlayer.getZ()
+            player.getPlainTextName(),
+            address,
+            player.getId(),
+            player.getX(),
+            player.getY(),
+            player.getZ()
         );
-        LevelData levelData = serverLevel.getLevelData();
-        ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(
-            this.server, connection, serverPlayer, commonListenerCookie
-        );
+        LevelData levelData = level.getLevelData();
+        ServerGamePacketListenerImpl playerConnection = new ServerGamePacketListenerImpl(this.server, connection, player, cookie);
         connection.setupInboundProtocol(
-            GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), serverGamePacketListenerImpl),
-            serverGamePacketListenerImpl
+            GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), playerConnection), playerConnection
         );
-        serverGamePacketListenerImpl.suspendFlushing();
-        GameRules gameRules = serverLevel.getGameRules();
-        boolean bl = gameRules.get(GameRules.IMMEDIATE_RESPAWN);
-        boolean bl2 = gameRules.get(GameRules.REDUCED_DEBUG_INFO);
-        boolean bl3 = gameRules.get(GameRules.LIMITED_CRAFTING);
-        serverGamePacketListenerImpl.send(
+        playerConnection.suspendFlushing();
+        GameRules gameRules = level.getGameRules();
+        boolean immediateRespawn = gameRules.get(GameRules.IMMEDIATE_RESPAWN);
+        boolean reducedDebugInfo = gameRules.get(GameRules.REDUCED_DEBUG_INFO);
+        boolean doLimitedCrafting = gameRules.get(GameRules.LIMITED_CRAFTING);
+        playerConnection.send(
             new ClientboundLoginPacket(
-                serverPlayer.getId(),
+                player.getId(),
                 levelData.isHardcore(),
                 this.server.levelKeys(),
                 this.getMaxPlayers(),
                 this.getViewDistance(),
                 this.getSimulationDistance(),
-                bl2,
-                !bl,
-                bl3,
-                serverPlayer.createCommonSpawnInfo(serverLevel),
+                reducedDebugInfo,
+                !immediateRespawn,
+                doLimitedCrafting,
+                player.createCommonSpawnInfo(level),
                 this.server.enforceSecureProfile()
             )
         );
-        serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
-        serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(serverPlayer.getAbilities()));
-        serverGamePacketListenerImpl.send(new ClientboundSetHeldSlotPacket(serverPlayer.getInventory().getSelectedSlot()));
+        playerConnection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+        playerConnection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
+        playerConnection.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
         RecipeManager recipeManager = this.server.getRecipeManager();
-        serverGamePacketListenerImpl.send(
+        playerConnection.send(
             new ClientboundUpdateRecipesPacket(recipeManager.getSynchronizedItemProperties(), recipeManager.getSynchronizedStonecutterRecipes())
         );
-        this.sendPlayerPermissionLevel(serverPlayer);
-        serverPlayer.getStats().markAllDirty();
-        serverPlayer.getRecipeBook().sendInitialRecipeBook(serverPlayer);
-        this.updateEntireScoreboard(serverLevel.getScoreboard(), serverPlayer);
+        this.sendPlayerPermissionLevel(player);
+        player.getStats().markAllDirty();
+        player.getRecipeBook().sendInitialRecipeBook(player);
+        this.updateEntireScoreboard(level.getScoreboard(), player);
         this.server.invalidateStatus();
-        MutableComponent mutableComponent;
-        if (serverPlayer.getGameProfile().name().equalsIgnoreCase(string)) {
-            mutableComponent = Component.translatable("multiplayer.player.joined", serverPlayer.getDisplayName());
+        MutableComponent component;
+        if (player.getGameProfile().name().equalsIgnoreCase(oldName)) {
+            component = Component.translatable("multiplayer.player.joined", player.getDisplayName());
         } else {
-            mutableComponent = Component.translatable("multiplayer.player.joined.renamed", serverPlayer.getDisplayName(), string);
+            component = Component.translatable("multiplayer.player.joined.renamed", player.getDisplayName(), oldName);
         }
 
-        this.broadcastSystemMessage(mutableComponent.withStyle(ChatFormatting.YELLOW), false);
-        serverGamePacketListenerImpl.teleport(serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), serverPlayer.getYRot(), serverPlayer.getXRot());
-        ServerStatus serverStatus = this.server.getStatus();
-        if (serverStatus != null && !commonListenerCookie.transferred()) {
-            serverPlayer.sendServerStatus(serverStatus);
+        this.broadcastSystemMessage(component.withStyle(ChatFormatting.YELLOW), false);
+        playerConnection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+        ServerStatus status = this.server.getStatus();
+        if (status != null && !cookie.transferred()) {
+            player.sendServerStatus(status);
         }
 
-        serverPlayer.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.players));
-        this.players.add(serverPlayer);
-        this.playersByUUID.put(serverPlayer.getUUID(), serverPlayer);
-        this.broadcastAll(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(serverPlayer)));
-        this.sendLevelInfo(serverPlayer, serverLevel);
-        serverLevel.addNewPlayer(serverPlayer);
-        this.server.getCustomBossEvents().onPlayerConnect(serverPlayer);
-        this.sendActivePlayerEffects(serverPlayer);
-        serverPlayer.initInventoryMenu();
-        this.server.notificationManager().playerJoined(serverPlayer);
-        serverGamePacketListenerImpl.resumeFlushing();
+        player.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.players));
+        this.players.add(player);
+        this.playersByUUID.put(player.getUUID(), player);
+        this.broadcastAll(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)));
+        this.sendLevelInfo(player, level);
+        level.addNewPlayer(player);
+        this.server.getCustomBossEvents().onPlayerConnect(player);
+        this.sendActivePlayerEffects(player);
+        player.initInventoryMenu();
+        this.server.notificationManager().playerJoined(player);
+        playerConnection.resumeFlushing();
     }
 
-    protected void updateEntireScoreboard(ServerScoreboard serverScoreboard, ServerPlayer serverPlayer) {
-        Set<Objective> set = Sets.newHashSet();
+    protected void updateEntireScoreboard(final ServerScoreboard scoreboard, final ServerPlayer player) {
+        Set<Objective> objectives = Sets.newHashSet();
 
-        for (PlayerTeam playerTeam : serverScoreboard.getPlayerTeams()) {
-            serverPlayer.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(playerTeam, true));
+        for (PlayerTeam team : scoreboard.getPlayerTeams()) {
+            player.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, true));
         }
 
-        for (DisplaySlot displaySlot : DisplaySlot.values()) {
-            Objective objective = serverScoreboard.getDisplayObjective(displaySlot);
-            if (objective != null && !set.contains(objective)) {
-                for (Packet<?> packet : serverScoreboard.getStartTrackingPackets(objective)) {
-                    serverPlayer.connection.send(packet);
+        for (DisplaySlot slot : DisplaySlot.values()) {
+            Objective objective = scoreboard.getDisplayObjective(slot);
+            if (objective != null && !objectives.contains(objective)) {
+                for (Packet<?> packet : scoreboard.getStartTrackingPackets(objective)) {
+                    player.connection.send(packet);
                 }
 
-                set.add(objective);
+                objectives.add(objective);
             }
         }
     }
 
-    public void addWorldborderListener(final ServerLevel serverLevel) {
-        serverLevel.getWorldBorder().addListener(new BorderChangeListener() {
+    public void addWorldborderListener(final ServerLevel level) {
+        level.getWorldBorder().addListener(new BorderChangeListener() {
             @Override
-            public void onSetSize(WorldBorder worldBorder, double d) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderSizePacket(worldBorder), serverLevel.dimension());
+            public void onSetSize(final WorldBorder border, final double newSize) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderSizePacket(border), level.dimension());
             }
 
             @Override
-            public void onLerpSize(WorldBorder worldBorder, double d, double e, long l, long m) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderLerpSizePacket(worldBorder), serverLevel.dimension());
+            public void onLerpSize(final WorldBorder border, final double fromSize, final double targetSize, final long ticks, final long gameTime) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderLerpSizePacket(border), level.dimension());
             }
 
             @Override
-            public void onSetCenter(WorldBorder worldBorder, double d, double e) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderCenterPacket(worldBorder), serverLevel.dimension());
+            public void onSetCenter(final WorldBorder border, final double x, final double z) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderCenterPacket(border), level.dimension());
             }
 
             @Override
-            public void onSetWarningTime(WorldBorder worldBorder, int i) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDelayPacket(worldBorder), serverLevel.dimension());
+            public void onSetWarningTime(final WorldBorder border, final int time) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDelayPacket(border), level.dimension());
             }
 
             @Override
-            public void onSetWarningBlocks(WorldBorder worldBorder, int i) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDistancePacket(worldBorder), serverLevel.dimension());
+            public void onSetWarningBlocks(final WorldBorder border, final int blocks) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDistancePacket(border), level.dimension());
             }
 
             @Override
-            public void onSetDamagePerBlock(WorldBorder worldBorder, double d) {
+            public void onSetDamagePerBlock(final WorldBorder border, final double damagePerBlock) {
             }
 
             @Override
-            public void onSetSafeZone(WorldBorder worldBorder, double d) {
+            public void onSetSafeZone(final WorldBorder border, final double safeZone) {
             }
         });
     }
 
-    public Optional<CompoundTag> loadPlayerData(NameAndId nameAndId) {
-        CompoundTag compoundTag = this.server.getWorldData().getLoadedPlayerTag();
-        if (this.server.isSingleplayerOwner(nameAndId) && compoundTag != null) {
+    public Optional<CompoundTag> loadPlayerData(final NameAndId nameAndId) {
+        CompoundTag singleplayerTag = this.server.getWorldData().getLoadedPlayerTag();
+        if (this.server.isSingleplayerOwner(nameAndId) && singleplayerTag != null) {
             LOGGER.debug("loading single player");
-            return Optional.of(compoundTag);
+            return Optional.of(singleplayerTag);
         } else {
             return this.playerIo.load(nameAndId);
         }
     }
 
-    protected void save(ServerPlayer serverPlayer) {
-        this.playerIo.save(serverPlayer);
-        ServerStatsCounter serverStatsCounter = this.stats.get(serverPlayer.getUUID());
-        if (serverStatsCounter != null) {
-            serverStatsCounter.save();
+    protected void save(final ServerPlayer player) {
+        this.playerIo.save(player);
+        ServerStatsCounter stats = this.stats.get(player.getUUID());
+        if (stats != null) {
+            stats.save();
         }
 
-        PlayerAdvancements playerAdvancements = this.advancements.get(serverPlayer.getUUID());
-        if (playerAdvancements != null) {
-            playerAdvancements.save();
+        PlayerAdvancements advancements = this.advancements.get(player.getUUID());
+        if (advancements != null) {
+            advancements.save();
         }
     }
 
-    public void remove(ServerPlayer serverPlayer) {
-        ServerLevel serverLevel = serverPlayer.level();
-        serverPlayer.awardStat(Stats.LEAVE_GAME);
-        this.save(serverPlayer);
-        if (serverPlayer.isPassenger()) {
-            Entity entity = serverPlayer.getRootVehicle();
-            if (entity.hasExactlyOnePlayerPassenger()) {
+    public void remove(final ServerPlayer player) {
+        ServerLevel level = player.level();
+        player.awardStat(Stats.LEAVE_GAME);
+        this.save(player);
+        if (player.isPassenger()) {
+            Entity vehicle = player.getRootVehicle();
+            if (vehicle.hasExactlyOnePlayerPassenger()) {
                 LOGGER.debug("Removing player mount");
-                serverPlayer.stopRiding();
-                entity.getPassengersAndSelf().forEach(entityx -> entityx.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER));
+                player.stopRiding();
+                vehicle.getPassengersAndSelf().forEach(e -> e.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER));
             }
         }
 
-        serverPlayer.unRide();
+        player.unRide();
 
-        for (ThrownEnderpearl thrownEnderpearl : serverPlayer.getEnderPearls()) {
-            thrownEnderpearl.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER);
+        for (ThrownEnderpearl enderpearl : player.getEnderPearls()) {
+            enderpearl.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER);
         }
 
-        serverLevel.removePlayerImmediately(serverPlayer, Entity.RemovalReason.UNLOADED_WITH_PLAYER);
-        serverPlayer.getAdvancements().stopListening();
-        this.players.remove(serverPlayer);
-        this.server.getCustomBossEvents().onPlayerDisconnect(serverPlayer);
-        UUID uUID = serverPlayer.getUUID();
-        ServerPlayer serverPlayer2 = this.playersByUUID.get(uUID);
-        if (serverPlayer2 == serverPlayer) {
-            this.playersByUUID.remove(uUID);
-            this.stats.remove(uUID);
-            this.advancements.remove(uUID);
-            this.server.notificationManager().playerLeft(serverPlayer);
+        level.removePlayerImmediately(player, Entity.RemovalReason.UNLOADED_WITH_PLAYER);
+        player.getAdvancements().stopListening();
+        this.players.remove(player);
+        this.server.getCustomBossEvents().onPlayerDisconnect(player);
+        UUID uuid = player.getUUID();
+        ServerPlayer serverPlayer = this.playersByUUID.get(uuid);
+        if (serverPlayer == player) {
+            this.playersByUUID.remove(uuid);
+            this.stats.remove(uuid);
+            this.advancements.remove(uuid);
+            this.server.notificationManager().playerLeft(player);
         }
 
-        this.broadcastAll(new ClientboundPlayerInfoRemovePacket(List.of(serverPlayer.getUUID())));
+        this.broadcastAll(new ClientboundPlayerInfoRemovePacket(List.of(player.getUUID())));
     }
 
-    public @Nullable Component canPlayerLogin(SocketAddress socketAddress, NameAndId nameAndId) {
+    public @Nullable Component canPlayerLogin(final SocketAddress address, final NameAndId nameAndId) {
         if (this.bans.isBanned(nameAndId)) {
-            UserBanListEntry userBanListEntry = this.bans.get(nameAndId);
-            MutableComponent mutableComponent = Component.translatable("multiplayer.disconnect.banned.reason", userBanListEntry.getReasonMessage());
-            if (userBanListEntry.getExpires() != null) {
-                mutableComponent.append(
-                    Component.translatable("multiplayer.disconnect.banned.expiration", BAN_DATE_FORMAT.format(userBanListEntry.getExpires()))
-                );
+            UserBanListEntry ban = this.bans.get(nameAndId);
+            MutableComponent reason = Component.translatable("multiplayer.disconnect.banned.reason", ban.getReasonMessage());
+            if (ban.getExpires() != null) {
+                reason.append(Component.translatable("multiplayer.disconnect.banned.expiration", BAN_DATE_FORMAT.format(ban.getExpires())));
             }
 
-            return mutableComponent;
+            return reason;
         } else {
             if (!this.isWhiteListed(nameAndId)) {
                 return Component.translatable("multiplayer.disconnect.not_whitelisted");
             }
 
-            if (this.ipBans.isBanned(socketAddress)) {
-                IpBanListEntry ipBanListEntry = this.ipBans.get(socketAddress);
-                MutableComponent mutableComponent2 = Component.translatable("multiplayer.disconnect.banned_ip.reason", ipBanListEntry.getReasonMessage());
-                if (ipBanListEntry.getExpires() != null) {
-                    mutableComponent2.append(
-                        Component.translatable("multiplayer.disconnect.banned_ip.expiration", BAN_DATE_FORMAT.format(ipBanListEntry.getExpires()))
-                    );
+            if (this.ipBans.isBanned(address)) {
+                IpBanListEntry ban = this.ipBans.get(address);
+                MutableComponent reason = Component.translatable("multiplayer.disconnect.banned_ip.reason", ban.getReasonMessage());
+                if (ban.getExpires() != null) {
+                    reason.append(Component.translatable("multiplayer.disconnect.banned_ip.expiration", BAN_DATE_FORMAT.format(ban.getExpires())));
                 }
 
-                return mutableComponent2;
+                return reason;
             } else {
                 return this.players.size() >= this.getMaxPlayers() && !this.canBypassPlayerLimit(nameAndId)
                     ? Component.translatable("multiplayer.disconnect.server_full")
@@ -375,109 +368,108 @@ public abstract class PlayerList {
         }
     }
 
-    public boolean disconnectAllPlayersWithProfile(UUID uUID) {
-        Set<ServerPlayer> set = Sets.newIdentityHashSet();
+    public boolean disconnectAllPlayersWithProfile(final UUID playerId) {
+        Set<ServerPlayer> dupes = Sets.newIdentityHashSet();
 
-        for (ServerPlayer serverPlayer : this.players) {
-            if (serverPlayer.getUUID().equals(uUID)) {
-                set.add(serverPlayer);
+        for (ServerPlayer player : this.players) {
+            if (player.getUUID().equals(playerId)) {
+                dupes.add(player);
             }
         }
 
-        ServerPlayer serverPlayer2 = this.playersByUUID.get(uUID);
-        if (serverPlayer2 != null) {
-            set.add(serverPlayer2);
+        ServerPlayer serverPlayer = this.playersByUUID.get(playerId);
+        if (serverPlayer != null) {
+            dupes.add(serverPlayer);
         }
 
-        for (ServerPlayer serverPlayer3 : set) {
-            serverPlayer3.connection.disconnect(DUPLICATE_LOGIN_DISCONNECT_MESSAGE);
+        for (ServerPlayer playerx : dupes) {
+            playerx.connection.disconnect(DUPLICATE_LOGIN_DISCONNECT_MESSAGE);
         }
 
-        return !set.isEmpty();
+        return !dupes.isEmpty();
     }
 
-    public ServerPlayer respawn(ServerPlayer serverPlayer, boolean bl, Entity.RemovalReason removalReason) {
-        TeleportTransition teleportTransition = serverPlayer.findRespawnPositionAndUseSpawnBlock(!bl, TeleportTransition.DO_NOTHING);
+    public ServerPlayer respawn(final ServerPlayer serverPlayer, final boolean keepAllPlayerData, final Entity.RemovalReason removalReason) {
+        TeleportTransition respawnInfo = serverPlayer.findRespawnPositionAndUseSpawnBlock(!keepAllPlayerData, TeleportTransition.DO_NOTHING);
         this.players.remove(serverPlayer);
         serverPlayer.level().removePlayerImmediately(serverPlayer, removalReason);
-        ServerLevel serverLevel = teleportTransition.newLevel();
-        ServerPlayer serverPlayer2 = new ServerPlayer(this.server, serverLevel, serverPlayer.getGameProfile(), serverPlayer.clientInformation());
-        serverPlayer2.connection = serverPlayer.connection;
-        serverPlayer2.restoreFrom(serverPlayer, bl);
-        serverPlayer2.setId(serverPlayer.getId());
-        serverPlayer2.setMainArm(serverPlayer.getMainArm());
-        if (!teleportTransition.missingRespawnBlock()) {
-            serverPlayer2.copyRespawnPosition(serverPlayer);
+        ServerLevel level = respawnInfo.newLevel();
+        ServerPlayer player = new ServerPlayer(this.server, level, serverPlayer.getGameProfile(), serverPlayer.clientInformation());
+        player.connection = serverPlayer.connection;
+        player.restoreFrom(serverPlayer, keepAllPlayerData);
+        player.setId(serverPlayer.getId());
+        player.setMainArm(serverPlayer.getMainArm());
+        if (!respawnInfo.missingRespawnBlock()) {
+            player.copyRespawnPosition(serverPlayer);
         }
 
-        for (String string : serverPlayer.getTags()) {
-            serverPlayer2.addTag(string);
+        for (String tag : serverPlayer.getTags()) {
+            player.addTag(tag);
         }
 
-        Vec3 vec3 = teleportTransition.position();
-        serverPlayer2.snapTo(vec3.x, vec3.y, vec3.z, teleportTransition.yRot(), teleportTransition.xRot());
-        if (teleportTransition.missingRespawnBlock()) {
-            serverPlayer2.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.NO_RESPAWN_BLOCK_AVAILABLE, 0.0F));
+        Vec3 pos = respawnInfo.position();
+        player.snapTo(pos.x, pos.y, pos.z, respawnInfo.yRot(), respawnInfo.xRot());
+        if (respawnInfo.missingRespawnBlock()) {
+            player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.NO_RESPAWN_BLOCK_AVAILABLE, 0.0F));
         }
 
-        byte b = (byte)(bl ? 1 : 0);
-        ServerLevel serverLevel2 = serverPlayer2.level();
-        LevelData levelData = serverLevel2.getLevelData();
-        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.createCommonSpawnInfo(serverLevel2), b));
-        serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.getYRot(), serverPlayer2.getXRot());
-        serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getRespawnData()));
-        serverPlayer2.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
-        serverPlayer2.connection
-            .send(new ClientboundSetExperiencePacket(serverPlayer2.experienceProgress, serverPlayer2.totalExperience, serverPlayer2.experienceLevel));
-        this.sendActivePlayerEffects(serverPlayer2);
-        this.sendLevelInfo(serverPlayer2, serverLevel);
-        this.sendPlayerPermissionLevel(serverPlayer2);
-        serverLevel.addRespawnedPlayer(serverPlayer2);
-        this.players.add(serverPlayer2);
-        this.playersByUUID.put(serverPlayer2.getUUID(), serverPlayer2);
-        serverPlayer2.initInventoryMenu();
-        serverPlayer2.setHealth(serverPlayer2.getHealth());
-        ServerPlayer.RespawnConfig respawnConfig = serverPlayer2.getRespawnConfig();
-        if (!bl && respawnConfig != null) {
+        byte dataToKeep = (byte)(keepAllPlayerData ? 1 : 0);
+        ServerLevel playerLevel = player.level();
+        LevelData levelData = playerLevel.getLevelData();
+        player.connection.send(new ClientboundRespawnPacket(player.createCommonSpawnInfo(playerLevel), dataToKeep));
+        player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+        player.connection.send(new ClientboundSetDefaultSpawnPositionPacket(level.getRespawnData()));
+        player.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+        player.connection.send(new ClientboundSetExperiencePacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
+        this.sendActivePlayerEffects(player);
+        this.sendLevelInfo(player, level);
+        this.sendPlayerPermissionLevel(player);
+        level.addRespawnedPlayer(player);
+        this.players.add(player);
+        this.playersByUUID.put(player.getUUID(), player);
+        player.initInventoryMenu();
+        player.setHealth(player.getHealth());
+        ServerPlayer.RespawnConfig respawnConfig = player.getRespawnConfig();
+        if (!keepAllPlayerData && respawnConfig != null) {
             LevelData.RespawnData respawnData = respawnConfig.respawnData();
-            ServerLevel serverLevel3 = this.server.getLevel(respawnData.dimension());
-            if (serverLevel3 != null) {
-                BlockPos blockPos = respawnData.pos();
-                BlockState blockState = serverLevel3.getBlockState(blockPos);
+            ServerLevel respawnLevel = this.server.getLevel(respawnData.dimension());
+            if (respawnLevel != null) {
+                BlockPos respawnPosition = respawnData.pos();
+                BlockState blockState = respawnLevel.getBlockState(respawnPosition);
                 if (blockState.is(Blocks.RESPAWN_ANCHOR)) {
-                    serverPlayer2.connection
+                    player.connection
                         .send(
                             new ClientboundSoundPacket(
                                 SoundEvents.RESPAWN_ANCHOR_DEPLETE,
                                 SoundSource.BLOCKS,
-                                blockPos.getX(),
-                                blockPos.getY(),
-                                blockPos.getZ(),
+                                respawnPosition.getX(),
+                                respawnPosition.getY(),
+                                respawnPosition.getZ(),
                                 1.0F,
                                 1.0F,
-                                serverLevel.getRandom().nextLong()
+                                level.getRandom().nextLong()
                             )
                         );
                 }
             }
         }
 
-        return serverPlayer2;
+        return player;
     }
 
-    public void sendActivePlayerEffects(ServerPlayer serverPlayer) {
-        this.sendActiveEffects(serverPlayer, serverPlayer.connection);
+    public void sendActivePlayerEffects(final ServerPlayer player) {
+        this.sendActiveEffects(player, player.connection);
     }
 
-    public void sendActiveEffects(LivingEntity livingEntity, ServerGamePacketListenerImpl serverGamePacketListenerImpl) {
-        for (MobEffectInstance mobEffectInstance : livingEntity.getActiveEffects()) {
-            serverGamePacketListenerImpl.send(new ClientboundUpdateMobEffectPacket(livingEntity.getId(), mobEffectInstance, false));
+    public void sendActiveEffects(final LivingEntity livingEntity, final ServerGamePacketListenerImpl connection) {
+        for (MobEffectInstance effect : livingEntity.getActiveEffects()) {
+            connection.send(new ClientboundUpdateMobEffectPacket(livingEntity.getId(), effect, false));
         }
     }
 
-    public void sendPlayerPermissionLevel(ServerPlayer serverPlayer) {
-        LevelBasedPermissionSet levelBasedPermissionSet = this.server.getProfilePermissions(serverPlayer.nameAndId());
-        this.sendPlayerPermissionLevel(serverPlayer, levelBasedPermissionSet);
+    public void sendPlayerPermissionLevel(final ServerPlayer player) {
+        LevelBasedPermissionSet permissions = this.server.getProfilePermissions(player.nameAndId());
+        this.sendPlayerPermissionLevel(player, permissions);
     }
 
     public void tick() {
@@ -487,54 +479,54 @@ public abstract class PlayerList {
         }
     }
 
-    public void broadcastAll(Packet<?> packet) {
-        for (ServerPlayer serverPlayer : this.players) {
-            serverPlayer.connection.send(packet);
+    public void broadcastAll(final Packet<?> packet) {
+        for (ServerPlayer player : this.players) {
+            player.connection.send(packet);
         }
     }
 
-    public void broadcastAll(Packet<?> packet, ResourceKey<Level> resourceKey) {
-        for (ServerPlayer serverPlayer : this.players) {
-            if (serverPlayer.level().dimension() == resourceKey) {
-                serverPlayer.connection.send(packet);
+    public void broadcastAll(final Packet<?> packet, final ResourceKey<Level> dimension) {
+        for (ServerPlayer player : this.players) {
+            if (player.level().dimension() == dimension) {
+                player.connection.send(packet);
             }
         }
     }
 
-    public void broadcastSystemToTeam(Player player, Component component) {
+    public void broadcastSystemToTeam(final Player player, final Component message) {
         Team team = player.getTeam();
         if (team != null) {
-            for (String string : team.getPlayers()) {
-                ServerPlayer serverPlayer = this.getPlayerByName(string);
-                if (serverPlayer != null && serverPlayer != player) {
-                    serverPlayer.sendSystemMessage(component);
+            for (String name : team.getPlayers()) {
+                ServerPlayer teamPlayer = this.getPlayerByName(name);
+                if (teamPlayer != null && teamPlayer != player) {
+                    teamPlayer.sendSystemMessage(message);
                 }
             }
         }
     }
 
-    public void broadcastSystemToAllExceptTeam(Player player, Component component) {
+    public void broadcastSystemToAllExceptTeam(final Player player, final Component message) {
         Team team = player.getTeam();
         if (team == null) {
-            this.broadcastSystemMessage(component, false);
+            this.broadcastSystemMessage(message, false);
         } else {
             for (int i = 0; i < this.players.size(); i++) {
-                ServerPlayer serverPlayer = this.players.get(i);
-                if (serverPlayer.getTeam() != team) {
-                    serverPlayer.sendSystemMessage(component);
+                ServerPlayer targetPlayer = this.players.get(i);
+                if (targetPlayer.getTeam() != team) {
+                    targetPlayer.sendSystemMessage(message);
                 }
             }
         }
     }
 
     public String[] getPlayerNamesArray() {
-        String[] strings = new String[this.players.size()];
+        String[] names = new String[this.players.size()];
 
         for (int i = 0; i < this.players.size(); i++) {
-            strings[i] = this.players.get(i).getGameProfile().name();
+            names[i] = this.players.get(i).getGameProfile().name();
         }
 
-        return strings;
+        return names;
     }
 
     public UserBanList getBans() {
@@ -545,79 +537,87 @@ public abstract class PlayerList {
         return this.ipBans;
     }
 
-    public void op(NameAndId nameAndId) {
+    public void op(final NameAndId nameAndId) {
         this.op(nameAndId, Optional.empty(), Optional.empty());
     }
 
-    public void op(NameAndId nameAndId, Optional<LevelBasedPermissionSet> optional, Optional<Boolean> optional2) {
+    public void op(final NameAndId nameAndId, final Optional<LevelBasedPermissionSet> permissions, final Optional<Boolean> canBypassPlayerLimit) {
         this.ops
             .add(
                 new ServerOpListEntry(
-                    nameAndId, optional.orElse(this.server.operatorUserPermissions()), optional2.orElse(this.ops.canBypassPlayerLimit(nameAndId))
+                    nameAndId, permissions.orElse(this.server.operatorUserPermissions()), canBypassPlayerLimit.orElse(this.ops.canBypassPlayerLimit(nameAndId))
                 )
             );
-        ServerPlayer serverPlayer = this.getPlayer(nameAndId.id());
-        if (serverPlayer != null) {
-            this.sendPlayerPermissionLevel(serverPlayer);
+        ServerPlayer player = this.getPlayer(nameAndId.id());
+        if (player != null) {
+            this.sendPlayerPermissionLevel(player);
         }
     }
 
-    public void deop(NameAndId nameAndId) {
+    public void deop(final NameAndId nameAndId) {
         if (this.ops.remove(nameAndId)) {
-            ServerPlayer serverPlayer = this.getPlayer(nameAndId.id());
-            if (serverPlayer != null) {
-                this.sendPlayerPermissionLevel(serverPlayer);
+            ServerPlayer player = this.getPlayer(nameAndId.id());
+            if (player != null) {
+                this.sendPlayerPermissionLevel(player);
             }
         }
     }
 
-    private void sendPlayerPermissionLevel(ServerPlayer serverPlayer, LevelBasedPermissionSet levelBasedPermissionSet) {
-        if (serverPlayer.connection != null) {
-            byte b = switch (levelBasedPermissionSet.level()) {
+    private void sendPlayerPermissionLevel(final ServerPlayer player, final LevelBasedPermissionSet permissions) {
+        if (player.connection != null) {
+            byte eventId = switch (permissions.level()) {
                 case ALL -> 24;
                 case MODERATORS -> 25;
                 case GAMEMASTERS -> 26;
                 case ADMINS -> 27;
                 case OWNERS -> 28;
             };
-            serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, b));
+            player.connection.send(new ClientboundEntityEventPacket(player, eventId));
         }
 
-        this.server.getCommands().sendCommands(serverPlayer);
+        this.server.getCommands().sendCommands(player);
     }
 
-    public boolean isWhiteListed(NameAndId nameAndId) {
+    public boolean isWhiteListed(final NameAndId nameAndId) {
         return !this.isUsingWhitelist() || this.ops.contains(nameAndId) || this.whitelist.contains(nameAndId);
     }
 
-    public boolean isOp(NameAndId nameAndId) {
+    public boolean isOp(final NameAndId nameAndId) {
         return this.ops.contains(nameAndId)
             || this.server.isSingleplayerOwner(nameAndId) && this.server.getWorldData().isAllowCommands()
             || this.allowCommandsForAllPlayers;
     }
 
-    public @Nullable ServerPlayer getPlayerByName(String string) {
-        int i = this.players.size();
+    public @Nullable ServerPlayer getPlayerByName(final String name) {
+        int size = this.players.size();
 
-        for (int j = 0; j < i; j++) {
-            ServerPlayer serverPlayer = this.players.get(j);
-            if (serverPlayer.getGameProfile().name().equalsIgnoreCase(string)) {
-                return serverPlayer;
+        for (int i = 0; i < size; i++) {
+            ServerPlayer player = this.players.get(i);
+            if (player.getGameProfile().name().equalsIgnoreCase(name)) {
+                return player;
             }
         }
 
         return null;
     }
 
-    public void broadcast(@Nullable Player player, double d, double e, double f, double g, ResourceKey<Level> resourceKey, Packet<?> packet) {
+    public void broadcast(
+        final @Nullable Player except,
+        final double x,
+        final double y,
+        final double z,
+        final double range,
+        final ResourceKey<Level> dimension,
+        final Packet<?> packet
+    ) {
         for (int i = 0; i < this.players.size(); i++) {
-            ServerPlayer serverPlayer = this.players.get(i);
-            if (serverPlayer != player && serverPlayer.level().dimension() == resourceKey) {
-                double h = d - serverPlayer.getX();
-                double j = e - serverPlayer.getY();
-                double k = f - serverPlayer.getZ();
-                if (h * h + j * j + k * k < g * g) {
-                    serverPlayer.connection.send(packet);
+            ServerPlayer player = this.players.get(i);
+            if (player != except && player.level().dimension() == dimension) {
+                double xd = x - player.getX();
+                double yd = y - player.getY();
+                double zd = z - player.getZ();
+                if (xd * xd + yd * yd + zd * zd < range * range) {
+                    player.connection.send(packet);
                 }
             }
         }
@@ -648,26 +648,25 @@ public abstract class PlayerList {
     public void reloadWhiteList() {
     }
 
-    public void sendLevelInfo(ServerPlayer serverPlayer, ServerLevel serverLevel) {
-        WorldBorder worldBorder = serverLevel.getWorldBorder();
-        serverPlayer.connection.send(new ClientboundInitializeBorderPacket(worldBorder));
-        serverPlayer.connection
-            .send(new ClientboundSetTimePacket(serverLevel.getGameTime(), serverLevel.getDayTime(), serverLevel.getGameRules().get(GameRules.ADVANCE_TIME)));
-        serverPlayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getRespawnData()));
-        if (serverLevel.isRaining()) {
-            serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0.0F));
-            serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, serverLevel.getRainLevel(1.0F)));
-            serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, serverLevel.getThunderLevel(1.0F)));
+    public void sendLevelInfo(final ServerPlayer player, final ServerLevel level) {
+        WorldBorder worldBorder = level.getWorldBorder();
+        player.connection.send(new ClientboundInitializeBorderPacket(worldBorder));
+        player.connection.send(new ClientboundSetTimePacket(level.getGameTime(), level.getDayTime(), level.getGameRules().get(GameRules.ADVANCE_TIME)));
+        player.connection.send(new ClientboundSetDefaultSpawnPositionPacket(level.getRespawnData()));
+        if (level.isRaining()) {
+            player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0.0F));
+            player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, level.getRainLevel(1.0F)));
+            player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, level.getThunderLevel(1.0F)));
         }
 
-        serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START, 0.0F));
-        this.server.tickRateManager().updateJoiningPlayer(serverPlayer);
+        player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START, 0.0F));
+        this.server.tickRateManager().updateJoiningPlayer(player);
     }
 
-    public void sendAllPlayerInfo(ServerPlayer serverPlayer) {
-        serverPlayer.inventoryMenu.sendAllDataToRemote();
-        serverPlayer.resetSentInfo();
-        serverPlayer.connection.send(new ClientboundSetHeldSlotPacket(serverPlayer.getInventory().getSelectedSlot()));
+    public void sendAllPlayerInfo(final ServerPlayer player) {
+        player.inventoryMenu.sendAllDataToRemote();
+        player.resetSentInfo();
+        player.connection.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
     }
 
     public int getPlayerCount() {
@@ -682,16 +681,16 @@ public abstract class PlayerList {
         return this.server.isUsingWhitelist();
     }
 
-    public List<ServerPlayer> getPlayersWithAddress(String string) {
-        List<ServerPlayer> list = Lists.newArrayList();
+    public List<ServerPlayer> getPlayersWithAddress(final String ip) {
+        List<ServerPlayer> result = Lists.newArrayList();
 
-        for (ServerPlayer serverPlayer : this.players) {
-            if (serverPlayer.getIpAddress().equals(string)) {
-                list.add(serverPlayer);
+        for (ServerPlayer player : this.players) {
+            if (player.getIpAddress().equals(ip)) {
+                result.add(player);
             }
         }
 
-        return list;
+        return result;
     }
 
     public int getViewDistance() {
@@ -710,8 +709,8 @@ public abstract class PlayerList {
         return null;
     }
 
-    public void setAllowCommandsForAllPlayers(boolean bl) {
-        this.allowCommandsForAllPlayers = bl;
+    public void setAllowCommandsForAllPlayers(final boolean allowCommands) {
+        this.allowCommandsForAllPlayers = allowCommands;
     }
 
     public void removeAll() {
@@ -720,111 +719,111 @@ public abstract class PlayerList {
         }
     }
 
-    public void broadcastSystemMessage(Component component, boolean bl) {
-        this.broadcastSystemMessage(component, serverPlayer -> component, bl);
+    public void broadcastSystemMessage(final Component message, final boolean overlay) {
+        this.broadcastSystemMessage(message, player -> message, overlay);
     }
 
-    public void broadcastSystemMessage(Component component, Function<ServerPlayer, Component> function, boolean bl) {
-        this.server.sendSystemMessage(component);
+    public void broadcastSystemMessage(final Component message, final Function<ServerPlayer, Component> playerMessages, final boolean overlay) {
+        this.server.sendSystemMessage(message);
 
-        for (ServerPlayer serverPlayer : this.players) {
-            Component component2 = function.apply(serverPlayer);
-            if (component2 != null) {
-                serverPlayer.sendSystemMessage(component2, bl);
+        for (ServerPlayer player : this.players) {
+            Component playerMessage = playerMessages.apply(player);
+            if (playerMessage != null) {
+                player.sendSystemMessage(playerMessage, overlay);
             }
         }
     }
 
-    public void broadcastChatMessage(PlayerChatMessage playerChatMessage, CommandSourceStack commandSourceStack, ChatType.Bound bound) {
-        this.broadcastChatMessage(playerChatMessage, commandSourceStack::shouldFilterMessageTo, commandSourceStack.getPlayer(), bound);
+    public void broadcastChatMessage(final PlayerChatMessage message, final CommandSourceStack sender, final ChatType.Bound chatType) {
+        this.broadcastChatMessage(message, sender::shouldFilterMessageTo, sender.getPlayer(), chatType);
     }
 
-    public void broadcastChatMessage(PlayerChatMessage playerChatMessage, ServerPlayer serverPlayer, ChatType.Bound bound) {
-        this.broadcastChatMessage(playerChatMessage, serverPlayer::shouldFilterMessageTo, serverPlayer, bound);
+    public void broadcastChatMessage(final PlayerChatMessage message, final ServerPlayer sender, final ChatType.Bound chatType) {
+        this.broadcastChatMessage(message, sender::shouldFilterMessageTo, sender, chatType);
     }
 
     private void broadcastChatMessage(
-        PlayerChatMessage playerChatMessage, Predicate<ServerPlayer> predicate, @Nullable ServerPlayer serverPlayer, ChatType.Bound bound
+        final PlayerChatMessage message, final Predicate<ServerPlayer> isFiltered, final @Nullable ServerPlayer senderPlayer, final ChatType.Bound chatType
     ) {
-        boolean bl = this.verifyChatTrusted(playerChatMessage);
-        this.server.logChatMessage(playerChatMessage.decoratedContent(), bound, bl ? null : "Not Secure");
-        OutgoingChatMessage outgoingChatMessage = OutgoingChatMessage.create(playerChatMessage);
-        boolean bl2 = false;
+        boolean trusted = this.verifyChatTrusted(message);
+        this.server.logChatMessage(message.decoratedContent(), chatType, trusted ? null : "Not Secure");
+        OutgoingChatMessage tracked = OutgoingChatMessage.create(message);
+        boolean wasFullyFiltered = false;
 
-        for (ServerPlayer serverPlayer2 : this.players) {
-            boolean bl3 = predicate.test(serverPlayer2);
-            serverPlayer2.sendChatMessage(outgoingChatMessage, bl3, bound);
-            bl2 |= bl3 && playerChatMessage.isFullyFiltered();
+        for (ServerPlayer player : this.players) {
+            boolean filtered = isFiltered.test(player);
+            player.sendChatMessage(tracked, filtered, chatType);
+            wasFullyFiltered |= filtered && message.isFullyFiltered();
         }
 
-        if (bl2 && serverPlayer != null) {
-            serverPlayer.sendSystemMessage(CHAT_FILTERED_FULL);
+        if (wasFullyFiltered && senderPlayer != null) {
+            senderPlayer.sendSystemMessage(CHAT_FILTERED_FULL);
         }
     }
 
-    private boolean verifyChatTrusted(PlayerChatMessage playerChatMessage) {
-        return playerChatMessage.hasSignature() && !playerChatMessage.hasExpiredServer(Instant.now());
+    private boolean verifyChatTrusted(final PlayerChatMessage message) {
+        return message.hasSignature() && !message.hasExpiredServer(Instant.now());
     }
 
-    public ServerStatsCounter getPlayerStats(Player player) {
+    public ServerStatsCounter getPlayerStats(final Player player) {
         GameProfile gameProfile = player.getGameProfile();
-        return this.stats.computeIfAbsent(gameProfile.id(), uUID -> {
-            Path path = this.locateStatsFile(gameProfile);
-            return new ServerStatsCounter(this.server, path);
+        return this.stats.computeIfAbsent(gameProfile.id(), id -> {
+            Path targetFile = this.locateStatsFile(gameProfile);
+            return new ServerStatsCounter(this.server, targetFile);
         });
     }
 
-    private Path locateStatsFile(GameProfile gameProfile) {
-        Path path = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR);
-        Path path2 = path.resolve(gameProfile.id() + ".json");
-        if (Files.exists(path2)) {
-            return path2;
+    private Path locateStatsFile(final GameProfile gameProfile) {
+        Path statFolder = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR);
+        Path uuidStatsFile = statFolder.resolve(gameProfile.id() + ".json");
+        if (Files.exists(uuidStatsFile)) {
+            return uuidStatsFile;
         }
 
-        String string = gameProfile.name() + ".json";
-        if (FileUtil.isValidPathSegment(string)) {
-            Path path3 = path.resolve(string);
-            if (Files.isRegularFile(path3)) {
+        String playerNameStatsFile = gameProfile.name() + ".json";
+        if (FileUtil.isValidPathSegment(playerNameStatsFile)) {
+            Path playerNameStatsPath = statFolder.resolve(playerNameStatsFile);
+            if (Files.isRegularFile(playerNameStatsPath)) {
                 try {
-                    return Files.move(path3, path2);
-                } catch (IOException iOException) {
-                    LOGGER.warn("Failed to copy file {} to {}", string, path2);
-                    return path3;
+                    return Files.move(playerNameStatsPath, uuidStatsFile);
+                } catch (IOException e) {
+                    LOGGER.warn("Failed to copy file {} to {}", playerNameStatsFile, uuidStatsFile);
+                    return playerNameStatsPath;
                 }
             }
         }
 
-        return path2;
+        return uuidStatsFile;
     }
 
-    public PlayerAdvancements getPlayerAdvancements(ServerPlayer serverPlayer) {
-        UUID uUID = serverPlayer.getUUID();
-        PlayerAdvancements playerAdvancements = this.advancements.get(uUID);
-        if (playerAdvancements == null) {
-            Path path = this.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(uUID + ".json");
-            playerAdvancements = new PlayerAdvancements(this.server.getFixerUpper(), this, this.server.getAdvancements(), path, serverPlayer);
-            this.advancements.put(uUID, playerAdvancements);
+    public PlayerAdvancements getPlayerAdvancements(final ServerPlayer player) {
+        UUID uuid = player.getUUID();
+        PlayerAdvancements result = this.advancements.get(uuid);
+        if (result == null) {
+            Path uuidStatsFile = this.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(uuid + ".json");
+            result = new PlayerAdvancements(this.server.getFixerUpper(), this, this.server.getAdvancements(), uuidStatsFile, player);
+            this.advancements.put(uuid, result);
         }
 
-        playerAdvancements.setPlayer(serverPlayer);
-        return playerAdvancements;
+        result.setPlayer(player);
+        return result;
     }
 
-    public void setViewDistance(int i) {
-        this.viewDistance = i;
-        this.broadcastAll(new ClientboundSetChunkCacheRadiusPacket(i));
+    public void setViewDistance(final int viewDistance) {
+        this.viewDistance = viewDistance;
+        this.broadcastAll(new ClientboundSetChunkCacheRadiusPacket(viewDistance));
 
-        for (ServerLevel serverLevel : this.server.getAllLevels()) {
-            serverLevel.getChunkSource().setViewDistance(i);
+        for (ServerLevel level : this.server.getAllLevels()) {
+            level.getChunkSource().setViewDistance(viewDistance);
         }
     }
 
-    public void setSimulationDistance(int i) {
-        this.simulationDistance = i;
-        this.broadcastAll(new ClientboundSetSimulationDistancePacket(i));
+    public void setSimulationDistance(final int simulationDistance) {
+        this.simulationDistance = simulationDistance;
+        this.broadcastAll(new ClientboundSetSimulationDistancePacket(simulationDistance));
 
-        for (ServerLevel serverLevel : this.server.getAllLevels()) {
-            serverLevel.getChunkSource().setSimulationDistance(i);
+        for (ServerLevel level : this.server.getAllLevels()) {
+            level.getChunkSource().setSimulationDistance(simulationDistance);
         }
     }
 
@@ -832,38 +831,38 @@ public abstract class PlayerList {
         return this.players;
     }
 
-    public @Nullable ServerPlayer getPlayer(UUID uUID) {
-        return this.playersByUUID.get(uUID);
+    public @Nullable ServerPlayer getPlayer(final UUID uuid) {
+        return this.playersByUUID.get(uuid);
     }
 
-    public @Nullable ServerPlayer getPlayer(String string) {
-        for (ServerPlayer serverPlayer : this.players) {
-            if (serverPlayer.getGameProfile().name().equalsIgnoreCase(string)) {
-                return serverPlayer;
+    public @Nullable ServerPlayer getPlayer(final String playerName) {
+        for (ServerPlayer player : this.players) {
+            if (player.getGameProfile().name().equalsIgnoreCase(playerName)) {
+                return player;
             }
         }
 
         return null;
     }
 
-    public boolean canBypassPlayerLimit(NameAndId nameAndId) {
+    public boolean canBypassPlayerLimit(final NameAndId nameAndId) {
         return false;
     }
 
     public void reloadResources() {
-        for (PlayerAdvancements playerAdvancements : this.advancements.values()) {
-            playerAdvancements.reload(this.server.getAdvancements());
+        for (PlayerAdvancements advancements : this.advancements.values()) {
+            advancements.reload(this.server.getAdvancements());
         }
 
         this.broadcastAll(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(this.registries)));
         RecipeManager recipeManager = this.server.getRecipeManager();
-        ClientboundUpdateRecipesPacket clientboundUpdateRecipesPacket = new ClientboundUpdateRecipesPacket(
+        ClientboundUpdateRecipesPacket recipes = new ClientboundUpdateRecipesPacket(
             recipeManager.getSynchronizedItemProperties(), recipeManager.getSynchronizedStonecutterRecipes()
         );
 
-        for (ServerPlayer serverPlayer : this.players) {
-            serverPlayer.connection.send(clientboundUpdateRecipesPacket);
-            serverPlayer.getRecipeBook().sendInitialRecipeBook(serverPlayer);
+        for (ServerPlayer player : this.players) {
+            player.connection.send(recipes);
+            player.getRecipeBook().sendInitialRecipeBook(player);
         }
     }
 

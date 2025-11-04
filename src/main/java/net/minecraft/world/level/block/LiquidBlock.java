@@ -43,12 +43,11 @@ public class LiquidBlock extends Block implements BucketPickup {
     private static final Codec<FlowingFluid> FLOWING_FLUID = BuiltInRegistries.FLUID
         .byNameCodec()
         .comapFlatMap(
-            fluid -> fluid instanceof FlowingFluid flowingFluid ? DataResult.success(flowingFluid) : DataResult.error(() -> "Not a flowing fluid: " + fluid),
-            flowingFluid -> (Fluid)flowingFluid
+            fluid -> fluid instanceof FlowingFluid flowing ? DataResult.success(flowing) : DataResult.error(() -> "Not a flowing fluid: " + fluid),
+            fluid -> (Fluid)fluid
         );
     public static final MapCodec<LiquidBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(FLOWING_FLUID.fieldOf("fluid").forGetter(liquidBlock -> liquidBlock.fluid), propertiesCodec())
-            .apply(instance, LiquidBlock::new)
+        i -> i.group(FLOWING_FLUID.fieldOf("fluid").forGetter(b -> b.fluid), propertiesCodec()).apply(i, LiquidBlock::new)
     );
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL;
     protected final FlowingFluid fluid;
@@ -63,127 +62,129 @@ public class LiquidBlock extends Block implements BucketPickup {
         return CODEC;
     }
 
-    protected LiquidBlock(FlowingFluid flowingFluid, BlockBehaviour.Properties properties) {
+    protected LiquidBlock(final FlowingFluid fluid, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.fluid = flowingFluid;
+        this.fluid = fluid;
         this.stateCache = Lists.newArrayList();
-        this.stateCache.add(flowingFluid.getSource(false));
+        this.stateCache.add(fluid.getSource(false));
 
-        for (int i = 1; i < 8; i++) {
-            this.stateCache.add(flowingFluid.getFlowing(8 - i, false));
+        for (int level = 1; level < 8; level++) {
+            this.stateCache.add(fluid.getFlowing(8 - level, false));
         }
 
-        this.stateCache.add(flowingFluid.getFlowing(8, true));
+        this.stateCache.add(fluid.getFlowing(8, true));
         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 0));
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        if (collisionContext.alwaysCollideWithFluid()) {
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        if (context.alwaysCollideWithFluid()) {
             return Shapes.block();
         } else {
-            return collisionContext.isAbove(SHAPE_STABLE, blockPos, true)
-                    && blockState.getValue(LEVEL) == 0
-                    && collisionContext.canStandOnFluid(blockGetter.getFluidState(blockPos.above()), blockState.getFluidState())
+            return context.isAbove(SHAPE_STABLE, pos, true)
+                    && state.getValue(LEVEL) == 0
+                    && context.canStandOnFluid(level.getFluidState(pos.above()), state.getFluidState())
                 ? SHAPE_STABLE
                 : Shapes.empty();
         }
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return blockState.getFluidState().isRandomlyTicking();
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return state.getFluidState().isRandomlyTicking();
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        blockState.getFluidState().randomTick(serverLevel, blockPos, randomSource);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        state.getFluidState().randomTick(level, pos, random);
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
+    protected boolean propagatesSkylightDown(final BlockState state) {
         return false;
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return !this.fluid.is(FluidTags.LAVA);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        int i = blockState.getValue(LEVEL);
-        return this.stateCache.get(Math.min(i, 8));
+    protected FluidState getFluidState(final BlockState state) {
+        int level = state.getValue(LEVEL);
+        return this.stateCache.get(Math.min(level, 8));
     }
 
     @Override
-    protected boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
-        return blockState2.getFluidState().getType().isSame(this.fluid);
+    protected boolean skipRendering(final BlockState state, final BlockState neighborState, final Direction direction) {
+        return neighborState.getFluidState().getType().isSame(this.fluid);
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
+    protected RenderShape getRenderShape(final BlockState state) {
         return RenderShape.INVISIBLE;
     }
 
     @Override
-    protected List<ItemStack> getDrops(BlockState blockState, LootParams.Builder builder) {
+    protected List<ItemStack> getDrops(final BlockState state, final LootParams.Builder params) {
         return Collections.emptyList();
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return Shapes.empty();
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (this.shouldSpreadLiquid(level, blockPos, blockState)) {
-            level.scheduleTick(blockPos, blockState.getFluidState().getType(), this.fluid.getTickDelay(level));
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (this.shouldSpreadLiquid(level, pos, state)) {
+            level.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getFluidState().isSource() || blockState2.getFluidState().isSource()) {
-            scheduledTickAccess.scheduleTick(blockPos, blockState.getFluidState().getType(), this.fluid.getTickDelay(levelReader));
+        if (state.getFluidState().isSource() || neighbourState.getFluidState().isSource()) {
+            ticks.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (this.shouldSpreadLiquid(level, blockPos, blockState)) {
-            level.scheduleTick(blockPos, blockState.getFluidState().getType(), this.fluid.getTickDelay(level));
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        if (this.shouldSpreadLiquid(level, pos, state)) {
+            level.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
     }
 
-    private boolean shouldSpreadLiquid(Level level, BlockPos blockPos, BlockState blockState) {
+    private boolean shouldSpreadLiquid(final Level level, final BlockPos pos, final BlockState state) {
         if (this.fluid.is(FluidTags.LAVA)) {
-            boolean bl = level.getBlockState(blockPos.below()).is(Blocks.SOUL_SOIL);
+            boolean isOverSoulSoil = level.getBlockState(pos.below()).is(Blocks.SOUL_SOIL);
 
             for (Direction direction : POSSIBLE_FLOW_DIRECTIONS) {
-                BlockPos blockPos2 = blockPos.relative(direction.getOpposite());
-                if (level.getFluidState(blockPos2).is(FluidTags.WATER)) {
-                    Block block = level.getFluidState(blockPos).isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE;
-                    level.setBlockAndUpdate(blockPos, block.defaultBlockState());
-                    this.fizz(level, blockPos);
+                BlockPos neighbourPos = pos.relative(direction.getOpposite());
+                if (level.getFluidState(neighbourPos).is(FluidTags.WATER)) {
+                    Block convertToBlock = level.getFluidState(pos).isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE;
+                    level.setBlockAndUpdate(pos, convertToBlock.defaultBlockState());
+                    this.fizz(level, pos);
                     return false;
                 }
 
-                if (bl && level.getBlockState(blockPos2).is(Blocks.BLUE_ICE)) {
-                    level.setBlockAndUpdate(blockPos, Blocks.BASALT.defaultBlockState());
-                    this.fizz(level, blockPos);
+                if (isOverSoulSoil && level.getBlockState(neighbourPos).is(Blocks.BLUE_ICE)) {
+                    level.setBlockAndUpdate(pos, Blocks.BASALT.defaultBlockState());
+                    this.fizz(level, pos);
                     return false;
                 }
             }
@@ -192,19 +193,19 @@ public class LiquidBlock extends Block implements BucketPickup {
         return true;
     }
 
-    private void fizz(LevelAccessor levelAccessor, BlockPos blockPos) {
-        levelAccessor.levelEvent(1501, blockPos, 0);
+    private void fizz(final LevelAccessor level, final BlockPos pos) {
+        level.levelEvent(1501, pos, 0);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LEVEL);
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable LivingEntity livingEntity, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        if (blockState.getValue(LEVEL) == 0) {
-            levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
+    public ItemStack pickupBlock(final @Nullable LivingEntity user, final LevelAccessor level, final BlockPos pos, final BlockState state) {
+        if (state.getValue(LEVEL) == 0) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
             return new ItemStack(this.fluid.getBucket());
         } else {
             return ItemStack.EMPTY;

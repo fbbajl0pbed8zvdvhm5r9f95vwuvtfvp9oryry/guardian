@@ -21,8 +21,8 @@ public class ServerReconfigScreen extends Screen {
     private int delayTicker;
     private final LinearLayout layout = LinearLayout.vertical();
 
-    public ServerReconfigScreen(Component component, Connection connection) {
-        super(component);
+    public ServerReconfigScreen(final Component title, final Connection connection) {
+        super(title);
         this.connection = connection;
     }
 
@@ -36,11 +36,11 @@ public class ServerReconfigScreen extends Screen {
         this.layout.defaultCellSetting().alignHorizontallyCenter().padding(10);
         this.layout.addChild(new StringWidget(this.title, this.font));
         this.disconnectButton = this.layout
-            .addChild(Button.builder(CommonComponents.GUI_DISCONNECT, button -> this.connection.disconnect(ConnectScreen.ABORT_CONNECTION)).build());
+            .addChild(Button.builder(CommonComponents.GUI_DISCONNECT, b -> this.connection.disconnect(ConnectScreen.ABORT_CONNECTION)).build());
         this.disconnectButton.active = false;
         this.layout.arrangeElements();
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }

@@ -23,34 +23,34 @@ public class BlockPatternBuilder {
         this.lookup.put(' ', blockInWorld -> true);
     }
 
-    public BlockPatternBuilder aisle(String... strings) {
-        if (!ArrayUtils.isEmpty(strings) && !StringUtils.isEmpty(strings[0])) {
+    public BlockPatternBuilder aisle(final String... aisle) {
+        if (!ArrayUtils.isEmpty(aisle) && !StringUtils.isEmpty(aisle[0])) {
             if (this.pattern.isEmpty()) {
-                this.height = strings.length;
-                this.width = strings[0].length();
+                this.height = aisle.length;
+                this.width = aisle[0].length();
             }
 
-            if (strings.length != this.height) {
+            if (aisle.length != this.height) {
                 throw new IllegalArgumentException(
-                    "Expected aisle with height of " + this.height + ", but was given one with a height of " + strings.length + ")"
+                    "Expected aisle with height of " + this.height + ", but was given one with a height of " + aisle.length + ")"
                 );
             }
 
-            for (String string : strings) {
-                if (string.length() != this.width) {
+            for (String row : aisle) {
+                if (row.length() != this.width) {
                     throw new IllegalArgumentException(
-                        "Not all rows in the given aisle are the correct width (expected " + this.width + ", found one with " + string.length() + ")"
+                        "Not all rows in the given aisle are the correct width (expected " + this.width + ", found one with " + row.length() + ")"
                     );
                 }
 
-                for (char c : string.toCharArray()) {
+                for (char c : row.toCharArray()) {
                     if (!this.lookup.containsKey(c)) {
                         this.unknownCharacters.add(c);
                     }
                 }
             }
 
-            this.pattern.add(strings);
+            this.pattern.add(aisle);
             return this;
         } else {
             throw new IllegalArgumentException("Empty pattern for aisle");
@@ -61,9 +61,9 @@ public class BlockPatternBuilder {
         return new BlockPatternBuilder();
     }
 
-    public BlockPatternBuilder where(char c, Predicate<@Nullable BlockInWorld> predicate) {
-        this.lookup.put(c, predicate);
-        this.unknownCharacters.remove(c);
+    public BlockPatternBuilder where(final char character, final Predicate<@Nullable BlockInWorld> predicate) {
+        this.lookup.put(character, predicate);
+        this.unknownCharacters.remove(character);
         return this;
     }
 
@@ -76,19 +76,17 @@ public class BlockPatternBuilder {
             throw new IllegalStateException("Predicates for character(s) " + this.unknownCharacters + " are missing");
         }
 
-        Predicate<BlockInWorld>[][][] predicates = (Predicate<BlockInWorld>[][][])Array.newInstance(
-            Predicate.class, this.pattern.size(), this.height, this.width
-        );
+        Predicate<BlockInWorld>[][][] result = (Predicate<BlockInWorld>[][][])Array.newInstance(Predicate.class, this.pattern.size(), this.height, this.width);
 
-        for (int i = 0; i < this.pattern.size(); i++) {
-            for (int j = 0; j < this.height; j++) {
-                for (int k = 0; k < this.width; k++) {
-                    predicates[i][j][k] = this.lookup.get(this.pattern.get(i)[j].charAt(k));
+        for (int aisle = 0; aisle < this.pattern.size(); aisle++) {
+            for (int row = 0; row < this.height; row++) {
+                for (int col = 0; col < this.width; col++) {
+                    result[aisle][row][col] = this.lookup.get(this.pattern.get(aisle)[row].charAt(col));
                 }
             }
         }
 
-        return predicates;
+        return result;
     }
 }
 

@@ -11,58 +11,58 @@ public abstract class DataLayerStorageMap<M extends DataLayerStorageMap<M>> {
     private boolean cacheEnabled;
     protected final Long2ObjectOpenHashMap<DataLayer> map;
 
-    protected DataLayerStorageMap(Long2ObjectOpenHashMap<DataLayer> long2ObjectOpenHashMap) {
-        this.map = long2ObjectOpenHashMap;
+    protected DataLayerStorageMap(final Long2ObjectOpenHashMap<DataLayer> map) {
+        this.map = map;
         this.clearCache();
         this.cacheEnabled = true;
     }
 
     public abstract M copy();
 
-    public DataLayer copyDataLayer(long l) {
-        DataLayer dataLayer = this.map.get(l).copy();
-        this.map.put(l, dataLayer);
+    public DataLayer copyDataLayer(final long sectionNode) {
+        DataLayer newDataLayer = this.map.get(sectionNode).copy();
+        this.map.put(sectionNode, newDataLayer);
         this.clearCache();
-        return dataLayer;
+        return newDataLayer;
     }
 
-    public boolean hasLayer(long l) {
-        return this.map.containsKey(l);
+    public boolean hasLayer(final long sectionNode) {
+        return this.map.containsKey(sectionNode);
     }
 
-    public @Nullable DataLayer getLayer(long l) {
+    public @Nullable DataLayer getLayer(final long sectionNode) {
         if (this.cacheEnabled) {
             for (int i = 0; i < 2; i++) {
-                if (l == this.lastSectionKeys[i]) {
+                if (sectionNode == this.lastSectionKeys[i]) {
                     return this.lastSections[i];
                 }
             }
         }
 
-        DataLayer dataLayer = this.map.get(l);
-        if (dataLayer == null) {
+        DataLayer data = this.map.get(sectionNode);
+        if (data == null) {
             return null;
         }
 
         if (this.cacheEnabled) {
-            for (int j = 1; j > 0; j--) {
-                this.lastSectionKeys[j] = this.lastSectionKeys[j - 1];
-                this.lastSections[j] = this.lastSections[j - 1];
+            for (int ix = 1; ix > 0; ix--) {
+                this.lastSectionKeys[ix] = this.lastSectionKeys[ix - 1];
+                this.lastSections[ix] = this.lastSections[ix - 1];
             }
 
-            this.lastSectionKeys[0] = l;
-            this.lastSections[0] = dataLayer;
+            this.lastSectionKeys[0] = sectionNode;
+            this.lastSections[0] = data;
         }
 
-        return dataLayer;
+        return data;
     }
 
-    public @Nullable DataLayer removeLayer(long l) {
-        return this.map.remove(l);
+    public @Nullable DataLayer removeLayer(final long sectionNode) {
+        return this.map.remove(sectionNode);
     }
 
-    public void setLayer(long l, DataLayer dataLayer) {
-        this.map.put(l, dataLayer);
+    public void setLayer(final long sectionNode, final DataLayer layer) {
+        this.map.put(sectionNode, layer);
     }
 
     public void clearCache() {

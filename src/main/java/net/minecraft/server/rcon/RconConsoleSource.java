@@ -15,8 +15,8 @@ public class RconConsoleSource implements CommandSource {
     private final StringBuffer buffer = new StringBuffer();
     private final MinecraftServer server;
 
-    public RconConsoleSource(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    public RconConsoleSource(final MinecraftServer server) {
+        this.server = server;
     }
 
     public void prepareForCommand() {
@@ -28,12 +28,12 @@ public class RconConsoleSource implements CommandSource {
     }
 
     public CommandSourceStack createCommandSourceStack() {
-        ServerLevel serverLevel = this.server.overworld();
+        ServerLevel level = this.server.overworld();
         return new CommandSourceStack(
             this,
-            Vec3.atLowerCornerOf(serverLevel.getRespawnData().pos()),
+            Vec3.atLowerCornerOf(level.getRespawnData().pos()),
             Vec2.ZERO,
-            serverLevel,
+            level,
             LevelBasedPermissionSet.OWNER,
             "Rcon",
             RCON_COMPONENT,
@@ -43,8 +43,8 @@ public class RconConsoleSource implements CommandSource {
     }
 
     @Override
-    public void sendSystemMessage(Component component) {
-        this.buffer.append(component.getString());
+    public void sendSystemMessage(final Component message) {
+        this.buffer.append(message.getString());
     }
 
     @Override

@@ -28,63 +28,63 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
     }
 
     public void extractRenderState(
-        PistonMovingBlockEntity pistonMovingBlockEntity,
-        PistonHeadRenderState pistonHeadRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final PistonMovingBlockEntity blockEntity,
+        final PistonHeadRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(pistonMovingBlockEntity, pistonHeadRenderState, f, vec3, crumblingOverlay);
-        pistonHeadRenderState.xOffset = pistonMovingBlockEntity.getXOff(f);
-        pistonHeadRenderState.yOffset = pistonMovingBlockEntity.getYOff(f);
-        pistonHeadRenderState.zOffset = pistonMovingBlockEntity.getZOff(f);
-        pistonHeadRenderState.block = null;
-        pistonHeadRenderState.base = null;
-        BlockState blockState = pistonMovingBlockEntity.getMovedState();
-        Level level = pistonMovingBlockEntity.getLevel();
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.xOffset = blockEntity.getXOff(partialTicks);
+        state.yOffset = blockEntity.getYOff(partialTicks);
+        state.zOffset = blockEntity.getZOff(partialTicks);
+        state.block = null;
+        state.base = null;
+        BlockState blockState = blockEntity.getMovedState();
+        Level level = blockEntity.getLevel();
         if (level != null && !blockState.isAir()) {
-            BlockPos blockPos = pistonMovingBlockEntity.getBlockPos().relative(pistonMovingBlockEntity.getMovementDirection().getOpposite());
-            Holder<Biome> holder = level.getBiome(blockPos);
-            if (blockState.is(Blocks.PISTON_HEAD) && pistonMovingBlockEntity.getProgress(f) <= 4.0F) {
-                blockState = blockState.setValue(PistonHeadBlock.SHORT, pistonMovingBlockEntity.getProgress(f) <= 0.5F);
-                pistonHeadRenderState.block = createMovingBlock(blockPos, blockState, holder, level);
-            } else if (pistonMovingBlockEntity.isSourcePiston() && !pistonMovingBlockEntity.isExtending()) {
-                PistonType pistonType = blockState.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT;
-                BlockState blockState2 = Blocks.PISTON_HEAD
+            BlockPos pos = blockEntity.getBlockPos().relative(blockEntity.getMovementDirection().getOpposite());
+            Holder<Biome> biome = level.getBiome(pos);
+            if (blockState.is(Blocks.PISTON_HEAD) && blockEntity.getProgress(partialTicks) <= 4.0F) {
+                blockState = blockState.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTicks) <= 0.5F);
+                state.block = createMovingBlock(pos, blockState, biome, level);
+            } else if (blockEntity.isSourcePiston() && !blockEntity.isExtending()) {
+                PistonType value = blockState.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT;
+                BlockState pistonHeadState = Blocks.PISTON_HEAD
                     .defaultBlockState()
-                    .setValue(PistonHeadBlock.TYPE, pistonType)
+                    .setValue(PistonHeadBlock.TYPE, value)
                     .setValue(PistonHeadBlock.FACING, blockState.getValue(PistonBaseBlock.FACING));
-                blockState2 = blockState2.setValue(PistonHeadBlock.SHORT, pistonMovingBlockEntity.getProgress(f) >= 0.5F);
-                pistonHeadRenderState.block = createMovingBlock(blockPos, blockState2, holder, level);
-                BlockPos blockPos2 = blockPos.relative(pistonMovingBlockEntity.getMovementDirection());
+                pistonHeadState = pistonHeadState.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTicks) >= 0.5F);
+                state.block = createMovingBlock(pos, pistonHeadState, biome, level);
+                BlockPos basePos = pos.relative(blockEntity.getMovementDirection());
                 blockState = blockState.setValue(PistonBaseBlock.EXTENDED, true);
-                pistonHeadRenderState.base = createMovingBlock(blockPos2, blockState, holder, level);
+                state.base = createMovingBlock(basePos, blockState, biome, level);
             } else {
-                pistonHeadRenderState.block = createMovingBlock(blockPos, blockState, holder, level);
+                state.block = createMovingBlock(pos, blockState, biome, level);
             }
         }
     }
 
     public void submit(
-        PistonHeadRenderState pistonHeadRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final PistonHeadRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        if (pistonHeadRenderState.block != null) {
+        if (state.block != null) {
             poseStack.pushPose();
-            poseStack.translate(pistonHeadRenderState.xOffset, pistonHeadRenderState.yOffset, pistonHeadRenderState.zOffset);
-            submitNodeCollector.submitMovingBlock(poseStack, pistonHeadRenderState.block);
+            poseStack.translate(state.xOffset, state.yOffset, state.zOffset);
+            submitNodeCollector.submitMovingBlock(poseStack, state.block);
             poseStack.popPose();
-            if (pistonHeadRenderState.base != null) {
-                submitNodeCollector.submitMovingBlock(poseStack, pistonHeadRenderState.base);
+            if (state.base != null) {
+                submitNodeCollector.submitMovingBlock(poseStack, state.base);
             }
         }
     }
 
-    private static MovingBlockRenderState createMovingBlock(BlockPos blockPos, BlockState blockState, Holder<Biome> holder, Level level) {
+    private static MovingBlockRenderState createMovingBlock(final BlockPos pos, final BlockState blockState, final Holder<Biome> biome, final Level level) {
         MovingBlockRenderState movingBlockRenderState = new MovingBlockRenderState();
-        movingBlockRenderState.randomSeedPos = blockPos;
-        movingBlockRenderState.blockPos = blockPos;
+        movingBlockRenderState.randomSeedPos = pos;
+        movingBlockRenderState.blockPos = pos;
         movingBlockRenderState.blockState = blockState;
-        movingBlockRenderState.biome = holder;
+        movingBlockRenderState.biome = biome;
         movingBlockRenderState.level = level;
         return movingBlockRenderState;
     }

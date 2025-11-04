@@ -12,11 +12,11 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public record ValueCheckCondition(NumberProvider provider, IntRange range) implements LootItemCondition {
     public static final MapCodec<ValueCheckCondition> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 NumberProviders.CODEC.fieldOf("value").forGetter(ValueCheckCondition::provider),
                 IntRange.CODEC.fieldOf("range").forGetter(ValueCheckCondition::range)
             )
-            .apply(instance, ValueCheckCondition::new)
+            .apply(i, ValueCheckCondition::new)
     );
 
     @Override
@@ -29,12 +29,12 @@ public record ValueCheckCondition(NumberProvider provider, IntRange range) imple
         return Sets.union(this.provider.getReferencedContextParams(), this.range.getReferencedContextParams());
     }
 
-    public boolean test(LootContext lootContext) {
-        return this.range.test(lootContext, this.provider.getInt(lootContext));
+    public boolean test(final LootContext context) {
+        return this.range.test(context, this.provider.getInt(context));
     }
 
-    public static LootItemCondition.Builder hasValue(NumberProvider numberProvider, IntRange intRange) {
-        return () -> new ValueCheckCondition(numberProvider, intRange);
+    public static LootItemCondition.Builder hasValue(final NumberProvider target, final IntRange range) {
+        return () -> new ValueCheckCondition(target, range);
     }
 }
 

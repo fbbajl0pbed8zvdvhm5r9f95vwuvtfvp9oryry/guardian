@@ -10,15 +10,15 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public interface Explosion {
-    static DamageSource getDefaultDamageSource(Level level, @Nullable Entity entity) {
-        return level.damageSources().explosion(entity, getIndirectSourceEntity(entity));
+    static DamageSource getDefaultDamageSource(final Level level, final @Nullable Entity source) {
+        return level.damageSources().explosion(source, getIndirectSourceEntity(source));
     }
 
-    static @Nullable LivingEntity getIndirectSourceEntity(@Nullable Entity entity) {
-        return switch (entity) {
+    static @Nullable LivingEntity getIndirectSourceEntity(final @Nullable Entity source) {
+        return switch (source) {
             case PrimedTnt primedTnt -> primedTnt.getOwner();
-            case LivingEntity livingEntity -> livingEntity;
-            case Projectile projectile when projectile.getOwner() instanceof LivingEntity livingEntity2 -> livingEntity2;
+            case LivingEntity livingEntityx -> livingEntityx;
+            case Projectile projectile when projectile.getOwner() instanceof LivingEntity livingEntity -> livingEntity;
             case null, default -> null;
         };
     }
@@ -47,8 +47,8 @@ public interface Explosion {
 
         private final boolean shouldAffectBlocklikeEntities;
 
-        BlockInteraction(final boolean bl) {
-            this.shouldAffectBlocklikeEntities = bl;
+        BlockInteraction(final boolean shouldAffectBlocklikeEntities) {
+            this.shouldAffectBlocklikeEntities = shouldAffectBlocklikeEntities;
         }
 
         public boolean shouldAffectBlocklikeEntities() {

@@ -19,11 +19,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class NestedLootTable extends LootPoolSingletonContainer {
     public static final MapCodec<NestedLootTable> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.either(LootTable.KEY_CODEC, LootTable.DIRECT_CODEC).fieldOf("value").forGetter(nestedLootTable -> nestedLootTable.contents)
-            )
-            .and(singletonFields(instance))
-            .apply(instance, NestedLootTable::new)
+        i -> i.group(Codec.either(LootTable.KEY_CODEC, LootTable.DIRECT_CODEC).fieldOf("value").forGetter(e -> e.contents))
+            .and(singletonFields(i))
+            .apply(i, NestedLootTable::new)
     );
     public static final ProblemReporter.PathElement INLINE_LOOT_TABLE_PATH_ELEMENT = new ProblemReporter.PathElement() {
         @Override
@@ -33,9 +31,15 @@ public class NestedLootTable extends LootPoolSingletonContainer {
     };
     private final Either<ResourceKey<LootTable>, LootTable> contents;
 
-    private NestedLootTable(Either<ResourceKey<LootTable>, LootTable> either, int i, int j, List<LootItemCondition> list, List<LootItemFunction> list2) {
-        super(i, j, list, list2);
-        this.contents = either;
+    private NestedLootTable(
+        final Either<ResourceKey<LootTable>, LootTable> contents,
+        final int weight,
+        final int quality,
+        final List<LootItemCondition> conditions,
+        final List<LootItemFunction> functions
+    ) {
+        super(weight, quality, conditions, functions);
+        this.contents = contents;
     }
 
     @Override
@@ -44,51 +48,47 @@ public class NestedLootTable extends LootPoolSingletonContainer {
     }
 
     @Override
-    public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
+    public void createItemStack(final Consumer<ItemStack> output, final LootContext context) {
         this.contents
-            .map(
-                resourceKey -> lootContext.getResolver().get((ResourceKey<LootTable>)resourceKey).map(Holder::value).orElse(LootTable.EMPTY),
-                lootTable -> (LootTable)lootTable
-            )
-            .getRandomItemsRaw(lootContext, consumer);
+            .map(name -> context.getResolver().get((ResourceKey<LootTable>)name).map(Holder::value).orElse(LootTable.EMPTY), table -> (LootTable)table)
+            .getRandomItemsRaw(context, output);
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        Optional<ResourceKey<LootTable>> optional = this.contents.left();
-        if (optional.isPresent()) {
-            ResourceKey<LootTable> resourceKey = optional.get();
-            if (!validationContext.allowsReferences()) {
-                validationContext.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(resourceKey));
+    public void validate(final ValidationContext context) {
+        Optional<ResourceKey<LootTable>> name = this.contents.left();
+        if (name.isPresent()) {
+            ResourceKey<LootTable> id = name.get();
+            if (!context.allowsReferences()) {
+                context.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(id));
                 return;
             }
 
-            if (validationContext.hasVisitedElement(resourceKey)) {
-                validationContext.reportProblem(new ValidationContext.RecursiveReferenceProblem(resourceKey));
+            if (context.hasVisitedElement(id)) {
+                context.reportProblem(new ValidationContext.RecursiveReferenceProblem(id));
                 return;
             }
         }
 
-        super.validate(validationContext);
+        super.validate(context);
         this.contents
             .ifLeft(
-                resourceKeyx -> validationContext.resolver()
-                    .get(resourceKeyx)
+                idx -> context.resolver()
+                    .get(idx)
                     .ifPresentOrElse(
-                        reference -> ((LootTable)reference.value())
-                            .validate(validationContext.enterElement(new ProblemReporter.ElementReferencePathElement(resourceKeyx), resourceKeyx)),
-                        () -> validationContext.reportProblem(new ValidationContext.MissingReferenceProblem(resourceKeyx))
+                        lootTable -> ((LootTable)lootTable.value()).validate(context.enterElement(new ProblemReporter.ElementReferencePathElement(idx), idx)),
+                        () -> context.reportProblem(new ValidationContext.MissingReferenceProblem(idx))
                     )
             )
-            .ifRight(lootTable -> lootTable.validate(validationContext.forChild(INLINE_LOOT_TABLE_PATH_ELEMENT)));
+            .ifRight(lootTable -> lootTable.validate(context.forChild(INLINE_LOOT_TABLE_PATH_ELEMENT)));
     }
 
-    public static LootPoolSingletonContainer.Builder<?> lootTableReference(ResourceKey<LootTable> resourceKey) {
-        return simpleBuilder((i, j, list, list2) -> new NestedLootTable(Either.left(resourceKey), i, j, list, list2));
+    public static LootPoolSingletonContainer.Builder<?> lootTableReference(final ResourceKey<LootTable> name) {
+        return simpleBuilder((weight, quality, conditions, functions) -> new NestedLootTable(Either.left(name), weight, quality, conditions, functions));
     }
 
-    public static LootPoolSingletonContainer.Builder<?> inlineLootTable(LootTable lootTable) {
-        return simpleBuilder((i, j, list, list2) -> new NestedLootTable(Either.right(lootTable), i, j, list, list2));
+    public static LootPoolSingletonContainer.Builder<?> inlineLootTable(final LootTable table) {
+        return simpleBuilder((weight, quality, conditions, functions) -> new NestedLootTable(Either.right(table), weight, quality, conditions, functions));
     }
 }
 

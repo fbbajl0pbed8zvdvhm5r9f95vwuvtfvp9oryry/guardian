@@ -14,25 +14,25 @@ public class LevelLegacyWorldGenSettingsFix extends DataFix {
         "RandomSeed", "generatorName", "generatorOptions", "generatorVersion", "legacy_custom_options", "MapFeatures", "BonusChest"
     );
 
-    public LevelLegacyWorldGenSettingsFix(Schema schema) {
-        super(schema, false);
+    public LevelLegacyWorldGenSettingsFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            "LevelLegacyWorldGenSettingsFix", this.getInputSchema().getType(References.LEVEL), typed -> typed.update(DSL.remainderFinder(), dynamic -> {
-                Dynamic<?> dynamic2 = dynamic.get("WorldGenSettings").orElseEmptyMap();
+            "LevelLegacyWorldGenSettingsFix", this.getInputSchema().getType(References.LEVEL), input -> input.update(DSL.remainderFinder(), dataTag -> {
+                Dynamic<?> worldGenSettings = dataTag.get("WorldGenSettings").orElseEmptyMap();
 
-                for (String string : OLD_SETTINGS_KEYS) {
-                    Optional<? extends Dynamic<?>> optional = dynamic.get(string).result();
-                    if (optional.isPresent()) {
-                        dynamic = dynamic.remove(string);
-                        dynamic2 = dynamic2.set(string, (Dynamic<?>)optional.get());
+                for (String key : OLD_SETTINGS_KEYS) {
+                    Optional<? extends Dynamic<?>> oldSetting = dataTag.get(key).result();
+                    if (oldSetting.isPresent()) {
+                        dataTag = dataTag.remove(key);
+                        worldGenSettings = worldGenSettings.set(key, (Dynamic<?>)oldSetting.get());
                     }
                 }
 
-                return dynamic.set("WorldGenSettings", dynamic2);
+                return dataTag.set("WorldGenSettings", worldGenSettings);
             })
         );
     }

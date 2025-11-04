@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import org.joml.Vector3f;
@@ -24,36 +24,44 @@ public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
     private final Model.Simple model;
     private final Material material;
 
-    public HangingSignSpecialRenderer(MaterialSet materialSet, Model.Simple simple, Material material) {
-        this.materials = materialSet;
-        this.model = simple;
+    public HangingSignSpecialRenderer(final MaterialSet materials, final Model.Simple model, final Material material) {
+        this.materials = materials;
+        this.model = model;
         this.material = material;
     }
 
     @Override
-    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
-        HangingSignRenderer.submitSpecial(this.materials, poseStack, submitNodeCollector, i, j, this.model, this.material);
+    public void submit(
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
+    ) {
+        HangingSignRenderer.submitSpecial(this.materials, poseStack, submitNodeCollector, lightCoords, overlayCoords, this.model, this.material);
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(final Set<Vector3f> result) {
         PoseStack poseStack = new PoseStack();
         HangingSignRenderer.translateBase(poseStack, 0.0F);
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        this.model.root().getExtentsForGui(poseStack, set);
+        this.model.root().getExtentsForGui(poseStack, result);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(WoodType woodType, Optional<ResourceLocation> texture) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(WoodType woodType, Optional<Identifier> texture) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<HangingSignSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     WoodType.CODEC.fieldOf("wood_type").forGetter(HangingSignSpecialRenderer.Unbaked::woodType),
-                    ResourceLocation.CODEC.optionalFieldOf("texture").forGetter(HangingSignSpecialRenderer.Unbaked::texture)
+                    Identifier.CODEC.optionalFieldOf("texture").forGetter(HangingSignSpecialRenderer.Unbaked::texture)
                 )
-                .apply(instance, HangingSignSpecialRenderer.Unbaked::new)
+                .apply(i, HangingSignSpecialRenderer.Unbaked::new)
         );
 
-        public Unbaked(WoodType woodType) {
+        public Unbaked(final WoodType woodType) {
             this(woodType, Optional.empty());
         }
 
@@ -63,12 +71,10 @@ public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            Model.Simple simple = HangingSignRenderer.createSignModel(
-                bakingContext.entityModelSet(), this.woodType, HangingSignRenderer.AttachmentType.CEILING_MIDDLE
-            );
+        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+            Model.Simple model = HangingSignRenderer.createSignModel(context.entityModelSet(), this.woodType, HangingSignRenderer.AttachmentType.CEILING_MIDDLE);
             Material material = this.texture.map(Sheets.HANGING_SIGN_MAPPER::apply).orElseGet(() -> Sheets.getHangingSignMaterial(this.woodType));
-            return new HangingSignSpecialRenderer(bakingContext.materials(), simple, material);
+            return new HangingSignSpecialRenderer(context.materials(), model, material);
         }
     }
 }

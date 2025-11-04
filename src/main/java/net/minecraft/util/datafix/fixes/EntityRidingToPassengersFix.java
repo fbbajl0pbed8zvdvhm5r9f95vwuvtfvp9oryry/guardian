@@ -17,80 +17,86 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class EntityRidingToPassengersFix extends DataFix {
-    public EntityRidingToPassengersFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public EntityRidingToPassengersFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Schema schema = this.getInputSchema();
-        Schema schema2 = this.getOutputSchema();
-        Type<?> type = schema.getTypeRaw(References.ENTITY_TREE);
-        Type<?> type2 = schema2.getTypeRaw(References.ENTITY_TREE);
-        Type<?> type3 = schema.getTypeRaw(References.ENTITY);
-        return this.cap(schema, schema2, type, type2, type3);
+        Schema inputSchema = this.getInputSchema();
+        Schema outputSchema = this.getOutputSchema();
+        Type<?> oldEntityTreeType = inputSchema.getTypeRaw(References.ENTITY_TREE);
+        Type<?> newEntityTreeType = outputSchema.getTypeRaw(References.ENTITY_TREE);
+        Type<?> entityType = inputSchema.getTypeRaw(References.ENTITY);
+        return this.cap(inputSchema, outputSchema, oldEntityTreeType, newEntityTreeType, entityType);
     }
 
     private <OldEntityTree, NewEntityTree, Entity> TypeRewriteRule cap(
-        Schema schema, Schema schema2, Type<OldEntityTree> type, Type<NewEntityTree> type2, Type<Entity> type3
+        final Schema inputSchema,
+        final Schema outputType,
+        final Type<OldEntityTree> oldEntityTreeType,
+        final Type<NewEntityTree> newEntityTreeType,
+        final Type<Entity> entityType
     ) {
-        Type<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> type4 = DSL.named(
-            References.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Riding", type)), type3)
+        Type<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> oldType = DSL.named(
+            References.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Riding", oldEntityTreeType)), entityType)
         );
-        Type<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> type5 = DSL.named(
-            References.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Passengers", DSL.list(type2))), type3)
+        Type<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> newType = DSL.named(
+            References.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Passengers", DSL.list(newEntityTreeType))), entityType)
         );
-        Type<?> type6 = schema.getType(References.ENTITY_TREE);
-        Type<?> type7 = schema2.getType(References.ENTITY_TREE);
-        if (!Objects.equals(type6, type4)) {
+        Type<?> oldEntityType = inputSchema.getType(References.ENTITY_TREE);
+        Type<?> newEntityType = outputType.getType(References.ENTITY_TREE);
+        if (!Objects.equals(oldEntityType, oldType)) {
             throw new IllegalStateException("Old entity type is not what was expected.");
         }
 
-        if (!type7.equals(type5, true, true)) {
+        if (!newEntityType.equals(newType, true, true)) {
             throw new IllegalStateException("New entity type is not what was expected.");
         }
 
-        OpticFinder<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> opticFinder = DSL.typeFinder(type4);
-        OpticFinder<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> opticFinder2 = DSL.typeFinder(type5);
-        OpticFinder<NewEntityTree> opticFinder3 = DSL.typeFinder(type2);
-        Type<?> type8 = schema.getType(References.PLAYER);
-        Type<?> type9 = schema2.getType(References.PLAYER);
+        OpticFinder<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> entityTreeFinder = DSL.typeFinder(oldType);
+        OpticFinder<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> newEntityTreeValueFinder = DSL.typeFinder(newType);
+        OpticFinder<NewEntityTree> newEntityTreeFinder = DSL.typeFinder(newEntityTreeType);
+        Type<?> oldPlayerType = inputSchema.getType(References.PLAYER);
+        Type<?> newPlayerType = outputType.getType(References.PLAYER);
         return TypeRewriteRule.seq(
             this.fixTypeEverywhere(
                 "EntityRidingToPassengerFix",
-                type4,
-                type5,
-                dynamicOps -> pair -> {
-                    Optional<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> optional = Optional.empty();
-                    Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>> pair2 = pair;
+                oldType,
+                newType,
+                ops -> input -> {
+                    Optional<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> passenger = Optional.empty();
+                    Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>> updating = input;
 
                     while (true) {
-                        Either<List<NewEntityTree>, Unit> either = DataFixUtils.orElse(
-                            optional.map(
-                                pairx -> {
-                                    Typed<NewEntityTree> typed = type2.pointTyped(dynamicOps)
+                        Either<List<NewEntityTree>, Unit> passengersValue = DataFixUtils.orElse(
+                            passenger.map(
+                                p -> {
+                                    Typed<NewEntityTree> newEntity = newEntityTreeType.pointTyped(ops)
                                         .orElseThrow(() -> new IllegalStateException("Could not create new entity tree"));
-                                    NewEntityTree object = typed.set(opticFinder2, pairx)
-                                        .getOptional(opticFinder3)
+                                    NewEntityTree newEntityTree = newEntity.set(
+                                            newEntityTreeValueFinder, (Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>)p
+                                        )
+                                        .getOptional(newEntityTreeFinder)
                                         .orElseThrow(() -> new IllegalStateException("Should always have an entity tree here"));
-                                    return Either.left(ImmutableList.of(object));
+                                    return Either.left(ImmutableList.of(newEntityTree));
                                 }
                             ),
                             Either.right(DSL.unit())
                         );
-                        optional = Optional.of(Pair.of(References.ENTITY_TREE.typeName(), Pair.of(either, pair2.getSecond().getSecond())));
-                        Optional<OldEntityTree> optional2 = pair2.getSecond().getFirst().left();
-                        if (optional2.isEmpty()) {
-                            return optional.orElseThrow(() -> new IllegalStateException("Should always have an entity tree here"));
+                        passenger = Optional.of(Pair.of(References.ENTITY_TREE.typeName(), Pair.of(passengersValue, updating.getSecond().getSecond())));
+                        Optional<OldEntityTree> riding = updating.getSecond().getFirst().left();
+                        if (riding.isEmpty()) {
+                            return passenger.orElseThrow(() -> new IllegalStateException("Should always have an entity tree here"));
                         }
 
-                        pair2 = new Typed<>(type, dynamicOps, optional2.get())
-                            .getOptional(opticFinder)
+                        updating = new Typed<>(oldEntityTreeType, ops, riding.get())
+                            .getOptional(entityTreeFinder)
                             .orElseThrow(() -> new IllegalStateException("Should always have an entity here"));
                     }
                 }
             ),
-            this.writeAndRead("player RootVehicle injecter", type8, type9)
+            this.writeAndRead("player RootVehicle injecter", oldPlayerType, newPlayerType)
         );
     }
 }

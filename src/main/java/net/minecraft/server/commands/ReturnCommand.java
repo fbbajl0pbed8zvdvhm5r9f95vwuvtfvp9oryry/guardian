@@ -17,8 +17,8 @@ import net.minecraft.commands.execution.tasks.BuildContexts;
 import net.minecraft.commands.execution.tasks.FallthroughTask;
 
 public class ReturnCommand {
-    public static <T extends ExecutionCommandSource<T>> void register(CommandDispatcher<T> commandDispatcher) {
-        commandDispatcher.register(
+    public static <T extends ExecutionCommandSource<T>> void register(final CommandDispatcher<T> dispatcher) {
+        dispatcher.register(
             LiteralArgumentBuilder.<T>literal("return")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
@@ -26,44 +26,46 @@ public class ReturnCommand {
                         .executes(new ReturnCommand.ReturnValueCustomExecutor<>())
                 )
                 .then(LiteralArgumentBuilder.<T>literal("fail").executes(new ReturnCommand.ReturnFailCustomExecutor<>()))
-                .then(
-                    LiteralArgumentBuilder.<T>literal("run").forward(commandDispatcher.getRoot(), new ReturnCommand.ReturnFromCommandCustomModifier<>(), false)
-                )
+                .then(LiteralArgumentBuilder.<T>literal("run").forward(dispatcher.getRoot(), new ReturnCommand.ReturnFromCommandCustomModifier<>(), false))
         );
     }
 
-    static class ReturnFailCustomExecutor<T extends ExecutionCommandSource<T>> implements CustomCommandExecutor.CommandAdapter<T> {
-        public void run(T executionCommandSource, ContextChain<T> contextChain, ChainModifiers chainModifiers, ExecutionControl<T> executionControl) {
-            executionCommandSource.callback().onFailure();
-            Frame frame = executionControl.currentFrame();
+    private static class ReturnFailCustomExecutor<T extends ExecutionCommandSource<T>> implements CustomCommandExecutor.CommandAdapter<T> {
+        public void run(final T sender, final ContextChain<T> currentStep, final ChainModifiers modifiers, final ExecutionControl<T> output) {
+            sender.callback().onFailure();
+            Frame frame = output.currentFrame();
             frame.returnFailure();
             frame.discard();
         }
     }
 
-    static class ReturnFromCommandCustomModifier<T extends ExecutionCommandSource<T>> implements CustomModifierExecutor.ModifierAdapter<T> {
+    private static class ReturnFromCommandCustomModifier<T extends ExecutionCommandSource<T>> implements CustomModifierExecutor.ModifierAdapter<T> {
         public void apply(
-            T executionCommandSource, List<T> list, ContextChain<T> contextChain, ChainModifiers chainModifiers, ExecutionControl<T> executionControl
+            final T originalSource,
+            final List<T> currentSources,
+            final ContextChain<T> currentStep,
+            final ChainModifiers modifiers,
+            final ExecutionControl<T> output
         ) {
-            if (list.isEmpty()) {
-                if (chainModifiers.isReturn()) {
-                    executionControl.queueNext(FallthroughTask.instance());
+            if (currentSources.isEmpty()) {
+                if (modifiers.isReturn()) {
+                    output.queueNext(FallthroughTask.instance());
                 }
             } else {
-                executionControl.currentFrame().discard();
-                ContextChain<T> contextChain2 = contextChain.nextStage();
-                String string = contextChain2.getTopContext().getInput();
-                executionControl.queueNext(new BuildContexts.Continuation<>(string, contextChain2, chainModifiers.setReturn(), executionCommandSource, list));
+                output.currentFrame().discard();
+                ContextChain<T> nextState = currentStep.nextStage();
+                String command = nextState.getTopContext().getInput();
+                output.queueNext(new BuildContexts.Continuation<>(command, nextState, modifiers.setReturn(), originalSource, currentSources));
             }
         }
     }
 
-    static class ReturnValueCustomExecutor<T extends ExecutionCommandSource<T>> implements CustomCommandExecutor.CommandAdapter<T> {
-        public void run(T executionCommandSource, ContextChain<T> contextChain, ChainModifiers chainModifiers, ExecutionControl<T> executionControl) {
-            int i = IntegerArgumentType.getInteger(contextChain.getTopContext(), "value");
-            executionCommandSource.callback().onSuccess(i);
-            Frame frame = executionControl.currentFrame();
-            frame.returnSuccess(i);
+    private static class ReturnValueCustomExecutor<T extends ExecutionCommandSource<T>> implements CustomCommandExecutor.CommandAdapter<T> {
+        public void run(final T sender, final ContextChain<T> currentStep, final ChainModifiers modifiers, final ExecutionControl<T> output) {
+            int returnValue = IntegerArgumentType.getInteger(currentStep.getTopContext(), "value");
+            sender.callback().onSuccess(returnValue);
+            Frame frame = output.currentFrame();
+            frame.returnSuccess(returnValue);
             frame.discard();
         }
     }

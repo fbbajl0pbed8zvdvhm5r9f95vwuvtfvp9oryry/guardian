@@ -14,7 +14,7 @@ public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
     private static final float PITCH_SCALE = 0.5F;
     private final Guardian guardian;
 
-    public GuardianAttackSoundInstance(Guardian guardian) {
+    public GuardianAttackSoundInstance(final Guardian guardian) {
         super(SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, SoundInstance.createUnseededRandom());
         this.guardian = guardian;
         this.attenuation = SoundInstance.Attenuation.NONE;
@@ -33,9 +33,9 @@ public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
             this.x = (float)this.guardian.getX();
             this.y = (float)this.guardian.getY();
             this.z = (float)this.guardian.getZ();
-            float f = this.guardian.getAttackAnimationScale(0.0F);
-            this.volume = 0.0F + 1.0F * f * f;
-            this.pitch = 0.7F + 0.5F * f;
+            float scale = this.guardian.getAttackAnimationScale(0.0F);
+            this.volume = 0.0F + 1.0F * scale * scale;
+            this.pitch = 0.7F + 0.5F * scale;
         } else {
             this.stop();
         }

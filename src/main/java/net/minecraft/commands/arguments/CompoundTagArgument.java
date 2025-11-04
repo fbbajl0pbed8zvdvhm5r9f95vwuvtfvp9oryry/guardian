@@ -19,12 +19,12 @@ public class CompoundTagArgument implements ArgumentType<CompoundTag> {
         return new CompoundTagArgument();
     }
 
-    public static <S> CompoundTag getCompoundTag(CommandContext<S> commandContext, String string) {
-        return commandContext.getArgument(string, CompoundTag.class);
+    public static <S> CompoundTag getCompoundTag(final CommandContext<S> context, final String name) {
+        return context.getArgument(name, CompoundTag.class);
     }
 
-    public CompoundTag parse(StringReader stringReader) throws CommandSyntaxException {
-        return TagParser.parseCompoundAsArgument(stringReader);
+    public CompoundTag parse(final StringReader reader) throws CommandSyntaxException {
+        return TagParser.parseCompoundAsArgument(reader);
     }
 
     @Override

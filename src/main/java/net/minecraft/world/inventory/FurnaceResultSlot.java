@@ -10,40 +10,40 @@ public class FurnaceResultSlot extends Slot {
     private final Player player;
     private int removeCount;
 
-    public FurnaceResultSlot(Player player, Container container, int i, int j, int k) {
-        super(container, i, j, k);
+    public FurnaceResultSlot(final Player player, final Container container, final int slot, final int x, final int y) {
+        super(container, slot, x, y);
         this.player = player;
     }
 
     @Override
-    public boolean mayPlace(ItemStack itemStack) {
+    public boolean mayPlace(final ItemStack itemStack) {
         return false;
     }
 
     @Override
-    public ItemStack remove(int i) {
+    public ItemStack remove(final int amount) {
         if (this.hasItem()) {
-            this.removeCount = this.removeCount + Math.min(i, this.getItem().getCount());
+            this.removeCount = this.removeCount + Math.min(amount, this.getItem().getCount());
         }
 
-        return super.remove(i);
+        return super.remove(amount);
     }
 
     @Override
-    public void onTake(Player player, ItemStack itemStack) {
-        this.checkTakeAchievements(itemStack);
-        super.onTake(player, itemStack);
+    public void onTake(final Player player, final ItemStack carried) {
+        this.checkTakeAchievements(carried);
+        super.onTake(player, carried);
     }
 
     @Override
-    protected void onQuickCraft(ItemStack itemStack, int i) {
-        this.removeCount += i;
-        this.checkTakeAchievements(itemStack);
+    protected void onQuickCraft(final ItemStack picked, final int count) {
+        this.removeCount += count;
+        this.checkTakeAchievements(picked);
     }
 
     @Override
-    protected void checkTakeAchievements(ItemStack itemStack) {
-        itemStack.onCraftedBy(this.player, this.removeCount);
+    protected void checkTakeAchievements(final ItemStack carried) {
+        carried.onCraftedBy(this.player, this.removeCount);
         if (this.player instanceof ServerPlayer serverPlayer && this.container instanceof AbstractFurnaceBlockEntity abstractFurnaceBlockEntity) {
             abstractFurnaceBlockEntity.awardUsedRecipesAndPopExperience(serverPlayer);
         }

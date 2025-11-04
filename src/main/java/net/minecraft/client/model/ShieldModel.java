@@ -20,18 +20,18 @@ public class ShieldModel extends Model<Unit> {
     private final ModelPart plate;
     private final ModelPart handle;
 
-    public ShieldModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entitySolid);
-        this.plate = modelPart.getChild("plate");
-        this.handle = modelPart.getChild("handle");
+    public ShieldModel(final ModelPart root) {
+        super(root, RenderTypes::entitySolid);
+        this.plate = root.getChild("plate");
+        this.handle = root.getChild("handle");
     }
 
     public static LayerDefinition createLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild("plate", CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, -11.0F, -2.0F, 12.0F, 22.0F, 1.0F), PartPose.ZERO);
-        partDefinition.addOrReplaceChild("handle", CubeListBuilder.create().texOffs(26, 0).addBox(-1.0F, -3.0F, -1.0F, 2.0F, 6.0F, 6.0F), PartPose.ZERO);
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("plate", CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, -11.0F, -2.0F, 12.0F, 22.0F, 1.0F), PartPose.ZERO);
+        root.addOrReplaceChild("handle", CubeListBuilder.create().texOffs(26, 0).addBox(-1.0F, -3.0F, -1.0F, 2.0F, 6.0F, 6.0F), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public ModelPart plate() {

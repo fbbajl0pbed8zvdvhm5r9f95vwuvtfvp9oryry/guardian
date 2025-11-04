@@ -12,18 +12,18 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
     private float oldWalkableCost;
     private float oldWaterBorderCost;
 
-    public AmphibiousNodeEvaluator(boolean bl) {
-        this.prefersShallowSwimming = bl;
+    public AmphibiousNodeEvaluator(final boolean prefersShallowSwimming) {
+        this.prefersShallowSwimming = prefersShallowSwimming;
     }
 
     @Override
-    public void prepare(PathNavigationRegion pathNavigationRegion, Mob mob) {
-        super.prepare(pathNavigationRegion, mob);
-        mob.setPathfindingMalus(PathType.WATER, 0.0F);
-        this.oldWalkableCost = mob.getPathfindingMalus(PathType.WALKABLE);
-        mob.setPathfindingMalus(PathType.WALKABLE, 6.0F);
-        this.oldWaterBorderCost = mob.getPathfindingMalus(PathType.WATER_BORDER);
-        mob.setPathfindingMalus(PathType.WATER_BORDER, 4.0F);
+    public void prepare(final PathNavigationRegion level, final Mob entity) {
+        super.prepare(level, entity);
+        entity.setPathfindingMalus(PathType.WATER, 0.0F);
+        this.oldWalkableCost = entity.getPathfindingMalus(PathType.WALKABLE);
+        entity.setPathfindingMalus(PathType.WALKABLE, 6.0F);
+        this.oldWaterBorderCost = entity.getPathfindingMalus(PathType.WATER_BORDER);
+        entity.setPathfindingMalus(PathType.WATER_BORDER, 4.0F);
     }
 
     @Override
@@ -45,45 +45,45 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public Target getTarget(double d, double e, double f) {
-        return this.getTargetNodeAt(d, e + 0.5, f);
+    public Target getTarget(final double x, final double y, final double z) {
+        return this.getTargetNodeAt(x, y + 0.5, z);
     }
 
     @Override
-    public int getNeighbors(Node[] nodes, Node node) {
-        int i = super.getNeighbors(nodes, node);
-        PathType pathType = this.getCachedPathType(node.x, node.y + 1, node.z);
-        PathType pathType2 = this.getCachedPathType(node.x, node.y, node.z);
-        int j;
-        if (this.mob.getPathfindingMalus(pathType) >= 0.0F && pathType2 != PathType.STICKY_HONEY) {
-            j = Mth.floor(Math.max(1.0F, this.mob.maxUpStep()));
+    public int getNeighbors(final Node[] neighbors, final Node pos) {
+        int numValidNeighbors = super.getNeighbors(neighbors, pos);
+        PathType blockPathTypeAbove = this.getCachedPathType(pos.x, pos.y + 1, pos.z);
+        PathType blockPathTypeCurrent = this.getCachedPathType(pos.x, pos.y, pos.z);
+        int jumpSize;
+        if (this.mob.getPathfindingMalus(blockPathTypeAbove) >= 0.0F && blockPathTypeCurrent != PathType.STICKY_HONEY) {
+            jumpSize = Mth.floor(Math.max(1.0F, this.mob.maxUpStep()));
         } else {
-            j = 0;
+            jumpSize = 0;
         }
 
-        double d = this.getFloorLevel(new BlockPos(node.x, node.y, node.z));
-        Node node2 = this.findAcceptedNode(node.x, node.y + 1, node.z, Math.max(0, j - 1), d, Direction.UP, pathType2);
-        Node node3 = this.findAcceptedNode(node.x, node.y - 1, node.z, j, d, Direction.DOWN, pathType2);
-        if (this.isVerticalNeighborValid(node2, node)) {
-            nodes[i++] = node2;
+        double posHeight = this.getFloorLevel(new BlockPos(pos.x, pos.y, pos.z));
+        Node upNode = this.findAcceptedNode(pos.x, pos.y + 1, pos.z, Math.max(0, jumpSize - 1), posHeight, Direction.UP, blockPathTypeCurrent);
+        Node downNode = this.findAcceptedNode(pos.x, pos.y - 1, pos.z, jumpSize, posHeight, Direction.DOWN, blockPathTypeCurrent);
+        if (this.isVerticalNeighborValid(upNode, pos)) {
+            neighbors[numValidNeighbors++] = upNode;
         }
 
-        if (this.isVerticalNeighborValid(node3, node) && pathType2 != PathType.TRAPDOOR) {
-            nodes[i++] = node3;
+        if (this.isVerticalNeighborValid(downNode, pos) && blockPathTypeCurrent != PathType.TRAPDOOR) {
+            neighbors[numValidNeighbors++] = downNode;
         }
 
-        for (int l = 0; l < i; l++) {
-            Node node4 = nodes[l];
-            if (node4.type == PathType.WATER && this.prefersShallowSwimming && node4.y < this.mob.level().getSeaLevel() - 10) {
-                node4.costMalus++;
+        for (int i = 0; i < numValidNeighbors; i++) {
+            Node neighbor = neighbors[i];
+            if (neighbor.type == PathType.WATER && this.prefersShallowSwimming && neighbor.y < this.mob.level().getSeaLevel() - 10) {
+                neighbor.costMalus++;
             }
         }
 
-        return i;
+        return numValidNeighbors;
     }
 
-    private boolean isVerticalNeighborValid(@Nullable Node node, Node node2) {
-        return this.isNeighborValid(node, node2) && node.type == PathType.WATER;
+    private boolean isVerticalNeighborValid(final @Nullable Node verticalNode, final Node pos) {
+        return this.isNeighborValid(verticalNode, pos) && verticalNode.type == PathType.WATER;
     }
 
     @Override
@@ -92,22 +92,22 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public PathType getPathType(PathfindingContext pathfindingContext, int i, int j, int k) {
-        PathType pathType = pathfindingContext.getPathTypeFromState(i, j, k);
-        if (pathType == PathType.WATER) {
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public PathType getPathType(final PathfindingContext context, final int x, final int y, final int z) {
+        PathType blockPathType = context.getPathTypeFromState(x, y, z);
+        if (blockPathType == PathType.WATER) {
+            BlockPos.MutableBlockPos reusablePos = new BlockPos.MutableBlockPos();
 
             for (Direction direction : Direction.values()) {
-                mutableBlockPos.set(i, j, k).move(direction);
-                PathType pathType2 = pathfindingContext.getPathTypeFromState(mutableBlockPos.getX(), mutableBlockPos.getY(), mutableBlockPos.getZ());
-                if (pathType2 == PathType.BLOCKED) {
+                reusablePos.set(x, y, z).move(direction);
+                PathType pathType = context.getPathTypeFromState(reusablePos.getX(), reusablePos.getY(), reusablePos.getZ());
+                if (pathType == PathType.BLOCKED) {
                     return PathType.WATER_BORDER;
                 }
             }
 
             return PathType.WATER;
         } else {
-            return super.getPathType(pathfindingContext, i, j, k);
+            return super.getPathType(context, x, y, z);
         }
     }
 }

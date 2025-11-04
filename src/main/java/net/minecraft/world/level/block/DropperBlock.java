@@ -30,49 +30,49 @@ public class DropperBlock extends DispenserBlock {
         return CODEC;
     }
 
-    public DropperBlock(BlockBehaviour.Properties properties) {
+    public DropperBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected DispenseItemBehavior getDispenseMethod(Level level, ItemStack itemStack) {
+    protected DispenseItemBehavior getDispenseMethod(final Level level, final ItemStack itemStack) {
         return DISPENSE_BEHAVIOUR;
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new DropperBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new DropperBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    protected void dispenseFrom(ServerLevel serverLevel, BlockState blockState, BlockPos blockPos) {
-        DispenserBlockEntity dispenserBlockEntity = serverLevel.getBlockEntity(blockPos, BlockEntityType.DROPPER).orElse(null);
-        if (dispenserBlockEntity == null) {
-            LOGGER.warn("Ignoring dispensing attempt for Dropper without matching block entity at {}", blockPos);
+    protected void dispenseFrom(final ServerLevel level, final BlockState state, final BlockPos pos) {
+        DispenserBlockEntity blockEntity = level.getBlockEntity(pos, BlockEntityType.DROPPER).orElse(null);
+        if (blockEntity == null) {
+            LOGGER.warn("Ignoring dispensing attempt for Dropper without matching block entity at {}", pos);
         } else {
-            BlockSource blockSource = new BlockSource(serverLevel, blockPos, blockState, dispenserBlockEntity);
-            int i = dispenserBlockEntity.getRandomSlot(serverLevel.random);
-            if (i < 0) {
-                serverLevel.levelEvent(1001, blockPos, 0);
+            BlockSource source = new BlockSource(level, pos, state, blockEntity);
+            int slot = blockEntity.getRandomSlot(level.random);
+            if (slot < 0) {
+                level.levelEvent(1001, pos, 0);
             } else {
-                ItemStack itemStack = dispenserBlockEntity.getItem(i);
+                ItemStack itemStack = blockEntity.getItem(slot);
                 if (!itemStack.isEmpty()) {
-                    Direction direction = serverLevel.getBlockState(blockPos).getValue(FACING);
-                    Container container = HopperBlockEntity.getContainerAt(serverLevel, blockPos.relative(direction));
-                    ItemStack itemStack2;
-                    if (container == null) {
-                        itemStack2 = DISPENSE_BEHAVIOUR.dispense(blockSource, itemStack);
+                    Direction direction = level.getBlockState(pos).getValue(FACING);
+                    Container into = HopperBlockEntity.getContainerAt(level, pos.relative(direction));
+                    ItemStack remaining;
+                    if (into == null) {
+                        remaining = DISPENSE_BEHAVIOUR.dispense(source, itemStack);
                     } else {
-                        itemStack2 = HopperBlockEntity.addItem(dispenserBlockEntity, container, itemStack.copyWithCount(1), direction.getOpposite());
-                        if (itemStack2.isEmpty()) {
-                            itemStack2 = itemStack.copy();
-                            itemStack2.shrink(1);
+                        remaining = HopperBlockEntity.addItem(blockEntity, into, itemStack.copyWithCount(1), direction.getOpposite());
+                        if (remaining.isEmpty()) {
+                            remaining = itemStack.copy();
+                            remaining.shrink(1);
                         } else {
-                            itemStack2 = itemStack.copy();
+                            remaining = itemStack.copy();
                         }
                     }
 
-                    dispenserBlockEntity.setItem(i, itemStack2);
+                    blockEntity.setItem(slot, remaining);
                 }
             }
         }

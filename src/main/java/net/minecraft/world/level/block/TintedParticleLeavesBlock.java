@@ -13,23 +13,18 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public class TintedParticleLeavesBlock extends LeavesBlock {
     public static final MapCodec<TintedParticleLeavesBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ExtraCodecs.floatRange(0.0F, 1.0F)
-                    .fieldOf("leaf_particle_chance")
-                    .forGetter(tintedParticleLeavesBlock -> tintedParticleLeavesBlock.leafParticleChance),
-                propertiesCodec()
-            )
-            .apply(instance, TintedParticleLeavesBlock::new)
+        i -> i.group(ExtraCodecs.floatRange(0.0F, 1.0F).fieldOf("leaf_particle_chance").forGetter(e -> e.leafParticleChance), propertiesCodec())
+            .apply(i, TintedParticleLeavesBlock::new)
     );
 
-    public TintedParticleLeavesBlock(float f, BlockBehaviour.Properties properties) {
-        super(f, properties);
+    public TintedParticleLeavesBlock(final float leafParticleChance, final BlockBehaviour.Properties properties) {
+        super(leafParticleChance, properties);
     }
 
     @Override
-    protected void spawnFallingLeavesParticle(Level level, BlockPos blockPos, RandomSource randomSource) {
-        ColorParticleOption colorParticleOption = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, level.getClientLeafTintColor(blockPos));
-        ParticleUtils.spawnParticleBelow(level, blockPos, randomSource, colorParticleOption);
+    protected void spawnFallingLeavesParticle(final Level level, final BlockPos pos, final RandomSource random) {
+        ColorParticleOption particle = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, level.getClientLeafTintColor(pos));
+        ParticleUtils.spawnParticleBelow(level, pos, random, particle);
     }
 
     @Override

@@ -197,9 +197,9 @@ public record BlockSetType(
         )
     );
 
-    public BlockSetType(String string) {
+    public BlockSetType(final String name) {
         this(
-            string,
+            name,
             true,
             true,
             true,
@@ -216,9 +216,9 @@ public record BlockSetType(
         );
     }
 
-    private static BlockSetType register(BlockSetType blockSetType) {
-        TYPES.put(blockSetType.name, blockSetType);
-        return blockSetType;
+    private static BlockSetType register(final BlockSetType type) {
+        TYPES.put(type.name, type);
+        return type;
     }
 
     public static Stream<BlockSetType> values() {

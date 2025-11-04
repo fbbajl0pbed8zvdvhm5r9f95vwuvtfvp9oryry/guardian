@@ -12,10 +12,10 @@ public interface SmithingRecipe extends Recipe<SmithingRecipeInput> {
     @Override
     RecipeSerializer<? extends SmithingRecipe> getSerializer();
 
-    default boolean matches(SmithingRecipeInput smithingRecipeInput, Level level) {
-        return Ingredient.testOptionalIngredient(this.templateIngredient(), smithingRecipeInput.template())
-            && this.baseIngredient().test(smithingRecipeInput.base())
-            && Ingredient.testOptionalIngredient(this.additionIngredient(), smithingRecipeInput.addition());
+    default boolean matches(final SmithingRecipeInput input, final Level level) {
+        return Ingredient.testOptionalIngredient(this.templateIngredient(), input.template())
+            && this.baseIngredient().test(input.base())
+            && Ingredient.testOptionalIngredient(this.additionIngredient(), input.addition());
     }
 
     Optional<Ingredient> templateIngredient();

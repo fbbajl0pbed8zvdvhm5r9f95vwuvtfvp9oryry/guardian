@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.TabOrderedElement;
 
 @Environment(EnvType.CLIENT)
-public interface NarratableEntry extends TabOrderedElement, NarrationSupplier {
+public interface NarratableEntry extends NarrationSupplier, TabOrderedElement {
     NarratableEntry.NarrationPriority narrationPriority();
 
     default boolean isActive() {

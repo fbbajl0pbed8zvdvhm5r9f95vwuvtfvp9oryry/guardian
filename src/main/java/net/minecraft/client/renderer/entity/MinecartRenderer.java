@@ -8,8 +8,8 @@ import net.minecraft.world.entity.vehicle.AbstractMinecart;
 
 @Environment(EnvType.CLIENT)
 public class MinecartRenderer extends AbstractMinecartRenderer<AbstractMinecart, MinecartRenderState> {
-    public MinecartRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {
-        super(context, modelLayerLocation);
+    public MinecartRenderer(final EntityRendererProvider.Context context, final ModelLayerLocation model) {
+        super(context, model);
     }
 
     public MinecartRenderState createRenderState() {

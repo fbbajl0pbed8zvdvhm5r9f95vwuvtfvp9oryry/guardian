@@ -36,102 +36,97 @@ public class NativeModuleLister {
             return ImmutableList.of();
         }
 
-        int i = Kernel32.INSTANCE.GetCurrentProcessId();
-        Builder<NativeModuleLister.NativeModuleInfo> builder = ImmutableList.builder();
+        int selfHandle = Kernel32.INSTANCE.GetCurrentProcessId();
+        Builder<NativeModuleLister.NativeModuleInfo> result = ImmutableList.builder();
 
-        for (MODULEENTRY32W mODULEENTRY32W : Kernel32Util.getModules(i)) {
-            String string = mODULEENTRY32W.szModule();
-            Optional<NativeModuleLister.NativeModuleVersion> optional = tryGetVersion(mODULEENTRY32W.szExePath());
-            builder.add(new NativeModuleLister.NativeModuleInfo(string, optional));
+        for (MODULEENTRY32W module : Kernel32Util.getModules(selfHandle)) {
+            String name = module.szModule();
+            Optional<NativeModuleLister.NativeModuleVersion> versionInfo = tryGetVersion(module.szExePath());
+            result.add(new NativeModuleLister.NativeModuleInfo(name, versionInfo));
         }
 
-        return builder.build();
+        return result.build();
     }
 
-    private static Optional<NativeModuleLister.NativeModuleVersion> tryGetVersion(String string) {
+    private static Optional<NativeModuleLister.NativeModuleVersion> tryGetVersion(final String path) {
         try {
-            IntByReference intByReference = new IntByReference();
-            int i = Version.INSTANCE.GetFileVersionInfoSize(string, intByReference);
-            if (i == 0) {
-                int j = Native.getLastError();
-                if (j != 1813 && j != 1812) {
-                    throw new Win32Exception(j);
+            IntByReference dwDummy = new IntByReference();
+            int versionLength = Version.INSTANCE.GetFileVersionInfoSize(path, dwDummy);
+            if (versionLength == 0) {
+                int lastError = Native.getLastError();
+                if (lastError != 1813 && lastError != 1812) {
+                    throw new Win32Exception(lastError);
                 } else {
                     return Optional.empty();
                 }
             } else {
-                Pointer pointer = new Memory(i);
-                if (!Version.INSTANCE.GetFileVersionInfo(string, 0, i, pointer)) {
+                Pointer lpData = new Memory(versionLength);
+                if (!Version.INSTANCE.GetFileVersionInfo(path, 0, versionLength, lpData)) {
                     throw new Win32Exception(Native.getLastError());
                 }
 
-                IntByReference intByReference2 = new IntByReference();
-                Pointer pointer2 = queryVersionValue(pointer, "\\VarFileInfo\\Translation", intByReference2);
-                int[] is = pointer2.getIntArray(0L, intByReference2.getValue() / 4);
-                OptionalInt optionalInt = findLangAndCodepage(is);
-                if (optionalInt.isEmpty()) {
+                IntByReference size = new IntByReference();
+                Pointer translationsBuffer = queryVersionValue(lpData, "\\VarFileInfo\\Translation", size);
+                int[] langsAndCodepages = translationsBuffer.getIntArray(0L, size.getValue() / 4);
+                OptionalInt maybeLangAndCodepage = findLangAndCodepage(langsAndCodepages);
+                if (maybeLangAndCodepage.isEmpty()) {
                     return Optional.empty();
                 }
 
-                int k = optionalInt.getAsInt();
-                int l = k & 65535;
-                int m = (k & -65536) >> 16;
-                String string2 = queryVersionString(pointer, langTableKey("FileDescription", l, m), intByReference2);
-                String string3 = queryVersionString(pointer, langTableKey("CompanyName", l, m), intByReference2);
-                String string4 = queryVersionString(pointer, langTableKey("FileVersion", l, m), intByReference2);
-                return Optional.of(new NativeModuleLister.NativeModuleVersion(string2, string4, string3));
+                int langAndCodepage = maybeLangAndCodepage.getAsInt();
+                int lang = langAndCodepage & 65535;
+                int codepage = (langAndCodepage & -65536) >> 16;
+                String description = queryVersionString(lpData, langTableKey("FileDescription", lang, codepage), size);
+                String companyName = queryVersionString(lpData, langTableKey("CompanyName", lang, codepage), size);
+                String fileVersion = queryVersionString(lpData, langTableKey("FileVersion", lang, codepage), size);
+                return Optional.of(new NativeModuleLister.NativeModuleVersion(description, fileVersion, companyName));
             }
-        } catch (Exception exception) {
-            LOGGER.info("Failed to find module info for {}", string, exception);
+        } catch (Exception e) {
+            LOGGER.info("Failed to find module info for {}", path, e);
             return Optional.empty();
         }
     }
 
-    private static String langTableKey(String string, int i, int j) {
-        return String.format(Locale.ROOT, "\\StringFileInfo\\%04x%04x\\%s", i, j, string);
+    private static String langTableKey(final String key, final int lang, final int codepage) {
+        return String.format(Locale.ROOT, "\\StringFileInfo\\%04x%04x\\%s", lang, codepage, key);
     }
 
-    private static OptionalInt findLangAndCodepage(int[] is) {
-        OptionalInt optionalInt = OptionalInt.empty();
+    private static OptionalInt findLangAndCodepage(final int[] langsAndCodepages) {
+        OptionalInt bestSoFar = OptionalInt.empty();
 
-        for (int i : is) {
-            if ((i & -65536) == 78643200 && (i & 65535) == 1033) {
-                return OptionalInt.of(i);
+        for (int langAndCodepage : langsAndCodepages) {
+            if ((langAndCodepage & -65536) == 78643200 && (langAndCodepage & 65535) == 1033) {
+                return OptionalInt.of(langAndCodepage);
             }
 
-            optionalInt = OptionalInt.of(i);
+            bestSoFar = OptionalInt.of(langAndCodepage);
         }
 
-        return optionalInt;
+        return bestSoFar;
     }
 
-    private static Pointer queryVersionValue(Pointer pointer, String string, IntByReference intByReference) {
-        PointerByReference pointerByReference = new PointerByReference();
-        if (!Version.INSTANCE.VerQueryValue(pointer, string, pointerByReference, intByReference)) {
-            throw new UnsupportedOperationException("Can't get version value " + string);
+    private static Pointer queryVersionValue(final Pointer lpData, final String key, final IntByReference outSize) {
+        PointerByReference lplpBuffer = new PointerByReference();
+        if (!Version.INSTANCE.VerQueryValue(lpData, key, lplpBuffer, outSize)) {
+            throw new UnsupportedOperationException("Can't get version value " + key);
         } else {
-            return pointerByReference.getValue();
+            return lplpBuffer.getValue();
         }
     }
 
-    private static String queryVersionString(Pointer pointer, String string, IntByReference intByReference) {
+    private static String queryVersionString(final Pointer lpData, final String key, final IntByReference outSize) {
         try {
-            Pointer pointer2 = queryVersionValue(pointer, string, intByReference);
-            byte[] bs = pointer2.getByteArray(0L, (intByReference.getValue() - 1) * 2);
-            return new String(bs, StandardCharsets.UTF_16LE);
-        } catch (Exception exception) {
+            Pointer ptr = queryVersionValue(lpData, key, outSize);
+            byte[] result = ptr.getByteArray(0L, (outSize.getValue() - 1) * 2);
+            return new String(result, StandardCharsets.UTF_16LE);
+        } catch (Exception e) {
             return "";
         }
     }
 
-    public static void addCrashSection(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail(
-            "Modules",
-            () -> listModules()
-                .stream()
-                .sorted(Comparator.comparing(nativeModuleInfo -> nativeModuleInfo.name))
-                .map(nativeModuleInfo -> "\n\t\t" + nativeModuleInfo)
-                .collect(Collectors.joining())
+    public static void addCrashSection(final CrashReportCategory category) {
+        category.setDetail(
+            "Modules", () -> listModules().stream().sorted(Comparator.comparing(module -> module.name)).map(e -> "\n\t\t" + e).collect(Collectors.joining())
         );
     }
 
@@ -139,14 +134,14 @@ public class NativeModuleLister {
         public final String name;
         public final Optional<NativeModuleLister.NativeModuleVersion> version;
 
-        public NativeModuleInfo(String string, Optional<NativeModuleLister.NativeModuleVersion> optional) {
-            this.name = string;
-            this.version = optional;
+        public NativeModuleInfo(final String name, final Optional<NativeModuleLister.NativeModuleVersion> version) {
+            this.name = name;
+            this.version = version;
         }
 
         @Override
         public String toString() {
-            return this.version.<String>map(nativeModuleVersion -> this.name + ":" + nativeModuleVersion).orElse(this.name);
+            return this.version.<String>map(v -> this.name + ":" + v).orElse(this.name);
         }
     }
 
@@ -155,10 +150,10 @@ public class NativeModuleLister {
         public final String version;
         public final String company;
 
-        public NativeModuleVersion(String string, String string2, String string3) {
-            this.description = string;
-            this.version = string2;
-            this.company = string3;
+        public NativeModuleVersion(final String description, final String version, final String company) {
+            this.description = description;
+            this.version = version;
+            this.company = company;
         }
 
         @Override

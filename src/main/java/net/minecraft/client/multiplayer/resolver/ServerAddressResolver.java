@@ -13,16 +13,16 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public interface ServerAddressResolver {
     Logger LOGGER = LogUtils.getLogger();
-    ServerAddressResolver SYSTEM = serverAddress -> {
+    ServerAddressResolver SYSTEM = address -> {
         try {
-            InetAddress inetAddress = InetAddress.getByName(serverAddress.getHost());
-            return Optional.of(ResolvedServerAddress.from(new InetSocketAddress(inetAddress, serverAddress.getPort())));
-        } catch (UnknownHostException unknownHostException) {
-            LOGGER.debug("Couldn't resolve server {} address", serverAddress.getHost(), unknownHostException);
+            InetAddress resolvedAddress = InetAddress.getByName(address.getHost());
+            return Optional.of(ResolvedServerAddress.from(new InetSocketAddress(resolvedAddress, address.getPort())));
+        } catch (UnknownHostException e) {
+            LOGGER.debug("Couldn't resolve server {} address", address.getHost(), e);
             return Optional.empty();
         }
     };
 
-    Optional<ResolvedServerAddress> resolve(ServerAddress serverAddress);
+    Optional<ResolvedServerAddress> resolve(ServerAddress address);
 }
 

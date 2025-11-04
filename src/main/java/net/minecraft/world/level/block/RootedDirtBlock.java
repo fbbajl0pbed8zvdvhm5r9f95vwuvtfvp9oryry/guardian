@@ -17,27 +17,27 @@ public class RootedDirtBlock extends Block implements BonemealableBlock {
         return CODEC;
     }
 
-    public RootedDirtBlock(BlockBehaviour.Properties properties) {
+    public RootedDirtBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return levelReader.getBlockState(blockPos.below()).isAir();
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return level.getBlockState(pos.below()).isAir();
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        serverLevel.setBlockAndUpdate(blockPos.below(), Blocks.HANGING_ROOTS.defaultBlockState());
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        level.setBlockAndUpdate(pos.below(), Blocks.HANGING_ROOTS.defaultBlockState());
     }
 
     @Override
-    public BlockPos getParticlePos(BlockPos blockPos) {
+    public BlockPos getParticlePos(final BlockPos blockPos) {
         return blockPos.below();
     }
 }

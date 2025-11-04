@@ -37,47 +37,47 @@ public class ServerData {
     private int acceptedCodeOfConduct;
     private ServerData.State state = ServerData.State.INITIAL;
 
-    public ServerData(String string, String string2, ServerData.Type type) {
-        this.name = string;
-        this.ip = string2;
+    public ServerData(final String name, final String ip, final ServerData.Type type) {
+        this.name = name;
+        this.ip = ip;
         this.type = type;
     }
 
     public CompoundTag write() {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("name", this.name);
-        compoundTag.putString("ip", this.ip);
-        compoundTag.storeNullable("icon", ExtraCodecs.BASE64_STRING, this.iconBytes);
-        compoundTag.store(ServerData.ServerPackStatus.FIELD_CODEC, this.packStatus);
+        CompoundTag tag = new CompoundTag();
+        tag.putString("name", this.name);
+        tag.putString("ip", this.ip);
+        tag.storeNullable("icon", ExtraCodecs.BASE64_STRING, this.iconBytes);
+        tag.store(ServerData.ServerPackStatus.FIELD_CODEC, this.packStatus);
         if (this.acceptedCodeOfConduct != 0) {
-            compoundTag.putInt("acceptedCodeOfConduct", this.acceptedCodeOfConduct);
+            tag.putInt("acceptedCodeOfConduct", this.acceptedCodeOfConduct);
         }
 
-        return compoundTag;
+        return tag;
     }
 
     public ServerData.ServerPackStatus getResourcePackStatus() {
         return this.packStatus;
     }
 
-    public void setResourcePackStatus(ServerData.ServerPackStatus serverPackStatus) {
-        this.packStatus = serverPackStatus;
+    public void setResourcePackStatus(final ServerData.ServerPackStatus packStatus) {
+        this.packStatus = packStatus;
     }
 
-    public static ServerData read(CompoundTag compoundTag) {
-        ServerData serverData = new ServerData(compoundTag.getStringOr("name", ""), compoundTag.getStringOr("ip", ""), ServerData.Type.OTHER);
-        serverData.setIconBytes(compoundTag.read("icon", ExtraCodecs.BASE64_STRING).orElse(null));
-        serverData.setResourcePackStatus(compoundTag.read(ServerData.ServerPackStatus.FIELD_CODEC).orElse(ServerData.ServerPackStatus.PROMPT));
-        serverData.acceptedCodeOfConduct = compoundTag.getIntOr("acceptedCodeOfConduct", 0);
-        return serverData;
+    public static ServerData read(final CompoundTag tag) {
+        ServerData server = new ServerData(tag.getStringOr("name", ""), tag.getStringOr("ip", ""), ServerData.Type.OTHER);
+        server.setIconBytes(tag.read("icon", ExtraCodecs.BASE64_STRING).orElse(null));
+        server.setResourcePackStatus(tag.read(ServerData.ServerPackStatus.FIELD_CODEC).orElse(ServerData.ServerPackStatus.PROMPT));
+        server.acceptedCodeOfConduct = tag.getIntOr("acceptedCodeOfConduct", 0);
+        return server;
     }
 
     public byte @Nullable [] getIconBytes() {
         return this.iconBytes;
     }
 
-    public void setIconBytes(byte @Nullable [] bs) {
-        this.iconBytes = bs;
+    public void setIconBytes(final byte @Nullable [] iconBytes) {
+        this.iconBytes = iconBytes;
     }
 
     public boolean isLan() {
@@ -92,47 +92,47 @@ public class ServerData {
         return this.type;
     }
 
-    public boolean hasAcceptedCodeOfConduct(String string) {
-        return this.acceptedCodeOfConduct == string.hashCode();
+    public boolean hasAcceptedCodeOfConduct(final String codeOfConduct) {
+        return this.acceptedCodeOfConduct == codeOfConduct.hashCode();
     }
 
-    public void acceptCodeOfConduct(String string) {
-        this.acceptedCodeOfConduct = string.hashCode();
+    public void acceptCodeOfConduct(final String codeOfConduct) {
+        this.acceptedCodeOfConduct = codeOfConduct.hashCode();
     }
 
     public void clearCodeOfConduct() {
         this.acceptedCodeOfConduct = 0;
     }
 
-    public void copyNameIconFrom(ServerData serverData) {
-        this.ip = serverData.ip;
-        this.name = serverData.name;
-        this.iconBytes = serverData.iconBytes;
+    public void copyNameIconFrom(final ServerData other) {
+        this.ip = other.ip;
+        this.name = other.name;
+        this.iconBytes = other.iconBytes;
     }
 
-    public void copyFrom(ServerData serverData) {
-        this.copyNameIconFrom(serverData);
-        this.setResourcePackStatus(serverData.getResourcePackStatus());
-        this.type = serverData.type;
+    public void copyFrom(final ServerData other) {
+        this.copyNameIconFrom(other);
+        this.setResourcePackStatus(other.getResourcePackStatus());
+        this.type = other.type;
     }
 
     public ServerData.State state() {
         return this.state;
     }
 
-    public void setState(ServerData.State state) {
+    public void setState(final ServerData.State state) {
         this.state = state;
     }
 
-    public static byte @Nullable [] validateIcon(byte @Nullable [] bs) {
-        if (bs != null) {
+    public static byte @Nullable [] validateIcon(final byte @Nullable [] bytes) {
+        if (bytes != null) {
             try {
-                PngInfo pngInfo = PngInfo.fromBytes(bs);
-                if (pngInfo.width() <= 1024 && pngInfo.height() <= 1024) {
-                    return bs;
+                PngInfo iconInfo = PngInfo.fromBytes(bytes);
+                if (iconInfo.width() <= 1024 && iconInfo.height() <= 1024) {
+                    return bytes;
                 }
-            } catch (IOException iOException) {
-                LOGGER.warn("Failed to decode server icon", iOException);
+            } catch (IOException e) {
+                LOGGER.warn("Failed to decode server icon", e);
             }
         }
 
@@ -147,8 +147,8 @@ public class ServerData {
 
         public static final MapCodec<ServerData.ServerPackStatus> FIELD_CODEC = Codec.BOOL
             .optionalFieldOf("acceptTextures")
-            .xmap(optional -> optional.<ServerData.ServerPackStatus>map(boolean_ -> boolean_ ? ENABLED : DISABLED).orElse(PROMPT), serverPackStatus -> {
-                return switch (serverPackStatus) {
+            .xmap(acceptTextures -> acceptTextures.<ServerData.ServerPackStatus>map(b -> b ? ENABLED : DISABLED).orElse(PROMPT), status -> {
+                return switch (status) {
                     case ENABLED -> Optional.of(true);
                     case DISABLED -> Optional.of(false);
                     case PROMPT -> Optional.empty();
@@ -156,8 +156,8 @@ public class ServerData {
             });
         private final Component name;
 
-        ServerPackStatus(final String string) {
-            this.name = Component.translatable("manageServer.resourcePack." + string);
+        ServerPackStatus(final String name) {
+            this.name = Component.translatable("manageServer.resourcePack." + name);
         }
 
         public Component getName() {

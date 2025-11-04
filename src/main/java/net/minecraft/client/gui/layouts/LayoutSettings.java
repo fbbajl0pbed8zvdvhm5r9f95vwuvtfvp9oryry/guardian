@@ -5,29 +5,29 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface LayoutSettings {
-    LayoutSettings padding(int i);
+    LayoutSettings padding(int padding);
 
-    LayoutSettings padding(int i, int j);
+    LayoutSettings padding(int horizontal, int vertical);
 
-    LayoutSettings padding(int i, int j, int k, int l);
+    LayoutSettings padding(int left, int top, int right, int bottom);
 
-    LayoutSettings paddingLeft(int i);
+    LayoutSettings paddingLeft(int padding);
 
-    LayoutSettings paddingTop(int i);
+    LayoutSettings paddingTop(int padding);
 
-    LayoutSettings paddingRight(int i);
+    LayoutSettings paddingRight(int padding);
 
-    LayoutSettings paddingBottom(int i);
+    LayoutSettings paddingBottom(int padding);
 
-    LayoutSettings paddingHorizontal(int i);
+    LayoutSettings paddingHorizontal(int padding);
 
-    LayoutSettings paddingVertical(int i);
+    LayoutSettings paddingVertical(int padding);
 
-    LayoutSettings align(float f, float g);
+    LayoutSettings align(float xAlignment, float yAlignment);
 
-    LayoutSettings alignHorizontally(float f);
+    LayoutSettings alignHorizontally(float xAlignment);
 
-    LayoutSettings alignVertically(float f);
+    LayoutSettings alignVertically(float yAlignment);
 
     default LayoutSettings alignHorizontallyLeft() {
         return this.alignHorizontally(0.0F);
@@ -73,68 +73,68 @@ public interface LayoutSettings {
         public LayoutSettingsImpl() {
         }
 
-        public LayoutSettingsImpl(LayoutSettings.LayoutSettingsImpl layoutSettingsImpl) {
-            this.paddingLeft = layoutSettingsImpl.paddingLeft;
-            this.paddingTop = layoutSettingsImpl.paddingTop;
-            this.paddingRight = layoutSettingsImpl.paddingRight;
-            this.paddingBottom = layoutSettingsImpl.paddingBottom;
-            this.xAlignment = layoutSettingsImpl.xAlignment;
-            this.yAlignment = layoutSettingsImpl.yAlignment;
+        public LayoutSettingsImpl(final LayoutSettings.LayoutSettingsImpl copy) {
+            this.paddingLeft = copy.paddingLeft;
+            this.paddingTop = copy.paddingTop;
+            this.paddingRight = copy.paddingRight;
+            this.paddingBottom = copy.paddingBottom;
+            this.xAlignment = copy.xAlignment;
+            this.yAlignment = copy.yAlignment;
         }
 
-        public LayoutSettings.LayoutSettingsImpl padding(int i) {
-            return this.padding(i, i);
+        public LayoutSettings.LayoutSettingsImpl padding(final int padding) {
+            return this.padding(padding, padding);
         }
 
-        public LayoutSettings.LayoutSettingsImpl padding(int i, int j) {
-            return this.paddingHorizontal(i).paddingVertical(j);
+        public LayoutSettings.LayoutSettingsImpl padding(final int horizontal, final int vertical) {
+            return this.paddingHorizontal(horizontal).paddingVertical(vertical);
         }
 
-        public LayoutSettings.LayoutSettingsImpl padding(int i, int j, int k, int l) {
-            return this.paddingLeft(i).paddingRight(k).paddingTop(j).paddingBottom(l);
+        public LayoutSettings.LayoutSettingsImpl padding(final int left, final int top, final int right, final int bottom) {
+            return this.paddingLeft(left).paddingRight(right).paddingTop(top).paddingBottom(bottom);
         }
 
-        public LayoutSettings.LayoutSettingsImpl paddingLeft(int i) {
-            this.paddingLeft = i;
+        public LayoutSettings.LayoutSettingsImpl paddingLeft(final int padding) {
+            this.paddingLeft = padding;
             return this;
         }
 
-        public LayoutSettings.LayoutSettingsImpl paddingTop(int i) {
-            this.paddingTop = i;
+        public LayoutSettings.LayoutSettingsImpl paddingTop(final int padding) {
+            this.paddingTop = padding;
             return this;
         }
 
-        public LayoutSettings.LayoutSettingsImpl paddingRight(int i) {
-            this.paddingRight = i;
+        public LayoutSettings.LayoutSettingsImpl paddingRight(final int padding) {
+            this.paddingRight = padding;
             return this;
         }
 
-        public LayoutSettings.LayoutSettingsImpl paddingBottom(int i) {
-            this.paddingBottom = i;
+        public LayoutSettings.LayoutSettingsImpl paddingBottom(final int padding) {
+            this.paddingBottom = padding;
             return this;
         }
 
-        public LayoutSettings.LayoutSettingsImpl paddingHorizontal(int i) {
-            return this.paddingLeft(i).paddingRight(i);
+        public LayoutSettings.LayoutSettingsImpl paddingHorizontal(final int padding) {
+            return this.paddingLeft(padding).paddingRight(padding);
         }
 
-        public LayoutSettings.LayoutSettingsImpl paddingVertical(int i) {
-            return this.paddingTop(i).paddingBottom(i);
+        public LayoutSettings.LayoutSettingsImpl paddingVertical(final int padding) {
+            return this.paddingTop(padding).paddingBottom(padding);
         }
 
-        public LayoutSettings.LayoutSettingsImpl align(float f, float g) {
-            this.xAlignment = f;
-            this.yAlignment = g;
+        public LayoutSettings.LayoutSettingsImpl align(final float xAlignment, final float yAlignment) {
+            this.xAlignment = xAlignment;
+            this.yAlignment = yAlignment;
             return this;
         }
 
-        public LayoutSettings.LayoutSettingsImpl alignHorizontally(float f) {
-            this.xAlignment = f;
+        public LayoutSettings.LayoutSettingsImpl alignHorizontally(final float xAlignment) {
+            this.xAlignment = xAlignment;
             return this;
         }
 
-        public LayoutSettings.LayoutSettingsImpl alignVertically(float f) {
-            this.yAlignment = f;
+        public LayoutSettings.LayoutSettingsImpl alignVertically(final float yAlignment) {
+            this.yAlignment = yAlignment;
             return this;
         }
 

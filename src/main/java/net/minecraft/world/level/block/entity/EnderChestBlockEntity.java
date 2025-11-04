@@ -14,12 +14,12 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
     private final ChestLidController chestLidController = new ChestLidController();
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
         @Override
-        protected void onOpen(Level level, BlockPos blockPos, BlockState blockState) {
+        protected void onOpen(final Level level, final BlockPos pos, final BlockState blockState) {
             level.playSound(
                 null,
-                blockPos.getX() + 0.5,
-                blockPos.getY() + 0.5,
-                blockPos.getZ() + 0.5,
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
                 SoundEvents.ENDER_CHEST_OPEN,
                 SoundSource.BLOCKS,
                 0.5F,
@@ -28,12 +28,12 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
         }
 
         @Override
-        protected void onClose(Level level, BlockPos blockPos, BlockState blockState) {
+        protected void onClose(final Level level, final BlockPos pos, final BlockState blockState) {
             level.playSound(
                 null,
-                blockPos.getX() + 0.5,
-                blockPos.getY() + 0.5,
-                blockPos.getZ() + 0.5,
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
                 SoundEvents.ENDER_CHEST_CLOSE,
                 SoundSource.BLOCKS,
                 0.5F,
@@ -42,35 +42,35 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
         }
 
         @Override
-        protected void openerCountChanged(Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
-            level.blockEvent(EnderChestBlockEntity.this.worldPosition, Blocks.ENDER_CHEST, 1, j);
+        protected void openerCountChanged(final Level level, final BlockPos pos, final BlockState blockState, final int previous, final int current) {
+            level.blockEvent(EnderChestBlockEntity.this.worldPosition, Blocks.ENDER_CHEST, 1, current);
         }
 
         @Override
-        public boolean isOwnContainer(Player player) {
+        public boolean isOwnContainer(final Player player) {
             return player.getEnderChestInventory().isActiveChest(EnderChestBlockEntity.this);
         }
     };
 
-    public EnderChestBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.ENDER_CHEST, blockPos, blockState);
+    public EnderChestBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.ENDER_CHEST, worldPosition, blockState);
     }
 
-    public static void lidAnimateTick(Level level, BlockPos blockPos, BlockState blockState, EnderChestBlockEntity enderChestBlockEntity) {
-        enderChestBlockEntity.chestLidController.tickLid();
+    public static void lidAnimateTick(final Level level, final BlockPos pos, final BlockState state, final EnderChestBlockEntity entity) {
+        entity.chestLidController.tickLid();
     }
 
     @Override
-    public boolean triggerEvent(int i, int j) {
-        if (i == 1) {
-            this.chestLidController.shouldBeOpen(j > 0);
+    public boolean triggerEvent(final int b0, final int b1) {
+        if (b0 == 1) {
+            this.chestLidController.shouldBeOpen(b1 > 0);
             return true;
         } else {
-            return super.triggerEvent(i, j);
+            return super.triggerEvent(b0, b1);
         }
     }
 
-    public void startOpen(ContainerUser containerUser) {
+    public void startOpen(final ContainerUser containerUser) {
         if (!this.remove && !containerUser.getLivingEntity().isSpectator()) {
             this.openersCounter
                 .incrementOpeners(
@@ -79,13 +79,13 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
         }
     }
 
-    public void stopOpen(ContainerUser containerUser) {
+    public void stopOpen(final ContainerUser containerUser) {
         if (!this.remove && !containerUser.getLivingEntity().isSpectator()) {
             this.openersCounter.decrementOpeners(containerUser.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState());
         }
     }
 
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return Container.stillValidBlockEntity(this, player);
     }
 
@@ -96,8 +96,8 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
     }
 
     @Override
-    public float getOpenNess(float f) {
-        return this.chestLidController.getOpenness(f);
+    public float getOpenNess(final float a) {
+        return this.chestLidController.getOpenness(a);
     }
 }
 

@@ -38,104 +38,109 @@ public class CactusBlock extends Block {
         return CODEC;
     }
 
-    protected CactusBlock(BlockBehaviour.Properties properties) {
+    protected CactusBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!blockState.canSurvive(serverLevel, blockPos)) {
-            serverLevel.destroyBlock(blockPos, true);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!state.canSurvive(level, pos)) {
+            level.destroyBlock(pos, true);
         }
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        BlockPos blockPos2 = blockPos.above();
-        if (serverLevel.isEmptyBlock(blockPos2)) {
-            int i = 1;
-            int j = blockState.getValue(AGE);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        BlockPos above = pos.above();
+        if (level.isEmptyBlock(above)) {
+            int height = 1;
+            int age = state.getValue(AGE);
 
-            while (serverLevel.getBlockState(blockPos.below(i)).is(this)) {
-                if (++i == 3 && j == 15) {
+            while (level.getBlockState(pos.below(height)).is(this)) {
+                if (++height == 3 && age == 15) {
                     return;
                 }
             }
 
-            if (j == 8 && this.canSurvive(this.defaultBlockState(), serverLevel, blockPos.above())) {
-                double d = i >= 3 ? 0.25 : 0.1;
-                if (randomSource.nextDouble() <= d) {
-                    serverLevel.setBlockAndUpdate(blockPos2, Blocks.CACTUS_FLOWER.defaultBlockState());
+            if (age == 8 && this.canSurvive(this.defaultBlockState(), level, pos.above())) {
+                double chanceToGrowFlower = height >= 3 ? 0.25 : 0.1;
+                if (random.nextDouble() <= chanceToGrowFlower) {
+                    level.setBlockAndUpdate(above, Blocks.CACTUS_FLOWER.defaultBlockState());
                 }
-            } else if (j == 15 && i < 3) {
-                serverLevel.setBlockAndUpdate(blockPos2, this.defaultBlockState());
-                BlockState blockState2 = blockState.setValue(AGE, 0);
-                serverLevel.setBlock(blockPos, blockState2, 260);
-                serverLevel.neighborChanged(blockState2, blockPos2, this, null, false);
+            } else if (age == 15 && height < 3) {
+                level.setBlockAndUpdate(above, this.defaultBlockState());
+                BlockState aboveBlock = state.setValue(AGE, 0);
+                level.setBlock(pos, aboveBlock, 260);
+                level.neighborChanged(aboveBlock, above, this, null, false);
             }
 
-            if (j < 15) {
-                serverLevel.setBlock(blockPos, blockState.setValue(AGE, j + 1), 260);
+            if (age < 15) {
+                level.setBlock(pos, state.setValue(AGE, age + 1), 260);
             }
         }
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE_COLLISION;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (!blockState.canSurvive(levelReader, blockPos)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        if (!state.canSurvive(level, pos)) {
+            ticks.scheduleTick(pos, this, 1);
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockState blockState2 = levelReader.getBlockState(blockPos.relative(direction));
-            if (blockState2.isSolid() || levelReader.getFluidState(blockPos.relative(direction)).is(FluidTags.LAVA)) {
+            BlockState neighbor = level.getBlockState(pos.relative(direction));
+            if (neighbor.isSolid() || level.getFluidState(pos.relative(direction)).is(FluidTags.LAVA)) {
                 return false;
             }
         }
 
-        BlockState blockState3 = levelReader.getBlockState(blockPos.below());
-        return (blockState3.is(Blocks.CACTUS) || blockState3.is(BlockTags.SAND)) && !levelReader.getBlockState(blockPos.above()).liquid();
+        BlockState belowState = level.getBlockState(pos.below());
+        return (belowState.is(Blocks.CACTUS) || belowState.is(BlockTags.SAND)) && !level.getBlockState(pos.above()).liquid();
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         entity.hurt(level.damageSources().cactus(), 1.0F);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

@@ -18,11 +18,11 @@ public class Frustum {
     private double camY;
     private double camZ;
 
-    public Frustum(Matrix4f matrix4f, Matrix4f matrix4f2) {
-        this.calculateFrustum(matrix4f, matrix4f2);
+    public Frustum(final Matrix4f modelView, final Matrix4f projection) {
+        this.calculateFrustum(modelView, projection);
     }
 
-    public Frustum(Frustum frustum) {
+    public Frustum(final Frustum frustum) {
         this.intersection.set(frustum.matrix);
         this.matrix.set(frustum.matrix);
         this.camX = frustum.camX;
@@ -31,29 +31,29 @@ public class Frustum {
         this.viewVector = frustum.viewVector;
     }
 
-    public Frustum offset(float f) {
-        this.camX = this.camX + this.viewVector.x * f;
-        this.camY = this.camY + this.viewVector.y * f;
-        this.camZ = this.camZ + this.viewVector.z * f;
+    public Frustum offset(final float offset) {
+        this.camX = this.camX + this.viewVector.x * offset;
+        this.camY = this.camY + this.viewVector.y * offset;
+        this.camZ = this.camZ + this.viewVector.z * offset;
         return this;
     }
 
-    public Frustum offsetToFullyIncludeCameraCube(int i) {
-        double d = Math.floor(this.camX / i) * i;
-        double e = Math.floor(this.camY / i) * i;
-        double f = Math.floor(this.camZ / i) * i;
-        double g = Math.ceil(this.camX / i) * i;
-        double h = Math.ceil(this.camY / i) * i;
+    public Frustum offsetToFullyIncludeCameraCube(final int cubeSize) {
+        double camX1 = Math.floor(this.camX / cubeSize) * cubeSize;
+        double camY1 = Math.floor(this.camY / cubeSize) * cubeSize;
+        double camZ1 = Math.floor(this.camZ / cubeSize) * cubeSize;
+        double camX2 = Math.ceil(this.camX / cubeSize) * cubeSize;
+        double camY2 = Math.ceil(this.camY / cubeSize) * cubeSize;
 
-        for (double j = Math.ceil(this.camZ / i) * i;
+        for (double camZ2 = Math.ceil(this.camZ / cubeSize) * cubeSize;
             this.intersection
                     .intersectAab(
-                        (float)(d - this.camX),
-                        (float)(e - this.camY),
-                        (float)(f - this.camZ),
-                        (float)(g - this.camX),
-                        (float)(h - this.camY),
-                        (float)(j - this.camZ)
+                        (float)(camX1 - this.camX),
+                        (float)(camY1 - this.camY),
+                        (float)(camZ1 - this.camZ),
+                        (float)(camX2 - this.camX),
+                        (float)(camY2 - this.camY),
+                        (float)(camZ2 - this.camZ)
                     )
                 != -2;
             this.camZ = this.camZ - this.viewVector.z() * 4.0F
@@ -65,45 +65,43 @@ public class Frustum {
         return this;
     }
 
-    public void prepare(double d, double e, double f) {
-        this.camX = d;
-        this.camY = e;
-        this.camZ = f;
+    public void prepare(final double camX, final double camY, final double camZ) {
+        this.camX = camX;
+        this.camY = camY;
+        this.camZ = camZ;
     }
 
-    private void calculateFrustum(Matrix4f matrix4f, Matrix4f matrix4f2) {
-        matrix4f2.mul(matrix4f, this.matrix);
+    private void calculateFrustum(final Matrix4f modelView, final Matrix4f projection) {
+        projection.mul(modelView, this.matrix);
         this.intersection.set(this.matrix);
         this.viewVector = this.matrix.transformTranspose(new Vector4f(0.0F, 0.0F, 1.0F, 0.0F));
     }
 
-    public boolean isVisible(AABB aABB) {
-        int i = this.cubeInFrustum(aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ);
-        return i == -2 || i == -1;
+    public boolean isVisible(final AABB bb) {
+        int intersectionResult = this.cubeInFrustum(bb.minX, bb.minY, bb.minZ, bb.maxX, bb.maxY, bb.maxZ);
+        return intersectionResult == -2 || intersectionResult == -1;
     }
 
-    public int cubeInFrustum(BoundingBox boundingBox) {
-        return this.cubeInFrustum(
-            boundingBox.minX(), boundingBox.minY(), boundingBox.minZ(), boundingBox.maxX() + 1, boundingBox.maxY() + 1, boundingBox.maxZ() + 1
-        );
+    public int cubeInFrustum(final BoundingBox bb) {
+        return this.cubeInFrustum(bb.minX(), bb.minY(), bb.minZ(), bb.maxX() + 1, bb.maxY() + 1, bb.maxZ() + 1);
     }
 
-    private int cubeInFrustum(double d, double e, double f, double g, double h, double i) {
-        float j = (float)(d - this.camX);
-        float k = (float)(e - this.camY);
-        float l = (float)(f - this.camZ);
-        float m = (float)(g - this.camX);
-        float n = (float)(h - this.camY);
-        float o = (float)(i - this.camZ);
-        return this.intersection.intersectAab(j, k, l, m, n, o);
+    private int cubeInFrustum(final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ) {
+        float x1 = (float)(minX - this.camX);
+        float y1 = (float)(minY - this.camY);
+        float z1 = (float)(minZ - this.camZ);
+        float x2 = (float)(maxX - this.camX);
+        float y2 = (float)(maxY - this.camY);
+        float z2 = (float)(maxZ - this.camZ);
+        return this.intersection.intersectAab(x1, y1, z1, x2, y2, z2);
     }
 
-    public boolean pointInFrustum(double d, double e, double f) {
-        return this.intersection.testPoint((float)(d - this.camX), (float)(e - this.camY), (float)(f - this.camZ));
+    public boolean pointInFrustum(final double x, final double y, final double z) {
+        return this.intersection.testPoint((float)(x - this.camX), (float)(y - this.camY), (float)(z - this.camZ));
     }
 
     public Vector4f[] getFrustumPoints() {
-        Vector4f[] vector4fs = new Vector4f[]{
+        Vector4f[] frustumPoints = new Vector4f[]{
             new Vector4f(-1.0F, -1.0F, -1.0F, 1.0F),
             new Vector4f(1.0F, -1.0F, -1.0F, 1.0F),
             new Vector4f(1.0F, 1.0F, -1.0F, 1.0F),
@@ -113,14 +111,14 @@ public class Frustum {
             new Vector4f(1.0F, 1.0F, 1.0F, 1.0F),
             new Vector4f(-1.0F, 1.0F, 1.0F, 1.0F)
         };
-        Matrix4f matrix4f = this.matrix.invert(new Matrix4f());
+        Matrix4f clipToWorldMatrix = this.matrix.invert(new Matrix4f());
 
         for (int i = 0; i < 8; i++) {
-            matrix4f.transform(vector4fs[i]);
-            vector4fs[i].div(vector4fs[i].w());
+            clipToWorldMatrix.transform(frustumPoints[i]);
+            frustumPoints[i].div(frustumPoints[i].w());
         }
 
-        return vector4fs;
+        return frustumPoints;
     }
 
     public double getCamX() {

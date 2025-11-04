@@ -25,71 +25,65 @@ public abstract class RootPlacer {
     protected final BlockStateProvider rootProvider;
     protected final Optional<AboveRootPlacement> aboveRootPlacement;
 
-    protected static <P extends RootPlacer> P3<Mu<P>, IntProvider, BlockStateProvider, Optional<AboveRootPlacement>> rootPlacerParts(Instance<P> instance) {
+    protected static <P extends RootPlacer> P3<Mu<P>, IntProvider, BlockStateProvider, Optional<AboveRootPlacement>> rootPlacerParts(final Instance<P> instance) {
         return instance.group(
-            IntProvider.CODEC.fieldOf("trunk_offset_y").forGetter(rootPlacer -> rootPlacer.trunkOffsetY),
-            BlockStateProvider.CODEC.fieldOf("root_provider").forGetter(rootPlacer -> rootPlacer.rootProvider),
-            AboveRootPlacement.CODEC.optionalFieldOf("above_root_placement").forGetter(rootPlacer -> rootPlacer.aboveRootPlacement)
+            IntProvider.CODEC.fieldOf("trunk_offset_y").forGetter(c -> c.trunkOffsetY),
+            BlockStateProvider.CODEC.fieldOf("root_provider").forGetter(c -> c.rootProvider),
+            AboveRootPlacement.CODEC.optionalFieldOf("above_root_placement").forGetter(c -> c.aboveRootPlacement)
         );
     }
 
-    public RootPlacer(IntProvider intProvider, BlockStateProvider blockStateProvider, Optional<AboveRootPlacement> optional) {
-        this.trunkOffsetY = intProvider;
-        this.rootProvider = blockStateProvider;
-        this.aboveRootPlacement = optional;
+    public RootPlacer(final IntProvider trunkOffsetY, final BlockStateProvider rootProvider, final Optional<AboveRootPlacement> aboveRootPlacement) {
+        this.trunkOffsetY = trunkOffsetY;
+        this.rootProvider = rootProvider;
+        this.aboveRootPlacement = aboveRootPlacement;
     }
 
     protected abstract RootPlacerType<?> type();
 
     public abstract boolean placeRoots(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        TreeConfiguration treeConfiguration
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> rootSetter,
+        final RandomSource random,
+        final BlockPos origin,
+        final BlockPos trunkOrigin,
+        final TreeConfiguration config
     );
 
-    protected boolean canPlaceRoot(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return TreeFeature.validTreePos(levelSimulatedReader, blockPos);
+    protected boolean canPlaceRoot(final LevelSimulatedReader level, final BlockPos pos) {
+        return TreeFeature.validTreePos(level, pos);
     }
 
     protected void placeRoot(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        TreeConfiguration treeConfiguration
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> rootSetter,
+        final RandomSource random,
+        final BlockPos pos,
+        final TreeConfiguration config
     ) {
-        if (this.canPlaceRoot(levelSimulatedReader, blockPos)) {
-            biConsumer.accept(blockPos, this.getPotentiallyWaterloggedState(levelSimulatedReader, blockPos, this.rootProvider.getState(randomSource, blockPos)));
+        if (this.canPlaceRoot(level, pos)) {
+            rootSetter.accept(pos, this.getPotentiallyWaterloggedState(level, pos, this.rootProvider.getState(random, pos)));
             if (this.aboveRootPlacement.isPresent()) {
-                AboveRootPlacement aboveRootPlacement = this.aboveRootPlacement.get();
-                BlockPos blockPos2 = blockPos.above();
-                if (randomSource.nextFloat() < aboveRootPlacement.aboveRootPlacementChance()
-                    && levelSimulatedReader.isStateAtPosition(blockPos2, BlockBehaviour.BlockStateBase::isAir)) {
-                    biConsumer.accept(
-                        blockPos2,
-                        this.getPotentiallyWaterloggedState(
-                            levelSimulatedReader, blockPos2, aboveRootPlacement.aboveRootProvider().getState(randomSource, blockPos2)
-                        )
-                    );
+                AboveRootPlacement abovePlacement = this.aboveRootPlacement.get();
+                BlockPos above = pos.above();
+                if (random.nextFloat() < abovePlacement.aboveRootPlacementChance() && level.isStateAtPosition(above, BlockBehaviour.BlockStateBase::isAir)) {
+                    rootSetter.accept(above, this.getPotentiallyWaterloggedState(level, above, abovePlacement.aboveRootProvider().getState(random, above)));
                 }
             }
         }
     }
 
-    protected BlockState getPotentiallyWaterloggedState(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos, BlockState blockState) {
-        if (blockState.hasProperty(BlockStateProperties.WATERLOGGED)) {
-            boolean bl = levelSimulatedReader.isFluidAtPosition(blockPos, fluidState -> fluidState.is(FluidTags.WATER));
-            return blockState.setValue(BlockStateProperties.WATERLOGGED, bl);
+    protected BlockState getPotentiallyWaterloggedState(final LevelSimulatedReader level, final BlockPos pos, final BlockState state) {
+        if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            boolean waterlogged = level.isFluidAtPosition(pos, s -> s.is(FluidTags.WATER));
+            return state.setValue(BlockStateProperties.WATERLOGGED, waterlogged);
         } else {
-            return blockState;
+            return state;
         }
     }
 
-    public BlockPos getTrunkOrigin(BlockPos blockPos, RandomSource randomSource) {
-        return blockPos.above(this.trunkOffsetY.sample(randomSource));
+    public BlockPos getTrunkOrigin(final BlockPos origin, final RandomSource random) {
+        return origin.above(this.trunkOffsetY.sample(random));
     }
 }
 

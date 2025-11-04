@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public interface CreateWorldCallback {
     boolean create(
-        CreateWorldScreen createWorldScreen, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, PrimaryLevelData primaryLevelData, @Nullable Path path
+        CreateWorldScreen createWorldScreen, LayeredRegistryAccess<RegistryLayer> finalLayers, PrimaryLevelData worldData, @Nullable Path tempDataPackDir
     );
 }
 

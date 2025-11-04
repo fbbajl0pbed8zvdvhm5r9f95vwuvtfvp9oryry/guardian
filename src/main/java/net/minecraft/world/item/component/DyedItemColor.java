@@ -24,62 +24,64 @@ public record DyedItemColor(int rgb) implements TooltipProvider {
     public static final StreamCodec<ByteBuf, DyedItemColor> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.INT, DyedItemColor::rgb, DyedItemColor::new);
     public static final int LEATHER_COLOR = -6265536;
 
-    public static int getOrDefault(ItemStack itemStack, int i) {
-        DyedItemColor dyedItemColor = itemStack.get(DataComponents.DYED_COLOR);
-        return dyedItemColor != null ? ARGB.opaque(dyedItemColor.rgb()) : i;
+    public static int getOrDefault(final ItemStack itemStack, final int defaultColor) {
+        DyedItemColor color = itemStack.get(DataComponents.DYED_COLOR);
+        return color != null ? ARGB.opaque(color.rgb()) : defaultColor;
     }
 
-    public static ItemStack applyDyes(ItemStack itemStack, List<DyeItem> list) {
+    public static ItemStack applyDyes(final ItemStack itemStack, final List<DyeItem> dyes) {
         if (!itemStack.is(ItemTags.DYEABLE)) {
             return ItemStack.EMPTY;
         }
 
-        ItemStack itemStack2 = itemStack.copyWithCount(1);
-        int i = 0;
-        int j = 0;
-        int k = 0;
-        int l = 0;
-        int m = 0;
-        DyedItemColor dyedItemColor = itemStack2.get(DataComponents.DYED_COLOR);
-        if (dyedItemColor != null) {
-            int n = ARGB.red(dyedItemColor.rgb());
-            int o = ARGB.green(dyedItemColor.rgb());
-            int p = ARGB.blue(dyedItemColor.rgb());
-            l += Math.max(n, Math.max(o, p));
-            i += n;
-            j += o;
-            k += p;
-            m++;
+        ItemStack result = itemStack.copyWithCount(1);
+        int redTotal = 0;
+        int greenTotal = 0;
+        int blueTotal = 0;
+        int intensityTotal = 0;
+        int colorCount = 0;
+        DyedItemColor currentDye = result.get(DataComponents.DYED_COLOR);
+        if (currentDye != null) {
+            int red = ARGB.red(currentDye.rgb());
+            int green = ARGB.green(currentDye.rgb());
+            int blue = ARGB.blue(currentDye.rgb());
+            intensityTotal += Math.max(red, Math.max(green, blue));
+            redTotal += red;
+            greenTotal += green;
+            blueTotal += blue;
+            colorCount++;
         }
 
-        for (DyeItem dyeItem : list) {
-            int q = dyeItem.getDyeColor().getTextureDiffuseColor();
-            int r = ARGB.red(q);
-            int s = ARGB.green(q);
-            int t = ARGB.blue(q);
-            l += Math.max(r, Math.max(s, t));
-            i += r;
-            j += s;
-            k += t;
-            m++;
+        for (DyeItem dye : dyes) {
+            int color = dye.getDyeColor().getTextureDiffuseColor();
+            int red = ARGB.red(color);
+            int green = ARGB.green(color);
+            int blue = ARGB.blue(color);
+            intensityTotal += Math.max(red, Math.max(green, blue));
+            redTotal += red;
+            greenTotal += green;
+            blueTotal += blue;
+            colorCount++;
         }
 
-        int u = i / m;
-        int v = j / m;
-        int w = k / m;
-        float f = (float)l / m;
-        float g = Math.max(u, Math.max(v, w));
-        u = (int)(u * f / g);
-        v = (int)(v * f / g);
-        w = (int)(w * f / g);
-        int x = ARGB.color(0, u, v, w);
-        itemStack2.set(DataComponents.DYED_COLOR, new DyedItemColor(x));
-        return itemStack2;
+        int red = redTotal / colorCount;
+        int green = greenTotal / colorCount;
+        int blue = blueTotal / colorCount;
+        float averageIntensity = (float)intensityTotal / colorCount;
+        float resultIntensity = Math.max(red, Math.max(green, blue));
+        red = (int)(red * averageIntensity / resultIntensity);
+        green = (int)(green * averageIntensity / resultIntensity);
+        blue = (int)(blue * averageIntensity / resultIntensity);
+        int rgb = ARGB.color(0, red, green, blue);
+        result.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb));
+        return result;
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        if (tooltipFlag.isAdvanced()) {
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        if (flag.isAdvanced()) {
             consumer.accept(Component.translatable("item.color", String.format(Locale.ROOT, "#%06X", this.rgb)).withStyle(ChatFormatting.GRAY));
         } else {
             consumer.accept(Component.translatable("item.dyed").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

@@ -7,17 +7,17 @@ public class Target extends Node {
     private Node bestNode;
     private boolean reached;
 
-    public Target(Node node) {
+    public Target(final Node node) {
         super(node.x, node.y, node.z);
     }
 
-    public Target(int i, int j, int k) {
-        super(i, j, k);
+    public Target(final int x, final int y, final int z) {
+        super(x, y, z);
     }
 
-    public void updateBest(float f, Node node) {
-        if (f < this.bestHeuristic) {
-            this.bestHeuristic = f;
+    public void updateBest(final float heuristic, final Node node) {
+        if (heuristic < this.bestHeuristic) {
+            this.bestHeuristic = heuristic;
             this.bestNode = node;
         }
     }
@@ -34,10 +34,10 @@ public class Target extends Node {
         return this.reached;
     }
 
-    public static Target createFromStream(FriendlyByteBuf friendlyByteBuf) {
-        Target target = new Target(friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt());
-        readContents(friendlyByteBuf, target);
-        return target;
+    public static Target createFromStream(final FriendlyByteBuf buffer) {
+        Target node = new Target(buffer.readInt(), buffer.readInt(), buffer.readInt());
+        readContents(buffer, node);
+        return node;
     }
 }
 

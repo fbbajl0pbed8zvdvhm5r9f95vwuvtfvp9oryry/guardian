@@ -14,51 +14,51 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class ScaffoldingBlockItem extends BlockItem {
-    public ScaffoldingBlockItem(Block block, Item.Properties properties) {
+    public ScaffoldingBlockItem(final Block block, final Item.Properties properties) {
         super(block, properties);
     }
 
     @Override
-    public @Nullable BlockPlaceContext updatePlacementContext(BlockPlaceContext blockPlaceContext) {
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        Level level = blockPlaceContext.getLevel();
-        BlockState blockState = level.getBlockState(blockPos);
+    public @Nullable BlockPlaceContext updatePlacementContext(final BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        Level level = context.getLevel();
+        BlockState replacedState = level.getBlockState(pos);
         Block block = this.getBlock();
-        if (!blockState.is(block)) {
-            return ScaffoldingBlock.getDistance(level, blockPos) == 7 ? null : blockPlaceContext;
+        if (!replacedState.is(block)) {
+            return ScaffoldingBlock.getDistance(level, pos) == 7 ? null : context;
         }
 
         Direction direction;
-        if (blockPlaceContext.isSecondaryUseActive()) {
-            direction = blockPlaceContext.isInside() ? blockPlaceContext.getClickedFace().getOpposite() : blockPlaceContext.getClickedFace();
+        if (context.isSecondaryUseActive()) {
+            direction = context.isInside() ? context.getClickedFace().getOpposite() : context.getClickedFace();
         } else {
-            direction = blockPlaceContext.getClickedFace() == Direction.UP ? blockPlaceContext.getHorizontalDirection() : Direction.UP;
+            direction = context.getClickedFace() == Direction.UP ? context.getHorizontalDirection() : Direction.UP;
         }
 
-        int i = 0;
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(direction);
+        int horizontalDistance = 0;
+        BlockPos.MutableBlockPos placementPos = pos.mutable().move(direction);
 
-        while (i < 7) {
-            if (!level.isClientSide() && !level.isInWorldBounds(mutableBlockPos)) {
-                Player player = blockPlaceContext.getPlayer();
-                int j = level.getMaxY();
-                if (player instanceof ServerPlayer && mutableBlockPos.getY() > j) {
-                    ((ServerPlayer)player).sendSystemMessage(Component.translatable("build.tooHigh", j).withStyle(ChatFormatting.RED), true);
+        while (horizontalDistance < 7) {
+            if (!level.isClientSide() && !level.isInWorldBounds(placementPos)) {
+                Player player = context.getPlayer();
+                int maxY = level.getMaxY();
+                if (player instanceof ServerPlayer && placementPos.getY() > maxY) {
+                    ((ServerPlayer)player).sendSystemMessage(Component.translatable("build.tooHigh", maxY).withStyle(ChatFormatting.RED), true);
                 }
                 break;
             }
 
-            blockState = level.getBlockState(mutableBlockPos);
-            if (!blockState.is(this.getBlock())) {
-                if (blockState.canBeReplaced(blockPlaceContext)) {
-                    return BlockPlaceContext.at(blockPlaceContext, mutableBlockPos, direction);
+            replacedState = level.getBlockState(placementPos);
+            if (!replacedState.is(this.getBlock())) {
+                if (replacedState.canBeReplaced(context)) {
+                    return BlockPlaceContext.at(context, placementPos, direction);
                 }
                 break;
             }
 
-            mutableBlockPos.move(direction);
+            placementPos.move(direction);
             if (direction.getAxis().isHorizontal()) {
-                i++;
+                horizontalDistance++;
             }
         }
 

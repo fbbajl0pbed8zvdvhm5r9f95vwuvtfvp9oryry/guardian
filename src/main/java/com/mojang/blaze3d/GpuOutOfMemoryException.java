@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class GpuOutOfMemoryException extends RuntimeException {
-    public GpuOutOfMemoryException(String string) {
-        super(string);
+    public GpuOutOfMemoryException(final String message) {
+        super(message);
     }
 }
 

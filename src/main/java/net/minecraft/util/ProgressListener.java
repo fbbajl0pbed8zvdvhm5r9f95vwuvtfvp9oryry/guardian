@@ -3,11 +3,11 @@ package net.minecraft.util;
 import net.minecraft.network.chat.Component;
 
 public interface ProgressListener {
-    void progressStartNoAbort(Component component);
+    void progressStartNoAbort(Component string);
 
-    void progressStart(Component component);
+    void progressStart(Component string);
 
-    void progressStage(Component component);
+    void progressStage(Component string);
 
     void progressStagePercentage(int i);
 

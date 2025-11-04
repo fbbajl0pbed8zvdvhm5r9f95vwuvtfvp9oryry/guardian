@@ -15,12 +15,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
 public class DarkOakTrunkPlacer extends TrunkPlacer {
-    public static final MapCodec<DarkOakTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> trunkPlacerParts(instance).apply(instance, DarkOakTrunkPlacer::new)
-    );
+    public static final MapCodec<DarkOakTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(i -> trunkPlacerParts(i).apply(i, DarkOakTrunkPlacer::new));
 
-    public DarkOakTrunkPlacer(int i, int j, int k) {
-        super(i, j, k);
+    public DarkOakTrunkPlacer(final int baseHeight, final int heightRandA, final int heightRandB) {
+        super(baseHeight, heightRandA, heightRandB);
     }
 
     @Override
@@ -30,63 +28,63 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        int i,
-        BlockPos blockPos,
-        TreeConfiguration treeConfiguration
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final int treeHeight,
+        final BlockPos origin,
+        final TreeConfiguration config
     ) {
-        List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
-        BlockPos blockPos2 = blockPos.below();
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos2, treeConfiguration);
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos2.east(), treeConfiguration);
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos2.south(), treeConfiguration);
-        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos2.south().east(), treeConfiguration);
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-        int j = i - randomSource.nextInt(4);
-        int k = 2 - randomSource.nextInt(3);
-        int l = blockPos.getX();
-        int m = blockPos.getY();
-        int n = blockPos.getZ();
-        int o = l;
-        int p = n;
-        int q = m + i - 1;
+        List<FoliagePlacer.FoliageAttachment> attachments = Lists.newArrayList();
+        BlockPos below = origin.below();
+        setDirtAt(level, trunkSetter, random, below, config);
+        setDirtAt(level, trunkSetter, random, below.east(), config);
+        setDirtAt(level, trunkSetter, random, below.south(), config);
+        setDirtAt(level, trunkSetter, random, below.south().east(), config);
+        Direction leanDirection = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        int leanHeight = treeHeight - random.nextInt(4);
+        int leanSteps = 2 - random.nextInt(3);
+        int x = origin.getX();
+        int y = origin.getY();
+        int z = origin.getZ();
+        int tx = x;
+        int tz = z;
+        int ey = y + treeHeight - 1;
 
-        for (int r = 0; r < i; r++) {
-            if (r >= j && k > 0) {
-                o += direction.getStepX();
-                p += direction.getStepZ();
-                k--;
+        for (int dy = 0; dy < treeHeight; dy++) {
+            if (dy >= leanHeight && leanSteps > 0) {
+                tx += leanDirection.getStepX();
+                tz += leanDirection.getStepZ();
+                leanSteps--;
             }
 
-            int s = m + r;
-            BlockPos blockPos3 = new BlockPos(o, s, p);
-            if (TreeFeature.isAirOrLeaves(levelSimulatedReader, blockPos3)) {
-                this.placeLog(levelSimulatedReader, biConsumer, randomSource, blockPos3, treeConfiguration);
-                this.placeLog(levelSimulatedReader, biConsumer, randomSource, blockPos3.east(), treeConfiguration);
-                this.placeLog(levelSimulatedReader, biConsumer, randomSource, blockPos3.south(), treeConfiguration);
-                this.placeLog(levelSimulatedReader, biConsumer, randomSource, blockPos3.east().south(), treeConfiguration);
+            int yy = y + dy;
+            BlockPos blockPos = new BlockPos(tx, yy, tz);
+            if (TreeFeature.isAirOrLeaves(level, blockPos)) {
+                this.placeLog(level, trunkSetter, random, blockPos, config);
+                this.placeLog(level, trunkSetter, random, blockPos.east(), config);
+                this.placeLog(level, trunkSetter, random, blockPos.south(), config);
+                this.placeLog(level, trunkSetter, random, blockPos.east().south(), config);
             }
         }
 
-        list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(o, q, p), 0, true));
+        attachments.add(new FoliagePlacer.FoliageAttachment(new BlockPos(tx, ey, tz), 0, true));
 
-        for (int t = -1; t <= 2; t++) {
-            for (int u = -1; u <= 2; u++) {
-                if ((t < 0 || t > 1 || u < 0 || u > 1) && randomSource.nextInt(3) <= 0) {
-                    int v = randomSource.nextInt(3) + 2;
+        for (int ox = -1; ox <= 2; ox++) {
+            for (int oz = -1; oz <= 2; oz++) {
+                if ((ox < 0 || ox > 1 || oz < 0 || oz > 1) && random.nextInt(3) <= 0) {
+                    int length = random.nextInt(3) + 2;
 
-                    for (int w = 0; w < v; w++) {
-                        this.placeLog(levelSimulatedReader, biConsumer, randomSource, new BlockPos(l + t, q - w - 1, n + u), treeConfiguration);
+                    for (int branchY = 0; branchY < length; branchY++) {
+                        this.placeLog(level, trunkSetter, random, new BlockPos(x + ox, ey - branchY - 1, z + oz), config);
                     }
 
-                    list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(l + t, q, n + u), 0, false));
+                    attachments.add(new FoliagePlacer.FoliageAttachment(new BlockPos(x + ox, ey, z + oz), 0, false));
                 }
             }
         }
 
-        return list;
+        return attachments;
     }
 }
 

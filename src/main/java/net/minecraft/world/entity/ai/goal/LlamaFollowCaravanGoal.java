@@ -14,59 +14,59 @@ public class LlamaFollowCaravanGoal extends Goal {
     private static final int CARAVAN_LIMIT = 8;
     private int distCheckCounter;
 
-    public LlamaFollowCaravanGoal(Llama llama, double d) {
+    public LlamaFollowCaravanGoal(final Llama llama, final double speedModifier) {
         this.llama = llama;
-        this.speedModifier = d;
+        this.speedModifier = speedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
     @Override
     public boolean canUse() {
         if (!this.llama.isLeashed() && !this.llama.inCaravan()) {
-            List<Entity> list = this.llama.level().getEntities(this.llama, this.llama.getBoundingBox().inflate(9.0, 4.0, 9.0), entity -> {
-                EntityType<?> entityType = entity.getType();
-                return entityType == EntityType.LLAMA || entityType == EntityType.TRADER_LLAMA;
+            List<Entity> llamas = this.llama.level().getEntities(this.llama, this.llama.getBoundingBox().inflate(9.0, 4.0, 9.0), e -> {
+                EntityType<?> type = e.getType();
+                return type == EntityType.LLAMA || type == EntityType.TRADER_LLAMA;
             });
-            Llama llama = null;
-            double d = Double.MAX_VALUE;
+            Llama closest = null;
+            double closestDistSquare = Double.MAX_VALUE;
 
-            for (Entity entity : list) {
-                Llama llama2 = (Llama)entity;
-                if (llama2.inCaravan() && !llama2.hasCaravanTail()) {
-                    double e = this.llama.distanceToSqr(llama2);
-                    if (!(e > d)) {
-                        d = e;
-                        llama = llama2;
+            for (Entity entity : llamas) {
+                Llama candidate = (Llama)entity;
+                if (candidate.inCaravan() && !candidate.hasCaravanTail()) {
+                    double distSquare = this.llama.distanceToSqr(candidate);
+                    if (!(distSquare > closestDistSquare)) {
+                        closestDistSquare = distSquare;
+                        closest = candidate;
                     }
                 }
             }
 
-            if (llama == null) {
-                for (Entity entity2 : list) {
-                    Llama llama3 = (Llama)entity2;
-                    if (llama3.isLeashed() && !llama3.hasCaravanTail()) {
-                        double f = this.llama.distanceToSqr(llama3);
-                        if (!(f > d)) {
-                            d = f;
-                            llama = llama3;
+            if (closest == null) {
+                for (Entity entityx : llamas) {
+                    Llama candidate = (Llama)entityx;
+                    if (candidate.isLeashed() && !candidate.hasCaravanTail()) {
+                        double distSquare = this.llama.distanceToSqr(candidate);
+                        if (!(distSquare > closestDistSquare)) {
+                            closestDistSquare = distSquare;
+                            closest = candidate;
                         }
                     }
                 }
             }
 
-            if (llama == null) {
+            if (closest == null) {
                 return false;
             }
 
-            if (d < 4.0) {
+            if (closestDistSquare < 4.0) {
                 return false;
             }
 
-            if (!llama.isLeashed() && !this.firstIsLeashed(llama, 1)) {
+            if (!closest.isLeashed() && !this.firstIsLeashed(closest, 1)) {
                 return false;
             }
 
-            this.llama.joinCaravan(llama);
+            this.llama.joinCaravan(closest);
             return true;
         } else {
             return false;
@@ -76,8 +76,8 @@ public class LlamaFollowCaravanGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         if (this.llama.inCaravan() && this.llama.getCaravanHead().isAlive() && this.firstIsLeashed(this.llama, 0)) {
-            double d = this.llama.distanceToSqr(this.llama.getCaravanHead());
-            if (d > 676.0) {
+            double distSqr = this.llama.distanceToSqr(this.llama.getCaravanHead());
+            if (distSqr > 676.0) {
                 if (this.speedModifier <= 3.0) {
                     this.speedModifier *= 1.2;
                     this.distCheckCounter = reducedTickDelay(40);
@@ -109,22 +109,22 @@ public class LlamaFollowCaravanGoal extends Goal {
     public void tick() {
         if (this.llama.inCaravan()) {
             if (!(this.llama.getLeashHolder() instanceof LeashFenceKnotEntity)) {
-                Llama llama = this.llama.getCaravanHead();
-                double d = this.llama.distanceTo(llama);
-                float f = 2.0F;
-                Vec3 vec3 = new Vec3(llama.getX() - this.llama.getX(), llama.getY() - this.llama.getY(), llama.getZ() - this.llama.getZ())
+                Llama follows = this.llama.getCaravanHead();
+                double distanceTo = this.llama.distanceTo(follows);
+                float wantedDistance = 2.0F;
+                Vec3 delta = new Vec3(follows.getX() - this.llama.getX(), follows.getY() - this.llama.getY(), follows.getZ() - this.llama.getZ())
                     .normalize()
-                    .scale(Math.max(d - 2.0, 0.0));
-                this.llama.getNavigation().moveTo(this.llama.getX() + vec3.x, this.llama.getY() + vec3.y, this.llama.getZ() + vec3.z, this.speedModifier);
+                    .scale(Math.max(distanceTo - 2.0, 0.0));
+                this.llama.getNavigation().moveTo(this.llama.getX() + delta.x, this.llama.getY() + delta.y, this.llama.getZ() + delta.z, this.speedModifier);
             }
         }
     }
 
-    private boolean firstIsLeashed(Llama llama, int i) {
-        if (i > 8) {
+    private boolean firstIsLeashed(final Llama currentMob, int counter) {
+        if (counter > 8) {
             return false;
-        } else if (llama.inCaravan()) {
-            return llama.getCaravanHead().isLeashed() ? true : this.firstIsLeashed(llama.getCaravanHead(), ++i);
+        } else if (currentMob.inCaravan()) {
+            return currentMob.getCaravanHead().isLeashed() ? true : this.firstIsLeashed(currentMob.getCaravanHead(), ++counter);
         } else {
             return false;
         }

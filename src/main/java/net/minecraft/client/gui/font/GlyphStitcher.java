@@ -8,26 +8,26 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlyphStitcher implements AutoCloseable {
     private final TextureManager textureManager;
-    private final ResourceLocation texturePrefix;
+    private final Identifier texturePrefix;
     private final List<FontTexture> textures = new ArrayList<>();
 
-    public GlyphStitcher(TextureManager textureManager, ResourceLocation resourceLocation) {
+    public GlyphStitcher(final TextureManager textureManager, final Identifier texturePrefix) {
         this.textureManager = textureManager;
-        this.texturePrefix = resourceLocation;
+        this.texturePrefix = texturePrefix;
     }
 
     public void reset() {
-        int i = this.textures.size();
+        int textureCount = this.textures.size();
         this.textures.clear();
 
-        for (int j = 0; j < i; j++) {
-            this.textureManager.release(this.textureName(j));
+        for (int i = 0; i < textureCount; i++) {
+            this.textureManager.release(this.textureName(i));
         }
     }
 
@@ -36,28 +36,26 @@ public class GlyphStitcher implements AutoCloseable {
         this.reset();
     }
 
-    public @Nullable BakedSheetGlyph stitch(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
-        for (FontTexture fontTexture : this.textures) {
-            BakedSheetGlyph bakedSheetGlyph = fontTexture.add(glyphInfo, glyphBitmap);
-            if (bakedSheetGlyph != null) {
-                return bakedSheetGlyph;
+    public @Nullable BakedSheetGlyph stitch(final GlyphInfo info, final GlyphBitmap glyphBitmap) {
+        for (FontTexture texture : this.textures) {
+            BakedSheetGlyph glyph = texture.add(info, glyphBitmap);
+            if (glyph != null) {
+                return glyph;
             }
         }
 
-        int i = this.textures.size();
-        ResourceLocation resourceLocation = this.textureName(i);
-        boolean bl = glyphBitmap.isColored();
-        GlyphRenderTypes glyphRenderTypes = bl
-            ? GlyphRenderTypes.createForColorTexture(resourceLocation)
-            : GlyphRenderTypes.createForIntensityTexture(resourceLocation);
-        FontTexture fontTexture2 = new FontTexture(resourceLocation::toString, glyphRenderTypes, bl);
-        this.textures.add(fontTexture2);
-        this.textureManager.register(resourceLocation, fontTexture2);
-        return fontTexture2.add(glyphInfo, glyphBitmap);
+        int nextIndex = this.textures.size();
+        Identifier name = this.textureName(nextIndex);
+        boolean isColored = glyphBitmap.isColored();
+        GlyphRenderTypes renderTypes = isColored ? GlyphRenderTypes.createForColorTexture(name) : GlyphRenderTypes.createForIntensityTexture(name);
+        FontTexture texturex = new FontTexture(name::toString, renderTypes, isColored);
+        this.textures.add(texturex);
+        this.textureManager.register(name, texturex);
+        return texturex.add(info, glyphBitmap);
     }
 
-    private ResourceLocation textureName(int i) {
-        return this.texturePrefix.withSuffix("/" + i);
+    private Identifier textureName(final int index) {
+        return this.texturePrefix.withSuffix("/" + index);
     }
 }
 

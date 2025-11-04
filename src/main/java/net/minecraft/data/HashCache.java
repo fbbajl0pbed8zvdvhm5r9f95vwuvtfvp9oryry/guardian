@@ -33,148 +33,148 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class HashCache {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String HEADER_MARKER = "// ";
     private final Path rootDir;
     private final Path cacheDir;
     private final String versionId;
     private final Map<String, HashCache.ProviderCache> caches;
     private final Set<String> cachesToWrite = new HashSet<>();
-    final Set<Path> cachePaths = new HashSet<>();
+    private final Set<Path> cachePaths = new HashSet<>();
     private final int initialCount;
     private int writes;
 
-    private Path getProviderCachePath(String string) {
-        return this.cacheDir.resolve(Hashing.sha1().hashString(string, StandardCharsets.UTF_8).toString());
+    private Path getProviderCachePath(final String provider) {
+        return this.cacheDir.resolve(Hashing.sha1().hashString(provider, StandardCharsets.UTF_8).toString());
     }
 
-    public HashCache(Path path, Collection<String> collection, WorldVersion worldVersion) throws IOException {
-        this.versionId = worldVersion.id();
-        this.rootDir = path;
-        this.cacheDir = path.resolve(".cache");
+    public HashCache(final Path rootDir, final Collection<String> providerIds, final WorldVersion version) throws IOException {
+        this.versionId = version.id();
+        this.rootDir = rootDir;
+        this.cacheDir = rootDir.resolve(".cache");
         Files.createDirectories(this.cacheDir);
-        Map<String, HashCache.ProviderCache> map = new HashMap<>();
-        int i = 0;
+        Map<String, HashCache.ProviderCache> loadedCaches = new HashMap<>();
+        int initialCount = 0;
 
-        for (String string : collection) {
-            Path path2 = this.getProviderCachePath(string);
-            this.cachePaths.add(path2);
-            HashCache.ProviderCache providerCache = readCache(path, path2);
-            map.put(string, providerCache);
-            i += providerCache.count();
+        for (String providerId : providerIds) {
+            Path providerCachePath = this.getProviderCachePath(providerId);
+            this.cachePaths.add(providerCachePath);
+            HashCache.ProviderCache providerCache = readCache(rootDir, providerCachePath);
+            loadedCaches.put(providerId, providerCache);
+            initialCount += providerCache.count();
         }
 
-        this.caches = map;
-        this.initialCount = i;
+        this.caches = loadedCaches;
+        this.initialCount = initialCount;
     }
 
-    private static HashCache.ProviderCache readCache(Path path, Path path2) {
-        if (Files.isReadable(path2)) {
+    private static HashCache.ProviderCache readCache(final Path rootDir, final Path providerCachePath) {
+        if (Files.isReadable(providerCachePath)) {
             try {
-                return HashCache.ProviderCache.load(path, path2);
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to parse cache {}, discarding", path2, exception);
+                return HashCache.ProviderCache.load(rootDir, providerCachePath);
+            } catch (Exception e) {
+                LOGGER.warn("Failed to parse cache {}, discarding", providerCachePath, e);
             }
         }
 
         return new HashCache.ProviderCache("unknown", ImmutableMap.of());
     }
 
-    public boolean shouldRunInThisVersion(String string) {
-        HashCache.ProviderCache providerCache = this.caches.get(string);
-        return providerCache == null || !providerCache.version.equals(this.versionId);
+    public boolean shouldRunInThisVersion(final String providerId) {
+        HashCache.ProviderCache result = this.caches.get(providerId);
+        return result == null || !result.version.equals(this.versionId);
     }
 
-    public CompletableFuture<HashCache.UpdateResult> generateUpdate(String string, HashCache.UpdateFunction updateFunction) {
-        HashCache.ProviderCache providerCache = this.caches.get(string);
-        if (providerCache == null) {
-            throw new IllegalStateException("Provider not registered: " + string);
+    public CompletableFuture<HashCache.UpdateResult> generateUpdate(final String providerId, final HashCache.UpdateFunction function) {
+        HashCache.ProviderCache existingCache = this.caches.get(providerId);
+        if (existingCache == null) {
+            throw new IllegalStateException("Provider not registered: " + providerId);
         }
 
-        HashCache.CacheUpdater cacheUpdater = new HashCache.CacheUpdater(string, this.versionId, providerCache);
-        return updateFunction.update(cacheUpdater).thenApply(object -> cacheUpdater.close());
+        HashCache.CacheUpdater output = new HashCache.CacheUpdater(providerId, this.versionId, existingCache);
+        return function.update(output).thenApply(unused -> output.close());
     }
 
-    public void applyUpdate(HashCache.UpdateResult updateResult) {
-        this.caches.put(updateResult.providerId(), updateResult.cache());
-        this.cachesToWrite.add(updateResult.providerId());
-        this.writes = this.writes + updateResult.writes();
+    public void applyUpdate(final HashCache.UpdateResult result) {
+        this.caches.put(result.providerId(), result.cache());
+        this.cachesToWrite.add(result.providerId());
+        this.writes = this.writes + result.writes();
     }
 
     public void purgeStaleAndWrite() throws IOException {
-        final Set<Path> set = new HashSet<>();
-        this.caches.forEach((string, providerCache) -> {
-            if (this.cachesToWrite.contains(string)) {
-                Path path = this.getProviderCachePath(string);
-                providerCache.save(this.rootDir, path, DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(ZonedDateTime.now()) + "\t" + string);
+        final Set<Path> allowedFiles = new HashSet<>();
+        this.caches.forEach((providerId, cache) -> {
+            if (this.cachesToWrite.contains(providerId)) {
+                Path cachePath = this.getProviderCachePath(providerId);
+                cache.save(this.rootDir, cachePath, DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(ZonedDateTime.now()) + "\t" + providerId);
             }
 
-            set.addAll(providerCache.data().keySet());
+            allowedFiles.addAll(cache.data().keySet());
         });
-        set.add(this.rootDir.resolve("version.json"));
-        final MutableInt mutableInt = new MutableInt();
-        final MutableInt mutableInt2 = new MutableInt();
+        allowedFiles.add(this.rootDir.resolve("version.json"));
+        final MutableInt found = new MutableInt();
+        final MutableInt removed = new MutableInt();
         Files.walkFileTree(this.rootDir, new SimpleFileVisitor<Path>() {
-            public FileVisitResult visitFile(Path path, BasicFileAttributes basicFileAttributes) {
-                if (HashCache.this.cachePaths.contains(path)) {
+            public FileVisitResult visitFile(final Path file, final BasicFileAttributes attrs) {
+                if (HashCache.this.cachePaths.contains(file)) {
                     return FileVisitResult.CONTINUE;
                 }
 
-                mutableInt.increment();
-                if (set.contains(path)) {
+                found.increment();
+                if (allowedFiles.contains(file)) {
                     return FileVisitResult.CONTINUE;
                 }
 
                 try {
-                    Files.delete(path);
-                } catch (IOException iOException) {
-                    HashCache.LOGGER.warn("Failed to delete file {}", path, iOException);
+                    Files.delete(file);
+                } catch (IOException e) {
+                    HashCache.LOGGER.warn("Failed to delete file {}", file, e);
                 }
 
-                mutableInt2.increment();
+                removed.increment();
                 return FileVisitResult.CONTINUE;
             }
         });
         LOGGER.info(
             "Caching: total files: {}, old count: {}, new count: {}, removed stale: {}, written: {}",
-            mutableInt,
+            found,
             this.initialCount,
-            set.size(),
-            mutableInt2,
+            allowedFiles.size(),
+            removed,
             this.writes
         );
     }
 
-    static class CacheUpdater implements CachedOutput {
+    private static class CacheUpdater implements CachedOutput {
         private final String provider;
         private final HashCache.ProviderCache oldCache;
         private final HashCache.ProviderCacheBuilder newCache;
         private final AtomicInteger writes = new AtomicInteger();
         private volatile boolean closed;
 
-        CacheUpdater(String string, String string2, HashCache.ProviderCache providerCache) {
-            this.provider = string;
-            this.oldCache = providerCache;
-            this.newCache = new HashCache.ProviderCacheBuilder(string2);
+        private CacheUpdater(final String provider, final String newVersionId, final HashCache.ProviderCache oldCache) {
+            this.provider = provider;
+            this.oldCache = oldCache;
+            this.newCache = new HashCache.ProviderCacheBuilder(newVersionId);
         }
 
-        private boolean shouldWrite(Path path, HashCode hashCode) {
-            return !Objects.equals(this.oldCache.get(path), hashCode) || !Files.exists(path);
+        private boolean shouldWrite(final Path path, final HashCode hash) {
+            return !Objects.equals(this.oldCache.get(path), hash) || !Files.exists(path);
         }
 
         @Override
-        public void writeIfNeeded(Path path, byte[] bs, HashCode hashCode) throws IOException {
+        public void writeIfNeeded(final Path path, final byte[] input, final HashCode hash) throws IOException {
             if (this.closed) {
                 throw new IllegalStateException("Cannot write to cache as it has already been closed");
             }
 
-            if (this.shouldWrite(path, hashCode)) {
+            if (this.shouldWrite(path, hash)) {
                 this.writes.incrementAndGet();
                 Files.createDirectories(path.getParent());
-                Files.write(path, bs);
+                Files.write(path, input);
             }
 
-            this.newCache.put(path, hashCode);
+            this.newCache.put(path, hash);
         }
 
         public HashCache.UpdateResult close() {
@@ -183,8 +183,8 @@ public class HashCache {
         }
     }
 
-    record ProviderCache(String version, ImmutableMap<Path, HashCode> data) {
-        public @Nullable HashCode get(Path path) {
+    private record ProviderCache(String version, ImmutableMap<Path, HashCode> data) {
+        public @Nullable HashCode get(final Path path) {
             return this.data.get(path);
         }
 
@@ -192,54 +192,54 @@ public class HashCache {
             return this.data.size();
         }
 
-        public static HashCache.ProviderCache load(Path path, Path path2) throws IOException {
+        public static HashCache.ProviderCache load(final Path rootDir, final Path cacheFile) throws IOException {
             HashCache.ProviderCache var7;
-            try (BufferedReader bufferedReader = Files.newBufferedReader(path2, StandardCharsets.UTF_8)) {
-                String string = bufferedReader.readLine();
-                if (!string.startsWith("// ")) {
+            try (BufferedReader reader = Files.newBufferedReader(cacheFile, StandardCharsets.UTF_8)) {
+                String header = reader.readLine();
+                if (!header.startsWith("// ")) {
                     throw new IllegalStateException("Missing cache file header");
                 }
 
-                String[] strings = string.substring("// ".length()).split("\t", 2);
-                String string2 = strings[0];
-                Builder<Path, HashCode> builder = ImmutableMap.builder();
-                bufferedReader.lines().forEach(stringx -> {
-                    int i = stringx.indexOf(32);
-                    builder.put(path.resolve(stringx.substring(i + 1)), HashCode.fromString(stringx.substring(0, i)));
+                String[] headerFields = header.substring("// ".length()).split("\t", 2);
+                String savedVersionId = headerFields[0];
+                Builder<Path, HashCode> result = ImmutableMap.builder();
+                reader.lines().forEach(s -> {
+                    int i = s.indexOf(32);
+                    result.put(rootDir.resolve(s.substring(i + 1)), HashCode.fromString(s.substring(0, i)));
                 });
-                var7 = new HashCache.ProviderCache(string2, builder.build());
+                var7 = new HashCache.ProviderCache(savedVersionId, result.build());
             }
 
             return var7;
         }
 
-        public void save(Path path, Path path2, String string) {
-            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path2, StandardCharsets.UTF_8)) {
-                bufferedWriter.write("// ");
-                bufferedWriter.write(this.version);
-                bufferedWriter.write(9);
-                bufferedWriter.write(string);
-                bufferedWriter.newLine();
+        public void save(final Path rootDir, final Path cacheFile, final String extraHeaderInfo) {
+            try (BufferedWriter output = Files.newBufferedWriter(cacheFile, StandardCharsets.UTF_8)) {
+                output.write("// ");
+                output.write(this.version);
+                output.write(9);
+                output.write(extraHeaderInfo);
+                output.newLine();
 
-                for (Entry<Path, HashCode> entry : this.data.entrySet()) {
-                    bufferedWriter.write(entry.getValue().toString());
-                    bufferedWriter.write(32);
-                    bufferedWriter.write(path.relativize(entry.getKey()).toString());
-                    bufferedWriter.newLine();
+                for (Entry<Path, HashCode> ex : this.data.entrySet()) {
+                    output.write(ex.getValue().toString());
+                    output.write(32);
+                    output.write(rootDir.relativize(ex.getKey()).toString());
+                    output.newLine();
                 }
-            } catch (IOException iOException) {
-                HashCache.LOGGER.warn("Unable write cachefile {}: {}", path2, iOException);
+            } catch (IOException e) {
+                HashCache.LOGGER.warn("Unable write cachefile {}: {}", cacheFile, e);
             }
         }
     }
 
-    record ProviderCacheBuilder(String version, ConcurrentMap<Path, HashCode> data) {
-        ProviderCacheBuilder(String string) {
-            this(string, new ConcurrentHashMap<>());
+    private record ProviderCacheBuilder(String version, ConcurrentMap<Path, HashCode> data) {
+        ProviderCacheBuilder(final String version) {
+            this(version, new ConcurrentHashMap<>());
         }
 
-        public void put(Path path, HashCode hashCode) {
-            this.data.put(path, hashCode);
+        public void put(final Path path, final HashCode hash) {
+            this.data.put(path, hash);
         }
 
         public HashCache.ProviderCache build() {
@@ -249,7 +249,7 @@ public class HashCache {
 
     @FunctionalInterface
     public interface UpdateFunction {
-        CompletableFuture<?> update(CachedOutput cachedOutput);
+        CompletableFuture<?> update(CachedOutput output);
     }
 
     public record UpdateResult(String providerId, HashCache.ProviderCache cache, int writes) {

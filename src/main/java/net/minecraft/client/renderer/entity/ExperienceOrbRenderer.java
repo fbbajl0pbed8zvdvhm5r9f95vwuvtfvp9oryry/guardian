@@ -11,62 +11,73 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ExperienceOrb;
 
 @Environment(EnvType.CLIENT)
 public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb, ExperienceOrbRenderState> {
-    private static final ResourceLocation EXPERIENCE_ORB_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/experience_orb.png");
+    private static final Identifier EXPERIENCE_ORB_LOCATION = Identifier.withDefaultNamespace("textures/entity/experience_orb.png");
     private static final RenderType RENDER_TYPE = RenderTypes.itemEntityTranslucentCull(EXPERIENCE_ORB_LOCATION);
 
-    public ExperienceOrbRenderer(EntityRendererProvider.Context context) {
+    public ExperienceOrbRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.15F;
         this.shadowStrength = 0.75F;
     }
 
-    protected int getBlockLightLevel(ExperienceOrb experienceOrb, BlockPos blockPos) {
-        return Mth.clamp(super.getBlockLightLevel(experienceOrb, blockPos) + 7, 0, 15);
+    protected int getBlockLightLevel(final ExperienceOrb entity, final BlockPos blockPos) {
+        return Mth.clamp(super.getBlockLightLevel(entity, blockPos) + 7, 0, 15);
     }
 
     public void submit(
-        ExperienceOrbRenderState experienceOrbRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final ExperienceOrbRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
         poseStack.pushPose();
-        int i = experienceOrbRenderState.icon;
-        float f = (i % 4 * 16 + 0) / 64.0F;
-        float g = (i % 4 * 16 + 16) / 64.0F;
-        float h = (i / 4 * 16 + 0) / 64.0F;
-        float j = (i / 4 * 16 + 16) / 64.0F;
-        float k = 1.0F;
-        float l = 0.5F;
-        float m = 0.25F;
-        float n = 255.0F;
-        float o = experienceOrbRenderState.ageInTicks / 2.0F;
-        int p = (int)((Mth.sin(o + 0.0F) + 1.0F) * 0.5F * 255.0F);
-        int q = 255;
-        int r = (int)((Mth.sin(o + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
+        int icon = state.icon;
+        float u0 = (icon % 4 * 16 + 0) / 64.0F;
+        float u1 = (icon % 4 * 16 + 16) / 64.0F;
+        float v0 = (icon / 4 * 16 + 0) / 64.0F;
+        float v1 = (icon / 4 * 16 + 16) / 64.0F;
+        float r = 1.0F;
+        float xo = 0.5F;
+        float yo = 0.25F;
+        float br = 255.0F;
+        float rr = state.ageInTicks / 2.0F;
+        int rc = (int)((Mth.sin(rr + 0.0F) + 1.0F) * 0.5F * 255.0F);
+        int gc = 255;
+        int bc = (int)((Mth.sin(rr + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
         poseStack.translate(0.0F, 0.1F, 0.0F);
-        poseStack.mulPose(cameraRenderState.orientation);
+        poseStack.mulPose(camera.orientation);
         float s = 0.3F;
         poseStack.scale(0.3F, 0.3F, 0.3F);
-        submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
-            vertex(vertexConsumer, pose, -0.5F, -0.25F, p, 255, r, f, j, experienceOrbRenderState.lightCoords);
-            vertex(vertexConsumer, pose, 0.5F, -0.25F, p, 255, r, g, j, experienceOrbRenderState.lightCoords);
-            vertex(vertexConsumer, pose, 0.5F, 0.75F, p, 255, r, g, h, experienceOrbRenderState.lightCoords);
-            vertex(vertexConsumer, pose, -0.5F, 0.75F, p, 255, r, f, h, experienceOrbRenderState.lightCoords);
+        submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, buffer) -> {
+            vertex(buffer, pose, -0.5F, -0.25F, rc, 255, bc, u0, v1, state.lightCoords);
+            vertex(buffer, pose, 0.5F, -0.25F, rc, 255, bc, u1, v1, state.lightCoords);
+            vertex(buffer, pose, 0.5F, 0.75F, rc, 255, bc, u1, v0, state.lightCoords);
+            vertex(buffer, pose, -0.5F, 0.75F, rc, 255, bc, u0, v0, state.lightCoords);
         });
         poseStack.popPose();
-        super.submit(experienceOrbRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 
-    private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, float f, float g, int i, int j, int k, float h, float l, int m) {
-        vertexConsumer.addVertex(pose, f, g, 0.0F)
-            .setColor(i, j, k, 128)
-            .setUv(h, l)
+    private static void vertex(
+        final VertexConsumer buffer,
+        final PoseStack.Pose pose,
+        final float x,
+        final float y,
+        final int r,
+        final int g,
+        final int b,
+        final float u,
+        final float v,
+        final int lightCoords
+    ) {
+        buffer.addVertex(pose, x, y, 0.0F)
+            .setColor(r, g, b, 128)
+            .setUv(u, v)
             .setOverlay(OverlayTexture.NO_OVERLAY)
-            .setLight(m)
+            .setLight(lightCoords)
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
@@ -74,9 +85,9 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb, Experie
         return new ExperienceOrbRenderState();
     }
 
-    public void extractRenderState(ExperienceOrb experienceOrb, ExperienceOrbRenderState experienceOrbRenderState, float f) {
-        super.extractRenderState(experienceOrb, experienceOrbRenderState, f);
-        experienceOrbRenderState.icon = experienceOrb.getIcon();
+    public void extractRenderState(final ExperienceOrb entity, final ExperienceOrbRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.icon = entity.getIcon();
     }
 }
 

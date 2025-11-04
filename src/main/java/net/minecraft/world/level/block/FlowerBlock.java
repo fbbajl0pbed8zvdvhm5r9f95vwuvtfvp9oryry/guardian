@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 public class FlowerBlock extends VegetationBlock implements SuspiciousEffectHolder {
     protected static final MapCodec<SuspiciousStewEffects> EFFECTS_FIELD = SuspiciousStewEffects.CODEC.fieldOf("suspicious_stew_effects");
     public static final MapCodec<FlowerBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(EFFECTS_FIELD.forGetter(FlowerBlock::getSuspiciousEffects), propertiesCodec()).apply(instance, FlowerBlock::new)
+        i -> i.group(EFFECTS_FIELD.forGetter(FlowerBlock::getSuspiciousEffects), propertiesCodec()).apply(i, FlowerBlock::new)
     );
     private static final VoxelShape SHAPE = Block.column(6.0, 0.0, 10.0);
     private final SuspiciousStewEffects suspiciousStewEffects;
@@ -29,22 +29,22 @@ public class FlowerBlock extends VegetationBlock implements SuspiciousEffectHold
         return CODEC;
     }
 
-    public FlowerBlock(Holder<MobEffect> holder, float f, BlockBehaviour.Properties properties) {
-        this(makeEffectList(holder, f), properties);
+    public FlowerBlock(final Holder<MobEffect> suspiciousStewEffect, final float effectSeconds, final BlockBehaviour.Properties properties) {
+        this(makeEffectList(suspiciousStewEffect, effectSeconds), properties);
     }
 
-    public FlowerBlock(SuspiciousStewEffects suspiciousStewEffects, BlockBehaviour.Properties properties) {
+    public FlowerBlock(final SuspiciousStewEffects suspiciousStewEffects, final BlockBehaviour.Properties properties) {
         super(properties);
         this.suspiciousStewEffects = suspiciousStewEffects;
     }
 
-    protected static SuspiciousStewEffects makeEffectList(Holder<MobEffect> holder, float f) {
-        return new SuspiciousStewEffects(List.of(new SuspiciousStewEffects.Entry(holder, Mth.floor(f * 20.0F))));
+    protected static SuspiciousStewEffects makeEffectList(final Holder<MobEffect> suspiciousStewEffect, final float effectSeconds) {
+        return new SuspiciousStewEffects(List.of(new SuspiciousStewEffects.Entry(suspiciousStewEffect, Mth.floor(effectSeconds * 20.0F))));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE.move(blockState.getOffset(blockPos));
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPE.move(state.getOffset(pos));
     }
 
     @Override

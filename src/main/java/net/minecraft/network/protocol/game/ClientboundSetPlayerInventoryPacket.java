@@ -21,8 +21,8 @@ public record ClientboundSetPlayerInventoryPacket(int slot, ItemStack contents) 
         return GamePacketTypes.CLIENTBOUND_SET_PLAYER_INVENTORY;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetPlayerInventory(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetPlayerInventory(this);
     }
 }
 

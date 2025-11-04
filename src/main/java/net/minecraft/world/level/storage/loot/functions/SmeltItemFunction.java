@@ -16,12 +16,10 @@ import org.slf4j.Logger;
 
 public class SmeltItemFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final MapCodec<SmeltItemFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance).apply(instance, SmeltItemFunction::new)
-    );
+    public static final MapCodec<SmeltItemFunction> CODEC = RecordCodecBuilder.mapCodec(i -> commonFields(i).apply(i, SmeltItemFunction::new));
 
-    private SmeltItemFunction(List<LootItemCondition> list) {
-        super(list);
+    private SmeltItemFunction(final List<LootItemCondition> predicates) {
+        super(predicates);
     }
 
     @Override
@@ -30,19 +28,17 @@ public class SmeltItemFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         if (itemStack.isEmpty()) {
             return itemStack;
         }
 
-        SingleRecipeInput singleRecipeInput = new SingleRecipeInput(itemStack);
-        Optional<RecipeHolder<SmeltingRecipe>> optional = lootContext.getLevel()
-            .recipeAccess()
-            .getRecipeFor(RecipeType.SMELTING, singleRecipeInput, lootContext.getLevel());
-        if (optional.isPresent()) {
-            ItemStack itemStack2 = optional.get().value().assemble(singleRecipeInput, lootContext.getLevel().registryAccess());
-            if (!itemStack2.isEmpty()) {
-                return itemStack2.copyWithCount(itemStack.getCount());
+        SingleRecipeInput input = new SingleRecipeInput(itemStack);
+        Optional<RecipeHolder<SmeltingRecipe>> recipe = context.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING, input, context.getLevel());
+        if (recipe.isPresent()) {
+            ItemStack result = recipe.get().value().assemble(input, context.getLevel().registryAccess());
+            if (!result.isEmpty()) {
+                return result.copyWithCount(itemStack.getCount());
             }
         }
 

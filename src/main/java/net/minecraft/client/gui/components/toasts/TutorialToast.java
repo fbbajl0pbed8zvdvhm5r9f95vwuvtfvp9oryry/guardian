@@ -8,14 +8,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TutorialToast implements Toast {
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/tutorial");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/tutorial");
     public static final int PROGRESS_BAR_WIDTH = 154;
     public static final int PROGRESS_BAR_HEIGHT = 1;
     public static final int PROGRESS_BAR_X = 3;
@@ -34,20 +34,27 @@ public class TutorialToast implements Toast {
     private final boolean progressable;
     private final int timeToDisplayMs;
 
-    public TutorialToast(Font font, TutorialToast.Icons icons, Component component, @Nullable Component component2, boolean bl, int i) {
-        this.icon = icons;
+    public TutorialToast(
+        final Font font,
+        final TutorialToast.Icons icon,
+        final Component title,
+        final @Nullable Component message,
+        final boolean progressable,
+        final int timeToDisplayMs
+    ) {
+        this.icon = icon;
         this.lines = new ArrayList<>(2);
-        this.lines.addAll(font.split(component.copy().withColor(-11534256), 126));
-        if (component2 != null) {
-            this.lines.addAll(font.split(component2, 126));
+        this.lines.addAll(font.split(title.copy().withColor(-11534256), 126));
+        if (message != null) {
+            this.lines.addAll(font.split(message, 126));
         }
 
-        this.progressable = bl;
-        this.timeToDisplayMs = i;
+        this.progressable = progressable;
+        this.timeToDisplayMs = timeToDisplayMs;
     }
 
-    public TutorialToast(Font font, TutorialToast.Icons icons, Component component, @Nullable Component component2, boolean bl) {
-        this(font, icons, component, component2, bl, 0);
+    public TutorialToast(final Font font, final TutorialToast.Icons icon, final Component title, final @Nullable Component message, final boolean progressable) {
+        this(font, icon, title, message, progressable, 0);
     }
 
     @Override
@@ -56,17 +63,17 @@ public class TutorialToast implements Toast {
     }
 
     @Override
-    public void update(ToastManager toastManager, long l) {
+    public void update(final ToastManager manager, final long fullyVisibleForMs) {
         if (this.timeToDisplayMs > 0) {
-            this.progress = Math.min((float)l / this.timeToDisplayMs, 1.0F);
+            this.progress = Math.min((float)fullyVisibleForMs / this.timeToDisplayMs, 1.0F);
             this.smoothedProgress = this.progress;
-            this.lastSmoothingTime = l;
-            if (l > this.timeToDisplayMs) {
+            this.lastSmoothingTime = fullyVisibleForMs;
+            if (fullyVisibleForMs > this.timeToDisplayMs) {
                 this.hide();
             }
         } else if (this.progressable) {
-            this.smoothedProgress = Mth.clampedLerp(this.smoothedProgress, this.progress, (float)(l - this.lastSmoothingTime) / 100.0F);
-            this.lastSmoothingTime = l;
+            this.smoothedProgress = Mth.clampedLerp((float)(fullyVisibleForMs - this.lastSmoothingTime) / 100.0F, this.smoothedProgress, this.progress);
+            this.lastSmoothingTime = fullyVisibleForMs;
         }
     }
 
@@ -80,28 +87,28 @@ public class TutorialToast implements Toast {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, Font font, long l) {
-        int i = this.height();
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), i);
-        this.icon.render(guiGraphics, 6, 6);
-        int j = this.lines.size() * 11;
-        int k = 7 + (this.contentHeight() - j) / 2;
+    public void render(final GuiGraphics graphics, final Font font, final long fullyVisibleForMs) {
+        int height = this.height();
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), height);
+        this.icon.render(graphics, 6, 6);
+        int textHeight = this.lines.size() * 11;
+        int textTop = 7 + (this.contentHeight() - textHeight) / 2;
 
-        for (int m = 0; m < this.lines.size(); m++) {
-            guiGraphics.drawString(font, this.lines.get(m), 30, k + m * 11, -16777216, false);
+        for (int i = 0; i < this.lines.size(); i++) {
+            graphics.drawString(font, this.lines.get(i), 30, textTop + i * 11, -16777216, false);
         }
 
         if (this.progressable) {
-            int n = i - 4;
-            guiGraphics.fill(3, n, 157, n + 1, -1);
-            int o;
+            int progressBarY = height - 4;
+            graphics.fill(3, progressBarY, 157, progressBarY + 1, -1);
+            int col;
             if (this.progress >= this.smoothedProgress) {
-                o = -16755456;
+                col = -16755456;
             } else {
-                o = -11206656;
+                col = -11206656;
             }
 
-            guiGraphics.fill(3, n, (int)(3.0F + 154.0F * this.smoothedProgress), n + 1, o);
+            graphics.fill(3, progressBarY, (int)(3.0F + 154.0F * this.smoothedProgress), progressBarY + 1, col);
         }
     }
 
@@ -109,28 +116,28 @@ public class TutorialToast implements Toast {
         this.visibility = Toast.Visibility.HIDE;
     }
 
-    public void updateProgress(float f) {
-        this.progress = f;
+    public void updateProgress(final float progress) {
+        this.progress = progress;
     }
 
     @Environment(EnvType.CLIENT)
     public enum Icons {
-        MOVEMENT_KEYS(ResourceLocation.withDefaultNamespace("toast/movement_keys")),
-        MOUSE(ResourceLocation.withDefaultNamespace("toast/mouse")),
-        TREE(ResourceLocation.withDefaultNamespace("toast/tree")),
-        RECIPE_BOOK(ResourceLocation.withDefaultNamespace("toast/recipe_book")),
-        WOODEN_PLANKS(ResourceLocation.withDefaultNamespace("toast/wooden_planks")),
-        SOCIAL_INTERACTIONS(ResourceLocation.withDefaultNamespace("toast/social_interactions")),
-        RIGHT_CLICK(ResourceLocation.withDefaultNamespace("toast/right_click"));
+        MOVEMENT_KEYS(Identifier.withDefaultNamespace("toast/movement_keys")),
+        MOUSE(Identifier.withDefaultNamespace("toast/mouse")),
+        TREE(Identifier.withDefaultNamespace("toast/tree")),
+        RECIPE_BOOK(Identifier.withDefaultNamespace("toast/recipe_book")),
+        WOODEN_PLANKS(Identifier.withDefaultNamespace("toast/wooden_planks")),
+        SOCIAL_INTERACTIONS(Identifier.withDefaultNamespace("toast/social_interactions")),
+        RIGHT_CLICK(Identifier.withDefaultNamespace("toast/right_click"));
 
-        private final ResourceLocation sprite;
+        private final Identifier sprite;
 
-        Icons(final ResourceLocation resourceLocation) {
-            this.sprite = resourceLocation;
+        Icons(final Identifier sprite) {
+            this.sprite = sprite;
         }
 
-        public void render(GuiGraphics guiGraphics, int i, int j) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, i, j, 20, 20);
+        public void render(final GuiGraphics graphics, final int x, final int y) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, x, y, 20, 20);
         }
     }
 }

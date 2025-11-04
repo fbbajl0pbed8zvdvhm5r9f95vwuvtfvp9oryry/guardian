@@ -14,18 +14,18 @@ public final class ServerAddress {
     private final HostAndPort hostAndPort;
     private static final ServerAddress INVALID = new ServerAddress(HostAndPort.fromParts("server.invalid", 25565));
 
-    public ServerAddress(String string, int i) {
-        this(HostAndPort.fromParts(string, i));
+    public ServerAddress(final String host, final int port) {
+        this(HostAndPort.fromParts(host, port));
     }
 
-    private ServerAddress(HostAndPort hostAndPort) {
+    private ServerAddress(final HostAndPort hostAndPort) {
         this.hostAndPort = hostAndPort;
     }
 
     public String getHost() {
         try {
             return IDN.toASCII(this.hostAndPort.getHost());
-        } catch (IllegalArgumentException illegalArgumentException) {
+        } catch (IllegalArgumentException ignored) {
             return "";
         }
     }
@@ -34,26 +34,26 @@ public final class ServerAddress {
         return this.hostAndPort.getPort();
     }
 
-    public static ServerAddress parseString(@Nullable String string) {
-        if (string == null) {
+    public static ServerAddress parseString(final @Nullable String input) {
+        if (input == null) {
             return INVALID;
         }
 
         try {
-            HostAndPort hostAndPort = HostAndPort.fromString(string).withDefaultPort(25565);
-            return hostAndPort.getHost().isEmpty() ? INVALID : new ServerAddress(hostAndPort);
-        } catch (IllegalArgumentException illegalArgumentException) {
-            LOGGER.info("Failed to parse URL {}", string, illegalArgumentException);
+            HostAndPort result = HostAndPort.fromString(input).withDefaultPort(25565);
+            return result.getHost().isEmpty() ? INVALID : new ServerAddress(result);
+        } catch (IllegalArgumentException e) {
+            LOGGER.info("Failed to parse URL {}", input, e);
             return INVALID;
         }
     }
 
-    public static boolean isValidAddress(String string) {
+    public static boolean isValidAddress(final String input) {
         try {
-            HostAndPort hostAndPort = HostAndPort.fromString(string);
-            String string2 = hostAndPort.getHost();
-            if (!string2.isEmpty()) {
-                IDN.toASCII(string2);
+            HostAndPort hostAndPort = HostAndPort.fromString(input);
+            String host = hostAndPort.getHost();
+            if (!host.isEmpty()) {
+                IDN.toASCII(host);
                 return true;
             }
         } catch (IllegalArgumentException var3) {
@@ -62,9 +62,9 @@ public final class ServerAddress {
         return false;
     }
 
-    static int parsePort(String string) {
+    static int parsePort(final String str) {
         try {
-            return Integer.parseInt(string.trim());
+            return Integer.parseInt(str.trim());
         } catch (Exception var2) {
             return 25565;
         }
@@ -76,11 +76,11 @@ public final class ServerAddress {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return object instanceof ServerAddress ? this.hostAndPort.equals(((ServerAddress)object).hostAndPort) : false;
+            return o instanceof ServerAddress ? this.hostAndPort.equals(((ServerAddress)o).hostAndPort) : false;
         }
     }
 

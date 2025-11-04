@@ -12,19 +12,19 @@ public class ServerboundEntityTagQueryPacket implements Packet<ServerGamePacketL
     private final int transactionId;
     private final int entityId;
 
-    public ServerboundEntityTagQueryPacket(int i, int j) {
-        this.transactionId = i;
-        this.entityId = j;
+    public ServerboundEntityTagQueryPacket(final int transactionId, final int entityId) {
+        this.transactionId = transactionId;
+        this.entityId = entityId;
     }
 
-    private ServerboundEntityTagQueryPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.transactionId = friendlyByteBuf.readVarInt();
-        this.entityId = friendlyByteBuf.readVarInt();
+    private ServerboundEntityTagQueryPacket(final FriendlyByteBuf input) {
+        this.transactionId = input.readVarInt();
+        this.entityId = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.transactionId);
-        friendlyByteBuf.writeVarInt(this.entityId);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.transactionId);
+        output.writeVarInt(this.entityId);
     }
 
     @Override
@@ -32,8 +32,8 @@ public class ServerboundEntityTagQueryPacket implements Packet<ServerGamePacketL
         return GamePacketTypes.SERVERBOUND_ENTITY_TAG_QUERY;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleEntityTagQuery(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleEntityTagQuery(this);
     }
 
     public int getTransactionId() {

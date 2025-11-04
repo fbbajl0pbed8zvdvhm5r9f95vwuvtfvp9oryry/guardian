@@ -4,20 +4,20 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class DelegatedModel implements ModelInstance {
-    private final ResourceLocation parent;
+    private final Identifier parent;
 
-    public DelegatedModel(ResourceLocation resourceLocation) {
-        this.parent = resourceLocation;
+    public DelegatedModel(final Identifier parent) {
+        this.parent = parent;
     }
 
     public JsonElement get() {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("parent", this.parent.toString());
-        return jsonObject;
+        JsonObject result = new JsonObject();
+        result.addProperty("parent", this.parent.toString());
+        return result;
     }
 }
 

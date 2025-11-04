@@ -27,7 +27,6 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -45,12 +44,13 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackDetector;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
@@ -58,7 +58,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class PackSelectionScreen extends Screen {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component AVAILABLE_TITLE = Component.translatable("pack.available.title");
     private static final Component SELECTED_TITLE = Component.translatable("pack.selected.title");
     private static final Component OPEN_PACK_FOLDER_TITLE = Component.translatable("pack.openFolder");
@@ -69,7 +69,7 @@ public class PackSelectionScreen extends Screen {
     private static final Component DRAG_AND_DROP = Component.translatable("pack.dropInfo").withStyle(ChatFormatting.GRAY);
     private static final Component DIRECTORY_BUTTON_TOOLTIP = Component.translatable("pack.folderInfo");
     private static final int RELOAD_COOLDOWN = 20;
-    private static final ResourceLocation DEFAULT_ICON = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
+    private static final Identifier DEFAULT_ICON = Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final PackSelectionModel model;
     private PackSelectionScreen.@Nullable Watcher watcher;
@@ -79,13 +79,13 @@ public class PackSelectionScreen extends Screen {
     private @Nullable EditBox search;
     private final Path packDir;
     private @Nullable Button doneButton;
-    private final Map<String, ResourceLocation> packIcons = Maps.newHashMap();
+    private final Map<String, Identifier> packIcons = Maps.newHashMap();
 
-    public PackSelectionScreen(PackRepository packRepository, Consumer<PackRepository> consumer, Path path, Component component) {
-        super(component);
-        this.model = new PackSelectionModel(this::populateLists, this::getPackIcon, packRepository, consumer);
-        this.packDir = path;
-        this.watcher = PackSelectionScreen.Watcher.create(path);
+    public PackSelectionScreen(final PackRepository repository, final Consumer<PackRepository> output, final Path packDir, final Component title) {
+        super(title);
+        this.model = new PackSelectionModel(this::populateLists, this::getPackIcon, repository, output);
+        this.packDir = packDir;
+        this.watcher = PackSelectionScreen.Watcher.create(packDir);
     }
 
     @Override
@@ -107,45 +107,45 @@ public class PackSelectionScreen extends Screen {
     @Override
     protected void init() {
         this.layout.setHeaderHeight(4 + 9 + 4 + 9 + 4 + 15 + 4);
-        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
-        linearLayout.addChild(new StringWidget(this.getTitle(), this.font));
-        linearLayout.addChild(new StringWidget(DRAG_AND_DROP, this.font));
-        this.search = linearLayout.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
+        LinearLayout header = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
+        header.defaultCellSetting().alignHorizontallyCenter();
+        header.addChild(new StringWidget(this.getTitle(), this.font));
+        header.addChild(new StringWidget(DRAG_AND_DROP, this.font));
+        this.search = header.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
         this.search.setHint(SEARCH);
         this.search.setResponder(this::updateFilteredEntries);
         this.availablePackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, AVAILABLE_TITLE));
         this.selectedPackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, SELECTED_TITLE));
-        LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        linearLayout2.addChild(
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        footer.addChild(
             Button.builder(OPEN_PACK_FOLDER_TITLE, button -> Util.getPlatform().openPath(this.packDir))
                 .tooltip(Tooltip.create(DIRECTORY_BUTTON_TOOLTIP))
                 .build()
         );
-        this.doneButton = linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).build());
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
         this.setInitialFocus(this.search);
         this.reload();
     }
 
-    private void updateFilteredEntries(String string) {
-        this.filterEntries(string, this.model.getSelected(), this.selectedPackList);
-        this.filterEntries(string, this.model.getUnselected(), this.availablePackList);
+    private void updateFilteredEntries(final String value) {
+        this.filterEntries(value, this.model.getSelected(), this.selectedPackList);
+        this.filterEntries(value, this.model.getUnselected(), this.availablePackList);
     }
 
-    private void filterEntries(String string, Stream<PackSelectionModel.Entry> stream, @Nullable TransferableSelectionList transferableSelectionList) {
-        if (transferableSelectionList != null) {
-            String string2 = string.toLowerCase(Locale.ROOT);
-            Stream<PackSelectionModel.Entry> stream2 = stream.filter(
-                entry -> string.isBlank()
-                    || entry.getId().toLowerCase(Locale.ROOT).contains(string2)
-                    || entry.getTitle().getString().toLowerCase(Locale.ROOT).contains(string2)
-                    || entry.getDescription().getString().toLowerCase(Locale.ROOT).contains(string2)
+    private void filterEntries(final String value, final Stream<PackSelectionModel.Entry> oldEntries, final @Nullable TransferableSelectionList listToUpdate) {
+        if (listToUpdate != null) {
+            String lowerCaseValue = value.toLowerCase(Locale.ROOT);
+            Stream<PackSelectionModel.Entry> filteredEntries = oldEntries.filter(
+                packEntry -> value.isBlank()
+                    || packEntry.getId().toLowerCase(Locale.ROOT).contains(lowerCaseValue)
+                    || packEntry.getTitle().getString().toLowerCase(Locale.ROOT).contains(lowerCaseValue)
+                    || packEntry.getDescription().getString().toLowerCase(Locale.ROOT).contains(lowerCaseValue)
             );
-            transferableSelectionList.updateList(stream2, null);
+            listToUpdate.updateList(filteredEntries, null);
         }
     }
 
@@ -168,7 +168,7 @@ public class PackSelectionScreen extends Screen {
                 if (this.watcher.pollForChanges()) {
                     this.ticksToReload = 20L;
                 }
-            } catch (IOException iOException) {
+            } catch (IOException e) {
                 LOGGER.warn("Failed to poll for directory {} changes, stopping", this.packDir);
                 this.closeWatcher();
             }
@@ -179,13 +179,13 @@ public class PackSelectionScreen extends Screen {
         }
     }
 
-    private void populateLists(PackSelectionModel.@Nullable EntryBase entryBase) {
+    private void populateLists(final PackSelectionModel.@Nullable EntryBase transferredEntry) {
         if (this.selectedPackList != null) {
-            this.selectedPackList.updateList(this.model.getSelected(), entryBase);
+            this.selectedPackList.updateList(this.model.getSelected(), transferredEntry);
         }
 
         if (this.availablePackList != null) {
-            this.availablePackList.updateList(this.model.getUnselected(), entryBase);
+            this.availablePackList.updateList(this.model.getUnselected(), transferredEntry);
         }
 
         if (this.search != null) {
@@ -204,81 +204,81 @@ public class PackSelectionScreen extends Screen {
         this.packIcons.clear();
     }
 
-    protected static void copyPacks(Minecraft minecraft, List<Path> list, Path path) {
-        MutableBoolean mutableBoolean = new MutableBoolean();
-        list.forEach(path2 -> {
-            try (Stream<Path> stream = Files.walk(path2)) {
-                stream.forEach(path3 -> {
+    protected static void copyPacks(final Minecraft minecraft, final List<Path> files, final Path targetDir) {
+        MutableBoolean showErrorToast = new MutableBoolean();
+        files.forEach(pack -> {
+            try (Stream<Path> contents = Files.walk(pack)) {
+                contents.forEach(path -> {
                     try {
-                        Util.copyBetweenDirs(path2.getParent(), path, path3);
-                    } catch (IOException iOExceptionx) {
-                        LOGGER.warn("Failed to copy datapack file  from {} to {}", path3, path, iOExceptionx);
-                        mutableBoolean.setTrue();
+                        Util.copyBetweenDirs(pack.getParent(), targetDir, path);
+                    } catch (IOException ex) {
+                        LOGGER.warn("Failed to copy datapack file  from {} to {}", path, targetDir, ex);
+                        showErrorToast.setTrue();
                     }
                 });
-            } catch (IOException iOException) {
-                LOGGER.warn("Failed to copy datapack file from {} to {}", path2, path);
-                mutableBoolean.setTrue();
+            } catch (IOException e) {
+                LOGGER.warn("Failed to copy datapack file from {} to {}", pack, targetDir);
+                showErrorToast.setTrue();
             }
         });
-        if (mutableBoolean.isTrue()) {
-            SystemToast.onPackCopyFailure(minecraft, path.toString());
+        if (showErrorToast.isTrue()) {
+            SystemToast.onPackCopyFailure(minecraft, targetDir.toString());
         }
     }
 
     @Override
-    public void onFilesDrop(List<Path> list) {
-        String string = extractPackNames(list).collect(Collectors.joining(", "));
+    public void onFilesDrop(final List<Path> files) {
+        String names = extractPackNames(files).collect(Collectors.joining(", "));
         this.minecraft
             .setScreen(
                 new ConfirmScreen(
-                    bl -> {
-                        if (bl) {
-                            List<Path> list2 = new ArrayList<>(list.size());
-                            Set<Path> set = new HashSet<>(list);
+                    result -> {
+                        if (result) {
+                            List<Path> packCandidates = new ArrayList<>(files.size());
+                            Set<Path> leftoverPacks = new HashSet<>(files);
                             PackDetector<Path> packDetector = new PackDetector<Path>(this.minecraft.directoryValidator()) {
-                                protected Path createZipPack(Path path) {
-                                    return path;
+                                protected Path createZipPack(final Path content) {
+                                    return content;
                                 }
 
-                                protected Path createDirectoryPack(Path path) {
-                                    return path;
+                                protected Path createDirectoryPack(final Path content) {
+                                    return content;
                                 }
                             };
-                            List<ForbiddenSymlinkInfo> list3 = new ArrayList<>();
+                            List<ForbiddenSymlinkInfo> issues = new ArrayList<>();
 
-                            for (Path path : list) {
+                            for (Path path : files) {
                                 try {
-                                    Path path2 = packDetector.detectPackResources(path, list3);
-                                    if (path2 == null) {
+                                    Path candidate = packDetector.detectPackResources(path, issues);
+                                    if (candidate == null) {
                                         LOGGER.warn("Path {} does not seem like pack", path);
                                     } else {
-                                        list2.add(path2);
-                                        set.remove(path2);
+                                        packCandidates.add(candidate);
+                                        leftoverPacks.remove(candidate);
                                     }
-                                } catch (IOException iOException) {
-                                    LOGGER.warn("Failed to check {} for packs", path, iOException);
+                                } catch (IOException e) {
+                                    LOGGER.warn("Failed to check {} for packs", path, e);
                                 }
                             }
 
-                            if (!list3.isEmpty()) {
+                            if (!issues.isEmpty()) {
                                 this.minecraft.setScreen(NoticeWithLinkScreen.createPackSymlinkWarningScreen(() -> this.minecraft.setScreen(this)));
                                 return;
                             }
 
-                            if (!list2.isEmpty()) {
-                                copyPacks(this.minecraft, list2, this.packDir);
+                            if (!packCandidates.isEmpty()) {
+                                copyPacks(this.minecraft, packCandidates, this.packDir);
                                 this.reload();
                             }
 
-                            if (!set.isEmpty()) {
-                                String stringx = extractPackNames(set).collect(Collectors.joining(", "));
+                            if (!leftoverPacks.isEmpty()) {
+                                String leftoverNames = extractPackNames(leftoverPacks).collect(Collectors.joining(", "));
                                 this.minecraft
                                     .setScreen(
                                         new AlertScreen(
                                             () -> this.minecraft.setScreen(this),
                                             Component.translatable("pack.dropRejected.title"),
-                                            Component.translatable("pack.dropRejected.message", stringx)
+                                            Component.translatable("pack.dropRejected.message", leftoverNames)
                                         )
                                     );
                                 return;
@@ -288,102 +288,102 @@ public class PackSelectionScreen extends Screen {
                         this.minecraft.setScreen(this);
                     },
                     Component.translatable("pack.dropConfirm"),
-                    Component.literal(string)
+                    Component.literal(names)
                 )
             );
     }
 
-    private static Stream<String> extractPackNames(Collection<Path> collection) {
-        return collection.stream().map(Path::getFileName).map(Path::toString);
+    private static Stream<String> extractPackNames(final Collection<Path> files) {
+        return files.stream().map(Path::getFileName).map(Path::toString);
     }
 
-    private ResourceLocation loadPackIcon(TextureManager textureManager, Pack pack) {
+    private Identifier loadPackIcon(final TextureManager textureManager, final Pack pack) {
         try (PackResources packResources = pack.open()) {
-            IoSupplier<InputStream> ioSupplier = packResources.getRootResource("pack.png");
-            if (ioSupplier == null) {
+            IoSupplier<InputStream> resource = packResources.getRootResource("pack.png");
+            if (resource == null) {
                 return DEFAULT_ICON;
             }
 
-            String string = pack.getId();
-            ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(
-                "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+            String id = pack.getId();
+            Identifier location = Identifier.withDefaultNamespace(
+                "pack/" + Util.sanitizeName(id, Identifier::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(id) + "/icon"
             );
 
-            ResourceLocation var9;
-            try (InputStream inputStream = ioSupplier.get()) {
-                NativeImage nativeImage = NativeImage.read(inputStream);
-                textureManager.register(resourceLocation, new DynamicTexture(resourceLocation::toString, nativeImage));
-                var9 = resourceLocation;
+            Identifier var9;
+            try (InputStream stream = resource.get()) {
+                NativeImage iconImage = NativeImage.read(stream);
+                textureManager.register(location, new DynamicTexture(location::toString, iconImage));
+                var9 = location;
             }
 
             return var9;
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to load icon from pack {}", pack.getId(), exception);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to load icon from pack {}", pack.getId(), e);
             return DEFAULT_ICON;
         }
     }
 
-    private ResourceLocation getPackIcon(Pack pack) {
-        return this.packIcons.computeIfAbsent(pack.getId(), string -> this.loadPackIcon(this.minecraft.getTextureManager(), pack));
+    private Identifier getPackIcon(final Pack pack) {
+        return this.packIcons.computeIfAbsent(pack.getId(), s -> this.loadPackIcon(this.minecraft.getTextureManager(), pack));
     }
 
     @Environment(EnvType.CLIENT)
-    static class Watcher implements AutoCloseable {
+    private static class Watcher implements AutoCloseable {
         private final WatchService watcher;
         private final Path packPath;
 
-        public Watcher(Path path) throws IOException {
-            this.packPath = path;
-            this.watcher = path.getFileSystem().newWatchService();
+        public Watcher(final Path packPath) throws IOException {
+            this.packPath = packPath;
+            this.watcher = packPath.getFileSystem().newWatchService();
 
             try {
-                this.watchDir(path);
+                this.watchDir(packPath);
 
-                try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
-                    for (Path path2 : directoryStream) {
-                        if (Files.isDirectory(path2, LinkOption.NOFOLLOW_LINKS)) {
-                            this.watchDir(path2);
-                        }
-                    }
-                }
-            } catch (Exception exception) {
-                this.watcher.close();
-                throw exception;
-            }
-        }
-
-        public static PackSelectionScreen.@Nullable Watcher create(Path path) {
-            try {
-                return new PackSelectionScreen.Watcher(path);
-            } catch (IOException iOException) {
-                PackSelectionScreen.LOGGER.warn("Failed to initialize pack directory {} monitoring", path, iOException);
-                return null;
-            }
-        }
-
-        private void watchDir(Path path) throws IOException {
-            path.register(this.watcher, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_DELETE, StandardWatchEventKinds.ENTRY_MODIFY);
-        }
-
-        public boolean pollForChanges() throws IOException {
-            boolean bl = false;
-
-            WatchKey watchKey;
-            while ((watchKey = this.watcher.poll()) != null) {
-                for (WatchEvent<?> watchEvent : watchKey.pollEvents()) {
-                    bl = true;
-                    if (watchKey.watchable() == this.packPath && watchEvent.kind() == StandardWatchEventKinds.ENTRY_CREATE) {
-                        Path path = this.packPath.resolve((Path)watchEvent.context());
+                try (DirectoryStream<Path> paths = Files.newDirectoryStream(packPath)) {
+                    for (Path path : paths) {
                         if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
                             this.watchDir(path);
                         }
                     }
                 }
+            } catch (Exception e) {
+                this.watcher.close();
+                throw e;
+            }
+        }
 
-                watchKey.reset();
+        public static PackSelectionScreen.@Nullable Watcher create(final Path packDir) {
+            try {
+                return new PackSelectionScreen.Watcher(packDir);
+            } catch (IOException e) {
+                PackSelectionScreen.LOGGER.warn("Failed to initialize pack directory {} monitoring", packDir, e);
+                return null;
+            }
+        }
+
+        private void watchDir(final Path packPath) throws IOException {
+            packPath.register(this.watcher, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_DELETE, StandardWatchEventKinds.ENTRY_MODIFY);
+        }
+
+        public boolean pollForChanges() throws IOException {
+            boolean hasChanges = false;
+
+            WatchKey key;
+            while ((key = this.watcher.poll()) != null) {
+                for (WatchEvent<?> watchEvent : key.pollEvents()) {
+                    hasChanges = true;
+                    if (key.watchable() == this.packPath && watchEvent.kind() == StandardWatchEventKinds.ENTRY_CREATE) {
+                        Path newPath = this.packPath.resolve((Path)watchEvent.context());
+                        if (Files.isDirectory(newPath, LinkOption.NOFOLLOW_LINKS)) {
+                            this.watchDir(newPath);
+                        }
+                    }
+                }
+
+                key.reset();
             }
 
-            return bl;
+            return hasChanges;
         }
 
         @Override

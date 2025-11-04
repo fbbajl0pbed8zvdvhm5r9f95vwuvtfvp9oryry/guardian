@@ -11,29 +11,29 @@ import org.jspecify.annotations.Nullable;
 public class SingleValuePalette<T> implements Palette<T> {
     private @Nullable T value;
 
-    public SingleValuePalette(List<T> list) {
-        if (list.size() > 0) {
-            Validate.isTrue(list.size() <= 1, "Can't initialize SingleValuePalette with %d values.", list.size());
-            this.value = list.get(0);
+    public SingleValuePalette(final List<T> paletteEntries) {
+        if (paletteEntries.size() > 0) {
+            Validate.isTrue(paletteEntries.size() <= 1, "Can't initialize SingleValuePalette with %d values.", paletteEntries.size());
+            this.value = paletteEntries.get(0);
         }
     }
 
-    public static <A> Palette<A> create(int i, List<A> list) {
-        return new SingleValuePalette<>(list);
+    public static <A> Palette<A> create(final int bits, final List<A> paletteEntries) {
+        return new SingleValuePalette<>(paletteEntries);
     }
 
     @Override
-    public int idFor(T object, PaletteResize<T> paletteResize) {
-        if (this.value != null && this.value != object) {
-            return paletteResize.onResize(1, object);
+    public int idFor(final T value, final PaletteResize<T> resizeHandler) {
+        if (this.value != null && this.value != value) {
+            return resizeHandler.onResize(1, value);
         }
 
-        this.value = object;
+        this.value = value;
         return 0;
     }
 
     @Override
-    public boolean maybeHas(Predicate<T> predicate) {
+    public boolean maybeHas(final Predicate<T> predicate) {
         if (this.value == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         } else {
@@ -42,34 +42,34 @@ public class SingleValuePalette<T> implements Palette<T> {
     }
 
     @Override
-    public T valueFor(int i) {
-        if (this.value != null && i == 0) {
+    public T valueFor(final int index) {
+        if (this.value != null && index == 0) {
             return this.value;
         } else {
-            throw new IllegalStateException("Missing Palette entry for id " + i + ".");
+            throw new IllegalStateException("Missing Palette entry for id " + index + ".");
         }
     }
 
     @Override
-    public void read(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
-        this.value = idMap.byIdOrThrow(friendlyByteBuf.readVarInt());
+    public void read(final FriendlyByteBuf buffer, final IdMap<T> globalMap) {
+        this.value = globalMap.byIdOrThrow(buffer.readVarInt());
     }
 
     @Override
-    public void write(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
+    public void write(final FriendlyByteBuf buffer, final IdMap<T> globalMap) {
         if (this.value == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         }
 
-        friendlyByteBuf.writeVarInt(idMap.getId(this.value));
+        buffer.writeVarInt(globalMap.getId(this.value));
     }
 
     @Override
-    public int getSerializedSize(IdMap<T> idMap) {
+    public int getSerializedSize(final IdMap<T> globalMap) {
         if (this.value == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         } else {
-            return VarInt.getByteSize(idMap.getId(this.value));
+            return VarInt.getByteSize(globalMap.getId(this.value));
         }
     }
 

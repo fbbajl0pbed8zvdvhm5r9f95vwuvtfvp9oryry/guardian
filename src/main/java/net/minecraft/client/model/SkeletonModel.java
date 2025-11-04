@@ -16,36 +16,36 @@ import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<S> {
-    public SkeletonModel(ModelPart modelPart) {
-        super(modelPart);
+    public SkeletonModel(final ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        createDefaultSkeletonMesh(partDefinition);
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
+        PartDefinition root = mesh.getRoot();
+        createDefaultSkeletonMesh(root);
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
-    protected static void createDefaultSkeletonMesh(PartDefinition partDefinition) {
-        partDefinition.addOrReplaceChild(
+    protected static void createDefaultSkeletonMesh(final PartDefinition root) {
+        root.addOrReplaceChild(
             "right_arm", CubeListBuilder.create().texOffs(40, 16).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 12.0F, 2.0F), PartPose.offset(-5.0F, 2.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_arm", CubeListBuilder.create().texOffs(40, 16).mirror().addBox(-1.0F, -2.0F, -1.0F, 2.0F, 12.0F, 2.0F), PartPose.offset(5.0F, 2.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_leg", CubeListBuilder.create().texOffs(0, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F), PartPose.offset(-2.0F, 12.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_leg", CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F), PartPose.offset(2.0F, 12.0F, 0.0F)
         );
     }
 
     public static LayerDefinition createSingleModelDualBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild(
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition root = meshdefinition.getRoot();
+        root.addOrReplaceChild(
             "body",
             CubeListBuilder.create()
                 .texOffs(16, 16)
@@ -56,7 +56,7 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
                 .addBox(-4.0F, 0.0F, -2.05F, 8.0F, 12.0F, 4.1F, new CubeDeformation(0.025F)),
             PartPose.offset(0.0F, 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
                 "head",
                 CubeListBuilder.create()
                     .texOffs(0, 0)
@@ -66,7 +66,7 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
                 PartPose.offset(0.0F, 0.0F, 0.0F)
             )
             .addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_arm",
             CubeListBuilder.create()
                 .texOffs(40, 16)
@@ -75,7 +75,7 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
                 .addBox(-1.55F, -2.025F, -1.5F, 3.0F, 12.0F, 3.0F),
             PartPose.offset(-5.5F, 2.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_arm",
             CubeListBuilder.create()
                 .texOffs(56, 16)
@@ -84,7 +84,7 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
                 .addBox(-1.45F, -2.025F, -1.5F, 3.0F, 12.0F, 3.0F),
             PartPose.offset(5.5F, 2.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_leg",
             CubeListBuilder.create()
                 .texOffs(0, 16)
@@ -93,39 +93,39 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
                 .addBox(-1.4F, -0.2588F, -1.5341F, 3.0F, 12.0F, 3.0F),
             PartPose.offset(-2.0F, 12.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_leg",
             CubeListBuilder.create().texOffs(0, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).texOffs(5, 49).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
             PartPose.offset(2.0F, 12.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
-    public void setupAnim(S skeletonRenderState) {
-        super.setupAnim(skeletonRenderState);
-        if (skeletonRenderState.isAggressive && !skeletonRenderState.isHoldingBow) {
-            float f = skeletonRenderState.attackTime;
-            float g = Mth.sin(f * (float) Math.PI);
-            float h = Mth.sin((1.0F - (1.0F - f) * (1.0F - f)) * (float) Math.PI);
+    public void setupAnim(final S state) {
+        super.setupAnim(state);
+        if (state.isAggressive && !state.isHoldingBow) {
+            float attackTime = state.attackTime;
+            float attack2 = Mth.sin(attackTime * (float) Math.PI);
+            float attack = Mth.sin((1.0F - (1.0F - attackTime) * (1.0F - attackTime)) * (float) Math.PI);
             this.rightArm.zRot = 0.0F;
             this.leftArm.zRot = 0.0F;
-            this.rightArm.yRot = -(0.1F - g * 0.6F);
-            this.leftArm.yRot = 0.1F - g * 0.6F;
+            this.rightArm.yRot = -(0.1F - attack2 * 0.6F);
+            this.leftArm.yRot = 0.1F - attack2 * 0.6F;
             this.rightArm.xRot = (float) (-Math.PI / 2);
             this.leftArm.xRot = (float) (-Math.PI / 2);
-            this.rightArm.xRot -= g * 1.2F - h * 0.4F;
-            this.leftArm.xRot -= g * 1.2F - h * 0.4F;
-            AnimationUtils.bobArms(this.rightArm, this.leftArm, skeletonRenderState.ageInTicks);
+            this.rightArm.xRot -= attack2 * 1.2F - attack * 0.4F;
+            this.leftArm.xRot -= attack2 * 1.2F - attack * 0.4F;
+            AnimationUtils.bobArms(this.rightArm, this.leftArm, state.ageInTicks);
         }
     }
 
-    public void translateToHand(SkeletonRenderState skeletonRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(final SkeletonRenderState state, final HumanoidArm arm, final PoseStack poseStack) {
         this.root().translateAndRotate(poseStack);
-        float f = humanoidArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-        ModelPart modelPart = this.getArm(humanoidArm);
-        modelPart.x += f;
-        modelPart.translateAndRotate(poseStack);
-        modelPart.x -= f;
+        float offset = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+        ModelPart part = this.getArm(arm);
+        part.x += offset;
+        part.translateAndRotate(poseStack);
+        part.x -= offset;
     }
 }
 

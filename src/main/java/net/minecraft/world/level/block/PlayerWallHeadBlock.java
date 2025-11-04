@@ -11,7 +11,7 @@ public class PlayerWallHeadBlock extends WallSkullBlock {
         return CODEC;
     }
 
-    protected PlayerWallHeadBlock(BlockBehaviour.Properties properties) {
+    protected PlayerWallHeadBlock(final BlockBehaviour.Properties properties) {
         super(SkullBlock.Types.PLAYER, properties);
     }
 }

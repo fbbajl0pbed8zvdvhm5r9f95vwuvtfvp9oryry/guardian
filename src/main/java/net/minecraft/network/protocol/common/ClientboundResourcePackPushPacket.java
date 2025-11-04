@@ -39,8 +39,8 @@ public record ClientboundResourcePackPushPacket(UUID id, String url, String hash
         return CommonPacketTypes.CLIENTBOUND_RESOURCE_PACK_PUSH;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handleResourcePackPush(this);
+    public void handle(final ClientCommonPacketListener listener) {
+        listener.handleResourcePackPush(this);
     }
 }
 

@@ -26,14 +26,14 @@ public record FireworkExplosion(FireworkExplosion.Shape shape, IntList colors, I
     public static final FireworkExplosion DEFAULT = new FireworkExplosion(FireworkExplosion.Shape.SMALL_BALL, IntList.of(), IntList.of(), false, false);
     public static final Codec<IntList> COLOR_LIST_CODEC = Codec.INT.listOf().xmap(IntArrayList::new, ArrayList::new);
     public static final Codec<FireworkExplosion> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 FireworkExplosion.Shape.CODEC.fieldOf("shape").forGetter(FireworkExplosion::shape),
                 COLOR_LIST_CODEC.optionalFieldOf("colors", IntList.of()).forGetter(FireworkExplosion::colors),
                 COLOR_LIST_CODEC.optionalFieldOf("fade_colors", IntList.of()).forGetter(FireworkExplosion::fadeColors),
                 Codec.BOOL.optionalFieldOf("has_trail", false).forGetter(FireworkExplosion::hasTrail),
                 Codec.BOOL.optionalFieldOf("has_twinkle", false).forGetter(FireworkExplosion::hasTwinkle)
             )
-            .apply(instance, FireworkExplosion::new)
+            .apply(i, FireworkExplosion::new)
     );
     private static final StreamCodec<ByteBuf, IntList> COLOR_LIST_STREAM_CODEC = ByteBufCodecs.INT
         .apply(ByteBufCodecs.list())
@@ -54,12 +54,14 @@ public record FireworkExplosion(FireworkExplosion.Shape shape, IntList colors, I
     private static final Component CUSTOM_COLOR_NAME = Component.translatable("item.minecraft.firework_star.custom_color");
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
         consumer.accept(this.shape.getName().withStyle(ChatFormatting.GRAY));
         this.addAdditionalTooltip(consumer);
     }
 
-    public void addAdditionalTooltip(Consumer<Component> consumer) {
+    public void addAdditionalTooltip(final Consumer<Component> consumer) {
         if (!this.colors.isEmpty()) {
             consumer.accept(appendColors(Component.empty().withStyle(ChatFormatting.GRAY), this.colors));
         }
@@ -82,25 +84,25 @@ public record FireworkExplosion(FireworkExplosion.Shape shape, IntList colors, I
         }
     }
 
-    private static Component appendColors(MutableComponent mutableComponent, IntList intList) {
-        for (int i = 0; i < intList.size(); i++) {
+    private static Component appendColors(final MutableComponent builder, final IntList colors) {
+        for (int i = 0; i < colors.size(); i++) {
             if (i > 0) {
-                mutableComponent.append(", ");
+                builder.append(", ");
             }
 
-            mutableComponent.append(getColorName(intList.getInt(i)));
+            builder.append(getColorName(colors.getInt(i)));
         }
 
-        return mutableComponent;
+        return builder;
     }
 
-    private static Component getColorName(int i) {
-        DyeColor dyeColor = DyeColor.byFireworkColor(i);
-        return dyeColor == null ? CUSTOM_COLOR_NAME : Component.translatable("item.minecraft.firework_star." + dyeColor.getName());
+    private static Component getColorName(final int colorIndex) {
+        DyeColor color = DyeColor.byFireworkColor(colorIndex);
+        return color == null ? CUSTOM_COLOR_NAME : Component.translatable("item.minecraft.firework_star." + color.getName());
     }
 
-    public FireworkExplosion withFadeColors(IntList intList) {
-        return new FireworkExplosion(this.shape, this.colors, new IntArrayList(intList), this.hasTrail, this.hasTwinkle);
+    public FireworkExplosion withFadeColors(final IntList fadeColors) {
+        return new FireworkExplosion(this.shape, this.colors, new IntArrayList(fadeColors), this.hasTrail, this.hasTwinkle);
     }
 
     public enum Shape implements StringRepresentable {
@@ -118,9 +120,9 @@ public record FireworkExplosion(FireworkExplosion.Shape shape, IntList colors, I
         private final int id;
         private final String name;
 
-        Shape(final int i, final String string) {
-            this.id = i;
-            this.name = string;
+        Shape(final int id, final String name) {
+            this.id = id;
+            this.name = name;
         }
 
         public MutableComponent getName() {
@@ -131,8 +133,8 @@ public record FireworkExplosion(FireworkExplosion.Shape shape, IntList colors, I
             return this.id;
         }
 
-        public static FireworkExplosion.Shape byId(int i) {
-            return BY_ID.apply(i);
+        public static FireworkExplosion.Shape byId(final int id) {
+            return BY_ID.apply(id);
         }
 
         @Override

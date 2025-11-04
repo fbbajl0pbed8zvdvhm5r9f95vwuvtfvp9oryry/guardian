@@ -16,14 +16,14 @@ import net.minecraft.world.level.pathfinder.PathType;
 public abstract class WaterAnimal extends PathfinderMob {
     public static final int AMBIENT_SOUND_INTERVAL = 120;
 
-    protected WaterAnimal(EntityType<? extends WaterAnimal> entityType, Level level) {
-        super(entityType, level);
+    protected WaterAnimal(final EntityType<? extends WaterAnimal> type, final Level level) {
+        super(type, level);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        return levelReader.isUnobstructed(this);
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        return level.isUnobstructed(this);
     }
 
     @Override
@@ -32,16 +32,16 @@ public abstract class WaterAnimal extends PathfinderMob {
     }
 
     @Override
-    protected int getBaseExperienceReward(ServerLevel serverLevel) {
+    protected int getBaseExperienceReward(final ServerLevel level) {
         return 1 + this.random.nextInt(3);
     }
 
-    protected void handleAirSupply(ServerLevel serverLevel, int i) {
+    protected void handleAirSupply(final ServerLevel level, final int preTickAirSupply) {
         if (this.isAlive() && !this.isInWater()) {
-            this.setAirSupply(i - 1);
+            this.setAirSupply(preTickAirSupply - 1);
             if (this.shouldTakeDrowningDamage()) {
                 this.setAirSupply(0);
-                this.hurtServer(serverLevel, this.damageSources().drown(), 2.0F);
+                this.hurtServer(level, this.damageSources().drown(), 2.0F);
             }
         } else {
             this.setAirSupply(300);
@@ -50,10 +50,10 @@ public abstract class WaterAnimal extends PathfinderMob {
 
     @Override
     public void baseTick() {
-        int i = this.getAirSupply();
+        int airSupply = this.getAirSupply();
         super.baseTick();
         if (this.level() instanceof ServerLevel serverLevel) {
-            this.handleAirSupply(serverLevel, i);
+            this.handleAirSupply(serverLevel, airSupply);
         }
     }
 
@@ -68,18 +68,18 @@ public abstract class WaterAnimal extends PathfinderMob {
     }
 
     public static boolean checkSurfaceWaterAnimalSpawnRules(
-        EntityType<? extends WaterAnimal> entityType,
-        LevelAccessor levelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<? extends WaterAnimal> type,
+        final LevelAccessor level,
+        final EntitySpawnReason spawnReason,
+        final BlockPos pos,
+        final RandomSource random
     ) {
-        int i = levelAccessor.getSeaLevel();
-        int j = i - 13;
-        return blockPos.getY() >= j
-            && blockPos.getY() <= i
-            && levelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER)
-            && levelAccessor.getBlockState(blockPos.above()).is(Blocks.WATER);
+        int seaLevel = level.getSeaLevel();
+        int minSpawnLevel = seaLevel - 13;
+        return pos.getY() >= minSpawnLevel
+            && pos.getY() <= seaLevel
+            && level.getFluidState(pos.below()).is(FluidTags.WATER)
+            && level.getBlockState(pos.above()).is(Blocks.WATER);
     }
 }
 

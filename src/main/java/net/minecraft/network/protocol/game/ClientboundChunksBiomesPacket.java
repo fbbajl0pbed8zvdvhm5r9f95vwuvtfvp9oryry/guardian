@@ -17,16 +17,16 @@ public record ClientboundChunksBiomesPacket(List<ClientboundChunksBiomesPacket.C
     );
     private static final int TWO_MEGABYTES = 2097152;
 
-    private ClientboundChunksBiomesPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readList(ClientboundChunksBiomesPacket.ChunkBiomeData::new));
+    private ClientboundChunksBiomesPacket(final FriendlyByteBuf input) {
+        this(input.readList(ClientboundChunksBiomesPacket.ChunkBiomeData::new));
     }
 
-    public static ClientboundChunksBiomesPacket forChunks(List<LevelChunk> list) {
-        return new ClientboundChunksBiomesPacket(list.stream().map(ClientboundChunksBiomesPacket.ChunkBiomeData::new).toList());
+    public static ClientboundChunksBiomesPacket forChunks(final List<LevelChunk> chunks) {
+        return new ClientboundChunksBiomesPacket(chunks.stream().map(ClientboundChunksBiomesPacket.ChunkBiomeData::new).toList());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeCollection(this.chunkBiomeData, (friendlyByteBufx, chunkBiomeData) -> chunkBiomeData.write(friendlyByteBufx));
+    private void write(final FriendlyByteBuf output) {
+        output.writeCollection(this.chunkBiomeData, (o, c) -> c.write(o));
     }
 
     @Override
@@ -34,28 +34,28 @@ public record ClientboundChunksBiomesPacket(List<ClientboundChunksBiomesPacket.C
         return GamePacketTypes.CLIENTBOUND_CHUNKS_BIOMES;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleChunksBiomes(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleChunksBiomes(this);
     }
 
     public record ChunkBiomeData(ChunkPos pos, byte[] buffer) {
-        public ChunkBiomeData(LevelChunk levelChunk) {
-            this(levelChunk.getPos(), new byte[calculateChunkSize(levelChunk)]);
-            extractChunkData(new FriendlyByteBuf(this.getWriteBuffer()), levelChunk);
+        public ChunkBiomeData(final LevelChunk chunk) {
+            this(chunk.getPos(), new byte[calculateChunkSize(chunk)]);
+            extractChunkData(new FriendlyByteBuf(this.getWriteBuffer()), chunk);
         }
 
-        public ChunkBiomeData(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readChunkPos(), friendlyByteBuf.readByteArray(2097152));
+        public ChunkBiomeData(final FriendlyByteBuf input) {
+            this(input.readChunkPos(), input.readByteArray(2097152));
         }
 
-        private static int calculateChunkSize(LevelChunk levelChunk) {
-            int i = 0;
+        private static int calculateChunkSize(final LevelChunk chunk) {
+            int total = 0;
 
-            for (LevelChunkSection levelChunkSection : levelChunk.getSections()) {
-                i += levelChunkSection.getBiomes().getSerializedSize();
+            for (LevelChunkSection section : chunk.getSections()) {
+                total += section.getBiomes().getSerializedSize();
             }
 
-            return i;
+            return total;
         }
 
         public FriendlyByteBuf getReadBuffer() {
@@ -63,26 +63,24 @@ public record ClientboundChunksBiomesPacket(List<ClientboundChunksBiomesPacket.C
         }
 
         private ByteBuf getWriteBuffer() {
-            ByteBuf byteBuf = Unpooled.wrappedBuffer(this.buffer);
-            byteBuf.writerIndex(0);
-            return byteBuf;
+            ByteBuf buffer = Unpooled.wrappedBuffer(this.buffer);
+            buffer.writerIndex(0);
+            return buffer;
         }
 
-        public static void extractChunkData(FriendlyByteBuf friendlyByteBuf, LevelChunk levelChunk) {
-            for (LevelChunkSection levelChunkSection : levelChunk.getSections()) {
-                levelChunkSection.getBiomes().write(friendlyByteBuf);
+        public static void extractChunkData(final FriendlyByteBuf buffer, final LevelChunk chunk) {
+            for (LevelChunkSection section : chunk.getSections()) {
+                section.getBiomes().write(buffer);
             }
 
-            if (friendlyByteBuf.writerIndex() != friendlyByteBuf.capacity()) {
-                throw new IllegalStateException(
-                    "Didn't fill biome buffer: expected " + friendlyByteBuf.capacity() + " bytes, got " + friendlyByteBuf.writerIndex()
-                );
+            if (buffer.writerIndex() != buffer.capacity()) {
+                throw new IllegalStateException("Didn't fill biome buffer: expected " + buffer.capacity() + " bytes, got " + buffer.writerIndex());
             }
         }
 
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeChunkPos(this.pos);
-            friendlyByteBuf.writeByteArray(this.buffer);
+        public void write(final FriendlyByteBuf output) {
+            output.writeChunkPos(this.pos);
+            output.writeByteArray(this.buffer);
         }
     }
 }

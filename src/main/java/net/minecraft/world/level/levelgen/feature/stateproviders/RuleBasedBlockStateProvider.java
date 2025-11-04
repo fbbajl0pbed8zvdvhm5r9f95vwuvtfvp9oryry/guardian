@@ -12,38 +12,38 @@ import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 
 public record RuleBasedBlockStateProvider(BlockStateProvider fallback, List<RuleBasedBlockStateProvider.Rule> rules) {
     public static final Codec<RuleBasedBlockStateProvider> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 BlockStateProvider.CODEC.fieldOf("fallback").forGetter(RuleBasedBlockStateProvider::fallback),
                 RuleBasedBlockStateProvider.Rule.CODEC.listOf().fieldOf("rules").forGetter(RuleBasedBlockStateProvider::rules)
             )
-            .apply(instance, RuleBasedBlockStateProvider::new)
+            .apply(i, RuleBasedBlockStateProvider::new)
     );
 
-    public static RuleBasedBlockStateProvider simple(BlockStateProvider blockStateProvider) {
-        return new RuleBasedBlockStateProvider(blockStateProvider, List.of());
+    public static RuleBasedBlockStateProvider simple(final BlockStateProvider provider) {
+        return new RuleBasedBlockStateProvider(provider, List.of());
     }
 
-    public static RuleBasedBlockStateProvider simple(Block block) {
+    public static RuleBasedBlockStateProvider simple(final Block block) {
         return simple(BlockStateProvider.simple(block));
     }
 
-    public BlockState getState(WorldGenLevel worldGenLevel, RandomSource randomSource, BlockPos blockPos) {
+    public BlockState getState(final WorldGenLevel level, final RandomSource random, final BlockPos pos) {
         for (RuleBasedBlockStateProvider.Rule rule : this.rules) {
-            if (rule.ifTrue().test(worldGenLevel, blockPos)) {
-                return rule.then().getState(randomSource, blockPos);
+            if (rule.ifTrue().test(level, pos)) {
+                return rule.then().getState(random, pos);
             }
         }
 
-        return this.fallback.getState(randomSource, blockPos);
+        return this.fallback.getState(random, pos);
     }
 
     public record Rule(BlockPredicate ifTrue, BlockStateProvider then) {
         public static final Codec<RuleBasedBlockStateProvider.Rule> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     BlockPredicate.CODEC.fieldOf("if_true").forGetter(RuleBasedBlockStateProvider.Rule::ifTrue),
                     BlockStateProvider.CODEC.fieldOf("then").forGetter(RuleBasedBlockStateProvider.Rule::then)
                 )
-                .apply(instance, RuleBasedBlockStateProvider.Rule::new)
+                .apply(i, RuleBasedBlockStateProvider.Rule::new)
         );
     }
 }

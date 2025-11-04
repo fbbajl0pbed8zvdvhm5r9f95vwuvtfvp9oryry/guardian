@@ -13,6 +13,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -30,10 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FlowerPotBlock extends Block {
     public static final MapCodec<FlowerPotBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("potted").forGetter(flowerPotBlock -> flowerPotBlock.potted), propertiesCodec()
-            )
-            .apply(instance, FlowerPotBlock::new)
+        i -> i.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("potted").forGetter(b -> b.potted), propertiesCodec()).apply(i, FlowerPotBlock::new)
     );
     private static final Map<Block, Block> POTTED_BY_CONTENT = Maps.newHashMap();
     private static final VoxelShape SHAPE = Block.column(6.0, 0.0, 6.0);
@@ -44,32 +42,32 @@ public class FlowerPotBlock extends Block {
         return CODEC;
     }
 
-    public FlowerPotBlock(Block block, BlockBehaviour.Properties properties) {
+    public FlowerPotBlock(final Block potted, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.potted = block;
-        POTTED_BY_CONTENT.put(block, this);
+        this.potted = potted;
+        POTTED_BY_CONTENT.put(potted, this);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        BlockState blockState2 = (itemStack.getItem() instanceof BlockItem blockItem
+        BlockState newContents = (itemStack.getItem() instanceof BlockItem blockItem
                 ? POTTED_BY_CONTENT.getOrDefault(blockItem.getBlock(), Blocks.AIR)
                 : Blocks.AIR)
             .defaultBlockState();
-        if (blockState2.isAir()) {
+        if (newContents.isAir()) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
@@ -77,32 +75,34 @@ public class FlowerPotBlock extends Block {
             return InteractionResult.CONSUME;
         }
 
-        level.setBlock(blockPos, blockState2, 3);
-        level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+        level.setBlock(pos, newContents, 3);
+        level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         player.awardStat(Stats.POT_FLOWER);
         itemStack.consume(1, player);
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
         if (this.isEmpty()) {
             return InteractionResult.CONSUME;
         }
 
-        ItemStack itemStack = new ItemStack(this.potted);
-        if (!player.addItem(itemStack)) {
-            player.drop(itemStack, false);
+        ItemStack plant = new ItemStack(this.potted);
+        if (!player.addItem(plant)) {
+            player.drop(plant, false);
         }
 
-        level.setBlock(blockPos, Blocks.FLOWER_POT.defaultBlockState(), 3);
-        level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+        level.setBlock(pos, Blocks.FLOWER_POT.defaultBlockState(), 3);
+        level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return this.isEmpty() ? super.getCloneItemStack(levelReader, blockPos, blockState, bl) : new ItemStack(this.potted);
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
+        return this.isEmpty() ? super.getCloneItemStack(level, pos, state, includeData) : new ItemStack(this.potted);
     }
 
     private boolean isEmpty() {
@@ -111,18 +111,18 @@ public class FlowerPotBlock extends Block {
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.DOWN && !blockState.canSurvive(levelReader, blockPos)
+        return directionToNeighbour == Direction.DOWN && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     public Block getPotted() {
@@ -130,36 +130,36 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return blockState.is(Blocks.POTTED_OPEN_EYEBLOSSOM) || blockState.is(Blocks.POTTED_CLOSED_EYEBLOSSOM);
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return state.is(Blocks.POTTED_OPEN_EYEBLOSSOM) || state.is(Blocks.POTTED_CLOSED_EYEBLOSSOM);
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (this.isRandomlyTicking(blockState) && serverLevel.dimensionType().natural()) {
-            boolean bl = this.potted == Blocks.OPEN_EYEBLOSSOM;
-            boolean bl2 = CreakingHeartBlock.isNaturalNight(serverLevel);
-            if (bl != bl2) {
-                serverLevel.setBlock(blockPos, this.opposite(blockState), 3);
-                EyeblossomBlock.Type type = EyeblossomBlock.Type.fromBoolean(bl).transform();
-                type.spawnTransformParticle(serverLevel, blockPos, randomSource);
-                serverLevel.playSound(null, blockPos, type.longSwitchSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (this.isRandomlyTicking(state)) {
+            boolean isOpen = this.potted == Blocks.OPEN_EYEBLOSSOM;
+            boolean shouldBeOpen = level.environmentAttributes().getValue(EnvironmentAttributes.EYEBLOSSOM_OPEN, pos).toBoolean(isOpen);
+            if (isOpen != shouldBeOpen) {
+                level.setBlock(pos, this.opposite(state), 3);
+                EyeblossomBlock.Type newType = EyeblossomBlock.Type.fromBoolean(isOpen).transform();
+                newType.spawnTransformParticle(level, pos, random);
+                level.playSound(null, pos, newType.longSwitchSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }
 
-        super.randomTick(blockState, serverLevel, blockPos, randomSource);
+        super.randomTick(state, level, pos, random);
     }
 
-    public BlockState opposite(BlockState blockState) {
-        if (blockState.is(Blocks.POTTED_OPEN_EYEBLOSSOM)) {
+    public BlockState opposite(final BlockState state) {
+        if (state.is(Blocks.POTTED_OPEN_EYEBLOSSOM)) {
             return Blocks.POTTED_CLOSED_EYEBLOSSOM.defaultBlockState();
         } else {
-            return blockState.is(Blocks.POTTED_CLOSED_EYEBLOSSOM) ? Blocks.POTTED_OPEN_EYEBLOSSOM.defaultBlockState() : blockState;
+            return state.is(Blocks.POTTED_CLOSED_EYEBLOSSOM) ? Blocks.POTTED_OPEN_EYEBLOSSOM.defaultBlockState() : state;
         }
     }
 }

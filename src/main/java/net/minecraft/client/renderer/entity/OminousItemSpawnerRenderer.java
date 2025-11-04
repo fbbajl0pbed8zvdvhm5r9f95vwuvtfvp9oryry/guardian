@@ -20,7 +20,7 @@ public class OminousItemSpawnerRenderer extends EntityRenderer<OminousItemSpawne
     private final ItemModelResolver itemModelResolver;
     private final RandomSource random = RandomSource.create();
 
-    protected OminousItemSpawnerRenderer(EntityRendererProvider.Context context) {
+    protected OminousItemSpawnerRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.itemModelResolver = context.getItemModelResolver();
     }
@@ -29,25 +29,25 @@ public class OminousItemSpawnerRenderer extends EntityRenderer<OminousItemSpawne
         return new ItemClusterRenderState();
     }
 
-    public void extractRenderState(OminousItemSpawner ominousItemSpawner, ItemClusterRenderState itemClusterRenderState, float f) {
-        super.extractRenderState(ominousItemSpawner, itemClusterRenderState, f);
-        ItemStack itemStack = ominousItemSpawner.getItem();
-        itemClusterRenderState.extractItemGroupRenderState(ominousItemSpawner, itemStack, this.itemModelResolver);
+    public void extractRenderState(final OminousItemSpawner entity, final ItemClusterRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        ItemStack item = entity.getItem();
+        state.extractItemGroupRenderState(entity, item, this.itemModelResolver);
     }
 
     public void submit(
-        ItemClusterRenderState itemClusterRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final ItemClusterRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        if (!itemClusterRenderState.item.isEmpty()) {
+        if (!state.item.isEmpty()) {
             poseStack.pushPose();
-            if (itemClusterRenderState.ageInTicks <= 50.0F) {
-                float f = Math.min(itemClusterRenderState.ageInTicks, 50.0F) / 50.0F;
-                poseStack.scale(f, f, f);
+            if (state.ageInTicks <= 50.0F) {
+                float scale = Math.min(state.ageInTicks, 50.0F) / 50.0F;
+                poseStack.scale(scale, scale, scale);
             }
 
-            float g = Mth.wrapDegrees(itemClusterRenderState.ageInTicks * 40.0F);
-            poseStack.mulPose(Axis.YP.rotationDegrees(g));
-            ItemEntityRenderer.submitMultipleFromCount(poseStack, submitNodeCollector, 15728880, itemClusterRenderState, this.random);
+            float currentSpin = Mth.wrapDegrees(state.ageInTicks * 40.0F);
+            poseStack.mulPose(Axis.YP.rotationDegrees(currentSpin));
+            ItemEntityRenderer.submitMultipleFromCount(poseStack, submitNodeCollector, 15728880, state, this.random);
             poseStack.popPose();
         }
     }

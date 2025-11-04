@@ -9,12 +9,12 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 public class FluidTagsProvider extends IntrinsicHolderTagsProvider<Fluid> {
-    public FluidTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.FLUID, completableFuture, fluid -> fluid.builtInRegistryHolder().key());
+    public FluidTagsProvider(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.FLUID, lookupProvider, e -> e.builtInRegistryHolder().key());
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider) {
+    protected void addTags(final HolderLookup.Provider registries) {
         this.tag(FluidTags.WATER).add(Fluids.WATER, Fluids.FLOWING_WATER);
         this.tag(FluidTags.LAVA).add(Fluids.LAVA, Fluids.FLOWING_LAVA);
     }

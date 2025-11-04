@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public class UndeadRenderState extends HumanoidRenderState {
     @Override
-    public ItemStack getUseItemStackForArm(HumanoidArm humanoidArm) {
+    public ItemStack getUseItemStackForArm(final HumanoidArm arm) {
         return this.getMainHandItemStack();
     }
 }

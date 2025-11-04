@@ -9,32 +9,39 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 
 @Environment(EnvType.CLIENT)
 public class WolfCollarLayer extends RenderLayer<WolfRenderState, WolfModel> {
-    private static final ResourceLocation WOLF_COLLAR_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_collar.png");
+    private static final Identifier WOLF_COLLAR_LOCATION = Identifier.withDefaultNamespace("textures/entity/wolf/wolf_collar.png");
 
-    public WolfCollarLayer(RenderLayerParent<WolfRenderState, WolfModel> renderLayerParent) {
-        super(renderLayerParent);
+    public WolfCollarLayer(final RenderLayerParent<WolfRenderState, WolfModel> renderer) {
+        super(renderer);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, WolfRenderState wolfRenderState, float f, float g) {
-        DyeColor dyeColor = wolfRenderState.collarColor;
-        if (dyeColor != null && !wolfRenderState.isInvisible) {
-            int j = dyeColor.getTextureDiffuseColor();
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final WolfRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        DyeColor collarColor = state.collarColor;
+        if (collarColor != null && !state.isInvisible) {
+            int color = collarColor.getTextureDiffuseColor();
             submitNodeCollector.order(1)
                 .submitModel(
                     this.getParentModel(),
-                    wolfRenderState,
+                    state,
                     poseStack,
                     RenderTypes.entityCutoutNoCull(WOLF_COLLAR_LOCATION),
-                    i,
+                    lightCoords,
                     OverlayTexture.NO_OVERLAY,
-                    j,
+                    color,
                     null,
-                    wolfRenderState.outlineColor,
+                    state.outlineColor,
                     null
                 );
         }

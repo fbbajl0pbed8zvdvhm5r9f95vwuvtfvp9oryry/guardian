@@ -17,8 +17,8 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 public class EntityEquipmentToArmorAndHandFix extends DataFix {
-    public EntityEquipmentToArmorAndHandFix(Schema schema) {
-        super(schema, true);
+    public EntityEquipmentToArmorAndHandFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
@@ -26,22 +26,22 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
         return this.cap(this.getInputSchema().getTypeRaw(References.ITEM_STACK), this.getOutputSchema().getTypeRaw(References.ITEM_STACK));
     }
 
-    private <ItemStackOld, ItemStackNew> TypeRewriteRule cap(Type<ItemStackOld> type, Type<ItemStackNew> type2) {
-        Type<Pair<String, Either<List<ItemStackOld>, Unit>>> type3 = DSL.named(
-            References.ENTITY_EQUIPMENT.typeName(), DSL.optional(DSL.field("Equipment", DSL.list(type)))
+    private <ItemStackOld, ItemStackNew> TypeRewriteRule cap(final Type<ItemStackOld> oldItemStackType, final Type<ItemStackNew> newItemStackType) {
+        Type<Pair<String, Either<List<ItemStackOld>, Unit>>> oldEquipmentType = DSL.named(
+            References.ENTITY_EQUIPMENT.typeName(), DSL.optional(DSL.field("Equipment", DSL.list(oldItemStackType)))
         );
-        Type<Pair<String, Pair<Either<List<ItemStackNew>, Unit>, Pair<Either<List<ItemStackNew>, Unit>, Pair<Either<ItemStackNew, Unit>, Either<ItemStackNew, Unit>>>>>> type4 = DSL.named(
+        Type<Pair<String, Pair<Either<List<ItemStackNew>, Unit>, Pair<Either<List<ItemStackNew>, Unit>, Pair<Either<ItemStackNew, Unit>, Either<ItemStackNew, Unit>>>>>> newEquipmentType = DSL.named(
             References.ENTITY_EQUIPMENT.typeName(),
             DSL.and(
-                DSL.optional(DSL.field("ArmorItems", DSL.list(type2))),
-                DSL.optional(DSL.field("HandItems", DSL.list(type2))),
-                DSL.optional(DSL.field("body_armor_item", type2)),
-                DSL.optional(DSL.field("saddle", type2))
+                DSL.optional(DSL.field("ArmorItems", DSL.list(newItemStackType))),
+                DSL.optional(DSL.field("HandItems", DSL.list(newItemStackType))),
+                DSL.optional(DSL.field("body_armor_item", newItemStackType)),
+                DSL.optional(DSL.field("saddle", newItemStackType))
             )
         );
-        if (!type3.equals(this.getInputSchema().getType(References.ENTITY_EQUIPMENT))) {
+        if (!oldEquipmentType.equals(this.getInputSchema().getType(References.ENTITY_EQUIPMENT))) {
             throw new IllegalStateException("Input entity_equipment type does not match expected");
-        } else if (!type4.equals(this.getOutputSchema().getType(References.ENTITY_EQUIPMENT))) {
+        } else if (!newEquipmentType.equals(this.getOutputSchema().getType(References.ENTITY_EQUIPMENT))) {
             throw new IllegalStateException("Output entity_equipment type does not match expected");
         } else {
             return TypeRewriteRule.seq(
@@ -52,33 +52,33 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
                 ),
                 this.fixTypeEverywhere(
                     "EntityEquipmentToArmorAndHandFix - equipment",
-                    type3,
-                    type4,
-                    dynamicOps -> {
-                        ItemStackNew object = type2.read(new Dynamic<>(dynamicOps).emptyMap())
+                    oldEquipmentType,
+                    newEquipmentType,
+                    ops -> {
+                        ItemStackNew emptyStack = newItemStackType.read(new Dynamic<>(ops).emptyMap())
                             .result()
                             .orElseThrow(() -> new IllegalStateException("Could not parse newly created empty itemstack."))
                             .getFirst();
-                        Either<ItemStackNew, Unit> either = Either.right(DSL.unit());
-                        return pair -> pair.mapSecond(either2 -> {
-                            List<ItemStackOld> list = either2.map(Function.identity(), unit -> List.of());
-                            Either<List<ItemStackNew>, Unit> either3 = Either.right(DSL.unit());
-                            Either<List<ItemStackNew>, Unit> either4 = Either.right(DSL.unit());
-                            if (!list.isEmpty()) {
-                                either3 = Either.left(Lists.newArrayList((ItemStackNew[])(new Object[]{list.getFirst(), object})));
+                        Either<ItemStackNew, Unit> noItem = Either.right(DSL.unit());
+                        return named -> named.mapSecond(equipmentField -> {
+                            List<ItemStackOld> items = equipmentField.map(Function.identity(), ignored -> List.of());
+                            Either<List<ItemStackNew>, Unit> handItems = Either.right(DSL.unit());
+                            Either<List<ItemStackNew>, Unit> armorItems = Either.right(DSL.unit());
+                            if (!items.isEmpty()) {
+                                handItems = Either.left(Lists.newArrayList((ItemStackNew[])(new Object[]{items.getFirst(), emptyStack})));
                             }
 
-                            if (list.size() > 1) {
-                                List<ItemStackNew> list2 = Lists.newArrayList(object, object, object, object);
+                            if (items.size() > 1) {
+                                List<ItemStackNew> armor = Lists.newArrayList(emptyStack, emptyStack, emptyStack, emptyStack);
 
-                                for (int i = 1; i < Math.min(list.size(), 5); i++) {
-                                    list2.set(i - 1, (ItemStackNew)list.get(i));
+                                for (int i = 1; i < Math.min(items.size(), 5); i++) {
+                                    armor.set(i - 1, (ItemStackNew)items.get(i));
                                 }
 
-                                either4 = Either.left(list2);
+                                armorItems = Either.left(armor);
                             }
 
-                            return Pair.of(either4, Pair.of(either3, Pair.of(either, either)));
+                            return Pair.of(armorItems, Pair.of(handItems, Pair.of(noItem, noItem)));
                         });
                     }
                 )
@@ -86,25 +86,24 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
         }
     }
 
-    private static Dynamic<?> fixDropChances(Dynamic<?> dynamic) {
-        Optional<? extends Stream<? extends Dynamic<?>>> optional = dynamic.get("DropChances").asStreamOpt().result();
-        dynamic = dynamic.remove("DropChances");
-        if (optional.isPresent()) {
-            Iterator<Float> iterator = Stream.concat(optional.get().map(dynamicx -> dynamicx.asFloat(0.0F)), Stream.generate(() -> 0.0F)).iterator();
-            float f = iterator.next();
-            if (dynamic.get("HandDropChances").result().isEmpty()) {
-                dynamic = dynamic.set("HandDropChances", dynamic.createList(Stream.of(f, 0.0F).map(dynamic::createFloat)));
+    private static Dynamic<?> fixDropChances(Dynamic<?> tag) {
+        Optional<? extends Stream<? extends Dynamic<?>>> dropChances = tag.get("DropChances").asStreamOpt().result();
+        tag = tag.remove("DropChances");
+        if (dropChances.isPresent()) {
+            Iterator<Float> chances = Stream.concat(dropChances.get().map(value -> value.asFloat(0.0F)), Stream.generate(() -> 0.0F)).iterator();
+            float handChance = chances.next();
+            if (tag.get("HandDropChances").result().isEmpty()) {
+                tag = tag.set("HandDropChances", tag.createList(Stream.of(handChance, 0.0F).map(tag::createFloat)));
             }
 
-            if (dynamic.get("ArmorDropChances").result().isEmpty()) {
-                dynamic = dynamic.set(
-                    "ArmorDropChances",
-                    dynamic.createList(Stream.of(iterator.next(), iterator.next(), iterator.next(), iterator.next()).map(dynamic::createFloat))
+            if (tag.get("ArmorDropChances").result().isEmpty()) {
+                tag = tag.set(
+                    "ArmorDropChances", tag.createList(Stream.of(chances.next(), chances.next(), chances.next(), chances.next()).map(tag::createFloat))
                 );
             }
         }
 
-        return dynamic;
+        return tag;
     }
 }
 

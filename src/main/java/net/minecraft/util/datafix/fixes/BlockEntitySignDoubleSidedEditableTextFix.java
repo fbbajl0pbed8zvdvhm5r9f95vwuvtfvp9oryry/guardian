@@ -15,58 +15,55 @@ public class BlockEntitySignDoubleSidedEditableTextFix extends NamedEntityWriteR
     public static final String FILTERED_CORRECT = "_filtered_correct";
     private static final String DEFAULT_COLOR = "black";
 
-    public BlockEntitySignDoubleSidedEditableTextFix(Schema schema, String string, String string2) {
-        super(schema, true, string, References.BLOCK_ENTITY, string2);
+    public BlockEntitySignDoubleSidedEditableTextFix(final Schema outputSchema, final String name, final String entityName) {
+        super(outputSchema, true, name, References.BLOCK_ENTITY, entityName);
     }
 
     @Override
-    protected <T> Dynamic<T> fix(Dynamic<T> dynamic) {
-        dynamic = dynamic.set("front_text", fixFrontTextTag(dynamic))
-            .set("back_text", createDefaultText(dynamic))
-            .set("is_waxed", dynamic.createBoolean(false))
-            .set("_filtered_correct", dynamic.createBoolean(true));
+    protected <T> Dynamic<T> fix(Dynamic<T> input) {
+        input = input.set("front_text", fixFrontTextTag(input))
+            .set("back_text", createDefaultText(input))
+            .set("is_waxed", input.createBoolean(false))
+            .set("_filtered_correct", input.createBoolean(true));
 
-        for (String string : FIELDS_TO_DROP) {
-            dynamic = dynamic.remove(string);
+        for (String field : FIELDS_TO_DROP) {
+            input = input.remove(field);
         }
 
-        return dynamic;
+        return input;
     }
 
-    private static <T> Dynamic<T> fixFrontTextTag(Dynamic<T> dynamic) {
-        Dynamic<T> dynamic2 = LegacyComponentDataFixUtils.createEmptyComponent(dynamic.getOps());
-        List<Dynamic<T>> list = getLines(dynamic, "Text").map(optional -> optional.orElse(dynamic2)).toList();
-        Dynamic<T> dynamic3 = dynamic.emptyMap()
-            .set("messages", dynamic.createList(list.stream()))
-            .set("color", dynamic.get("Color").result().orElse(dynamic.createString("black")))
-            .set("has_glowing_text", dynamic.get("GlowingText").result().orElse(dynamic.createBoolean(false)));
-        List<Optional<Dynamic<T>>> list2 = getLines(dynamic, "FilteredText").toList();
-        if (list2.stream().anyMatch(Optional::isPresent)) {
-            dynamic3 = dynamic3.set("filtered_messages", dynamic.createList(Streams.mapWithIndex(list2.stream(), (optional, l) -> {
-                Dynamic<T> dynamicx = list.get((int)l);
-                return optional.orElse(dynamicx);
+    private static <T> Dynamic<T> fixFrontTextTag(final Dynamic<T> tag) {
+        Dynamic<T> emptyLine = LegacyComponentDataFixUtils.createEmptyComponent(tag.getOps());
+        List<Dynamic<T>> lines = getLines(tag, "Text").map(line -> line.orElse(emptyLine)).toList();
+        Dynamic<T> text = tag.emptyMap()
+            .set("messages", tag.createList(lines.stream()))
+            .set("color", tag.get("Color").result().orElse(tag.createString("black")))
+            .set("has_glowing_text", tag.get("GlowingText").result().orElse(tag.createBoolean(false)));
+        List<Optional<Dynamic<T>>> filteredLines = getLines(tag, "FilteredText").toList();
+        if (filteredLines.stream().anyMatch(Optional::isPresent)) {
+            text = text.set("filtered_messages", tag.createList(Streams.mapWithIndex(filteredLines.stream(), (line, index) -> {
+                Dynamic<T> fallbackLine = lines.get((int)index);
+                return line.orElse(fallbackLine);
             })));
         }
 
-        return dynamic3;
+        return text;
     }
 
-    private static <T> Stream<Optional<Dynamic<T>>> getLines(Dynamic<T> dynamic, String string) {
+    private static <T> Stream<Optional<Dynamic<T>>> getLines(final Dynamic<T> tag, final String linePrefix) {
         return Stream.of(
-            dynamic.get(string + "1").result(), dynamic.get(string + "2").result(), dynamic.get(string + "3").result(), dynamic.get(string + "4").result()
+            tag.get(linePrefix + "1").result(), tag.get(linePrefix + "2").result(), tag.get(linePrefix + "3").result(), tag.get(linePrefix + "4").result()
         );
     }
 
-    private static <T> Dynamic<T> createDefaultText(Dynamic<T> dynamic) {
-        return dynamic.emptyMap()
-            .set("messages", createEmptyLines(dynamic))
-            .set("color", dynamic.createString("black"))
-            .set("has_glowing_text", dynamic.createBoolean(false));
+    private static <T> Dynamic<T> createDefaultText(final Dynamic<T> tag) {
+        return tag.emptyMap().set("messages", createEmptyLines(tag)).set("color", tag.createString("black")).set("has_glowing_text", tag.createBoolean(false));
     }
 
-    private static <T> Dynamic<T> createEmptyLines(Dynamic<T> dynamic) {
-        Dynamic<T> dynamic2 = LegacyComponentDataFixUtils.createEmptyComponent(dynamic.getOps());
-        return dynamic.createList(Stream.of(dynamic2, dynamic2, dynamic2, dynamic2));
+    private static <T> Dynamic<T> createEmptyLines(final Dynamic<T> tag) {
+        Dynamic<T> emptyComponent = LegacyComponentDataFixUtils.createEmptyComponent(tag.getOps());
+        return tag.createList(Stream.of(emptyComponent, emptyComponent, emptyComponent, emptyComponent));
     }
 }
 

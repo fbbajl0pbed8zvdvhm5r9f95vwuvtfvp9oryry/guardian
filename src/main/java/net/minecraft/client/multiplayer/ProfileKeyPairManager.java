@@ -23,8 +23,8 @@ public interface ProfileKeyPairManager {
         }
     };
 
-    static ProfileKeyPairManager create(UserApiService userApiService, User user, Path path) {
-        return new AccountProfileKeyPairManager(userApiService, user.getProfileId(), path);
+    static ProfileKeyPairManager create(final UserApiService userApiService, final User user, final Path gameDirectory) {
+        return new AccountProfileKeyPairManager(userApiService, user.getProfileId(), gameDirectory);
     }
 
     CompletableFuture<Optional<ProfileKeyPair>> prepareKeyPair();

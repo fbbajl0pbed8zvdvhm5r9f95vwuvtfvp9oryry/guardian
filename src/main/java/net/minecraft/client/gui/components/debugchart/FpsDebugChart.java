@@ -13,38 +13,38 @@ public class FpsDebugChart extends AbstractDebugChart {
     private static final int CHART_TOP_FPS = 30;
     private static final double CHART_TOP_VALUE = 33.333333333333336;
 
-    public FpsDebugChart(Font font, SampleStorage sampleStorage) {
+    public FpsDebugChart(final Font font, final SampleStorage sampleStorage) {
         super(font, sampleStorage);
     }
 
     @Override
-    protected void renderAdditionalLinesAndLabels(GuiGraphics guiGraphics, int i, int j, int k) {
-        this.drawStringWithShade(guiGraphics, "30 FPS", i + 1, k - 60 + 1);
-        this.drawStringWithShade(guiGraphics, "60 FPS", i + 1, k - 30 + 1);
-        guiGraphics.hLine(i, i + j - 1, k - 30, -1);
-        int l = Minecraft.getInstance().options.framerateLimit().get();
-        if (l > 0 && l <= 250) {
-            guiGraphics.hLine(i, i + j - 1, k - this.getSampleHeight(1.0E9 / l) - 1, -16711681);
+    protected void renderAdditionalLinesAndLabels(final GuiGraphics graphics, final int left, final int width, final int bottom) {
+        this.drawStringWithShade(graphics, "30 FPS", left + 1, bottom - 60 + 1);
+        this.drawStringWithShade(graphics, "60 FPS", left + 1, bottom - 30 + 1);
+        graphics.hLine(left, left + width - 1, bottom - 30, -1);
+        int framerateLimit = Minecraft.getInstance().options.framerateLimit().get();
+        if (framerateLimit > 0 && framerateLimit <= 250) {
+            graphics.hLine(left, left + width - 1, bottom - this.getSampleHeight(1.0E9 / framerateLimit) - 1, -16711681);
         }
     }
 
     @Override
-    protected String toDisplayString(double d) {
-        return String.format(Locale.ROOT, "%d ms", (int)Math.round(toMilliseconds(d)));
+    protected String toDisplayString(final double nanos) {
+        return String.format(Locale.ROOT, "%d ms", (int)Math.round(toMilliseconds(nanos)));
     }
 
     @Override
-    protected int getSampleHeight(double d) {
-        return (int)Math.round(toMilliseconds(d) * 60.0 / 33.333333333333336);
+    protected int getSampleHeight(final double nanos) {
+        return (int)Math.round(toMilliseconds(nanos) * 60.0 / 33.333333333333336);
     }
 
     @Override
-    protected int getSampleColor(long l) {
-        return this.getSampleColor(toMilliseconds(l), 0.0, -16711936, 28.0, -256, 56.0, -65536);
+    protected int getSampleColor(final long nanos) {
+        return this.getSampleColor(toMilliseconds(nanos), 0.0, -16711936, 28.0, -256, 56.0, -65536);
     }
 
-    private static double toMilliseconds(double d) {
-        return d / 1000000.0;
+    private static double toMilliseconds(final double nanos) {
+        return nanos / 1000000.0;
     }
 }
 

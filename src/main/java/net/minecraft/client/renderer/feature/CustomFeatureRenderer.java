@@ -19,26 +19,26 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 
 @Environment(EnvType.CLIENT)
 public class CustomFeatureRenderer {
-    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource) {
-        CustomFeatureRenderer.Storage storage = submitNodeCollection.getCustomGeometrySubmits();
+    public void render(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource) {
+        CustomFeatureRenderer.Storage storage = nodeCollection.getCustomGeometrySubmits();
 
         for (Entry<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> entry : storage.customGeometrySubmits.entrySet()) {
-            VertexConsumer vertexConsumer = bufferSource.getBuffer(entry.getKey());
+            VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
 
             for (SubmitNodeStorage.CustomGeometrySubmit customGeometrySubmit : entry.getValue()) {
-                customGeometrySubmit.customGeometryRenderer().render(customGeometrySubmit.pose(), vertexConsumer);
+                customGeometrySubmit.customGeometryRenderer().render(customGeometrySubmit.pose(), buffer);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Storage {
-        final Map<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> customGeometrySubmits = new HashMap<>();
+        private final Map<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> customGeometrySubmits = new HashMap<>();
         private final Set<RenderType> customGeometrySubmitsUsage = new ObjectOpenHashSet<>();
 
-        public void add(PoseStack poseStack, RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer) {
-            List<SubmitNodeStorage.CustomGeometrySubmit> list = this.customGeometrySubmits.computeIfAbsent(renderType, renderTypex -> new ArrayList<>());
-            list.add(new SubmitNodeStorage.CustomGeometrySubmit(poseStack.last().copy(), customGeometryRenderer));
+        public void add(final PoseStack poseStack, final RenderType renderType, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer) {
+            List<SubmitNodeStorage.CustomGeometrySubmit> submits = this.customGeometrySubmits.computeIfAbsent(renderType, rt -> new ArrayList<>());
+            submits.add(new SubmitNodeStorage.CustomGeometrySubmit(poseStack.last().copy(), customGeometryRenderer));
         }
 
         public void clear() {

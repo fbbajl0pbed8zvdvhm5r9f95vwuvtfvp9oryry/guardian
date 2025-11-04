@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -23,13 +22,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.DependantName;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.Bee;
@@ -187,7 +187,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-public class EntityType<T extends Entity> implements FeatureElement, EntityTypeTest<Entity, T> {
+public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, FeatureElement {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Holder.Reference<EntityType<?>> builtInRegistryHolder = BuiltInRegistries.ENTITY_TYPE.createIntrusiveHolder(this);
     public static final Codec<EntityType<?>> CODEC = BuiltInRegistries.ENTITY_TYPE.byNameCodec();
@@ -1226,110 +1226,115 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     private final FeatureFlagSet requiredFeatures;
     private final boolean allowedInPeaceful;
 
-    private static <T extends Entity> EntityType<T> register(ResourceKey<EntityType<?>> resourceKey, EntityType.Builder<T> builder) {
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, resourceKey, builder.build(resourceKey));
+    private static <T extends Entity> EntityType<T> register(final ResourceKey<EntityType<?>> id, final EntityType.Builder<T> builder) {
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE, id, builder.build(id));
     }
 
-    private static ResourceKey<EntityType<?>> vanillaEntityId(String string) {
-        return ResourceKey.create(Registries.ENTITY_TYPE, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<EntityType<?>> vanillaEntityId(final String vanillaId) {
+        return ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace(vanillaId));
     }
 
-    private static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
-        return register(vanillaEntityId(string), builder);
+    private static <T extends Entity> EntityType<T> register(final String vanillaId, final EntityType.Builder<T> builder) {
+        return register(vanillaEntityId(vanillaId), builder);
     }
 
-    public static ResourceLocation getKey(EntityType<?> entityType) {
-        return BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
+    public static Identifier getKey(final EntityType<?> type) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(type);
     }
 
-    public static Optional<EntityType<?>> byString(String string) {
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(string));
+    public static Optional<EntityType<?>> byString(final String id) {
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(id));
     }
 
     public EntityType(
-        EntityType.EntityFactory<T> entityFactory,
-        MobCategory mobCategory,
-        boolean bl,
-        boolean bl2,
-        boolean bl3,
-        boolean bl4,
-        ImmutableSet<Block> immutableSet,
-        EntityDimensions entityDimensions,
-        float f,
-        int i,
-        int j,
-        String string,
-        Optional<ResourceKey<LootTable>> optional,
-        FeatureFlagSet featureFlagSet,
-        boolean bl5
+        final EntityType.EntityFactory<T> factory,
+        final MobCategory category,
+        final boolean serialize,
+        final boolean summon,
+        final boolean fireImmune,
+        final boolean canSpawnFarFromPlayer,
+        final ImmutableSet<Block> immuneTo,
+        final EntityDimensions dimensions,
+        final float spawnDimensionsScale,
+        final int clientTrackingRange,
+        final int updateInterval,
+        final String descriptionId,
+        final Optional<ResourceKey<LootTable>> lootTable,
+        final FeatureFlagSet requiredFeatures,
+        final boolean allowedInPeaceful
     ) {
-        this.factory = entityFactory;
-        this.category = mobCategory;
-        this.canSpawnFarFromPlayer = bl4;
-        this.serialize = bl;
-        this.summon = bl2;
-        this.fireImmune = bl3;
-        this.immuneTo = immutableSet;
-        this.dimensions = entityDimensions;
-        this.spawnDimensionsScale = f;
-        this.clientTrackingRange = i;
-        this.updateInterval = j;
-        this.descriptionId = string;
-        this.lootTable = optional;
-        this.requiredFeatures = featureFlagSet;
-        this.allowedInPeaceful = bl5;
+        this.factory = factory;
+        this.category = category;
+        this.canSpawnFarFromPlayer = canSpawnFarFromPlayer;
+        this.serialize = serialize;
+        this.summon = summon;
+        this.fireImmune = fireImmune;
+        this.immuneTo = immuneTo;
+        this.dimensions = dimensions;
+        this.spawnDimensionsScale = spawnDimensionsScale;
+        this.clientTrackingRange = clientTrackingRange;
+        this.updateInterval = updateInterval;
+        this.descriptionId = descriptionId;
+        this.lootTable = lootTable;
+        this.requiredFeatures = requiredFeatures;
+        this.allowedInPeaceful = allowedInPeaceful;
     }
 
     public @Nullable T spawn(
-        ServerLevel serverLevel,
-        @Nullable ItemStack itemStack,
-        @Nullable LivingEntity livingEntity,
-        BlockPos blockPos,
-        EntitySpawnReason entitySpawnReason,
-        boolean bl,
-        boolean bl2
+        final ServerLevel level,
+        final @Nullable ItemStack itemStack,
+        final @Nullable LivingEntity user,
+        final BlockPos spawnPos,
+        final EntitySpawnReason spawnReason,
+        final boolean tryMoveDown,
+        final boolean movedUp
     ) {
-        Consumer<T> consumer;
+        Consumer<T> postSpawnConfig;
         if (itemStack != null) {
-            consumer = createDefaultStackConfig(serverLevel, itemStack, livingEntity);
+            postSpawnConfig = createDefaultStackConfig(level, itemStack, user);
         } else {
-            consumer = entity -> {};
+            postSpawnConfig = entity -> {};
         }
 
-        return this.spawn(serverLevel, consumer, blockPos, entitySpawnReason, bl, bl2);
+        return this.spawn(level, postSpawnConfig, spawnPos, spawnReason, tryMoveDown, movedUp);
     }
 
-    public static <T extends Entity> Consumer<T> createDefaultStackConfig(Level level, ItemStack itemStack, @Nullable LivingEntity livingEntity) {
-        return appendDefaultStackConfig(entity -> {}, level, itemStack, livingEntity);
+    public static <T extends Entity> Consumer<T> createDefaultStackConfig(final Level level, final ItemStack itemStack, final @Nullable LivingEntity user) {
+        return appendDefaultStackConfig(entity -> {}, level, itemStack, user);
     }
 
     public static <T extends Entity> Consumer<T> appendDefaultStackConfig(
-        Consumer<T> consumer, Level level, ItemStack itemStack, @Nullable LivingEntity livingEntity
+        final Consumer<T> initialConfig, final Level level, final ItemStack itemStack, final @Nullable LivingEntity user
     ) {
-        return appendCustomEntityStackConfig(appendComponentsConfig(consumer, itemStack), level, itemStack, livingEntity);
+        return appendCustomEntityStackConfig(appendComponentsConfig(initialConfig, itemStack), level, itemStack, user);
     }
 
-    public static <T extends Entity> Consumer<T> appendComponentsConfig(Consumer<T> consumer, ItemStack itemStack) {
-        return consumer.andThen(entity -> entity.applyComponentsFromItemStack(itemStack));
+    public static <T extends Entity> Consumer<T> appendComponentsConfig(final Consumer<T> initialConfig, final ItemStack itemStack) {
+        return initialConfig.andThen(entity -> entity.applyComponentsFromItemStack(itemStack));
     }
 
     public static <T extends Entity> Consumer<T> appendCustomEntityStackConfig(
-        Consumer<T> consumer, Level level, ItemStack itemStack, @Nullable LivingEntity livingEntity
+        final Consumer<T> initialConfig, final Level level, final ItemStack itemStack, final @Nullable LivingEntity user
     ) {
-        TypedEntityData<EntityType<?>> typedEntityData = itemStack.get(DataComponents.ENTITY_DATA);
-        return typedEntityData != null ? consumer.andThen(entity -> updateCustomEntityTag(level, livingEntity, entity, typedEntityData)) : consumer;
+        TypedEntityData<EntityType<?>> entityData = itemStack.get(DataComponents.ENTITY_DATA);
+        return entityData != null ? initialConfig.andThen(entity -> updateCustomEntityTag(level, user, entity, entityData)) : initialConfig;
     }
 
-    public @Nullable T spawn(ServerLevel serverLevel, BlockPos blockPos, EntitySpawnReason entitySpawnReason) {
-        return this.spawn(serverLevel, null, blockPos, entitySpawnReason, false, false);
+    public @Nullable T spawn(final ServerLevel level, final BlockPos spawnPos, final EntitySpawnReason spawnReason) {
+        return this.spawn(level, null, spawnPos, spawnReason, false, false);
     }
 
     public @Nullable T spawn(
-        ServerLevel serverLevel, @Nullable Consumer<T> consumer, BlockPos blockPos, EntitySpawnReason entitySpawnReason, boolean bl, boolean bl2
+        final ServerLevel level,
+        final @Nullable Consumer<T> postSpawnConfig,
+        final BlockPos spawnPos,
+        final EntitySpawnReason spawnReason,
+        final boolean tryMoveDown,
+        final boolean movedUp
     ) {
-        T entity = this.create(serverLevel, consumer, blockPos, entitySpawnReason, bl, bl2);
+        T entity = this.create(level, postSpawnConfig, spawnPos, spawnReason, tryMoveDown, movedUp);
         if (entity != null) {
-            serverLevel.addFreshEntityWithPassengers(entity);
+            level.addFreshEntityWithPassengers(entity);
             if (entity instanceof Mob mob) {
                 mob.playAmbientSound();
             }
@@ -1339,55 +1344,60 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     public @Nullable T create(
-        ServerLevel serverLevel, @Nullable Consumer<T> consumer, BlockPos blockPos, EntitySpawnReason entitySpawnReason, boolean bl, boolean bl2
+        final ServerLevel level,
+        final @Nullable Consumer<T> postSpawnConfig,
+        final BlockPos spawnPos,
+        final EntitySpawnReason spawnReason,
+        final boolean tryMoveDown,
+        final boolean movedUp
     ) {
-        T entity = this.create(serverLevel, entitySpawnReason);
+        T entity = this.create(level, spawnReason);
         if (entity == null) {
             return null;
         }
 
-        double d;
-        if (bl) {
-            entity.setPos(blockPos.getX() + 0.5, blockPos.getY() + 1, blockPos.getZ() + 0.5);
-            d = getYOffset(serverLevel, blockPos, bl2, entity.getBoundingBox());
+        double yOff;
+        if (tryMoveDown) {
+            entity.setPos(spawnPos.getX() + 0.5, spawnPos.getY() + 1, spawnPos.getZ() + 0.5);
+            yOff = getYOffset(level, spawnPos, movedUp, entity.getBoundingBox());
         } else {
-            d = 0.0;
+            yOff = 0.0;
         }
 
-        entity.snapTo(blockPos.getX() + 0.5, blockPos.getY() + d, blockPos.getZ() + 0.5, Mth.wrapDegrees(serverLevel.random.nextFloat() * 360.0F), 0.0F);
+        entity.snapTo(spawnPos.getX() + 0.5, spawnPos.getY() + yOff, spawnPos.getZ() + 0.5, Mth.wrapDegrees(level.random.nextFloat() * 360.0F), 0.0F);
         if (entity instanceof Mob mob) {
             mob.yHeadRot = mob.getYRot();
             mob.yBodyRot = mob.getYRot();
-            mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()), entitySpawnReason, null);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), spawnReason, null);
         }
 
-        if (consumer != null) {
-            consumer.accept(entity);
+        if (postSpawnConfig != null) {
+            postSpawnConfig.accept(entity);
         }
 
         return entity;
     }
 
-    protected static double getYOffset(LevelReader levelReader, BlockPos blockPos, boolean bl, AABB aABB) {
-        AABB aABB2 = new AABB(blockPos);
-        if (bl) {
-            aABB2 = aABB2.expandTowards(0.0, -1.0, 0.0);
+    protected static double getYOffset(final LevelReader level, final BlockPos spawnPos, final boolean movedUp, final AABB entityBox) {
+        AABB aabb = new AABB(spawnPos);
+        if (movedUp) {
+            aabb = aabb.expandTowards(0.0, -1.0, 0.0);
         }
 
-        Iterable<VoxelShape> iterable = levelReader.getCollisions(null, aABB2);
-        return 1.0 + Shapes.collide(Direction.Axis.Y, aABB, iterable, bl ? -2.0 : -1.0);
+        Iterable<VoxelShape> shapes = level.getCollisions(null, aabb);
+        return 1.0 + Shapes.collide(Direction.Axis.Y, entityBox, shapes, movedUp ? -2.0 : -1.0);
     }
 
     public static void updateCustomEntityTag(
-        Level level, @Nullable LivingEntity livingEntity, @Nullable Entity entity, TypedEntityData<EntityType<?>> typedEntityData
+        final Level level, final @Nullable LivingEntity user, final @Nullable Entity entity, final TypedEntityData<EntityType<?>> entityData
     ) {
-        MinecraftServer minecraftServer = level.getServer();
-        if (minecraftServer != null && entity != null) {
-            if (entity.getType() == typedEntityData.type()) {
+        MinecraftServer server = level.getServer();
+        if (server != null && entity != null) {
+            if (entity.getType() == entityData.type()) {
                 if (level.isClientSide()
                     || !entity.getType().onlyOpCanSetNbt()
-                    || livingEntity instanceof Player player && minecraftServer.getPlayerList().isOp(player.nameAndId())) {
-                    typedEntityData.loadInto(entity);
+                    || user instanceof Player player && server.getPlayerList().isOp(player.nameAndId())) {
+                    entityData.loadInto(entity);
                 }
             }
         }
@@ -1431,8 +1441,8 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     public String toShortString() {
-        int i = this.getDescriptionId().lastIndexOf(46);
-        return i == -1 ? this.getDescriptionId() : this.getDescriptionId().substring(i + 1);
+        int dot = this.getDescriptionId().lastIndexOf(46);
+        return dot == -1 ? this.getDescriptionId() : this.getDescriptionId().substring(dot + 1);
     }
 
     public Optional<ResourceKey<LootTable>> getDefaultLootTable() {
@@ -1452,40 +1462,37 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return this.requiredFeatures;
     }
 
-    public @Nullable T create(Level level, EntitySpawnReason entitySpawnReason) {
+    public @Nullable T create(final Level level, final EntitySpawnReason reason) {
         return !this.isEnabled(level.enabledFeatures()) ? null : this.factory.create(this, level);
     }
 
-    public static Optional<Entity> create(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason) {
+    public static Optional<Entity> create(final ValueInput input, final Level level, final EntitySpawnReason reason) {
         return Util.ifElse(
-            by(valueInput).map(entityType -> entityType.create(level, entitySpawnReason)),
-            entity -> entity.load(valueInput),
-            () -> LOGGER.warn("Skipping Entity with id {}", valueInput.getStringOr("id", "[invalid]"))
+            by(input).map(type -> type.create(level, reason)),
+            entity -> entity.load(input),
+            () -> LOGGER.warn("Skipping Entity with id {}", input.getStringOr("id", "[invalid]"))
         );
     }
 
-    public static Optional<Entity> create(EntityType<?> entityType, ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason) {
-        Optional<Entity> optional = Optional.ofNullable(entityType.create(level, entitySpawnReason));
-        optional.ifPresent(entity -> entity.load(valueInput));
-        return optional;
+    public static Optional<Entity> create(final EntityType<?> type, final ValueInput input, final Level level, final EntitySpawnReason reason) {
+        Optional<Entity> entity = Optional.ofNullable(type.create(level, reason));
+        entity.ifPresent(e -> e.load(input));
+        return entity;
     }
 
-    public AABB getSpawnAABB(double d, double e, double f) {
-        float g = this.spawnDimensionsScale * this.getWidth() / 2.0F;
-        float h = this.spawnDimensionsScale * this.getHeight();
-        return new AABB(d - g, e, f - g, d + g, e + h, f + g);
+    public AABB getSpawnAABB(final double x, final double y, final double z) {
+        float halfWidth = this.spawnDimensionsScale * this.getWidth() / 2.0F;
+        float height = this.spawnDimensionsScale * this.getHeight();
+        return new AABB(x - halfWidth, y, z - halfWidth, x + halfWidth, y + height, z + halfWidth);
     }
 
-    public boolean isBlockDangerous(BlockState blockState) {
-        if (this.immuneTo.contains(blockState.getBlock())) {
+    public boolean isBlockDangerous(final BlockState state) {
+        if (this.immuneTo.contains(state.getBlock())) {
             return false;
         } else {
-            return !this.fireImmune && NodeEvaluator.isBurningBlock(blockState)
+            return !this.fireImmune && NodeEvaluator.isBurningBlock(state)
                 ? true
-                : blockState.is(Blocks.WITHER_ROSE)
-                    || blockState.is(Blocks.SWEET_BERRY_BUSH)
-                    || blockState.is(Blocks.CACTUS)
-                    || blockState.is(Blocks.POWDER_SNOW);
+                : state.is(Blocks.WITHER_ROSE) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.CACTUS) || state.is(Blocks.POWDER_SNOW);
         }
     }
 
@@ -1493,84 +1500,82 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return this.dimensions;
     }
 
-    public static Optional<EntityType<?>> by(ValueInput valueInput) {
-        return valueInput.read("id", CODEC);
+    public static Optional<EntityType<?>> by(final ValueInput input) {
+        return input.read("id", CODEC);
     }
 
-    public static @Nullable Entity loadEntityRecursive(
-        CompoundTag compoundTag, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor
-    ) {
+    public static @Nullable Entity loadEntityRecursive(final CompoundTag tag, final Level level, final EntitySpawnReason reason, final EntityProcessor postLoad) {
         Entity var5;
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-            var5 = loadEntityRecursive(TagValueInput.create(scopedCollector, level.registryAccess(), compoundTag), level, entitySpawnReason, entityProcessor);
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
+            var5 = loadEntityRecursive(TagValueInput.create(reporter, level.registryAccess(), tag), level, reason, postLoad);
         }
 
         return var5;
     }
 
     public static @Nullable Entity loadEntityRecursive(
-        EntityType<?> entityType, CompoundTag compoundTag, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor
+        final EntityType<?> type, final CompoundTag tag, final Level level, final EntitySpawnReason reason, final EntityProcessor postLoad
     ) {
         Entity var6;
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-            var6 = loadEntityRecursive(
-                entityType, TagValueInput.create(scopedCollector, level.registryAccess(), compoundTag), level, entitySpawnReason, entityProcessor
-            );
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
+            var6 = loadEntityRecursive(type, TagValueInput.create(reporter, level.registryAccess(), tag), level, reason, postLoad);
         }
 
         return var6;
     }
 
-    public static @Nullable Entity loadEntityRecursive(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor) {
-        return loadStaticEntity(valueInput, level, entitySpawnReason)
-            .map(entityProcessor::process)
-            .map(entity -> loadPassengersRecursive(entity, valueInput, level, entitySpawnReason, entityProcessor))
+    public static @Nullable Entity loadEntityRecursive(
+        final ValueInput input, final Level level, final EntitySpawnReason reason, final EntityProcessor postLoad
+    ) {
+        return loadStaticEntity(input, level, reason)
+            .map(postLoad::process)
+            .map(entity -> loadPassengersRecursive(entity, input, level, reason, postLoad))
             .orElse(null);
     }
 
     public static @Nullable Entity loadEntityRecursive(
-        EntityType<?> entityType, ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor
+        final EntityType<?> type, final ValueInput input, final Level level, final EntitySpawnReason reason, final EntityProcessor postLoad
     ) {
-        return loadStaticEntity(entityType, valueInput, level, entitySpawnReason)
-            .map(entityProcessor::process)
-            .map(entity -> loadPassengersRecursive(entity, valueInput, level, entitySpawnReason, entityProcessor))
+        return loadStaticEntity(type, input, level, reason)
+            .map(postLoad::process)
+            .map(entity -> loadPassengersRecursive(entity, input, level, reason, postLoad))
             .orElse(null);
     }
 
     private static Entity loadPassengersRecursive(
-        Entity entity, ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor
+        final Entity entity, final ValueInput input, final Level level, final EntitySpawnReason reason, final EntityProcessor postLoad
     ) {
-        for (ValueInput valueInput2 : valueInput.childrenListOrEmpty("Passengers")) {
-            Entity entity2 = loadEntityRecursive(valueInput2, level, entitySpawnReason, entityProcessor);
-            if (entity2 != null) {
-                entity2.startRiding(entity, true, false);
+        for (ValueInput passengerTag : input.childrenListOrEmpty("Passengers")) {
+            Entity passenger = loadEntityRecursive(passengerTag, level, reason, postLoad);
+            if (passenger != null) {
+                passenger.startRiding(entity, true, false);
             }
         }
 
         return entity;
     }
 
-    public static Stream<Entity> loadEntitiesRecursive(ValueInput.ValueInputList valueInputList, Level level, EntitySpawnReason entitySpawnReason) {
-        return valueInputList.stream().mapMulti((valueInput, consumer) -> loadEntityRecursive(valueInput, level, entitySpawnReason, entity -> {
-            consumer.accept(entity);
+    public static Stream<Entity> loadEntitiesRecursive(final ValueInput.ValueInputList entities, final Level level, final EntitySpawnReason reason) {
+        return entities.stream().mapMulti((tag, output) -> loadEntityRecursive(tag, level, reason, entity -> {
+            output.accept(entity);
             return entity;
         }));
     }
 
-    private static Optional<Entity> loadStaticEntity(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason) {
+    private static Optional<Entity> loadStaticEntity(final ValueInput input, final Level level, final EntitySpawnReason reason) {
         try {
-            return create(valueInput, level, entitySpawnReason);
-        } catch (RuntimeException runtimeException) {
-            LOGGER.warn("Exception loading entity: ", runtimeException);
+            return create(input, level, reason);
+        } catch (RuntimeException e) {
+            LOGGER.warn("Exception loading entity: ", e);
             return Optional.empty();
         }
     }
 
-    private static Optional<Entity> loadStaticEntity(EntityType<?> entityType, ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason) {
+    private static Optional<Entity> loadStaticEntity(final EntityType<?> type, final ValueInput input, final Level level, final EntitySpawnReason reason) {
         try {
-            return create(entityType, valueInput, level, entitySpawnReason);
-        } catch (RuntimeException runtimeException) {
-            LOGGER.warn("Exception loading entity: ", runtimeException);
+            return create(type, input, level, reason);
+        } catch (RuntimeException e) {
+            LOGGER.warn("Exception loading entity: ", e);
             return Optional.empty();
         }
     }
@@ -1596,15 +1601,15 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             && this != EVOKER_FANGS;
     }
 
-    public boolean is(TagKey<EntityType<?>> tagKey) {
-        return this.builtInRegistryHolder.is(tagKey);
+    public boolean is(final TagKey<EntityType<?>> tag) {
+        return this.builtInRegistryHolder.is(tag);
     }
 
-    public boolean is(HolderSet<EntityType<?>> holderSet) {
+    public boolean is(final HolderSet<EntityType<?>> holderSet) {
         return holderSet.contains(this.builtInRegistryHolder);
     }
 
-    public @Nullable T tryCast(Entity entity) {
+    public @Nullable T tryCast(final Entity entity) {
         return (T)(entity.getType() == this ? entity : null);
     }
 
@@ -1622,20 +1627,20 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return this.allowedInPeaceful;
     }
 
-    private static EntityType.EntityFactory<Boat> boatFactory(Supplier<Item> supplier) {
-        return (entityType, level) -> new Boat(entityType, level, supplier);
+    private static EntityType.EntityFactory<Boat> boatFactory(final Supplier<Item> boatItem) {
+        return (entityType, level) -> new Boat(entityType, level, boatItem);
     }
 
-    private static EntityType.EntityFactory<ChestBoat> chestBoatFactory(Supplier<Item> supplier) {
-        return (entityType, level) -> new ChestBoat(entityType, level, supplier);
+    private static EntityType.EntityFactory<ChestBoat> chestBoatFactory(final Supplier<Item> dropItem) {
+        return (entityType, level) -> new ChestBoat(entityType, level, dropItem);
     }
 
-    private static EntityType.EntityFactory<Raft> raftFactory(Supplier<Item> supplier) {
-        return (entityType, level) -> new Raft(entityType, level, supplier);
+    private static EntityType.EntityFactory<Raft> raftFactory(final Supplier<Item> dropItem) {
+        return (entityType, level) -> new Raft(entityType, level, dropItem);
     }
 
-    private static EntityType.EntityFactory<ChestRaft> chestRaftFactory(Supplier<Item> supplier) {
-        return (entityType, level) -> new ChestRaft(entityType, level, supplier);
+    private static EntityType.EntityFactory<ChestRaft> chestRaftFactory(final Supplier<Item> dropItem) {
+        return (entityType, level) -> new ChestRaft(entityType, level, dropItem);
     }
 
     public boolean onlyOpCanSetNbt() {
@@ -1656,76 +1661,76 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         private float spawnDimensionsScale = 1.0F;
         private EntityAttachments.Builder attachments = EntityAttachments.builder();
         private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
-        private DependantName<EntityType<?>, Optional<ResourceKey<LootTable>>> lootTable = resourceKey -> Optional.of(
-            ResourceKey.create(Registries.LOOT_TABLE, resourceKey.location().withPrefix("entities/"))
+        private DependantName<EntityType<?>, Optional<ResourceKey<LootTable>>> lootTable = id -> Optional.of(
+            ResourceKey.create(Registries.LOOT_TABLE, id.identifier().withPrefix("entities/"))
         );
-        private final DependantName<EntityType<?>, String> descriptionId = resourceKey -> Util.makeDescriptionId("entity", resourceKey.location());
+        private final DependantName<EntityType<?>, String> descriptionId = id -> Util.makeDescriptionId("entity", id.identifier());
         private boolean allowedInPeaceful = true;
 
-        private Builder(EntityType.EntityFactory<T> entityFactory, MobCategory mobCategory) {
-            this.factory = entityFactory;
-            this.category = mobCategory;
-            this.canSpawnFarFromPlayer = mobCategory == MobCategory.CREATURE || mobCategory == MobCategory.MISC;
+        private Builder(final EntityType.EntityFactory<T> factory, final MobCategory category) {
+            this.factory = factory;
+            this.category = category;
+            this.canSpawnFarFromPlayer = category == MobCategory.CREATURE || category == MobCategory.MISC;
         }
 
-        public static <T extends Entity> EntityType.Builder<T> of(EntityType.EntityFactory<T> entityFactory, MobCategory mobCategory) {
-            return new EntityType.Builder<>(entityFactory, mobCategory);
+        public static <T extends Entity> EntityType.Builder<T> of(final EntityType.EntityFactory<T> factory, final MobCategory category) {
+            return new EntityType.Builder<>(factory, category);
         }
 
-        public static <T extends Entity> EntityType.Builder<T> createNothing(MobCategory mobCategory) {
-            return new EntityType.Builder<>((entityType, level) -> null, mobCategory);
+        public static <T extends Entity> EntityType.Builder<T> createNothing(final MobCategory category) {
+            return new EntityType.Builder<>((t, l) -> null, category);
         }
 
-        public EntityType.Builder<T> sized(float f, float g) {
-            this.dimensions = EntityDimensions.scalable(f, g);
+        public EntityType.Builder<T> sized(final float width, final float height) {
+            this.dimensions = EntityDimensions.scalable(width, height);
             return this;
         }
 
-        public EntityType.Builder<T> spawnDimensionsScale(float f) {
-            this.spawnDimensionsScale = f;
+        public EntityType.Builder<T> spawnDimensionsScale(final float scale) {
+            this.spawnDimensionsScale = scale;
             return this;
         }
 
-        public EntityType.Builder<T> eyeHeight(float f) {
-            this.dimensions = this.dimensions.withEyeHeight(f);
+        public EntityType.Builder<T> eyeHeight(final float eyeHeight) {
+            this.dimensions = this.dimensions.withEyeHeight(eyeHeight);
             return this;
         }
 
-        public EntityType.Builder<T> passengerAttachments(float... fs) {
-            for (float f : fs) {
-                this.attachments = this.attachments.attach(EntityAttachment.PASSENGER, 0.0F, f, 0.0F);
+        public EntityType.Builder<T> passengerAttachments(final float... offsetYs) {
+            for (float offsetY : offsetYs) {
+                this.attachments = this.attachments.attach(EntityAttachment.PASSENGER, 0.0F, offsetY, 0.0F);
             }
 
             return this;
         }
 
-        public EntityType.Builder<T> passengerAttachments(Vec3... vec3s) {
-            for (Vec3 vec3 : vec3s) {
-                this.attachments = this.attachments.attach(EntityAttachment.PASSENGER, vec3);
+        public EntityType.Builder<T> passengerAttachments(final Vec3... points) {
+            for (Vec3 point : points) {
+                this.attachments = this.attachments.attach(EntityAttachment.PASSENGER, point);
             }
 
             return this;
         }
 
-        public EntityType.Builder<T> vehicleAttachment(Vec3 vec3) {
-            return this.attach(EntityAttachment.VEHICLE, vec3);
+        public EntityType.Builder<T> vehicleAttachment(final Vec3 point) {
+            return this.attach(EntityAttachment.VEHICLE, point);
         }
 
-        public EntityType.Builder<T> ridingOffset(float f) {
-            return this.attach(EntityAttachment.VEHICLE, 0.0F, -f, 0.0F);
+        public EntityType.Builder<T> ridingOffset(final float ridingOffset) {
+            return this.attach(EntityAttachment.VEHICLE, 0.0F, -ridingOffset, 0.0F);
         }
 
-        public EntityType.Builder<T> nameTagOffset(float f) {
-            return this.attach(EntityAttachment.NAME_TAG, 0.0F, f, 0.0F);
+        public EntityType.Builder<T> nameTagOffset(final float nameTagOffset) {
+            return this.attach(EntityAttachment.NAME_TAG, 0.0F, nameTagOffset, 0.0F);
         }
 
-        public EntityType.Builder<T> attach(EntityAttachment entityAttachment, float f, float g, float h) {
-            this.attachments = this.attachments.attach(entityAttachment, f, g, h);
+        public EntityType.Builder<T> attach(final EntityAttachment attachment, final float x, final float y, final float z) {
+            this.attachments = this.attachments.attach(attachment, x, y, z);
             return this;
         }
 
-        public EntityType.Builder<T> attach(EntityAttachment entityAttachment, Vec3 vec3) {
-            this.attachments = this.attachments.attach(entityAttachment, vec3);
+        public EntityType.Builder<T> attach(final EntityAttachment attachment, final Vec3 point) {
+            this.attachments = this.attachments.attach(attachment, point);
             return this;
         }
 
@@ -1744,7 +1749,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             return this;
         }
 
-        public EntityType.Builder<T> immuneTo(Block... blocks) {
+        public EntityType.Builder<T> immuneTo(final Block... blocks) {
             this.immuneTo = ImmutableSet.copyOf(blocks);
             return this;
         }
@@ -1754,18 +1759,18 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             return this;
         }
 
-        public EntityType.Builder<T> clientTrackingRange(int i) {
-            this.clientTrackingRange = i;
+        public EntityType.Builder<T> clientTrackingRange(final int clientChunkRange) {
+            this.clientTrackingRange = clientChunkRange;
             return this;
         }
 
-        public EntityType.Builder<T> updateInterval(int i) {
-            this.updateInterval = i;
+        public EntityType.Builder<T> updateInterval(final int updateInterval) {
+            this.updateInterval = updateInterval;
             return this;
         }
 
-        public EntityType.Builder<T> requiredFeatures(FeatureFlag... featureFlags) {
-            this.requiredFeatures = FeatureFlags.REGISTRY.subset(featureFlags);
+        public EntityType.Builder<T> requiredFeatures(final FeatureFlag... flags) {
+            this.requiredFeatures = FeatureFlags.REGISTRY.subset(flags);
             return this;
         }
 
@@ -1779,9 +1784,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             return this;
         }
 
-        public EntityType<T> build(ResourceKey<EntityType<?>> resourceKey) {
+        public EntityType<T> build(final ResourceKey<EntityType<?>> name) {
             if (this.serialize) {
-                Util.fetchChoiceType(References.ENTITY_TREE, resourceKey.location().toString());
+                Util.fetchChoiceType(References.ENTITY_TREE, name.identifier().toString());
             }
 
             return new EntityType<>(
@@ -1796,8 +1801,8 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
                 this.spawnDimensionsScale,
                 this.clientTrackingRange,
                 this.updateInterval,
-                this.descriptionId.get(resourceKey),
-                this.lootTable.get(resourceKey),
+                this.descriptionId.get(name),
+                this.lootTable.get(name),
                 this.requiredFeatures,
                 this.allowedInPeaceful
             );
@@ -1806,7 +1811,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
 
     @FunctionalInterface
     public interface EntityFactory<T extends Entity> {
-        @Nullable T create(EntityType<T> entityType, Level level);
+        @Nullable T create(final EntityType<T> entityType, final Level level);
     }
 }
 

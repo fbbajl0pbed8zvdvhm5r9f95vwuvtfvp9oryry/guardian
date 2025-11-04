@@ -16,27 +16,27 @@ import net.minecraft.world.waypoints.TrackedWaypointManager;
 public class ClientWaypointManager implements TrackedWaypointManager {
     private final Map<Either<UUID, String>, TrackedWaypoint> waypoints = new ConcurrentHashMap<>();
 
-    public void trackWaypoint(TrackedWaypoint trackedWaypoint) {
-        this.waypoints.put(trackedWaypoint.id(), trackedWaypoint);
+    public void trackWaypoint(final TrackedWaypoint waypoint) {
+        this.waypoints.put(waypoint.id(), waypoint);
     }
 
-    public void updateWaypoint(TrackedWaypoint trackedWaypoint) {
-        this.waypoints.get(trackedWaypoint.id()).update(trackedWaypoint);
+    public void updateWaypoint(final TrackedWaypoint waypoint) {
+        this.waypoints.get(waypoint.id()).update(waypoint);
     }
 
-    public void untrackWaypoint(TrackedWaypoint trackedWaypoint) {
-        this.waypoints.remove(trackedWaypoint.id());
+    public void untrackWaypoint(final TrackedWaypoint waypoint) {
+        this.waypoints.remove(waypoint.id());
     }
 
     public boolean hasWaypoints() {
         return !this.waypoints.isEmpty();
     }
 
-    public void forEachWaypoint(Entity entity, Consumer<TrackedWaypoint> consumer) {
+    public void forEachWaypoint(final Entity fromEntity, final Consumer<TrackedWaypoint> consumer) {
         this.waypoints
             .values()
             .stream()
-            .sorted(Comparator.<TrackedWaypoint>comparingDouble(trackedWaypoint -> trackedWaypoint.distanceSquared(entity)).reversed())
+            .sorted(Comparator.<TrackedWaypoint>comparingDouble(waypoint -> waypoint.distanceSquared(fromEntity)).reversed())
             .forEachOrdered(consumer);
     }
 }

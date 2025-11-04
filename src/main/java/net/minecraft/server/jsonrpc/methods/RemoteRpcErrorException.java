@@ -7,9 +7,9 @@ public class RemoteRpcErrorException extends RuntimeException {
     private final JsonElement id;
     private final JsonObject error;
 
-    public RemoteRpcErrorException(JsonElement jsonElement, JsonObject jsonObject) {
-        this.id = jsonElement;
-        this.error = jsonObject;
+    public RemoteRpcErrorException(final JsonElement id, final JsonObject error) {
+        this.id = id;
+        this.error = error;
     }
 
     private JsonObject getError() {

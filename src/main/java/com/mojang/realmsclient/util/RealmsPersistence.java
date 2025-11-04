@@ -24,32 +24,32 @@ public class RealmsPersistence {
         return readFile();
     }
 
-    public void save(RealmsPersistence.RealmsPersistenceData realmsPersistenceData) {
-        writeFile(realmsPersistenceData);
+    public void save(final RealmsPersistence.RealmsPersistenceData data) {
+        writeFile(data);
     }
 
     public static RealmsPersistence.RealmsPersistenceData readFile() {
-        Path path = getPathToData();
+        Path file = getPathToData();
 
         try {
-            String string = Files.readString(path, StandardCharsets.UTF_8);
-            RealmsPersistence.RealmsPersistenceData realmsPersistenceData = GSON.fromJson(string, RealmsPersistence.RealmsPersistenceData.class);
+            String contents = Files.readString(file, StandardCharsets.UTF_8);
+            RealmsPersistence.RealmsPersistenceData realmsPersistenceData = GSON.fromJson(contents, RealmsPersistence.RealmsPersistenceData.class);
             if (realmsPersistenceData != null) {
                 return realmsPersistenceData;
             }
         } catch (NoSuchFileException var3) {
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to read Realms storage {}", path, exception);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to read Realms storage {}", file, e);
         }
 
         return new RealmsPersistence.RealmsPersistenceData();
     }
 
-    public static void writeFile(RealmsPersistence.RealmsPersistenceData realmsPersistenceData) {
-        Path path = getPathToData();
+    public static void writeFile(final RealmsPersistence.RealmsPersistenceData data) {
+        Path file = getPathToData();
 
         try {
-            Files.writeString(path, GSON.toJson(realmsPersistenceData), StandardCharsets.UTF_8);
+            Files.writeString(file, GSON.toJson(data), StandardCharsets.UTF_8);
         } catch (Exception var3) {
         }
     }

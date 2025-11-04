@@ -10,13 +10,13 @@ public class FastBufferedInputStream extends InputStream {
     private int limit;
     private int position;
 
-    public FastBufferedInputStream(InputStream inputStream) {
-        this(inputStream, 8192);
+    public FastBufferedInputStream(final InputStream in) {
+        this(in, 8192);
     }
 
-    public FastBufferedInputStream(InputStream inputStream, int i) {
-        this.in = inputStream;
-        this.buffer = new byte[i];
+    public FastBufferedInputStream(final InputStream in, final int bufferSize) {
+        this.in = in;
+        this.buffer = new byte[bufferSize];
     }
 
     @Override
@@ -32,46 +32,46 @@ public class FastBufferedInputStream extends InputStream {
     }
 
     @Override
-    public int read(byte[] bs, int i, int j) throws IOException {
-        int k = this.bytesInBuffer();
-        if (k <= 0) {
-            if (j >= this.buffer.length) {
-                return this.in.read(bs, i, j);
+    public int read(final byte[] output, final int offset, int length) throws IOException {
+        int availableInBuffer = this.bytesInBuffer();
+        if (availableInBuffer <= 0) {
+            if (length >= this.buffer.length) {
+                return this.in.read(output, offset, length);
             }
 
             this.fill();
-            k = this.bytesInBuffer();
-            if (k <= 0) {
+            availableInBuffer = this.bytesInBuffer();
+            if (availableInBuffer <= 0) {
                 return -1;
             }
         }
 
-        if (j > k) {
-            j = k;
+        if (length > availableInBuffer) {
+            length = availableInBuffer;
         }
 
-        System.arraycopy(this.buffer, this.position, bs, i, j);
-        this.position += j;
-        return j;
+        System.arraycopy(this.buffer, this.position, output, offset, length);
+        this.position += length;
+        return length;
     }
 
     @Override
-    public long skip(long l) throws IOException {
-        if (l <= 0L) {
+    public long skip(long count) throws IOException {
+        if (count <= 0L) {
             return 0L;
         }
 
-        long m = this.bytesInBuffer();
-        if (m <= 0L) {
-            return this.in.skip(l);
+        long availableInBuffer = this.bytesInBuffer();
+        if (availableInBuffer <= 0L) {
+            return this.in.skip(count);
         }
 
-        if (l > m) {
-            l = m;
+        if (count > availableInBuffer) {
+            count = availableInBuffer;
         }
 
-        this.position = (int)(this.position + l);
-        return l;
+        this.position = (int)(this.position + count);
+        return count;
     }
 
     @Override
@@ -91,9 +91,9 @@ public class FastBufferedInputStream extends InputStream {
     private void fill() throws IOException {
         this.limit = 0;
         this.position = 0;
-        int i = this.in.read(this.buffer, 0, this.buffer.length);
-        if (i > 0) {
-            this.limit = i;
+        int actuallyRead = this.in.read(this.buffer, 0, this.buffer.length);
+        if (actuallyRead > 0) {
+            this.limit = actuallyRead;
         }
     }
 }

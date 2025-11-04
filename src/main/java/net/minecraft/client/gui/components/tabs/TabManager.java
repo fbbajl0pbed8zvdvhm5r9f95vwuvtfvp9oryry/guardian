@@ -20,43 +20,45 @@ public class TabManager {
     private @Nullable Tab currentTab;
     private @Nullable ScreenRectangle tabArea;
 
-    public TabManager(Consumer<AbstractWidget> consumer, Consumer<AbstractWidget> consumer2) {
-        this(consumer, consumer2, tab -> {}, tab -> {});
+    public TabManager(final Consumer<AbstractWidget> addWidget, final Consumer<AbstractWidget> removeWidget) {
+        this(addWidget, removeWidget, t -> {}, t -> {});
     }
 
-    public TabManager(Consumer<AbstractWidget> consumer, Consumer<AbstractWidget> consumer2, Consumer<Tab> consumer3, Consumer<Tab> consumer4) {
-        this.addWidget = consumer;
-        this.removeWidget = consumer2;
-        this.onSelected = consumer3;
-        this.onDeselected = consumer4;
+    public TabManager(
+        final Consumer<AbstractWidget> addWidget, final Consumer<AbstractWidget> removeWidget, final Consumer<Tab> onSelected, final Consumer<Tab> onDeselected
+    ) {
+        this.addWidget = addWidget;
+        this.removeWidget = removeWidget;
+        this.onSelected = onSelected;
+        this.onDeselected = onDeselected;
     }
 
-    public void setTabArea(ScreenRectangle screenRectangle) {
-        this.tabArea = screenRectangle;
+    public void setTabArea(final ScreenRectangle tabArea) {
+        this.tabArea = tabArea;
         Tab tab = this.getCurrentTab();
         if (tab != null) {
-            tab.doLayout(screenRectangle);
+            tab.doLayout(tabArea);
         }
     }
 
-    public void setCurrentTab(Tab tab, boolean bl) {
+    public void setCurrentTab(final Tab tab, final boolean playSound) {
         if (!Objects.equals(this.currentTab, tab)) {
             if (this.currentTab != null) {
                 this.currentTab.visitChildren(this.removeWidget);
             }
 
-            Tab tab2 = this.currentTab;
+            Tab oldTab = this.currentTab;
             this.currentTab = tab;
             tab.visitChildren(this.addWidget);
             if (this.tabArea != null) {
                 tab.doLayout(this.tabArea);
             }
 
-            if (bl) {
+            if (playSound) {
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }
 
-            this.onDeselected.accept(tab2);
+            this.onDeselected.accept(oldTab);
             this.onSelected.accept(this.currentTab);
         }
     }

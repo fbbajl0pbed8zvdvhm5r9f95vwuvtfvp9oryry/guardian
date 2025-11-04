@@ -14,13 +14,16 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record ComponentMatches(DataComponentPredicate.Single<?> predicate) implements ConditionalItemModelProperty {
     public static final MapCodec<ComponentMatches> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(DataComponentPredicate.singleCodec("predicate").forGetter(ComponentMatches::predicate))
-            .apply(instance, ComponentMatches::new)
+        i -> i.group(DataComponentPredicate.singleCodec("predicate").forGetter(ComponentMatches::predicate)).apply(i, ComponentMatches::new)
     );
 
     @Override
     public boolean get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
         return this.predicate.predicate().matches(itemStack);
     }

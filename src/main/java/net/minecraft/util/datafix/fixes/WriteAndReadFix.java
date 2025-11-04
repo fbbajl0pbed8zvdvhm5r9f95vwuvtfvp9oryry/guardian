@@ -9,10 +9,10 @@ public class WriteAndReadFix extends DataFix {
     private final String name;
     private final TypeReference type;
 
-    public WriteAndReadFix(Schema schema, String string, TypeReference typeReference) {
-        super(schema, true);
-        this.name = string;
-        this.type = typeReference;
+    public WriteAndReadFix(final Schema outputSchema, final String name, final TypeReference type) {
+        super(outputSchema, true);
+        this.name = name;
+        this.type = type;
     }
 
     @Override

@@ -24,10 +24,10 @@ public class ClientboundOpenScreenPacket implements Packet<ClientGamePacketListe
     private final MenuType<?> type;
     private final Component title;
 
-    public ClientboundOpenScreenPacket(int i, MenuType<?> menuType, Component component) {
-        this.containerId = i;
-        this.type = menuType;
-        this.title = component;
+    public ClientboundOpenScreenPacket(final int containerId, final MenuType<?> type, final Component title) {
+        this.containerId = containerId;
+        this.type = type;
+        this.title = title;
     }
 
     @Override
@@ -35,8 +35,8 @@ public class ClientboundOpenScreenPacket implements Packet<ClientGamePacketListe
         return GamePacketTypes.CLIENTBOUND_OPEN_SCREEN;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleOpenScreen(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleOpenScreen(this);
     }
 
     public int getContainerId() {

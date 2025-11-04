@@ -12,7 +12,7 @@ import net.minecraft.network.chat.contents.objects.ObjectInfos;
 public record ObjectContents(ObjectInfo contents) implements ComponentContents {
     private static final String PLACEHOLDER = Character.toString('￼');
     public static final MapCodec<ObjectContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ObjectInfos.CODEC.forGetter(ObjectContents::contents)).apply(instance, ObjectContents::new)
+        i -> i.group(ObjectInfos.CODEC.forGetter(ObjectContents::contents)).apply(i, ObjectContents::new)
     );
 
     @Override
@@ -21,13 +21,13 @@ public record ObjectContents(ObjectInfo contents) implements ComponentContents {
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
-        return contentConsumer.accept(this.contents.description());
+    public <T> Optional<T> visit(final FormattedText.ContentConsumer<T> output) {
+        return output.accept(this.contents.description());
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
-        return styledContentConsumer.accept(style.withFont(this.contents.fontDescription()), PLACEHOLDER);
+    public <T> Optional<T> visit(final FormattedText.StyledContentConsumer<T> output, final Style currentStyle) {
+        return output.accept(currentStyle.withFont(this.contents.fontDescription()), PLACEHOLDER);
     }
 }
 

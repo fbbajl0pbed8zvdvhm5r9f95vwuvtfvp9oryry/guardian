@@ -21,12 +21,12 @@ public class PlayerInfo extends ValueObject implements ReflectionBasedSerializat
     @SerializedName("online")
     public final boolean online;
 
-    public PlayerInfo(String string, UUID uUID, boolean bl, boolean bl2, boolean bl3) {
-        this.name = string;
-        this.uuid = uUID;
-        this.operator = bl;
-        this.accepted = bl2;
-        this.online = bl3;
+    public PlayerInfo(final String name, final UUID uuid, final boolean operator, final boolean accepted, final boolean online) {
+        this.name = name;
+        this.uuid = uuid;
+        this.operator = operator;
+        this.accepted = accepted;
+        this.online = online;
     }
 }
 

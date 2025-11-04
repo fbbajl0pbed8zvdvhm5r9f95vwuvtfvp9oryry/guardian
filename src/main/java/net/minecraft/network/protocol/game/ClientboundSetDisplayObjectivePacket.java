@@ -16,8 +16,8 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
     private final DisplaySlot slot;
     private final String objectiveName;
 
-    public ClientboundSetDisplayObjectivePacket(DisplaySlot displaySlot, @Nullable Objective objective) {
-        this.slot = displaySlot;
+    public ClientboundSetDisplayObjectivePacket(final DisplaySlot slot, final @Nullable Objective objective) {
+        this.slot = slot;
         if (objective == null) {
             this.objectiveName = "";
         } else {
@@ -25,14 +25,14 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
         }
     }
 
-    private ClientboundSetDisplayObjectivePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.slot = friendlyByteBuf.readById(DisplaySlot.BY_ID);
-        this.objectiveName = friendlyByteBuf.readUtf();
+    private ClientboundSetDisplayObjectivePacket(final FriendlyByteBuf input) {
+        this.slot = input.readById(DisplaySlot.BY_ID);
+        this.objectiveName = input.readUtf();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeById(DisplaySlot::id, this.slot);
-        friendlyByteBuf.writeUtf(this.objectiveName);
+    private void write(final FriendlyByteBuf output) {
+        output.writeById(DisplaySlot::id, this.slot);
+        output.writeUtf(this.objectiveName);
     }
 
     @Override
@@ -40,8 +40,8 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
         return GamePacketTypes.CLIENTBOUND_SET_DISPLAY_OBJECTIVE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetDisplayObjective(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetDisplayObjective(this);
     }
 
     public DisplaySlot getSlot() {

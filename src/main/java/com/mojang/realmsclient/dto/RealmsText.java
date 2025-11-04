@@ -18,13 +18,13 @@ public class RealmsText {
     private final String translationKey;
     private final String @Nullable [] args;
 
-    private RealmsText(String string, String @Nullable [] strings) {
-        this.translationKey = string;
-        this.args = strings;
+    private RealmsText(final String translationKey, final String @Nullable [] args) {
+        this.translationKey = translationKey;
+        this.args = args;
     }
 
-    public Component createComponent(Component component) {
-        return Objects.requireNonNullElse(this.createComponent(), component);
+    public Component createComponent(final Component fallback) {
+        return Objects.requireNonNullElse(this.createComponent(), fallback);
     }
 
     public @Nullable Component createComponent() {
@@ -35,22 +35,22 @@ public class RealmsText {
         }
     }
 
-    public static RealmsText parse(JsonObject jsonObject) {
-        String string = JsonUtils.getRequiredString("translationKey", jsonObject);
-        JsonElement jsonElement = jsonObject.get("args");
-        String[] strings2;
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonArray jsonArray = jsonElement.getAsJsonArray();
-            strings2 = new String[jsonArray.size()];
+    public static RealmsText parse(final JsonObject jsonObject) {
+        String translationKey = JsonUtils.getRequiredString("translationKey", jsonObject);
+        JsonElement argsJsonElement = jsonObject.get("args");
+        String[] args;
+        if (argsJsonElement != null && !argsJsonElement.isJsonNull()) {
+            JsonArray argsJsonArray = argsJsonElement.getAsJsonArray();
+            args = new String[argsJsonArray.size()];
 
-            for (int i = 0; i < jsonArray.size(); i++) {
-                strings2[i] = jsonArray.get(i).getAsString();
+            for (int i = 0; i < argsJsonArray.size(); i++) {
+                args[i] = argsJsonArray.get(i).getAsString();
             }
         } else {
-            strings2 = null;
+            args = null;
         }
 
-        return new RealmsText(string, strings2);
+        return new RealmsText(translationKey, args);
     }
 
     @Override

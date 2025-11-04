@@ -15,114 +15,121 @@ import org.jspecify.annotations.Nullable;
 public class RandomPos {
     private static final int RANDOM_POS_ATTEMPTS = 10;
 
-    public static BlockPos generateRandomDirection(RandomSource randomSource, int i, int j) {
-        int k = randomSource.nextInt(2 * i + 1) - i;
-        int l = randomSource.nextInt(2 * j + 1) - j;
-        int m = randomSource.nextInt(2 * i + 1) - i;
-        return new BlockPos(k, l, m);
+    public static BlockPos generateRandomDirection(final RandomSource random, final int horizontalDist, final int verticalDist) {
+        int xt = random.nextInt(2 * horizontalDist + 1) - horizontalDist;
+        int yt = random.nextInt(2 * verticalDist + 1) - verticalDist;
+        int zt = random.nextInt(2 * horizontalDist + 1) - horizontalDist;
+        return new BlockPos(xt, yt, zt);
     }
 
     public static @Nullable BlockPos generateRandomDirectionWithinRadians(
-        RandomSource randomSource, double d, double e, int i, int j, double f, double g, double h
+        final RandomSource random,
+        final double minHorizontalDist,
+        final double maxHorizontalDist,
+        final int verticalDist,
+        final int flyingHeight,
+        final double xDir,
+        final double zDir,
+        final double maxXzRadiansFromDir
     ) {
-        double k = Mth.atan2(g, f) - (float) (Math.PI / 2);
-        double l = k + (2.0F * randomSource.nextFloat() - 1.0F) * h;
-        double m = Mth.lerp(Math.sqrt(randomSource.nextDouble()), d, e) * Mth.SQRT_OF_TWO;
-        double n = -m * Math.sin(l);
-        double o = m * Math.cos(l);
-        if (!(Math.abs(n) > e) && !(Math.abs(o) > e)) {
-            int p = randomSource.nextInt(2 * i + 1) - i + j;
-            return BlockPos.containing(n, p, o);
+        double yRadiansCenter = Mth.atan2(zDir, xDir) - (float) (Math.PI / 2);
+        double yRadians = yRadiansCenter + (2.0F * random.nextFloat() - 1.0F) * maxXzRadiansFromDir;
+        double dist = Mth.lerp(Math.sqrt(random.nextDouble()), minHorizontalDist, maxHorizontalDist) * Mth.SQRT_OF_TWO;
+        double xt = -dist * Math.sin(yRadians);
+        double zt = dist * Math.cos(yRadians);
+        if (!(Math.abs(xt) > maxHorizontalDist) && !(Math.abs(zt) > maxHorizontalDist)) {
+            int yt = random.nextInt(2 * verticalDist + 1) - verticalDist + flyingHeight;
+            return BlockPos.containing(xt, yt, zt);
         } else {
             return null;
         }
     }
 
     @VisibleForTesting
-    public static BlockPos moveUpOutOfSolid(BlockPos blockPos, int i, Predicate<BlockPos> predicate) {
-        if (!predicate.test(blockPos)) {
-            return blockPos;
+    public static BlockPos moveUpOutOfSolid(final BlockPos pos, final int maxY, final Predicate<BlockPos> solidityTester) {
+        if (!solidityTester.test(pos)) {
+            return pos;
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(Direction.UP);
+        BlockPos.MutableBlockPos onGroundPos = pos.mutable().move(Direction.UP);
 
-        while (mutableBlockPos.getY() <= i && predicate.test(mutableBlockPos)) {
-            mutableBlockPos.move(Direction.UP);
+        while (onGroundPos.getY() <= maxY && solidityTester.test(onGroundPos)) {
+            onGroundPos.move(Direction.UP);
         }
 
-        return mutableBlockPos.immutable();
+        return onGroundPos.immutable();
     }
 
     @VisibleForTesting
-    public static BlockPos moveUpToAboveSolid(BlockPos blockPos, int i, int j, Predicate<BlockPos> predicate) {
-        if (i < 0) {
-            throw new IllegalArgumentException("aboveSolidAmount was " + i + ", expected >= 0");
+    public static BlockPos moveUpToAboveSolid(final BlockPos pos, final int aboveSolidAmount, final int maxY, final Predicate<BlockPos> solidityTester) {
+        if (aboveSolidAmount < 0) {
+            throw new IllegalArgumentException("aboveSolidAmount was " + aboveSolidAmount + ", expected >= 0");
         }
 
-        if (!predicate.test(blockPos)) {
-            return blockPos;
+        if (!solidityTester.test(pos)) {
+            return pos;
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(Direction.UP);
+        BlockPos.MutableBlockPos mutablePos = pos.mutable().move(Direction.UP);
 
-        while (mutableBlockPos.getY() <= j && predicate.test(mutableBlockPos)) {
-            mutableBlockPos.move(Direction.UP);
+        while (mutablePos.getY() <= maxY && solidityTester.test(mutablePos)) {
+            mutablePos.move(Direction.UP);
         }
 
-        int k = mutableBlockPos.getY();
+        int firstNonSolidY = mutablePos.getY();
 
-        while (mutableBlockPos.getY() <= j && mutableBlockPos.getY() - k < i) {
-            mutableBlockPos.move(Direction.UP);
-            if (predicate.test(mutableBlockPos)) {
-                mutableBlockPos.move(Direction.DOWN);
+        while (mutablePos.getY() <= maxY && mutablePos.getY() - firstNonSolidY < aboveSolidAmount) {
+            mutablePos.move(Direction.UP);
+            if (solidityTester.test(mutablePos)) {
+                mutablePos.move(Direction.DOWN);
                 break;
             }
         }
 
-        return mutableBlockPos.immutable();
+        return mutablePos.immutable();
     }
 
-    public static @Nullable Vec3 generateRandomPos(PathfinderMob pathfinderMob, Supplier<@Nullable BlockPos> supplier) {
-        return generateRandomPos(supplier, pathfinderMob::getWalkTargetValue);
+    public static @Nullable Vec3 generateRandomPos(final PathfinderMob mob, final Supplier<@Nullable BlockPos> posSupplier) {
+        return generateRandomPos(posSupplier, mob::getWalkTargetValue);
     }
 
-    public static @Nullable Vec3 generateRandomPos(Supplier<@Nullable BlockPos> supplier, ToDoubleFunction<BlockPos> toDoubleFunction) {
-        double d = Double.NEGATIVE_INFINITY;
-        BlockPos blockPos = null;
+    public static @Nullable Vec3 generateRandomPos(final Supplier<@Nullable BlockPos> posSupplier, final ToDoubleFunction<BlockPos> positionWeightFunction) {
+        double bestWeight = Double.NEGATIVE_INFINITY;
+        BlockPos bestPos = null;
 
         for (int i = 0; i < 10; i++) {
-            BlockPos blockPos2 = supplier.get();
-            if (blockPos2 != null) {
-                double e = toDoubleFunction.applyAsDouble(blockPos2);
-                if (e > d) {
-                    d = e;
-                    blockPos = blockPos2;
+            BlockPos pos = posSupplier.get();
+            if (pos != null) {
+                double value = positionWeightFunction.applyAsDouble(pos);
+                if (value > bestWeight) {
+                    bestWeight = value;
+                    bestPos = pos;
                 }
             }
         }
 
-        return blockPos != null ? Vec3.atBottomCenterOf(blockPos) : null;
+        return bestPos != null ? Vec3.atBottomCenterOf(bestPos) : null;
     }
 
-    public static BlockPos generateRandomPosTowardDirection(PathfinderMob pathfinderMob, double d, RandomSource randomSource, BlockPos blockPos) {
-        double e = blockPos.getX();
-        double f = blockPos.getZ();
-        if (pathfinderMob.hasHome() && d > 1.0) {
-            BlockPos blockPos2 = pathfinderMob.getHomePosition();
-            if (pathfinderMob.getX() > blockPos2.getX()) {
-                e -= randomSource.nextDouble() * d / 2.0;
+    public static BlockPos generateRandomPosTowardDirection(final PathfinderMob mob, final double xzDist, final RandomSource random, final BlockPos direction) {
+        double xt = direction.getX();
+        double zt = direction.getZ();
+        if (mob.hasHome() && xzDist > 1.0) {
+            BlockPos center = mob.getHomePosition();
+            if (mob.getX() > center.getX()) {
+                xt -= random.nextDouble() * xzDist / 2.0;
             } else {
-                e += randomSource.nextDouble() * d / 2.0;
+                xt += random.nextDouble() * xzDist / 2.0;
             }
 
-            if (pathfinderMob.getZ() > blockPos2.getZ()) {
-                f -= randomSource.nextDouble() * d / 2.0;
+            if (mob.getZ() > center.getZ()) {
+                zt -= random.nextDouble() * xzDist / 2.0;
             } else {
-                f += randomSource.nextDouble() * d / 2.0;
+                zt += random.nextDouble() * xzDist / 2.0;
             }
         }
 
-        return BlockPos.containing(e + pathfinderMob.getX(), blockPos.getY() + pathfinderMob.getY(), f + pathfinderMob.getZ());
+        return BlockPos.containing(xt + mob.getX(), direction.getY() + mob.getY(), zt + mob.getZ());
     }
 }
 

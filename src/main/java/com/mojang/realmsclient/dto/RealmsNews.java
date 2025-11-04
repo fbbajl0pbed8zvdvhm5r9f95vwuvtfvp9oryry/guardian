@@ -13,17 +13,17 @@ import org.slf4j.Logger;
 public record RealmsNews(@Nullable String newsLink) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static RealmsNews parse(String string) {
-        String string2 = null;
+    public static RealmsNews parse(final String json) {
+        String newsLink = null;
 
         try {
-            JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
-            string2 = JsonUtils.getStringOr("newsLink", jsonObject, null);
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsNews", exception);
+            JsonObject object = LenientJsonParser.parse(json).getAsJsonObject();
+            newsLink = JsonUtils.getStringOr("newsLink", object, null);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse RealmsNews", e);
         }
 
-        return new RealmsNews(string2);
+        return new RealmsNews(newsLink);
     }
 }
 

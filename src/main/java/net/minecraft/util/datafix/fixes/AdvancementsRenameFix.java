@@ -10,10 +10,10 @@ public class AdvancementsRenameFix extends DataFix {
     private final String name;
     private final Function<String, String> renamer;
 
-    public AdvancementsRenameFix(Schema schema, boolean bl, String string, Function<String, String> function) {
-        super(schema, bl);
-        this.name = string;
-        this.renamer = function;
+    public AdvancementsRenameFix(final Schema outputSchema, final boolean changesType, final String name, final Function<String, String> renamer) {
+        super(outputSchema, changesType);
+        this.name = name;
+        this.renamer = renamer;
     }
 
     @Override
@@ -21,9 +21,9 @@ public class AdvancementsRenameFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             this.name,
             this.getInputSchema().getType(References.ADVANCEMENTS),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.updateMapValues(pair -> {
-                String string = pair.getFirst().asString("");
-                return pair.mapFirst(dynamic2 -> dynamic.createString(this.renamer.apply(string)));
+            input -> input.update(DSL.remainderFinder(), tag -> tag.updateMapValues(entry -> {
+                String id = entry.getFirst().asString("");
+                return entry.mapFirst(f -> tag.createString(this.renamer.apply(id)));
             }))
         );
     }

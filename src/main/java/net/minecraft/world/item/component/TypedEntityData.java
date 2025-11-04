@@ -33,39 +33,44 @@ import org.slf4j.Logger;
 public final class TypedEntityData<IdType> implements TooltipProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TYPE_TAG = "id";
-    final IdType type;
-    final CompoundTag tag;
+    private final IdType type;
+    private final CompoundTag tag;
 
-    public static <T> Codec<TypedEntityData<T>> codec(final Codec<T> codec) {
+    public static <T> Codec<TypedEntityData<T>> codec(final Codec<T> typeCodec) {
         return new Codec<TypedEntityData<T>>() {
             @Override
-            public <V> DataResult<Pair<TypedEntityData<T>, V>> decode(DynamicOps<V> dynamicOps, V object) {
-                DataResult<T> dataResult = dynamicOps.get(object, "id")
-                    .flatMap(objectx -> codec.parse(dynamicOps, (V)objectx).mapError(string -> "Failed to parse 'id': " + string));
-                DataResult<Pair<CompoundTag, V>> dataResult2 = CustomData.COMPOUND_TAG_CODEC.decode(dynamicOps, dynamicOps.remove(object, "id"));
-                return dataResult.apply2stable(
-                    (objectx, pair) -> new Pair<>((TypedEntityData<T>)(new TypedEntityData<>(objectx, (CompoundTag)pair.getFirst())), (V)pair.getSecond()),
-                    dataResult2
-                );
+            public <V> DataResult<Pair<TypedEntityData<T>, V>> decode(final DynamicOps<V> ops, final V input) {
+                return CustomData.COMPOUND_TAG_CODEC
+                    .decode(ops, input)
+                    .flatMap(
+                        pair -> {
+                            CompoundTag tagWithoutType = pair.getFirst().copy();
+                            Tag typeTag = tagWithoutType.remove("id");
+                            return typeTag == null
+                                ? DataResult.error(() -> "Expected 'id' field in " + input)
+                                : typeCodec.parse(asNbtOps((DynamicOps<T>)ops), typeTag)
+                                    .map(type -> Pair.of((TypedEntityData<T>)(new TypedEntityData<>(type, tagWithoutType)), (V)pair.getSecond()));
+                        }
+                    );
             }
 
-            public <V> DataResult<V> encode(TypedEntityData<T> typedEntityData, DynamicOps<V> dynamicOps, V object) {
-                return codec.encodeStart(asNbtOps((DynamicOps<T>)dynamicOps), typedEntityData.type).flatMap(tag -> {
-                    CompoundTag compoundTag = typedEntityData.tag.copy();
-                    compoundTag.put("id", tag);
-                    return CustomData.COMPOUND_TAG_CODEC.encode(compoundTag, dynamicOps, object);
+            public <V> DataResult<V> encode(final TypedEntityData<T> input, final DynamicOps<V> ops, final V prefix) {
+                return typeCodec.encodeStart(asNbtOps((DynamicOps<T>)ops), input.type).flatMap(typeTag -> {
+                    CompoundTag tag = input.tag.copy();
+                    tag.put("id", typeTag);
+                    return CustomData.COMPOUND_TAG_CODEC.encode(tag, ops, prefix);
                 });
             }
 
-            private static <T> DynamicOps<Tag> asNbtOps(DynamicOps<T> dynamicOps) {
-                return dynamicOps instanceof RegistryOps<T> registryOps ? registryOps.withParent(NbtOps.INSTANCE) : NbtOps.INSTANCE;
+            private static <T> DynamicOps<Tag> asNbtOps(final DynamicOps<T> ops) {
+                return ops instanceof RegistryOps<T> registryOps ? registryOps.withParent(NbtOps.INSTANCE) : NbtOps.INSTANCE;
             }
         };
     }
 
-    public static <B extends ByteBuf, T> StreamCodec<B, TypedEntityData<T>> streamCodec(StreamCodec<B, T> streamCodec) {
+    public static <B extends ByteBuf, T> StreamCodec<B, TypedEntityData<T>> streamCodec(final StreamCodec<B, T> typeCodec) {
         return StreamCodec.composite(
-            streamCodec,
+            typeCodec,
             (Function<TypedEntityData<T>, T>)(TypedEntityData::type),
             ByteBufCodecs.COMPOUND_TAG,
             TypedEntityData::tag,
@@ -73,22 +78,22 @@ public final class TypedEntityData<IdType> implements TooltipProvider {
         );
     }
 
-    TypedEntityData(IdType object, CompoundTag compoundTag) {
-        this.type = object;
-        this.tag = stripId(compoundTag);
+    private TypedEntityData(final IdType type, final CompoundTag data) {
+        this.type = type;
+        this.tag = stripId(data);
     }
 
-    public static <T> TypedEntityData<T> of(T object, CompoundTag compoundTag) {
-        return new TypedEntityData<>(object, compoundTag);
+    public static <T> TypedEntityData<T> of(final T type, final CompoundTag data) {
+        return new TypedEntityData<>(type, data);
     }
 
-    private static CompoundTag stripId(CompoundTag compoundTag) {
-        if (compoundTag.contains("id")) {
-            CompoundTag compoundTag2 = compoundTag.copy();
-            compoundTag2.remove("id");
-            return compoundTag2;
+    private static CompoundTag stripId(final CompoundTag tag) {
+        if (tag.contains("id")) {
+            CompoundTag copy = tag.copy();
+            copy.remove("id");
+            return copy;
         } else {
-            return compoundTag;
+            return tag;
         }
     }
 
@@ -96,16 +101,16 @@ public final class TypedEntityData<IdType> implements TooltipProvider {
         return this.type;
     }
 
-    public boolean contains(String string) {
-        return this.tag.contains(string);
+    public boolean contains(final String name) {
+        return this.tag.contains(name);
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (object == this) {
+    public boolean equals(final Object obj) {
+        if (obj == this) {
             return true;
         } else {
-            return !(object instanceof TypedEntityData<?> typedEntityData) ? false : this.type == typedEntityData.type && this.tag.equals(typedEntityData.tag);
+            return !(obj instanceof TypedEntityData<?> customData) ? false : this.type == customData.type && this.tag.equals(customData.tag);
         }
     }
 
@@ -119,46 +124,46 @@ public final class TypedEntityData<IdType> implements TooltipProvider {
         return this.type + " " + this.tag;
     }
 
-    public void loadInto(Entity entity) {
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
-            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, entity.registryAccess());
-            entity.saveWithoutId(tagValueOutput);
-            CompoundTag compoundTag = tagValueOutput.buildResult();
-            UUID uUID = entity.getUUID();
-            compoundTag.merge(this.getUnsafe());
-            entity.load(TagValueInput.create(scopedCollector, entity.registryAccess(), compoundTag));
-            entity.setUUID(uUID);
+    public void loadInto(final Entity entity) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, entity.registryAccess());
+            entity.saveWithoutId(output);
+            CompoundTag entityData = output.buildResult();
+            UUID uuid = entity.getUUID();
+            entityData.merge(this.getUnsafe());
+            entity.load(TagValueInput.create(reporter, entity.registryAccess(), entityData));
+            entity.setUUID(uuid);
         }
     }
 
-    public boolean loadInto(BlockEntity blockEntity, HolderLookup.Provider provider) {
-        boolean exception;
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(blockEntity.problemPath(), LOGGER)) {
-            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, provider);
-            blockEntity.saveCustomOnly(tagValueOutput);
-            CompoundTag compoundTag = tagValueOutput.buildResult();
-            CompoundTag compoundTag2 = compoundTag.copy();
-            compoundTag.merge(this.getUnsafe());
-            if (!compoundTag.equals(compoundTag2)) {
+    public boolean loadInto(final BlockEntity blockEntity, final HolderLookup.Provider registries) {
+        boolean e;
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(blockEntity.problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+            blockEntity.saveCustomOnly(output);
+            CompoundTag entityTag = output.buildResult();
+            CompoundTag oldTag = entityTag.copy();
+            entityTag.merge(this.getUnsafe());
+            if (!entityTag.equals(oldTag)) {
                 try {
-                    blockEntity.loadCustomOnly(TagValueInput.create(scopedCollector, provider, compoundTag));
+                    blockEntity.loadCustomOnly(TagValueInput.create(reporter, registries, entityTag));
                     blockEntity.setChanged();
                     return true;
-                } catch (Exception exceptionx) {
-                    LOGGER.warn("Failed to apply custom data to block entity at {}", blockEntity.getBlockPos(), exceptionx);
+                } catch (Exception ex) {
+                    LOGGER.warn("Failed to apply custom data to block entity at {}", blockEntity.getBlockPos(), ex);
 
                     try {
-                        blockEntity.loadCustomOnly(TagValueInput.create(scopedCollector.forChild(() -> "(rollback)"), provider, compoundTag2));
-                    } catch (Exception exception2) {
-                        LOGGER.warn("Failed to rollback block entity at {} after failure", blockEntity.getBlockPos(), exception2);
+                        blockEntity.loadCustomOnly(TagValueInput.create(reporter.forChild(() -> "(rollback)"), registries, oldTag));
+                    } catch (Exception e2) {
+                        LOGGER.warn("Failed to rollback block entity at {} after failure", blockEntity.getBlockPos(), e2);
                     }
                 }
             }
 
-            exception = false;
+            e = false;
         }
 
-        return exception;
+        return e;
     }
 
     private CompoundTag tag() {
@@ -175,10 +180,12 @@ public final class TypedEntityData<IdType> implements TooltipProvider {
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
         if (this.type.getClass() == EntityType.class) {
-            EntityType<?> entityType = (EntityType<?>)this.type;
-            if (tooltipContext.isPeaceful() && !entityType.isAllowedInPeaceful()) {
+            EntityType<?> type = (EntityType<?>)this.type;
+            if (context.isPeaceful() && !type.isAllowedInPeaceful()) {
                 consumer.accept(Component.translatable("item.spawn_egg.peaceful").withStyle(ChatFormatting.RED));
             }
         }

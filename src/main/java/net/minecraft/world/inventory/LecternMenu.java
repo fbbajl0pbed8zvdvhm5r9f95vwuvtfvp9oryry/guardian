@@ -15,52 +15,54 @@ public class LecternMenu extends AbstractContainerMenu {
     private final Container lectern;
     private final ContainerData lecternData;
 
-    public LecternMenu(int i) {
-        this(i, new SimpleContainer(1), new SimpleContainerData(1));
+    public LecternMenu(final int containerId) {
+        this(containerId, new SimpleContainer(1), new SimpleContainerData(1));
     }
 
-    public LecternMenu(int i, Container container, ContainerData containerData) {
-        super(MenuType.LECTERN, i);
-        checkContainerSize(container, 1);
-        checkContainerDataCount(containerData, 1);
-        this.lectern = container;
-        this.lecternData = containerData;
-        this.addSlot(new Slot(container, 0, 0, 0) {
+    public LecternMenu(final int containerId, final Container lectern, final ContainerData lecternData) {
+        super(MenuType.LECTERN, containerId);
+        checkContainerSize(lectern, 1);
+        checkContainerDataCount(lecternData, 1);
+        this.lectern = lectern;
+        this.lecternData = lecternData;
+        this.addSlot(new Slot(lectern, 0, 0, 0) {
             @Override
             public void setChanged() {
                 super.setChanged();
                 LecternMenu.this.slotsChanged(this.container);
             }
         });
-        this.addDataSlots(containerData);
+        this.addDataSlots(lecternData);
     }
 
     @Override
-    public boolean clickMenuButton(Player player, int i) {
-        if (i >= 100) {
-            int j = i - 100;
-            this.setData(0, j);
+    public boolean clickMenuButton(final Player player, final int buttonId) {
+        if (buttonId >= 100) {
+            int pageToSet = buttonId - 100;
+            this.setData(0, pageToSet);
             return true;
         }
 
-        switch (i) {
-            case 1:
-                int l = this.lecternData.get(0);
-                this.setData(0, l - 1);
+        switch (buttonId) {
+            case 1: {
+                int currentPage = this.lecternData.get(0);
+                this.setData(0, currentPage - 1);
                 return true;
-            case 2:
-                int k = this.lecternData.get(0);
-                this.setData(0, k + 1);
+            }
+            case 2: {
+                int currentPage = this.lecternData.get(0);
+                this.setData(0, currentPage + 1);
                 return true;
+            }
             case 3:
                 if (!player.mayBuild()) {
                     return false;
                 }
 
-                ItemStack itemStack = this.lectern.removeItemNoUpdate(0);
+                ItemStack book = this.lectern.removeItemNoUpdate(0);
                 this.lectern.setChanged();
-                if (!player.getInventory().add(itemStack)) {
-                    player.drop(itemStack, false);
+                if (!player.getInventory().add(book)) {
+                    player.drop(book, false);
                 }
 
                 return true;
@@ -70,18 +72,18 @@ public class LecternMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
+    public ItemStack quickMoveStack(final Player player, final int slotIndex) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public void setData(int i, int j) {
-        super.setData(i, j);
+    public void setData(final int id, final int value) {
+        super.setData(id, value);
         this.broadcastChanges();
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.lectern.stillValid(player);
     }
 

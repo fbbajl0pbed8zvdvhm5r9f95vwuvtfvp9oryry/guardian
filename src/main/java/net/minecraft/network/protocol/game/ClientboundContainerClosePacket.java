@@ -11,16 +11,16 @@ public class ClientboundContainerClosePacket implements Packet<ClientGamePacketL
     );
     private final int containerId;
 
-    public ClientboundContainerClosePacket(int i) {
-        this.containerId = i;
+    public ClientboundContainerClosePacket(final int containerId) {
+        this.containerId = containerId;
     }
 
-    private ClientboundContainerClosePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.containerId = friendlyByteBuf.readContainerId();
+    private ClientboundContainerClosePacket(final FriendlyByteBuf input) {
+        this.containerId = input.readContainerId();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeContainerId(this.containerId);
+    private void write(final FriendlyByteBuf output) {
+        output.writeContainerId(this.containerId);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ClientboundContainerClosePacket implements Packet<ClientGamePacketL
         return GamePacketTypes.CLIENTBOUND_CONTAINER_CLOSE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleContainerClose(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleContainerClose(this);
     }
 
     public int getContainerId() {

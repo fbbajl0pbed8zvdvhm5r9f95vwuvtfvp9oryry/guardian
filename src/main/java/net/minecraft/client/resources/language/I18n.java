@@ -13,22 +13,22 @@ public class I18n {
     private I18n() {
     }
 
-    static void setLanguage(Language language) {
-        I18n.language = language;
+    static void setLanguage(final Language locale) {
+        language = locale;
     }
 
-    public static String get(String string, Object... objects) {
-        String string2 = language.getOrDefault(string);
+    public static String get(final String id, final Object... args) {
+        String value = language.getOrDefault(id);
 
         try {
-            return String.format(Locale.ROOT, string2, objects);
-        } catch (IllegalFormatException illegalFormatException) {
-            return "Format error: " + string2;
+            return String.format(Locale.ROOT, value, args);
+        } catch (IllegalFormatException ignored) {
+            return "Format error: " + value;
         }
     }
 
-    public static boolean exists(String string) {
-        return language.has(string);
+    public static boolean exists(final String id) {
+        return language.has(id);
     }
 }
 

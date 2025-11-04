@@ -16,12 +16,16 @@ public interface BlockEntityRenderer<T extends BlockEntity, S extends BlockEntit
     S createRenderState();
 
     default void extractRenderState(
-        T blockEntity, S blockEntityRenderState, float f, Vec3 vec3, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final T blockEntity,
+        final S state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderState.extractBase(blockEntity, blockEntityRenderState, crumblingOverlay);
+        BlockEntityRenderState.extractBase(blockEntity, state, breakProgress);
     }
 
-    void submit(S blockEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState);
+    void submit(final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera);
 
     default boolean shouldRenderOffScreen() {
         return false;
@@ -31,8 +35,8 @@ public interface BlockEntityRenderer<T extends BlockEntity, S extends BlockEntit
         return 64;
     }
 
-    default boolean shouldRender(T blockEntity, Vec3 vec3) {
-        return Vec3.atCenterOf(blockEntity.getBlockPos()).closerThan(vec3, this.getViewDistance());
+    default boolean shouldRender(final T blockEntity, final Vec3 cameraPosition) {
+        return Vec3.atCenterOf(blockEntity.getBlockPos()).closerThan(cameraPosition, this.getViewDistance());
     }
 }
 

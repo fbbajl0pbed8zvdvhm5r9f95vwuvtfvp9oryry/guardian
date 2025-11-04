@@ -13,30 +13,30 @@ public interface PacketListener {
 
     ConnectionProtocol protocol();
 
-    void onDisconnect(DisconnectionDetails disconnectionDetails);
+    void onDisconnect(DisconnectionDetails details);
 
-    default void onPacketError(Packet packet, Exception exception) throws ReportedException {
-        throw PacketUtils.makeReportedException(exception, packet, this);
+    default void onPacketError(final Packet packet, final Exception cause) throws ReportedException {
+        throw PacketUtils.makeReportedException(cause, packet, this);
     }
 
-    default DisconnectionDetails createDisconnectionInfo(Component component, Throwable throwable) {
-        return new DisconnectionDetails(component);
+    default DisconnectionDetails createDisconnectionInfo(final Component reason, final Throwable cause) {
+        return new DisconnectionDetails(reason);
     }
 
     boolean isAcceptingMessages();
 
-    default boolean shouldHandleMessage(Packet<?> packet) {
+    default boolean shouldHandleMessage(final Packet<?> packet) {
         return this.isAcceptingMessages();
     }
 
-    default void fillCrashReport(CrashReport crashReport) {
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Connection");
-        crashReportCategory.setDetail("Protocol", () -> this.protocol().id());
-        crashReportCategory.setDetail("Flow", () -> this.flow().toString());
-        this.fillListenerSpecificCrashDetails(crashReport, crashReportCategory);
+    default void fillCrashReport(final CrashReport crashReport) {
+        CrashReportCategory connection = crashReport.addCategory("Connection");
+        connection.setDetail("Protocol", () -> this.protocol().id());
+        connection.setDetail("Flow", () -> this.flow().toString());
+        this.fillListenerSpecificCrashDetails(crashReport, connection);
     }
 
-    default void fillListenerSpecificCrashDetails(CrashReport crashReport, CrashReportCategory crashReportCategory) {
+    default void fillListenerSpecificCrashDetails(final CrashReport report, final CrashReportCategory connectionDetails) {
     }
 }
 

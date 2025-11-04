@@ -13,22 +13,22 @@ public class ServerboundPlayerAbilitiesPacket implements Packet<ServerGamePacket
     private static final int FLAG_FLYING = 2;
     private final boolean isFlying;
 
-    public ServerboundPlayerAbilitiesPacket(Abilities abilities) {
+    public ServerboundPlayerAbilitiesPacket(final Abilities abilities) {
         this.isFlying = abilities.flying;
     }
 
-    private ServerboundPlayerAbilitiesPacket(FriendlyByteBuf friendlyByteBuf) {
-        byte b = friendlyByteBuf.readByte();
-        this.isFlying = (b & 2) != 0;
+    private ServerboundPlayerAbilitiesPacket(final FriendlyByteBuf input) {
+        byte bitfield = input.readByte();
+        this.isFlying = (bitfield & 2) != 0;
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        byte b = 0;
+    private void write(final FriendlyByteBuf output) {
+        byte bitfield = 0;
         if (this.isFlying) {
-            b = (byte)(b | 2);
+            bitfield = (byte)(bitfield | 2);
         }
 
-        friendlyByteBuf.writeByte(b);
+        output.writeByte(bitfield);
     }
 
     @Override
@@ -36,8 +36,8 @@ public class ServerboundPlayerAbilitiesPacket implements Packet<ServerGamePacket
         return GamePacketTypes.SERVERBOUND_PLAYER_ABILITIES;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handlePlayerAbilities(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handlePlayerAbilities(this);
     }
 
     public boolean isFlying() {

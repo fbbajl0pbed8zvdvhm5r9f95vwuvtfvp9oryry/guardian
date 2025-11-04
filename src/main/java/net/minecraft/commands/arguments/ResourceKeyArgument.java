@@ -23,8 +23,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -35,93 +35,91 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
     private static final DynamicCommandExceptionType ERROR_INVALID_FEATURE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.place.feature.invalid", object)
+        value -> Component.translatableEscape("commands.place.feature.invalid", value)
     );
     private static final DynamicCommandExceptionType ERROR_INVALID_STRUCTURE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.place.structure.invalid", object)
+        value -> Component.translatableEscape("commands.place.structure.invalid", value)
     );
     private static final DynamicCommandExceptionType ERROR_INVALID_TEMPLATE_POOL = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.place.jigsaw.invalid", object)
+        value -> Component.translatableEscape("commands.place.jigsaw.invalid", value)
     );
     private static final DynamicCommandExceptionType ERROR_INVALID_RECIPE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("recipe.notFound", object)
+        value -> Component.translatableEscape("recipe.notFound", value)
     );
     private static final DynamicCommandExceptionType ERROR_INVALID_ADVANCEMENT = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("advancement.advancementNotFound", object)
+        value -> Component.translatableEscape("advancement.advancementNotFound", value)
     );
-    final ResourceKey<? extends Registry<T>> registryKey;
+    private final ResourceKey<? extends Registry<T>> registryKey;
 
-    public ResourceKeyArgument(ResourceKey<? extends Registry<T>> resourceKey) {
-        this.registryKey = resourceKey;
+    public ResourceKeyArgument(final ResourceKey<? extends Registry<T>> registryKey) {
+        this.registryKey = registryKey;
     }
 
-    public static <T> ResourceKeyArgument<T> key(ResourceKey<? extends Registry<T>> resourceKey) {
-        return new ResourceKeyArgument<>(resourceKey);
+    public static <T> ResourceKeyArgument<T> key(final ResourceKey<? extends Registry<T>> key) {
+        return new ResourceKeyArgument<>(key);
     }
 
     public static <T> ResourceKey<T> getRegistryKey(
-        CommandContext<CommandSourceStack> commandContext,
-        String string,
-        ResourceKey<Registry<T>> resourceKey,
-        DynamicCommandExceptionType dynamicCommandExceptionType
+        final CommandContext<CommandSourceStack> context,
+        final String name,
+        final ResourceKey<Registry<T>> registryKey,
+        final DynamicCommandExceptionType exceptionType
     ) throws CommandSyntaxException {
-        ResourceKey<?> resourceKey2 = commandContext.getArgument(string, ResourceKey.class);
-        Optional<ResourceKey<T>> optional = resourceKey2.cast(resourceKey);
-        return optional.orElseThrow(() -> dynamicCommandExceptionType.create(resourceKey2.location()));
+        ResourceKey<?> argument = context.getArgument(name, ResourceKey.class);
+        Optional<ResourceKey<T>> value = argument.cast(registryKey);
+        return value.orElseThrow(() -> exceptionType.create(argument.identifier()));
     }
 
-    private static <T> Registry<T> getRegistry(CommandContext<CommandSourceStack> commandContext, ResourceKey<? extends Registry<T>> resourceKey) {
-        return commandContext.getSource().getServer().registryAccess().lookupOrThrow(resourceKey);
+    private static <T> Registry<T> getRegistry(final CommandContext<CommandSourceStack> context, final ResourceKey<? extends Registry<T>> registryKey) {
+        return context.getSource().getServer().registryAccess().lookupOrThrow(registryKey);
     }
 
     private static <T> Holder.Reference<T> resolveKey(
-        CommandContext<CommandSourceStack> commandContext,
-        String string,
-        ResourceKey<Registry<T>> resourceKey,
-        DynamicCommandExceptionType dynamicCommandExceptionType
+        final CommandContext<CommandSourceStack> context,
+        final String name,
+        final ResourceKey<Registry<T>> registryKey,
+        final DynamicCommandExceptionType exception
     ) throws CommandSyntaxException {
-        ResourceKey<T> resourceKey2 = getRegistryKey(commandContext, string, resourceKey, dynamicCommandExceptionType);
-        return getRegistry(commandContext, resourceKey).get(resourceKey2).orElseThrow(() -> dynamicCommandExceptionType.create(resourceKey2.location()));
+        ResourceKey<T> key = getRegistryKey(context, name, registryKey, exception);
+        return getRegistry(context, registryKey).get(key).orElseThrow(() -> exception.create(key.identifier()));
     }
 
-    public static Holder.Reference<ConfiguredFeature<?, ?>> getConfiguredFeature(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return resolveKey(commandContext, string, Registries.CONFIGURED_FEATURE, ERROR_INVALID_FEATURE);
+    public static Holder.Reference<ConfiguredFeature<?, ?>> getConfiguredFeature(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        return resolveKey(context, name, Registries.CONFIGURED_FEATURE, ERROR_INVALID_FEATURE);
     }
 
-    public static Holder.Reference<Structure> getStructure(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return resolveKey(commandContext, string, Registries.STRUCTURE, ERROR_INVALID_STRUCTURE);
+    public static Holder.Reference<Structure> getStructure(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        return resolveKey(context, name, Registries.STRUCTURE, ERROR_INVALID_STRUCTURE);
     }
 
-    public static Holder.Reference<StructureTemplatePool> getStructureTemplatePool(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return resolveKey(commandContext, string, Registries.TEMPLATE_POOL, ERROR_INVALID_TEMPLATE_POOL);
+    public static Holder.Reference<StructureTemplatePool> getStructureTemplatePool(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        return resolveKey(context, name, Registries.TEMPLATE_POOL, ERROR_INVALID_TEMPLATE_POOL);
     }
 
-    public static RecipeHolder<?> getRecipe(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        RecipeManager recipeManager = commandContext.getSource().getServer().getRecipeManager();
-        ResourceKey<Recipe<?>> resourceKey = getRegistryKey(commandContext, string, Registries.RECIPE, ERROR_INVALID_RECIPE);
-        return recipeManager.byKey(resourceKey).orElseThrow(() -> ERROR_INVALID_RECIPE.create(resourceKey.location()));
+    public static RecipeHolder<?> getRecipe(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        RecipeManager recipeManager = context.getSource().getServer().getRecipeManager();
+        ResourceKey<Recipe<?>> key = getRegistryKey(context, name, Registries.RECIPE, ERROR_INVALID_RECIPE);
+        return recipeManager.byKey(key).orElseThrow(() -> ERROR_INVALID_RECIPE.create(key.identifier()));
     }
 
-    public static AdvancementHolder getAdvancement(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        ResourceKey<Advancement> resourceKey = getRegistryKey(commandContext, string, Registries.ADVANCEMENT, ERROR_INVALID_ADVANCEMENT);
-        AdvancementHolder advancementHolder = commandContext.getSource().getServer().getAdvancements().get(resourceKey.location());
-        if (advancementHolder == null) {
-            throw ERROR_INVALID_ADVANCEMENT.create(resourceKey.location());
+    public static AdvancementHolder getAdvancement(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        ResourceKey<Advancement> key = getRegistryKey(context, name, Registries.ADVANCEMENT, ERROR_INVALID_ADVANCEMENT);
+        AdvancementHolder advancement = context.getSource().getServer().getAdvancements().get(key.identifier());
+        if (advancement == null) {
+            throw ERROR_INVALID_ADVANCEMENT.create(key.identifier());
         } else {
-            return advancementHolder;
+            return advancement;
         }
     }
 
-    public ResourceKey<T> parse(StringReader stringReader) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
-        return ResourceKey.create(this.registryKey, resourceLocation);
+    public ResourceKey<T> parse(final StringReader reader) throws CommandSyntaxException {
+        Identifier resourceId = Identifier.read(reader);
+        return ResourceKey.create(this.registryKey, resourceId);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.listSuggestions(
-            commandContext, suggestionsBuilder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS
-        );
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.listSuggestions(context, builder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS);
     }
 
     @Override
@@ -130,30 +128,30 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     }
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceKeyArgument<T>, ResourceKeyArgument.Info<T>.Template> {
-        public void serializeToNetwork(ResourceKeyArgument.Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeResourceKey(template.registryKey);
+        public void serializeToNetwork(final ResourceKeyArgument.Info<T>.Template template, final FriendlyByteBuf out) {
+            out.writeResourceKey(template.registryKey);
         }
 
-        public ResourceKeyArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            return new ResourceKeyArgument.Info.Template(friendlyByteBuf.readRegistryKey());
+        public ResourceKeyArgument.Info<T>.Template deserializeFromNetwork(final FriendlyByteBuf in) {
+            return new ResourceKeyArgument.Info.Template(in.readRegistryKey());
         }
 
-        public void serializeToJson(ResourceKeyArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+        public void serializeToJson(final ResourceKeyArgument.Info<T>.Template template, final JsonObject out) {
+            out.addProperty("registry", template.registryKey.identifier().toString());
         }
 
-        public ResourceKeyArgument.Info<T>.Template unpack(ResourceKeyArgument<T> resourceKeyArgument) {
-            return new ResourceKeyArgument.Info.Template(resourceKeyArgument.registryKey);
+        public ResourceKeyArgument.Info<T>.Template unpack(final ResourceKeyArgument<T> argument) {
+            return new ResourceKeyArgument.Info.Template(argument.registryKey);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ResourceKeyArgument<T>> {
-            final ResourceKey<? extends Registry<T>> registryKey;
+            private final ResourceKey<? extends Registry<T>> registryKey;
 
-            Template(final ResourceKey<? extends Registry<T>> resourceKey) {
-                this.registryKey = resourceKey;
+            private Template(final ResourceKey<? extends Registry<T>> registryKey) {
+                this.registryKey = registryKey;
             }
 
-            public ResourceKeyArgument<T> instantiate(CommandBuildContext commandBuildContext) {
+            public ResourceKeyArgument<T> instantiate(final CommandBuildContext context) {
                 return new ResourceKeyArgument<>(this.registryKey);
             }
 

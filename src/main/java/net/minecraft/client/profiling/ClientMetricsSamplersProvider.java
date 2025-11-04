@@ -22,9 +22,9 @@ public class ClientMetricsSamplersProvider implements MetricsSamplerProvider {
     private final Set<MetricSampler> samplers = new ObjectOpenHashSet<>();
     private final ProfilerSamplerAdapter samplerFactory = new ProfilerSamplerAdapter();
 
-    public ClientMetricsSamplersProvider(LongSupplier longSupplier, LevelRenderer levelRenderer) {
+    public ClientMetricsSamplersProvider(final LongSupplier wallTimeSource, final LevelRenderer levelRenderer) {
         this.levelRenderer = levelRenderer;
-        this.samplers.add(ServerMetricsSamplersProvider.tickTimeSampler(longSupplier));
+        this.samplers.add(ServerMetricsSamplersProvider.tickTimeSampler(wallTimeSource));
         this.registerStaticSamplers();
     }
 
@@ -57,8 +57,8 @@ public class ClientMetricsSamplersProvider implements MetricsSamplerProvider {
     }
 
     @Override
-    public Set<MetricSampler> samplers(Supplier<ProfileCollector> supplier) {
-        this.samplers.addAll(this.samplerFactory.newSamplersFoundInProfiler(supplier));
+    public Set<MetricSampler> samplers(final Supplier<ProfileCollector> singleTickProfiler) {
+        this.samplers.addAll(this.samplerFactory.newSamplersFoundInProfiler(singleTickProfiler));
         return this.samplers;
     }
 }

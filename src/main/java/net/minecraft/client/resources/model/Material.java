@@ -9,53 +9,57 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Material {
     public static final Comparator<Material> COMPARATOR = Comparator.comparing(Material::atlasLocation).thenComparing(Material::texture);
-    private final ResourceLocation atlasLocation;
-    private final ResourceLocation texture;
+    private final Identifier atlasLocation;
+    private final Identifier texture;
     private @Nullable RenderType renderType;
 
-    public Material(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        this.atlasLocation = resourceLocation;
-        this.texture = resourceLocation2;
+    public Material(final Identifier atlasLocation, final Identifier texture) {
+        this.atlasLocation = atlasLocation;
+        this.texture = texture;
     }
 
-    public ResourceLocation atlasLocation() {
+    public Identifier atlasLocation() {
         return this.atlasLocation;
     }
 
-    public ResourceLocation texture() {
+    public Identifier texture() {
         return this.texture;
     }
 
-    public RenderType renderType(Function<ResourceLocation, RenderType> function) {
+    public RenderType renderType(final Function<Identifier, RenderType> renderType) {
         if (this.renderType == null) {
-            this.renderType = function.apply(this.atlasLocation);
+            this.renderType = renderType.apply(this.atlasLocation);
         }
 
         return this.renderType;
     }
 
-    public VertexConsumer buffer(MaterialSet materialSet, MultiBufferSource multiBufferSource, Function<ResourceLocation, RenderType> function) {
-        return materialSet.get(this).wrap(multiBufferSource.getBuffer(this.renderType(function)));
+    public VertexConsumer buffer(final MaterialSet materials, final MultiBufferSource bufferSource, final Function<Identifier, RenderType> renderType) {
+        return materials.get(this).wrap(bufferSource.getBuffer(this.renderType(renderType)));
     }
 
     public VertexConsumer buffer(
-        MaterialSet materialSet, MultiBufferSource multiBufferSource, Function<ResourceLocation, RenderType> function, boolean bl, boolean bl2
+        final MaterialSet materials,
+        final MultiBufferSource bufferSource,
+        final Function<Identifier, RenderType> renderType,
+        final boolean sheeted,
+        final boolean hasFoil
     ) {
-        return materialSet.get(this).wrap(ItemRenderer.getFoilBuffer(multiBufferSource, this.renderType(function), bl, bl2));
+        return materials.get(this).wrap(ItemRenderer.getFoilBuffer(bufferSource, this.renderType(renderType), sheeted, hasFoil));
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            Material material = (Material)object;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            Material material = (Material)o;
             return this.atlasLocation.equals(material.atlasLocation) && this.texture.equals(material.texture);
         } else {
             return false;

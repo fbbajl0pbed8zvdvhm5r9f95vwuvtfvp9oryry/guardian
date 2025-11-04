@@ -8,34 +8,29 @@ import net.minecraft.util.RandomSource;
 
 public class BiasedToBottomInt extends IntProvider {
     public static final MapCodec<BiasedToBottomInt> CODEC = RecordCodecBuilder.<BiasedToBottomInt>mapCodec(
-            instance -> instance.group(
-                    Codec.INT.fieldOf("min_inclusive").forGetter(biasedToBottomInt -> biasedToBottomInt.minInclusive),
-                    Codec.INT.fieldOf("max_inclusive").forGetter(biasedToBottomInt -> biasedToBottomInt.maxInclusive)
-                )
-                .apply(instance, BiasedToBottomInt::new)
+            i -> i.group(Codec.INT.fieldOf("min_inclusive").forGetter(u -> u.minInclusive), Codec.INT.fieldOf("max_inclusive").forGetter(u -> u.maxInclusive))
+                .apply(i, BiasedToBottomInt::new)
         )
         .validate(
-            biasedToBottomInt -> biasedToBottomInt.maxInclusive < biasedToBottomInt.minInclusive
-                ? DataResult.error(
-                    () -> "Max must be at least min, min_inclusive: " + biasedToBottomInt.minInclusive + ", max_inclusive: " + biasedToBottomInt.maxInclusive
-                )
-                : DataResult.success(biasedToBottomInt)
+            u -> u.maxInclusive < u.minInclusive
+                ? DataResult.error(() -> "Max must be at least min, min_inclusive: " + u.minInclusive + ", max_inclusive: " + u.maxInclusive)
+                : DataResult.success(u)
         );
     private final int minInclusive;
     private final int maxInclusive;
 
-    private BiasedToBottomInt(int i, int j) {
-        this.minInclusive = i;
-        this.maxInclusive = j;
+    private BiasedToBottomInt(final int minInclusive, final int maxInclusive) {
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
-    public static BiasedToBottomInt of(int i, int j) {
-        return new BiasedToBottomInt(i, j);
+    public static BiasedToBottomInt of(final int minInclusive, final int maxInclusive) {
+        return new BiasedToBottomInt(minInclusive, maxInclusive);
     }
 
     @Override
-    public int sample(RandomSource randomSource) {
-        return this.minInclusive + randomSource.nextInt(randomSource.nextInt(this.maxInclusive - this.minInclusive + 1) + 1);
+    public int sample(final RandomSource random) {
+        return this.minInclusive + random.nextInt(random.nextInt(this.maxInclusive - this.minInclusive + 1) + 1);
     }
 
     @Override

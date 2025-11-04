@@ -23,88 +23,88 @@ import org.slf4j.Logger;
 public class DownloadCacheCleaner {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static void vacuumCacheDir(Path path, int i) {
+    public static void vacuumCacheDir(final Path cacheDir, final int maxFiles) {
         try {
-            List<DownloadCacheCleaner.PathAndTime> list = listFilesWithModificationTimes(path);
-            int j = list.size() - i;
-            if (j <= 0) {
+            List<DownloadCacheCleaner.PathAndTime> filesAndDates = listFilesWithModificationTimes(cacheDir);
+            int toRemove = filesAndDates.size() - maxFiles;
+            if (toRemove <= 0) {
                 return;
             }
 
-            list.sort(DownloadCacheCleaner.PathAndTime.NEWEST_FIRST);
-            List<DownloadCacheCleaner.PathAndPriority> list2 = prioritizeFilesInDirs(list);
-            Collections.reverse(list2);
-            list2.sort(DownloadCacheCleaner.PathAndPriority.HIGHEST_PRIORITY_FIRST);
-            Set<Path> set = new HashSet<>();
+            filesAndDates.sort(DownloadCacheCleaner.PathAndTime.NEWEST_FIRST);
+            List<DownloadCacheCleaner.PathAndPriority> filesWithDirOrder = prioritizeFilesInDirs(filesAndDates);
+            Collections.reverse(filesWithDirOrder);
+            filesWithDirOrder.sort(DownloadCacheCleaner.PathAndPriority.HIGHEST_PRIORITY_FIRST);
+            Set<Path> emptyDirectoryCandidates = new HashSet<>();
 
-            for (int k = 0; k < j; k++) {
-                DownloadCacheCleaner.PathAndPriority pathAndPriority = list2.get(k);
-                Path path2 = pathAndPriority.path;
+            for (int i = 0; i < toRemove; i++) {
+                DownloadCacheCleaner.PathAndPriority entry = filesWithDirOrder.get(i);
+                Path pathToRemove = entry.path;
 
                 try {
-                    Files.delete(path2);
-                    if (pathAndPriority.removalPriority == 0) {
-                        set.add(path2.getParent());
+                    Files.delete(pathToRemove);
+                    if (entry.removalPriority == 0) {
+                        emptyDirectoryCandidates.add(pathToRemove.getParent());
                     }
-                } catch (IOException iOException) {
-                    LOGGER.warn("Failed to delete cache file {}", path2, iOException);
+                } catch (IOException ex) {
+                    LOGGER.warn("Failed to delete cache file {}", pathToRemove, ex);
                 }
             }
 
-            set.remove(path);
+            emptyDirectoryCandidates.remove(cacheDir);
 
-            for (Path path3 : set) {
+            for (Path dir : emptyDirectoryCandidates) {
                 try {
-                    Files.delete(path3);
+                    Files.delete(dir);
                 } catch (DirectoryNotEmptyException var10) {
-                } catch (IOException iOException2) {
-                    LOGGER.warn("Failed to delete empty(?) cache directory {}", path3, iOException2);
+                } catch (IOException exx) {
+                    LOGGER.warn("Failed to delete empty(?) cache directory {}", dir, exx);
                 }
             }
-        } catch (IOException | UncheckedIOException exception) {
-            LOGGER.error("Failed to vacuum cache dir {}", path, exception);
+        } catch (IOException | UncheckedIOException e) {
+            LOGGER.error("Failed to vacuum cache dir {}", cacheDir, e);
         }
     }
 
-    private static List<DownloadCacheCleaner.PathAndTime> listFilesWithModificationTimes(final Path path) throws IOException {
+    private static List<DownloadCacheCleaner.PathAndTime> listFilesWithModificationTimes(final Path cacheDir) throws IOException {
         try {
-            final List<DownloadCacheCleaner.PathAndTime> list = new ArrayList<>();
-            Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
-                public FileVisitResult visitFile(Path pathx, BasicFileAttributes basicFileAttributes) {
-                    if (basicFileAttributes.isRegularFile() && !path.getParent().equals(path)) {
-                        FileTime fileTime = basicFileAttributes.lastModifiedTime();
-                        list.add(new DownloadCacheCleaner.PathAndTime(path, fileTime));
+            final List<DownloadCacheCleaner.PathAndTime> unsortedFiles = new ArrayList<>();
+            Files.walkFileTree(cacheDir, new SimpleFileVisitor<Path>() {
+                public FileVisitResult visitFile(final Path file, final BasicFileAttributes attrs) {
+                    if (attrs.isRegularFile() && !file.getParent().equals(cacheDir)) {
+                        FileTime fileTime = attrs.lastModifiedTime();
+                        unsortedFiles.add(new DownloadCacheCleaner.PathAndTime(file, fileTime));
                     }
 
                     return FileVisitResult.CONTINUE;
                 }
             });
-            return list;
-        } catch (NoSuchFileException noSuchFileException) {
+            return unsortedFiles;
+        } catch (NoSuchFileException e) {
             return List.of();
         }
     }
 
-    private static List<DownloadCacheCleaner.PathAndPriority> prioritizeFilesInDirs(List<DownloadCacheCleaner.PathAndTime> list) {
-        List<DownloadCacheCleaner.PathAndPriority> list2 = new ArrayList<>();
-        Object2IntOpenHashMap<Path> object2IntOpenHashMap = new Object2IntOpenHashMap<>();
+    private static List<DownloadCacheCleaner.PathAndPriority> prioritizeFilesInDirs(final List<DownloadCacheCleaner.PathAndTime> filesAndDates) {
+        List<DownloadCacheCleaner.PathAndPriority> result = new ArrayList<>();
+        Object2IntOpenHashMap<Path> parentCounts = new Object2IntOpenHashMap<>();
 
-        for (DownloadCacheCleaner.PathAndTime pathAndTime : list) {
-            int i = object2IntOpenHashMap.addTo(pathAndTime.path.getParent(), 1);
-            list2.add(new DownloadCacheCleaner.PathAndPriority(pathAndTime.path, i));
+        for (DownloadCacheCleaner.PathAndTime entry : filesAndDates) {
+            int removalPriority = parentCounts.addTo(entry.path.getParent(), 1);
+            result.add(new DownloadCacheCleaner.PathAndPriority(entry.path, removalPriority));
         }
 
-        return list2;
+        return result;
     }
 
-    record PathAndPriority(Path path, int removalPriority) {
+    private record PathAndPriority(Path path, int removalPriority) {
         public static final Comparator<DownloadCacheCleaner.PathAndPriority> HIGHEST_PRIORITY_FIRST = Comparator.comparing(
                 DownloadCacheCleaner.PathAndPriority::removalPriority
             )
             .reversed();
     }
 
-    record PathAndTime(Path path, FileTime modifiedTime) {
+    private record PathAndTime(Path path, FileTime modifiedTime) {
         public static final Comparator<DownloadCacheCleaner.PathAndTime> NEWEST_FIRST = Comparator.comparing(DownloadCacheCleaner.PathAndTime::modifiedTime)
             .reversed();
     }

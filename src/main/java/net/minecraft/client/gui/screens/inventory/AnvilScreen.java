@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -19,25 +19,25 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
-    private static final ResourceLocation TEXT_FIELD_SPRITE = ResourceLocation.withDefaultNamespace("container/anvil/text_field");
-    private static final ResourceLocation TEXT_FIELD_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("container/anvil/text_field_disabled");
-    private static final ResourceLocation ERROR_SPRITE = ResourceLocation.withDefaultNamespace("container/anvil/error");
-    private static final ResourceLocation ANVIL_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/anvil.png");
+    private static final Identifier TEXT_FIELD_SPRITE = Identifier.withDefaultNamespace("container/anvil/text_field");
+    private static final Identifier TEXT_FIELD_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/anvil/text_field_disabled");
+    private static final Identifier ERROR_SPRITE = Identifier.withDefaultNamespace("container/anvil/error");
+    private static final Identifier ANVIL_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/anvil.png");
     private static final Component TOO_EXPENSIVE_TEXT = Component.translatable("container.repair.expensive");
     private EditBox name;
     private final Player player;
 
-    public AnvilScreen(AnvilMenu anvilMenu, Inventory inventory, Component component) {
-        super(anvilMenu, inventory, component, ANVIL_LOCATION);
+    public AnvilScreen(final AnvilMenu menu, final Inventory inventory, final Component title) {
+        super(menu, inventory, title, ANVIL_LOCATION);
         this.player = inventory.player;
         this.titleLabelX = 60;
     }
 
     @Override
     protected void subInit() {
-        int i = (this.width - this.imageWidth) / 2;
-        int j = (this.height - this.imageHeight) / 2;
-        this.name = new EditBox(this.font, i + 62, j + 24, 103, 12, Component.translatable("container.repair"));
+        int xo = (this.width - this.imageWidth) / 2;
+        int yo = (this.height - this.imageHeight) / 2;
+        this.name = new EditBox(this.font, xo + 62, yo + 24, 103, 12, Component.translatable("container.repair"));
         this.name.setCanLoseFocus(false);
         this.name.setTextColor(-1);
         this.name.setTextColorUneditable(-1);
@@ -62,68 +62,68 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     }
 
     @Override
-    public void resize(int i, int j) {
-        String string = this.name.getValue();
-        this.init(i, j);
-        this.name.setValue(string);
+    public void resize(final int width, final int height) {
+        String oldEdit = this.name.getValue();
+        this.init(width, height);
+        this.name.setValue(oldEdit);
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.isEscape()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.isEscape()) {
             this.minecraft.player.closeContainer();
             return true;
         } else {
-            return !this.name.keyPressed(keyEvent) && !this.name.canConsumeInput() ? super.keyPressed(keyEvent) : true;
+            return !this.name.keyPressed(event) && !this.name.canConsumeInput() ? super.keyPressed(event) : true;
         }
     }
 
-    private void onNameChanged(String string) {
+    private void onNameChanged(final String name) {
         Slot slot = this.menu.getSlot(0);
         if (slot.hasItem()) {
-            String string2 = string;
-            if (!slot.getItem().has(DataComponents.CUSTOM_NAME) && string2.equals(slot.getItem().getHoverName().getString())) {
-                string2 = "";
+            String newName = name;
+            if (!slot.getItem().has(DataComponents.CUSTOM_NAME) && newName.equals(slot.getItem().getHoverName().getString())) {
+                newName = "";
             }
 
-            if (this.menu.setItemName(string2)) {
-                this.minecraft.player.connection.send(new ServerboundRenameItemPacket(string2));
+            if (this.menu.setItemName(newName)) {
+                this.minecraft.player.connection.send(new ServerboundRenameItemPacket(newName));
             }
         }
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
-        super.renderLabels(guiGraphics, i, j);
-        int k = this.menu.getCost();
-        if (k > 0) {
-            int l = -8323296;
-            Component component;
-            if (k >= 40 && !this.minecraft.player.hasInfiniteMaterials()) {
-                component = TOO_EXPENSIVE_TEXT;
-                l = -40864;
+    protected void renderLabels(final GuiGraphics graphics, final int xm, final int ym) {
+        super.renderLabels(graphics, xm, ym);
+        int cost = this.menu.getCost();
+        if (cost > 0) {
+            int color = -8323296;
+            Component line;
+            if (cost >= 40 && !this.minecraft.player.hasInfiniteMaterials()) {
+                line = TOO_EXPENSIVE_TEXT;
+                color = -40864;
             } else if (!this.menu.getSlot(2).hasItem()) {
-                component = null;
+                line = null;
             } else {
-                component = Component.translatable("container.repair.cost", k);
+                line = Component.translatable("container.repair.cost", cost);
                 if (!this.menu.getSlot(2).mayPickup(this.player)) {
-                    l = -40864;
+                    color = -40864;
                 }
             }
 
-            if (component != null) {
-                int m = this.imageWidth - 8 - this.font.width(component) - 2;
-                int n = 69;
-                guiGraphics.fill(m - 2, 67, this.imageWidth - 8, 79, 1325400064);
-                guiGraphics.drawString(this.font, component, m, 69, l);
+            if (line != null) {
+                int tx = this.imageWidth - 8 - this.font.width(line) - 2;
+                int ty = 69;
+                graphics.fill(tx - 2, 67, this.imageWidth - 8, 79, 1325400064);
+                graphics.drawString(this.font, line, tx, 69, color);
             }
         }
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-        super.renderBg(guiGraphics, f, i, j);
-        guiGraphics.blitSprite(
+    protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
+        super.renderBg(graphics, a, xm, ym);
+        graphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
             this.menu.getSlot(0).hasItem() ? TEXT_FIELD_SPRITE : TEXT_FIELD_DISABLED_SPRITE,
             this.leftPos + 59,
@@ -134,15 +134,15 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     }
 
     @Override
-    protected void renderErrorIcon(GuiGraphics guiGraphics, int i, int j) {
+    protected void renderErrorIcon(final GuiGraphics graphics, final int xo, final int yo) {
         if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem()) && !this.menu.getSlot(this.menu.getResultSlot()).hasItem()) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, i + 99, j + 45, 28, 21);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, xo + 99, yo + 45, 28, 21);
         }
     }
 
     @Override
-    public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
-        if (i == 0) {
+    public void slotChanged(final AbstractContainerMenu container, final int slotIndex, final ItemStack itemStack) {
+        if (slotIndex == 0) {
             this.name.setValue(itemStack.isEmpty() ? "" : itemStack.getHoverName().getString());
             this.name.setEditable(!itemStack.isEmpty());
             this.setFocused(this.name);

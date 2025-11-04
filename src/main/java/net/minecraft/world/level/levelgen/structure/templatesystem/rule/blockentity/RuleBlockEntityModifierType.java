@@ -12,8 +12,8 @@ public interface RuleBlockEntityModifierType<P extends RuleBlockEntityModifier> 
 
     MapCodec<P> codec();
 
-    private static <P extends RuleBlockEntityModifier> RuleBlockEntityModifierType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.RULE_BLOCK_ENTITY_MODIFIER, string, () -> mapCodec);
+    private static <P extends RuleBlockEntityModifier> RuleBlockEntityModifierType<P> register(final String id, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.RULE_BLOCK_ENTITY_MODIFIER, id, () -> codec);
     }
 }
 

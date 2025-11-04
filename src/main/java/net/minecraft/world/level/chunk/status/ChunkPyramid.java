@@ -7,60 +7,54 @@ import java.util.function.UnaryOperator;
 
 public record ChunkPyramid(ImmutableList<ChunkStep> steps) {
     public static final ChunkPyramid GENERATION_PYRAMID = new ChunkPyramid.Builder()
-        .step(ChunkStatus.EMPTY, builder -> builder)
-        .step(ChunkStatus.STRUCTURE_STARTS, builder -> builder.setTask(ChunkStatusTasks::generateStructureStarts))
-        .step(
-            ChunkStatus.STRUCTURE_REFERENCES,
-            builder -> builder.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8).setTask(ChunkStatusTasks::generateStructureReferences)
-        )
-        .step(ChunkStatus.BIOMES, builder -> builder.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8).setTask(ChunkStatusTasks::generateBiomes))
+        .step(ChunkStatus.EMPTY, s -> s)
+        .step(ChunkStatus.STRUCTURE_STARTS, s -> s.setTask(ChunkStatusTasks::generateStructureStarts))
+        .step(ChunkStatus.STRUCTURE_REFERENCES, s -> s.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8).setTask(ChunkStatusTasks::generateStructureReferences))
+        .step(ChunkStatus.BIOMES, s -> s.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8).setTask(ChunkStatusTasks::generateBiomes))
         .step(
             ChunkStatus.NOISE,
-            builder -> builder.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8)
+            s -> s.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8)
                 .addRequirement(ChunkStatus.BIOMES, 1)
                 .blockStateWriteRadius(0)
                 .setTask(ChunkStatusTasks::generateNoise)
         )
         .step(
             ChunkStatus.SURFACE,
-            builder -> builder.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8)
+            s -> s.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8)
                 .addRequirement(ChunkStatus.BIOMES, 1)
                 .blockStateWriteRadius(0)
                 .setTask(ChunkStatusTasks::generateSurface)
         )
-        .step(
-            ChunkStatus.CARVERS,
-            builder -> builder.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8).blockStateWriteRadius(0).setTask(ChunkStatusTasks::generateCarvers)
-        )
+        .step(ChunkStatus.CARVERS, s -> s.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8).blockStateWriteRadius(0).setTask(ChunkStatusTasks::generateCarvers))
         .step(
             ChunkStatus.FEATURES,
-            builder -> builder.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8)
+            s -> s.addRequirement(ChunkStatus.STRUCTURE_STARTS, 8)
                 .addRequirement(ChunkStatus.CARVERS, 1)
                 .blockStateWriteRadius(1)
                 .setTask(ChunkStatusTasks::generateFeatures)
         )
-        .step(ChunkStatus.INITIALIZE_LIGHT, builder -> builder.setTask(ChunkStatusTasks::initializeLight))
-        .step(ChunkStatus.LIGHT, builder -> builder.addRequirement(ChunkStatus.INITIALIZE_LIGHT, 1).setTask(ChunkStatusTasks::light))
-        .step(ChunkStatus.SPAWN, builder -> builder.addRequirement(ChunkStatus.BIOMES, 1).setTask(ChunkStatusTasks::generateSpawn))
-        .step(ChunkStatus.FULL, builder -> builder.setTask(ChunkStatusTasks::full))
+        .step(ChunkStatus.INITIALIZE_LIGHT, s -> s.setTask(ChunkStatusTasks::initializeLight))
+        .step(ChunkStatus.LIGHT, s -> s.addRequirement(ChunkStatus.INITIALIZE_LIGHT, 1).setTask(ChunkStatusTasks::light))
+        .step(ChunkStatus.SPAWN, s -> s.addRequirement(ChunkStatus.BIOMES, 1).setTask(ChunkStatusTasks::generateSpawn))
+        .step(ChunkStatus.FULL, s -> s.setTask(ChunkStatusTasks::full))
         .build();
     public static final ChunkPyramid LOADING_PYRAMID = new ChunkPyramid.Builder()
-        .step(ChunkStatus.EMPTY, builder -> builder)
-        .step(ChunkStatus.STRUCTURE_STARTS, builder -> builder.setTask(ChunkStatusTasks::loadStructureStarts))
-        .step(ChunkStatus.STRUCTURE_REFERENCES, builder -> builder)
-        .step(ChunkStatus.BIOMES, builder -> builder)
-        .step(ChunkStatus.NOISE, builder -> builder)
-        .step(ChunkStatus.SURFACE, builder -> builder)
-        .step(ChunkStatus.CARVERS, builder -> builder)
-        .step(ChunkStatus.FEATURES, builder -> builder)
-        .step(ChunkStatus.INITIALIZE_LIGHT, builder -> builder.setTask(ChunkStatusTasks::initializeLight))
-        .step(ChunkStatus.LIGHT, builder -> builder.addRequirement(ChunkStatus.INITIALIZE_LIGHT, 1).setTask(ChunkStatusTasks::light))
-        .step(ChunkStatus.SPAWN, builder -> builder)
-        .step(ChunkStatus.FULL, builder -> builder.setTask(ChunkStatusTasks::full))
+        .step(ChunkStatus.EMPTY, s -> s)
+        .step(ChunkStatus.STRUCTURE_STARTS, s -> s.setTask(ChunkStatusTasks::loadStructureStarts))
+        .step(ChunkStatus.STRUCTURE_REFERENCES, s -> s)
+        .step(ChunkStatus.BIOMES, s -> s)
+        .step(ChunkStatus.NOISE, s -> s)
+        .step(ChunkStatus.SURFACE, s -> s)
+        .step(ChunkStatus.CARVERS, s -> s)
+        .step(ChunkStatus.FEATURES, s -> s)
+        .step(ChunkStatus.INITIALIZE_LIGHT, s -> s.setTask(ChunkStatusTasks::initializeLight))
+        .step(ChunkStatus.LIGHT, s -> s.addRequirement(ChunkStatus.INITIALIZE_LIGHT, 1).setTask(ChunkStatusTasks::light))
+        .step(ChunkStatus.SPAWN, s -> s)
+        .step(ChunkStatus.FULL, s -> s.setTask(ChunkStatusTasks::full))
         .build();
 
-    public ChunkStep getStepTo(ChunkStatus chunkStatus) {
-        return this.steps.get(chunkStatus.getIndex());
+    public ChunkStep getStepTo(final ChunkStatus status) {
+        return this.steps.get(status.getIndex());
     }
 
     public static class Builder {
@@ -70,15 +64,15 @@ public record ChunkPyramid(ImmutableList<ChunkStep> steps) {
             return new ChunkPyramid(ImmutableList.copyOf(this.steps));
         }
 
-        public ChunkPyramid.Builder step(ChunkStatus chunkStatus, UnaryOperator<ChunkStep.Builder> unaryOperator) {
-            ChunkStep.Builder builder;
+        public ChunkPyramid.Builder step(final ChunkStatus status, final UnaryOperator<ChunkStep.Builder> operator) {
+            ChunkStep.Builder stepBuilder;
             if (this.steps.isEmpty()) {
-                builder = new ChunkStep.Builder(chunkStatus);
+                stepBuilder = new ChunkStep.Builder(status);
             } else {
-                builder = new ChunkStep.Builder(chunkStatus, this.steps.getLast());
+                stepBuilder = new ChunkStep.Builder(status, this.steps.getLast());
             }
 
-            this.steps.add(unaryOperator.apply(builder).build());
+            this.steps.add(operator.apply(stepBuilder).build());
             return this;
         }
     }

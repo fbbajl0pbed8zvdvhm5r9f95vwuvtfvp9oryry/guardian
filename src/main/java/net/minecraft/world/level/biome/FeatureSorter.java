@@ -17,99 +17,104 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.util.Graph;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class FeatureSorter {
-    public static <T> List<FeatureSorter.StepFeatureData> buildFeaturesPerStep(List<T> list, Function<T, List<HolderSet<PlacedFeature>>> function, boolean bl) {
-        Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap<>();
-        MutableInt mutableInt = new MutableInt(0);
+    public static <T> List<FeatureSorter.StepFeatureData> buildFeaturesPerStep(
+        final List<T> featureSources, final Function<T, List<HolderSet<PlacedFeature>>> featureGetter, final boolean tryReducingError
+    ) {
+        Object2IntMap<PlacedFeature> featureIndex = new Object2IntOpenHashMap<>();
+        MutableInt nextFeatureIndex = new MutableInt(0);
 
         record FeatureData(int featureIndex, int step, PlacedFeature feature) {
         }
 
-        Comparator<FeatureData> comparator = Comparator.comparingInt(FeatureData::step).thenComparingInt(FeatureData::featureIndex);
-        Map<FeatureData, Set<FeatureData>> map = new TreeMap<>(comparator);
-        int i = 0;
+        Comparator<FeatureData> featureDataComparator = Comparator.comparingInt(FeatureData::step).thenComparingInt(FeatureData::featureIndex);
+        Map<FeatureData, Set<FeatureData>> edges = new TreeMap<>(featureDataComparator);
+        int maxStep = 0;
 
-        for (T object : list) {
-            List<FeatureData> list2 = Lists.newArrayList();
-            List<HolderSet<PlacedFeature>> list3 = function.apply(object);
-            i = Math.max(i, list3.size());
+        for (T featureSource : featureSources) {
+            List<FeatureData> featureList = Lists.newArrayList();
+            List<HolderSet<PlacedFeature>> featuresForStep = featureGetter.apply(featureSource);
+            maxStep = Math.max(maxStep, featuresForStep.size());
 
-            for (int j = 0; j < list3.size(); j++) {
-                for (Holder<PlacedFeature> holder : list3.get(j)) {
-                    PlacedFeature placedFeature = holder.value();
-                    list2.add(new FeatureData(object2IntMap.computeIfAbsent(placedFeature, objectx -> mutableInt.getAndIncrement()), j, placedFeature));
+            for (int i = 0; i < featuresForStep.size(); i++) {
+                for (Holder<PlacedFeature> featureSupplier : featuresForStep.get(i)) {
+                    PlacedFeature feature = featureSupplier.value();
+                    featureList.add(new FeatureData(featureIndex.computeIfAbsent(feature, f -> nextFeatureIndex.getAndIncrement()), i, feature));
                 }
             }
 
-            for (int k = 0; k < list2.size(); k++) {
-                Set<FeatureData> set = map.computeIfAbsent(list2.get(k), featureData -> new TreeSet<>(comparator));
-                if (k < list2.size() - 1) {
-                    set.add(list2.get(k + 1));
+            for (int i = 0; i < featureList.size(); i++) {
+                Set<FeatureData> data = edges.computeIfAbsent(featureList.get(i), k -> new TreeSet<>(featureDataComparator));
+                if (i < featureList.size() - 1) {
+                    data.add(featureList.get(i + 1));
                 }
             }
         }
 
-        Set<FeatureData> set2 = new TreeSet<>(comparator);
-        Set<FeatureData> set3 = new TreeSet<>(comparator);
-        List<FeatureData> list4 = Lists.newArrayList();
+        Set<FeatureData> discovered = new TreeSet<>(featureDataComparator);
+        Set<FeatureData> currentlyVisiting = new TreeSet<>(featureDataComparator);
+        List<FeatureData> sortedFeatures = Lists.newArrayList();
 
-        for (FeatureData featureData : map.keySet()) {
-            if (!set3.isEmpty()) {
+        for (FeatureData feature : edges.keySet()) {
+            if (!currentlyVisiting.isEmpty()) {
                 throw new IllegalStateException("You somehow broke the universe; DFS bork (iteration finished with non-empty in-progress vertex set");
             }
 
-            if (!set2.contains(featureData) && Graph.depthFirstSearch(map, set2, set3, list4::add, featureData)) {
-                if (!bl) {
+            if (!discovered.contains(feature) && Graph.depthFirstSearch(edges, discovered, currentlyVisiting, sortedFeatures::add, feature)) {
+                if (!tryReducingError) {
                     throw new IllegalStateException("Feature order cycle found");
                 }
 
-                List<T> list5 = new ArrayList<>(list);
+                List<T> reducedSources = new ArrayList<>(featureSources);
 
-                int l;
+                int lastSize;
                 do {
-                    l = list5.size();
-                    ListIterator<T> listIterator = list5.listIterator();
+                    lastSize = reducedSources.size();
+                    ListIterator<T> iterator = reducedSources.listIterator();
 
-                    while (listIterator.hasNext()) {
-                        T object2 = listIterator.next();
-                        listIterator.remove();
+                    while (iterator.hasNext()) {
+                        T source = iterator.next();
+                        iterator.remove();
 
                         try {
-                            buildFeaturesPerStep(list5, function, false);
-                        } catch (IllegalStateException illegalStateException) {
+                            buildFeaturesPerStep(reducedSources, featureGetter, false);
+                        } catch (IllegalStateException e) {
                             continue;
                         }
 
-                        listIterator.add(object2);
+                        iterator.add(source);
                     }
-                } while (l != list5.size());
+                } while (lastSize != reducedSources.size());
 
-                throw new IllegalStateException("Feature order cycle found, involved sources: " + list5);
+                throw new IllegalStateException("Feature order cycle found, involved sources: " + reducedSources);
             }
         }
 
-        Collections.reverse(list4);
-        Builder<FeatureSorter.StepFeatureData> builder = ImmutableList.builder();
+        Collections.reverse(sortedFeatures);
+        Builder<FeatureSorter.StepFeatureData> features = ImmutableList.builder();
 
-        for (int m = 0; m < i; m++) {
-            int n = m;
-            List<PlacedFeature> list6 = list4.stream().filter(featureData -> featureData.step() == n).map(FeatureData::feature).collect(Collectors.toList());
-            builder.add(new FeatureSorter.StepFeatureData(list6));
+        for (int step = 0; step < maxStep; step++) {
+            int finalStep = step;
+            List<PlacedFeature> featuresInStep = sortedFeatures.stream()
+                .filter(p -> p.step() == finalStep)
+                .map(FeatureData::feature)
+                .collect(Collectors.toList());
+            features.add(new FeatureSorter.StepFeatureData(featuresInStep));
         }
 
-        return builder.build();
+        return features.build();
     }
 
     public record StepFeatureData(List<PlacedFeature> features, ToIntFunction<PlacedFeature> indexMapping) {
-        StepFeatureData(List<PlacedFeature> list) {
-            this(list, Util.createIndexIdentityLookup(list));
+        private StepFeatureData(final List<PlacedFeature> features) {
+            this(features, Util.createIndexIdentityLookup(features));
         }
     }
 }

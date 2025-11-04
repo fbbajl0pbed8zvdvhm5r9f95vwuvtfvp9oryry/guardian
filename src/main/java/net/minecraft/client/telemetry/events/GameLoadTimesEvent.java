@@ -24,72 +24,71 @@ public class GameLoadTimesEvent {
     private final Map<TelemetryProperty<GameLoadTimesEvent.Measurement>, Stopwatch> measurements = new HashMap<>();
     private OptionalLong bootstrapTime = OptionalLong.empty();
 
-    protected GameLoadTimesEvent(Ticker ticker) {
-        this.timeSource = ticker;
+    protected GameLoadTimesEvent(final Ticker timeSource) {
+        this.timeSource = timeSource;
     }
 
-    public synchronized void beginStep(TelemetryProperty<GameLoadTimesEvent.Measurement> telemetryProperty) {
-        this.beginStep(telemetryProperty, telemetryPropertyx -> Stopwatch.createStarted(this.timeSource));
+    public synchronized void beginStep(final TelemetryProperty<GameLoadTimesEvent.Measurement> property) {
+        this.beginStep(property, p -> Stopwatch.createStarted(this.timeSource));
     }
 
-    public synchronized void beginStep(TelemetryProperty<GameLoadTimesEvent.Measurement> telemetryProperty, Stopwatch stopwatch) {
-        this.beginStep(telemetryProperty, telemetryPropertyx -> stopwatch);
+    public synchronized void beginStep(final TelemetryProperty<GameLoadTimesEvent.Measurement> property, final Stopwatch measurement) {
+        this.beginStep(property, p -> measurement);
     }
 
     private synchronized void beginStep(
-        TelemetryProperty<GameLoadTimesEvent.Measurement> telemetryProperty, Function<TelemetryProperty<GameLoadTimesEvent.Measurement>, Stopwatch> function
+        final TelemetryProperty<GameLoadTimesEvent.Measurement> property,
+        final Function<TelemetryProperty<GameLoadTimesEvent.Measurement>, Stopwatch> measurement
     ) {
-        this.measurements.computeIfAbsent(telemetryProperty, function);
+        this.measurements.computeIfAbsent(property, measurement);
     }
 
-    public synchronized void endStep(TelemetryProperty<GameLoadTimesEvent.Measurement> telemetryProperty) {
-        Stopwatch stopwatch = this.measurements.get(telemetryProperty);
-        if (stopwatch == null) {
-            LOGGER.warn("Attempted to end step for {} before starting it", telemetryProperty.id());
+    public synchronized void endStep(final TelemetryProperty<GameLoadTimesEvent.Measurement> property) {
+        Stopwatch stepMeasurement = this.measurements.get(property);
+        if (stepMeasurement == null) {
+            LOGGER.warn("Attempted to end step for {} before starting it", property.id());
         } else {
-            if (stopwatch.isRunning()) {
-                stopwatch.stop();
+            if (stepMeasurement.isRunning()) {
+                stepMeasurement.stop();
             }
         }
     }
 
-    public void send(TelemetryEventSender telemetryEventSender) {
-        telemetryEventSender.send(
+    public void send(final TelemetryEventSender eventSender) {
+        eventSender.send(
             TelemetryEventType.GAME_LOAD_TIMES,
-            builder -> {
+            properties -> {
                 synchronized (this) {
                     this.measurements
                         .forEach(
-                            (telemetryProperty, stopwatch) -> {
-                                if (!stopwatch.isRunning()) {
-                                    long l = stopwatch.elapsed(TimeUnit.MILLISECONDS);
-                                    builder.put(
-                                        (TelemetryProperty<GameLoadTimesEvent.Measurement>)telemetryProperty, new GameLoadTimesEvent.Measurement((int)l)
-                                    );
+                            (key, stepMeasurement) -> {
+                                if (!stepMeasurement.isRunning()) {
+                                    long elapsed = stepMeasurement.elapsed(TimeUnit.MILLISECONDS);
+                                    properties.put((TelemetryProperty<GameLoadTimesEvent.Measurement>)key, new GameLoadTimesEvent.Measurement((int)elapsed));
                                 } else {
                                     LOGGER.warn(
                                         "Measurement {} was discarded since it was still ongoing when the event {} was sent.",
-                                        telemetryProperty.id(),
+                                        key.id(),
                                         TelemetryEventType.GAME_LOAD_TIMES.id()
                                     );
                                 }
                             }
                         );
-                    this.bootstrapTime.ifPresent(l -> builder.put(TelemetryProperty.LOAD_TIME_BOOTSTRAP_MS, new GameLoadTimesEvent.Measurement((int)l)));
+                    this.bootstrapTime
+                        .ifPresent(duration -> properties.put(TelemetryProperty.LOAD_TIME_BOOTSTRAP_MS, new GameLoadTimesEvent.Measurement((int)duration)));
                     this.measurements.clear();
                 }
             }
         );
     }
 
-    public synchronized void setBootstrapTime(long l) {
-        this.bootstrapTime = OptionalLong.of(l);
+    public synchronized void setBootstrapTime(final long duration) {
+        this.bootstrapTime = OptionalLong.of(duration);
     }
 
     @Environment(EnvType.CLIENT)
     public record Measurement(int millis) {
-        public static final Codec<GameLoadTimesEvent.Measurement> CODEC = Codec.INT
-            .xmap(GameLoadTimesEvent.Measurement::new, measurement -> measurement.millis);
+        public static final Codec<GameLoadTimesEvent.Measurement> CODEC = Codec.INT.xmap(GameLoadTimesEvent.Measurement::new, o -> o.millis);
     }
 }
 

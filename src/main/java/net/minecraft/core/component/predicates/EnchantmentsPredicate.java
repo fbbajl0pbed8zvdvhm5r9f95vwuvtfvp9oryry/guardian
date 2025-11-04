@@ -3,8 +3,8 @@ package net.minecraft.core.component.predicates;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Function;
-import net.minecraft.advancements.critereon.EnchantmentPredicate;
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate;
+import net.minecraft.advancements.criterion.EnchantmentPredicate;
+import net.minecraft.advancements.criterion.SingleComponentItemPredicate;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -12,21 +12,21 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 public abstract class EnchantmentsPredicate implements SingleComponentItemPredicate<ItemEnchantments> {
     private final List<EnchantmentPredicate> enchantments;
 
-    protected EnchantmentsPredicate(List<EnchantmentPredicate> list) {
-        this.enchantments = list;
+    protected EnchantmentsPredicate(final List<EnchantmentPredicate> enchantments) {
+        this.enchantments = enchantments;
     }
 
-    public static <T extends EnchantmentsPredicate> Codec<T> codec(Function<List<EnchantmentPredicate>, T> function) {
-        return EnchantmentPredicate.CODEC.listOf().xmap(function, EnchantmentsPredicate::enchantments);
+    public static <T extends EnchantmentsPredicate> Codec<T> codec(final Function<List<EnchantmentPredicate>, T> constructor) {
+        return EnchantmentPredicate.CODEC.listOf().xmap(constructor, EnchantmentsPredicate::enchantments);
     }
 
     protected List<EnchantmentPredicate> enchantments() {
         return this.enchantments;
     }
 
-    public boolean matches(ItemEnchantments itemEnchantments) {
-        for (EnchantmentPredicate enchantmentPredicate : this.enchantments) {
-            if (!enchantmentPredicate.containedIn(itemEnchantments)) {
+    public boolean matches(final ItemEnchantments appliedEnchantments) {
+        for (EnchantmentPredicate enchantment : this.enchantments) {
+            if (!enchantment.containedIn(appliedEnchantments)) {
                 return false;
             }
         }
@@ -34,19 +34,19 @@ public abstract class EnchantmentsPredicate implements SingleComponentItemPredic
         return true;
     }
 
-    public static EnchantmentsPredicate.Enchantments enchantments(List<EnchantmentPredicate> list) {
-        return new EnchantmentsPredicate.Enchantments(list);
+    public static EnchantmentsPredicate.Enchantments enchantments(final List<EnchantmentPredicate> predicates) {
+        return new EnchantmentsPredicate.Enchantments(predicates);
     }
 
-    public static EnchantmentsPredicate.StoredEnchantments storedEnchantments(List<EnchantmentPredicate> list) {
-        return new EnchantmentsPredicate.StoredEnchantments(list);
+    public static EnchantmentsPredicate.StoredEnchantments storedEnchantments(final List<EnchantmentPredicate> predicates) {
+        return new EnchantmentsPredicate.StoredEnchantments(predicates);
     }
 
     public static class Enchantments extends EnchantmentsPredicate {
         public static final Codec<EnchantmentsPredicate.Enchantments> CODEC = codec(EnchantmentsPredicate.Enchantments::new);
 
-        protected Enchantments(List<EnchantmentPredicate> list) {
-            super(list);
+        protected Enchantments(final List<EnchantmentPredicate> enchantments) {
+            super(enchantments);
         }
 
         @Override
@@ -58,8 +58,8 @@ public abstract class EnchantmentsPredicate implements SingleComponentItemPredic
     public static class StoredEnchantments extends EnchantmentsPredicate {
         public static final Codec<EnchantmentsPredicate.StoredEnchantments> CODEC = codec(EnchantmentsPredicate.StoredEnchantments::new);
 
-        protected StoredEnchantments(List<EnchantmentPredicate> list) {
-            super(list);
+        protected StoredEnchantments(final List<EnchantmentPredicate> enchantments) {
+            super(enchantments);
         }
 
         @Override

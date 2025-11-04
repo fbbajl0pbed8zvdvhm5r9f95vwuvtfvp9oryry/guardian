@@ -30,7 +30,7 @@ public class NetherFortressPieces {
     private static final int MAX_DEPTH = 30;
     private static final int LOWEST_Y_POSITION = 10;
     public static final int MAGIC_START_Y = 64;
-    static final NetherFortressPieces.PieceWeight[] BRIDGE_PIECE_WEIGHTS = new NetherFortressPieces.PieceWeight[]{
+    private static final NetherFortressPieces.PieceWeight[] BRIDGE_PIECE_WEIGHTS = new NetherFortressPieces.PieceWeight[]{
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.BridgeStraight.class, 30, 0, true),
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.BridgeCrossing.class, 10, 4),
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.RoomCrossing.class, 10, 4),
@@ -38,7 +38,7 @@ public class NetherFortressPieces {
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.MonsterThrone.class, 5, 2),
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleEntrance.class, 5, 1)
     };
-    static final NetherFortressPieces.PieceWeight[] CASTLE_PIECE_WEIGHTS = new NetherFortressPieces.PieceWeight[]{
+    private static final NetherFortressPieces.PieceWeight[] CASTLE_PIECE_WEIGHTS = new NetherFortressPieces.PieceWeight[]{
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorPiece.class, 25, 0, true),
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorCrossingPiece.class, 15, 5),
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorRightTurnPiece.class, 5, 10),
@@ -48,47 +48,51 @@ public class NetherFortressPieces {
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleStalkRoom.class, 5, 2)
     };
 
-    static NetherFortressPieces.@Nullable NetherBridgePiece findAndCreateBridgePieceFactory(
-        NetherFortressPieces.PieceWeight pieceWeight,
-        StructurePieceAccessor structurePieceAccessor,
-        RandomSource randomSource,
-        int i,
-        int j,
-        int k,
-        Direction direction,
-        int l
+    private static NetherFortressPieces.@Nullable NetherBridgePiece findAndCreateBridgePieceFactory(
+        final NetherFortressPieces.PieceWeight piece,
+        final StructurePieceAccessor structurePieceAccessor,
+        final RandomSource random,
+        final int footX,
+        final int footY,
+        final int footZ,
+        final Direction direction,
+        final int depth
     ) {
-        Class<? extends NetherFortressPieces.NetherBridgePiece> class_ = pieceWeight.pieceClass;
-        NetherFortressPieces.NetherBridgePiece netherBridgePiece = null;
-        if (class_ == NetherFortressPieces.BridgeStraight.class) {
-            netherBridgePiece = NetherFortressPieces.BridgeStraight.createPiece(structurePieceAccessor, randomSource, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.BridgeCrossing.class) {
-            netherBridgePiece = NetherFortressPieces.BridgeCrossing.createPiece(structurePieceAccessor, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.RoomCrossing.class) {
-            netherBridgePiece = NetherFortressPieces.RoomCrossing.createPiece(structurePieceAccessor, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.StairsRoom.class) {
-            netherBridgePiece = NetherFortressPieces.StairsRoom.createPiece(structurePieceAccessor, i, j, k, l, direction);
-        } else if (class_ == NetherFortressPieces.MonsterThrone.class) {
-            netherBridgePiece = NetherFortressPieces.MonsterThrone.createPiece(structurePieceAccessor, i, j, k, l, direction);
-        } else if (class_ == NetherFortressPieces.CastleEntrance.class) {
-            netherBridgePiece = NetherFortressPieces.CastleEntrance.createPiece(structurePieceAccessor, randomSource, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.CastleSmallCorridorPiece.class) {
-            netherBridgePiece = NetherFortressPieces.CastleSmallCorridorPiece.createPiece(structurePieceAccessor, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.CastleSmallCorridorRightTurnPiece.class) {
-            netherBridgePiece = NetherFortressPieces.CastleSmallCorridorRightTurnPiece.createPiece(structurePieceAccessor, randomSource, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.CastleSmallCorridorLeftTurnPiece.class) {
-            netherBridgePiece = NetherFortressPieces.CastleSmallCorridorLeftTurnPiece.createPiece(structurePieceAccessor, randomSource, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.CastleCorridorStairsPiece.class) {
-            netherBridgePiece = NetherFortressPieces.CastleCorridorStairsPiece.createPiece(structurePieceAccessor, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.CastleCorridorTBalconyPiece.class) {
-            netherBridgePiece = NetherFortressPieces.CastleCorridorTBalconyPiece.createPiece(structurePieceAccessor, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.CastleSmallCorridorCrossingPiece.class) {
-            netherBridgePiece = NetherFortressPieces.CastleSmallCorridorCrossingPiece.createPiece(structurePieceAccessor, i, j, k, direction, l);
-        } else if (class_ == NetherFortressPieces.CastleStalkRoom.class) {
-            netherBridgePiece = NetherFortressPieces.CastleStalkRoom.createPiece(structurePieceAccessor, i, j, k, direction, l);
+        Class<? extends NetherFortressPieces.NetherBridgePiece> pieceClass = piece.pieceClass;
+        NetherFortressPieces.NetherBridgePiece structurePiece = null;
+        if (pieceClass == NetherFortressPieces.BridgeStraight.class) {
+            structurePiece = NetherFortressPieces.BridgeStraight.createPiece(structurePieceAccessor, random, footX, footY, footZ, direction, depth);
+        } else if (pieceClass == NetherFortressPieces.BridgeCrossing.class) {
+            structurePiece = NetherFortressPieces.BridgeCrossing.createPiece(structurePieceAccessor, footX, footY, footZ, direction, depth);
+        } else if (pieceClass == NetherFortressPieces.RoomCrossing.class) {
+            structurePiece = NetherFortressPieces.RoomCrossing.createPiece(structurePieceAccessor, footX, footY, footZ, direction, depth);
+        } else if (pieceClass == NetherFortressPieces.StairsRoom.class) {
+            structurePiece = NetherFortressPieces.StairsRoom.createPiece(structurePieceAccessor, footX, footY, footZ, depth, direction);
+        } else if (pieceClass == NetherFortressPieces.MonsterThrone.class) {
+            structurePiece = NetherFortressPieces.MonsterThrone.createPiece(structurePieceAccessor, footX, footY, footZ, depth, direction);
+        } else if (pieceClass == NetherFortressPieces.CastleEntrance.class) {
+            structurePiece = NetherFortressPieces.CastleEntrance.createPiece(structurePieceAccessor, random, footX, footY, footZ, direction, depth);
+        } else if (pieceClass == NetherFortressPieces.CastleSmallCorridorPiece.class) {
+            structurePiece = NetherFortressPieces.CastleSmallCorridorPiece.createPiece(structurePieceAccessor, footX, footY, footZ, direction, depth);
+        } else if (pieceClass == NetherFortressPieces.CastleSmallCorridorRightTurnPiece.class) {
+            structurePiece = NetherFortressPieces.CastleSmallCorridorRightTurnPiece.createPiece(
+                structurePieceAccessor, random, footX, footY, footZ, direction, depth
+            );
+        } else if (pieceClass == NetherFortressPieces.CastleSmallCorridorLeftTurnPiece.class) {
+            structurePiece = NetherFortressPieces.CastleSmallCorridorLeftTurnPiece.createPiece(
+                structurePieceAccessor, random, footX, footY, footZ, direction, depth
+            );
+        } else if (pieceClass == NetherFortressPieces.CastleCorridorStairsPiece.class) {
+            structurePiece = NetherFortressPieces.CastleCorridorStairsPiece.createPiece(structurePieceAccessor, footX, footY, footZ, direction, depth);
+        } else if (pieceClass == NetherFortressPieces.CastleCorridorTBalconyPiece.class) {
+            structurePiece = NetherFortressPieces.CastleCorridorTBalconyPiece.createPiece(structurePieceAccessor, footX, footY, footZ, direction, depth);
+        } else if (pieceClass == NetherFortressPieces.CastleSmallCorridorCrossingPiece.class) {
+            structurePiece = NetherFortressPieces.CastleSmallCorridorCrossingPiece.createPiece(structurePieceAccessor, footX, footY, footZ, direction, depth);
+        } else if (pieceClass == NetherFortressPieces.CastleStalkRoom.class) {
+            structurePiece = NetherFortressPieces.CastleStalkRoom.createPiece(structurePieceAccessor, footX, footY, footZ, direction, depth);
         }
 
-        return netherBridgePiece;
+        return structurePiece;
     }
 
     public static class BridgeCrossing extends NetherFortressPieces.NetherBridgePiece {
@@ -96,119 +100,88 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 10;
         private static final int DEPTH = 19;
 
-        public BridgeCrossing(int i, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, i, boundingBox);
+        public BridgeCrossing(final int genDepth, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        protected BridgeCrossing(int i, int j, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, 0, StructurePiece.makeBoundingBox(i, 64, j, direction, 19, 10, 19));
+        protected BridgeCrossing(final int west, final int north, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, 0, StructurePiece.makeBoundingBox(west, 64, north, direction, 19, 10, 19));
             this.setOrientation(direction);
         }
 
-        protected BridgeCrossing(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
+        protected BridgeCrossing(final StructurePieceType type, final CompoundTag tag) {
+            super(type, tag);
         }
 
-        public BridgeCrossing(CompoundTag compoundTag) {
-            this(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, compoundTag);
+        public BridgeCrossing(final CompoundTag tag) {
+            this(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 8, 3, false);
-            this.generateChildLeft((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 3, 8, false);
-            this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 3, 8, false);
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildForward((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 8, 3, false);
+            this.generateChildLeft((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 3, 8, false);
+            this.generateChildRight((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 3, 8, false);
         }
 
         public static NetherFortressPieces.@Nullable BridgeCrossing createPiece(
-            StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -8, -3, 0, 19, 10, 19, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.BridgeCrossing(l, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -8, -3, 0, 19, 10, 19, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.BridgeCrossing(genDepth, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(
-                worldGenLevel, boundingBox, 7, 3, 0, 11, 4, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 3, 7, 18, 4, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 8, 5, 0, 10, 7, 18, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(worldGenLevel, boundingBox, 0, 5, 8, 18, 7, 10, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 7, 5, 0, 7, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 7, 5, 11, 7, 5, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 11, 5, 0, 11, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 11, 5, 11, 11, 5, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 5, 7, 7, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 11, 5, 7, 18, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 5, 11, 7, 5, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 11, 5, 11, 18, 5, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 7, 2, 0, 11, 2, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 7, 2, 13, 11, 2, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 7, 0, 0, 11, 1, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 7, 0, 15, 11, 1, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            this.generateBox(level, chunkBB, 7, 3, 0, 11, 4, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 3, 7, 18, 4, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 8, 5, 0, 10, 7, 18, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 8, 18, 7, 10, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 7, 5, 0, 7, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 7, 5, 11, 7, 5, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 11, 5, 0, 11, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 11, 5, 11, 11, 5, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 7, 7, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 11, 5, 7, 18, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 11, 7, 5, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 11, 5, 11, 18, 5, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 7, 2, 0, 11, 2, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 7, 2, 13, 11, 2, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 7, 0, 0, 11, 1, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 7, 0, 15, 11, 1, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int i = 7; i <= 11; i++) {
-                for (int j = 0; j <= 2; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, boundingBox);
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, 18 - j, boundingBox);
+            for (int x = 7; x <= 11; x++) {
+                for (int z = 0; z <= 2; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, 18 - z, chunkBB);
                 }
             }
 
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 7, 5, 2, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 13, 2, 7, 18, 2, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 7, 3, 1, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 15, 0, 7, 18, 1, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            this.generateBox(level, chunkBB, 0, 2, 7, 5, 2, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 13, 2, 7, 18, 2, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 0, 7, 3, 1, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 15, 0, 7, 18, 1, 11, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int k = 0; k <= 2; k++) {
-                for (int l = 7; l <= 11; l++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), k, -1, l, boundingBox);
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), 18 - k, -1, l, boundingBox);
+            for (int x = 0; x <= 2; x++) {
+                for (int z = 7; z <= 11; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), 18 - x, -1, z, chunkBB);
                 }
             }
         }
@@ -220,74 +193,74 @@ public class NetherFortressPieces {
         private static final int DEPTH = 8;
         private final int selfSeed;
 
-        public BridgeEndFiller(int i, RandomSource randomSource, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, i, boundingBox);
+        public BridgeEndFiller(final int genDepth, final RandomSource random, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, genDepth, boundingBox);
             this.setOrientation(direction);
-            this.selfSeed = randomSource.nextInt();
+            this.selfSeed = random.nextInt();
         }
 
-        public BridgeEndFiller(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, compoundTag);
-            this.selfSeed = compoundTag.getIntOr("Seed", 0);
+        public BridgeEndFiller(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, tag);
+            this.selfSeed = tag.getIntOr("Seed", 0);
         }
 
         public static NetherFortressPieces.@Nullable BridgeEndFiller createPiece(
-            StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, -3, 0, 5, 10, 8, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.BridgeEndFiller(l, randomSource, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -1, -3, 0, 5, 10, 8, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.BridgeEndFiller(genDepth, random, box, direction)
                 : null;
         }
 
         @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.putInt("Seed", this.selfSeed);
+        protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
+            tag.putInt("Seed", this.selfSeed);
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            RandomSource randomSource2 = RandomSource.create(this.selfSeed);
+            RandomSource selfRandom = RandomSource.create(this.selfSeed);
 
-            for (int i = 0; i <= 4; i++) {
-                for (int j = 3; j <= 4; j++) {
-                    int k = randomSource2.nextInt(8);
+            for (int x = 0; x <= 4; x++) {
+                for (int y = 3; y <= 4; y++) {
+                    int z = selfRandom.nextInt(8);
                     this.generateBox(
-                        worldGenLevel, boundingBox, i, j, 0, i, j, k, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
+                        level, chunkBB, x, y, 0, x, y, z, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
                     );
                 }
             }
 
-            int l = randomSource2.nextInt(8);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 5, 0, 0, 5, l, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            l = randomSource2.nextInt(8);
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 5, 0, 4, 5, l, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            int z = selfRandom.nextInt(8);
+            this.generateBox(level, chunkBB, 0, 5, 0, 0, 5, z, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            z = selfRandom.nextInt(8);
+            this.generateBox(level, chunkBB, 4, 5, 0, 4, 5, z, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int n = 0; n <= 4; n++) {
-                int o = randomSource2.nextInt(5);
-                this.generateBox(
-                    worldGenLevel, boundingBox, n, 2, 0, n, 2, o, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-                );
+            for (int x = 0; x <= 4; x++) {
+                int zx = selfRandom.nextInt(5);
+                this.generateBox(level, chunkBB, x, 2, 0, x, 2, zx, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
             }
 
-            for (int p = 0; p <= 4; p++) {
-                for (int q = 0; q <= 1; q++) {
-                    int r = randomSource2.nextInt(3);
+            for (int x = 0; x <= 4; x++) {
+                for (int y = 0; y <= 1; y++) {
+                    int zx = selfRandom.nextInt(3);
                     this.generateBox(
-                        worldGenLevel, boundingBox, p, q, 0, p, q, r, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
+                        level, chunkBB, x, y, 0, x, y, zx, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
                     );
                 }
             }
@@ -299,80 +272,72 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 10;
         private static final int DEPTH = 19;
 
-        public BridgeStraight(int i, RandomSource randomSource, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_STRAIGHT, i, boundingBox);
+        public BridgeStraight(final int genDepth, final RandomSource random, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_STRAIGHT, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public BridgeStraight(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_STRAIGHT, compoundTag);
+        public BridgeStraight(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_BRIDGE_STRAIGHT, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 1, 3, false);
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildForward((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 1, 3, false);
         }
 
         public static NetherFortressPieces.@Nullable BridgeStraight createPiece(
-            StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, -3, 0, 5, 10, 19, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.BridgeStraight(l, randomSource, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -1, -3, 0, 5, 10, 19, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.BridgeStraight(genDepth, random, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 3, 0, 4, 4, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 1, 5, 0, 3, 7, 18, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 5, 0, 0, 5, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 5, 0, 4, 5, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 0, 4, 2, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 13, 4, 2, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 0, 4, 1, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 15, 4, 1, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            this.generateBox(level, chunkBB, 0, 3, 0, 4, 4, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 5, 0, 3, 7, 18, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 0, 0, 5, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 5, 0, 4, 5, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 4, 2, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 13, 4, 2, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 0, 0, 4, 1, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 0, 15, 4, 1, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int i = 0; i <= 4; i++) {
-                for (int j = 0; j <= 2; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, boundingBox);
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, 18 - j, boundingBox);
+            for (int x = 0; x <= 4; x++) {
+                for (int z = 0; z <= 2; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, 18 - z, chunkBB);
                 }
             }
 
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
-            BlockState blockState2 = blockState.setValue(FenceBlock.EAST, true);
-            BlockState blockState3 = blockState.setValue(FenceBlock.WEST, true);
-            this.generateBox(worldGenLevel, boundingBox, 0, 1, 1, 0, 4, 1, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 0, 3, 4, 0, 4, 4, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 0, 3, 14, 0, 4, 14, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 0, 1, 17, 0, 4, 17, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 4, 1, 1, 4, 4, 1, blockState3, blockState3, false);
-            this.generateBox(worldGenLevel, boundingBox, 4, 3, 4, 4, 4, 4, blockState3, blockState3, false);
-            this.generateBox(worldGenLevel, boundingBox, 4, 3, 14, 4, 4, 14, blockState3, blockState3, false);
-            this.generateBox(worldGenLevel, boundingBox, 4, 1, 17, 4, 4, 17, blockState3, blockState3, false);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            BlockState nseFence = nsFence.setValue(FenceBlock.EAST, true);
+            BlockState nswFence = nsFence.setValue(FenceBlock.WEST, true);
+            this.generateBox(level, chunkBB, 0, 1, 1, 0, 4, 1, nseFence, nseFence, false);
+            this.generateBox(level, chunkBB, 0, 3, 4, 0, 4, 4, nseFence, nseFence, false);
+            this.generateBox(level, chunkBB, 0, 3, 14, 0, 4, 14, nseFence, nseFence, false);
+            this.generateBox(level, chunkBB, 0, 1, 17, 0, 4, 17, nseFence, nseFence, false);
+            this.generateBox(level, chunkBB, 4, 1, 1, 4, 4, 1, nswFence, nswFence, false);
+            this.generateBox(level, chunkBB, 4, 3, 4, 4, 4, 4, nswFence, nswFence, false);
+            this.generateBox(level, chunkBB, 4, 3, 14, 4, 4, 14, nswFence, nswFence, false);
+            this.generateBox(level, chunkBB, 4, 1, 17, 4, 4, 17, nswFence, nswFence, false);
         }
     }
 
@@ -381,92 +346,77 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 14;
         private static final int DEPTH = 10;
 
-        public CastleCorridorStairsPiece(int i, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, i, boundingBox);
+        public CastleCorridorStairsPiece(final int genDepth, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public CastleCorridorStairsPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, compoundTag);
+        public CastleCorridorStairsPiece(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 1, 0, true);
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildForward((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 1, 0, true);
         }
 
         public static NetherFortressPieces.@Nullable CastleCorridorStairsPiece createPiece(
-            StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, -7, 0, 5, 14, 10, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.CastleCorridorStairsPiece(l, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -1, -7, 0, 5, 14, 10, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.CastleCorridorStairsPiece(genDepth, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            BlockState blockState = Blocks.NETHER_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
-            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            BlockState stairs = Blocks.NETHER_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
 
-            for (int i = 0; i <= 9; i++) {
-                int j = Math.max(1, 7 - i);
-                int k = Math.min(Math.max(j + 5, 14 - i), 13);
-                int l = i;
+            for (int step = 0; step <= 9; step++) {
+                int floor = Math.max(1, 7 - step);
+                int roof = Math.min(Math.max(floor + 5, 14 - step), 13);
+                int z = step;
                 this.generateBox(
-                    worldGenLevel, boundingBox, 0, 0, l, 4, j, l, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
+                    level, chunkBB, 0, 0, z, 4, floor, z, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
                 );
-                this.generateBox(worldGenLevel, boundingBox, 1, j + 1, l, 3, k - 1, l, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-                if (i <= 6) {
-                    this.placeBlock(worldGenLevel, blockState, 1, j + 1, l, boundingBox);
-                    this.placeBlock(worldGenLevel, blockState, 2, j + 1, l, boundingBox);
-                    this.placeBlock(worldGenLevel, blockState, 3, j + 1, l, boundingBox);
+                this.generateBox(level, chunkBB, 1, floor + 1, z, 3, roof - 1, z, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+                if (step <= 6) {
+                    this.placeBlock(level, stairs, 1, floor + 1, z, chunkBB);
+                    this.placeBlock(level, stairs, 2, floor + 1, z, chunkBB);
+                    this.placeBlock(level, stairs, 3, floor + 1, z, chunkBB);
                 }
 
                 this.generateBox(
-                    worldGenLevel, boundingBox, 0, k, l, 4, k, l, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
+                    level, chunkBB, 0, roof, z, 4, roof, z, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
                 );
                 this.generateBox(
-                    worldGenLevel,
-                    boundingBox,
-                    0,
-                    j + 1,
-                    l,
-                    0,
-                    k - 1,
-                    l,
-                    Blocks.NETHER_BRICKS.defaultBlockState(),
-                    Blocks.NETHER_BRICKS.defaultBlockState(),
-                    false
+                    level, chunkBB, 0, floor + 1, z, 0, roof - 1, z, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
                 );
                 this.generateBox(
-                    worldGenLevel,
-                    boundingBox,
-                    4,
-                    j + 1,
-                    l,
-                    4,
-                    k - 1,
-                    l,
-                    Blocks.NETHER_BRICKS.defaultBlockState(),
-                    Blocks.NETHER_BRICKS.defaultBlockState(),
-                    false
+                    level, chunkBB, 4, floor + 1, z, 4, roof - 1, z, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
                 );
-                if ((i & 1) == 0) {
-                    this.generateBox(worldGenLevel, boundingBox, 0, j + 2, l, 0, j + 3, l, blockState2, blockState2, false);
-                    this.generateBox(worldGenLevel, boundingBox, 4, j + 2, l, 4, j + 3, l, blockState2, blockState2, false);
+                if ((step & 1) == 0) {
+                    this.generateBox(level, chunkBB, 0, floor + 2, z, 0, floor + 3, z, nsFence, nsFence, false);
+                    this.generateBox(level, chunkBB, 4, floor + 2, z, 4, floor + 3, z, nsFence, nsFence, false);
                 }
 
-                for (int m = 0; m <= 4; m++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), m, -1, l, boundingBox);
+                for (int x = 0; x <= 4; x++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
                 }
             }
         }
@@ -477,105 +427,82 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 7;
         private static final int DEPTH = 9;
 
-        public CastleCorridorTBalconyPiece(int i, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, i, boundingBox);
+        public CastleCorridorTBalconyPiece(final int genDepth, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public CastleCorridorTBalconyPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, compoundTag);
+        public CastleCorridorTBalconyPiece(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            int i = 1;
-            Direction direction = this.getOrientation();
-            if (direction == Direction.WEST || direction == Direction.NORTH) {
-                i = 5;
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            int zOff = 1;
+            Direction orientation = this.getOrientation();
+            if (orientation == Direction.WEST || orientation == Direction.NORTH) {
+                zOff = 5;
             }
 
-            this.generateChildLeft((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, i, randomSource.nextInt(8) > 0);
-            this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, i, randomSource.nextInt(8) > 0);
+            this.generateChildLeft((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 0, zOff, random.nextInt(8) > 0);
+            this.generateChildRight((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 0, zOff, random.nextInt(8) > 0);
         }
 
         public static NetherFortressPieces.@Nullable CastleCorridorTBalconyPiece createPiece(
-            StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -3, 0, 0, 9, 7, 9, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.CastleCorridorTBalconyPiece(l, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -3, 0, 0, 9, 7, 9, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.CastleCorridorTBalconyPiece(genDepth, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
-            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 0, 8, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 2, 0, 8, 5, 8, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 6, 0, 8, 6, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 0, 2, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 6, 2, 0, 8, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 1, 3, 0, 1, 4, 0, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 7, 3, 0, 7, 4, 0, blockState2, blockState2, false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 4, 8, 2, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 1, 1, 4, 2, 2, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(worldGenLevel, boundingBox, 6, 1, 4, 7, 2, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(worldGenLevel, boundingBox, 1, 3, 8, 7, 3, 8, blockState2, blockState2, false);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            BlockState weFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
+            this.generateBox(level, chunkBB, 0, 0, 0, 8, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 8, 5, 8, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 6, 0, 8, 6, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 2, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 2, 0, 8, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 3, 0, 1, 4, 0, weFence, weFence, false);
+            this.generateBox(level, chunkBB, 7, 3, 0, 7, 4, 0, weFence, weFence, false);
+            this.generateBox(level, chunkBB, 0, 2, 4, 8, 2, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 1, 4, 2, 2, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 1, 4, 7, 2, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 3, 8, 7, 3, 8, weFence, weFence, false);
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.SOUTH, true),
-                0,
-                3,
-                8,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.SOUTH, true), 0, 3, 8, chunkBB
             );
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.SOUTH, true),
-                8,
-                3,
-                8,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.SOUTH, true), 8, 3, 8, chunkBB
             );
-            this.generateBox(worldGenLevel, boundingBox, 0, 3, 6, 0, 3, 7, blockState, blockState, false);
-            this.generateBox(worldGenLevel, boundingBox, 8, 3, 6, 8, 3, 7, blockState, blockState, false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 3, 4, 0, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 8, 3, 4, 8, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 3, 5, 2, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 6, 3, 5, 7, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 1, 4, 5, 1, 5, 5, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 7, 4, 5, 7, 5, 5, blockState2, blockState2, false);
+            this.generateBox(level, chunkBB, 0, 3, 6, 0, 3, 7, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 8, 3, 6, 8, 3, 7, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 0, 3, 4, 0, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 8, 3, 4, 8, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 3, 5, 2, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 3, 5, 7, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 4, 5, 1, 5, 5, weFence, weFence, false);
+            this.generateBox(level, chunkBB, 7, 4, 5, 7, 5, 5, weFence, weFence, false);
 
-            for (int i = 0; i <= 5; i++) {
-                for (int j = 0; j <= 8; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), j, -1, i, boundingBox);
+            for (int z = 0; z <= 5; z++) {
+                for (int x = 0; x <= 8; x++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
                 }
             }
         }
@@ -586,207 +513,125 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 14;
         private static final int DEPTH = 13;
 
-        public CastleEntrance(int i, RandomSource randomSource, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_ENTRANCE, i, boundingBox);
+        public CastleEntrance(final int genDepth, final RandomSource random, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_ENTRANCE, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public CastleEntrance(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_ENTRANCE, compoundTag);
+        public CastleEntrance(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_ENTRANCE, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 5, 3, true);
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildForward((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 5, 3, true);
         }
 
         public static NetherFortressPieces.@Nullable CastleEntrance createPiece(
-            StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -5, -3, 0, 13, 14, 13, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.CastleEntrance(l, randomSource, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -5, -3, 0, 13, 14, 13, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.CastleEntrance(genDepth, random, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
+            this.generateBox(level, chunkBB, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 0, 12, 13, 12, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 0, 1, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 11, 5, 0, 12, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 11, 4, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 8, 5, 11, 10, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 5, 9, 11, 7, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 0, 4, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 8, 5, 0, 10, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 5, 9, 0, 7, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 11, 2, 10, 12, 10, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
             this.generateBox(
-                worldGenLevel, boundingBox, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
+                level, chunkBB, 5, 8, 0, 7, 8, 0, Blocks.NETHER_BRICK_FENCE.defaultBlockState(), Blocks.NETHER_BRICK_FENCE.defaultBlockState(), false
             );
-            this.generateBox(worldGenLevel, boundingBox, 0, 5, 0, 12, 13, 12, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 5, 0, 1, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 11, 5, 0, 12, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 5, 11, 4, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 8, 5, 11, 10, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 9, 11, 7, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 5, 0, 4, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 8, 5, 0, 10, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 9, 0, 7, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 11, 2, 10, 12, 10, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel,
-                boundingBox,
-                5,
-                8,
-                0,
-                7,
-                8,
-                0,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState(),
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState(),
-                false
-            );
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            BlockState weFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
 
             for (int i = 1; i <= 11; i += 2) {
-                this.generateBox(worldGenLevel, boundingBox, i, 10, 0, i, 11, 0, blockState, blockState, false);
-                this.generateBox(worldGenLevel, boundingBox, i, 10, 12, i, 11, 12, blockState, blockState, false);
-                this.generateBox(worldGenLevel, boundingBox, 0, 10, i, 0, 11, i, blockState2, blockState2, false);
-                this.generateBox(worldGenLevel, boundingBox, 12, 10, i, 12, 11, i, blockState2, blockState2, false);
-                this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, 13, 0, boundingBox);
-                this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, 13, 12, boundingBox);
-                this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), 0, 13, i, boundingBox);
-                this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), 12, 13, i, boundingBox);
+                this.generateBox(level, chunkBB, i, 10, 0, i, 11, 0, weFence, weFence, false);
+                this.generateBox(level, chunkBB, i, 10, 12, i, 11, 12, weFence, weFence, false);
+                this.generateBox(level, chunkBB, 0, 10, i, 0, 11, i, nsFence, nsFence, false);
+                this.generateBox(level, chunkBB, 12, 10, i, 12, 11, i, nsFence, nsFence, false);
+                this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, 13, 0, chunkBB);
+                this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, 13, 12, chunkBB);
+                this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), 0, 13, i, chunkBB);
+                this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), 12, 13, i, chunkBB);
                 if (i != 11) {
-                    this.placeBlock(worldGenLevel, blockState, i + 1, 13, 0, boundingBox);
-                    this.placeBlock(worldGenLevel, blockState, i + 1, 13, 12, boundingBox);
-                    this.placeBlock(worldGenLevel, blockState2, 0, 13, i + 1, boundingBox);
-                    this.placeBlock(worldGenLevel, blockState2, 12, 13, i + 1, boundingBox);
+                    this.placeBlock(level, weFence, i + 1, 13, 0, chunkBB);
+                    this.placeBlock(level, weFence, i + 1, 13, 12, chunkBB);
+                    this.placeBlock(level, nsFence, 0, 13, i + 1, chunkBB);
+                    this.placeBlock(level, nsFence, 12, 13, i + 1, chunkBB);
                 }
             }
 
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.EAST, true),
-                0,
-                13,
-                0,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.EAST, true), 0, 13, 0, chunkBB
             );
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.SOUTH, true).setValue(FenceBlock.EAST, true),
-                0,
-                13,
-                12,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.SOUTH, true).setValue(FenceBlock.EAST, true), 0, 13, 12, chunkBB
             );
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.SOUTH, true).setValue(FenceBlock.WEST, true),
-                12,
-                13,
-                12,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.SOUTH, true).setValue(FenceBlock.WEST, true), 12, 13, 12, chunkBB
             );
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.WEST, true),
-                12,
-                13,
-                0,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.WEST, true), 12, 13, 0, chunkBB
             );
 
-            for (int j = 3; j <= 9; j += 2) {
-                this.generateBox(
-                    worldGenLevel,
-                    boundingBox,
-                    1,
-                    7,
-                    j,
-                    1,
-                    8,
-                    j,
-                    blockState2.setValue(FenceBlock.WEST, true),
-                    blockState2.setValue(FenceBlock.WEST, true),
-                    false
-                );
-                this.generateBox(
-                    worldGenLevel,
-                    boundingBox,
-                    11,
-                    7,
-                    j,
-                    11,
-                    8,
-                    j,
-                    blockState2.setValue(FenceBlock.EAST, true),
-                    blockState2.setValue(FenceBlock.EAST, true),
-                    false
-                );
+            for (int z = 3; z <= 9; z += 2) {
+                this.generateBox(level, chunkBB, 1, 7, z, 1, 8, z, nsFence.setValue(FenceBlock.WEST, true), nsFence.setValue(FenceBlock.WEST, true), false);
+                this.generateBox(level, chunkBB, 11, 7, z, 11, 8, z, nsFence.setValue(FenceBlock.EAST, true), nsFence.setValue(FenceBlock.EAST, true), false);
             }
 
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 2, 0, 8, 2, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 4, 12, 2, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 0, 0, 8, 1, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 0, 9, 8, 1, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 4, 3, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 9, 0, 4, 12, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            this.generateBox(level, chunkBB, 4, 2, 0, 8, 2, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 4, 12, 2, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 0, 0, 8, 1, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 0, 9, 8, 1, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 0, 4, 3, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 9, 0, 4, 12, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int k = 4; k <= 8; k++) {
-                for (int l = 0; l <= 2; l++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), k, -1, l, boundingBox);
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), k, -1, 12 - l, boundingBox);
+            for (int x = 4; x <= 8; x++) {
+                for (int z = 0; z <= 2; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, 12 - z, chunkBB);
                 }
             }
 
-            for (int m = 0; m <= 2; m++) {
-                for (int n = 4; n <= 8; n++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), m, -1, n, boundingBox);
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), 12 - m, -1, n, boundingBox);
+            for (int x = 0; x <= 2; x++) {
+                for (int z = 4; z <= 8; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), 12 - x, -1, z, chunkBB);
                 }
             }
 
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 5, 5, 7, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 6, 1, 6, 6, 4, 6, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), 6, 0, 6, boundingBox);
-            this.placeBlock(worldGenLevel, Blocks.LAVA.defaultBlockState(), 6, 5, 6, boundingBox);
-            BlockPos blockPos2 = this.getWorldPos(6, 5, 6);
-            if (boundingBox.isInside(blockPos2)) {
-                worldGenLevel.scheduleTick(blockPos2, Fluids.LAVA, 0);
+            this.generateBox(level, chunkBB, 5, 5, 5, 7, 5, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 1, 6, 6, 4, 6, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), 6, 0, 6, chunkBB);
+            this.placeBlock(level, Blocks.LAVA.defaultBlockState(), 6, 5, 6, chunkBB);
+            BlockPos pos = this.getWorldPos(6, 5, 6);
+            if (chunkBB.isInside(pos)) {
+                level.scheduleTick(pos, Fluids.LAVA, 0);
             }
         }
     }
@@ -796,64 +641,57 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 7;
         private static final int DEPTH = 5;
 
-        public CastleSmallCorridorCrossingPiece(int i, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, i, boundingBox);
+        public CastleSmallCorridorCrossingPiece(final int genDepth, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public CastleSmallCorridorCrossingPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, compoundTag);
+        public CastleSmallCorridorCrossingPiece(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 1, 0, true);
-            this.generateChildLeft((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 1, true);
-            this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 1, true);
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildForward((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 1, 0, true);
+            this.generateChildLeft((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 0, 1, true);
+            this.generateChildRight((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 0, 1, true);
         }
 
         public static NetherFortressPieces.@Nullable CastleSmallCorridorCrossingPiece createPiece(
-            StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.CastleSmallCorridorCrossingPiece(l, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -1, 0, 0, 5, 7, 5, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.CastleSmallCorridorCrossingPiece(genDepth, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 0, 0, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 2, 0, 4, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 4, 0, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 2, 4, 4, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            this.generateBox(level, chunkBB, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 0, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 2, 0, 4, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 4, 0, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 2, 4, 4, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int i = 0; i <= 4; i++) {
-                for (int j = 0; j <= 4; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, boundingBox);
+            for (int x = 0; x <= 4; x++) {
+                for (int z = 0; z <= 4; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
                 }
             }
         }
@@ -865,78 +703,74 @@ public class NetherFortressPieces {
         private static final int DEPTH = 5;
         private boolean isNeedingChest;
 
-        public CastleSmallCorridorLeftTurnPiece(int i, RandomSource randomSource, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, i, boundingBox);
+        public CastleSmallCorridorLeftTurnPiece(final int genDepth, final RandomSource random, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, genDepth, boundingBox);
             this.setOrientation(direction);
-            this.isNeedingChest = randomSource.nextInt(3) == 0;
+            this.isNeedingChest = random.nextInt(3) == 0;
         }
 
-        public CastleSmallCorridorLeftTurnPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, compoundTag);
-            this.isNeedingChest = compoundTag.getBooleanOr("Chest", false);
-        }
-
-        @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.putBoolean("Chest", this.isNeedingChest);
+        public CastleSmallCorridorLeftTurnPiece(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, tag);
+            this.isNeedingChest = tag.getBooleanOr("Chest", false);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildLeft((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 1, true);
+        protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
+            tag.putBoolean("Chest", this.isNeedingChest);
+        }
+
+        @Override
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildLeft((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 0, 1, true);
         }
 
         public static NetherFortressPieces.@Nullable CastleSmallCorridorLeftTurnPiece createPiece(
-            StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.CastleSmallCorridorLeftTurnPiece(l, randomSource, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -1, 0, 0, 5, 7, 5, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.CastleSmallCorridorLeftTurnPiece(genDepth, random, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 2, 0, 4, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 4, 3, 1, 4, 4, 1, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 4, 3, 3, 4, 4, 3, blockState2, blockState2, false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 0, 0, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 4, 3, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 1, 3, 4, 1, 4, 4, blockState, blockState, false);
-            this.generateBox(worldGenLevel, boundingBox, 3, 3, 4, 3, 4, 4, blockState, blockState, false);
-            if (this.isNeedingChest && boundingBox.isInside(this.getWorldPos(3, 2, 3))) {
+            this.generateBox(level, chunkBB, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            BlockState weFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            this.generateBox(level, chunkBB, 4, 2, 0, 4, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 3, 1, 4, 4, 1, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 4, 3, 3, 4, 4, 3, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 0, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 4, 3, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 3, 4, 1, 4, 4, weFence, weFence, false);
+            this.generateBox(level, chunkBB, 3, 3, 4, 3, 4, 4, weFence, weFence, false);
+            if (this.isNeedingChest && chunkBB.isInside(this.getWorldPos(3, 2, 3))) {
                 this.isNeedingChest = false;
-                this.createChest(worldGenLevel, boundingBox, randomSource, 3, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
+                this.createChest(level, chunkBB, random, 3, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
             }
 
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            this.generateBox(level, chunkBB, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int i = 0; i <= 4; i++) {
-                for (int j = 0; j <= 4; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, boundingBox);
+            for (int x = 0; x <= 4; x++) {
+                for (int z = 0; z <= 4; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
                 }
             }
         }
@@ -947,61 +781,58 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 7;
         private static final int DEPTH = 5;
 
-        public CastleSmallCorridorPiece(int i, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, i, boundingBox);
+        public CastleSmallCorridorPiece(final int genDepth, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public CastleSmallCorridorPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, compoundTag);
+        public CastleSmallCorridorPiece(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 1, 0, true);
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildForward((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 1, 0, true);
         }
 
         public static NetherFortressPieces.@Nullable CastleSmallCorridorPiece createPiece(
-            StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.CastleSmallCorridorPiece(l, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -1, 0, 0, 5, 7, 5, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.CastleSmallCorridorPiece(genDepth, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 0, 0, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 2, 0, 4, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 3, 1, 0, 4, 1, blockState, blockState, false);
-            this.generateBox(worldGenLevel, boundingBox, 0, 3, 3, 0, 4, 3, blockState, blockState, false);
-            this.generateBox(worldGenLevel, boundingBox, 4, 3, 1, 4, 4, 1, blockState, blockState, false);
-            this.generateBox(worldGenLevel, boundingBox, 4, 3, 3, 4, 4, 3, blockState, blockState, false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            this.generateBox(level, chunkBB, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            this.generateBox(level, chunkBB, 0, 2, 0, 0, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 2, 0, 4, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 3, 1, 0, 4, 1, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 0, 3, 3, 0, 4, 3, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 4, 3, 1, 4, 4, 1, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 4, 3, 3, 4, 4, 3, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int i = 0; i <= 4; i++) {
-                for (int j = 0; j <= 4; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, boundingBox);
+            for (int x = 0; x <= 4; x++) {
+                for (int z = 0; z <= 4; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
                 }
             }
         }
@@ -1013,78 +844,74 @@ public class NetherFortressPieces {
         private static final int DEPTH = 5;
         private boolean isNeedingChest;
 
-        public CastleSmallCorridorRightTurnPiece(int i, RandomSource randomSource, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, i, boundingBox);
+        public CastleSmallCorridorRightTurnPiece(final int genDepth, final RandomSource random, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, genDepth, boundingBox);
             this.setOrientation(direction);
-            this.isNeedingChest = randomSource.nextInt(3) == 0;
+            this.isNeedingChest = random.nextInt(3) == 0;
         }
 
-        public CastleSmallCorridorRightTurnPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, compoundTag);
-            this.isNeedingChest = compoundTag.getBooleanOr("Chest", false);
-        }
-
-        @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.putBoolean("Chest", this.isNeedingChest);
+        public CastleSmallCorridorRightTurnPiece(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, tag);
+            this.isNeedingChest = tag.getBooleanOr("Chest", false);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 1, true);
+        protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
+            tag.putBoolean("Chest", this.isNeedingChest);
+        }
+
+        @Override
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildRight((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 0, 1, true);
         }
 
         public static NetherFortressPieces.@Nullable CastleSmallCorridorRightTurnPiece createPiece(
-            StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.CastleSmallCorridorRightTurnPiece(l, randomSource, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -1, 0, 0, 5, 7, 5, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.CastleSmallCorridorRightTurnPiece(genDepth, random, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 0, 0, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 3, 1, 0, 4, 1, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 0, 3, 3, 0, 4, 3, blockState2, blockState2, false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 2, 0, 4, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 2, 4, 4, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 1, 3, 4, 1, 4, 4, blockState, blockState, false);
-            this.generateBox(worldGenLevel, boundingBox, 3, 3, 4, 3, 4, 4, blockState, blockState, false);
-            if (this.isNeedingChest && boundingBox.isInside(this.getWorldPos(1, 2, 3))) {
+            this.generateBox(level, chunkBB, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            BlockState weFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            this.generateBox(level, chunkBB, 0, 2, 0, 0, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 3, 1, 0, 4, 1, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 0, 3, 3, 0, 4, 3, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 4, 2, 0, 4, 5, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 2, 4, 4, 5, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 3, 4, 1, 4, 4, weFence, weFence, false);
+            this.generateBox(level, chunkBB, 3, 3, 4, 3, 4, 4, weFence, weFence, false);
+            if (this.isNeedingChest && chunkBB.isInside(this.getWorldPos(1, 2, 3))) {
                 this.isNeedingChest = false;
-                this.createChest(worldGenLevel, boundingBox, randomSource, 1, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
+                this.createChest(level, chunkBB, random, 1, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
             }
 
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            this.generateBox(level, chunkBB, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int i = 0; i <= 4; i++) {
-                for (int j = 0; j <= 4; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, boundingBox);
+            for (int x = 0; x <= 4; x++) {
+                for (int z = 0; z <= 4; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
                 }
             }
         }
@@ -1095,250 +922,165 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 14;
         private static final int DEPTH = 13;
 
-        public CastleStalkRoom(int i, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_STALK_ROOM, i, boundingBox);
+        public CastleStalkRoom(final int genDepth, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_STALK_ROOM, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public CastleStalkRoom(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_CASTLE_STALK_ROOM, compoundTag);
+        public CastleStalkRoom(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_CASTLE_STALK_ROOM, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 5, 3, true);
-            this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 5, 11, true);
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildForward((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 5, 3, true);
+            this.generateChildForward((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 5, 11, true);
         }
 
         public static NetherFortressPieces.@Nullable CastleStalkRoom createPiece(
-            StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -5, -3, 0, 13, 14, 13, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.CastleStalkRoom(l, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -5, -3, 0, 13, 14, 13, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.CastleStalkRoom(genDepth, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 5, 0, 12, 13, 12, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 5, 0, 1, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 11, 5, 0, 12, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 5, 11, 4, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 8, 5, 11, 10, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 9, 11, 7, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 5, 0, 4, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 8, 5, 0, 10, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 9, 0, 7, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 11, 2, 10, 12, 10, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
-            BlockState blockState3 = blockState2.setValue(FenceBlock.WEST, true);
-            BlockState blockState4 = blockState2.setValue(FenceBlock.EAST, true);
+            this.generateBox(level, chunkBB, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 0, 12, 13, 12, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 0, 1, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 11, 5, 0, 12, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 11, 4, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 8, 5, 11, 10, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 5, 9, 11, 7, 12, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 0, 4, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 8, 5, 0, 10, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 5, 9, 0, 7, 12, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 11, 2, 10, 12, 10, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            BlockState weFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            BlockState nswFence = nsFence.setValue(FenceBlock.WEST, true);
+            BlockState nseFence = nsFence.setValue(FenceBlock.EAST, true);
 
             for (int i = 1; i <= 11; i += 2) {
-                this.generateBox(worldGenLevel, boundingBox, i, 10, 0, i, 11, 0, blockState, blockState, false);
-                this.generateBox(worldGenLevel, boundingBox, i, 10, 12, i, 11, 12, blockState, blockState, false);
-                this.generateBox(worldGenLevel, boundingBox, 0, 10, i, 0, 11, i, blockState2, blockState2, false);
-                this.generateBox(worldGenLevel, boundingBox, 12, 10, i, 12, 11, i, blockState2, blockState2, false);
-                this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, 13, 0, boundingBox);
-                this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, 13, 12, boundingBox);
-                this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), 0, 13, i, boundingBox);
-                this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), 12, 13, i, boundingBox);
+                this.generateBox(level, chunkBB, i, 10, 0, i, 11, 0, weFence, weFence, false);
+                this.generateBox(level, chunkBB, i, 10, 12, i, 11, 12, weFence, weFence, false);
+                this.generateBox(level, chunkBB, 0, 10, i, 0, 11, i, nsFence, nsFence, false);
+                this.generateBox(level, chunkBB, 12, 10, i, 12, 11, i, nsFence, nsFence, false);
+                this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, 13, 0, chunkBB);
+                this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, 13, 12, chunkBB);
+                this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), 0, 13, i, chunkBB);
+                this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), 12, 13, i, chunkBB);
                 if (i != 11) {
-                    this.placeBlock(worldGenLevel, blockState, i + 1, 13, 0, boundingBox);
-                    this.placeBlock(worldGenLevel, blockState, i + 1, 13, 12, boundingBox);
-                    this.placeBlock(worldGenLevel, blockState2, 0, 13, i + 1, boundingBox);
-                    this.placeBlock(worldGenLevel, blockState2, 12, 13, i + 1, boundingBox);
+                    this.placeBlock(level, weFence, i + 1, 13, 0, chunkBB);
+                    this.placeBlock(level, weFence, i + 1, 13, 12, chunkBB);
+                    this.placeBlock(level, nsFence, 0, 13, i + 1, chunkBB);
+                    this.placeBlock(level, nsFence, 12, 13, i + 1, chunkBB);
                 }
             }
 
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.EAST, true),
-                0,
-                13,
-                0,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.EAST, true), 0, 13, 0, chunkBB
             );
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.SOUTH, true).setValue(FenceBlock.EAST, true),
-                0,
-                13,
-                12,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.SOUTH, true).setValue(FenceBlock.EAST, true), 0, 13, 12, chunkBB
             );
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.SOUTH, true).setValue(FenceBlock.WEST, true),
-                12,
-                13,
-                12,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.SOUTH, true).setValue(FenceBlock.WEST, true), 12, 13, 12, chunkBB
             );
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.WEST, true),
-                12,
-                13,
-                0,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.WEST, true), 12, 13, 0, chunkBB
             );
 
-            for (int j = 3; j <= 9; j += 2) {
-                this.generateBox(worldGenLevel, boundingBox, 1, 7, j, 1, 8, j, blockState3, blockState3, false);
-                this.generateBox(worldGenLevel, boundingBox, 11, 7, j, 11, 8, j, blockState4, blockState4, false);
+            for (int z = 3; z <= 9; z += 2) {
+                this.generateBox(level, chunkBB, 1, 7, z, 1, 8, z, nswFence, nswFence, false);
+                this.generateBox(level, chunkBB, 11, 7, z, 11, 8, z, nseFence, nseFence, false);
             }
 
-            BlockState blockState5 = Blocks.NETHER_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH);
+            BlockState stairs = Blocks.NETHER_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH);
 
-            for (int k = 0; k <= 6; k++) {
-                int l = k + 4;
+            for (int ix = 0; ix <= 6; ix++) {
+                int z = ix + 4;
 
-                for (int m = 5; m <= 7; m++) {
-                    this.placeBlock(worldGenLevel, blockState5, m, 5 + k, l, boundingBox);
+                for (int x = 5; x <= 7; x++) {
+                    this.placeBlock(level, stairs, x, 5 + ix, z, chunkBB);
                 }
 
-                if (l >= 5 && l <= 8) {
+                if (z >= 5 && z <= 8) {
                     this.generateBox(
-                        worldGenLevel,
-                        boundingBox,
-                        5,
-                        5,
-                        l,
-                        7,
-                        k + 4,
-                        l,
-                        Blocks.NETHER_BRICKS.defaultBlockState(),
-                        Blocks.NETHER_BRICKS.defaultBlockState(),
-                        false
+                        level, chunkBB, 5, 5, z, 7, ix + 4, z, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
                     );
-                } else if (l >= 9 && l <= 10) {
+                } else if (z >= 9 && z <= 10) {
                     this.generateBox(
-                        worldGenLevel,
-                        boundingBox,
-                        5,
-                        8,
-                        l,
-                        7,
-                        k + 4,
-                        l,
-                        Blocks.NETHER_BRICKS.defaultBlockState(),
-                        Blocks.NETHER_BRICKS.defaultBlockState(),
-                        false
+                        level, chunkBB, 5, 8, z, 7, ix + 4, z, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
                     );
                 }
 
-                if (k >= 1) {
-                    this.generateBox(
-                        worldGenLevel, boundingBox, 5, 6 + k, l, 7, 9 + k, l, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false
-                    );
+                if (ix >= 1) {
+                    this.generateBox(level, chunkBB, 5, 6 + ix, z, 7, 9 + ix, z, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
                 }
             }
 
-            for (int n = 5; n <= 7; n++) {
-                this.placeBlock(worldGenLevel, blockState5, n, 12, 11, boundingBox);
+            for (int x = 5; x <= 7; x++) {
+                this.placeBlock(level, stairs, x, 12, 11, chunkBB);
             }
 
-            this.generateBox(worldGenLevel, boundingBox, 5, 6, 7, 5, 7, 7, blockState4, blockState4, false);
-            this.generateBox(worldGenLevel, boundingBox, 7, 6, 7, 7, 7, 7, blockState3, blockState3, false);
-            this.generateBox(worldGenLevel, boundingBox, 5, 13, 12, 7, 13, 12, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 5, 2, 3, 5, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 5, 9, 3, 5, 10, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 5, 4, 2, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 9, 5, 2, 10, 5, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 9, 5, 9, 10, 5, 10, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 10, 5, 4, 10, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            BlockState blockState6 = blockState5.setValue(StairBlock.FACING, Direction.EAST);
-            BlockState blockState7 = blockState5.setValue(StairBlock.FACING, Direction.WEST);
-            this.placeBlock(worldGenLevel, blockState7, 4, 5, 2, boundingBox);
-            this.placeBlock(worldGenLevel, blockState7, 4, 5, 3, boundingBox);
-            this.placeBlock(worldGenLevel, blockState7, 4, 5, 9, boundingBox);
-            this.placeBlock(worldGenLevel, blockState7, 4, 5, 10, boundingBox);
-            this.placeBlock(worldGenLevel, blockState6, 8, 5, 2, boundingBox);
-            this.placeBlock(worldGenLevel, blockState6, 8, 5, 3, boundingBox);
-            this.placeBlock(worldGenLevel, blockState6, 8, 5, 9, boundingBox);
-            this.placeBlock(worldGenLevel, blockState6, 8, 5, 10, boundingBox);
-            this.generateBox(worldGenLevel, boundingBox, 3, 4, 4, 4, 4, 8, Blocks.SOUL_SAND.defaultBlockState(), Blocks.SOUL_SAND.defaultBlockState(), false);
-            this.generateBox(worldGenLevel, boundingBox, 8, 4, 4, 9, 4, 8, Blocks.SOUL_SAND.defaultBlockState(), Blocks.SOUL_SAND.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 3, 5, 4, 4, 5, 8, Blocks.NETHER_WART.defaultBlockState(), Blocks.NETHER_WART.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 8, 5, 4, 9, 5, 8, Blocks.NETHER_WART.defaultBlockState(), Blocks.NETHER_WART.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 2, 0, 8, 2, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 4, 12, 2, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 0, 0, 8, 1, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 0, 9, 8, 1, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 4, 3, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 9, 0, 4, 12, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
+            this.generateBox(level, chunkBB, 5, 6, 7, 5, 7, 7, nseFence, nseFence, false);
+            this.generateBox(level, chunkBB, 7, 6, 7, 7, 7, 7, nswFence, nswFence, false);
+            this.generateBox(level, chunkBB, 5, 13, 12, 7, 13, 12, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 2, 3, 5, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 9, 3, 5, 10, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 4, 2, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 9, 5, 2, 10, 5, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 9, 5, 9, 10, 5, 10, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 10, 5, 4, 10, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            BlockState eastStairs = stairs.setValue(StairBlock.FACING, Direction.EAST);
+            BlockState westStairs = stairs.setValue(StairBlock.FACING, Direction.WEST);
+            this.placeBlock(level, westStairs, 4, 5, 2, chunkBB);
+            this.placeBlock(level, westStairs, 4, 5, 3, chunkBB);
+            this.placeBlock(level, westStairs, 4, 5, 9, chunkBB);
+            this.placeBlock(level, westStairs, 4, 5, 10, chunkBB);
+            this.placeBlock(level, eastStairs, 8, 5, 2, chunkBB);
+            this.placeBlock(level, eastStairs, 8, 5, 3, chunkBB);
+            this.placeBlock(level, eastStairs, 8, 5, 9, chunkBB);
+            this.placeBlock(level, eastStairs, 8, 5, 10, chunkBB);
+            this.generateBox(level, chunkBB, 3, 4, 4, 4, 4, 8, Blocks.SOUL_SAND.defaultBlockState(), Blocks.SOUL_SAND.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 8, 4, 4, 9, 4, 8, Blocks.SOUL_SAND.defaultBlockState(), Blocks.SOUL_SAND.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 3, 5, 4, 4, 5, 8, Blocks.NETHER_WART.defaultBlockState(), Blocks.NETHER_WART.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 8, 5, 4, 9, 5, 8, Blocks.NETHER_WART.defaultBlockState(), Blocks.NETHER_WART.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 2, 0, 8, 2, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 4, 12, 2, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 0, 0, 8, 1, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 4, 0, 9, 8, 1, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 0, 4, 3, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 9, 0, 4, 12, 1, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
 
-            for (int o = 4; o <= 8; o++) {
-                for (int p = 0; p <= 2; p++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), o, -1, p, boundingBox);
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), o, -1, 12 - p, boundingBox);
+            for (int x = 4; x <= 8; x++) {
+                for (int z = 0; z <= 2; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, 12 - z, chunkBB);
                 }
             }
 
-            for (int q = 0; q <= 2; q++) {
-                for (int r = 4; r <= 8; r++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), q, -1, r, boundingBox);
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), 12 - q, -1, r, boundingBox);
+            for (int x = 0; x <= 2; x++) {
+                for (int z = 4; z <= 8; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), 12 - x, -1, z, chunkBB);
                 }
             }
         }
@@ -1350,294 +1092,264 @@ public class NetherFortressPieces {
         private static final int DEPTH = 9;
         private boolean hasPlacedSpawner;
 
-        public MonsterThrone(int i, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, i, boundingBox);
+        public MonsterThrone(final int genDepth, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public MonsterThrone(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, compoundTag);
-            this.hasPlacedSpawner = compoundTag.getBooleanOr("Mob", false);
+        public MonsterThrone(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, tag);
+            this.hasPlacedSpawner = tag.getBooleanOr("Mob", false);
         }
 
         @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.putBoolean("Mob", this.hasPlacedSpawner);
+        protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
+            tag.putBoolean("Mob", this.hasPlacedSpawner);
         }
 
         public static NetherFortressPieces.@Nullable MonsterThrone createPiece(
-            StructurePieceAccessor structurePieceAccessor, int i, int j, int k, int l, Direction direction
+            final StructurePieceAccessor structurePieceAccessor,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final int genDepth,
+            final Direction direction
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -2, 0, 0, 7, 8, 9, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.MonsterThrone(l, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -2, 0, 0, 7, 8, 9, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.MonsterThrone(genDepth, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(worldGenLevel, boundingBox, 0, 2, 0, 6, 7, 7, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 0, 0, 5, 1, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 2, 1, 5, 2, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 3, 2, 5, 3, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 4, 3, 5, 4, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 2, 0, 1, 4, 2, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 2, 0, 5, 4, 2, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 5, 2, 1, 5, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 5, 2, 5, 5, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 5, 3, 0, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 6, 5, 3, 6, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 5, 8, 5, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
-            this.placeBlock(worldGenLevel, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true), 1, 6, 3, boundingBox);
-            this.placeBlock(worldGenLevel, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true), 5, 6, 3, boundingBox);
+            this.generateBox(level, chunkBB, 0, 2, 0, 6, 7, 7, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 0, 0, 5, 1, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 2, 1, 5, 2, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 3, 2, 5, 3, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 4, 3, 5, 4, 7, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 2, 0, 1, 4, 2, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 5, 2, 0, 5, 4, 2, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 5, 2, 1, 5, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 5, 5, 2, 5, 5, 3, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 3, 0, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 5, 3, 6, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 5, 8, 5, 5, 8, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            BlockState weFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            this.placeBlock(level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true), 1, 6, 3, chunkBB);
+            this.placeBlock(level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true), 5, 6, 3, chunkBB);
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.NORTH, true),
-                0,
-                6,
-                3,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.NORTH, true), 0, 6, 3, chunkBB
             );
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.NORTH, true),
-                6,
-                6,
-                3,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.NORTH, true), 6, 6, 3, chunkBB
             );
-            this.generateBox(worldGenLevel, boundingBox, 0, 6, 4, 0, 6, 7, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 6, 6, 4, 6, 6, 7, blockState2, blockState2, false);
+            this.generateBox(level, chunkBB, 0, 6, 4, 0, 6, 7, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 6, 6, 4, 6, 6, 7, nsFence, nsFence, false);
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.SOUTH, true),
-                0,
-                6,
-                8,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.SOUTH, true), 0, 6, 8, chunkBB
             );
             this.placeBlock(
-                worldGenLevel,
-                Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.SOUTH, true),
-                6,
-                6,
-                8,
-                boundingBox
+                level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.SOUTH, true), 6, 6, 8, chunkBB
             );
-            this.generateBox(worldGenLevel, boundingBox, 1, 6, 8, 5, 6, 8, blockState, blockState, false);
-            this.placeBlock(worldGenLevel, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true), 1, 7, 8, boundingBox);
-            this.generateBox(worldGenLevel, boundingBox, 2, 7, 8, 4, 7, 8, blockState, blockState, false);
-            this.placeBlock(worldGenLevel, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true), 5, 7, 8, boundingBox);
-            this.placeBlock(worldGenLevel, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true), 2, 8, 8, boundingBox);
-            this.placeBlock(worldGenLevel, blockState, 3, 8, 8, boundingBox);
-            this.placeBlock(worldGenLevel, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true), 4, 8, 8, boundingBox);
+            this.generateBox(level, chunkBB, 1, 6, 8, 5, 6, 8, weFence, weFence, false);
+            this.placeBlock(level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true), 1, 7, 8, chunkBB);
+            this.generateBox(level, chunkBB, 2, 7, 8, 4, 7, 8, weFence, weFence, false);
+            this.placeBlock(level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true), 5, 7, 8, chunkBB);
+            this.placeBlock(level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true), 2, 8, 8, chunkBB);
+            this.placeBlock(level, weFence, 3, 8, 8, chunkBB);
+            this.placeBlock(level, Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true), 4, 8, 8, chunkBB);
             if (!this.hasPlacedSpawner) {
-                BlockPos blockPos2 = this.getWorldPos(3, 5, 5);
-                if (boundingBox.isInside(blockPos2)) {
+                BlockPos pos = this.getWorldPos(3, 5, 5);
+                if (chunkBB.isInside(pos)) {
                     this.hasPlacedSpawner = true;
-                    worldGenLevel.setBlock(blockPos2, Blocks.SPAWNER.defaultBlockState(), 2);
-                    if (worldGenLevel.getBlockEntity(blockPos2) instanceof SpawnerBlockEntity spawnerBlockEntity) {
-                        spawnerBlockEntity.setEntityId(EntityType.BLAZE, randomSource);
+                    level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 2);
+                    if (level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner) {
+                        spawner.setEntityId(EntityType.BLAZE, random);
                     }
                 }
             }
 
-            for (int i = 0; i <= 6; i++) {
-                for (int j = 0; j <= 6; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, boundingBox);
+            for (int x = 0; x <= 6; x++) {
+                for (int z = 0; z <= 6; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
                 }
             }
         }
     }
 
-    abstract static class NetherBridgePiece extends StructurePiece {
-        protected NetherBridgePiece(StructurePieceType structurePieceType, int i, BoundingBox boundingBox) {
-            super(structurePieceType, i, boundingBox);
+    private abstract static class NetherBridgePiece extends StructurePiece {
+        protected NetherBridgePiece(final StructurePieceType type, final int genDepth, final BoundingBox boundingBox) {
+            super(type, genDepth, boundingBox);
         }
 
-        public NetherBridgePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
+        public NetherBridgePiece(final StructurePieceType type, final CompoundTag tag) {
+            super(type, tag);
         }
 
         @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+        protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
         }
 
-        private int updatePieceWeight(List<NetherFortressPieces.PieceWeight> list) {
-            boolean bl = false;
-            int i = 0;
+        private int updatePieceWeight(final List<NetherFortressPieces.PieceWeight> currentPieces) {
+            boolean hasAnyPieces = false;
+            int totalWeight = 0;
 
-            for (NetherFortressPieces.PieceWeight pieceWeight : list) {
-                if (pieceWeight.maxPlaceCount > 0 && pieceWeight.placeCount < pieceWeight.maxPlaceCount) {
-                    bl = true;
+            for (NetherFortressPieces.PieceWeight piece : currentPieces) {
+                if (piece.maxPlaceCount > 0 && piece.placeCount < piece.maxPlaceCount) {
+                    hasAnyPieces = true;
                 }
 
-                i += pieceWeight.weight;
+                totalWeight += piece.weight;
             }
 
-            return bl ? i : -1;
+            return hasAnyPieces ? totalWeight : -1;
         }
 
         private NetherFortressPieces.@Nullable NetherBridgePiece generatePiece(
-            NetherFortressPieces.StartPiece startPiece,
-            List<NetherFortressPieces.PieceWeight> list,
-            StructurePieceAccessor structurePieceAccessor,
-            RandomSource randomSource,
-            int i,
-            int j,
-            int k,
-            Direction direction,
-            int l
+            final NetherFortressPieces.StartPiece startPiece,
+            final List<NetherFortressPieces.PieceWeight> currentPieces,
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int depth
         ) {
-            int m = this.updatePieceWeight(list);
-            boolean bl = m > 0 && l <= 30;
-            int n = 0;
+            int totalWeight = this.updatePieceWeight(currentPieces);
+            boolean doStuff = totalWeight > 0 && depth <= 30;
+            int numAttempts = 0;
 
-            while (n < 5 && bl) {
-                n++;
-                int o = randomSource.nextInt(m);
+            while (numAttempts < 5 && doStuff) {
+                numAttempts++;
+                int weightSelection = random.nextInt(totalWeight);
 
-                for (NetherFortressPieces.PieceWeight pieceWeight : list) {
-                    o -= pieceWeight.weight;
-                    if (o < 0) {
-                        if (!pieceWeight.doPlace(l) || pieceWeight == startPiece.previousPiece && !pieceWeight.allowInRow) {
+                for (NetherFortressPieces.PieceWeight piece : currentPieces) {
+                    weightSelection -= piece.weight;
+                    if (weightSelection < 0) {
+                        if (!piece.doPlace(depth) || piece == startPiece.previousPiece && !piece.allowInRow) {
                             break;
                         }
 
-                        NetherFortressPieces.NetherBridgePiece netherBridgePiece = NetherFortressPieces.findAndCreateBridgePieceFactory(
-                            pieceWeight, structurePieceAccessor, randomSource, i, j, k, direction, l
+                        NetherFortressPieces.NetherBridgePiece structurePiece = NetherFortressPieces.findAndCreateBridgePieceFactory(
+                            piece, structurePieceAccessor, random, footX, footY, footZ, direction, depth
                         );
-                        if (netherBridgePiece != null) {
-                            pieceWeight.placeCount++;
-                            startPiece.previousPiece = pieceWeight;
-                            if (!pieceWeight.isValid()) {
-                                list.remove(pieceWeight);
+                        if (structurePiece != null) {
+                            piece.placeCount++;
+                            startPiece.previousPiece = piece;
+                            if (!piece.isValid()) {
+                                currentPieces.remove(piece);
                             }
 
-                            return netherBridgePiece;
+                            return structurePiece;
                         }
                     }
                 }
             }
 
-            return NetherFortressPieces.BridgeEndFiller.createPiece(structurePieceAccessor, randomSource, i, j, k, direction, l);
+            return NetherFortressPieces.BridgeEndFiller.createPiece(structurePieceAccessor, random, footX, footY, footZ, direction, depth);
         }
 
         private @Nullable StructurePiece generateAndAddPiece(
-            NetherFortressPieces.StartPiece startPiece,
-            StructurePieceAccessor structurePieceAccessor,
-            RandomSource randomSource,
-            int i,
-            int j,
-            int k,
-            Direction direction,
-            int l,
-            boolean bl
+            final NetherFortressPieces.StartPiece startPiece,
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int depth,
+            final boolean isCastle
         ) {
-            if (Math.abs(i - startPiece.getBoundingBox().minX()) <= 112 && Math.abs(k - startPiece.getBoundingBox().minZ()) <= 112) {
-                List<NetherFortressPieces.PieceWeight> list = startPiece.availableBridgePieces;
-                if (bl) {
-                    list = startPiece.availableCastlePieces;
+            if (Math.abs(footX - startPiece.getBoundingBox().minX()) <= 112 && Math.abs(footZ - startPiece.getBoundingBox().minZ()) <= 112) {
+                List<NetherFortressPieces.PieceWeight> availablePieces = startPiece.availableBridgePieces;
+                if (isCastle) {
+                    availablePieces = startPiece.availableCastlePieces;
                 }
 
-                StructurePiece structurePiece = this.generatePiece(startPiece, list, structurePieceAccessor, randomSource, i, j, k, direction, l + 1);
-                if (structurePiece != null) {
-                    structurePieceAccessor.addPiece(structurePiece);
-                    startPiece.pendingChildren.add(structurePiece);
+                StructurePiece newPiece = this.generatePiece(
+                    startPiece, availablePieces, structurePieceAccessor, random, footX, footY, footZ, direction, depth + 1
+                );
+                if (newPiece != null) {
+                    structurePieceAccessor.addPiece(newPiece);
+                    startPiece.pendingChildren.add(newPiece);
                 }
 
-                return structurePiece;
+                return newPiece;
             } else {
-                return NetherFortressPieces.BridgeEndFiller.createPiece(structurePieceAccessor, randomSource, i, j, k, direction, l);
+                return NetherFortressPieces.BridgeEndFiller.createPiece(structurePieceAccessor, random, footX, footY, footZ, direction, depth);
             }
         }
 
         protected @Nullable StructurePiece generateChildForward(
-            NetherFortressPieces.StartPiece startPiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, boolean bl
+            final NetherFortressPieces.StartPiece startPiece,
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int xOff,
+            final int yOff,
+            final boolean isCastle
         ) {
-            Direction direction = this.getOrientation();
-            if (direction != null) {
-                switch (direction) {
+            Direction orientation = this.getOrientation();
+            if (orientation != null) {
+                switch (orientation) {
                     case NORTH:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
-                            this.boundingBox.minX() + i,
-                            this.boundingBox.minY() + j,
+                            random,
+                            this.boundingBox.minX() + xOff,
+                            this.boundingBox.minY() + yOff,
                             this.boundingBox.minZ() - 1,
-                            direction,
+                            orientation,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                     case SOUTH:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
-                            this.boundingBox.minX() + i,
-                            this.boundingBox.minY() + j,
+                            random,
+                            this.boundingBox.minX() + xOff,
+                            this.boundingBox.minY() + yOff,
                             this.boundingBox.maxZ() + 1,
-                            direction,
+                            orientation,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                     case WEST:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
+                            random,
                             this.boundingBox.minX() - 1,
-                            this.boundingBox.minY() + j,
-                            this.boundingBox.minZ() + i,
-                            direction,
+                            this.boundingBox.minY() + yOff,
+                            this.boundingBox.minZ() + xOff,
+                            orientation,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                     case EAST:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
+                            random,
                             this.boundingBox.maxX() + 1,
-                            this.boundingBox.minY() + j,
-                            this.boundingBox.minZ() + i,
-                            direction,
+                            this.boundingBox.minY() + yOff,
+                            this.boundingBox.minZ() + xOff,
+                            orientation,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                 }
             }
@@ -1646,58 +1358,63 @@ public class NetherFortressPieces {
         }
 
         protected @Nullable StructurePiece generateChildLeft(
-            NetherFortressPieces.StartPiece startPiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, boolean bl
+            final NetherFortressPieces.StartPiece startPiece,
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int yOff,
+            final int zOff,
+            final boolean isCastle
         ) {
-            Direction direction = this.getOrientation();
-            if (direction != null) {
-                switch (direction) {
+            Direction orientation = this.getOrientation();
+            if (orientation != null) {
+                switch (orientation) {
                     case NORTH:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
+                            random,
                             this.boundingBox.minX() - 1,
-                            this.boundingBox.minY() + i,
-                            this.boundingBox.minZ() + j,
+                            this.boundingBox.minY() + yOff,
+                            this.boundingBox.minZ() + zOff,
                             Direction.WEST,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                     case SOUTH:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
+                            random,
                             this.boundingBox.minX() - 1,
-                            this.boundingBox.minY() + i,
-                            this.boundingBox.minZ() + j,
+                            this.boundingBox.minY() + yOff,
+                            this.boundingBox.minZ() + zOff,
                             Direction.WEST,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                     case WEST:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
-                            this.boundingBox.minX() + j,
-                            this.boundingBox.minY() + i,
+                            random,
+                            this.boundingBox.minX() + zOff,
+                            this.boundingBox.minY() + yOff,
                             this.boundingBox.minZ() - 1,
                             Direction.NORTH,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                     case EAST:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
-                            this.boundingBox.minX() + j,
-                            this.boundingBox.minY() + i,
+                            random,
+                            this.boundingBox.minX() + zOff,
+                            this.boundingBox.minY() + yOff,
                             this.boundingBox.minZ() - 1,
                             Direction.NORTH,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                 }
             }
@@ -1706,58 +1423,63 @@ public class NetherFortressPieces {
         }
 
         protected @Nullable StructurePiece generateChildRight(
-            NetherFortressPieces.StartPiece startPiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, boolean bl
+            final NetherFortressPieces.StartPiece startPiece,
+            final StructurePieceAccessor structurePieceAccessor,
+            final RandomSource random,
+            final int yOff,
+            final int zOff,
+            final boolean isCastle
         ) {
-            Direction direction = this.getOrientation();
-            if (direction != null) {
-                switch (direction) {
+            Direction orientation = this.getOrientation();
+            if (orientation != null) {
+                switch (orientation) {
                     case NORTH:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
+                            random,
                             this.boundingBox.maxX() + 1,
-                            this.boundingBox.minY() + i,
-                            this.boundingBox.minZ() + j,
+                            this.boundingBox.minY() + yOff,
+                            this.boundingBox.minZ() + zOff,
                             Direction.EAST,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                     case SOUTH:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
+                            random,
                             this.boundingBox.maxX() + 1,
-                            this.boundingBox.minY() + i,
-                            this.boundingBox.minZ() + j,
+                            this.boundingBox.minY() + yOff,
+                            this.boundingBox.minZ() + zOff,
                             Direction.EAST,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                     case WEST:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
-                            this.boundingBox.minX() + j,
-                            this.boundingBox.minY() + i,
+                            random,
+                            this.boundingBox.minX() + zOff,
+                            this.boundingBox.minY() + yOff,
                             this.boundingBox.maxZ() + 1,
                             Direction.SOUTH,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                     case EAST:
                         return this.generateAndAddPiece(
                             startPiece,
                             structurePieceAccessor,
-                            randomSource,
-                            this.boundingBox.minX() + j,
-                            this.boundingBox.minY() + i,
+                            random,
+                            this.boundingBox.minX() + zOff,
+                            this.boundingBox.minY() + yOff,
                             this.boundingBox.maxZ() + 1,
                             Direction.SOUTH,
                             this.getGenDepth(),
-                            bl
+                            isCastle
                         );
                 }
             }
@@ -1765,30 +1487,32 @@ public class NetherFortressPieces {
             return null;
         }
 
-        protected static boolean isOkBox(BoundingBox boundingBox) {
-            return boundingBox.minY() > 10;
+        protected static boolean isOkBox(final BoundingBox box) {
+            return box.minY() > 10;
         }
     }
 
-    static class PieceWeight {
+    private static class PieceWeight {
         public final Class<? extends NetherFortressPieces.NetherBridgePiece> pieceClass;
         public final int weight;
         public int placeCount;
         public final int maxPlaceCount;
         public final boolean allowInRow;
 
-        public PieceWeight(Class<? extends NetherFortressPieces.NetherBridgePiece> class_, int i, int j, boolean bl) {
-            this.pieceClass = class_;
-            this.weight = i;
-            this.maxPlaceCount = j;
-            this.allowInRow = bl;
+        public PieceWeight(
+            final Class<? extends NetherFortressPieces.NetherBridgePiece> pieceClass, final int weight, final int maxPlaceCount, final boolean allowInRow
+        ) {
+            this.pieceClass = pieceClass;
+            this.weight = weight;
+            this.maxPlaceCount = maxPlaceCount;
+            this.allowInRow = allowInRow;
         }
 
-        public PieceWeight(Class<? extends NetherFortressPieces.NetherBridgePiece> class_, int i, int j) {
-            this(class_, i, j, false);
+        public PieceWeight(final Class<? extends NetherFortressPieces.NetherBridgePiece> pieceClass, final int weight, final int maxPlaceCount) {
+            this(pieceClass, weight, maxPlaceCount, false);
         }
 
-        public boolean doPlace(int i) {
+        public boolean doPlace(final int depth) {
             return this.maxPlaceCount == 0 || this.placeCount < this.maxPlaceCount;
         }
 
@@ -1802,91 +1526,70 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 9;
         private static final int DEPTH = 7;
 
-        public RoomCrossing(int i, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_ROOM_CROSSING, i, boundingBox);
+        public RoomCrossing(final int genDepth, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_ROOM_CROSSING, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public RoomCrossing(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_ROOM_CROSSING, compoundTag);
+        public RoomCrossing(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_ROOM_CROSSING, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 2, 0, false);
-            this.generateChildLeft((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 2, false);
-            this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 2, false);
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildForward((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 2, 0, false);
+            this.generateChildLeft((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 0, 2, false);
+            this.generateChildRight((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 0, 2, false);
         }
 
         public static NetherFortressPieces.@Nullable RoomCrossing createPiece(
-            StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
+            final StructurePieceAccessor structurePieceAccessor,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final Direction direction,
+            final int genDepth
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -2, 0, 0, 7, 9, 7, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.RoomCrossing(l, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -2, 0, 0, 7, 9, 7, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.RoomCrossing(genDepth, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 2, 0, 6, 7, 6, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 0, 1, 6, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 6, 1, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 2, 0, 6, 6, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 2, 6, 6, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 0, 0, 6, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 5, 0, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 6, 2, 0, 6, 6, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 6, 2, 5, 6, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 6, 0, 4, 6, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 2, 5, 0, 4, 5, 0, blockState, blockState, false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 6, 6, 4, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 2, 5, 6, 4, 5, 6, blockState, blockState, false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 6, 2, 0, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 5, 2, 0, 5, 4, blockState2, blockState2, false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 6, 6, 2, 6, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 6, 5, 2, 6, 5, 4, blockState2, blockState2, false);
+            this.generateBox(level, chunkBB, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 6, 7, 6, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 1, 6, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 6, 1, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 5, 2, 0, 6, 6, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 5, 2, 6, 6, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 0, 6, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 5, 0, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 2, 0, 6, 6, 1, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 2, 5, 6, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            BlockState weFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            this.generateBox(level, chunkBB, 2, 6, 0, 4, 6, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 0, 4, 5, 0, weFence, weFence, false);
+            this.generateBox(level, chunkBB, 2, 6, 6, 4, 6, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 6, 4, 5, 6, weFence, weFence, false);
+            this.generateBox(level, chunkBB, 0, 6, 2, 0, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 5, 2, 0, 5, 4, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 6, 6, 2, 6, 6, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 5, 2, 6, 5, 4, nsFence, nsFence, false);
 
-            for (int i = 0; i <= 6; i++) {
-                for (int j = 0; j <= 6; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, boundingBox);
+            for (int x = 0; x <= 6; x++) {
+                for (int z = 0; z <= 6; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
                 }
             }
         }
@@ -1897,115 +1600,96 @@ public class NetherFortressPieces {
         private static final int HEIGHT = 11;
         private static final int DEPTH = 7;
 
-        public StairsRoom(int i, BoundingBox boundingBox, Direction direction) {
-            super(StructurePieceType.NETHER_FORTRESS_STAIRS_ROOM, i, boundingBox);
+        public StairsRoom(final int genDepth, final BoundingBox boundingBox, final Direction direction) {
+            super(StructurePieceType.NETHER_FORTRESS_STAIRS_ROOM, genDepth, boundingBox);
             this.setOrientation(direction);
         }
 
-        public StairsRoom(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_STAIRS_ROOM, compoundTag);
+        public StairsRoom(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_STAIRS_ROOM, tag);
         }
 
         @Override
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource) {
-            this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 6, 2, false);
+        public void addChildren(final StructurePiece startPiece, final StructurePieceAccessor structurePieceAccessor, final RandomSource random) {
+            this.generateChildRight((NetherFortressPieces.StartPiece)startPiece, structurePieceAccessor, random, 6, 2, false);
         }
 
         public static NetherFortressPieces.@Nullable StairsRoom createPiece(
-            StructurePieceAccessor structurePieceAccessor, int i, int j, int k, int l, Direction direction
+            final StructurePieceAccessor structurePieceAccessor,
+            final int footX,
+            final int footY,
+            final int footZ,
+            final int genDepth,
+            final Direction direction
         ) {
-            BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -2, 0, 0, 7, 11, 7, direction);
-            return isOkBox(boundingBox) && structurePieceAccessor.findCollisionPiece(boundingBox) == null
-                ? new NetherFortressPieces.StairsRoom(l, boundingBox, direction)
+            BoundingBox box = BoundingBox.orientBox(footX, footY, footZ, -2, 0, 0, 7, 11, 7, direction);
+            return isOkBox(box) && structurePieceAccessor.findCollisionPiece(box) == null
+                ? new NetherFortressPieces.StairsRoom(genDepth, box, direction)
                 : null;
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 0, 2, 0, 6, 10, 6, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 0, 1, 8, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 5, 2, 0, 6, 8, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 0, 2, 1, 0, 8, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 6, 2, 1, 6, 8, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 2, 6, 5, 8, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
-            this.generateBox(worldGenLevel, boundingBox, 0, 3, 2, 0, 5, 4, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 6, 3, 2, 6, 5, 2, blockState2, blockState2, false);
-            this.generateBox(worldGenLevel, boundingBox, 6, 3, 4, 6, 5, 4, blockState2, blockState2, false);
-            this.placeBlock(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), 5, 2, 5, boundingBox);
-            this.generateBox(
-                worldGenLevel, boundingBox, 4, 2, 5, 4, 3, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 3, 2, 5, 3, 4, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 2, 5, 2, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 2, 5, 1, 6, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(
-                worldGenLevel, boundingBox, 1, 7, 1, 5, 7, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 6, 8, 2, 6, 8, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
-            this.generateBox(
-                worldGenLevel, boundingBox, 2, 6, 0, 4, 8, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
-            );
-            this.generateBox(worldGenLevel, boundingBox, 2, 5, 0, 4, 5, 0, blockState, blockState, false);
+            this.generateBox(level, chunkBB, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 6, 10, 6, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 0, 1, 8, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 5, 2, 0, 6, 8, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 0, 2, 1, 0, 8, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 2, 1, 6, 8, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 2, 6, 5, 8, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            BlockState weFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
+            BlockState nsFence = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+            this.generateBox(level, chunkBB, 0, 3, 2, 0, 5, 4, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 6, 3, 2, 6, 5, 2, nsFence, nsFence, false);
+            this.generateBox(level, chunkBB, 6, 3, 4, 6, 5, 4, nsFence, nsFence, false);
+            this.placeBlock(level, Blocks.NETHER_BRICKS.defaultBlockState(), 5, 2, 5, chunkBB);
+            this.generateBox(level, chunkBB, 4, 2, 5, 4, 3, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 3, 2, 5, 3, 4, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 2, 5, 2, 5, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 2, 5, 1, 6, 5, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 1, 7, 1, 5, 7, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 6, 8, 2, 6, 8, 4, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 6, 0, 4, 8, 0, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
+            this.generateBox(level, chunkBB, 2, 5, 0, 4, 5, 0, weFence, weFence, false);
 
-            for (int i = 0; i <= 6; i++) {
-                for (int j = 0; j <= 6; j++) {
-                    this.fillColumnDown(worldGenLevel, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, boundingBox);
+            for (int x = 0; x <= 6; x++) {
+                for (int z = 0; z <= 6; z++) {
+                    this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), x, -1, z, chunkBB);
                 }
             }
         }
     }
 
     public static class StartPiece extends NetherFortressPieces.BridgeCrossing {
-        NetherFortressPieces.@Nullable PieceWeight previousPiece;
-        final List<NetherFortressPieces.PieceWeight> availableBridgePieces = new ArrayList<>();
-        final List<NetherFortressPieces.PieceWeight> availableCastlePieces = new ArrayList<>();
+        private NetherFortressPieces.@Nullable PieceWeight previousPiece;
+        private final List<NetherFortressPieces.PieceWeight> availableBridgePieces = new ArrayList<>();
+        private final List<NetherFortressPieces.PieceWeight> availableCastlePieces = new ArrayList<>();
         public final List<StructurePiece> pendingChildren = Lists.newArrayList();
 
-        public StartPiece(RandomSource randomSource, int i, int j) {
-            super(i, j, getRandomHorizontalDirection(randomSource));
+        public StartPiece(final RandomSource random, final int west, final int north) {
+            super(west, north, getRandomHorizontalDirection(random));
 
-            for (NetherFortressPieces.PieceWeight pieceWeight : NetherFortressPieces.BRIDGE_PIECE_WEIGHTS) {
-                pieceWeight.placeCount = 0;
-                this.availableBridgePieces.add(pieceWeight);
+            for (NetherFortressPieces.PieceWeight piece : NetherFortressPieces.BRIDGE_PIECE_WEIGHTS) {
+                piece.placeCount = 0;
+                this.availableBridgePieces.add(piece);
             }
 
-            for (NetherFortressPieces.PieceWeight pieceWeight2 : NetherFortressPieces.CASTLE_PIECE_WEIGHTS) {
-                pieceWeight2.placeCount = 0;
-                this.availableCastlePieces.add(pieceWeight2);
+            for (NetherFortressPieces.PieceWeight piece : NetherFortressPieces.CASTLE_PIECE_WEIGHTS) {
+                piece.placeCount = 0;
+                this.availableCastlePieces.add(piece);
             }
         }
 
-        public StartPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_START, compoundTag);
+        public StartPiece(final CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_START, tag);
         }
     }
 }

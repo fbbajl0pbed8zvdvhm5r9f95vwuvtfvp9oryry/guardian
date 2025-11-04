@@ -7,27 +7,27 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class BlockEntityBannerColorFix extends NamedEntityFix {
-    public BlockEntityBannerColorFix(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntityBannerColorFix", References.BLOCK_ENTITY, "minecraft:banner");
+    public BlockEntityBannerColorFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "BlockEntityBannerColorFix", References.BLOCK_ENTITY, "minecraft:banner");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        dynamic = dynamic.update("Base", dynamicx -> dynamicx.createInt(15 - dynamicx.asInt(0)));
-        return dynamic.update(
+    public Dynamic<?> fixTag(Dynamic<?> input) {
+        input = input.update("Base", base -> base.createInt(15 - base.asInt(0)));
+        return input.update(
             "Patterns",
-            dynamicx -> DataFixUtils.orElse(
-                dynamicx.asStreamOpt()
-                    .map(stream -> stream.map(dynamicxx -> dynamicxx.update("Color", dynamicxxx -> dynamicxxx.createInt(15 - dynamicxxx.asInt(0)))))
-                    .map(dynamicx::createList)
+            list -> DataFixUtils.orElse(
+                list.asStreamOpt()
+                    .map(stream -> stream.map(pattern -> pattern.update("Color", color -> color.createInt(15 - color.asInt(0)))))
+                    .map(list::createList)
                     .result(),
-                dynamicx
+                list
             )
         );
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixTag);
     }
 }
 

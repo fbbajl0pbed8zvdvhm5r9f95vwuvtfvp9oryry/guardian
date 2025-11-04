@@ -16,18 +16,18 @@ import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorStandRenderState, ArmorStandArmorModel> {
-    public static final ResourceLocation DEFAULT_SKIN_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/armorstand/wood.png");
+    public static final Identifier DEFAULT_SKIN_LOCATION = Identifier.withDefaultNamespace("textures/entity/armorstand/wood.png");
     private final ArmorStandArmorModel bigModel = this.getModel();
     private final ArmorStandArmorModel smallModel;
 
-    public ArmorStandRenderer(EntityRendererProvider.Context context) {
+    public ArmorStandRenderer(final EntityRendererProvider.Context context) {
         super(context, new ArmorStandModel(context.bakeLayer(ModelLayers.ARMOR_STAND)), 0.0F);
         this.smallModel = new ArmorStandModel(context.bakeLayer(ModelLayers.ARMOR_STAND_SMALL));
         this.addLayer(
@@ -43,7 +43,7 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
         this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
     }
 
-    public ResourceLocation getTextureLocation(ArmorStandRenderState armorStandRenderState) {
+    public Identifier getTextureLocation(final ArmorStandRenderState state) {
         return DEFAULT_SKIN_LOCATION;
     }
 
@@ -51,50 +51,52 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
         return new ArmorStandRenderState();
     }
 
-    public void extractRenderState(ArmorStand armorStand, ArmorStandRenderState armorStandRenderState, float f) {
-        super.extractRenderState(armorStand, armorStandRenderState, f);
-        HumanoidMobRenderer.extractHumanoidRenderState(armorStand, armorStandRenderState, f, this.itemModelResolver);
-        armorStandRenderState.yRot = Mth.rotLerp(f, armorStand.yRotO, armorStand.getYRot());
-        armorStandRenderState.isMarker = armorStand.isMarker();
-        armorStandRenderState.isSmall = armorStand.isSmall();
-        armorStandRenderState.showArms = armorStand.showArms();
-        armorStandRenderState.showBasePlate = armorStand.showBasePlate();
-        armorStandRenderState.bodyPose = armorStand.getBodyPose();
-        armorStandRenderState.headPose = armorStand.getHeadPose();
-        armorStandRenderState.leftArmPose = armorStand.getLeftArmPose();
-        armorStandRenderState.rightArmPose = armorStand.getRightArmPose();
-        armorStandRenderState.leftLegPose = armorStand.getLeftLegPose();
-        armorStandRenderState.rightLegPose = armorStand.getRightLegPose();
-        armorStandRenderState.wiggle = (float)(armorStand.level().getGameTime() - armorStand.lastHit) + f;
+    public void extractRenderState(final ArmorStand entity, final ArmorStandRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTicks, this.itemModelResolver);
+        state.yRot = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
+        state.isMarker = entity.isMarker();
+        state.isSmall = entity.isSmall();
+        state.showArms = entity.showArms();
+        state.showBasePlate = entity.showBasePlate();
+        state.bodyPose = entity.getBodyPose();
+        state.headPose = entity.getHeadPose();
+        state.leftArmPose = entity.getLeftArmPose();
+        state.rightArmPose = entity.getRightArmPose();
+        state.leftLegPose = entity.getLeftLegPose();
+        state.rightLegPose = entity.getRightLegPose();
+        state.wiggle = (float)(entity.level().getGameTime() - entity.lastHit) + partialTicks;
     }
 
     public void submit(
-        ArmorStandRenderState armorStandRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final ArmorStandRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        this.model = armorStandRenderState.isSmall ? this.smallModel : this.bigModel;
-        super.submit(armorStandRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        this.model = state.isSmall ? this.smallModel : this.bigModel;
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 
-    protected void setupRotations(ArmorStandRenderState armorStandRenderState, PoseStack poseStack, float f, float g) {
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - f));
-        if (armorStandRenderState.wiggle < 5.0F) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.sin(armorStandRenderState.wiggle / 1.5F * (float) Math.PI) * 3.0F));
+    protected void setupRotations(final ArmorStandRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
+        if (state.wiggle < 5.0F) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.sin(state.wiggle / 1.5F * (float) Math.PI) * 3.0F));
         }
     }
 
-    protected boolean shouldShowName(ArmorStand armorStand, double d) {
-        return armorStand.isCustomNameVisible();
+    protected boolean shouldShowName(final ArmorStand entity, final double distanceToCameraSq) {
+        return entity.isCustomNameVisible();
     }
 
-    protected @Nullable RenderType getRenderType(ArmorStandRenderState armorStandRenderState, boolean bl, boolean bl2, boolean bl3) {
-        if (!armorStandRenderState.isMarker) {
-            return super.getRenderType(armorStandRenderState, bl, bl2, bl3);
+    protected @Nullable RenderType getRenderType(
+        final ArmorStandRenderState state, final boolean isBodyVisible, final boolean forceTransparent, final boolean appearGlowing
+    ) {
+        if (!state.isMarker) {
+            return super.getRenderType(state, isBodyVisible, forceTransparent, appearGlowing);
         } else {
-            ResourceLocation resourceLocation = this.getTextureLocation(armorStandRenderState);
-            if (bl2) {
-                return RenderTypes.entityTranslucent(resourceLocation, false);
+            Identifier texture = this.getTextureLocation(state);
+            if (forceTransparent) {
+                return RenderTypes.entityTranslucent(texture, false);
             } else {
-                return bl ? RenderTypes.entityCutoutNoCull(resourceLocation, false) : null;
+                return isBodyVisible ? RenderTypes.entityCutoutNoCull(texture, false) : null;
             }
         }
     }

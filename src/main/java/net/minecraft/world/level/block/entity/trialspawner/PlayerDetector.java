@@ -21,71 +21,79 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public interface PlayerDetector {
-    PlayerDetector NO_CREATIVE_PLAYERS = (serverLevel, entitySelector, blockPos, d, bl) -> entitySelector.getPlayers(
-            serverLevel, player -> player.blockPosition().closerThan(blockPos, d) && !player.isCreative() && !player.isSpectator()
+    PlayerDetector NO_CREATIVE_PLAYERS = (level, selector, pos, requiredPlayerRange, requireLineOfSight) -> selector.getPlayers(
+            level, p -> p.blockPosition().closerThan(pos, requiredPlayerRange) && !p.isCreative() && !p.isSpectator()
         )
         .stream()
-        .filter(player -> !bl || inLineOfSight(serverLevel, blockPos.getCenter(), player.getEyePosition()))
+        .filter(player -> !requireLineOfSight || inLineOfSight(level, pos.getCenter(), player.getEyePosition()))
         .map(Entity::getUUID)
         .toList();
-    PlayerDetector INCLUDING_CREATIVE_PLAYERS = (serverLevel, entitySelector, blockPos, d, bl) -> entitySelector.getPlayers(
-            serverLevel, player -> player.blockPosition().closerThan(blockPos, d) && !player.isSpectator()
+    PlayerDetector INCLUDING_CREATIVE_PLAYERS = (level, selector, pos, requiredPlayerRange, requireLineOfSight) -> selector.getPlayers(
+            level, p -> p.blockPosition().closerThan(pos, requiredPlayerRange) && !p.isSpectator()
         )
         .stream()
-        .filter(player -> !bl || inLineOfSight(serverLevel, blockPos.getCenter(), player.getEyePosition()))
+        .filter(player -> !requireLineOfSight || inLineOfSight(level, pos.getCenter(), player.getEyePosition()))
         .map(Entity::getUUID)
         .toList();
-    PlayerDetector SHEEP = (serverLevel, entitySelector, blockPos, d, bl) -> {
-        AABB aABB = new AABB(blockPos).inflate(d);
-        return entitySelector.getEntities(serverLevel, EntityType.SHEEP, aABB, LivingEntity::isAlive)
+    PlayerDetector SHEEP = (level, selector, pos, requiredPlayerRange, requireLineOfSight) -> {
+        AABB area = new AABB(pos).inflate(requiredPlayerRange);
+        return selector.getEntities(level, EntityType.SHEEP, area, LivingEntity::isAlive)
             .stream()
-            .filter(sheep -> !bl || inLineOfSight(serverLevel, blockPos.getCenter(), sheep.getEyePosition()))
+            .filter(entity -> !requireLineOfSight || inLineOfSight(level, pos.getCenter(), entity.getEyePosition()))
             .map(Entity::getUUID)
             .toList();
     };
 
-    List<UUID> detect(ServerLevel serverLevel, PlayerDetector.EntitySelector entitySelector, BlockPos blockPos, double d, boolean bl);
+    List<UUID> detect(
+        final ServerLevel level,
+        final PlayerDetector.EntitySelector selector,
+        final BlockPos spawnerPos,
+        final double requiredPlayerRange,
+        final boolean requireLineOfSight
+    );
 
-    private static boolean inLineOfSight(Level level, Vec3 vec3, Vec3 vec32) {
-        BlockHitResult blockHitResult = level.clip(new ClipContext(vec32, vec3, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty()));
-        return blockHitResult.getBlockPos().equals(BlockPos.containing(vec3)) || blockHitResult.getType() == HitResult.Type.MISS;
+    private static boolean inLineOfSight(final Level level, final Vec3 origin, final Vec3 dest) {
+        BlockHitResult hitResult = level.clip(new ClipContext(dest, origin, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        return hitResult.getBlockPos().equals(BlockPos.containing(origin)) || hitResult.getType() == HitResult.Type.MISS;
     }
 
     interface EntitySelector {
         PlayerDetector.EntitySelector SELECT_FROM_LEVEL = new PlayerDetector.EntitySelector() {
             @Override
-            public List<ServerPlayer> getPlayers(ServerLevel serverLevel, Predicate<? super Player> predicate) {
-                return serverLevel.getPlayers(predicate);
+            public List<ServerPlayer> getPlayers(final ServerLevel level, final Predicate<? super Player> selector) {
+                return level.getPlayers(selector);
             }
 
             @Override
             public <T extends Entity> List<T> getEntities(
-                ServerLevel serverLevel, EntityTypeTest<Entity, T> entityTypeTest, AABB aABB, Predicate<? super T> predicate
+                final ServerLevel level, final EntityTypeTest<Entity, T> type, final AABB aabb, final Predicate<? super T> selector
             ) {
-                return serverLevel.getEntities(entityTypeTest, aABB, predicate);
+                return level.getEntities(type, aabb, selector);
             }
         };
 
-        List<? extends Player> getPlayers(ServerLevel serverLevel, Predicate<? super Player> predicate);
+        List<? extends Player> getPlayers(final ServerLevel level, final Predicate<? super Player> selector);
 
-        <T extends Entity> List<T> getEntities(ServerLevel serverLevel, EntityTypeTest<Entity, T> entityTypeTest, AABB aABB, Predicate<? super T> predicate);
+        <T extends Entity> List<T> getEntities(
+            final ServerLevel level, final EntityTypeTest<Entity, T> type, final AABB bb, final Predicate<? super T> selector
+        );
 
-        static PlayerDetector.EntitySelector onlySelectPlayer(Player player) {
+        static PlayerDetector.EntitySelector onlySelectPlayer(final Player player) {
             return onlySelectPlayers(List.of(player));
         }
 
-        static PlayerDetector.EntitySelector onlySelectPlayers(final List<Player> list) {
+        static PlayerDetector.EntitySelector onlySelectPlayers(final List<Player> players) {
             return new PlayerDetector.EntitySelector() {
                 @Override
-                public List<Player> getPlayers(ServerLevel serverLevel, Predicate<? super Player> predicate) {
-                    return list.stream().filter(predicate).toList();
+                public List<Player> getPlayers(final ServerLevel level, final Predicate<? super Player> selector) {
+                    return players.stream().filter(selector).toList();
                 }
 
                 @Override
                 public <T extends Entity> List<T> getEntities(
-                    ServerLevel serverLevel, EntityTypeTest<Entity, T> entityTypeTest, AABB aABB, Predicate<? super T> predicate
+                    final ServerLevel level, final EntityTypeTest<Entity, T> type, final AABB bb, final Predicate<? super T> selector
                 ) {
-                    return list.stream().map(entityTypeTest::tryCast).filter(Objects::nonNull).filter(predicate).toList();
+                    return players.stream().map(type::tryCast).filter(Objects::nonNull).filter(selector).toList();
                 }
             };
         }

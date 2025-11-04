@@ -18,39 +18,41 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        int i = DebugSubscriptions.NEIGHBOR_UPDATES.expireAfterTicks();
-        double h = 1.0 / (i * 2);
-        Map<BlockPos, NeighborsUpdateRenderer.LastUpdate> map = new HashMap<>();
-        debugValueAccess.forEachEvent(DebugSubscriptions.NEIGHBOR_UPDATES, (blockPos, ix, j) -> {
-            long l = j - ix;
-            NeighborsUpdateRenderer.LastUpdate lastUpdate = map.getOrDefault(blockPos, NeighborsUpdateRenderer.LastUpdate.NONE);
-            map.put(blockPos, lastUpdate.tryCount((int)l));
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        int shrinkTime = DebugSubscriptions.NEIGHBOR_UPDATES.expireAfterTicks();
+        double shrinkSpeed = 1.0 / (shrinkTime * 2);
+        Map<BlockPos, NeighborsUpdateRenderer.LastUpdate> lastUpdates = new HashMap<>();
+        debugValues.forEachEvent(DebugSubscriptions.NEIGHBOR_UPDATES, (blockPos, remainingTicks, totalLifetime) -> {
+            long age = totalLifetime - remainingTicks;
+            NeighborsUpdateRenderer.LastUpdate lastUpdatex = lastUpdates.getOrDefault(blockPos, NeighborsUpdateRenderer.LastUpdate.NONE);
+            lastUpdates.put(blockPos, lastUpdatex.tryCount((int)age));
         });
 
-        for (Entry<BlockPos, NeighborsUpdateRenderer.LastUpdate> entry : map.entrySet()) {
-            BlockPos blockPos = entry.getKey();
+        for (Entry<BlockPos, NeighborsUpdateRenderer.LastUpdate> entry : lastUpdates.entrySet()) {
+            BlockPos pos = entry.getKey();
             NeighborsUpdateRenderer.LastUpdate lastUpdate = entry.getValue();
-            AABB aABB = new AABB(blockPos).inflate(0.002).deflate(h * lastUpdate.age);
-            Gizmos.cuboid(aABB, GizmoStyle.stroke(-1));
+            AABB aabb = new AABB(pos).inflate(0.002).deflate(shrinkSpeed * lastUpdate.age);
+            Gizmos.cuboid(aabb, GizmoStyle.stroke(-1));
         }
 
-        for (Entry<BlockPos, NeighborsUpdateRenderer.LastUpdate> entry2 : map.entrySet()) {
-            BlockPos blockPos2 = entry2.getKey();
-            NeighborsUpdateRenderer.LastUpdate lastUpdate2 = entry2.getValue();
-            Gizmos.billboardText(String.valueOf(lastUpdate2.count), Vec3.atCenterOf(blockPos2), TextGizmo.Style.whiteAndCentered());
+        for (Entry<BlockPos, NeighborsUpdateRenderer.LastUpdate> entry : lastUpdates.entrySet()) {
+            BlockPos pos = entry.getKey();
+            NeighborsUpdateRenderer.LastUpdate lastUpdate = entry.getValue();
+            Gizmos.billboardText(String.valueOf(lastUpdate.count), Vec3.atCenterOf(pos), TextGizmo.Style.whiteAndCentered());
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record LastUpdate(int count, int age) {
-        static final NeighborsUpdateRenderer.LastUpdate NONE = new NeighborsUpdateRenderer.LastUpdate(0, Integer.MAX_VALUE);
+    private record LastUpdate(int count, int age) {
+        private static final NeighborsUpdateRenderer.LastUpdate NONE = new NeighborsUpdateRenderer.LastUpdate(0, Integer.MAX_VALUE);
 
-        public NeighborsUpdateRenderer.LastUpdate tryCount(int i) {
-            if (i == this.age) {
-                return new NeighborsUpdateRenderer.LastUpdate(this.count + 1, i);
+        public NeighborsUpdateRenderer.LastUpdate tryCount(final int age) {
+            if (age == this.age) {
+                return new NeighborsUpdateRenderer.LastUpdate(this.count + 1, age);
             } else {
-                return i < this.age ? new NeighborsUpdateRenderer.LastUpdate(1, i) : this;
+                return age < this.age ? new NeighborsUpdateRenderer.LastUpdate(1, age) : this;
             }
         }
     }

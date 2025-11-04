@@ -15,7 +15,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -30,19 +30,19 @@ public class KeyMapping implements Comparable<KeyMapping> {
     private int clickCount;
     private final int order;
 
-    public static void click(InputConstants.Key key) {
+    public static void click(final InputConstants.Key key) {
         forAllKeyMappings(key, keyMapping -> keyMapping.clickCount++);
     }
 
-    public static void set(InputConstants.Key key, boolean bl) {
-        forAllKeyMappings(key, keyMapping -> keyMapping.setDown(bl));
+    public static void set(final InputConstants.Key key, final boolean state) {
+        forAllKeyMappings(key, keyMapping -> keyMapping.setDown(state));
     }
 
-    private static void forAllKeyMappings(InputConstants.Key key, Consumer<KeyMapping> consumer) {
-        List<KeyMapping> list = MAP.get(key);
-        if (list != null && !list.isEmpty()) {
-            for (KeyMapping keyMapping : list) {
-                consumer.accept(keyMapping);
+    private static void forAllKeyMappings(final InputConstants.Key key, final Consumer<KeyMapping> operation) {
+        List<KeyMapping> keyMappings = MAP.get(key);
+        if (keyMappings != null && !keyMappings.isEmpty()) {
+            for (KeyMapping keyMapping : keyMappings) {
+                operation.accept(keyMapping);
             }
         }
     }
@@ -87,21 +87,21 @@ public class KeyMapping implements Comparable<KeyMapping> {
         }
     }
 
-    public KeyMapping(String string, int i, KeyMapping.Category category) {
-        this(string, InputConstants.Type.KEYSYM, i, category);
+    public KeyMapping(final String name, final int keysym, final KeyMapping.Category category) {
+        this(name, InputConstants.Type.KEYSYM, keysym, category);
     }
 
-    public KeyMapping(String string, InputConstants.Type type, int i, KeyMapping.Category category) {
-        this(string, type, i, category, 0);
+    public KeyMapping(final String name, final InputConstants.Type type, final int value, final KeyMapping.Category category) {
+        this(name, type, value, category, 0);
     }
 
-    public KeyMapping(String string, InputConstants.Type type, int i, KeyMapping.Category category, int j) {
-        this.name = string;
-        this.key = type.getOrCreate(i);
+    public KeyMapping(final String name, final InputConstants.Type type, final int value, final KeyMapping.Category category, final int order) {
+        this.name = name;
+        this.key = type.getOrCreate(value);
         this.defaultKey = this.key;
         this.category = category;
-        this.order = j;
-        ALL.put(string, this);
+        this.order = order;
+        ALL.put(name, this);
         this.registerMapping(this.key);
     }
 
@@ -139,39 +139,39 @@ public class KeyMapping implements Comparable<KeyMapping> {
         return this.defaultKey;
     }
 
-    public void setKey(InputConstants.Key key) {
+    public void setKey(final InputConstants.Key key) {
         this.key = key;
     }
 
-    public int compareTo(KeyMapping keyMapping) {
-        if (this.category == keyMapping.category) {
-            return this.order == keyMapping.order ? I18n.get(this.name).compareTo(I18n.get(keyMapping.name)) : Integer.compare(this.order, keyMapping.order);
+    public int compareTo(final KeyMapping o) {
+        if (this.category == o.category) {
+            return this.order == o.order ? I18n.get(this.name).compareTo(I18n.get(o.name)) : Integer.compare(this.order, o.order);
         } else {
-            return Integer.compare(KeyMapping.Category.SORT_ORDER.indexOf(this.category), KeyMapping.Category.SORT_ORDER.indexOf(keyMapping.category));
+            return Integer.compare(KeyMapping.Category.SORT_ORDER.indexOf(this.category), KeyMapping.Category.SORT_ORDER.indexOf(o.category));
         }
     }
 
-    public static Supplier<Component> createNameSupplier(String string) {
-        KeyMapping keyMapping = ALL.get(string);
-        return keyMapping == null ? () -> Component.translatable(string) : keyMapping::getTranslatedKeyMessage;
+    public static Supplier<Component> createNameSupplier(final String key) {
+        KeyMapping map = ALL.get(key);
+        return map == null ? () -> Component.translatable(key) : map::getTranslatedKeyMessage;
     }
 
-    public boolean same(KeyMapping keyMapping) {
-        return this.key.equals(keyMapping.key);
+    public boolean same(final KeyMapping that) {
+        return this.key.equals(that.key);
     }
 
     public boolean isUnbound() {
         return this.key.equals(InputConstants.UNKNOWN);
     }
 
-    public boolean matches(KeyEvent keyEvent) {
-        return keyEvent.key() == InputConstants.UNKNOWN.getValue()
-            ? this.key.getType() == InputConstants.Type.SCANCODE && this.key.getValue() == keyEvent.scancode()
-            : this.key.getType() == InputConstants.Type.KEYSYM && this.key.getValue() == keyEvent.key();
+    public boolean matches(final KeyEvent event) {
+        return event.key() == InputConstants.UNKNOWN.getValue()
+            ? this.key.getType() == InputConstants.Type.SCANCODE && this.key.getValue() == event.scancode()
+            : this.key.getType() == InputConstants.Type.KEYSYM && this.key.getValue() == event.key();
     }
 
-    public boolean matchesMouse(MouseButtonEvent mouseButtonEvent) {
-        return this.key.getType() == InputConstants.Type.MOUSE && this.key.getValue() == mouseButtonEvent.button();
+    public boolean matchesMouse(final MouseButtonEvent event) {
+        return this.key.getType() == InputConstants.Type.MOUSE && this.key.getValue() == event.button();
     }
 
     public Component getTranslatedKeyMessage() {
@@ -186,21 +186,21 @@ public class KeyMapping implements Comparable<KeyMapping> {
         return this.key.getName();
     }
 
-    public void setDown(boolean bl) {
-        this.isDown = bl;
+    public void setDown(final boolean down) {
+        this.isDown = down;
     }
 
-    private void registerMapping(InputConstants.Key key) {
-        MAP.computeIfAbsent(key, keyx -> new ArrayList<>()).add(this);
+    private void registerMapping(final InputConstants.Key key) {
+        MAP.computeIfAbsent(key, k -> new ArrayList<>()).add(this);
     }
 
-    public static @Nullable KeyMapping get(String string) {
-        return ALL.get(string);
+    public static @Nullable KeyMapping get(final String name) {
+        return ALL.get(name);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Category(ResourceLocation id) {
-        static final List<KeyMapping.Category> SORT_ORDER = new ArrayList<>();
+    public record Category(Identifier id) {
+        private static final List<KeyMapping.Category> SORT_ORDER = new ArrayList<>();
         public static final KeyMapping.Category MOVEMENT = register("movement");
         public static final KeyMapping.Category MISC = register("misc");
         public static final KeyMapping.Category MULTIPLAYER = register("multiplayer");
@@ -210,14 +210,14 @@ public class KeyMapping implements Comparable<KeyMapping> {
         public static final KeyMapping.Category SPECTATOR = register("spectator");
         public static final KeyMapping.Category DEBUG = register("debug");
 
-        private static KeyMapping.Category register(String string) {
-            return register(ResourceLocation.withDefaultNamespace(string));
+        private static KeyMapping.Category register(final String name) {
+            return register(Identifier.withDefaultNamespace(name));
         }
 
-        public static KeyMapping.Category register(ResourceLocation resourceLocation) {
-            KeyMapping.Category category = new KeyMapping.Category(resourceLocation);
+        public static KeyMapping.Category register(final Identifier id) {
+            KeyMapping.Category category = new KeyMapping.Category(id);
             if (SORT_ORDER.contains(category)) {
-                throw new IllegalArgumentException(String.format(Locale.ROOT, "Category '%s' is already registered.", resourceLocation));
+                throw new IllegalArgumentException(String.format(Locale.ROOT, "Category '%s' is already registered.", id));
             }
 
             SORT_ORDER.add(category);

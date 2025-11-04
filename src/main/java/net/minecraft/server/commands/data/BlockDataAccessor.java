@@ -24,43 +24,45 @@ import org.slf4j.Logger;
 
 public class BlockDataAccessor implements DataAccessor {
     private static final Logger LOGGER = LogUtils.getLogger();
-    static final SimpleCommandExceptionType ERROR_NOT_A_BLOCK_ENTITY = new SimpleCommandExceptionType(Component.translatable("commands.data.block.invalid"));
-    public static final Function<String, DataCommands.DataProvider> PROVIDER = string -> new DataCommands.DataProvider() {
+    private static final SimpleCommandExceptionType ERROR_NOT_A_BLOCK_ENTITY = new SimpleCommandExceptionType(
+        Component.translatable("commands.data.block.invalid")
+    );
+    public static final Function<String, DataCommands.DataProvider> PROVIDER = argPrefix -> new DataCommands.DataProvider() {
         @Override
-        public DataAccessor access(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-            BlockPos blockPos = BlockPosArgument.getLoadedBlockPos(commandContext, string + "Pos");
-            BlockEntity blockEntity = commandContext.getSource().getLevel().getBlockEntity(blockPos);
-            if (blockEntity == null) {
+        public DataAccessor access(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+            BlockPos pos = BlockPosArgument.getLoadedBlockPos(context, argPrefix + "Pos");
+            BlockEntity entity = context.getSource().getLevel().getBlockEntity(pos);
+            if (entity == null) {
                 throw BlockDataAccessor.ERROR_NOT_A_BLOCK_ENTITY.create();
             } else {
-                return new BlockDataAccessor(blockEntity, blockPos);
+                return new BlockDataAccessor(entity, pos);
             }
         }
 
         @Override
         public ArgumentBuilder<CommandSourceStack, ?> wrap(
-            ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
-            Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function
+            final ArgumentBuilder<CommandSourceStack, ?> parent,
+            final Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function
         ) {
-            return argumentBuilder.then(Commands.literal("block").then(function.apply(Commands.argument(string + "Pos", BlockPosArgument.blockPos()))));
+            return parent.then(Commands.literal("block").then(function.apply(Commands.argument(argPrefix + "Pos", BlockPosArgument.blockPos()))));
         }
     };
     private final BlockEntity entity;
     private final BlockPos pos;
 
-    public BlockDataAccessor(BlockEntity blockEntity, BlockPos blockPos) {
-        this.entity = blockEntity;
-        this.pos = blockPos;
+    public BlockDataAccessor(final BlockEntity entity, final BlockPos pos) {
+        this.entity = entity;
+        this.pos = pos;
     }
 
     @Override
-    public void setData(CompoundTag compoundTag) {
-        BlockState blockState = this.entity.getLevel().getBlockState(this.pos);
+    public void setData(final CompoundTag tag) {
+        BlockState state = this.entity.getLevel().getBlockState(this.pos);
 
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.entity.problemPath(), LOGGER)) {
-            this.entity.loadWithComponents(TagValueInput.create(scopedCollector, this.entity.getLevel().registryAccess(), compoundTag));
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.entity.problemPath(), LOGGER)) {
+            this.entity.loadWithComponents(TagValueInput.create(reporter, this.entity.getLevel().registryAccess(), tag));
             this.entity.setChanged();
-            this.entity.getLevel().sendBlockUpdated(this.pos, blockState, blockState, 3);
+            this.entity.getLevel().sendBlockUpdated(this.pos, state, state, 3);
         }
     }
 
@@ -75,14 +77,14 @@ public class BlockDataAccessor implements DataAccessor {
     }
 
     @Override
-    public Component getPrintSuccess(Tag tag) {
-        return Component.translatable("commands.data.block.query", this.pos.getX(), this.pos.getY(), this.pos.getZ(), NbtUtils.toPrettyComponent(tag));
+    public Component getPrintSuccess(final Tag data) {
+        return Component.translatable("commands.data.block.query", this.pos.getX(), this.pos.getY(), this.pos.getZ(), NbtUtils.toPrettyComponent(data));
     }
 
     @Override
-    public Component getPrintSuccess(NbtPathArgument.NbtPath nbtPath, double d, int i) {
+    public Component getPrintSuccess(final NbtPathArgument.NbtPath path, final double scale, final int value) {
         return Component.translatable(
-            "commands.data.block.get", nbtPath.asString(), this.pos.getX(), this.pos.getY(), this.pos.getZ(), String.format(Locale.ROOT, "%.2f", d), i
+            "commands.data.block.get", path.asString(), this.pos.getX(), this.pos.getY(), this.pos.getZ(), String.format(Locale.ROOT, "%.2f", scale), value
         );
     }
 }

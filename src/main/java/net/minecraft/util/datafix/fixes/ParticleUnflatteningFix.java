@@ -23,193 +23,193 @@ import org.slf4j.Logger;
 public class ParticleUnflatteningFix extends DataFix {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public ParticleUnflatteningFix(Schema schema) {
-        super(schema, true);
+    public ParticleUnflatteningFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.PARTICLE);
-        Type<?> type2 = this.getOutputSchema().getType(References.PARTICLE);
-        return this.writeFixAndRead("ParticleUnflatteningFix", type, type2, this::fix);
+        Type<?> oldType = this.getInputSchema().getType(References.PARTICLE);
+        Type<?> newType = this.getOutputSchema().getType(References.PARTICLE);
+        return this.writeFixAndRead("ParticleUnflatteningFix", oldType, newType, this::fix);
     }
 
-    private <T> Dynamic<T> fix(Dynamic<T> dynamic) {
-        Optional<String> optional = dynamic.asString().result();
-        if (optional.isEmpty()) {
-            return dynamic;
+    private <T> Dynamic<T> fix(final Dynamic<T> input) {
+        Optional<String> maybeString = input.asString().result();
+        if (maybeString.isEmpty()) {
+            return input;
         }
 
-        String string = optional.get();
-        String[] strings = string.split(" ", 2);
-        String string2 = NamespacedSchema.ensureNamespaced(strings[0]);
-        Dynamic<T> dynamic2 = dynamic.createMap(Map.of(dynamic.createString("type"), dynamic.createString(string2)));
+        String particleDescription = maybeString.get();
+        String[] parts = particleDescription.split(" ", 2);
+        String id = NamespacedSchema.ensureNamespaced(parts[0]);
+        Dynamic<T> result = input.createMap(Map.of(input.createString("type"), input.createString(id)));
 
-        return switch (string2) {
-            case "minecraft:item" -> strings.length > 1 ? this.updateItem(dynamic2, strings[1]) : dynamic2;
-            case "minecraft:block", "minecraft:block_marker", "minecraft:falling_dust", "minecraft:dust_pillar" -> strings.length > 1
-                ? this.updateBlock(dynamic2, strings[1])
-                : dynamic2;
-            case "minecraft:dust" -> strings.length > 1 ? this.updateDust(dynamic2, strings[1]) : dynamic2;
-            case "minecraft:dust_color_transition" -> strings.length > 1 ? this.updateDustTransition(dynamic2, strings[1]) : dynamic2;
-            case "minecraft:sculk_charge" -> strings.length > 1 ? this.updateSculkCharge(dynamic2, strings[1]) : dynamic2;
-            case "minecraft:vibration" -> strings.length > 1 ? this.updateVibration(dynamic2, strings[1]) : dynamic2;
-            case "minecraft:shriek" -> strings.length > 1 ? this.updateShriek(dynamic2, strings[1]) : dynamic2;
-            default -> dynamic2;
+        return switch (id) {
+            case "minecraft:item" -> parts.length > 1 ? this.updateItem(result, parts[1]) : result;
+            case "minecraft:block", "minecraft:block_marker", "minecraft:falling_dust", "minecraft:dust_pillar" -> parts.length > 1
+                ? this.updateBlock(result, parts[1])
+                : result;
+            case "minecraft:dust" -> parts.length > 1 ? this.updateDust(result, parts[1]) : result;
+            case "minecraft:dust_color_transition" -> parts.length > 1 ? this.updateDustTransition(result, parts[1]) : result;
+            case "minecraft:sculk_charge" -> parts.length > 1 ? this.updateSculkCharge(result, parts[1]) : result;
+            case "minecraft:vibration" -> parts.length > 1 ? this.updateVibration(result, parts[1]) : result;
+            case "minecraft:shriek" -> parts.length > 1 ? this.updateShriek(result, parts[1]) : result;
+            default -> result;
         };
     }
 
-    private <T> Dynamic<T> updateItem(Dynamic<T> dynamic, String string) {
-        int i = string.indexOf("{");
-        Dynamic<T> dynamic2 = dynamic.createMap(Map.of(dynamic.createString("Count"), dynamic.createInt(1)));
-        if (i == -1) {
-            dynamic2 = dynamic2.set("id", dynamic.createString(string));
+    private <T> Dynamic<T> updateItem(final Dynamic<T> result, final String contents) {
+        int tagPartStart = contents.indexOf("{");
+        Dynamic<T> itemStack = result.createMap(Map.of(result.createString("Count"), result.createInt(1)));
+        if (tagPartStart == -1) {
+            itemStack = itemStack.set("id", result.createString(contents));
         } else {
-            dynamic2 = dynamic2.set("id", dynamic.createString(string.substring(0, i)));
-            Dynamic<T> dynamic3 = parseTag(dynamic.getOps(), string.substring(i));
-            if (dynamic3 != null) {
-                dynamic2 = dynamic2.set("tag", dynamic3);
+            itemStack = itemStack.set("id", result.createString(contents.substring(0, tagPartStart)));
+            Dynamic<T> itemTag = parseTag(result.getOps(), contents.substring(tagPartStart));
+            if (itemTag != null) {
+                itemStack = itemStack.set("tag", itemTag);
             }
         }
 
-        return dynamic.set("item", dynamic2);
+        return result.set("item", itemStack);
     }
 
-    private static <T> @Nullable Dynamic<T> parseTag(DynamicOps<T> dynamicOps, String string) {
+    private static <T> @Nullable Dynamic<T> parseTag(final DynamicOps<T> ops, final String contents) {
         try {
-            return new Dynamic<>(dynamicOps, TagParser.create(dynamicOps).parseFully(string));
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse tag: {}", string, exception);
+            return new Dynamic<>(ops, TagParser.create(ops).parseFully(contents));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to parse tag: {}", contents, e);
             return null;
         }
     }
 
-    private <T> Dynamic<T> updateBlock(Dynamic<T> dynamic, String string) {
-        int i = string.indexOf("[");
-        Dynamic<T> dynamic2 = dynamic.emptyMap();
-        if (i == -1) {
-            dynamic2 = dynamic2.set("Name", dynamic.createString(NamespacedSchema.ensureNamespaced(string)));
+    private <T> Dynamic<T> updateBlock(final Dynamic<T> result, final String contents) {
+        int statePartStart = contents.indexOf("[");
+        Dynamic<T> blockState = result.emptyMap();
+        if (statePartStart == -1) {
+            blockState = blockState.set("Name", result.createString(NamespacedSchema.ensureNamespaced(contents)));
         } else {
-            dynamic2 = dynamic2.set("Name", dynamic.createString(NamespacedSchema.ensureNamespaced(string.substring(0, i))));
-            Map<Dynamic<T>, Dynamic<T>> map = parseBlockProperties(dynamic, string.substring(i));
-            if (!map.isEmpty()) {
-                dynamic2 = dynamic2.set("Properties", dynamic.createMap(map));
+            blockState = blockState.set("Name", result.createString(NamespacedSchema.ensureNamespaced(contents.substring(0, statePartStart))));
+            Map<Dynamic<T>, Dynamic<T>> properties = parseBlockProperties(result, contents.substring(statePartStart));
+            if (!properties.isEmpty()) {
+                blockState = blockState.set("Properties", result.createMap(properties));
             }
         }
 
-        return dynamic.set("block_state", dynamic2);
+        return result.set("block_state", blockState);
     }
 
-    private static <T> Map<Dynamic<T>, Dynamic<T>> parseBlockProperties(Dynamic<T> dynamic, String string) {
+    private static <T> Map<Dynamic<T>, Dynamic<T>> parseBlockProperties(final Dynamic<T> dynamic, final String contents) {
         try {
-            Map<Dynamic<T>, Dynamic<T>> map = new HashMap<>();
-            StringReader stringReader = new StringReader(string);
-            stringReader.expect('[');
-            stringReader.skipWhitespace();
+            Map<Dynamic<T>, Dynamic<T>> result = new HashMap<>();
+            StringReader reader = new StringReader(contents);
+            reader.expect('[');
+            reader.skipWhitespace();
 
-            while (stringReader.canRead() && stringReader.peek() != ']') {
-                stringReader.skipWhitespace();
-                String string2 = stringReader.readString();
-                stringReader.skipWhitespace();
-                stringReader.expect('=');
-                stringReader.skipWhitespace();
-                String string3 = stringReader.readString();
-                stringReader.skipWhitespace();
-                map.put(dynamic.createString(string2), dynamic.createString(string3));
-                if (stringReader.canRead()) {
-                    if (stringReader.peek() != ',') {
+            while (reader.canRead() && reader.peek() != ']') {
+                reader.skipWhitespace();
+                String key = reader.readString();
+                reader.skipWhitespace();
+                reader.expect('=');
+                reader.skipWhitespace();
+                String value = reader.readString();
+                reader.skipWhitespace();
+                result.put(dynamic.createString(key), dynamic.createString(value));
+                if (reader.canRead()) {
+                    if (reader.peek() != ',') {
                         break;
                     }
 
-                    stringReader.skip();
+                    reader.skip();
                 }
             }
 
-            stringReader.expect(']');
-            return map;
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse block properties: {}", string, exception);
+            reader.expect(']');
+            return result;
+        } catch (Exception e) {
+            LOGGER.warn("Failed to parse block properties: {}", contents, e);
             return Map.of();
         }
     }
 
-    private static <T> Dynamic<T> readVector(Dynamic<T> dynamic, StringReader stringReader) throws CommandSyntaxException {
-        float f = stringReader.readFloat();
-        stringReader.expect(' ');
-        float g = stringReader.readFloat();
-        stringReader.expect(' ');
-        float h = stringReader.readFloat();
-        return dynamic.createList(Stream.of(f, g, h).map(dynamic::createFloat));
+    private static <T> Dynamic<T> readVector(final Dynamic<T> result, final StringReader reader) throws CommandSyntaxException {
+        float x = reader.readFloat();
+        reader.expect(' ');
+        float y = reader.readFloat();
+        reader.expect(' ');
+        float z = reader.readFloat();
+        return result.createList(Stream.of(x, y, z).map(result::createFloat));
     }
 
-    private <T> Dynamic<T> updateDust(Dynamic<T> dynamic, String string) {
+    private <T> Dynamic<T> updateDust(final Dynamic<T> result, final String contents) {
         try {
-            StringReader stringReader = new StringReader(string);
-            Dynamic<T> dynamic2 = readVector(dynamic, stringReader);
-            stringReader.expect(' ');
-            float f = stringReader.readFloat();
-            return dynamic.set("color", dynamic2).set("scale", dynamic.createFloat(f));
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse particle options: {}", string, exception);
-            return dynamic;
+            StringReader reader = new StringReader(contents);
+            Dynamic<T> vector = readVector(result, reader);
+            reader.expect(' ');
+            float scale = reader.readFloat();
+            return result.set("color", vector).set("scale", result.createFloat(scale));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to parse particle options: {}", contents, e);
+            return result;
         }
     }
 
-    private <T> Dynamic<T> updateDustTransition(Dynamic<T> dynamic, String string) {
+    private <T> Dynamic<T> updateDustTransition(final Dynamic<T> result, final String contents) {
         try {
-            StringReader stringReader = new StringReader(string);
-            Dynamic<T> dynamic2 = readVector(dynamic, stringReader);
-            stringReader.expect(' ');
-            float f = stringReader.readFloat();
-            stringReader.expect(' ');
-            Dynamic<T> dynamic3 = readVector(dynamic, stringReader);
-            return dynamic.set("from_color", dynamic2).set("to_color", dynamic3).set("scale", dynamic.createFloat(f));
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse particle options: {}", string, exception);
-            return dynamic;
+            StringReader reader = new StringReader(contents);
+            Dynamic<T> from = readVector(result, reader);
+            reader.expect(' ');
+            float scale = reader.readFloat();
+            reader.expect(' ');
+            Dynamic<T> to = readVector(result, reader);
+            return result.set("from_color", from).set("to_color", to).set("scale", result.createFloat(scale));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to parse particle options: {}", contents, e);
+            return result;
         }
     }
 
-    private <T> Dynamic<T> updateSculkCharge(Dynamic<T> dynamic, String string) {
+    private <T> Dynamic<T> updateSculkCharge(final Dynamic<T> result, final String contents) {
         try {
-            StringReader stringReader = new StringReader(string);
-            float f = stringReader.readFloat();
-            return dynamic.set("roll", dynamic.createFloat(f));
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse particle options: {}", string, exception);
-            return dynamic;
+            StringReader reader = new StringReader(contents);
+            float roll = reader.readFloat();
+            return result.set("roll", result.createFloat(roll));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to parse particle options: {}", contents, e);
+            return result;
         }
     }
 
-    private <T> Dynamic<T> updateVibration(Dynamic<T> dynamic, String string) {
+    private <T> Dynamic<T> updateVibration(final Dynamic<T> result, final String contents) {
         try {
-            StringReader stringReader = new StringReader(string);
-            float f = (float)stringReader.readDouble();
-            stringReader.expect(' ');
-            float g = (float)stringReader.readDouble();
-            stringReader.expect(' ');
-            float h = (float)stringReader.readDouble();
-            stringReader.expect(' ');
-            int i = stringReader.readInt();
-            Dynamic<T> dynamic2 = (Dynamic<T>)dynamic.createIntList(IntStream.of(Mth.floor(f), Mth.floor(g), Mth.floor(h)));
-            Dynamic<T> dynamic3 = dynamic.createMap(
-                Map.of(dynamic.createString("type"), dynamic.createString("minecraft:block"), dynamic.createString("pos"), dynamic2)
+            StringReader reader = new StringReader(contents);
+            float destX = (float)reader.readDouble();
+            reader.expect(' ');
+            float destY = (float)reader.readDouble();
+            reader.expect(' ');
+            float destZ = (float)reader.readDouble();
+            reader.expect(' ');
+            int arrivalInTicks = reader.readInt();
+            Dynamic<T> blockPos = (Dynamic<T>)result.createIntList(IntStream.of(Mth.floor(destX), Mth.floor(destY), Mth.floor(destZ)));
+            Dynamic<T> positionSource = result.createMap(
+                Map.of(result.createString("type"), result.createString("minecraft:block"), result.createString("pos"), blockPos)
             );
-            return dynamic.set("destination", dynamic3).set("arrival_in_ticks", dynamic.createInt(i));
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse particle options: {}", string, exception);
-            return dynamic;
+            return result.set("destination", positionSource).set("arrival_in_ticks", result.createInt(arrivalInTicks));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to parse particle options: {}", contents, e);
+            return result;
         }
     }
 
-    private <T> Dynamic<T> updateShriek(Dynamic<T> dynamic, String string) {
+    private <T> Dynamic<T> updateShriek(final Dynamic<T> result, final String contents) {
         try {
-            StringReader stringReader = new StringReader(string);
-            int i = stringReader.readInt();
-            return dynamic.set("delay", dynamic.createInt(i));
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse particle options: {}", string, exception);
-            return dynamic;
+            StringReader reader = new StringReader(contents);
+            int delay = reader.readInt();
+            return result.set("delay", result.createInt(delay));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to parse particle options: {}", contents, e);
+            return result;
         }
     }
 }

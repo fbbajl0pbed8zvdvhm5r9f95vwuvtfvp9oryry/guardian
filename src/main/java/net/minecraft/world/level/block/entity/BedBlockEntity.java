@@ -9,13 +9,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BedBlockEntity extends BlockEntity {
     private final DyeColor color;
 
-    public BedBlockEntity(BlockPos blockPos, BlockState blockState) {
-        this(blockPos, blockState, ((BedBlock)blockState.getBlock()).getColor());
+    public BedBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        this(worldPosition, blockState, ((BedBlock)blockState.getBlock()).getColor());
     }
 
-    public BedBlockEntity(BlockPos blockPos, BlockState blockState, DyeColor dyeColor) {
-        super(BlockEntityType.BED, blockPos, blockState);
-        this.color = dyeColor;
+    public BedBlockEntity(final BlockPos worldPosition, final BlockState blockState, final DyeColor color) {
+        super(BlockEntityType.BED, worldPosition, blockState);
+        this.color = color;
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

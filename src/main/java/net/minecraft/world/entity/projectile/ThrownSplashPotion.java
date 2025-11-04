@@ -18,16 +18,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 
 public class ThrownSplashPotion extends AbstractThrownPotion {
-    public ThrownSplashPotion(EntityType<? extends ThrownSplashPotion> entityType, Level level) {
-        super(entityType, level);
+    public ThrownSplashPotion(final EntityType<? extends ThrownSplashPotion> type, final Level level) {
+        super(type, level);
     }
 
-    public ThrownSplashPotion(Level level, LivingEntity livingEntity, ItemStack itemStack) {
-        super(EntityType.SPLASH_POTION, level, livingEntity, itemStack);
+    public ThrownSplashPotion(final Level level, final LivingEntity owner, final ItemStack itemStack) {
+        super(EntityType.SPLASH_POTION, level, owner, itemStack);
     }
 
-    public ThrownSplashPotion(Level level, double d, double e, double f, ItemStack itemStack) {
-        super(EntityType.SPLASH_POTION, level, d, e, f, itemStack);
+    public ThrownSplashPotion(final Level level, final double x, final double y, final double z, final ItemStack itemStack) {
+        super(EntityType.SPLASH_POTION, level, x, y, z, itemStack);
     }
 
     @Override
@@ -36,34 +36,34 @@ public class ThrownSplashPotion extends AbstractThrownPotion {
     }
 
     @Override
-    public void onHitAsPotion(ServerLevel serverLevel, ItemStack itemStack, HitResult hitResult) {
-        PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        float f = itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F);
-        Iterable<MobEffectInstance> iterable = potionContents.getAllEffects();
-        AABB aABB = this.getBoundingBox().move(hitResult.getLocation().subtract(this.position()));
-        AABB aABB2 = aABB.inflate(4.0, 2.0, 4.0);
-        List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, aABB2);
-        float g = ProjectileUtil.computeMargin(this);
-        if (!list.isEmpty()) {
-            Entity entity = this.getEffectSource();
+    public void onHitAsPotion(final ServerLevel level, final ItemStack potionItem, final HitResult hitResult) {
+        PotionContents contents = potionItem.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+        float durationScale = potionItem.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F);
+        Iterable<MobEffectInstance> mobEffects = contents.getAllEffects();
+        AABB potionAabb = this.getBoundingBox().move(hitResult.getLocation().subtract(this.position()));
+        AABB effectAabb = potionAabb.inflate(4.0, 2.0, 4.0);
+        List<LivingEntity> entities = this.level().getEntitiesOfClass(LivingEntity.class, effectAabb);
+        float margin = ProjectileUtil.computeMargin(this);
+        if (!entities.isEmpty()) {
+            Entity effectSource = this.getEffectSource();
 
-            for (LivingEntity livingEntity : list) {
-                if (livingEntity.isAffectedByPotions()) {
-                    double d = aABB.distanceToSqr(livingEntity.getBoundingBox().inflate(g));
-                    if (d < 16.0) {
-                        double e = 1.0 - Math.sqrt(d) / 4.0;
+            for (LivingEntity entity : entities) {
+                if (entity.isAffectedByPotions()) {
+                    double dist = potionAabb.distanceToSqr(entity.getBoundingBox().inflate(margin));
+                    if (dist < 16.0) {
+                        double scale = 1.0 - Math.sqrt(dist) / 4.0;
 
-                        for (MobEffectInstance mobEffectInstance : iterable) {
-                            Holder<MobEffect> holder = mobEffectInstance.getEffect();
-                            if (holder.value().isInstantenous()) {
-                                holder.value().applyInstantenousEffect(serverLevel, this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
+                        for (MobEffectInstance effectInstance : mobEffects) {
+                            Holder<MobEffect> effect = effectInstance.getEffect();
+                            if (effect.value().isInstantenous()) {
+                                effect.value().applyInstantenousEffect(level, this, this.getOwner(), entity, effectInstance.getAmplifier(), scale);
                             } else {
-                                int i = mobEffectInstance.mapDuration(ix -> (int)(e * ix * f + 0.5));
-                                MobEffectInstance mobEffectInstance2 = new MobEffectInstance(
-                                    holder, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()
+                                int duration = effectInstance.mapDuration(d -> (int)(scale * d * durationScale + 0.5));
+                                MobEffectInstance newEffect = new MobEffectInstance(
+                                    effect, duration, effectInstance.getAmplifier(), effectInstance.isAmbient(), effectInstance.isVisible()
                                 );
-                                if (!mobEffectInstance2.endsWithin(20)) {
-                                    livingEntity.addEffect(mobEffectInstance2, entity);
+                                if (!newEffect.endsWithin(20)) {
+                                    entity.addEffect(newEffect, effectSource);
                                 }
                             }
                         }

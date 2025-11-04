@@ -10,8 +10,8 @@ public class TimeUtil {
     public static final long SECONDS_PER_HOUR = TimeUnit.HOURS.toSeconds(1L);
     public static final int SECONDS_PER_MINUTE = (int)TimeUnit.MINUTES.toSeconds(1L);
 
-    public static UniformInt rangeOfSeconds(int i, int j) {
-        return UniformInt.of(i * 20, j * 20);
+    public static UniformInt rangeOfSeconds(final int minInclusive, final int maxInclusive) {
+        return UniformInt.of(minInclusive * 20, maxInclusive * 20);
     }
 }
 

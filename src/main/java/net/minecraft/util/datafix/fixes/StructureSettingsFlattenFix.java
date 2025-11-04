@@ -8,48 +8,45 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class StructureSettingsFlattenFix extends DataFix {
-    public StructureSettingsFlattenFix(Schema schema) {
-        super(schema, false);
+    public StructureSettingsFlattenFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.WORLD_GEN_SETTINGS);
-        OpticFinder<?> opticFinder = type.findField("dimensions");
+        Type<?> worldGenSettingsType = this.getInputSchema().getType(References.WORLD_GEN_SETTINGS);
+        OpticFinder<?> dimensions = worldGenSettingsType.findField("dimensions");
         return this.fixTypeEverywhereTyped(
             "StructureSettingsFlatten",
-            type,
-            typed -> typed.updateTyped(
-                opticFinder,
-                typedx -> Util.writeAndReadTypedOrThrow(
-                    typedx, opticFinder.type(), dynamic -> dynamic.updateMapValues(StructureSettingsFlattenFix::fixDimension)
+            worldGenSettingsType,
+            input -> input.updateTyped(
+                dimensions,
+                typed -> Util.writeAndReadTypedOrThrow(
+                    typed, dimensions.type(), serialized -> serialized.updateMapValues(StructureSettingsFlattenFix::fixDimension)
                 )
             )
         );
     }
 
-    private static Pair<Dynamic<?>, Dynamic<?>> fixDimension(Pair<Dynamic<?>, Dynamic<?>> pair) {
-        Dynamic<?> dynamic = pair.getSecond();
+    private static Pair<Dynamic<?>, Dynamic<?>> fixDimension(final Pair<Dynamic<?>, Dynamic<?>> entry) {
+        Dynamic<?> dimension = entry.getSecond();
         return Pair.of(
-            pair.getFirst(),
-            dynamic.update(
-                "generator", dynamicx -> dynamicx.update("settings", dynamicxx -> dynamicxx.update("structures", StructureSettingsFlattenFix::fixStructures))
-            )
+            entry.getFirst(), dimension.update("generator", g -> g.update("settings", s -> s.update("structures", StructureSettingsFlattenFix::fixStructures)))
         );
     }
 
-    private static Dynamic<?> fixStructures(Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = dynamic.get("structures")
+    private static Dynamic<?> fixStructures(final Dynamic<?> input) {
+        Dynamic<?> structures = input.get("structures")
             .orElseEmptyMap()
-            .updateMapValues(pair -> pair.mapSecond(dynamic2x -> dynamic2x.set("type", dynamic.createString("minecraft:random_spread"))));
+            .updateMapValues(p -> p.mapSecond(s -> s.set("type", input.createString("minecraft:random_spread"))));
         return DataFixUtils.orElse(
-            dynamic.get("stronghold")
+            input.get("stronghold")
                 .result()
-                .map(dynamic3 -> dynamic2.set("minecraft:stronghold", dynamic3.set("type", dynamic.createString("minecraft:concentric_rings")))),
-            dynamic2
+                .map(stronghold -> structures.set("minecraft:stronghold", stronghold.set("type", input.createString("minecraft:concentric_rings")))),
+            structures
         );
     }
 }

@@ -9,12 +9,12 @@ import net.minecraft.util.RandomSource;
 @Environment(EnvType.CLIENT)
 public record SingleSpriteSource(BakedGlyph glyph) implements GlyphSource {
     @Override
-    public BakedGlyph getGlyph(int i) {
+    public BakedGlyph getGlyph(final int codepoint) {
         return this.glyph;
     }
 
     @Override
-    public BakedGlyph getRandomGlyph(RandomSource randomSource, int i) {
+    public BakedGlyph getRandomGlyph(final RandomSource random, final int width) {
         return this.glyph;
     }
 }

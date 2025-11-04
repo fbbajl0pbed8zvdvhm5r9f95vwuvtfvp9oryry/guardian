@@ -20,26 +20,26 @@ import net.minecraft.world.level.levelgen.Aquifer;
 public record ConfiguredWorldCarver<WC extends CarverConfiguration>(WorldCarver<WC> worldCarver, WC config) {
     public static final Codec<ConfiguredWorldCarver<?>> DIRECT_CODEC = BuiltInRegistries.CARVER
         .byNameCodec()
-        .dispatch(configuredWorldCarver -> configuredWorldCarver.worldCarver, WorldCarver::configuredCodec);
+        .dispatch(c -> c.worldCarver, WorldCarver::configuredCodec);
     public static final Codec<Holder<ConfiguredWorldCarver<?>>> CODEC = RegistryFileCodec.create(Registries.CONFIGURED_CARVER, DIRECT_CODEC);
     public static final Codec<HolderSet<ConfiguredWorldCarver<?>>> LIST_CODEC = RegistryCodecs.homogeneousList(Registries.CONFIGURED_CARVER, DIRECT_CODEC);
 
-    public boolean isStartChunk(RandomSource randomSource) {
-        return this.worldCarver.isStartChunk(this.config, randomSource);
+    public boolean isStartChunk(final RandomSource random) {
+        return this.worldCarver.isStartChunk(this.config, random);
     }
 
     public boolean carve(
-        CarvingContext carvingContext,
-        ChunkAccess chunkAccess,
-        Function<BlockPos, Holder<Biome>> function,
-        RandomSource randomSource,
-        Aquifer aquifer,
-        ChunkPos chunkPos,
-        CarvingMask carvingMask
+        final CarvingContext context,
+        final ChunkAccess chunk,
+        final Function<BlockPos, Holder<Biome>> biomeGetter,
+        final RandomSource random,
+        final Aquifer aquifer,
+        final ChunkPos sourceChunkPos,
+        final CarvingMask mask
     ) {
-        return SharedConstants.debugVoidTerrain(chunkAccess.getPos())
+        return SharedConstants.debugVoidTerrain(chunk.getPos())
             ? false
-            : this.worldCarver.carve(carvingContext, this.config, chunkAccess, function, randomSource, aquifer, chunkPos, carvingMask);
+            : this.worldCarver.carve(context, this.config, chunk, biomeGetter, random, aquifer, sourceChunkPos, mask);
     }
 }
 

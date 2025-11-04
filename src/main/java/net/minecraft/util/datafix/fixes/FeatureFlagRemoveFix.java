@@ -16,41 +16,39 @@ public class FeatureFlagRemoveFix extends DataFix {
     private final String name;
     private final Set<String> flagsToRemove;
 
-    public FeatureFlagRemoveFix(Schema schema, String string, Set<String> set) {
-        super(schema, false);
-        this.name = string;
-        this.flagsToRemove = set;
+    public FeatureFlagRemoveFix(final Schema outputSchema, final String name, final Set<String> flagsToRemove) {
+        super(outputSchema, false);
+        this.name = name;
+        this.flagsToRemove = flagsToRemove;
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            this.name, this.getInputSchema().getType(References.LIGHTWEIGHT_LEVEL), typed -> typed.update(DSL.remainderFinder(), this::fixTag)
+            this.name, this.getInputSchema().getType(References.LIGHTWEIGHT_LEVEL), input -> input.update(DSL.remainderFinder(), this::fixTag)
         );
     }
 
-    private <T> Dynamic<T> fixTag(Dynamic<T> dynamic) {
-        List<Dynamic<T>> list = dynamic.get("removed_features").asStream().collect(Collectors.toCollection(ArrayList::new));
-        Dynamic<T> dynamic2 = dynamic.update(
-            "enabled_features", dynamic2x -> DataFixUtils.orElse(dynamic2x.asStreamOpt().result().map(stream -> stream.filter(dynamic2xx -> {
-                Optional<String> optional = dynamic2xx.asString().result();
-                if (optional.isEmpty()) {
-                    return true;
-                }
+    private <T> Dynamic<T> fixTag(final Dynamic<T> tag) {
+        List<Dynamic<T>> inactiveFeatures = tag.get("removed_features").asStream().collect(Collectors.toCollection(ArrayList::new));
+        Dynamic<T> result = tag.update("enabled_features", features -> DataFixUtils.orElse(features.asStreamOpt().result().map(s -> s.filter(feature -> {
+            Optional<String> asString = feature.asString().result();
+            if (asString.isEmpty()) {
+                return true;
+            }
 
-                boolean bl = this.flagsToRemove.contains(optional.get());
-                if (bl) {
-                    list.add(dynamic.createString(optional.get()));
-                }
+            boolean shouldRemove = this.flagsToRemove.contains(asString.get());
+            if (shouldRemove) {
+                inactiveFeatures.add(tag.createString(asString.get()));
+            }
 
-                return !bl;
-            })).map(dynamic::createList), dynamic2x)
-        );
-        if (!list.isEmpty()) {
-            dynamic2 = dynamic2.set("removed_features", dynamic.createList(list.stream()));
+            return !shouldRemove;
+        })).map(tag::createList), features));
+        if (!inactiveFeatures.isEmpty()) {
+            result = result.set("removed_features", tag.createList(inactiveFeatures.stream()));
         }
 
-        return dynamic2;
+        return result;
     }
 }
 

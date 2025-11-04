@@ -38,7 +38,7 @@ public class StructureBlockEditScreen extends Screen {
     private static final Component SHOW_BOUNDING_BOX_LABEL = Component.translatable("structure_block.show_boundingbox");
     private static final ImmutableList<StructureMode> ALL_MODES = ImmutableList.copyOf(StructureMode.values());
     private static final ImmutableList<StructureMode> DEFAULT_MODES = ALL_MODES.stream()
-        .filter(structureMode -> structureMode != StructureMode.DATA)
+        .filter(m -> m != StructureMode.DATA)
         .collect(ImmutableList.toImmutableList());
     private final StructureBlockEntity structure;
     private Mirror initialMirror = Mirror.NONE;
@@ -72,9 +72,9 @@ public class StructureBlockEditScreen extends Screen {
     private CycleButton<Boolean> toggleBoundingBox;
     private final DecimalFormat decimalFormat = new DecimalFormat("0.0###", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
-    public StructureBlockEditScreen(StructureBlockEntity structureBlockEntity) {
+    public StructureBlockEditScreen(final StructureBlockEntity structure) {
         super(Component.translatable(Blocks.STRUCTURE_BLOCK.getDescriptionId()));
-        this.structure = structureBlockEntity;
+        this.structure = structure;
     }
 
     private void onDone() {
@@ -118,14 +118,12 @@ public class StructureBlockEditScreen extends Screen {
             }
         }).bounds(this.width / 2 + 4 + 100, 185, 50, 20).build());
         this.addRenderableWidget(
-            CycleButton.<StructureMode>builder(
-                    structureMode -> Component.translatable("structure_block.mode." + structureMode.getSerializedName()), this.initialMode
-                )
+            CycleButton.<StructureMode>builder(value -> Component.translatable("structure_block.mode." + value.getSerializedName()), this.initialMode)
                 .withValues(DEFAULT_MODES, ALL_MODES)
                 .displayOnlyValue()
-                .create(this.width / 2 - 4 - 150, 185, 50, 20, Component.literal("MODE"), (cycleButton, structureMode) -> {
-                    this.structure.setMode(structureMode);
-                    this.updateMode(structureMode);
+                .create(this.width / 2 - 4 - 150, 185, 50, 20, Component.literal("MODE"), (button, value) -> {
+                    this.structure.setMode(value);
+                    this.updateMode(value);
                 })
         );
         this.detectButton = this.addRenderableWidget(Button.builder(Component.translatable("structure_block.button.detect_size"), button -> {
@@ -137,28 +135,28 @@ public class StructureBlockEditScreen extends Screen {
         this.includeEntitiesButton = this.addRenderableWidget(
             CycleButton.onOffBuilder(!this.structure.isIgnoreEntities())
                 .displayOnlyValue()
-                .create(this.width / 2 + 4 + 100, 160, 50, 20, INCLUDE_ENTITIES_LABEL, (cycleButton, boolean_) -> this.structure.setIgnoreEntities(!boolean_))
+                .create(this.width / 2 + 4 + 100, 160, 50, 20, INCLUDE_ENTITIES_LABEL, (button, value) -> this.structure.setIgnoreEntities(!value))
         );
         this.strictButton = this.addRenderableWidget(
             CycleButton.onOffBuilder(this.structure.isStrict())
                 .displayOnlyValue()
-                .create(this.width / 2 + 4 + 100, 120, 50, 20, STRICT_LABEL, (cycleButton, boolean_) -> this.structure.setStrict(boolean_))
+                .create(this.width / 2 + 4 + 100, 120, 50, 20, STRICT_LABEL, (button, value) -> this.structure.setStrict(value))
         );
         this.mirrorButton = this.addRenderableWidget(
             CycleButton.builder(Mirror::symbol, this.initialMirror)
                 .withValues(Mirror.values())
                 .displayOnlyValue()
-                .create(this.width / 2 - 20, 185, 40, 20, Component.literal("MIRROR"), (cycleButton, mirror) -> this.structure.setMirror(mirror))
+                .create(this.width / 2 - 20, 185, 40, 20, Component.literal("MIRROR"), (button, value) -> this.structure.setMirror(value))
         );
         this.toggleAirButton = this.addRenderableWidget(
             CycleButton.onOffBuilder(this.structure.getShowAir())
                 .displayOnlyValue()
-                .create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_AIR_LABEL, (cycleButton, boolean_) -> this.structure.setShowAir(boolean_))
+                .create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_AIR_LABEL, (button, value) -> this.structure.setShowAir(value))
         );
         this.toggleBoundingBox = this.addRenderableWidget(
             CycleButton.onOffBuilder(this.structure.getShowBoundingBox())
                 .displayOnlyValue()
-                .create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_BOUNDING_BOX_LABEL, (cycleButton, boolean_) -> this.structure.setShowBoundingBox(boolean_))
+                .create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_BOUNDING_BOX_LABEL, (button, value) -> this.structure.setShowBoundingBox(value))
         );
         this.rot0Button = this.addRenderableWidget(Button.builder(Component.literal("0"), button -> {
             this.structure.setRotation(Rotation.NONE);
@@ -178,40 +176,40 @@ public class StructureBlockEditScreen extends Screen {
         }).bounds(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20).build());
         this.nameEdit = new EditBox(this.font, this.width / 2 - 152, 40, 300, 20, Component.translatable("structure_block.structure_name")) {
             @Override
-            public boolean charTyped(CharacterEvent characterEvent) {
-                return !StructureBlockEditScreen.this.isValidCharacterForName(this.getValue(), characterEvent.codepoint(), this.getCursorPosition())
+            public boolean charTyped(final CharacterEvent event) {
+                return !StructureBlockEditScreen.this.isValidCharacterForName(this.getValue(), event.codepoint(), this.getCursorPosition())
                     ? false
-                    : super.charTyped(characterEvent);
+                    : super.charTyped(event);
             }
         };
         this.nameEdit.setMaxLength(128);
         this.nameEdit.setValue(this.structure.getStructureName());
         this.addWidget(this.nameEdit);
-        BlockPos blockPos = this.structure.getStructurePos();
+        BlockPos minPos = this.structure.getStructurePos();
         this.posXEdit = new EditBox(this.font, this.width / 2 - 152, 80, 80, 20, Component.translatable("structure_block.position.x"));
         this.posXEdit.setMaxLength(15);
-        this.posXEdit.setValue(Integer.toString(blockPos.getX()));
+        this.posXEdit.setValue(Integer.toString(minPos.getX()));
         this.addWidget(this.posXEdit);
         this.posYEdit = new EditBox(this.font, this.width / 2 - 72, 80, 80, 20, Component.translatable("structure_block.position.y"));
         this.posYEdit.setMaxLength(15);
-        this.posYEdit.setValue(Integer.toString(blockPos.getY()));
+        this.posYEdit.setValue(Integer.toString(minPos.getY()));
         this.addWidget(this.posYEdit);
         this.posZEdit = new EditBox(this.font, this.width / 2 + 8, 80, 80, 20, Component.translatable("structure_block.position.z"));
         this.posZEdit.setMaxLength(15);
-        this.posZEdit.setValue(Integer.toString(blockPos.getZ()));
+        this.posZEdit.setValue(Integer.toString(minPos.getZ()));
         this.addWidget(this.posZEdit);
-        Vec3i vec3i = this.structure.getStructureSize();
+        Vec3i maxPos = this.structure.getStructureSize();
         this.sizeXEdit = new EditBox(this.font, this.width / 2 - 152, 120, 80, 20, Component.translatable("structure_block.size.x"));
         this.sizeXEdit.setMaxLength(15);
-        this.sizeXEdit.setValue(Integer.toString(vec3i.getX()));
+        this.sizeXEdit.setValue(Integer.toString(maxPos.getX()));
         this.addWidget(this.sizeXEdit);
         this.sizeYEdit = new EditBox(this.font, this.width / 2 - 72, 120, 80, 20, Component.translatable("structure_block.size.y"));
         this.sizeYEdit.setMaxLength(15);
-        this.sizeYEdit.setValue(Integer.toString(vec3i.getY()));
+        this.sizeYEdit.setValue(Integer.toString(maxPos.getY()));
         this.addWidget(this.sizeYEdit);
         this.sizeZEdit = new EditBox(this.font, this.width / 2 + 8, 120, 80, 20, Component.translatable("structure_block.size.z"));
         this.sizeZEdit.setMaxLength(15);
-        this.sizeZEdit.setValue(Integer.toString(vec3i.getZ()));
+        this.sizeZEdit.setValue(Integer.toString(maxPos.getZ()));
         this.addWidget(this.sizeZEdit);
         this.integrityEdit = new EditBox(this.font, this.width / 2 - 152, 120, 80, 20, Component.translatable("structure_block.integrity.integrity"));
         this.integrityEdit.setMaxLength(15);
@@ -235,28 +233,28 @@ public class StructureBlockEditScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
-        String string = this.nameEdit.getValue();
-        String string2 = this.posXEdit.getValue();
-        String string3 = this.posYEdit.getValue();
-        String string4 = this.posZEdit.getValue();
-        String string5 = this.sizeXEdit.getValue();
-        String string6 = this.sizeYEdit.getValue();
-        String string7 = this.sizeZEdit.getValue();
-        String string8 = this.integrityEdit.getValue();
-        String string9 = this.seedEdit.getValue();
-        String string10 = this.dataEdit.getValue();
-        this.init(i, j);
-        this.nameEdit.setValue(string);
-        this.posXEdit.setValue(string2);
-        this.posYEdit.setValue(string3);
-        this.posZEdit.setValue(string4);
-        this.sizeXEdit.setValue(string5);
-        this.sizeYEdit.setValue(string6);
-        this.sizeZEdit.setValue(string7);
-        this.integrityEdit.setValue(string8);
-        this.seedEdit.setValue(string9);
-        this.dataEdit.setValue(string10);
+    public void resize(final int width, final int height) {
+        String oldNameEdit = this.nameEdit.getValue();
+        String oldPosXEdit = this.posXEdit.getValue();
+        String oldPosYEdit = this.posYEdit.getValue();
+        String oldPosZEdit = this.posZEdit.getValue();
+        String oldSizeXEdit = this.sizeXEdit.getValue();
+        String oldSizeYEdit = this.sizeYEdit.getValue();
+        String oldSizeZEdit = this.sizeZEdit.getValue();
+        String oldIntegrityEdit = this.integrityEdit.getValue();
+        String oldSeedEdit = this.seedEdit.getValue();
+        String oldDataEdit = this.dataEdit.getValue();
+        this.init(width, height);
+        this.nameEdit.setValue(oldNameEdit);
+        this.posXEdit.setValue(oldPosXEdit);
+        this.posYEdit.setValue(oldPosYEdit);
+        this.posZEdit.setValue(oldPosZEdit);
+        this.sizeXEdit.setValue(oldSizeXEdit);
+        this.sizeYEdit.setValue(oldSizeYEdit);
+        this.sizeZEdit.setValue(oldSizeZEdit);
+        this.integrityEdit.setValue(oldIntegrityEdit);
+        this.seedEdit.setValue(oldSeedEdit);
+        this.dataEdit.setValue(oldDataEdit);
     }
 
     private void updateDirectionButtons() {
@@ -279,7 +277,7 @@ public class StructureBlockEditScreen extends Screen {
         }
     }
 
-    private void updateMode(StructureMode structureMode) {
+    private void updateMode(final StructureMode mode) {
         this.nameEdit.setVisible(false);
         this.posXEdit.setVisible(false);
         this.posYEdit.setVisible(false);
@@ -302,7 +300,7 @@ public class StructureBlockEditScreen extends Screen {
         this.rot270Button.visible = false;
         this.toggleAirButton.visible = false;
         this.toggleBoundingBox.visible = false;
-        switch (structureMode) {
+        switch (mode) {
             case SAVE:
                 this.nameEdit.setVisible(true);
                 this.posXEdit.setVisible(true);
@@ -343,15 +341,15 @@ public class StructureBlockEditScreen extends Screen {
         }
     }
 
-    private boolean sendToServer(StructureBlockEntity.UpdateType updateType) {
-        BlockPos blockPos = new BlockPos(
+    private boolean sendToServer(final StructureBlockEntity.UpdateType updateType) {
+        BlockPos offset = new BlockPos(
             this.parseCoordinate(this.posXEdit.getValue()), this.parseCoordinate(this.posYEdit.getValue()), this.parseCoordinate(this.posZEdit.getValue())
         );
-        Vec3i vec3i = new Vec3i(
+        Vec3i size = new Vec3i(
             this.parseCoordinate(this.sizeXEdit.getValue()), this.parseCoordinate(this.sizeYEdit.getValue()), this.parseCoordinate(this.sizeZEdit.getValue())
         );
-        float f = this.parseIntegrity(this.integrityEdit.getValue());
-        long l = this.parseSeed(this.seedEdit.getValue());
+        float integrity = this.parseIntegrity(this.integrityEdit.getValue());
+        long seed = this.parseSeed(this.seedEdit.getValue());
         this.minecraft
             .getConnection()
             .send(
@@ -360,8 +358,8 @@ public class StructureBlockEditScreen extends Screen {
                     updateType,
                     this.structure.getMode(),
                     this.nameEdit.getValue(),
-                    blockPos,
-                    vec3i,
+                    offset,
+                    size,
                     this.structure.getMirror(),
                     this.structure.getRotation(),
                     this.dataEdit.getValue(),
@@ -369,33 +367,33 @@ public class StructureBlockEditScreen extends Screen {
                     this.structure.isStrict(),
                     this.structure.getShowAir(),
                     this.structure.getShowBoundingBox(),
-                    f,
-                    l
+                    integrity,
+                    seed
                 )
             );
         return true;
     }
 
-    private long parseSeed(String string) {
+    private long parseSeed(final String value) {
         try {
-            return Long.valueOf(string);
-        } catch (NumberFormatException numberFormatException) {
+            return Long.valueOf(value);
+        } catch (NumberFormatException ignored) {
             return 0L;
         }
     }
 
-    private float parseIntegrity(String string) {
+    private float parseIntegrity(final String value) {
         try {
-            return Float.valueOf(string);
-        } catch (NumberFormatException numberFormatException) {
+            return Float.valueOf(value);
+        } catch (NumberFormatException ignored) {
             return 1.0F;
         }
     }
 
-    private int parseCoordinate(String string) {
+    private int parseCoordinate(final String value) {
         try {
-            return Integer.parseInt(string);
-        } catch (NumberFormatException numberFormatException) {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ignored) {
             return 0;
         }
     }
@@ -406,10 +404,10 @@ public class StructureBlockEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (super.keyPressed(keyEvent)) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (super.keyPressed(event)) {
             return true;
-        } else if (keyEvent.isConfirmation()) {
+        } else if (event.isConfirmation()) {
             this.onDone();
             return true;
         } else {
@@ -418,46 +416,46 @@ public class StructureBlockEditScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        StructureMode structureMode = this.structure.getMode();
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, -1);
-        if (structureMode != StructureMode.DATA) {
-            guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 153, 30, -6250336);
-            this.nameEdit.render(guiGraphics, i, j, f);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        StructureMode mode = this.structure.getMode();
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 10, -1);
+        if (mode != StructureMode.DATA) {
+            graphics.drawString(this.font, NAME_LABEL, this.width / 2 - 153, 30, -6250336);
+            this.nameEdit.render(graphics, mouseX, mouseY, a);
         }
 
-        if (structureMode == StructureMode.LOAD || structureMode == StructureMode.SAVE) {
-            guiGraphics.drawString(this.font, POSITION_LABEL, this.width / 2 - 153, 70, -6250336);
-            this.posXEdit.render(guiGraphics, i, j, f);
-            this.posYEdit.render(guiGraphics, i, j, f);
-            this.posZEdit.render(guiGraphics, i, j, f);
-            guiGraphics.drawString(this.font, INCLUDE_ENTITIES_LABEL, this.width / 2 + 154 - this.font.width(INCLUDE_ENTITIES_LABEL), 150, -6250336);
+        if (mode == StructureMode.LOAD || mode == StructureMode.SAVE) {
+            graphics.drawString(this.font, POSITION_LABEL, this.width / 2 - 153, 70, -6250336);
+            this.posXEdit.render(graphics, mouseX, mouseY, a);
+            this.posYEdit.render(graphics, mouseX, mouseY, a);
+            this.posZEdit.render(graphics, mouseX, mouseY, a);
+            graphics.drawString(this.font, INCLUDE_ENTITIES_LABEL, this.width / 2 + 154 - this.font.width(INCLUDE_ENTITIES_LABEL), 150, -6250336);
         }
 
-        if (structureMode == StructureMode.SAVE) {
-            guiGraphics.drawString(this.font, SIZE_LABEL, this.width / 2 - 153, 110, -6250336);
-            this.sizeXEdit.render(guiGraphics, i, j, f);
-            this.sizeYEdit.render(guiGraphics, i, j, f);
-            this.sizeZEdit.render(guiGraphics, i, j, f);
-            guiGraphics.drawString(this.font, DETECT_SIZE_LABEL, this.width / 2 + 154 - this.font.width(DETECT_SIZE_LABEL), 110, -6250336);
-            guiGraphics.drawString(this.font, SHOW_AIR_LABEL, this.width / 2 + 154 - this.font.width(SHOW_AIR_LABEL), 70, -6250336);
+        if (mode == StructureMode.SAVE) {
+            graphics.drawString(this.font, SIZE_LABEL, this.width / 2 - 153, 110, -6250336);
+            this.sizeXEdit.render(graphics, mouseX, mouseY, a);
+            this.sizeYEdit.render(graphics, mouseX, mouseY, a);
+            this.sizeZEdit.render(graphics, mouseX, mouseY, a);
+            graphics.drawString(this.font, DETECT_SIZE_LABEL, this.width / 2 + 154 - this.font.width(DETECT_SIZE_LABEL), 110, -6250336);
+            graphics.drawString(this.font, SHOW_AIR_LABEL, this.width / 2 + 154 - this.font.width(SHOW_AIR_LABEL), 70, -6250336);
         }
 
-        if (structureMode == StructureMode.LOAD) {
-            guiGraphics.drawString(this.font, INTEGRITY_LABEL, this.width / 2 - 153, 110, -6250336);
-            this.integrityEdit.render(guiGraphics, i, j, f);
-            this.seedEdit.render(guiGraphics, i, j, f);
-            guiGraphics.drawString(this.font, STRICT_LABEL, this.width / 2 + 154 - this.font.width(STRICT_LABEL), 110, -6250336);
-            guiGraphics.drawString(this.font, SHOW_BOUNDING_BOX_LABEL, this.width / 2 + 154 - this.font.width(SHOW_BOUNDING_BOX_LABEL), 70, -6250336);
+        if (mode == StructureMode.LOAD) {
+            graphics.drawString(this.font, INTEGRITY_LABEL, this.width / 2 - 153, 110, -6250336);
+            this.integrityEdit.render(graphics, mouseX, mouseY, a);
+            this.seedEdit.render(graphics, mouseX, mouseY, a);
+            graphics.drawString(this.font, STRICT_LABEL, this.width / 2 + 154 - this.font.width(STRICT_LABEL), 110, -6250336);
+            graphics.drawString(this.font, SHOW_BOUNDING_BOX_LABEL, this.width / 2 + 154 - this.font.width(SHOW_BOUNDING_BOX_LABEL), 70, -6250336);
         }
 
-        if (structureMode == StructureMode.DATA) {
-            guiGraphics.drawString(this.font, CUSTOM_DATA_LABEL, this.width / 2 - 153, 110, -6250336);
-            this.dataEdit.render(guiGraphics, i, j, f);
+        if (mode == StructureMode.DATA) {
+            graphics.drawString(this.font, CUSTOM_DATA_LABEL, this.width / 2 - 153, 110, -6250336);
+            this.dataEdit.render(graphics, mouseX, mouseY, a);
         }
 
-        guiGraphics.drawString(this.font, structureMode.getDisplayName(), this.width / 2 - 153, 174, -6250336);
+        graphics.drawString(this.font, mode.getDisplayName(), this.width / 2 - 153, 174, -6250336);
     }
 
     @Override

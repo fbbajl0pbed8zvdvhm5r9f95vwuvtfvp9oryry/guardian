@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -18,9 +17,10 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.equipment.EquipmentAsset;
@@ -31,92 +31,114 @@ import org.jspecify.annotations.Nullable;
 public class EquipmentLayerRenderer {
     private static final int NO_LAYER_COLOR = 0;
     private final EquipmentAssetManager equipmentAssets;
-    private final Function<EquipmentLayerRenderer.LayerTextureKey, ResourceLocation> layerTextureLookup;
+    private final Function<EquipmentLayerRenderer.LayerTextureKey, Identifier> layerTextureLookup;
     private final Function<EquipmentLayerRenderer.TrimSpriteKey, TextureAtlasSprite> trimSpriteLookup;
 
-    public EquipmentLayerRenderer(EquipmentAssetManager equipmentAssetManager, TextureAtlas textureAtlas) {
-        this.equipmentAssets = equipmentAssetManager;
-        this.layerTextureLookup = Util.memoize(layerTextureKey -> layerTextureKey.layer.getTextureLocation(layerTextureKey.layerType));
-        this.trimSpriteLookup = Util.memoize(trimSpriteKey -> textureAtlas.getSprite(trimSpriteKey.spriteId()));
+    public EquipmentLayerRenderer(final EquipmentAssetManager equipmentAssets, final TextureAtlas armorTrimAtlas) {
+        this.equipmentAssets = equipmentAssets;
+        this.layerTextureLookup = Util.memoize(key -> key.layer.getTextureLocation(key.layerType));
+        this.trimSpriteLookup = Util.memoize(key -> armorTrimAtlas.getSprite(key.spriteId()));
     }
 
     public <S> void renderLayers(
-        EquipmentClientInfo.LayerType layerType,
-        ResourceKey<EquipmentAsset> resourceKey,
-        Model<? super S> model,
-        S object,
-        ItemStack itemStack,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j
+        final EquipmentClientInfo.LayerType layerType,
+        final ResourceKey<EquipmentAsset> equipmentAssetId,
+        final Model<? super S> model,
+        final S state,
+        final ItemStack itemStack,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int outlineColor
     ) {
-        this.renderLayers(layerType, resourceKey, model, object, itemStack, poseStack, submitNodeCollector, i, null, j, 1);
+        this.renderLayers(layerType, equipmentAssetId, model, state, itemStack, poseStack, submitNodeCollector, lightCoords, null, outlineColor, 1);
     }
 
     public <S> void renderLayers(
-        EquipmentClientInfo.LayerType layerType,
-        ResourceKey<EquipmentAsset> resourceKey,
-        Model<? super S> model,
-        S object,
-        ItemStack itemStack,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        @Nullable ResourceLocation resourceLocation,
-        int j,
-        int k
+        final EquipmentClientInfo.LayerType layerType,
+        final ResourceKey<EquipmentAsset> equipmentAssetId,
+        final Model<? super S> model,
+        final S state,
+        final ItemStack itemStack,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final @Nullable Identifier playerTextureOverride,
+        final int outlineColor,
+        final int order
     ) {
-        List<EquipmentClientInfo.Layer> list = this.equipmentAssets.get(resourceKey).getLayers(layerType);
-        if (!list.isEmpty()) {
-            int l = DyedItemColor.getOrDefault(itemStack, 0);
-            boolean bl = itemStack.hasFoil();
-            int m = k;
+        List<EquipmentClientInfo.Layer> layers = this.equipmentAssets.get(equipmentAssetId).getLayers(layerType);
+        if (!layers.isEmpty()) {
+            int dyeColor = DyedItemColor.getOrDefault(itemStack, 0);
+            boolean renderFoil = itemStack.hasFoil();
+            int nextOrder = order;
 
-            for (EquipmentClientInfo.Layer layer : list) {
-                int n = getColorForLayer(layer, l);
-                if (n != 0) {
-                    ResourceLocation resourceLocation2 = layer.usePlayerTexture() && resourceLocation != null
-                        ? resourceLocation
+            for (EquipmentClientInfo.Layer layer : layers) {
+                int color = getColorForLayer(layer, dyeColor);
+                if (color != 0) {
+                    Identifier layerTexture = layer.usePlayerTexture() && playerTextureOverride != null
+                        ? playerTextureOverride
                         : this.layerTextureLookup.apply(new EquipmentLayerRenderer.LayerTextureKey(layerType, layer));
-                    submitNodeCollector.order(m++)
-                        .submitModel(model, object, poseStack, RenderTypes.armorCutoutNoCull(resourceLocation2), i, OverlayTexture.NO_OVERLAY, n, null, j, null);
-                    if (bl) {
-                        submitNodeCollector.order(m++)
-                            .submitModel(model, object, poseStack, RenderTypes.armorEntityGlint(), i, OverlayTexture.NO_OVERLAY, n, null, j, null);
+                    submitNodeCollector.order(nextOrder++)
+                        .submitModel(
+                            model,
+                            state,
+                            poseStack,
+                            RenderTypes.armorCutoutNoCull(layerTexture),
+                            lightCoords,
+                            OverlayTexture.NO_OVERLAY,
+                            color,
+                            null,
+                            outlineColor,
+                            null
+                        );
+                    if (renderFoil) {
+                        submitNodeCollector.order(nextOrder++)
+                            .submitModel(
+                                model,
+                                state,
+                                poseStack,
+                                RenderTypes.armorEntityGlint(),
+                                lightCoords,
+                                OverlayTexture.NO_OVERLAY,
+                                color,
+                                null,
+                                outlineColor,
+                                null
+                            );
                     }
 
-                    bl = false;
+                    renderFoil = false;
                 }
             }
 
-            ArmorTrim armorTrim = itemStack.get(DataComponents.TRIM);
-            if (armorTrim != null) {
-                TextureAtlasSprite textureAtlasSprite = this.trimSpriteLookup
-                    .apply(new EquipmentLayerRenderer.TrimSpriteKey(armorTrim, layerType, resourceKey));
-                RenderType renderType = Sheets.armorTrimsSheet(armorTrim.pattern().value().decal());
-                submitNodeCollector.order(m++).submitModel(model, object, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, -1, textureAtlasSprite, j, null);
+            ArmorTrim trim = itemStack.get(DataComponents.TRIM);
+            if (trim != null) {
+                TextureAtlasSprite sprite = this.trimSpriteLookup.apply(new EquipmentLayerRenderer.TrimSpriteKey(trim, layerType, equipmentAssetId));
+                RenderType renderType = Sheets.armorTrimsSheet(trim.pattern().value().decal());
+                submitNodeCollector.order(nextOrder++)
+                    .submitModel(model, state, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, outlineColor, null);
             }
         }
     }
 
-    private static int getColorForLayer(EquipmentClientInfo.Layer layer, int i) {
-        Optional<EquipmentClientInfo.Dyeable> optional = layer.dyeable();
-        if (optional.isPresent()) {
-            int j = optional.get().colorWhenUndyed().map(ARGB::opaque).orElse(0);
-            return i != 0 ? i : j;
+    private static int getColorForLayer(final EquipmentClientInfo.Layer layer, final int dyeColor) {
+        Optional<EquipmentClientInfo.Dyeable> dyeable = layer.dyeable();
+        if (dyeable.isPresent()) {
+            int colorWhenUndyed = dyeable.get().colorWhenUndyed().map(ARGB::opaque).orElse(0);
+            return dyeColor != 0 ? dyeColor : colorWhenUndyed;
         } else {
             return -1;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record LayerTextureKey(EquipmentClientInfo.LayerType layerType, EquipmentClientInfo.Layer layer) {
+    private record LayerTextureKey(EquipmentClientInfo.LayerType layerType, EquipmentClientInfo.Layer layer) {
     }
 
     @Environment(EnvType.CLIENT)
-    record TrimSpriteKey(ArmorTrim trim, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAssetId) {
-        public ResourceLocation spriteId() {
+    private record TrimSpriteKey(ArmorTrim trim, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAssetId) {
+        public Identifier spriteId() {
             return this.trim.layerAssetId(this.layerType.trimAssetPrefix(), this.equipmentAssetId);
         }
     }

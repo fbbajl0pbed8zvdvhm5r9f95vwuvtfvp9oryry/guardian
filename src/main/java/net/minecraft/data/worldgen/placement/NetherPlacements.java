@@ -39,83 +39,83 @@ public class NetherPlacements {
     public static final ResourceKey<PlacedFeature> PATCH_SOUL_FIRE = PlacementUtils.createKey("patch_soul_fire");
     public static final ResourceKey<PlacedFeature> PATCH_FIRE = PlacementUtils.createKey("patch_fire");
 
-    public static void bootstrap(BootstrapContext<PlacedFeature> bootstrapContext) {
-        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstrapContext.lookup(Registries.CONFIGURED_FEATURE);
-        Holder<ConfiguredFeature<?, ?>> holder = holderGetter.getOrThrow(NetherFeatures.DELTA);
-        Holder<ConfiguredFeature<?, ?>> holder2 = holderGetter.getOrThrow(NetherFeatures.SMALL_BASALT_COLUMNS);
-        Holder<ConfiguredFeature<?, ?>> holder3 = holderGetter.getOrThrow(NetherFeatures.LARGE_BASALT_COLUMNS);
-        Holder<ConfiguredFeature<?, ?>> holder4 = holderGetter.getOrThrow(NetherFeatures.BASALT_BLOBS);
-        Holder<ConfiguredFeature<?, ?>> holder5 = holderGetter.getOrThrow(NetherFeatures.BLACKSTONE_BLOBS);
-        Holder<ConfiguredFeature<?, ?>> holder6 = holderGetter.getOrThrow(NetherFeatures.GLOWSTONE_EXTRA);
-        Holder<ConfiguredFeature<?, ?>> holder7 = holderGetter.getOrThrow(NetherFeatures.CRIMSON_FOREST_VEGETATION);
-        Holder<ConfiguredFeature<?, ?>> holder8 = holderGetter.getOrThrow(NetherFeatures.WARPED_FOREST_VEGETION);
-        Holder<ConfiguredFeature<?, ?>> holder9 = holderGetter.getOrThrow(NetherFeatures.NETHER_SPROUTS);
-        Holder<ConfiguredFeature<?, ?>> holder10 = holderGetter.getOrThrow(NetherFeatures.TWISTING_VINES);
-        Holder<ConfiguredFeature<?, ?>> holder11 = holderGetter.getOrThrow(NetherFeatures.WEEPING_VINES);
-        Holder<ConfiguredFeature<?, ?>> holder12 = holderGetter.getOrThrow(NetherFeatures.PATCH_CRIMSON_ROOTS);
-        Holder<ConfiguredFeature<?, ?>> holder13 = holderGetter.getOrThrow(NetherFeatures.BASALT_PILLAR);
-        Holder<ConfiguredFeature<?, ?>> holder14 = holderGetter.getOrThrow(NetherFeatures.SPRING_LAVA_NETHER);
-        Holder<ConfiguredFeature<?, ?>> holder15 = holderGetter.getOrThrow(NetherFeatures.SPRING_NETHER_CLOSED);
-        Holder<ConfiguredFeature<?, ?>> holder16 = holderGetter.getOrThrow(NetherFeatures.SPRING_NETHER_OPEN);
-        Holder<ConfiguredFeature<?, ?>> holder17 = holderGetter.getOrThrow(NetherFeatures.PATCH_SOUL_FIRE);
-        Holder<ConfiguredFeature<?, ?>> holder18 = holderGetter.getOrThrow(NetherFeatures.PATCH_FIRE);
-        PlacementUtils.register(bootstrapContext, DELTA, holder, CountOnEveryLayerPlacement.of(40), BiomeFilter.biome());
-        PlacementUtils.register(bootstrapContext, SMALL_BASALT_COLUMNS, holder2, CountOnEveryLayerPlacement.of(4), BiomeFilter.biome());
-        PlacementUtils.register(bootstrapContext, LARGE_BASALT_COLUMNS, holder3, CountOnEveryLayerPlacement.of(2), BiomeFilter.biome());
+    public static void bootstrap(final BootstrapContext<PlacedFeature> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
+        Holder<ConfiguredFeature<?, ?>> delta = configuredFeatures.getOrThrow(NetherFeatures.DELTA);
+        Holder<ConfiguredFeature<?, ?>> smallBasaltColumns = configuredFeatures.getOrThrow(NetherFeatures.SMALL_BASALT_COLUMNS);
+        Holder<ConfiguredFeature<?, ?>> largeBasaltColumns = configuredFeatures.getOrThrow(NetherFeatures.LARGE_BASALT_COLUMNS);
+        Holder<ConfiguredFeature<?, ?>> basaltBlobs = configuredFeatures.getOrThrow(NetherFeatures.BASALT_BLOBS);
+        Holder<ConfiguredFeature<?, ?>> blackstoneBlobs = configuredFeatures.getOrThrow(NetherFeatures.BLACKSTONE_BLOBS);
+        Holder<ConfiguredFeature<?, ?>> glowstoneExtra = configuredFeatures.getOrThrow(NetherFeatures.GLOWSTONE_EXTRA);
+        Holder<ConfiguredFeature<?, ?>> crimsonForestVegetation = configuredFeatures.getOrThrow(NetherFeatures.CRIMSON_FOREST_VEGETATION);
+        Holder<ConfiguredFeature<?, ?>> warpedForestVegetion = configuredFeatures.getOrThrow(NetherFeatures.WARPED_FOREST_VEGETION);
+        Holder<ConfiguredFeature<?, ?>> netherSprouts = configuredFeatures.getOrThrow(NetherFeatures.NETHER_SPROUTS);
+        Holder<ConfiguredFeature<?, ?>> twistingVines = configuredFeatures.getOrThrow(NetherFeatures.TWISTING_VINES);
+        Holder<ConfiguredFeature<?, ?>> weepingVines = configuredFeatures.getOrThrow(NetherFeatures.WEEPING_VINES);
+        Holder<ConfiguredFeature<?, ?>> patchCrimsonRoots = configuredFeatures.getOrThrow(NetherFeatures.PATCH_CRIMSON_ROOTS);
+        Holder<ConfiguredFeature<?, ?>> basaltPillar = configuredFeatures.getOrThrow(NetherFeatures.BASALT_PILLAR);
+        Holder<ConfiguredFeature<?, ?>> springLavaNether = configuredFeatures.getOrThrow(NetherFeatures.SPRING_LAVA_NETHER);
+        Holder<ConfiguredFeature<?, ?>> springNetherClosed = configuredFeatures.getOrThrow(NetherFeatures.SPRING_NETHER_CLOSED);
+        Holder<ConfiguredFeature<?, ?>> springNetherOpen = configuredFeatures.getOrThrow(NetherFeatures.SPRING_NETHER_OPEN);
+        Holder<ConfiguredFeature<?, ?>> patchSoulFire = configuredFeatures.getOrThrow(NetherFeatures.PATCH_SOUL_FIRE);
+        Holder<ConfiguredFeature<?, ?>> patchFire = configuredFeatures.getOrThrow(NetherFeatures.PATCH_FIRE);
+        PlacementUtils.register(context, DELTA, delta, CountOnEveryLayerPlacement.of(40), BiomeFilter.biome());
+        PlacementUtils.register(context, SMALL_BASALT_COLUMNS, smallBasaltColumns, CountOnEveryLayerPlacement.of(4), BiomeFilter.biome());
+        PlacementUtils.register(context, LARGE_BASALT_COLUMNS, largeBasaltColumns, CountOnEveryLayerPlacement.of(2), BiomeFilter.biome());
         PlacementUtils.register(
-            bootstrapContext, BASALT_BLOBS, holder4, CountPlacement.of(75), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context, BASALT_BLOBS, basaltBlobs, CountPlacement.of(75), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext, BLACKSTONE_BLOBS, holder5, CountPlacement.of(25), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context, BLACKSTONE_BLOBS, blackstoneBlobs, CountPlacement.of(25), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             GLOWSTONE_EXTRA,
-            holder6,
+            glowstoneExtra,
             CountPlacement.of(BiasedToBottomInt.of(0, 9)),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_4_4,
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext, GLOWSTONE, holder6, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context, GLOWSTONE, glowstoneExtra, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstrapContext, CRIMSON_FOREST_VEGETATION, holder7, CountOnEveryLayerPlacement.of(6), BiomeFilter.biome());
-        PlacementUtils.register(bootstrapContext, WARPED_FOREST_VEGETATION, holder8, CountOnEveryLayerPlacement.of(5), BiomeFilter.biome());
-        PlacementUtils.register(bootstrapContext, NETHER_SPROUTS, holder9, CountOnEveryLayerPlacement.of(4), BiomeFilter.biome());
+        PlacementUtils.register(context, CRIMSON_FOREST_VEGETATION, crimsonForestVegetation, CountOnEveryLayerPlacement.of(6), BiomeFilter.biome());
+        PlacementUtils.register(context, WARPED_FOREST_VEGETATION, warpedForestVegetion, CountOnEveryLayerPlacement.of(5), BiomeFilter.biome());
+        PlacementUtils.register(context, NETHER_SPROUTS, netherSprouts, CountOnEveryLayerPlacement.of(4), BiomeFilter.biome());
         PlacementUtils.register(
-            bootstrapContext, TWISTING_VINES, holder10, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
-        );
-        PlacementUtils.register(
-            bootstrapContext, WEEPING_VINES, holder11, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
-        );
-        PlacementUtils.register(bootstrapContext, PATCH_CRIMSON_ROOTS, holder12, PlacementUtils.FULL_RANGE, BiomeFilter.biome());
-        PlacementUtils.register(
-            bootstrapContext, BASALT_PILLAR, holder13, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context, TWISTING_VINES, twistingVines, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext, SPRING_DELTA, holder14, CountPlacement.of(16), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
+            context, WEEPING_VINES, weepingVines, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+        );
+        PlacementUtils.register(context, PATCH_CRIMSON_ROOTS, patchCrimsonRoots, PlacementUtils.FULL_RANGE, BiomeFilter.biome());
+        PlacementUtils.register(
+            context, BASALT_PILLAR, basaltPillar, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext, SPRING_CLOSED, holder15, CountPlacement.of(16), InSquarePlacement.spread(), PlacementUtils.RANGE_10_10, BiomeFilter.biome()
+            context, SPRING_DELTA, springLavaNether, CountPlacement.of(16), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context, SPRING_CLOSED, springNetherClosed, CountPlacement.of(16), InSquarePlacement.spread(), PlacementUtils.RANGE_10_10, BiomeFilter.biome()
+        );
+        PlacementUtils.register(
+            context,
             SPRING_CLOSED_DOUBLE,
-            holder15,
+            springNetherClosed,
             CountPlacement.of(32),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_10_10,
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext, SPRING_OPEN, holder16, CountPlacement.of(8), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
+            context, SPRING_OPEN, springNetherOpen, CountPlacement.of(8), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
         );
-        List<PlacementModifier> list = List.of(
+        List<PlacementModifier> firePlacement = List.of(
             CountPlacement.of(UniformInt.of(0, 5)), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstrapContext, PATCH_SOUL_FIRE, holder17, list);
-        PlacementUtils.register(bootstrapContext, PATCH_FIRE, holder18, list);
+        PlacementUtils.register(context, PATCH_SOUL_FIRE, patchSoulFire, firePlacement);
+        PlacementUtils.register(context, PATCH_FIRE, patchFire, firePlacement);
     }
 }
 

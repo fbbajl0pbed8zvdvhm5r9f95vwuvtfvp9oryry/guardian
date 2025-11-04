@@ -13,16 +13,16 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class AbstractChestBlock<E extends BlockEntity> extends BaseEntityBlock {
     protected final Supplier<BlockEntityType<? extends E>> blockEntityType;
 
-    protected AbstractChestBlock(BlockBehaviour.Properties properties, Supplier<BlockEntityType<? extends E>> supplier) {
+    protected AbstractChestBlock(final BlockBehaviour.Properties properties, final Supplier<BlockEntityType<? extends E>> blockEntityType) {
         super(properties);
-        this.blockEntityType = supplier;
+        this.blockEntityType = blockEntityType;
     }
 
     @Override
     protected abstract MapCodec<? extends AbstractChestBlock<E>> codec();
 
     public abstract DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(
-        BlockState blockState, Level level, BlockPos blockPos, boolean bl
+        BlockState state, Level level, BlockPos pos, boolean ignoreBeingBlocked
     );
 }
 

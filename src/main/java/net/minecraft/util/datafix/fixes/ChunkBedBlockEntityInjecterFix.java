@@ -17,67 +17,67 @@ import java.util.Map;
 import java.util.function.Function;
 
 public class ChunkBedBlockEntityInjecterFix extends DataFix {
-    public ChunkBedBlockEntityInjecterFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkBedBlockEntityInjecterFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(References.CHUNK);
-        Type<?> type2 = type.findFieldType("Level");
-        if (!(type2.findFieldType("TileEntities") instanceof ListType<?> listType)) {
+        Type<?> chunkType = this.getOutputSchema().getType(References.CHUNK);
+        Type<?> levelType = chunkType.findFieldType("Level");
+        if (!(levelType.findFieldType("TileEntities") instanceof ListType<?> tileEntityListType)) {
             throw new IllegalStateException("Tile entity type is not a list type.");
         } else {
-            return this.cap(type2, listType);
+            return this.cap(levelType, tileEntityListType);
         }
     }
 
-    private <TE> TypeRewriteRule cap(Type<?> type, ListType<TE> listType) {
-        Type<TE> type2 = listType.getElement();
-        OpticFinder<?> opticFinder = DSL.fieldFinder("Level", type);
-        OpticFinder<List<TE>> opticFinder2 = DSL.fieldFinder("TileEntities", listType);
-        int i = 416;
+    private <TE> TypeRewriteRule cap(final Type<?> levelType, final ListType<TE> tileEntityListType) {
+        Type<TE> tileEntityType = tileEntityListType.getElement();
+        OpticFinder<?> levelF = DSL.fieldFinder("Level", levelType);
+        OpticFinder<List<TE>> tileEntitiesF = DSL.fieldFinder("TileEntities", tileEntityListType);
+        int bedId = 416;
         return TypeRewriteRule.seq(
             this.fixTypeEverywhere(
                 "InjectBedBlockEntityType",
                 this.getInputSchema().findChoiceType(References.BLOCK_ENTITY),
                 this.getOutputSchema().findChoiceType(References.BLOCK_ENTITY),
-                dynamicOps -> pair -> pair
+                ops -> v -> v
             ),
             this.fixTypeEverywhereTyped(
                 "BedBlockEntityInjecter",
                 this.getOutputSchema().getType(References.CHUNK),
-                typed -> {
-                    Typed<?> typed2 = typed.getTyped(opticFinder);
-                    Dynamic<?> dynamic = typed2.get(DSL.remainderFinder());
-                    int ix = dynamic.get("xPos").asInt(0);
-                    int j = dynamic.get("zPos").asInt(0);
-                    List<TE> list = Lists.newArrayList(typed2.getOrCreate(opticFinder2));
+                input -> {
+                    Typed<?> level = input.getTyped(levelF);
+                    Dynamic<?> levelTag = level.get(DSL.remainderFinder());
+                    int chunkX = levelTag.get("xPos").asInt(0);
+                    int chunkZ = levelTag.get("zPos").asInt(0);
+                    List<TE> tileEntities = Lists.newArrayList(level.getOrCreate(tileEntitiesF));
 
-                    for (Dynamic<?> dynamic2 : dynamic.get("Sections").asList(Function.identity())) {
-                        int k = dynamic2.get("Y").asInt(0);
-                        Streams.mapWithIndex(dynamic2.get("Blocks").asIntStream(), (l, m) -> {
-                                if (416 == (l & 0xFF) << 4) {
-                                    int n = (int)m;
-                                    int o = n & 15;
-                                    int p = n >> 8 & 15;
-                                    int q = n >> 4 & 15;
-                                    Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
-                                    map.put(dynamic2.createString("id"), dynamic2.createString("minecraft:bed"));
-                                    map.put(dynamic2.createString("x"), dynamic2.createInt(o + (ix << 4)));
-                                    map.put(dynamic2.createString("y"), dynamic2.createInt(p + (k << 4)));
-                                    map.put(dynamic2.createString("z"), dynamic2.createInt(q + (j << 4)));
-                                    map.put(dynamic2.createString("color"), dynamic2.createShort((short)14));
-                                    return map;
+                    for (Dynamic<?> sectionTag : levelTag.get("Sections").asList(Function.identity())) {
+                        int pos = sectionTag.get("Y").asInt(0);
+                        Streams.mapWithIndex(sectionTag.get("Blocks").asIntStream(), (block, index) -> {
+                                if (416 == (block & 0xFF) << 4) {
+                                    int p = (int)index;
+                                    int xx = p & 15;
+                                    int yy = p >> 8 & 15;
+                                    int zz = p >> 4 & 15;
+                                    Map<Dynamic<?>, Dynamic<?>> bedTag = Maps.newHashMap();
+                                    bedTag.put(sectionTag.createString("id"), sectionTag.createString("minecraft:bed"));
+                                    bedTag.put(sectionTag.createString("x"), sectionTag.createInt(xx + (chunkX << 4)));
+                                    bedTag.put(sectionTag.createString("y"), sectionTag.createInt(yy + (pos << 4)));
+                                    bedTag.put(sectionTag.createString("z"), sectionTag.createInt(zz + (chunkZ << 4)));
+                                    bedTag.put(sectionTag.createString("color"), sectionTag.createShort((short)14));
+                                    return bedTag;
                                 } else {
                                     return null;
                                 }
                             })
                             .forEachOrdered(
-                                map -> {
-                                    if (map != null) {
-                                        list.add(
-                                            type2.read(dynamic2.createMap((Map<? extends Dynamic<?>, ? extends Dynamic<?>>)map))
+                                bedTag -> {
+                                    if (bedTag != null) {
+                                        tileEntities.add(
+                                            tileEntityType.read(sectionTag.createMap((Map<? extends Dynamic<?>, ? extends Dynamic<?>>)bedTag))
                                                 .result()
                                                 .orElseThrow(() -> new IllegalStateException("Could not parse newly created bed block entity."))
                                                 .getFirst()
@@ -87,7 +87,7 @@ public class ChunkBedBlockEntityInjecterFix extends DataFix {
                             );
                     }
 
-                    return !list.isEmpty() ? typed.set(opticFinder, typed2.set(opticFinder2, list)) : typed;
+                    return !tileEntities.isEmpty() ? input.set(levelF, level.set(tileEntitiesF, tileEntities)) : input;
                 }
             )
         );

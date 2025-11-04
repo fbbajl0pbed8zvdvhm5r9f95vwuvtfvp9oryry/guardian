@@ -4,13 +4,13 @@ import com.mojang.serialization.Codec;
 import java.util.Optional;
 
 public record MetadataSectionType<T>(String name, Codec<T> codec) {
-    public MetadataSectionType.WithValue<T> withValue(T object) {
-        return new MetadataSectionType.WithValue<>(this, object);
+    public MetadataSectionType.WithValue<T> withValue(final T value) {
+        return new MetadataSectionType.WithValue<>(this, value);
     }
 
     public record WithValue<T>(MetadataSectionType<T> type, T value) {
-        public <U> Optional<U> unwrapToType(MetadataSectionType<U> metadataSectionType) {
-            return metadataSectionType == this.type ? Optional.of(this.value) : Optional.empty();
+        public <U> Optional<U> unwrapToType(final MetadataSectionType<U> type) {
+            return type == this.type ? Optional.of(this.value) : Optional.empty();
         }
     }
 }

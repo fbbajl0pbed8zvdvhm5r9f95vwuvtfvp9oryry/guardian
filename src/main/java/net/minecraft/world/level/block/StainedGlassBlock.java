@@ -7,8 +7,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public class StainedGlassBlock extends TransparentBlock implements BeaconBeamBlock {
     public static final MapCodec<StainedGlassBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(DyeColor.CODEC.fieldOf("color").forGetter(StainedGlassBlock::getColor), propertiesCodec())
-            .apply(instance, StainedGlassBlock::new)
+        i -> i.group(DyeColor.CODEC.fieldOf("color").forGetter(StainedGlassBlock::getColor), propertiesCodec()).apply(i, StainedGlassBlock::new)
     );
     private final DyeColor color;
 
@@ -17,9 +16,9 @@ public class StainedGlassBlock extends TransparentBlock implements BeaconBeamBlo
         return CODEC;
     }
 
-    public StainedGlassBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
+    public StainedGlassBlock(final DyeColor color, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = dyeColor;
+        this.color = color;
     }
 
     @Override

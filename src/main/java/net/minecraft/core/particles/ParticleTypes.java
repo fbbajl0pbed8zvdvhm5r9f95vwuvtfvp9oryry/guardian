@@ -29,11 +29,9 @@ public class ParticleTypes {
     public static final SimpleParticleType LANDING_LAVA = register("landing_lava", false);
     public static final SimpleParticleType DRIPPING_WATER = register("dripping_water", false);
     public static final SimpleParticleType FALLING_WATER = register("falling_water", false);
-    public static final ParticleType<DustParticleOptions> DUST = register(
-        "dust", false, particleType -> DustParticleOptions.CODEC, particleType -> DustParticleOptions.STREAM_CODEC
-    );
+    public static final ParticleType<DustParticleOptions> DUST = register("dust", false, t -> DustParticleOptions.CODEC, t -> DustParticleOptions.STREAM_CODEC);
     public static final ParticleType<DustColorTransitionOptions> DUST_COLOR_TRANSITION = register(
-        "dust_color_transition", false, particleType -> DustColorTransitionOptions.CODEC, particleType -> DustColorTransitionOptions.STREAM_CODEC
+        "dust_color_transition", false, t -> DustColorTransitionOptions.CODEC, t -> DustColorTransitionOptions.STREAM_CODEC
     );
     public static final ParticleType<SpellParticleOption> EFFECT = register("effect", false, SpellParticleOption::codec, SpellParticleOption::streamCodec);
     public static final SimpleParticleType ELDER_GUARDIAN = register("elder_guardian", true);
@@ -64,7 +62,7 @@ public class ParticleTypes {
     );
     public static final SimpleParticleType SCULK_SOUL = register("sculk_soul", false);
     public static final ParticleType<SculkChargeParticleOptions> SCULK_CHARGE = register(
-        "sculk_charge", true, particleType -> SculkChargeParticleOptions.CODEC, particleType -> SculkChargeParticleOptions.STREAM_CODEC
+        "sculk_charge", true, t -> SculkChargeParticleOptions.CODEC, t -> SculkChargeParticleOptions.STREAM_CODEC
     );
     public static final SimpleParticleType SCULK_CHARGE_POP = register("sculk_charge_pop", true);
     public static final SimpleParticleType SOUL_FIRE_FLAME = register("soul_fire_flame", false);
@@ -78,10 +76,10 @@ public class ParticleTypes {
     );
     public static final ParticleType<ItemParticleOption> ITEM = register("item", false, ItemParticleOption::codec, ItemParticleOption::streamCodec);
     public static final ParticleType<VibrationParticleOption> VIBRATION = register(
-        "vibration", true, particleType -> VibrationParticleOption.CODEC, particleType -> VibrationParticleOption.STREAM_CODEC
+        "vibration", true, t -> VibrationParticleOption.CODEC, t -> VibrationParticleOption.STREAM_CODEC
     );
     public static final ParticleType<TrailParticleOption> TRAIL = register(
-        "trail", false, particleType -> TrailParticleOption.CODEC, particleType -> TrailParticleOption.STREAM_CODEC
+        "trail", false, t -> TrailParticleOption.CODEC, t -> TrailParticleOption.STREAM_CODEC
     );
     public static final SimpleParticleType ITEM_SLIME = register("item_slime", false);
     public static final SimpleParticleType ITEM_COBWEB = register("item_cobweb", false);
@@ -137,7 +135,7 @@ public class ParticleTypes {
     public static final SimpleParticleType ELECTRIC_SPARK = register("electric_spark", true);
     public static final SimpleParticleType SCRAPE = register("scrape", true);
     public static final ParticleType<ShriekParticleOption> SHRIEK = register(
-        "shriek", false, particleType -> ShriekParticleOption.CODEC, particleType -> ShriekParticleOption.STREAM_CODEC
+        "shriek", false, t -> ShriekParticleOption.CODEC, t -> ShriekParticleOption.STREAM_CODEC
     );
     public static final SimpleParticleType EGG_CRACK = register("egg_crack", false);
     public static final SimpleParticleType DUST_PLUME = register("dust_plume", false);
@@ -160,25 +158,25 @@ public class ParticleTypes {
     public static final StreamCodec<RegistryFriendlyByteBuf, ParticleOptions> STREAM_CODEC = ByteBufCodecs.registry(Registries.PARTICLE_TYPE)
         .dispatch(ParticleOptions::getType, ParticleType::streamCodec);
 
-    private static SimpleParticleType register(String string, boolean bl) {
-        return Registry.register(BuiltInRegistries.PARTICLE_TYPE, string, new SimpleParticleType(bl));
+    private static SimpleParticleType register(final String name, final boolean overrideLimiter) {
+        return Registry.register(BuiltInRegistries.PARTICLE_TYPE, name, new SimpleParticleType(overrideLimiter));
     }
 
     private static <T extends ParticleOptions> ParticleType<T> register(
-        String string,
-        boolean bl,
-        final Function<ParticleType<T>, MapCodec<T>> function,
-        final Function<ParticleType<T>, StreamCodec<? super RegistryFriendlyByteBuf, T>> function2
+        final String name,
+        final boolean overrideLimiter,
+        final Function<ParticleType<T>, MapCodec<T>> codec,
+        final Function<ParticleType<T>, StreamCodec<? super RegistryFriendlyByteBuf, T>> streamCodec
     ) {
-        return Registry.register(BuiltInRegistries.PARTICLE_TYPE, string, new ParticleType<T>(bl) {
+        return Registry.register(BuiltInRegistries.PARTICLE_TYPE, name, new ParticleType<T>(overrideLimiter) {
             @Override
             public MapCodec<T> codec() {
-                return function.apply(this);
+                return codec.apply(this);
             }
 
             @Override
             public StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec() {
-                return function2.apply(this);
+                return streamCodec.apply(this);
             }
         });
     }

@@ -8,8 +8,8 @@ public interface LootContextUser {
         return Set.of();
     }
 
-    default void validate(ValidationContext validationContext) {
-        validationContext.validateContextUsage(this);
+    default void validate(final ValidationContext context) {
+        context.validateContextUsage(this);
     }
 }
 

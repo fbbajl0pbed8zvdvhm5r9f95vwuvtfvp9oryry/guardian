@@ -8,7 +8,7 @@ import net.minecraft.network.chat.ClickEvent;
 
 public record CommandTemplate(ParsedTemplate template) implements Action {
     public static final MapCodec<CommandTemplate> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ParsedTemplate.CODEC.fieldOf("template").forGetter(CommandTemplate::template)).apply(instance, CommandTemplate::new)
+        i -> i.group(ParsedTemplate.CODEC.fieldOf("template").forGetter(CommandTemplate::template)).apply(i, CommandTemplate::new)
     );
 
     @Override
@@ -17,9 +17,9 @@ public record CommandTemplate(ParsedTemplate template) implements Action {
     }
 
     @Override
-    public Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> map) {
-        String string = this.template.instantiate(Action.ValueGetter.getAsTemplateSubstitutions(map));
-        return Optional.of(new ClickEvent.RunCommand(string));
+    public Optional<ClickEvent> createAction(final Map<String, Action.ValueGetter> parameters) {
+        String command = this.template.instantiate(Action.ValueGetter.getAsTemplateSubstitutions(parameters));
+        return Optional.of(new ClickEvent.RunCommand(command));
     }
 }
 

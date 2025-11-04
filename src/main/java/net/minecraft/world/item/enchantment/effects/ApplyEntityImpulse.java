@@ -10,21 +10,21 @@ import net.minecraft.world.phys.Vec3;
 
 public record ApplyEntityImpulse(Vec3 direction, Vec3 coordinateScale, LevelBasedValue magnitude) implements EnchantmentEntityEffect {
     public static final MapCodec<ApplyEntityImpulse> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Vec3.CODEC.fieldOf("direction").forGetter(ApplyEntityImpulse::direction),
                 Vec3.CODEC.fieldOf("coordinate_scale").forGetter(ApplyEntityImpulse::coordinateScale),
                 LevelBasedValue.CODEC.fieldOf("magnitude").forGetter(ApplyEntityImpulse::magnitude)
             )
-            .apply(instance, ApplyEntityImpulse::new)
+            .apply(i, ApplyEntityImpulse::new)
     );
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        Vec3 vec32 = entity.getLookAngle();
-        Vec3 vec33 = vec32.addLocalCoordinates(this.direction).multiply(this.coordinateScale).scale(this.magnitude.calculate(i));
-        entity.addDeltaMovement(vec33);
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        Vec3 look = entity.getLookAngle();
+        Vec3 direction = look.addLocalCoordinates(this.direction).multiply(this.coordinateScale).scale(this.magnitude.calculate(enchantmentLevel));
+        entity.addDeltaMovement(direction);
         entity.hurtMarked = true;
-        entity.hasImpulse = true;
+        entity.needsSync = true;
     }
 
     @Override

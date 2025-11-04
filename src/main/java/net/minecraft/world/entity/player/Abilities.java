@@ -23,23 +23,23 @@ public class Abilities {
         return this.flyingSpeed;
     }
 
-    public void setFlyingSpeed(float f) {
-        this.flyingSpeed = f;
+    public void setFlyingSpeed(final float value) {
+        this.flyingSpeed = value;
     }
 
     public float getWalkingSpeed() {
         return this.walkingSpeed;
     }
 
-    public void setWalkingSpeed(float f) {
-        this.walkingSpeed = f;
+    public void setWalkingSpeed(final float value) {
+        this.walkingSpeed = value;
     }
 
     public Abilities.Packed pack() {
         return new Abilities.Packed(this.invulnerable, this.flying, this.mayfly, this.instabuild, this.mayBuild, this.flyingSpeed, this.walkingSpeed);
     }
 
-    public void apply(Abilities.Packed packed) {
+    public void apply(final Abilities.Packed packed) {
         this.invulnerable = packed.invulnerable;
         this.flying = packed.flying;
         this.mayfly = packed.mayFly;
@@ -51,7 +51,7 @@ public class Abilities {
 
     public record Packed(boolean invulnerable, boolean flying, boolean mayFly, boolean instabuild, boolean mayBuild, float flyingSpeed, float walkingSpeed) {
         public static final Codec<Abilities.Packed> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.BOOL.fieldOf("invulnerable").orElse(false).forGetter(Abilities.Packed::invulnerable),
                     Codec.BOOL.fieldOf("flying").orElse(false).forGetter(Abilities.Packed::flying),
                     Codec.BOOL.fieldOf("mayfly").orElse(false).forGetter(Abilities.Packed::mayFly),
@@ -60,7 +60,7 @@ public class Abilities {
                     Codec.FLOAT.fieldOf("flySpeed").orElse(0.05F).forGetter(Abilities.Packed::flyingSpeed),
                     Codec.FLOAT.fieldOf("walkSpeed").orElse(0.1F).forGetter(Abilities.Packed::walkingSpeed)
                 )
-                .apply(instance, Abilities.Packed::new)
+                .apply(i, Abilities.Packed::new)
         );
     }
 }

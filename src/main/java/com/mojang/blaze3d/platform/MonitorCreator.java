@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface MonitorCreator {
-    Monitor createMonitor(long l);
+    Monitor createMonitor(long monitor);
 }
 

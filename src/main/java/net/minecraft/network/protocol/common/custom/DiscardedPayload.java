@@ -2,17 +2,17 @@ package net.minecraft.network.protocol.common.custom;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public record DiscardedPayload(ResourceLocation id) implements CustomPacketPayload {
-    public static <T extends FriendlyByteBuf> StreamCodec<T, DiscardedPayload> codec(ResourceLocation resourceLocation, int i) {
-        return CustomPacketPayload.codec((discardedPayload, friendlyByteBuf) -> {}, friendlyByteBuf -> {
-            int j = friendlyByteBuf.readableBytes();
-            if (j >= 0 && j <= i) {
-                friendlyByteBuf.skipBytes(j);
-                return new DiscardedPayload(resourceLocation);
+public record DiscardedPayload(Identifier id) implements CustomPacketPayload {
+    public static <T extends FriendlyByteBuf> StreamCodec<T, DiscardedPayload> codec(final Identifier id, final int maxPayloadSize) {
+        return CustomPacketPayload.codec((payload, buf) -> {}, buf -> {
+            int length = buf.readableBytes();
+            if (length >= 0 && length <= maxPayloadSize) {
+                buf.skipBytes(length);
+                return new DiscardedPayload(id);
             } else {
-                throw new IllegalArgumentException("Payload may not be larger than " + i + " bytes");
+                throw new IllegalArgumentException("Payload may not be larger than " + maxPayloadSize + " bytes");
             }
         });
     }

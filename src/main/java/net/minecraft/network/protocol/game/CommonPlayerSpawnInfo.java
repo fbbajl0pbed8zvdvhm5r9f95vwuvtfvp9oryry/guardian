@@ -24,32 +24,32 @@ public record CommonPlayerSpawnInfo(
     int portalCooldown,
     int seaLevel
 ) {
-    public CommonPlayerSpawnInfo(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+    public CommonPlayerSpawnInfo(final RegistryFriendlyByteBuf input) {
         this(
-            DimensionType.STREAM_CODEC.decode(registryFriendlyByteBuf),
-            registryFriendlyByteBuf.readResourceKey(Registries.DIMENSION),
-            registryFriendlyByteBuf.readLong(),
-            GameType.byId(registryFriendlyByteBuf.readByte()),
-            GameType.byNullableId(registryFriendlyByteBuf.readByte()),
-            registryFriendlyByteBuf.readBoolean(),
-            registryFriendlyByteBuf.readBoolean(),
-            registryFriendlyByteBuf.readOptional(FriendlyByteBuf::readGlobalPos),
-            registryFriendlyByteBuf.readVarInt(),
-            registryFriendlyByteBuf.readVarInt()
+            DimensionType.STREAM_CODEC.decode(input),
+            input.readResourceKey(Registries.DIMENSION),
+            input.readLong(),
+            GameType.byId(input.readByte()),
+            GameType.byNullableId(input.readByte()),
+            input.readBoolean(),
+            input.readBoolean(),
+            input.readOptional(FriendlyByteBuf::readGlobalPos),
+            input.readVarInt(),
+            input.readVarInt()
         );
     }
 
-    public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        DimensionType.STREAM_CODEC.encode(registryFriendlyByteBuf, this.dimensionType);
-        registryFriendlyByteBuf.writeResourceKey(this.dimension);
-        registryFriendlyByteBuf.writeLong(this.seed);
-        registryFriendlyByteBuf.writeByte(this.gameType.getId());
-        registryFriendlyByteBuf.writeByte(GameType.getNullableId(this.previousGameType));
-        registryFriendlyByteBuf.writeBoolean(this.isDebug);
-        registryFriendlyByteBuf.writeBoolean(this.isFlat);
-        registryFriendlyByteBuf.writeOptional(this.lastDeathLocation, FriendlyByteBuf::writeGlobalPos);
-        registryFriendlyByteBuf.writeVarInt(this.portalCooldown);
-        registryFriendlyByteBuf.writeVarInt(this.seaLevel);
+    public void write(final RegistryFriendlyByteBuf output) {
+        DimensionType.STREAM_CODEC.encode(output, this.dimensionType);
+        output.writeResourceKey(this.dimension);
+        output.writeLong(this.seed);
+        output.writeByte(this.gameType.getId());
+        output.writeByte(GameType.getNullableId(this.previousGameType));
+        output.writeBoolean(this.isDebug);
+        output.writeBoolean(this.isFlat);
+        output.writeOptional(this.lastDeathLocation, FriendlyByteBuf::writeGlobalPos);
+        output.writeVarInt(this.portalCooldown);
+        output.writeVarInt(this.seaLevel);
     }
 }
 

@@ -19,31 +19,31 @@ public enum Mirror implements StringRepresentable {
     private final Component symbol;
     private final OctahedralGroup rotation;
 
-    Mirror(final String string, final OctahedralGroup octahedralGroup) {
-        this.id = string;
-        this.symbol = Component.translatable("mirror." + string);
-        this.rotation = octahedralGroup;
+    Mirror(final String id, final OctahedralGroup rotation) {
+        this.id = id;
+        this.symbol = Component.translatable("mirror." + id);
+        this.rotation = rotation;
     }
 
-    public int mirror(int i, int j) {
-        int k = j / 2;
-        int l = i > k ? i - j : i;
+    public int mirror(final int rotation, final int steps) {
+        int halfSteps = steps / 2;
+        int correctedRotation = rotation > halfSteps ? rotation - steps : rotation;
         switch (this) {
             case LEFT_RIGHT:
-                return (k - l + j) % j;
+                return (halfSteps - correctedRotation + steps) % steps;
             case FRONT_BACK:
-                return (j - l) % j;
+                return (steps - correctedRotation) % steps;
             default:
-                return i;
+                return rotation;
         }
     }
 
-    public Rotation getRotation(Direction direction) {
-        Direction.Axis axis = direction.getAxis();
+    public Rotation getRotation(final Direction value) {
+        Direction.Axis axis = value.getAxis();
         return (this != LEFT_RIGHT || axis != Direction.Axis.Z) && (this != FRONT_BACK || axis != Direction.Axis.X) ? Rotation.NONE : Rotation.CLOCKWISE_180;
     }
 
-    public Direction mirror(Direction direction) {
+    public Direction mirror(final Direction direction) {
         if (this == FRONT_BACK && direction.getAxis() == Direction.Axis.X) {
             return direction.getOpposite();
         } else {

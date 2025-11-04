@@ -13,37 +13,37 @@ import java.util.Optional;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemWaterPotionFix extends DataFix {
-    public ItemWaterPotionFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ItemWaterPotionFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("tag");
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<Pair<String, String>> idF = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<?> tagF = itemStackType.findField("tag");
         return this.fixTypeEverywhereTyped(
             "ItemWaterPotionFix",
-            type,
-            typed -> {
-                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-                if (optional.isPresent()) {
-                    String string = optional.get().getSecond();
-                    if ("minecraft:potion".equals(string)
-                        || "minecraft:splash_potion".equals(string)
-                        || "minecraft:lingering_potion".equals(string)
-                        || "minecraft:tipped_arrow".equals(string)) {
-                        Typed<?> typed2 = typed.getOrCreateTyped(opticFinder2);
-                        Dynamic<?> dynamic = typed2.get(DSL.remainderFinder());
-                        if (dynamic.get("Potion").asString().result().isEmpty()) {
-                            dynamic = dynamic.set("Potion", dynamic.createString("minecraft:water"));
+            itemStackType,
+            input -> {
+                Optional<Pair<String, String>> idOpt = input.getOptional(idF);
+                if (idOpt.isPresent()) {
+                    String id = idOpt.get().getSecond();
+                    if ("minecraft:potion".equals(id)
+                        || "minecraft:splash_potion".equals(id)
+                        || "minecraft:lingering_potion".equals(id)
+                        || "minecraft:tipped_arrow".equals(id)) {
+                        Typed<?> tag = input.getOrCreateTyped(tagF);
+                        Dynamic<?> tagRest = tag.get(DSL.remainderFinder());
+                        if (tagRest.get("Potion").asString().result().isEmpty()) {
+                            tagRest = tagRest.set("Potion", tagRest.createString("minecraft:water"));
                         }
 
-                        return typed.set(opticFinder2, typed2.set(DSL.remainderFinder(), dynamic));
+                        return input.set(tagF, tag.set(DSL.remainderFinder(), tagRest));
                     }
                 }
 
-                return typed;
+                return input;
             }
         );
     }

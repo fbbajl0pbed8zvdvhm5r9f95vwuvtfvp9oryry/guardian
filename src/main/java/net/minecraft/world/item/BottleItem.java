@@ -22,43 +22,41 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 public class BottleItem extends Item {
-    public BottleItem(Item.Properties properties) {
+    public BottleItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        List<AreaEffectCloud> list = level.getEntitiesOfClass(
-            AreaEffectCloud.class,
-            player.getBoundingBox().inflate(2.0),
-            areaEffectCloud -> areaEffectCloud.isAlive() && areaEffectCloud.getOwner() instanceof EnderDragon
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        List<AreaEffectCloud> clouds = level.getEntitiesOfClass(
+            AreaEffectCloud.class, player.getBoundingBox().inflate(2.0), input -> input.isAlive() && input.getOwner() instanceof EnderDragon
         );
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (!list.isEmpty()) {
-            AreaEffectCloud areaEffectCloud = list.get(0);
-            areaEffectCloud.setRadius(areaEffectCloud.getRadius() - 0.5F);
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (!clouds.isEmpty()) {
+            AreaEffectCloud cloud = clouds.get(0);
+            cloud.setRadius(cloud.getRadius() - 0.5F);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL_DRAGONBREATH, SoundSource.NEUTRAL, 1.0F, 1.0F);
             level.gameEvent(player, GameEvent.FLUID_PICKUP, player.position());
             if (player instanceof ServerPlayer serverPlayer) {
-                CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(serverPlayer, itemStack, areaEffectCloud);
+                CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(serverPlayer, itemStack, cloud);
             }
 
             return InteractionResult.SUCCESS.heldItemTransformedTo(this.turnBottleIntoItem(itemStack, player, new ItemStack(Items.DRAGON_BREATH)));
         } else {
-            BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-            if (blockHitResult.getType() == HitResult.Type.MISS) {
+            BlockHitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
+            if (hitResult.getType() == HitResult.Type.MISS) {
                 return InteractionResult.PASS;
             }
 
-            if (blockHitResult.getType() == HitResult.Type.BLOCK) {
-                BlockPos blockPos = blockHitResult.getBlockPos();
-                if (!level.mayInteract(player, blockPos)) {
+            if (hitResult.getType() == HitResult.Type.BLOCK) {
+                BlockPos pos = hitResult.getBlockPos();
+                if (!level.mayInteract(player, pos)) {
                     return InteractionResult.PASS;
                 }
 
-                if (level.getFluidState(blockPos).is(FluidTags.WATER)) {
+                if (level.getFluidState(pos).is(FluidTags.WATER)) {
                     level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
-                    level.gameEvent(player, GameEvent.FLUID_PICKUP, blockPos);
+                    level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
                     return InteractionResult.SUCCESS
                         .heldItemTransformedTo(this.turnBottleIntoItem(itemStack, player, PotionContents.createItemStack(Items.POTION, Potions.WATER)));
                 }
@@ -68,9 +66,9 @@ public class BottleItem extends Item {
         }
     }
 
-    protected ItemStack turnBottleIntoItem(ItemStack itemStack, Player player, ItemStack itemStack2) {
+    protected ItemStack turnBottleIntoItem(final ItemStack itemStack, final Player player, final ItemStack itemStackToTurnInto) {
         player.awardStat(Stats.ITEM_USED.get(this));
-        return ItemUtils.createFilledResult(itemStack, player, itemStack2);
+        return ItemUtils.createFilledResult(itemStack, player, itemStackToTurnInto);
     }
 }
 

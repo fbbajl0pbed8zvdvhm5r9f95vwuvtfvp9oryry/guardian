@@ -3,35 +3,35 @@ package net.minecraft.gizmos;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 public class SimpleGizmoCollector implements GizmoCollector {
     private final List<SimpleGizmoCollector.GizmoInstance> gizmos = new ArrayList<>();
     private final List<SimpleGizmoCollector.GizmoInstance> temporaryGizmos = new ArrayList<>();
 
     @Override
-    public GizmoProperties add(Gizmo gizmo) {
-        SimpleGizmoCollector.GizmoInstance gizmoInstance = new SimpleGizmoCollector.GizmoInstance(gizmo);
-        this.gizmos.add(gizmoInstance);
-        return gizmoInstance;
+    public GizmoProperties add(final Gizmo gizmo) {
+        SimpleGizmoCollector.GizmoInstance instance = new SimpleGizmoCollector.GizmoInstance(gizmo);
+        this.gizmos.add(instance);
+        return instance;
     }
 
     public List<SimpleGizmoCollector.GizmoInstance> drainGizmos() {
-        ArrayList<SimpleGizmoCollector.GizmoInstance> arrayList = new ArrayList<>(this.gizmos);
-        arrayList.addAll(this.temporaryGizmos);
-        long l = Util.getMillis();
-        this.gizmos.removeIf(gizmoInstance -> gizmoInstance.getExpireTimeMillis() < l);
+        ArrayList<SimpleGizmoCollector.GizmoInstance> result = new ArrayList<>(this.gizmos);
+        result.addAll(this.temporaryGizmos);
+        long currentMillis = Util.getMillis();
+        this.gizmos.removeIf(gizmo -> gizmo.getExpireTimeMillis() < currentMillis);
         this.temporaryGizmos.clear();
-        return arrayList;
+        return result;
     }
 
     public List<SimpleGizmoCollector.GizmoInstance> getGizmos() {
         return this.gizmos;
     }
 
-    public void addTemporaryGizmos(Collection<SimpleGizmoCollector.GizmoInstance> collection) {
-        this.temporaryGizmos.addAll(collection);
+    public void addTemporaryGizmos(final Collection<SimpleGizmoCollector.GizmoInstance> gizmos) {
+        this.temporaryGizmos.addAll(gizmos);
     }
 
     public static class GizmoInstance implements GizmoProperties {
@@ -41,7 +41,7 @@ public class SimpleGizmoCollector implements GizmoCollector {
         private long expireTimeMillis;
         private boolean shouldFadeOut;
 
-        GizmoInstance(Gizmo gizmo) {
+        private GizmoInstance(final Gizmo gizmo) {
             this.gizmo = gizmo;
         }
 
@@ -52,9 +52,9 @@ public class SimpleGizmoCollector implements GizmoCollector {
         }
 
         @Override
-        public GizmoProperties persistForMillis(int i) {
+        public GizmoProperties persistForMillis(final int milliseconds) {
             this.startTimeMillis = Util.getMillis();
-            this.expireTimeMillis = this.startTimeMillis + i;
+            this.expireTimeMillis = this.startTimeMillis + milliseconds;
             return this;
         }
 
@@ -64,11 +64,11 @@ public class SimpleGizmoCollector implements GizmoCollector {
             return this;
         }
 
-        public float getAlphaMultiplier(long l) {
+        public float getAlphaMultiplier(final long currentMillis) {
             if (this.shouldFadeOut) {
-                long m = this.expireTimeMillis - this.startTimeMillis;
-                long n = l - this.startTimeMillis;
-                return 1.0F - Mth.clamp((float)n / (float)m, 0.0F, 1.0F);
+                long duration = this.expireTimeMillis - this.startTimeMillis;
+                long timeSinceStart = currentMillis - this.startTimeMillis;
+                return 1.0F - Mth.clamp((float)timeSinceStart / (float)duration, 0.0F, 1.0F);
             } else {
                 return 1.0F;
             }

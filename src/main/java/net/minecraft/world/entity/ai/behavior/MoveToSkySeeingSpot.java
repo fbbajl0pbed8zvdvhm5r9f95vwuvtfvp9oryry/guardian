@@ -13,36 +13,34 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class MoveToSkySeeingSpot {
-    public static OneShot<LivingEntity> create(float f) {
-        return BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(MemoryModuleType.WALK_TARGET)).apply(instance, memoryAccessor -> (serverLevel, livingEntity, l) -> {
-                if (serverLevel.canSeeSky(livingEntity.blockPosition())) {
-                    return false;
-                }
+    public static OneShot<LivingEntity> create(final float speedModifier) {
+        return BehaviorBuilder.create(i -> i.group(i.absent(MemoryModuleType.WALK_TARGET)).apply(i, walkTarget -> (level, body, timestamp) -> {
+            if (level.canSeeSky(body.blockPosition())) {
+                return false;
+            }
 
-                Optional<Vec3> optional = Optional.ofNullable(getOutdoorPosition(serverLevel, livingEntity));
-                optional.ifPresent(vec3 -> memoryAccessor.set(new WalkTarget(vec3, f, 0)));
-                return true;
-            })
-        );
+            Optional<Vec3> landPos = Optional.ofNullable(getOutdoorPosition(level, body));
+            landPos.ifPresent(pos -> walkTarget.set(new WalkTarget(pos, speedModifier, 0)));
+            return true;
+        }));
     }
 
-    private static @Nullable Vec3 getOutdoorPosition(ServerLevel serverLevel, LivingEntity livingEntity) {
-        RandomSource randomSource = livingEntity.getRandom();
-        BlockPos blockPos = livingEntity.blockPosition();
+    private static @Nullable Vec3 getOutdoorPosition(final ServerLevel level, final LivingEntity body) {
+        RandomSource random = body.getRandom();
+        BlockPos pos = body.blockPosition();
 
         for (int i = 0; i < 10; i++) {
-            BlockPos blockPos2 = blockPos.offset(randomSource.nextInt(20) - 10, randomSource.nextInt(6) - 3, randomSource.nextInt(20) - 10);
-            if (hasNoBlocksAbove(serverLevel, livingEntity, blockPos2)) {
-                return Vec3.atBottomCenterOf(blockPos2);
+            BlockPos randomPos = pos.offset(random.nextInt(20) - 10, random.nextInt(6) - 3, random.nextInt(20) - 10);
+            if (hasNoBlocksAbove(level, body, randomPos)) {
+                return Vec3.atBottomCenterOf(randomPos);
             }
         }
 
         return null;
     }
 
-    public static boolean hasNoBlocksAbove(ServerLevel serverLevel, LivingEntity livingEntity, BlockPos blockPos) {
-        return serverLevel.canSeeSky(blockPos) && serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).getY() <= livingEntity.getY();
+    public static boolean hasNoBlocksAbove(final ServerLevel level, final LivingEntity body, final BlockPos target) {
+        return level.canSeeSky(target) && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, target).getY() <= body.getY();
     }
 }
 

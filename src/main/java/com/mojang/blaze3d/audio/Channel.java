@@ -24,13 +24,13 @@ public class Channel {
     private @Nullable AudioStream stream;
 
     static @Nullable Channel create() {
-        int[] is = new int[1];
-        AL10.alGenSources(is);
-        return OpenAlUtil.checkALError("Allocate new source") ? null : new Channel(is[0]);
+        int[] newId = new int[1];
+        AL10.alGenSources(newId);
+        return OpenAlUtil.checkALError("Allocate new source") ? null : new Channel(newId[0]);
     }
 
-    private Channel(int i) {
-        this.source = i;
+    private Channel(final int src) {
+        this.source = src;
     }
 
     public void destroy() {
@@ -40,8 +40,8 @@ public class Channel {
             if (this.stream != null) {
                 try {
                     this.stream.close();
-                } catch (IOException iOException) {
-                    LOGGER.error("Failed to close audio stream", iOException);
+                } catch (IOException e) {
+                    LOGGER.error("Failed to close audio stream", e);
                 }
 
                 this.removeProcessedBuffers();
@@ -88,87 +88,87 @@ public class Channel {
         return this.getState() == 4116;
     }
 
-    public void setSelfPosition(Vec3 vec3) {
-        AL10.alSourcefv(this.source, 4100, new float[]{(float)vec3.x, (float)vec3.y, (float)vec3.z});
+    public void setSelfPosition(final Vec3 newPosition) {
+        AL10.alSourcefv(this.source, 4100, new float[]{(float)newPosition.x, (float)newPosition.y, (float)newPosition.z});
     }
 
-    public void setPitch(float f) {
-        AL10.alSourcef(this.source, 4099, f);
+    public void setPitch(final float pitch) {
+        AL10.alSourcef(this.source, 4099, pitch);
     }
 
-    public void setLooping(boolean bl) {
-        AL10.alSourcei(this.source, 4103, bl ? 1 : 0);
+    public void setLooping(final boolean looping) {
+        AL10.alSourcei(this.source, 4103, looping ? 1 : 0);
     }
 
-    public void setVolume(float f) {
-        AL10.alSourcef(this.source, 4106, f);
+    public void setVolume(final float volume) {
+        AL10.alSourcef(this.source, 4106, volume);
     }
 
     public void disableAttenuation() {
         AL10.alSourcei(this.source, 53248, 0);
     }
 
-    public void linearAttenuation(float f) {
+    public void linearAttenuation(final float maxDistance) {
         AL10.alSourcei(this.source, 53248, 53251);
-        AL10.alSourcef(this.source, 4131, f);
+        AL10.alSourcef(this.source, 4131, maxDistance);
         AL10.alSourcef(this.source, 4129, 1.0F);
         AL10.alSourcef(this.source, 4128, 0.0F);
     }
 
-    public void setRelative(boolean bl) {
-        AL10.alSourcei(this.source, 514, bl ? 1 : 0);
+    public void setRelative(final boolean relative) {
+        AL10.alSourcei(this.source, 514, relative ? 1 : 0);
     }
 
-    public void attachStaticBuffer(SoundBuffer soundBuffer) {
-        soundBuffer.getAlBuffer().ifPresent(i -> AL10.alSourcei(this.source, 4105, i));
+    public void attachStaticBuffer(final SoundBuffer buffer) {
+        buffer.getAlBuffer().ifPresent(bufferId -> AL10.alSourcei(this.source, 4105, bufferId));
     }
 
-    public void attachBufferStream(AudioStream audioStream) {
-        this.stream = audioStream;
-        AudioFormat audioFormat = audioStream.getFormat();
-        this.streamingBufferSize = calculateBufferSize(audioFormat, 1);
+    public void attachBufferStream(final AudioStream stream) {
+        this.stream = stream;
+        AudioFormat format = stream.getFormat();
+        this.streamingBufferSize = calculateBufferSize(format, 1);
         this.pumpBuffers(4);
     }
 
-    private static int calculateBufferSize(AudioFormat audioFormat, int i) {
-        return (int)(i * audioFormat.getSampleSizeInBits() / 8.0F * audioFormat.getChannels() * audioFormat.getSampleRate());
+    private static int calculateBufferSize(final AudioFormat format, final int seconds) {
+        return (int)(seconds * format.getSampleSizeInBits() / 8.0F * format.getChannels() * format.getSampleRate());
     }
 
-    private void pumpBuffers(int i) {
+    private void pumpBuffers(final int size) {
         if (this.stream != null) {
             try {
-                for (int j = 0; j < i; j++) {
-                    ByteBuffer byteBuffer = this.stream.read(this.streamingBufferSize);
-                    if (byteBuffer != null) {
-                        new SoundBuffer(byteBuffer, this.stream.getFormat())
+                for (int i = 0; i < size; i++) {
+                    ByteBuffer buffer = this.stream.read(this.streamingBufferSize);
+                    if (buffer != null) {
+                        new SoundBuffer(buffer, this.stream.getFormat())
                             .releaseAlBuffer()
-                            .ifPresent(ix -> AL10.alSourceQueueBuffers(this.source, new int[]{ix}));
+                            .ifPresent(bufferId -> AL10.alSourceQueueBuffers(this.source, new int[]{bufferId}));
                     }
                 }
-            } catch (IOException iOException) {
-                LOGGER.error("Failed to read from audio stream", iOException);
+            } catch (IOException e) {
+                LOGGER.error("Failed to read from audio stream", e);
             }
         }
     }
 
     public void updateStream() {
         if (this.stream != null) {
-            int i = this.removeProcessedBuffers();
-            this.pumpBuffers(i);
+            int processedBuffers = this.removeProcessedBuffers();
+            this.pumpBuffers(processedBuffers);
         }
     }
 
     private int removeProcessedBuffers() {
-        int i = AL10.alGetSourcei(this.source, 4118);
-        if (i > 0) {
-            int[] is = new int[i];
-            AL10.alSourceUnqueueBuffers(this.source, is);
+        int processed = AL10.alGetSourcei(this.source, 4118);
+        if (processed > 0) {
+            int[] ids = new int[processed];
+            AL10.alSourceUnqueueBuffers(this.source, ids);
             OpenAlUtil.checkALError("Unqueue buffers");
-            AL10.alDeleteBuffers(is);
+            AL10.alDeleteBuffers(ids);
             OpenAlUtil.checkALError("Remove processed buffers");
         }
 
-        return i;
+        return processed;
     }
 }
 

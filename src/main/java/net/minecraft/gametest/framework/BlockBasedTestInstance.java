@@ -17,72 +17,70 @@ import net.minecraft.world.level.block.state.properties.TestBlockMode;
 
 public class BlockBasedTestInstance extends GameTestInstance {
     public static final MapCodec<BlockBasedTestInstance> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(TestData.CODEC.forGetter(GameTestInstance::info)).apply(instance, BlockBasedTestInstance::new)
+        i -> i.group(TestData.CODEC.forGetter(GameTestInstance::info)).apply(i, BlockBasedTestInstance::new)
     );
 
-    public BlockBasedTestInstance(TestData<Holder<TestEnvironmentDefinition>> testData) {
+    public BlockBasedTestInstance(final TestData<Holder<TestEnvironmentDefinition>> testData) {
         super(testData);
     }
 
     @Override
-    public void run(GameTestHelper gameTestHelper) {
-        BlockPos blockPos = this.findStartBlock(gameTestHelper);
-        TestBlockEntity testBlockEntity = gameTestHelper.getBlockEntity(blockPos, TestBlockEntity.class);
-        testBlockEntity.trigger();
-        gameTestHelper.onEachTick(
+    public void run(final GameTestHelper helper) {
+        BlockPos startPos = this.findStartBlock(helper);
+        TestBlockEntity blockEntity = helper.getBlockEntity(startPos, TestBlockEntity.class);
+        blockEntity.trigger();
+        helper.onEachTick(
             () -> {
-                List<BlockPos> list = this.findTestBlocks(gameTestHelper, TestBlockMode.ACCEPT);
-                if (list.isEmpty()) {
-                    gameTestHelper.fail(Component.translatable("test_block.error.missing", TestBlockMode.ACCEPT.getDisplayName()));
+                List<BlockPos> acceptBlocks = this.findTestBlocks(helper, TestBlockMode.ACCEPT);
+                if (acceptBlocks.isEmpty()) {
+                    helper.fail(Component.translatable("test_block.error.missing", TestBlockMode.ACCEPT.getDisplayName()));
                 }
 
-                boolean bl = list.stream()
-                    .map(blockPosx -> gameTestHelper.getBlockEntity(blockPosx, TestBlockEntity.class))
+                boolean acceptTriggered = acceptBlocks.stream()
+                    .map(pos -> helper.getBlockEntity(pos, TestBlockEntity.class))
                     .anyMatch(TestBlockEntity::hasTriggered);
-                if (bl) {
-                    gameTestHelper.succeed();
+                if (acceptTriggered) {
+                    helper.succeed();
                 } else {
-                    this.forAllTriggeredTestBlocks(
-                        gameTestHelper, TestBlockMode.FAIL, testBlockEntityx -> gameTestHelper.fail(Component.literal(testBlockEntityx.getMessage()))
-                    );
-                    this.forAllTriggeredTestBlocks(gameTestHelper, TestBlockMode.LOG, TestBlockEntity::trigger);
+                    this.forAllTriggeredTestBlocks(helper, TestBlockMode.FAIL, failEntity -> helper.fail(Component.literal(failEntity.getMessage())));
+                    this.forAllTriggeredTestBlocks(helper, TestBlockMode.LOG, TestBlockEntity::trigger);
                 }
             }
         );
     }
 
-    private void forAllTriggeredTestBlocks(GameTestHelper gameTestHelper, TestBlockMode testBlockMode, Consumer<TestBlockEntity> consumer) {
-        for (BlockPos blockPos : this.findTestBlocks(gameTestHelper, testBlockMode)) {
-            TestBlockEntity testBlockEntity = gameTestHelper.getBlockEntity(blockPos, TestBlockEntity.class);
-            if (testBlockEntity.hasTriggered()) {
-                consumer.accept(testBlockEntity);
-                testBlockEntity.reset();
+    private void forAllTriggeredTestBlocks(final GameTestHelper helper, final TestBlockMode mode, final Consumer<TestBlockEntity> action) {
+        for (BlockPos failBlock : this.findTestBlocks(helper, mode)) {
+            TestBlockEntity blockEntity = helper.getBlockEntity(failBlock, TestBlockEntity.class);
+            if (blockEntity.hasTriggered()) {
+                action.accept(blockEntity);
+                blockEntity.reset();
             }
         }
     }
 
-    private BlockPos findStartBlock(GameTestHelper gameTestHelper) {
-        List<BlockPos> list = this.findTestBlocks(gameTestHelper, TestBlockMode.START);
-        if (list.isEmpty()) {
-            gameTestHelper.fail(Component.translatable("test_block.error.missing", TestBlockMode.START.getDisplayName()));
+    private BlockPos findStartBlock(final GameTestHelper helper) {
+        List<BlockPos> testBlocks = this.findTestBlocks(helper, TestBlockMode.START);
+        if (testBlocks.isEmpty()) {
+            helper.fail(Component.translatable("test_block.error.missing", TestBlockMode.START.getDisplayName()));
         }
 
-        if (list.size() != 1) {
-            gameTestHelper.fail(Component.translatable("test_block.error.too_many", TestBlockMode.START.getDisplayName()));
+        if (testBlocks.size() != 1) {
+            helper.fail(Component.translatable("test_block.error.too_many", TestBlockMode.START.getDisplayName()));
         }
 
-        return list.getFirst();
+        return testBlocks.getFirst();
     }
 
-    private List<BlockPos> findTestBlocks(GameTestHelper gameTestHelper, TestBlockMode testBlockMode) {
-        List<BlockPos> list = new ArrayList<>();
-        gameTestHelper.forEveryBlockInStructure(blockPos -> {
-            BlockState blockState = gameTestHelper.getBlockState(blockPos);
-            if (blockState.is(Blocks.TEST_BLOCK) && blockState.getValue(TestBlock.MODE) == testBlockMode) {
-                list.add(blockPos.immutable());
+    private List<BlockPos> findTestBlocks(final GameTestHelper helper, final TestBlockMode mode) {
+        List<BlockPos> blocks = new ArrayList<>();
+        helper.forEveryBlockInStructure(pos -> {
+            BlockState state = helper.getBlockState(pos);
+            if (state.is(Blocks.TEST_BLOCK) && state.getValue(TestBlock.MODE) == mode) {
+                blocks.add(pos.immutable());
             }
         });
-        return list;
+        return blocks;
     }
 
     @Override

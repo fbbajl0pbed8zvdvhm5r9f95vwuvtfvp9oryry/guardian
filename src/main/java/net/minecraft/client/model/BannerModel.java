@@ -19,21 +19,23 @@ public class BannerModel extends Model<Unit> {
     private static final String POLE = "pole";
     private static final String BAR = "bar";
 
-    public BannerModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entitySolid);
+    public BannerModel(final ModelPart root) {
+        super(root, RenderTypes::entitySolid);
     }
 
-    public static LayerDefinition createBodyLayer(boolean bl) {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        if (bl) {
-            partDefinition.addOrReplaceChild("pole", CubeListBuilder.create().texOffs(44, 0).addBox(-1.0F, -42.0F, -1.0F, 2.0F, 42.0F, 2.0F), PartPose.ZERO);
+    public static LayerDefinition createBodyLayer(final boolean standing) {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        if (standing) {
+            root.addOrReplaceChild("pole", CubeListBuilder.create().texOffs(44, 0).addBox(-1.0F, -42.0F, -1.0F, 2.0F, 42.0F, 2.0F), PartPose.ZERO);
         }
 
-        partDefinition.addOrReplaceChild(
-            "bar", CubeListBuilder.create().texOffs(0, 42).addBox(-10.0F, bl ? -44.0F : -20.5F, bl ? -1.0F : 9.5F, 20.0F, 2.0F, 2.0F), PartPose.ZERO
+        root.addOrReplaceChild(
+            "bar",
+            CubeListBuilder.create().texOffs(0, 42).addBox(-10.0F, standing ? -44.0F : -20.5F, standing ? -1.0F : 9.5F, 20.0F, 2.0F, 2.0F),
+            PartPose.ZERO
         );
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 }
 

@@ -1,9 +1,9 @@
 package net.minecraft.world.inventory;
 
 public interface ContainerData {
-    int get(int i);
+    int get(final int dataId);
 
-    void set(int i, int j);
+    void set(final int dataId, final int value);
 
     int getCount();
 }

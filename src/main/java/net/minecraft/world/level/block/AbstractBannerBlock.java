@@ -13,29 +13,27 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class AbstractBannerBlock extends BaseEntityBlock {
     private final DyeColor color;
 
-    protected AbstractBannerBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
+    protected AbstractBannerBlock(final DyeColor color, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = dyeColor;
+        this.color = color;
     }
 
     @Override
     protected abstract MapCodec<? extends AbstractBannerBlock> codec();
 
     @Override
-    public boolean isPossibleToRespawnInThis(BlockState blockState) {
+    public boolean isPossibleToRespawnInThis(final BlockState state) {
         return true;
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new BannerBlockEntity(blockPos, blockState, this.color);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new BannerBlockEntity(worldPosition, blockState, this.color);
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return levelReader.getBlockEntity(blockPos) instanceof BannerBlockEntity bannerBlockEntity
-            ? bannerBlockEntity.getItem()
-            : super.getCloneItemStack(levelReader, blockPos, blockState, bl);
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
+        return level.getBlockEntity(pos) instanceof BannerBlockEntity banner ? banner.getItem() : super.getCloneItemStack(level, pos, state, includeData);
     }
 
     public DyeColor getColor() {

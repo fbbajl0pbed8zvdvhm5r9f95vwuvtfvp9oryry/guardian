@@ -8,17 +8,17 @@ public class ServerOpListEntry extends StoredUserEntry<NameAndId> {
     private final LevelBasedPermissionSet permissions;
     private final boolean bypassesPlayerLimit;
 
-    public ServerOpListEntry(NameAndId nameAndId, LevelBasedPermissionSet levelBasedPermissionSet, boolean bl) {
-        super(nameAndId);
-        this.permissions = levelBasedPermissionSet;
-        this.bypassesPlayerLimit = bl;
+    public ServerOpListEntry(final NameAndId user, final LevelBasedPermissionSet permissions, final boolean bypassesPlayerLimit) {
+        super(user);
+        this.permissions = permissions;
+        this.bypassesPlayerLimit = bypassesPlayerLimit;
     }
 
-    public ServerOpListEntry(JsonObject jsonObject) {
-        super(NameAndId.fromJson(jsonObject));
-        PermissionLevel permissionLevel = jsonObject.has("level") ? PermissionLevel.byId(jsonObject.get("level").getAsInt()) : PermissionLevel.ALL;
-        this.permissions = LevelBasedPermissionSet.forLevel(permissionLevel);
-        this.bypassesPlayerLimit = jsonObject.has("bypassesPlayerLimit") && jsonObject.get("bypassesPlayerLimit").getAsBoolean();
+    public ServerOpListEntry(final JsonObject object) {
+        super(NameAndId.fromJson(object));
+        PermissionLevel level = object.has("level") ? PermissionLevel.byId(object.get("level").getAsInt()) : PermissionLevel.ALL;
+        this.permissions = LevelBasedPermissionSet.forLevel(level);
+        this.bypassesPlayerLimit = object.has("bypassesPlayerLimit") && object.get("bypassesPlayerLimit").getAsBoolean();
     }
 
     public LevelBasedPermissionSet permissions() {
@@ -30,11 +30,11 @@ public class ServerOpListEntry extends StoredUserEntry<NameAndId> {
     }
 
     @Override
-    protected void serialize(JsonObject jsonObject) {
+    protected void serialize(final JsonObject object) {
         if (this.getUser() != null) {
-            this.getUser().appendTo(jsonObject);
-            jsonObject.addProperty("level", this.permissions.level().id());
-            jsonObject.addProperty("bypassesPlayerLimit", this.bypassesPlayerLimit);
+            this.getUser().appendTo(object);
+            object.addProperty("level", this.permissions.level().id());
+            object.addProperty("bypassesPlayerLimit", this.bypassesPlayerLimit);
         }
     }
 }

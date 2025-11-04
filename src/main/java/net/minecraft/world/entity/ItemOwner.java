@@ -15,8 +15,8 @@ public interface ItemOwner {
         return null;
     }
 
-    static ItemOwner offsetFromOwner(ItemOwner itemOwner, Vec3 vec3) {
-        return new ItemOwner.OffsetFromOwner(itemOwner, vec3);
+    static ItemOwner offsetFromOwner(final ItemOwner owner, final Vec3 offset) {
+        return new ItemOwner.OffsetFromOwner(owner, offset);
     }
 
     record OffsetFromOwner(ItemOwner owner, Vec3 offset) implements ItemOwner {

@@ -13,24 +13,31 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class DolphinCarryingItemLayer extends RenderLayer<DolphinRenderState, DolphinModel> {
-    public DolphinCarryingItemLayer(RenderLayerParent<DolphinRenderState, DolphinModel> renderLayerParent) {
-        super(renderLayerParent);
+    public DolphinCarryingItemLayer(final RenderLayerParent<DolphinRenderState, DolphinModel> renderer) {
+        super(renderer);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, DolphinRenderState dolphinRenderState, float f, float g) {
-        ItemStackRenderState itemStackRenderState = dolphinRenderState.heldItem;
-        if (!itemStackRenderState.isEmpty()) {
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final DolphinRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        ItemStackRenderState item = state.heldItem;
+        if (!item.isEmpty()) {
             poseStack.pushPose();
-            float h = 1.0F;
-            float j = -1.0F;
-            float k = Mth.abs(dolphinRenderState.xRot) / 60.0F;
-            if (dolphinRenderState.xRot < 0.0F) {
-                poseStack.translate(0.0F, 1.0F - k * 0.5F, -1.0F + k * 0.5F);
+            float y = 1.0F;
+            float z = -1.0F;
+            float angleXPercent = Mth.abs(state.xRot) / 60.0F;
+            if (state.xRot < 0.0F) {
+                poseStack.translate(0.0F, 1.0F - angleXPercent * 0.5F, -1.0F + angleXPercent * 0.5F);
             } else {
-                poseStack.translate(0.0F, 1.0F + k * 0.8F, -1.0F + k * 0.2F);
+                poseStack.translate(0.0F, 1.0F + angleXPercent * 0.8F, -1.0F + angleXPercent * 0.2F);
             }
 
-            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, dolphinRenderState.outlineColor);
+            item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
     }

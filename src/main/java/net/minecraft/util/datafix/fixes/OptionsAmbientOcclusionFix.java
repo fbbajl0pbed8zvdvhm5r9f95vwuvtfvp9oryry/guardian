@@ -7,8 +7,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class OptionsAmbientOcclusionFix extends DataFix {
-    public OptionsAmbientOcclusionFix(Schema schema) {
-        super(schema, false);
+    public OptionsAmbientOcclusionFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -16,20 +16,18 @@ public class OptionsAmbientOcclusionFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "OptionsAmbientOcclusionFix",
             this.getInputSchema().getType(References.OPTIONS),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> DataFixUtils.orElse(
-                    dynamic.get("ao").asString().map(string -> dynamic.set("ao", dynamic.createString(updateValue(string)))).result(), dynamic
-                )
+                tag -> DataFixUtils.orElse(tag.get("ao").asString().map(value -> tag.set("ao", tag.createString(updateValue(value)))).result(), tag)
             )
         );
     }
 
-    private static String updateValue(String string) {
-        return switch (string) {
+    private static String updateValue(final String value) {
+        return switch (value) {
             case "0" -> "false";
             case "1", "2" -> "true";
-            default -> string;
+            default -> value;
         };
     }
 }

@@ -9,14 +9,14 @@ public class SingleKeyCache<K, V> {
     private @Nullable K cacheKey = (K)null;
     private @Nullable V cachedValue;
 
-    public SingleKeyCache(Function<K, V> function) {
-        this.computeValue = function;
+    public SingleKeyCache(final Function<K, V> computeValue) {
+        this.computeValue = computeValue;
     }
 
-    public V getValue(K object) {
-        if (this.cachedValue == null || !Objects.equals(this.cacheKey, object)) {
-            this.cachedValue = this.computeValue.apply(object);
-            this.cacheKey = object;
+    public V getValue(final K cacheKey) {
+        if (this.cachedValue == null || !Objects.equals(this.cacheKey, cacheKey)) {
+            this.cachedValue = this.computeValue.apply(cacheKey);
+            this.cacheKey = cacheKey;
         }
 
         return this.cachedValue;

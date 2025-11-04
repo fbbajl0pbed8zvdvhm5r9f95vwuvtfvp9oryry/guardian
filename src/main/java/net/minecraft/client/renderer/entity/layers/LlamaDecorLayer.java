@@ -24,44 +24,51 @@ public class LlamaDecorLayer extends RenderLayer<LlamaRenderState, LlamaModel> {
     private final EquipmentLayerRenderer equipmentRenderer;
 
     public LlamaDecorLayer(
-        RenderLayerParent<LlamaRenderState, LlamaModel> renderLayerParent, EntityModelSet entityModelSet, EquipmentLayerRenderer equipmentLayerRenderer
+        final RenderLayerParent<LlamaRenderState, LlamaModel> renderer, final EntityModelSet modelSet, final EquipmentLayerRenderer equipmentRenderer
     ) {
-        super(renderLayerParent);
-        this.equipmentRenderer = equipmentLayerRenderer;
-        this.adultModel = new LlamaModel(entityModelSet.bakeLayer(ModelLayers.LLAMA_DECOR));
-        this.babyModel = new LlamaModel(entityModelSet.bakeLayer(ModelLayers.LLAMA_BABY_DECOR));
+        super(renderer);
+        this.equipmentRenderer = equipmentRenderer;
+        this.adultModel = new LlamaModel(modelSet.bakeLayer(ModelLayers.LLAMA_DECOR));
+        this.babyModel = new LlamaModel(modelSet.bakeLayer(ModelLayers.LLAMA_BABY_DECOR));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, LlamaRenderState llamaRenderState, float f, float g) {
-        ItemStack itemStack = llamaRenderState.bodyItem;
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final LlamaRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        ItemStack itemStack = state.bodyItem;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && equippable.assetId().isPresent()) {
-            this.renderEquipment(poseStack, submitNodeCollector, llamaRenderState, itemStack, equippable.assetId().get(), i);
-        } else if (llamaRenderState.isTraderLlama) {
-            this.renderEquipment(poseStack, submitNodeCollector, llamaRenderState, ItemStack.EMPTY, EquipmentAssets.TRADER_LLAMA, i);
+            this.renderEquipment(poseStack, submitNodeCollector, state, itemStack, equippable.assetId().get(), lightCoords);
+        } else if (state.isTraderLlama) {
+            this.renderEquipment(poseStack, submitNodeCollector, state, ItemStack.EMPTY, EquipmentAssets.TRADER_LLAMA, lightCoords);
         }
     }
 
     private void renderEquipment(
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        LlamaRenderState llamaRenderState,
-        ItemStack itemStack,
-        ResourceKey<EquipmentAsset> resourceKey,
-        int i
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final LlamaRenderState state,
+        final ItemStack itemStack,
+        final ResourceKey<EquipmentAsset> equipmentAssetId,
+        final int lightCoords
     ) {
-        LlamaModel llamaModel = llamaRenderState.isBaby ? this.babyModel : this.adultModel;
+        LlamaModel model = state.isBaby ? this.babyModel : this.adultModel;
         this.equipmentRenderer
             .renderLayers(
                 EquipmentClientInfo.LayerType.LLAMA_BODY,
-                resourceKey,
-                llamaModel,
-                llamaRenderState,
+                equipmentAssetId,
+                model,
+                state,
                 itemStack,
                 poseStack,
                 submitNodeCollector,
-                i,
-                llamaRenderState.outlineColor
+                lightCoords,
+                state.outlineColor
             );
     }
 }

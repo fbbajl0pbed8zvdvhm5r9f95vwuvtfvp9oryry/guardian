@@ -7,78 +7,78 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
 
 public class SpringFeature extends Feature<SpringConfiguration> {
-    public SpringFeature(Codec<SpringConfiguration> codec) {
+    public SpringFeature(final Codec<SpringConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SpringConfiguration> featurePlaceContext) {
-        SpringConfiguration springConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        if (!worldGenLevel.getBlockState(blockPos.above()).is(springConfiguration.validBlocks)) {
+    public boolean place(final FeaturePlaceContext<SpringConfiguration> context) {
+        SpringConfiguration config = context.config();
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        if (!level.getBlockState(origin.above()).is(config.validBlocks)) {
             return false;
         }
 
-        if (springConfiguration.requiresBlockBelow && !worldGenLevel.getBlockState(blockPos.below()).is(springConfiguration.validBlocks)) {
+        if (config.requiresBlockBelow && !level.getBlockState(origin.below()).is(config.validBlocks)) {
             return false;
         }
 
-        BlockState blockState = worldGenLevel.getBlockState(blockPos);
-        if (!blockState.isAir() && !blockState.is(springConfiguration.validBlocks)) {
+        BlockState currentState = level.getBlockState(origin);
+        if (!currentState.isAir() && !currentState.is(config.validBlocks)) {
             return false;
         }
 
-        int i = 0;
-        int j = 0;
-        if (worldGenLevel.getBlockState(blockPos.west()).is(springConfiguration.validBlocks)) {
-            j++;
+        int placed = 0;
+        int rockCount = 0;
+        if (level.getBlockState(origin.west()).is(config.validBlocks)) {
+            rockCount++;
         }
 
-        if (worldGenLevel.getBlockState(blockPos.east()).is(springConfiguration.validBlocks)) {
-            j++;
+        if (level.getBlockState(origin.east()).is(config.validBlocks)) {
+            rockCount++;
         }
 
-        if (worldGenLevel.getBlockState(blockPos.north()).is(springConfiguration.validBlocks)) {
-            j++;
+        if (level.getBlockState(origin.north()).is(config.validBlocks)) {
+            rockCount++;
         }
 
-        if (worldGenLevel.getBlockState(blockPos.south()).is(springConfiguration.validBlocks)) {
-            j++;
+        if (level.getBlockState(origin.south()).is(config.validBlocks)) {
+            rockCount++;
         }
 
-        if (worldGenLevel.getBlockState(blockPos.below()).is(springConfiguration.validBlocks)) {
-            j++;
+        if (level.getBlockState(origin.below()).is(config.validBlocks)) {
+            rockCount++;
         }
 
-        int k = 0;
-        if (worldGenLevel.isEmptyBlock(blockPos.west())) {
-            k++;
+        int holeCount = 0;
+        if (level.isEmptyBlock(origin.west())) {
+            holeCount++;
         }
 
-        if (worldGenLevel.isEmptyBlock(blockPos.east())) {
-            k++;
+        if (level.isEmptyBlock(origin.east())) {
+            holeCount++;
         }
 
-        if (worldGenLevel.isEmptyBlock(blockPos.north())) {
-            k++;
+        if (level.isEmptyBlock(origin.north())) {
+            holeCount++;
         }
 
-        if (worldGenLevel.isEmptyBlock(blockPos.south())) {
-            k++;
+        if (level.isEmptyBlock(origin.south())) {
+            holeCount++;
         }
 
-        if (worldGenLevel.isEmptyBlock(blockPos.below())) {
-            k++;
+        if (level.isEmptyBlock(origin.below())) {
+            holeCount++;
         }
 
-        if (j == springConfiguration.rockCount && k == springConfiguration.holeCount) {
-            worldGenLevel.setBlock(blockPos, springConfiguration.state.createLegacyBlock(), 2);
-            worldGenLevel.scheduleTick(blockPos, springConfiguration.state.getType(), 0);
-            i++;
+        if (rockCount == config.rockCount && holeCount == config.holeCount) {
+            level.setBlock(origin, config.state.createLegacyBlock(), 2);
+            level.scheduleTick(origin, config.state.getType(), 0);
+            placed++;
         }
 
-        return i > 0;
+        return placed > 0;
     }
 }
 

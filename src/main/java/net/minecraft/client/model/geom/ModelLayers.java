@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.properties.WoodType;
 
 @Environment(EnvType.CLIENT)
@@ -84,6 +84,7 @@ public class ModelLayers {
     public static final ModelLayerLocation COPPER_GOLEM_RUNNING = register("copper_golem_running");
     public static final ModelLayerLocation COPPER_GOLEM_SITTING = register("copper_golem_sitting");
     public static final ModelLayerLocation COPPER_GOLEM_STAR = register("copper_golem_star");
+    public static final ModelLayerLocation ZOMBIE_NAUTILUS_CORAL = register("zombie_nautilus_coral");
     public static final ModelLayerLocation COW = register("cow");
     public static final ModelLayerLocation COW_BABY = register("cow_baby");
     public static final ModelLayerLocation CREAKING = register("creaking");
@@ -316,37 +317,37 @@ public class ModelLayers {
     public static final ArmorModelSet<ModelLayerLocation> ZOMBIFIED_PIGLIN_ARMOR = registerArmorSet("zombified_piglin");
     public static final ModelLayerLocation ZOMBIE_NAUTILUS = register("zombie_nautilus");
 
-    private static ModelLayerLocation register(String string) {
-        return register(string, "main");
+    private static ModelLayerLocation register(final String model) {
+        return register(model, "main");
     }
 
-    private static ModelLayerLocation register(String string, String string2) {
-        ModelLayerLocation modelLayerLocation = createLocation(string, string2);
-        if (!ALL_MODELS.add(modelLayerLocation)) {
-            throw new IllegalStateException("Duplicate registration for " + modelLayerLocation);
+    private static ModelLayerLocation register(final String model, final String layer) {
+        ModelLayerLocation result = createLocation(model, layer);
+        if (!ALL_MODELS.add(result)) {
+            throw new IllegalStateException("Duplicate registration for " + result);
         } else {
-            return modelLayerLocation;
+            return result;
         }
     }
 
-    private static ModelLayerLocation createLocation(String string, String string2) {
-        return new ModelLayerLocation(ResourceLocation.withDefaultNamespace(string), string2);
+    private static ModelLayerLocation createLocation(final String model, final String layer) {
+        return new ModelLayerLocation(Identifier.withDefaultNamespace(model), layer);
     }
 
-    private static ArmorModelSet<ModelLayerLocation> registerArmorSet(String string) {
-        return new ArmorModelSet<>(register(string, "helmet"), register(string, "chestplate"), register(string, "leggings"), register(string, "boots"));
+    private static ArmorModelSet<ModelLayerLocation> registerArmorSet(final String modelId) {
+        return new ArmorModelSet<>(register(modelId, "helmet"), register(modelId, "chestplate"), register(modelId, "leggings"), register(modelId, "boots"));
     }
 
-    public static ModelLayerLocation createStandingSignModelName(WoodType woodType) {
-        return createLocation("sign/standing/" + woodType.name(), "main");
+    public static ModelLayerLocation createStandingSignModelName(final WoodType type) {
+        return createLocation("sign/standing/" + type.name(), "main");
     }
 
-    public static ModelLayerLocation createWallSignModelName(WoodType woodType) {
-        return createLocation("sign/wall/" + woodType.name(), "main");
+    public static ModelLayerLocation createWallSignModelName(final WoodType type) {
+        return createLocation("sign/wall/" + type.name(), "main");
     }
 
-    public static ModelLayerLocation createHangingSignModelName(WoodType woodType, HangingSignRenderer.AttachmentType attachmentType) {
-        return createLocation("hanging_sign/" + woodType.name() + "/" + attachmentType.getSerializedName(), "main");
+    public static ModelLayerLocation createHangingSignModelName(final WoodType type, final HangingSignRenderer.AttachmentType attachmentType) {
+        return createLocation("hanging_sign/" + type.name() + "/" + attachmentType.getSerializedName(), "main");
     }
 
     public static Stream<ModelLayerLocation> getKnownLocations() {

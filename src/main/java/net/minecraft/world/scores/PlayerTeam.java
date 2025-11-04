@@ -34,11 +34,11 @@ public class PlayerTeam extends Team {
     private Team.CollisionRule collisionRule = Team.CollisionRule.ALWAYS;
     private final Style displayNameStyle;
 
-    public PlayerTeam(Scoreboard scoreboard, String string) {
+    public PlayerTeam(final Scoreboard scoreboard, final String name) {
         this.scoreboard = scoreboard;
-        this.name = string;
-        this.displayName = Component.literal(string);
-        this.displayNameStyle = Style.EMPTY.withInsertion(string).withHoverEvent(new HoverEvent.ShowText(Component.literal(string)));
+        this.name = name;
+        this.displayName = Component.literal(name);
+        this.displayNameStyle = Style.EMPTY.withInsertion(name).withHoverEvent(new HoverEvent.ShowText(Component.literal(name)));
     }
 
     public PlayerTeam.Packed pack() {
@@ -71,26 +71,26 @@ public class PlayerTeam extends Team {
     }
 
     public MutableComponent getFormattedDisplayName() {
-        MutableComponent mutableComponent = ComponentUtils.wrapInSquareBrackets(this.displayName.copy().withStyle(this.displayNameStyle));
-        ChatFormatting chatFormatting = this.getColor();
-        if (chatFormatting != ChatFormatting.RESET) {
-            mutableComponent.withStyle(chatFormatting);
+        MutableComponent result = ComponentUtils.wrapInSquareBrackets(this.displayName.copy().withStyle(this.displayNameStyle));
+        ChatFormatting color = this.getColor();
+        if (color != ChatFormatting.RESET) {
+            result.withStyle(color);
         }
 
-        return mutableComponent;
+        return result;
     }
 
-    public void setDisplayName(Component component) {
-        if (component == null) {
+    public void setDisplayName(final Component displayName) {
+        if (displayName == null) {
             throw new IllegalArgumentException("Name cannot be null");
         }
 
-        this.displayName = component;
+        this.displayName = displayName;
         this.scoreboard.onTeamChanged(this);
     }
 
-    public void setPlayerPrefix(@Nullable Component component) {
-        this.playerPrefix = component == null ? CommonComponents.EMPTY : component;
+    public void setPlayerPrefix(final @Nullable Component playerPrefix) {
+        this.playerPrefix = playerPrefix == null ? CommonComponents.EMPTY : playerPrefix;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -98,8 +98,8 @@ public class PlayerTeam extends Team {
         return this.playerPrefix;
     }
 
-    public void setPlayerSuffix(@Nullable Component component) {
-        this.playerSuffix = component == null ? CommonComponents.EMPTY : component;
+    public void setPlayerSuffix(final @Nullable Component playerSuffix) {
+        this.playerSuffix = playerSuffix == null ? CommonComponents.EMPTY : playerSuffix;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -113,18 +113,18 @@ public class PlayerTeam extends Team {
     }
 
     @Override
-    public MutableComponent getFormattedName(Component component) {
-        MutableComponent mutableComponent = Component.empty().append(this.playerPrefix).append(component).append(this.playerSuffix);
-        ChatFormatting chatFormatting = this.getColor();
-        if (chatFormatting != ChatFormatting.RESET) {
-            mutableComponent.withStyle(chatFormatting);
+    public MutableComponent getFormattedName(final Component teamMemberName) {
+        MutableComponent result = Component.empty().append(this.playerPrefix).append(teamMemberName).append(this.playerSuffix);
+        ChatFormatting color = this.getColor();
+        if (color != ChatFormatting.RESET) {
+            result.withStyle(color);
         }
 
-        return mutableComponent;
+        return result;
     }
 
-    public static MutableComponent formatNameForTeam(@Nullable Team team, Component component) {
-        return team == null ? component.copy() : team.getFormattedName(component);
+    public static MutableComponent formatNameForTeam(final @Nullable Team team, final Component name) {
+        return team == null ? name.copy() : team.getFormattedName(name);
     }
 
     @Override
@@ -132,8 +132,8 @@ public class PlayerTeam extends Team {
         return this.allowFriendlyFire;
     }
 
-    public void setAllowFriendlyFire(boolean bl) {
-        this.allowFriendlyFire = bl;
+    public void setAllowFriendlyFire(final boolean allowFriendlyFire) {
+        this.allowFriendlyFire = allowFriendlyFire;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -142,8 +142,8 @@ public class PlayerTeam extends Team {
         return this.seeFriendlyInvisibles;
     }
 
-    public void setSeeFriendlyInvisibles(boolean bl) {
-        this.seeFriendlyInvisibles = bl;
+    public void setSeeFriendlyInvisibles(final boolean seeFriendlyInvisibles) {
+        this.seeFriendlyInvisibles = seeFriendlyInvisibles;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -157,12 +157,12 @@ public class PlayerTeam extends Team {
         return this.deathMessageVisibility;
     }
 
-    public void setNameTagVisibility(Team.Visibility visibility) {
+    public void setNameTagVisibility(final Team.Visibility visibility) {
         this.nameTagVisibility = visibility;
         this.scoreboard.onTeamChanged(this);
     }
 
-    public void setDeathMessageVisibility(Team.Visibility visibility) {
+    public void setDeathMessageVisibility(final Team.Visibility visibility) {
         this.deathMessageVisibility = visibility;
         this.scoreboard.onTeamChanged(this);
     }
@@ -172,31 +172,31 @@ public class PlayerTeam extends Team {
         return this.collisionRule;
     }
 
-    public void setCollisionRule(Team.CollisionRule collisionRule) {
+    public void setCollisionRule(final Team.CollisionRule collisionRule) {
         this.collisionRule = collisionRule;
         this.scoreboard.onTeamChanged(this);
     }
 
     public int packOptions() {
-        int i = 0;
+        int result = 0;
         if (this.isAllowFriendlyFire()) {
-            i |= 1;
+            result |= 1;
         }
 
         if (this.canSeeFriendlyInvisibles()) {
-            i |= 2;
+            result |= 2;
         }
 
-        return i;
+        return result;
     }
 
-    public void unpackOptions(int i) {
-        this.setAllowFriendlyFire((i & 1) > 0);
-        this.setSeeFriendlyInvisibles((i & 2) > 0);
+    public void unpackOptions(final int options) {
+        this.setAllowFriendlyFire((options & 1) > 0);
+        this.setSeeFriendlyInvisibles((options & 2) > 0);
     }
 
-    public void setColor(ChatFormatting chatFormatting) {
-        this.color = chatFormatting;
+    public void setColor(final ChatFormatting color) {
+        this.color = color;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -219,7 +219,7 @@ public class PlayerTeam extends Team {
         List<String> players
     ) {
         public static final Codec<PlayerTeam.Packed> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.STRING.fieldOf("Name").forGetter(PlayerTeam.Packed::name),
                     ComponentSerialization.CODEC.optionalFieldOf("DisplayName").forGetter(PlayerTeam.Packed::displayName),
                     ChatFormatting.COLOR_CODEC.optionalFieldOf("TeamColor").forGetter(PlayerTeam.Packed::color),
@@ -234,7 +234,7 @@ public class PlayerTeam extends Team {
                     Team.CollisionRule.CODEC.optionalFieldOf("CollisionRule", Team.CollisionRule.ALWAYS).forGetter(PlayerTeam.Packed::collisionRule),
                     Codec.STRING.listOf().optionalFieldOf("Players", List.of()).forGetter(PlayerTeam.Packed::players)
                 )
-                .apply(instance, PlayerTeam.Packed::new)
+                .apply(i, PlayerTeam.Packed::new)
         );
     }
 }

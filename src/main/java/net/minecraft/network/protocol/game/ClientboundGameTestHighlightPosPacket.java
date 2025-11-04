@@ -20,8 +20,8 @@ public record ClientboundGameTestHighlightPosPacket(BlockPos absolutePos, BlockP
         return GamePacketTypes.CLIENTBOUND_GAME_TEST_HIGHLIGHT_POS;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleGameTestHighlightPos(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleGameTestHighlightPos(this);
     }
 }
 

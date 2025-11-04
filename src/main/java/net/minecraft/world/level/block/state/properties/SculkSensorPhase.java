@@ -9,8 +9,8 @@ public enum SculkSensorPhase implements StringRepresentable {
 
     private final String name;
 
-    SculkSensorPhase(final String string) {
-        this.name = string;
+    SculkSensorPhase(final String name) {
+        this.name = name;
     }
 
     @Override

@@ -22,35 +22,37 @@ import net.minecraft.world.item.equipment.trim.TrimPattern;
 import org.jspecify.annotations.Nullable;
 
 public class SmithingTrimRecipe implements SmithingRecipe {
-    final Ingredient template;
-    final Ingredient base;
-    final Ingredient addition;
-    final Holder<TrimPattern> pattern;
+    private final Ingredient template;
+    private final Ingredient base;
+    private final Ingredient addition;
+    private final Holder<TrimPattern> pattern;
     private @Nullable PlacementInfo placementInfo;
 
-    public SmithingTrimRecipe(Ingredient ingredient, Ingredient ingredient2, Ingredient ingredient3, Holder<TrimPattern> holder) {
-        this.template = ingredient;
-        this.base = ingredient2;
-        this.addition = ingredient3;
-        this.pattern = holder;
+    public SmithingTrimRecipe(final Ingredient template, final Ingredient base, final Ingredient addition, final Holder<TrimPattern> pattern) {
+        this.template = template;
+        this.base = base;
+        this.addition = addition;
+        this.pattern = pattern;
     }
 
-    public ItemStack assemble(SmithingRecipeInput smithingRecipeInput, HolderLookup.Provider provider) {
-        return applyTrim(provider, smithingRecipeInput.base(), smithingRecipeInput.addition(), this.pattern);
+    public ItemStack assemble(final SmithingRecipeInput input, final HolderLookup.Provider registries) {
+        return applyTrim(registries, input.base(), input.addition(), this.pattern);
     }
 
-    public static ItemStack applyTrim(HolderLookup.Provider provider, ItemStack itemStack, ItemStack itemStack2, Holder<TrimPattern> holder) {
-        Optional<Holder<TrimMaterial>> optional = TrimMaterials.getFromIngredient(provider, itemStack2);
-        if (optional.isPresent()) {
-            ArmorTrim armorTrim = itemStack.get(DataComponents.TRIM);
-            ArmorTrim armorTrim2 = new ArmorTrim(optional.get(), holder);
-            if (Objects.equals(armorTrim, armorTrim2)) {
+    public static ItemStack applyTrim(
+        final HolderLookup.Provider registries, final ItemStack baseItem, final ItemStack materialItem, final Holder<TrimPattern> pattern
+    ) {
+        Optional<Holder<TrimMaterial>> material = TrimMaterials.getFromIngredient(registries, materialItem);
+        if (material.isPresent()) {
+            ArmorTrim existingTrim = baseItem.get(DataComponents.TRIM);
+            ArmorTrim newTrim = new ArmorTrim(material.get(), pattern);
+            if (Objects.equals(existingTrim, newTrim)) {
                 return ItemStack.EMPTY;
             }
 
-            ItemStack itemStack3 = itemStack.copyWithCount(1);
-            itemStack3.set(DataComponents.TRIM, armorTrim2);
-            return itemStack3;
+            ItemStack trimmedItem = baseItem.copyWithCount(1);
+            trimmedItem.set(DataComponents.TRIM, newTrim);
+            return trimmedItem;
         } else {
             return ItemStack.EMPTY;
         }
@@ -87,15 +89,15 @@ public class SmithingTrimRecipe implements SmithingRecipe {
 
     @Override
     public List<RecipeDisplay> display() {
-        SlotDisplay slotDisplay = this.base.display();
-        SlotDisplay slotDisplay2 = this.addition.display();
-        SlotDisplay slotDisplay3 = this.template.display();
+        SlotDisplay base = this.base.display();
+        SlotDisplay material = this.addition.display();
+        SlotDisplay template = this.template.display();
         return List.of(
             new SmithingRecipeDisplay(
-                slotDisplay3,
-                slotDisplay,
-                slotDisplay2,
-                new SlotDisplay.SmithingTrimDemoSlotDisplay(slotDisplay, slotDisplay2, this.pattern),
+                template,
+                base,
+                material,
+                new SlotDisplay.SmithingTrimDemoSlotDisplay(base, material, this.pattern),
                 new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)
             )
         );
@@ -103,23 +105,23 @@ public class SmithingTrimRecipe implements SmithingRecipe {
 
     public static class Serializer implements RecipeSerializer<SmithingTrimRecipe> {
         private static final MapCodec<SmithingTrimRecipe> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    Ingredient.CODEC.fieldOf("template").forGetter(smithingTrimRecipe -> smithingTrimRecipe.template),
-                    Ingredient.CODEC.fieldOf("base").forGetter(smithingTrimRecipe -> smithingTrimRecipe.base),
-                    Ingredient.CODEC.fieldOf("addition").forGetter(smithingTrimRecipe -> smithingTrimRecipe.addition),
-                    TrimPattern.CODEC.fieldOf("pattern").forGetter(smithingTrimRecipe -> smithingTrimRecipe.pattern)
+            i -> i.group(
+                    Ingredient.CODEC.fieldOf("template").forGetter(r -> r.template),
+                    Ingredient.CODEC.fieldOf("base").forGetter(r -> r.base),
+                    Ingredient.CODEC.fieldOf("addition").forGetter(r -> r.addition),
+                    TrimPattern.CODEC.fieldOf("pattern").forGetter(r -> r.pattern)
                 )
-                .apply(instance, SmithingTrimRecipe::new)
+                .apply(i, SmithingTrimRecipe::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SmithingTrimRecipe> STREAM_CODEC = StreamCodec.composite(
             Ingredient.CONTENTS_STREAM_CODEC,
-            smithingTrimRecipe -> smithingTrimRecipe.template,
+            r -> r.template,
             Ingredient.CONTENTS_STREAM_CODEC,
-            smithingTrimRecipe -> smithingTrimRecipe.base,
+            r -> r.base,
             Ingredient.CONTENTS_STREAM_CODEC,
-            smithingTrimRecipe -> smithingTrimRecipe.addition,
+            r -> r.addition,
             TrimPattern.STREAM_CODEC,
-            smithingTrimRecipe -> smithingTrimRecipe.pattern,
+            r -> r.pattern,
             SmithingTrimRecipe::new
         );
 

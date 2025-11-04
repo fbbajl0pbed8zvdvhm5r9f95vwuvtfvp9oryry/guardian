@@ -20,67 +20,65 @@ public class RandomStroll {
     private static final int MAX_Y_DIST = 7;
     private static final int[][] SWIM_XY_DISTANCE_TIERS = new int[][]{{1, 1}, {3, 3}, {5, 5}, {6, 5}, {7, 7}, {10, 7}};
 
-    public static OneShot<PathfinderMob> stroll(float f) {
-        return stroll(f, true);
+    public static OneShot<PathfinderMob> stroll(final float speedModifier) {
+        return stroll(speedModifier, true);
     }
 
-    public static OneShot<PathfinderMob> stroll(float f, boolean bl) {
-        return strollFlyOrSwim(
-            f, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, 10, 7), bl ? pathfinderMob -> true : pathfinderMob -> !pathfinderMob.isInWater()
-        );
+    public static OneShot<PathfinderMob> stroll(final float speedModifier, final boolean mayStrollFromWater) {
+        return strollFlyOrSwim(speedModifier, body -> LandRandomPos.getPos(body, 10, 7), mayStrollFromWater ? b -> true : b -> !b.isInWater());
     }
 
-    public static BehaviorControl<PathfinderMob> stroll(float f, int i, int j) {
-        return strollFlyOrSwim(f, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, i, j), pathfinderMob -> true);
+    public static BehaviorControl<PathfinderMob> stroll(final float speedModifier, final int maxHorizontalDistance, final int maxVerticalDistance) {
+        return strollFlyOrSwim(speedModifier, body -> LandRandomPos.getPos(body, maxHorizontalDistance, maxVerticalDistance), b -> true);
     }
 
-    public static BehaviorControl<PathfinderMob> fly(float f) {
-        return strollFlyOrSwim(f, pathfinderMob -> getTargetFlyPos(pathfinderMob, 10, 7), pathfinderMob -> true);
+    public static BehaviorControl<PathfinderMob> fly(final float speedModifier) {
+        return strollFlyOrSwim(speedModifier, body -> getTargetFlyPos(body, 10, 7), b -> true);
     }
 
-    public static BehaviorControl<PathfinderMob> swim(float f) {
-        return strollFlyOrSwim(f, RandomStroll::getTargetSwimPos, Entity::isInWater);
+    public static BehaviorControl<PathfinderMob> swim(final float speedModifier) {
+        return strollFlyOrSwim(speedModifier, RandomStroll::getTargetSwimPos, Entity::isInWater);
     }
 
-    private static OneShot<PathfinderMob> strollFlyOrSwim(float f, Function<PathfinderMob, Vec3> function, Predicate<PathfinderMob> predicate) {
-        return BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(MemoryModuleType.WALK_TARGET)).apply(instance, memoryAccessor -> (serverLevel, pathfinderMob, l) -> {
-                if (!predicate.test(pathfinderMob)) {
-                    return false;
-                }
+    private static OneShot<PathfinderMob> strollFlyOrSwim(
+        final float speedModifier, final Function<PathfinderMob, Vec3> fetchTargetPos, final Predicate<PathfinderMob> canRun
+    ) {
+        return BehaviorBuilder.create(i -> i.group(i.absent(MemoryModuleType.WALK_TARGET)).apply(i, walkTarget -> (level, body, timestamp) -> {
+            if (!canRun.test(body)) {
+                return false;
+            }
 
-                Optional<Vec3> optional = Optional.ofNullable(function.apply(pathfinderMob));
-                memoryAccessor.setOrErase(optional.map(vec3 -> new WalkTarget(vec3, f, 0)));
-                return true;
-            })
-        );
+            Optional<Vec3> pathGoalPos = Optional.ofNullable(fetchTargetPos.apply(body));
+            walkTarget.setOrErase(pathGoalPos.map(pos -> new WalkTarget(pos, speedModifier, 0)));
+            return true;
+        }));
     }
 
-    private static @Nullable Vec3 getTargetSwimPos(PathfinderMob pathfinderMob) {
-        Vec3 vec3 = null;
-        Vec3 vec32 = null;
+    private static @Nullable Vec3 getTargetSwimPos(final PathfinderMob body) {
+        Vec3 fallback = null;
+        Vec3 targetPos = null;
 
-        for (int[] is : SWIM_XY_DISTANCE_TIERS) {
-            if (vec3 == null) {
-                vec32 = BehaviorUtils.getRandomSwimmablePos(pathfinderMob, is[0], is[1]);
+        for (int[] distance : SWIM_XY_DISTANCE_TIERS) {
+            if (fallback == null) {
+                targetPos = BehaviorUtils.getRandomSwimmablePos(body, distance[0], distance[1]);
             } else {
-                vec32 = pathfinderMob.position().add(pathfinderMob.position().vectorTo(vec3).normalize().multiply(is[0], is[1], is[0]));
+                targetPos = body.position().add(body.position().vectorTo(fallback).normalize().multiply(distance[0], distance[1], distance[0]));
             }
 
-            boolean bl = GoalUtils.mobRestricted(pathfinderMob, is[0]);
-            if (vec32 == null || pathfinderMob.level().getFluidState(BlockPos.containing(vec32)).isEmpty() || GoalUtils.isRestricted(bl, pathfinderMob, vec32)) {
-                return vec3;
+            boolean restrict = GoalUtils.mobRestricted(body, distance[0]);
+            if (targetPos == null || body.level().getFluidState(BlockPos.containing(targetPos)).isEmpty() || GoalUtils.isRestricted(restrict, body, targetPos)) {
+                return fallback;
             }
 
-            vec3 = vec32;
+            fallback = targetPos;
         }
 
-        return vec32;
+        return targetPos;
     }
 
-    private static @Nullable Vec3 getTargetFlyPos(PathfinderMob pathfinderMob, int i, int j) {
-        Vec3 vec3 = pathfinderMob.getViewVector(0.0F);
-        return AirAndWaterRandomPos.getPos(pathfinderMob, i, j, -2, vec3.x, vec3.z, (float) (Math.PI / 2));
+    private static @Nullable Vec3 getTargetFlyPos(final PathfinderMob body, final int maxHorizontalDistance, final int maxVerticalDistance) {
+        Vec3 wanderDirection = body.getViewVector(0.0F);
+        return AirAndWaterRandomPos.getPos(body, maxHorizontalDistance, maxVerticalDistance, -2, wanderDirection.x, wanderDirection.z, (float) (Math.PI / 2));
     }
 }
 

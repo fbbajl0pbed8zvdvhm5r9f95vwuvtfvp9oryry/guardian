@@ -14,41 +14,38 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 
 public class ShipwreckStructure extends Structure {
     public static final MapCodec<ShipwreckStructure> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(settingsCodec(instance), Codec.BOOL.fieldOf("is_beached").forGetter(shipwreckStructure -> shipwreckStructure.isBeached))
-            .apply(instance, ShipwreckStructure::new)
+        i -> i.group(settingsCodec(i), Codec.BOOL.fieldOf("is_beached").forGetter(s -> s.isBeached)).apply(i, ShipwreckStructure::new)
     );
     public final boolean isBeached;
 
-    public ShipwreckStructure(Structure.StructureSettings structureSettings, boolean bl) {
-        super(structureSettings);
-        this.isBeached = bl;
+    public ShipwreckStructure(final Structure.StructureSettings settings, final boolean isBeached) {
+        super(settings);
+        this.isBeached = isBeached;
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        Heightmap.Types types = this.isBeached ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.OCEAN_FLOOR_WG;
-        return onTopOfChunkCenter(generationContext, types, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, generationContext));
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        Heightmap.Types type = this.isBeached ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.OCEAN_FLOOR_WG;
+        return onTopOfChunkCenter(context, type, builder -> this.generatePieces(builder, context));
     }
 
-    private void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        Rotation rotation = Rotation.getRandom(generationContext.random());
-        BlockPos blockPos = new BlockPos(generationContext.chunkPos().getMinBlockX(), 90, generationContext.chunkPos().getMinBlockZ());
-        ShipwreckPieces.ShipwreckPiece shipwreckPiece = ShipwreckPieces.addRandomPiece(
-            generationContext.structureTemplateManager(), blockPos, rotation, structurePiecesBuilder, generationContext.random(), this.isBeached
+    private void generatePieces(final StructurePiecesBuilder builder, final Structure.GenerationContext context) {
+        Rotation rotation = Rotation.getRandom(context.random());
+        BlockPos offset = new BlockPos(context.chunkPos().getMinBlockX(), 90, context.chunkPos().getMinBlockZ());
+        ShipwreckPieces.ShipwreckPiece piece = ShipwreckPieces.addRandomPiece(
+            context.structureTemplateManager(), offset, rotation, builder, context.random(), this.isBeached
         );
-        if (shipwreckPiece.isTooBigToFitInWorldGenRegion()) {
-            BoundingBox boundingBox = shipwreckPiece.getBoundingBox();
-            int j;
+        if (piece.isTooBigToFitInWorldGenRegion()) {
+            BoundingBox bb = piece.getBoundingBox();
+            int height;
             if (this.isBeached) {
-                int i = Structure.getLowestY(generationContext, boundingBox.minX(), boundingBox.getXSpan(), boundingBox.minZ(), boundingBox.getZSpan());
-                j = shipwreckPiece.calculateBeachedPosition(i, generationContext.random());
+                int minY = Structure.getLowestY(context, bb.minX(), bb.getXSpan(), bb.minZ(), bb.getZSpan());
+                height = piece.calculateBeachedPosition(minY, context.random());
             } else {
-                j = Structure.getMeanFirstOccupiedHeight(
-                    generationContext, boundingBox.minX(), boundingBox.getXSpan(), boundingBox.minZ(), boundingBox.getZSpan()
-                );
+                height = Structure.getMeanFirstOccupiedHeight(context, bb.minX(), bb.getXSpan(), bb.minZ(), bb.getZSpan());
             }
 
-            shipwreckPiece.adjustPositionHeight(j);
+            piece.adjustPositionHeight(height);
         }
     }
 

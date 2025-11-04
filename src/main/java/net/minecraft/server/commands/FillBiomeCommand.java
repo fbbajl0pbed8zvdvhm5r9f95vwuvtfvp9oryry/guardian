@@ -35,11 +35,11 @@ import org.apache.commons.lang3.mutable.MutableInt;
 public class FillBiomeCommand {
     public static final SimpleCommandExceptionType ERROR_NOT_LOADED = new SimpleCommandExceptionType(Component.translatable("argument.pos.unloaded"));
     private static final Dynamic2CommandExceptionType ERROR_VOLUME_TOO_LARGE = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("commands.fillbiome.toobig", object, object2)
+        (max, count) -> Component.translatableEscape("commands.fillbiome.toobig", max, count)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("fillbiome")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
@@ -47,27 +47,27 @@ public class FillBiomeCommand {
                         .then(
                             Commands.argument("to", BlockPosArgument.blockPos())
                                 .then(
-                                    Commands.argument("biome", ResourceArgument.resource(commandBuildContext, Registries.BIOME))
+                                    Commands.argument("biome", ResourceArgument.resource(context, Registries.BIOME))
                                         .executes(
-                                            commandContext -> fill(
-                                                commandContext.getSource(),
-                                                BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
-                                                BlockPosArgument.getLoadedBlockPos(commandContext, "to"),
-                                                ResourceArgument.getResource(commandContext, "biome", Registries.BIOME),
-                                                holder -> true
+                                            c -> fill(
+                                                c.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(c, "from"),
+                                                BlockPosArgument.getLoadedBlockPos(c, "to"),
+                                                ResourceArgument.getResource(c, "biome", Registries.BIOME),
+                                                b -> true
                                             )
                                         )
                                         .then(
                                             Commands.literal("replace")
                                                 .then(
-                                                    Commands.argument("filter", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registries.BIOME))
+                                                    Commands.argument("filter", ResourceOrTagArgument.resourceOrTag(context, Registries.BIOME))
                                                         .executes(
-                                                            commandContext -> fill(
-                                                                commandContext.getSource(),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "to"),
-                                                                ResourceArgument.getResource(commandContext, "biome", Registries.BIOME),
-                                                                ResourceOrTagArgument.getResourceOrTag(commandContext, "filter", Registries.BIOME)
+                                                            c -> fill(
+                                                                c.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(c, "from"),
+                                                                BlockPosArgument.getLoadedBlockPos(c, "to"),
+                                                                ResourceArgument.getResource(c, "biome", Registries.BIOME),
+                                                                ResourceOrTagArgument.getResourceOrTag(c, "filter", Registries.BIOME)
                                                             )
                                                         )
                                                 )
@@ -78,101 +78,101 @@ public class FillBiomeCommand {
         );
     }
 
-    private static int quantize(int i) {
-        return QuartPos.toBlock(QuartPos.fromBlock(i));
+    private static int quantize(final int blockCoord) {
+        return QuartPos.toBlock(QuartPos.fromBlock(blockCoord));
     }
 
-    private static BlockPos quantize(BlockPos blockPos) {
-        return new BlockPos(quantize(blockPos.getX()), quantize(blockPos.getY()), quantize(blockPos.getZ()));
+    private static BlockPos quantize(final BlockPos block) {
+        return new BlockPos(quantize(block.getX()), quantize(block.getY()), quantize(block.getZ()));
     }
 
     private static BiomeResolver makeResolver(
-        MutableInt mutableInt, ChunkAccess chunkAccess, BoundingBox boundingBox, Holder<Biome> holder, Predicate<Holder<Biome>> predicate
+        final MutableInt count, final ChunkAccess chunk, final BoundingBox region, final Holder<Biome> toFill, final Predicate<Holder<Biome>> filter
     ) {
-        return (i, j, k, sampler) -> {
-            int l = QuartPos.toBlock(i);
-            int m = QuartPos.toBlock(j);
-            int n = QuartPos.toBlock(k);
-            Holder<Biome> holder2 = chunkAccess.getNoiseBiome(i, j, k);
-            if (boundingBox.isInside(l, m, n) && predicate.test(holder2)) {
-                mutableInt.increment();
-                return holder;
+        return (quartX, quartY, quartZ, sampler) -> {
+            int blockX = QuartPos.toBlock(quartX);
+            int blockY = QuartPos.toBlock(quartY);
+            int blockZ = QuartPos.toBlock(quartZ);
+            Holder<Biome> currentBiome = chunk.getNoiseBiome(quartX, quartY, quartZ);
+            if (region.isInside(blockX, blockY, blockZ) && filter.test(currentBiome)) {
+                count.increment();
+                return toFill;
             } else {
-                return holder2;
+                return currentBiome;
             }
         };
     }
 
-    public static Either<Integer, CommandSyntaxException> fill(ServerLevel serverLevel, BlockPos blockPos, BlockPos blockPos2, Holder<Biome> holder) {
-        return fill(serverLevel, blockPos, blockPos2, holder, holderx -> true, supplier -> {});
+    public static Either<Integer, CommandSyntaxException> fill(final ServerLevel level, final BlockPos rawFrom, final BlockPos rawTo, final Holder<Biome> biome) {
+        return fill(level, rawFrom, rawTo, biome, b -> true, m -> {});
     }
 
     public static Either<Integer, CommandSyntaxException> fill(
-        ServerLevel serverLevel,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        Holder<Biome> holder,
-        Predicate<Holder<Biome>> predicate,
-        Consumer<Supplier<Component>> consumer
+        final ServerLevel level,
+        final BlockPos rawFrom,
+        final BlockPos rawTo,
+        final Holder<Biome> biome,
+        final Predicate<Holder<Biome>> filter,
+        final Consumer<Supplier<Component>> successMessageConsumer
     ) {
-        BlockPos blockPos3 = quantize(blockPos);
-        BlockPos blockPos4 = quantize(blockPos2);
-        BoundingBox boundingBox = BoundingBox.fromCorners(blockPos3, blockPos4);
-        int i = boundingBox.getXSpan() * boundingBox.getYSpan() * boundingBox.getZSpan();
-        int j = serverLevel.getGameRules().get(GameRules.MAX_BLOCK_MODIFICATIONS);
-        if (i > j) {
-            return Either.right(ERROR_VOLUME_TOO_LARGE.create(j, i));
+        BlockPos from = quantize(rawFrom);
+        BlockPos to = quantize(rawTo);
+        BoundingBox region = BoundingBox.fromCorners(from, to);
+        int volume = region.getXSpan() * region.getYSpan() * region.getZSpan();
+        int limit = level.getGameRules().get(GameRules.MAX_BLOCK_MODIFICATIONS);
+        if (volume > limit) {
+            return Either.right(ERROR_VOLUME_TOO_LARGE.create(limit, volume));
         }
 
-        List<ChunkAccess> list = new ArrayList<>();
+        List<ChunkAccess> chunks = new ArrayList<>();
 
-        for (int k = SectionPos.blockToSectionCoord(boundingBox.minZ()); k <= SectionPos.blockToSectionCoord(boundingBox.maxZ()); k++) {
-            for (int l = SectionPos.blockToSectionCoord(boundingBox.minX()); l <= SectionPos.blockToSectionCoord(boundingBox.maxX()); l++) {
-                ChunkAccess chunkAccess = serverLevel.getChunk(l, k, ChunkStatus.FULL, false);
-                if (chunkAccess == null) {
+        for (int chunkZ = SectionPos.blockToSectionCoord(region.minZ()); chunkZ <= SectionPos.blockToSectionCoord(region.maxZ()); chunkZ++) {
+            for (int chunkX = SectionPos.blockToSectionCoord(region.minX()); chunkX <= SectionPos.blockToSectionCoord(region.maxX()); chunkX++) {
+                ChunkAccess chunk = level.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false);
+                if (chunk == null) {
                     return Either.right(ERROR_NOT_LOADED.create());
                 }
 
-                list.add(chunkAccess);
+                chunks.add(chunk);
             }
         }
 
-        MutableInt mutableInt = new MutableInt(0);
+        MutableInt changedCount = new MutableInt(0);
 
-        for (ChunkAccess chunkAccess2 : list) {
-            chunkAccess2.fillBiomesFromNoise(
-                makeResolver(mutableInt, chunkAccess2, boundingBox, holder, predicate), serverLevel.getChunkSource().randomState().sampler()
-            );
-            chunkAccess2.markUnsaved();
+        for (ChunkAccess chunk : chunks) {
+            chunk.fillBiomesFromNoise(makeResolver(changedCount, chunk, region, biome, filter), level.getChunkSource().randomState().sampler());
+            chunk.markUnsaved();
         }
 
-        serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(list);
-        consumer.accept(
+        level.getChunkSource().chunkMap.resendBiomesForChunks(chunks);
+        successMessageConsumer.accept(
             () -> Component.translatable(
                 "commands.fillbiome.success.count",
-                mutableInt.intValue(),
-                boundingBox.minX(),
-                boundingBox.minY(),
-                boundingBox.minZ(),
-                boundingBox.maxX(),
-                boundingBox.maxY(),
-                boundingBox.maxZ()
+                changedCount.intValue(),
+                region.minX(),
+                region.minY(),
+                region.minZ(),
+                region.maxX(),
+                region.maxY(),
+                region.maxZ()
             )
         );
-        return Either.left(mutableInt.intValue());
+        return Either.left(changedCount.intValue());
     }
 
     private static int fill(
-        CommandSourceStack commandSourceStack, BlockPos blockPos, BlockPos blockPos2, Holder.Reference<Biome> reference, Predicate<Holder<Biome>> predicate
+        final CommandSourceStack source,
+        final BlockPos rawFrom,
+        final BlockPos rawTo,
+        final Holder.Reference<Biome> biome,
+        final Predicate<Holder<Biome>> filter
     ) throws CommandSyntaxException {
-        Either<Integer, CommandSyntaxException> either = fill(
-            commandSourceStack.getLevel(), blockPos, blockPos2, reference, predicate, supplier -> commandSourceStack.sendSuccess(supplier, true)
-        );
-        Optional<CommandSyntaxException> optional = either.right();
-        if (optional.isPresent()) {
-            throw (CommandSyntaxException)optional.get();
+        Either<Integer, CommandSyntaxException> result = fill(source.getLevel(), rawFrom, rawTo, biome, filter, m -> source.sendSuccess(m, true));
+        Optional<CommandSyntaxException> exception = result.right();
+        if (exception.isPresent()) {
+            throw (CommandSyntaxException)exception.get();
         } else {
-            return either.left().get();
+            return result.left().get();
         }
     }
 }

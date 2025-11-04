@@ -15,36 +15,36 @@ import org.jspecify.annotations.Nullable;
 
 public class RandomizedIntStateProvider extends BlockStateProvider {
     public static final MapCodec<RandomizedIntStateProvider> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("source").forGetter(randomizedIntStateProvider -> randomizedIntStateProvider.source),
-                Codec.STRING.fieldOf("property").forGetter(randomizedIntStateProvider -> randomizedIntStateProvider.propertyName),
-                IntProvider.CODEC.fieldOf("values").forGetter(randomizedIntStateProvider -> randomizedIntStateProvider.values)
+        i -> i.group(
+                BlockStateProvider.CODEC.fieldOf("source").forGetter(c -> c.source),
+                Codec.STRING.fieldOf("property").forGetter(c -> c.propertyName),
+                IntProvider.CODEC.fieldOf("values").forGetter(c -> c.values)
             )
-            .apply(instance, RandomizedIntStateProvider::new)
+            .apply(i, RandomizedIntStateProvider::new)
     );
     private final BlockStateProvider source;
     private final String propertyName;
     private @Nullable IntegerProperty property;
     private final IntProvider values;
 
-    public RandomizedIntStateProvider(BlockStateProvider blockStateProvider, IntegerProperty integerProperty, IntProvider intProvider) {
-        this.source = blockStateProvider;
-        this.property = integerProperty;
-        this.propertyName = integerProperty.getName();
-        this.values = intProvider;
-        Collection<Integer> collection = integerProperty.getPossibleValues();
+    public RandomizedIntStateProvider(final BlockStateProvider source, final IntegerProperty property, final IntProvider values) {
+        this.source = source;
+        this.property = property;
+        this.propertyName = property.getName();
+        this.values = values;
+        Collection<Integer> possibleValues = property.getPossibleValues();
 
-        for (int i = intProvider.getMinValue(); i <= intProvider.getMaxValue(); i++) {
-            if (!collection.contains(i)) {
-                throw new IllegalArgumentException("Property value out of range: " + integerProperty.getName() + ": " + i);
+        for (int i = values.getMinValue(); i <= values.getMaxValue(); i++) {
+            if (!possibleValues.contains(i)) {
+                throw new IllegalArgumentException("Property value out of range: " + property.getName() + ": " + i);
             }
         }
     }
 
-    public RandomizedIntStateProvider(BlockStateProvider blockStateProvider, String string, IntProvider intProvider) {
-        this.source = blockStateProvider;
-        this.propertyName = string;
-        this.values = intProvider;
+    public RandomizedIntStateProvider(final BlockStateProvider source, final String propertyName, final IntProvider values) {
+        this.source = source;
+        this.propertyName = propertyName;
+        this.values = values;
     }
 
     @Override
@@ -53,28 +53,28 @@ public class RandomizedIntStateProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource randomSource, BlockPos blockPos) {
-        BlockState blockState = this.source.getState(randomSource, blockPos);
-        if (this.property == null || !blockState.hasProperty(this.property)) {
-            IntegerProperty integerProperty = findProperty(blockState, this.propertyName);
-            if (integerProperty == null) {
-                return blockState;
+    public BlockState getState(final RandomSource random, final BlockPos pos) {
+        BlockState unmodifiedState = this.source.getState(random, pos);
+        if (this.property == null || !unmodifiedState.hasProperty(this.property)) {
+            IntegerProperty property = findProperty(unmodifiedState, this.propertyName);
+            if (property == null) {
+                return unmodifiedState;
             }
 
-            this.property = integerProperty;
+            this.property = property;
         }
 
-        return blockState.setValue(this.property, this.values.sample(randomSource));
+        return unmodifiedState.setValue(this.property, this.values.sample(random));
     }
 
-    private static @Nullable IntegerProperty findProperty(BlockState blockState, String string) {
-        Collection<Property<?>> collection = blockState.getProperties();
-        Optional<IntegerProperty> optional = collection.stream()
-            .filter(property -> property.getName().equals(string))
-            .filter(property -> property instanceof IntegerProperty)
-            .map(property -> (IntegerProperty)property)
+    private static @Nullable IntegerProperty findProperty(final BlockState source, final String propertyName) {
+        Collection<Property<?>> properties = source.getProperties();
+        Optional<IntegerProperty> found = properties.stream()
+            .filter(p -> p.getName().equals(propertyName))
+            .filter(p -> p instanceof IntegerProperty)
+            .map(p -> (IntegerProperty)p)
             .findAny();
-        return optional.orElse(null);
+        return found.orElse(null);
     }
 }
 

@@ -8,14 +8,14 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V3808 extends NamespacedSchema {
-    public V3808(int i, Schema schema) {
-        super(i, schema);
+    public V3808(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        schema.register(map, "minecraft:horse", string -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema)));
+        schema.register(map, "minecraft:horse", name -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema)));
         return map;
     }
 }

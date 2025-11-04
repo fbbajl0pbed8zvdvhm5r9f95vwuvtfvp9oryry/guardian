@@ -14,7 +14,7 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class GuiProfilerChartRenderer extends PictureInPictureRenderer<GuiProfilerChartRenderState> {
-    public GuiProfilerChartRenderer(MultiBufferSource.BufferSource bufferSource) {
+    public GuiProfilerChartRenderer(final MultiBufferSource.BufferSource bufferSource) {
         super(bufferSource);
     }
 
@@ -23,49 +23,49 @@ public class GuiProfilerChartRenderer extends PictureInPictureRenderer<GuiProfil
         return GuiProfilerChartRenderState.class;
     }
 
-    protected void renderToTexture(GuiProfilerChartRenderState guiProfilerChartRenderState, PoseStack poseStack) {
-        double d = 0.0;
+    protected void renderToTexture(final GuiProfilerChartRenderState chartState, final PoseStack poseStack) {
+        double totalPercentage = 0.0;
         poseStack.translate(0.0F, -5.0F, 0.0F);
-        Matrix4f matrix4f = poseStack.last().pose();
+        Matrix4f pose = poseStack.last().pose();
 
-        for (ResultField resultField : guiProfilerChartRenderState.chartData()) {
-            int i = Mth.floor(resultField.percentage / 4.0) + 1;
-            VertexConsumer vertexConsumer = this.bufferSource.getBuffer(RenderTypes.debugTriangleFan());
-            int j = ARGB.opaque(resultField.getColor());
-            int k = ARGB.multiply(j, -8355712);
-            vertexConsumer.addVertex(matrix4f, 0.0F, 0.0F, 0.0F).setColor(j);
+        for (ResultField result : chartState.chartData()) {
+            int steps = Mth.floor(result.percentage / 4.0) + 1;
+            VertexConsumer buffer = this.bufferSource.getBuffer(RenderTypes.debugTriangleFan());
+            int color = ARGB.opaque(result.getColor());
+            int shadeColor = ARGB.multiply(color, -8355712);
+            buffer.addVertex(pose, 0.0F, 0.0F, 0.0F).setColor(color);
 
-            for (int l = i; l >= 0; l--) {
-                float f = (float)((d + resultField.percentage * l / i) * (float) (Math.PI * 2) / 100.0);
-                float g = Mth.sin(f) * 105.0F;
-                float h = Mth.cos(f) * 105.0F * 0.5F;
-                vertexConsumer.addVertex(matrix4f, g, h, 0.0F).setColor(j);
+            for (int j = steps; j >= 0; j--) {
+                float dir = (float)((totalPercentage + result.percentage * j / steps) * (float) (Math.PI * 2) / 100.0);
+                float xx = Mth.sin(dir) * 105.0F;
+                float yy = Mth.cos(dir) * 105.0F * 0.5F;
+                buffer.addVertex(pose, xx, yy, 0.0F).setColor(color);
             }
 
-            vertexConsumer = this.bufferSource.getBuffer(RenderTypes.debugQuads());
+            buffer = this.bufferSource.getBuffer(RenderTypes.debugQuads());
 
-            for (int m = i; m > 0; m--) {
-                float n = (float)((d + resultField.percentage * m / i) * (float) (Math.PI * 2) / 100.0);
-                float o = Mth.sin(n) * 105.0F;
-                float p = Mth.cos(n) * 105.0F * 0.5F;
-                float q = (float)((d + resultField.percentage * (m - 1) / i) * (float) (Math.PI * 2) / 100.0);
-                float r = Mth.sin(q) * 105.0F;
-                float s = Mth.cos(q) * 105.0F * 0.5F;
-                if (!((p + s) / 2.0F < 0.0F)) {
-                    vertexConsumer.addVertex(matrix4f, o, p, 0.0F).setColor(k);
-                    vertexConsumer.addVertex(matrix4f, o, p + 10.0F, 0.0F).setColor(k);
-                    vertexConsumer.addVertex(matrix4f, r, s + 10.0F, 0.0F).setColor(k);
-                    vertexConsumer.addVertex(matrix4f, r, s, 0.0F).setColor(k);
+            for (int j = steps; j > 0; j--) {
+                float dir0 = (float)((totalPercentage + result.percentage * j / steps) * (float) (Math.PI * 2) / 100.0);
+                float x0 = Mth.sin(dir0) * 105.0F;
+                float y0 = Mth.cos(dir0) * 105.0F * 0.5F;
+                float dir1 = (float)((totalPercentage + result.percentage * (j - 1) / steps) * (float) (Math.PI * 2) / 100.0);
+                float x1 = Mth.sin(dir1) * 105.0F;
+                float y1 = Mth.cos(dir1) * 105.0F * 0.5F;
+                if (!((y0 + y1) / 2.0F < 0.0F)) {
+                    buffer.addVertex(pose, x0, y0, 0.0F).setColor(shadeColor);
+                    buffer.addVertex(pose, x0, y0 + 10.0F, 0.0F).setColor(shadeColor);
+                    buffer.addVertex(pose, x1, y1 + 10.0F, 0.0F).setColor(shadeColor);
+                    buffer.addVertex(pose, x1, y1, 0.0F).setColor(shadeColor);
                 }
             }
 
-            d += resultField.percentage;
+            totalPercentage += result.percentage;
         }
     }
 
     @Override
-    protected float getTranslateY(int i, int j) {
-        return i / 2.0F;
+    protected float getTranslateY(final int height, final int guiScale) {
+        return height / 2.0F;
     }
 
     @Override

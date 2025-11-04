@@ -22,101 +22,99 @@ public class PoweredRailBlock extends BaseRailBlock {
         return CODEC;
     }
 
-    protected PoweredRailBlock(BlockBehaviour.Properties properties) {
+    protected PoweredRailBlock(final BlockBehaviour.Properties properties) {
         super(true, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(POWERED, false).setValue(WATERLOGGED, false));
     }
 
-    protected boolean findPoweredRailSignal(Level level, BlockPos blockPos, BlockState blockState, boolean bl, int i) {
-        if (i >= 8) {
+    protected boolean findPoweredRailSignal(final Level level, final BlockPos pos, final BlockState state, final boolean forward, final int searchDepth) {
+        if (searchDepth >= 8) {
             return false;
         }
 
-        int j = blockPos.getX();
-        int k = blockPos.getY();
-        int l = blockPos.getZ();
-        boolean bl2 = true;
-        RailShape railShape = blockState.getValue(SHAPE);
-        switch (railShape) {
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        boolean checkBelow = true;
+        RailShape shape = state.getValue(SHAPE);
+        switch (shape) {
             case NORTH_SOUTH:
-                if (bl) {
-                    l++;
+                if (forward) {
+                    z++;
                 } else {
-                    l--;
+                    z--;
                 }
                 break;
             case EAST_WEST:
-                if (bl) {
-                    j--;
+                if (forward) {
+                    x--;
                 } else {
-                    j++;
+                    x++;
                 }
                 break;
             case ASCENDING_EAST:
-                if (bl) {
-                    j--;
+                if (forward) {
+                    x--;
                 } else {
-                    j++;
-                    k++;
-                    bl2 = false;
+                    x++;
+                    y++;
+                    checkBelow = false;
                 }
 
-                railShape = RailShape.EAST_WEST;
+                shape = RailShape.EAST_WEST;
                 break;
             case ASCENDING_WEST:
-                if (bl) {
-                    j--;
-                    k++;
-                    bl2 = false;
+                if (forward) {
+                    x--;
+                    y++;
+                    checkBelow = false;
                 } else {
-                    j++;
+                    x++;
                 }
 
-                railShape = RailShape.EAST_WEST;
+                shape = RailShape.EAST_WEST;
                 break;
             case ASCENDING_NORTH:
-                if (bl) {
-                    l++;
+                if (forward) {
+                    z++;
                 } else {
-                    l--;
-                    k++;
-                    bl2 = false;
+                    z--;
+                    y++;
+                    checkBelow = false;
                 }
 
-                railShape = RailShape.NORTH_SOUTH;
+                shape = RailShape.NORTH_SOUTH;
                 break;
             case ASCENDING_SOUTH:
-                if (bl) {
-                    l++;
-                    k++;
-                    bl2 = false;
+                if (forward) {
+                    z++;
+                    y++;
+                    checkBelow = false;
                 } else {
-                    l--;
+                    z--;
                 }
 
-                railShape = RailShape.NORTH_SOUTH;
+                shape = RailShape.NORTH_SOUTH;
         }
 
-        return this.isSameRailWithPower(level, new BlockPos(j, k, l), bl, i, railShape)
+        return this.isSameRailWithPower(level, new BlockPos(x, y, z), forward, searchDepth, shape)
             ? true
-            : bl2 && this.isSameRailWithPower(level, new BlockPos(j, k - 1, l), bl, i, railShape);
+            : checkBelow && this.isSameRailWithPower(level, new BlockPos(x, y - 1, z), forward, searchDepth, shape);
     }
 
-    protected boolean isSameRailWithPower(Level level, BlockPos blockPos, boolean bl, int i, RailShape railShape) {
-        BlockState blockState = level.getBlockState(blockPos);
-        if (!blockState.is(this)) {
+    protected boolean isSameRailWithPower(final Level level, final BlockPos pos, final boolean forward, final int searchDepth, final RailShape dir) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(this)) {
             return false;
         }
 
-        RailShape railShape2 = blockState.getValue(SHAPE);
-        if (railShape != RailShape.EAST_WEST
-            || railShape2 != RailShape.NORTH_SOUTH && railShape2 != RailShape.ASCENDING_NORTH && railShape2 != RailShape.ASCENDING_SOUTH) {
-            if (railShape != RailShape.NORTH_SOUTH
-                || railShape2 != RailShape.EAST_WEST && railShape2 != RailShape.ASCENDING_EAST && railShape2 != RailShape.ASCENDING_WEST) {
-                if (!blockState.getValue(POWERED)) {
+        RailShape myShape = state.getValue(SHAPE);
+        if (dir != RailShape.EAST_WEST || myShape != RailShape.NORTH_SOUTH && myShape != RailShape.ASCENDING_NORTH && myShape != RailShape.ASCENDING_SOUTH) {
+            if (dir != RailShape.NORTH_SOUTH || myShape != RailShape.EAST_WEST && myShape != RailShape.ASCENDING_EAST && myShape != RailShape.ASCENDING_WEST) {
+                if (!state.getValue(POWERED)) {
                     return false;
                 } else {
-                    return level.hasNeighborSignal(blockPos) ? true : this.findPoweredRailSignal(level, blockPos, blockState, bl, i + 1);
+                    return level.hasNeighborSignal(pos) ? true : this.findPoweredRailSignal(level, pos, state, forward, searchDepth + 1);
                 }
             } else {
                 return false;
@@ -127,16 +125,16 @@ public class PoweredRailBlock extends BaseRailBlock {
     }
 
     @Override
-    protected void updateState(BlockState blockState, Level level, BlockPos blockPos, Block block) {
-        boolean bl = blockState.getValue(POWERED);
-        boolean bl2 = level.hasNeighborSignal(blockPos)
-            || this.findPoweredRailSignal(level, blockPos, blockState, true, 0)
-            || this.findPoweredRailSignal(level, blockPos, blockState, false, 0);
-        if (bl2 != bl) {
-            level.setBlock(blockPos, blockState.setValue(POWERED, bl2), 3);
-            level.updateNeighborsAt(blockPos.below(), this);
-            if (blockState.getValue(SHAPE).isSlope()) {
-                level.updateNeighborsAt(blockPos.above(), this);
+    protected void updateState(final BlockState state, final Level level, final BlockPos pos, final Block block) {
+        boolean isPowered = state.getValue(POWERED);
+        boolean shouldPower = level.hasNeighborSignal(pos)
+            || this.findPoweredRailSignal(level, pos, state, true, 0)
+            || this.findPoweredRailSignal(level, pos, state, false, 0);
+        if (shouldPower != isPowered) {
+            level.setBlock(pos, state.setValue(POWERED, shouldPower), 3);
+            level.updateNeighborsAt(pos.below(), this);
+            if (state.getValue(SHAPE).isSlope()) {
+                level.updateNeighborsAt(pos.above(), this);
             }
         }
     }
@@ -147,21 +145,21 @@ public class PoweredRailBlock extends BaseRailBlock {
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        RailShape railShape = blockState.getValue(SHAPE);
-        RailShape railShape2 = this.rotate(railShape, rotation);
-        return blockState.setValue(SHAPE, railShape2);
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        RailShape currentShape = state.getValue(SHAPE);
+        RailShape newShape = this.rotate(currentShape, rotation);
+        return state.setValue(SHAPE, newShape);
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        RailShape railShape = blockState.getValue(SHAPE);
-        RailShape railShape2 = this.mirror(railShape, mirror);
-        return blockState.setValue(SHAPE, railShape2);
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        RailShape currentShape = state.getValue(SHAPE);
+        RailShape newShape = this.mirror(currentShape, mirror);
+        return state.setValue(SHAPE, newShape);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SHAPE, POWERED, WATERLOGGED);
     }
 }

@@ -5,15 +5,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TheEndPortalBlockEntity extends BlockEntity {
-    protected TheEndPortalBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected TheEndPortalBlockEntity(final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState) {
+        super(type, worldPosition, blockState);
     }
 
-    public TheEndPortalBlockEntity(BlockPos blockPos, BlockState blockState) {
-        this(BlockEntityType.END_PORTAL, blockPos, blockState);
+    public TheEndPortalBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        this(BlockEntityType.END_PORTAL, worldPosition, blockState);
     }
 
-    public boolean shouldRenderFace(Direction direction) {
+    public boolean shouldRenderFace(final Direction direction) {
         return direction.getAxis() == Direction.Axis.Y;
     }
 }

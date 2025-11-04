@@ -12,18 +12,18 @@ import net.minecraft.world.level.gamerules.GameRule;
 public class NotificationManager implements NotificationService {
     private final List<NotificationService> notificationServices = Lists.newArrayList();
 
-    public void registerService(NotificationService notificationService) {
+    public void registerService(final NotificationService notificationService) {
         this.notificationServices.add(notificationService);
     }
 
     @Override
-    public void playerJoined(ServerPlayer serverPlayer) {
-        this.notificationServices.forEach(notificationService -> notificationService.playerJoined(serverPlayer));
+    public void playerJoined(final ServerPlayer player) {
+        this.notificationServices.forEach(notificationService -> notificationService.playerJoined(player));
     }
 
     @Override
-    public void playerLeft(ServerPlayer serverPlayer) {
-        this.notificationServices.forEach(notificationService -> notificationService.playerLeft(serverPlayer));
+    public void playerLeft(final ServerPlayer player) {
+        this.notificationServices.forEach(notificationService -> notificationService.playerLeft(player));
     }
 
     @Override
@@ -52,48 +52,48 @@ public class NotificationManager implements NotificationService {
     }
 
     @Override
-    public void playerOped(ServerOpListEntry serverOpListEntry) {
-        this.notificationServices.forEach(notificationService -> notificationService.playerOped(serverOpListEntry));
+    public void playerOped(final ServerOpListEntry operator) {
+        this.notificationServices.forEach(notificationService -> notificationService.playerOped(operator));
     }
 
     @Override
-    public void playerDeoped(ServerOpListEntry serverOpListEntry) {
-        this.notificationServices.forEach(notificationService -> notificationService.playerDeoped(serverOpListEntry));
+    public void playerDeoped(final ServerOpListEntry operator) {
+        this.notificationServices.forEach(notificationService -> notificationService.playerDeoped(operator));
     }
 
     @Override
-    public void playerAddedToAllowlist(NameAndId nameAndId) {
-        this.notificationServices.forEach(notificationService -> notificationService.playerAddedToAllowlist(nameAndId));
+    public void playerAddedToAllowlist(final NameAndId player) {
+        this.notificationServices.forEach(notificationService -> notificationService.playerAddedToAllowlist(player));
     }
 
     @Override
-    public void playerRemovedFromAllowlist(NameAndId nameAndId) {
-        this.notificationServices.forEach(notificationService -> notificationService.playerRemovedFromAllowlist(nameAndId));
+    public void playerRemovedFromAllowlist(final NameAndId player) {
+        this.notificationServices.forEach(notificationService -> notificationService.playerRemovedFromAllowlist(player));
     }
 
     @Override
-    public void ipBanned(IpBanListEntry ipBanListEntry) {
-        this.notificationServices.forEach(notificationService -> notificationService.ipBanned(ipBanListEntry));
+    public void ipBanned(final IpBanListEntry ban) {
+        this.notificationServices.forEach(notificationService -> notificationService.ipBanned(ban));
     }
 
     @Override
-    public void ipUnbanned(String string) {
-        this.notificationServices.forEach(notificationService -> notificationService.ipUnbanned(string));
+    public void ipUnbanned(final String ip) {
+        this.notificationServices.forEach(notificationService -> notificationService.ipUnbanned(ip));
     }
 
     @Override
-    public void playerBanned(UserBanListEntry userBanListEntry) {
-        this.notificationServices.forEach(notificationService -> notificationService.playerBanned(userBanListEntry));
+    public void playerBanned(final UserBanListEntry ban) {
+        this.notificationServices.forEach(notificationService -> notificationService.playerBanned(ban));
     }
 
     @Override
-    public void playerUnbanned(NameAndId nameAndId) {
-        this.notificationServices.forEach(notificationService -> notificationService.playerUnbanned(nameAndId));
+    public void playerUnbanned(final NameAndId player) {
+        this.notificationServices.forEach(notificationService -> notificationService.playerUnbanned(player));
     }
 
     @Override
-    public <T> void onGameRuleChanged(GameRule<T> gameRule, T object) {
-        this.notificationServices.forEach(notificationService -> notificationService.onGameRuleChanged(gameRule, object));
+    public <T> void onGameRuleChanged(final GameRule<T> gameRule, final T value) {
+        this.notificationServices.forEach(notificationService -> notificationService.onGameRuleChanged(gameRule, value));
     }
 
     @Override

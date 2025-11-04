@@ -21,6 +21,7 @@ import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LanguageSelectScreen extends OptionsSubScreen {
@@ -28,25 +29,38 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     private static final int FOOTER_HEIGHT = 53;
     private static final Component SEARCH_HINT = Component.translatable("gui.language.search").withStyle(EditBox.SEARCH_HINT_STYLE);
     private static final int SEARCH_BOX_HEIGHT = 15;
-    private LanguageSelectScreen.LanguageSelectionList languageSelectionList;
-    final LanguageManager languageManager;
+    private final LanguageManager languageManager;
+    private LanguageSelectScreen.@Nullable LanguageSelectionList languageSelectionList;
+    private @Nullable EditBox search;
 
-    public LanguageSelectScreen(Screen screen, Options options, LanguageManager languageManager) {
-        super(screen, options, Component.translatable("options.language.title"));
+    public LanguageSelectScreen(final Screen lastScreen, final Options options, final LanguageManager languageManager) {
+        super(lastScreen, options, Component.translatable("options.language.title"));
         this.languageManager = languageManager;
         this.layout.setFooterHeight(53);
     }
 
     @Override
     protected void addTitle() {
-        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
-        linearLayout.addChild(new StringWidget(this.title, this.font));
-        EditBox editBox = linearLayout.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
-        editBox.setHint(SEARCH_HINT);
-        editBox.setResponder(string -> this.languageSelectionList.filterEntries(string));
-        this.setInitialFocus(editBox);
+        LinearLayout header = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
+        header.defaultCellSetting().alignHorizontallyCenter();
+        header.addChild(new StringWidget(this.title, this.font));
+        this.search = header.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
+        this.search.setHint(SEARCH_HINT);
+        this.search.setResponder(string -> {
+            if (this.languageSelectionList != null) {
+                this.languageSelectionList.filterEntries(string);
+            }
+        });
         this.layout.setHeaderHeight((int)(12.0 + 9.0 + 15.0));
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (this.search != null) {
+            this.setInitialFocus(this.search);
+        } else {
+            super.setInitialFocus();
+        }
     }
 
     @Override
@@ -60,27 +74,30 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
     @Override
     protected void addFooter() {
-        LinearLayout linearLayout = this.layout.addToFooter(LinearLayout.vertical()).spacing(8);
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
-        linearLayout.addChild(new StringWidget(WARNING_LABEL, this.font));
-        LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal().spacing(8));
-        linearLayout2.addChild(
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.vertical()).spacing(8);
+        footer.defaultCellSetting().alignHorizontallyCenter();
+        footer.addChild(new StringWidget(WARNING_LABEL, this.font));
+        LinearLayout bottomButtons = footer.addChild(LinearLayout.horizontal().spacing(8));
+        bottomButtons.addChild(
             Button.builder(Component.translatable("options.font"), button -> this.minecraft.setScreen(new FontOptionsScreen(this, this.options))).build()
         );
-        linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).build());
+        bottomButtons.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).build());
     }
 
     @Override
     protected void repositionElements() {
         super.repositionElements();
-        this.languageSelectionList.updateSize(this.width, this.layout);
+        if (this.languageSelectionList != null) {
+            this.languageSelectionList.updateSize(this.width, this.layout);
+        }
     }
 
-    void onDone() {
-        LanguageSelectScreen.LanguageSelectionList.Entry entry = this.languageSelectionList.getSelected();
-        if (entry != null && !entry.code.equals(this.languageManager.getSelected())) {
-            this.languageManager.setSelected(entry.code);
-            this.options.languageCode = entry.code;
+    private void onDone() {
+        if (this.languageSelectionList != null
+            && this.languageSelectionList.getSelected() instanceof LanguageSelectScreen.LanguageSelectionList.Entry selectedEntry
+            && !selectedEntry.code.equals(this.languageManager.getSelected())) {
+            this.languageManager.setSelected(selectedEntry.code);
+            this.options.languageCode = selectedEntry.code;
             this.minecraft.reloadResourcePacks();
         }
 
@@ -93,14 +110,14 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class LanguageSelectionList extends ObjectSelectionList<LanguageSelectScreen.LanguageSelectionList.Entry> {
+    private class LanguageSelectionList extends ObjectSelectionList<LanguageSelectScreen.LanguageSelectionList.Entry> {
         public LanguageSelectionList(final Minecraft minecraft) {
             super(minecraft, LanguageSelectScreen.this.width, LanguageSelectScreen.this.height - 33 - 53, 33, 18);
-            String string = LanguageSelectScreen.this.languageManager.getSelected();
-            LanguageSelectScreen.this.languageManager.getLanguages().forEach((string2, languageInfo) -> {
-                LanguageSelectScreen.LanguageSelectionList.Entry entry = new LanguageSelectScreen.LanguageSelectionList.Entry(string2, languageInfo);
+            String selectedLanguage = LanguageSelectScreen.this.languageManager.getSelected();
+            LanguageSelectScreen.this.languageManager.getLanguages().forEach((code, info) -> {
+                LanguageSelectScreen.LanguageSelectionList.Entry entry = new LanguageSelectScreen.LanguageSelectionList.Entry(code, info);
                 this.addEntry(entry);
-                if (string.equals(string2)) {
+                if (selectedLanguage.equals(code)) {
                     this.setSelected(entry);
                 }
             });
@@ -109,18 +126,18 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             }
         }
 
-        void filterEntries(String string) {
-            SortedMap<String, LanguageInfo> sortedMap = LanguageSelectScreen.this.languageManager.getLanguages();
-            List<LanguageSelectScreen.LanguageSelectionList.Entry> list = sortedMap.entrySet()
+        private void filterEntries(final String filter) {
+            SortedMap<String, LanguageInfo> languages = LanguageSelectScreen.this.languageManager.getLanguages();
+            List<LanguageSelectScreen.LanguageSelectionList.Entry> filteredEntries = languages.entrySet()
                 .stream()
                 .filter(
-                    entry -> string.isEmpty()
-                        || entry.getValue().name().toLowerCase(Locale.ROOT).contains(string.toLowerCase(Locale.ROOT))
-                        || entry.getValue().region().toLowerCase(Locale.ROOT).contains(string.toLowerCase(Locale.ROOT))
+                    entry -> filter.isEmpty()
+                        || entry.getValue().name().toLowerCase(Locale.ROOT).contains(filter.toLowerCase(Locale.ROOT))
+                        || entry.getValue().region().toLowerCase(Locale.ROOT).contains(filter.toLowerCase(Locale.ROOT))
                 )
                 .map(entry -> new LanguageSelectScreen.LanguageSelectionList.Entry(entry.getKey(), entry.getValue()))
                 .toList();
-            this.replaceEntries(list);
+            this.replaceEntries(filteredEntries);
             this.refreshScrollAmount();
         }
 
@@ -131,40 +148,40 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<LanguageSelectScreen.LanguageSelectionList.Entry> {
-            final String code;
+            private final String code;
             private final Component language;
 
-            public Entry(final String string, final LanguageInfo languageInfo) {
-                this.code = string;
-                this.language = languageInfo.toComponent();
+            public Entry(final String code, final LanguageInfo language) {
+                this.code = code;
+                this.language = language.toComponent();
             }
 
             @Override
-            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-                guiGraphics.drawCenteredString(
+            public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+                graphics.drawCenteredString(
                     LanguageSelectScreen.this.font, this.language, LanguageSelectionList.this.width / 2, this.getContentYMiddle() - 9 / 2, -1
                 );
             }
 
             @Override
-            public boolean keyPressed(KeyEvent keyEvent) {
-                if (keyEvent.isSelection()) {
+            public boolean keyPressed(final KeyEvent event) {
+                if (event.isSelection()) {
                     this.select();
                     LanguageSelectScreen.this.onDone();
                     return true;
                 } else {
-                    return super.keyPressed(keyEvent);
+                    return super.keyPressed(event);
                 }
             }
 
             @Override
-            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+            public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
                 this.select();
-                if (bl) {
+                if (doubleClick) {
                     LanguageSelectScreen.this.onDone();
                 }
 
-                return super.mouseClicked(mouseButtonEvent, bl);
+                return super.mouseClicked(event, doubleClick);
             }
 
             private void select() {

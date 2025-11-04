@@ -31,8 +31,8 @@ public class Blaze extends Monster {
     private int nextHeightOffsetChangeTick;
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Blaze.class, EntityDataSerializers.BYTE);
 
-    public Blaze(EntityType<? extends Blaze> entityType, Level level) {
-        super(entityType, level);
+    public Blaze(final EntityType<? extends Blaze> blaze, final Level level) {
+        super(blaze, level);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.LAVA, 8.0F);
         this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
@@ -56,9 +56,9 @@ public class Blaze extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_FLAGS_ID, (byte)0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_FLAGS_ID, (byte)0);
     }
 
     @Override
@@ -67,7 +67,7 @@ public class Blaze extends Monster {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.BLAZE_HURT;
     }
 
@@ -116,21 +116,21 @@ public class Blaze extends Monster {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
+    protected void customServerAiStep(final ServerLevel level) {
         this.nextHeightOffsetChangeTick--;
         if (this.nextHeightOffsetChangeTick <= 0) {
             this.nextHeightOffsetChangeTick = 100;
             this.allowedHeightOffset = (float)this.random.triangle(0.5, 6.891);
         }
 
-        LivingEntity livingEntity = this.getTarget();
-        if (livingEntity != null && livingEntity.getEyeY() > this.getEyeY() + this.allowedHeightOffset && this.canAttack(livingEntity)) {
-            Vec3 vec3 = this.getDeltaMovement();
-            this.setDeltaMovement(this.getDeltaMovement().add(0.0, (0.3F - vec3.y) * 0.3F, 0.0));
-            this.hasImpulse = true;
+        LivingEntity target = this.getTarget();
+        if (target != null && target.getEyeY() > this.getEyeY() + this.allowedHeightOffset && this.canAttack(target)) {
+            Vec3 movement = this.getDeltaMovement();
+            this.setDeltaMovement(this.getDeltaMovement().add(0.0, (0.3F - movement.y) * 0.3F, 0.0));
+            this.needsSync = true;
         }
 
-        super.customServerAiStep(serverLevel);
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -142,32 +142,32 @@ public class Blaze extends Monster {
         return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
     }
 
-    void setCharged(boolean bl) {
-        byte b = this.entityData.get(DATA_FLAGS_ID);
-        if (bl) {
-            b = (byte)(b | 1);
+    private void setCharged(final boolean value) {
+        byte flags = this.entityData.get(DATA_FLAGS_ID);
+        if (value) {
+            flags = (byte)(flags | 1);
         } else {
-            b = (byte)(b & -2);
+            flags = (byte)(flags & -2);
         }
 
-        this.entityData.set(DATA_FLAGS_ID, b);
+        this.entityData.set(DATA_FLAGS_ID, flags);
     }
 
-    static class BlazeAttackGoal extends Goal {
+    private static class BlazeAttackGoal extends Goal {
         private final Blaze blaze;
         private int attackStep;
         private int attackTime;
         private int lastSeen;
 
-        public BlazeAttackGoal(Blaze blaze) {
+        public BlazeAttackGoal(final Blaze blaze) {
             this.blaze = blaze;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            LivingEntity livingEntity = this.blaze.getTarget();
-            return livingEntity != null && livingEntity.isAlive() && this.blaze.canAttack(livingEntity);
+            LivingEntity target = this.blaze.getTarget();
+            return target != null && target.isAlive() && this.blaze.canAttack(target);
         }
 
         @Override
@@ -189,31 +189,31 @@ public class Blaze extends Monster {
         @Override
         public void tick() {
             this.attackTime--;
-            LivingEntity livingEntity = this.blaze.getTarget();
-            if (livingEntity != null) {
-                boolean bl = this.blaze.getSensing().hasLineOfSight(livingEntity);
-                if (bl) {
+            LivingEntity target = this.blaze.getTarget();
+            if (target != null) {
+                boolean hasLineOfSight = this.blaze.getSensing().hasLineOfSight(target);
+                if (hasLineOfSight) {
                     this.lastSeen = 0;
                 } else {
                     this.lastSeen++;
                 }
 
-                double d = this.blaze.distanceToSqr(livingEntity);
-                if (d < 4.0) {
-                    if (!bl) {
+                double distance = this.blaze.distanceToSqr(target);
+                if (distance < 4.0) {
+                    if (!hasLineOfSight) {
                         return;
                     }
 
                     if (this.attackTime <= 0) {
                         this.attackTime = 20;
-                        this.blaze.doHurtTarget(getServerLevel(this.blaze), livingEntity);
+                        this.blaze.doHurtTarget(getServerLevel(this.blaze), target);
                     }
 
-                    this.blaze.getMoveControl().setWantedPosition(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), 1.0);
-                } else if (d < this.getFollowDistance() * this.getFollowDistance() && bl) {
-                    double e = livingEntity.getX() - this.blaze.getX();
-                    double f = livingEntity.getY(0.5) - this.blaze.getY(0.5);
-                    double g = livingEntity.getZ() - this.blaze.getZ();
+                    this.blaze.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0);
+                } else if (distance < this.getFollowDistance() * this.getFollowDistance() && hasLineOfSight) {
+                    double xd = target.getX() - this.blaze.getX();
+                    double yd = target.getY(0.5) - this.blaze.getY(0.5);
+                    double zd = target.getZ() - this.blaze.getZ();
                     if (this.attackTime <= 0) {
                         this.attackStep++;
                         if (this.attackStep == 1) {
@@ -228,23 +228,25 @@ public class Blaze extends Monster {
                         }
 
                         if (this.attackStep > 1) {
-                            double h = Math.sqrt(Math.sqrt(d)) * 0.5;
+                            double sqd = Math.sqrt(Math.sqrt(distance)) * 0.5;
                             if (!this.blaze.isSilent()) {
                                 this.blaze.level().levelEvent(null, 1018, this.blaze.blockPosition(), 0);
                             }
 
                             for (int i = 0; i < 1; i++) {
-                                Vec3 vec3 = new Vec3(this.blaze.getRandom().triangle(e, 2.297 * h), f, this.blaze.getRandom().triangle(g, 2.297 * h));
-                                SmallFireball smallFireball = new SmallFireball(this.blaze.level(), this.blaze, vec3.normalize());
-                                smallFireball.setPos(smallFireball.getX(), this.blaze.getY(0.5) + 0.5, smallFireball.getZ());
-                                this.blaze.level().addFreshEntity(smallFireball);
+                                Vec3 direction = new Vec3(
+                                    this.blaze.getRandom().triangle(xd, 2.297 * sqd), yd, this.blaze.getRandom().triangle(zd, 2.297 * sqd)
+                                );
+                                SmallFireball entity = new SmallFireball(this.blaze.level(), this.blaze, direction.normalize());
+                                entity.setPos(entity.getX(), this.blaze.getY(0.5) + 0.5, entity.getZ());
+                                this.blaze.level().addFreshEntity(entity);
                             }
                         }
                     }
 
-                    this.blaze.getLookControl().setLookAt(livingEntity, 10.0F, 10.0F);
+                    this.blaze.getLookControl().setLookAt(target, 10.0F, 10.0F);
                 } else if (this.lastSeen < 5) {
-                    this.blaze.getMoveControl().setWantedPosition(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), 1.0);
+                    this.blaze.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0);
                 }
 
                 super.tick();

@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.CowRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.CowVariant;
 
@@ -20,12 +20,12 @@ import net.minecraft.world.entity.animal.CowVariant;
 public class CowRenderer extends MobRenderer<Cow, CowRenderState, CowModel> {
     private final Map<CowVariant.ModelType, AdultAndBabyModelPair<CowModel>> models;
 
-    public CowRenderer(EntityRendererProvider.Context context) {
+    public CowRenderer(final EntityRendererProvider.Context context) {
         super(context, new CowModel(context.bakeLayer(ModelLayers.COW)), 0.7F);
         this.models = bakeModels(context);
     }
 
-    private static Map<CowVariant.ModelType, AdultAndBabyModelPair<CowModel>> bakeModels(EntityRendererProvider.Context context) {
+    private static Map<CowVariant.ModelType, AdultAndBabyModelPair<CowModel>> bakeModels(final EntityRendererProvider.Context context) {
         return Maps.newEnumMap(
             Map.of(
                 CowVariant.ModelType.NORMAL,
@@ -38,23 +38,23 @@ public class CowRenderer extends MobRenderer<Cow, CowRenderState, CowModel> {
         );
     }
 
-    public ResourceLocation getTextureLocation(CowRenderState cowRenderState) {
-        return cowRenderState.variant == null ? MissingTextureAtlasSprite.getLocation() : cowRenderState.variant.modelAndTexture().asset().texturePath();
+    public Identifier getTextureLocation(final CowRenderState state) {
+        return state.variant == null ? MissingTextureAtlasSprite.getLocation() : state.variant.modelAndTexture().asset().texturePath();
     }
 
     public CowRenderState createRenderState() {
         return new CowRenderState();
     }
 
-    public void extractRenderState(Cow cow, CowRenderState cowRenderState, float f) {
-        super.extractRenderState(cow, cowRenderState, f);
-        cowRenderState.variant = cow.getVariant().value();
+    public void extractRenderState(final Cow entity, final CowRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.variant = entity.getVariant().value();
     }
 
-    public void submit(CowRenderState cowRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        if (cowRenderState.variant != null) {
-            this.model = this.models.get(cowRenderState.variant.modelAndTexture().model()).getModel(cowRenderState.isBaby);
-            super.submit(cowRenderState, poseStack, submitNodeCollector, cameraRenderState);
+    public void submit(final CowRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        if (state.variant != null) {
+            this.model = this.models.get(state.variant.modelAndTexture().model()).getModel(state.isBaby);
+            super.submit(state, poseStack, submitNodeCollector, camera);
         }
     }
 }

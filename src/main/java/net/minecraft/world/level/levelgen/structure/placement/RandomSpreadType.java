@@ -11,8 +11,8 @@ public enum RandomSpreadType implements StringRepresentable {
     public static final Codec<RandomSpreadType> CODEC = StringRepresentable.fromEnum(RandomSpreadType::values);
     private final String id;
 
-    RandomSpreadType(final String string) {
-        this.id = string;
+    RandomSpreadType(final String id) {
+        this.id = id;
     }
 
     @Override
@@ -20,10 +20,10 @@ public enum RandomSpreadType implements StringRepresentable {
         return this.id;
     }
 
-    public int evaluate(RandomSource randomSource, int i) {
+    public int evaluate(final RandomSource random, final int limit) {
         return switch (this) {
-            case LINEAR -> randomSource.nextInt(i);
-            case TRIANGULAR -> (randomSource.nextInt(i) + randomSource.nextInt(i)) / 2;
+            case LINEAR -> random.nextInt(limit);
+            case TRIANGULAR -> (random.nextInt(limit) + random.nextInt(limit)) / 2;
         };
     }
 }

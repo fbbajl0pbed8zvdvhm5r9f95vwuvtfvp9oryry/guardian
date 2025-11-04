@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 public class LeaveVineDecorator extends TreeDecorator {
     public static final MapCodec<LeaveVineDecorator> CODEC = Codec.floatRange(0.0F, 1.0F)
         .fieldOf("probability")
-        .xmap(LeaveVineDecorator::new, leaveVineDecorator -> leaveVineDecorator.probability);
+        .xmap(LeaveVineDecorator::new, d -> d.probability);
     private final float probability;
 
     @Override
@@ -18,50 +18,50 @@ public class LeaveVineDecorator extends TreeDecorator {
         return TreeDecoratorType.LEAVE_VINE;
     }
 
-    public LeaveVineDecorator(float f) {
-        this.probability = f;
+    public LeaveVineDecorator(final float probability) {
+        this.probability = probability;
     }
 
     @Override
-    public void place(TreeDecorator.Context context) {
-        RandomSource randomSource = context.random();
-        context.leaves().forEach(blockPos -> {
-            if (randomSource.nextFloat() < this.probability) {
-                BlockPos blockPos2 = blockPos.west();
-                if (context.isAir(blockPos2)) {
-                    addHangingVine(blockPos2, VineBlock.EAST, context);
+    public void place(final TreeDecorator.Context context) {
+        RandomSource random = context.random();
+        context.leaves().forEach(pos -> {
+            if (random.nextFloat() < this.probability) {
+                BlockPos west = pos.west();
+                if (context.isAir(west)) {
+                    addHangingVine(west, VineBlock.EAST, context);
                 }
             }
 
-            if (randomSource.nextFloat() < this.probability) {
-                BlockPos blockPos3 = blockPos.east();
-                if (context.isAir(blockPos3)) {
-                    addHangingVine(blockPos3, VineBlock.WEST, context);
+            if (random.nextFloat() < this.probability) {
+                BlockPos east = pos.east();
+                if (context.isAir(east)) {
+                    addHangingVine(east, VineBlock.WEST, context);
                 }
             }
 
-            if (randomSource.nextFloat() < this.probability) {
-                BlockPos blockPos4 = blockPos.north();
-                if (context.isAir(blockPos4)) {
-                    addHangingVine(blockPos4, VineBlock.SOUTH, context);
+            if (random.nextFloat() < this.probability) {
+                BlockPos north = pos.north();
+                if (context.isAir(north)) {
+                    addHangingVine(north, VineBlock.SOUTH, context);
                 }
             }
 
-            if (randomSource.nextFloat() < this.probability) {
-                BlockPos blockPos5 = blockPos.south();
-                if (context.isAir(blockPos5)) {
-                    addHangingVine(blockPos5, VineBlock.NORTH, context);
+            if (random.nextFloat() < this.probability) {
+                BlockPos south = pos.south();
+                if (context.isAir(south)) {
+                    addHangingVine(south, VineBlock.NORTH, context);
                 }
             }
         });
     }
 
-    private static void addHangingVine(BlockPos blockPos, BooleanProperty booleanProperty, TreeDecorator.Context context) {
-        context.placeVine(blockPos, booleanProperty);
-        int i = 4;
+    private static void addHangingVine(BlockPos pos, final BooleanProperty direction, final TreeDecorator.Context context) {
+        context.placeVine(pos, direction);
+        int maxDir = 4;
 
-        for (BlockPos var4 = blockPos.below(); context.isAir(var4) && i > 0; i--) {
-            context.placeVine(var4, booleanProperty);
+        for (BlockPos var4 = pos.below(); context.isAir(var4) && maxDir > 0; maxDir--) {
+            context.placeVine(var4, direction);
             var4 = var4.below();
         }
     }

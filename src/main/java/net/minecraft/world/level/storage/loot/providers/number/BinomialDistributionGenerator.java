@@ -10,11 +10,11 @@ import net.minecraft.world.level.storage.loot.LootContext;
 
 public record BinomialDistributionGenerator(NumberProvider n, NumberProvider p) implements NumberProvider {
     public static final MapCodec<BinomialDistributionGenerator> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 NumberProviders.CODEC.fieldOf("n").forGetter(BinomialDistributionGenerator::n),
                 NumberProviders.CODEC.fieldOf("p").forGetter(BinomialDistributionGenerator::p)
             )
-            .apply(instance, BinomialDistributionGenerator::new)
+            .apply(i, BinomialDistributionGenerator::new)
     );
 
     @Override
@@ -23,28 +23,28 @@ public record BinomialDistributionGenerator(NumberProvider n, NumberProvider p) 
     }
 
     @Override
-    public int getInt(LootContext lootContext) {
-        int i = this.n.getInt(lootContext);
-        float f = this.p.getFloat(lootContext);
-        RandomSource randomSource = lootContext.getRandom();
-        int j = 0;
+    public int getInt(final LootContext context) {
+        int n = this.n.getInt(context);
+        float p = this.p.getFloat(context);
+        RandomSource random = context.getRandom();
+        int result = 0;
 
-        for (int k = 0; k < i; k++) {
-            if (randomSource.nextFloat() < f) {
-                j++;
+        for (int i = 0; i < n; i++) {
+            if (random.nextFloat() < p) {
+                result++;
             }
         }
 
-        return j;
+        return result;
     }
 
     @Override
-    public float getFloat(LootContext lootContext) {
-        return this.getInt(lootContext);
+    public float getFloat(final LootContext context) {
+        return this.getInt(context);
     }
 
-    public static BinomialDistributionGenerator binomial(int i, float f) {
-        return new BinomialDistributionGenerator(ConstantValue.exactly(i), ConstantValue.exactly(f));
+    public static BinomialDistributionGenerator binomial(final int n, final float p) {
+        return new BinomialDistributionGenerator(ConstantValue.exactly(n), ConstantValue.exactly(p));
     }
 
     @Override

@@ -18,12 +18,12 @@ public class BlockStateProviderType<P extends BlockStateProvider> {
     );
     private final MapCodec<P> codec;
 
-    private static <P extends BlockStateProvider> BlockStateProviderType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.BLOCKSTATE_PROVIDER_TYPE, string, new BlockStateProviderType<>(mapCodec));
+    private static <P extends BlockStateProvider> BlockStateProviderType<P> register(final String name, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.BLOCKSTATE_PROVIDER_TYPE, name, new BlockStateProviderType<>(codec));
     }
 
-    private BlockStateProviderType(MapCodec<P> mapCodec) {
-        this.codec = mapCodec;
+    private BlockStateProviderType(final MapCodec<P> codec) {
+        this.codec = codec;
     }
 
     public MapCodec<P> codec() {

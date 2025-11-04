@@ -16,39 +16,39 @@ public class JsonRpcSslContextProvider {
     private static final String PASSWORD_SYSTEM_PROPERTY_KEY = "management.tls.keystore.password";
     private static final Logger log = LogUtils.getLogger();
 
-    public static SslContext createFrom(String string, String string2) throws Exception {
-        if (string.isEmpty()) {
+    public static SslContext createFrom(final String keystorePath, final String keystorePasswordFromServerProperties) throws Exception {
+        if (keystorePath.isEmpty()) {
             throw new IllegalArgumentException("TLS is enabled but keystore is not configured");
         } else {
-            File file = new File(string);
+            File file = new File(keystorePath);
             if (file.exists() && file.isFile()) {
-                String string3 = getKeystorePassword(string2);
-                return loadKeystoreFromPath(file, string3);
+                String keystorePassword = getKeystorePassword(keystorePasswordFromServerProperties);
+                return loadKeystoreFromPath(file, keystorePassword);
             } else {
-                throw new IllegalArgumentException("Supplied keystore is not a file or does not exist: '" + string + "'");
+                throw new IllegalArgumentException("Supplied keystore is not a file or does not exist: '" + keystorePath + "'");
             }
         }
     }
 
-    private static String getKeystorePassword(String string) {
-        String string2 = System.getenv().get("MINECRAFT_MANAGEMENT_TLS_KEYSTORE_PASSWORD");
-        if (string2 != null) {
-            return string2;
+    private static String getKeystorePassword(final String keystorePasswordFromServerProperties) {
+        String keystorePassword = System.getenv().get("MINECRAFT_MANAGEMENT_TLS_KEYSTORE_PASSWORD");
+        if (keystorePassword != null) {
+            return keystorePassword;
         }
 
-        String string3 = System.getProperty("management.tls.keystore.password", null);
-        return string3 != null ? string3 : string;
+        String systemPropertyKeystorePassword = System.getProperty("management.tls.keystore.password", null);
+        return systemPropertyKeystorePassword != null ? systemPropertyKeystorePassword : keystorePasswordFromServerProperties;
     }
 
-    private static SslContext loadKeystoreFromPath(File file, String string) throws Exception {
+    private static SslContext loadKeystoreFromPath(final File keyStoreFile, final String password) throws Exception {
         KeyStore keyStore = KeyStore.getInstance("PKCS12");
 
-        try (InputStream inputStream = new FileInputStream(file)) {
-            keyStore.load(inputStream, string.toCharArray());
+        try (InputStream keystoreStream = new FileInputStream(keyStoreFile)) {
+            keyStore.load(keystoreStream, password.toCharArray());
         }
 
         KeyManagerFactory keyManagerFactory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-        keyManagerFactory.init(keyStore, string.toCharArray());
+        keyManagerFactory.init(keyStore, password.toCharArray());
         TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
         trustManagerFactory.init(keyStore);
         return SslContextBuilder.forServer(keyManagerFactory).trustManager(trustManagerFactory).build();

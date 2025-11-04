@@ -27,25 +27,25 @@ public class ColorLerper {
         DyeColor.MAGENTA
     };
 
-    public static int getLerpedColor(ColorLerper.Type type, float f) {
-        int i = Mth.floor(f);
-        int j = i / type.colorDuration;
-        int k = type.colors.length;
-        int l = j % k;
-        int m = (j + 1) % k;
-        float g = (i % type.colorDuration + Mth.frac(f)) / type.colorDuration;
-        int n = type.getColor(type.colors[l]);
-        int o = type.getColor(type.colors[m]);
-        return ARGB.srgbLerp(g, n, o);
+    public static int getLerpedColor(final ColorLerper.Type type, final float tick) {
+        int tickCount = Mth.floor(tick);
+        int value = tickCount / type.colorDuration;
+        int colorCount = type.colors.length;
+        int c1 = value % colorCount;
+        int c2 = (value + 1) % colorCount;
+        float subStep = (tickCount % type.colorDuration + Mth.frac(tick)) / type.colorDuration;
+        int color1 = type.getColor(type.colors[c1]);
+        int color2 = type.getColor(type.colors[c2]);
+        return ARGB.srgbLerp(subStep, color1, color2);
     }
 
-    static int getModifiedColor(DyeColor dyeColor, float f) {
-        if (dyeColor == DyeColor.WHITE) {
+    private static int getModifiedColor(final DyeColor color, final float brightness) {
+        if (color == DyeColor.WHITE) {
             return -1644826;
         }
 
-        int i = dyeColor.getTextureDiffuseColor();
-        return ARGB.color(255, Mth.floor(ARGB.red(i) * f), Mth.floor(ARGB.green(i) * f), Mth.floor(ARGB.blue(i) * f));
+        int src = color.getTextureDiffuseColor();
+        return ARGB.color(255, Mth.floor(ARGB.red(src) * brightness), Mth.floor(ARGB.green(src) * brightness), Mth.floor(ARGB.blue(src) * brightness));
     }
 
     @Environment(EnvType.CLIENT)
@@ -53,19 +53,19 @@ public class ColorLerper {
         SHEEP(25, DyeColor.values(), 0.75F),
         MUSIC_NOTE(30, ColorLerper.MUSIC_NOTE_COLORS, 1.25F);
 
-        final int colorDuration;
+        private final int colorDuration;
         private final Map<DyeColor, Integer> colorByDye;
-        final DyeColor[] colors;
+        private final DyeColor[] colors;
 
-        Type(final int i, final DyeColor[] dyeColors, final float f) {
-            this.colorDuration = i;
+        Type(final int colorDuration, final DyeColor[] colors, final float brightness) {
+            this.colorDuration = colorDuration;
             this.colorByDye = Maps.newHashMap(
-                Arrays.stream(dyeColors).collect(Collectors.toMap(dyeColor -> (DyeColor)dyeColor, dyeColor -> ColorLerper.getModifiedColor(dyeColor, f)))
+                Arrays.stream(colors).collect(Collectors.toMap(d -> (DyeColor)d, color -> ColorLerper.getModifiedColor(color, brightness)))
             );
-            this.colors = dyeColors;
+            this.colors = colors;
         }
 
-        public final int getColor(DyeColor dyeColor) {
+        public final int getColor(final DyeColor dyeColor) {
             return this.colorByDye.get(dyeColor);
         }
     }

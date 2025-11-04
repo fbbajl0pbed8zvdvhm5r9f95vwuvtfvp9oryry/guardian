@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.mojang.serialization.Codec;
 import java.util.function.IntFunction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,12 +15,13 @@ public enum NarratorStatus {
     SYSTEM(3, "options.narrator.system");
 
     private static final IntFunction<NarratorStatus> BY_ID = ByIdMap.continuous(NarratorStatus::getId, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
+    public static final Codec<NarratorStatus> LEGACY_CODEC = Codec.INT.xmap(NarratorStatus::byId, NarratorStatus::getId);
     private final int id;
     private final Component name;
 
-    NarratorStatus(final int i, final String string) {
-        this.id = i;
-        this.name = Component.translatable(string);
+    NarratorStatus(final int id, final String key) {
+        this.id = id;
+        this.name = Component.translatable(key);
     }
 
     public int getId() {
@@ -30,8 +32,8 @@ public enum NarratorStatus {
         return this.name;
     }
 
-    public static NarratorStatus byId(int i) {
-        return BY_ID.apply(i);
+    public static NarratorStatus byId(final int id) {
+        return BY_ID.apply(id);
     }
 
     public boolean shouldNarrateChat() {

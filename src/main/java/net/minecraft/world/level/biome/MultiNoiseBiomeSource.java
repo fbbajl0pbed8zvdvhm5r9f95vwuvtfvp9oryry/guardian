@@ -21,24 +21,23 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     private static final MapCodec<Holder<MultiNoiseBiomeSourceParameterList>> PRESET_CODEC = MultiNoiseBiomeSourceParameterList.CODEC
         .fieldOf("preset")
         .withLifecycle(Lifecycle.stable());
-    public static final MapCodec<MultiNoiseBiomeSource> CODEC = Codec.mapEither(DIRECT_CODEC, PRESET_CODEC)
-        .xmap(MultiNoiseBiomeSource::new, multiNoiseBiomeSource -> multiNoiseBiomeSource.parameters);
+    public static final MapCodec<MultiNoiseBiomeSource> CODEC = Codec.mapEither(DIRECT_CODEC, PRESET_CODEC).xmap(MultiNoiseBiomeSource::new, o -> o.parameters);
     private final Either<Climate.ParameterList<Holder<Biome>>, Holder<MultiNoiseBiomeSourceParameterList>> parameters;
 
-    private MultiNoiseBiomeSource(Either<Climate.ParameterList<Holder<Biome>>, Holder<MultiNoiseBiomeSourceParameterList>> either) {
-        this.parameters = either;
+    private MultiNoiseBiomeSource(final Either<Climate.ParameterList<Holder<Biome>>, Holder<MultiNoiseBiomeSourceParameterList>> parameters) {
+        this.parameters = parameters;
     }
 
-    public static MultiNoiseBiomeSource createFromList(Climate.ParameterList<Holder<Biome>> parameterList) {
-        return new MultiNoiseBiomeSource(Either.left(parameterList));
+    public static MultiNoiseBiomeSource createFromList(final Climate.ParameterList<Holder<Biome>> parameters) {
+        return new MultiNoiseBiomeSource(Either.left(parameters));
     }
 
-    public static MultiNoiseBiomeSource createFromPreset(Holder<MultiNoiseBiomeSourceParameterList> holder) {
-        return new MultiNoiseBiomeSource(Either.right(holder));
+    public static MultiNoiseBiomeSource createFromPreset(final Holder<MultiNoiseBiomeSourceParameterList> preset) {
+        return new MultiNoiseBiomeSource(Either.right(preset));
     }
 
     private Climate.ParameterList<Holder<Biome>> parameters() {
-        return this.parameters.map(parameterList -> parameterList, holder -> holder.value().parameters());
+        return this.parameters.map(direct -> direct, preset -> preset.value().parameters());
     }
 
     @Override
@@ -51,45 +50,45 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         return CODEC;
     }
 
-    public boolean stable(ResourceKey<MultiNoiseBiomeSourceParameterList> resourceKey) {
-        Optional<Holder<MultiNoiseBiomeSourceParameterList>> optional = this.parameters.right();
-        return optional.isPresent() && optional.get().is(resourceKey);
+    public boolean stable(final ResourceKey<MultiNoiseBiomeSourceParameterList> expected) {
+        Optional<Holder<MultiNoiseBiomeSourceParameterList>> preset = this.parameters.right();
+        return preset.isPresent() && preset.get().is(expected);
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
-        return this.getNoiseBiome(sampler.sample(i, j, k));
+    public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ, final Climate.Sampler sampler) {
+        return this.getNoiseBiome(sampler.sample(quartX, quartY, quartZ));
     }
 
     @VisibleForDebug
-    public Holder<Biome> getNoiseBiome(Climate.TargetPoint targetPoint) {
-        return this.parameters().findValue(targetPoint);
+    public Holder<Biome> getNoiseBiome(final Climate.TargetPoint target) {
+        return this.parameters().findValue(target);
     }
 
     @Override
-    public void addDebugInfo(List<String> list, BlockPos blockPos, Climate.Sampler sampler) {
-        int i = QuartPos.fromBlock(blockPos.getX());
-        int j = QuartPos.fromBlock(blockPos.getY());
-        int k = QuartPos.fromBlock(blockPos.getZ());
-        Climate.TargetPoint targetPoint = sampler.sample(i, j, k);
-        float f = Climate.unquantizeCoord(targetPoint.continentalness());
-        float g = Climate.unquantizeCoord(targetPoint.erosion());
-        float h = Climate.unquantizeCoord(targetPoint.temperature());
-        float l = Climate.unquantizeCoord(targetPoint.humidity());
-        float m = Climate.unquantizeCoord(targetPoint.weirdness());
-        double d = NoiseRouterData.peaksAndValleys(m);
-        OverworldBiomeBuilder overworldBiomeBuilder = new OverworldBiomeBuilder();
-        list.add(
+    public void addDebugInfo(final List<String> result, final BlockPos feetPos, final Climate.Sampler sampler) {
+        int quartX = QuartPos.fromBlock(feetPos.getX());
+        int quartY = QuartPos.fromBlock(feetPos.getY());
+        int quartZ = QuartPos.fromBlock(feetPos.getZ());
+        Climate.TargetPoint sampleQuantized = sampler.sample(quartX, quartY, quartZ);
+        float continentalness = Climate.unquantizeCoord(sampleQuantized.continentalness());
+        float erosion = Climate.unquantizeCoord(sampleQuantized.erosion());
+        float temperature = Climate.unquantizeCoord(sampleQuantized.temperature());
+        float humidity = Climate.unquantizeCoord(sampleQuantized.humidity());
+        float weirdness = Climate.unquantizeCoord(sampleQuantized.weirdness());
+        double peaksAndValleys = NoiseRouterData.peaksAndValleys(weirdness);
+        OverworldBiomeBuilder biomeBuilder = new OverworldBiomeBuilder();
+        result.add(
             "Biome builder PV: "
-                + OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(d)
+                + OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(peaksAndValleys)
                 + " C: "
-                + overworldBiomeBuilder.getDebugStringForContinentalness(f)
+                + biomeBuilder.getDebugStringForContinentalness(continentalness)
                 + " E: "
-                + overworldBiomeBuilder.getDebugStringForErosion(g)
+                + biomeBuilder.getDebugStringForErosion(erosion)
                 + " T: "
-                + overworldBiomeBuilder.getDebugStringForTemperature(h)
+                + biomeBuilder.getDebugStringForTemperature(temperature)
                 + " H: "
-                + overworldBiomeBuilder.getDebugStringForHumidity(l)
+                + biomeBuilder.getDebugStringForHumidity(humidity)
         );
     }
 }

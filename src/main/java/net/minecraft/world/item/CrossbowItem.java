@@ -47,7 +47,7 @@ public class CrossbowItem extends ProjectileWeaponItem {
         Optional.of(SoundEvents.CROSSBOW_LOADING_START), Optional.of(SoundEvents.CROSSBOW_LOADING_MIDDLE), Optional.of(SoundEvents.CROSSBOW_LOADING_END)
     );
 
-    public CrossbowItem(Item.Properties properties) {
+    public CrossbowItem(final Item.Properties properties) {
         super(properties);
     }
 
@@ -62,166 +62,181 @@ public class CrossbowItem extends ProjectileWeaponItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         ChargedProjectiles chargedProjectiles = itemStack.get(DataComponents.CHARGED_PROJECTILES);
         if (chargedProjectiles != null && !chargedProjectiles.isEmpty()) {
-            this.performShooting(level, player, interactionHand, itemStack, getShootingPower(chargedProjectiles), 1.0F, null);
+            this.performShooting(level, player, hand, itemStack, getShootingPower(chargedProjectiles), 1.0F, null);
             return InteractionResult.CONSUME;
         } else if (!player.getProjectile(itemStack).isEmpty()) {
             this.startSoundPlayed = false;
             this.midLoadSoundPlayed = false;
-            player.startUsingItem(interactionHand);
+            player.startUsingItem(hand);
             return InteractionResult.CONSUME;
         } else {
             return InteractionResult.FAIL;
         }
     }
 
-    private static float getShootingPower(ChargedProjectiles chargedProjectiles) {
-        return chargedProjectiles.contains(Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
+    private static float getShootingPower(final ChargedProjectiles projectiles) {
+        return projectiles.contains(Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
     }
 
     @Override
-    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i) {
-        int j = this.getUseDuration(itemStack, livingEntity) - i;
-        return getPowerForTime(j, itemStack, livingEntity) >= 1.0F && isCharged(itemStack);
+    public boolean releaseUsing(final ItemStack itemStack, final Level level, final LivingEntity entity, final int remainingTime) {
+        int timeHeld = this.getUseDuration(itemStack, entity) - remainingTime;
+        return getPowerForTime(timeHeld, itemStack, entity) >= 1.0F && isCharged(itemStack);
     }
 
-    private static boolean tryLoadProjectiles(LivingEntity livingEntity, ItemStack itemStack) {
-        List<ItemStack> list = draw(itemStack, livingEntity.getProjectile(itemStack), livingEntity);
-        if (!list.isEmpty()) {
-            itemStack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(list));
+    private static boolean tryLoadProjectiles(final LivingEntity shooter, final ItemStack heldItem) {
+        List<ItemStack> drawn = draw(heldItem, shooter.getProjectile(heldItem), shooter);
+        if (!drawn.isEmpty()) {
+            heldItem.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(drawn));
             return true;
         } else {
             return false;
         }
     }
 
-    public static boolean isCharged(ItemStack itemStack) {
-        ChargedProjectiles chargedProjectiles = itemStack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
-        return !chargedProjectiles.isEmpty();
+    public static boolean isCharged(final ItemStack itemStack) {
+        ChargedProjectiles projectiles = itemStack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+        return !projectiles.isEmpty();
     }
 
     @Override
-    protected void shootProjectile(LivingEntity livingEntity, Projectile projectile, int i, float f, float g, float h, @Nullable LivingEntity livingEntity2) {
-        Vector3f vector3f;
-        if (livingEntity2 != null) {
-            double d = livingEntity2.getX() - livingEntity.getX();
-            double e = livingEntity2.getZ() - livingEntity.getZ();
-            double j = Math.sqrt(d * d + e * e);
-            double k = livingEntity2.getY(0.3333333333333333) - projectile.getY() + j * 0.2F;
-            vector3f = getProjectileShotVector(livingEntity, new Vec3(d, k, e), h);
+    protected void shootProjectile(
+        final LivingEntity livingEntity,
+        final Projectile projectileEntity,
+        final int index,
+        final float power,
+        final float uncertainty,
+        final float angle,
+        final @Nullable LivingEntity targetOverride
+    ) {
+        Vector3f shotVector;
+        if (targetOverride != null) {
+            double xd = targetOverride.getX() - livingEntity.getX();
+            double zd = targetOverride.getZ() - livingEntity.getZ();
+            double distanceToTarget = Math.sqrt(xd * xd + zd * zd);
+            double yd = targetOverride.getY(0.3333333333333333) - projectileEntity.getY() + distanceToTarget * 0.2F;
+            shotVector = getProjectileShotVector(livingEntity, new Vec3(xd, yd, zd), angle);
         } else {
-            Vec3 vec3 = livingEntity.getUpVector(1.0F);
-            Quaternionf quaternionf = new Quaternionf().setAngleAxis(h * (float) (Math.PI / 180.0), vec3.x, vec3.y, vec3.z);
-            Vec3 vec32 = livingEntity.getViewVector(1.0F);
-            vector3f = vec32.toVector3f().rotate(quaternionf);
+            Vec3 upVector = livingEntity.getUpVector(1.0F);
+            Quaternionf upQuaternion = new Quaternionf().setAngleAxis(angle * (float) (Math.PI / 180.0), upVector.x, upVector.y, upVector.z);
+            Vec3 viewVec = livingEntity.getViewVector(1.0F);
+            shotVector = viewVec.toVector3f().rotate(upQuaternion);
         }
 
-        projectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), f, g);
-        float l = getShotPitch(livingEntity.getRandom(), i);
+        projectileEntity.shoot(shotVector.x(), shotVector.y(), shotVector.z(), power, uncertainty);
+        float soundPitch = getShotPitch(livingEntity.getRandom(), index);
         livingEntity.level()
-            .playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), SoundEvents.CROSSBOW_SHOOT, livingEntity.getSoundSource(), 1.0F, l);
+            .playSound(
+                null,
+                livingEntity.getX(),
+                livingEntity.getY(),
+                livingEntity.getZ(),
+                SoundEvents.CROSSBOW_SHOOT,
+                livingEntity.getSoundSource(),
+                1.0F,
+                soundPitch
+            );
     }
 
-    private static Vector3f getProjectileShotVector(LivingEntity livingEntity, Vec3 vec3, float f) {
-        Vector3f vector3f = vec3.toVector3f().normalize();
-        Vector3f vector3f2 = new Vector3f(vector3f).cross(new Vector3f(0.0F, 1.0F, 0.0F));
-        if (vector3f2.lengthSquared() <= 1.0E-7) {
-            Vec3 vec32 = livingEntity.getUpVector(1.0F);
-            vector3f2 = new Vector3f(vector3f).cross(vec32.toVector3f());
+    private static Vector3f getProjectileShotVector(final LivingEntity body, final Vec3 originalVector, final float angle) {
+        Vector3f viewVec = originalVector.toVector3f().normalize();
+        Vector3f rightVectorPreRot = new Vector3f(viewVec).cross(new Vector3f(0.0F, 1.0F, 0.0F));
+        if (rightVectorPreRot.lengthSquared() <= 1.0E-7) {
+            Vec3 up = body.getUpVector(1.0F);
+            rightVectorPreRot = new Vector3f(viewVec).cross(up.toVector3f());
         }
 
-        Vector3f vector3f3 = new Vector3f(vector3f).rotateAxis((float) (Math.PI / 2), vector3f2.x, vector3f2.y, vector3f2.z);
-        return new Vector3f(vector3f).rotateAxis(f * (float) (Math.PI / 180.0), vector3f3.x, vector3f3.y, vector3f3.z);
-    }
-
-    @Override
-    protected Projectile createProjectile(Level level, LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, boolean bl) {
-        if (itemStack2.is(Items.FIREWORK_ROCKET)) {
-            return new FireworkRocketEntity(level, itemStack2, livingEntity, livingEntity.getX(), livingEntity.getEyeY() - 0.15F, livingEntity.getZ(), true);
-        }
-
-        Projectile projectile = super.createProjectile(level, livingEntity, itemStack, itemStack2, bl);
-        if (projectile instanceof AbstractArrow abstractArrow) {
-            abstractArrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
-        }
-
-        return projectile;
+        Vector3f viewVec3f = new Vector3f(viewVec).rotateAxis((float) (Math.PI / 2), rightVectorPreRot.x, rightVectorPreRot.y, rightVectorPreRot.z);
+        return new Vector3f(viewVec).rotateAxis(angle * (float) (Math.PI / 180.0), viewVec3f.x, viewVec3f.y, viewVec3f.z);
     }
 
     @Override
-    protected int getDurabilityUse(ItemStack itemStack) {
-        return itemStack.is(Items.FIREWORK_ROCKET) ? 3 : 1;
+    protected Projectile createProjectile(
+        final Level level, final LivingEntity shooter, final ItemStack heldItem, final ItemStack projectile, final boolean isCrit
+    ) {
+        if (projectile.is(Items.FIREWORK_ROCKET)) {
+            return new FireworkRocketEntity(level, projectile, shooter, shooter.getX(), shooter.getEyeY() - 0.15F, shooter.getZ(), true);
+        }
+
+        Projectile projectileEntity = super.createProjectile(level, shooter, heldItem, projectile, isCrit);
+        if (projectileEntity instanceof AbstractArrow arrow) {
+            arrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
+        }
+
+        return projectileEntity;
+    }
+
+    @Override
+    protected int getDurabilityUse(final ItemStack projectile) {
+        return projectile.is(Items.FIREWORK_ROCKET) ? 3 : 1;
     }
 
     public void performShooting(
-        Level level, LivingEntity livingEntity, InteractionHand interactionHand, ItemStack itemStack, float f, float g, @Nullable LivingEntity livingEntity2
+        final Level level,
+        final LivingEntity shooter,
+        final InteractionHand hand,
+        final ItemStack weapon,
+        final float power,
+        final float uncertainty,
+        final @Nullable LivingEntity targetOverride
     ) {
         if (level instanceof ServerLevel serverLevel) {
-            ChargedProjectiles chargedProjectiles = itemStack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
-            if (chargedProjectiles != null && !chargedProjectiles.isEmpty()) {
-                this.shoot(
-                    serverLevel, livingEntity, interactionHand, itemStack, chargedProjectiles.getItems(), f, g, livingEntity instanceof Player, livingEntity2
-                );
-                if (livingEntity instanceof ServerPlayer serverPlayer) {
-                    CriteriaTriggers.SHOT_CROSSBOW.trigger(serverPlayer, itemStack);
-                    serverPlayer.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+            ChargedProjectiles charged = weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+            if (charged != null && !charged.isEmpty()) {
+                this.shoot(serverLevel, shooter, hand, weapon, charged.getItems(), power, uncertainty, shooter instanceof Player, targetOverride);
+                if (shooter instanceof ServerPlayer player) {
+                    CriteriaTriggers.SHOT_CROSSBOW.trigger(player, weapon);
+                    player.awardStat(Stats.ITEM_USED.get(weapon.getItem()));
                 }
             }
         }
     }
 
-    private static float getShotPitch(RandomSource randomSource, int i) {
-        return i == 0 ? 1.0F : getRandomShotPitch((i & 1) == 1, randomSource);
+    private static float getShotPitch(final RandomSource random, final int index) {
+        return index == 0 ? 1.0F : getRandomShotPitch((index & 1) == 1, random);
     }
 
-    private static float getRandomShotPitch(boolean bl, RandomSource randomSource) {
-        float f = bl ? 0.63F : 0.43F;
-        return 1.0F / (randomSource.nextFloat() * 0.5F + 1.8F) + f;
+    private static float getRandomShotPitch(final boolean highPitch, final RandomSource random) {
+        float rangeDecider = highPitch ? 0.63F : 0.43F;
+        return 1.0F / (random.nextFloat() * 0.5F + 1.8F) + rangeDecider;
     }
 
     @Override
-    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack itemStack, int i) {
+    public void onUseTick(final Level level, final LivingEntity entity, final ItemStack itemStack, final int ticksRemaining) {
         if (!level.isClientSide()) {
-            CrossbowItem.ChargingSounds chargingSounds = this.getChargingSounds(itemStack);
-            float f = (float)(itemStack.getUseDuration(livingEntity) - i) / getChargeDuration(itemStack, livingEntity);
-            if (f < 0.2F) {
+            CrossbowItem.ChargingSounds sounds = this.getChargingSounds(itemStack);
+            float tickPercent = (float)(itemStack.getUseDuration(entity) - ticksRemaining) / getChargeDuration(itemStack, entity);
+            if (tickPercent < 0.2F) {
                 this.startSoundPlayed = false;
                 this.midLoadSoundPlayed = false;
             }
 
-            if (f >= 0.2F && !this.startSoundPlayed) {
+            if (tickPercent >= 0.2F && !this.startSoundPlayed) {
                 this.startSoundPlayed = true;
-                chargingSounds.start()
-                    .ifPresent(
-                        holder -> level.playSound(
-                            null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), holder.value(), SoundSource.PLAYERS, 0.5F, 1.0F
-                        )
-                    );
+                sounds.start()
+                    .ifPresent(sound -> level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound.value(), SoundSource.PLAYERS, 0.5F, 1.0F));
             }
 
-            if (f >= 0.5F && !this.midLoadSoundPlayed) {
+            if (tickPercent >= 0.5F && !this.midLoadSoundPlayed) {
                 this.midLoadSoundPlayed = true;
-                chargingSounds.mid()
-                    .ifPresent(
-                        holder -> level.playSound(
-                            null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), holder.value(), SoundSource.PLAYERS, 0.5F, 1.0F
-                        )
-                    );
+                sounds.mid()
+                    .ifPresent(sound -> level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound.value(), SoundSource.PLAYERS, 0.5F, 1.0F));
             }
 
-            if (f >= 1.0F && !isCharged(itemStack) && tryLoadProjectiles(livingEntity, itemStack)) {
-                chargingSounds.end()
+            if (tickPercent >= 1.0F && !isCharged(itemStack) && tryLoadProjectiles(entity, itemStack)) {
+                sounds.end()
                     .ifPresent(
-                        holder -> level.playSound(
+                        sound -> level.playSound(
                             null,
-                            livingEntity.getX(),
-                            livingEntity.getY(),
-                            livingEntity.getZ(),
-                            holder.value(),
-                            livingEntity.getSoundSource(),
+                            entity.getX(),
+                            entity.getY(),
+                            entity.getZ(),
+                            sound.value(),
+                            entity.getSoundSource(),
                             1.0F,
                             1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F
                         )
@@ -231,35 +246,35 @@ public class CrossbowItem extends ProjectileWeaponItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack itemStack, LivingEntity livingEntity) {
+    public int getUseDuration(final ItemStack itemStack, final LivingEntity user) {
         return 72000;
     }
 
-    public static int getChargeDuration(ItemStack itemStack, LivingEntity livingEntity) {
-        float f = EnchantmentHelper.modifyCrossbowChargingTime(itemStack, livingEntity, 1.25F);
-        return Mth.floor(f * 20.0F);
+    public static int getChargeDuration(final ItemStack crossbow, final LivingEntity user) {
+        float duration = EnchantmentHelper.modifyCrossbowChargingTime(crossbow, user, 1.25F);
+        return Mth.floor(duration * 20.0F);
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
+    public ItemUseAnimation getUseAnimation(final ItemStack itemStack) {
         return ItemUseAnimation.CROSSBOW;
     }
 
-    CrossbowItem.ChargingSounds getChargingSounds(ItemStack itemStack) {
+    CrossbowItem.ChargingSounds getChargingSounds(final ItemStack itemStack) {
         return EnchantmentHelper.pickHighestLevel(itemStack, EnchantmentEffectComponents.CROSSBOW_CHARGING_SOUNDS).orElse(DEFAULT_SOUNDS);
     }
 
-    private static float getPowerForTime(int i, ItemStack itemStack, LivingEntity livingEntity) {
-        float f = (float)i / getChargeDuration(itemStack, livingEntity);
-        if (f > 1.0F) {
-            f = 1.0F;
+    private static float getPowerForTime(final int timeHeld, final ItemStack itemStack, final LivingEntity holder) {
+        float pow = (float)timeHeld / getChargeDuration(itemStack, holder);
+        if (pow > 1.0F) {
+            pow = 1.0F;
         }
 
-        return f;
+        return pow;
     }
 
     @Override
-    public boolean useOnRelease(ItemStack itemStack) {
+    public boolean useOnRelease(final ItemStack itemStack) {
         return itemStack.is(this);
     }
 
@@ -276,8 +291,8 @@ public class CrossbowItem extends ProjectileWeaponItem {
         public static final Codec<CrossbowItem.ChargeType> CODEC = StringRepresentable.fromEnum(CrossbowItem.ChargeType::values);
         private final String name;
 
-        ChargeType(final String string) {
-            this.name = string;
+        ChargeType(final String name) {
+            this.name = name;
         }
 
         @Override
@@ -288,12 +303,12 @@ public class CrossbowItem extends ProjectileWeaponItem {
 
     public record ChargingSounds(Optional<Holder<SoundEvent>> start, Optional<Holder<SoundEvent>> mid, Optional<Holder<SoundEvent>> end) {
         public static final Codec<CrossbowItem.ChargingSounds> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     SoundEvent.CODEC.optionalFieldOf("start").forGetter(CrossbowItem.ChargingSounds::start),
                     SoundEvent.CODEC.optionalFieldOf("mid").forGetter(CrossbowItem.ChargingSounds::mid),
                     SoundEvent.CODEC.optionalFieldOf("end").forGetter(CrossbowItem.ChargingSounds::end)
                 )
-                .apply(instance, CrossbowItem.ChargingSounds::new)
+                .apply(i, CrossbowItem.ChargingSounds::new)
         );
     }
 }

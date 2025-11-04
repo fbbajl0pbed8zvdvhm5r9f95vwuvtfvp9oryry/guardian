@@ -8,6 +8,6 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 public interface RecipeUpdateListener {
     void recipesUpdated();
 
-    void fillGhostRecipe(RecipeDisplay recipeDisplay);
+    void fillGhostRecipe(RecipeDisplay display);
 }
 

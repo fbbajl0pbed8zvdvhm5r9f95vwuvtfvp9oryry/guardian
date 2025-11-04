@@ -31,23 +31,23 @@ public class TagValueInput implements ValueInput {
     private final ValueInputContextHelper context;
     private final CompoundTag input;
 
-    private TagValueInput(ProblemReporter problemReporter, ValueInputContextHelper valueInputContextHelper, CompoundTag compoundTag) {
+    private TagValueInput(final ProblemReporter problemReporter, final ValueInputContextHelper context, final CompoundTag input) {
         this.problemReporter = problemReporter;
-        this.context = valueInputContextHelper;
-        this.input = compoundTag;
+        this.context = context;
+        this.input = input;
     }
 
-    public static ValueInput create(ProblemReporter problemReporter, HolderLookup.Provider provider, CompoundTag compoundTag) {
-        return new TagValueInput(problemReporter, new ValueInputContextHelper(provider, NbtOps.INSTANCE), compoundTag);
+    public static ValueInput create(final ProblemReporter problemReporter, final HolderLookup.Provider holders, final CompoundTag tag) {
+        return new TagValueInput(problemReporter, new ValueInputContextHelper(holders, NbtOps.INSTANCE), tag);
     }
 
-    public static ValueInput.ValueInputList create(ProblemReporter problemReporter, HolderLookup.Provider provider, List<CompoundTag> list) {
-        return new TagValueInput.CompoundListWrapper(problemReporter, new ValueInputContextHelper(provider, NbtOps.INSTANCE), list);
+    public static ValueInput.ValueInputList create(final ProblemReporter problemReporter, final HolderLookup.Provider holders, final List<CompoundTag> tags) {
+        return new TagValueInput.CompoundListWrapper(problemReporter, new ValueInputContextHelper(holders, NbtOps.INSTANCE), tags);
     }
 
     @Override
-    public <T> Optional<T> read(String string, Codec<T> codec) {
-        Tag tag = this.input.get(string);
+    public <T> Optional<T> read(final String name, final Codec<T> codec) {
+        Tag tag = this.input.get(name);
         if (tag == null) {
             return Optional.empty();
         }
@@ -55,7 +55,7 @@ public class TagValueInput implements ValueInput {
         return switch (codec.parse(this.context.ops(), tag)) {
             case Success<T> success -> Optional.of(success.value());
             case Error<T> error -> {
-                this.problemReporter.report(new TagValueInput.DecodeFromFieldFailedProblem(string, tag, error));
+                this.problemReporter.report(new TagValueInput.DecodeFromFieldFailedProblem(name, tag, error));
                 yield error.partialValue();
             }
             default -> throw new MatchException(null, null);
@@ -63,10 +63,10 @@ public class TagValueInput implements ValueInput {
     }
 
     @Override
-    public <T> Optional<T> read(MapCodec<T> mapCodec) {
-        DynamicOps<Tag> dynamicOps = this.context.ops();
+    public <T> Optional<T> read(final MapCodec<T> codec) {
+        DynamicOps<Tag> ops = this.context.ops();
 
-        return switch (dynamicOps.getMap(this.input).flatMap(mapLike -> mapCodec.decode(dynamicOps, (MapLike<Tag>)mapLike))) {
+        return switch (ops.getMap(this.input).flatMap(map -> codec.decode(ops, (MapLike<Tag>)map))) {
             case Success<T> success -> Optional.of(success.value());
             case Error<T> error -> {
                 this.problemReporter.report(new TagValueInput.DecodeFromMapFailedProblem(error));
@@ -76,14 +76,14 @@ public class TagValueInput implements ValueInput {
         };
     }
 
-    private <T extends Tag> @Nullable T getOptionalTypedTag(String string, TagType<T> tagType) {
-        Tag tag = this.input.get(string);
+    private <T extends Tag> @Nullable T getOptionalTypedTag(final String name, final TagType<T> expectedType) {
+        Tag tag = this.input.get(name);
         if (tag == null) {
             return null;
         } else {
-            TagType<?> tagType2 = tag.getType();
-            if (tagType2 != tagType) {
-                this.problemReporter.report(new TagValueInput.UnexpectedTypeProblem(string, tagType, tagType2));
+            TagType<?> actualType = tag.getType();
+            if (actualType != expectedType) {
+                this.problemReporter.report(new TagValueInput.UnexpectedTypeProblem(name, expectedType, actualType));
                 return null;
             } else {
                 return (T)tag;
@@ -91,124 +91,124 @@ public class TagValueInput implements ValueInput {
         }
     }
 
-    private @Nullable NumericTag getNumericTag(String string) {
-        Tag tag = this.input.get(string);
+    private @Nullable NumericTag getNumericTag(final String name) {
+        Tag tag = this.input.get(name);
         if (tag == null) {
             return null;
         } else if (tag instanceof NumericTag numericTag) {
             return numericTag;
         } else {
-            this.problemReporter.report(new TagValueInput.UnexpectedNonNumberProblem(string, tag.getType()));
+            this.problemReporter.report(new TagValueInput.UnexpectedNonNumberProblem(name, tag.getType()));
             return null;
         }
     }
 
     @Override
-    public Optional<ValueInput> child(String string) {
-        CompoundTag compoundTag = this.getOptionalTypedTag(string, CompoundTag.TYPE);
-        return compoundTag != null ? Optional.of(this.wrapChild(string, compoundTag)) : Optional.empty();
+    public Optional<ValueInput> child(final String name) {
+        CompoundTag compound = this.getOptionalTypedTag(name, CompoundTag.TYPE);
+        return compound != null ? Optional.of(this.wrapChild(name, compound)) : Optional.empty();
     }
 
     @Override
-    public ValueInput childOrEmpty(String string) {
-        CompoundTag compoundTag = this.getOptionalTypedTag(string, CompoundTag.TYPE);
-        return compoundTag != null ? this.wrapChild(string, compoundTag) : this.context.empty();
+    public ValueInput childOrEmpty(final String name) {
+        CompoundTag compound = this.getOptionalTypedTag(name, CompoundTag.TYPE);
+        return compound != null ? this.wrapChild(name, compound) : this.context.empty();
     }
 
     @Override
-    public Optional<ValueInput.ValueInputList> childrenList(String string) {
-        ListTag listTag = this.getOptionalTypedTag(string, ListTag.TYPE);
-        return listTag != null ? Optional.of(this.wrapList(string, this.context, listTag)) : Optional.empty();
+    public Optional<ValueInput.ValueInputList> childrenList(final String name) {
+        ListTag list = this.getOptionalTypedTag(name, ListTag.TYPE);
+        return list != null ? Optional.of(this.wrapList(name, this.context, list)) : Optional.empty();
     }
 
     @Override
-    public ValueInput.ValueInputList childrenListOrEmpty(String string) {
-        ListTag listTag = this.getOptionalTypedTag(string, ListTag.TYPE);
-        return listTag != null ? this.wrapList(string, this.context, listTag) : this.context.emptyList();
+    public ValueInput.ValueInputList childrenListOrEmpty(final String name) {
+        ListTag list = this.getOptionalTypedTag(name, ListTag.TYPE);
+        return list != null ? this.wrapList(name, this.context, list) : this.context.emptyList();
     }
 
     @Override
-    public <T> Optional<ValueInput.TypedInputList<T>> list(String string, Codec<T> codec) {
-        ListTag listTag = this.getOptionalTypedTag(string, ListTag.TYPE);
-        return listTag != null ? Optional.of(this.wrapTypedList(string, listTag, codec)) : Optional.empty();
+    public <T> Optional<ValueInput.TypedInputList<T>> list(final String name, final Codec<T> codec) {
+        ListTag list = this.getOptionalTypedTag(name, ListTag.TYPE);
+        return list != null ? Optional.of(this.wrapTypedList(name, list, codec)) : Optional.empty();
     }
 
     @Override
-    public <T> ValueInput.TypedInputList<T> listOrEmpty(String string, Codec<T> codec) {
-        ListTag listTag = this.getOptionalTypedTag(string, ListTag.TYPE);
-        return listTag != null ? this.wrapTypedList(string, listTag, codec) : this.context.emptyTypedList();
+    public <T> ValueInput.TypedInputList<T> listOrEmpty(final String name, final Codec<T> codec) {
+        ListTag list = this.getOptionalTypedTag(name, ListTag.TYPE);
+        return list != null ? this.wrapTypedList(name, list, codec) : this.context.emptyTypedList();
     }
 
     @Override
-    public boolean getBooleanOr(String string, boolean bl) {
-        NumericTag numericTag = this.getNumericTag(string);
-        return numericTag != null ? numericTag.byteValue() != 0 : bl;
+    public boolean getBooleanOr(final String name, final boolean defaultValue) {
+        NumericTag numericTag = this.getNumericTag(name);
+        return numericTag != null ? numericTag.byteValue() != 0 : defaultValue;
     }
 
     @Override
-    public byte getByteOr(String string, byte b) {
-        NumericTag numericTag = this.getNumericTag(string);
-        return numericTag != null ? numericTag.byteValue() : b;
+    public byte getByteOr(final String name, final byte defaultValue) {
+        NumericTag numericTag = this.getNumericTag(name);
+        return numericTag != null ? numericTag.byteValue() : defaultValue;
     }
 
     @Override
-    public int getShortOr(String string, short s) {
-        NumericTag numericTag = this.getNumericTag(string);
-        return numericTag != null ? numericTag.shortValue() : s;
+    public int getShortOr(final String name, final short defaultValue) {
+        NumericTag numericTag = this.getNumericTag(name);
+        return numericTag != null ? numericTag.shortValue() : defaultValue;
     }
 
     @Override
-    public Optional<Integer> getInt(String string) {
-        NumericTag numericTag = this.getNumericTag(string);
+    public Optional<Integer> getInt(final String name) {
+        NumericTag numericTag = this.getNumericTag(name);
         return numericTag != null ? Optional.of(numericTag.intValue()) : Optional.empty();
     }
 
     @Override
-    public int getIntOr(String string, int i) {
-        NumericTag numericTag = this.getNumericTag(string);
-        return numericTag != null ? numericTag.intValue() : i;
+    public int getIntOr(final String name, final int defaultValue) {
+        NumericTag numericTag = this.getNumericTag(name);
+        return numericTag != null ? numericTag.intValue() : defaultValue;
     }
 
     @Override
-    public long getLongOr(String string, long l) {
-        NumericTag numericTag = this.getNumericTag(string);
-        return numericTag != null ? numericTag.longValue() : l;
+    public long getLongOr(final String name, final long defaultValue) {
+        NumericTag numericTag = this.getNumericTag(name);
+        return numericTag != null ? numericTag.longValue() : defaultValue;
     }
 
     @Override
-    public Optional<Long> getLong(String string) {
-        NumericTag numericTag = this.getNumericTag(string);
+    public Optional<Long> getLong(final String name) {
+        NumericTag numericTag = this.getNumericTag(name);
         return numericTag != null ? Optional.of(numericTag.longValue()) : Optional.empty();
     }
 
     @Override
-    public float getFloatOr(String string, float f) {
-        NumericTag numericTag = this.getNumericTag(string);
-        return numericTag != null ? numericTag.floatValue() : f;
+    public float getFloatOr(final String name, final float defaultValue) {
+        NumericTag numericTag = this.getNumericTag(name);
+        return numericTag != null ? numericTag.floatValue() : defaultValue;
     }
 
     @Override
-    public double getDoubleOr(String string, double d) {
-        NumericTag numericTag = this.getNumericTag(string);
-        return numericTag != null ? numericTag.doubleValue() : d;
+    public double getDoubleOr(final String name, final double defaultValue) {
+        NumericTag numericTag = this.getNumericTag(name);
+        return numericTag != null ? numericTag.doubleValue() : defaultValue;
     }
 
     @Override
-    public Optional<String> getString(String string) {
-        StringTag stringTag = this.getOptionalTypedTag(string, StringTag.TYPE);
-        return stringTag != null ? Optional.of(stringTag.value()) : Optional.empty();
+    public Optional<String> getString(final String name) {
+        StringTag tag = this.getOptionalTypedTag(name, StringTag.TYPE);
+        return tag != null ? Optional.of(tag.value()) : Optional.empty();
     }
 
     @Override
-    public String getStringOr(String string, String string2) {
-        StringTag stringTag = this.getOptionalTypedTag(string, StringTag.TYPE);
-        return stringTag != null ? stringTag.value() : string2;
+    public String getStringOr(final String name, final String defaultValue) {
+        StringTag tag = this.getOptionalTypedTag(name, StringTag.TYPE);
+        return tag != null ? tag.value() : defaultValue;
     }
 
     @Override
-    public Optional<int[]> getIntArray(String string) {
-        IntArrayTag intArrayTag = this.getOptionalTypedTag(string, IntArrayTag.TYPE);
-        return intArrayTag != null ? Optional.of(intArrayTag.getAsIntArray()) : Optional.empty();
+    public Optional<int[]> getIntArray(final String name) {
+        IntArrayTag tag = this.getOptionalTypedTag(name, IntArrayTag.TYPE);
+        return tag != null ? Optional.of(tag.getAsIntArray()) : Optional.empty();
     }
 
     @Override
@@ -216,41 +216,37 @@ public class TagValueInput implements ValueInput {
         return this.context.lookup();
     }
 
-    private ValueInput wrapChild(String string, CompoundTag compoundTag) {
+    private ValueInput wrapChild(final String name, final CompoundTag compoundTag) {
         return compoundTag.isEmpty()
             ? this.context.empty()
-            : new TagValueInput(this.problemReporter.forChild(new ProblemReporter.FieldPathElement(string)), this.context, compoundTag);
+            : new TagValueInput(this.problemReporter.forChild(new ProblemReporter.FieldPathElement(name)), this.context, compoundTag);
     }
 
-    static ValueInput wrapChild(ProblemReporter problemReporter, ValueInputContextHelper valueInputContextHelper, CompoundTag compoundTag) {
-        return compoundTag.isEmpty() ? valueInputContextHelper.empty() : new TagValueInput(problemReporter, valueInputContextHelper, compoundTag);
+    private static ValueInput wrapChild(final ProblemReporter problemReporter, final ValueInputContextHelper context, final CompoundTag compoundTag) {
+        return compoundTag.isEmpty() ? context.empty() : new TagValueInput(problemReporter, context, compoundTag);
     }
 
-    private ValueInput.ValueInputList wrapList(String string, ValueInputContextHelper valueInputContextHelper, ListTag listTag) {
-        return listTag.isEmpty()
-            ? valueInputContextHelper.emptyList()
-            : new TagValueInput.ListWrapper(this.problemReporter, string, valueInputContextHelper, listTag);
+    private ValueInput.ValueInputList wrapList(final String name, final ValueInputContextHelper context, final ListTag list) {
+        return list.isEmpty() ? context.emptyList() : new TagValueInput.ListWrapper(this.problemReporter, name, context, list);
     }
 
-    private <T> ValueInput.TypedInputList<T> wrapTypedList(String string, ListTag listTag, Codec<T> codec) {
-        return listTag.isEmpty()
-            ? this.context.emptyTypedList()
-            : new TagValueInput.TypedListWrapper<>(this.problemReporter, string, this.context, codec, listTag);
+    private <T> ValueInput.TypedInputList<T> wrapTypedList(final String name, final ListTag list, final Codec<T> codec) {
+        return list.isEmpty() ? this.context.emptyTypedList() : new TagValueInput.TypedListWrapper<>(this.problemReporter, name, this.context, codec, list);
     }
 
-    static class CompoundListWrapper implements ValueInput.ValueInputList {
+    private static class CompoundListWrapper implements ValueInput.ValueInputList {
         private final ProblemReporter problemReporter;
         private final ValueInputContextHelper context;
         private final List<CompoundTag> list;
 
-        public CompoundListWrapper(ProblemReporter problemReporter, ValueInputContextHelper valueInputContextHelper, List<CompoundTag> list) {
+        public CompoundListWrapper(final ProblemReporter problemReporter, final ValueInputContextHelper context, final List<CompoundTag> list) {
             this.problemReporter = problemReporter;
-            this.context = valueInputContextHelper;
+            this.context = context;
             this.list = list;
         }
 
-        ValueInput wrapChild(int i, CompoundTag compoundTag) {
-            return TagValueInput.wrapChild(this.problemReporter.forChild(new ProblemReporter.IndexedPathElement(i)), this.context, compoundTag);
+        private ValueInput wrapChild(final int index, final CompoundTag compoundTag) {
+            return TagValueInput.wrapChild(this.problemReporter.forChild(new ProblemReporter.IndexedPathElement(index)), this.context, compoundTag);
         }
 
         @Override
@@ -260,18 +256,18 @@ public class TagValueInput implements ValueInput {
 
         @Override
         public Stream<ValueInput> stream() {
-            return Streams.mapWithIndex(this.list.stream(), (compoundTag, l) -> this.wrapChild((int)l, compoundTag));
+            return Streams.mapWithIndex(this.list.stream(), (value, index) -> this.wrapChild((int)index, value));
         }
 
         @Override
         public Iterator<ValueInput> iterator() {
-            final ListIterator<CompoundTag> listIterator = this.list.listIterator();
+            final ListIterator<CompoundTag> iterator = this.list.listIterator();
             return new AbstractIterator<ValueInput>() {
                 protected @Nullable ValueInput computeNext() {
-                    if (listIterator.hasNext()) {
-                        int i = listIterator.nextIndex();
-                        CompoundTag compoundTag = listIterator.next();
-                        return CompoundListWrapper.this.wrapChild(i, compoundTag);
+                    if (iterator.hasNext()) {
+                        int index = iterator.nextIndex();
+                        CompoundTag value = iterator.next();
+                        return CompoundListWrapper.this.wrapChild(index, value);
                     } else {
                         return this.endOfData();
                     }
@@ -301,17 +297,17 @@ public class TagValueInput implements ValueInput {
         }
     }
 
-    static class ListWrapper implements ValueInput.ValueInputList {
+    private static class ListWrapper implements ValueInput.ValueInputList {
         private final ProblemReporter problemReporter;
         private final String name;
-        final ValueInputContextHelper context;
+        private final ValueInputContextHelper context;
         private final ListTag list;
 
-        ListWrapper(ProblemReporter problemReporter, String string, ValueInputContextHelper valueInputContextHelper, ListTag listTag) {
+        private ListWrapper(final ProblemReporter problemReporter, final String name, final ValueInputContextHelper context, final ListTag list) {
             this.problemReporter = problemReporter;
-            this.name = string;
-            this.context = valueInputContextHelper;
-            this.list = listTag;
+            this.name = name;
+            this.context = context;
+            this.list = list;
         }
 
         @Override
@@ -319,21 +315,21 @@ public class TagValueInput implements ValueInput {
             return this.list.isEmpty();
         }
 
-        ProblemReporter reporterForChild(int i) {
-            return this.problemReporter.forChild(new ProblemReporter.IndexedFieldPathElement(this.name, i));
+        private ProblemReporter reporterForChild(final int index) {
+            return this.problemReporter.forChild(new ProblemReporter.IndexedFieldPathElement(this.name, index));
         }
 
-        void reportIndexUnwrapProblem(int i, Tag tag) {
-            this.problemReporter.report(new TagValueInput.UnexpectedListElementTypeProblem(this.name, i, CompoundTag.TYPE, tag.getType()));
+        private void reportIndexUnwrapProblem(final int index, final Tag value) {
+            this.problemReporter.report(new TagValueInput.UnexpectedListElementTypeProblem(this.name, index, CompoundTag.TYPE, value.getType()));
         }
 
         @Override
         public Stream<ValueInput> stream() {
-            return Streams.<Tag, ValueInput>mapWithIndex(this.list.stream(), (tag, l) -> {
-                if (tag instanceof CompoundTag compoundTag) {
-                    return TagValueInput.wrapChild(this.reporterForChild((int)l), this.context, compoundTag);
+            return Streams.<Tag, ValueInput>mapWithIndex(this.list.stream(), (value, index) -> {
+                if (value instanceof CompoundTag compoundTag) {
+                    return TagValueInput.wrapChild(this.reporterForChild((int)index), this.context, compoundTag);
                 } else {
-                    this.reportIndexUnwrapProblem((int)l, tag);
+                    this.reportIndexUnwrapProblem((int)index, value);
                     return null;
                 }
             }).filter(Objects::nonNull);
@@ -347,13 +343,13 @@ public class TagValueInput implements ValueInput {
 
                 protected @Nullable ValueInput computeNext() {
                     while (iterator.hasNext()) {
-                        Tag tag = iterator.next();
-                        int i = this.index++;
-                        if (tag instanceof CompoundTag compoundTag) {
-                            return TagValueInput.wrapChild(ListWrapper.this.reporterForChild(i), ListWrapper.this.context, compoundTag);
+                        Tag value = iterator.next();
+                        int currentIndex = this.index++;
+                        if (value instanceof CompoundTag compoundTag) {
+                            return TagValueInput.wrapChild(ListWrapper.this.reporterForChild(currentIndex), ListWrapper.this.context, compoundTag);
                         }
 
-                        ListWrapper.this.reportIndexUnwrapProblem(i, tag);
+                        ListWrapper.this.reportIndexUnwrapProblem(currentIndex, value);
                     }
 
                     return this.endOfData();
@@ -362,19 +358,21 @@ public class TagValueInput implements ValueInput {
         }
     }
 
-    static class TypedListWrapper<T> implements ValueInput.TypedInputList<T> {
+    private static class TypedListWrapper<T> implements ValueInput.TypedInputList<T> {
         private final ProblemReporter problemReporter;
         private final String name;
-        final ValueInputContextHelper context;
-        final Codec<T> codec;
+        private final ValueInputContextHelper context;
+        private final Codec<T> codec;
         private final ListTag list;
 
-        TypedListWrapper(ProblemReporter problemReporter, String string, ValueInputContextHelper valueInputContextHelper, Codec<T> codec, ListTag listTag) {
+        private TypedListWrapper(
+            final ProblemReporter problemReporter, final String name, final ValueInputContextHelper context, final Codec<T> codec, final ListTag list
+        ) {
             this.problemReporter = problemReporter;
-            this.name = string;
-            this.context = valueInputContextHelper;
+            this.name = name;
+            this.context = context;
             this.codec = codec;
-            this.list = listTag;
+            this.list = list;
         }
 
         @Override
@@ -382,17 +380,17 @@ public class TagValueInput implements ValueInput {
             return this.list.isEmpty();
         }
 
-        void reportIndexUnwrapProblem(int i, Tag tag, Error<?> error) {
-            this.problemReporter.report(new TagValueInput.DecodeFromListFailedProblem(this.name, i, tag, error));
+        private void reportIndexUnwrapProblem(final int index, final Tag value, final Error<?> error) {
+            this.problemReporter.report(new TagValueInput.DecodeFromListFailedProblem(this.name, index, value, error));
         }
 
         @Override
         public Stream<T> stream() {
-            return Streams.<Tag, T>mapWithIndex(this.list.stream(), (tag, l) -> {
-                return (T)(switch (this.codec.parse(this.context.ops(), tag)) {
+            return Streams.<Tag, T>mapWithIndex(this.list.stream(), (value, index) -> {
+                return (T)(switch (this.codec.parse(this.context.ops(), value)) {
                     case Success<T> success -> (Object)success.value();
                     case Error<T> error -> {
-                        this.reportIndexUnwrapProblem((int)l, tag, error);
+                        this.reportIndexUnwrapProblem((int)index, value, error);
                         yield error.partialValue().orElse(null);
                     }
                     default -> throw new MatchException(null, null);
@@ -402,18 +400,18 @@ public class TagValueInput implements ValueInput {
 
         @Override
         public Iterator<T> iterator() {
-            final ListIterator<Tag> listIterator = this.list.listIterator();
+            final ListIterator<Tag> iterator = this.list.listIterator();
             return new AbstractIterator<T>() {
                 @Override
                 protected @Nullable T computeNext() {
-                    while (listIterator.hasNext()) {
-                        int i = listIterator.nextIndex();
-                        Tag tag = listIterator.next();
-                        switch (TypedListWrapper.this.codec.parse((DynamicOps<T>)TypedListWrapper.this.context.ops(), (T)tag)) {
+                    while (iterator.hasNext()) {
+                        int index = iterator.nextIndex();
+                        Tag value = iterator.next();
+                        switch (TypedListWrapper.this.codec.parse((DynamicOps<T>)TypedListWrapper.this.context.ops(), (T)value)) {
                             case Success<T> success:
                                 return success.value();
                             case Error<T> error:
-                                TypedListWrapper.this.reportIndexUnwrapProblem(i, tag, error);
+                                TypedListWrapper.this.reportIndexUnwrapProblem(index, value, error);
                                 if (!error.partialValue().isPresent()) {
                                     break;
                                 }

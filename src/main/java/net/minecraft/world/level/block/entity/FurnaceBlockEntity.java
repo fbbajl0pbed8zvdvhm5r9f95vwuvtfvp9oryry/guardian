@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class FurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     private static final Component DEFAULT_NAME = Component.translatable("container.furnace");
 
-    public FurnaceBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.FURNACE, blockPos, blockState, RecipeType.SMELTING);
+    public FurnaceBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.FURNACE, worldPosition, blockState, RecipeType.SMELTING);
     }
 
     @Override
@@ -21,8 +21,8 @@ public class FurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return new FurnaceMenu(i, inventory, this, this.dataAccess);
+    protected AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return new FurnaceMenu(containerId, inventory, this, this.dataAccess);
     }
 }
 

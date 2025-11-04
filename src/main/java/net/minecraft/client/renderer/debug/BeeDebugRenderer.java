@@ -52,175 +52,179 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
     private @Nullable UUID lastLookedAtUuid;
 
-    public BeeDebugRenderer(Minecraft minecraft) {
+    public BeeDebugRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        this.doRender(debugValueAccess);
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        this.doRender(debugValues);
         if (!this.minecraft.player.isSpectator()) {
             this.updateLastLookedAtUuid();
         }
     }
 
-    private void doRender(DebugValueAccess debugValueAccess) {
-        BlockPos blockPos = this.getCamera().blockPosition();
-        debugValueAccess.forEachEntity(DebugSubscriptions.BEES, (entity, debugBeeInfo) -> {
+    private void doRender(final DebugValueAccess debugValues) {
+        BlockPos playerPos = this.getCamera().blockPosition();
+        debugValues.forEachEntity(DebugSubscriptions.BEES, (entity, beeInfo) -> {
             if (this.minecraft.player.closerThan(entity, 30.0)) {
-                DebugGoalInfo debugGoalInfo = debugValueAccess.getEntityValue(DebugSubscriptions.GOAL_SELECTORS, entity);
-                this.renderBeeInfo(entity, debugBeeInfo, debugGoalInfo);
+                DebugGoalInfo goalInfo = debugValues.getEntityValue(DebugSubscriptions.GOAL_SELECTORS, entity);
+                this.renderBeeInfo(entity, beeInfo, goalInfo);
             }
         });
-        this.renderFlowerInfos(debugValueAccess);
-        Map<BlockPos, Set<UUID>> map = this.createHiveBlacklistMap(debugValueAccess);
-        debugValueAccess.forEachBlock(DebugSubscriptions.BEE_HIVES, (blockPos2, debugHiveInfo) -> {
-            if (blockPos.closerThan(blockPos2, 30.0)) {
-                highlightHive(blockPos2);
-                Set<UUID> set = map.getOrDefault(blockPos2, Set.of());
-                this.renderHiveInfo(blockPos2, debugHiveInfo, set, debugValueAccess);
+        this.renderFlowerInfos(debugValues);
+        Map<BlockPos, Set<UUID>> hiveBlacklistMap = this.createHiveBlacklistMap(debugValues);
+        debugValues.forEachBlock(DebugSubscriptions.BEE_HIVES, (pos, hive) -> {
+            if (playerPos.closerThan(pos, 30.0)) {
+                highlightHive(pos);
+                Set<UUID> beesWhoBlacklistThisHive = hiveBlacklistMap.getOrDefault(pos, Set.of());
+                this.renderHiveInfo(pos, hive, beesWhoBlacklistThisHive, debugValues);
             }
         });
-        this.getGhostHives(debugValueAccess).forEach((blockPos2, list) -> {
-            if (blockPos.closerThan(blockPos2, 30.0)) {
-                this.renderGhostHive(blockPos2, (List<String>)list);
+        this.getGhostHives(debugValues).forEach((ghostHivePos, value) -> {
+            if (playerPos.closerThan(ghostHivePos, 30.0)) {
+                this.renderGhostHive(ghostHivePos, (List<String>)value);
             }
         });
     }
 
-    private Map<BlockPos, Set<UUID>> createHiveBlacklistMap(DebugValueAccess debugValueAccess) {
-        Map<BlockPos, Set<UUID>> map = new HashMap<>();
-        debugValueAccess.forEachEntity(DebugSubscriptions.BEES, (entity, debugBeeInfo) -> {
-            for (BlockPos blockPos : debugBeeInfo.blacklistedHives()) {
-                map.computeIfAbsent(blockPos, blockPosx -> new HashSet<>()).add(entity.getUUID());
+    private Map<BlockPos, Set<UUID>> createHiveBlacklistMap(final DebugValueAccess debugValues) {
+        Map<BlockPos, Set<UUID>> hiveBlacklistMap = new HashMap<>();
+        debugValues.forEachEntity(DebugSubscriptions.BEES, (entity, bee) -> {
+            for (BlockPos blacklistedFlowerPos : bee.blacklistedHives()) {
+                hiveBlacklistMap.computeIfAbsent(blacklistedFlowerPos, k -> new HashSet<>()).add(entity.getUUID());
             }
         });
-        return map;
+        return hiveBlacklistMap;
     }
 
-    private void renderFlowerInfos(DebugValueAccess debugValueAccess) {
-        Map<BlockPos, Set<UUID>> map = new HashMap<>();
-        debugValueAccess.forEachEntity(DebugSubscriptions.BEES, (entity, debugBeeInfo) -> {
-            if (debugBeeInfo.flowerPos().isPresent()) {
-                map.computeIfAbsent(debugBeeInfo.flowerPos().get(), blockPos -> new HashSet<>()).add(entity.getUUID());
+    private void renderFlowerInfos(final DebugValueAccess debugValues) {
+        Map<BlockPos, Set<UUID>> beesPerFlower = new HashMap<>();
+        debugValues.forEachEntity(DebugSubscriptions.BEES, (entity, bee) -> {
+            if (bee.flowerPos().isPresent()) {
+                beesPerFlower.computeIfAbsent(bee.flowerPos().get(), k -> new HashSet<>()).add(entity.getUUID());
             }
         });
-        map.forEach((blockPos, set) -> {
-            Set<String> set2 = set.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
-            int i = 1;
-            Gizmos.billboardTextOverBlock(set2.toString(), blockPos, i++, -256, 0.32F);
-            Gizmos.billboardTextOverBlock("Flower", blockPos, i++, -1, 0.32F);
-            Gizmos.cuboid(blockPos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.8F, 0.8F, 0.0F)));
+        beesPerFlower.forEach((flowerPos, beesWithThisFlower) -> {
+            Set<String> beeNames = beesWithThisFlower.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
+            int row = 1;
+            Gizmos.billboardTextOverBlock(beeNames.toString(), flowerPos, row++, -256, 0.32F);
+            Gizmos.billboardTextOverBlock("Flower", flowerPos, row++, -1, 0.32F);
+            Gizmos.cuboid(flowerPos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.8F, 0.8F, 0.0F)));
         });
     }
 
-    private static String getBeeUuidsAsString(Collection<UUID> collection) {
-        if (collection.isEmpty()) {
+    private static String getBeeUuidsAsString(final Collection<UUID> uuids) {
+        if (uuids.isEmpty()) {
             return "-";
         } else {
-            return collection.size() > 3
-                ? collection.size() + " bees"
-                : collection.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet()).toString();
+            return uuids.size() > 3
+                ? uuids.size() + " bees"
+                : uuids.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet()).toString();
         }
     }
 
-    private static void highlightHive(BlockPos blockPos) {
-        float f = 0.05F;
-        Gizmos.cuboid(blockPos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
+    private static void highlightHive(final BlockPos hivePos) {
+        float padding = 0.05F;
+        Gizmos.cuboid(hivePos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
     }
 
-    private void renderGhostHive(BlockPos blockPos, List<String> list) {
-        float f = 0.05F;
-        Gizmos.cuboid(blockPos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
-        Gizmos.billboardTextOverBlock(list.toString(), blockPos, 0, -256, 0.32F);
-        Gizmos.billboardTextOverBlock("Ghost Hive", blockPos, 1, -65536, 0.32F);
+    private void renderGhostHive(final BlockPos ghostHivePos, final List<String> hiveMemberNames) {
+        float padding = 0.05F;
+        Gizmos.cuboid(ghostHivePos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
+        Gizmos.billboardTextOverBlock(hiveMemberNames.toString(), ghostHivePos, 0, -256, 0.32F);
+        Gizmos.billboardTextOverBlock("Ghost Hive", ghostHivePos, 1, -65536, 0.32F);
     }
 
-    private void renderHiveInfo(BlockPos blockPos, DebugHiveInfo debugHiveInfo, Collection<UUID> collection, DebugValueAccess debugValueAccess) {
-        int i = 0;
-        if (!collection.isEmpty()) {
-            renderTextOverHive("Blacklisted by " + getBeeUuidsAsString(collection), blockPos, i++, -65536);
+    private void renderHiveInfo(
+        final BlockPos hivePos, final DebugHiveInfo hive, final Collection<UUID> beesWhoBlacklistThisHive, final DebugValueAccess debugValues
+    ) {
+        int row = 0;
+        if (!beesWhoBlacklistThisHive.isEmpty()) {
+            renderTextOverHive("Blacklisted by " + getBeeUuidsAsString(beesWhoBlacklistThisHive), hivePos, row++, -65536);
         }
 
-        renderTextOverHive("Out: " + getBeeUuidsAsString(this.getHiveMembers(blockPos, debugValueAccess)), blockPos, i++, -3355444);
-        if (debugHiveInfo.occupantCount() == 0) {
-            renderTextOverHive("In: -", blockPos, i++, -256);
-        } else if (debugHiveInfo.occupantCount() == 1) {
-            renderTextOverHive("In: 1 bee", blockPos, i++, -256);
+        renderTextOverHive("Out: " + getBeeUuidsAsString(this.getHiveMembers(hivePos, debugValues)), hivePos, row++, -3355444);
+        if (hive.occupantCount() == 0) {
+            renderTextOverHive("In: -", hivePos, row++, -256);
+        } else if (hive.occupantCount() == 1) {
+            renderTextOverHive("In: 1 bee", hivePos, row++, -256);
         } else {
-            renderTextOverHive("In: " + debugHiveInfo.occupantCount() + " bees", blockPos, i++, -256);
+            renderTextOverHive("In: " + hive.occupantCount() + " bees", hivePos, row++, -256);
         }
 
-        renderTextOverHive("Honey: " + debugHiveInfo.honeyLevel(), blockPos, i++, -23296);
-        renderTextOverHive(debugHiveInfo.type().getName().getString() + (debugHiveInfo.sedated() ? " (sedated)" : ""), blockPos, i++, -1);
+        renderTextOverHive("Honey: " + hive.honeyLevel(), hivePos, row++, -23296);
+        renderTextOverHive(hive.type().getName().getString() + (hive.sedated() ? " (sedated)" : ""), hivePos, row++, -1);
     }
 
-    private void renderBeeInfo(Entity entity, DebugBeeInfo debugBeeInfo, @Nullable DebugGoalInfo debugGoalInfo) {
-        boolean bl = this.isBeeSelected(entity);
-        int i = 0;
-        Gizmos.billboardTextOverMob(entity, i++, debugBeeInfo.toString(), -1, 0.48F);
-        if (debugBeeInfo.hivePos().isEmpty()) {
-            Gizmos.billboardTextOverMob(entity, i++, "No hive", -98404, 0.32F);
+    private void renderBeeInfo(final Entity entity, final DebugBeeInfo beeInfo, final @Nullable DebugGoalInfo goalInfo) {
+        boolean selected = this.isBeeSelected(entity);
+        int row = 0;
+        Gizmos.billboardTextOverMob(entity, row++, beeInfo.toString(), -1, 0.48F);
+        if (beeInfo.hivePos().isEmpty()) {
+            Gizmos.billboardTextOverMob(entity, row++, "No hive", -98404, 0.32F);
         } else {
-            Gizmos.billboardTextOverMob(entity, i++, "Hive: " + this.getPosDescription(entity, debugBeeInfo.hivePos().get()), -256, 0.32F);
+            Gizmos.billboardTextOverMob(entity, row++, "Hive: " + this.getPosDescription(entity, beeInfo.hivePos().get()), -256, 0.32F);
         }
 
-        if (debugBeeInfo.flowerPos().isEmpty()) {
-            Gizmos.billboardTextOverMob(entity, i++, "No flower", -98404, 0.32F);
+        if (beeInfo.flowerPos().isEmpty()) {
+            Gizmos.billboardTextOverMob(entity, row++, "No flower", -98404, 0.32F);
         } else {
-            Gizmos.billboardTextOverMob(entity, i++, "Flower: " + this.getPosDescription(entity, debugBeeInfo.flowerPos().get()), -256, 0.32F);
+            Gizmos.billboardTextOverMob(entity, row++, "Flower: " + this.getPosDescription(entity, beeInfo.flowerPos().get()), -256, 0.32F);
         }
 
-        if (debugGoalInfo != null) {
-            for (DebugGoalInfo.DebugGoal debugGoal : debugGoalInfo.goals()) {
-                if (debugGoal.isRunning()) {
-                    Gizmos.billboardTextOverMob(entity, i++, debugGoal.name(), -16711936, 0.32F);
+        if (goalInfo != null) {
+            for (DebugGoalInfo.DebugGoal goal : goalInfo.goals()) {
+                if (goal.isRunning()) {
+                    Gizmos.billboardTextOverMob(entity, row++, goal.name(), -16711936, 0.32F);
                 }
             }
         }
 
-        if (debugBeeInfo.travelTicks() > 0) {
-            int j = debugBeeInfo.travelTicks() < 2400 ? -3355444 : -23296;
-            Gizmos.billboardTextOverMob(entity, i++, "Travelling: " + debugBeeInfo.travelTicks() + " ticks", j, 0.32F);
+        if (beeInfo.travelTicks() > 0) {
+            int color = beeInfo.travelTicks() < 2400 ? -3355444 : -23296;
+            Gizmos.billboardTextOverMob(entity, row++, "Travelling: " + beeInfo.travelTicks() + " ticks", color, 0.32F);
         }
     }
 
-    private static void renderTextOverHive(String string, BlockPos blockPos, int i, int j) {
-        Gizmos.billboardTextOverBlock(string, blockPos, i, j, 0.32F);
+    private static void renderTextOverHive(final String text, final BlockPos hivePos, final int row, final int color) {
+        Gizmos.billboardTextOverBlock(text, hivePos, row, color, 0.32F);
     }
 
     private Camera getCamera() {
         return this.minecraft.gameRenderer.getMainCamera();
     }
 
-    private String getPosDescription(Entity entity, BlockPos blockPos) {
-        double d = blockPos.distToCenterSqr(entity.position());
-        double e = Math.round(d * 10.0) / 10.0;
-        return blockPos.toShortString() + " (dist " + e + ")";
+    private String getPosDescription(final Entity entity, final BlockPos pos) {
+        double dist = pos.distToCenterSqr(entity.position());
+        double distRounded = Math.round(dist * 10.0) / 10.0;
+        return pos.toShortString() + " (dist " + distRounded + ")";
     }
 
-    private boolean isBeeSelected(Entity entity) {
+    private boolean isBeeSelected(final Entity entity) {
         return Objects.equals(this.lastLookedAtUuid, entity.getUUID());
     }
 
-    private Collection<UUID> getHiveMembers(BlockPos blockPos, DebugValueAccess debugValueAccess) {
-        Set<UUID> set = new HashSet<>();
-        debugValueAccess.forEachEntity(DebugSubscriptions.BEES, (entity, debugBeeInfo) -> {
-            if (debugBeeInfo.hasHive(blockPos)) {
-                set.add(entity.getUUID());
+    private Collection<UUID> getHiveMembers(final BlockPos hivePos, final DebugValueAccess debugValues) {
+        Set<UUID> hiveMembers = new HashSet<>();
+        debugValues.forEachEntity(DebugSubscriptions.BEES, (entity, beeInfo) -> {
+            if (beeInfo.hasHive(hivePos)) {
+                hiveMembers.add(entity.getUUID());
             }
         });
-        return set;
+        return hiveMembers;
     }
 
-    private Map<BlockPos, List<String>> getGhostHives(DebugValueAccess debugValueAccess) {
-        Map<BlockPos, List<String>> map = new HashMap<>();
-        debugValueAccess.forEachEntity(DebugSubscriptions.BEES, (entity, debugBeeInfo) -> {
-            if (debugBeeInfo.hivePos().isPresent() && debugValueAccess.getBlockValue(DebugSubscriptions.BEE_HIVES, debugBeeInfo.hivePos().get()) == null) {
-                map.computeIfAbsent(debugBeeInfo.hivePos().get(), blockPos -> Lists.newArrayList()).add(DebugEntityNameGenerator.getEntityName(entity));
+    private Map<BlockPos, List<String>> getGhostHives(final DebugValueAccess debugValues) {
+        Map<BlockPos, List<String>> ghostHives = new HashMap<>();
+        debugValues.forEachEntity(DebugSubscriptions.BEES, (entity, beeInfo) -> {
+            if (beeInfo.hivePos().isPresent() && debugValues.getBlockValue(DebugSubscriptions.BEE_HIVES, beeInfo.hivePos().get()) == null) {
+                ghostHives.computeIfAbsent(beeInfo.hivePos().get(), k -> Lists.newArrayList()).add(DebugEntityNameGenerator.getEntityName(entity));
             }
         });
-        return map;
+        return ghostHives;
     }
 
     private void updateLastLookedAtUuid() {

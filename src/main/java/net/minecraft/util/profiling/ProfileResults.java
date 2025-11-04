@@ -6,9 +6,9 @@ import java.util.List;
 public interface ProfileResults {
     char PATH_SEPARATOR = '\u001e';
 
-    List<ResultField> getTimes(String string);
+    List<ResultField> getTimes(String path);
 
-    boolean saveResults(Path path);
+    boolean saveResults(Path file);
 
     long getStartTimeNano();
 
@@ -28,8 +28,8 @@ public interface ProfileResults {
 
     String getProfilerResults();
 
-    static String demanglePath(String string) {
-        return string.replace('\u001e', '.');
+    static String demanglePath(final String path) {
+        return path.replace('\u001e', '.');
     }
 }
 

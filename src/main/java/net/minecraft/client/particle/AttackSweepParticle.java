@@ -10,20 +10,20 @@ import net.minecraft.util.RandomSource;
 public class AttackSweepParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
-    AttackSweepParticle(ClientLevel clientLevel, double d, double e, double f, double g, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, spriteSet.first());
-        this.sprites = spriteSet;
+    private AttackSweepParticle(final ClientLevel level, final double x, final double y, final double z, final double size, final SpriteSet sprites) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprites.first());
+        this.sprites = sprites;
         this.lifetime = 4;
-        float h = this.random.nextFloat() * 0.6F + 0.4F;
-        this.rCol = h;
-        this.gCol = h;
-        this.bCol = h;
-        this.quadSize = 1.0F - (float)g * 0.5F;
-        this.setSpriteFromAge(spriteSet);
+        float col = this.random.nextFloat() * 0.6F + 0.4F;
+        this.rCol = col;
+        this.gCol = col;
+        this.bCol = col;
+        this.quadSize = 1.0F - (float)size * 0.5F;
+        this.setSpriteFromAge(sprites);
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 15728880;
     }
 
@@ -48,22 +48,22 @@ public class AttackSweepParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new AttackSweepParticle(clientLevel, d, e, f, g, this.sprites);
+            return new AttackSweepParticle(level, x, y, z, xAux, this.sprites);
         }
     }
 }

@@ -21,9 +21,9 @@ public enum CopperGolemState implements StringRepresentable {
     private final String name;
     private final int id;
 
-    CopperGolemState(final String string, final int i) {
-        this.name = string;
-        this.id = i;
+    CopperGolemState(final String name, final int id) {
+        this.name = name;
+        this.id = id;
     }
 
     @Override

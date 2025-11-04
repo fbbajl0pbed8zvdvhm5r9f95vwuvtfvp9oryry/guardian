@@ -20,61 +20,53 @@ public class BanIpCommands {
     private static final SimpleCommandExceptionType ERROR_INVALID_IP = new SimpleCommandExceptionType(Component.translatable("commands.banip.invalid"));
     private static final SimpleCommandExceptionType ERROR_ALREADY_BANNED = new SimpleCommandExceptionType(Component.translatable("commands.banip.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("ban-ip")
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("target", StringArgumentType.word())
-                        .executes(commandContext -> banIpOrName(commandContext.getSource(), StringArgumentType.getString(commandContext, "target"), null))
+                        .executes(c -> banIpOrName(c.getSource(), StringArgumentType.getString(c, "target"), null))
                         .then(
                             Commands.argument("reason", MessageArgument.message())
-                                .executes(
-                                    commandContext -> banIpOrName(
-                                        commandContext.getSource(),
-                                        StringArgumentType.getString(commandContext, "target"),
-                                        MessageArgument.getMessage(commandContext, "reason")
-                                    )
-                                )
+                                .executes(c -> banIpOrName(c.getSource(), StringArgumentType.getString(c, "target"), MessageArgument.getMessage(c, "reason")))
                         )
                 )
         );
     }
 
-    private static int banIpOrName(CommandSourceStack commandSourceStack, String string, @Nullable Component component) throws CommandSyntaxException {
-        if (InetAddresses.isInetAddress(string)) {
-            return banIp(commandSourceStack, string, component);
+    private static int banIpOrName(final CommandSourceStack source, final String target, final @Nullable Component reason) throws CommandSyntaxException {
+        if (InetAddresses.isInetAddress(target)) {
+            return banIp(source, target, reason);
         } else {
-            ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayerByName(string);
-            if (serverPlayer != null) {
-                return banIp(commandSourceStack, serverPlayer.getIpAddress(), component);
+            ServerPlayer player = source.getServer().getPlayerList().getPlayerByName(target);
+            if (player != null) {
+                return banIp(source, player.getIpAddress(), reason);
             } else {
                 throw ERROR_INVALID_IP.create();
             }
         }
     }
 
-    private static int banIp(CommandSourceStack commandSourceStack, String string, @Nullable Component component) throws CommandSyntaxException {
-        IpBanList ipBanList = commandSourceStack.getServer().getPlayerList().getIpBans();
-        if (ipBanList.isBanned(string)) {
+    private static int banIp(final CommandSourceStack source, final String ip, final @Nullable Component reason) throws CommandSyntaxException {
+        IpBanList list = source.getServer().getPlayerList().getIpBans();
+        if (list.isBanned(ip)) {
             throw ERROR_ALREADY_BANNED.create();
         }
 
-        List<ServerPlayer> list = commandSourceStack.getServer().getPlayerList().getPlayersWithAddress(string);
-        IpBanListEntry ipBanListEntry = new IpBanListEntry(
-            string, null, commandSourceStack.getTextName(), null, component == null ? null : component.getString()
-        );
-        ipBanList.add(ipBanListEntry);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.banip.success", string, ipBanListEntry.getReasonMessage()), true);
-        if (!list.isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.banip.info", list.size(), EntitySelector.joinNames(list)), true);
+        List<ServerPlayer> players = source.getServer().getPlayerList().getPlayersWithAddress(ip);
+        IpBanListEntry entry = new IpBanListEntry(ip, null, source.getTextName(), null, reason == null ? null : reason.getString());
+        list.add(entry);
+        source.sendSuccess(() -> Component.translatable("commands.banip.success", ip, entry.getReasonMessage()), true);
+        if (!players.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.banip.info", players.size(), EntitySelector.joinNames(players)), true);
         }
 
-        for (ServerPlayer serverPlayer : list) {
-            serverPlayer.connection.disconnect(Component.translatable("multiplayer.disconnect.ip_banned"));
+        for (ServerPlayer player : players) {
+            player.connection.disconnect(Component.translatable("multiplayer.disconnect.ip_banned"));
         }
 
-        return list.size();
+        return players.size();
     }
 }
 

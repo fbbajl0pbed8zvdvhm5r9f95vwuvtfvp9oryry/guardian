@@ -3,18 +3,18 @@ package net.minecraft.server.players;
 import com.google.gson.JsonObject;
 
 public class UserWhiteListEntry extends StoredUserEntry<NameAndId> {
-    public UserWhiteListEntry(NameAndId nameAndId) {
-        super(nameAndId);
+    public UserWhiteListEntry(final NameAndId user) {
+        super(user);
     }
 
-    public UserWhiteListEntry(JsonObject jsonObject) {
-        super(NameAndId.fromJson(jsonObject));
+    public UserWhiteListEntry(final JsonObject object) {
+        super(NameAndId.fromJson(object));
     }
 
     @Override
-    protected void serialize(JsonObject jsonObject) {
+    protected void serialize(final JsonObject object) {
         if (this.getUser() != null) {
-            this.getUser().appendTo(jsonObject);
+            this.getUser().appendTo(object);
         }
     }
 }

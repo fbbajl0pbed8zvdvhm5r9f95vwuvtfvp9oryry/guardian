@@ -8,14 +8,25 @@ public interface LerpFunction<T> {
         return Mth::lerp;
     }
 
-    static <T> LerpFunction<T> ofStep(float f) {
-        return (g, object, object2) -> g >= f ? object2 : object;
+    static LerpFunction<Float> ofDegrees(final float maxDelta) {
+        return (alpha, from, to) -> {
+            float delta = Mth.wrapDegrees(to - from);
+            return Math.abs(delta) >= maxDelta ? to : from + alpha * delta;
+        };
+    }
+
+    static <T> LerpFunction<T> ofConstant() {
+        return (alpha, from, to) -> from;
+    }
+
+    static <T> LerpFunction<T> ofStep(final float threshold) {
+        return (alpha, from, to) -> alpha >= threshold ? to : from;
     }
 
     static LerpFunction<Integer> ofColor() {
         return ARGB::srgbLerp;
     }
 
-    T apply(float f, T object, T object2);
+    T apply(float alpha, T from, T to);
 }
 

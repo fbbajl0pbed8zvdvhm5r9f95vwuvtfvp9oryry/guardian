@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
 
 public class ZombifiedPiglin extends Zombie implements NeutralMob {
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.ZOMBIFIED_PIGLIN.getDimensions().scale(0.5F).withEyeHeight(0.97F);
-    private static final ResourceLocation SPEED_MODIFIER_ATTACKING_ID = ResourceLocation.withDefaultNamespace("attacking");
+    private static final Identifier SPEED_MODIFIER_ATTACKING_ID = Identifier.withDefaultNamespace("attacking");
     private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(
         SPEED_MODIFIER_ATTACKING_ID, 0.05, AttributeModifier.Operation.ADD_VALUE
     );
@@ -58,8 +58,8 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     private static final UniformInt ALERT_INTERVAL = TimeUtil.rangeOfSeconds(4, 6);
     private int ticksUntilNextAlert;
 
-    public ZombifiedPiglin(EntityType<? extends ZombifiedPiglin> entityType, Level level) {
-        super(entityType, level);
+    public ZombifiedPiglin(final EntityType<? extends ZombifiedPiglin> type, final Level level) {
+        super(type, level);
         this.setPathfindingMalus(PathType.LAVA, 8.0F);
     }
 
@@ -81,7 +81,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
@@ -91,24 +91,24 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
+    protected void customServerAiStep(final ServerLevel level) {
+        AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (this.isAngry()) {
-            if (!this.isBaby() && !attributeInstance.hasModifier(SPEED_MODIFIER_ATTACKING_ID)) {
-                attributeInstance.addTransientModifier(SPEED_MODIFIER_ATTACKING);
+            if (!this.isBaby() && !speed.hasModifier(SPEED_MODIFIER_ATTACKING_ID)) {
+                speed.addTransientModifier(SPEED_MODIFIER_ATTACKING);
             }
 
             this.maybePlayFirstAngerSound();
-        } else if (attributeInstance.hasModifier(SPEED_MODIFIER_ATTACKING_ID)) {
-            attributeInstance.removeModifier(SPEED_MODIFIER_ATTACKING_ID);
+        } else if (speed.hasModifier(SPEED_MODIFIER_ATTACKING_ID)) {
+            speed.removeModifier(SPEED_MODIFIER_ATTACKING_ID);
         }
 
-        this.updatePersistentAnger(serverLevel, true);
+        this.updatePersistentAnger(level, true);
         if (this.getTarget() != null) {
             this.maybeAlertOthers();
         }
 
-        super.customServerAiStep(serverLevel);
+        super.customServerAiStep(level);
     }
 
     private void maybePlayFirstAngerSound() {
@@ -133,15 +133,15 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     private void alertOthers() {
-        double d = this.getAttributeValue(Attributes.FOLLOW_RANGE);
-        AABB aABB = AABB.unitCubeFromLowerCorner(this.position()).inflate(d, 10.0, d);
+        double within = this.getAttributeValue(Attributes.FOLLOW_RANGE);
+        AABB searchAabb = AABB.unitCubeFromLowerCorner(this.position()).inflate(within, 10.0, within);
         this.level()
-            .getEntitiesOfClass(ZombifiedPiglin.class, aABB, EntitySelector.NO_SPECTATORS)
+            .getEntitiesOfClass(ZombifiedPiglin.class, searchAabb, EntitySelector.NO_SPECTATORS)
             .stream()
-            .filter(zombifiedPiglin -> zombifiedPiglin != this)
-            .filter(zombifiedPiglin -> zombifiedPiglin.getTarget() == null)
-            .filter(zombifiedPiglin -> !zombifiedPiglin.isAlliedTo(this.getTarget()))
-            .forEach(zombifiedPiglin -> zombifiedPiglin.setTarget(this.getTarget()));
+            .filter(other -> other != this)
+            .filter(other -> other.getTarget() == null)
+            .filter(other -> !other.isAlliedTo(this.getTarget()))
+            .forEach(other -> other.setTarget(this.getTarget()));
     }
 
     private void playAngerSound() {
@@ -149,13 +149,13 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    public void setTarget(@Nullable LivingEntity livingEntity) {
-        if (this.getTarget() == null && livingEntity != null) {
+    public void setTarget(final @Nullable LivingEntity target) {
+        if (this.getTarget() == null && target != null) {
             this.playFirstAngerSoundIn = FIRST_ANGER_SOUND_DELAY.sample(this.random);
             this.ticksUntilNextAlert = ALERT_INTERVAL.sample(this.random);
         }
 
-        super.setTarget(livingEntity);
+        super.setTarget(target);
     }
 
     @Override
@@ -164,31 +164,31 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     public static boolean checkZombifiedPiglinSpawnRules(
-        EntityType<ZombifiedPiglin> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<ZombifiedPiglin> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL && !levelAccessor.getBlockState(blockPos.below()).is(Blocks.NETHER_WART_BLOCK);
+        return level.getDifficulty() != Difficulty.PEACEFUL && !level.getBlockState(pos.below()).is(Blocks.NETHER_WART_BLOCK);
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        return levelReader.isUnobstructed(this) && !levelReader.containsAnyLiquid(this.getBoundingBox());
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        return level.isUnobstructed(this) && !level.containsAnyLiquid(this.getBoundingBox());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.addPersistentAngerSaveData(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.addPersistentAngerSaveData(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.readPersistentAngerSaveData(this.level(), valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readPersistentAngerSaveData(this.level(), input);
     }
 
     @Override
-    public void setPersistentAngerEndTime(long l) {
-        this.persistentAngerEndTime = l;
+    public void setPersistentAngerEndTime(final long endTime) {
+        this.persistentAngerEndTime = endTime;
     }
 
     @Override
@@ -197,8 +197,8 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    public void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> entityReference) {
-        this.persistentAngerTarget = entityReference;
+    public void setPersistentAngerTarget(final @Nullable EntityReference<LivingEntity> persistentAngerTarget) {
+        this.persistentAngerTarget = persistentAngerTarget;
     }
 
     @Override
@@ -207,7 +207,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.ZOMBIFIED_PIGLIN_HURT;
     }
 
@@ -217,8 +217,8 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
-        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(randomSource.nextInt(20) == 0 ? Items.GOLDEN_SPEAR : Items.GOLDEN_SWORD));
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(random.nextInt(20) == 0 ? Items.GOLDEN_SPEAR : Items.GOLDEN_SWORD));
     }
 
     @Override
@@ -232,12 +232,12 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    public boolean isPreventingPlayerRest(ServerLevel serverLevel, Player player) {
-        return this.isAngryAt(player, serverLevel);
+    public boolean isPreventingPlayerRest(final ServerLevel level, final Player player) {
+        return this.isAngryAt(player, level);
     }
 
     @Override
-    public boolean wantsToPickUp(ServerLevel serverLevel, ItemStack itemStack) {
+    public boolean wantsToPickUp(final ServerLevel level, final ItemStack itemStack) {
         return this.canHoldItem(itemStack);
     }
 }

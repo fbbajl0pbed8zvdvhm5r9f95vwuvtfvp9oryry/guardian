@@ -15,14 +15,12 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class FillPlayerHead extends LootItemConditionalFunction {
     public static final MapCodec<FillPlayerHead> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(LootContext.EntityTarget.CODEC.fieldOf("entity").forGetter(fillPlayerHead -> fillPlayerHead.entityTarget))
-            .apply(instance, FillPlayerHead::new)
+        i -> commonFields(i).and(LootContext.EntityTarget.CODEC.fieldOf("entity").forGetter(f -> f.entityTarget)).apply(i, FillPlayerHead::new)
     );
     private final LootContext.EntityTarget entityTarget;
 
-    public FillPlayerHead(List<LootItemCondition> list, LootContext.EntityTarget entityTarget) {
-        super(list);
+    public FillPlayerHead(final List<LootItemCondition> predicates, final LootContext.EntityTarget entityTarget) {
+        super(predicates);
         this.entityTarget = entityTarget;
     }
 
@@ -37,16 +35,16 @@ public class FillPlayerHead extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        if (itemStack.is(Items.PLAYER_HEAD) && lootContext.getOptionalParameter(this.entityTarget.contextParam()) instanceof Player player) {
-            itemStack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        if (itemStack.is(Items.PLAYER_HEAD) && context.getOptionalParameter(this.entityTarget.contextParam()) instanceof Player dataDonor) {
+            itemStack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(dataDonor.getGameProfile()));
         }
 
         return itemStack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> fillPlayerHead(LootContext.EntityTarget entityTarget) {
-        return simpleBuilder(list -> new FillPlayerHead(list, entityTarget));
+    public static LootItemConditionalFunction.Builder<?> fillPlayerHead(final LootContext.EntityTarget entityTarget) {
+        return simpleBuilder(conditions -> new FillPlayerHead(conditions, entityTarget));
     }
 }
 

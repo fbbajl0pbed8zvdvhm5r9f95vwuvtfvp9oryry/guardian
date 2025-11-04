@@ -8,8 +8,8 @@ import com.mojang.serialization.Dynamic;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 
 public class RaidRenamesDataFix extends DataFix {
-    public RaidRenamesDataFix(Schema schema) {
-        super(schema, false);
+    public RaidRenamesDataFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -17,18 +17,18 @@ public class RaidRenamesDataFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "RaidRenamesDataFix",
             this.getInputSchema().getType(References.SAVED_DATA_RAIDS),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.update("data", RaidRenamesDataFix::fix))
+            input -> input.update(DSL.remainderFinder(), container -> container.update("data", RaidRenamesDataFix::fix))
         );
     }
 
-    private static Dynamic<?> fix(Dynamic<?> dynamic) {
-        return dynamic.renameAndFixField("Raids", "raids", dynamicx -> dynamicx.createList(dynamicx.asStream().map(RaidRenamesDataFix::fixRaid)))
+    private static Dynamic<?> fix(final Dynamic<?> tag) {
+        return tag.renameAndFixField("Raids", "raids", raids -> raids.createList(raids.asStream().map(RaidRenamesDataFix::fixRaid)))
             .renameField("Tick", "tick")
             .renameField("NextAvailableID", "next_id");
     }
 
-    private static Dynamic<?> fixRaid(Dynamic<?> dynamic) {
-        return ExtraDataFixUtils.fixInlineBlockPos(dynamic, "CX", "CY", "CZ", "center")
+    private static Dynamic<?> fixRaid(final Dynamic<?> raid) {
+        return ExtraDataFixUtils.fixInlineBlockPos(raid, "CX", "CY", "CZ", "center")
             .renameField("Id", "id")
             .renameField("Started", "started")
             .renameField("Active", "active")

@@ -26,44 +26,44 @@ public class SelectItemModel<T> implements ItemModel {
     private final SelectItemModelProperty<T> property;
     private final SelectItemModel.ModelSelector<T> models;
 
-    public SelectItemModel(SelectItemModelProperty<T> selectItemModelProperty, SelectItemModel.ModelSelector<T> modelSelector) {
-        this.property = selectItemModelProperty;
-        this.models = modelSelector;
+    public SelectItemModel(final SelectItemModelProperty<T> property, final SelectItemModel.ModelSelector<T> models) {
+        this.property = property;
+        this.models = models;
     }
 
     @Override
     public void update(
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        ItemModelResolver itemModelResolver,
-        ItemDisplayContext itemDisplayContext,
-        @Nullable ClientLevel clientLevel,
-        @Nullable ItemOwner itemOwner,
-        int i
+        final ItemStackRenderState output,
+        final ItemStack item,
+        final ItemModelResolver resolver,
+        final ItemDisplayContext displayContext,
+        final @Nullable ClientLevel level,
+        final @Nullable ItemOwner owner,
+        final int seed
     ) {
-        itemStackRenderState.appendModelIdentityElement(this);
-        T object = this.property.get(itemStack, clientLevel, itemOwner == null ? null : itemOwner.asLivingEntity(), i, itemDisplayContext);
-        ItemModel itemModel = this.models.get(object, clientLevel);
-        if (itemModel != null) {
-            itemModel.update(itemStackRenderState, itemStack, itemModelResolver, itemDisplayContext, clientLevel, itemOwner, i);
+        output.appendModelIdentityElement(this);
+        T value = this.property.get(item, level, owner == null ? null : owner.asLivingEntity(), seed, displayContext);
+        ItemModel model = this.models.get(value, level);
+        if (model != null) {
+            model.update(output, item, resolver, displayContext, level, owner, seed);
         }
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface ModelSelector<T> {
-        @Nullable ItemModel get(@Nullable T object, @Nullable ClientLevel clientLevel);
+        @Nullable ItemModel get(@Nullable T value, @Nullable ClientLevel context);
     }
 
     @Environment(EnvType.CLIENT)
     public record SwitchCase<T>(List<T> values, ItemModel.Unbaked model) {
-        public static <T> Codec<SelectItemModel.SwitchCase<T>> codec(Codec<T> codec) {
+        public static <T> Codec<SelectItemModel.SwitchCase<T>> codec(final Codec<T> valueCodec) {
             return RecordCodecBuilder.create(
-                instance -> instance.group(
-                        ExtraCodecs.nonEmptyList(ExtraCodecs.compactListCodec(codec)).fieldOf("when").forGetter(SelectItemModel.SwitchCase::values),
+                i -> i.group(
+                        ExtraCodecs.nonEmptyList(ExtraCodecs.compactListCodec(valueCodec)).fieldOf("when").forGetter(SelectItemModel.SwitchCase::values),
                         ItemModels.CODEC.fieldOf("model").forGetter(SelectItemModel.SwitchCase::model)
                     )
-                    .apply(instance, SelectItemModel.SwitchCase::new)
+                    .apply(i, SelectItemModel.SwitchCase::new)
             );
         }
     }
@@ -71,11 +71,11 @@ public class SelectItemModel<T> implements ItemModel {
     @Environment(EnvType.CLIENT)
     public record Unbaked(SelectItemModel.UnbakedSwitch<?, ?> unbakedSwitch, Optional<ItemModel.Unbaked> fallback) implements ItemModel.Unbaked {
         public static final MapCodec<SelectItemModel.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     SelectItemModel.UnbakedSwitch.MAP_CODEC.forGetter(SelectItemModel.Unbaked::unbakedSwitch),
                     ItemModels.CODEC.optionalFieldOf("fallback").forGetter(SelectItemModel.Unbaked::fallback)
                 )
-                .apply(instance, SelectItemModel.Unbaked::new)
+                .apply(i, SelectItemModel.Unbaked::new)
         );
 
         @Override
@@ -84,70 +84,70 @@ public class SelectItemModel<T> implements ItemModel {
         }
 
         @Override
-        public ItemModel bake(ItemModel.BakingContext bakingContext) {
-            ItemModel itemModel = this.fallback.<ItemModel>map(unbaked -> unbaked.bake(bakingContext)).orElse(bakingContext.missingItemModel());
-            return this.unbakedSwitch.bake(bakingContext, itemModel);
+        public ItemModel bake(final ItemModel.BakingContext context) {
+            ItemModel bakedFallback = this.fallback.<ItemModel>map(m -> m.bake(context)).orElse(context.missingItemModel());
+            return this.unbakedSwitch.bake(context, bakedFallback);
         }
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
             this.unbakedSwitch.resolveDependencies(resolver);
-            this.fallback.ifPresent(unbaked -> unbaked.resolveDependencies(resolver));
+            this.fallback.ifPresent(m -> m.resolveDependencies(resolver));
         }
     }
 
     @Environment(EnvType.CLIENT)
     public record UnbakedSwitch<P extends SelectItemModelProperty<T>, T>(P property, List<SelectItemModel.SwitchCase<T>> cases) {
         public static final MapCodec<SelectItemModel.UnbakedSwitch<?, ?>> MAP_CODEC = SelectItemModelProperties.CODEC
-            .dispatchMap("property", unbakedSwitch -> unbakedSwitch.property().type(), SelectItemModelProperty.Type::switchCodec);
+            .dispatchMap("property", unbaked -> unbaked.property().type(), SelectItemModelProperty.Type::switchCodec);
 
-        public ItemModel bake(ItemModel.BakingContext bakingContext, ItemModel itemModel) {
-            Object2ObjectMap<T, ItemModel> object2ObjectMap = new Object2ObjectOpenHashMap<>();
+        public ItemModel bake(final ItemModel.BakingContext context, final ItemModel fallback) {
+            Object2ObjectMap<T, ItemModel> bakedModels = new Object2ObjectOpenHashMap<>();
 
-            for (SelectItemModel.SwitchCase<T> switchCase : this.cases) {
-                ItemModel.Unbaked unbaked = switchCase.model;
-                ItemModel itemModel2 = unbaked.bake(bakingContext);
+            for (SelectItemModel.SwitchCase<T> c : this.cases) {
+                ItemModel.Unbaked caseModel = c.model;
+                ItemModel bakedCaseModel = caseModel.bake(context);
 
-                for (T object : switchCase.values) {
-                    object2ObjectMap.put(object, itemModel2);
+                for (T value : c.values) {
+                    bakedModels.put(value, bakedCaseModel);
                 }
             }
 
-            object2ObjectMap.defaultReturnValue(itemModel);
-            return new SelectItemModel<>(this.property, this.createModelGetter(object2ObjectMap, bakingContext.contextSwapper()));
+            bakedModels.defaultReturnValue(fallback);
+            return new SelectItemModel<>(this.property, this.createModelGetter(bakedModels, context.contextSwapper()));
         }
 
         private SelectItemModel.ModelSelector<T> createModelGetter(
-            Object2ObjectMap<T, ItemModel> object2ObjectMap, @Nullable RegistryContextSwapper registryContextSwapper
+            final Object2ObjectMap<T, ItemModel> originalModels, final @Nullable RegistryContextSwapper registrySwapper
         ) {
-            if (registryContextSwapper == null) {
-                return (object, clientLevel) -> object2ObjectMap.get(object);
+            if (registrySwapper == null) {
+                return (value, context) -> originalModels.get(value);
             }
 
-            ItemModel itemModel = object2ObjectMap.defaultReturnValue();
-            CacheSlot<ClientLevel, Object2ObjectMap<T, ItemModel>> cacheSlot = new CacheSlot<>(
+            ItemModel defaultModel = originalModels.defaultReturnValue();
+            CacheSlot<ClientLevel, Object2ObjectMap<T, ItemModel>> remappedModelCache = new CacheSlot<>(
                 clientLevel -> {
-                    Object2ObjectMap<T, ItemModel> object2ObjectMap2 = new Object2ObjectOpenHashMap<>(object2ObjectMap.size());
-                    object2ObjectMap2.defaultReturnValue(itemModel);
-                    object2ObjectMap.forEach(
-                        (object, itemModelxx) -> registryContextSwapper.swapTo(this.property.valueCodec(), (T)object, clientLevel.registryAccess())
-                            .ifSuccess(objectx -> object2ObjectMap2.put((T)objectx, itemModelxx))
+                    Object2ObjectMap<T, ItemModel> remappedModels = new Object2ObjectOpenHashMap<>(originalModels.size());
+                    remappedModels.defaultReturnValue(defaultModel);
+                    originalModels.forEach(
+                        (value, model) -> registrySwapper.swapTo(this.property.valueCodec(), (T)value, clientLevel.registryAccess())
+                            .ifSuccess(remappedValue -> remappedModels.put((T)remappedValue, model))
                     );
-                    return object2ObjectMap2;
+                    return remappedModels;
                 }
             );
-            return (object, clientLevel) -> {
-                if (clientLevel == null) {
-                    return object2ObjectMap.get(object);
+            return (value, context) -> {
+                if (context == null) {
+                    return originalModels.get(value);
                 } else {
-                    return object == null ? itemModel : cacheSlot.compute(clientLevel).get(object);
+                    return value == null ? defaultModel : remappedModelCache.compute(context).get(value);
                 }
             };
         }
 
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
-            for (SelectItemModel.SwitchCase<?> switchCase : this.cases) {
-                switchCase.model.resolveDependencies(resolver);
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
+            for (SelectItemModel.SwitchCase<?> c : this.cases) {
+                c.model.resolveDependencies(resolver);
             }
         }
     }

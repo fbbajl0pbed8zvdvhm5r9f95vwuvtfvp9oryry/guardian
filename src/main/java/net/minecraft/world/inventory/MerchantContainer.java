@@ -17,8 +17,8 @@ public class MerchantContainer implements Container {
     private int selectionHint;
     private int futureXp;
 
-    public MerchantContainer(Merchant merchant) {
-        this.merchant = merchant;
+    public MerchantContainer(final Merchant villager) {
+        this.merchant = villager;
     }
 
     @Override
@@ -38,45 +38,45 @@ public class MerchantContainer implements Container {
     }
 
     @Override
-    public ItemStack getItem(int i) {
-        return this.itemStacks.get(i);
+    public ItemStack getItem(final int slot) {
+        return this.itemStacks.get(slot);
     }
 
     @Override
-    public ItemStack removeItem(int i, int j) {
-        ItemStack itemStack = this.itemStacks.get(i);
-        if (i == 2 && !itemStack.isEmpty()) {
-            return ContainerHelper.removeItem(this.itemStacks, i, itemStack.getCount());
+    public ItemStack removeItem(final int slot, final int count) {
+        ItemStack itemStack = this.itemStacks.get(slot);
+        if (slot == 2 && !itemStack.isEmpty()) {
+            return ContainerHelper.removeItem(this.itemStacks, slot, itemStack.getCount());
         }
 
-        ItemStack itemStack2 = ContainerHelper.removeItem(this.itemStacks, i, j);
-        if (!itemStack2.isEmpty() && this.isPaymentSlot(i)) {
+        ItemStack result = ContainerHelper.removeItem(this.itemStacks, slot, count);
+        if (!result.isEmpty() && this.isPaymentSlot(slot)) {
             this.updateSellItem();
         }
 
-        return itemStack2;
+        return result;
     }
 
-    private boolean isPaymentSlot(int i) {
-        return i == 0 || i == 1;
-    }
-
-    @Override
-    public ItemStack removeItemNoUpdate(int i) {
-        return ContainerHelper.takeItem(this.itemStacks, i);
+    private boolean isPaymentSlot(final int slot) {
+        return slot == 0 || slot == 1;
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
-        this.itemStacks.set(i, itemStack);
+    public ItemStack removeItemNoUpdate(final int slot) {
+        return ContainerHelper.takeItem(this.itemStacks, slot);
+    }
+
+    @Override
+    public void setItem(final int slot, final ItemStack itemStack) {
+        this.itemStacks.set(slot, itemStack);
         itemStack.limitSize(this.getMaxStackSize(itemStack));
-        if (this.isPaymentSlot(i)) {
+        if (this.isPaymentSlot(slot)) {
             this.updateSellItem();
         }
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.merchant.getTradingPlayer() == player;
     }
 
@@ -87,32 +87,32 @@ public class MerchantContainer implements Container {
 
     public void updateSellItem() {
         this.activeOffer = null;
-        ItemStack itemStack;
-        ItemStack itemStack2;
+        ItemStack buyA;
+        ItemStack buyB;
         if (this.itemStacks.get(0).isEmpty()) {
-            itemStack = this.itemStacks.get(1);
-            itemStack2 = ItemStack.EMPTY;
+            buyA = this.itemStacks.get(1);
+            buyB = ItemStack.EMPTY;
         } else {
-            itemStack = this.itemStacks.get(0);
-            itemStack2 = this.itemStacks.get(1);
+            buyA = this.itemStacks.get(0);
+            buyB = this.itemStacks.get(1);
         }
 
-        if (itemStack.isEmpty()) {
+        if (buyA.isEmpty()) {
             this.setItem(2, ItemStack.EMPTY);
             this.futureXp = 0;
         } else {
-            MerchantOffers merchantOffers = this.merchant.getOffers();
-            if (!merchantOffers.isEmpty()) {
-                MerchantOffer merchantOffer = merchantOffers.getRecipeFor(itemStack, itemStack2, this.selectionHint);
-                if (merchantOffer == null || merchantOffer.isOutOfStock()) {
-                    this.activeOffer = merchantOffer;
-                    merchantOffer = merchantOffers.getRecipeFor(itemStack2, itemStack, this.selectionHint);
+            MerchantOffers offers = this.merchant.getOffers();
+            if (!offers.isEmpty()) {
+                MerchantOffer offer = offers.getRecipeFor(buyA, buyB, this.selectionHint);
+                if (offer == null || offer.isOutOfStock()) {
+                    this.activeOffer = offer;
+                    offer = offers.getRecipeFor(buyB, buyA, this.selectionHint);
                 }
 
-                if (merchantOffer != null && !merchantOffer.isOutOfStock()) {
-                    this.activeOffer = merchantOffer;
-                    this.setItem(2, merchantOffer.assemble());
-                    this.futureXp = merchantOffer.getXp();
+                if (offer != null && !offer.isOutOfStock()) {
+                    this.activeOffer = offer;
+                    this.setItem(2, offer.assemble());
+                    this.futureXp = offer.getXp();
                 } else {
                     this.setItem(2, ItemStack.EMPTY);
                     this.futureXp = 0;
@@ -127,8 +127,8 @@ public class MerchantContainer implements Container {
         return this.activeOffer;
     }
 
-    public void setSelectionHint(int i) {
-        this.selectionHint = i;
+    public void setSelectionHint(final int selectionHint) {
+        this.selectionHint = selectionHint;
         this.updateSellItem();
     }
 

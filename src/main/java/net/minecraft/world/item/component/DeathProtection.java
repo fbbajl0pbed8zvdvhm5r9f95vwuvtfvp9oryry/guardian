@@ -16,8 +16,8 @@ import net.minecraft.world.item.consume_effects.ConsumeEffect;
 
 public record DeathProtection(List<ConsumeEffect> deathEffects) {
     public static final Codec<DeathProtection> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(ConsumeEffect.CODEC.listOf().optionalFieldOf("death_effects", List.of()).forGetter(DeathProtection::deathEffects))
-            .apply(instance, DeathProtection::new)
+        i -> i.group(ConsumeEffect.CODEC.listOf().optionalFieldOf("death_effects", List.of()).forGetter(DeathProtection::deathEffects))
+            .apply(i, DeathProtection::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, DeathProtection> STREAM_CODEC = StreamCodec.composite(
         ConsumeEffect.STREAM_CODEC.apply(ByteBufCodecs.list()), DeathProtection::deathEffects, DeathProtection::new
@@ -35,9 +35,9 @@ public record DeathProtection(List<ConsumeEffect> deathEffects) {
         )
     );
 
-    public void applyEffects(ItemStack itemStack, LivingEntity livingEntity) {
-        for (ConsumeEffect consumeEffect : this.deathEffects) {
-            consumeEffect.apply(livingEntity.level(), itemStack, livingEntity);
+    public void applyEffects(final ItemStack itemStack, final LivingEntity entity) {
+        for (ConsumeEffect effect : this.deathEffects) {
+            effect.apply(entity.level(), itemStack, entity);
         }
     }
 }

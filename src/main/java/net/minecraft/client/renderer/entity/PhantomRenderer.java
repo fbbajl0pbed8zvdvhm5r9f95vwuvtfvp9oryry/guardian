@@ -8,19 +8,19 @@ import net.minecraft.client.model.PhantomModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.PhantomEyesLayer;
 import net.minecraft.client.renderer.entity.state.PhantomRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Phantom;
 
 @Environment(EnvType.CLIENT)
 public class PhantomRenderer extends MobRenderer<Phantom, PhantomRenderState, PhantomModel> {
-    private static final ResourceLocation PHANTOM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/phantom.png");
+    private static final Identifier PHANTOM_LOCATION = Identifier.withDefaultNamespace("textures/entity/phantom.png");
 
-    public PhantomRenderer(EntityRendererProvider.Context context) {
+    public PhantomRenderer(final EntityRendererProvider.Context context) {
         super(context, new PhantomModel(context.bakeLayer(ModelLayers.PHANTOM)), 0.75F);
         this.addLayer(new PhantomEyesLayer(this));
     }
 
-    public ResourceLocation getTextureLocation(PhantomRenderState phantomRenderState) {
+    public Identifier getTextureLocation(final PhantomRenderState state) {
         return PHANTOM_LOCATION;
     }
 
@@ -28,21 +28,21 @@ public class PhantomRenderer extends MobRenderer<Phantom, PhantomRenderState, Ph
         return new PhantomRenderState();
     }
 
-    public void extractRenderState(Phantom phantom, PhantomRenderState phantomRenderState, float f) {
-        super.extractRenderState(phantom, phantomRenderState, f);
-        phantomRenderState.flapTime = phantom.getUniqueFlapTickOffset() + phantomRenderState.ageInTicks;
-        phantomRenderState.size = phantom.getPhantomSize();
+    public void extractRenderState(final Phantom entity, final PhantomRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.flapTime = entity.getUniqueFlapTickOffset() + state.ageInTicks;
+        state.size = entity.getPhantomSize();
     }
 
-    protected void scale(PhantomRenderState phantomRenderState, PoseStack poseStack) {
-        float f = 1.0F + 0.15F * phantomRenderState.size;
-        poseStack.scale(f, f, f);
+    protected void scale(final PhantomRenderState state, final PoseStack poseStack) {
+        float scale = 1.0F + 0.15F * state.size;
+        poseStack.scale(scale, scale, scale);
         poseStack.translate(0.0F, 1.3125F, 0.1875F);
     }
 
-    protected void setupRotations(PhantomRenderState phantomRenderState, PoseStack poseStack, float f, float g) {
-        super.setupRotations(phantomRenderState, poseStack, f, g);
-        poseStack.mulPose(Axis.XP.rotationDegrees(phantomRenderState.xRot));
+    protected void setupRotations(final PhantomRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+        poseStack.mulPose(Axis.XP.rotationDegrees(state.xRot));
     }
 }
 

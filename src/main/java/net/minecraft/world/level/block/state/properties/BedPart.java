@@ -8,8 +8,8 @@ public enum BedPart implements StringRepresentable {
 
     private final String name;
 
-    BedPart(final String string) {
-        this.name = string;
+    BedPart(final String name) {
+        this.name = name;
     }
 
     @Override

@@ -17,10 +17,10 @@ public enum AdvancementType implements StringRepresentable {
     private final ChatFormatting chatColor;
     private final Component displayName;
 
-    AdvancementType(final String string, final ChatFormatting chatFormatting) {
-        this.name = string;
-        this.chatColor = chatFormatting;
-        this.displayName = Component.translatable("advancements.toast." + string);
+    AdvancementType(final String name, final ChatFormatting chatColor) {
+        this.name = name;
+        this.chatColor = chatColor;
+        this.displayName = Component.translatable("advancements.toast." + name);
     }
 
     public ChatFormatting getChatColor() {
@@ -36,8 +36,8 @@ public enum AdvancementType implements StringRepresentable {
         return this.name;
     }
 
-    public MutableComponent createAnnouncement(AdvancementHolder advancementHolder, ServerPlayer serverPlayer) {
-        return Component.translatable("chat.type.advancement." + this.name, serverPlayer.getDisplayName(), Advancement.name(advancementHolder));
+    public MutableComponent createAnnouncement(final AdvancementHolder holder, final ServerPlayer player) {
+        return Component.translatable("chat.type.advancement." + this.name, player.getDisplayName(), Advancement.name(holder));
     }
 }
 

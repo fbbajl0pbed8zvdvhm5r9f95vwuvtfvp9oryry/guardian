@@ -19,8 +19,8 @@ public enum ClickType {
     public static final StreamCodec<ByteBuf, ClickType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ClickType::id);
     private final int id;
 
-    ClickType(final int i) {
-        this.id = i;
+    ClickType(final int id) {
+        this.id = id;
     }
 
     public int id() {

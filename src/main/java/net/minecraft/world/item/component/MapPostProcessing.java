@@ -14,8 +14,8 @@ public enum MapPostProcessing {
     public static final StreamCodec<ByteBuf, MapPostProcessing> STREAM_CODEC = ByteBufCodecs.idMapper(ID_MAP, MapPostProcessing::id);
     private final int id;
 
-    MapPostProcessing(final int i) {
-        this.id = i;
+    MapPostProcessing(final int id) {
+        this.id = id;
     }
 
     public int id() {

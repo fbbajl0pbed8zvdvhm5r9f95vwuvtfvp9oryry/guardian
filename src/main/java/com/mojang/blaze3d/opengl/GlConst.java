@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.platform.DestFactor;
@@ -16,7 +15,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public class GlConst {
     public static final int GL_READ_FRAMEBUFFER = 36008;
     public static final int GL_DRAW_FRAMEBUFFER = 36009;
@@ -143,7 +141,7 @@ public class GlConst {
     public static final int GL_RED = 6403;
     public static final int GL_OUT_OF_MEMORY = 1285;
 
-    public static int toGl(DepthTestFunction depthTestFunction) {
+    public static int toGl(final DepthTestFunction depthTestFunction) {
         return switch (depthTestFunction) {
             case NO_DEPTH_TEST -> 519;
             case EQUAL_DEPTH_TEST -> 514;
@@ -153,14 +151,14 @@ public class GlConst {
         };
     }
 
-    public static int toGl(PolygonMode polygonMode) {
+    public static int toGl(final PolygonMode polygonMode) {
         return switch (polygonMode) {
             case WIREFRAME -> 6913;
             default -> 6914;
         };
     }
 
-    public static int toGl(DestFactor destFactor) {
+    public static int toGl(final DestFactor destFactor) {
         return switch (destFactor) {
             case CONSTANT_ALPHA -> 32771;
             case CONSTANT_COLOR -> 32769;
@@ -179,7 +177,7 @@ public class GlConst {
         };
     }
 
-    public static int toGl(SourceFactor sourceFactor) {
+    public static int toGl(final SourceFactor sourceFactor) {
         return switch (sourceFactor) {
             case CONSTANT_ALPHA -> 32771;
             case CONSTANT_COLOR -> 32769;
@@ -199,7 +197,7 @@ public class GlConst {
         };
     }
 
-    public static int toGl(VertexFormat.Mode mode) {
+    public static int toGl(final VertexFormat.Mode mode) {
         return switch (mode) {
             case LINES -> 4;
             case DEBUG_LINES -> 1;
@@ -212,14 +210,14 @@ public class GlConst {
         };
     }
 
-    public static int toGl(VertexFormat.IndexType indexType) {
+    public static int toGl(final VertexFormat.IndexType indexType) {
         return switch (indexType) {
             case SHORT -> 5123;
             case INT -> 5125;
         };
     }
 
-    public static int toGl(NativeImage.Format format) {
+    public static int toGl(final NativeImage.Format format) {
         return switch (format) {
             case RGBA -> 6408;
             case RGB -> 6407;
@@ -228,14 +226,14 @@ public class GlConst {
         };
     }
 
-    public static int toGl(AddressMode addressMode) {
+    public static int toGl(final AddressMode addressMode) {
         return switch (addressMode) {
             case REPEAT -> 10497;
             case CLAMP_TO_EDGE -> 33071;
         };
     }
 
-    public static int toGl(VertexFormatElement.Type type) {
+    public static int toGl(final VertexFormatElement.Type type) {
         return switch (type) {
             case FLOAT -> 5126;
             case UBYTE -> 5121;
@@ -247,7 +245,7 @@ public class GlConst {
         };
     }
 
-    public static int toGlInternalId(TextureFormat textureFormat) {
+    public static int toGlInternalId(final TextureFormat textureFormat) {
         return switch (textureFormat) {
             case RGBA8 -> 32856;
             case RED8 -> 33321;
@@ -256,7 +254,7 @@ public class GlConst {
         };
     }
 
-    public static int toGlExternalId(TextureFormat textureFormat) {
+    public static int toGlExternalId(final TextureFormat textureFormat) {
         return switch (textureFormat) {
             case RGBA8 -> 6408;
             case RED8 -> 6403;
@@ -265,7 +263,7 @@ public class GlConst {
         };
     }
 
-    public static int toGlType(TextureFormat textureFormat) {
+    public static int toGlType(final TextureFormat textureFormat) {
         return switch (textureFormat) {
             case RGBA8 -> 5121;
             case RED8 -> 5121;
@@ -274,40 +272,40 @@ public class GlConst {
         };
     }
 
-    public static int toGl(ShaderType shaderType) {
-        return switch (shaderType) {
+    public static int toGl(final ShaderType type) {
+        return switch (type) {
             case VERTEX -> 35633;
             case FRAGMENT -> 35632;
         };
     }
 
-    public static int bufferUsageToGlFlag(@GpuBuffer.Usage int i) {
-        int j = 0;
-        if ((i & 1) != 0) {
-            j |= 65;
+    public static int bufferUsageToGlFlag(@GpuBuffer.Usage final int usage) {
+        int result = 0;
+        if ((usage & 1) != 0) {
+            result |= 65;
         }
 
-        if ((i & 2) != 0) {
-            j |= 66;
+        if ((usage & 2) != 0) {
+            result |= 66;
         }
 
-        if ((i & 8) != 0) {
-            j |= 256;
+        if ((usage & 8) != 0) {
+            result |= 256;
         }
 
-        if ((i & 4) != 0) {
-            j |= 512;
+        if ((usage & 4) != 0) {
+            result |= 512;
         }
 
-        return j;
+        return result;
     }
 
-    public static int bufferUsageToGlEnum(@GpuBuffer.Usage int i) {
-        boolean bl = (i & 4) != 0;
-        if ((i & 2) != 0) {
-            return bl ? 35040 : 35044;
-        } else if ((i & 1) != 0) {
-            return bl ? 35041 : 35045;
+    public static int bufferUsageToGlEnum(@GpuBuffer.Usage final int usage) {
+        boolean clientStorage = (usage & 4) != 0;
+        if ((usage & 2) != 0) {
+            return clientStorage ? 35040 : 35044;
+        } else if ((usage & 1) != 0) {
+            return clientStorage ? 35041 : 35045;
         } else {
             return 35044;
         }

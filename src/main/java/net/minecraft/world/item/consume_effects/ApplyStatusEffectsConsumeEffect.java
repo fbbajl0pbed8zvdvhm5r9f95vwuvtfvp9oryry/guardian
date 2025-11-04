@@ -14,11 +14,11 @@ import net.minecraft.world.level.Level;
 
 public record ApplyStatusEffectsConsumeEffect(List<MobEffectInstance> effects, float probability) implements ConsumeEffect {
     public static final MapCodec<ApplyStatusEffectsConsumeEffect> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 MobEffectInstance.CODEC.listOf().fieldOf("effects").forGetter(ApplyStatusEffectsConsumeEffect::effects),
                 Codec.floatRange(0.0F, 1.0F).optionalFieldOf("probability", 1.0F).forGetter(ApplyStatusEffectsConsumeEffect::probability)
             )
-            .apply(instance, ApplyStatusEffectsConsumeEffect::new)
+            .apply(i, ApplyStatusEffectsConsumeEffect::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ApplyStatusEffectsConsumeEffect> STREAM_CODEC = StreamCodec.composite(
         MobEffectInstance.STREAM_CODEC.apply(ByteBufCodecs.list()),
@@ -28,16 +28,16 @@ public record ApplyStatusEffectsConsumeEffect(List<MobEffectInstance> effects, f
         ApplyStatusEffectsConsumeEffect::new
     );
 
-    public ApplyStatusEffectsConsumeEffect(MobEffectInstance mobEffectInstance, float f) {
-        this(List.of(mobEffectInstance), f);
+    public ApplyStatusEffectsConsumeEffect(final MobEffectInstance effect, final float probability) {
+        this(List.of(effect), probability);
     }
 
-    public ApplyStatusEffectsConsumeEffect(List<MobEffectInstance> list) {
-        this(list, 1.0F);
+    public ApplyStatusEffectsConsumeEffect(final List<MobEffectInstance> effects) {
+        this(effects, 1.0F);
     }
 
-    public ApplyStatusEffectsConsumeEffect(MobEffectInstance mobEffectInstance) {
-        this(mobEffectInstance, 1.0F);
+    public ApplyStatusEffectsConsumeEffect(final MobEffectInstance effect) {
+        this(effect, 1.0F);
     }
 
     @Override
@@ -46,20 +46,20 @@ public record ApplyStatusEffectsConsumeEffect(List<MobEffectInstance> effects, f
     }
 
     @Override
-    public boolean apply(Level level, ItemStack itemStack, LivingEntity livingEntity) {
-        if (livingEntity.getRandom().nextFloat() >= this.probability) {
+    public boolean apply(final Level level, final ItemStack stack, final LivingEntity user) {
+        if (user.getRandom().nextFloat() >= this.probability) {
             return false;
         }
 
-        boolean bl = false;
+        boolean anyApplied = false;
 
-        for (MobEffectInstance mobEffectInstance : this.effects) {
-            if (livingEntity.addEffect(new MobEffectInstance(mobEffectInstance))) {
-                bl = true;
+        for (MobEffectInstance effect : this.effects) {
+            if (user.addEffect(new MobEffectInstance(effect))) {
+                anyApplied = true;
             }
         }
 
-        return bl;
+        return anyApplied;
     }
 }
 

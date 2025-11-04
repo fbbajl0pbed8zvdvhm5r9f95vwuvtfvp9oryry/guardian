@@ -27,8 +27,8 @@ public class WallPropertyFix extends DataFix {
         "minecraft:stone_brick_wall"
     );
 
-    public WallPropertyFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public WallPropertyFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
@@ -36,27 +36,25 @@ public class WallPropertyFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "WallPropertyFix",
             this.getInputSchema().getType(References.BLOCK_STATE),
-            typed -> typed.update(DSL.remainderFinder(), WallPropertyFix::upgradeBlockStateTag)
+            input -> input.update(DSL.remainderFinder(), WallPropertyFix::upgradeBlockStateTag)
         );
     }
 
-    private static String mapProperty(String string) {
-        return "true".equals(string) ? "low" : "none";
+    private static String mapProperty(final String value) {
+        return "true".equals(value) ? "low" : "none";
     }
 
-    private static <T> Dynamic<T> fixWallProperty(Dynamic<T> dynamic, String string) {
-        return dynamic.update(
-            string, dynamicx -> DataFixUtils.orElse(dynamicx.asString().result().map(WallPropertyFix::mapProperty).map(dynamicx::createString), dynamicx)
-        );
+    private static <T> Dynamic<T> fixWallProperty(final Dynamic<T> state, final String property) {
+        return state.update(property, value -> DataFixUtils.orElse(value.asString().result().map(WallPropertyFix::mapProperty).map(value::createString), value));
     }
 
-    private static <T> Dynamic<T> upgradeBlockStateTag(Dynamic<T> dynamic) {
-        boolean bl = dynamic.get("Name").asString().result().filter(WALL_BLOCKS::contains).isPresent();
-        return !bl ? dynamic : dynamic.update("Properties", dynamicx -> {
-            Dynamic<?> dynamic2 = fixWallProperty(dynamicx, "east");
-            dynamic2 = fixWallProperty(dynamic2, "west");
-            dynamic2 = fixWallProperty(dynamic2, "north");
-            return fixWallProperty(dynamic2, "south");
+    private static <T> Dynamic<T> upgradeBlockStateTag(final Dynamic<T> state) {
+        boolean isWall = state.get("Name").asString().result().filter(WALL_BLOCKS::contains).isPresent();
+        return !isWall ? state : state.update("Properties", properties -> {
+            Dynamic<?> newState = fixWallProperty(properties, "east");
+            newState = fixWallProperty(newState, "west");
+            newState = fixWallProperty(newState, "north");
+            return fixWallProperty(newState, "south");
         });
     }
 }

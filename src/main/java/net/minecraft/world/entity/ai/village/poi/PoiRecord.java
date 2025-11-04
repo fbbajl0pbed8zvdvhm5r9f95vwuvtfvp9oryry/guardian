@@ -15,15 +15,15 @@ public class PoiRecord {
     private int freeTickets;
     private final Runnable setDirty;
 
-    PoiRecord(BlockPos blockPos, Holder<PoiType> holder, int i, Runnable runnable) {
-        this.pos = blockPos.immutable();
-        this.poiType = holder;
-        this.freeTickets = i;
-        this.setDirty = runnable;
+    private PoiRecord(final BlockPos pos, final Holder<PoiType> poiType, final int freeTickets, final Runnable setDirty) {
+        this.pos = pos.immutable();
+        this.poiType = poiType;
+        this.freeTickets = freeTickets;
+        this.setDirty = setDirty;
     }
 
-    public PoiRecord(BlockPos blockPos, Holder<PoiType> holder, Runnable runnable) {
-        this(blockPos, holder, holder.value().maxTickets(), runnable);
+    public PoiRecord(final BlockPos pos, final Holder<PoiType> poiType, final Runnable setDirty) {
+        this(pos, poiType, poiType.value().maxTickets(), setDirty);
     }
 
     public PoiRecord.Packed pack() {
@@ -73,11 +73,11 @@ public class PoiRecord {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return object != null && this.getClass() == object.getClass() ? Objects.equals(this.pos, ((PoiRecord)object).pos) : false;
+            return o != null && this.getClass() == o.getClass() ? Objects.equals(this.pos, ((PoiRecord)o).pos) : false;
         }
     }
 
@@ -88,16 +88,16 @@ public class PoiRecord {
 
     public record Packed(BlockPos pos, Holder<PoiType> poiType, int freeTickets) {
         public static final Codec<PoiRecord.Packed> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     BlockPos.CODEC.fieldOf("pos").forGetter(PoiRecord.Packed::pos),
                     RegistryFixedCodec.create(Registries.POINT_OF_INTEREST_TYPE).fieldOf("type").forGetter(PoiRecord.Packed::poiType),
                     Codec.INT.fieldOf("free_tickets").orElse(0).forGetter(PoiRecord.Packed::freeTickets)
                 )
-                .apply(instance, PoiRecord.Packed::new)
+                .apply(i, PoiRecord.Packed::new)
         );
 
-        public PoiRecord unpack(Runnable runnable) {
-            return new PoiRecord(this.pos, this.poiType, this.freeTickets, runnable);
+        public PoiRecord unpack(final Runnable setDirty) {
+            return new PoiRecord(this.pos, this.poiType, this.freeTickets, setDirty);
         }
     }
 }

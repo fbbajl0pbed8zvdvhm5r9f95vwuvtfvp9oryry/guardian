@@ -11,24 +11,24 @@ import net.minecraft.server.MinecraftServer;
 public class SaveAllCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.save.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("save-all")
                 .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
-                .executes(commandContext -> saveAll(commandContext.getSource(), false))
-                .then(Commands.literal("flush").executes(commandContext -> saveAll(commandContext.getSource(), true)))
+                .executes(c -> saveAll(c.getSource(), false))
+                .then(Commands.literal("flush").executes(c -> saveAll(c.getSource(), true)))
         );
     }
 
-    private static int saveAll(CommandSourceStack commandSourceStack, boolean bl) throws CommandSyntaxException {
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.save.saving"), false);
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        boolean bl2 = minecraftServer.saveEverything(true, bl, true);
-        if (!bl2) {
+    private static int saveAll(final CommandSourceStack source, final boolean flush) throws CommandSyntaxException {
+        source.sendSuccess(() -> Component.translatable("commands.save.saving"), false);
+        MinecraftServer server = source.getServer();
+        boolean success = server.saveEverything(true, flush, true);
+        if (!success) {
             throw ERROR_FAILED.create();
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.save.success"), true);
+        source.sendSuccess(() -> Component.translatable("commands.save.success"), true);
         return 1;
     }
 }

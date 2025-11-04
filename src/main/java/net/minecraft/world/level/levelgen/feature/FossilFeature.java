@@ -18,66 +18,65 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class FossilFeature extends Feature<FossilFeatureConfiguration> {
-    public FossilFeature(Codec<FossilFeatureConfiguration> codec) {
+    public FossilFeature(final Codec<FossilFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<FossilFeatureConfiguration> featurePlaceContext) {
-        RandomSource randomSource = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        Rotation rotation = Rotation.getRandom(randomSource);
-        FossilFeatureConfiguration fossilFeatureConfiguration = featurePlaceContext.config();
-        int i = randomSource.nextInt(fossilFeatureConfiguration.fossilStructures.size());
-        StructureTemplateManager structureTemplateManager = worldGenLevel.getLevel().getServer().getStructureManager();
-        StructureTemplate structureTemplate = structureTemplateManager.getOrCreate(fossilFeatureConfiguration.fossilStructures.get(i));
-        StructureTemplate structureTemplate2 = structureTemplateManager.getOrCreate(fossilFeatureConfiguration.overlayStructures.get(i));
-        ChunkPos chunkPos = new ChunkPos(blockPos);
+    public boolean place(final FeaturePlaceContext<FossilFeatureConfiguration> context) {
+        RandomSource random = context.random();
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        Rotation rotation = Rotation.getRandom(random);
+        FossilFeatureConfiguration config = context.config();
+        int fossilIndex = random.nextInt(config.fossilStructures.size());
+        StructureTemplateManager structureTemplateManager = level.getLevel().getServer().getStructureManager();
+        StructureTemplate fossilBase = structureTemplateManager.getOrCreate(config.fossilStructures.get(fossilIndex));
+        StructureTemplate fossilOverlay = structureTemplateManager.getOrCreate(config.overlayStructures.get(fossilIndex));
+        ChunkPos chunkPos = new ChunkPos(origin);
         BoundingBox boundingBox = new BoundingBox(
             chunkPos.getMinBlockX() - 16,
-            worldGenLevel.getMinY(),
+            level.getMinY(),
             chunkPos.getMinBlockZ() - 16,
             chunkPos.getMaxBlockX() + 16,
-            worldGenLevel.getMaxY(),
+            level.getMaxY(),
             chunkPos.getMaxBlockZ() + 16
         );
-        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings().setRotation(rotation).setBoundingBox(boundingBox).setRandom(randomSource);
-        Vec3i vec3i = structureTemplate.getSize(rotation);
-        BlockPos blockPos2 = blockPos.offset(-vec3i.getX() / 2, 0, -vec3i.getZ() / 2);
-        int j = blockPos.getY();
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setBoundingBox(boundingBox).setRandom(random);
+        Vec3i size = fossilBase.getSize(rotation);
+        BlockPos lowCorner = origin.offset(-size.getX() / 2, 0, -size.getZ() / 2);
+        int lowestSurfaceY = origin.getY();
 
-        for (int k = 0; k < vec3i.getX(); k++) {
-            for (int l = 0; l < vec3i.getZ(); l++) {
-                j = Math.min(j, worldGenLevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, blockPos2.getX() + k, blockPos2.getZ() + l));
+        for (int xscan = 0; xscan < size.getX(); xscan++) {
+            for (int zscan = 0; zscan < size.getZ(); zscan++) {
+                lowestSurfaceY = Math.min(lowestSurfaceY, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, lowCorner.getX() + xscan, lowCorner.getZ() + zscan));
             }
         }
 
-        int m = Math.max(j - 15 - randomSource.nextInt(10), worldGenLevel.getMinY() + 10);
-        BlockPos blockPos3 = structureTemplate.getZeroPositionWithTransform(blockPos2.atY(m), Mirror.NONE, rotation);
-        if (countEmptyCorners(worldGenLevel, structureTemplate.getBoundingBox(structurePlaceSettings, blockPos3))
-            > fossilFeatureConfiguration.maxEmptyCornersAllowed) {
+        int targetY = Math.max(lowestSurfaceY - 15 - random.nextInt(10), level.getMinY() + 10);
+        BlockPos targetPos = fossilBase.getZeroPositionWithTransform(lowCorner.atY(targetY), Mirror.NONE, rotation);
+        if (countEmptyCorners(level, fossilBase.getBoundingBox(settings, targetPos)) > config.maxEmptyCornersAllowed) {
             return false;
         }
 
-        structurePlaceSettings.clearProcessors();
-        fossilFeatureConfiguration.fossilProcessors.value().list().forEach(structurePlaceSettings::addProcessor);
-        structureTemplate.placeInWorld(worldGenLevel, blockPos3, blockPos3, structurePlaceSettings, randomSource, 260);
-        structurePlaceSettings.clearProcessors();
-        fossilFeatureConfiguration.overlayProcessors.value().list().forEach(structurePlaceSettings::addProcessor);
-        structureTemplate2.placeInWorld(worldGenLevel, blockPos3, blockPos3, structurePlaceSettings, randomSource, 260);
+        settings.clearProcessors();
+        config.fossilProcessors.value().list().forEach(settings::addProcessor);
+        fossilBase.placeInWorld(level, targetPos, targetPos, settings, random, 260);
+        settings.clearProcessors();
+        config.overlayProcessors.value().list().forEach(settings::addProcessor);
+        fossilOverlay.placeInWorld(level, targetPos, targetPos, settings, random, 260);
         return true;
     }
 
-    private static int countEmptyCorners(WorldGenLevel worldGenLevel, BoundingBox boundingBox) {
-        MutableInt mutableInt = new MutableInt(0);
-        boundingBox.forAllCorners(blockPos -> {
-            BlockState blockState = worldGenLevel.getBlockState(blockPos);
-            if (blockState.isAir() || blockState.is(Blocks.LAVA) || blockState.is(Blocks.WATER)) {
-                mutableInt.add(1);
+    private static int countEmptyCorners(final WorldGenLevel level, final BoundingBox structureBounds) {
+        MutableInt count = new MutableInt(0);
+        structureBounds.forAllCorners(pos -> {
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir() || state.is(Blocks.LAVA) || state.is(Blocks.WATER)) {
+                count.add(1);
             }
         });
-        return mutableInt.intValue();
+        return count.intValue();
     }
 }
 

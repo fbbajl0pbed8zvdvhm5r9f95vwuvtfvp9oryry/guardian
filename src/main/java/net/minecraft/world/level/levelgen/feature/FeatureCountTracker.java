@@ -24,26 +24,24 @@ public class FeatureCountTracker {
         .weakKeys()
         .expireAfterAccess(5L, TimeUnit.MINUTES)
         .build(new CacheLoader<ServerLevel, FeatureCountTracker.LevelData>() {
-            public FeatureCountTracker.LevelData load(ServerLevel serverLevel) {
+            public FeatureCountTracker.LevelData load(final ServerLevel level) {
                 return new FeatureCountTracker.LevelData(Object2IntMaps.synchronize(new Object2IntOpenHashMap<>()), new MutableInt(0));
             }
         });
 
-    public static void chunkDecorated(ServerLevel serverLevel) {
+    public static void chunkDecorated(final ServerLevel level) {
         try {
-            data.get(serverLevel).chunksWithFeatures().increment();
-        } catch (Exception exception) {
-            LOGGER.error("Failed to increment chunk count", exception);
+            data.get(level).chunksWithFeatures().increment();
+        } catch (Exception e) {
+            LOGGER.error("Failed to increment chunk count", e);
         }
     }
 
-    public static void featurePlaced(ServerLevel serverLevel, ConfiguredFeature<?, ?> configuredFeature, Optional<PlacedFeature> optional) {
+    public static void featurePlaced(final ServerLevel level, final ConfiguredFeature<?, ?> feature, final Optional<PlacedFeature> topFeature) {
         try {
-            data.get(serverLevel)
-                .featureData()
-                .computeInt(new FeatureCountTracker.FeatureData(configuredFeature, optional), (featureData, integer) -> integer == null ? 1 : integer + 1);
-        } catch (Exception exception) {
-            LOGGER.error("Failed to increment feature count", exception);
+            data.get(level).featureData().computeInt(new FeatureCountTracker.FeatureData(feature, topFeature), (f, old) -> old == null ? 1 : old + 1);
+        } catch (Exception e) {
+            LOGGER.error("Failed to increment feature count", e);
         }
     }
 
@@ -56,33 +54,33 @@ public class FeatureCountTracker {
         LOGGER.debug("Logging feature counts:");
         data.asMap()
             .forEach(
-                (serverLevel, levelData) -> {
-                    String string = serverLevel.dimension().location().toString();
-                    boolean bl = serverLevel.getServer().isRunning();
-                    Registry<PlacedFeature> registry = serverLevel.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
-                    String string2 = (bl ? "running" : "dead") + " " + string;
-                    int i = levelData.chunksWithFeatures().intValue();
-                    LOGGER.debug("{} total_chunks: {}", string2, i);
-                    levelData.featureData()
+                (level, featureCounts) -> {
+                    String name = level.dimension().identifier().toString();
+                    boolean running = level.getServer().isRunning();
+                    Registry<PlacedFeature> featureRegistry = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
+                    String prefix = (running ? "running" : "dead") + " " + name;
+                    int chunks = featureCounts.chunksWithFeatures().intValue();
+                    LOGGER.debug("{} total_chunks: {}", prefix, chunks);
+                    featureCounts.featureData()
                         .forEach(
-                            (featureData, j) -> LOGGER.debug(
+                            (data, count) -> LOGGER.debug(
                                 "{} {} {} {} {} {}",
-                                string2,
-                                String.format(Locale.ROOT, "%10d", j),
-                                String.format(Locale.ROOT, "%10f", (double)j / i),
-                                featureData.topFeature().flatMap(registry::getResourceKey).map(ResourceKey::location),
-                                featureData.feature().feature(),
-                                featureData.feature()
+                                prefix,
+                                String.format(Locale.ROOT, "%10d", count),
+                                String.format(Locale.ROOT, "%10f", (double)count / chunks),
+                                data.topFeature().flatMap(featureRegistry::getResourceKey).map(ResourceKey::identifier),
+                                data.feature().feature(),
+                                data.feature()
                             )
                         );
                 }
             );
     }
 
-    record FeatureData(ConfiguredFeature<?, ?> feature, Optional<PlacedFeature> topFeature) {
+    private record FeatureData(ConfiguredFeature<?, ?> feature, Optional<PlacedFeature> topFeature) {
     }
 
-    record LevelData(Object2IntMap<FeatureCountTracker.FeatureData> featureData, MutableInt chunksWithFeatures) {
+    private record LevelData(Object2IntMap<FeatureCountTracker.FeatureData> featureData, MutableInt chunksWithFeatures) {
     }
 }
 

@@ -3,11 +3,11 @@ package net.minecraft.util;
 import java.util.function.IntConsumer;
 
 public interface BitStorage {
-    int getAndSet(int i, int j);
+    int getAndSet(int index, int value);
 
-    void set(int i, int j);
+    void set(int index, int value);
 
-    int get(int i);
+    int get(int index);
 
     long[] getRaw();
 
@@ -15,9 +15,9 @@ public interface BitStorage {
 
     int getBits();
 
-    void getAll(IntConsumer intConsumer);
+    void getAll(IntConsumer output);
 
-    void unpack(int[] is);
+    void unpack(int[] output);
 
     BitStorage copy();
 }

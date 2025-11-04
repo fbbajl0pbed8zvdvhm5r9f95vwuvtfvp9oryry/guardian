@@ -4,39 +4,40 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
-import java.util.OptionalLong;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.Mth;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.timeline.Timeline;
 
 public record DimensionType(
-    OptionalLong fixedTime,
+    boolean hasFixedTime,
     boolean hasSkyLight,
     boolean hasCeiling,
-    boolean natural,
     double coordinateScale,
     int minY,
     int height,
     int logicalHeight,
     TagKey<Block> infiniburn,
-    ResourceLocation effectsLocation,
     float ambientLight,
     DimensionType.MonsterSettings monsterSettings,
-    EnvironmentAttributeMap attributes
+    DimensionType.Skybox skybox,
+    DimensionType.CardinalLightType cardinalLightType,
+    EnvironmentAttributeMap attributes,
+    HolderSet<Timeline> timelines
 ) {
     public static final int BITS_FOR_Y = BlockPos.PACKED_Y_LENGTH;
     public static final int MIN_HEIGHT = 16;
@@ -48,7 +49,6 @@ public record DimensionType(
     public static final Codec<DimensionType> DIRECT_CODEC = createDirectCodec(EnvironmentAttributeMap.CODEC);
     public static final Codec<DimensionType> NETWORK_CODEC = createDirectCodec(EnvironmentAttributeMap.NETWORK_CODEC);
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<DimensionType>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.DIMENSION_TYPE);
-    private static final MoonPhase[] MOON_PHASES = MoonPhase.values();
     public static final float[] MOON_BRIGHTNESS_PER_PHASE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     public static final Codec<Holder<DimensionType>> CODEC = RegistryFileCodec.create(Registries.DIMENSION_TYPE, DIRECT_CODEC);
 
@@ -74,60 +74,48 @@ public record DimensionType(
         }
     }
 
-    private static Codec<DimensionType> createDirectCodec(Codec<EnvironmentAttributeMap> codec) {
+    private static Codec<DimensionType> createDirectCodec(final Codec<EnvironmentAttributeMap> attributeMapCodec) {
         return ExtraCodecs.catchDecoderException(
             RecordCodecBuilder.create(
-                instance -> instance.group(
-                        ExtraCodecs.asOptionalLong(Codec.LONG.lenientOptionalFieldOf("fixed_time")).forGetter(DimensionType::fixedTime),
+                i -> i.group(
+                        Codec.BOOL.optionalFieldOf("has_fixed_time", false).forGetter(DimensionType::hasFixedTime),
                         Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight),
                         Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling),
-                        Codec.BOOL.fieldOf("natural").forGetter(DimensionType::natural),
                         Codec.doubleRange(1.0E-5F, 3.0E7).fieldOf("coordinate_scale").forGetter(DimensionType::coordinateScale),
                         Codec.intRange(MIN_Y, MAX_Y).fieldOf("min_y").forGetter(DimensionType::minY),
                         Codec.intRange(16, Y_SIZE).fieldOf("height").forGetter(DimensionType::height),
                         Codec.intRange(0, Y_SIZE).fieldOf("logical_height").forGetter(DimensionType::logicalHeight),
                         TagKey.hashedCodec(Registries.BLOCK).fieldOf("infiniburn").forGetter(DimensionType::infiniburn),
-                        ResourceLocation.CODEC.fieldOf("effects").orElse(BuiltinDimensionTypes.OVERWORLD_EFFECTS).forGetter(DimensionType::effectsLocation),
                         Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight),
                         DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings),
-                        codec.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(DimensionType::attributes)
+                        DimensionType.Skybox.CODEC.optionalFieldOf("skybox", DimensionType.Skybox.OVERWORLD).forGetter(DimensionType::skybox),
+                        DimensionType.CardinalLightType.CODEC
+                            .optionalFieldOf("cardinal_light", DimensionType.CardinalLightType.DEFAULT)
+                            .forGetter(DimensionType::cardinalLightType),
+                        attributeMapCodec.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(DimensionType::attributes),
+                        RegistryCodecs.homogeneousList(Registries.TIMELINE).optionalFieldOf("timelines", HolderSet.empty()).forGetter(DimensionType::timelines)
                     )
-                    .apply(instance, DimensionType::new)
+                    .apply(i, DimensionType::new)
             )
         );
     }
 
-    public static double getTeleportationScale(DimensionType dimensionType, DimensionType dimensionType2) {
-        double d = dimensionType.coordinateScale();
-        double e = dimensionType2.coordinateScale();
-        return d / e;
+    public static double getTeleportationScale(final DimensionType lastDimensionType, final DimensionType newDimensionType) {
+        double oldScale = lastDimensionType.coordinateScale();
+        double newScale = newDimensionType.coordinateScale();
+        return oldScale / newScale;
     }
 
-    public static Path getStorageFolder(ResourceKey<Level> resourceKey, Path path) {
-        if (resourceKey == Level.OVERWORLD) {
-            return path;
-        } else if (resourceKey == Level.END) {
-            return path.resolve("DIM1");
+    public static Path getStorageFolder(final ResourceKey<Level> name, final Path baseFolder) {
+        if (name == Level.OVERWORLD) {
+            return baseFolder;
+        } else if (name == Level.END) {
+            return baseFolder.resolve("DIM1");
         } else {
-            return resourceKey == Level.NETHER
-                ? path.resolve("DIM-1")
-                : path.resolve("dimensions").resolve(resourceKey.location().getNamespace()).resolve(resourceKey.location().getPath());
+            return name == Level.NETHER
+                ? baseFolder.resolve("DIM-1")
+                : baseFolder.resolve("dimensions").resolve(name.identifier().getNamespace()).resolve(name.identifier().getPath());
         }
-    }
-
-    public boolean hasFixedTime() {
-        return this.fixedTime.isPresent();
-    }
-
-    public float timeOfDay(long l) {
-        double d = Mth.frac(this.fixedTime.orElse(l) / 24000.0 - 0.25);
-        double e = 0.5 - Math.cos(d * Math.PI) / 2.0;
-        return (float)(d * 2.0 + e) / 3.0F;
-    }
-
-    public MoonPhase moonPhase(long l) {
-        int i = (int)(l / 24000L % MOON_PHASES.length + MOON_PHASES.length) % MOON_PHASES.length;
-        return MOON_PHASES[i];
     }
 
     public IntProvider monsterSpawnLightTest() {
@@ -138,14 +126,53 @@ public record DimensionType(
         return this.monsterSettings.monsterSpawnBlockLightLimit();
     }
 
+    public boolean hasEndFlashes() {
+        return this.skybox == DimensionType.Skybox.END;
+    }
+
+    public enum CardinalLightType implements StringRepresentable {
+        DEFAULT("default"),
+        NETHER("nether");
+
+        public static final Codec<DimensionType.CardinalLightType> CODEC = StringRepresentable.fromEnum(DimensionType.CardinalLightType::values);
+        private final String name;
+
+        CardinalLightType(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
     public record MonsterSettings(IntProvider monsterSpawnLightTest, int monsterSpawnBlockLightLimit) {
         public static final MapCodec<DimensionType.MonsterSettings> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     IntProvider.codec(0, 15).fieldOf("monster_spawn_light_level").forGetter(DimensionType.MonsterSettings::monsterSpawnLightTest),
                     Codec.intRange(0, 15).fieldOf("monster_spawn_block_light_limit").forGetter(DimensionType.MonsterSettings::monsterSpawnBlockLightLimit)
                 )
-                .apply(instance, DimensionType.MonsterSettings::new)
+                .apply(i, DimensionType.MonsterSettings::new)
         );
+    }
+
+    public enum Skybox implements StringRepresentable {
+        NONE("none"),
+        OVERWORLD("overworld"),
+        END("end");
+
+        public static final Codec<DimensionType.Skybox> CODEC = StringRepresentable.fromEnum(DimensionType.Skybox::values);
+        private final String name;
+
+        Skybox(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
     }
 }
 

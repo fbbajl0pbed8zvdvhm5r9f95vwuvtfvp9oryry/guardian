@@ -12,33 +12,30 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.player.Player;
 
 public class ListPlayersCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("list")
-                .executes(commandContext -> listPlayers(commandContext.getSource()))
-                .then(Commands.literal("uuids").executes(commandContext -> listPlayersWithUuids(commandContext.getSource())))
+                .executes(c -> listPlayers(c.getSource()))
+                .then(Commands.literal("uuids").executes(c -> listPlayersWithUuids(c.getSource())))
         );
     }
 
-    private static int listPlayers(CommandSourceStack commandSourceStack) {
-        return format(commandSourceStack, Player::getDisplayName);
+    private static int listPlayers(final CommandSourceStack source) {
+        return format(source, Player::getDisplayName);
     }
 
-    private static int listPlayersWithUuids(CommandSourceStack commandSourceStack) {
+    private static int listPlayersWithUuids(final CommandSourceStack source) {
         return format(
-            commandSourceStack,
-            serverPlayer -> Component.translatable(
-                "commands.list.nameAndId", serverPlayer.getName(), Component.translationArg(serverPlayer.getGameProfile().id())
-            )
+            source, player -> Component.translatable("commands.list.nameAndId", player.getName(), Component.translationArg(player.getGameProfile().id()))
         );
     }
 
-    private static int format(CommandSourceStack commandSourceStack, Function<ServerPlayer, Component> function) {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
-        List<ServerPlayer> list = playerList.getPlayers();
-        Component component = ComponentUtils.formatList(list, function);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.list.players", list.size(), playerList.getMaxPlayers(), component), false);
-        return list.size();
+    private static int format(final CommandSourceStack source, final Function<ServerPlayer, Component> formatter) {
+        PlayerList playerList = source.getServer().getPlayerList();
+        List<ServerPlayer> players = playerList.getPlayers();
+        Component listComponent = ComponentUtils.formatList(players, formatter);
+        source.sendSuccess(() -> Component.translatable("commands.list.players", players.size(), playerList.getMaxPlayers(), listComponent), false);
+        return players.size();
     }
 }
 

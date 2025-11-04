@@ -10,8 +10,8 @@ import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
 
 public abstract class AbstractIllager extends Raider {
-    protected AbstractIllager(EntityType<? extends AbstractIllager> entityType, Level level) {
-        super(entityType, level);
+    protected AbstractIllager(final EntityType<? extends AbstractIllager> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -24,16 +24,16 @@ public abstract class AbstractIllager extends Raider {
     }
 
     @Override
-    public boolean canAttack(LivingEntity livingEntity) {
-        return livingEntity instanceof AbstractVillager && livingEntity.isBaby() ? false : super.canAttack(livingEntity);
+    public boolean canAttack(final LivingEntity target) {
+        return target instanceof AbstractVillager && target.isBaby() ? false : super.canAttack(target);
     }
 
     @Override
-    protected boolean considersEntityAsAlly(Entity entity) {
-        if (super.considersEntityAsAlly(entity)) {
+    protected boolean considersEntityAsAlly(final Entity other) {
+        if (super.considersEntityAsAlly(other)) {
             return true;
         } else {
-            return !entity.getType().is(EntityTypeTags.ILLAGER_FRIENDS) ? false : this.getTeam() == null && entity.getTeam() == null;
+            return !other.getType().is(EntityTypeTags.ILLAGER_FRIENDS) ? false : this.getTeam() == null && other.getTeam() == null;
         }
     }
 

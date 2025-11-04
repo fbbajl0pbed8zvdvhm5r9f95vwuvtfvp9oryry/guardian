@@ -5,9 +5,9 @@ public interface SampleStorage {
 
     int size();
 
-    long get(int i);
+    long get(final int index);
 
-    long get(int i, int j);
+    long get(final int index, final int dimension);
 
     void reset();
 }

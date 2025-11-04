@@ -14,32 +14,29 @@ import org.jspecify.annotations.Nullable;
 public record ChunkStep(
     ChunkStatus targetStatus, ChunkDependencies directDependencies, ChunkDependencies accumulatedDependencies, int blockStateWriteRadius, ChunkStatusTask task
 ) {
-    public int getAccumulatedRadiusOf(ChunkStatus chunkStatus) {
-        return chunkStatus == this.targetStatus ? 0 : this.accumulatedDependencies.getRadiusOf(chunkStatus);
+    public int getAccumulatedRadiusOf(final ChunkStatus status) {
+        return status == this.targetStatus ? 0 : this.accumulatedDependencies.getRadiusOf(status);
     }
 
-    public CompletableFuture<ChunkAccess> apply(WorldGenContext worldGenContext, StaticCache2D<GenerationChunkHolder> staticCache2D, ChunkAccess chunkAccess) {
-        if (chunkAccess.getPersistedStatus().isBefore(this.targetStatus)) {
-            ProfiledDuration profiledDuration = JvmProfiler.INSTANCE
-                .onChunkGenerate(chunkAccess.getPos(), worldGenContext.level().dimension(), this.targetStatus.getName());
-            return this.task
-                .doWork(worldGenContext, this, staticCache2D, chunkAccess)
-                .thenApply(chunkAccessx -> this.completeChunkGeneration(chunkAccessx, profiledDuration));
+    public CompletableFuture<ChunkAccess> apply(final WorldGenContext context, final StaticCache2D<GenerationChunkHolder> cache, final ChunkAccess chunk) {
+        if (chunk.getPersistedStatus().isBefore(this.targetStatus)) {
+            ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onChunkGenerate(chunk.getPos(), context.level().dimension(), this.targetStatus.getName());
+            return this.task.doWork(context, this, cache, chunk).thenApply(newCenterChunk -> this.completeChunkGeneration(newCenterChunk, profiledDuration));
         } else {
-            return this.task.doWork(worldGenContext, this, staticCache2D, chunkAccess);
+            return this.task.doWork(context, this, cache, chunk);
         }
     }
 
-    private ChunkAccess completeChunkGeneration(ChunkAccess chunkAccess, @Nullable ProfiledDuration profiledDuration) {
-        if (chunkAccess instanceof ProtoChunk protoChunk && protoChunk.getPersistedStatus().isBefore(this.targetStatus)) {
-            protoChunk.setPersistedStatus(this.targetStatus);
+    private ChunkAccess completeChunkGeneration(final ChunkAccess newCenterChunk, final @Nullable ProfiledDuration profiledDuration) {
+        if (newCenterChunk instanceof ProtoChunk protochunk && protochunk.getPersistedStatus().isBefore(this.targetStatus)) {
+            protochunk.setPersistedStatus(this.targetStatus);
         }
 
         if (profiledDuration != null) {
             profiledDuration.finish(true);
         }
 
-        return chunkAccess;
+        return newCenterChunk;
     }
 
     public static class Builder {
@@ -49,52 +46,52 @@ public record ChunkStep(
         private int blockStateWriteRadius = -1;
         private ChunkStatusTask task = ChunkStatusTasks::passThrough;
 
-        protected Builder(ChunkStatus chunkStatus) {
-            if (chunkStatus.getParent() != chunkStatus) {
-                throw new IllegalArgumentException("Not starting with the first status: " + chunkStatus);
+        protected Builder(final ChunkStatus status) {
+            if (status.getParent() != status) {
+                throw new IllegalArgumentException("Not starting with the first status: " + status);
             }
 
-            this.status = chunkStatus;
+            this.status = status;
             this.parent = null;
             this.directDependenciesByRadius = new ChunkStatus[0];
         }
 
-        protected Builder(ChunkStatus chunkStatus, ChunkStep chunkStep) {
-            if (chunkStep.targetStatus.getIndex() != chunkStatus.getIndex() - 1) {
-                throw new IllegalArgumentException("Out of order status: " + chunkStatus);
+        protected Builder(final ChunkStatus status, final ChunkStep parent) {
+            if (parent.targetStatus.getIndex() != status.getIndex() - 1) {
+                throw new IllegalArgumentException("Out of order status: " + status);
             }
 
-            this.status = chunkStatus;
-            this.parent = chunkStep;
-            this.directDependenciesByRadius = new ChunkStatus[]{chunkStep.targetStatus};
+            this.status = status;
+            this.parent = parent;
+            this.directDependenciesByRadius = new ChunkStatus[]{parent.targetStatus};
         }
 
-        public ChunkStep.Builder addRequirement(ChunkStatus chunkStatus, int i) {
-            if (chunkStatus.isOrAfter(this.status)) {
-                throw new IllegalArgumentException("Status " + chunkStatus + " can not be required by " + this.status);
+        public ChunkStep.Builder addRequirement(final ChunkStatus status, final int radius) {
+            if (status.isOrAfter(this.status)) {
+                throw new IllegalArgumentException("Status " + status + " can not be required by " + this.status);
             }
 
-            ChunkStatus[] chunkStatuss = this.directDependenciesByRadius;
-            int j = i + 1;
-            if (j > chunkStatuss.length) {
-                this.directDependenciesByRadius = new ChunkStatus[j];
-                Arrays.fill(this.directDependenciesByRadius, chunkStatus);
+            ChunkStatus[] previous = this.directDependenciesByRadius;
+            int newLength = radius + 1;
+            if (newLength > previous.length) {
+                this.directDependenciesByRadius = new ChunkStatus[newLength];
+                Arrays.fill(this.directDependenciesByRadius, status);
             }
 
-            for (int k = 0; k < Math.min(j, chunkStatuss.length); k++) {
-                this.directDependenciesByRadius[k] = ChunkStatus.max(chunkStatuss[k], chunkStatus);
+            for (int i = 0; i < Math.min(newLength, previous.length); i++) {
+                this.directDependenciesByRadius[i] = ChunkStatus.max(previous[i], status);
             }
 
             return this;
         }
 
-        public ChunkStep.Builder blockStateWriteRadius(int i) {
-            this.blockStateWriteRadius = i;
+        public ChunkStep.Builder blockStateWriteRadius(final int radius) {
+            this.blockStateWriteRadius = radius;
             return this;
         }
 
-        public ChunkStep.Builder setTask(ChunkStatusTask chunkStatusTask) {
-            this.task = chunkStatusTask;
+        public ChunkStep.Builder setTask(final ChunkStatusTask task) {
+            this.task = task;
             return this;
         }
 
@@ -113,27 +110,27 @@ public record ChunkStep(
                 return this.directDependenciesByRadius;
             }
 
-            int i = this.getRadiusOfParent(this.parent.targetStatus);
-            ChunkDependencies chunkDependencies = this.parent.accumulatedDependencies;
-            ChunkStatus[] chunkStatuss = new ChunkStatus[Math.max(i + chunkDependencies.size(), this.directDependenciesByRadius.length)];
+            int radiusOfParent = this.getRadiusOfParent(this.parent.targetStatus);
+            ChunkDependencies parentDependencies = this.parent.accumulatedDependencies;
+            ChunkStatus[] accumulatedDependencies = new ChunkStatus[Math.max(radiusOfParent + parentDependencies.size(), this.directDependenciesByRadius.length)];
 
-            for (int j = 0; j < chunkStatuss.length; j++) {
-                int k = j - i;
-                if (k < 0 || k >= chunkDependencies.size()) {
-                    chunkStatuss[j] = this.directDependenciesByRadius[j];
-                } else if (j >= this.directDependenciesByRadius.length) {
-                    chunkStatuss[j] = chunkDependencies.get(k);
+            for (int distance = 0; distance < accumulatedDependencies.length; distance++) {
+                int distanceInParent = distance - radiusOfParent;
+                if (distanceInParent < 0 || distanceInParent >= parentDependencies.size()) {
+                    accumulatedDependencies[distance] = this.directDependenciesByRadius[distance];
+                } else if (distance >= this.directDependenciesByRadius.length) {
+                    accumulatedDependencies[distance] = parentDependencies.get(distanceInParent);
                 } else {
-                    chunkStatuss[j] = ChunkStatus.max(this.directDependenciesByRadius[j], chunkDependencies.get(k));
+                    accumulatedDependencies[distance] = ChunkStatus.max(this.directDependenciesByRadius[distance], parentDependencies.get(distanceInParent));
                 }
             }
 
-            return chunkStatuss;
+            return accumulatedDependencies;
         }
 
-        private int getRadiusOfParent(ChunkStatus chunkStatus) {
+        private int getRadiusOfParent(final ChunkStatus status) {
             for (int i = this.directDependenciesByRadius.length - 1; i >= 0; i--) {
-                if (this.directDependenciesByRadius[i].isOrAfter(chunkStatus)) {
+                if (this.directDependenciesByRadius[i].isOrAfter(status)) {
                     return i;
                 }
             }

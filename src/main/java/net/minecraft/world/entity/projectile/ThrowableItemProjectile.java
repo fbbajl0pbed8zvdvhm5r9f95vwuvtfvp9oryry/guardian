@@ -16,22 +16,26 @@ public abstract class ThrowableItemProjectile extends ThrowableProjectile implem
         ThrowableItemProjectile.class, EntityDataSerializers.ITEM_STACK
     );
 
-    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, Level level) {
-        super(entityType, level);
+    public ThrowableItemProjectile(final EntityType<? extends ThrowableItemProjectile> type, final Level level) {
+        super(type, level);
     }
 
-    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, double d, double e, double f, Level level, ItemStack itemStack) {
-        super(entityType, d, e, f, level);
+    public ThrowableItemProjectile(
+        final EntityType<? extends ThrowableItemProjectile> type, final double x, final double y, final double z, final Level level, final ItemStack itemStack
+    ) {
+        super(type, x, y, z, level);
         this.setItem(itemStack);
     }
 
-    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, LivingEntity livingEntity, Level level, ItemStack itemStack) {
-        this(entityType, livingEntity.getX(), livingEntity.getEyeY() - 0.1F, livingEntity.getZ(), level, itemStack);
-        this.setOwner(livingEntity);
+    public ThrowableItemProjectile(
+        final EntityType<? extends ThrowableItemProjectile> type, final LivingEntity owner, final Level level, final ItemStack itemStack
+    ) {
+        this(type, owner.getX(), owner.getEyeY() - 0.1F, owner.getZ(), level, itemStack);
+        this.setOwner(owner);
     }
 
-    public void setItem(ItemStack itemStack) {
-        this.getEntityData().set(DATA_ITEM_STACK, itemStack.copyWithCount(1));
+    public void setItem(final ItemStack source) {
+        this.getEntityData().set(DATA_ITEM_STACK, source.copyWithCount(1));
     }
 
     protected abstract Item getDefaultItem();
@@ -42,20 +46,20 @@ public abstract class ThrowableItemProjectile extends ThrowableProjectile implem
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_ITEM_STACK, new ItemStack(this.getDefaultItem()));
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_ITEM_STACK, new ItemStack(this.getDefaultItem()));
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("Item", ItemStack.CODEC, this.getItem());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("Item", ItemStack.CODEC, this.getItem());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setItem(valueInput.read("Item", ItemStack.CODEC).orElseGet(() -> new ItemStack(this.getDefaultItem())));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setItem(input.read("Item", ItemStack.CODEC).orElseGet(() -> new ItemStack(this.getDefaultItem())));
     }
 }
 

@@ -10,64 +10,64 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 
 public class ArmorDyeRecipe extends CustomRecipe {
-    public ArmorDyeRecipe(CraftingBookCategory craftingBookCategory) {
-        super(craftingBookCategory);
+    public ArmorDyeRecipe(final CraftingBookCategory category) {
+        super(category);
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        if (craftingInput.ingredientCount() < 2) {
+    public boolean matches(final CraftingInput input, final Level level) {
+        if (input.ingredientCount() < 2) {
             return false;
         }
 
-        boolean bl = false;
-        boolean bl2 = false;
+        boolean hasArmor = false;
+        boolean hasDyes = false;
 
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
                 if (itemStack.is(ItemTags.DYEABLE)) {
-                    if (bl) {
+                    if (hasArmor) {
                         return false;
                     }
 
-                    bl = true;
+                    hasArmor = true;
                 } else {
                     if (!(itemStack.getItem() instanceof DyeItem)) {
                         return false;
                     }
 
-                    bl2 = true;
+                    hasDyes = true;
                 }
             }
         }
 
-        return bl2 && bl;
+        return hasDyes && hasArmor;
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        List<DyeItem> list = new ArrayList<>();
-        ItemStack itemStack = ItemStack.EMPTY;
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+        List<DyeItem> dyes = new ArrayList<>();
+        ItemStack armorItemStack = ItemStack.EMPTY;
 
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack2 = craftingInput.getItem(i);
-            if (!itemStack2.isEmpty()) {
-                if (itemStack2.is(ItemTags.DYEABLE)) {
-                    if (!itemStack.isEmpty()) {
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.is(ItemTags.DYEABLE)) {
+                    if (!armorItemStack.isEmpty()) {
                         return ItemStack.EMPTY;
                     }
 
-                    itemStack = itemStack2.copy();
+                    armorItemStack = itemStack.copy();
                 } else {
-                    if (!(itemStack2.getItem() instanceof DyeItem dyeItem)) {
+                    if (!(itemStack.getItem() instanceof DyeItem dye)) {
                         return ItemStack.EMPTY;
                     }
 
-                    list.add(dyeItem);
+                    dyes.add(dye);
                 }
             }
         }
 
-        return !itemStack.isEmpty() && !list.isEmpty() ? DyedItemColor.applyDyes(itemStack, list) : ItemStack.EMPTY;
+        return !armorItemStack.isEmpty() && !dyes.isEmpty() ? DyedItemColor.applyDyes(armorItemStack, dyes) : ItemStack.EMPTY;
     }
 
     @Override

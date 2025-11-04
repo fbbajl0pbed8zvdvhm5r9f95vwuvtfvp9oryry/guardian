@@ -12,33 +12,33 @@ public abstract class GreedyPredicateParseRule implements Rule<StringReader, Str
     private final int maxSize;
     private final DelayedException<CommandSyntaxException> error;
 
-    public GreedyPredicateParseRule(int i, DelayedException<CommandSyntaxException> delayedException) {
-        this(i, Integer.MAX_VALUE, delayedException);
+    public GreedyPredicateParseRule(final int minSize, final DelayedException<CommandSyntaxException> error) {
+        this(minSize, Integer.MAX_VALUE, error);
     }
 
-    public GreedyPredicateParseRule(int i, int j, DelayedException<CommandSyntaxException> delayedException) {
-        this.minSize = i;
-        this.maxSize = j;
-        this.error = delayedException;
+    public GreedyPredicateParseRule(final int minSize, final int maxSize, final DelayedException<CommandSyntaxException> error) {
+        this.minSize = minSize;
+        this.maxSize = maxSize;
+        this.error = error;
     }
 
-    public @Nullable String parse(ParseState<StringReader> parseState) {
-        StringReader stringReader = parseState.input();
-        String string = stringReader.getString();
-        int i = stringReader.getCursor();
-        int j = i;
+    public @Nullable String parse(final ParseState<StringReader> state) {
+        StringReader input = state.input();
+        String fullString = input.getString();
+        int start = input.getCursor();
+        int pos = start;
 
-        while (j < string.length() && this.isAccepted(string.charAt(j)) && j - i < this.maxSize) {
-            j++;
+        while (pos < fullString.length() && this.isAccepted(fullString.charAt(pos)) && pos - start < this.maxSize) {
+            pos++;
         }
 
-        int k = j - i;
-        if (k < this.minSize) {
-            parseState.errorCollector().store(parseState.mark(), this.error);
+        int length = pos - start;
+        if (length < this.minSize) {
+            state.errorCollector().store(state.mark(), this.error);
             return null;
         } else {
-            stringReader.setCursor(j);
-            return string.substring(i, j);
+            input.setCursor(pos);
+            return fullString.substring(start, pos);
         }
     }
 

@@ -12,23 +12,23 @@ public class ServerboundPaddleBoatPacket implements Packet<ServerGamePacketListe
     private final boolean left;
     private final boolean right;
 
-    public ServerboundPaddleBoatPacket(boolean bl, boolean bl2) {
-        this.left = bl;
-        this.right = bl2;
+    public ServerboundPaddleBoatPacket(final boolean left, final boolean right) {
+        this.left = left;
+        this.right = right;
     }
 
-    private ServerboundPaddleBoatPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.left = friendlyByteBuf.readBoolean();
-        this.right = friendlyByteBuf.readBoolean();
+    private ServerboundPaddleBoatPacket(final FriendlyByteBuf input) {
+        this.left = input.readBoolean();
+        this.right = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBoolean(this.left);
-        friendlyByteBuf.writeBoolean(this.right);
+    private void write(final FriendlyByteBuf output) {
+        output.writeBoolean(this.left);
+        output.writeBoolean(this.right);
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handlePaddleBoat(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handlePaddleBoat(this);
     }
 
     @Override

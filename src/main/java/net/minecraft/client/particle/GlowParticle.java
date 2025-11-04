@@ -11,14 +11,16 @@ import net.minecraft.util.RandomSource;
 public class GlowParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
-    GlowParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, g, h, i, spriteSet.first());
+    private GlowParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, xa, ya, za, sprites.first());
         this.friction = 0.96F;
         this.speedUpWhenYMotionIsBlocked = true;
-        this.sprites = spriteSet;
+        this.sprites = sprites;
         this.quadSize *= 0.75F;
         this.hasPhysics = false;
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
     }
 
     @Override
@@ -27,18 +29,18 @@ public class GlowParticle extends SingleQuadParticle {
     }
 
     @Override
-    public int getLightColor(float f) {
-        float g = (this.age + f) / this.lifetime;
-        g = Mth.clamp(g, 0.0F, 1.0F);
-        int i = super.getLightColor(f);
-        int j = i & 0xFF;
-        int k = i >> 16 & 0xFF;
-        j += (int)(g * 15.0F * 16.0F);
-        if (j > 240) {
-            j = 240;
+    public int getLightColor(final float a) {
+        float l = (this.age + a) / this.lifetime;
+        l = Mth.clamp(l, 0.0F, 1.0F);
+        int br = super.getLightColor(a);
+        int br1 = br & 0xFF;
+        int br2 = br >> 16 & 0xFF;
+        br1 += (int)(l * 15.0F * 16.0F);
+        if (br1 > 240) {
+            br1 = 240;
         }
 
-        return j | k << 16;
+        return br1 | br2 << 16;
     }
 
     @Override
@@ -52,27 +54,27 @@ public class GlowParticle extends SingleQuadParticle {
         private static final double SPEED_FACTOR = 0.25;
         private final SpriteSet sprite;
 
-        public ElectricSparkProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public ElectricSparkProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.0, 0.0, 0.0, this.sprite);
+            GlowParticle glowParticle = new GlowParticle(level, x, y, z, 0.0, 0.0, 0.0, this.sprite);
             glowParticle.setColor(1.0F, 0.9F, 1.0F);
-            glowParticle.setParticleSpeed(g * 0.25, h * 0.25, i * 0.25);
-            int j = 2;
-            int k = 4;
-            glowParticle.setLifetime(randomSource.nextInt(2) + 2);
+            glowParticle.setParticleSpeed(xAux * 0.25, yAux * 0.25, zAux * 0.25);
+            int minLifespan = 2;
+            int maxLifespan = 4;
+            glowParticle.setLifetime(random.nextInt(2) + 2);
             return glowParticle;
         }
     }
@@ -81,35 +83,35 @@ public class GlowParticle extends SingleQuadParticle {
     public static class GlowSquidProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public GlowSquidProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public GlowSquidProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.5 - randomSource.nextDouble(), h, 0.5 - randomSource.nextDouble(), this.sprite);
-            if (randomSource.nextBoolean()) {
+            GlowParticle glowParticle = new GlowParticle(level, x, y, z, 0.5 - random.nextDouble(), yAux, 0.5 - random.nextDouble(), this.sprite);
+            if (random.nextBoolean()) {
                 glowParticle.setColor(0.6F, 1.0F, 0.8F);
             } else {
                 glowParticle.setColor(0.08F, 0.4F, 0.4F);
             }
 
             glowParticle.yd *= 0.2F;
-            if (g == 0.0 && i == 0.0) {
+            if (xAux == 0.0 && zAux == 0.0) {
                 glowParticle.xd *= 0.1F;
                 glowParticle.zd *= 0.1F;
             }
 
-            glowParticle.setLifetime((int)(8.0 / (randomSource.nextDouble() * 0.8 + 0.2)));
+            glowParticle.setLifetime((int)(8.0 / (random.nextDouble() * 0.8 + 0.2)));
             return glowParticle;
         }
     }
@@ -119,32 +121,32 @@ public class GlowParticle extends SingleQuadParticle {
         private static final double SPEED_FACTOR = 0.01;
         private final SpriteSet sprite;
 
-        public ScrapeProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public ScrapeProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.0, 0.0, 0.0, this.sprite);
-            if (randomSource.nextBoolean()) {
+            GlowParticle glowParticle = new GlowParticle(level, x, y, z, 0.0, 0.0, 0.0, this.sprite);
+            if (random.nextBoolean()) {
                 glowParticle.setColor(0.29F, 0.58F, 0.51F);
             } else {
                 glowParticle.setColor(0.43F, 0.77F, 0.62F);
             }
 
-            glowParticle.setParticleSpeed(g * 0.01, h * 0.01, i * 0.01);
-            int j = 10;
-            int k = 40;
-            glowParticle.setLifetime(randomSource.nextInt(30) + 10);
+            glowParticle.setParticleSpeed(xAux * 0.01, yAux * 0.01, zAux * 0.01);
+            int minLifespan = 10;
+            int maxLifespan = 40;
+            glowParticle.setLifetime(random.nextInt(30) + 10);
             return glowParticle;
         }
     }
@@ -154,27 +156,27 @@ public class GlowParticle extends SingleQuadParticle {
         private static final double SPEED_FACTOR = 0.01;
         private final SpriteSet sprite;
 
-        public WaxOffProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public WaxOffProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.0, 0.0, 0.0, this.sprite);
+            GlowParticle glowParticle = new GlowParticle(level, x, y, z, 0.0, 0.0, 0.0, this.sprite);
             glowParticle.setColor(1.0F, 0.9F, 1.0F);
-            glowParticle.setParticleSpeed(g * 0.01 / 2.0, h * 0.01, i * 0.01 / 2.0);
-            int j = 10;
-            int k = 40;
-            glowParticle.setLifetime(randomSource.nextInt(30) + 10);
+            glowParticle.setParticleSpeed(xAux * 0.01 / 2.0, yAux * 0.01, zAux * 0.01 / 2.0);
+            int minLifespan = 10;
+            int maxLifespan = 40;
+            glowParticle.setLifetime(random.nextInt(30) + 10);
             return glowParticle;
         }
     }
@@ -184,27 +186,27 @@ public class GlowParticle extends SingleQuadParticle {
         private static final double SPEED_FACTOR = 0.01;
         private final SpriteSet sprite;
 
-        public WaxOnProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public WaxOnProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.0, 0.0, 0.0, this.sprite);
+            GlowParticle glowParticle = new GlowParticle(level, x, y, z, 0.0, 0.0, 0.0, this.sprite);
             glowParticle.setColor(0.91F, 0.55F, 0.08F);
-            glowParticle.setParticleSpeed(g * 0.01 / 2.0, h * 0.01, i * 0.01 / 2.0);
-            int j = 10;
-            int k = 40;
-            glowParticle.setLifetime(randomSource.nextInt(30) + 10);
+            glowParticle.setParticleSpeed(xAux * 0.01 / 2.0, yAux * 0.01, zAux * 0.01 / 2.0);
+            int minLifespan = 10;
+            int maxLifespan = 40;
+            glowParticle.setLifetime(random.nextInt(30) + 10);
             return glowParticle;
         }
     }

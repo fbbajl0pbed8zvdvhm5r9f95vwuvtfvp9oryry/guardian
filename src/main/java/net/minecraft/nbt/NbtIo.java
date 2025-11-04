@@ -18,9 +18,9 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.Util;
 import net.minecraft.util.DelegateDataOutput;
 import net.minecraft.util.FastBufferedInputStream;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public class NbtIo {
@@ -28,97 +28,97 @@ public class NbtIo {
         StandardOpenOption.SYNC, StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
     };
 
-    public static CompoundTag readCompressed(Path path, NbtAccounter nbtAccounter) throws IOException {
+    public static CompoundTag readCompressed(final Path file, final NbtAccounter accounter) throws IOException {
         CompoundTag var4;
         try (
-            InputStream inputStream = Files.newInputStream(path);
-            InputStream inputStream2 = new FastBufferedInputStream(inputStream);
+            InputStream rawInput = Files.newInputStream(file);
+            InputStream input = new FastBufferedInputStream(rawInput);
         ) {
-            var4 = readCompressed(inputStream2, nbtAccounter);
+            var4 = readCompressed(input, accounter);
         }
 
         return var4;
     }
 
-    private static DataInputStream createDecompressorStream(InputStream inputStream) throws IOException {
-        return new DataInputStream(new FastBufferedInputStream(new GZIPInputStream(inputStream)));
+    private static DataInputStream createDecompressorStream(final InputStream in) throws IOException {
+        return new DataInputStream(new FastBufferedInputStream(new GZIPInputStream(in)));
     }
 
-    private static DataOutputStream createCompressorStream(OutputStream outputStream) throws IOException {
-        return new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(outputStream)));
+    private static DataOutputStream createCompressorStream(final OutputStream out) throws IOException {
+        return new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(out)));
     }
 
-    public static CompoundTag readCompressed(InputStream inputStream, NbtAccounter nbtAccounter) throws IOException {
+    public static CompoundTag readCompressed(final InputStream in, final NbtAccounter accounter) throws IOException {
         CompoundTag var3;
-        try (DataInputStream dataInputStream = createDecompressorStream(inputStream)) {
-            var3 = read(dataInputStream, nbtAccounter);
+        try (DataInputStream dis = createDecompressorStream(in)) {
+            var3 = read(dis, accounter);
         }
 
         return var3;
     }
 
-    public static void parseCompressed(Path path, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
+    public static void parseCompressed(final Path file, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
         try (
-            InputStream inputStream = Files.newInputStream(path);
-            InputStream inputStream2 = new FastBufferedInputStream(inputStream);
+            InputStream rawInput = Files.newInputStream(file);
+            InputStream input = new FastBufferedInputStream(rawInput);
         ) {
-            parseCompressed(inputStream2, streamTagVisitor, nbtAccounter);
+            parseCompressed(input, output, accounter);
         }
     }
 
-    public static void parseCompressed(InputStream inputStream, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-        try (DataInputStream dataInputStream = createDecompressorStream(inputStream)) {
-            parse(dataInputStream, streamTagVisitor, nbtAccounter);
+    public static void parseCompressed(final InputStream in, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+        try (DataInputStream dis = createDecompressorStream(in)) {
+            parse(dis, output, accounter);
         }
     }
 
-    public static void writeCompressed(CompoundTag compoundTag, Path path) throws IOException {
+    public static void writeCompressed(final CompoundTag tag, final Path file) throws IOException {
         try (
-            OutputStream outputStream = Files.newOutputStream(path, SYNC_OUTPUT_OPTIONS);
-            OutputStream outputStream2 = new BufferedOutputStream(outputStream);
+            OutputStream out = Files.newOutputStream(file, SYNC_OUTPUT_OPTIONS);
+            OutputStream bufferedOut = new BufferedOutputStream(out);
         ) {
-            writeCompressed(compoundTag, outputStream2);
+            writeCompressed(tag, bufferedOut);
         }
     }
 
-    public static void writeCompressed(CompoundTag compoundTag, OutputStream outputStream) throws IOException {
-        try (DataOutputStream dataOutputStream = createCompressorStream(outputStream)) {
-            write(compoundTag, dataOutputStream);
+    public static void writeCompressed(final CompoundTag tag, final OutputStream out) throws IOException {
+        try (DataOutputStream dos = createCompressorStream(out)) {
+            write(tag, dos);
         }
     }
 
-    public static void write(CompoundTag compoundTag, Path path) throws IOException {
+    public static void write(final CompoundTag tag, final Path file) throws IOException {
         try (
-            OutputStream outputStream = Files.newOutputStream(path, SYNC_OUTPUT_OPTIONS);
-            OutputStream outputStream2 = new BufferedOutputStream(outputStream);
-            DataOutputStream dataOutputStream = new DataOutputStream(outputStream2);
+            OutputStream out = Files.newOutputStream(file, SYNC_OUTPUT_OPTIONS);
+            OutputStream bufferedOut = new BufferedOutputStream(out);
+            DataOutputStream dos = new DataOutputStream(bufferedOut);
         ) {
-            write(compoundTag, dataOutputStream);
+            write(tag, dos);
         }
     }
 
-    public static @Nullable CompoundTag read(Path path) throws IOException {
-        if (!Files.exists(path)) {
+    public static @Nullable CompoundTag read(final Path file) throws IOException {
+        if (!Files.exists(file)) {
             return null;
         }
 
         CompoundTag var3;
         try (
-            InputStream inputStream = Files.newInputStream(path);
-            DataInputStream dataInputStream = new DataInputStream(inputStream);
+            InputStream in = Files.newInputStream(file);
+            DataInputStream dis = new DataInputStream(in);
         ) {
-            var3 = read(dataInputStream, NbtAccounter.unlimitedHeap());
+            var3 = read(dis, NbtAccounter.unlimitedHeap());
         }
 
         return var3;
     }
 
-    public static CompoundTag read(DataInput dataInput) throws IOException {
-        return read(dataInput, NbtAccounter.unlimitedHeap());
+    public static CompoundTag read(final DataInput input) throws IOException {
+        return read(input, NbtAccounter.unlimitedHeap());
     }
 
-    public static CompoundTag read(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-        Tag tag = readUnnamedTag(dataInput, nbtAccounter);
+    public static CompoundTag read(final DataInput input, final NbtAccounter accounter) throws IOException {
+        Tag tag = readUnnamedTag(input, accounter);
         if (tag instanceof CompoundTag) {
             return (CompoundTag)tag;
         } else {
@@ -126,89 +126,89 @@ public class NbtIo {
         }
     }
 
-    public static void write(CompoundTag compoundTag, DataOutput dataOutput) throws IOException {
-        writeUnnamedTagWithFallback(compoundTag, dataOutput);
+    public static void write(final CompoundTag tag, final DataOutput output) throws IOException {
+        writeUnnamedTagWithFallback(tag, output);
     }
 
-    public static void parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-        TagType<?> tagType = TagTypes.getType(dataInput.readByte());
-        if (tagType == EndTag.TYPE) {
-            if (streamTagVisitor.visitRootEntry(EndTag.TYPE) == StreamTagVisitor.ValueResult.CONTINUE) {
-                streamTagVisitor.visitEnd();
+    public static void parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+        TagType<?> type = TagTypes.getType(input.readByte());
+        if (type == EndTag.TYPE) {
+            if (output.visitRootEntry(EndTag.TYPE) == StreamTagVisitor.ValueResult.CONTINUE) {
+                output.visitEnd();
             }
         } else {
-            switch (streamTagVisitor.visitRootEntry(tagType)) {
+            switch (output.visitRootEntry(type)) {
                 case HALT:
                 default:
                     break;
                 case BREAK:
-                    StringTag.skipString(dataInput);
-                    tagType.skip(dataInput, nbtAccounter);
+                    StringTag.skipString(input);
+                    type.skip(input, accounter);
                     break;
                 case CONTINUE:
-                    StringTag.skipString(dataInput);
-                    tagType.parse(dataInput, streamTagVisitor, nbtAccounter);
+                    StringTag.skipString(input);
+                    type.parse(input, output, accounter);
             }
         }
     }
 
-    public static Tag readAnyTag(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-        byte b = dataInput.readByte();
-        return b == 0 ? EndTag.INSTANCE : readTagSafe(dataInput, nbtAccounter, b);
+    public static Tag readAnyTag(final DataInput input, final NbtAccounter accounter) throws IOException {
+        byte type = input.readByte();
+        return type == 0 ? EndTag.INSTANCE : readTagSafe(input, accounter, type);
     }
 
-    public static void writeAnyTag(Tag tag, DataOutput dataOutput) throws IOException {
-        dataOutput.writeByte(tag.getId());
+    public static void writeAnyTag(final Tag tag, final DataOutput output) throws IOException {
+        output.writeByte(tag.getId());
         if (tag.getId() != 0) {
-            tag.write(dataOutput);
+            tag.write(output);
         }
     }
 
-    public static void writeUnnamedTag(Tag tag, DataOutput dataOutput) throws IOException {
-        dataOutput.writeByte(tag.getId());
+    public static void writeUnnamedTag(final Tag tag, final DataOutput output) throws IOException {
+        output.writeByte(tag.getId());
         if (tag.getId() != 0) {
-            dataOutput.writeUTF("");
-            tag.write(dataOutput);
+            output.writeUTF("");
+            tag.write(output);
         }
     }
 
-    public static void writeUnnamedTagWithFallback(Tag tag, DataOutput dataOutput) throws IOException {
-        writeUnnamedTag(tag, new NbtIo.StringFallbackDataOutput(dataOutput));
+    public static void writeUnnamedTagWithFallback(final Tag tag, final DataOutput output) throws IOException {
+        writeUnnamedTag(tag, new NbtIo.StringFallbackDataOutput(output));
     }
 
     @VisibleForTesting
-    public static Tag readUnnamedTag(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-        byte b = dataInput.readByte();
-        if (b == 0) {
+    public static Tag readUnnamedTag(final DataInput input, final NbtAccounter accounter) throws IOException {
+        byte type = input.readByte();
+        if (type == 0) {
             return EndTag.INSTANCE;
         }
 
-        StringTag.skipString(dataInput);
-        return readTagSafe(dataInput, nbtAccounter, b);
+        StringTag.skipString(input);
+        return readTagSafe(input, accounter, type);
     }
 
-    private static Tag readTagSafe(DataInput dataInput, NbtAccounter nbtAccounter, byte b) {
+    private static Tag readTagSafe(final DataInput input, final NbtAccounter accounter, final byte type) {
         try {
-            return TagTypes.getType(b).load(dataInput, nbtAccounter);
-        } catch (IOException iOException) {
-            CrashReport crashReport = CrashReport.forThrowable(iOException, "Loading NBT data");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");
-            crashReportCategory.setDetail("Tag type", b);
-            throw new ReportedNbtException(crashReport);
+            return TagTypes.getType(type).load(input, accounter);
+        } catch (IOException e) {
+            CrashReport report = CrashReport.forThrowable(e, "Loading NBT data");
+            CrashReportCategory category = report.addCategory("NBT Tag");
+            category.setDetail("Tag type", type);
+            throw new ReportedNbtException(report);
         }
     }
 
     public static class StringFallbackDataOutput extends DelegateDataOutput {
-        public StringFallbackDataOutput(DataOutput dataOutput) {
-            super(dataOutput);
+        public StringFallbackDataOutput(final DataOutput parent) {
+            super(parent);
         }
 
         @Override
-        public void writeUTF(String string) throws IOException {
+        public void writeUTF(final String s) throws IOException {
             try {
-                super.writeUTF(string);
-            } catch (UTFDataFormatException uTFDataFormatException) {
-                Util.logAndPauseIfInIde("Failed to write NBT String", uTFDataFormatException);
+                super.writeUTF(s);
+            } catch (UTFDataFormatException exception) {
+                Util.logAndPauseIfInIde("Failed to write NBT String", exception);
                 super.writeUTF("");
             }
         }

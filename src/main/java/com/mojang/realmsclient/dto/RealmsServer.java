@@ -18,10 +18,10 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -95,89 +95,89 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         return this.minigameName;
     }
 
-    public void setName(String string) {
-        this.name = string;
+    public void setName(final String name) {
+        this.name = name;
     }
 
-    public void setDescription(String string) {
-        this.motd = string;
+    public void setDescription(final String motd) {
+        this.motd = motd;
     }
 
-    public static RealmsServer parse(GuardedSerializer guardedSerializer, String string) {
+    public static RealmsServer parse(final GuardedSerializer gson, final String json) {
         try {
-            RealmsServer realmsServer = guardedSerializer.fromJson(string, RealmsServer.class);
-            if (realmsServer == null) {
-                LOGGER.error("Could not parse McoServer: {}", string);
+            RealmsServer server = gson.fromJson(json, RealmsServer.class);
+            if (server == null) {
+                LOGGER.error("Could not parse McoServer: {}", json);
                 return new RealmsServer();
             } else {
-                finalize(realmsServer);
-                return realmsServer;
+                finalize(server);
+                return server;
             }
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse McoServer", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse McoServer", e);
             return new RealmsServer();
         }
     }
 
-    public static void finalize(RealmsServer realmsServer) {
-        if (realmsServer.players == null) {
-            realmsServer.players = Lists.newArrayList();
+    public static void finalize(final RealmsServer server) {
+        if (server.players == null) {
+            server.players = Lists.newArrayList();
         }
 
-        if (realmsServer.slotList == null) {
-            realmsServer.slotList = createEmptySlots();
+        if (server.slotList == null) {
+            server.slotList = createEmptySlots();
         }
 
-        if (realmsServer.slots == null) {
-            realmsServer.slots = new HashMap<>();
+        if (server.slots == null) {
+            server.slots = new HashMap<>();
         }
 
-        if (realmsServer.worldType == null) {
-            realmsServer.worldType = RealmsServer.WorldType.NORMAL;
+        if (server.worldType == null) {
+            server.worldType = RealmsServer.WorldType.NORMAL;
         }
 
-        if (realmsServer.activeVersion == null) {
-            realmsServer.activeVersion = "";
+        if (server.activeVersion == null) {
+            server.activeVersion = "";
         }
 
-        if (realmsServer.compatibility == null) {
-            realmsServer.compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
+        if (server.compatibility == null) {
+            server.compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
         }
 
-        if (realmsServer.regionSelectionPreference == null) {
-            realmsServer.regionSelectionPreference = RegionSelectionPreferenceDto.DEFAULT;
+        if (server.regionSelectionPreference == null) {
+            server.regionSelectionPreference = RegionSelectionPreferenceDto.DEFAULT;
         }
 
-        sortInvited(realmsServer);
-        finalizeSlots(realmsServer);
+        sortInvited(server);
+        finalizeSlots(server);
     }
 
-    private static void sortInvited(RealmsServer realmsServer) {
-        realmsServer.players
+    private static void sortInvited(final RealmsServer server) {
+        server.players
             .sort(
-                (playerInfo, playerInfo2) -> ComparisonChain.start()
-                    .compareFalseFirst(playerInfo2.accepted, playerInfo.accepted)
-                    .compare(playerInfo.name.toLowerCase(Locale.ROOT), playerInfo2.name.toLowerCase(Locale.ROOT))
+                (o1, o2) -> ComparisonChain.start()
+                    .compareFalseFirst(o2.accepted, o1.accepted)
+                    .compare(o1.name.toLowerCase(Locale.ROOT), o2.name.toLowerCase(Locale.ROOT))
                     .result()
             );
     }
 
-    private static void finalizeSlots(RealmsServer realmsServer) {
-        realmsServer.slotList.forEach(realmsSlot -> realmsServer.slots.put(realmsSlot.slotId, realmsSlot));
+    private static void finalizeSlots(final RealmsServer server) {
+        server.slotList.forEach(s -> server.slots.put(s.slotId, s));
 
         for (int i = 1; i <= 3; i++) {
-            if (!realmsServer.slots.containsKey(i)) {
-                realmsServer.slots.put(i, RealmsSlot.defaults(i));
+            if (!server.slots.containsKey(i)) {
+                server.slots.put(i, RealmsSlot.defaults(i));
             }
         }
     }
 
     private static List<RealmsSlot> createEmptySlots() {
-        List<RealmsSlot> list = new ArrayList<>();
-        list.add(RealmsSlot.defaults(1));
-        list.add(RealmsSlot.defaults(2));
-        list.add(RealmsSlot.defaults(3));
-        return list;
+        List<RealmsSlot> slots = new ArrayList<>();
+        slots.add(RealmsSlot.defaults(1));
+        slots.add(RealmsSlot.defaults(2));
+        slots.add(RealmsSlot.defaults(3));
+        return slots;
     }
 
     public boolean isCompatible() {
@@ -193,8 +193,8 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
     }
 
     public boolean shouldPlayButtonBeActive() {
-        boolean bl = !this.expired && this.state == RealmsServer.State.OPEN;
-        return bl && (this.isCompatible() || this.needsUpgrade() || this.isSelfOwnedServer());
+        boolean active = !this.expired && this.state == RealmsServer.State.OPEN;
+        return active && (this.isCompatible() || this.needsUpgrade() || this.isSelfOwnedServer());
     }
 
     private boolean isSelfOwnedServer() {
@@ -207,69 +207,69 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (object == null) {
+    public boolean equals(final Object obj) {
+        if (obj == null) {
             return false;
         }
 
-        if (object == this) {
+        if (obj == this) {
             return true;
         }
 
-        if (object.getClass() != this.getClass()) {
+        if (obj.getClass() != this.getClass()) {
             return false;
         }
 
-        RealmsServer realmsServer = (RealmsServer)object;
+        RealmsServer rhs = (RealmsServer)obj;
         return new EqualsBuilder()
-            .append(this.id, realmsServer.id)
-            .append(this.name, realmsServer.name)
-            .append(this.motd, realmsServer.motd)
-            .append(this.state, realmsServer.state)
-            .append(this.owner, realmsServer.owner)
-            .append(this.expired, realmsServer.expired)
+            .append(this.id, rhs.id)
+            .append(this.name, rhs.name)
+            .append(this.motd, rhs.motd)
+            .append(this.state, rhs.state)
+            .append(this.owner, rhs.owner)
+            .append(this.expired, rhs.expired)
             .append(this.worldType, this.worldType)
             .isEquals();
     }
 
     public RealmsServer copy() {
-        RealmsServer realmsServer = new RealmsServer();
-        realmsServer.id = this.id;
-        realmsServer.remoteSubscriptionId = this.remoteSubscriptionId;
-        realmsServer.name = this.name;
-        realmsServer.motd = this.motd;
-        realmsServer.state = this.state;
-        realmsServer.owner = this.owner;
-        realmsServer.players = this.players;
-        realmsServer.slotList = this.slotList.stream().map(RealmsSlot::copy).toList();
-        realmsServer.slots = this.cloneSlots(this.slots);
-        realmsServer.expired = this.expired;
-        realmsServer.expiredTrial = this.expiredTrial;
-        realmsServer.daysLeft = this.daysLeft;
-        realmsServer.worldType = this.worldType;
-        realmsServer.isHardcore = this.isHardcore;
-        realmsServer.gameMode = this.gameMode;
-        realmsServer.ownerUUID = this.ownerUUID;
-        realmsServer.minigameName = this.minigameName;
-        realmsServer.activeSlot = this.activeSlot;
-        realmsServer.minigameId = this.minigameId;
-        realmsServer.minigameImage = this.minigameImage;
-        realmsServer.parentWorldName = this.parentWorldName;
-        realmsServer.parentRealmId = this.parentRealmId;
-        realmsServer.activeVersion = this.activeVersion;
-        realmsServer.compatibility = this.compatibility;
-        realmsServer.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.copy() : null;
-        return realmsServer;
+        RealmsServer server = new RealmsServer();
+        server.id = this.id;
+        server.remoteSubscriptionId = this.remoteSubscriptionId;
+        server.name = this.name;
+        server.motd = this.motd;
+        server.state = this.state;
+        server.owner = this.owner;
+        server.players = this.players;
+        server.slotList = this.slotList.stream().map(RealmsSlot::copy).toList();
+        server.slots = this.cloneSlots(this.slots);
+        server.expired = this.expired;
+        server.expiredTrial = this.expiredTrial;
+        server.daysLeft = this.daysLeft;
+        server.worldType = this.worldType;
+        server.isHardcore = this.isHardcore;
+        server.gameMode = this.gameMode;
+        server.ownerUUID = this.ownerUUID;
+        server.minigameName = this.minigameName;
+        server.activeSlot = this.activeSlot;
+        server.minigameId = this.minigameId;
+        server.minigameImage = this.minigameImage;
+        server.parentWorldName = this.parentWorldName;
+        server.parentRealmId = this.parentRealmId;
+        server.activeVersion = this.activeVersion;
+        server.compatibility = this.compatibility;
+        server.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.copy() : null;
+        return server;
     }
 
-    public Map<Integer, RealmsSlot> cloneSlots(Map<Integer, RealmsSlot> map) {
-        Map<Integer, RealmsSlot> map2 = Maps.newHashMap();
+    public Map<Integer, RealmsSlot> cloneSlots(final Map<Integer, RealmsSlot> slots) {
+        Map<Integer, RealmsSlot> newSlots = Maps.newHashMap();
 
-        for (Entry<Integer, RealmsSlot> entry : map.entrySet()) {
-            map2.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.copy(), entry.getValue().settings));
+        for (Entry<Integer, RealmsSlot> entry : slots.entrySet()) {
+            newSlots.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.copy(), entry.getValue().settings));
         }
 
-        return map2;
+        return newSlots;
     }
 
     public boolean isSnapshotRealm() {
@@ -280,12 +280,14 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         return this.worldType == RealmsServer.WorldType.MINIGAME;
     }
 
-    public String getWorldName(int i) {
-        return this.name == null ? this.slots.get(i).options.getSlotName(i) : this.name + " (" + this.slots.get(i).options.getSlotName(i) + ")";
+    public String getWorldName(final int slotId) {
+        return this.name == null
+            ? this.slots.get(slotId).options.getSlotName(slotId)
+            : this.name + " (" + this.slots.get(slotId).options.getSlotName(slotId) + ")";
     }
 
-    public ServerData toServerData(String string) {
-        return new ServerData(Objects.requireNonNullElse(this.name, "unknown server"), string, ServerData.Type.REALM);
+    public ServerData toServerData(final String ip) {
+        return new ServerData(Objects.requireNonNullElse(this.name, "unknown server"), ip, ServerData.Type.REALM);
     }
 
     @Environment(EnvType.CLIENT)
@@ -314,19 +316,19 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
     public static class McoServerComparator implements Comparator<RealmsServer> {
         private final String refOwner;
 
-        public McoServerComparator(String string) {
-            this.refOwner = string;
+        public McoServerComparator(final String owner) {
+            this.refOwner = owner;
         }
 
-        public int compare(RealmsServer realmsServer, RealmsServer realmsServer2) {
+        public int compare(final RealmsServer server1, final RealmsServer server2) {
             return ComparisonChain.start()
-                .compareTrueFirst(realmsServer.isSnapshotRealm(), realmsServer2.isSnapshotRealm())
-                .compareTrueFirst(realmsServer.state == RealmsServer.State.UNINITIALIZED, realmsServer2.state == RealmsServer.State.UNINITIALIZED)
-                .compareTrueFirst(realmsServer.expiredTrial, realmsServer2.expiredTrial)
-                .compareTrueFirst(Objects.equals(realmsServer.owner, this.refOwner), Objects.equals(realmsServer2.owner, this.refOwner))
-                .compareFalseFirst(realmsServer.expired, realmsServer2.expired)
-                .compareTrueFirst(realmsServer.state == RealmsServer.State.OPEN, realmsServer2.state == RealmsServer.State.OPEN)
-                .compare(realmsServer.id, realmsServer2.id)
+                .compareTrueFirst(server1.isSnapshotRealm(), server2.isSnapshotRealm())
+                .compareTrueFirst(server1.state == RealmsServer.State.UNINITIALIZED, server2.state == RealmsServer.State.UNINITIALIZED)
+                .compareTrueFirst(server1.expiredTrial, server2.expiredTrial)
+                .compareTrueFirst(Objects.equals(server1.owner, this.refOwner), Objects.equals(server2.owner, this.refOwner))
+                .compareFalseFirst(server1.expired, server2.expired)
+                .compareTrueFirst(server1.state == RealmsServer.State.OPEN, server2.state == RealmsServer.State.OPEN)
+                .compare(server1.id, server2.id)
                 .result();
         }
     }
@@ -350,8 +352,8 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         private static final String TRANSLATION_PREFIX = "mco.backup.entry.worldType.";
         private final Component displayName;
 
-        WorldType(final String string) {
-            this.displayName = Component.translatable("mco.backup.entry.worldType." + string);
+        WorldType(final String translationKey) {
+            this.displayName = Component.translatable("mco.backup.entry.worldType." + translationKey);
         }
 
         public Component getDisplayName() {

@@ -9,15 +9,15 @@ public class SwellGoal extends Goal {
     private final Creeper creeper;
     private @Nullable LivingEntity target;
 
-    public SwellGoal(Creeper creeper) {
+    public SwellGoal(final Creeper creeper) {
         this.creeper = creeper;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
     @Override
     public boolean canUse() {
-        LivingEntity livingEntity = this.creeper.getTarget();
-        return this.creeper.getSwellDir() > 0 || livingEntity != null && this.creeper.distanceToSqr(livingEntity) < 9.0;
+        LivingEntity target = this.creeper.getTarget();
+        return this.creeper.getSwellDir() > 0 || target != null && this.creeper.distanceToSqr(target) < 9.0;
     }
 
     @Override

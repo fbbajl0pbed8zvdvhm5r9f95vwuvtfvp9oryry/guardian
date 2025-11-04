@@ -14,33 +14,33 @@ public class TrackingEmitter extends NoRenderParticle {
     private final int lifeTime;
     private final ParticleOptions particleType;
 
-    public TrackingEmitter(ClientLevel clientLevel, Entity entity, ParticleOptions particleOptions) {
-        this(clientLevel, entity, particleOptions, 3);
+    public TrackingEmitter(final ClientLevel level, final Entity entity, final ParticleOptions particleType) {
+        this(level, entity, particleType, 3);
     }
 
-    public TrackingEmitter(ClientLevel clientLevel, Entity entity, ParticleOptions particleOptions, int i) {
-        this(clientLevel, entity, particleOptions, i, entity.getDeltaMovement());
+    public TrackingEmitter(final ClientLevel level, final Entity entity, final ParticleOptions particleType, final int lifeTime) {
+        this(level, entity, particleType, lifeTime, entity.getDeltaMovement());
     }
 
-    private TrackingEmitter(ClientLevel clientLevel, Entity entity, ParticleOptions particleOptions, int i, Vec3 vec3) {
-        super(clientLevel, entity.getX(), entity.getY(0.5), entity.getZ(), vec3.x, vec3.y, vec3.z);
+    private TrackingEmitter(final ClientLevel level, final Entity entity, final ParticleOptions particleType, final int lifeTime, final Vec3 movement) {
+        super(level, entity.getX(), entity.getY(0.5), entity.getZ(), movement.x, movement.y, movement.z);
         this.entity = entity;
-        this.lifeTime = i;
-        this.particleType = particleOptions;
+        this.lifeTime = lifeTime;
+        this.particleType = particleType;
         this.tick();
     }
 
     @Override
     public void tick() {
         for (int i = 0; i < 16; i++) {
-            double d = this.random.nextFloat() * 2.0F - 1.0F;
-            double e = this.random.nextFloat() * 2.0F - 1.0F;
-            double f = this.random.nextFloat() * 2.0F - 1.0F;
-            if (!(d * d + e * e + f * f > 1.0)) {
-                double g = this.entity.getX(d / 4.0);
-                double h = this.entity.getY(0.5 + e / 4.0);
-                double j = this.entity.getZ(f / 4.0);
-                this.level.addParticle(this.particleType, g, h, j, d, e + 0.2, f);
+            double xa = this.random.nextFloat() * 2.0F - 1.0F;
+            double ya = this.random.nextFloat() * 2.0F - 1.0F;
+            double za = this.random.nextFloat() * 2.0F - 1.0F;
+            if (!(xa * xa + ya * ya + za * za > 1.0)) {
+                double x = this.entity.getX(xa / 4.0);
+                double y = this.entity.getY(0.5 + ya / 4.0);
+                double z = this.entity.getZ(za / 4.0);
+                this.level.addParticle(this.particleType, x, y, z, xa, ya + 0.2, za);
             }
         }
 

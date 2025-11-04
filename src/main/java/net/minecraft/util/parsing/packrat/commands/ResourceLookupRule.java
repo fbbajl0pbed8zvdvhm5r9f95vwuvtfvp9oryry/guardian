@@ -3,7 +3,7 @@ package net.minecraft.util.parsing.packrat.commands;
 import com.mojang.brigadier.ImmutableStringReader;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.parsing.packrat.DelayedException;
 import net.minecraft.util.parsing.packrat.NamedRule;
 import net.minecraft.util.parsing.packrat.ParseState;
@@ -11,34 +11,34 @@ import net.minecraft.util.parsing.packrat.Rule;
 import org.jspecify.annotations.Nullable;
 
 public abstract class ResourceLookupRule<C, V> implements Rule<StringReader, V>, ResourceSuggestion {
-    private final NamedRule<StringReader, ResourceLocation> idParser;
+    private final NamedRule<StringReader, Identifier> idParser;
     protected final C context;
     private final DelayedException<CommandSyntaxException> error;
 
-    protected ResourceLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, C object) {
-        this.idParser = namedRule;
-        this.context = object;
-        this.error = DelayedException.create(ResourceLocation.ERROR_INVALID);
+    protected ResourceLookupRule(final NamedRule<StringReader, Identifier> idParser, final C context) {
+        this.idParser = idParser;
+        this.context = context;
+        this.error = DelayedException.create(Identifier.ERROR_INVALID);
     }
 
     @Override
-    public @Nullable V parse(ParseState<StringReader> parseState) {
-        parseState.input().skipWhitespace();
-        int i = parseState.mark();
-        ResourceLocation resourceLocation = parseState.parse(this.idParser);
-        if (resourceLocation != null) {
+    public @Nullable V parse(final ParseState<StringReader> state) {
+        state.input().skipWhitespace();
+        int mark = state.mark();
+        Identifier id = state.parse(this.idParser);
+        if (id != null) {
             try {
-                return this.validateElement(parseState.input(), resourceLocation);
-            } catch (Exception exception) {
-                parseState.errorCollector().store(i, this, exception);
+                return this.validateElement(state.input(), id);
+            } catch (Exception e) {
+                state.errorCollector().store(mark, this, e);
                 return null;
             }
         } else {
-            parseState.errorCollector().store(i, this, this.error);
+            state.errorCollector().store(mark, this, this.error);
             return null;
         }
     }
 
-    protected abstract V validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception;
+    protected abstract V validateElement(ImmutableStringReader reader, Identifier id) throws Exception;
 }
 

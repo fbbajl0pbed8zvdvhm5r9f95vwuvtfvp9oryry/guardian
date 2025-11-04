@@ -10,8 +10,8 @@ public class SingleThreadedRandomSource implements BitRandomSource {
     private long seed;
     private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
 
-    public SingleThreadedRandomSource(long l) {
-        this.setSeed(l);
+    public SingleThreadedRandomSource(final long seed) {
+        this.setSeed(seed);
     }
 
     @Override
@@ -25,16 +25,16 @@ public class SingleThreadedRandomSource implements BitRandomSource {
     }
 
     @Override
-    public void setSeed(long l) {
-        this.seed = (l ^ 25214903917L) & 281474976710655L;
+    public void setSeed(final long seed) {
+        this.seed = (seed ^ 25214903917L) & 281474976710655L;
         this.gaussianSource.reset();
     }
 
     @Override
-    public int next(int i) {
-        long l = this.seed * 25214903917L + 11L & 281474976710655L;
-        this.seed = l;
-        return (int)(l >> 48 - i);
+    public int next(final int bits) {
+        long newSeed = this.seed * 25214903917L + 11L & 281474976710655L;
+        this.seed = newSeed;
+        return (int)(newSeed >> 48 - bits);
     }
 
     @Override

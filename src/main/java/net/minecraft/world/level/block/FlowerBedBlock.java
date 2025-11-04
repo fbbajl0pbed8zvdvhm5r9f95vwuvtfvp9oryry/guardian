@@ -31,7 +31,7 @@ public class FlowerBedBlock extends VegetationBlock implements BonemealableBlock
         return CODEC;
     }
 
-    protected FlowerBedBlock(BlockBehaviour.Properties properties) {
+    protected FlowerBedBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AMOUNT, 1));
         this.shapes = this.makeShapes();
@@ -42,23 +42,23 @@ public class FlowerBedBlock extends VegetationBlock implements BonemealableBlock
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    public BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    public BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return this.canBeReplaced(blockState, blockPlaceContext, AMOUNT) ? true : super.canBeReplaced(blockState, blockPlaceContext);
+    public boolean canBeReplaced(final BlockState state, final BlockPlaceContext context) {
+        return this.canBeReplaced(state, context, AMOUNT) ? true : super.canBeReplaced(state, context);
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    public VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 
     @Override
@@ -72,32 +72,32 @@ public class FlowerBedBlock extends VegetationBlock implements BonemealableBlock
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.getStateForPlacement(blockPlaceContext, this, AMOUNT, FACING);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.getStateForPlacement(context, this, AMOUNT, FACING);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, AMOUNT);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        int i = blockState.getValue(AMOUNT);
-        if (i < 4) {
-            serverLevel.setBlock(blockPos, blockState.setValue(AMOUNT, i + 1), 2);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        int currentAmount = state.getValue(AMOUNT);
+        if (currentAmount < 4) {
+            level.setBlock(pos, state.setValue(AMOUNT, currentAmount + 1), 2);
         } else {
-            popResource(serverLevel, blockPos, new ItemStack(this));
+            popResource(level, pos, new ItemStack(this));
         }
     }
 }

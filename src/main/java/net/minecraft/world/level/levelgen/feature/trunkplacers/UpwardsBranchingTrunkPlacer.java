@@ -21,36 +21,36 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
 public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
     public static final MapCodec<UpwardsBranchingTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> trunkPlacerParts(instance)
+        i -> trunkPlacerParts(i)
             .and(
-                instance.group(
-                    IntProvider.POSITIVE_CODEC
-                        .fieldOf("extra_branch_steps")
-                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.extraBranchSteps),
-                    Codec.floatRange(0.0F, 1.0F)
-                        .fieldOf("place_branch_per_log_probability")
-                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.placeBranchPerLogProbability),
-                    IntProvider.NON_NEGATIVE_CODEC
-                        .fieldOf("extra_branch_length")
-                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.extraBranchLength),
-                    RegistryCodecs.homogeneousList(Registries.BLOCK)
-                        .fieldOf("can_grow_through")
-                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.canGrowThrough)
+                i.group(
+                    IntProvider.POSITIVE_CODEC.fieldOf("extra_branch_steps").forGetter(p -> p.extraBranchSteps),
+                    Codec.floatRange(0.0F, 1.0F).fieldOf("place_branch_per_log_probability").forGetter(p -> p.placeBranchPerLogProbability),
+                    IntProvider.NON_NEGATIVE_CODEC.fieldOf("extra_branch_length").forGetter(c -> c.extraBranchLength),
+                    RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("can_grow_through").forGetter(t -> t.canGrowThrough)
                 )
             )
-            .apply(instance, UpwardsBranchingTrunkPlacer::new)
+            .apply(i, UpwardsBranchingTrunkPlacer::new)
     );
     private final IntProvider extraBranchSteps;
     private final float placeBranchPerLogProbability;
     private final IntProvider extraBranchLength;
     private final HolderSet<Block> canGrowThrough;
 
-    public UpwardsBranchingTrunkPlacer(int i, int j, int k, IntProvider intProvider, float f, IntProvider intProvider2, HolderSet<Block> holderSet) {
-        super(i, j, k);
-        this.extraBranchSteps = intProvider;
-        this.placeBranchPerLogProbability = f;
-        this.extraBranchLength = intProvider2;
-        this.canGrowThrough = holderSet;
+    public UpwardsBranchingTrunkPlacer(
+        final int baseHeight,
+        final int heightRandA,
+        final int heightRandB,
+        final IntProvider extraBranchSteps,
+        final float placeBranchPerLogProbability,
+        final IntProvider extraBranchLength,
+        final HolderSet<Block> canGrowThrough
+    ) {
+        super(baseHeight, heightRandA, heightRandB);
+        this.extraBranchSteps = extraBranchSteps;
+        this.placeBranchPerLogProbability = placeBranchPerLogProbability;
+        this.extraBranchLength = extraBranchLength;
+        this.canGrowThrough = canGrowThrough;
     }
 
     @Override
@@ -60,82 +60,81 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        int i,
-        BlockPos blockPos,
-        TreeConfiguration treeConfiguration
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final int treeHeight,
+        final BlockPos origin,
+        final TreeConfiguration config
     ) {
-        List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        List<FoliagePlacer.FoliageAttachment> attachments = Lists.newArrayList();
+        BlockPos.MutableBlockPos logPos = new BlockPos.MutableBlockPos();
 
-        for (int j = 0; j < i; j++) {
-            int k = blockPos.getY() + j;
-            if (this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos.set(blockPos.getX(), k, blockPos.getZ()), treeConfiguration)
-                && j < i - 1
-                && randomSource.nextFloat() < this.placeBranchPerLogProbability) {
-                Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-                int l = this.extraBranchLength.sample(randomSource);
-                int m = Math.max(0, l - this.extraBranchLength.sample(randomSource) - 1);
-                int n = this.extraBranchSteps.sample(randomSource);
-                this.placeBranch(levelSimulatedReader, biConsumer, randomSource, i, treeConfiguration, list, mutableBlockPos, k, direction, m, n);
+        for (int heightPos = 0; heightPos < treeHeight; heightPos++) {
+            int currentHeight = origin.getY() + heightPos;
+            if (this.placeLog(level, trunkSetter, random, logPos.set(origin.getX(), currentHeight, origin.getZ()), config)
+                && heightPos < treeHeight - 1
+                && random.nextFloat() < this.placeBranchPerLogProbability) {
+                Direction branchDir = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+                int branchLen = this.extraBranchLength.sample(random);
+                int branchPos = Math.max(0, branchLen - this.extraBranchLength.sample(random) - 1);
+                int branchSteps = this.extraBranchSteps.sample(random);
+                this.placeBranch(level, trunkSetter, random, treeHeight, config, attachments, logPos, currentHeight, branchDir, branchPos, branchSteps);
             }
 
-            if (j == i - 1) {
-                list.add(new FoliagePlacer.FoliageAttachment(mutableBlockPos.set(blockPos.getX(), k + 1, blockPos.getZ()), 0, false));
+            if (heightPos == treeHeight - 1) {
+                attachments.add(new FoliagePlacer.FoliageAttachment(logPos.set(origin.getX(), currentHeight + 1, origin.getZ()), 0, false));
             }
         }
 
-        return list;
+        return attachments;
     }
 
     private void placeBranch(
-        LevelSimulatedReader levelSimulatedReader,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        RandomSource randomSource,
-        int i,
-        TreeConfiguration treeConfiguration,
-        List<FoliagePlacer.FoliageAttachment> list,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        int j,
-        Direction direction,
-        int k,
-        int l
+        final LevelSimulatedReader level,
+        final BiConsumer<BlockPos, BlockState> trunkSetter,
+        final RandomSource random,
+        final int treeHeight,
+        final TreeConfiguration config,
+        final List<FoliagePlacer.FoliageAttachment> attachments,
+        final BlockPos.MutableBlockPos logPos,
+        final int currentHeight,
+        final Direction branchDir,
+        final int branchPos,
+        int branchSteps
     ) {
-        int m = j + k;
-        int n = mutableBlockPos.getX();
-        int o = mutableBlockPos.getZ();
-        int p = k;
+        int heightAlongBranch = currentHeight + branchPos;
+        int logX = logPos.getX();
+        int logZ = logPos.getZ();
+        int branchPlacementIndex = branchPos;
 
-        while (p < i && l > 0) {
-            if (p >= 1) {
-                int q = j + p;
-                n += direction.getStepX();
-                o += direction.getStepZ();
-                m = q;
-                if (this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos.set(n, q, o), treeConfiguration)) {
-                    m++;
+        while (branchPlacementIndex < treeHeight && branchSteps > 0) {
+            if (branchPlacementIndex >= 1) {
+                int placementHeight = currentHeight + branchPlacementIndex;
+                logX += branchDir.getStepX();
+                logZ += branchDir.getStepZ();
+                heightAlongBranch = placementHeight;
+                if (this.placeLog(level, trunkSetter, random, logPos.set(logX, placementHeight, logZ), config)) {
+                    heightAlongBranch++;
                 }
 
-                list.add(new FoliagePlacer.FoliageAttachment(mutableBlockPos.immutable(), 0, false));
+                attachments.add(new FoliagePlacer.FoliageAttachment(logPos.immutable(), 0, false));
             }
 
-            p++;
-            l--;
+            branchPlacementIndex++;
+            branchSteps--;
         }
 
-        if (m - j > 1) {
-            BlockPos blockPos = new BlockPos(n, m, o);
-            list.add(new FoliagePlacer.FoliageAttachment(blockPos, 0, false));
-            list.add(new FoliagePlacer.FoliageAttachment(blockPos.below(2), 0, false));
+        if (heightAlongBranch - currentHeight > 1) {
+            BlockPos foliagePos = new BlockPos(logX, heightAlongBranch, logZ);
+            attachments.add(new FoliagePlacer.FoliageAttachment(foliagePos, 0, false));
+            attachments.add(new FoliagePlacer.FoliageAttachment(foliagePos.below(2), 0, false));
         }
     }
 
     @Override
-    protected boolean validTreePos(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return super.validTreePos(levelSimulatedReader, blockPos)
-            || levelSimulatedReader.isStateAtPosition(blockPos, blockState -> blockState.is(this.canGrowThrough));
+    protected boolean validTreePos(final LevelSimulatedReader level, final BlockPos pos) {
+        return super.validTreePos(level, pos) || level.isStateAtPosition(pos, s -> s.is(this.canGrowThrough));
     }
 }
 

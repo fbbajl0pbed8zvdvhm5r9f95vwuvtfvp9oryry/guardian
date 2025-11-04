@@ -19,21 +19,21 @@ import net.minecraft.util.parsing.packrat.commands.ParserBasedArgument;
 public class StyleArgument extends ParserBasedArgument<Style> {
     private static final Collection<String> EXAMPLES = List.of("{bold: true}", "{color: 'red'}", "{}");
     public static final DynamicCommandExceptionType ERROR_INVALID_STYLE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("argument.style.invalid", object)
+        message -> Component.translatableEscape("argument.style.invalid", message)
     );
     private static final DynamicOps<Tag> OPS = NbtOps.INSTANCE;
     private static final CommandArgumentParser<Tag> TAG_PARSER = SnbtGrammar.createParser(OPS);
 
-    private StyleArgument(HolderLookup.Provider provider) {
-        super(TAG_PARSER.withCodec(provider.createSerializationContext(OPS), TAG_PARSER, Style.Serializer.CODEC, ERROR_INVALID_STYLE));
+    private StyleArgument(final HolderLookup.Provider registries) {
+        super(TAG_PARSER.withCodec(registries.createSerializationContext(OPS), TAG_PARSER, Style.Serializer.CODEC, ERROR_INVALID_STYLE));
     }
 
-    public static Style getStyle(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Style.class);
+    public static Style getStyle(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, Style.class);
     }
 
-    public static StyleArgument style(CommandBuildContext commandBuildContext) {
-        return new StyleArgument(commandBuildContext);
+    public static StyleArgument style(final CommandBuildContext context) {
+        return new StyleArgument(context);
     }
 
     @Override

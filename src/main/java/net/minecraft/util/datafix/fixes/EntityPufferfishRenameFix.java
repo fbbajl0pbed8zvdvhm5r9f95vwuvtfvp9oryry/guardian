@@ -10,13 +10,13 @@ public class EntityPufferfishRenameFix extends SimplestEntityRenameFix {
         .put("minecraft:puffer_fish_spawn_egg", "minecraft:pufferfish_spawn_egg")
         .build();
 
-    public EntityPufferfishRenameFix(Schema schema, boolean bl) {
-        super("EntityPufferfishRenameFix", schema, bl);
+    public EntityPufferfishRenameFix(final Schema outputSchema, final boolean changesType) {
+        super("EntityPufferfishRenameFix", outputSchema, changesType);
     }
 
     @Override
-    protected String rename(String string) {
-        return Objects.equals("minecraft:puffer_fish", string) ? "minecraft:pufferfish" : string;
+    protected String rename(final String name) {
+        return Objects.equals("minecraft:puffer_fish", name) ? "minecraft:pufferfish" : name;
     }
 }
 

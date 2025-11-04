@@ -28,7 +28,7 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     private @Nullable TutorialToast toast;
     private int timeWaiting;
 
-    public FindTreeTutorialStepInstance(Tutorial tutorial) {
+    public FindTreeTutorialStepInstance(final Tutorial tutorial) {
         this.tutorial = tutorial;
     }
 
@@ -40,8 +40,8 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
         } else {
             Minecraft minecraft = this.tutorial.getMinecraft();
             if (this.timeWaiting == 1) {
-                LocalPlayer localPlayer = minecraft.player;
-                if (localPlayer != null && (hasCollectedTreeItems(localPlayer) || hasPunchedTreesPreviously(localPlayer))) {
+                LocalPlayer player = minecraft.player;
+                if (player != null && (hasCollectedTreeItems(player) || hasPunchedTreesPreviously(player))) {
                     this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                     return;
                 }
@@ -63,30 +63,30 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     }
 
     @Override
-    public void onLookAt(ClientLevel clientLevel, HitResult hitResult) {
-        if (hitResult.getType() == HitResult.Type.BLOCK) {
-            BlockState blockState = clientLevel.getBlockState(((BlockHitResult)hitResult).getBlockPos());
-            if (blockState.is(BlockTags.COMPLETES_FIND_TREE_TUTORIAL)) {
+    public void onLookAt(final ClientLevel level, final HitResult hit) {
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            BlockState state = level.getBlockState(((BlockHitResult)hit).getBlockPos());
+            if (state.is(BlockTags.COMPLETES_FIND_TREE_TUTORIAL)) {
                 this.tutorial.setStep(TutorialSteps.PUNCH_TREE);
             }
         }
     }
 
     @Override
-    public void onGetItem(ItemStack itemStack) {
+    public void onGetItem(final ItemStack itemStack) {
         if (itemStack.is(ItemTags.COMPLETES_FIND_TREE_TUTORIAL)) {
             this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
         }
     }
 
-    private static boolean hasCollectedTreeItems(LocalPlayer localPlayer) {
-        return localPlayer.getInventory().hasAnyMatching(itemStack -> itemStack.is(ItemTags.COMPLETES_FIND_TREE_TUTORIAL));
+    private static boolean hasCollectedTreeItems(final LocalPlayer player) {
+        return player.getInventory().hasAnyMatching(item -> item.is(ItemTags.COMPLETES_FIND_TREE_TUTORIAL));
     }
 
-    public static boolean hasPunchedTreesPreviously(LocalPlayer localPlayer) {
+    public static boolean hasPunchedTreesPreviously(final LocalPlayer player) {
         for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.COMPLETES_FIND_TREE_TUTORIAL)) {
             Block block = holder.value();
-            if (localPlayer.getStats().getValue(Stats.BLOCK_MINED.get(block)) > 0) {
+            if (player.getStats().getValue(Stats.BLOCK_MINED.get(block)) > 0) {
                 return true;
             }
         }

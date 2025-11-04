@@ -7,8 +7,8 @@ import net.minecraft.world.entity.TamableAnimal;
 public class SitWhenOrderedToGoal extends Goal {
     private final TamableAnimal mob;
 
-    public SitWhenOrderedToGoal(TamableAnimal tamableAnimal) {
-        this.mob = tamableAnimal;
+    public SitWhenOrderedToGoal(final TamableAnimal mob) {
+        this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
     }
 
@@ -19,19 +19,19 @@ public class SitWhenOrderedToGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        boolean bl = this.mob.isOrderedToSit();
-        if (!bl && !this.mob.isTame()) {
+        boolean orderedToSit = this.mob.isOrderedToSit();
+        if (!orderedToSit && !this.mob.isTame()) {
             return false;
         } else if (this.mob.isInWater()) {
             return false;
         } else if (!this.mob.onGround()) {
             return false;
         } else {
-            LivingEntity livingEntity = this.mob.getOwner();
-            if (livingEntity == null || livingEntity.level() != this.mob.level()) {
+            LivingEntity owner = this.mob.getOwner();
+            if (owner == null || owner.level() != this.mob.level()) {
                 return true;
             } else {
-                return this.mob.distanceToSqr(livingEntity) < 144.0 && livingEntity.getLastHurtByMob() != null ? false : bl;
+                return this.mob.distanceToSqr(owner) < 144.0 && owner.getLastHurtByMob() != null ? false : orderedToSit;
             }
         }
     }

@@ -32,9 +32,9 @@ public abstract class Goal {
     public void tick() {
     }
 
-    public void setFlags(EnumSet<Goal.Flag> enumSet) {
+    public void setFlags(final EnumSet<Goal.Flag> requiredControlFlags) {
         this.flags.clear();
-        this.flags.addAll(enumSet);
+        this.flags.addAll(requiredControlFlags);
     }
 
     @Override
@@ -46,19 +46,19 @@ public abstract class Goal {
         return this.flags;
     }
 
-    protected int adjustedTickDelay(int i) {
-        return this.requiresUpdateEveryTick() ? i : reducedTickDelay(i);
+    protected int adjustedTickDelay(final int ticks) {
+        return this.requiresUpdateEveryTick() ? ticks : reducedTickDelay(ticks);
     }
 
-    protected static int reducedTickDelay(int i) {
-        return Mth.positiveCeilDiv(i, 2);
+    protected static int reducedTickDelay(final int ticks) {
+        return Mth.positiveCeilDiv(ticks, 2);
     }
 
-    protected static ServerLevel getServerLevel(Entity entity) {
+    protected static ServerLevel getServerLevel(final Entity entity) {
         return (ServerLevel)entity.level();
     }
 
-    protected static ServerLevel getServerLevel(Level level) {
+    protected static ServerLevel getServerLevel(final Level level) {
         return (ServerLevel)level;
     }
 

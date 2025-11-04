@@ -11,23 +11,23 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SignedMessageChain {
-    static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable SignedMessageLink nextLink;
-    Instant lastTimeStamp = Instant.EPOCH;
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private @Nullable SignedMessageLink nextLink;
+    private Instant lastTimeStamp = Instant.EPOCH;
 
-    public SignedMessageChain(UUID uUID, UUID uUID2) {
-        this.nextLink = SignedMessageLink.root(uUID, uUID2);
+    public SignedMessageChain(final UUID profileId, final UUID sessionId) {
+        this.nextLink = SignedMessageLink.root(profileId, sessionId);
     }
 
-    public SignedMessageChain.Encoder encoder(Signer signer) {
-        return signedMessageBody -> {
-            SignedMessageLink signedMessageLink = this.nextLink;
-            if (signedMessageLink == null) {
+    public SignedMessageChain.Encoder encoder(final Signer signer) {
+        return body -> {
+            SignedMessageLink link = this.nextLink;
+            if (link == null) {
                 return null;
             }
 
-            this.nextLink = signedMessageLink.advance();
-            return new MessageSignature(signer.sign(output -> PlayerChatMessage.updateSignature(output, signedMessageLink, signedMessageBody)));
+            this.nextLink = link.advance();
+            return new MessageSignature(signer.sign(output -> PlayerChatMessage.updateSignature(output, link, body)));
         };
     }
 
@@ -35,8 +35,8 @@ public class SignedMessageChain {
         final SignatureValidator signatureValidator = profilePublicKey.createSignatureValidator();
         return new SignedMessageChain.Decoder() {
             @Override
-            public PlayerChatMessage unpack(@Nullable MessageSignature messageSignature, SignedMessageBody signedMessageBody) throws SignedMessageChain.DecodeException {
-                if (messageSignature == null) {
+            public PlayerChatMessage unpack(final @Nullable MessageSignature signature, final SignedMessageBody body) throws SignedMessageChain.DecodeException {
+                if (signature == null) {
                     throw new SignedMessageChain.DecodeException(SignedMessageChain.DecodeException.MISSING_PROFILE_KEY);
                 }
 
@@ -44,32 +44,29 @@ public class SignedMessageChain {
                     throw new SignedMessageChain.DecodeException(SignedMessageChain.DecodeException.EXPIRED_PROFILE_KEY);
                 }
 
-                SignedMessageLink signedMessageLink = SignedMessageChain.this.nextLink;
-                if (signedMessageLink == null) {
+                SignedMessageLink link = SignedMessageChain.this.nextLink;
+                if (link == null) {
                     throw new SignedMessageChain.DecodeException(SignedMessageChain.DecodeException.CHAIN_BROKEN);
                 }
 
-                if (signedMessageBody.timeStamp().isBefore(SignedMessageChain.this.lastTimeStamp)) {
+                if (body.timeStamp().isBefore(SignedMessageChain.this.lastTimeStamp)) {
                     this.setChainBroken();
                     throw new SignedMessageChain.DecodeException(SignedMessageChain.DecodeException.OUT_OF_ORDER_CHAT);
                 }
 
-                SignedMessageChain.this.lastTimeStamp = signedMessageBody.timeStamp();
-                PlayerChatMessage playerChatMessage = new PlayerChatMessage(
-                    signedMessageLink, messageSignature, signedMessageBody, null, FilterMask.PASS_THROUGH
-                );
-                if (!playerChatMessage.verify(signatureValidator)) {
+                SignedMessageChain.this.lastTimeStamp = body.timeStamp();
+                PlayerChatMessage unpacked = new PlayerChatMessage(link, signature, body, null, FilterMask.PASS_THROUGH);
+                if (!unpacked.verify(signatureValidator)) {
                     this.setChainBroken();
                     throw new SignedMessageChain.DecodeException(SignedMessageChain.DecodeException.INVALID_SIGNATURE);
                 }
 
-                if (playerChatMessage.hasExpiredServer(Instant.now())) {
-                    SignedMessageChain.LOGGER
-                        .warn("Received expired chat: '{}'. Is the client/server system time unsynchronized?", signedMessageBody.content());
+                if (unpacked.hasExpiredServer(Instant.now())) {
+                    SignedMessageChain.LOGGER.warn("Received expired chat: '{}'. Is the client/server system time unsynchronized?", body.content());
                 }
 
-                SignedMessageChain.this.nextLink = signedMessageLink.advance();
-                return playerChatMessage;
+                SignedMessageChain.this.nextLink = link.advance();
+                return unpacked;
             }
 
             @Override
@@ -80,30 +77,30 @@ public class SignedMessageChain {
     }
 
     public static class DecodeException extends ThrowingComponent {
-        static final Component MISSING_PROFILE_KEY = Component.translatable("chat.disabled.missingProfileKey");
-        static final Component CHAIN_BROKEN = Component.translatable("chat.disabled.chain_broken");
-        static final Component EXPIRED_PROFILE_KEY = Component.translatable("chat.disabled.expiredProfileKey");
-        static final Component INVALID_SIGNATURE = Component.translatable("chat.disabled.invalid_signature");
-        static final Component OUT_OF_ORDER_CHAT = Component.translatable("chat.disabled.out_of_order_chat");
+        private static final Component MISSING_PROFILE_KEY = Component.translatable("chat.disabled.missingProfileKey");
+        private static final Component CHAIN_BROKEN = Component.translatable("chat.disabled.chain_broken");
+        private static final Component EXPIRED_PROFILE_KEY = Component.translatable("chat.disabled.expiredProfileKey");
+        private static final Component INVALID_SIGNATURE = Component.translatable("chat.disabled.invalid_signature");
+        private static final Component OUT_OF_ORDER_CHAT = Component.translatable("chat.disabled.out_of_order_chat");
 
-        public DecodeException(Component component) {
+        public DecodeException(final Component component) {
             super(component);
         }
     }
 
     @FunctionalInterface
     public interface Decoder {
-        static SignedMessageChain.Decoder unsigned(UUID uUID, BooleanSupplier booleanSupplier) {
-            return (messageSignature, signedMessageBody) -> {
-                if (booleanSupplier.getAsBoolean()) {
+        static SignedMessageChain.Decoder unsigned(final UUID profileId, final BooleanSupplier enforcesSecureChat) {
+            return (signature, body) -> {
+                if (enforcesSecureChat.getAsBoolean()) {
                     throw new SignedMessageChain.DecodeException(SignedMessageChain.DecodeException.MISSING_PROFILE_KEY);
                 } else {
-                    return PlayerChatMessage.unsigned(uUID, signedMessageBody.content());
+                    return PlayerChatMessage.unsigned(profileId, body.content());
                 }
             };
         }
 
-        PlayerChatMessage unpack(@Nullable MessageSignature messageSignature, SignedMessageBody signedMessageBody) throws SignedMessageChain.DecodeException;
+        PlayerChatMessage unpack(@Nullable MessageSignature signature, SignedMessageBody body) throws SignedMessageChain.DecodeException;
 
         default void setChainBroken() {
         }
@@ -111,9 +108,9 @@ public class SignedMessageChain {
 
     @FunctionalInterface
     public interface Encoder {
-        SignedMessageChain.Encoder UNSIGNED = signedMessageBody -> null;
+        SignedMessageChain.Encoder UNSIGNED = body -> null;
 
-        @Nullable MessageSignature pack(SignedMessageBody signedMessageBody);
+        @Nullable MessageSignature pack(SignedMessageBody body);
     }
 }
 

@@ -17,19 +17,15 @@ public record MangroveRootPlacement(
     float randomSkewChance
 ) {
     public static final Codec<MangroveRootPlacement> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                RegistryCodecs.homogeneousList(Registries.BLOCK)
-                    .fieldOf("can_grow_through")
-                    .forGetter(mangroveRootPlacement -> mangroveRootPlacement.canGrowThrough),
-                RegistryCodecs.homogeneousList(Registries.BLOCK)
-                    .fieldOf("muddy_roots_in")
-                    .forGetter(mangroveRootPlacement -> mangroveRootPlacement.muddyRootsIn),
-                BlockStateProvider.CODEC.fieldOf("muddy_roots_provider").forGetter(mangroveRootPlacement -> mangroveRootPlacement.muddyRootsProvider),
-                Codec.intRange(1, 12).fieldOf("max_root_width").forGetter(mangroveRootPlacement -> mangroveRootPlacement.maxRootWidth),
-                Codec.intRange(1, 64).fieldOf("max_root_length").forGetter(mangroveRootPlacement -> mangroveRootPlacement.maxRootLength),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("random_skew_chance").forGetter(mangroveRootPlacement -> mangroveRootPlacement.randomSkewChance)
+        i -> i.group(
+                RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("can_grow_through").forGetter(c -> c.canGrowThrough),
+                RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("muddy_roots_in").forGetter(c -> c.muddyRootsIn),
+                BlockStateProvider.CODEC.fieldOf("muddy_roots_provider").forGetter(c -> c.muddyRootsProvider),
+                Codec.intRange(1, 12).fieldOf("max_root_width").forGetter(p -> p.maxRootWidth),
+                Codec.intRange(1, 64).fieldOf("max_root_length").forGetter(p -> p.maxRootLength),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("random_skew_chance").forGetter(p -> p.randomSkewChance)
             )
-            .apply(instance, MangroveRootPlacement::new)
+            .apply(i, MangroveRootPlacement::new)
     );
 }
 

@@ -30,37 +30,39 @@ public class TestBlock extends BaseEntityBlock implements GameMasterBlock {
     public static final MapCodec<TestBlock> CODEC = simpleCodec(TestBlock::new);
     public static final EnumProperty<TestBlockMode> MODE = BlockStateProperties.TEST_BLOCK_MODE;
 
-    public TestBlock(BlockBehaviour.Properties properties) {
+    public TestBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TestBlockEntity(blockPos, blockState);
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new TestBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockItemStateProperties blockItemStateProperties = blockPlaceContext.getItemInHand().get(DataComponents.BLOCK_STATE);
-        BlockState blockState = this.defaultBlockState();
-        if (blockItemStateProperties != null) {
-            TestBlockMode testBlockMode = blockItemStateProperties.get(MODE);
-            if (testBlockMode != null) {
-                blockState = blockState.setValue(MODE, testBlockMode);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockItemStateProperties stateProperties = context.getItemInHand().get(DataComponents.BLOCK_STATE);
+        BlockState toPlace = this.defaultBlockState();
+        if (stateProperties != null) {
+            TestBlockMode mode = stateProperties.get(MODE);
+            if (mode != null) {
+                toPlace = toPlace.setValue(MODE, mode);
             }
         }
 
-        return blockState;
+        return toPlace;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(MODE);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (level.getBlockEntity(blockPos) instanceof TestBlockEntity testBlockEntity) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (level.getBlockEntity(pos) instanceof TestBlockEntity testBlockEntity) {
             if (!player.canUseGameMasterBlocks()) {
                 return InteractionResult.PASS;
             }
@@ -76,55 +78,55 @@ public class TestBlock extends BaseEntityBlock implements GameMasterBlock {
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        TestBlockEntity testBlockEntity = getServerTestBlockEntity(serverLevel, blockPos);
-        if (testBlockEntity != null) {
-            testBlockEntity.reset();
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        TestBlockEntity testBlock = getServerTestBlockEntity(level, pos);
+        if (testBlock != null) {
+            testBlock.reset();
         }
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        TestBlockEntity testBlockEntity = getServerTestBlockEntity(level, blockPos);
-        if (testBlockEntity != null) {
-            if (testBlockEntity.getMode() != TestBlockMode.START) {
-                boolean bl2 = level.hasNeighborSignal(blockPos);
-                boolean bl3 = testBlockEntity.isPowered();
-                if (bl2 && !bl3) {
-                    testBlockEntity.setPowered(true);
-                    testBlockEntity.trigger();
-                } else if (!bl2 && bl3) {
-                    testBlockEntity.setPowered(false);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        TestBlockEntity testBlock = getServerTestBlockEntity(level, pos);
+        if (testBlock != null) {
+            if (testBlock.getMode() != TestBlockMode.START) {
+                boolean shouldTrigger = level.hasNeighborSignal(pos);
+                boolean isPowered = testBlock.isPowered();
+                if (shouldTrigger && !isPowered) {
+                    testBlock.setPowered(true);
+                    testBlock.trigger();
+                } else if (!shouldTrigger && isPowered) {
+                    testBlock.setPowered(false);
                 }
             }
         }
     }
 
-    private static @Nullable TestBlockEntity getServerTestBlockEntity(Level level, BlockPos blockPos) {
-        return level instanceof ServerLevel serverLevel && serverLevel.getBlockEntity(blockPos) instanceof TestBlockEntity testBlockEntity
-            ? testBlockEntity
-            : null;
+    private static @Nullable TestBlockEntity getServerTestBlockEntity(final Level level, final BlockPos pos) {
+        return level instanceof ServerLevel serverLevel && serverLevel.getBlockEntity(pos) instanceof TestBlockEntity testBlockEntity ? testBlockEntity : null;
     }
 
     @Override
-    public int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        if (blockState.getValue(MODE) != TestBlockMode.START) {
+    public int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        if (state.getValue(MODE) != TestBlockMode.START) {
             return 0;
-        } else if (blockGetter.getBlockEntity(blockPos) instanceof TestBlockEntity testBlockEntity) {
-            return testBlockEntity.isPowered() ? 15 : 0;
+        } else if (level.getBlockEntity(pos) instanceof TestBlockEntity testBlock) {
+            return testBlock.isPowered() ? 15 : 0;
         } else {
             return 0;
         }
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
-        ItemStack itemStack = super.getCloneItemStack(levelReader, blockPos, blockState, bl);
-        return setModeOnStack(itemStack, blockState.getValue(MODE));
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
+        ItemStack itemStack = super.getCloneItemStack(level, pos, state, includeData);
+        return setModeOnStack(itemStack, state.getValue(MODE));
     }
 
-    public static ItemStack setModeOnStack(ItemStack itemStack, TestBlockMode testBlockMode) {
-        itemStack.set(DataComponents.BLOCK_STATE, itemStack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).with(MODE, testBlockMode));
+    public static ItemStack setModeOnStack(final ItemStack itemStack, final TestBlockMode mode) {
+        itemStack.set(DataComponents.BLOCK_STATE, itemStack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).with(MODE, mode));
         return itemStack;
     }
 

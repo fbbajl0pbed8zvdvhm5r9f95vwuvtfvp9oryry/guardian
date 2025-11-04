@@ -8,11 +8,11 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 
 public record StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType boundingBox, WeightedList<MobSpawnSettings.SpawnerData> spawns) {
     public static final Codec<StructureSpawnOverride> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 StructureSpawnOverride.BoundingBoxType.CODEC.fieldOf("bounding_box").forGetter(StructureSpawnOverride::boundingBox),
                 WeightedList.codec(MobSpawnSettings.SpawnerData.CODEC).fieldOf("spawns").forGetter(StructureSpawnOverride::spawns)
             )
-            .apply(instance, StructureSpawnOverride::new)
+            .apply(i, StructureSpawnOverride::new)
     );
 
     public enum BoundingBoxType implements StringRepresentable {
@@ -22,8 +22,8 @@ public record StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType boun
         public static final Codec<StructureSpawnOverride.BoundingBoxType> CODEC = StringRepresentable.fromEnum(StructureSpawnOverride.BoundingBoxType::values);
         private final String id;
 
-        BoundingBoxType(final String string) {
-            this.id = string;
+        BoundingBoxType(final String id) {
+            this.id = id;
         }
 
         @Override

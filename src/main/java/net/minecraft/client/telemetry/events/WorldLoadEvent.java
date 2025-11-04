@@ -18,34 +18,34 @@ public class WorldLoadEvent {
     private @Nullable String serverBrand;
     private final @Nullable String minigameName;
 
-    public WorldLoadEvent(@Nullable String string) {
-        this.minigameName = string;
+    public WorldLoadEvent(final @Nullable String minigameName) {
+        this.minigameName = minigameName;
     }
 
-    public void addProperties(TelemetryPropertyMap.Builder builder) {
+    public void addProperties(final TelemetryPropertyMap.Builder properties) {
         if (this.serverBrand != null) {
-            builder.put(TelemetryProperty.SERVER_MODDED, !this.serverBrand.equals("vanilla"));
+            properties.put(TelemetryProperty.SERVER_MODDED, !this.serverBrand.equals("vanilla"));
         }
 
-        builder.put(TelemetryProperty.SERVER_TYPE, this.getServerType());
+        properties.put(TelemetryProperty.SERVER_TYPE, this.getServerType());
     }
 
     private TelemetryProperty.ServerType getServerType() {
-        ServerData serverData = Minecraft.getInstance().getCurrentServer();
-        if (serverData != null && serverData.isRealm()) {
+        ServerData server = Minecraft.getInstance().getCurrentServer();
+        if (server != null && server.isRealm()) {
             return TelemetryProperty.ServerType.REALM;
         } else {
             return Minecraft.getInstance().hasSingleplayerServer() ? TelemetryProperty.ServerType.LOCAL : TelemetryProperty.ServerType.OTHER;
         }
     }
 
-    public boolean send(TelemetryEventSender telemetryEventSender) {
+    public boolean send(final TelemetryEventSender eventSender) {
         if (!this.eventSent && this.gameMode != null && this.serverBrand != null) {
             this.eventSent = true;
-            telemetryEventSender.send(TelemetryEventType.WORLD_LOADED, builder -> {
-                builder.put(TelemetryProperty.GAME_MODE, this.gameMode);
+            eventSender.send(TelemetryEventType.WORLD_LOADED, properties -> {
+                properties.put(TelemetryProperty.GAME_MODE, this.gameMode);
                 if (this.minigameName != null) {
-                    builder.put(TelemetryProperty.REALMS_MAP_CONTENT, this.minigameName);
+                    properties.put(TelemetryProperty.REALMS_MAP_CONTENT, this.minigameName);
                 }
             });
             return true;
@@ -54,17 +54,17 @@ public class WorldLoadEvent {
         }
     }
 
-    public void setGameMode(GameType gameType, boolean bl) {
-        this.gameMode = switch (gameType) {
-            case SURVIVAL -> bl ? TelemetryProperty.GameMode.HARDCORE : TelemetryProperty.GameMode.SURVIVAL;
+    public void setGameMode(final GameType type, final boolean hardcore) {
+        this.gameMode = switch (type) {
+            case SURVIVAL -> hardcore ? TelemetryProperty.GameMode.HARDCORE : TelemetryProperty.GameMode.SURVIVAL;
             case CREATIVE -> TelemetryProperty.GameMode.CREATIVE;
             case ADVENTURE -> TelemetryProperty.GameMode.ADVENTURE;
             case SPECTATOR -> TelemetryProperty.GameMode.SPECTATOR;
         };
     }
 
-    public void setServerBrand(String string) {
-        this.serverBrand = string;
+    public void setServerBrand(final String serverBrand) {
+        this.serverBrand = serverBrand;
     }
 }
 

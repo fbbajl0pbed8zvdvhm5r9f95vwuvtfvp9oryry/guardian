@@ -72,33 +72,33 @@ public class FallingBlockEntity extends Entity {
     public boolean forceTickAfterTeleportToDuplicate;
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS = SynchedEntityData.defineId(FallingBlockEntity.class, EntityDataSerializers.BLOCK_POS);
 
-    public FallingBlockEntity(EntityType<? extends FallingBlockEntity> entityType, Level level) {
-        super(entityType, level);
+    public FallingBlockEntity(final EntityType<? extends FallingBlockEntity> type, final Level level) {
+        super(type, level);
     }
 
-    private FallingBlockEntity(Level level, double d, double e, double f, BlockState blockState) {
+    private FallingBlockEntity(final Level level, final double x, final double y, final double z, final BlockState blockState) {
         this(EntityType.FALLING_BLOCK, level);
         this.blockState = blockState;
         this.blocksBuilding = true;
-        this.setPos(d, e, f);
+        this.setPos(x, y, z);
         this.setDeltaMovement(Vec3.ZERO);
-        this.xo = d;
-        this.yo = e;
-        this.zo = f;
+        this.xo = x;
+        this.yo = y;
+        this.zo = z;
         this.setStartPos(this.blockPosition());
     }
 
-    public static FallingBlockEntity fall(Level level, BlockPos blockPos, BlockState blockState) {
-        FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
+    public static FallingBlockEntity fall(final Level level, final BlockPos pos, final BlockState state) {
+        FallingBlockEntity entity = new FallingBlockEntity(
             level,
-            blockPos.getX() + 0.5,
-            blockPos.getY(),
-            blockPos.getZ() + 0.5,
-            blockState.hasProperty(BlockStateProperties.WATERLOGGED) ? blockState.setValue(BlockStateProperties.WATERLOGGED, false) : blockState
+            pos.getX() + 0.5,
+            pos.getY(),
+            pos.getZ() + 0.5,
+            state.hasProperty(BlockStateProperties.WATERLOGGED) ? state.setValue(BlockStateProperties.WATERLOGGED, false) : state
         );
-        level.setBlock(blockPos, blockState.getFluidState().createLegacyBlock(), 3);
-        level.addFreshEntity(fallingBlockEntity);
-        return fallingBlockEntity;
+        level.setBlock(pos, state.getFluidState().createLegacyBlock(), 3);
+        level.addFreshEntity(entity);
+        return entity;
     }
 
     @Override
@@ -107,16 +107,16 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (!this.isInvulnerableToBase(damageSource)) {
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        if (!this.isInvulnerableToBase(source)) {
             this.markHurt();
         }
 
         return false;
     }
 
-    public void setStartPos(BlockPos blockPos) {
-        this.entityData.set(DATA_START_POS, blockPos);
+    public void setStartPos(final BlockPos pos) {
+        this.entityData.set(DATA_START_POS, pos);
     }
 
     public BlockPos getStartPos() {
@@ -129,8 +129,8 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_START_POS, BlockPos.ZERO);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_START_POS, BlockPos.ZERO);
     }
 
     @Override
@@ -155,25 +155,25 @@ public class FallingBlockEntity extends Entity {
             this.applyEffectsFromBlocks();
             this.handlePortal();
             if (this.level() instanceof ServerLevel serverLevel && (this.isAlive() || this.forceTickAfterTeleportToDuplicate)) {
-                BlockPos blockPos = this.blockPosition();
-                boolean bl = this.blockState.getBlock() instanceof ConcretePowderBlock;
-                boolean bl2 = bl && this.level().getFluidState(blockPos).is(FluidTags.WATER);
-                double d = this.getDeltaMovement().lengthSqr();
-                if (bl && d > 1.0) {
-                    BlockHitResult blockHitResult = this.level()
+                BlockPos pos = this.blockPosition();
+                boolean isConcrete = this.blockState.getBlock() instanceof ConcretePowderBlock;
+                boolean isStuckInWater = isConcrete && this.level().getFluidState(pos).is(FluidTags.WATER);
+                double moveVec = this.getDeltaMovement().lengthSqr();
+                if (isConcrete && moveVec > 1.0) {
+                    BlockHitResult clip = this.level()
                         .clip(
                             new ClipContext(
                                 new Vec3(this.xo, this.yo, this.zo), this.position(), ClipContext.Block.COLLIDER, ClipContext.Fluid.SOURCE_ONLY, this
                             )
                         );
-                    if (blockHitResult.getType() != HitResult.Type.MISS && this.level().getFluidState(blockHitResult.getBlockPos()).is(FluidTags.WATER)) {
-                        blockPos = blockHitResult.getBlockPos();
-                        bl2 = true;
+                    if (clip.getType() != HitResult.Type.MISS && this.level().getFluidState(clip.getBlockPos()).is(FluidTags.WATER)) {
+                        pos = clip.getBlockPos();
+                        isStuckInWater = true;
                     }
                 }
 
-                if (!this.onGround() && !bl2) {
-                    if (this.time > 100 && (blockPos.getY() <= this.level().getMinY() || blockPos.getY() > this.level().getMaxY()) || this.time > 600) {
+                if (!this.onGround() && !isStuckInWater) {
+                    if (this.time > 100 && (pos.getY() <= this.level().getMinY() || pos.getY() > this.level().getMaxY()) || this.time > 600) {
                         if (this.dropItem && serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
                             this.spawnAtLocation(serverLevel, block);
                         }
@@ -181,44 +181,43 @@ public class FallingBlockEntity extends Entity {
                         this.discard();
                     }
                 } else {
-                    BlockState blockState = this.level().getBlockState(blockPos);
+                    BlockState currentState = this.level().getBlockState(pos);
                     this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, -0.5, 0.7));
-                    if (!blockState.is(Blocks.MOVING_PISTON)) {
+                    if (!currentState.is(Blocks.MOVING_PISTON)) {
                         if (!this.cancelDrop) {
-                            boolean bl3 = blockState.canBeReplaced(
-                                new DirectionalPlaceContext(this.level(), blockPos, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
+                            boolean mayReplace = currentState.canBeReplaced(
+                                new DirectionalPlaceContext(this.level(), pos, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
                             );
-                            boolean bl4 = FallingBlock.isFree(this.level().getBlockState(blockPos.below())) && (!bl || !bl2);
-                            boolean bl5 = this.blockState.canSurvive(this.level(), blockPos) && !bl4;
-                            if (bl3 && bl5) {
-                                if (this.blockState.hasProperty(BlockStateProperties.WATERLOGGED)
-                                    && this.level().getFluidState(blockPos).getType() == Fluids.WATER) {
+                            boolean wouldContinueFalling = FallingBlock.isFree(this.level().getBlockState(pos.below())) && (!isConcrete || !isStuckInWater);
+                            boolean wouldSurvive = this.blockState.canSurvive(this.level(), pos) && !wouldContinueFalling;
+                            if (mayReplace && wouldSurvive) {
+                                if (this.blockState.hasProperty(BlockStateProperties.WATERLOGGED) && this.level().getFluidState(pos).getType() == Fluids.WATER) {
                                     this.blockState = this.blockState.setValue(BlockStateProperties.WATERLOGGED, true);
                                 }
 
-                                if (this.level().setBlock(blockPos, this.blockState, 3)) {
+                                if (this.level().setBlock(pos, this.blockState, 3)) {
                                     serverLevel.getChunkSource()
                                         .chunkMap
-                                        .sendToTrackingPlayers(this, new ClientboundBlockUpdatePacket(blockPos, this.level().getBlockState(blockPos)));
+                                        .sendToTrackingPlayers(this, new ClientboundBlockUpdatePacket(pos, this.level().getBlockState(pos)));
                                     this.discard();
                                     if (block instanceof Fallable fallable) {
-                                        fallable.onLand(this.level(), blockPos, this.blockState, blockState, this);
+                                        fallable.onLand(this.level(), pos, this.blockState, currentState, this);
                                     }
 
                                     if (this.blockData != null && this.blockState.hasBlockEntity()) {
-                                        BlockEntity blockEntity = this.level().getBlockEntity(blockPos);
+                                        BlockEntity blockEntity = this.level().getBlockEntity(pos);
                                         if (blockEntity != null) {
-                                            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(
+                                            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(
                                                     blockEntity.problemPath(), LOGGER
                                                 )) {
                                                 RegistryAccess registryAccess = this.level().registryAccess();
-                                                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, registryAccess);
-                                                blockEntity.saveWithoutMetadata(tagValueOutput);
-                                                CompoundTag compoundTag = tagValueOutput.buildResult();
-                                                this.blockData.forEach((string, tag) -> compoundTag.put(string, tag.copy()));
-                                                blockEntity.loadWithComponents(TagValueInput.create(scopedCollector, registryAccess, compoundTag));
-                                            } catch (Exception exception) {
-                                                LOGGER.error("Failed to load block entity from falling block", exception);
+                                                TagValueOutput output = TagValueOutput.createWithContext(reporter, registryAccess);
+                                                blockEntity.saveWithoutMetadata(output);
+                                                CompoundTag merged = output.buildResult();
+                                                this.blockData.forEach((name, tag) -> merged.put(name, tag.copy()));
+                                                blockEntity.loadWithComponents(TagValueInput.create(reporter, registryAccess, merged));
+                                            } catch (Exception e) {
+                                                LOGGER.error("Failed to load block entity from falling block", e);
                                             }
 
                                             blockEntity.setChanged();
@@ -226,19 +225,19 @@ public class FallingBlockEntity extends Entity {
                                     }
                                 } else if (this.dropItem && serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
                                     this.discard();
-                                    this.callOnBrokenAfterFall(block, blockPos);
+                                    this.callOnBrokenAfterFall(block, pos);
                                     this.spawnAtLocation(serverLevel, block);
                                 }
                             } else {
                                 this.discard();
                                 if (this.dropItem && serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
-                                    this.callOnBrokenAfterFall(block, blockPos);
+                                    this.callOnBrokenAfterFall(block, pos);
                                     this.spawnAtLocation(serverLevel, block);
                                 }
                             }
                         } else {
                             this.discard();
-                            this.callOnBrokenAfterFall(block, blockPos);
+                            this.callOnBrokenAfterFall(block, pos);
                         }
                     }
                 }
@@ -248,36 +247,36 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
-    public void callOnBrokenAfterFall(Block block, BlockPos blockPos) {
+    public void callOnBrokenAfterFall(final Block block, final BlockPos pos) {
         if (block instanceof Fallable) {
-            ((Fallable)block).onBrokenAfterFall(this.level(), blockPos, this);
+            ((Fallable)block).onBrokenAfterFall(this.level(), pos, this);
         }
     }
 
     @Override
-    public boolean causeFallDamage(double d, float f, DamageSource damageSource) {
+    public boolean causeFallDamage(final double fallDistance, final float damageModifier, final DamageSource damageSource) {
         if (!this.hurtEntities) {
             return false;
         }
 
-        int i = Mth.ceil(d - 1.0);
-        if (i < 0) {
+        int fallDistanceInt = Mth.ceil(fallDistance - 1.0);
+        if (fallDistanceInt < 0) {
             return false;
         }
 
-        Predicate<Entity> predicate = EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.LIVING_ENTITY_STILL_ALIVE);
-        DamageSource damageSource2 = this.blockState.getBlock() instanceof Fallable fallable
+        Predicate<Entity> entitySelector = EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.LIVING_ENTITY_STILL_ALIVE);
+        DamageSource actualDamageSource = this.blockState.getBlock() instanceof Fallable fallable
             ? fallable.getFallDamageSource(this)
             : this.damageSources().fallingBlock(this);
-        float g = Math.min(Mth.floor(i * this.fallDamagePerDistance), this.fallDamageMax);
-        this.level().getEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.hurt(damageSource2, g));
-        boolean bl = this.blockState.is(BlockTags.ANVIL);
-        if (bl && g > 0.0F && this.random.nextFloat() < 0.05F + i * 0.05F) {
-            BlockState blockState = AnvilBlock.damage(this.blockState);
-            if (blockState == null) {
+        float damage = Math.min(Mth.floor(fallDistanceInt * this.fallDamagePerDistance), this.fallDamageMax);
+        this.level().getEntities(this, this.getBoundingBox(), entitySelector).forEach(entity -> entity.hurt(actualDamageSource, damage));
+        boolean isAnvil = this.blockState.is(BlockTags.ANVIL);
+        if (isAnvil && damage > 0.0F && this.random.nextFloat() < 0.05F + fallDistanceInt * 0.05F) {
+            BlockState newBlockState = AnvilBlock.damage(this.blockState);
+            if (newBlockState == null) {
                 this.cancelDrop = true;
             } else {
-                this.blockState = blockState;
+                this.blockState = newBlockState;
             }
         }
 
@@ -285,37 +284,37 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.store("BlockState", BlockState.CODEC, this.blockState);
-        valueOutput.putInt("Time", this.time);
-        valueOutput.putBoolean("DropItem", this.dropItem);
-        valueOutput.putBoolean("HurtEntities", this.hurtEntities);
-        valueOutput.putFloat("FallHurtAmount", this.fallDamagePerDistance);
-        valueOutput.putInt("FallHurtMax", this.fallDamageMax);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.store("BlockState", BlockState.CODEC, this.blockState);
+        output.putInt("Time", this.time);
+        output.putBoolean("DropItem", this.dropItem);
+        output.putBoolean("HurtEntities", this.hurtEntities);
+        output.putFloat("FallHurtAmount", this.fallDamagePerDistance);
+        output.putInt("FallHurtMax", this.fallDamageMax);
         if (this.blockData != null) {
-            valueOutput.store("TileEntityData", CompoundTag.CODEC, this.blockData);
+            output.store("TileEntityData", CompoundTag.CODEC, this.blockData);
         }
 
-        valueOutput.putBoolean("CancelDrop", this.cancelDrop);
+        output.putBoolean("CancelDrop", this.cancelDrop);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.blockState = valueInput.read("BlockState", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE);
-        this.time = valueInput.getIntOr("Time", 0);
-        boolean bl = this.blockState.is(BlockTags.ANVIL);
-        this.hurtEntities = valueInput.getBooleanOr("HurtEntities", bl);
-        this.fallDamagePerDistance = valueInput.getFloatOr("FallHurtAmount", 0.0F);
-        this.fallDamageMax = valueInput.getIntOr("FallHurtMax", 40);
-        this.dropItem = valueInput.getBooleanOr("DropItem", true);
-        this.blockData = valueInput.read("TileEntityData", CompoundTag.CODEC).orElse(null);
-        this.cancelDrop = valueInput.getBooleanOr("CancelDrop", false);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.blockState = input.read("BlockState", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE);
+        this.time = input.getIntOr("Time", 0);
+        boolean defaultHurtEntities = this.blockState.is(BlockTags.ANVIL);
+        this.hurtEntities = input.getBooleanOr("HurtEntities", defaultHurtEntities);
+        this.fallDamagePerDistance = input.getFloatOr("FallHurtAmount", 0.0F);
+        this.fallDamageMax = input.getIntOr("FallHurtMax", 40);
+        this.dropItem = input.getBooleanOr("DropItem", true);
+        this.blockData = input.read("TileEntityData", CompoundTag.CODEC).orElse(null);
+        this.cancelDrop = input.getBooleanOr("CancelDrop", false);
     }
 
-    public void setHurtsEntities(float f, int i) {
+    public void setHurtsEntities(final float damagePerDistance, final int damageMax) {
         this.hurtEntities = true;
-        this.fallDamagePerDistance = f;
-        this.fallDamageMax = i;
+        this.fallDamagePerDistance = damagePerDistance;
+        this.fallDamageMax = damageMax;
     }
 
     public void disableDrop() {
@@ -328,9 +327,9 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
-        super.fillCrashReportCategory(crashReportCategory);
-        crashReportCategory.setDetail("Immitating BlockState", this.blockState.toString());
+    public void fillCrashReportCategory(final CrashReportCategory category) {
+        super.fillCrashReportCategory(category);
+        category.setDetail("Immitating BlockState", this.blockState.toString());
     }
 
     public BlockState getBlockState() {
@@ -343,30 +342,30 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity serverEntity) {
         return new ClientboundAddEntityPacket(this, serverEntity, Block.getId(this.getBlockState()));
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        this.blockState = Block.stateById(clientboundAddEntityPacket.getData());
+    public void recreateFromPacket(final ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.blockState = Block.stateById(packet.getData());
         this.blocksBuilding = true;
-        double d = clientboundAddEntityPacket.getX();
-        double e = clientboundAddEntityPacket.getY();
-        double f = clientboundAddEntityPacket.getZ();
-        this.setPos(d, e, f);
+        double x = packet.getX();
+        double y = packet.getY();
+        double z = packet.getZ();
+        this.setPos(x, y, z);
         this.setStartPos(this.blockPosition());
     }
 
     @Override
-    public @Nullable Entity teleport(TeleportTransition teleportTransition) {
-        ResourceKey<Level> resourceKey = teleportTransition.newLevel().dimension();
-        ResourceKey<Level> resourceKey2 = this.level().dimension();
-        boolean bl = (resourceKey2 == Level.END || resourceKey == Level.END) && resourceKey2 != resourceKey;
-        Entity entity = super.teleport(teleportTransition);
-        this.forceTickAfterTeleportToDuplicate = entity != null && bl;
-        return entity;
+    public @Nullable Entity teleport(final TeleportTransition transition) {
+        ResourceKey<Level> newDimension = transition.newLevel().dimension();
+        ResourceKey<Level> oldDimension = this.level().dimension();
+        boolean fromOrToEnd = (oldDimension == Level.END || newDimension == Level.END) && oldDimension != newDimension;
+        Entity newEntity = super.teleport(transition);
+        this.forceTickAfterTeleportToDuplicate = newEntity != null && fromOrToEnd;
+        return newEntity;
     }
 }
 

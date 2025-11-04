@@ -16,16 +16,16 @@ public enum Rarity implements StringRepresentable {
     EPIC(3, "epic", ChatFormatting.LIGHT_PURPLE);
 
     public static final Codec<Rarity> CODEC = StringRepresentable.fromValues(Rarity::values);
-    public static final IntFunction<Rarity> BY_ID = ByIdMap.continuous(rarity -> rarity.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, Rarity> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, rarity -> rarity.id);
+    public static final IntFunction<Rarity> BY_ID = ByIdMap.continuous(r -> r.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+    public static final StreamCodec<ByteBuf, Rarity> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, r -> r.id);
     private final int id;
     private final String name;
     private final ChatFormatting color;
 
-    Rarity(final int i, final String string, final ChatFormatting chatFormatting) {
-        this.id = i;
-        this.name = string;
-        this.color = chatFormatting;
+    Rarity(final int id, final String name, final ChatFormatting color) {
+        this.id = id;
+        this.name = name;
+        this.color = color;
     }
 
     public ChatFormatting color() {

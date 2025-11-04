@@ -3,17 +3,17 @@ package net.minecraft.core;
 public enum AxisCycle {
     NONE {
         @Override
-        public int cycle(int i, int j, int k, Direction.Axis axis) {
-            return axis.choose(i, j, k);
+        public int cycle(final int x, final int y, final int z, final Direction.Axis axis) {
+            return axis.choose(x, y, z);
         }
 
         @Override
-        public double cycle(double d, double e, double f, Direction.Axis axis) {
-            return axis.choose(d, e, f);
+        public double cycle(final double x, final double y, final double z, final Direction.Axis axis) {
+            return axis.choose(x, y, z);
         }
 
         @Override
-        public Direction.Axis cycle(Direction.Axis axis) {
+        public Direction.Axis cycle(final Direction.Axis axis) {
             return axis;
         }
 
@@ -24,17 +24,17 @@ public enum AxisCycle {
     },
     FORWARD {
         @Override
-        public int cycle(int i, int j, int k, Direction.Axis axis) {
-            return axis.choose(k, i, j);
+        public int cycle(final int x, final int y, final int z, final Direction.Axis axis) {
+            return axis.choose(z, x, y);
         }
 
         @Override
-        public double cycle(double d, double e, double f, Direction.Axis axis) {
-            return axis.choose(f, d, e);
+        public double cycle(final double x, final double y, final double z, final Direction.Axis axis) {
+            return axis.choose(z, x, y);
         }
 
         @Override
-        public Direction.Axis cycle(Direction.Axis axis) {
+        public Direction.Axis cycle(final Direction.Axis axis) {
             return AXIS_VALUES[Math.floorMod(axis.ordinal() + 1, 3)];
         }
 
@@ -45,17 +45,17 @@ public enum AxisCycle {
     },
     BACKWARD {
         @Override
-        public int cycle(int i, int j, int k, Direction.Axis axis) {
-            return axis.choose(j, k, i);
+        public int cycle(final int x, final int y, final int z, final Direction.Axis axis) {
+            return axis.choose(y, z, x);
         }
 
         @Override
-        public double cycle(double d, double e, double f, Direction.Axis axis) {
-            return axis.choose(e, f, d);
+        public double cycle(final double x, final double y, final double z, final Direction.Axis axis) {
+            return axis.choose(y, z, x);
         }
 
         @Override
-        public Direction.Axis cycle(Direction.Axis axis) {
+        public Direction.Axis cycle(final Direction.Axis axis) {
             return AXIS_VALUES[Math.floorMod(axis.ordinal() - 1, 3)];
         }
 
@@ -68,16 +68,16 @@ public enum AxisCycle {
     public static final Direction.Axis[] AXIS_VALUES = Direction.Axis.values();
     public static final AxisCycle[] VALUES = values();
 
-    public abstract int cycle(int i, int j, int k, Direction.Axis axis);
+    public abstract int cycle(final int x, final int y, final int z, final Direction.Axis axis);
 
-    public abstract double cycle(double d, double e, double f, Direction.Axis axis);
+    public abstract double cycle(final double x, final double y, final double z, final Direction.Axis axis);
 
-    public abstract Direction.Axis cycle(Direction.Axis axis);
+    public abstract Direction.Axis cycle(final Direction.Axis axis);
 
     public abstract AxisCycle inverse();
 
-    public static AxisCycle between(Direction.Axis axis, Direction.Axis axis2) {
-        return VALUES[Math.floorMod(axis2.ordinal() - axis.ordinal(), 3)];
+    public static AxisCycle between(final Direction.Axis from, final Direction.Axis to) {
+        return VALUES[Math.floorMod(to.ordinal() - from.ordinal(), 3)];
     }
 }
 

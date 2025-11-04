@@ -5,8 +5,8 @@ import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 
 public class UpdateActivityFromSchedule {
     public static BehaviorControl<LivingEntity> create() {
-        return BehaviorBuilder.create(instance -> instance.point((serverLevel, livingEntity, l) -> {
-            livingEntity.getBrain().updateActivityFromSchedule(serverLevel.getDayTime(), serverLevel.getGameTime());
+        return BehaviorBuilder.create(i -> i.point((level, body, timestamp) -> {
+            body.getBrain().updateActivityFromSchedule(level.environmentAttributes(), level.getGameTime(), body.position());
             return true;
         }));
     }

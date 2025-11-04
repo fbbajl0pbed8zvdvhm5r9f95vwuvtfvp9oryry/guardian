@@ -3,11 +3,11 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.function.Predicate;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
@@ -24,104 +24,101 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
     private static final EntityType<?>[] MOBS = new EntityType[]{EntityType.SKELETON, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SPIDER};
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
 
-    public MonsterRoomFeature(Codec<NoneFeatureConfiguration> codec) {
+    public MonsterRoomFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        Predicate<BlockState> predicate = Feature.isReplaceable(BlockTags.FEATURES_CANNOT_REPLACE);
-        BlockPos blockPos = featurePlaceContext.origin();
-        RandomSource randomSource = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        int i = 3;
-        int j = randomSource.nextInt(2) + 2;
-        int k = -j - 1;
-        int l = j + 1;
-        int m = -1;
-        int n = 4;
-        int o = randomSource.nextInt(2) + 2;
-        int p = -o - 1;
-        int q = o + 1;
-        int r = 0;
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        Predicate<BlockState> replaceableTag = Feature.isReplaceable(BlockTags.FEATURES_CANNOT_REPLACE);
+        BlockPos origin = context.origin();
+        RandomSource random = context.random();
+        WorldGenLevel level = context.level();
+        int hr = 3;
+        int xr = random.nextInt(2) + 2;
+        int minX = -xr - 1;
+        int maxX = xr + 1;
+        int minY = -1;
+        int maxY = 4;
+        int zr = random.nextInt(2) + 2;
+        int minZ = -zr - 1;
+        int maxZ = zr + 1;
+        int holeCount = 0;
 
-        for (int s = k; s <= l; s++) {
-            for (int t = -1; t <= 4; t++) {
-                for (int u = p; u <= q; u++) {
-                    BlockPos blockPos2 = blockPos.offset(s, t, u);
-                    boolean bl = worldGenLevel.getBlockState(blockPos2).isSolid();
-                    if (t == -1 && !bl) {
+        for (int dx = minX; dx <= maxX; dx++) {
+            for (int dy = -1; dy <= 4; dy++) {
+                for (int dz = minZ; dz <= maxZ; dz++) {
+                    BlockPos holePos = origin.offset(dx, dy, dz);
+                    boolean solid = level.getBlockState(holePos).isSolid();
+                    if (dy == -1 && !solid) {
                         return false;
                     }
 
-                    if (t == 4 && !bl) {
+                    if (dy == 4 && !solid) {
                         return false;
                     }
 
-                    if ((s == k || s == l || u == p || u == q)
-                        && t == 0
-                        && worldGenLevel.isEmptyBlock(blockPos2)
-                        && worldGenLevel.isEmptyBlock(blockPos2.above())) {
-                        r++;
+                    if ((dx == minX || dx == maxX || dz == minZ || dz == maxZ) && dy == 0 && level.isEmptyBlock(holePos) && level.isEmptyBlock(holePos.above())
+                        )
+                     {
+                        holeCount++;
                     }
                 }
             }
         }
 
-        if (r >= 1 && r <= 5) {
-            for (int v = k; v <= l; v++) {
-                for (int w = 3; w >= -1; w--) {
-                    for (int x = p; x <= q; x++) {
-                        BlockPos blockPos3 = blockPos.offset(v, w, x);
-                        BlockState blockState = worldGenLevel.getBlockState(blockPos3);
-                        if (v == k || w == -1 || x == p || v == l || w == 4 || x == q) {
-                            if (blockPos3.getY() >= worldGenLevel.getMinY() && !worldGenLevel.getBlockState(blockPos3.below()).isSolid()) {
-                                worldGenLevel.setBlock(blockPos3, AIR, 2);
-                            } else if (blockState.isSolid() && !blockState.is(Blocks.CHEST)) {
-                                if (w == -1 && randomSource.nextInt(4) != 0) {
-                                    this.safeSetBlock(worldGenLevel, blockPos3, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), predicate);
+        if (holeCount >= 1 && holeCount <= 5) {
+            for (int dx = minX; dx <= maxX; dx++) {
+                for (int dy = 3; dy >= -1; dy--) {
+                    for (int dz = minZ; dz <= maxZ; dz++) {
+                        BlockPos wallBlock = origin.offset(dx, dy, dz);
+                        BlockState wallState = level.getBlockState(wallBlock);
+                        if (dx == minX || dy == -1 || dz == minZ || dx == maxX || dy == 4 || dz == maxZ) {
+                            if (wallBlock.getY() >= level.getMinY() && !level.getBlockState(wallBlock.below()).isSolid()) {
+                                level.setBlock(wallBlock, AIR, 2);
+                            } else if (wallState.isSolid() && !wallState.is(Blocks.CHEST)) {
+                                if (dy == -1 && random.nextInt(4) != 0) {
+                                    this.safeSetBlock(level, wallBlock, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), replaceableTag);
                                 } else {
-                                    this.safeSetBlock(worldGenLevel, blockPos3, Blocks.COBBLESTONE.defaultBlockState(), predicate);
+                                    this.safeSetBlock(level, wallBlock, Blocks.COBBLESTONE.defaultBlockState(), replaceableTag);
                                 }
                             }
-                        } else if (!blockState.is(Blocks.CHEST) && !blockState.is(Blocks.SPAWNER)) {
-                            this.safeSetBlock(worldGenLevel, blockPos3, AIR, predicate);
+                        } else if (!wallState.is(Blocks.CHEST) && !wallState.is(Blocks.SPAWNER)) {
+                            this.safeSetBlock(level, wallBlock, AIR, replaceableTag);
                         }
                     }
                 }
             }
 
-            for (int y = 0; y < 2; y++) {
-                for (int z = 0; z < 3; z++) {
-                    int ab = blockPos.getX() + randomSource.nextInt(j * 2 + 1) - j;
-                    int bb = blockPos.getY();
-                    int cb = blockPos.getZ() + randomSource.nextInt(o * 2 + 1) - o;
-                    BlockPos blockPos4 = new BlockPos(ab, bb, cb);
-                    if (worldGenLevel.isEmptyBlock(blockPos4)) {
-                        int db = 0;
+            for (int cc = 0; cc < 2; cc++) {
+                for (int i = 0; i < 3; i++) {
+                    int xc = origin.getX() + random.nextInt(xr * 2 + 1) - xr;
+                    int yc = origin.getY();
+                    int zc = origin.getZ() + random.nextInt(zr * 2 + 1) - zr;
+                    BlockPos chestPos = new BlockPos(xc, yc, zc);
+                    if (level.isEmptyBlock(chestPos)) {
+                        int wallCount = 0;
 
                         for (Direction direction : Direction.Plane.HORIZONTAL) {
-                            if (worldGenLevel.getBlockState(blockPos4.relative(direction)).isSolid()) {
-                                db++;
+                            if (level.getBlockState(chestPos.relative(direction)).isSolid()) {
+                                wallCount++;
                             }
                         }
 
-                        if (db == 1) {
-                            this.safeSetBlock(
-                                worldGenLevel, blockPos4, StructurePiece.reorient(worldGenLevel, blockPos4, Blocks.CHEST.defaultBlockState()), predicate
-                            );
-                            RandomizableContainer.setBlockEntityLootTable(worldGenLevel, randomSource, blockPos4, BuiltInLootTables.SIMPLE_DUNGEON);
+                        if (wallCount == 1) {
+                            this.safeSetBlock(level, chestPos, StructurePiece.reorient(level, chestPos, Blocks.CHEST.defaultBlockState()), replaceableTag);
+                            RandomizableContainer.setBlockEntityLootTable(level, random, chestPos, BuiltInLootTables.SIMPLE_DUNGEON);
                             break;
                         }
                     }
                 }
             }
 
-            this.safeSetBlock(worldGenLevel, blockPos, Blocks.SPAWNER.defaultBlockState(), predicate);
-            if (worldGenLevel.getBlockEntity(blockPos) instanceof SpawnerBlockEntity spawnerBlockEntity) {
-                spawnerBlockEntity.setEntityId(this.randomEntityId(randomSource), randomSource);
+            this.safeSetBlock(level, origin, Blocks.SPAWNER.defaultBlockState(), replaceableTag);
+            if (level.getBlockEntity(origin) instanceof SpawnerBlockEntity spawner) {
+                spawner.setEntityId(this.randomEntityId(random), random);
             } else {
-                LOGGER.error("Failed to fetch mob spawner entity at ({}, {}, {})", blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                LOGGER.error("Failed to fetch mob spawner entity at ({}, {}, {})", origin.getX(), origin.getY(), origin.getZ());
             }
 
             return true;
@@ -130,8 +127,8 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    private EntityType<?> randomEntityId(RandomSource randomSource) {
-        return Util.getRandom(MOBS, randomSource);
+    private EntityType<?> randomEntityId(final RandomSource random) {
+        return Util.getRandom(MOBS, random);
     }
 }
 

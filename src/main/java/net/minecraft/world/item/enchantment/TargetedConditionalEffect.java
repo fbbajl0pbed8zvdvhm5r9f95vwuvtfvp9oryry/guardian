@@ -11,44 +11,41 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public record TargetedConditionalEffect<T>(EnchantmentTarget enchanted, EnchantmentTarget affected, T effect, Optional<LootItemCondition> requirements) {
-    public static <S> Codec<TargetedConditionalEffect<S>> codec(Codec<S> codec, ContextKeySet contextKeySet) {
+    public static <S> Codec<TargetedConditionalEffect<S>> codec(final Codec<S> effectCodec, final ContextKeySet paramsSet) {
         return RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     EnchantmentTarget.CODEC.fieldOf("enchanted").forGetter(TargetedConditionalEffect::enchanted),
                     EnchantmentTarget.CODEC.fieldOf("affected").forGetter(TargetedConditionalEffect::affected),
-                    codec.fieldOf("effect").forGetter((Function<TargetedConditionalEffect<S>, S>)(TargetedConditionalEffect::effect)),
-                    ConditionalEffect.conditionCodec(contextKeySet).optionalFieldOf("requirements").forGetter(TargetedConditionalEffect::requirements)
+                    effectCodec.fieldOf("effect").forGetter((Function<TargetedConditionalEffect<S>, S>)(TargetedConditionalEffect::effect)),
+                    ConditionalEffect.conditionCodec(paramsSet).optionalFieldOf("requirements").forGetter(TargetedConditionalEffect::requirements)
                 )
                 .apply(
-                    instance,
+                    i,
                     (Function4<EnchantmentTarget, EnchantmentTarget, S, Optional<LootItemCondition>, TargetedConditionalEffect<S>>)(TargetedConditionalEffect::new)
                 )
         );
     }
 
-    public static <S> Codec<TargetedConditionalEffect<S>> equipmentDropsCodec(Codec<S> codec, ContextKeySet contextKeySet) {
+    public static <S> Codec<TargetedConditionalEffect<S>> equipmentDropsCodec(final Codec<S> effectCodec, final ContextKeySet paramsSet) {
         return RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     EnchantmentTarget.CODEC
                         .validate(
-                            enchantmentTarget -> enchantmentTarget != EnchantmentTarget.DAMAGING_ENTITY
-                                ? DataResult.success(enchantmentTarget)
+                            t -> t != EnchantmentTarget.DAMAGING_ENTITY
+                                ? DataResult.success(t)
                                 : DataResult.error(() -> "enchanted must be attacker or victim")
                         )
                         .fieldOf("enchanted")
                         .forGetter(TargetedConditionalEffect::enchanted),
-                    codec.fieldOf("effect").forGetter((Function<TargetedConditionalEffect<S>, S>)(TargetedConditionalEffect::effect)),
-                    ConditionalEffect.conditionCodec(contextKeySet).optionalFieldOf("requirements").forGetter(TargetedConditionalEffect::requirements)
+                    effectCodec.fieldOf("effect").forGetter((Function<TargetedConditionalEffect<S>, S>)(TargetedConditionalEffect::effect)),
+                    ConditionalEffect.conditionCodec(paramsSet).optionalFieldOf("requirements").forGetter(TargetedConditionalEffect::requirements)
                 )
-                .apply(
-                    instance,
-                    (enchantmentTarget, object, optional) -> new TargetedConditionalEffect<>(enchantmentTarget, EnchantmentTarget.VICTIM, object, optional)
-                )
+                .apply(i, (target, effect, requirements) -> new TargetedConditionalEffect<>(target, EnchantmentTarget.VICTIM, effect, requirements))
         );
     }
 
-    public boolean matches(LootContext lootContext) {
-        return this.requirements.isEmpty() ? true : this.requirements.get().test(lootContext);
+    public boolean matches(final LootContext context) {
+        return this.requirements.isEmpty() ? true : this.requirements.get().test(context);
     }
 }
 

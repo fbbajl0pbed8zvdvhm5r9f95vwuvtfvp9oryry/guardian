@@ -23,165 +23,168 @@ public abstract class FoliagePlacer {
     protected final IntProvider radius;
     protected final IntProvider offset;
 
-    protected static <P extends FoliagePlacer> P2<Mu<P>, IntProvider, IntProvider> foliagePlacerParts(Instance<P> instance) {
+    protected static <P extends FoliagePlacer> P2<Mu<P>, IntProvider, IntProvider> foliagePlacerParts(final Instance<P> instance) {
         return instance.group(
-            IntProvider.codec(0, 16).fieldOf("radius").forGetter(foliagePlacer -> foliagePlacer.radius),
-            IntProvider.codec(0, 16).fieldOf("offset").forGetter(foliagePlacer -> foliagePlacer.offset)
+            IntProvider.codec(0, 16).fieldOf("radius").forGetter(p -> p.radius), IntProvider.codec(0, 16).fieldOf("offset").forGetter(p -> p.offset)
         );
     }
 
-    public FoliagePlacer(IntProvider intProvider, IntProvider intProvider2) {
-        this.radius = intProvider;
-        this.offset = intProvider2;
+    public FoliagePlacer(final IntProvider radius, final IntProvider offset) {
+        this.radius = radius;
+        this.offset = offset;
     }
 
     protected abstract FoliagePlacerType<?> type();
 
     public void createFoliage(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final int treeHeight,
+        final FoliagePlacer.FoliageAttachment foliageAttachment,
+        final int foliageHeight,
+        final int leafRadius
     ) {
-        this.createFoliage(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, i, foliageAttachment, j, k, this.offset(randomSource));
+        this.createFoliage(level, foliageSetter, random, config, treeHeight, foliageAttachment, foliageHeight, leafRadius, this.offset(random));
     }
 
     protected abstract void createFoliage(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final int treeHeight,
+        final FoliagePlacer.FoliageAttachment foliageAttachment,
+        final int foliageHeight,
+        final int leafRadius,
+        final int offset
     );
 
-    public abstract int foliageHeight(RandomSource randomSource, int i, TreeConfiguration treeConfiguration);
+    public abstract int foliageHeight(final RandomSource random, final int treeHeight, final TreeConfiguration config);
 
-    public int foliageRadius(RandomSource randomSource, int i) {
-        return this.radius.sample(randomSource);
+    public int foliageRadius(final RandomSource random, final int trunkHeight) {
+        return this.radius.sample(random);
     }
 
-    private int offset(RandomSource randomSource) {
-        return this.offset.sample(randomSource);
+    private int offset(final RandomSource random) {
+        return this.offset.sample(random);
     }
 
-    protected abstract boolean shouldSkipLocation(RandomSource randomSource, int i, int j, int k, int l, boolean bl);
+    protected abstract boolean shouldSkipLocation(
+        final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk
+    );
 
-    protected boolean shouldSkipLocationSigned(RandomSource randomSource, int i, int j, int k, int l, boolean bl) {
-        int m;
-        int n;
-        if (bl) {
-            m = Math.min(Math.abs(i), Math.abs(i - 1));
-            n = Math.min(Math.abs(k), Math.abs(k - 1));
+    protected boolean shouldSkipLocationSigned(
+        final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk
+    ) {
+        int minDx;
+        int minDz;
+        if (doubleTrunk) {
+            minDx = Math.min(Math.abs(dx), Math.abs(dx - 1));
+            minDz = Math.min(Math.abs(dz), Math.abs(dz - 1));
         } else {
-            m = Math.abs(i);
-            n = Math.abs(k);
+            minDx = Math.abs(dx);
+            minDz = Math.abs(dz);
         }
 
-        return this.shouldSkipLocation(randomSource, m, j, n, l, bl);
+        return this.shouldSkipLocation(random, minDx, y, minDz, currentRadius, doubleTrunk);
     }
 
     protected void placeLeavesRow(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        BlockPos blockPos,
-        int i,
-        int j,
-        boolean bl
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final BlockPos origin,
+        final int currentRadius,
+        final int y,
+        final boolean doubleTrunk
     ) {
-        int k = bl ? 1 : 0;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int offset = doubleTrunk ? 1 : 0;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int l = -i; l <= i + k; l++) {
-            for (int m = -i; m <= i + k; m++) {
-                if (!this.shouldSkipLocationSigned(randomSource, l, j, m, i, bl)) {
-                    mutableBlockPos.setWithOffset(blockPos, l, j, m);
-                    tryPlaceLeaf(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, mutableBlockPos);
+        for (int dx = -currentRadius; dx <= currentRadius + offset; dx++) {
+            for (int dz = -currentRadius; dz <= currentRadius + offset; dz++) {
+                if (!this.shouldSkipLocationSigned(random, dx, y, dz, currentRadius, doubleTrunk)) {
+                    pos.setWithOffset(origin, dx, y, dz);
+                    tryPlaceLeaf(level, foliageSetter, random, config, pos);
                 }
             }
         }
     }
 
     protected final void placeLeavesRowWithHangingLeavesBelow(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        BlockPos blockPos,
-        int i,
-        int j,
-        boolean bl,
-        float f,
-        float g
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final BlockPos origin,
+        final int currentRadius,
+        final int y,
+        final boolean doubleTrunk,
+        final float hangingLeavesChance,
+        final float hangingLeavesExtensionChance
     ) {
-        this.placeLeavesRow(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, blockPos, i, j, bl);
-        int k = bl ? 1 : 0;
-        BlockPos blockPos2 = blockPos.below();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        this.placeLeavesRow(level, foliageSetter, random, config, origin, currentRadius, y, doubleTrunk);
+        int offset = doubleTrunk ? 1 : 0;
+        BlockPos logPos = origin.below();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            Direction direction2 = direction.getClockWise();
-            int l = direction2.getAxisDirection() == Direction.AxisDirection.POSITIVE ? i + k : i;
-            mutableBlockPos.setWithOffset(blockPos, 0, j - 1, 0).move(direction2, l).move(direction, -i);
-            int m = -i;
+        for (Direction alongEdge : Direction.Plane.HORIZONTAL) {
+            Direction toEdge = alongEdge.getClockWise();
+            int offsetToEdge = toEdge.getAxisDirection() == Direction.AxisDirection.POSITIVE ? currentRadius + offset : currentRadius;
+            pos.setWithOffset(origin, 0, y - 1, 0).move(toEdge, offsetToEdge).move(alongEdge, -currentRadius);
+            int offsetAlongEdge = -currentRadius;
 
-            while (m < i + k) {
-                boolean bl2 = foliageSetter.isSet(mutableBlockPos.move(Direction.UP));
-                mutableBlockPos.move(Direction.DOWN);
-                if (bl2 && tryPlaceExtension(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, f, blockPos2, mutableBlockPos)) {
-                    mutableBlockPos.move(Direction.DOWN);
-                    tryPlaceExtension(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, g, blockPos2, mutableBlockPos);
-                    mutableBlockPos.move(Direction.UP);
+            while (offsetAlongEdge < currentRadius + offset) {
+                boolean leavesAbove = foliageSetter.isSet(pos.move(Direction.UP));
+                pos.move(Direction.DOWN);
+                if (leavesAbove && tryPlaceExtension(level, foliageSetter, random, config, hangingLeavesChance, logPos, pos)) {
+                    pos.move(Direction.DOWN);
+                    tryPlaceExtension(level, foliageSetter, random, config, hangingLeavesExtensionChance, logPos, pos);
+                    pos.move(Direction.UP);
                 }
 
-                m++;
-                mutableBlockPos.move(direction);
+                offsetAlongEdge++;
+                pos.move(alongEdge);
             }
         }
     }
 
     private static boolean tryPlaceExtension(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        float f,
-        BlockPos blockPos,
-        BlockPos.MutableBlockPos mutableBlockPos
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final float chance,
+        final BlockPos logPos,
+        final BlockPos.MutableBlockPos pos
     ) {
-        if (mutableBlockPos.distManhattan(blockPos) >= 7) {
+        if (pos.distManhattan(logPos) >= 7) {
             return false;
         } else {
-            return randomSource.nextFloat() > f ? false : tryPlaceLeaf(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, mutableBlockPos);
+            return random.nextFloat() > chance ? false : tryPlaceLeaf(level, foliageSetter, random, config, pos);
         }
     }
 
     protected static boolean tryPlaceLeaf(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        BlockPos blockPos
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final BlockPos pos
     ) {
-        boolean bl = levelSimulatedReader.isStateAtPosition(blockPos, blockStatex -> blockStatex.getValueOrElse(BlockStateProperties.PERSISTENT, false));
-        if (!bl && TreeFeature.validTreePos(levelSimulatedReader, blockPos)) {
-            BlockState blockState = treeConfiguration.foliageProvider.getState(randomSource, blockPos);
-            if (blockState.hasProperty(BlockStateProperties.WATERLOGGED)) {
-                blockState = blockState.setValue(
-                    BlockStateProperties.WATERLOGGED, levelSimulatedReader.isFluidAtPosition(blockPos, fluidState -> fluidState.isSourceOfType(Fluids.WATER))
+        boolean isPersistent = level.isStateAtPosition(pos, state -> state.getValueOrElse(BlockStateProperties.PERSISTENT, false));
+        if (!isPersistent && TreeFeature.validTreePos(level, pos)) {
+            BlockState foliageState = config.foliageProvider.getState(random, pos);
+            if (foliageState.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                foliageState = foliageState.setValue(
+                    BlockStateProperties.WATERLOGGED, level.isFluidAtPosition(pos, fluidState -> fluidState.isSourceOfType(Fluids.WATER))
                 );
             }
 
-            foliageSetter.set(blockPos, blockState);
+            foliageSetter.set(pos, foliageState);
             return true;
         } else {
             return false;
@@ -193,10 +196,10 @@ public abstract class FoliagePlacer {
         private final int radiusOffset;
         private final boolean doubleTrunk;
 
-        public FoliageAttachment(BlockPos blockPos, int i, boolean bl) {
-            this.pos = blockPos;
-            this.radiusOffset = i;
-            this.doubleTrunk = bl;
+        public FoliageAttachment(final BlockPos pos, final int radiusOffset, final boolean doubleTrunk) {
+            this.pos = pos;
+            this.radiusOffset = radiusOffset;
+            this.doubleTrunk = doubleTrunk;
         }
 
         public BlockPos pos() {
@@ -213,9 +216,9 @@ public abstract class FoliagePlacer {
     }
 
     public interface FoliageSetter {
-        void set(BlockPos blockPos, BlockState blockState);
+        void set(final BlockPos pos, final BlockState state);
 
-        boolean isSet(BlockPos blockPos);
+        boolean isSet(final BlockPos pos);
     }
 }
 

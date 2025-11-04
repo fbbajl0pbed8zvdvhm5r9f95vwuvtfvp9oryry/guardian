@@ -34,22 +34,17 @@ import org.slf4j.Logger;
 public class FlatLevelGeneratorSettings {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<FlatLevelGeneratorSettings> CODEC = RecordCodecBuilder.<FlatLevelGeneratorSettings>create(
-            instance -> instance.group(
-                    RegistryCodecs.homogeneousList(Registries.STRUCTURE_SET)
-                        .lenientOptionalFieldOf("structure_overrides")
-                        .forGetter(flatLevelGeneratorSettings -> flatLevelGeneratorSettings.structureOverrides),
+            i -> i.group(
+                    RegistryCodecs.homogeneousList(Registries.STRUCTURE_SET).lenientOptionalFieldOf("structure_overrides").forGetter(c -> c.structureOverrides),
                     FlatLayerInfo.CODEC.listOf().fieldOf("layers").forGetter(FlatLevelGeneratorSettings::getLayersInfo),
-                    Codec.BOOL.fieldOf("lakes").orElse(false).forGetter(flatLevelGeneratorSettings -> flatLevelGeneratorSettings.addLakes),
-                    Codec.BOOL.fieldOf("features").orElse(false).forGetter(flatLevelGeneratorSettings -> flatLevelGeneratorSettings.decoration),
-                    Biome.CODEC
-                        .lenientOptionalFieldOf("biome")
-                        .orElseGet(Optional::empty)
-                        .forGetter(flatLevelGeneratorSettings -> Optional.of(flatLevelGeneratorSettings.biome)),
+                    Codec.BOOL.fieldOf("lakes").orElse(false).forGetter(s -> s.addLakes),
+                    Codec.BOOL.fieldOf("features").orElse(false).forGetter(s -> s.decoration),
+                    Biome.CODEC.lenientOptionalFieldOf("biome").orElseGet(Optional::empty).forGetter(s -> Optional.of(s.biome)),
                     RegistryOps.retrieveElement(Biomes.PLAINS),
                     RegistryOps.retrieveElement(MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND),
                     RegistryOps.retrieveElement(MiscOverworldPlacements.LAKE_LAVA_SURFACE)
                 )
-                .apply(instance, FlatLevelGeneratorSettings::new)
+                .apply(i, FlatLevelGeneratorSettings::new)
         )
         .comapFlatMap(FlatLevelGeneratorSettings::validateHeight, Function.identity())
         .stable();
@@ -62,69 +57,73 @@ public class FlatLevelGeneratorSettings {
     private boolean addLakes;
     private final List<Holder<PlacedFeature>> lakes;
 
-    private static DataResult<FlatLevelGeneratorSettings> validateHeight(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
-        int i = flatLevelGeneratorSettings.layersInfo.stream().mapToInt(FlatLayerInfo::getHeight).sum();
-        return i > DimensionType.Y_SIZE
-            ? DataResult.error(() -> "Sum of layer heights is > " + DimensionType.Y_SIZE, flatLevelGeneratorSettings)
-            : DataResult.success(flatLevelGeneratorSettings);
+    private static DataResult<FlatLevelGeneratorSettings> validateHeight(final FlatLevelGeneratorSettings settings) {
+        int totalHeight = settings.layersInfo.stream().mapToInt(FlatLayerInfo::getHeight).sum();
+        return totalHeight > DimensionType.Y_SIZE
+            ? DataResult.error(() -> "Sum of layer heights is > " + DimensionType.Y_SIZE, settings)
+            : DataResult.success(settings);
     }
 
     private FlatLevelGeneratorSettings(
-        Optional<HolderSet<StructureSet>> optional,
-        List<FlatLayerInfo> list,
-        boolean bl,
-        boolean bl2,
-        Optional<Holder<Biome>> optional2,
-        Holder.Reference<Biome> reference,
-        Holder<PlacedFeature> holder,
-        Holder<PlacedFeature> holder2
+        final Optional<HolderSet<StructureSet>> structureOverrides,
+        final List<FlatLayerInfo> layers,
+        final boolean lakes,
+        final boolean features,
+        final Optional<Holder<Biome>> biome,
+        final Holder.Reference<Biome> fallbackBiome,
+        final Holder<PlacedFeature> lavaUnderground,
+        final Holder<PlacedFeature> lavaSurface
     ) {
-        this(optional, getBiome(optional2, reference), List.of(holder, holder2));
-        if (bl) {
+        this(structureOverrides, getBiome(biome, fallbackBiome), List.of(lavaUnderground, lavaSurface));
+        if (lakes) {
             this.setAddLakes();
         }
 
-        if (bl2) {
+        if (features) {
             this.setDecoration();
         }
 
-        this.layersInfo.addAll(list);
+        this.layersInfo.addAll(layers);
         this.updateLayers();
     }
 
-    private static Holder<Biome> getBiome(Optional<? extends Holder<Biome>> optional, Holder<Biome> holder) {
-        if (optional.isEmpty()) {
+    private static Holder<Biome> getBiome(final Optional<? extends Holder<Biome>> biome, final Holder<Biome> fallbackBiome) {
+        if (biome.isEmpty()) {
             LOGGER.error("Unknown biome, defaulting to plains");
-            return holder;
+            return fallbackBiome;
         } else {
-            return (Holder<Biome>)optional.get();
+            return (Holder<Biome>)biome.get();
         }
     }
 
-    public FlatLevelGeneratorSettings(Optional<HolderSet<StructureSet>> optional, Holder<Biome> holder, List<Holder<PlacedFeature>> list) {
-        this.structureOverrides = optional;
-        this.biome = holder;
+    public FlatLevelGeneratorSettings(
+        final Optional<HolderSet<StructureSet>> structureOverrides, final Holder<Biome> biome, final List<Holder<PlacedFeature>> lakes
+    ) {
+        this.structureOverrides = structureOverrides;
+        this.biome = biome;
         this.layers = Lists.newArrayList();
-        this.lakes = list;
+        this.lakes = lakes;
     }
 
-    public FlatLevelGeneratorSettings withBiomeAndLayers(List<FlatLayerInfo> list, Optional<HolderSet<StructureSet>> optional, Holder<Biome> holder) {
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(optional, holder, this.lakes);
+    public FlatLevelGeneratorSettings withBiomeAndLayers(
+        final List<FlatLayerInfo> layers, final Optional<HolderSet<StructureSet>> structureOverrides, final Holder<Biome> biome
+    ) {
+        FlatLevelGeneratorSettings settings = new FlatLevelGeneratorSettings(structureOverrides, biome, this.lakes);
 
-        for (FlatLayerInfo flatLayerInfo : list) {
-            flatLevelGeneratorSettings.layersInfo.add(new FlatLayerInfo(flatLayerInfo.getHeight(), flatLayerInfo.getBlockState().getBlock()));
-            flatLevelGeneratorSettings.updateLayers();
+        for (FlatLayerInfo layerInfo : layers) {
+            settings.layersInfo.add(new FlatLayerInfo(layerInfo.getHeight(), layerInfo.getBlockState().getBlock()));
+            settings.updateLayers();
         }
 
         if (this.decoration) {
-            flatLevelGeneratorSettings.setDecoration();
+            settings.setDecoration();
         }
 
         if (this.addLakes) {
-            flatLevelGeneratorSettings.setAddLakes();
+            settings.setAddLakes();
         }
 
-        return flatLevelGeneratorSettings;
+        return settings;
     }
 
     public void setDecoration() {
@@ -135,47 +134,47 @@ public class FlatLevelGeneratorSettings {
         this.addLakes = true;
     }
 
-    public BiomeGenerationSettings adjustGenerationSettings(Holder<Biome> holder) {
-        if (!holder.equals(this.biome)) {
-            return holder.value().getGenerationSettings();
+    public BiomeGenerationSettings adjustGenerationSettings(final Holder<Biome> sourceBiome) {
+        if (!sourceBiome.equals(this.biome)) {
+            return sourceBiome.value().getGenerationSettings();
         }
 
         BiomeGenerationSettings biomeGenerationSettings = this.getBiome().value().getGenerationSettings();
-        BiomeGenerationSettings.PlainBuilder plainBuilder = new BiomeGenerationSettings.PlainBuilder();
+        BiomeGenerationSettings.PlainBuilder newGenerationSettings = new BiomeGenerationSettings.PlainBuilder();
         if (this.addLakes) {
-            for (Holder<PlacedFeature> holder2 : this.lakes) {
-                plainBuilder.addFeature(GenerationStep.Decoration.LAKES, holder2);
+            for (Holder<PlacedFeature> lake : this.lakes) {
+                newGenerationSettings.addFeature(GenerationStep.Decoration.LAKES, lake);
             }
         }
 
-        boolean bl = (!this.voidGen || holder.is(Biomes.THE_VOID)) && this.decoration;
-        if (bl) {
-            List<HolderSet<PlacedFeature>> list = biomeGenerationSettings.features();
+        boolean biomeDecoration = (!this.voidGen || sourceBiome.is(Biomes.THE_VOID)) && this.decoration;
+        if (biomeDecoration) {
+            List<HolderSet<PlacedFeature>> features = biomeGenerationSettings.features();
 
-            for (int i = 0; i < list.size(); i++) {
-                if (i != GenerationStep.Decoration.UNDERGROUND_STRUCTURES.ordinal()
-                    && i != GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal()
-                    && (!this.addLakes || i != GenerationStep.Decoration.LAKES.ordinal())) {
-                    for (Holder<PlacedFeature> holder3 : list.get(i)) {
-                        plainBuilder.addFeature(i, holder3);
+            for (int stepIndex = 0; stepIndex < features.size(); stepIndex++) {
+                if (stepIndex != GenerationStep.Decoration.UNDERGROUND_STRUCTURES.ordinal()
+                    && stepIndex != GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal()
+                    && (!this.addLakes || stepIndex != GenerationStep.Decoration.LAKES.ordinal())) {
+                    for (Holder<PlacedFeature> feature : features.get(stepIndex)) {
+                        newGenerationSettings.addFeature(stepIndex, feature);
                     }
                 }
             }
         }
 
-        List<BlockState> list2 = this.getLayers();
+        List<BlockState> layers = this.getLayers();
 
-        for (int j = 0; j < list2.size(); j++) {
-            BlockState blockState = list2.get(j);
-            if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
-                list2.set(j, null);
-                plainBuilder.addFeature(
-                    GenerationStep.Decoration.TOP_LAYER_MODIFICATION, PlacementUtils.inlinePlaced(Feature.FILL_LAYER, new LayerConfiguration(j, blockState))
+        for (int i = 0; i < layers.size(); i++) {
+            BlockState layer = layers.get(i);
+            if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(layer)) {
+                layers.set(i, null);
+                newGenerationSettings.addFeature(
+                    GenerationStep.Decoration.TOP_LAYER_MODIFICATION, PlacementUtils.inlinePlaced(Feature.FILL_LAYER, new LayerConfiguration(i, layer))
                 );
             }
         }
 
-        return plainBuilder.build();
+        return newGenerationSettings.build();
     }
 
     public Optional<HolderSet<StructureSet>> structureOverrides() {
@@ -197,38 +196,38 @@ public class FlatLevelGeneratorSettings {
     public void updateLayers() {
         this.layers.clear();
 
-        for (FlatLayerInfo flatLayerInfo : this.layersInfo) {
-            for (int i = 0; i < flatLayerInfo.getHeight(); i++) {
-                this.layers.add(flatLayerInfo.getBlockState());
+        for (FlatLayerInfo layer : this.layersInfo) {
+            for (int y = 0; y < layer.getHeight(); y++) {
+                this.layers.add(layer.getBlockState());
             }
         }
 
-        this.voidGen = this.layers.stream().allMatch(blockState -> blockState.is(Blocks.AIR));
+        this.voidGen = this.layers.stream().allMatch(s -> s.is(Blocks.AIR));
     }
 
     public static FlatLevelGeneratorSettings getDefault(
-        HolderGetter<Biome> holderGetter, HolderGetter<StructureSet> holderGetter2, HolderGetter<PlacedFeature> holderGetter3
+        final HolderGetter<Biome> biomes, final HolderGetter<StructureSet> structureSets, final HolderGetter<PlacedFeature> placedFeatures
     ) {
-        HolderSet<StructureSet> holderSet = HolderSet.direct(
-            holderGetter2.getOrThrow(BuiltinStructureSets.STRONGHOLDS), holderGetter2.getOrThrow(BuiltinStructureSets.VILLAGES)
+        HolderSet<StructureSet> structureSettings = HolderSet.direct(
+            structureSets.getOrThrow(BuiltinStructureSets.STRONGHOLDS), structureSets.getOrThrow(BuiltinStructureSets.VILLAGES)
         );
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(
-            Optional.of(holderSet), getDefaultBiome(holderGetter), createLakesList(holderGetter3)
+        FlatLevelGeneratorSettings result = new FlatLevelGeneratorSettings(
+            Optional.of(structureSettings), getDefaultBiome(biomes), createLakesList(placedFeatures)
         );
-        flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.BEDROCK));
-        flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(2, Blocks.DIRT));
-        flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.GRASS_BLOCK));
-        flatLevelGeneratorSettings.updateLayers();
-        return flatLevelGeneratorSettings;
+        result.getLayersInfo().add(new FlatLayerInfo(1, Blocks.BEDROCK));
+        result.getLayersInfo().add(new FlatLayerInfo(2, Blocks.DIRT));
+        result.getLayersInfo().add(new FlatLayerInfo(1, Blocks.GRASS_BLOCK));
+        result.updateLayers();
+        return result;
     }
 
-    public static Holder<Biome> getDefaultBiome(HolderGetter<Biome> holderGetter) {
-        return holderGetter.getOrThrow(Biomes.PLAINS);
+    public static Holder<Biome> getDefaultBiome(final HolderGetter<Biome> biomes) {
+        return biomes.getOrThrow(Biomes.PLAINS);
     }
 
-    public static List<Holder<PlacedFeature>> createLakesList(HolderGetter<PlacedFeature> holderGetter) {
+    public static List<Holder<PlacedFeature>> createLakesList(final HolderGetter<PlacedFeature> placedFeatures) {
         return List.of(
-            holderGetter.getOrThrow(MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND), holderGetter.getOrThrow(MiscOverworldPlacements.LAKE_LAVA_SURFACE)
+            placedFeatures.getOrThrow(MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND), placedFeatures.getOrThrow(MiscOverworldPlacements.LAKE_LAVA_SURFACE)
         );
     }
 }

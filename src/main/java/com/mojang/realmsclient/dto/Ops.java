@@ -14,22 +14,22 @@ import org.slf4j.Logger;
 public record Ops(Set<String> ops) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static Ops parse(String string) {
-        Set<String> set = new HashSet<>();
+    public static Ops parse(final String json) {
+        Set<String> ops = new HashSet<>();
 
         try {
-            JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
-            JsonElement jsonElement = jsonObject.get("ops");
-            if (jsonElement.isJsonArray()) {
-                for (JsonElement jsonElement2 : jsonElement.getAsJsonArray()) {
-                    set.add(jsonElement2.getAsString());
+            JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
+            JsonElement opsArray = jsonObject.get("ops");
+            if (opsArray.isJsonArray()) {
+                for (JsonElement opsElement : opsArray.getAsJsonArray()) {
+                    ops.add(opsElement.getAsString());
                 }
             }
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse Ops", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse Ops", e);
         }
 
-        return new Ops(set);
+        return new Ops(ops);
     }
 }
 

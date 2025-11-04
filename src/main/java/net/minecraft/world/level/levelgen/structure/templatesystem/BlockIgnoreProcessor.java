@@ -16,26 +16,26 @@ public class BlockIgnoreProcessor extends StructureProcessor {
         .xmap(BlockBehaviour.BlockStateBase::getBlock, Block::defaultBlockState)
         .listOf()
         .fieldOf("blocks")
-        .xmap(BlockIgnoreProcessor::new, blockIgnoreProcessor -> blockIgnoreProcessor.toIgnore);
+        .xmap(BlockIgnoreProcessor::new, p -> p.toIgnore);
     public static final BlockIgnoreProcessor STRUCTURE_BLOCK = new BlockIgnoreProcessor(ImmutableList.of(Blocks.STRUCTURE_BLOCK));
     public static final BlockIgnoreProcessor AIR = new BlockIgnoreProcessor(ImmutableList.of(Blocks.AIR));
     public static final BlockIgnoreProcessor STRUCTURE_AND_AIR = new BlockIgnoreProcessor(ImmutableList.of(Blocks.AIR, Blocks.STRUCTURE_BLOCK));
     private final ImmutableList<Block> toIgnore;
 
-    public BlockIgnoreProcessor(List<Block> list) {
-        this.toIgnore = ImmutableList.copyOf(list);
+    public BlockIgnoreProcessor(final List<Block> toIgnore) {
+        this.toIgnore = ImmutableList.copyOf(toIgnore);
     }
 
     @Override
     public StructureTemplate.@Nullable StructureBlockInfo processBlock(
-        LevelReader levelReader,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
-        StructurePlaceSettings structurePlaceSettings
+        final LevelReader level,
+        final BlockPos targetPosition,
+        final BlockPos referencePos,
+        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final StructureTemplate.StructureBlockInfo processedBlockInfo,
+        final StructurePlaceSettings settings
     ) {
-        return this.toIgnore.contains(structureBlockInfo2.state().getBlock()) ? null : structureBlockInfo2;
+        return this.toIgnore.contains(processedBlockInfo.state().getBlock()) ? null : processedBlockInfo;
     }
 
     @Override

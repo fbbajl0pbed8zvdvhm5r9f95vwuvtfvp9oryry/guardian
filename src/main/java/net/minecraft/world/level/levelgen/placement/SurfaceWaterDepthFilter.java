@@ -9,24 +9,23 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public class SurfaceWaterDepthFilter extends PlacementFilter {
     public static final MapCodec<SurfaceWaterDepthFilter> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.INT.fieldOf("max_water_depth").forGetter(surfaceWaterDepthFilter -> surfaceWaterDepthFilter.maxWaterDepth))
-            .apply(instance, SurfaceWaterDepthFilter::new)
+        i -> i.group(Codec.INT.fieldOf("max_water_depth").forGetter(c -> c.maxWaterDepth)).apply(i, SurfaceWaterDepthFilter::new)
     );
     private final int maxWaterDepth;
 
-    private SurfaceWaterDepthFilter(int i) {
-        this.maxWaterDepth = i;
+    private SurfaceWaterDepthFilter(final int maxWaterDepth) {
+        this.maxWaterDepth = maxWaterDepth;
     }
 
-    public static SurfaceWaterDepthFilter forMaxDepth(int i) {
-        return new SurfaceWaterDepthFilter(i);
+    public static SurfaceWaterDepthFilter forMaxDepth(final int maxWaterDepth) {
+        return new SurfaceWaterDepthFilter(maxWaterDepth);
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        int i = placementContext.getHeight(Heightmap.Types.OCEAN_FLOOR, blockPos.getX(), blockPos.getZ());
-        int j = placementContext.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ());
-        return j - i <= this.maxWaterDepth;
+    protected boolean shouldPlace(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        int yOceanFloor = context.getHeight(Heightmap.Types.OCEAN_FLOOR, origin.getX(), origin.getZ());
+        int ySurfaceFloor = context.getHeight(Heightmap.Types.WORLD_SURFACE, origin.getX(), origin.getZ());
+        return ySurfaceFloor - yOceanFloor <= this.maxWaterDepth;
     }
 
     @Override

@@ -15,45 +15,45 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public class CountOnEveryLayerPlacement extends PlacementModifier {
     public static final MapCodec<CountOnEveryLayerPlacement> CODEC = IntProvider.codec(0, 256)
         .fieldOf("count")
-        .xmap(CountOnEveryLayerPlacement::new, countOnEveryLayerPlacement -> countOnEveryLayerPlacement.count);
+        .xmap(CountOnEveryLayerPlacement::new, c -> c.count);
     private final IntProvider count;
 
-    private CountOnEveryLayerPlacement(IntProvider intProvider) {
-        this.count = intProvider;
+    private CountOnEveryLayerPlacement(final IntProvider count) {
+        this.count = count;
     }
 
-    public static CountOnEveryLayerPlacement of(IntProvider intProvider) {
-        return new CountOnEveryLayerPlacement(intProvider);
+    public static CountOnEveryLayerPlacement of(final IntProvider count) {
+        return new CountOnEveryLayerPlacement(count);
     }
 
-    public static CountOnEveryLayerPlacement of(int i) {
-        return of(ConstantInt.of(i));
+    public static CountOnEveryLayerPlacement of(final int count) {
+        return of(ConstantInt.of(count));
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        Builder<BlockPos> builder = Stream.builder();
-        int i = 0;
+    public Stream<BlockPos> getPositions(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        Builder<BlockPos> positions = Stream.builder();
+        int layer = 0;
 
-        boolean bl;
+        boolean foundAny;
         do {
-            bl = false;
+            foundAny = false;
 
-            for (int j = 0; j < this.count.sample(randomSource); j++) {
-                int k = randomSource.nextInt(16) + blockPos.getX();
-                int l = randomSource.nextInt(16) + blockPos.getZ();
-                int m = placementContext.getHeight(Heightmap.Types.MOTION_BLOCKING, k, l);
-                int n = findOnGroundYPosition(placementContext, k, m, l, i);
-                if (n != Integer.MAX_VALUE) {
-                    builder.add(new BlockPos(k, n, l));
-                    bl = true;
+            for (int i = 0; i < this.count.sample(random); i++) {
+                int x = random.nextInt(16) + origin.getX();
+                int z = random.nextInt(16) + origin.getZ();
+                int startY = context.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                int y = findOnGroundYPosition(context, x, startY, z, layer);
+                if (y != Integer.MAX_VALUE) {
+                    positions.add(new BlockPos(x, y, z));
+                    foundAny = true;
                 }
             }
 
-            i++;
-        } while (bl);
+            layer++;
+        } while (foundAny);
 
-        return builder.build();
+        return positions.build();
     }
 
     @Override
@@ -61,29 +61,29 @@ public class CountOnEveryLayerPlacement extends PlacementModifier {
         return PlacementModifierType.COUNT_ON_EVERY_LAYER;
     }
 
-    private static int findOnGroundYPosition(PlacementContext placementContext, int i, int j, int k, int l) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(i, j, k);
-        int m = 0;
-        BlockState blockState = placementContext.getBlockState(mutableBlockPos);
+    private static int findOnGroundYPosition(final PlacementContext context, final int xStart, final int yStart, final int zStart, final int layerToPlaceOn) {
+        BlockPos.MutableBlockPos currentPos = new BlockPos.MutableBlockPos(xStart, yStart, zStart);
+        int currentLayer = 0;
+        BlockState currentBlock = context.getBlockState(currentPos);
 
-        for (int n = j; n >= placementContext.getMinY() + 1; n--) {
-            mutableBlockPos.setY(n - 1);
-            BlockState blockState2 = placementContext.getBlockState(mutableBlockPos);
-            if (!isEmpty(blockState2) && isEmpty(blockState) && !blockState2.is(Blocks.BEDROCK)) {
-                if (m == l) {
-                    return mutableBlockPos.getY() + 1;
+        for (int y = yStart; y >= context.getMinY() + 1; y--) {
+            currentPos.setY(y - 1);
+            BlockState belowBlock = context.getBlockState(currentPos);
+            if (!isEmpty(belowBlock) && isEmpty(currentBlock) && !belowBlock.is(Blocks.BEDROCK)) {
+                if (currentLayer == layerToPlaceOn) {
+                    return currentPos.getY() + 1;
                 }
 
-                m++;
+                currentLayer++;
             }
 
-            blockState = blockState2;
+            currentBlock = belowBlock;
         }
 
         return Integer.MAX_VALUE;
     }
 
-    private static boolean isEmpty(BlockState blockState) {
+    private static boolean isEmpty(final BlockState blockState) {
         return blockState.isAir() || blockState.is(Blocks.WATER) || blockState.is(Blocks.LAVA);
     }
 }

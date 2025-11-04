@@ -17,23 +17,23 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class InstrumentItem extends Item {
-    public InstrumentItem(Item.Properties properties) {
+    public InstrumentItem(final Item.Properties properties) {
         super(properties);
     }
 
-    public static ItemStack create(Item item, Holder<Instrument> holder) {
+    public static ItemStack create(final Item item, final Holder<Instrument> instrument) {
         ItemStack itemStack = new ItemStack(item);
-        itemStack.set(DataComponents.INSTRUMENT, new InstrumentComponent(holder));
+        itemStack.set(DataComponents.INSTRUMENT, new InstrumentComponent(instrument));
         return itemStack;
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        Optional<? extends Holder<Instrument>> optional = this.getInstrument(itemStack, player.registryAccess());
-        if (optional.isPresent()) {
-            Instrument instrument = optional.get().value();
-            player.startUsingItem(interactionHand);
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        Optional<? extends Holder<Instrument>> instrumentHolder = this.getInstrument(itemStack, player.registryAccess());
+        if (instrumentHolder.isPresent()) {
+            Instrument instrument = instrumentHolder.get().value();
+            player.startUsingItem(hand);
             play(level, player, instrument);
             player.getCooldowns().addCooldown(itemStack, Mth.floor(instrument.useDuration() * 20.0F));
             player.awardStat(Stats.ITEM_USED.get(this));
@@ -44,25 +44,25 @@ public class InstrumentItem extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack itemStack, LivingEntity livingEntity) {
-        Optional<Holder<Instrument>> optional = this.getInstrument(itemStack, livingEntity.registryAccess());
-        return optional.<Integer>map(holder -> Mth.floor(holder.value().useDuration() * 20.0F)).orElse(0);
+    public int getUseDuration(final ItemStack itemStack, final LivingEntity user) {
+        Optional<Holder<Instrument>> instrument = this.getInstrument(itemStack, user.registryAccess());
+        return instrument.<Integer>map(instrumentHolder -> Mth.floor(instrumentHolder.value().useDuration() * 20.0F)).orElse(0);
     }
 
-    private Optional<Holder<Instrument>> getInstrument(ItemStack itemStack, HolderLookup.Provider provider) {
-        InstrumentComponent instrumentComponent = itemStack.get(DataComponents.INSTRUMENT);
-        return instrumentComponent != null ? instrumentComponent.unwrap(provider) : Optional.empty();
+    private Optional<Holder<Instrument>> getInstrument(final ItemStack itemStack, final HolderLookup.Provider registries) {
+        InstrumentComponent instrument = itemStack.get(DataComponents.INSTRUMENT);
+        return instrument != null ? instrument.unwrap(registries) : Optional.empty();
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
+    public ItemUseAnimation getUseAnimation(final ItemStack itemStack) {
         return ItemUseAnimation.TOOT_HORN;
     }
 
-    private static void play(Level level, Player player, Instrument instrument) {
+    private static void play(final Level level, final Player player, final Instrument instrument) {
         SoundEvent soundEvent = instrument.soundEvent().value();
-        float f = instrument.range() / 16.0F;
-        level.playSound(player, player, soundEvent, SoundSource.RECORDS, f, 1.0F);
+        float volume = instrument.range() / 16.0F;
+        level.playSound(player, player, soundEvent, SoundSource.RECORDS, volume, 1.0F);
         level.gameEvent(GameEvent.INSTRUMENT_PLAY, player.position(), GameEvent.Context.of(player));
     }
 }

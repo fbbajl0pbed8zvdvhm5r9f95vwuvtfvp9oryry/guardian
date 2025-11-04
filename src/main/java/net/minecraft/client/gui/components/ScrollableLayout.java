@@ -22,49 +22,49 @@ import org.jspecify.annotations.Nullable;
 public class ScrollableLayout implements Layout {
     private static final int SCROLLBAR_SPACING = 4;
     private static final int SCROLLBAR_RESERVE = 10;
-    final Layout content;
+    private final Layout content;
     private final ScrollableLayout.Container container;
     private int minWidth;
     private int maxHeight;
 
-    public ScrollableLayout(Minecraft minecraft, Layout layout, int i) {
-        this.content = layout;
-        this.container = new ScrollableLayout.Container(minecraft, 0, i);
+    public ScrollableLayout(final Minecraft minecraft, final Layout content, final int maxHeight) {
+        this.content = content;
+        this.container = new ScrollableLayout.Container(minecraft, 0, maxHeight);
     }
 
-    public void setMinWidth(int i) {
-        this.minWidth = i;
-        this.container.setWidth(Math.max(this.content.getWidth(), i));
+    public void setMinWidth(final int minWidth) {
+        this.minWidth = minWidth;
+        this.container.setWidth(Math.max(this.content.getWidth(), minWidth));
     }
 
-    public void setMaxHeight(int i) {
-        this.maxHeight = i;
-        this.container.setHeight(Math.min(this.content.getHeight(), i));
+    public void setMaxHeight(final int maxHeight) {
+        this.maxHeight = maxHeight;
+        this.container.setHeight(Math.min(this.content.getHeight(), maxHeight));
         this.container.refreshScrollAmount();
     }
 
     @Override
     public void arrangeElements() {
         this.content.arrangeElements();
-        int i = this.content.getWidth();
-        this.container.setWidth(Math.max(i + 20, this.minWidth));
+        int contentWidth = this.content.getWidth();
+        this.container.setWidth(Math.max(contentWidth + 20, this.minWidth));
         this.container.setHeight(Math.min(this.content.getHeight(), this.maxHeight));
         this.container.refreshScrollAmount();
     }
 
     @Override
-    public void visitChildren(Consumer<LayoutElement> consumer) {
-        consumer.accept(this.container);
+    public void visitChildren(final Consumer<LayoutElement> layoutElementVisitor) {
+        layoutElementVisitor.accept(this.container);
     }
 
     @Override
-    public void setX(int i) {
-        this.container.setX(i);
+    public void setX(final int x) {
+        this.container.setX(x);
     }
 
     @Override
-    public void setY(int i) {
-        this.container.setY(i);
+    public void setY(final int y) {
+        this.container.setY(y);
     }
 
     @Override
@@ -88,12 +88,12 @@ public class ScrollableLayout implements Layout {
     }
 
     @Environment(EnvType.CLIENT)
-    class Container extends AbstractContainerWidget {
+    private class Container extends AbstractContainerWidget {
         private final Minecraft minecraft;
         private final List<AbstractWidget> children = new ArrayList<>();
 
-        public Container(final Minecraft minecraft, final int i, final int j) {
-            super(0, 0, i, j, CommonComponents.EMPTY);
+        public Container(final Minecraft minecraft, final int width, final int height) {
+            super(0, 0, width, height, CommonComponents.EMPTY);
             this.minecraft = minecraft;
             ScrollableLayout.this.content.visitWidgets(this.children::add);
         }
@@ -109,57 +109,57 @@ public class ScrollableLayout implements Layout {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-            guiGraphics.enableScissor(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height);
+        protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+            graphics.enableScissor(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height);
 
-            for (AbstractWidget abstractWidget : this.children) {
-                abstractWidget.render(guiGraphics, i, j, f);
+            for (AbstractWidget child : this.children) {
+                child.render(graphics, mouseX, mouseY, a);
             }
 
-            guiGraphics.disableScissor();
-            this.renderScrollbar(guiGraphics, i, j);
+            graphics.disableScissor();
+            this.renderScrollbar(graphics, mouseX, mouseY);
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+        protected void updateWidgetNarration(final NarrationElementOutput output) {
         }
 
         @Override
-        public ScreenRectangle getBorderForArrowNavigation(ScreenDirection screenDirection) {
+        public ScreenRectangle getBorderForArrowNavigation(final ScreenDirection opposite) {
             return new ScreenRectangle(this.getX(), this.getY(), this.width, this.contentHeight());
         }
 
         @Override
-        public void setFocused(@Nullable GuiEventListener guiEventListener) {
-            super.setFocused(guiEventListener);
-            if (guiEventListener != null && this.minecraft.getLastInputType().isKeyboard()) {
-                ScreenRectangle screenRectangle = this.getRectangle();
-                ScreenRectangle screenRectangle2 = guiEventListener.getRectangle();
-                int i = screenRectangle2.top() - screenRectangle.top();
-                int j = screenRectangle2.bottom() - screenRectangle.bottom();
-                if (i < 0) {
-                    this.setScrollAmount(this.scrollAmount() + i - 14.0);
-                } else if (j > 0) {
-                    this.setScrollAmount(this.scrollAmount() + j + 14.0);
+        public void setFocused(final @Nullable GuiEventListener focused) {
+            super.setFocused(focused);
+            if (focused != null && this.minecraft.getLastInputType().isKeyboard()) {
+                ScreenRectangle area = this.getRectangle();
+                ScreenRectangle focusedRect = focused.getRectangle();
+                int topDelta = focusedRect.top() - area.top();
+                int bottomDelta = focusedRect.bottom() - area.bottom();
+                if (topDelta < 0) {
+                    this.setScrollAmount(this.scrollAmount() + topDelta - 14.0);
+                } else if (bottomDelta > 0) {
+                    this.setScrollAmount(this.scrollAmount() + bottomDelta + 14.0);
                 }
             }
         }
 
         @Override
-        public void setX(int i) {
-            super.setX(i);
-            ScrollableLayout.this.content.setX(i + 10);
+        public void setX(final int x) {
+            super.setX(x);
+            ScrollableLayout.this.content.setX(x + 10);
         }
 
         @Override
-        public void setY(int i) {
-            super.setY(i);
-            ScrollableLayout.this.content.setY(i - (int)this.scrollAmount());
+        public void setY(final int y) {
+            super.setY(y);
+            ScrollableLayout.this.content.setY(y - (int)this.scrollAmount());
         }
 
         @Override
-        public void setScrollAmount(double d) {
-            super.setScrollAmount(d);
+        public void setScrollAmount(final double scrollAmount) {
+            super.setScrollAmount(scrollAmount);
             ScrollableLayout.this.content.setY(this.getRectangle().top() - (int)this.scrollAmount());
         }
 

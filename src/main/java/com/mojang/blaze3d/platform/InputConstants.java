@@ -173,55 +173,55 @@ public class InputConstants {
     public static final int CURSOR_NORMAL = 212993;
     public static final InputConstants.Key UNKNOWN;
 
-    public static InputConstants.Key getKey(KeyEvent keyEvent) {
-        return keyEvent.key() == -1 ? InputConstants.Type.SCANCODE.getOrCreate(keyEvent.scancode()) : InputConstants.Type.KEYSYM.getOrCreate(keyEvent.key());
+    public static InputConstants.Key getKey(final KeyEvent event) {
+        return event.key() == -1 ? InputConstants.Type.SCANCODE.getOrCreate(event.scancode()) : InputConstants.Type.KEYSYM.getOrCreate(event.key());
     }
 
-    public static InputConstants.Key getKey(String string) {
-        if (InputConstants.Key.NAME_MAP.containsKey(string)) {
-            return InputConstants.Key.NAME_MAP.get(string);
+    public static InputConstants.Key getKey(final String name) {
+        if (InputConstants.Key.NAME_MAP.containsKey(name)) {
+            return InputConstants.Key.NAME_MAP.get(name);
         }
 
         for (InputConstants.Type type : InputConstants.Type.values()) {
-            if (string.startsWith(type.defaultPrefix)) {
-                String string2 = string.substring(type.defaultPrefix.length() + 1);
-                int i = Integer.parseInt(string2);
+            if (name.startsWith(type.defaultPrefix)) {
+                String humanReadableValue = name.substring(type.defaultPrefix.length() + 1);
+                int intValue = Integer.parseInt(humanReadableValue);
                 if (type == InputConstants.Type.MOUSE) {
-                    i--;
+                    intValue--;
                 }
 
-                return type.getOrCreate(i);
+                return type.getOrCreate(intValue);
             }
         }
 
-        throw new IllegalArgumentException("Unknown key name: " + string);
+        throw new IllegalArgumentException("Unknown key name: " + name);
     }
 
-    public static boolean isKeyDown(Window window, int i) {
-        return GLFW.glfwGetKey(window.handle(), i) == 1;
+    public static boolean isKeyDown(final Window window, final int key) {
+        return GLFW.glfwGetKey(window.handle(), key) == 1;
     }
 
-    public static void setupKeyboardCallbacks(Window window, GLFWKeyCallbackI gLFWKeyCallbackI, GLFWCharModsCallbackI gLFWCharModsCallbackI) {
-        GLFW.glfwSetKeyCallback(window.handle(), gLFWKeyCallbackI);
-        GLFW.glfwSetCharModsCallback(window.handle(), gLFWCharModsCallbackI);
+    public static void setupKeyboardCallbacks(final Window window, final GLFWKeyCallbackI keyPressCallback, final GLFWCharModsCallbackI charTypedCallback) {
+        GLFW.glfwSetKeyCallback(window.handle(), keyPressCallback);
+        GLFW.glfwSetCharModsCallback(window.handle(), charTypedCallback);
     }
 
     public static void setupMouseCallbacks(
-        Window window,
-        GLFWCursorPosCallbackI gLFWCursorPosCallbackI,
-        GLFWMouseButtonCallbackI gLFWMouseButtonCallbackI,
-        GLFWScrollCallbackI gLFWScrollCallbackI,
-        GLFWDropCallbackI gLFWDropCallbackI
+        final Window window,
+        final GLFWCursorPosCallbackI onMoveCallback,
+        final GLFWMouseButtonCallbackI onPressCallback,
+        final GLFWScrollCallbackI onScrollCallback,
+        final GLFWDropCallbackI onDropCallback
     ) {
-        GLFW.glfwSetCursorPosCallback(window.handle(), gLFWCursorPosCallbackI);
-        GLFW.glfwSetMouseButtonCallback(window.handle(), gLFWMouseButtonCallbackI);
-        GLFW.glfwSetScrollCallback(window.handle(), gLFWScrollCallbackI);
-        GLFW.glfwSetDropCallback(window.handle(), gLFWDropCallbackI);
+        GLFW.glfwSetCursorPosCallback(window.handle(), onMoveCallback);
+        GLFW.glfwSetMouseButtonCallback(window.handle(), onPressCallback);
+        GLFW.glfwSetScrollCallback(window.handle(), onScrollCallback);
+        GLFW.glfwSetDropCallback(window.handle(), onDropCallback);
     }
 
-    public static void grabOrReleaseMouse(Window window, int i, double d, double e) {
-        GLFW.glfwSetCursorPos(window.handle(), d, e);
-        GLFW.glfwSetInputMode(window.handle(), 208897, i);
+    public static void grabOrReleaseMouse(final Window window, final int cursorMode, final double xpos, final double ypos) {
+        GLFW.glfwSetCursorPos(window.handle(), xpos, ypos);
+        GLFW.glfwSetInputMode(window.handle(), 208897, cursorMode);
     }
 
     public static boolean isRawMouseInputSupported() {
@@ -232,29 +232,29 @@ public class InputConstants {
         }
     }
 
-    public static void updateRawMouseInput(Window window, boolean bl) {
+    public static void updateRawMouseInput(final Window window, final boolean value) {
         if (isRawMouseInputSupported()) {
-            GLFW.glfwSetInputMode(window.handle(), GLFW_RAW_MOUSE_MOTION, bl ? 1 : 0);
+            GLFW.glfwSetInputMode(window.handle(), GLFW_RAW_MOUSE_MOTION, value ? 1 : 0);
         }
     }
 
     static {
         Lookup lookup = MethodHandles.lookup();
-        MethodType methodType = MethodType.methodType(boolean.class);
-        MethodHandle methodHandle = null;
-        int i = 0;
+        MethodType type = MethodType.methodType(boolean.class);
+        MethodHandle handle = null;
+        int rawInput = 0;
 
         try {
-            methodHandle = lookup.findStatic(GLFW.class, "glfwRawMouseMotionSupported", methodType);
-            MethodHandle methodHandle2 = lookup.findStaticGetter(GLFW.class, "GLFW_RAW_MOUSE_MOTION", int.class);
-            i = (int)methodHandle2.invokeExact();
+            handle = lookup.findStatic(GLFW.class, "glfwRawMouseMotionSupported", type);
+            MethodHandle field = lookup.findStaticGetter(GLFW.class, "GLFW_RAW_MOUSE_MOTION", int.class);
+            rawInput = (int)field.invokeExact();
         } catch (NoSuchMethodException | NoSuchFieldException var5) {
-        } catch (Throwable throwable) {
-            throw new RuntimeException(throwable);
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
         }
 
-        GLFW_RAW_MOUSE_MOTION_SUPPORTED = methodHandle;
-        GLFW_RAW_MOUSE_MOTION = i;
+        GLFW_RAW_MOUSE_MOTION_SUPPORTED = handle;
+        GLFW_RAW_MOUSE_MOTION = rawInput;
         UNKNOWN = InputConstants.Type.KEYSYM.getOrCreate(-1);
     }
 
@@ -264,14 +264,14 @@ public class InputConstants {
         private final InputConstants.Type type;
         private final int value;
         private final Supplier<Component> displayName;
-        static final Map<String, InputConstants.Key> NAME_MAP = Maps.newHashMap();
+        private static final Map<String, InputConstants.Key> NAME_MAP = Maps.newHashMap();
 
-        Key(String string, InputConstants.Type type, int i) {
-            this.name = string;
+        private Key(final String name, final InputConstants.Type type, final int value) {
+            this.name = name;
             this.type = type;
-            this.value = i;
-            this.displayName = Suppliers.memoize(() -> type.displayTextSupplier.apply(i, string));
-            NAME_MAP.put(string, this);
+            this.value = value;
+            this.displayName = Suppliers.memoize(() -> type.displayTextSupplier.apply(value, name));
+            NAME_MAP.put(name, this);
         }
 
         public InputConstants.Type getType() {
@@ -299,11 +299,11 @@ public class InputConstants {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(final Object o) {
+            if (this == o) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                InputConstants.Key key = (InputConstants.Key)object;
+            } else if (o != null && this.getClass() == o.getClass()) {
+                InputConstants.Key key = (InputConstants.Key)o;
                 return this.value == key.value && this.type == key.type;
             } else {
                 return false;
@@ -323,47 +323,44 @@ public class InputConstants {
 
     @Environment(EnvType.CLIENT)
     public enum Type {
-        KEYSYM("key.keyboard", (integer, string) -> {
-            if ("key.keyboard.unknown".equals(string)) {
-                return Component.translatable(string);
+        KEYSYM("key.keyboard", (value, name) -> {
+            if ("key.keyboard.unknown".equals(name)) {
+                return Component.translatable(name);
             }
 
-            String string2 = GLFW.glfwGetKeyName(integer, -1);
-            return string2 != null ? Component.literal(string2.toUpperCase(Locale.ROOT)) : Component.translatable(string);
+            String systemName = GLFW.glfwGetKeyName(value, -1);
+            return systemName != null ? Component.literal(systemName.toUpperCase(Locale.ROOT)) : Component.translatable(name);
         }),
-        SCANCODE("scancode", (integer, string) -> {
-            String string2 = GLFW.glfwGetKeyName(-1, integer);
-            return string2 != null ? Component.literal(string2) : Component.translatable(string);
+        SCANCODE("scancode", (value, name) -> {
+            String systemName = GLFW.glfwGetKeyName(-1, value);
+            return systemName != null ? Component.literal(systemName) : Component.translatable(name);
         }),
-        MOUSE(
-            "key.mouse",
-            (integer, string) -> Language.getInstance().has(string) ? Component.translatable(string) : Component.translatable("key.mouse", integer + 1)
-        );
+        MOUSE("key.mouse", (value, name) -> Language.getInstance().has(name) ? Component.translatable(name) : Component.translatable("key.mouse", value + 1));
 
         private static final String KEY_KEYBOARD_UNKNOWN = "key.keyboard.unknown";
         private final Int2ObjectMap<InputConstants.Key> map = new Int2ObjectOpenHashMap<>();
-        final String defaultPrefix;
-        final BiFunction<Integer, String, Component> displayTextSupplier;
+        private final String defaultPrefix;
+        private final BiFunction<Integer, String, Component> displayTextSupplier;
 
-        private static void addKey(InputConstants.Type type, String string, int i) {
-            InputConstants.Key key = new InputConstants.Key(string, type, i);
-            type.map.put(i, key);
+        private static void addKey(final InputConstants.Type type, final String name, final int value) {
+            InputConstants.Key key = new InputConstants.Key(name, type, value);
+            type.map.put(value, key);
         }
 
-        Type(final String string, final BiFunction<Integer, String, Component> biFunction) {
-            this.defaultPrefix = string;
-            this.displayTextSupplier = biFunction;
+        Type(final String defaultPrefix, final BiFunction<Integer, String, Component> displayTextSupplier) {
+            this.defaultPrefix = defaultPrefix;
+            this.displayTextSupplier = displayTextSupplier;
         }
 
-        public InputConstants.Key getOrCreate(int i) {
-            return this.map.computeIfAbsent(i, ix -> {
-                int j = ix;
+        public InputConstants.Key getOrCreate(final int value) {
+            return this.map.computeIfAbsent(value, intValue -> {
+                int humanReadableValue = intValue;
                 if (this == MOUSE) {
-                    j++;
+                    humanReadableValue++;
                 }
 
-                String string = this.defaultPrefix + "." + j;
-                return new InputConstants.Key(string, this, ix);
+                String name = this.defaultPrefix + "." + humanReadableValue;
+                return new InputConstants.Key(name, this, intValue);
             });
         }
 

@@ -12,12 +12,12 @@ public interface ReadOnlyScoreInfo {
 
     @Nullable NumberFormat numberFormat();
 
-    default MutableComponent formatValue(NumberFormat numberFormat) {
-        return Objects.requireNonNullElse(this.numberFormat(), numberFormat).format(this.value());
+    default MutableComponent formatValue(final NumberFormat defaultFormat) {
+        return Objects.requireNonNullElse(this.numberFormat(), defaultFormat).format(this.value());
     }
 
-    static MutableComponent safeFormatValue(@Nullable ReadOnlyScoreInfo readOnlyScoreInfo, NumberFormat numberFormat) {
-        return readOnlyScoreInfo != null ? readOnlyScoreInfo.formatValue(numberFormat) : numberFormat.format(0);
+    static MutableComponent safeFormatValue(final @Nullable ReadOnlyScoreInfo scoreInfo, final NumberFormat defaultFormat) {
+        return scoreInfo != null ? scoreInfo.formatValue(defaultFormat) : defaultFormat.format(0);
     }
 }
 

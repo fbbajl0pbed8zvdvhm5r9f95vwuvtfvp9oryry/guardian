@@ -13,10 +13,10 @@ public interface StructureAccess {
 
     LongSet getReferencesForStructure(Structure structure);
 
-    void addReferenceForStructure(Structure structure, long l);
+    void addReferenceForStructure(Structure structure, long reference);
 
     Map<Structure, LongSet> getAllReferences();
 
-    void setAllReferences(Map<Structure, LongSet> map);
+    void setAllReferences(Map<Structure, LongSet> data);
 }
 

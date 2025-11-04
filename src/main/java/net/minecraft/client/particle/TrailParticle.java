@@ -14,14 +14,27 @@ import net.minecraft.world.phys.Vec3;
 public class TrailParticle extends SingleQuadParticle {
     private final Vec3 target;
 
-    TrailParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, Vec3 vec3, int j, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
-        j = ARGB.scaleRGB(j, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F);
-        this.rCol = ARGB.red(j) / 255.0F;
-        this.gCol = ARGB.green(j) / 255.0F;
-        this.bCol = ARGB.blue(j) / 255.0F;
+    private TrailParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xAux,
+        final double yAux,
+        final double zAux,
+        final Vec3 target,
+        int color,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, xAux, yAux, zAux, sprite);
+        color = ARGB.scaleRGB(
+            color, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F
+        );
+        this.rCol = ARGB.red(color) / 255.0F;
+        this.gCol = ARGB.green(color) / 255.0F;
+        this.bCol = ARGB.blue(color) / 255.0F;
         this.quadSize = 0.26F;
-        this.target = vec3;
+        this.target = target;
     }
 
     @Override
@@ -37,16 +50,16 @@ public class TrailParticle extends SingleQuadParticle {
         if (this.age++ >= this.lifetime) {
             this.remove();
         } else {
-            int i = this.lifetime - this.age;
-            double d = 1.0 / i;
-            this.x = Mth.lerp(d, this.x, this.target.x());
-            this.y = Mth.lerp(d, this.y, this.target.y());
-            this.z = Mth.lerp(d, this.z, this.target.z());
+            int ticksRemaining = this.lifetime - this.age;
+            double alpha = 1.0 / ticksRemaining;
+            this.x = Mth.lerp(alpha, this.x, this.target.x());
+            this.y = Mth.lerp(alpha, this.y, this.target.y());
+            this.z = Mth.lerp(alpha, this.z, this.target.z());
         }
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 15728880;
     }
 
@@ -54,26 +67,24 @@ public class TrailParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<TrailParticleOption> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            TrailParticleOption trailParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final TrailParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            TrailParticle trailParticle = new TrailParticle(
-                clientLevel, d, e, f, g, h, i, trailParticleOption.target(), trailParticleOption.color(), this.sprite.get(randomSource)
-            );
-            trailParticle.setLifetime(trailParticleOption.duration());
-            return trailParticle;
+            TrailParticle particle = new TrailParticle(level, x, y, z, xAux, yAux, zAux, options.target(), options.color(), this.sprite.get(random));
+            particle.setLifetime(options.duration());
+            return particle;
         }
     }
 }

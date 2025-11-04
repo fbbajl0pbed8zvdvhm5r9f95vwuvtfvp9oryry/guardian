@@ -10,8 +10,8 @@ public class TradeRebalanceRegistries {
     private static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
         .add(Registries.ENCHANTMENT_PROVIDER, TradeRebalanceEnchantmentProviders::bootstrap);
 
-    public static CompletableFuture<RegistrySetBuilder.PatchedRegistries> createLookup(CompletableFuture<HolderLookup.Provider> completableFuture) {
-        return RegistryPatchGenerator.createLookup(completableFuture, BUILDER);
+    public static CompletableFuture<RegistrySetBuilder.PatchedRegistries> createLookup(final CompletableFuture<HolderLookup.Provider> vanilla) {
+        return RegistryPatchGenerator.createLookup(vanilla, BUILDER);
     }
 }
 

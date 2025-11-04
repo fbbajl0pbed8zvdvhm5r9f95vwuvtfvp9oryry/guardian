@@ -10,17 +10,17 @@ import net.minecraft.world.level.dimension.DimensionType;
 
 public class FlatLayerInfo {
     public static final Codec<FlatLayerInfo> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(FlatLayerInfo::getHeight),
-                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").orElse(Blocks.AIR).forGetter(flatLayerInfo -> flatLayerInfo.getBlockState().getBlock())
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").orElse(Blocks.AIR).forGetter(l -> l.getBlockState().getBlock())
             )
-            .apply(instance, FlatLayerInfo::new)
+            .apply(i, FlatLayerInfo::new)
     );
     private final Block block;
     private final int height;
 
-    public FlatLayerInfo(int i, Block block) {
-        this.height = i;
+    public FlatLayerInfo(final int height, final Block block) {
+        this.height = height;
         this.block = block;
     }
 
@@ -32,8 +32,8 @@ public class FlatLayerInfo {
         return this.block.defaultBlockState();
     }
 
-    public FlatLayerInfo heightLimited(int i) {
-        return this.height > i ? new FlatLayerInfo(i, this.block) : this;
+    public FlatLayerInfo heightLimited(final int maxHeight) {
+        return this.height > maxHeight ? new FlatLayerInfo(maxHeight, this.block) : this;
     }
 
     @Override

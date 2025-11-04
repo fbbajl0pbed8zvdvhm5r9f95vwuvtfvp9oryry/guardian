@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.Nullable;
@@ -28,18 +28,18 @@ public interface SpriteSource {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface Loader {
-        @Nullable SpriteContents get(SpriteResourceLoader spriteResourceLoader);
+        @Nullable SpriteContents get(SpriteResourceLoader loader);
     }
 
     @Environment(EnvType.CLIENT)
     interface Output {
-        default void add(ResourceLocation resourceLocation, Resource resource) {
-            this.add(resourceLocation, spriteResourceLoader -> spriteResourceLoader.loadSprite(resourceLocation, resource));
+        default void add(final Identifier id, final Resource resource) {
+            this.add(id, loader -> loader.loadSprite(id, resource));
         }
 
-        void add(ResourceLocation resourceLocation, SpriteSource.DiscardableLoader discardableLoader);
+        void add(Identifier id, SpriteSource.DiscardableLoader sprite);
 
-        void removeAll(Predicate<ResourceLocation> predicate);
+        void removeAll(Predicate<Identifier> predicate);
     }
 }
 

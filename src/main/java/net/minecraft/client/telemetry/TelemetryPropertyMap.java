@@ -16,67 +16,65 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TelemetryPropertyMap {
-    final Map<TelemetryProperty<?>, Object> entries;
+    private final Map<TelemetryProperty<?>, Object> entries;
 
-    TelemetryPropertyMap(Map<TelemetryProperty<?>, Object> map) {
-        this.entries = map;
+    private TelemetryPropertyMap(final Map<TelemetryProperty<?>, Object> entries) {
+        this.entries = entries;
     }
 
     public static TelemetryPropertyMap.Builder builder() {
         return new TelemetryPropertyMap.Builder();
     }
 
-    public static MapCodec<TelemetryPropertyMap> createCodec(final List<TelemetryProperty<?>> list) {
+    public static MapCodec<TelemetryPropertyMap> createCodec(final List<TelemetryProperty<?>> properties) {
         return new MapCodec<TelemetryPropertyMap>() {
-            public <T> RecordBuilder<T> encode(TelemetryPropertyMap telemetryPropertyMap, DynamicOps<T> dynamicOps, RecordBuilder<T> recordBuilder) {
-                RecordBuilder<T> recordBuilder2 = recordBuilder;
+            public <T> RecordBuilder<T> encode(final TelemetryPropertyMap input, final DynamicOps<T> ops, final RecordBuilder<T> prefix) {
+                RecordBuilder<T> result = prefix;
 
-                for (TelemetryProperty<?> telemetryProperty : list) {
-                    recordBuilder2 = this.encodeProperty(telemetryPropertyMap, recordBuilder2, telemetryProperty);
+                for (TelemetryProperty<?> property : properties) {
+                    result = this.encodeProperty(input, result, property);
                 }
 
-                return recordBuilder2;
+                return result;
             }
 
-            private <T, V> RecordBuilder<T> encodeProperty(
-                TelemetryPropertyMap telemetryPropertyMap, RecordBuilder<T> recordBuilder, TelemetryProperty<V> telemetryProperty
-            ) {
-                V object = telemetryPropertyMap.get(telemetryProperty);
-                return object != null ? recordBuilder.add(telemetryProperty.id(), object, telemetryProperty.codec()) : recordBuilder;
+            private <T, V> RecordBuilder<T> encodeProperty(final TelemetryPropertyMap input, final RecordBuilder<T> result, final TelemetryProperty<V> property) {
+                V value = input.get(property);
+                return value != null ? result.add(property.id(), value, property.codec()) : result;
             }
 
             @Override
-            public <T> DataResult<TelemetryPropertyMap> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
-                DataResult<TelemetryPropertyMap.Builder> dataResult = DataResult.success(new TelemetryPropertyMap.Builder());
+            public <T> DataResult<TelemetryPropertyMap> decode(final DynamicOps<T> ops, final MapLike<T> input) {
+                DataResult<TelemetryPropertyMap.Builder> result = DataResult.success(new TelemetryPropertyMap.Builder());
 
-                for (TelemetryProperty<?> telemetryProperty : list) {
-                    dataResult = this.decodeProperty(dataResult, dynamicOps, mapLike, telemetryProperty);
+                for (TelemetryProperty<?> property : properties) {
+                    result = this.decodeProperty(result, ops, input, property);
                 }
 
-                return dataResult.map(TelemetryPropertyMap.Builder::build);
+                return result.map(TelemetryPropertyMap.Builder::build);
             }
 
             private <T, V> DataResult<TelemetryPropertyMap.Builder> decodeProperty(
-                DataResult<TelemetryPropertyMap.Builder> dataResult, DynamicOps<T> dynamicOps, MapLike<T> mapLike, TelemetryProperty<V> telemetryProperty
+                final DataResult<TelemetryPropertyMap.Builder> result, final DynamicOps<T> ops, final MapLike<T> input, final TelemetryProperty<V> property
             ) {
-                T object = mapLike.get(telemetryProperty.id());
-                if (object != null) {
-                    DataResult<V> dataResult2 = telemetryProperty.codec().parse(dynamicOps, object);
-                    return dataResult.apply2stable((builder, objectx) -> builder.put(telemetryProperty, (V)objectx), dataResult2);
+                T value = input.get(property.id());
+                if (value != null) {
+                    DataResult<V> parse = property.codec().parse(ops, value);
+                    return result.apply2stable((b, v) -> b.put(property, (V)v), parse);
                 } else {
-                    return dataResult;
+                    return result;
                 }
             }
 
             @Override
-            public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
-                return list.stream().map(TelemetryProperty::id).map(dynamicOps::createString);
+            public <T> Stream<T> keys(final DynamicOps<T> ops) {
+                return properties.stream().map(TelemetryProperty::id).map(ops::createString);
             }
         };
     }
 
-    public <T> @Nullable T get(TelemetryProperty<T> telemetryProperty) {
-        return (T)this.entries.get(telemetryProperty);
+    public <T> @Nullable T get(final TelemetryProperty<T> property) {
+        return (T)this.entries.get(property);
     }
 
     @Override
@@ -92,24 +90,24 @@ public class TelemetryPropertyMap {
     public static class Builder {
         private final Map<TelemetryProperty<?>, Object> entries = new Reference2ObjectOpenHashMap<>();
 
-        Builder() {
+        private Builder() {
         }
 
-        public <T> TelemetryPropertyMap.Builder put(TelemetryProperty<T> telemetryProperty, T object) {
-            this.entries.put(telemetryProperty, object);
+        public <T> TelemetryPropertyMap.Builder put(final TelemetryProperty<T> property, final T value) {
+            this.entries.put(property, value);
             return this;
         }
 
-        public <T> TelemetryPropertyMap.Builder putIfNotNull(TelemetryProperty<T> telemetryProperty, @Nullable T object) {
-            if (object != null) {
-                this.entries.put(telemetryProperty, object);
+        public <T> TelemetryPropertyMap.Builder putIfNotNull(final TelemetryProperty<T> property, final @Nullable T value) {
+            if (value != null) {
+                this.entries.put(property, value);
             }
 
             return this;
         }
 
-        public TelemetryPropertyMap.Builder putAll(TelemetryPropertyMap telemetryPropertyMap) {
-            this.entries.putAll(telemetryPropertyMap.entries);
+        public TelemetryPropertyMap.Builder putAll(final TelemetryPropertyMap properties) {
+            this.entries.putAll(properties.entries);
             return this;
         }
 

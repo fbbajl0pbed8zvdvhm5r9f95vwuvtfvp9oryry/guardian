@@ -27,19 +27,21 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
     private final BlockEntityType<?> type;
     private final CompoundTag tag;
 
-    public static ClientboundBlockEntityDataPacket create(BlockEntity blockEntity, BiFunction<BlockEntity, RegistryAccess, CompoundTag> biFunction) {
+    public static ClientboundBlockEntityDataPacket create(
+        final BlockEntity blockEntity, final BiFunction<BlockEntity, RegistryAccess, CompoundTag> updateTagSaver
+    ) {
         RegistryAccess registryAccess = blockEntity.getLevel().registryAccess();
-        return new ClientboundBlockEntityDataPacket(blockEntity.getBlockPos(), blockEntity.getType(), biFunction.apply(blockEntity, registryAccess));
+        return new ClientboundBlockEntityDataPacket(blockEntity.getBlockPos(), blockEntity.getType(), updateTagSaver.apply(blockEntity, registryAccess));
     }
 
-    public static ClientboundBlockEntityDataPacket create(BlockEntity blockEntity) {
+    public static ClientboundBlockEntityDataPacket create(final BlockEntity blockEntity) {
         return create(blockEntity, BlockEntity::getUpdateTag);
     }
 
-    private ClientboundBlockEntityDataPacket(BlockPos blockPos, BlockEntityType<?> blockEntityType, CompoundTag compoundTag) {
-        this.pos = blockPos;
-        this.type = blockEntityType;
-        this.tag = compoundTag;
+    private ClientboundBlockEntityDataPacket(final BlockPos pos, final BlockEntityType<?> type, final CompoundTag tag) {
+        this.pos = pos;
+        this.type = type;
+        this.tag = tag;
     }
 
     @Override
@@ -47,8 +49,8 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
         return GamePacketTypes.CLIENTBOUND_BLOCK_ENTITY_DATA;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleBlockEntityData(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleBlockEntityData(this);
     }
 
     public BlockPos getPos() {

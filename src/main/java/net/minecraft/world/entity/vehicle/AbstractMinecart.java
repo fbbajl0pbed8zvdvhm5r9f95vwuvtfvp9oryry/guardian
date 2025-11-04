@@ -6,8 +6,6 @@ import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.BlockUtil;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -17,7 +15,9 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -60,42 +60,42 @@ public abstract class AbstractMinecart extends VehicleEntity {
     private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Maps.newEnumMap(
         Util.make(
             () -> {
-                Vec3i vec3i = Direction.WEST.getUnitVec3i();
-                Vec3i vec3i2 = Direction.EAST.getUnitVec3i();
-                Vec3i vec3i3 = Direction.NORTH.getUnitVec3i();
-                Vec3i vec3i4 = Direction.SOUTH.getUnitVec3i();
-                Vec3i vec3i5 = vec3i.below();
-                Vec3i vec3i6 = vec3i2.below();
-                Vec3i vec3i7 = vec3i3.below();
-                Vec3i vec3i8 = vec3i4.below();
+                Vec3i xNeg = Direction.WEST.getUnitVec3i();
+                Vec3i xPos = Direction.EAST.getUnitVec3i();
+                Vec3i zNeg = Direction.NORTH.getUnitVec3i();
+                Vec3i zPos = Direction.SOUTH.getUnitVec3i();
+                Vec3i xNegBelow = xNeg.below();
+                Vec3i xPosBelow = xPos.below();
+                Vec3i zNegBelow = zNeg.below();
+                Vec3i zPosBelow = zPos.below();
                 return ImmutableMap.of(
                     RailShape.NORTH_SOUTH,
-                    Pair.of(vec3i3, vec3i4),
+                    Pair.of(zNeg, zPos),
                     RailShape.EAST_WEST,
-                    Pair.of(vec3i, vec3i2),
+                    Pair.of(xNeg, xPos),
                     RailShape.ASCENDING_EAST,
-                    Pair.of(vec3i5, vec3i2),
+                    Pair.of(xNegBelow, xPos),
                     RailShape.ASCENDING_WEST,
-                    Pair.of(vec3i, vec3i6),
+                    Pair.of(xNeg, xPosBelow),
                     RailShape.ASCENDING_NORTH,
-                    Pair.of(vec3i3, vec3i8),
+                    Pair.of(zNeg, zPosBelow),
                     RailShape.ASCENDING_SOUTH,
-                    Pair.of(vec3i7, vec3i4),
+                    Pair.of(zNegBelow, zPos),
                     RailShape.SOUTH_EAST,
-                    Pair.of(vec3i4, vec3i2),
+                    Pair.of(zPos, xPos),
                     RailShape.SOUTH_WEST,
-                    Pair.of(vec3i4, vec3i),
+                    Pair.of(zPos, xNeg),
                     RailShape.NORTH_WEST,
-                    Pair.of(vec3i3, vec3i),
+                    Pair.of(zNeg, xNeg),
                     RailShape.NORTH_EAST,
-                    Pair.of(vec3i3, vec3i2)
+                    Pair.of(zNeg, xPos)
                 );
             }
         )
     );
 
-    protected AbstractMinecart(EntityType<?> entityType, Level level) {
-        super(entityType, level);
+    protected AbstractMinecart(final EntityType<?> type, final Level level) {
+        super(type, level);
         this.blocksBuilding = true;
         if (useExperimentalMovement(level)) {
             this.behavior = new NewMinecartBehavior(this);
@@ -104,33 +104,40 @@ public abstract class AbstractMinecart extends VehicleEntity {
         }
     }
 
-    protected AbstractMinecart(EntityType<?> entityType, Level level, double d, double e, double f) {
-        this(entityType, level);
-        this.setInitialPos(d, e, f);
+    protected AbstractMinecart(final EntityType<?> type, final Level level, final double x, final double y, final double z) {
+        this(type, level);
+        this.setInitialPos(x, y, z);
     }
 
-    public void setInitialPos(double d, double e, double f) {
-        this.setPos(d, e, f);
-        this.xo = d;
-        this.yo = e;
-        this.zo = f;
+    public void setInitialPos(final double x, final double y, final double z) {
+        this.setPos(x, y, z);
+        this.xo = x;
+        this.yo = y;
+        this.zo = z;
     }
 
     public static <T extends AbstractMinecart> @Nullable T createMinecart(
-        Level level, double d, double e, double f, EntityType<T> entityType, EntitySpawnReason entitySpawnReason, ItemStack itemStack, @Nullable Player player
+        final Level level,
+        final double x,
+        final double y,
+        final double z,
+        final EntityType<T> type,
+        final EntitySpawnReason reason,
+        final ItemStack itemStack,
+        final @Nullable Player player
     ) {
-        T abstractMinecart = (T)entityType.create(level, entitySpawnReason);
-        if (abstractMinecart != null) {
-            abstractMinecart.setInitialPos(d, e, f);
-            EntityType.createDefaultStackConfig(level, itemStack, player).accept(abstractMinecart);
-            if (abstractMinecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
-                BlockPos blockPos = abstractMinecart.getCurrentBlockPosOrRailBelow();
-                BlockState blockState = level.getBlockState(blockPos);
-                newMinecartBehavior.adjustToRails(blockPos, blockState, true);
+        T entity = (T)type.create(level, reason);
+        if (entity != null) {
+            entity.setInitialPos(x, y, z);
+            EntityType.createDefaultStackConfig(level, itemStack, player).accept(entity);
+            if (entity.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
+                BlockPos currentPos = entity.getCurrentBlockPosOrRailBelow();
+                BlockState currentState = level.getBlockState(currentPos);
+                newMinecartBehavior.adjustToRails(currentPos, currentState, true);
             }
         }
 
-        return abstractMinecart;
+        return entity;
     }
 
     public MinecartBehavior getBehavior() {
@@ -143,14 +150,14 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_ID_CUSTOM_DISPLAY_BLOCK, Optional.empty());
-        builder.define(DATA_ID_DISPLAY_OFFSET, this.getDefaultDisplayOffset());
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_ID_CUSTOM_DISPLAY_BLOCK, Optional.empty());
+        entityData.define(DATA_ID_DISPLAY_OFFSET, this.getDefaultDisplayOffset());
     }
 
     @Override
-    public boolean canCollideWith(Entity entity) {
+    public boolean canCollideWith(final Entity entity) {
         return AbstractBoat.canVehicleCollide(this, entity);
     }
 
@@ -160,68 +167,70 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    public Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle foundRectangle) {
-        return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, foundRectangle));
+    public Vec3 getRelativePortalPosition(final Direction.Axis axis, final BlockUtil.FoundRectangle portalArea) {
+        return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, portalArea));
     }
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
-        boolean bl = entity instanceof Villager || entity instanceof WanderingTrader;
-        return bl ? LOWERED_PASSENGER_ATTACHMENT : super.getPassengerAttachmentPoint(entity, entityDimensions, f);
+    protected Vec3 getPassengerAttachmentPoint(final Entity passenger, final EntityDimensions dimensions, final float scale) {
+        boolean shouldLowerAttachmentPoint = passenger instanceof Villager || passenger instanceof WanderingTrader;
+        return shouldLowerAttachmentPoint ? LOWERED_PASSENGER_ATTACHMENT : super.getPassengerAttachmentPoint(passenger, dimensions, scale);
     }
 
     @Override
-    public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
-        Direction direction = this.getMotionDirection();
-        if (direction.getAxis() == Direction.Axis.Y) {
-            return super.getDismountLocationForPassenger(livingEntity);
+    public Vec3 getDismountLocationForPassenger(final LivingEntity passenger) {
+        Direction forward = this.getMotionDirection();
+        if (forward.getAxis() == Direction.Axis.Y) {
+            return super.getDismountLocationForPassenger(passenger);
         }
 
-        int[][] is = DismountHelper.offsetsForDirection(direction);
-        BlockPos blockPos = this.blockPosition();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        ImmutableList<Pose> immutableList = livingEntity.getDismountPoses();
+        int[][] offsets = DismountHelper.offsetsForDirection(forward);
+        BlockPos vehicleBlockPos = this.blockPosition();
+        BlockPos.MutableBlockPos targetBlockPos = new BlockPos.MutableBlockPos();
+        ImmutableList<Pose> dismountPoses = passenger.getDismountPoses();
 
-        for (Pose pose : immutableList) {
-            EntityDimensions entityDimensions = livingEntity.getDimensions(pose);
-            float f = Math.min(entityDimensions.width(), 1.0F) / 2.0F;
+        for (Pose pose : dismountPoses) {
+            EntityDimensions passengerDimensions = passenger.getDimensions(pose);
+            float dismountAreaReach = Math.min(passengerDimensions.width(), 1.0F) / 2.0F;
 
-            for (int i : POSE_DISMOUNT_HEIGHTS.get(pose)) {
-                for (int[] js : is) {
-                    mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY() + i, blockPos.getZ() + js[1]);
-                    double d = this.level()
+            for (int offsetY : POSE_DISMOUNT_HEIGHTS.get(pose)) {
+                for (int[] offsetXZ : offsets) {
+                    targetBlockPos.set(vehicleBlockPos.getX() + offsetXZ[0], vehicleBlockPos.getY() + offsetY, vehicleBlockPos.getZ() + offsetXZ[1]);
+                    double blockFloorHeight = this.level()
                         .getBlockFloorHeight(
-                            DismountHelper.nonClimbableShape(this.level(), mutableBlockPos),
-                            () -> DismountHelper.nonClimbableShape(this.level(), mutableBlockPos.below())
+                            DismountHelper.nonClimbableShape(this.level(), targetBlockPos),
+                            () -> DismountHelper.nonClimbableShape(this.level(), targetBlockPos.below())
                         );
-                    if (DismountHelper.isBlockFloorValid(d)) {
-                        AABB aABB = new AABB(-f, 0.0, -f, f, entityDimensions.height(), f);
-                        Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
-                        if (DismountHelper.canDismountTo(this.level(), livingEntity, aABB.move(vec3))) {
-                            livingEntity.setPose(pose);
-                            return vec3;
+                    if (DismountHelper.isBlockFloorValid(blockFloorHeight)) {
+                        AABB dismountCollisionBox = new AABB(
+                            -dismountAreaReach, 0.0, -dismountAreaReach, dismountAreaReach, passengerDimensions.height(), dismountAreaReach
+                        );
+                        Vec3 location = Vec3.upFromBottomCenterOf(targetBlockPos, blockFloorHeight);
+                        if (DismountHelper.canDismountTo(this.level(), passenger, dismountCollisionBox.move(location))) {
+                            passenger.setPose(pose);
+                            return location;
                         }
                     }
                 }
             }
         }
 
-        double e = this.getBoundingBox().maxY;
-        mutableBlockPos.set(blockPos.getX(), e, blockPos.getZ());
+        double vehicleTop = this.getBoundingBox().maxY;
+        targetBlockPos.set(vehicleBlockPos.getX(), vehicleTop, vehicleBlockPos.getZ());
 
-        for (Pose pose2 : immutableList) {
-            double g = livingEntity.getDimensions(pose2).height();
-            int j = Mth.ceil(e - mutableBlockPos.getY() + g);
-            double h = DismountHelper.findCeilingFrom(
-                mutableBlockPos, j, blockPosx -> this.level().getBlockState(blockPosx).getCollisionShape(this.level(), blockPosx)
+        for (Pose pose : dismountPoses) {
+            double poseHeight = passenger.getDimensions(pose).height();
+            int blockCoverageY = Mth.ceil(vehicleTop - targetBlockPos.getY() + poseHeight);
+            double ceilingAboveVehicle = DismountHelper.findCeilingFrom(
+                targetBlockPos, blockCoverageY, pos -> this.level().getBlockState(pos).getCollisionShape(this.level(), pos)
             );
-            if (e + g <= h) {
-                livingEntity.setPose(pose2);
+            if (vehicleTop + poseHeight <= ceilingAboveVehicle) {
+                passenger.setPose(pose);
                 break;
             }
         }
 
-        return super.getDismountLocationForPassenger(livingEntity);
+        return super.getDismountLocationForPassenger(passenger);
     }
 
     @Override
@@ -231,7 +240,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    public void animateHurt(float f) {
+    public void animateHurt(final float yaw) {
         this.setHurtDir(-this.getHurtDir());
         this.setHurtTime(10);
         this.setDamage(this.getDamage() + this.getDamage() * 10.0F);
@@ -242,8 +251,8 @@ public abstract class AbstractMinecart extends VehicleEntity {
         return !this.isRemoved();
     }
 
-    public static Pair<Vec3i, Vec3i> exits(RailShape railShape) {
-        return EXITS.get(railShape);
+    public static Pair<Vec3i, Vec3i> exits(final RailShape shape) {
+        return EXITS.get(shape);
     }
 
     @Override
@@ -267,6 +276,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
         }
 
         this.checkBelowWorld();
+        this.computeSpeed();
         this.handlePortal();
         this.behavior.tick();
         this.updateInWaterStateAndDoFluidPushing();
@@ -284,31 +294,33 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     public BlockPos getCurrentBlockPosOrRailBelow() {
-        int i = Mth.floor(this.getX());
-        int j = Mth.floor(this.getY());
-        int k = Mth.floor(this.getZ());
+        int xt = Mth.floor(this.getX());
+        int yt = Mth.floor(this.getY());
+        int zt = Mth.floor(this.getZ());
         if (useExperimentalMovement(this.level())) {
-            double d = this.getY() - 0.1 - 1.0E-5F;
-            if (this.level().getBlockState(BlockPos.containing(i, d, k)).is(BlockTags.RAILS)) {
-                j = Mth.floor(d);
+            double y = this.getY() - 0.1 - 1.0E-5F;
+            if (this.level().getBlockState(BlockPos.containing(xt, y, zt)).is(BlockTags.RAILS)) {
+                yt = Mth.floor(y);
             }
-        } else if (this.level().getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
-            j--;
+        } else if (this.level().getBlockState(new BlockPos(xt, yt - 1, zt)).is(BlockTags.RAILS)) {
+            yt--;
         }
 
-        return new BlockPos(i, j, k);
+        return new BlockPos(xt, yt, zt);
     }
 
-    protected double getMaxSpeed(ServerLevel serverLevel) {
-        return this.behavior.getMaxSpeed(serverLevel);
+    protected double getMaxSpeed(final ServerLevel level) {
+        return this.behavior.getMaxSpeed(level);
     }
 
-    public void activateMinecart(ServerLevel serverLevel, int i, int j, int k, boolean bl) {
+    public void activateMinecart(final ServerLevel level, final int xt, final int yt, final int zt, final boolean state) {
     }
 
     @Override
-    public void lerpPositionAndRotationStep(int i, double d, double e, double f, double g, double h) {
-        super.lerpPositionAndRotationStep(i, d, e, f, g, h);
+    public void lerpPositionAndRotationStep(
+        final int stepsToTarget, final double targetX, final double targetY, final double targetZ, final double targetYRot, final double targetXRot
+    ) {
+        super.lerpPositionAndRotationStep(stepsToTarget, targetX, targetY, targetZ, targetYRot, targetXRot);
     }
 
     @Override
@@ -337,24 +349,24 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
+    public void recreateFromPacket(final ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
         this.behavior.lerpMotion(this.getDeltaMovement());
     }
 
     @Override
-    public void lerpMotion(Vec3 vec3) {
-        this.behavior.lerpMotion(vec3);
+    public void lerpMotion(final Vec3 movement) {
+        this.behavior.lerpMotion(movement);
     }
 
-    protected void moveAlongTrack(ServerLevel serverLevel) {
-        this.behavior.moveAlongTrack(serverLevel);
+    protected void moveAlongTrack(final ServerLevel level) {
+        this.behavior.moveAlongTrack(level);
     }
 
-    protected void comeOffTrack(ServerLevel serverLevel) {
-        double d = this.getMaxSpeed(serverLevel);
-        Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(Mth.clamp(vec3.x, -d, d), vec3.y, Mth.clamp(vec3.z, -d, d));
+    protected void comeOffTrack(final ServerLevel level) {
+        double maxSpeed = this.getMaxSpeed(level);
+        Vec3 movement = this.getDeltaMovement();
+        this.setDeltaMovement(Mth.clamp(movement.x, -maxSpeed, maxSpeed), movement.y, Mth.clamp(movement.z, -maxSpeed, maxSpeed));
         if (this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
         }
@@ -365,25 +377,25 @@ public abstract class AbstractMinecart extends VehicleEntity {
         }
     }
 
-    protected double makeStepAlongTrack(BlockPos blockPos, RailShape railShape, double d) {
-        return this.behavior.stepAlongTrack(blockPos, railShape, d);
+    protected double makeStepAlongTrack(final BlockPos pos, final RailShape shape, final double movementLeft) {
+        return this.behavior.stepAlongTrack(pos, shape, movementLeft);
     }
 
     @Override
-    public void move(MoverType moverType, Vec3 vec3) {
+    public void move(final MoverType moverType, final Vec3 delta) {
         if (useExperimentalMovement(this.level())) {
-            Vec3 vec32 = this.position().add(vec3);
-            super.move(moverType, vec3);
-            boolean bl = this.behavior.pushAndPickupEntities();
-            if (bl) {
-                super.move(moverType, vec32.subtract(this.position()));
+            Vec3 toPosition = this.position().add(delta);
+            super.move(moverType, delta);
+            boolean shouldContinue = this.behavior.pushAndPickupEntities();
+            if (shouldContinue) {
+                super.move(moverType, toPosition.subtract(this.position()));
             }
 
             if (moverType.equals(MoverType.PISTON)) {
                 this.onRails = false;
             }
         } else {
-            super.move(moverType, vec3);
+            super.move(moverType, delta);
             this.applyEffectsFromBlocks();
         }
     }
@@ -403,36 +415,36 @@ public abstract class AbstractMinecart extends VehicleEntity {
         return this.onRails;
     }
 
-    public void setOnRails(boolean bl) {
-        this.onRails = bl;
+    public void setOnRails(final boolean onRails) {
+        this.onRails = onRails;
     }
 
     public boolean isFlipped() {
         return this.flipped;
     }
 
-    public void setFlipped(boolean bl) {
-        this.flipped = bl;
+    public void setFlipped(final boolean flipped) {
+        this.flipped = flipped;
     }
 
-    public Vec3 getRedstoneDirection(BlockPos blockPos) {
-        BlockState blockState = this.level().getBlockState(blockPos);
-        if (blockState.is(Blocks.POWERED_RAIL) && blockState.getValue(PoweredRailBlock.POWERED)) {
-            RailShape railShape = blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty());
-            if (railShape == RailShape.EAST_WEST) {
-                if (this.isRedstoneConductor(blockPos.west())) {
+    public Vec3 getRedstoneDirection(final BlockPos pos) {
+        BlockState state = this.level().getBlockState(pos);
+        if (state.is(Blocks.POWERED_RAIL) && state.getValue(PoweredRailBlock.POWERED)) {
+            RailShape shape = state.getValue(((BaseRailBlock)state.getBlock()).getShapeProperty());
+            if (shape == RailShape.EAST_WEST) {
+                if (this.isRedstoneConductor(pos.west())) {
                     return new Vec3(1.0, 0.0, 0.0);
                 }
 
-                if (this.isRedstoneConductor(blockPos.east())) {
+                if (this.isRedstoneConductor(pos.east())) {
                     return new Vec3(-1.0, 0.0, 0.0);
                 }
-            } else if (railShape == RailShape.NORTH_SOUTH) {
-                if (this.isRedstoneConductor(blockPos.north())) {
+            } else if (shape == RailShape.NORTH_SOUTH) {
+                if (this.isRedstoneConductor(pos.north())) {
                     return new Vec3(0.0, 0.0, 1.0);
                 }
 
-                if (this.isRedstoneConductor(blockPos.south())) {
+                if (this.isRedstoneConductor(pos.south())) {
                     return new Vec3(0.0, 0.0, -1.0);
                 }
             }
@@ -443,68 +455,68 @@ public abstract class AbstractMinecart extends VehicleEntity {
         }
     }
 
-    public boolean isRedstoneConductor(BlockPos blockPos) {
-        return this.level().getBlockState(blockPos).isRedstoneConductor(this.level(), blockPos);
+    public boolean isRedstoneConductor(final BlockPos pos) {
+        return this.level().getBlockState(pos).isRedstoneConductor(this.level(), pos);
     }
 
-    protected Vec3 applyNaturalSlowdown(Vec3 vec3) {
-        double d = this.behavior.getSlowdownFactor();
-        Vec3 vec32 = vec3.multiply(d, 0.0, d);
+    protected Vec3 applyNaturalSlowdown(final Vec3 movement) {
+        double slowdownFactor = this.behavior.getSlowdownFactor();
+        Vec3 newMovement = movement.multiply(slowdownFactor, 0.0, slowdownFactor);
         if (this.isInWater()) {
-            vec32 = vec32.scale(0.95F);
+            newMovement = newMovement.scale(0.95F);
         }
 
-        return vec32;
+        return newMovement;
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setCustomDisplayBlockState(valueInput.read("DisplayState", BlockState.CODEC));
-        this.setDisplayOffset(valueInput.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
-        this.flipped = valueInput.getBooleanOr("FlippedRotation", false);
-        this.firstTick = valueInput.getBooleanOr("HasTicked", false);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.setCustomDisplayBlockState(input.read("DisplayState", BlockState.CODEC));
+        this.setDisplayOffset(input.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
+        this.flipped = input.getBooleanOr("FlippedRotation", false);
+        this.firstTick = input.getBooleanOr("HasTicked", false);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        this.getCustomDisplayBlockState().ifPresent(blockState -> valueOutput.store("DisplayState", BlockState.CODEC, blockState));
-        int i = this.getDisplayOffset();
-        if (i != this.getDefaultDisplayOffset()) {
-            valueOutput.putInt("DisplayOffset", i);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        this.getCustomDisplayBlockState().ifPresent(blockState -> output.store("DisplayState", BlockState.CODEC, blockState));
+        int displayOffset = this.getDisplayOffset();
+        if (displayOffset != this.getDefaultDisplayOffset()) {
+            output.putInt("DisplayOffset", displayOffset);
         }
 
-        valueOutput.putBoolean("FlippedRotation", this.flipped);
-        valueOutput.putBoolean("HasTicked", this.firstTick);
+        output.putBoolean("FlippedRotation", this.flipped);
+        output.putBoolean("HasTicked", this.firstTick);
     }
 
     @Override
-    public void push(Entity entity) {
+    public void push(final Entity entity) {
         if (!this.level().isClientSide()) {
             if (!entity.noPhysics && !this.noPhysics) {
                 if (!this.hasPassenger(entity)) {
-                    double d = entity.getX() - this.getX();
-                    double e = entity.getZ() - this.getZ();
-                    double f = d * d + e * e;
-                    if (f >= 1.0E-4F) {
-                        f = Math.sqrt(f);
-                        d /= f;
-                        e /= f;
-                        double g = 1.0 / f;
-                        if (g > 1.0) {
-                            g = 1.0;
+                    double xa = entity.getX() - this.getX();
+                    double za = entity.getZ() - this.getZ();
+                    double dd = xa * xa + za * za;
+                    if (dd >= 1.0E-4F) {
+                        dd = Math.sqrt(dd);
+                        xa /= dd;
+                        za /= dd;
+                        double pow = 1.0 / dd;
+                        if (pow > 1.0) {
+                            pow = 1.0;
                         }
 
-                        d *= g;
-                        e *= g;
-                        d *= 0.1F;
-                        e *= 0.1F;
-                        d *= 0.5;
-                        e *= 0.5;
-                        if (entity instanceof AbstractMinecart abstractMinecart) {
-                            this.pushOtherMinecart(abstractMinecart, d, e);
+                        xa *= pow;
+                        za *= pow;
+                        xa *= 0.1F;
+                        za *= 0.1F;
+                        xa *= 0.5;
+                        za *= 0.5;
+                        if (entity instanceof AbstractMinecart otherMinecart) {
+                            this.pushOtherMinecart(otherMinecart, xa, za);
                         } else {
-                            this.push(-d, 0.0, -e);
-                            entity.push(d / 4.0, 0.0, e / 4.0);
+                            this.push(-xa, 0.0, -za);
+                            entity.push(xa / 4.0, 0.0, za / 4.0);
                         }
                     }
                 }
@@ -512,38 +524,38 @@ public abstract class AbstractMinecart extends VehicleEntity {
         }
     }
 
-    private void pushOtherMinecart(AbstractMinecart abstractMinecart, double d, double e) {
-        double f;
-        double g;
+    private void pushOtherMinecart(final AbstractMinecart otherMinecart, final double xa, final double za) {
+        double xo;
+        double zo;
         if (useExperimentalMovement(this.level())) {
-            f = this.getDeltaMovement().x;
-            g = this.getDeltaMovement().z;
+            xo = this.getDeltaMovement().x;
+            zo = this.getDeltaMovement().z;
         } else {
-            f = abstractMinecart.getX() - this.getX();
-            g = abstractMinecart.getZ() - this.getZ();
+            xo = otherMinecart.getX() - this.getX();
+            zo = otherMinecart.getZ() - this.getZ();
         }
 
-        Vec3 vec3 = new Vec3(f, 0.0, g).normalize();
-        Vec3 vec32 = new Vec3(Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)), 0.0, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0))).normalize();
-        double j = Math.abs(vec3.dot(vec32));
-        if (!(j < 0.8F) || useExperimentalMovement(this.level())) {
-            Vec3 vec33 = this.getDeltaMovement();
-            Vec3 vec34 = abstractMinecart.getDeltaMovement();
-            if (abstractMinecart.isFurnace() && !this.isFurnace()) {
-                this.setDeltaMovement(vec33.multiply(0.2, 1.0, 0.2));
-                this.push(vec34.x - d, 0.0, vec34.z - e);
-                abstractMinecart.setDeltaMovement(vec34.multiply(0.95, 1.0, 0.95));
-            } else if (!abstractMinecart.isFurnace() && this.isFurnace()) {
-                abstractMinecart.setDeltaMovement(vec34.multiply(0.2, 1.0, 0.2));
-                abstractMinecart.push(vec33.x + d, 0.0, vec33.z + e);
-                this.setDeltaMovement(vec33.multiply(0.95, 1.0, 0.95));
+        Vec3 dir = new Vec3(xo, 0.0, zo).normalize();
+        Vec3 facing = new Vec3(Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)), 0.0, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0))).normalize();
+        double dot = Math.abs(dir.dot(facing));
+        if (!(dot < 0.8F) || useExperimentalMovement(this.level())) {
+            Vec3 movement = this.getDeltaMovement();
+            Vec3 entityMovement = otherMinecart.getDeltaMovement();
+            if (otherMinecart.isFurnace() && !this.isFurnace()) {
+                this.setDeltaMovement(movement.multiply(0.2, 1.0, 0.2));
+                this.push(entityMovement.x - xa, 0.0, entityMovement.z - za);
+                otherMinecart.setDeltaMovement(entityMovement.multiply(0.95, 1.0, 0.95));
+            } else if (!otherMinecart.isFurnace() && this.isFurnace()) {
+                otherMinecart.setDeltaMovement(entityMovement.multiply(0.2, 1.0, 0.2));
+                otherMinecart.push(movement.x + xa, 0.0, movement.z + za);
+                this.setDeltaMovement(movement.multiply(0.95, 1.0, 0.95));
             } else {
-                double k = (vec34.x + vec33.x) / 2.0;
-                double l = (vec34.z + vec33.z) / 2.0;
-                this.setDeltaMovement(vec33.multiply(0.2, 1.0, 0.2));
-                this.push(k - d, 0.0, l - e);
-                abstractMinecart.setDeltaMovement(vec34.multiply(0.2, 1.0, 0.2));
-                abstractMinecart.push(k + d, 0.0, l + e);
+                double xdd = (entityMovement.x + movement.x) / 2.0;
+                double zdd = (entityMovement.z + movement.z) / 2.0;
+                this.setDeltaMovement(movement.multiply(0.2, 1.0, 0.2));
+                this.push(xdd - xa, 0.0, zdd - za);
+                otherMinecart.setDeltaMovement(entityMovement.multiply(0.2, 1.0, 0.2));
+                otherMinecart.push(xdd + xa, 0.0, zdd + za);
             }
         }
     }
@@ -568,15 +580,15 @@ public abstract class AbstractMinecart extends VehicleEntity {
         return 6;
     }
 
-    public void setCustomDisplayBlockState(Optional<BlockState> optional) {
-        this.getEntityData().set(DATA_ID_CUSTOM_DISPLAY_BLOCK, optional);
+    public void setCustomDisplayBlockState(final Optional<BlockState> state) {
+        this.getEntityData().set(DATA_ID_CUSTOM_DISPLAY_BLOCK, state);
     }
 
-    public void setDisplayOffset(int i) {
-        this.getEntityData().set(DATA_ID_DISPLAY_OFFSET, i);
+    public void setDisplayOffset(final int offset) {
+        this.getEntityData().set(DATA_ID_DISPLAY_OFFSET, offset);
     }
 
-    public static boolean useExperimentalMovement(Level level) {
+    public static boolean useExperimentalMovement(final Level level) {
         return level.enabledFeatures().contains(FeatureFlags.MINECART_IMPROVEMENTS);
     }
 

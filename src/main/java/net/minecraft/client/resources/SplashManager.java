@@ -12,7 +12,7 @@ import net.minecraft.client.User;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.RandomSource;
@@ -26,29 +26,29 @@ public class SplashManager extends SimplePreparableReloadListener<List<Component
     public static final Component CHRISTMAS = literalSplash("Merry X-mas!");
     public static final Component NEW_YEAR = literalSplash("Happy new year!");
     public static final Component HALLOWEEN = literalSplash("OOoooOOOoooo! Spooky!");
-    private static final ResourceLocation SPLASHES_LOCATION = ResourceLocation.withDefaultNamespace("texts/splashes.txt");
+    private static final Identifier SPLASHES_LOCATION = Identifier.withDefaultNamespace("texts/splashes.txt");
     private static final RandomSource RANDOM = RandomSource.create();
     private List<Component> splashes = List.of();
     private final User user;
 
-    public SplashManager(User user) {
+    public SplashManager(final User user) {
         this.user = user;
     }
 
-    private static Component literalSplash(String string) {
-        return Component.literal(string).setStyle(DEFAULT_STYLE);
+    private static Component literalSplash(final String text) {
+        return Component.literal(text).setStyle(DEFAULT_STYLE);
     }
 
-    protected List<Component> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        try (BufferedReader bufferedReader = Minecraft.getInstance().getResourceManager().openAsReader(SPLASHES_LOCATION)) {
-            return bufferedReader.lines().map(String::trim).filter(string -> string.hashCode() != 125780783).map(SplashManager::literalSplash).toList();
-        } catch (IOException iOException) {
+    protected List<Component> prepare(final ResourceManager manager, final ProfilerFiller profiler) {
+        try (BufferedReader reader = Minecraft.getInstance().getResourceManager().openAsReader(SPLASHES_LOCATION)) {
+            return reader.lines().map(String::trim).filter(line -> line.hashCode() != 125780783).map(SplashManager::literalSplash).toList();
+        } catch (IOException ignored) {
             return List.of();
         }
     }
 
-    protected void apply(List<Component> list, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        this.splashes = List.copyOf(list);
+    protected void apply(final List<Component> preparations, final ResourceManager manager, final ProfilerFiller profiler) {
+        this.splashes = List.copyOf(preparations);
     }
 
     public @Nullable SplashRenderer getSplash() {

@@ -7,39 +7,40 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PlayerRideableJumping;
 
 @Environment(EnvType.CLIENT)
 public class JumpableVehicleBarRenderer implements ContextualBarRenderer {
-    private static final ResourceLocation JUMP_BAR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_background");
-    private static final ResourceLocation JUMP_BAR_COOLDOWN_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_cooldown");
-    private static final ResourceLocation JUMP_BAR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_progress");
+    private static final Identifier JUMP_BAR_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("hud/jump_bar_background");
+    private static final Identifier JUMP_BAR_COOLDOWN_SPRITE = Identifier.withDefaultNamespace("hud/jump_bar_cooldown");
+    private static final Identifier JUMP_BAR_PROGRESS_SPRITE = Identifier.withDefaultNamespace("hud/jump_bar_progress");
     private final Minecraft minecraft;
     private final PlayerRideableJumping playerJumpableVehicle;
 
-    public JumpableVehicleBarRenderer(Minecraft minecraft) {
+    public JumpableVehicleBarRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
         this.playerJumpableVehicle = Objects.requireNonNull(Objects.requireNonNull(minecraft.player).jumpableVehicle());
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        int i = this.left(this.minecraft.getWindow());
-        int j = this.top(this.minecraft.getWindow());
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_BACKGROUND_SPRITE, i, j, 182, 5);
+    public void renderBackground(final GuiGraphics graphics, final DeltaTracker deltaTracker) {
+        int left = this.left(this.minecraft.getWindow());
+        int top = this.top(this.minecraft.getWindow());
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_BACKGROUND_SPRITE, left, top, 182, 5);
         if (this.playerJumpableVehicle.getJumpCooldown() > 0) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_COOLDOWN_SPRITE, i, j, 182, 5);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_COOLDOWN_SPRITE, left, top, 182, 5);
         } else {
-            int k = (int)(this.minecraft.player.getJumpRidingScale() * 183.0F);
-            if (k > 0) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, i, j, k, 5);
+            int progress = Mth.lerpDiscrete(this.minecraft.player.getJumpRidingScale(), 0, 182);
+            if (progress > 0) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, left, top, progress, 5);
             }
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+    public void render(final GuiGraphics graphics, final DeltaTracker deltaTracker) {
     }
 }
 

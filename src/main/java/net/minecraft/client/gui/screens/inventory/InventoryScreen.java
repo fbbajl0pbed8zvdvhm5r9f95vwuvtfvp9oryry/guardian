@@ -27,7 +27,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     private boolean buttonClicked;
     private final EffectsInInventory effects;
 
-    public InventoryScreen(Player player) {
+    public InventoryScreen(final Player player) {
         super(player.inventoryMenu, new CraftingRecipeBookComponent(player.inventoryMenu), player.getInventory(), Component.translatable("container.crafting"));
         this.titleLabelX = 97;
         this.effects = new EffectsInInventory(this);
@@ -71,16 +71,16 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, -12566464, false);
+    protected void renderLabels(final GuiGraphics graphics, final int xm, final int ym) {
+        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, -12566464, false);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.effects.render(guiGraphics, i, j);
-        super.render(guiGraphics, i, j, f);
-        this.xMouse = i;
-        this.yMouse = j;
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        this.effects.render(graphics, mouseX, mouseY);
+        super.render(graphics, mouseX, mouseY, a);
+        this.xMouse = mouseX;
+        this.yMouse = mouseY;
     }
 
     @Override
@@ -94,59 +94,68 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-        int k = this.leftPos;
-        int l = this.topPos;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        renderEntityInInventoryFollowsMouse(guiGraphics, k + 26, l + 8, k + 75, l + 78, 30, 0.0625F, this.xMouse, this.yMouse, this.minecraft.player);
+    protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
+        int xo = this.leftPos;
+        int yo = this.topPos;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_LOCATION, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        renderEntityInInventoryFollowsMouse(graphics, xo + 26, yo + 8, xo + 75, yo + 78, 30, 0.0625F, this.xMouse, this.yMouse, this.minecraft.player);
     }
 
     public static void renderEntityInInventoryFollowsMouse(
-        GuiGraphics guiGraphics, int i, int j, int k, int l, int m, float f, float g, float h, LivingEntity livingEntity
+        final GuiGraphics graphics,
+        final int x0,
+        final int y0,
+        final int x1,
+        final int y1,
+        final int size,
+        final float offsetY,
+        final float mouseX,
+        final float mouseY,
+        final LivingEntity entity
     ) {
-        float n = (i + k) / 2.0F;
-        float o = (j + l) / 2.0F;
-        float p = (float)Math.atan((n - g) / 40.0F);
-        float q = (float)Math.atan((o - h) / 40.0F);
-        Quaternionf quaternionf = new Quaternionf().rotateZ((float) Math.PI);
-        Quaternionf quaternionf2 = new Quaternionf().rotateX(q * 20.0F * (float) (Math.PI / 180.0));
-        quaternionf.mul(quaternionf2);
-        EntityRenderState entityRenderState = extractRenderState(livingEntity);
-        if (entityRenderState instanceof LivingEntityRenderState livingEntityRenderState) {
-            livingEntityRenderState.bodyRot = 180.0F + p * 20.0F;
-            livingEntityRenderState.yRot = p * 20.0F;
-            if (livingEntityRenderState.pose != Pose.FALL_FLYING) {
-                livingEntityRenderState.xRot = -q * 20.0F;
+        float centerX = (x0 + x1) / 2.0F;
+        float centerY = (y0 + y1) / 2.0F;
+        float xAngle = (float)Math.atan((centerX - mouseX) / 40.0F);
+        float yAngle = (float)Math.atan((centerY - mouseY) / 40.0F);
+        Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
+        Quaternionf xRotation = new Quaternionf().rotateX(yAngle * 20.0F * (float) (Math.PI / 180.0));
+        rotation.mul(xRotation);
+        EntityRenderState renderState = extractRenderState(entity);
+        if (renderState instanceof LivingEntityRenderState livingRenderState) {
+            livingRenderState.bodyRot = 180.0F + xAngle * 20.0F;
+            livingRenderState.yRot = xAngle * 20.0F;
+            if (livingRenderState.pose != Pose.FALL_FLYING) {
+                livingRenderState.xRot = -yAngle * 20.0F;
             } else {
-                livingEntityRenderState.xRot = 0.0F;
+                livingRenderState.xRot = 0.0F;
             }
 
-            livingEntityRenderState.boundingBoxWidth = livingEntityRenderState.boundingBoxWidth / livingEntityRenderState.scale;
-            livingEntityRenderState.boundingBoxHeight = livingEntityRenderState.boundingBoxHeight / livingEntityRenderState.scale;
-            livingEntityRenderState.scale = 1.0F;
+            livingRenderState.boundingBoxWidth = livingRenderState.boundingBoxWidth / livingRenderState.scale;
+            livingRenderState.boundingBoxHeight = livingRenderState.boundingBoxHeight / livingRenderState.scale;
+            livingRenderState.scale = 1.0F;
         }
 
-        Vector3f vector3f = new Vector3f(0.0F, entityRenderState.boundingBoxHeight / 2.0F + f, 0.0F);
-        guiGraphics.submitEntityRenderState(entityRenderState, m, vector3f, quaternionf, quaternionf2, i, j, k, l);
+        Vector3f translation = new Vector3f(0.0F, renderState.boundingBoxHeight / 2.0F + offsetY, 0.0F);
+        graphics.submitEntityRenderState(renderState, size, translation, rotation, xRotation, x0, y0, x1, y1);
     }
 
-    private static EntityRenderState extractRenderState(LivingEntity livingEntity) {
+    private static EntityRenderState extractRenderState(final LivingEntity entity) {
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderDispatcher.getRenderer(livingEntity);
-        EntityRenderState entityRenderState = entityRenderer.createRenderState(livingEntity, 1.0F);
-        entityRenderState.lightCoords = 15728880;
-        entityRenderState.shadowPieces.clear();
-        entityRenderState.outlineColor = 0;
-        return entityRenderState;
+        EntityRenderer<? super LivingEntity, ?> renderer = entityRenderDispatcher.getRenderer(entity);
+        EntityRenderState renderState = renderer.createRenderState(entity, 1.0F);
+        renderState.lightCoords = 15728880;
+        renderState.shadowPieces.clear();
+        renderState.outlineColor = 0;
+        return renderState;
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+    public boolean mouseReleased(final MouseButtonEvent event) {
         if (this.buttonClicked) {
             this.buttonClicked = false;
             return true;
         } else {
-            return super.mouseReleased(mouseButtonEvent);
+            return super.mouseReleased(event);
         }
     }
 }

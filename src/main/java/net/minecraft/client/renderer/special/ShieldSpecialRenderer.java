@@ -28,56 +28,76 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
     private final MaterialSet materials;
     private final ShieldModel model;
 
-    public ShieldSpecialRenderer(MaterialSet materialSet, ShieldModel shieldModel) {
-        this.materials = materialSet;
-        this.model = shieldModel;
+    public ShieldSpecialRenderer(final MaterialSet materials, final ShieldModel model) {
+        this.materials = materials;
+        this.model = model;
     }
 
-    public @Nullable DataComponentMap extractArgument(ItemStack itemStack) {
-        return itemStack.immutableComponents();
+    public @Nullable DataComponentMap extractArgument(final ItemStack stack) {
+        return stack.immutableComponents();
     }
 
     public void submit(
-        @Nullable DataComponentMap dataComponentMap,
-        ItemDisplayContext itemDisplayContext,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        boolean bl,
-        int k
+        final @Nullable DataComponentMap components,
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
     ) {
-        BannerPatternLayers bannerPatternLayers = dataComponentMap != null
-            ? dataComponentMap.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
+        BannerPatternLayers patterns = components != null
+            ? components.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
             : BannerPatternLayers.EMPTY;
-        DyeColor dyeColor = dataComponentMap != null ? dataComponentMap.get(DataComponents.BASE_COLOR) : null;
-        boolean bl2 = !bannerPatternLayers.layers().isEmpty() || dyeColor != null;
+        DyeColor baseColor = components != null ? components.get(DataComponents.BASE_COLOR) : null;
+        boolean hasPatterns = !patterns.layers().isEmpty() || baseColor != null;
         poseStack.pushPose();
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        Material material = bl2 ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
+        Material base = hasPatterns ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
         submitNodeCollector.submitModelPart(
-            this.model.handle(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material), false, false, -1, null, k
+            this.model.handle(),
+            poseStack,
+            this.model.renderType(base.atlasLocation()),
+            lightCoords,
+            overlayCoords,
+            this.materials.get(base),
+            false,
+            false,
+            -1,
+            null,
+            outlineColor
         );
-        if (bl2) {
+        if (hasPatterns) {
             BannerRenderer.submitPatterns(
                 this.materials,
                 poseStack,
                 submitNodeCollector,
-                i,
-                j,
+                lightCoords,
+                overlayCoords,
                 this.model,
                 Unit.INSTANCE,
-                material,
+                base,
                 false,
-                Objects.requireNonNullElse(dyeColor, DyeColor.WHITE),
-                bannerPatternLayers,
-                bl,
+                Objects.requireNonNullElse(baseColor, DyeColor.WHITE),
+                patterns,
+                hasFoil,
                 null,
-                k
+                outlineColor
             );
         } else {
             submitNodeCollector.submitModelPart(
-                this.model.plate(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material), false, bl, -1, null, k
+                this.model.plate(),
+                poseStack,
+                this.model.renderType(base.atlasLocation()),
+                lightCoords,
+                overlayCoords,
+                this.materials.get(base),
+                false,
+                hasFoil,
+                -1,
+                null,
+                outlineColor
             );
         }
 
@@ -85,10 +105,10 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(final Set<Vector3f> result) {
         PoseStack poseStack = new PoseStack();
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        this.model.root().getExtentsForGui(poseStack, set);
+        this.model.root().getExtentsForGui(poseStack, result);
     }
 
     @Environment(EnvType.CLIENT)
@@ -102,8 +122,8 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            return new ShieldSpecialRenderer(bakingContext.materials(), new ShieldModel(bakingContext.entityModelSet().bakeLayer(ModelLayers.SHIELD)));
+        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+            return new ShieldSpecialRenderer(context.materials(), new ShieldModel(context.entityModelSet().bakeLayer(ModelLayers.SHIELD)));
         }
     }
 }

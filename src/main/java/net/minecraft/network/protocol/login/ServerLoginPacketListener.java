@@ -9,12 +9,12 @@ public interface ServerLoginPacketListener extends ServerCookiePacketListener {
         return ConnectionProtocol.LOGIN;
     }
 
-    void handleHello(ServerboundHelloPacket serverboundHelloPacket);
+    void handleHello(ServerboundHelloPacket packet);
 
-    void handleKey(ServerboundKeyPacket serverboundKeyPacket);
+    void handleKey(ServerboundKeyPacket packet);
 
-    void handleCustomQueryPacket(ServerboundCustomQueryAnswerPacket serverboundCustomQueryAnswerPacket);
+    void handleCustomQueryPacket(ServerboundCustomQueryAnswerPacket packet);
 
-    void handleLoginAcknowledgement(ServerboundLoginAcknowledgedPacket serverboundLoginAcknowledgedPacket);
+    void handleLoginAcknowledgement(ServerboundLoginAcknowledgedPacket packet);
 }
 

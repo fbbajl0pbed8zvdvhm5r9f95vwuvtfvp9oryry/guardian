@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataComponentGetter {
     DataComponentMap EMPTY = new DataComponentMap() {
         @Override
-        public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
+        public <T> @Nullable T get(final DataComponentType<? extends T> type) {
             return null;
         }
 
@@ -38,40 +38,40 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
     };
     Codec<DataComponentMap> CODEC = makeCodecFromMap(DataComponentType.VALUE_MAP_CODEC);
 
-    static Codec<DataComponentMap> makeCodec(Codec<DataComponentType<?>> codec) {
-        return makeCodecFromMap(Codec.dispatchedMap(codec, DataComponentType::codecOrThrow));
+    static Codec<DataComponentMap> makeCodec(final Codec<DataComponentType<?>> componentTypeCodec) {
+        return makeCodecFromMap(Codec.dispatchedMap(componentTypeCodec, DataComponentType::codecOrThrow));
     }
 
-    static Codec<DataComponentMap> makeCodecFromMap(Codec<Map<DataComponentType<?>, Object>> codec) {
-        return codec.flatComapMap(DataComponentMap.Builder::buildFromMapTrusted, dataComponentMap -> {
-            int i = dataComponentMap.size();
-            if (i == 0) {
+    static Codec<DataComponentMap> makeCodecFromMap(final Codec<Map<DataComponentType<?>, Object>> mapCodec) {
+        return mapCodec.flatComapMap(DataComponentMap.Builder::buildFromMapTrusted, components -> {
+            int size = components.size();
+            if (size == 0) {
                 return DataResult.success(Reference2ObjectMaps.emptyMap());
             }
 
-            Reference2ObjectMap<DataComponentType<?>, Object> reference2ObjectMap = new Reference2ObjectArrayMap<>(i);
+            Reference2ObjectMap<DataComponentType<?>, Object> map = new Reference2ObjectArrayMap<>(size);
 
-            for (TypedDataComponent<?> typedDataComponent : dataComponentMap) {
-                if (!typedDataComponent.type().isTransient()) {
-                    reference2ObjectMap.put(typedDataComponent.type(), typedDataComponent.value());
+            for (TypedDataComponent<?> entry : components) {
+                if (!entry.type().isTransient()) {
+                    map.put(entry.type(), entry.value());
                 }
             }
 
-            return DataResult.success(reference2ObjectMap);
+            return DataResult.success(map);
         });
     }
 
-    static DataComponentMap composite(final DataComponentMap dataComponentMap, final DataComponentMap dataComponentMap2) {
+    static DataComponentMap composite(final DataComponentMap prototype, final DataComponentMap overrides) {
         return new DataComponentMap() {
             @Override
-            public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-                T object = dataComponentMap2.get(dataComponentType);
-                return object != null ? object : dataComponentMap.get(dataComponentType);
+            public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+                T value = overrides.get(type);
+                return value != null ? value : prototype.get(type);
             }
 
             @Override
             public Set<DataComponentType<?>> keySet() {
-                return Sets.union(dataComponentMap.keySet(), dataComponentMap2.keySet());
+                return Sets.union(prototype.keySet(), overrides.keySet());
             }
         };
     }
@@ -82,15 +82,13 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
 
     Set<DataComponentType<?>> keySet();
 
-    default boolean has(DataComponentType<?> dataComponentType) {
-        return this.get(dataComponentType) != null;
+    default boolean has(final DataComponentType<?> type) {
+        return this.get(type) != null;
     }
 
     @Override
     default Iterator<TypedDataComponent<?>> iterator() {
-        return Iterators.transform(
-            this.keySet().iterator(), dataComponentType -> Objects.requireNonNull(this.getTyped((DataComponentType<?>)dataComponentType))
-        );
+        return Iterators.transform(this.keySet().iterator(), type -> Objects.requireNonNull(this.getTyped((DataComponentType<?>)type)));
     }
 
     default Stream<TypedDataComponent<?>> stream() {
@@ -108,8 +106,8 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
     default DataComponentMap filter(final Predicate<DataComponentType<?>> predicate) {
         return new DataComponentMap() {
             @Override
-            public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-                return predicate.test(dataComponentType) ? DataComponentMap.this.get(dataComponentType) : null;
+            public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+                return predicate.test(type) ? DataComponentMap.this.get(type) : null;
             }
 
             @Override
@@ -122,25 +120,25 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
     class Builder {
         private final Reference2ObjectMap<DataComponentType<?>, Object> map = new Reference2ObjectArrayMap<>();
 
-        Builder() {
+        private Builder() {
         }
 
-        public <T> DataComponentMap.Builder set(DataComponentType<T> dataComponentType, @Nullable T object) {
-            this.setUnchecked(dataComponentType, object);
+        public <T> DataComponentMap.Builder set(final DataComponentType<T> type, final @Nullable T value) {
+            this.setUnchecked(type, value);
             return this;
         }
 
-        <T> void setUnchecked(DataComponentType<T> dataComponentType, @Nullable Object object) {
-            if (object != null) {
-                this.map.put(dataComponentType, object);
+        <T> void setUnchecked(final DataComponentType<T> type, final @Nullable Object value) {
+            if (value != null) {
+                this.map.put(type, value);
             } else {
-                this.map.remove(dataComponentType);
+                this.map.remove(type);
             }
         }
 
-        public DataComponentMap.Builder addAll(DataComponentMap dataComponentMap) {
-            for (TypedDataComponent<?> typedDataComponent : dataComponentMap) {
-                this.map.put(typedDataComponent.type(), typedDataComponent.value());
+        public DataComponentMap.Builder addAll(final DataComponentMap map) {
+            for (TypedDataComponent<?> entry : map) {
+                this.map.put(entry.type(), entry.value());
             }
 
             return this;
@@ -150,7 +148,7 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
             return buildFromMapTrusted(this.map);
         }
 
-        private static DataComponentMap buildFromMapTrusted(Map<DataComponentType<?>, Object> map) {
+        private static DataComponentMap buildFromMapTrusted(final Map<DataComponentType<?>, Object> map) {
             if (map.isEmpty()) {
                 return DataComponentMap.EMPTY;
             } else {
@@ -160,15 +158,15 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
             }
         }
 
-        record SimpleMap(Reference2ObjectMap<DataComponentType<?>, Object> map) implements DataComponentMap {
+        private record SimpleMap(Reference2ObjectMap<DataComponentType<?>, Object> map) implements DataComponentMap {
             @Override
-            public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-                return (T)this.map.get(dataComponentType);
+            public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+                return (T)this.map.get(type);
             }
 
             @Override
-            public boolean has(DataComponentType<?> dataComponentType) {
-                return this.map.containsKey(dataComponentType);
+            public boolean has(final DataComponentType<?> type) {
+                return this.map.containsKey(type);
             }
 
             @Override

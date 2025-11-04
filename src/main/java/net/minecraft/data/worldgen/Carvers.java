@@ -2,8 +2,8 @@ package net.minecraft.data.worldgen;
 
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.TrapezoidFloat;
@@ -24,13 +24,13 @@ public class Carvers {
     public static final ResourceKey<ConfiguredWorldCarver<?>> CANYON = createKey("canyon");
     public static final ResourceKey<ConfiguredWorldCarver<?>> NETHER_CAVE = createKey("nether_cave");
 
-    private static ResourceKey<ConfiguredWorldCarver<?>> createKey(String string) {
-        return ResourceKey.create(Registries.CONFIGURED_CARVER, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<ConfiguredWorldCarver<?>> createKey(final String name) {
+        return ResourceKey.create(Registries.CONFIGURED_CARVER, Identifier.withDefaultNamespace(name));
     }
 
-    public static void bootstrap(BootstrapContext<ConfiguredWorldCarver<?>> bootstrapContext) {
-        HolderGetter<Block> holderGetter = bootstrapContext.lookup(Registries.BLOCK);
-        bootstrapContext.register(
+    public static void bootstrap(final BootstrapContext<ConfiguredWorldCarver<?>> context) {
+        HolderGetter<Block> blocks = context.lookup(Registries.BLOCK);
+        context.register(
             CAVE,
             WorldCarver.CAVE
                 .configured(
@@ -40,14 +40,14 @@ public class Carvers {
                         UniformFloat.of(0.1F, 0.9F),
                         VerticalAnchor.aboveBottom(8),
                         CarverDebugSettings.of(false, Blocks.CRIMSON_BUTTON.defaultBlockState()),
-                        holderGetter.getOrThrow(BlockTags.OVERWORLD_CARVER_REPLACEABLES),
+                        blocks.getOrThrow(BlockTags.OVERWORLD_CARVER_REPLACEABLES),
                         UniformFloat.of(0.7F, 1.4F),
                         UniformFloat.of(0.8F, 1.3F),
                         UniformFloat.of(-1.0F, -0.4F)
                     )
                 )
         );
-        bootstrapContext.register(
+        context.register(
             CAVE_EXTRA_UNDERGROUND,
             WorldCarver.CAVE
                 .configured(
@@ -57,14 +57,14 @@ public class Carvers {
                         UniformFloat.of(0.1F, 0.9F),
                         VerticalAnchor.aboveBottom(8),
                         CarverDebugSettings.of(false, Blocks.OAK_BUTTON.defaultBlockState()),
-                        holderGetter.getOrThrow(BlockTags.OVERWORLD_CARVER_REPLACEABLES),
+                        blocks.getOrThrow(BlockTags.OVERWORLD_CARVER_REPLACEABLES),
                         UniformFloat.of(0.7F, 1.4F),
                         UniformFloat.of(0.8F, 1.3F),
                         UniformFloat.of(-1.0F, -0.4F)
                     )
                 )
         );
-        bootstrapContext.register(
+        context.register(
             CANYON,
             WorldCarver.CANYON
                 .configured(
@@ -74,7 +74,7 @@ public class Carvers {
                         ConstantFloat.of(3.0F),
                         VerticalAnchor.aboveBottom(8),
                         CarverDebugSettings.of(false, Blocks.WARPED_BUTTON.defaultBlockState()),
-                        holderGetter.getOrThrow(BlockTags.OVERWORLD_CARVER_REPLACEABLES),
+                        blocks.getOrThrow(BlockTags.OVERWORLD_CARVER_REPLACEABLES),
                         UniformFloat.of(-0.125F, 0.125F),
                         new CanyonCarverConfiguration.CanyonShapeConfiguration(
                             UniformFloat.of(0.75F, 1.0F), TrapezoidFloat.of(0.0F, 6.0F, 2.0F), 3, UniformFloat.of(0.75F, 1.0F), 1.0F, 0.0F
@@ -82,7 +82,7 @@ public class Carvers {
                     )
                 )
         );
-        bootstrapContext.register(
+        context.register(
             NETHER_CAVE,
             WorldCarver.NETHER_CAVE
                 .configured(
@@ -91,7 +91,7 @@ public class Carvers {
                         UniformHeight.of(VerticalAnchor.absolute(0), VerticalAnchor.belowTop(1)),
                         ConstantFloat.of(0.5F),
                         VerticalAnchor.aboveBottom(10),
-                        holderGetter.getOrThrow(BlockTags.NETHER_CARVER_REPLACEABLES),
+                        blocks.getOrThrow(BlockTags.NETHER_CARVER_REPLACEABLES),
                         ConstantFloat.of(1.0F),
                         ConstantFloat.of(1.0F),
                         ConstantFloat.of(-0.7F)

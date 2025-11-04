@@ -10,62 +10,62 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
 public class BannerDuplicateRecipe extends CustomRecipe {
-    public BannerDuplicateRecipe(CraftingBookCategory craftingBookCategory) {
-        super(craftingBookCategory);
+    public BannerDuplicateRecipe(final CraftingBookCategory category) {
+        super(category);
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        if (craftingInput.ingredientCount() != 2) {
+    public boolean matches(final CraftingInput input, final Level level) {
+        if (input.ingredientCount() != 2) {
             return false;
         }
 
-        DyeColor dyeColor = null;
-        boolean bl = false;
-        boolean bl2 = false;
+        DyeColor color = null;
+        boolean hasTarget = false;
+        boolean hasSource = false;
 
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
-                if (!(itemStack.getItem() instanceof BannerItem bannerItem)) {
+                if (!(itemStack.getItem() instanceof BannerItem banner)) {
                     return false;
                 }
 
-                if (dyeColor == null) {
-                    dyeColor = bannerItem.getColor();
-                } else if (dyeColor != bannerItem.getColor()) {
+                if (color == null) {
+                    color = banner.getColor();
+                } else if (color != banner.getColor()) {
                     return false;
                 }
 
-                int j = itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().size();
-                if (j > 6) {
+                int patternCount = itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().size();
+                if (patternCount > 6) {
                     return false;
                 }
 
-                if (j > 0) {
-                    if (bl2) {
+                if (patternCount > 0) {
+                    if (hasSource) {
                         return false;
                     }
 
-                    bl2 = true;
+                    hasSource = true;
                 } else {
-                    if (bl) {
+                    if (hasTarget) {
                         return false;
                     }
 
-                    bl = true;
+                    hasTarget = true;
                 }
             }
         }
 
-        return bl2 && bl;
+        return hasSource && hasTarget;
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
-                int j = itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().size();
-                if (j > 0 && j <= 6) {
+                int patternCount = itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().size();
+                if (patternCount > 0 && patternCount <= 6) {
                     return itemStack.copyWithCount(1);
                 }
             }
@@ -75,22 +75,22 @@ public class BannerDuplicateRecipe extends CustomRecipe {
     }
 
     @Override
-    public NonNullList<ItemStack> getRemainingItems(CraftingInput craftingInput) {
-        NonNullList<ItemStack> nonNullList = NonNullList.withSize(craftingInput.size(), ItemStack.EMPTY);
+    public NonNullList<ItemStack> getRemainingItems(final CraftingInput input) {
+        NonNullList<ItemStack> result = NonNullList.withSize(input.size(), ItemStack.EMPTY);
 
-        for (int i = 0; i < nonNullList.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
+        for (int slot = 0; slot < result.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
-                ItemStack itemStack2 = itemStack.getItem().getCraftingRemainder();
-                if (!itemStack2.isEmpty()) {
-                    nonNullList.set(i, itemStack2);
+                ItemStack remainder = itemStack.getItem().getCraftingRemainder();
+                if (!remainder.isEmpty()) {
+                    result.set(slot, remainder);
                 } else if (!itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().isEmpty()) {
-                    nonNullList.set(i, itemStack.copyWithCount(1));
+                    result.set(slot, itemStack.copyWithCount(1));
                 }
             }
         }
 
-        return nonNullList;
+        return result;
     }
 
     @Override

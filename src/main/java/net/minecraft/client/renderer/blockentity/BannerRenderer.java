@@ -44,20 +44,20 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
     private final BannerFlagModel standingFlagModel;
     private final BannerFlagModel wallFlagModel;
 
-    public BannerRenderer(BlockEntityRendererProvider.Context context) {
+    public BannerRenderer(final BlockEntityRendererProvider.Context context) {
         this(context.entityModelSet(), context.materials());
     }
 
-    public BannerRenderer(SpecialModelRenderer.BakingContext bakingContext) {
-        this(bakingContext.entityModelSet(), bakingContext.materials());
+    public BannerRenderer(final SpecialModelRenderer.BakingContext context) {
+        this(context.entityModelSet(), context.materials());
     }
 
-    public BannerRenderer(EntityModelSet entityModelSet, MaterialSet materialSet) {
-        this.materials = materialSet;
-        this.standingModel = new BannerModel(entityModelSet.bakeLayer(ModelLayers.STANDING_BANNER));
-        this.wallModel = new BannerModel(entityModelSet.bakeLayer(ModelLayers.WALL_BANNER));
-        this.standingFlagModel = new BannerFlagModel(entityModelSet.bakeLayer(ModelLayers.STANDING_BANNER_FLAG));
-        this.wallFlagModel = new BannerFlagModel(entityModelSet.bakeLayer(ModelLayers.WALL_BANNER_FLAG));
+    public BannerRenderer(final EntityModelSet modelSet, final MaterialSet materials) {
+        this.materials = materials;
+        this.standingModel = new BannerModel(modelSet.bakeLayer(ModelLayers.STANDING_BANNER));
+        this.wallModel = new BannerModel(modelSet.bakeLayer(ModelLayers.WALL_BANNER));
+        this.standingFlagModel = new BannerFlagModel(modelSet.bakeLayer(ModelLayers.STANDING_BANNER_FLAG));
+        this.wallFlagModel = new BannerFlagModel(modelSet.bakeLayer(ModelLayers.WALL_BANNER_FLAG));
     }
 
     public BannerRenderState createRenderState() {
@@ -65,165 +65,222 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
     }
 
     public void extractRenderState(
-        BannerBlockEntity bannerBlockEntity,
-        BannerRenderState bannerRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final BannerBlockEntity blockEntity,
+        final BannerRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(bannerBlockEntity, bannerRenderState, f, vec3, crumblingOverlay);
-        bannerRenderState.baseColor = bannerBlockEntity.getBaseColor();
-        bannerRenderState.patterns = bannerBlockEntity.getPatterns();
-        BlockState blockState = bannerBlockEntity.getBlockState();
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.baseColor = blockEntity.getBaseColor();
+        state.patterns = blockEntity.getPatterns();
+        BlockState blockState = blockEntity.getBlockState();
         if (blockState.getBlock() instanceof BannerBlock) {
-            bannerRenderState.angle = -RotationSegment.convertToDegrees(blockState.getValue(BannerBlock.ROTATION));
-            bannerRenderState.standing = true;
+            state.angle = -RotationSegment.convertToDegrees(blockState.getValue(BannerBlock.ROTATION));
+            state.standing = true;
         } else {
-            bannerRenderState.angle = -blockState.getValue(WallBannerBlock.FACING).toYRot();
-            bannerRenderState.standing = false;
+            state.angle = -blockState.getValue(WallBannerBlock.FACING).toYRot();
+            state.standing = false;
         }
 
-        long l = bannerBlockEntity.getLevel() != null ? bannerBlockEntity.getLevel().getGameTime() : 0L;
-        BlockPos blockPos = bannerBlockEntity.getBlockPos();
-        bannerRenderState.phase = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
+        long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
+        BlockPos blockPos = blockEntity.getBlockPos();
+        state.phase = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + gameTime, 100L) + partialTicks) / 100.0F;
     }
 
-    public void submit(BannerRenderState bannerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        BannerModel bannerModel;
-        BannerFlagModel bannerFlagModel;
-        if (bannerRenderState.standing) {
-            bannerModel = this.standingModel;
-            bannerFlagModel = this.standingFlagModel;
+    public void submit(final BannerRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        BannerModel model;
+        BannerFlagModel flagModel;
+        if (state.standing) {
+            model = this.standingModel;
+            flagModel = this.standingFlagModel;
         } else {
-            bannerModel = this.wallModel;
-            bannerFlagModel = this.wallFlagModel;
+            model = this.wallModel;
+            flagModel = this.wallFlagModel;
         }
 
         submitBanner(
             this.materials,
             poseStack,
             submitNodeCollector,
-            bannerRenderState.lightCoords,
+            state.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            bannerRenderState.angle,
-            bannerModel,
-            bannerFlagModel,
-            bannerRenderState.phase,
-            bannerRenderState.baseColor,
-            bannerRenderState.patterns,
-            bannerRenderState.breakProgress,
+            state.angle,
+            model,
+            flagModel,
+            state.phase,
+            state.baseColor,
+            state.patterns,
+            state.breakProgress,
             0
         );
     }
 
     public void submitSpecial(
-        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers, int k
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final DyeColor baseColor,
+        final BannerPatternLayers patterns,
+        final int outlineColor
     ) {
         submitBanner(
             this.materials,
             poseStack,
             submitNodeCollector,
-            i,
-            j,
+            lightCoords,
+            overlayCoords,
             0.0F,
             this.standingModel,
             this.standingFlagModel,
             0.0F,
-            dyeColor,
-            bannerPatternLayers,
+            baseColor,
+            patterns,
             null,
-            k
+            outlineColor
         );
     }
 
     private static void submitBanner(
-        MaterialSet materialSet,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        float f,
-        BannerModel bannerModel,
-        BannerFlagModel bannerFlagModel,
-        float g,
-        DyeColor dyeColor,
-        BannerPatternLayers bannerPatternLayers,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
-        int k
+        final MaterialSet materials,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final float angle,
+        final BannerModel model,
+        final BannerFlagModel flagModel,
+        final float phase,
+        final DyeColor baseColor,
+        final BannerPatternLayers patterns,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress,
+        final int outlineColor
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.0F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(f));
+        poseStack.mulPose(Axis.YP.rotationDegrees(angle));
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         Material material = ModelBakery.BANNER_BASE;
         submitNodeCollector.submitModel(
-            bannerModel, Unit.INSTANCE, poseStack, material.renderType(RenderTypes::entitySolid), i, j, -1, materialSet.get(material), k, crumblingOverlay
+            model,
+            Unit.INSTANCE,
+            poseStack,
+            material.renderType(RenderTypes::entitySolid),
+            lightCoords,
+            overlayCoords,
+            -1,
+            materials.get(material),
+            outlineColor,
+            breakProgress
         );
         submitPatterns(
-            materialSet, poseStack, submitNodeCollector, i, j, bannerFlagModel, g, material, true, dyeColor, bannerPatternLayers, false, crumblingOverlay, k
+            materials,
+            poseStack,
+            submitNodeCollector,
+            lightCoords,
+            overlayCoords,
+            flagModel,
+            phase,
+            material,
+            true,
+            baseColor,
+            patterns,
+            false,
+            breakProgress,
+            outlineColor
         );
         poseStack.popPose();
     }
 
     public static <S> void submitPatterns(
-        MaterialSet materialSet,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        Model<S> model,
-        S object,
-        Material material,
-        boolean bl,
-        DyeColor dyeColor,
-        BannerPatternLayers bannerPatternLayers,
-        boolean bl2,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
-        int k
+        final MaterialSet materials,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final Model<S> model,
+        final S state,
+        final Material baseMaterial,
+        final boolean banner,
+        final DyeColor baseColor,
+        final BannerPatternLayers patterns,
+        final boolean hasFoil,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress,
+        final int outlineColor
     ) {
         submitNodeCollector.submitModel(
-            model, object, poseStack, material.renderType(RenderTypes::entitySolid), i, j, -1, materialSet.get(material), k, crumblingOverlay
+            model,
+            state,
+            poseStack,
+            baseMaterial.renderType(RenderTypes::entitySolid),
+            lightCoords,
+            overlayCoords,
+            -1,
+            materials.get(baseMaterial),
+            outlineColor,
+            breakProgress
         );
-        if (bl2) {
-            submitNodeCollector.submitModel(model, object, poseStack, RenderTypes.entityGlint(), i, j, -1, materialSet.get(material), 0, crumblingOverlay);
+        if (hasFoil) {
+            submitNodeCollector.submitModel(
+                model, state, poseStack, RenderTypes.entityGlint(), lightCoords, overlayCoords, -1, materials.get(baseMaterial), 0, breakProgress
+            );
         }
 
         submitPatternLayer(
-            materialSet, poseStack, submitNodeCollector, i, j, model, object, bl ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, dyeColor, crumblingOverlay
+            materials,
+            poseStack,
+            submitNodeCollector,
+            lightCoords,
+            overlayCoords,
+            model,
+            state,
+            banner ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE,
+            baseColor,
+            breakProgress
         );
 
-        for (int l = 0; l < 16 && l < bannerPatternLayers.layers().size(); l++) {
-            BannerPatternLayers.Layer layer = bannerPatternLayers.layers().get(l);
-            Material material2 = bl ? Sheets.getBannerMaterial(layer.pattern()) : Sheets.getShieldMaterial(layer.pattern());
-            submitPatternLayer(materialSet, poseStack, submitNodeCollector, i, j, model, object, material2, layer.color(), null);
+        for (int maskIndex = 0; maskIndex < 16 && maskIndex < patterns.layers().size(); maskIndex++) {
+            BannerPatternLayers.Layer layer = patterns.layers().get(maskIndex);
+            Material material = banner ? Sheets.getBannerMaterial(layer.pattern()) : Sheets.getShieldMaterial(layer.pattern());
+            submitPatternLayer(materials, poseStack, submitNodeCollector, lightCoords, overlayCoords, model, state, material, layer.color(), null);
         }
     }
 
     private static <S> void submitPatternLayer(
-        MaterialSet materialSet,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        Model<S> model,
-        S object,
-        Material material,
-        DyeColor dyeColor,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final MaterialSet materials,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final Model<S> model,
+        final S state,
+        final Material material,
+        final DyeColor color,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        int k = dyeColor.getTextureDiffuseColor();
+        int diffuseColor = color.getTextureDiffuseColor();
         submitNodeCollector.submitModel(
-            model, object, poseStack, material.renderType(RenderTypes::entityNoOutline), i, j, k, materialSet.get(material), 0, crumblingOverlay
+            model,
+            state,
+            poseStack,
+            material.renderType(RenderTypes::entityNoOutline),
+            lightCoords,
+            overlayCoords,
+            diffuseColor,
+            materials.get(material),
+            0,
+            breakProgress
         );
     }
 
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(final Set<Vector3f> result) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        this.standingModel.root().getExtentsForGui(poseStack, set);
+        this.standingModel.root().getExtentsForGui(poseStack, result);
         this.standingFlagModel.setupAnim(0.0F);
-        this.standingFlagModel.root().getExtentsForGui(poseStack, set);
+        this.standingFlagModel.root().getExtentsForGui(poseStack, result);
     }
 }
 

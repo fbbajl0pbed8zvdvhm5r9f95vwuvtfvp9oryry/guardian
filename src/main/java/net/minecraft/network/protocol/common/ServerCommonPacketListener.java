@@ -3,16 +3,16 @@ package net.minecraft.network.protocol.common;
 import net.minecraft.network.protocol.cookie.ServerCookiePacketListener;
 
 public interface ServerCommonPacketListener extends ServerCookiePacketListener {
-    void handleKeepAlive(ServerboundKeepAlivePacket serverboundKeepAlivePacket);
+    void handleKeepAlive(ServerboundKeepAlivePacket packet);
 
     void handlePong(ServerboundPongPacket serverboundPongPacket);
 
-    void handleCustomPayload(ServerboundCustomPayloadPacket serverboundCustomPayloadPacket);
+    void handleCustomPayload(ServerboundCustomPayloadPacket packet);
 
-    void handleResourcePackResponse(ServerboundResourcePackPacket serverboundResourcePackPacket);
+    void handleResourcePackResponse(ServerboundResourcePackPacket packet);
 
-    void handleClientInformation(ServerboundClientInformationPacket serverboundClientInformationPacket);
+    void handleClientInformation(ServerboundClientInformationPacket packet);
 
-    void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket);
+    void handleCustomClickAction(ServerboundCustomClickActionPacket packet);
 }
 

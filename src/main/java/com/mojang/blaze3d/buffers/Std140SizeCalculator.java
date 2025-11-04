@@ -1,12 +1,10 @@
 package com.mojang.blaze3d.buffers;
 
-import com.mojang.blaze3d.DontObfuscate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public class Std140SizeCalculator {
     private int size;
 
@@ -14,8 +12,8 @@ public class Std140SizeCalculator {
         return this.size;
     }
 
-    public Std140SizeCalculator align(int i) {
-        this.size = Mth.roundToward(this.size, i);
+    public Std140SizeCalculator align(final int alignment) {
+        this.size = Mth.roundToward(this.size, alignment);
         return this;
     }
 

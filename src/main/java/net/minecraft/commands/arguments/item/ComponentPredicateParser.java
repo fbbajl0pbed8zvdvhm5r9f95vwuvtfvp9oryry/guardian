@@ -9,212 +9,210 @@ import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.util.parsing.packrat.Atom;
 import net.minecraft.util.parsing.packrat.Dictionary;
 import net.minecraft.util.parsing.packrat.NamedRule;
 import net.minecraft.util.parsing.packrat.Scope;
 import net.minecraft.util.parsing.packrat.Term;
 import net.minecraft.util.parsing.packrat.commands.Grammar;
-import net.minecraft.util.parsing.packrat.commands.ResourceLocationParseRule;
+import net.minecraft.util.parsing.packrat.commands.IdentifierParseRule;
 import net.minecraft.util.parsing.packrat.commands.ResourceLookupRule;
 import net.minecraft.util.parsing.packrat.commands.StringReaderTerms;
 import net.minecraft.util.parsing.packrat.commands.TagParseRule;
 
 public class ComponentPredicateParser {
-    public static <T, C, P> Grammar<List<T>> createGrammar(ComponentPredicateParser.Context<T, C, P> context) {
-        Atom<List<T>> atom = Atom.of("top");
-        Atom<Optional<T>> atom2 = Atom.of("type");
-        Atom<Unit> atom3 = Atom.of("any_type");
-        Atom<T> atom4 = Atom.of("element_type");
-        Atom<T> atom5 = Atom.of("tag_type");
-        Atom<List<T>> atom6 = Atom.of("conditions");
-        Atom<List<T>> atom7 = Atom.of("alternatives");
-        Atom<T> atom8 = Atom.of("term");
-        Atom<T> atom9 = Atom.of("negation");
-        Atom<T> atom10 = Atom.of("test");
-        Atom<C> atom11 = Atom.of("component_type");
-        Atom<P> atom12 = Atom.of("predicate_type");
-        Atom<ResourceLocation> atom13 = Atom.of("id");
-        Atom<Dynamic<?>> atom14 = Atom.of("tag");
-        Dictionary<StringReader> dictionary = new Dictionary<>();
-        NamedRule<StringReader, ResourceLocation> namedRule = dictionary.put(atom13, ResourceLocationParseRule.INSTANCE);
-        NamedRule<StringReader, List<T>> namedRule2 = dictionary.put(
-            atom,
+    public static <T, C, P> Grammar<List<T>> createGrammar(final ComponentPredicateParser.Context<T, C, P> context) {
+        Atom<List<T>> top = Atom.of("top");
+        Atom<Optional<T>> type = Atom.of("type");
+        Atom<Unit> anyType = Atom.of("any_type");
+        Atom<T> elementType = Atom.of("element_type");
+        Atom<T> tagType = Atom.of("tag_type");
+        Atom<List<T>> conditions = Atom.of("conditions");
+        Atom<List<T>> alternatives = Atom.of("alternatives");
+        Atom<T> term = Atom.of("term");
+        Atom<T> negation = Atom.of("negation");
+        Atom<T> test = Atom.of("test");
+        Atom<C> componentType = Atom.of("component_type");
+        Atom<P> predicateType = Atom.of("predicate_type");
+        Atom<Identifier> id = Atom.of("id");
+        Atom<Dynamic<?>> tag = Atom.of("tag");
+        Dictionary<StringReader> rules = new Dictionary<>();
+        NamedRule<StringReader, Identifier> idRule = rules.put(id, IdentifierParseRule.INSTANCE);
+        NamedRule<StringReader, List<T>> topRule = rules.put(
+            top,
             Term.alternative(
                 Term.sequence(
-                    dictionary.named(atom2),
-                    StringReaderTerms.character('['),
-                    Term.cut(),
-                    Term.optional(dictionary.named(atom6)),
-                    StringReaderTerms.character(']')
+                    rules.named(type), StringReaderTerms.character('['), Term.cut(), Term.optional(rules.named(conditions)), StringReaderTerms.character(']')
                 ),
-                dictionary.named(atom2)
+                rules.named(type)
             ),
             scope -> {
                 Builder<T> builder = ImmutableList.builder();
-                scope.getOrThrow(atom2).ifPresent(builder::add);
-                List<T> list = scope.get(atom6);
-                if (list != null) {
-                    builder.addAll(list);
+                scope.getOrThrow(type).ifPresent(builder::add);
+                List<T> parsedConditions = scope.get(conditions);
+                if (parsedConditions != null) {
+                    builder.addAll(parsedConditions);
                 }
 
                 return builder.build();
             }
         );
-        dictionary.put(
-            atom2,
-            Term.alternative(
-                dictionary.named(atom4), Term.sequence(StringReaderTerms.character('#'), Term.cut(), dictionary.named(atom5)), dictionary.named(atom3)
-            ),
-            scope -> Optional.ofNullable(scope.getAny(atom4, atom5))
+        rules.put(
+            type,
+            Term.alternative(rules.named(elementType), Term.sequence(StringReaderTerms.character('#'), Term.cut(), rules.named(tagType)), rules.named(anyType)),
+            scope -> Optional.ofNullable(scope.getAny(elementType, tagType))
         );
-        dictionary.put(atom3, StringReaderTerms.character('*'), scope -> Unit.INSTANCE);
-        dictionary.put(atom4, new ComponentPredicateParser.ElementLookupRule<>(namedRule, context));
-        dictionary.put(atom5, new ComponentPredicateParser.TagLookupRule<>(namedRule, context));
-        dictionary.put(
-            atom6, Term.sequence(dictionary.named(atom7), Term.optional(Term.sequence(StringReaderTerms.character(','), dictionary.named(atom6)))), scope -> {
-                T object = context.anyOf(scope.getOrThrow(atom7));
-                return Optional.ofNullable(scope.get(atom6)).map(list -> Util.copyAndAdd(object, (List<T>)list)).orElse(List.of(object));
+        rules.put(anyType, StringReaderTerms.character('*'), s -> Unit.INSTANCE);
+        rules.put(elementType, new ComponentPredicateParser.ElementLookupRule<>(idRule, context));
+        rules.put(tagType, new ComponentPredicateParser.TagLookupRule<>(idRule, context));
+        rules.put(
+            conditions,
+            Term.sequence(rules.named(alternatives), Term.optional(Term.sequence(StringReaderTerms.character(','), rules.named(conditions)))),
+            scope -> {
+                T parsedCondition = context.anyOf(scope.getOrThrow(alternatives));
+                return Optional.ofNullable(scope.get(conditions)).map(rest -> Util.copyAndAdd(parsedCondition, (List<T>)rest)).orElse(List.of(parsedCondition));
             }
         );
-        dictionary.put(
-            atom7, Term.sequence(dictionary.named(atom8), Term.optional(Term.sequence(StringReaderTerms.character('|'), dictionary.named(atom7)))), scope -> {
-                T object = scope.getOrThrow(atom8);
-                return Optional.ofNullable(scope.get(atom7)).map(list -> Util.copyAndAdd(object, (List<T>)list)).orElse(List.of(object));
+        rules.put(
+            alternatives,
+            Term.sequence(rules.named(term), Term.optional(Term.sequence(StringReaderTerms.character('|'), rules.named(alternatives)))),
+            scope -> {
+                T alternative = scope.getOrThrow(term);
+                return Optional.ofNullable(scope.get(alternatives)).map(rest -> Util.copyAndAdd(alternative, (List<T>)rest)).orElse(List.of(alternative));
             }
         );
-        dictionary.put(
-            atom8,
-            Term.alternative(dictionary.named(atom10), Term.sequence(StringReaderTerms.character('!'), dictionary.named(atom9))),
-            scope -> scope.getAnyOrThrow(atom10, atom9)
+        rules.put(
+            term,
+            Term.alternative(rules.named(test), Term.sequence(StringReaderTerms.character('!'), rules.named(negation))),
+            scope -> scope.getAnyOrThrow(test, negation)
         );
-        dictionary.put(atom9, dictionary.named(atom10), scope -> context.negate(scope.getOrThrow(atom10)));
-        dictionary.putComplex(
-            atom10,
+        rules.put(negation, rules.named(test), scope -> context.negate(scope.getOrThrow(test)));
+        rules.putComplex(
+            test,
             Term.alternative(
-                Term.sequence(dictionary.named(atom11), StringReaderTerms.character('='), Term.cut(), dictionary.named(atom14)),
-                Term.sequence(dictionary.named(atom12), StringReaderTerms.character('~'), Term.cut(), dictionary.named(atom14)),
-                dictionary.named(atom11)
+                Term.sequence(rules.named(componentType), StringReaderTerms.character('='), Term.cut(), rules.named(tag)),
+                Term.sequence(rules.named(predicateType), StringReaderTerms.character('~'), Term.cut(), rules.named(tag)),
+                rules.named(componentType)
             ),
-            parseState -> {
-                Scope scope = parseState.scope();
-                P object = scope.get(atom12);
+            state -> {
+                Scope scope = state.scope();
+                P predicate = scope.get(predicateType);
 
                 try {
-                    if (object != null) {
-                        Dynamic<?> dynamic = scope.getOrThrow(atom14);
-                        return context.createPredicateTest(parseState.input(), object, dynamic);
+                    if (predicate != null) {
+                        Dynamic<?> value = scope.getOrThrow(tag);
+                        return context.createPredicateTest(state.input(), predicate, value);
                     } else {
-                        C object2 = scope.getOrThrow(atom11);
-                        Dynamic<?> dynamic2 = scope.get(atom14);
-                        return dynamic2 != null
-                            ? context.createComponentTest(parseState.input(), object2, dynamic2)
-                            : context.createComponentTest(parseState.input(), object2);
+                        C component = scope.getOrThrow(componentType);
+                        Dynamic<?> value = scope.get(tag);
+                        return value != null
+                            ? context.createComponentTest(state.input(), component, value)
+                            : context.createComponentTest(state.input(), component);
                     }
-                } catch (CommandSyntaxException commandSyntaxException) {
-                    parseState.errorCollector().store(parseState.mark(), commandSyntaxException);
+                } catch (CommandSyntaxException e) {
+                    state.errorCollector().store(state.mark(), e);
                     return null;
                 }
             }
         );
-        dictionary.put(atom11, new ComponentPredicateParser.ComponentLookupRule<>(namedRule, context));
-        dictionary.put(atom12, new ComponentPredicateParser.PredicateLookupRule<>(namedRule, context));
-        dictionary.put(atom14, new TagParseRule<>(NbtOps.INSTANCE));
-        return new Grammar<>(dictionary, namedRule2);
+        rules.put(componentType, new ComponentPredicateParser.ComponentLookupRule<>(idRule, context));
+        rules.put(predicateType, new ComponentPredicateParser.PredicateLookupRule<>(idRule, context));
+        rules.put(tag, new TagParseRule<>(NbtOps.INSTANCE));
+        return new Grammar<>(rules, topRule);
     }
 
-    static class ComponentLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, C> {
-        ComponentLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
-            super(namedRule, context);
+    private static class ComponentLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, C> {
+        private ComponentLookupRule(final NamedRule<StringReader, Identifier> idParser, final ComponentPredicateParser.Context<T, C, P> context) {
+            super(idParser, context);
         }
 
         @Override
-        protected C validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception {
-            return this.context.lookupComponentType(immutableStringReader, resourceLocation);
+        protected C validateElement(final ImmutableStringReader reader, final Identifier id) throws Exception {
+            return this.context.lookupComponentType(reader, id);
         }
 
         @Override
-        public Stream<ResourceLocation> possibleResources() {
+        public Stream<Identifier> possibleResources() {
             return this.context.listComponentTypes();
         }
     }
 
     public interface Context<T, C, P> {
-        T forElementType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException;
+        T forElementType(ImmutableStringReader reader, Identifier id) throws CommandSyntaxException;
 
-        Stream<ResourceLocation> listElementTypes();
+        Stream<Identifier> listElementTypes();
 
-        T forTagType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException;
+        T forTagType(ImmutableStringReader reader, Identifier id) throws CommandSyntaxException;
 
-        Stream<ResourceLocation> listTagTypes();
+        Stream<Identifier> listTagTypes();
 
-        C lookupComponentType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException;
+        C lookupComponentType(ImmutableStringReader reader, Identifier id) throws CommandSyntaxException;
 
-        Stream<ResourceLocation> listComponentTypes();
+        Stream<Identifier> listComponentTypes();
 
-        T createComponentTest(ImmutableStringReader immutableStringReader, C object, Dynamic<?> dynamic) throws CommandSyntaxException;
+        T createComponentTest(ImmutableStringReader reader, C componentType, Dynamic<?> value) throws CommandSyntaxException;
 
-        T createComponentTest(ImmutableStringReader immutableStringReader, C object);
+        T createComponentTest(ImmutableStringReader reader, C componentType);
 
-        P lookupPredicateType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException;
+        P lookupPredicateType(ImmutableStringReader reader, Identifier id) throws CommandSyntaxException;
 
-        Stream<ResourceLocation> listPredicateTypes();
+        Stream<Identifier> listPredicateTypes();
 
-        T createPredicateTest(ImmutableStringReader immutableStringReader, P object, Dynamic<?> dynamic) throws CommandSyntaxException;
+        T createPredicateTest(ImmutableStringReader reader, P predicateType, Dynamic<?> value) throws CommandSyntaxException;
 
-        T negate(T object);
+        T negate(T value);
 
-        T anyOf(List<T> list);
+        T anyOf(List<T> alternatives);
     }
 
-    static class ElementLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, T> {
-        ElementLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
-            super(namedRule, context);
+    private static class ElementLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, T> {
+        private ElementLookupRule(final NamedRule<StringReader, Identifier> idParser, final ComponentPredicateParser.Context<T, C, P> context) {
+            super(idParser, context);
         }
 
         @Override
-        protected T validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception {
-            return this.context.forElementType(immutableStringReader, resourceLocation);
+        protected T validateElement(final ImmutableStringReader reader, final Identifier id) throws Exception {
+            return this.context.forElementType(reader, id);
         }
 
         @Override
-        public Stream<ResourceLocation> possibleResources() {
+        public Stream<Identifier> possibleResources() {
             return this.context.listElementTypes();
         }
     }
 
-    static class PredicateLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, P> {
-        PredicateLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
-            super(namedRule, context);
+    private static class PredicateLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, P> {
+        private PredicateLookupRule(final NamedRule<StringReader, Identifier> idParser, final ComponentPredicateParser.Context<T, C, P> context) {
+            super(idParser, context);
         }
 
         @Override
-        protected P validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception {
-            return this.context.lookupPredicateType(immutableStringReader, resourceLocation);
+        protected P validateElement(final ImmutableStringReader reader, final Identifier id) throws Exception {
+            return this.context.lookupPredicateType(reader, id);
         }
 
         @Override
-        public Stream<ResourceLocation> possibleResources() {
+        public Stream<Identifier> possibleResources() {
             return this.context.listPredicateTypes();
         }
     }
 
-    static class TagLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, T> {
-        TagLookupRule(NamedRule<StringReader, ResourceLocation> namedRule, ComponentPredicateParser.Context<T, C, P> context) {
-            super(namedRule, context);
+    private static class TagLookupRule<T, C, P> extends ResourceLookupRule<ComponentPredicateParser.Context<T, C, P>, T> {
+        private TagLookupRule(final NamedRule<StringReader, Identifier> idParser, final ComponentPredicateParser.Context<T, C, P> context) {
+            super(idParser, context);
         }
 
         @Override
-        protected T validateElement(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws Exception {
-            return this.context.forTagType(immutableStringReader, resourceLocation);
+        protected T validateElement(final ImmutableStringReader reader, final Identifier id) throws Exception {
+            return this.context.forTagType(reader, id);
         }
 
         @Override
-        public Stream<ResourceLocation> possibleResources() {
+        public Stream<Identifier> possibleResources() {
             return this.context.listTagTypes();
         }
     }

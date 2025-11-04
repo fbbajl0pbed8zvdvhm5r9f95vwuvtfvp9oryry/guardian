@@ -16,8 +16,8 @@ public record ClientboundSetHeldSlotPacket(int slot) implements Packet<ClientGam
         return GamePacketTypes.CLIENTBOUND_SET_HELD_SLOT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetHeldSlot(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetHeldSlot(this);
     }
 }
 

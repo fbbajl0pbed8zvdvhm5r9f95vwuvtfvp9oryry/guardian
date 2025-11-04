@@ -27,16 +27,16 @@ public class VillageSiege implements CustomSpawner {
     private int spawnZ;
 
     @Override
-    public void tick(ServerLevel serverLevel, boolean bl) {
-        if (!serverLevel.isBrightOutside() && bl) {
-            long l = serverLevel.getDayTime() % 24000L;
-            if (l == 18000L) {
-                this.siegeState = serverLevel.random.nextInt(10) == 0 ? VillageSiege.State.SIEGE_TONIGHT : VillageSiege.State.SIEGE_DONE;
+    public void tick(final ServerLevel level, final boolean spawnEnemies) {
+        if (!level.isBrightOutside() && spawnEnemies) {
+            long dayTime = level.getDayTime() % 24000L;
+            if (dayTime == 18000L) {
+                this.siegeState = level.random.nextInt(10) == 0 ? VillageSiege.State.SIEGE_TONIGHT : VillageSiege.State.SIEGE_DONE;
             }
 
             if (this.siegeState != VillageSiege.State.SIEGE_DONE) {
                 if (!this.hasSetupSiege) {
-                    if (!this.tryToSetupSiege(serverLevel)) {
+                    if (!this.tryToSetupSiege(level)) {
                         return;
                     }
 
@@ -48,7 +48,7 @@ public class VillageSiege implements CustomSpawner {
                 } else {
                     this.nextSpawnTime = 2;
                     if (this.zombiesToSpawn > 0) {
-                        this.trySpawn(serverLevel);
+                        this.trySpawn(level);
                         this.zombiesToSpawn--;
                     } else {
                         this.siegeState = VillageSiege.State.SIEGE_DONE;
@@ -61,17 +61,17 @@ public class VillageSiege implements CustomSpawner {
         }
     }
 
-    private boolean tryToSetupSiege(ServerLevel serverLevel) {
-        for (Player player : serverLevel.players()) {
+    private boolean tryToSetupSiege(final ServerLevel level) {
+        for (Player player : level.players()) {
             if (!player.isSpectator()) {
-                BlockPos blockPos = player.blockPosition();
-                if (serverLevel.isVillage(blockPos) && !serverLevel.getBiome(blockPos).is(BiomeTags.WITHOUT_ZOMBIE_SIEGES)) {
+                BlockPos center = player.blockPosition();
+                if (level.isVillage(center) && !level.getBiome(center).is(BiomeTags.WITHOUT_ZOMBIE_SIEGES)) {
                     for (int i = 0; i < 10; i++) {
-                        float f = serverLevel.random.nextFloat() * (float) (Math.PI * 2);
-                        this.spawnX = blockPos.getX() + Mth.floor(Mth.cos(f) * 32.0F);
-                        this.spawnY = blockPos.getY();
-                        this.spawnZ = blockPos.getZ() + Mth.floor(Mth.sin(f) * 32.0F);
-                        if (this.findRandomSpawnPos(serverLevel, new BlockPos(this.spawnX, this.spawnY, this.spawnZ)) != null) {
+                        float angle = level.random.nextFloat() * (float) (Math.PI * 2);
+                        this.spawnX = center.getX() + Mth.floor(Mth.cos(angle) * 32.0F);
+                        this.spawnY = center.getY();
+                        this.spawnZ = center.getZ() + Mth.floor(Mth.sin(angle) * 32.0F);
+                        if (this.findRandomSpawnPos(level, new BlockPos(this.spawnX, this.spawnY, this.spawnZ)) != null) {
                             this.nextSpawnTime = 0;
                             this.zombiesToSpawn = 20;
                             break;
@@ -86,39 +86,38 @@ public class VillageSiege implements CustomSpawner {
         return false;
     }
 
-    private void trySpawn(ServerLevel serverLevel) {
-        Vec3 vec3 = this.findRandomSpawnPos(serverLevel, new BlockPos(this.spawnX, this.spawnY, this.spawnZ));
-        if (vec3 != null) {
+    private void trySpawn(final ServerLevel level) {
+        Vec3 spawnPos = this.findRandomSpawnPos(level, new BlockPos(this.spawnX, this.spawnY, this.spawnZ));
+        if (spawnPos != null) {
             Zombie zombie;
             try {
-                zombie = new Zombie(serverLevel);
-                zombie.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(zombie.blockPosition()), EntitySpawnReason.EVENT, null);
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to create zombie for village siege at {}", vec3, exception);
+                zombie = new Zombie(level);
+                zombie.finalizeSpawn(level, level.getCurrentDifficultyAt(zombie.blockPosition()), EntitySpawnReason.EVENT, null);
+            } catch (Exception e) {
+                LOGGER.warn("Failed to create zombie for village siege at {}", spawnPos, e);
                 return;
             }
 
-            zombie.snapTo(vec3.x, vec3.y, vec3.z, serverLevel.random.nextFloat() * 360.0F, 0.0F);
-            serverLevel.addFreshEntityWithPassengers(zombie);
+            zombie.snapTo(spawnPos.x, spawnPos.y, spawnPos.z, level.random.nextFloat() * 360.0F, 0.0F);
+            level.addFreshEntityWithPassengers(zombie);
         }
     }
 
-    private @Nullable Vec3 findRandomSpawnPos(ServerLevel serverLevel, BlockPos blockPos) {
+    private @Nullable Vec3 findRandomSpawnPos(final ServerLevel level, final BlockPos pos) {
         for (int i = 0; i < 10; i++) {
-            int j = blockPos.getX() + serverLevel.random.nextInt(16) - 8;
-            int k = blockPos.getZ() + serverLevel.random.nextInt(16) - 8;
-            int l = serverLevel.getHeight(Heightmap.Types.WORLD_SURFACE, j, k);
-            BlockPos blockPos2 = new BlockPos(j, l, k);
-            if (serverLevel.isVillage(blockPos2)
-                && Monster.checkMonsterSpawnRules(EntityType.ZOMBIE, serverLevel, EntitySpawnReason.EVENT, blockPos2, serverLevel.random)) {
-                return Vec3.atBottomCenterOf(blockPos2);
+            int x = pos.getX() + level.random.nextInt(16) - 8;
+            int z = pos.getZ() + level.random.nextInt(16) - 8;
+            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+            BlockPos offset = new BlockPos(x, y, z);
+            if (level.isVillage(offset) && Monster.checkMonsterSpawnRules(EntityType.ZOMBIE, level, EntitySpawnReason.EVENT, offset, level.random)) {
+                return Vec3.atBottomCenterOf(offset);
             }
         }
 
         return null;
     }
 
-    enum State {
+    private enum State {
         SIEGE_CAN_ACTIVATE,
         SIEGE_TONIGHT,
         SIEGE_DONE;

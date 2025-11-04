@@ -2,18 +2,18 @@ package net.minecraft.client.gui.screens.inventory;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class EnchantmentNames {
-    private static final FontDescription ALT_FONT = new FontDescription.Resource(ResourceLocation.withDefaultNamespace("alt"));
+    private static final FontDescription ALT_FONT = new FontDescription.Resource(Identifier.withDefaultNamespace("alt"));
     private static final Style ROOT_STYLE = Style.EMPTY.withFont(ALT_FONT);
     private static final EnchantmentNames INSTANCE = new EnchantmentNames();
     private final RandomSource random = RandomSource.create();
@@ -89,23 +89,23 @@ public class EnchantmentNames {
         return INSTANCE;
     }
 
-    public FormattedText getRandomName(Font font, int i) {
-        StringBuilder stringBuilder = new StringBuilder();
-        int j = this.random.nextInt(2) + 3;
+    public FormattedText getRandomName(final Font font, final int maxWidth) {
+        StringBuilder result = new StringBuilder();
+        int wordCount = this.random.nextInt(2) + 3;
 
-        for (int k = 0; k < j; k++) {
-            if (k != 0) {
-                stringBuilder.append(" ");
+        for (int i = 0; i < wordCount; i++) {
+            if (i != 0) {
+                result.append(" ");
             }
 
-            stringBuilder.append(Util.getRandom(this.words, this.random));
+            result.append(Util.getRandom(this.words, this.random));
         }
 
-        return font.getSplitter().headByWidth(Component.literal(stringBuilder.toString()).withStyle(ROOT_STYLE), i, Style.EMPTY);
+        return font.getSplitter().headByWidth(Component.literal(result.toString()).withStyle(ROOT_STYLE), maxWidth, Style.EMPTY);
     }
 
-    public void initSeed(long l) {
-        this.random.setSeed(l);
+    public void initSeed(final long seed) {
+        this.random.setSeed(seed);
     }
 }
 

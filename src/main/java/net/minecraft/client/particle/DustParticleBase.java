@@ -11,23 +11,31 @@ public class DustParticleBase<T extends ScalableParticleOptionsBase> extends Sin
     private final SpriteSet sprites;
 
     protected DustParticleBase(
-        ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, T scalableParticleOptionsBase, SpriteSet spriteSet
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xAux,
+        final double yAux,
+        final double zAux,
+        final T options,
+        final SpriteSet sprites
     ) {
-        super(clientLevel, d, e, f, g, h, i, spriteSet.first());
+        super(level, x, y, z, xAux, yAux, zAux, sprites.first());
         this.friction = 0.96F;
         this.speedUpWhenYMotionIsBlocked = true;
-        this.sprites = spriteSet;
+        this.sprites = sprites;
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        this.quadSize = this.quadSize * (0.75F * scalableParticleOptionsBase.getScale());
-        int j = (int)(8.0 / (this.random.nextDouble() * 0.8 + 0.2));
-        this.lifetime = (int)Math.max(j * scalableParticleOptionsBase.getScale(), 1.0F);
-        this.setSpriteFromAge(spriteSet);
+        this.quadSize = this.quadSize * (0.75F * options.getScale());
+        int baseLifetime = (int)(8.0 / (this.random.nextDouble() * 0.8 + 0.2));
+        this.lifetime = (int)Math.max(baseLifetime * options.getScale(), 1.0F);
+        this.setSpriteFromAge(sprites);
     }
 
-    protected float randomizeColor(float f, float g) {
-        return (this.random.nextFloat() * 0.2F + 0.8F) * f * g;
+    protected float randomizeColor(final float color, final float baseFactor) {
+        return (this.random.nextFloat() * 0.2F + 0.8F) * color * baseFactor;
     }
 
     @Override
@@ -36,8 +44,8 @@ public class DustParticleBase<T extends ScalableParticleOptionsBase> extends Sin
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Override

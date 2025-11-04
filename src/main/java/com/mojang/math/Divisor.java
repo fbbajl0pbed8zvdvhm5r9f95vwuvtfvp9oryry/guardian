@@ -11,11 +11,11 @@ public class Divisor implements IntIterator {
     private int returnedParts;
     private int remainder;
 
-    public Divisor(int i, int j) {
-        this.denominator = j;
-        if (j > 0) {
-            this.quotient = i / j;
-            this.mod = i % j;
+    public Divisor(final int numerator, final int denominator) {
+        this.denominator = denominator;
+        if (denominator > 0) {
+            this.quotient = numerator / denominator;
+            this.mod = numerator % denominator;
         } else {
             this.quotient = 0;
             this.mod = 0;
@@ -33,20 +33,20 @@ public class Divisor implements IntIterator {
             throw new NoSuchElementException();
         }
 
-        int i = this.quotient;
+        int next = this.quotient;
         this.remainder = this.remainder + this.mod;
         if (this.remainder >= this.denominator) {
             this.remainder = this.remainder - this.denominator;
-            i++;
+            next++;
         }
 
         this.returnedParts++;
-        return i;
+        return next;
     }
 
     @VisibleForTesting
-    public static Iterable<Integer> asIterable(int i, int j) {
-        return () -> new Divisor(i, j);
+    public static Iterable<Integer> asIterable(final int numerator, final int denominator) {
+        return () -> new Divisor(numerator, denominator);
     }
 }
 

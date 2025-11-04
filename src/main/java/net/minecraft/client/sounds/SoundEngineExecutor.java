@@ -21,27 +21,26 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
         thread.setDaemon(true);
         thread.setName("Sound engine");
         thread.setUncaughtExceptionHandler(
-            (threadx, throwable) -> Minecraft.getInstance()
-                .delayCrash(CrashReport.forThrowable(throwable, "Uncaught exception on thread: " + threadx.getName()))
+            (t, e) -> Minecraft.getInstance().delayCrash(CrashReport.forThrowable(e, "Uncaught exception on thread: " + t.getName()))
         );
         thread.start();
         return thread;
     }
 
     @Override
-    public Runnable wrapRunnable(Runnable runnable) {
+    public Runnable wrapRunnable(final Runnable runnable) {
         return runnable;
     }
 
     @Override
-    public void schedule(Runnable runnable) {
+    public void schedule(final Runnable runnable) {
         if (!this.shutdown) {
             super.schedule(runnable);
         }
     }
 
     @Override
-    protected boolean shouldRun(Runnable runnable) {
+    protected boolean shouldRun(final Runnable task) {
         return !this.shutdown;
     }
 
@@ -68,7 +67,7 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
 
         try {
             this.thread.join();
-        } catch (InterruptedException interruptedException) {
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
     }

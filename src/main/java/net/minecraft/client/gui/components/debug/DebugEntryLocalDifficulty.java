@@ -15,22 +15,23 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntryLocalDifficulty implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.getCameraEntity();
-        if (entity != null && levelChunk2 != null && level instanceof ServerLevel serverLevel) {
-            BlockPos blockPos = entity.blockPosition();
-            if (serverLevel.isInsideBuildHeight(blockPos.getY())) {
-                float f = serverLevel.getMoonBrightness();
-                long l = levelChunk2.getInhabitedTime();
-                DifficultyInstance difficultyInstance = new DifficultyInstance(serverLevel.getDifficulty(), serverLevel.getDayTime(), l, f);
-                debugScreenDisplayer.addLine(
+        if (entity != null && serverChunk != null && serverOrClientLevel instanceof ServerLevel serverLevel) {
+            BlockPos feetPos = entity.blockPosition();
+            if (serverLevel.isInsideBuildHeight(feetPos.getY())) {
+                float moonBrightness = serverLevel.getMoonBrightness(feetPos);
+                long localTime = serverChunk.getInhabitedTime();
+                DifficultyInstance localDifficulty = new DifficultyInstance(serverLevel.getDifficulty(), serverLevel.getDayTime(), localTime, moonBrightness);
+                displayer.addLine(
                     String.format(
-                        Locale.ROOT,
-                        "Local Difficulty: %.2f // %.2f (Day %d)",
-                        difficultyInstance.getEffectiveDifficulty(),
-                        difficultyInstance.getSpecialMultiplier(),
-                        serverLevel.getDayCount()
+                        Locale.ROOT, "Local Difficulty: %.2f // %.2f", localDifficulty.getEffectiveDifficulty(), localDifficulty.getSpecialMultiplier()
                     )
                 );
             }

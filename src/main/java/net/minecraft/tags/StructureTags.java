@@ -1,7 +1,7 @@
 package net.minecraft.tags;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 public interface StructureTags {
@@ -26,8 +26,8 @@ public interface StructureTags {
     TagKey<Structure> RUINED_PORTAL = create("ruined_portal");
     TagKey<Structure> OCEAN_RUIN = create("ocean_ruin");
 
-    private static TagKey<Structure> create(String string) {
-        return TagKey.create(Registries.STRUCTURE, ResourceLocation.withDefaultNamespace(string));
+    private static TagKey<Structure> create(final String name) {
+        return TagKey.create(Registries.STRUCTURE, Identifier.withDefaultNamespace(name));
     }
 }
 

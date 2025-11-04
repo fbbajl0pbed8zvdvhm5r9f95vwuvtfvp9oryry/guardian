@@ -11,28 +11,28 @@ import net.minecraft.world.level.storage.loot.ValidationContext;
 public abstract class TransformedSlotSource implements SlotSource {
     protected final SlotSource slotSource;
 
-    protected TransformedSlotSource(SlotSource slotSource) {
+    protected TransformedSlotSource(final SlotSource slotSource) {
         this.slotSource = slotSource;
     }
 
     @Override
     public abstract MapCodec<? extends TransformedSlotSource> codec();
 
-    protected static <T extends TransformedSlotSource> P1<Mu<T>, SlotSource> commonFields(Instance<T> instance) {
-        return instance.group(SlotSources.CODEC.fieldOf("slot_source").forGetter(transformedSlotSource -> transformedSlotSource.slotSource));
+    protected static <T extends TransformedSlotSource> P1<Mu<T>, SlotSource> commonFields(final Instance<T> i) {
+        return i.group(SlotSources.CODEC.fieldOf("slot_source").forGetter(t -> t.slotSource));
     }
 
-    protected abstract SlotCollection transform(SlotCollection slotCollection);
+    protected abstract SlotCollection transform(SlotCollection slots);
 
     @Override
-    public final SlotCollection provide(LootContext lootContext) {
-        return this.transform(this.slotSource.provide(lootContext));
+    public final SlotCollection provide(final LootContext context) {
+        return this.transform(this.slotSource.provide(context));
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        SlotSource.super.validate(validationContext);
-        this.slotSource.validate(validationContext.forChild(new ProblemReporter.FieldPathElement("slot_source")));
+    public void validate(final ValidationContext context) {
+        SlotSource.super.validate(context);
+        this.slotSource.validate(context.forChild(new ProblemReporter.FieldPathElement("slot_source")));
     }
 }
 

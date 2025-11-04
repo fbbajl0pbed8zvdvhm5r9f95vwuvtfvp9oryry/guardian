@@ -39,44 +39,42 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     private static final String TAG_EXPLOSION_POWER = "explosion_power";
     private static final ExplosionDamageCalculator USED_PORTAL_DAMAGE_CALCULATOR = new ExplosionDamageCalculator() {
         @Override
-        public boolean shouldBlockExplode(Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, float f) {
-            return blockState.is(Blocks.NETHER_PORTAL) ? false : super.shouldBlockExplode(explosion, blockGetter, blockPos, blockState, f);
+        public boolean shouldBlockExplode(final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState state, final float power) {
+            return state.is(Blocks.NETHER_PORTAL) ? false : super.shouldBlockExplode(explosion, level, pos, state, power);
         }
 
         @Override
         public Optional<Float> getBlockExplosionResistance(
-            Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, FluidState fluidState
+            final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState block, final FluidState fluid
         ) {
-            return blockState.is(Blocks.NETHER_PORTAL)
-                ? Optional.empty()
-                : super.getBlockExplosionResistance(explosion, blockGetter, blockPos, blockState, fluidState);
+            return block.is(Blocks.NETHER_PORTAL) ? Optional.empty() : super.getBlockExplosionResistance(explosion, level, pos, block, fluid);
         }
     };
     private @Nullable EntityReference<LivingEntity> owner;
     private boolean usedPortal;
     private float explosionPower = 4.0F;
 
-    public PrimedTnt(EntityType<? extends PrimedTnt> entityType, Level level) {
-        super(entityType, level);
+    public PrimedTnt(final EntityType<? extends PrimedTnt> type, final Level level) {
+        super(type, level);
         this.blocksBuilding = true;
     }
 
-    public PrimedTnt(Level level, double d, double e, double f, @Nullable LivingEntity livingEntity) {
+    public PrimedTnt(final Level level, final double x, final double y, final double z, final @Nullable LivingEntity owner) {
         this(EntityType.TNT, level);
-        this.setPos(d, e, f);
-        double g = level.random.nextDouble() * (float) (Math.PI * 2);
-        this.setDeltaMovement(-Math.sin(g) * 0.02, 0.2F, -Math.cos(g) * 0.02);
+        this.setPos(x, y, z);
+        double rot = level.random.nextDouble() * (float) (Math.PI * 2);
+        this.setDeltaMovement(-Math.sin(rot) * 0.02, 0.2F, -Math.cos(rot) * 0.02);
         this.setFuse(80);
-        this.xo = d;
-        this.yo = e;
-        this.zo = f;
-        this.owner = EntityReference.of(livingEntity);
+        this.xo = x;
+        this.yo = y;
+        this.zo = z;
+        this.owner = EntityReference.of(owner);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_FUSE_ID, 80);
-        builder.define(DATA_BLOCK_STATE_ID, DEFAULT_BLOCK_STATE);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_FUSE_ID, 80);
+        entityData.define(DATA_BLOCK_STATE_ID, DEFAULT_BLOCK_STATE);
     }
 
     @Override
@@ -105,9 +103,9 @@ public class PrimedTnt extends Entity implements TraceableEntity {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, -0.5, 0.7));
         }
 
-        int i = this.getFuse() - 1;
-        this.setFuse(i);
-        if (i <= 0) {
+        int fuse = this.getFuse() - 1;
+        this.setFuse(fuse);
+        if (fuse <= 0) {
             this.discard();
             if (!this.level().isClientSide()) {
                 this.explode();
@@ -121,7 +119,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     private void explode() {
-        if (this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.TNT_EXPLODES)) {
+        if (this.level() instanceof ServerLevel level && level.getGameRules().get(GameRules.TNT_EXPLODES)) {
             this.level()
                 .explode(
                     this,
@@ -138,22 +136,22 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putShort("fuse", (short)this.getFuse());
-        valueOutput.store("block_state", BlockState.CODEC, this.getBlockState());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.putShort("fuse", (short)this.getFuse());
+        output.store("block_state", BlockState.CODEC, this.getBlockState());
         if (this.explosionPower != 4.0F) {
-            valueOutput.putFloat("explosion_power", this.explosionPower);
+            output.putFloat("explosion_power", this.explosionPower);
         }
 
-        EntityReference.store(this.owner, valueOutput, "owner");
+        EntityReference.store(this.owner, output, "owner");
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setFuse(valueInput.getShortOr("fuse", (short)80));
-        this.setBlockState(valueInput.read("block_state", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE));
-        this.explosionPower = Mth.clamp(valueInput.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
-        this.owner = EntityReference.read(valueInput, "owner");
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.setFuse(input.getShortOr("fuse", (short)80));
+        this.setBlockState(input.read("block_state", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE));
+        this.explosionPower = Mth.clamp(input.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.owner = EntityReference.read(input, "owner");
     }
 
     public @Nullable LivingEntity getOwner() {
@@ -161,22 +159,22 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     @Override
-    public void restoreFrom(Entity entity) {
-        super.restoreFrom(entity);
-        if (entity instanceof PrimedTnt primedTnt) {
+    public void restoreFrom(final Entity oldEntity) {
+        super.restoreFrom(oldEntity);
+        if (oldEntity instanceof PrimedTnt primedTnt) {
             this.owner = primedTnt.owner;
         }
     }
 
-    public void setFuse(int i) {
-        this.entityData.set(DATA_FUSE_ID, i);
+    public void setFuse(final int time) {
+        this.entityData.set(DATA_FUSE_ID, time);
     }
 
     public int getFuse() {
         return this.entityData.get(DATA_FUSE_ID);
     }
 
-    public void setBlockState(BlockState blockState) {
+    public void setBlockState(final BlockState blockState) {
         this.entityData.set(DATA_BLOCK_STATE_ID, blockState);
     }
 
@@ -184,22 +182,22 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         return this.entityData.get(DATA_BLOCK_STATE_ID);
     }
 
-    private void setUsedPortal(boolean bl) {
-        this.usedPortal = bl;
+    private void setUsedPortal(final boolean usedPortal) {
+        this.usedPortal = usedPortal;
     }
 
     @Override
-    public @Nullable Entity teleport(TeleportTransition teleportTransition) {
-        Entity entity = super.teleport(teleportTransition);
-        if (entity instanceof PrimedTnt primedTnt) {
-            primedTnt.setUsedPortal(true);
+    public @Nullable Entity teleport(final TeleportTransition transition) {
+        Entity newEntity = super.teleport(transition);
+        if (newEntity instanceof PrimedTnt tnt) {
+            tnt.setUsedPortal(true);
         }
 
-        return entity;
+        return newEntity;
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         return false;
     }
 }

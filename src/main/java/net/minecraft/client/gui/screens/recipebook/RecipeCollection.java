@@ -19,29 +19,29 @@ public class RecipeCollection {
     private final Set<RecipeDisplayId> craftable = new HashSet<>();
     private final Set<RecipeDisplayId> selected = new HashSet<>();
 
-    public RecipeCollection(List<RecipeDisplayEntry> list) {
-        this.entries = list;
+    public RecipeCollection(final List<RecipeDisplayEntry> recipes) {
+        this.entries = recipes;
     }
 
-    public void selectRecipes(StackedItemContents stackedItemContents, Predicate<RecipeDisplay> predicate) {
-        for (RecipeDisplayEntry recipeDisplayEntry : this.entries) {
-            boolean bl = predicate.test(recipeDisplayEntry.display());
-            if (bl) {
-                this.selected.add(recipeDisplayEntry.id());
+    public void selectRecipes(final StackedItemContents stackedContents, final Predicate<RecipeDisplay> selector) {
+        for (RecipeDisplayEntry entry : this.entries) {
+            boolean isSelected = selector.test(entry.display());
+            if (isSelected) {
+                this.selected.add(entry.id());
             } else {
-                this.selected.remove(recipeDisplayEntry.id());
+                this.selected.remove(entry.id());
             }
 
-            if (bl && recipeDisplayEntry.canCraft(stackedItemContents)) {
-                this.craftable.add(recipeDisplayEntry.id());
+            if (isSelected && entry.canCraft(stackedContents)) {
+                this.craftable.add(entry.id());
             } else {
-                this.craftable.remove(recipeDisplayEntry.id());
+                this.craftable.remove(entry.id());
             }
         }
     }
 
-    public boolean isCraftable(RecipeDisplayId recipeDisplayId) {
-        return this.craftable.contains(recipeDisplayId);
+    public boolean isCraftable(final RecipeDisplayId recipe) {
+        return this.craftable.contains(recipe);
     }
 
     public boolean hasCraftable() {
@@ -56,21 +56,21 @@ public class RecipeCollection {
         return this.entries;
     }
 
-    public List<RecipeDisplayEntry> getSelectedRecipes(RecipeCollection.CraftableStatus craftableStatus) {
-        Predicate<RecipeDisplayId> predicate = switch (craftableStatus) {
+    public List<RecipeDisplayEntry> getSelectedRecipes(final RecipeCollection.CraftableStatus selector) {
+        Predicate<RecipeDisplayId> predicate = switch (selector) {
             case ANY -> this.selected::contains;
             case CRAFTABLE -> this.craftable::contains;
-            case NOT_CRAFTABLE -> recipeDisplayId -> this.selected.contains(recipeDisplayId) && !this.craftable.contains(recipeDisplayId);
+            case NOT_CRAFTABLE -> recipe -> this.selected.contains(recipe) && !this.craftable.contains(recipe);
         };
-        List<RecipeDisplayEntry> list = new ArrayList<>();
+        List<RecipeDisplayEntry> result = new ArrayList<>();
 
-        for (RecipeDisplayEntry recipeDisplayEntry : this.entries) {
-            if (predicate.test(recipeDisplayEntry.id())) {
-                list.add(recipeDisplayEntry);
+        for (RecipeDisplayEntry entries : this.entries) {
+            if (predicate.test(entries.id())) {
+                result.add(entries);
             }
         }
 
-        return list;
+        return result;
     }
 
     @Environment(EnvType.CLIENT)

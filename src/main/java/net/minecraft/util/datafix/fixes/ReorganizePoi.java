@@ -14,35 +14,35 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class ReorganizePoi extends DataFix {
-    public ReorganizePoi(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ReorganizePoi(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<Pair<String, Dynamic<?>>> type = DSL.named(References.POI_CHUNK.typeName(), DSL.remainderType());
-        if (!Objects.equals(type, this.getInputSchema().getType(References.POI_CHUNK))) {
+        Type<Pair<String, Dynamic<?>>> poiChunkType = DSL.named(References.POI_CHUNK.typeName(), DSL.remainderType());
+        if (!Objects.equals(poiChunkType, this.getInputSchema().getType(References.POI_CHUNK))) {
             throw new IllegalStateException("Poi type is not what was expected.");
         } else {
-            return this.fixTypeEverywhere("POI reorganization", type, dynamicOps -> pair -> pair.mapSecond(ReorganizePoi::cap));
+            return this.fixTypeEverywhere("POI reorganization", poiChunkType, ops -> input -> input.mapSecond(ReorganizePoi::cap));
         }
     }
 
-    private static <T> Dynamic<T> cap(Dynamic<T> dynamic) {
-        Map<Dynamic<T>, Dynamic<T>> map = Maps.newHashMap();
+    private static <T> Dynamic<T> cap(Dynamic<T> input) {
+        Map<Dynamic<T>, Dynamic<T>> sections = Maps.newHashMap();
 
         for (int i = 0; i < 16; i++) {
-            String string = String.valueOf(i);
-            Optional<Dynamic<T>> optional = dynamic.get(string).result();
-            if (optional.isPresent()) {
-                Dynamic<T> dynamic2 = optional.get();
-                Dynamic<T> dynamic3 = dynamic.createMap(ImmutableMap.of(dynamic.createString("Records"), dynamic2));
-                map.put(dynamic.createString(Integer.toString(i)), dynamic3);
-                dynamic = dynamic.remove(string);
+            String key = String.valueOf(i);
+            Optional<Dynamic<T>> section = input.get(key).result();
+            if (section.isPresent()) {
+                Dynamic<T> sectionRecords = section.get();
+                Dynamic<T> newSection = input.createMap(ImmutableMap.of(input.createString("Records"), sectionRecords));
+                sections.put(input.createString(Integer.toString(i)), newSection);
+                input = input.remove(key);
             }
         }
 
-        return dynamic.set("Sections", dynamic.createMap(map));
+        return input.set("Sections", input.createMap(sections));
     }
 }
 

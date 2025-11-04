@@ -12,22 +12,32 @@ public class TrialSpawnerDetectionParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
     private static final int BASE_LIFETIME = 8;
 
-    protected TrialSpawnerDetectionParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, float j, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, spriteSet.first());
-        this.sprites = spriteSet;
+    protected TrialSpawnerDetectionParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xa,
+        final double ya,
+        final double za,
+        final float scale,
+        final SpriteSet sprites
+    ) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprites.first());
+        this.sprites = sprites;
         this.friction = 0.96F;
         this.gravity = -0.1F;
         this.speedUpWhenYMotionIsBlocked = true;
         this.xd *= 0.0;
         this.yd *= 0.9;
         this.zd *= 0.0;
-        this.xd += g;
-        this.yd += h;
-        this.zd += i;
-        this.quadSize *= 0.75F * j;
-        this.lifetime = (int)(8.0F / Mth.randomBetween(this.random, 0.5F, 1.0F) * j);
+        this.xd += xa;
+        this.yd += ya;
+        this.zd += za;
+        this.quadSize *= 0.75F * scale;
+        this.lifetime = (int)(8.0F / Mth.randomBetween(this.random, 0.5F, 1.0F) * scale);
         this.lifetime = Math.max(this.lifetime, 1);
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
         this.hasPhysics = true;
     }
 
@@ -37,7 +47,7 @@ public class TrialSpawnerDetectionParticle extends SingleQuadParticle {
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 240;
     }
 
@@ -53,30 +63,30 @@ public class TrialSpawnerDetectionParticle extends SingleQuadParticle {
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new TrialSpawnerDetectionParticle(clientLevel, d, e, f, g, h, i, 1.5F, this.sprites);
+            return new TrialSpawnerDetectionParticle(level, x, y, z, xAux, yAux, zAux, 1.5F, this.sprites);
         }
     }
 }

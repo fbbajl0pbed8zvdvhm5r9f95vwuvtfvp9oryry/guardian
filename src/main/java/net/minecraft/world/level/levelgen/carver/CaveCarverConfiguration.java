@@ -10,65 +10,64 @@ import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 
 public class CaveCarverConfiguration extends CarverConfiguration {
     public static final Codec<CaveCarverConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                CarverConfiguration.CODEC.forGetter(caveCarverConfiguration -> caveCarverConfiguration),
-                FloatProvider.CODEC
-                    .fieldOf("horizontal_radius_multiplier")
-                    .forGetter(caveCarverConfiguration -> caveCarverConfiguration.horizontalRadiusMultiplier),
-                FloatProvider.CODEC
-                    .fieldOf("vertical_radius_multiplier")
-                    .forGetter(caveCarverConfiguration -> caveCarverConfiguration.verticalRadiusMultiplier),
-                FloatProvider.codec(-1.0F, 1.0F).fieldOf("floor_level").forGetter(caveCarverConfiguration -> caveCarverConfiguration.floorLevel)
+        i -> i.group(
+                CarverConfiguration.CODEC.forGetter(c -> c),
+                FloatProvider.CODEC.fieldOf("horizontal_radius_multiplier").forGetter(c -> c.horizontalRadiusMultiplier),
+                FloatProvider.CODEC.fieldOf("vertical_radius_multiplier").forGetter(c -> c.verticalRadiusMultiplier),
+                FloatProvider.codec(-1.0F, 1.0F).fieldOf("floor_level").forGetter(c -> c.floorLevel)
             )
-            .apply(instance, CaveCarverConfiguration::new)
+            .apply(i, CaveCarverConfiguration::new)
     );
     public final FloatProvider horizontalRadiusMultiplier;
     public final FloatProvider verticalRadiusMultiplier;
     final FloatProvider floorLevel;
 
     public CaveCarverConfiguration(
-        float f,
-        HeightProvider heightProvider,
-        FloatProvider floatProvider,
-        VerticalAnchor verticalAnchor,
-        CarverDebugSettings carverDebugSettings,
-        HolderSet<Block> holderSet,
-        FloatProvider floatProvider2,
-        FloatProvider floatProvider3,
-        FloatProvider floatProvider4
+        final float probability,
+        final HeightProvider y,
+        final FloatProvider yScale,
+        final VerticalAnchor lavaLevel,
+        final CarverDebugSettings debugSettings,
+        final HolderSet<Block> replaceable,
+        final FloatProvider horizontalRadiusMultiplier,
+        final FloatProvider verticalRadiusMultiplier,
+        final FloatProvider floorLevel
     ) {
-        super(f, heightProvider, floatProvider, verticalAnchor, carverDebugSettings, holderSet);
-        this.horizontalRadiusMultiplier = floatProvider2;
-        this.verticalRadiusMultiplier = floatProvider3;
-        this.floorLevel = floatProvider4;
+        super(probability, y, yScale, lavaLevel, debugSettings, replaceable);
+        this.horizontalRadiusMultiplier = horizontalRadiusMultiplier;
+        this.verticalRadiusMultiplier = verticalRadiusMultiplier;
+        this.floorLevel = floorLevel;
     }
 
     public CaveCarverConfiguration(
-        float f,
-        HeightProvider heightProvider,
-        FloatProvider floatProvider,
-        VerticalAnchor verticalAnchor,
-        HolderSet<Block> holderSet,
-        FloatProvider floatProvider2,
-        FloatProvider floatProvider3,
-        FloatProvider floatProvider4
+        final float probability,
+        final HeightProvider y,
+        final FloatProvider yScale,
+        final VerticalAnchor lavaLevel,
+        final HolderSet<Block> replaceable,
+        final FloatProvider horizontalRadiusMultiplier,
+        final FloatProvider verticalRadiusMultiplier,
+        final FloatProvider floorLevel
     ) {
-        this(f, heightProvider, floatProvider, verticalAnchor, CarverDebugSettings.DEFAULT, holderSet, floatProvider2, floatProvider3, floatProvider4);
+        this(probability, y, yScale, lavaLevel, CarverDebugSettings.DEFAULT, replaceable, horizontalRadiusMultiplier, verticalRadiusMultiplier, floorLevel);
     }
 
     public CaveCarverConfiguration(
-        CarverConfiguration carverConfiguration, FloatProvider floatProvider, FloatProvider floatProvider2, FloatProvider floatProvider3
+        final CarverConfiguration carver,
+        final FloatProvider horizontalRadiusMultiplier,
+        final FloatProvider verticalRadiusMultiplier,
+        final FloatProvider floorLevel
     ) {
         this(
-            carverConfiguration.probability,
-            carverConfiguration.y,
-            carverConfiguration.yScale,
-            carverConfiguration.lavaLevel,
-            carverConfiguration.debugSettings,
-            carverConfiguration.replaceable,
-            floatProvider,
-            floatProvider2,
-            floatProvider3
+            carver.probability,
+            carver.y,
+            carver.yScale,
+            carver.lavaLevel,
+            carver.debugSettings,
+            carver.replaceable,
+            horizontalRadiusMultiplier,
+            verticalRadiusMultiplier,
+            floorLevel
         );
     }
 }

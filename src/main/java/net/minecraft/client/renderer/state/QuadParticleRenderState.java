@@ -27,7 +27,7 @@ import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class QuadParticleRenderState implements SubmitNodeCollector.ParticleGroupRenderer, ParticleGroupRenderState {
+public class QuadParticleRenderState implements ParticleGroupRenderState, SubmitNodeCollector.ParticleGroupRenderer {
     private static final int INITIAL_PARTICLE_CAPACITY = 1024;
     private static final int FLOATS_PER_PARTICLE = 12;
     private static final int INTS_PER_PARTICLE = 2;
@@ -35,23 +35,25 @@ public class QuadParticleRenderState implements SubmitNodeCollector.ParticleGrou
     private int particleCount;
 
     public void add(
-        SingleQuadParticle.Layer layer,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        float l,
-        float m,
-        float n,
-        float o,
-        float p,
-        float q,
-        int r,
-        int s
+        final SingleQuadParticle.Layer layer,
+        final float x,
+        final float y,
+        final float z,
+        final float xRot,
+        final float yRot,
+        final float zRot,
+        final float wRot,
+        final float scale,
+        final float u0,
+        final float u1,
+        final float v0,
+        final float v1,
+        final int color,
+        final int lightColor
     ) {
-        this.particles.computeIfAbsent(layer, layerx -> new QuadParticleRenderState.Storage()).add(f, g, h, i, j, k, l, m, n, o, p, q, r, s);
+        this.particles
+            .computeIfAbsent(layer, ignored -> new QuadParticleRenderState.Storage())
+            .add(x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightColor);
         this.particleCount++;
     }
 
@@ -62,34 +64,36 @@ public class QuadParticleRenderState implements SubmitNodeCollector.ParticleGrou
     }
 
     @Override
-    public QuadParticleRenderState.@Nullable PreparedBuffers prepare(ParticleFeatureRenderer.ParticleBufferCache particleBufferCache) {
-        int i = this.particleCount * 4;
+    public QuadParticleRenderState.@Nullable PreparedBuffers prepare(final ParticleFeatureRenderer.ParticleBufferCache cachedBuffer) {
+        int vertexCount = this.particleCount * 4;
 
         Object var13;
-        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(i * DefaultVertexFormat.PARTICLE.getVertexSize())) {
-            BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-            Map<SingleQuadParticle.Layer, QuadParticleRenderState.PreparedLayer> map = new HashMap<>();
-            int j = 0;
+        try (ByteBufferBuilder builder = ByteBufferBuilder.exactlySized(vertexCount * DefaultVertexFormat.PARTICLE.getVertexSize())) {
+            BufferBuilder bufferBuilder = new BufferBuilder(builder, VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+            Map<SingleQuadParticle.Layer, QuadParticleRenderState.PreparedLayer> preparedLayers = new HashMap<>();
+            int offset = 0;
 
             for (Entry<SingleQuadParticle.Layer, QuadParticleRenderState.Storage> entry : this.particles.entrySet()) {
                 entry.getValue()
                     .forEachParticle(
-                        (f, g, h, ix, jx, k, l, m, n, o, p, q, r, s) -> this.renderRotatedQuad(bufferBuilder, f, g, h, ix, jx, k, l, m, n, o, p, q, r, s)
+                        (x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightColor) -> this.renderRotatedQuad(
+                            bufferBuilder, x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightColor
+                        )
                     );
                 if (entry.getValue().count() > 0) {
-                    map.put(entry.getKey(), new QuadParticleRenderState.PreparedLayer(j, entry.getValue().count() * 6));
+                    preparedLayers.put(entry.getKey(), new QuadParticleRenderState.PreparedLayer(offset, entry.getValue().count() * 6));
                 }
 
-                j += entry.getValue().count() * 4;
+                offset += entry.getValue().count() * 4;
             }
 
-            MeshData meshData = bufferBuilder.build();
-            if (meshData != null) {
-                particleBufferCache.write(meshData.vertexBuffer());
-                RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS).getBuffer(meshData.drawState().indexCount());
-                GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+            MeshData mesh = bufferBuilder.build();
+            if (mesh != null) {
+                cachedBuffer.write(mesh.vertexBuffer());
+                RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS).getBuffer(mesh.drawState().indexCount());
+                GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()
                     .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
-                return new QuadParticleRenderState.PreparedBuffers(meshData.drawState().indexCount(), gpuBufferSlice, map);
+                return new QuadParticleRenderState.PreparedBuffers(mesh.drawState().indexCount(), dynamicTransforms, preparedLayers);
             }
 
             var13 = null;
@@ -100,46 +104,71 @@ public class QuadParticleRenderState implements SubmitNodeCollector.ParticleGrou
 
     @Override
     public void render(
-        QuadParticleRenderState.PreparedBuffers preparedBuffers,
-        ParticleFeatureRenderer.ParticleBufferCache particleBufferCache,
-        RenderPass renderPass,
-        TextureManager textureManager,
-        boolean bl
+        final QuadParticleRenderState.PreparedBuffers preparedBuffers,
+        final ParticleFeatureRenderer.ParticleBufferCache bufferCache,
+        final RenderPass renderPass,
+        final TextureManager textureManager,
+        final boolean isTransparency
     ) {
-        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        renderPass.setVertexBuffer(0, particleBufferCache.get());
-        renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(preparedBuffers.indexCount), autoStorageIndexBuffer.type());
+        RenderSystem.AutoStorageIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        renderPass.setVertexBuffer(0, bufferCache.get());
+        renderPass.setIndexBuffer(indexBuffer.getBuffer(preparedBuffers.indexCount), indexBuffer.type());
         renderPass.setUniform("DynamicTransforms", preparedBuffers.dynamicTransforms);
 
         for (Entry<SingleQuadParticle.Layer, QuadParticleRenderState.PreparedLayer> entry : preparedBuffers.layers.entrySet()) {
-            if (bl == entry.getKey().translucent()) {
+            if (isTransparency == entry.getKey().translucent()) {
                 renderPass.setPipeline(entry.getKey().pipeline());
-                AbstractTexture abstractTexture = textureManager.getTexture(entry.getKey().textureAtlasLocation());
-                renderPass.bindTexture("Sampler0", abstractTexture.getTextureView(), abstractTexture.getSampler());
+                AbstractTexture texture = textureManager.getTexture(entry.getKey().textureAtlasLocation());
+                renderPass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
                 renderPass.drawIndexed(entry.getValue().vertexOffset, 0, entry.getValue().indexCount, 1);
             }
         }
     }
 
     protected void renderRotatedQuad(
-        VertexConsumer vertexConsumer, float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q, int r, int s
+        final VertexConsumer builder,
+        final float x,
+        final float y,
+        final float z,
+        final float xRot,
+        final float yRot,
+        final float zRot,
+        final float wRot,
+        final float scale,
+        final float u0,
+        final float u1,
+        final float v0,
+        final float v1,
+        final int color,
+        final int lightColor
     ) {
-        Quaternionf quaternionf = new Quaternionf(i, j, k, l);
-        this.renderVertex(vertexConsumer, quaternionf, f, g, h, 1.0F, -1.0F, m, o, q, r, s);
-        this.renderVertex(vertexConsumer, quaternionf, f, g, h, 1.0F, 1.0F, m, o, p, r, s);
-        this.renderVertex(vertexConsumer, quaternionf, f, g, h, -1.0F, 1.0F, m, n, p, r, s);
-        this.renderVertex(vertexConsumer, quaternionf, f, g, h, -1.0F, -1.0F, m, n, q, r, s);
+        Quaternionf rotation = new Quaternionf(xRot, yRot, zRot, wRot);
+        this.renderVertex(builder, rotation, x, y, z, 1.0F, -1.0F, scale, u1, v1, color, lightColor);
+        this.renderVertex(builder, rotation, x, y, z, 1.0F, 1.0F, scale, u1, v0, color, lightColor);
+        this.renderVertex(builder, rotation, x, y, z, -1.0F, 1.0F, scale, u0, v0, color, lightColor);
+        this.renderVertex(builder, rotation, x, y, z, -1.0F, -1.0F, scale, u0, v1, color, lightColor);
     }
 
     private void renderVertex(
-        VertexConsumer vertexConsumer, Quaternionf quaternionf, float f, float g, float h, float i, float j, float k, float l, float m, int n, int o
+        final VertexConsumer builder,
+        final Quaternionf rotation,
+        final float x,
+        final float y,
+        final float z,
+        final float nx,
+        final float ny,
+        final float scale,
+        final float u,
+        final float v,
+        final int color,
+        final int lightColor
     ) {
-        Vector3f vector3f = new Vector3f(i, j, 0.0F).rotate(quaternionf).mul(k).add(f, g, h);
-        vertexConsumer.addVertex(vector3f.x(), vector3f.y(), vector3f.z()).setUv(l, m).setColor(n).setLight(o);
+        Vector3f scratch = new Vector3f(nx, ny, 0.0F).rotate(rotation).mul(scale).add(x, y, z);
+        builder.addVertex(scratch.x(), scratch.y(), scratch.z()).setUv(u, v).setColor(color).setLight(lightColor);
     }
 
     @Override
-    public void submit(SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
         if (this.particleCount > 0) {
             submitNodeCollector.submitParticleGroup(this);
         }
@@ -148,7 +177,22 @@ public class QuadParticleRenderState implements SubmitNodeCollector.ParticleGrou
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface ParticleConsumer {
-        void consume(float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q, int r, int s);
+        void consume(
+            final float x,
+            final float y,
+            final float z,
+            final float xRot,
+            final float yRot,
+            final float zRot,
+            final float wRot,
+            final float scale,
+            final float u0,
+            final float u1,
+            final float v0,
+            final float v1,
+            final int color,
+            final int lightColor
+        );
     }
 
     @Environment(EnvType.CLIENT)
@@ -160,55 +204,70 @@ public class QuadParticleRenderState implements SubmitNodeCollector.ParticleGrou
     }
 
     @Environment(EnvType.CLIENT)
-    static class Storage {
+    private static class Storage {
         private int capacity = 1024;
         private float[] floatValues = new float[12288];
         private int[] intValues = new int[2048];
         private int currentParticleIndex;
 
-        public void add(float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q, int r, int s) {
+        public void add(
+            final float x,
+            final float y,
+            final float z,
+            final float xRot,
+            final float yRot,
+            final float zRot,
+            final float wRot,
+            final float scale,
+            final float u0,
+            final float u1,
+            final float v0,
+            final float v1,
+            final int color,
+            final int lightColor
+        ) {
             if (this.currentParticleIndex >= this.capacity) {
                 this.grow();
             }
 
-            int t = this.currentParticleIndex * 12;
-            this.floatValues[t++] = f;
-            this.floatValues[t++] = g;
-            this.floatValues[t++] = h;
-            this.floatValues[t++] = i;
-            this.floatValues[t++] = j;
-            this.floatValues[t++] = k;
-            this.floatValues[t++] = l;
-            this.floatValues[t++] = m;
-            this.floatValues[t++] = n;
-            this.floatValues[t++] = o;
-            this.floatValues[t++] = p;
-            this.floatValues[t] = q;
-            t = this.currentParticleIndex * 2;
-            this.intValues[t++] = r;
-            this.intValues[t] = s;
+            int index = this.currentParticleIndex * 12;
+            this.floatValues[index++] = x;
+            this.floatValues[index++] = y;
+            this.floatValues[index++] = z;
+            this.floatValues[index++] = xRot;
+            this.floatValues[index++] = yRot;
+            this.floatValues[index++] = zRot;
+            this.floatValues[index++] = wRot;
+            this.floatValues[index++] = scale;
+            this.floatValues[index++] = u0;
+            this.floatValues[index++] = u1;
+            this.floatValues[index++] = v0;
+            this.floatValues[index] = v1;
+            index = this.currentParticleIndex * 2;
+            this.intValues[index++] = color;
+            this.intValues[index] = lightColor;
             this.currentParticleIndex++;
         }
 
-        public void forEachParticle(QuadParticleRenderState.ParticleConsumer particleConsumer) {
-            for (int i = 0; i < this.currentParticleIndex; i++) {
-                int j = i * 12;
-                int k = i * 2;
-                particleConsumer.consume(
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j++],
-                    this.floatValues[j],
-                    this.intValues[k++],
-                    this.intValues[k]
+        public void forEachParticle(final QuadParticleRenderState.ParticleConsumer consumer) {
+            for (int particleIndex = 0; particleIndex < this.currentParticleIndex; particleIndex++) {
+                int floatIndex = particleIndex * 12;
+                int intIndex = particleIndex * 2;
+                consumer.consume(
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex++],
+                    this.floatValues[floatIndex],
+                    this.intValues[intIndex++],
+                    this.intValues[intIndex]
                 );
             }
         }

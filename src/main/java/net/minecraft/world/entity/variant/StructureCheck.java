@@ -9,12 +9,12 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 
 public record StructureCheck(HolderSet<Structure> requiredStructures) implements SpawnCondition {
     public static final MapCodec<StructureCheck> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(RegistryCodecs.homogeneousList(Registries.STRUCTURE).fieldOf("structures").forGetter(StructureCheck::requiredStructures))
-            .apply(instance, StructureCheck::new)
+        i -> i.group(RegistryCodecs.homogeneousList(Registries.STRUCTURE).fieldOf("structures").forGetter(StructureCheck::requiredStructures))
+            .apply(i, StructureCheck::new)
     );
 
-    public boolean test(SpawnContext spawnContext) {
-        return spawnContext.level().getLevel().structureManager().getStructureWithPieceAt(spawnContext.pos(), this.requiredStructures).isValid();
+    public boolean test(final SpawnContext context) {
+        return context.level().getLevel().structureManager().getStructureWithPieceAt(context.pos(), this.requiredStructures).isValid();
     }
 
     @Override

@@ -32,25 +32,27 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private @Nullable WorldSelectionList list;
     private @Nullable Button uploadButton;
 
-    public RealmsSelectFileToUploadScreen(@Nullable RealmCreationTask realmCreationTask, long l, int i, RealmsResetWorldScreen realmsResetWorldScreen) {
+    public RealmsSelectFileToUploadScreen(
+        final @Nullable RealmCreationTask realmCreationTask, final long realmId, final int slotId, final RealmsResetWorldScreen lastScreen
+    ) {
         super(TITLE);
         this.realmCreationTask = realmCreationTask;
-        this.lastScreen = realmsResetWorldScreen;
-        this.realmId = l;
-        this.slotId = i;
+        this.lastScreen = lastScreen;
+        this.realmId = realmId;
+        this.slotId = slotId;
     }
 
     @Override
     public void init() {
-        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
-        linearLayout.addChild(new StringWidget(this.title, this.font));
-        this.searchBox = linearLayout.addChild(
+        LinearLayout header = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
+        header.defaultCellSetting().alignHorizontallyCenter();
+        header.addChild(new StringWidget(this.title, this.font));
+        this.searchBox = header.addChild(
             new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, Component.translatable("selectWorld.search"))
         );
-        this.searchBox.setResponder(string -> {
+        this.searchBox.setResponder(value -> {
             if (this.list != null) {
-                this.list.updateFilter(string);
+                this.list.updateFilter(value);
             }
         });
 
@@ -67,21 +69,21 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
                         .onEntryInteract(this::upload)
                         .build()
                 );
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't load level list", exception);
-            this.minecraft.setScreen(new RealmsGenericErrorScreen(UNABLE_TO_LOAD_WORLD, Component.nullToEmpty(exception.getMessage()), this.lastScreen));
+        } catch (Exception e) {
+            LOGGER.error("Couldn't load level list", e);
+            this.minecraft.setScreen(new RealmsGenericErrorScreen(UNABLE_TO_LOAD_WORLD, Component.nullToEmpty(e.getMessage()), this.lastScreen));
             return;
         }
 
-        LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        linearLayout2.defaultCellSetting().alignHorizontallyCenter();
-        this.uploadButton = linearLayout2.addChild(
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        footer.defaultCellSetting().alignHorizontallyCenter();
+        this.uploadButton = footer.addChild(
             Button.builder(Component.translatable("mco.upload.button.name"), button -> this.list.getSelectedOpt().ifPresent(this::upload)).build()
         );
-        linearLayout2.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
         this.updateButtonState(null);
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -100,13 +102,13 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         this.setInitialFocus(this.searchBox);
     }
 
-    private void updateButtonState(@Nullable LevelSummary levelSummary) {
+    private void updateButtonState(final @Nullable LevelSummary ignored) {
         if (this.list != null && this.uploadButton != null) {
             this.uploadButton.active = this.list.getSelected() != null;
         }
     }
 
-    private void upload(WorldSelectionList.WorldListEntry worldListEntry) {
+    private void upload(final WorldSelectionList.WorldListEntry worldListEntry) {
         this.minecraft.setScreen(new RealmsUploadScreen(this.realmCreationTask, this.realmId, this.slotId, this.lastScreen, worldListEntry.getLevelSummary()));
     }
 

@@ -14,17 +14,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class FishingRodItem extends Item {
-    public FishingRodItem(Item.Properties properties) {
+    public FishingRodItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (player.fishing != null) {
             if (!level.isClientSide()) {
-                int i = player.fishing.retrieve(itemStack);
-                itemStack.hurtAndBreak(i, player, interactionHand.asEquipmentSlot());
+                int dmg = player.fishing.retrieve(itemStack);
+                itemStack.hurtAndBreak(dmg, player, hand.asEquipmentSlot());
             }
 
             level.playSound(
@@ -50,9 +50,9 @@ public class FishingRodItem extends Item {
                 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
             );
             if (level instanceof ServerLevel serverLevel) {
-                int j = (int)(EnchantmentHelper.getFishingTimeReduction(serverLevel, itemStack, player) * 20.0F);
-                int k = EnchantmentHelper.getFishingLuckBonus(serverLevel, itemStack, player);
-                Projectile.spawnProjectile(new FishingHook(player, level, k, j), serverLevel, itemStack);
+                int lureSpeed = (int)(EnchantmentHelper.getFishingTimeReduction(serverLevel, itemStack, player) * 20.0F);
+                int luck = EnchantmentHelper.getFishingLuckBonus(serverLevel, itemStack, player);
+                Projectile.spawnProjectile(new FishingHook(player, level, luck, lureSpeed), serverLevel, itemStack);
             }
 
             player.awardStat(Stats.ITEM_USED.get(this));

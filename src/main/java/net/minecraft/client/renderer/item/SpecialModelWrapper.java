@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.ResolvedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -25,75 +25,75 @@ public class SpecialModelWrapper<T> implements ItemModel {
     private final SpecialModelRenderer<T> specialRenderer;
     private final ModelRenderProperties properties;
 
-    public SpecialModelWrapper(SpecialModelRenderer<T> specialModelRenderer, ModelRenderProperties modelRenderProperties) {
-        this.specialRenderer = specialModelRenderer;
-        this.properties = modelRenderProperties;
+    public SpecialModelWrapper(final SpecialModelRenderer<T> specialRenderer, final ModelRenderProperties properties) {
+        this.specialRenderer = specialRenderer;
+        this.properties = properties;
     }
 
     @Override
     public void update(
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        ItemModelResolver itemModelResolver,
-        ItemDisplayContext itemDisplayContext,
-        @Nullable ClientLevel clientLevel,
-        @Nullable ItemOwner itemOwner,
-        int i
+        final ItemStackRenderState output,
+        final ItemStack item,
+        final ItemModelResolver resolver,
+        final ItemDisplayContext displayContext,
+        final @Nullable ClientLevel level,
+        final @Nullable ItemOwner owner,
+        final int seed
     ) {
-        itemStackRenderState.appendModelIdentityElement(this);
-        ItemStackRenderState.LayerRenderState layerRenderState = itemStackRenderState.newLayer();
-        if (itemStack.hasFoil()) {
+        output.appendModelIdentityElement(this);
+        ItemStackRenderState.LayerRenderState layer = output.newLayer();
+        if (item.hasFoil()) {
             ItemStackRenderState.FoilType foilType = ItemStackRenderState.FoilType.STANDARD;
-            layerRenderState.setFoilType(foilType);
-            itemStackRenderState.setAnimated();
-            itemStackRenderState.appendModelIdentityElement(foilType);
+            layer.setFoilType(foilType);
+            output.setAnimated();
+            output.appendModelIdentityElement(foilType);
         }
 
-        T object = this.specialRenderer.extractArgument(itemStack);
-        layerRenderState.setExtents(() -> {
-            Set<Vector3f> set = new HashSet<>();
-            this.specialRenderer.getExtents(set);
-            return set.toArray(new Vector3f[0]);
+        T argument = this.specialRenderer.extractArgument(item);
+        layer.setExtents(() -> {
+            Set<Vector3f> results = new HashSet<>();
+            this.specialRenderer.getExtents(results);
+            return results.toArray(new Vector3f[0]);
         });
-        layerRenderState.setupSpecialModel(this.specialRenderer, object);
-        if (object != null) {
-            itemStackRenderState.appendModelIdentityElement(object);
+        layer.setupSpecialModel(this.specialRenderer, argument);
+        if (argument != null) {
+            output.appendModelIdentityElement(argument);
         }
 
-        this.properties.applyToLayer(layerRenderState, itemDisplayContext);
+        this.properties.applyToLayer(layer, displayContext);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(ResourceLocation base, SpecialModelRenderer.Unbaked specialModel) implements ItemModel.Unbaked {
+    public record Unbaked(Identifier base, SpecialModelRenderer.Unbaked specialModel) implements ItemModel.Unbaked {
         public static final MapCodec<SpecialModelWrapper.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("base").forGetter(SpecialModelWrapper.Unbaked::base),
+            i -> i.group(
+                    Identifier.CODEC.fieldOf("base").forGetter(SpecialModelWrapper.Unbaked::base),
                     SpecialModelRenderers.CODEC.fieldOf("model").forGetter(SpecialModelWrapper.Unbaked::specialModel)
                 )
-                .apply(instance, SpecialModelWrapper.Unbaked::new)
+                .apply(i, SpecialModelWrapper.Unbaked::new)
         );
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
             resolver.markDependency(this.base);
         }
 
         @Override
-        public ItemModel bake(ItemModel.BakingContext bakingContext) {
-            SpecialModelRenderer<?> specialModelRenderer = this.specialModel.bake(bakingContext);
-            if (specialModelRenderer == null) {
-                return bakingContext.missingItemModel();
+        public ItemModel bake(final ItemModel.BakingContext context) {
+            SpecialModelRenderer<?> bakedSpecialModel = this.specialModel.bake(context);
+            if (bakedSpecialModel == null) {
+                return context.missingItemModel();
             }
 
-            ModelRenderProperties modelRenderProperties = this.getProperties(bakingContext);
-            return new SpecialModelWrapper<>(specialModelRenderer, modelRenderProperties);
+            ModelRenderProperties properties = this.getProperties(context);
+            return new SpecialModelWrapper<>(bakedSpecialModel, properties);
         }
 
-        private ModelRenderProperties getProperties(ItemModel.BakingContext bakingContext) {
-            ModelBaker modelBaker = bakingContext.blockModelBaker();
-            ResolvedModel resolvedModel = modelBaker.getModel(this.base);
-            TextureSlots textureSlots = resolvedModel.getTopTextureSlots();
-            return ModelRenderProperties.fromResolvedModel(modelBaker, resolvedModel, textureSlots);
+        private ModelRenderProperties getProperties(final ItemModel.BakingContext context) {
+            ModelBaker baker = context.blockModelBaker();
+            ResolvedModel model = baker.getModel(this.base);
+            TextureSlots textureSlots = model.getTopTextureSlots();
+            return ModelRenderProperties.fromResolvedModel(baker, model, textureSlots);
         }
 
         @Override

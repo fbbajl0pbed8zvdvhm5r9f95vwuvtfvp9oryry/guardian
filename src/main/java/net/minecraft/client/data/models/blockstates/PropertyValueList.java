@@ -6,23 +6,23 @@ import java.util.List;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.state.properties.Property;
 
 @Environment(EnvType.CLIENT)
 public record PropertyValueList(List<Property.Value<?>> values) {
     public static final PropertyValueList EMPTY = new PropertyValueList(List.of());
-    private static final Comparator<Property.Value<?>> COMPARE_BY_NAME = Comparator.comparing(value -> value.property().getName());
+    private static final Comparator<Property.Value<?>> COMPARE_BY_NAME = Comparator.comparing(p -> p.property().getName());
 
-    public PropertyValueList extend(Property.Value<?> value) {
-        return new PropertyValueList(Util.copyAndAdd(this.values, value));
+    public PropertyValueList extend(final Property.Value<?> element) {
+        return new PropertyValueList(Util.copyAndAdd(this.values, element));
     }
 
-    public PropertyValueList extend(PropertyValueList propertyValueList) {
-        return new PropertyValueList(ImmutableList.<Property.Value<?>>builder().addAll(this.values).addAll(propertyValueList.values).build());
+    public PropertyValueList extend(final PropertyValueList other) {
+        return new PropertyValueList(ImmutableList.<Property.Value<?>>builder().addAll(this.values).addAll(other.values).build());
     }
 
-    public static PropertyValueList of(Property.Value<?>... values) {
+    public static PropertyValueList of(final Property.Value<?>... values) {
         return new PropertyValueList(List.of(values));
     }
 

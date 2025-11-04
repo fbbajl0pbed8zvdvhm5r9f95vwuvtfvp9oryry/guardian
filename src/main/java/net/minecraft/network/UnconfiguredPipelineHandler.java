@@ -13,94 +13,94 @@ import io.netty.util.ReferenceCountUtil;
 import net.minecraft.network.protocol.Packet;
 
 public class UnconfiguredPipelineHandler {
-    public static <T extends PacketListener> UnconfiguredPipelineHandler.InboundConfigurationTask setupInboundProtocol(ProtocolInfo<T> protocolInfo) {
+    public static <T extends PacketListener> UnconfiguredPipelineHandler.InboundConfigurationTask setupInboundProtocol(final ProtocolInfo<T> protocolInfo) {
         return setupInboundHandler(new PacketDecoder<>(protocolInfo));
     }
 
-    private static UnconfiguredPipelineHandler.InboundConfigurationTask setupInboundHandler(ChannelInboundHandler channelInboundHandler) {
-        return channelHandlerContext -> {
-            channelHandlerContext.pipeline().replace(channelHandlerContext.name(), "decoder", channelInboundHandler);
-            channelHandlerContext.channel().config().setAutoRead(true);
+    private static UnconfiguredPipelineHandler.InboundConfigurationTask setupInboundHandler(final ChannelInboundHandler newHandler) {
+        return ctx -> {
+            ctx.pipeline().replace(ctx.name(), "decoder", newHandler);
+            ctx.channel().config().setAutoRead(true);
         };
     }
 
-    public static <T extends PacketListener> UnconfiguredPipelineHandler.OutboundConfigurationTask setupOutboundProtocol(ProtocolInfo<T> protocolInfo) {
-        return setupOutboundHandler(new PacketEncoder<>(protocolInfo));
+    public static <T extends PacketListener> UnconfiguredPipelineHandler.OutboundConfigurationTask setupOutboundProtocol(final ProtocolInfo<T> codecData) {
+        return setupOutboundHandler(new PacketEncoder<>(codecData));
     }
 
-    private static UnconfiguredPipelineHandler.OutboundConfigurationTask setupOutboundHandler(ChannelOutboundHandler channelOutboundHandler) {
-        return channelHandlerContext -> channelHandlerContext.pipeline().replace(channelHandlerContext.name(), "encoder", channelOutboundHandler);
+    private static UnconfiguredPipelineHandler.OutboundConfigurationTask setupOutboundHandler(final ChannelOutboundHandler newHandler) {
+        return ctx -> ctx.pipeline().replace(ctx.name(), "encoder", newHandler);
     }
 
     public static class Inbound extends ChannelDuplexHandler {
         @Override
-        public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) {
-            if (!(object instanceof ByteBuf) && !(object instanceof Packet)) {
-                channelHandlerContext.fireChannelRead(object);
+        public void channelRead(final ChannelHandlerContext ctx, final Object msg) {
+            if (!(msg instanceof ByteBuf) && !(msg instanceof Packet)) {
+                ctx.fireChannelRead(msg);
             } else {
-                ReferenceCountUtil.release(object);
-                throw new DecoderException("Pipeline has no inbound protocol configured, can't process packet " + object);
+                ReferenceCountUtil.release(msg);
+                throw new DecoderException("Pipeline has no inbound protocol configured, can't process packet " + msg);
             }
         }
 
         @Override
-        public void write(ChannelHandlerContext channelHandlerContext, Object object, ChannelPromise channelPromise) throws Exception {
-            if (object instanceof UnconfiguredPipelineHandler.InboundConfigurationTask inboundConfigurationTask) {
+        public void write(final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) throws Exception {
+            if (msg instanceof UnconfiguredPipelineHandler.InboundConfigurationTask configurationTask) {
                 try {
-                    inboundConfigurationTask.run(channelHandlerContext);
+                    configurationTask.run(ctx);
                 } finally {
-                    ReferenceCountUtil.release(object);
+                    ReferenceCountUtil.release(msg);
                 }
 
-                channelPromise.setSuccess();
+                promise.setSuccess();
             } else {
-                channelHandlerContext.write(object, channelPromise);
+                ctx.write(msg, promise);
             }
         }
     }
 
     @FunctionalInterface
     public interface InboundConfigurationTask {
-        void run(ChannelHandlerContext channelHandlerContext);
+        void run(ChannelHandlerContext ctx);
 
-        default UnconfiguredPipelineHandler.InboundConfigurationTask andThen(UnconfiguredPipelineHandler.InboundConfigurationTask inboundConfigurationTask) {
-            return channelHandlerContext -> {
-                this.run(channelHandlerContext);
-                inboundConfigurationTask.run(channelHandlerContext);
+        default UnconfiguredPipelineHandler.InboundConfigurationTask andThen(final UnconfiguredPipelineHandler.InboundConfigurationTask otherTask) {
+            return ctx -> {
+                this.run(ctx);
+                otherTask.run(ctx);
             };
         }
     }
 
     public static class Outbound extends ChannelOutboundHandlerAdapter {
         @Override
-        public void write(ChannelHandlerContext channelHandlerContext, Object object, ChannelPromise channelPromise) throws Exception {
-            if (object instanceof Packet) {
-                ReferenceCountUtil.release(object);
-                throw new EncoderException("Pipeline has no outbound protocol configured, can't process packet " + object);
+        public void write(final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) throws Exception {
+            if (msg instanceof Packet) {
+                ReferenceCountUtil.release(msg);
+                throw new EncoderException("Pipeline has no outbound protocol configured, can't process packet " + msg);
             }
 
-            if (object instanceof UnconfiguredPipelineHandler.OutboundConfigurationTask outboundConfigurationTask) {
+            if (msg instanceof UnconfiguredPipelineHandler.OutboundConfigurationTask configurationTask) {
                 try {
-                    outboundConfigurationTask.run(channelHandlerContext);
+                    configurationTask.run(ctx);
                 } finally {
-                    ReferenceCountUtil.release(object);
+                    ReferenceCountUtil.release(msg);
                 }
 
-                channelPromise.setSuccess();
+                promise.setSuccess();
             } else {
-                channelHandlerContext.write(object, channelPromise);
+                ctx.write(msg, promise);
             }
         }
     }
 
     @FunctionalInterface
     public interface OutboundConfigurationTask {
-        void run(ChannelHandlerContext channelHandlerContext);
+        void run(ChannelHandlerContext ctx);
 
-        default UnconfiguredPipelineHandler.OutboundConfigurationTask andThen(UnconfiguredPipelineHandler.OutboundConfigurationTask outboundConfigurationTask) {
-            return channelHandlerContext -> {
-                this.run(channelHandlerContext);
-                outboundConfigurationTask.run(channelHandlerContext);
+        default UnconfiguredPipelineHandler.OutboundConfigurationTask andThen(final UnconfiguredPipelineHandler.OutboundConfigurationTask otherTask) {
+            return ctx -> {
+                this.run(ctx);
+                otherTask.run(ctx);
             };
         }
     }

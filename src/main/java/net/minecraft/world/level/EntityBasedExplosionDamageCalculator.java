@@ -9,21 +9,21 @@ import net.minecraft.world.level.material.FluidState;
 public class EntityBasedExplosionDamageCalculator extends ExplosionDamageCalculator {
     private final Entity source;
 
-    public EntityBasedExplosionDamageCalculator(Entity entity) {
-        this.source = entity;
+    public EntityBasedExplosionDamageCalculator(final Entity source) {
+        this.source = source;
     }
 
     @Override
     public Optional<Float> getBlockExplosionResistance(
-        Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, FluidState fluidState
+        final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState block, final FluidState fluid
     ) {
-        return super.getBlockExplosionResistance(explosion, blockGetter, blockPos, blockState, fluidState)
-            .map(float_ -> this.source.getBlockExplosionResistance(explosion, blockGetter, blockPos, blockState, fluidState, float_));
+        return super.getBlockExplosionResistance(explosion, level, pos, block, fluid)
+            .map(resistance -> this.source.getBlockExplosionResistance(explosion, level, pos, block, fluid, resistance));
     }
 
     @Override
-    public boolean shouldBlockExplode(Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, float f) {
-        return this.source.shouldBlockExplode(explosion, blockGetter, blockPos, blockState, f);
+    public boolean shouldBlockExplode(final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState state, final float power) {
+        return this.source.shouldBlockExplode(explosion, level, pos, state, power);
     }
 }
 

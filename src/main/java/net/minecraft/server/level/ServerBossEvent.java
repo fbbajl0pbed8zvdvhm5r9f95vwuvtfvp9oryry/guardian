@@ -17,38 +17,38 @@ public class ServerBossEvent extends BossEvent {
     private final Set<ServerPlayer> unmodifiablePlayers = Collections.unmodifiableSet(this.players);
     private boolean visible = true;
 
-    public ServerBossEvent(Component component, BossEvent.BossBarColor bossBarColor, BossEvent.BossBarOverlay bossBarOverlay) {
-        super(Mth.createInsecureUUID(), component, bossBarColor, bossBarOverlay);
+    public ServerBossEvent(final Component name, final BossEvent.BossBarColor color, final BossEvent.BossBarOverlay overlay) {
+        super(Mth.createInsecureUUID(), name, color, overlay);
     }
 
     @Override
-    public void setProgress(float f) {
-        if (f != this.progress) {
-            super.setProgress(f);
+    public void setProgress(final float progress) {
+        if (progress != this.progress) {
+            super.setProgress(progress);
             this.broadcast(ClientboundBossEventPacket::createUpdateProgressPacket);
         }
     }
 
     @Override
-    public void setColor(BossEvent.BossBarColor bossBarColor) {
-        if (bossBarColor != this.color) {
-            super.setColor(bossBarColor);
+    public void setColor(final BossEvent.BossBarColor color) {
+        if (color != this.color) {
+            super.setColor(color);
             this.broadcast(ClientboundBossEventPacket::createUpdateStylePacket);
         }
     }
 
     @Override
-    public void setOverlay(BossEvent.BossBarOverlay bossBarOverlay) {
-        if (bossBarOverlay != this.overlay) {
-            super.setOverlay(bossBarOverlay);
+    public void setOverlay(final BossEvent.BossBarOverlay overlay) {
+        if (overlay != this.overlay) {
+            super.setOverlay(overlay);
             this.broadcast(ClientboundBossEventPacket::createUpdateStylePacket);
         }
     }
 
     @Override
-    public BossEvent setDarkenScreen(boolean bl) {
-        if (bl != this.darkenScreen) {
-            super.setDarkenScreen(bl);
+    public BossEvent setDarkenScreen(final boolean darkenScreen) {
+        if (darkenScreen != this.darkenScreen) {
+            super.setDarkenScreen(darkenScreen);
             this.broadcast(ClientboundBossEventPacket::createUpdatePropertiesPacket);
         }
 
@@ -56,9 +56,9 @@ public class ServerBossEvent extends BossEvent {
     }
 
     @Override
-    public BossEvent setPlayBossMusic(boolean bl) {
-        if (bl != this.playBossMusic) {
-            super.setPlayBossMusic(bl);
+    public BossEvent setPlayBossMusic(final boolean playBossMusic) {
+        if (playBossMusic != this.playBossMusic) {
+            super.setPlayBossMusic(playBossMusic);
             this.broadcast(ClientboundBossEventPacket::createUpdatePropertiesPacket);
         }
 
@@ -66,9 +66,9 @@ public class ServerBossEvent extends BossEvent {
     }
 
     @Override
-    public BossEvent setCreateWorldFog(boolean bl) {
-        if (bl != this.createWorldFog) {
-            super.setCreateWorldFog(bl);
+    public BossEvent setCreateWorldFog(final boolean createWorldFog) {
+        if (createWorldFog != this.createWorldFog) {
+            super.setCreateWorldFog(createWorldFog);
             this.broadcast(ClientboundBossEventPacket::createUpdatePropertiesPacket);
         }
 
@@ -76,39 +76,39 @@ public class ServerBossEvent extends BossEvent {
     }
 
     @Override
-    public void setName(Component component) {
-        if (!Objects.equal(component, this.name)) {
-            super.setName(component);
+    public void setName(final Component name) {
+        if (!Objects.equal(name, this.name)) {
+            super.setName(name);
             this.broadcast(ClientboundBossEventPacket::createUpdateNamePacket);
         }
     }
 
-    private void broadcast(Function<BossEvent, ClientboundBossEventPacket> function) {
+    private void broadcast(final Function<BossEvent, ClientboundBossEventPacket> factory) {
         if (this.visible) {
-            ClientboundBossEventPacket clientboundBossEventPacket = function.apply(this);
+            ClientboundBossEventPacket packet = factory.apply(this);
 
-            for (ServerPlayer serverPlayer : this.players) {
-                serverPlayer.connection.send(clientboundBossEventPacket);
+            for (ServerPlayer player : this.players) {
+                player.connection.send(packet);
             }
         }
     }
 
-    public void addPlayer(ServerPlayer serverPlayer) {
-        if (this.players.add(serverPlayer) && this.visible) {
-            serverPlayer.connection.send(ClientboundBossEventPacket.createAddPacket(this));
+    public void addPlayer(final ServerPlayer player) {
+        if (this.players.add(player) && this.visible) {
+            player.connection.send(ClientboundBossEventPacket.createAddPacket(this));
         }
     }
 
-    public void removePlayer(ServerPlayer serverPlayer) {
-        if (this.players.remove(serverPlayer) && this.visible) {
-            serverPlayer.connection.send(ClientboundBossEventPacket.createRemovePacket(this.getId()));
+    public void removePlayer(final ServerPlayer player) {
+        if (this.players.remove(player) && this.visible) {
+            player.connection.send(ClientboundBossEventPacket.createRemovePacket(this.getId()));
         }
     }
 
     public void removeAllPlayers() {
         if (!this.players.isEmpty()) {
-            for (ServerPlayer serverPlayer : Lists.newArrayList(this.players)) {
-                this.removePlayer(serverPlayer);
+            for (ServerPlayer player : Lists.newArrayList(this.players)) {
+                this.removePlayer(player);
             }
         }
     }
@@ -117,13 +117,13 @@ public class ServerBossEvent extends BossEvent {
         return this.visible;
     }
 
-    public void setVisible(boolean bl) {
-        if (bl != this.visible) {
-            this.visible = bl;
+    public void setVisible(final boolean visible) {
+        if (visible != this.visible) {
+            this.visible = visible;
 
-            for (ServerPlayer serverPlayer : this.players) {
-                serverPlayer.connection
-                    .send(bl ? ClientboundBossEventPacket.createAddPacket(this) : ClientboundBossEventPacket.createRemovePacket(this.getId()));
+            for (ServerPlayer player : this.players) {
+                player.connection
+                    .send(visible ? ClientboundBossEventPacket.createAddPacket(this) : ClientboundBossEventPacket.createRemovePacket(this.getId()));
             }
         }
     }

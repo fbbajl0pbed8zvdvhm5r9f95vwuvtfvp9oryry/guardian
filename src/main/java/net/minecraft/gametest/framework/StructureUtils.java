@@ -11,8 +11,8 @@ import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -35,8 +35,8 @@ public class StructureUtils {
     public static final String DEFAULT_TEST_STRUCTURES_DIR = "Minecraft.Server/src/test/convertables/data";
     public static Path testStructuresDir = Paths.get("Minecraft.Server/src/test/convertables/data");
 
-    public static Rotation getRotationForRotationSteps(int i) {
-        switch (i) {
+    public static Rotation getRotationForRotationSteps(final int rotationSteps) {
+        switch (rotationSteps) {
             case 0:
                 return Rotation.NONE;
             case 1:
@@ -46,11 +46,11 @@ public class StructureUtils {
             case 3:
                 return Rotation.COUNTERCLOCKWISE_90;
             default:
-                throw new IllegalArgumentException("rotationSteps must be a value from 0-3. Got value " + i);
+                throw new IllegalArgumentException("rotationSteps must be a value from 0-3. Got value " + rotationSteps);
         }
     }
 
-    public static int getRotationStepsForRotation(Rotation rotation) {
+    public static int getRotationStepsForRotation(final Rotation rotation) {
         switch (rotation) {
             case NONE:
                 return 0;
@@ -66,86 +66,84 @@ public class StructureUtils {
     }
 
     public static TestInstanceBlockEntity createNewEmptyTest(
-        ResourceLocation resourceLocation, BlockPos blockPos, Vec3i vec3i, Rotation rotation, ServerLevel serverLevel
+        final Identifier id, final BlockPos structurePos, final Vec3i size, final Rotation rotation, final ServerLevel level
     ) {
-        BoundingBox boundingBox = getStructureBoundingBox(TestInstanceBlockEntity.getStructurePos(blockPos), vec3i, rotation);
-        clearSpaceForStructure(boundingBox, serverLevel);
-        serverLevel.setBlockAndUpdate(blockPos, Blocks.TEST_INSTANCE_BLOCK.defaultBlockState());
-        TestInstanceBlockEntity testInstanceBlockEntity = (TestInstanceBlockEntity)serverLevel.getBlockEntity(blockPos);
-        ResourceKey<GameTestInstance> resourceKey = ResourceKey.create(Registries.TEST_INSTANCE, resourceLocation);
-        testInstanceBlockEntity.set(
-            new TestInstanceBlockEntity.Data(Optional.of(resourceKey), vec3i, rotation, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty())
-        );
-        return testInstanceBlockEntity;
+        BoundingBox structureBoundingBox = getStructureBoundingBox(TestInstanceBlockEntity.getStructurePos(structurePos), size, rotation);
+        clearSpaceForStructure(structureBoundingBox, level);
+        level.setBlockAndUpdate(structurePos, Blocks.TEST_INSTANCE_BLOCK.defaultBlockState());
+        TestInstanceBlockEntity test = (TestInstanceBlockEntity)level.getBlockEntity(structurePos);
+        ResourceKey<GameTestInstance> key = ResourceKey.create(Registries.TEST_INSTANCE, id);
+        test.set(new TestInstanceBlockEntity.Data(Optional.of(key), size, rotation, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty()));
+        return test;
     }
 
-    public static void clearSpaceForStructure(BoundingBox boundingBox, ServerLevel serverLevel) {
-        int i = boundingBox.minY() - 1;
-        BlockPos.betweenClosedStream(boundingBox).forEach(blockPos -> clearBlock(i, blockPos, serverLevel));
-        serverLevel.getBlockTicks().clearArea(boundingBox);
-        serverLevel.clearBlockEvents(boundingBox);
-        AABB aABB = AABB.of(boundingBox);
-        List<Entity> list = serverLevel.getEntitiesOfClass(Entity.class, aABB, entity -> !(entity instanceof Player));
-        list.forEach(Entity::discard);
+    public static void clearSpaceForStructure(final BoundingBox structureBoundingBox, final ServerLevel level) {
+        int groundHeight = structureBoundingBox.minY() - 1;
+        BlockPos.betweenClosedStream(structureBoundingBox).forEach(pos -> clearBlock(groundHeight, pos, level));
+        level.getBlockTicks().clearArea(structureBoundingBox);
+        level.clearBlockEvents(structureBoundingBox);
+        AABB bounds = AABB.of(structureBoundingBox);
+        List<Entity> livingEntities = level.getEntitiesOfClass(Entity.class, bounds, mob -> !(mob instanceof Player));
+        livingEntities.forEach(Entity::discard);
     }
 
-    public static BlockPos getTransformedFarCorner(BlockPos blockPos, Vec3i vec3i, Rotation rotation) {
-        BlockPos blockPos2 = blockPos.offset(vec3i).offset(-1, -1, -1);
-        return StructureTemplate.transform(blockPos2, Mirror.NONE, rotation, blockPos);
+    public static BlockPos getTransformedFarCorner(final BlockPos structurePosition, final Vec3i size, final Rotation rotation) {
+        BlockPos farCornerBeforeTransform = structurePosition.offset(size).offset(-1, -1, -1);
+        return StructureTemplate.transform(farCornerBeforeTransform, Mirror.NONE, rotation, structurePosition);
     }
 
-    public static BoundingBox getStructureBoundingBox(BlockPos blockPos, Vec3i vec3i, Rotation rotation) {
-        BlockPos blockPos2 = getTransformedFarCorner(blockPos, vec3i, rotation);
-        BoundingBox boundingBox = BoundingBox.fromCorners(blockPos, blockPos2);
-        int i = Math.min(boundingBox.minX(), boundingBox.maxX());
-        int j = Math.min(boundingBox.minZ(), boundingBox.maxZ());
-        return boundingBox.move(blockPos.getX() - i, 0, blockPos.getZ() - j);
+    public static BoundingBox getStructureBoundingBox(final BlockPos northWestCorner, final Vec3i size, final Rotation rotation) {
+        BlockPos farCorner = getTransformedFarCorner(northWestCorner, size, rotation);
+        BoundingBox boundingBox = BoundingBox.fromCorners(northWestCorner, farCorner);
+        int currentNorthWestCornerX = Math.min(boundingBox.minX(), boundingBox.maxX());
+        int currentNorthWestCornerZ = Math.min(boundingBox.minZ(), boundingBox.maxZ());
+        return boundingBox.move(northWestCorner.getX() - currentNorthWestCornerX, 0, northWestCorner.getZ() - currentNorthWestCornerZ);
     }
 
-    public static Optional<BlockPos> findTestContainingPos(BlockPos blockPos, int i, ServerLevel serverLevel) {
-        return findTestBlocks(blockPos, i, serverLevel).filter(blockPos2 -> doesStructureContain(blockPos2, blockPos, serverLevel)).findFirst();
+    public static Optional<BlockPos> findTestContainingPos(final BlockPos pos, final int searchRadius, final ServerLevel level) {
+        return findTestBlocks(pos, searchRadius, level).filter(testBlockPosToCheck -> doesStructureContain(testBlockPosToCheck, pos, level)).findFirst();
     }
 
-    public static Optional<BlockPos> findNearestTest(BlockPos blockPos, int i, ServerLevel serverLevel) {
-        Comparator<BlockPos> comparator = Comparator.comparingInt(blockPos2 -> blockPos2.distManhattan(blockPos));
-        return findTestBlocks(blockPos, i, serverLevel).min(comparator);
+    public static Optional<BlockPos> findNearestTest(final BlockPos relativeToPos, final int searchRadius, final ServerLevel level) {
+        Comparator<BlockPos> distanceToPlayer = Comparator.comparingInt(pos -> pos.distManhattan(relativeToPos));
+        return findTestBlocks(relativeToPos, searchRadius, level).min(distanceToPlayer);
     }
 
-    public static Stream<BlockPos> findTestBlocks(BlockPos blockPos, int i, ServerLevel serverLevel) {
-        return serverLevel.getPoiManager()
-            .findAll(holder -> holder.is(PoiTypes.TEST_INSTANCE), blockPosx -> true, blockPos, i, PoiManager.Occupancy.ANY)
+    public static Stream<BlockPos> findTestBlocks(final BlockPos centerPos, final int searchRadius, final ServerLevel level) {
+        return level.getPoiManager()
+            .findAll(p -> p.is(PoiTypes.TEST_INSTANCE), p -> true, centerPos, searchRadius, PoiManager.Occupancy.ANY)
             .map(BlockPos::immutable);
     }
 
-    public static Stream<BlockPos> lookedAtTestPos(BlockPos blockPos, Entity entity, ServerLevel serverLevel) {
-        int i = 250;
-        Vec3 vec3 = entity.getEyePosition();
-        Vec3 vec32 = vec3.add(entity.getLookAngle().scale(250.0));
-        return findTestBlocks(blockPos, 250, serverLevel)
-            .map(blockPosx -> serverLevel.getBlockEntity(blockPosx, BlockEntityType.TEST_INSTANCE_BLOCK))
+    public static Stream<BlockPos> lookedAtTestPos(final BlockPos pos, final Entity camera, final ServerLevel level) {
+        int radius = 250;
+        Vec3 start = camera.getEyePosition();
+        Vec3 end = start.add(camera.getLookAngle().scale(250.0));
+        return findTestBlocks(pos, 250, level)
+            .map(blockPos -> level.getBlockEntity(blockPos, BlockEntityType.TEST_INSTANCE_BLOCK))
             .flatMap(Optional::stream)
-            .filter(testInstanceBlockEntity -> testInstanceBlockEntity.getStructureBounds().clip(vec3, vec32).isPresent())
+            .filter(blockEntity -> blockEntity.getStructureBounds().clip(start, end).isPresent())
             .map(BlockEntity::getBlockPos)
-            .sorted(Comparator.comparing(blockPos::distSqr))
+            .sorted(Comparator.comparing(pos::distSqr))
             .limit(1L);
     }
 
-    private static void clearBlock(int i, BlockPos blockPos, ServerLevel serverLevel) {
+    private static void clearBlock(final int airIfAboveThisY, final BlockPos pos, final ServerLevel level) {
         BlockState blockState;
-        if (blockPos.getY() < i) {
+        if (pos.getY() < airIfAboveThisY) {
             blockState = Blocks.STONE.defaultBlockState();
         } else {
             blockState = Blocks.AIR.defaultBlockState();
         }
 
         BlockInput blockInput = new BlockInput(blockState, Collections.emptySet(), null);
-        blockInput.place(serverLevel, blockPos, 818);
-        serverLevel.updateNeighborsAt(blockPos, blockState.getBlock());
+        blockInput.place(level, pos, 818);
+        level.updateNeighborsAt(pos, blockState.getBlock());
     }
 
-    private static boolean doesStructureContain(BlockPos blockPos, BlockPos blockPos2, ServerLevel serverLevel) {
-        return serverLevel.getBlockEntity(blockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity
-            ? testInstanceBlockEntity.getStructureBoundingBox().isInside(blockPos2)
+    private static boolean doesStructureContain(final BlockPos testInstanceBlockPos, final BlockPos pos, final ServerLevel level) {
+        return level.getBlockEntity(testInstanceBlockPos) instanceof TestInstanceBlockEntity blockEntity
+            ? blockEntity.getStructureBoundingBox().isInside(pos)
             : false;
     }
 }

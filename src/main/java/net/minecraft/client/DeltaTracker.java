@@ -11,7 +11,7 @@ public interface DeltaTracker {
 
     float getGameTimeDeltaTicks();
 
-    float getGameTimeDeltaPartialTick(boolean bl);
+    float getGameTimeDeltaPartialTick(boolean ignoreFrozenGame);
 
     float getRealtimeDeltaTicks();
 
@@ -19,8 +19,8 @@ public interface DeltaTracker {
     class DefaultValue implements DeltaTracker {
         private final float value;
 
-        DefaultValue(float f) {
-            this.value = f;
+        private DefaultValue(final float value) {
+            this.value = value;
         }
 
         @Override
@@ -29,7 +29,7 @@ public interface DeltaTracker {
         }
 
         @Override
-        public float getGameTimeDeltaPartialTick(boolean bl) {
+        public float getGameTimeDeltaPartialTick(final boolean ignored) {
             return this.value;
         }
 
@@ -52,33 +52,33 @@ public interface DeltaTracker {
         private boolean paused;
         private boolean frozen;
 
-        public Timer(float f, long l, FloatUnaryOperator floatUnaryOperator) {
-            this.msPerTick = 1000.0F / f;
-            this.lastUiMs = this.lastMs = l;
-            this.targetMsptProvider = floatUnaryOperator;
+        public Timer(final float ticksPerSecond, final long currentMs, final FloatUnaryOperator targetMsptProvider) {
+            this.msPerTick = 1000.0F / ticksPerSecond;
+            this.lastUiMs = this.lastMs = currentMs;
+            this.targetMsptProvider = targetMsptProvider;
         }
 
-        public int advanceTime(long l, boolean bl) {
-            this.advanceRealTime(l);
-            return bl ? this.advanceGameTime(l) : 0;
+        public int advanceTime(final long currentMs, final boolean shouldAdvanceGameTime) {
+            this.advanceRealTime(currentMs);
+            return shouldAdvanceGameTime ? this.advanceGameTime(currentMs) : 0;
         }
 
-        private int advanceGameTime(long l) {
-            this.deltaTicks = (float)(l - this.lastMs) / this.targetMsptProvider.apply(this.msPerTick);
-            this.lastMs = l;
+        private int advanceGameTime(final long currentMs) {
+            this.deltaTicks = (float)(currentMs - this.lastMs) / this.targetMsptProvider.apply(this.msPerTick);
+            this.lastMs = currentMs;
             this.deltaTickResidual = this.deltaTickResidual + this.deltaTicks;
-            int i = (int)this.deltaTickResidual;
-            this.deltaTickResidual -= i;
-            return i;
+            int ticks = (int)this.deltaTickResidual;
+            this.deltaTickResidual -= ticks;
+            return ticks;
         }
 
-        private void advanceRealTime(long l) {
-            this.realtimeDeltaTicks = (float)(l - this.lastUiMs) / this.msPerTick;
-            this.lastUiMs = l;
+        private void advanceRealTime(final long currentMs) {
+            this.realtimeDeltaTicks = (float)(currentMs - this.lastUiMs) / this.msPerTick;
+            this.lastUiMs = currentMs;
         }
 
-        public void updatePauseState(boolean bl) {
-            if (bl) {
+        public void updatePauseState(final boolean pauseState) {
+            if (pauseState) {
                 this.pause();
             } else {
                 this.unPause();
@@ -101,8 +101,8 @@ public interface DeltaTracker {
             this.paused = false;
         }
 
-        public void updateFrozenState(boolean bl) {
-            this.frozen = bl;
+        public void updateFrozenState(final boolean frozen) {
+            this.frozen = frozen;
         }
 
         @Override
@@ -111,8 +111,8 @@ public interface DeltaTracker {
         }
 
         @Override
-        public float getGameTimeDeltaPartialTick(boolean bl) {
-            if (!bl && this.frozen) {
+        public float getGameTimeDeltaPartialTick(final boolean ignoreFrozenGame) {
+            if (!ignoreFrozenGame && this.frozen) {
                 return 1.0F;
             } else {
                 return this.paused ? this.pausedDeltaTickResidual : this.deltaTickResidual;

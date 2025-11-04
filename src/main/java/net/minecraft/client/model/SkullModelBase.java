@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 @Environment(EnvType.CLIENT)
 public abstract class SkullModelBase extends Model<SkullModelBase.State> {
-    public SkullModelBase(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entityTranslucent);
+    public SkullModelBase(final ModelPart root) {
+        super(root, RenderTypes::entityTranslucent);
     }
 
     @Environment(EnvType.CLIENT)

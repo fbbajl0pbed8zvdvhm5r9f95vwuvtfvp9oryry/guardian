@@ -16,7 +16,7 @@ public class OpenInventoryTutorialStep implements TutorialStepInstance {
     private @Nullable TutorialToast toast;
     private int timeWaiting;
 
-    public OpenInventoryTutorialStep(Tutorial tutorial) {
+    public OpenInventoryTutorialStep(final Tutorial tutorial) {
         this.tutorial = tutorial;
     }
 

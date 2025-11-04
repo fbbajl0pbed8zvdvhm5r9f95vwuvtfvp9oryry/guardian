@@ -16,54 +16,54 @@ import java.util.stream.Stream;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemBannerColorFix extends DataFix {
-    public ItemBannerColorFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ItemBannerColorFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("tag");
-        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("BlockEntityTag");
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<Pair<String, String>> idF = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<?> tagF = itemStackType.findField("tag");
+        OpticFinder<?> blockEntityF = tagF.type().findField("BlockEntityTag");
         return this.fixTypeEverywhereTyped(
             "ItemBannerColorFix",
-            type,
-            typed -> {
-                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-                if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:banner")) {
-                    Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-                    Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder2);
-                    if (optional2.isPresent()) {
-                        Typed<?> typed2 = (Typed<?>)optional2.get();
-                        Optional<? extends Typed<?>> optional3 = typed2.getOptionalTyped(opticFinder3);
-                        if (optional3.isPresent()) {
-                            Typed<?> typed3 = (Typed<?>)optional3.get();
-                            Dynamic<?> dynamic2 = typed2.get(DSL.remainderFinder());
-                            Dynamic<?> dynamic3 = typed3.getOrCreate(DSL.remainderFinder());
-                            if (dynamic3.get("Base").asNumber().result().isPresent()) {
-                                dynamic = dynamic.set("Damage", dynamic.createShort((short)(dynamic3.get("Base").asInt(0) & 15)));
-                                Optional<? extends Dynamic<?>> optional4 = dynamic2.get("display").result();
-                                if (optional4.isPresent()) {
-                                    Dynamic<?> dynamic4 = (Dynamic<?>)optional4.get();
-                                    Dynamic<?> dynamic5 = dynamic4.createMap(
-                                        ImmutableMap.of(dynamic4.createString("Lore"), dynamic4.createList(Stream.of(dynamic4.createString("(+NBT"))))
+            itemStackType,
+            input -> {
+                Optional<Pair<String, String>> id = input.getOptional(idF);
+                if (id.isPresent() && Objects.equals(id.get().getSecond(), "minecraft:banner")) {
+                    Dynamic<?> rest = input.get(DSL.remainderFinder());
+                    Optional<? extends Typed<?>> tagOpt = input.getOptionalTyped(tagF);
+                    if (tagOpt.isPresent()) {
+                        Typed<?> tag = (Typed<?>)tagOpt.get();
+                        Optional<? extends Typed<?>> blockEntityOpt = tag.getOptionalTyped(blockEntityF);
+                        if (blockEntityOpt.isPresent()) {
+                            Typed<?> blockEntity = (Typed<?>)blockEntityOpt.get();
+                            Dynamic<?> tagRest = tag.get(DSL.remainderFinder());
+                            Dynamic<?> blockEntityRest = blockEntity.getOrCreate(DSL.remainderFinder());
+                            if (blockEntityRest.get("Base").asNumber().result().isPresent()) {
+                                rest = rest.set("Damage", rest.createShort((short)(blockEntityRest.get("Base").asInt(0) & 15)));
+                                Optional<? extends Dynamic<?>> displayOptional = tagRest.get("display").result();
+                                if (displayOptional.isPresent()) {
+                                    Dynamic<?> display = (Dynamic<?>)displayOptional.get();
+                                    Dynamic<?> pickMarker = display.createMap(
+                                        ImmutableMap.of(display.createString("Lore"), display.createList(Stream.of(display.createString("(+NBT"))))
                                     );
-                                    if (Objects.equals(dynamic4, dynamic5)) {
-                                        return typed.set(DSL.remainderFinder(), dynamic);
+                                    if (Objects.equals(display, pickMarker)) {
+                                        return input.set(DSL.remainderFinder(), rest);
                                     }
                                 }
 
-                                dynamic3.remove("Base");
-                                return typed.set(DSL.remainderFinder(), dynamic)
-                                    .set(opticFinder2, typed2.set(opticFinder3, typed3.set(DSL.remainderFinder(), dynamic3)));
+                                blockEntityRest.remove("Base");
+                                return input.set(DSL.remainderFinder(), rest)
+                                    .set(tagF, tag.set(blockEntityF, blockEntity.set(DSL.remainderFinder(), blockEntityRest)));
                             }
                         }
                     }
 
-                    return typed.set(DSL.remainderFinder(), dynamic);
+                    return input.set(DSL.remainderFinder(), rest);
                 } else {
-                    return typed;
+                    return input;
                 }
             }
         );

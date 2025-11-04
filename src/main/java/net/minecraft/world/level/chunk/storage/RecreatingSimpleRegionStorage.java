@@ -15,24 +15,24 @@ public class RecreatingSimpleRegionStorage extends SimpleRegionStorage {
     private final Path writeFolder;
 
     public RecreatingSimpleRegionStorage(
-        RegionStorageInfo regionStorageInfo,
-        Path path,
-        RegionStorageInfo regionStorageInfo2,
-        Path path2,
-        DataFixer dataFixer,
-        boolean bl,
-        DataFixTypes dataFixTypes,
-        Supplier<LegacyTagFixer> supplier
+        final RegionStorageInfo readInfo,
+        final Path readFolder,
+        final RegionStorageInfo writeInfo,
+        final Path writeFolder,
+        final DataFixer fixerUpper,
+        final boolean syncWrites,
+        final DataFixTypes dataFixType,
+        Supplier<LegacyTagFixer> legacyFixer
     ) {
-        super(regionStorageInfo, path, dataFixer, bl, dataFixTypes, supplier);
-        this.writeFolder = path2;
-        this.writeWorker = new IOWorker(regionStorageInfo2, path2, bl);
+        super(readInfo, readFolder, fixerUpper, syncWrites, dataFixType, legacyFixer);
+        this.writeFolder = writeFolder;
+        this.writeWorker = new IOWorker(writeInfo, writeFolder, syncWrites);
     }
 
     @Override
-    public CompletableFuture<Void> write(ChunkPos chunkPos, Supplier<CompoundTag> supplier) {
-        this.markChunkDone(chunkPos);
-        return this.writeWorker.store(chunkPos, supplier);
+    public CompletableFuture<Void> write(final ChunkPos pos, final Supplier<CompoundTag> supplier) {
+        this.markChunkDone(pos);
+        return this.writeWorker.store(pos, supplier);
     }
 
     @Override

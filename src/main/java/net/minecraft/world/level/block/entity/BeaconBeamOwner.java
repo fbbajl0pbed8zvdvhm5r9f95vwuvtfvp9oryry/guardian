@@ -9,8 +9,8 @@ public interface BeaconBeamOwner {
         private final int color;
         private int height;
 
-        public Section(int i) {
-            this.color = i;
+        public Section(final int color) {
+            this.color = color;
             this.height = 1;
         }
 

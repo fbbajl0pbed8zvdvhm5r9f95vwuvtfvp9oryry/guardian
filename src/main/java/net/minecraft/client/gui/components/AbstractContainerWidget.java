@@ -15,8 +15,8 @@ public abstract class AbstractContainerWidget extends AbstractScrollArea impleme
     private @Nullable GuiEventListener focused;
     private boolean isDragging;
 
-    public AbstractContainerWidget(int i, int j, int k, int l, Component component) {
-        super(i, j, k, l, component);
+    public AbstractContainerWidget(final int x, final int y, final int width, final int height, final Component message) {
+        super(x, y, width, height, message);
     }
 
     @Override
@@ -25,8 +25,8 @@ public abstract class AbstractContainerWidget extends AbstractScrollArea impleme
     }
 
     @Override
-    public final void setDragging(boolean bl) {
-        this.isDragging = bl;
+    public final void setDragging(final boolean dragging) {
+        this.isDragging = dragging;
     }
 
     @Override
@@ -35,39 +35,39 @@ public abstract class AbstractContainerWidget extends AbstractScrollArea impleme
     }
 
     @Override
-    public void setFocused(@Nullable GuiEventListener guiEventListener) {
+    public void setFocused(final @Nullable GuiEventListener focused) {
         if (this.focused != null) {
             this.focused.setFocused(false);
         }
 
-        if (guiEventListener != null) {
-            guiEventListener.setFocused(true);
+        if (focused != null) {
+            focused.setFocused(true);
         }
 
-        this.focused = guiEventListener;
+        this.focused = focused;
     }
 
     @Override
-    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
-        return ContainerEventHandler.super.nextFocusPath(focusNavigationEvent);
+    public @Nullable ComponentPath nextFocusPath(final FocusNavigationEvent navigationEvent) {
+        return ContainerEventHandler.super.nextFocusPath(navigationEvent);
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        boolean bl2 = this.updateScrolling(mouseButtonEvent);
-        return ContainerEventHandler.super.mouseClicked(mouseButtonEvent, bl) || bl2;
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        boolean scrolling = this.updateScrolling(event);
+        return ContainerEventHandler.super.mouseClicked(event, doubleClick) || scrolling;
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
-        super.mouseReleased(mouseButtonEvent);
-        return ContainerEventHandler.super.mouseReleased(mouseButtonEvent);
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        super.mouseReleased(event);
+        return ContainerEventHandler.super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
-        super.mouseDragged(mouseButtonEvent, d, e);
-        return ContainerEventHandler.super.mouseDragged(mouseButtonEvent, d, e);
+    public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
+        super.mouseDragged(event, dx, dy);
+        return ContainerEventHandler.super.mouseDragged(event, dx, dy);
     }
 
     @Override
@@ -76,8 +76,8 @@ public abstract class AbstractContainerWidget extends AbstractScrollArea impleme
     }
 
     @Override
-    public void setFocused(boolean bl) {
-        ContainerEventHandler.super.setFocused(bl);
+    public void setFocused(final boolean focused) {
+        ContainerEventHandler.super.setFocused(focused);
     }
 }
 

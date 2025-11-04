@@ -4,62 +4,66 @@ import java.util.ArrayList;
 import java.util.List;
 
 public interface Term<S> {
-    boolean parse(ParseState<S> parseState, Scope scope, Control control);
+    boolean parse(ParseState<S> state, Scope scope, Control control);
 
-    static <S, T> Term<S> marker(Atom<T> atom, T object) {
-        return new Term.Marker<>(atom, object);
+    static <S, T> Term<S> marker(final Atom<T> name, final T value) {
+        return new Term.Marker<>(name, value);
     }
 
     @SafeVarargs
-    static <S> Term<S> sequence(Term<S>... terms) {
+    static <S> Term<S> sequence(final Term<S>... terms) {
         return new Term.Sequence<>(terms);
     }
 
     @SafeVarargs
-    static <S> Term<S> alternative(Term<S>... terms) {
+    static <S> Term<S> alternative(final Term<S>... terms) {
         return new Term.Alternative<>(terms);
     }
 
-    static <S> Term<S> optional(Term<S> term) {
+    static <S> Term<S> optional(final Term<S> term) {
         return new Term.Maybe<>(term);
     }
 
-    static <S, T> Term<S> repeated(NamedRule<S, T> namedRule, Atom<List<T>> atom) {
-        return repeated(namedRule, atom, 0);
+    static <S, T> Term<S> repeated(final NamedRule<S, T> element, final Atom<List<T>> listName) {
+        return repeated(element, listName, 0);
     }
 
-    static <S, T> Term<S> repeated(NamedRule<S, T> namedRule, Atom<List<T>> atom, int i) {
-        return new Term.Repeated<>(namedRule, atom, i);
+    static <S, T> Term<S> repeated(final NamedRule<S, T> element, final Atom<List<T>> listName, final int minRepetitions) {
+        return new Term.Repeated<>(element, listName, minRepetitions);
     }
 
-    static <S, T> Term<S> repeatedWithTrailingSeparator(NamedRule<S, T> namedRule, Atom<List<T>> atom, Term<S> term) {
-        return repeatedWithTrailingSeparator(namedRule, atom, term, 0);
+    static <S, T> Term<S> repeatedWithTrailingSeparator(final NamedRule<S, T> element, final Atom<List<T>> listName, final Term<S> separator) {
+        return repeatedWithTrailingSeparator(element, listName, separator, 0);
     }
 
-    static <S, T> Term<S> repeatedWithTrailingSeparator(NamedRule<S, T> namedRule, Atom<List<T>> atom, Term<S> term, int i) {
-        return new Term.RepeatedWithSeparator<>(namedRule, atom, term, i, true);
+    static <S, T> Term<S> repeatedWithTrailingSeparator(
+        final NamedRule<S, T> element, final Atom<List<T>> listName, final Term<S> separator, final int minRepetitions
+    ) {
+        return new Term.RepeatedWithSeparator<>(element, listName, separator, minRepetitions, true);
     }
 
-    static <S, T> Term<S> repeatedWithoutTrailingSeparator(NamedRule<S, T> namedRule, Atom<List<T>> atom, Term<S> term) {
-        return repeatedWithoutTrailingSeparator(namedRule, atom, term, 0);
+    static <S, T> Term<S> repeatedWithoutTrailingSeparator(final NamedRule<S, T> element, final Atom<List<T>> listName, final Term<S> separator) {
+        return repeatedWithoutTrailingSeparator(element, listName, separator, 0);
     }
 
-    static <S, T> Term<S> repeatedWithoutTrailingSeparator(NamedRule<S, T> namedRule, Atom<List<T>> atom, Term<S> term, int i) {
-        return new Term.RepeatedWithSeparator<>(namedRule, atom, term, i, false);
+    static <S, T> Term<S> repeatedWithoutTrailingSeparator(
+        final NamedRule<S, T> element, final Atom<List<T>> listName, final Term<S> separator, final int minRepetitions
+    ) {
+        return new Term.RepeatedWithSeparator<>(element, listName, separator, minRepetitions, false);
     }
 
-    static <S> Term<S> positiveLookahead(Term<S> term) {
+    static <S> Term<S> positiveLookahead(final Term<S> term) {
         return new Term.LookAhead<>(term, true);
     }
 
-    static <S> Term<S> negativeLookahead(Term<S> term) {
+    static <S> Term<S> negativeLookahead(final Term<S> term) {
         return new Term.LookAhead<>(term, false);
     }
 
     static <S> Term<S> cut() {
         return new Term<S>() {
             @Override
-            public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
+            public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
                 control.cut();
                 return true;
             }
@@ -74,7 +78,7 @@ public interface Term<S> {
     static <S> Term<S> empty() {
         return new Term<S>() {
             @Override
-            public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
+            public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
                 return true;
             }
 
@@ -85,11 +89,11 @@ public interface Term<S> {
         };
     }
 
-    static <S> Term<S> fail(final Object object) {
+    static <S> Term<S> fail(final Object message) {
         return new Term<S>() {
             @Override
-            public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
-                parseState.errorCollector().store(parseState.mark(), object);
+            public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
+                state.errorCollector().store(state.mark(), message);
                 return false;
             }
 
@@ -102,22 +106,22 @@ public interface Term<S> {
 
     record Alternative<S>(Term<S>[] elements) implements Term<S> {
         @Override
-        public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
-            Control control2 = parseState.acquireControl();
+        public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
+            Control controlForThis = state.acquireControl();
 
             try {
-                int i = parseState.mark();
+                int mark = state.mark();
                 scope.splitFrame();
 
-                for (Term<S> term : this.elements) {
-                    if (term.parse(parseState, scope, control2)) {
+                for (Term<S> element : this.elements) {
+                    if (element.parse(state, scope, controlForThis)) {
                         scope.mergeFrame();
                         return true;
                     }
 
                     scope.clearFrameValues();
-                    parseState.restore(i);
-                    if (control2.hasCut()) {
+                    state.restore(mark);
+                    if (controlForThis.hasCut()) {
                         break;
                     }
                 }
@@ -125,24 +129,24 @@ public interface Term<S> {
                 scope.popFrame();
                 return false;
             } finally {
-                parseState.releaseControl();
+                state.releaseControl();
             }
         }
     }
 
     record LookAhead<S>(Term<S> term, boolean positive) implements Term<S> {
         @Override
-        public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
-            int i = parseState.mark();
-            boolean bl = this.term.parse(parseState.silent(), scope, control);
-            parseState.restore(i);
-            return this.positive == bl;
+        public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
+            int mark = state.mark();
+            boolean result = this.term.parse(state.silent(), scope, control);
+            state.restore(mark);
+            return this.positive == result;
         }
     }
 
     record Marker<S, T>(Atom<T> name, T value) implements Term<S> {
         @Override
-        public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
+        public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
             scope.put(this.name, this.value);
             return true;
         }
@@ -150,10 +154,10 @@ public interface Term<S> {
 
     record Maybe<S>(Term<S> term) implements Term<S> {
         @Override
-        public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
-            int i = parseState.mark();
-            if (!this.term.parse(parseState, scope, control)) {
-                parseState.restore(i);
+        public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
+            int mark = state.mark();
+            if (!this.term.parse(state, scope, control)) {
+                state.restore(mark);
             }
 
             return true;
@@ -162,25 +166,25 @@ public interface Term<S> {
 
     record Repeated<S, T>(NamedRule<S, T> element, Atom<List<T>> listName, int minRepetitions) implements Term<S> {
         @Override
-        public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
-            int i = parseState.mark();
-            List<T> list = new ArrayList<>(this.minRepetitions);
+        public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
+            int mark = state.mark();
+            List<T> elements = new ArrayList<>(this.minRepetitions);
 
             while (true) {
-                int j = parseState.mark();
-                T object = parseState.parse(this.element);
-                if (object == null) {
-                    parseState.restore(j);
-                    if (list.size() < this.minRepetitions) {
-                        parseState.restore(i);
+                int entryMark = state.mark();
+                T parsedElement = state.parse(this.element);
+                if (parsedElement == null) {
+                    state.restore(entryMark);
+                    if (elements.size() < this.minRepetitions) {
+                        state.restore(mark);
                         return false;
                     } else {
-                        scope.put(this.listName, list);
+                        scope.put(this.listName, elements);
                         return true;
                     }
                 }
 
-                list.add(object);
+                elements.add(parsedElement);
             }
         }
     }
@@ -188,43 +192,43 @@ public interface Term<S> {
     record RepeatedWithSeparator<S, T>(NamedRule<S, T> element, Atom<List<T>> listName, Term<S> separator, int minRepetitions, boolean allowTrailingSeparator)
         implements Term<S> {
         @Override
-        public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
-            int i = parseState.mark();
-            List<T> list = new ArrayList<>(this.minRepetitions);
-            boolean bl = true;
+        public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
+            int listMark = state.mark();
+            List<T> elements = new ArrayList<>(this.minRepetitions);
+            boolean first = true;
 
             while (true) {
-                int j = parseState.mark();
-                if (!bl && !this.separator.parse(parseState, scope, control)) {
-                    parseState.restore(j);
+                int markBeforeSeparator = state.mark();
+                if (!first && !this.separator.parse(state, scope, control)) {
+                    state.restore(markBeforeSeparator);
                     break;
                 }
 
-                int k = parseState.mark();
-                T object = parseState.parse(this.element);
-                if (object == null) {
-                    if (bl) {
-                        parseState.restore(k);
+                int markAfterSeparator = state.mark();
+                T parsedElement = state.parse(this.element);
+                if (parsedElement == null) {
+                    if (first) {
+                        state.restore(markAfterSeparator);
                     } else {
                         if (!this.allowTrailingSeparator) {
-                            parseState.restore(i);
+                            state.restore(listMark);
                             return false;
                         }
 
-                        parseState.restore(k);
+                        state.restore(markAfterSeparator);
                     }
                     break;
                 }
 
-                list.add(object);
-                bl = false;
+                elements.add(parsedElement);
+                first = false;
             }
 
-            if (list.size() < this.minRepetitions) {
-                parseState.restore(i);
+            if (elements.size() < this.minRepetitions) {
+                state.restore(listMark);
                 return false;
             } else {
-                scope.put(this.listName, list);
+                scope.put(this.listName, elements);
                 return true;
             }
         }
@@ -232,12 +236,12 @@ public interface Term<S> {
 
     record Sequence<S>(Term<S>[] elements) implements Term<S> {
         @Override
-        public boolean parse(ParseState<S> parseState, Scope scope, Control control) {
-            int i = parseState.mark();
+        public boolean parse(final ParseState<S> state, final Scope scope, final Control control) {
+            int mark = state.mark();
 
-            for (Term<S> term : this.elements) {
-                if (!term.parse(parseState, scope, control)) {
-                    parseState.restore(i);
+            for (Term<S> element : this.elements) {
+                if (!element.parse(state, scope, control)) {
+                    state.restore(mark);
                     return false;
                 }
             }

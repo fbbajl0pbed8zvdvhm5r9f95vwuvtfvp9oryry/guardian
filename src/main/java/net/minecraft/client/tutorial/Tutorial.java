@@ -21,31 +21,31 @@ public class Tutorial {
     private final Minecraft minecraft;
     private @Nullable TutorialStepInstance instance;
 
-    public Tutorial(Minecraft minecraft, Options options) {
+    public Tutorial(final Minecraft minecraft, final Options options) {
         this.minecraft = minecraft;
     }
 
-    public void onInput(ClientInput clientInput) {
+    public void onInput(final ClientInput input) {
         if (this.instance != null) {
-            this.instance.onInput(clientInput);
+            this.instance.onInput(input);
         }
     }
 
-    public void onMouse(double d, double e) {
+    public void onMouse(final double xd, final double yd) {
         if (this.instance != null) {
-            this.instance.onMouse(d, e);
+            this.instance.onMouse(xd, yd);
         }
     }
 
-    public void onLookAt(@Nullable ClientLevel clientLevel, @Nullable HitResult hitResult) {
-        if (this.instance != null && hitResult != null && clientLevel != null) {
-            this.instance.onLookAt(clientLevel, hitResult);
+    public void onLookAt(final @Nullable ClientLevel level, final @Nullable HitResult hit) {
+        if (this.instance != null && hit != null && level != null) {
+            this.instance.onLookAt(level, hit);
         }
     }
 
-    public void onDestroyBlock(ClientLevel clientLevel, BlockPos blockPos, BlockState blockState, float f) {
+    public void onDestroyBlock(final ClientLevel level, final BlockPos pos, final BlockState state, final float percent) {
         if (this.instance != null) {
-            this.instance.onDestroyBlock(clientLevel, blockPos, blockState, f);
+            this.instance.onDestroyBlock(level, pos, state, percent);
         }
     }
 
@@ -55,7 +55,7 @@ public class Tutorial {
         }
     }
 
-    public void onGetItem(ItemStack itemStack) {
+    public void onGetItem(final ItemStack itemStack) {
         if (this.instance != null) {
             this.instance.onGetItem(itemStack);
         }
@@ -88,12 +88,12 @@ public class Tutorial {
         }
     }
 
-    public void setStep(TutorialSteps tutorialSteps) {
-        this.minecraft.options.tutorialStep = tutorialSteps;
+    public void setStep(final TutorialSteps step) {
+        this.minecraft.options.tutorialStep = step;
         this.minecraft.options.save();
         if (this.instance != null) {
             this.instance.clear();
-            this.instance = tutorialSteps.create(this);
+            this.instance = step.create(this);
         }
     }
 
@@ -105,11 +105,11 @@ public class Tutorial {
         return this.minecraft.gameMode == null ? false : this.minecraft.gameMode.getPlayerMode() == GameType.SURVIVAL;
     }
 
-    public static Component key(String string) {
-        return Component.keybind("key." + string).withStyle(ChatFormatting.BOLD);
+    public static Component key(final String name) {
+        return Component.keybind("key." + name).withStyle(ChatFormatting.BOLD);
     }
 
-    public void onInventoryAction(ItemStack itemStack, ItemStack itemStack2, ClickAction clickAction) {
+    public void onInventoryAction(final ItemStack itemCarried, final ItemStack itemInSlot, final ClickAction clickAction) {
     }
 }
 

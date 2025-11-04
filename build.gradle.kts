@@ -64,7 +64,7 @@ dependencies {
     implementation("com.mojang:authlib:7.0.61")
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.3.10")
-    implementation("com.mojang:datafixerupper:8.0.17")
+    implementation("com.mojang:datafixerupper:9.0.19")
     implementation("com.mojang:jtracy:1.0.36")
     implementation("com.mojang:logging:1.6.11")
     implementation("com.mojang:patchy:2.2.10")

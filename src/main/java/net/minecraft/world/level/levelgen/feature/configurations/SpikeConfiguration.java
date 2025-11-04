@@ -10,27 +10,25 @@ import org.jspecify.annotations.Nullable;
 
 public class SpikeConfiguration implements FeatureConfiguration {
     public static final Codec<SpikeConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.BOOL.fieldOf("crystal_invulnerable").orElse(false).forGetter(spikeConfiguration -> spikeConfiguration.crystalInvulnerable),
-                SpikeFeature.EndSpike.CODEC.listOf().fieldOf("spikes").forGetter(spikeConfiguration -> spikeConfiguration.spikes),
-                BlockPos.CODEC
-                    .optionalFieldOf("crystal_beam_target")
-                    .forGetter(spikeConfiguration -> Optional.ofNullable(spikeConfiguration.crystalBeamTarget))
+        i -> i.group(
+                Codec.BOOL.fieldOf("crystal_invulnerable").orElse(false).forGetter(c -> c.crystalInvulnerable),
+                SpikeFeature.EndSpike.CODEC.listOf().fieldOf("spikes").forGetter(c -> c.spikes),
+                BlockPos.CODEC.optionalFieldOf("crystal_beam_target").forGetter(c -> Optional.ofNullable(c.crystalBeamTarget))
             )
-            .apply(instance, SpikeConfiguration::new)
+            .apply(i, SpikeConfiguration::new)
     );
     private final boolean crystalInvulnerable;
     private final List<SpikeFeature.EndSpike> spikes;
     private final @Nullable BlockPos crystalBeamTarget;
 
-    public SpikeConfiguration(boolean bl, List<SpikeFeature.EndSpike> list, @Nullable BlockPos blockPos) {
-        this(bl, list, Optional.ofNullable(blockPos));
+    public SpikeConfiguration(final boolean crystalInvulnerable, final List<SpikeFeature.EndSpike> spikes, final @Nullable BlockPos crystalBeamTarget) {
+        this(crystalInvulnerable, spikes, Optional.ofNullable(crystalBeamTarget));
     }
 
-    private SpikeConfiguration(boolean bl, List<SpikeFeature.EndSpike> list, Optional<BlockPos> optional) {
-        this.crystalInvulnerable = bl;
-        this.spikes = list;
-        this.crystalBeamTarget = optional.orElse(null);
+    private SpikeConfiguration(final boolean crystalInvulnerable, final List<SpikeFeature.EndSpike> spikes, final Optional<BlockPos> crystalBeamTarget) {
+        this.crystalInvulnerable = crystalInvulnerable;
+        this.spikes = spikes;
+        this.crystalBeamTarget = crystalBeamTarget.orElse(null);
     }
 
     public boolean isCrystalInvulnerable() {

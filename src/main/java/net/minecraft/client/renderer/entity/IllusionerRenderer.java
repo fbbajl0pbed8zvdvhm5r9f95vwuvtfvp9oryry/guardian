@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.IllusionerRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Illusioner;
 import net.minecraft.world.phys.AABB;
@@ -18,17 +18,22 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRenderState> {
-    private static final ResourceLocation ILLUSIONER = ResourceLocation.withDefaultNamespace("textures/entity/illager/illusioner.png");
+    private static final Identifier ILLUSIONER = Identifier.withDefaultNamespace("textures/entity/illager/illusioner.png");
 
-    public IllusionerRenderer(EntityRendererProvider.Context context) {
+    public IllusionerRenderer(final EntityRendererProvider.Context context) {
         super(context, new IllagerModel<>(context.bakeLayer(ModelLayers.ILLUSIONER)), 0.5F);
         this.addLayer(
             new ItemInHandLayer<IllusionerRenderState, IllagerModel<IllusionerRenderState>>(this) {
                 public void submit(
-                    PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, IllusionerRenderState illusionerRenderState, float f, float g
+                    final PoseStack poseStack,
+                    final SubmitNodeCollector submitNodeCollector,
+                    final int lightCoords,
+                    final IllusionerRenderState state,
+                    final float yRot,
+                    final float xRot
                 ) {
-                    if (illusionerRenderState.isCastingSpell || illusionerRenderState.isAggressive) {
-                        super.submit(poseStack, submitNodeCollector, i, illusionerRenderState, f, g);
+                    if (state.isCastingSpell || state.isAggressive) {
+                        super.submit(poseStack, submitNodeCollector, lightCoords, state, yRot, xRot);
                     }
                 }
             }
@@ -36,7 +41,7 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRe
         this.model.getHat().visible = true;
     }
 
-    public ResourceLocation getTextureLocation(IllusionerRenderState illusionerRenderState) {
+    public Identifier getTextureLocation(final IllusionerRenderState state) {
         return ILLUSIONER;
     }
 
@@ -44,40 +49,40 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRe
         return new IllusionerRenderState();
     }
 
-    public void extractRenderState(Illusioner illusioner, IllusionerRenderState illusionerRenderState, float f) {
-        super.extractRenderState(illusioner, illusionerRenderState, f);
-        Vec3[] vec3s = illusioner.getIllusionOffsets(f);
-        illusionerRenderState.illusionOffsets = Arrays.copyOf(vec3s, vec3s.length);
-        illusionerRenderState.isCastingSpell = illusioner.isCastingSpell();
+    public void extractRenderState(final Illusioner entity, final IllusionerRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        Vec3[] illusionOffsets = entity.getIllusionOffsets(partialTicks);
+        state.illusionOffsets = Arrays.copyOf(illusionOffsets, illusionOffsets.length);
+        state.isCastingSpell = entity.isCastingSpell();
     }
 
     public void submit(
-        IllusionerRenderState illusionerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final IllusionerRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        if (illusionerRenderState.isInvisible) {
-            Vec3[] vec3s = illusionerRenderState.illusionOffsets;
+        if (state.isInvisible) {
+            Vec3[] offsets = state.illusionOffsets;
 
-            for (int i = 0; i < vec3s.length; i++) {
+            for (int i = 0; i < offsets.length; i++) {
                 poseStack.pushPose();
                 poseStack.translate(
-                    vec3s[i].x + Mth.cos(i + illusionerRenderState.ageInTicks * 0.5F) * 0.025,
-                    vec3s[i].y + Mth.cos(i + illusionerRenderState.ageInTicks * 0.75F) * 0.0125,
-                    vec3s[i].z + Mth.cos(i + illusionerRenderState.ageInTicks * 0.7F) * 0.025
+                    offsets[i].x + Mth.cos(i + state.ageInTicks * 0.5F) * 0.025,
+                    offsets[i].y + Mth.cos(i + state.ageInTicks * 0.75F) * 0.0125,
+                    offsets[i].z + Mth.cos(i + state.ageInTicks * 0.7F) * 0.025
                 );
-                super.submit(illusionerRenderState, poseStack, submitNodeCollector, cameraRenderState);
+                super.submit(state, poseStack, submitNodeCollector, camera);
                 poseStack.popPose();
             }
         } else {
-            super.submit(illusionerRenderState, poseStack, submitNodeCollector, cameraRenderState);
+            super.submit(state, poseStack, submitNodeCollector, camera);
         }
     }
 
-    protected boolean isBodyVisible(IllusionerRenderState illusionerRenderState) {
+    protected boolean isBodyVisible(final IllusionerRenderState state) {
         return true;
     }
 
-    protected AABB getBoundingBoxForCulling(Illusioner illusioner) {
-        return super.getBoundingBoxForCulling(illusioner).inflate(3.0, 0.0, 3.0);
+    protected AABB getBoundingBoxForCulling(final Illusioner entity) {
+        return super.getBoundingBoxForCulling(entity).inflate(3.0, 0.0, 3.0);
     }
 }
 

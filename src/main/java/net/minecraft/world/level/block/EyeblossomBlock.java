@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -26,8 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class EyeblossomBlock extends FlowerBlock {
     public static final MapCodec<EyeblossomBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.BOOL.fieldOf("open").forGetter(eyeblossomBlock -> eyeblossomBlock.type.open), propertiesCodec())
-            .apply(instance, EyeblossomBlock::new)
+        i -> i.group(Codec.BOOL.fieldOf("open").forGetter(e -> e.type.open), propertiesCodec()).apply(i, EyeblossomBlock::new)
     );
     private static final int EYEBLOSSOM_XZ_RANGE = 3;
     private static final int EYEBLOSSOM_Y_RANGE = 2;
@@ -38,63 +38,60 @@ public class EyeblossomBlock extends FlowerBlock {
         return CODEC;
     }
 
-    public EyeblossomBlock(EyeblossomBlock.Type type, BlockBehaviour.Properties properties) {
+    public EyeblossomBlock(final EyeblossomBlock.Type type, final BlockBehaviour.Properties properties) {
         super(type.effect, type.effectDuration, properties);
         this.type = type;
     }
 
-    public EyeblossomBlock(boolean bl, BlockBehaviour.Properties properties) {
-        super(EyeblossomBlock.Type.fromBoolean(bl).effect, EyeblossomBlock.Type.fromBoolean(bl).effectDuration, properties);
-        this.type = EyeblossomBlock.Type.fromBoolean(bl);
+    public EyeblossomBlock(final boolean open, final BlockBehaviour.Properties properties) {
+        super(EyeblossomBlock.Type.fromBoolean(open).effect, EyeblossomBlock.Type.fromBoolean(open).effectDuration, properties);
+        this.type = EyeblossomBlock.Type.fromBoolean(open);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (this.type.emitSounds() && randomSource.nextInt(700) == 0) {
-            BlockState blockState2 = level.getBlockState(blockPos.below());
-            if (blockState2.is(Blocks.PALE_MOSS_BLOCK)) {
-                level.playLocalSound(blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.EYEBLOSSOM_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (this.type.emitSounds() && random.nextInt(700) == 0) {
+            BlockState below = level.getBlockState(pos.below());
+            if (below.is(Blocks.PALE_MOSS_BLOCK)) {
+                level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.EYEBLOSSOM_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             }
         }
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (this.tryChangingState(blockState, serverLevel, blockPos, randomSource)) {
-            serverLevel.playSound(null, blockPos, this.type.transform().longSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (this.tryChangingState(state, level, pos, random)) {
+            level.playSound(null, pos, this.type.transform().longSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
-        super.randomTick(blockState, serverLevel, blockPos, randomSource);
+        super.randomTick(state, level, pos, random);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (this.tryChangingState(blockState, serverLevel, blockPos, randomSource)) {
-            serverLevel.playSound(null, blockPos, this.type.transform().shortSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (this.tryChangingState(state, level, pos, random)) {
+            level.playSound(null, pos, this.type.transform().shortSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
-        super.tick(blockState, serverLevel, blockPos, randomSource);
+        super.tick(state, level, pos, random);
     }
 
-    private boolean tryChangingState(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!serverLevel.dimensionType().natural()) {
+    private boolean tryChangingState(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        boolean shouldBeOpen = level.environmentAttributes().getValue(EnvironmentAttributes.EYEBLOSSOM_OPEN, pos).toBoolean(this.type.open);
+        if (shouldBeOpen == this.type.open) {
             return false;
         }
 
-        if (CreakingHeartBlock.isNaturalNight(serverLevel) == this.type.open) {
-            return false;
-        }
-
-        EyeblossomBlock.Type type = this.type.transform();
-        serverLevel.setBlock(blockPos, type.state(), 3);
-        serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState));
-        type.spawnTransformParticle(serverLevel, blockPos, randomSource);
-        BlockPos.betweenClosed(blockPos.offset(-3, -2, -3), blockPos.offset(3, 2, 3)).forEach(blockPos2 -> {
-            BlockState blockState2 = serverLevel.getBlockState(blockPos2);
-            if (blockState2 == blockState) {
-                double d = Math.sqrt(blockPos.distSqr(blockPos2));
-                int i = randomSource.nextIntBetweenInclusive((int)(d * 5.0), (int)(d * 10.0));
-                serverLevel.scheduleTick(blockPos2, blockState.getBlock(), i);
+        EyeblossomBlock.Type newType = this.type.transform();
+        level.setBlock(pos, newType.state(), 3);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
+        newType.spawnTransformParticle(level, pos, random);
+        BlockPos.betweenClosed(pos.offset(-3, -2, -3), pos.offset(3, 2, 3)).forEach(nearby -> {
+            BlockState nearbyState = level.getBlockState(nearby);
+            if (nearbyState == state) {
+                double distance = Math.sqrt(pos.distSqr(nearby));
+                int delay = random.nextIntBetweenInclusive((int)(distance * 5.0), (int)(distance * 10.0));
+                level.scheduleTick(nearby, state.getBlock(), delay);
             }
         });
         return true;
@@ -102,12 +99,17 @@ public class EyeblossomBlock extends FlowerBlock {
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (!level.isClientSide()
             && level.getDifficulty() != Difficulty.PEACEFUL
             && entity instanceof Bee bee
-            && Bee.attractsBees(blockState)
+            && Bee.attractsBees(state)
             && !bee.hasEffect(MobEffects.POISON)) {
             bee.addEffect(this.getBeeInteractionEffect());
         }
@@ -122,20 +124,27 @@ public class EyeblossomBlock extends FlowerBlock {
         OPEN(true, MobEffects.BLINDNESS, 11.0F, SoundEvents.EYEBLOSSOM_OPEN_LONG, SoundEvents.EYEBLOSSOM_OPEN, 16545810),
         CLOSED(false, MobEffects.NAUSEA, 7.0F, SoundEvents.EYEBLOSSOM_CLOSE_LONG, SoundEvents.EYEBLOSSOM_CLOSE, 6250335);
 
-        final boolean open;
-        final Holder<MobEffect> effect;
-        final float effectDuration;
-        final SoundEvent longSwitchSound;
-        final SoundEvent shortSwitchSound;
+        private final boolean open;
+        private final Holder<MobEffect> effect;
+        private final float effectDuration;
+        private final SoundEvent longSwitchSound;
+        private final SoundEvent shortSwitchSound;
         private final int particleColor;
 
-        Type(final boolean bl, final Holder<MobEffect> holder, final float f, final SoundEvent soundEvent, final SoundEvent soundEvent2, final int i) {
-            this.open = bl;
-            this.effect = holder;
-            this.effectDuration = f;
-            this.longSwitchSound = soundEvent;
-            this.shortSwitchSound = soundEvent2;
-            this.particleColor = i;
+        Type(
+            final boolean open,
+            final Holder<MobEffect> effect,
+            final float duration,
+            final SoundEvent longSwitchSound,
+            final SoundEvent shortSwitchSound,
+            final int particleColor
+        ) {
+            this.open = open;
+            this.effect = effect;
+            this.effectDuration = duration;
+            this.longSwitchSound = longSwitchSound;
+            this.shortSwitchSound = shortSwitchSound;
+            this.particleColor = particleColor;
         }
 
         public Block block() {
@@ -154,17 +163,17 @@ public class EyeblossomBlock extends FlowerBlock {
             return this.open;
         }
 
-        public static EyeblossomBlock.Type fromBoolean(boolean bl) {
-            return bl ? OPEN : CLOSED;
+        public static EyeblossomBlock.Type fromBoolean(final boolean open) {
+            return open ? OPEN : CLOSED;
         }
 
-        public void spawnTransformParticle(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-            Vec3 vec3 = blockPos.getCenter();
-            double d = 0.5 + randomSource.nextDouble();
-            Vec3 vec32 = new Vec3(randomSource.nextDouble() - 0.5, randomSource.nextDouble() + 1.0, randomSource.nextDouble() - 0.5);
-            Vec3 vec33 = vec3.add(vec32.scale(d));
-            TrailParticleOption trailParticleOption = new TrailParticleOption(vec33, this.particleColor, (int)(20.0 * d));
-            serverLevel.sendParticles(trailParticleOption, vec3.x, vec3.y, vec3.z, 1, 0.0, 0.0, 0.0, 0.0);
+        public void spawnTransformParticle(final ServerLevel level, final BlockPos pos, final RandomSource random) {
+            Vec3 start = pos.getCenter();
+            double lifetime = 0.5 + random.nextDouble();
+            Vec3 velocity = new Vec3(random.nextDouble() - 0.5, random.nextDouble() + 1.0, random.nextDouble() - 0.5);
+            Vec3 target = start.add(velocity.scale(lifetime));
+            TrailParticleOption particle = new TrailParticleOption(target, this.particleColor, (int)(20.0 * lifetime));
+            level.sendParticles(particle, start.x, start.y, start.z, 1, 0.0, 0.0, 0.0, 0.0);
         }
 
         public SoundEvent longSwitchSound() {

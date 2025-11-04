@@ -29,54 +29,54 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChatReport extends Report {
-    final IntSet reportedMessages = new IntOpenHashSet();
+    private final IntSet reportedMessages = new IntOpenHashSet();
 
-    ChatReport(UUID uUID, Instant instant, UUID uUID2) {
-        super(uUID, instant, uUID2);
+    private ChatReport(final UUID reportId, final Instant createdAt, final UUID reportedProfileId) {
+        super(reportId, createdAt, reportedProfileId);
     }
 
-    public void toggleReported(int i, AbuseReportLimits abuseReportLimits) {
-        if (this.reportedMessages.contains(i)) {
-            this.reportedMessages.remove(i);
-        } else if (this.reportedMessages.size() < abuseReportLimits.maxReportedMessageCount()) {
-            this.reportedMessages.add(i);
+    public void toggleReported(final int id, final AbuseReportLimits limits) {
+        if (this.reportedMessages.contains(id)) {
+            this.reportedMessages.remove(id);
+        } else if (this.reportedMessages.size() < limits.maxReportedMessageCount()) {
+            this.reportedMessages.add(id);
         }
     }
 
     public ChatReport copy() {
-        ChatReport chatReport = new ChatReport(this.reportId, this.createdAt, this.reportedProfileId);
-        chatReport.reportedMessages.addAll(this.reportedMessages);
-        chatReport.comments = this.comments;
-        chatReport.reason = this.reason;
-        chatReport.attested = this.attested;
-        return chatReport;
+        ChatReport result = new ChatReport(this.reportId, this.createdAt, this.reportedProfileId);
+        result.reportedMessages.addAll(this.reportedMessages);
+        result.comments = this.comments;
+        result.reason = this.reason;
+        result.attested = this.attested;
+        return result;
     }
 
     @Override
-    public Screen createScreen(Screen screen, ReportingContext reportingContext) {
-        return new ChatReportScreen(screen, reportingContext, this);
+    public Screen createScreen(final Screen lastScreen, final ReportingContext context) {
+        return new ChatReportScreen(lastScreen, context, this);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Builder extends Report.Builder<ChatReport> {
-        public Builder(ChatReport chatReport, AbuseReportLimits abuseReportLimits) {
-            super(chatReport, abuseReportLimits);
+        public Builder(final ChatReport report, final AbuseReportLimits limits) {
+            super(report, limits);
         }
 
-        public Builder(UUID uUID, AbuseReportLimits abuseReportLimits) {
-            super(new ChatReport(UUID.randomUUID(), Instant.now(), uUID), abuseReportLimits);
+        public Builder(final UUID reportedProfileId, final AbuseReportLimits limits) {
+            super(new ChatReport(UUID.randomUUID(), Instant.now(), reportedProfileId), limits);
         }
 
         public IntSet reportedMessages() {
             return this.report.reportedMessages;
         }
 
-        public void toggleReported(int i) {
-            this.report.toggleReported(i, this.limits);
+        public void toggleReported(final int id) {
+            this.report.toggleReported(id, this.limits);
         }
 
-        public boolean isReported(int i) {
-            return this.report.reportedMessages.contains(i);
+        public boolean isReported(final int id) {
+            return this.report.reportedMessages.contains(id);
         }
 
         @Override
@@ -100,43 +100,37 @@ public class ChatReport extends Report {
         }
 
         @Override
-        public Either<Report.Result, Report.CannotBuildReason> build(ReportingContext reportingContext) {
-            Report.CannotBuildReason cannotBuildReason = this.checkBuildable();
-            if (cannotBuildReason != null) {
-                return Either.right(cannotBuildReason);
+        public Either<Report.Result, Report.CannotBuildReason> build(final ReportingContext reportingContext) {
+            Report.CannotBuildReason error = this.checkBuildable();
+            if (error != null) {
+                return Either.right(error);
             }
 
-            String string = Objects.requireNonNull(this.report.reason).backendName();
-            ReportEvidence reportEvidence = this.buildEvidence(reportingContext);
+            String reason = Objects.requireNonNull(this.report.reason).backendName();
+            ReportEvidence evidence = this.buildEvidence(reportingContext);
             ReportedEntity reportedEntity = new ReportedEntity(this.report.reportedProfileId);
-            AbuseReport abuseReport = AbuseReport.chat(this.report.comments, string, reportEvidence, reportedEntity, this.report.createdAt);
+            AbuseReport abuseReport = AbuseReport.chat(this.report.comments, reason, evidence, reportedEntity, this.report.createdAt);
             return Either.left(new Report.Result(this.report.reportId, ReportType.CHAT, abuseReport));
         }
 
-        private ReportEvidence buildEvidence(ReportingContext reportingContext) {
-            List<ReportChatMessage> list = new ArrayList<>();
-            ChatReportContextBuilder chatReportContextBuilder = new ChatReportContextBuilder(this.limits.leadingContextMessageCount());
-            chatReportContextBuilder.collectAllContext(
-                reportingContext.chatLog(), this.report.reportedMessages, (i, player) -> list.add(this.buildReportedChatMessage(player, this.isReported(i)))
+        private ReportEvidence buildEvidence(final ReportingContext reportingContext) {
+            List<ReportChatMessage> allReportMessages = new ArrayList<>();
+            ChatReportContextBuilder contextBuilder = new ChatReportContextBuilder(this.limits.leadingContextMessageCount());
+            contextBuilder.collectAllContext(
+                reportingContext.chatLog(),
+                this.report.reportedMessages,
+                (id, event) -> allReportMessages.add(this.buildReportedChatMessage(event, this.isReported(id)))
             );
-            return new ReportEvidence(Lists.reverse(list));
+            return new ReportEvidence(Lists.reverse(allReportMessages));
         }
 
-        private ReportChatMessage buildReportedChatMessage(LoggedChatMessage.Player player, boolean bl) {
-            SignedMessageLink signedMessageLink = player.message().link();
-            SignedMessageBody signedMessageBody = player.message().signedBody();
-            List<ByteBuffer> list = signedMessageBody.lastSeen().entries().stream().map(MessageSignature::asByteBuffer).toList();
-            ByteBuffer byteBuffer = Optionull.map(player.message().signature(), MessageSignature::asByteBuffer);
+        private ReportChatMessage buildReportedChatMessage(final LoggedChatMessage.Player chat, final boolean reported) {
+            SignedMessageLink link = chat.message().link();
+            SignedMessageBody body = chat.message().signedBody();
+            List<ByteBuffer> lastSeen = body.lastSeen().entries().stream().map(MessageSignature::asByteBuffer).toList();
+            ByteBuffer signature = Optionull.map(chat.message().signature(), MessageSignature::asByteBuffer);
             return new ReportChatMessage(
-                signedMessageLink.index(),
-                signedMessageLink.sender(),
-                signedMessageLink.sessionId(),
-                signedMessageBody.timeStamp(),
-                signedMessageBody.salt(),
-                list,
-                signedMessageBody.content(),
-                byteBuffer,
-                bl
+                link.index(), link.sender(), link.sessionId(), body.timeStamp(), body.salt(), lastSeen, body.content(), signature, reported
             );
         }
 

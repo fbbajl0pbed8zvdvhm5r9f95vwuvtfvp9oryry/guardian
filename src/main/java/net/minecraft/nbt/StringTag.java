@@ -8,25 +8,25 @@ import java.util.Optional;
 public record StringTag(String value) implements PrimitiveTag {
     private static final int SELF_SIZE_IN_BYTES = 36;
     public static final TagType<StringTag> TYPE = new TagType.VariableSize<StringTag>() {
-        public StringTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            return StringTag.valueOf(readAccounted(dataInput, nbtAccounter));
+        public StringTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            return StringTag.valueOf(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            return streamTagVisitor.visit(readAccounted(dataInput, nbtAccounter));
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            return output.visit(readAccounted(input, accounter));
         }
 
-        private static String readAccounted(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(36L);
-            String string = dataInput.readUTF();
-            nbtAccounter.accountBytes(2L, string.length());
-            return string;
+        private static String readAccounted(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(36L);
+            String data = input.readUTF();
+            accounter.accountBytes(2L, data.length());
+            return data;
         }
 
         @Override
-        public void skip(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            StringTag.skipString(dataInput);
+        public void skip(final DataInput input, final NbtAccounter accounter) throws IOException {
+            StringTag.skipString(input);
         }
 
         @Override
@@ -49,17 +49,17 @@ public record StringTag(String value) implements PrimitiveTag {
     public StringTag {
     }
 
-    public static void skipString(DataInput dataInput) throws IOException {
-        dataInput.skipBytes(dataInput.readUnsignedShort());
+    public static void skipString(final DataInput input) throws IOException {
+        input.skipBytes(input.readUnsignedShort());
     }
 
-    public static StringTag valueOf(String string) {
-        return string.isEmpty() ? EMPTY : new StringTag(string);
+    public static StringTag valueOf(final String data) {
+        return data.isEmpty() ? EMPTY : new StringTag(data);
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        dataOutput.writeUTF(this.value);
+    public void write(final DataOutput output) throws IOException {
+        output.writeUTF(this.value);
     }
 
     @Override
@@ -79,9 +79,9 @@ public record StringTag(String value) implements PrimitiveTag {
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitString(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitString(this);
+        return visitor.build();
     }
 
     public StringTag copy() {
@@ -94,85 +94,85 @@ public record StringTag(String value) implements PrimitiveTag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitString(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitString(this);
     }
 
-    public static String quoteAndEscape(String string) {
-        StringBuilder stringBuilder = new StringBuilder();
-        quoteAndEscape(string, stringBuilder);
-        return stringBuilder.toString();
+    public static String quoteAndEscape(final String input) {
+        StringBuilder result = new StringBuilder();
+        quoteAndEscape(input, result);
+        return result.toString();
     }
 
-    public static void quoteAndEscape(String string, StringBuilder stringBuilder) {
-        int i = stringBuilder.length();
-        stringBuilder.append(' ');
-        char c = 0;
+    public static void quoteAndEscape(final String input, final StringBuilder result) {
+        int quoteMarkIndex = result.length();
+        result.append(' ');
+        char quote = 0;
 
-        for (int j = 0; j < string.length(); j++) {
-            char d = string.charAt(j);
-            if (d == '\\') {
-                stringBuilder.append("\\\\");
-            } else if (d != '"' && d != '\'') {
-                String string2 = SnbtGrammar.escapeControlCharacters(d);
-                if (string2 != null) {
-                    stringBuilder.append('\\');
-                    stringBuilder.append(string2);
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            if (c == '\\') {
+                result.append("\\\\");
+            } else if (c != '"' && c != '\'') {
+                String escaped = SnbtGrammar.escapeControlCharacters(c);
+                if (escaped != null) {
+                    result.append('\\');
+                    result.append(escaped);
                 } else {
-                    stringBuilder.append(d);
+                    result.append(c);
                 }
             } else {
-                if (c == 0) {
-                    c = (char)(d == '"' ? 39 : 34);
+                if (quote == 0) {
+                    quote = (char)(c == '"' ? 39 : 34);
                 }
 
-                if (c == d) {
-                    stringBuilder.append('\\');
+                if (quote == c) {
+                    result.append('\\');
                 }
 
-                stringBuilder.append(d);
+                result.append(c);
             }
         }
 
-        if (c == 0) {
-            c = '"';
+        if (quote == 0) {
+            quote = '"';
         }
 
-        stringBuilder.setCharAt(i, c);
-        stringBuilder.append(c);
+        result.setCharAt(quoteMarkIndex, quote);
+        result.append(quote);
     }
 
-    public static String escapeWithoutQuotes(String string) {
-        StringBuilder stringBuilder = new StringBuilder();
-        escapeWithoutQuotes(string, stringBuilder);
-        return stringBuilder.toString();
+    public static String escapeWithoutQuotes(final String input) {
+        StringBuilder result = new StringBuilder();
+        escapeWithoutQuotes(input, result);
+        return result.toString();
     }
 
-    public static void escapeWithoutQuotes(String string, StringBuilder stringBuilder) {
-        for (int i = 0; i < string.length(); i++) {
-            char c = string.charAt(i);
+    public static void escapeWithoutQuotes(final String input, final StringBuilder result) {
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
             switch (c) {
                 case '"':
                 case '\'':
                 case '\\':
-                    stringBuilder.append('\\');
-                    stringBuilder.append(c);
+                    result.append('\\');
+                    result.append(c);
                     break;
                 default:
-                    String string2 = SnbtGrammar.escapeControlCharacters(c);
-                    if (string2 != null) {
-                        stringBuilder.append('\\');
-                        stringBuilder.append(string2);
+                    String escaped = SnbtGrammar.escapeControlCharacters(c);
+                    if (escaped != null) {
+                        result.append('\\');
+                        result.append(escaped);
                     } else {
-                        stringBuilder.append(c);
+                        result.append(c);
                     }
             }
         }
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.value);
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        return visitor.visit(this.value);
     }
 }
 

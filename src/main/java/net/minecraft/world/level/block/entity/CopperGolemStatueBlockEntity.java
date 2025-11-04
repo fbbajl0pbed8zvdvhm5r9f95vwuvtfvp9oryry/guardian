@@ -14,28 +14,28 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class CopperGolemStatueBlockEntity extends BlockEntity {
-    public CopperGolemStatueBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.COPPER_GOLEM_STATUE, blockPos, blockState);
+    public CopperGolemStatueBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.COPPER_GOLEM_STATUE, worldPosition, blockState);
     }
 
-    public void createStatue(CopperGolem copperGolem) {
+    public void createStatue(final CopperGolem copperGolem) {
         this.setComponents(DataComponentMap.builder().addAll(this.components()).set(DataComponents.CUSTOM_NAME, copperGolem.getCustomName()).build());
         super.setChanged();
     }
 
-    public @Nullable CopperGolem removeStatue(BlockState blockState) {
+    public @Nullable CopperGolem removeStatue(final BlockState state) {
         CopperGolem copperGolem = EntityType.COPPER_GOLEM.create(this.level, EntitySpawnReason.TRIGGERED);
         if (copperGolem != null) {
             copperGolem.setCustomName(this.components().get(DataComponents.CUSTOM_NAME));
-            return this.initCopperGolem(blockState, copperGolem);
+            return this.initCopperGolem(state, copperGolem);
         } else {
             return null;
         }
     }
 
-    private CopperGolem initCopperGolem(BlockState blockState, CopperGolem copperGolem) {
+    private CopperGolem initCopperGolem(final BlockState state, final CopperGolem copperGolem) {
         BlockPos blockPos = this.getBlockPos();
-        copperGolem.snapTo(blockPos.getCenter().x, blockPos.getY(), blockPos.getCenter().z, blockState.getValue(CopperGolemStatueBlock.FACING).toYRot(), 0.0F);
+        copperGolem.snapTo(blockPos.getCenter().x, blockPos.getY(), blockPos.getCenter().z, state.getValue(CopperGolemStatueBlock.FACING).toYRot(), 0.0F);
         copperGolem.yHeadRot = copperGolem.getYRot();
         copperGolem.yBodyRot = copperGolem.getYRot();
         copperGolem.playSpawnSound();
@@ -46,7 +46,7 @@ public class CopperGolemStatueBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    public ItemStack getItem(ItemStack itemStack, CopperGolemStatueBlock.Pose pose) {
+    public ItemStack getItem(final ItemStack itemStack, final CopperGolemStatueBlock.Pose pose) {
         itemStack.applyComponents(this.collectComponents());
         itemStack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, pose));
         return itemStack;

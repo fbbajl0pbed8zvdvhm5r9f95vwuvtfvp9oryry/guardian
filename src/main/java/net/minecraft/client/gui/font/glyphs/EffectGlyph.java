@@ -6,6 +6,6 @@ import net.minecraft.client.gui.font.TextRenderable;
 
 @Environment(EnvType.CLIENT)
 public interface EffectGlyph {
-    TextRenderable createEffect(float f, float g, float h, float i, float j, int k, int l, float m);
+    TextRenderable createEffect(float x0, float y0, float x1, float y1, float depth, int color, int shadowColor, float shadowOffset);
 }
 

@@ -6,23 +6,23 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class JigsawPropertiesFix extends NamedEntityFix {
-    public JigsawPropertiesFix(Schema schema, boolean bl) {
-        super(schema, bl, "JigsawPropertiesFix", References.BLOCK_ENTITY, "minecraft:jigsaw");
+    public JigsawPropertiesFix(final Schema schema, final boolean changesType) {
+        super(schema, changesType, "JigsawPropertiesFix", References.BLOCK_ENTITY, "minecraft:jigsaw");
     }
 
-    private static Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        String string = dynamic.get("attachement_type").asString("minecraft:empty");
-        String string2 = dynamic.get("target_pool").asString("minecraft:empty");
-        return dynamic.set("name", dynamic.createString(string))
-            .set("target", dynamic.createString(string))
+    private static Dynamic<?> fixTag(final Dynamic<?> tag) {
+        String oldName = tag.get("attachement_type").asString("minecraft:empty");
+        String oldPool = tag.get("target_pool").asString("minecraft:empty");
+        return tag.set("name", tag.createString(oldName))
+            .set("target", tag.createString(oldName))
             .remove("attachement_type")
-            .set("pool", dynamic.createString(string2))
+            .set("pool", tag.createString(oldPool))
             .remove("target_pool");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), JigsawPropertiesFix::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), JigsawPropertiesFix::fixTag);
     }
 }
 

@@ -10,20 +10,17 @@ import java.util.Map;
 public class VariantRenameFix extends NamedEntityFix {
     private final Map<String, String> renames;
 
-    public VariantRenameFix(Schema schema, String string, TypeReference typeReference, String string2, Map<String, String> map) {
-        super(schema, false, string, typeReference, string2);
-        this.renames = map;
+    public VariantRenameFix(final Schema outputSchema, final String name, final TypeReference type, final String entityName, final Map<String, String> renames) {
+        super(outputSchema, false, name, type, entityName);
+        this.renames = renames;
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
+    protected Typed<?> fix(final Typed<?> typed) {
         return typed.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.update(
-                "variant",
-                dynamicx -> DataFixUtils.orElse(
-                    dynamicx.asString().map(string -> dynamicx.createString(this.renames.getOrDefault(string, string))).result(), dynamicx
-                )
+            remainder -> remainder.update(
+                "variant", variant -> DataFixUtils.orElse(variant.asString().map(v -> variant.createString(this.renames.getOrDefault(v, v))).result(), variant)
             )
         );
     }

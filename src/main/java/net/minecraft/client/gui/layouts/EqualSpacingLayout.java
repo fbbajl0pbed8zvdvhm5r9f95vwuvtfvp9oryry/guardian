@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class EqualSpacingLayout extends AbstractLayout {
@@ -15,12 +15,12 @@ public class EqualSpacingLayout extends AbstractLayout {
     private final List<EqualSpacingLayout.ChildContainer> children = new ArrayList<>();
     private final LayoutSettings defaultChildLayoutSettings = LayoutSettings.defaults();
 
-    public EqualSpacingLayout(int i, int j, EqualSpacingLayout.Orientation orientation) {
-        this(0, 0, i, j, orientation);
+    public EqualSpacingLayout(final int width, final int height, final EqualSpacingLayout.Orientation orientation) {
+        this(0, 0, width, height, orientation);
     }
 
-    public EqualSpacingLayout(int i, int j, int k, int l, EqualSpacingLayout.Orientation orientation) {
-        super(i, j, k, l);
+    public EqualSpacingLayout(final int x, final int y, final int width, final int height, final EqualSpacingLayout.Orientation orientation) {
+        super(x, y, width, height);
         this.orientation = orientation;
     }
 
@@ -28,50 +28,50 @@ public class EqualSpacingLayout extends AbstractLayout {
     public void arrangeElements() {
         super.arrangeElements();
         if (!this.children.isEmpty()) {
-            int i = 0;
-            int j = this.orientation.getSecondaryLength(this);
+            int totalChildPrimaryLength = 0;
+            int maxChildSecondaryLength = this.orientation.getSecondaryLength(this);
 
-            for (EqualSpacingLayout.ChildContainer childContainer : this.children) {
-                i += this.orientation.getPrimaryLength(childContainer);
-                j = Math.max(j, this.orientation.getSecondaryLength(childContainer));
+            for (EqualSpacingLayout.ChildContainer child : this.children) {
+                totalChildPrimaryLength += this.orientation.getPrimaryLength(child);
+                maxChildSecondaryLength = Math.max(maxChildSecondaryLength, this.orientation.getSecondaryLength(child));
             }
 
-            int k = this.orientation.getPrimaryLength(this) - i;
-            int l = this.orientation.getPrimaryPosition(this);
-            Iterator<EqualSpacingLayout.ChildContainer> iterator = this.children.iterator();
-            EqualSpacingLayout.ChildContainer childContainer2 = iterator.next();
-            this.orientation.setPrimaryPosition(childContainer2, l);
-            l += this.orientation.getPrimaryLength(childContainer2);
+            int remainingSpace = this.orientation.getPrimaryLength(this) - totalChildPrimaryLength;
+            int position = this.orientation.getPrimaryPosition(this);
+            Iterator<EqualSpacingLayout.ChildContainer> childIterator = this.children.iterator();
+            EqualSpacingLayout.ChildContainer firstChild = childIterator.next();
+            this.orientation.setPrimaryPosition(firstChild, position);
+            position += this.orientation.getPrimaryLength(firstChild);
             if (this.children.size() >= 2) {
-                Divisor divisor = new Divisor(k, this.children.size() - 1);
+                Divisor divisor = new Divisor(remainingSpace, this.children.size() - 1);
 
                 while (divisor.hasNext()) {
-                    l += divisor.nextInt();
-                    EqualSpacingLayout.ChildContainer childContainer3 = iterator.next();
-                    this.orientation.setPrimaryPosition(childContainer3, l);
-                    l += this.orientation.getPrimaryLength(childContainer3);
+                    position += divisor.nextInt();
+                    EqualSpacingLayout.ChildContainer child = childIterator.next();
+                    this.orientation.setPrimaryPosition(child, position);
+                    position += this.orientation.getPrimaryLength(child);
                 }
             }
 
-            int m = this.orientation.getSecondaryPosition(this);
+            int thisSecondaryPosition = this.orientation.getSecondaryPosition(this);
 
-            for (EqualSpacingLayout.ChildContainer childContainer4 : this.children) {
-                this.orientation.setSecondaryPosition(childContainer4, m, j);
+            for (EqualSpacingLayout.ChildContainer child : this.children) {
+                this.orientation.setSecondaryPosition(child, thisSecondaryPosition, maxChildSecondaryLength);
             }
 
             switch (this.orientation) {
                 case HORIZONTAL:
-                    this.height = j;
+                    this.height = maxChildSecondaryLength;
                     break;
                 case VERTICAL:
-                    this.width = j;
+                    this.width = maxChildSecondaryLength;
             }
         }
     }
 
     @Override
-    public void visitChildren(Consumer<LayoutElement> consumer) {
-        this.children.forEach(childContainer -> consumer.accept(childContainer.child));
+    public void visitChildren(final Consumer<LayoutElement> layoutElementVisitor) {
+        this.children.forEach(wrapper -> layoutElementVisitor.accept(wrapper.child));
     }
 
     public LayoutSettings newChildLayoutSettings() {
@@ -82,23 +82,23 @@ public class EqualSpacingLayout extends AbstractLayout {
         return this.defaultChildLayoutSettings;
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement) {
-        return this.addChild(layoutElement, this.newChildLayoutSettings());
+    public <T extends LayoutElement> T addChild(final T child) {
+        return this.addChild(child, this.newChildLayoutSettings());
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, LayoutSettings layoutSettings) {
-        this.children.add(new EqualSpacingLayout.ChildContainer(layoutElement, layoutSettings));
-        return layoutElement;
+    public <T extends LayoutElement> T addChild(final T child, final LayoutSettings layoutSettings) {
+        this.children.add(new EqualSpacingLayout.ChildContainer(child, layoutSettings));
+        return child;
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, Consumer<LayoutSettings> consumer) {
-        return this.addChild(layoutElement, Util.make(this.newChildLayoutSettings(), consumer));
+    public <T extends LayoutElement> T addChild(final T child, final Consumer<LayoutSettings> layoutSettingsAdjustments) {
+        return this.addChild(child, Util.make(this.newChildLayoutSettings(), layoutSettingsAdjustments));
     }
 
     @Environment(EnvType.CLIENT)
-    static class ChildContainer extends AbstractLayout.AbstractChildWrapper {
-        protected ChildContainer(LayoutElement layoutElement, LayoutSettings layoutSettings) {
-            super(layoutElement, layoutSettings);
+    private static class ChildContainer extends AbstractLayout.AbstractChildWrapper {
+        protected ChildContainer(final LayoutElement child, final LayoutSettings layoutSettings) {
+            super(child, layoutSettings);
         }
     }
 
@@ -107,65 +107,65 @@ public class EqualSpacingLayout extends AbstractLayout {
         HORIZONTAL,
         VERTICAL;
 
-        int getPrimaryLength(LayoutElement layoutElement) {
+        private int getPrimaryLength(final LayoutElement widget) {
             return switch (this) {
-                case HORIZONTAL -> layoutElement.getWidth();
-                case VERTICAL -> layoutElement.getHeight();
+                case HORIZONTAL -> widget.getWidth();
+                case VERTICAL -> widget.getHeight();
             };
         }
 
-        int getPrimaryLength(EqualSpacingLayout.ChildContainer childContainer) {
+        private int getPrimaryLength(final EqualSpacingLayout.ChildContainer childContainer) {
             return switch (this) {
                 case HORIZONTAL -> childContainer.getWidth();
                 case VERTICAL -> childContainer.getHeight();
             };
         }
 
-        int getSecondaryLength(LayoutElement layoutElement) {
+        private int getSecondaryLength(final LayoutElement widget) {
             return switch (this) {
-                case HORIZONTAL -> layoutElement.getHeight();
-                case VERTICAL -> layoutElement.getWidth();
+                case HORIZONTAL -> widget.getHeight();
+                case VERTICAL -> widget.getWidth();
             };
         }
 
-        int getSecondaryLength(EqualSpacingLayout.ChildContainer childContainer) {
+        private int getSecondaryLength(final EqualSpacingLayout.ChildContainer childContainer) {
             return switch (this) {
                 case HORIZONTAL -> childContainer.getHeight();
                 case VERTICAL -> childContainer.getWidth();
             };
         }
 
-        void setPrimaryPosition(EqualSpacingLayout.ChildContainer childContainer, int i) {
+        private void setPrimaryPosition(final EqualSpacingLayout.ChildContainer childContainer, final int position) {
             switch (this) {
                 case HORIZONTAL:
-                    childContainer.setX(i, childContainer.getWidth());
+                    childContainer.setX(position, childContainer.getWidth());
                     break;
                 case VERTICAL:
-                    childContainer.setY(i, childContainer.getHeight());
+                    childContainer.setY(position, childContainer.getHeight());
             }
         }
 
-        void setSecondaryPosition(EqualSpacingLayout.ChildContainer childContainer, int i, int j) {
+        private void setSecondaryPosition(final EqualSpacingLayout.ChildContainer childContainer, final int position, final int availableSpace) {
             switch (this) {
                 case HORIZONTAL:
-                    childContainer.setY(i, j);
+                    childContainer.setY(position, availableSpace);
                     break;
                 case VERTICAL:
-                    childContainer.setX(i, j);
+                    childContainer.setX(position, availableSpace);
             }
         }
 
-        int getPrimaryPosition(LayoutElement layoutElement) {
+        private int getPrimaryPosition(final LayoutElement widget) {
             return switch (this) {
-                case HORIZONTAL -> layoutElement.getX();
-                case VERTICAL -> layoutElement.getY();
+                case HORIZONTAL -> widget.getX();
+                case VERTICAL -> widget.getY();
             };
         }
 
-        int getSecondaryPosition(LayoutElement layoutElement) {
+        private int getSecondaryPosition(final LayoutElement widget) {
             return switch (this) {
-                case HORIZONTAL -> layoutElement.getY();
-                case VERTICAL -> layoutElement.getX();
+                case HORIZONTAL -> widget.getY();
+                case VERTICAL -> widget.getX();
             };
         }
     }

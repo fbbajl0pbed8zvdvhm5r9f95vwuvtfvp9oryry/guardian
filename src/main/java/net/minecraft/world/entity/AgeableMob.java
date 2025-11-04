@@ -24,38 +24,35 @@ public abstract class AgeableMob extends PathfinderMob {
     protected int forcedAge = 0;
     protected int forcedAgeTimer;
 
-    protected AgeableMob(EntityType<? extends AgeableMob> entityType, Level level) {
-        super(entityType, level);
+    protected AgeableMob(final EntityType<? extends AgeableMob> type, final Level level) {
+        super(type, level);
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        if (spawnGroupData == null) {
-            spawnGroupData = new AgeableMob.AgeableMobGroupData(true);
+        if (groupData == null) {
+            groupData = new AgeableMob.AgeableMobGroupData(true);
         }
 
-        AgeableMob.AgeableMobGroupData ageableMobGroupData = (AgeableMob.AgeableMobGroupData)spawnGroupData;
+        AgeableMob.AgeableMobGroupData ageableMobGroupData = (AgeableMob.AgeableMobGroupData)groupData;
         if (ageableMobGroupData.isShouldSpawnBaby()
             && ageableMobGroupData.getGroupSize() > 0
-            && serverLevelAccessor.getRandom().nextFloat() <= ageableMobGroupData.getBabySpawnChance()) {
+            && level.getRandom().nextFloat() <= ageableMobGroupData.getBabySpawnChance()) {
             this.setAge(-24000);
         }
 
         ageableMobGroupData.increaseGroupSizeByOne();
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
-    public abstract @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob);
+    public abstract @Nullable AgeableMob getBreedOffspring(final ServerLevel level, AgeableMob partner);
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_BABY_ID, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_BABY_ID, false);
     }
 
     public boolean canBreed() {
@@ -70,18 +67,18 @@ public abstract class AgeableMob extends PathfinderMob {
         }
     }
 
-    public void ageUp(int i, boolean bl) {
-        int j = this.getAge();
-        int k = j;
-        j += i * 20;
-        if (j > 0) {
-            j = 0;
+    public void ageUp(final int seconds, final boolean forced) {
+        int age = this.getAge();
+        int oldAge = age;
+        age += seconds * 20;
+        if (age > 0) {
+            age = 0;
         }
 
-        int l = j - k;
-        this.setAge(j);
-        if (bl) {
-            this.forcedAge += l;
+        int delta = age - oldAge;
+        this.setAge(age);
+        if (forced) {
+            this.forcedAge += delta;
             if (this.forcedAgeTimer == 0) {
                 this.forcedAgeTimer = 40;
             }
@@ -92,40 +89,40 @@ public abstract class AgeableMob extends PathfinderMob {
         }
     }
 
-    public void ageUp(int i) {
-        this.ageUp(i, false);
+    public void ageUp(final int seconds) {
+        this.ageUp(seconds, false);
     }
 
-    public void setAge(int i) {
-        int j = this.getAge();
-        this.age = i;
-        if (j < 0 && i >= 0 || j >= 0 && i < 0) {
-            this.entityData.set(DATA_BABY_ID, i < 0);
+    public void setAge(final int newAge) {
+        int oldAge = this.getAge();
+        this.age = newAge;
+        if (oldAge < 0 && newAge >= 0 || oldAge >= 0 && newAge < 0) {
+            this.entityData.set(DATA_BABY_ID, newAge < 0);
             this.ageBoundaryReached();
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Age", this.getAge());
-        valueOutput.putInt("ForcedAge", this.forcedAge);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Age", this.getAge());
+        output.putInt("ForcedAge", this.forcedAge);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setAge(valueInput.getIntOr("Age", 0));
-        this.forcedAge = valueInput.getIntOr("ForcedAge", 0);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setAge(input.getIntOr("Age", 0));
+        this.forcedAge = input.getIntOr("ForcedAge", 0);
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (DATA_BABY_ID.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (DATA_BABY_ID.equals(accessor)) {
             this.refreshDimensions();
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     @Override
@@ -140,17 +137,17 @@ public abstract class AgeableMob extends PathfinderMob {
                 this.forcedAgeTimer--;
             }
         } else if (this.isAlive()) {
-            int i = this.getAge();
-            if (i < 0) {
-                this.setAge(++i);
-            } else if (i > 0) {
-                this.setAge(--i);
+            int age = this.getAge();
+            if (age < 0) {
+                this.setAge(++age);
+            } else if (age > 0) {
+                this.setAge(--age);
             }
         }
     }
 
     protected void ageBoundaryReached() {
-        if (!this.isBaby() && this.isPassenger() && this.getVehicle() instanceof AbstractBoat abstractBoat && !abstractBoat.hasEnoughSpaceFor(this)) {
+        if (!this.isBaby() && this.isPassenger() && this.getVehicle() instanceof AbstractBoat boat && !boat.hasEnoughSpaceFor(this)) {
             this.stopRiding();
         }
     }
@@ -161,12 +158,12 @@ public abstract class AgeableMob extends PathfinderMob {
     }
 
     @Override
-    public void setBaby(boolean bl) {
-        this.setAge(bl ? -24000 : 0);
+    public void setBaby(final boolean baby) {
+        this.setAge(baby ? -24000 : 0);
     }
 
-    public static int getSpeedUpSecondsWhenFeeding(int i) {
-        return (int)(i / 20 * 0.1F);
+    public static int getSpeedUpSecondsWhenFeeding(final int ticksUntilAdult) {
+        return (int)(ticksUntilAdult / 20 * 0.1F);
     }
 
     @VisibleForTesting
@@ -184,17 +181,17 @@ public abstract class AgeableMob extends PathfinderMob {
         private final boolean shouldSpawnBaby;
         private final float babySpawnChance;
 
-        public AgeableMobGroupData(boolean bl, float f) {
-            this.shouldSpawnBaby = bl;
-            this.babySpawnChance = f;
+        public AgeableMobGroupData(final boolean shouldSpawnBaby, final float babySpawnChance) {
+            this.shouldSpawnBaby = shouldSpawnBaby;
+            this.babySpawnChance = babySpawnChance;
         }
 
-        public AgeableMobGroupData(boolean bl) {
-            this(bl, 0.05F);
+        public AgeableMobGroupData(final boolean shouldSpawnBaby) {
+            this(shouldSpawnBaby, 0.05F);
         }
 
-        public AgeableMobGroupData(float f) {
-            this(true, f);
+        public AgeableMobGroupData(final float babySpawnChance) {
+            this(true, babySpawnChance);
         }
 
         public int getGroupSize() {

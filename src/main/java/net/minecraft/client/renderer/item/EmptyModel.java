@@ -16,15 +16,15 @@ public class EmptyModel implements ItemModel {
 
     @Override
     public void update(
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        ItemModelResolver itemModelResolver,
-        ItemDisplayContext itemDisplayContext,
-        @Nullable ClientLevel clientLevel,
-        @Nullable ItemOwner itemOwner,
-        int i
+        final ItemStackRenderState output,
+        final ItemStack item,
+        final ItemModelResolver resolver,
+        final ItemDisplayContext displayContext,
+        final @Nullable ClientLevel level,
+        final @Nullable ItemOwner owner,
+        final int seed
     ) {
-        itemStackRenderState.appendModelIdentityElement(this);
+        output.appendModelIdentityElement(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -32,11 +32,11 @@ public class EmptyModel implements ItemModel {
         public static final MapCodec<EmptyModel.Unbaked> MAP_CODEC = MapCodec.unit(EmptyModel.Unbaked::new);
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
         }
 
         @Override
-        public ItemModel bake(ItemModel.BakingContext bakingContext) {
+        public ItemModel bake(final ItemModel.BakingContext context) {
             return EmptyModel.INSTANCE;
         }
 

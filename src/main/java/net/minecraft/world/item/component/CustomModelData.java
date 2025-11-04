@@ -12,13 +12,13 @@ import org.jspecify.annotations.Nullable;
 public record CustomModelData(List<Float> floats, List<Boolean> flags, List<String> strings, List<Integer> colors) {
     public static final CustomModelData EMPTY = new CustomModelData(List.of(), List.of(), List.of(), List.of());
     public static final Codec<CustomModelData> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.FLOAT.listOf().optionalFieldOf("floats", List.of()).forGetter(CustomModelData::floats),
                 Codec.BOOL.listOf().optionalFieldOf("flags", List.of()).forGetter(CustomModelData::flags),
                 Codec.STRING.listOf().optionalFieldOf("strings", List.of()).forGetter(CustomModelData::strings),
                 ExtraCodecs.RGB_COLOR_CODEC.listOf().optionalFieldOf("colors", List.of()).forGetter(CustomModelData::colors)
             )
-            .apply(instance, CustomModelData::new)
+            .apply(i, CustomModelData::new)
     );
     public static final StreamCodec<ByteBuf, CustomModelData> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list()),
@@ -32,24 +32,24 @@ public record CustomModelData(List<Float> floats, List<Boolean> flags, List<Stri
         CustomModelData::new
     );
 
-    private static <T> @Nullable T getSafe(List<T> list, int i) {
-        return i >= 0 && i < list.size() ? list.get(i) : null;
+    private static <T> @Nullable T getSafe(final List<T> values, final int index) {
+        return index >= 0 && index < values.size() ? values.get(index) : null;
     }
 
-    public @Nullable Float getFloat(int i) {
-        return getSafe(this.floats, i);
+    public @Nullable Float getFloat(final int index) {
+        return getSafe(this.floats, index);
     }
 
-    public @Nullable Boolean getBoolean(int i) {
-        return getSafe(this.flags, i);
+    public @Nullable Boolean getBoolean(final int index) {
+        return getSafe(this.flags, index);
     }
 
-    public @Nullable String getString(int i) {
-        return getSafe(this.strings, i);
+    public @Nullable String getString(final int index) {
+        return getSafe(this.strings, index);
     }
 
-    public @Nullable Integer getColor(int i) {
-        return getSafe(this.colors, i);
+    public @Nullable Integer getColor(final int index) {
+        return getSafe(this.colors, index);
     }
 }
 

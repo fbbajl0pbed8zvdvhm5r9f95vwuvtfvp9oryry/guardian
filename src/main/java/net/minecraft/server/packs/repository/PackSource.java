@@ -12,27 +12,27 @@ public interface PackSource {
     PackSource WORLD = create(decorateWithSource("pack.source.world"), true);
     PackSource SERVER = create(decorateWithSource("pack.source.server"), true);
 
-    Component decorate(Component component);
+    Component decorate(final Component packDescription);
 
     boolean shouldAddAutomatically();
 
-    static PackSource create(final UnaryOperator<Component> unaryOperator, final boolean bl) {
+    static PackSource create(final UnaryOperator<Component> decorator, final boolean addAutomatically) {
         return new PackSource() {
             @Override
-            public Component decorate(Component component) {
-                return unaryOperator.apply(component);
+            public Component decorate(final Component packDescription) {
+                return decorator.apply(packDescription);
             }
 
             @Override
             public boolean shouldAddAutomatically() {
-                return bl;
+                return addAutomatically;
             }
         };
     }
 
-    private static UnaryOperator<Component> decorateWithSource(String string) {
-        Component component = Component.translatable(string);
-        return component2 -> Component.translatable("pack.nameAndSource", component2, component).withStyle(ChatFormatting.GRAY);
+    private static UnaryOperator<Component> decorateWithSource(final String descriptionId) {
+        Component description = Component.translatable(descriptionId);
+        return packDescription -> Component.translatable("pack.nameAndSource", packDescription, description).withStyle(ChatFormatting.GRAY);
     }
 }
 

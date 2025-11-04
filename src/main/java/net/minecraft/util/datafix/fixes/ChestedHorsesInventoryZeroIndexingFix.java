@@ -12,43 +12,45 @@ import com.mojang.datafixers.util.Unit;
 import com.mojang.serialization.Dynamic;
 
 public class ChestedHorsesInventoryZeroIndexingFix extends DataFix {
-    public ChestedHorsesInventoryZeroIndexingFix(Schema schema) {
-        super(schema, false);
+    public ChestedHorsesInventoryZeroIndexingFix(final Schema v3807) {
+        super(v3807, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        OpticFinder<Pair<String, Pair<Either<Pair<String, String>, Unit>, Pair<Either<?, Unit>, Dynamic<?>>>>> opticFinder = DSL.typeFinder(
+        OpticFinder<Pair<String, Pair<Either<Pair<String, String>, Unit>, Pair<Either<?, Unit>, Dynamic<?>>>>> itemStackFinder = DSL.typeFinder(
             (Type<Pair<String, Pair<Either<Pair<String, String>, Unit>, Pair<Either<?, Unit>, Dynamic<?>>>>>)this.getInputSchema()
                 .getType(References.ITEM_STACK)
         );
-        Type<?> type = this.getInputSchema().getType(References.ENTITY);
+        Type<?> entityType = this.getInputSchema().getType(References.ENTITY);
         return TypeRewriteRule.seq(
-            this.horseLikeInventoryIndexingFixer(opticFinder, type, "minecraft:llama"),
-            this.horseLikeInventoryIndexingFixer(opticFinder, type, "minecraft:trader_llama"),
-            this.horseLikeInventoryIndexingFixer(opticFinder, type, "minecraft:mule"),
-            this.horseLikeInventoryIndexingFixer(opticFinder, type, "minecraft:donkey")
+            this.horseLikeInventoryIndexingFixer(itemStackFinder, entityType, "minecraft:llama"),
+            this.horseLikeInventoryIndexingFixer(itemStackFinder, entityType, "minecraft:trader_llama"),
+            this.horseLikeInventoryIndexingFixer(itemStackFinder, entityType, "minecraft:mule"),
+            this.horseLikeInventoryIndexingFixer(itemStackFinder, entityType, "minecraft:donkey")
         );
     }
 
     private TypeRewriteRule horseLikeInventoryIndexingFixer(
-        OpticFinder<Pair<String, Pair<Either<Pair<String, String>, Unit>, Pair<Either<?, Unit>, Dynamic<?>>>>> opticFinder, Type<?> type, String string
+        final OpticFinder<Pair<String, Pair<Either<Pair<String, String>, Unit>, Pair<Either<?, Unit>, Dynamic<?>>>>> itemStackFinder,
+        final Type<?> schema,
+        final String horseId
     ) {
-        Type<?> type2 = this.getInputSchema().getChoiceType(References.ENTITY, string);
-        OpticFinder<?> opticFinder2 = DSL.namedChoice(string, type2);
-        OpticFinder<?> opticFinder3 = type2.findField("Items");
+        Type<?> choiceType = this.getInputSchema().getChoiceType(References.ENTITY, horseId);
+        OpticFinder<?> entityFinder = DSL.namedChoice(horseId, choiceType);
+        OpticFinder<?> itemsFieldFinder = choiceType.findField("Items");
         return this.fixTypeEverywhereTyped(
-            "Fix non-zero indexing in chest horse type " + string,
-            type,
-            typed -> typed.updateTyped(
-                opticFinder2,
-                typedx -> typedx.updateTyped(
-                    opticFinder3,
-                    typedxx -> typedxx.update(
-                        opticFinder,
-                        pair -> pair.mapSecond(
-                            pairx -> pairx.mapSecond(
-                                pairxx -> pairxx.mapSecond(dynamic -> dynamic.update("Slot", dynamicx -> dynamicx.createByte((byte)(dynamicx.asInt(2) - 2))))
+            "Fix non-zero indexing in chest horse type " + horseId,
+            schema,
+            input -> input.updateTyped(
+                entityFinder,
+                horseLike -> horseLike.updateTyped(
+                    itemsFieldFinder,
+                    items -> items.update(
+                        itemStackFinder,
+                        namedStack -> namedStack.mapSecond(
+                            itemStack -> itemStack.mapSecond(
+                                pair -> pair.mapSecond(remainder -> remainder.update("Slot", slot -> slot.createByte((byte)(slot.asInt(2) - 2))))
                             )
                         )
                     )

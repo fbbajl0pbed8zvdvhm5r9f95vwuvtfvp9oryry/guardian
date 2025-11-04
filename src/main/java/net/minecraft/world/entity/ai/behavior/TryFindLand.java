@@ -15,47 +15,43 @@ import org.apache.commons.lang3.mutable.MutableLong;
 public class TryFindLand {
     private static final int COOLDOWN_TICKS = 60;
 
-    public static BehaviorControl<PathfinderMob> create(int i, float f) {
-        MutableLong mutableLong = new MutableLong(0L);
+    public static BehaviorControl<PathfinderMob> create(final int range, final float speedModifier) {
+        MutableLong nextOkStartTime = new MutableLong(0L);
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.absent(MemoryModuleType.ATTACK_TARGET),
-                    instance.absent(MemoryModuleType.WALK_TARGET),
-                    instance.registered(MemoryModuleType.LOOK_TARGET)
-                )
+            i -> i.group(i.absent(MemoryModuleType.ATTACK_TARGET), i.absent(MemoryModuleType.WALK_TARGET), i.registered(MemoryModuleType.LOOK_TARGET))
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3) -> (serverLevel, pathfinderMob, l) -> {
-                        if (!serverLevel.getFluidState(pathfinderMob.blockPosition()).is(FluidTags.WATER)) {
+                    i,
+                    (attackTarget, walkTarget, lookTarget) -> (level, body, timestamp) -> {
+                        if (!level.getFluidState(body.blockPosition()).is(FluidTags.WATER)) {
                             return false;
                         }
 
-                        if (l < mutableLong.longValue()) {
-                            mutableLong.setValue(l + 60L);
+                        if (timestamp < nextOkStartTime.longValue()) {
+                            nextOkStartTime.setValue(timestamp + 60L);
                             return true;
                         }
 
-                        BlockPos blockPos = pathfinderMob.blockPosition();
-                        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-                        CollisionContext collisionContext = CollisionContext.of(pathfinderMob);
+                        BlockPos bodyBlockPos = body.blockPosition();
+                        BlockPos.MutableBlockPos belowPos = new BlockPos.MutableBlockPos();
+                        CollisionContext context = CollisionContext.of(body);
 
-                        for (BlockPos blockPos2 : BlockPos.withinManhattan(blockPos, i, i, i)) {
-                            if (blockPos2.getX() != blockPos.getX() || blockPos2.getZ() != blockPos.getZ()) {
-                                BlockState blockState = serverLevel.getBlockState(blockPos2);
-                                BlockState blockState2 = serverLevel.getBlockState(mutableBlockPos.setWithOffset(blockPos2, Direction.DOWN));
-                                if (!blockState.is(Blocks.WATER)
-                                    && serverLevel.getFluidState(blockPos2).isEmpty()
-                                    && blockState.getCollisionShape(serverLevel, blockPos2, collisionContext).isEmpty()
-                                    && blockState2.isFaceSturdy(serverLevel, mutableBlockPos, Direction.UP)) {
-                                    BlockPos blockPos3 = blockPos2.immutable();
-                                    memoryAccessor3.set(new BlockPosTracker(blockPos3));
-                                    memoryAccessor2.set(new WalkTarget(new BlockPosTracker(blockPos3), f, 1));
+                        for (BlockPos pos : BlockPos.withinManhattan(bodyBlockPos, range, range, range)) {
+                            if (pos.getX() != bodyBlockPos.getX() || pos.getZ() != bodyBlockPos.getZ()) {
+                                BlockState state = level.getBlockState(pos);
+                                BlockState belowState = level.getBlockState(belowPos.setWithOffset(pos, Direction.DOWN));
+                                if (!state.is(Blocks.WATER)
+                                    && level.getFluidState(pos).isEmpty()
+                                    && state.getCollisionShape(level, pos, context).isEmpty()
+                                    && belowState.isFaceSturdy(level, belowPos, Direction.UP)) {
+                                    BlockPos targetPos = pos.immutable();
+                                    lookTarget.set(new BlockPosTracker(targetPos));
+                                    walkTarget.set(new WalkTarget(new BlockPosTracker(targetPos), speedModifier, 1));
                                     break;
                                 }
                             }
                         }
 
-                        mutableLong.setValue(l + 60L);
+                        nextOkStartTime.setValue(timestamp + 60L);
                         return true;
                     }
                 )

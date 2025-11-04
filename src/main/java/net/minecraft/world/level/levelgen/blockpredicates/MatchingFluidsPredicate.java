@@ -12,19 +12,19 @@ import net.minecraft.world.level.material.Fluid;
 class MatchingFluidsPredicate extends StateTestingPredicate {
     private final HolderSet<Fluid> fluids;
     public static final MapCodec<MatchingFluidsPredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> stateTestingCodec(instance)
-            .and(RegistryCodecs.homogeneousList(Registries.FLUID).fieldOf("fluids").forGetter(matchingFluidsPredicate -> matchingFluidsPredicate.fluids))
-            .apply(instance, MatchingFluidsPredicate::new)
+        i -> stateTestingCodec(i)
+            .and(RegistryCodecs.homogeneousList(Registries.FLUID).fieldOf("fluids").forGetter(c -> c.fluids))
+            .apply(i, MatchingFluidsPredicate::new)
     );
 
-    public MatchingFluidsPredicate(Vec3i vec3i, HolderSet<Fluid> holderSet) {
-        super(vec3i);
-        this.fluids = holderSet;
+    public MatchingFluidsPredicate(final Vec3i offset, final HolderSet<Fluid> fluids) {
+        super(offset);
+        this.fluids = fluids;
     }
 
     @Override
-    protected boolean test(BlockState blockState) {
-        return blockState.getFluidState().is(this.fluids);
+    protected boolean test(final BlockState state) {
+        return state.getFluidState().is(this.fluids);
     }
 
     @Override

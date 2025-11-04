@@ -25,26 +25,28 @@ import org.jspecify.annotations.Nullable;
 public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorBuilder.Mu<E>, M> {
     private final BehaviorBuilder.TriggerWithResult<E, M> trigger;
 
-    public static <E extends LivingEntity, M> BehaviorBuilder<E, M> unbox(App<BehaviorBuilder.Mu<E>, M> app) {
-        return (BehaviorBuilder<E, M>)app;
+    public static <E extends LivingEntity, M> BehaviorBuilder<E, M> unbox(final App<BehaviorBuilder.Mu<E>, M> box) {
+        return (BehaviorBuilder<E, M>)box;
     }
 
     public static <E extends LivingEntity> BehaviorBuilder.Instance<E> instance() {
         return new BehaviorBuilder.Instance<>();
     }
 
-    public static <E extends LivingEntity> OneShot<E> create(Function<BehaviorBuilder.Instance<E>, ? extends App<BehaviorBuilder.Mu<E>, Trigger<E>>> function) {
-        final BehaviorBuilder.TriggerWithResult<E, Trigger<E>> triggerWithResult = get((App<BehaviorBuilder.Mu<E>, Trigger<E>>)function.apply(instance()));
+    public static <E extends LivingEntity> OneShot<E> create(
+        final Function<BehaviorBuilder.Instance<E>, ? extends App<BehaviorBuilder.Mu<E>, Trigger<E>>> builder
+    ) {
+        final BehaviorBuilder.TriggerWithResult<E, Trigger<E>> resolvedBuilder = get((App<BehaviorBuilder.Mu<E>, Trigger<E>>)builder.apply(instance()));
         return new OneShot<E>() {
             @Override
-            public boolean trigger(ServerLevel serverLevel, E livingEntity, long l) {
-                Trigger<E> trigger = triggerWithResult.tryTrigger(serverLevel, livingEntity, l);
-                return trigger == null ? false : trigger.trigger(serverLevel, livingEntity, l);
+            public boolean trigger(final ServerLevel level, final E body, final long timestamp) {
+                Trigger<E> trigger = resolvedBuilder.tryTrigger(level, body, timestamp);
+                return trigger == null ? false : trigger.trigger(level, body, timestamp);
             }
 
             @Override
             public String debugString() {
-                return "OneShot[" + triggerWithResult.debugString() + "]";
+                return "OneShot[" + resolvedBuilder.debugString() + "]";
             }
 
             @Override
@@ -54,49 +56,49 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         };
     }
 
-    public static <E extends LivingEntity> OneShot<E> sequence(Trigger<? super E> trigger, Trigger<? super E> trigger2) {
-        return create(instance -> instance.group(instance.ifTriggered(trigger)).apply(instance, unit -> trigger2::trigger));
+    public static <E extends LivingEntity> OneShot<E> sequence(final Trigger<? super E> first, final Trigger<? super E> second) {
+        return create(i -> i.group(i.ifTriggered(first)).apply(i, unit -> second::trigger));
     }
 
-    public static <E extends LivingEntity> OneShot<E> triggerIf(Predicate<E> predicate, OneShot<? super E> oneShot) {
-        return sequence(triggerIf(predicate), oneShot);
+    public static <E extends LivingEntity> OneShot<E> triggerIf(final Predicate<E> predicate, final OneShot<? super E> behavior) {
+        return sequence(triggerIf(predicate), behavior);
     }
 
-    public static <E extends LivingEntity> OneShot<E> triggerIf(Predicate<E> predicate) {
-        return create(instance -> instance.point((serverLevel, livingEntity, l) -> predicate.test(livingEntity)));
+    public static <E extends LivingEntity> OneShot<E> triggerIf(final Predicate<E> predicate) {
+        return create(i -> i.point((level, body, timestamp) -> predicate.test(body)));
     }
 
-    public static <E extends LivingEntity> OneShot<E> triggerIf(BiPredicate<ServerLevel, E> biPredicate) {
-        return create(instance -> instance.point((serverLevel, livingEntity, l) -> biPredicate.test(serverLevel, livingEntity)));
+    public static <E extends LivingEntity> OneShot<E> triggerIf(final BiPredicate<ServerLevel, E> predicate) {
+        return create(i -> i.point((level, body, timestamp) -> predicate.test(level, body)));
     }
 
-    static <E extends LivingEntity, M> BehaviorBuilder.TriggerWithResult<E, M> get(App<BehaviorBuilder.Mu<E>, M> app) {
-        return unbox(app).trigger;
+    private static <E extends LivingEntity, M> BehaviorBuilder.TriggerWithResult<E, M> get(final App<BehaviorBuilder.Mu<E>, M> box) {
+        return unbox(box).trigger;
     }
 
-    BehaviorBuilder(BehaviorBuilder.TriggerWithResult<E, M> triggerWithResult) {
-        this.trigger = triggerWithResult;
+    private BehaviorBuilder(final BehaviorBuilder.TriggerWithResult<E, M> trigger) {
+        this.trigger = trigger;
     }
 
-    static <E extends LivingEntity, M> BehaviorBuilder<E, M> create(BehaviorBuilder.TriggerWithResult<E, M> triggerWithResult) {
-        return new BehaviorBuilder<>(triggerWithResult);
+    private static <E extends LivingEntity, M> BehaviorBuilder<E, M> create(final BehaviorBuilder.TriggerWithResult<E, M> instanceFactory) {
+        return new BehaviorBuilder<>(instanceFactory);
     }
 
-    static final class Constant<E extends LivingEntity, A> extends BehaviorBuilder<E, A> {
-        Constant(A object) {
-            this(object, () -> "C[" + object + "]");
+    private static final class Constant<E extends LivingEntity, A> extends BehaviorBuilder<E, A> {
+        private Constant(final A a) {
+            this(a, () -> "C[" + a + "]");
         }
 
-        Constant(final A object, final Supplier<String> supplier) {
+        private Constant(final A a, final Supplier<String> debugString) {
             super(new BehaviorBuilder.TriggerWithResult<E, A>() {
                 @Override
-                public A tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
-                    return object;
+                public A tryTrigger(final ServerLevel level, final E body, final long timestamp) {
+                    return a;
                 }
 
                 @Override
                 public String debugString() {
-                    return supplier.get();
+                    return debugString.get();
                 }
 
                 @Override
@@ -108,58 +110,58 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
     }
 
     public static final class Instance<E extends LivingEntity> implements Applicative<BehaviorBuilder.Mu<E>, BehaviorBuilder.Instance.Mu<E>> {
-        public <Value> Optional<Value> tryGet(MemoryAccessor<OptionalBox.Mu, Value> memoryAccessor) {
-            return OptionalBox.unbox(memoryAccessor.value());
+        public <Value> Optional<Value> tryGet(final MemoryAccessor<OptionalBox.Mu, Value> box) {
+            return OptionalBox.unbox(box.value());
         }
 
-        public <Value> Value get(MemoryAccessor<IdF.Mu, Value> memoryAccessor) {
-            return IdF.get(memoryAccessor.value());
+        public <Value> Value get(final MemoryAccessor<IdF.Mu, Value> box) {
+            return IdF.get(box.value());
         }
 
-        public <Value> BehaviorBuilder<E, MemoryAccessor<OptionalBox.Mu, Value>> registered(MemoryModuleType<Value> memoryModuleType) {
-            return new BehaviorBuilder.PureMemory<>(new MemoryCondition.Registered<>(memoryModuleType));
+        public <Value> BehaviorBuilder<E, MemoryAccessor<OptionalBox.Mu, Value>> registered(final MemoryModuleType<Value> memory) {
+            return new BehaviorBuilder.PureMemory<>(new MemoryCondition.Registered<>(memory));
         }
 
-        public <Value> BehaviorBuilder<E, MemoryAccessor<IdF.Mu, Value>> present(MemoryModuleType<Value> memoryModuleType) {
-            return new BehaviorBuilder.PureMemory<>(new MemoryCondition.Present<>(memoryModuleType));
+        public <Value> BehaviorBuilder<E, MemoryAccessor<IdF.Mu, Value>> present(final MemoryModuleType<Value> memory) {
+            return new BehaviorBuilder.PureMemory<>(new MemoryCondition.Present<>(memory));
         }
 
-        public <Value> BehaviorBuilder<E, MemoryAccessor<Const.Mu<Unit>, Value>> absent(MemoryModuleType<Value> memoryModuleType) {
-            return new BehaviorBuilder.PureMemory<>(new MemoryCondition.Absent<>(memoryModuleType));
+        public <Value> BehaviorBuilder<E, MemoryAccessor<Const.Mu<Unit>, Value>> absent(final MemoryModuleType<Value> memory) {
+            return new BehaviorBuilder.PureMemory<>(new MemoryCondition.Absent<>(memory));
         }
 
-        public BehaviorBuilder<E, Unit> ifTriggered(Trigger<? super E> trigger) {
-            return new BehaviorBuilder.TriggerWrapper<>(trigger);
+        public BehaviorBuilder<E, Unit> ifTriggered(final Trigger<? super E> dependentTrigger) {
+            return new BehaviorBuilder.TriggerWrapper<>(dependentTrigger);
         }
 
-        public <A> BehaviorBuilder<E, A> point(A object) {
-            return new BehaviorBuilder.Constant<>(object);
+        public <A> BehaviorBuilder<E, A> point(final A a) {
+            return new BehaviorBuilder.Constant<>(a);
         }
 
-        public <A> BehaviorBuilder<E, A> point(Supplier<String> supplier, A object) {
-            return new BehaviorBuilder.Constant<>(object, supplier);
+        public <A> BehaviorBuilder<E, A> point(final Supplier<String> debugString, final A a) {
+            return new BehaviorBuilder.Constant<>(a, debugString);
         }
 
         @Override
-        public <A, R> Function<App<BehaviorBuilder.Mu<E>, A>, App<BehaviorBuilder.Mu<E>, R>> lift1(App<BehaviorBuilder.Mu<E>, Function<A, R>> app) {
-            return app2 -> {
-                final BehaviorBuilder.TriggerWithResult<E, A> triggerWithResult = BehaviorBuilder.get(app2);
-                final BehaviorBuilder.TriggerWithResult<E, Function<A, R>> triggerWithResult2 = BehaviorBuilder.get(app);
+        public <A, R> Function<App<BehaviorBuilder.Mu<E>, A>, App<BehaviorBuilder.Mu<E>, R>> lift1(final App<BehaviorBuilder.Mu<E>, Function<A, R>> function) {
+            return a -> {
+                final BehaviorBuilder.TriggerWithResult<E, A> aTrigger = BehaviorBuilder.get(a);
+                final BehaviorBuilder.TriggerWithResult<E, Function<A, R>> fTrigger = BehaviorBuilder.get(function);
                 return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
                     @Override
-                    public R tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
-                        A object = (A)triggerWithResult.tryTrigger(serverLevel, livingEntity, l);
-                        if (object == null) {
+                    public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
+                        A ra = (A)aTrigger.tryTrigger(level, body, timestamp);
+                        if (ra == null) {
                             return null;
                         }
 
-                        Function<A, R> function = (Function<A, R>)triggerWithResult2.tryTrigger(serverLevel, livingEntity, l);
-                        return (R)(function == null ? null : function.apply(object));
+                        Function<A, R> rf = (Function<A, R>)fTrigger.tryTrigger(level, body, timestamp);
+                        return (R)(rf == null ? null : rf.apply(ra));
                     }
 
                     @Override
                     public String debugString() {
-                        return triggerWithResult2.debugString() + " * " + triggerWithResult.debugString();
+                        return fTrigger.debugString() + " * " + aTrigger.debugString();
                     }
 
                     @Override
@@ -170,18 +172,18 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
             };
         }
 
-        public <T, R> BehaviorBuilder<E, R> map(final Function<? super T, ? extends R> function, App<BehaviorBuilder.Mu<E>, T> app) {
-            final BehaviorBuilder.TriggerWithResult<E, T> triggerWithResult = BehaviorBuilder.get(app);
+        public <T, R> BehaviorBuilder<E, R> map(final Function<? super T, ? extends R> func, final App<BehaviorBuilder.Mu<E>, T> ts) {
+            final BehaviorBuilder.TriggerWithResult<E, T> tTrigger = BehaviorBuilder.get(ts);
             return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
                 @Override
-                public R tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
-                    T object = triggerWithResult.tryTrigger(serverLevel, livingEntity, l);
-                    return (R)(object == null ? null : function.apply(object));
+                public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
+                    T t = tTrigger.tryTrigger(level, body, timestamp);
+                    return (R)(t == null ? null : func.apply(t));
                 }
 
                 @Override
                 public String debugString() {
-                    return triggerWithResult.debugString() + ".map[" + function + "]";
+                    return tTrigger.debugString() + ".map[" + func + "]";
                 }
 
                 @Override
@@ -192,31 +194,31 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         }
 
         public <A, B, R> BehaviorBuilder<E, R> ap2(
-            App<BehaviorBuilder.Mu<E>, BiFunction<A, B, R>> app, App<BehaviorBuilder.Mu<E>, A> app2, App<BehaviorBuilder.Mu<E>, B> app3
+            final App<BehaviorBuilder.Mu<E>, BiFunction<A, B, R>> func, final App<BehaviorBuilder.Mu<E>, A> a, final App<BehaviorBuilder.Mu<E>, B> b
         ) {
-            final BehaviorBuilder.TriggerWithResult<E, A> triggerWithResult = BehaviorBuilder.get(app2);
-            final BehaviorBuilder.TriggerWithResult<E, B> triggerWithResult2 = BehaviorBuilder.get(app3);
-            final BehaviorBuilder.TriggerWithResult<E, BiFunction<A, B, R>> triggerWithResult3 = BehaviorBuilder.get(app);
+            final BehaviorBuilder.TriggerWithResult<E, A> aTrigger = BehaviorBuilder.get(a);
+            final BehaviorBuilder.TriggerWithResult<E, B> bTrigger = BehaviorBuilder.get(b);
+            final BehaviorBuilder.TriggerWithResult<E, BiFunction<A, B, R>> fTrigger = BehaviorBuilder.get(func);
             return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
                 @Override
-                public R tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
-                    A object = triggerWithResult.tryTrigger(serverLevel, livingEntity, l);
-                    if (object == null) {
+                public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
+                    A ra = aTrigger.tryTrigger(level, body, timestamp);
+                    if (ra == null) {
                         return null;
                     }
 
-                    B object2 = triggerWithResult2.tryTrigger(serverLevel, livingEntity, l);
-                    if (object2 == null) {
+                    B rb = bTrigger.tryTrigger(level, body, timestamp);
+                    if (rb == null) {
                         return null;
                     }
 
-                    BiFunction<A, B, R> biFunction = triggerWithResult3.tryTrigger(serverLevel, livingEntity, l);
-                    return biFunction == null ? null : biFunction.apply(object, object2);
+                    BiFunction<A, B, R> fr = fTrigger.tryTrigger(level, body, timestamp);
+                    return fr == null ? null : fr.apply(ra, rb);
                 }
 
                 @Override
                 public String debugString() {
-                    return triggerWithResult3.debugString() + " * " + triggerWithResult.debugString() + " * " + triggerWithResult2.debugString();
+                    return fTrigger.debugString() + " * " + aTrigger.debugString() + " * " + bTrigger.debugString();
                 }
 
                 @Override
@@ -227,108 +229,100 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         }
 
         public <T1, T2, T3, R> BehaviorBuilder<E, R> ap3(
-            App<BehaviorBuilder.Mu<E>, Function3<T1, T2, T3, R>> app,
-            App<BehaviorBuilder.Mu<E>, T1> app2,
-            App<BehaviorBuilder.Mu<E>, T2> app3,
-            App<BehaviorBuilder.Mu<E>, T3> app4
+            final App<BehaviorBuilder.Mu<E>, Function3<T1, T2, T3, R>> func,
+            final App<BehaviorBuilder.Mu<E>, T1> t1,
+            final App<BehaviorBuilder.Mu<E>, T2> t2,
+            final App<BehaviorBuilder.Mu<E>, T3> t3
         ) {
-            final BehaviorBuilder.TriggerWithResult<E, T1> triggerWithResult = BehaviorBuilder.get(app2);
-            final BehaviorBuilder.TriggerWithResult<E, T2> triggerWithResult2 = BehaviorBuilder.get(app3);
-            final BehaviorBuilder.TriggerWithResult<E, T3> triggerWithResult3 = BehaviorBuilder.get(app4);
-            final BehaviorBuilder.TriggerWithResult<E, Function3<T1, T2, T3, R>> triggerWithResult4 = BehaviorBuilder.get(app);
-            return BehaviorBuilder.create(
-                new BehaviorBuilder.TriggerWithResult<E, R>() {
-                    @Override
-                    public R tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
-                        T1 object = triggerWithResult.tryTrigger(serverLevel, livingEntity, l);
-                        if (object == null) {
-                            return null;
-                        }
-
-                        T2 object2 = triggerWithResult2.tryTrigger(serverLevel, livingEntity, l);
-                        if (object2 == null) {
-                            return null;
-                        }
-
-                        T3 object3 = triggerWithResult3.tryTrigger(serverLevel, livingEntity, l);
-                        if (object3 == null) {
-                            return null;
-                        }
-
-                        Function3<T1, T2, T3, R> function3 = triggerWithResult4.tryTrigger(serverLevel, livingEntity, l);
-                        return function3 == null ? null : function3.apply(object, object2, object3);
+            final BehaviorBuilder.TriggerWithResult<E, T1> t1Trigger = BehaviorBuilder.get(t1);
+            final BehaviorBuilder.TriggerWithResult<E, T2> t2Trigger = BehaviorBuilder.get(t2);
+            final BehaviorBuilder.TriggerWithResult<E, T3> t3Trigger = BehaviorBuilder.get(t3);
+            final BehaviorBuilder.TriggerWithResult<E, Function3<T1, T2, T3, R>> fTrigger = BehaviorBuilder.get(func);
+            return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
+                @Override
+                public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
+                    T1 r1 = t1Trigger.tryTrigger(level, body, timestamp);
+                    if (r1 == null) {
+                        return null;
                     }
 
-                    @Override
-                    public String debugString() {
-                        return triggerWithResult4.debugString()
-                            + " * "
-                            + triggerWithResult.debugString()
-                            + " * "
-                            + triggerWithResult2.debugString()
-                            + " * "
-                            + triggerWithResult3.debugString();
+                    T2 r2 = t2Trigger.tryTrigger(level, body, timestamp);
+                    if (r2 == null) {
+                        return null;
                     }
 
-                    @Override
-                    public String toString() {
-                        return this.debugString();
+                    T3 r3 = t3Trigger.tryTrigger(level, body, timestamp);
+                    if (r3 == null) {
+                        return null;
                     }
+
+                    Function3<T1, T2, T3, R> rf = fTrigger.tryTrigger(level, body, timestamp);
+                    return rf == null ? null : rf.apply(r1, r2, r3);
                 }
-            );
+
+                @Override
+                public String debugString() {
+                    return fTrigger.debugString() + " * " + t1Trigger.debugString() + " * " + t2Trigger.debugString() + " * " + t3Trigger.debugString();
+                }
+
+                @Override
+                public String toString() {
+                    return this.debugString();
+                }
+            });
         }
 
         public <T1, T2, T3, T4, R> BehaviorBuilder<E, R> ap4(
-            App<BehaviorBuilder.Mu<E>, Function4<T1, T2, T3, T4, R>> app,
-            App<BehaviorBuilder.Mu<E>, T1> app2,
-            App<BehaviorBuilder.Mu<E>, T2> app3,
-            App<BehaviorBuilder.Mu<E>, T3> app4,
-            App<BehaviorBuilder.Mu<E>, T4> app5
+            final App<BehaviorBuilder.Mu<E>, Function4<T1, T2, T3, T4, R>> func,
+            final App<BehaviorBuilder.Mu<E>, T1> t1,
+            final App<BehaviorBuilder.Mu<E>, T2> t2,
+            final App<BehaviorBuilder.Mu<E>, T3> t3,
+            final App<BehaviorBuilder.Mu<E>, T4> t4
         ) {
-            final BehaviorBuilder.TriggerWithResult<E, T1> triggerWithResult = BehaviorBuilder.get(app2);
-            final BehaviorBuilder.TriggerWithResult<E, T2> triggerWithResult2 = BehaviorBuilder.get(app3);
-            final BehaviorBuilder.TriggerWithResult<E, T3> triggerWithResult3 = BehaviorBuilder.get(app4);
-            final BehaviorBuilder.TriggerWithResult<E, T4> triggerWithResult4 = BehaviorBuilder.get(app5);
-            final BehaviorBuilder.TriggerWithResult<E, Function4<T1, T2, T3, T4, R>> triggerWithResult5 = BehaviorBuilder.get(app);
+            final BehaviorBuilder.TriggerWithResult<E, T1> t1Trigger = BehaviorBuilder.get(t1);
+            final BehaviorBuilder.TriggerWithResult<E, T2> t2Trigger = BehaviorBuilder.get(t2);
+            final BehaviorBuilder.TriggerWithResult<E, T3> t3Trigger = BehaviorBuilder.get(t3);
+            final BehaviorBuilder.TriggerWithResult<E, T4> t4Trigger = BehaviorBuilder.get(t4);
+            final BehaviorBuilder.TriggerWithResult<E, Function4<T1, T2, T3, T4, R>> fTrigger = BehaviorBuilder.get(func);
             return BehaviorBuilder.create(
                 new BehaviorBuilder.TriggerWithResult<E, R>() {
                     @Override
-                    public R tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
-                        T1 object = triggerWithResult.tryTrigger(serverLevel, livingEntity, l);
-                        if (object == null) {
+                    public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
+                        T1 r1 = t1Trigger.tryTrigger(level, body, timestamp);
+                        if (r1 == null) {
                             return null;
                         }
 
-                        T2 object2 = triggerWithResult2.tryTrigger(serverLevel, livingEntity, l);
-                        if (object2 == null) {
+                        T2 r2 = t2Trigger.tryTrigger(level, body, timestamp);
+                        if (r2 == null) {
                             return null;
                         }
 
-                        T3 object3 = triggerWithResult3.tryTrigger(serverLevel, livingEntity, l);
-                        if (object3 == null) {
+                        T3 r3 = t3Trigger.tryTrigger(level, body, timestamp);
+                        if (r3 == null) {
                             return null;
                         }
 
-                        T4 object4 = triggerWithResult4.tryTrigger(serverLevel, livingEntity, l);
-                        if (object4 == null) {
+                        T4 r4 = t4Trigger.tryTrigger(level, body, timestamp);
+                        if (r4 == null) {
                             return null;
                         }
 
-                        Function4<T1, T2, T3, T4, R> function4 = triggerWithResult5.tryTrigger(serverLevel, livingEntity, l);
-                        return function4 == null ? null : function4.apply(object, object2, object3, object4);
+                        Function4<T1, T2, T3, T4, R> rf = fTrigger.tryTrigger(level, body, timestamp);
+                        return rf == null ? null : rf.apply(r1, r2, r3, r4);
                     }
 
                     @Override
                     public String debugString() {
-                        return triggerWithResult5.debugString()
+                        return fTrigger.debugString()
                             + " * "
-                            + triggerWithResult.debugString()
+                            + t1Trigger.debugString()
                             + " * "
-                            + triggerWithResult2.debugString()
+                            + t2Trigger.debugString()
                             + " * "
-                            + triggerWithResult3.debugString()
+                            + t3Trigger.debugString()
                             + " * "
-                            + triggerWithResult4.debugString();
+                            + t4Trigger.debugString();
                     }
 
                     @Override
@@ -339,27 +333,25 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
             );
         }
 
-        static final class Mu<E extends LivingEntity> implements Applicative.Mu {
-            private Mu() {
-            }
+        private static final class Mu<E extends LivingEntity> implements Applicative.Mu {
         }
     }
 
     public static final class Mu<E extends LivingEntity> implements K1 {
     }
 
-    static final class PureMemory<E extends LivingEntity, F extends K1, Value> extends BehaviorBuilder<E, MemoryAccessor<F, Value>> {
-        PureMemory(final MemoryCondition<F, Value> memoryCondition) {
+    private static final class PureMemory<E extends LivingEntity, F extends K1, Value> extends BehaviorBuilder<E, MemoryAccessor<F, Value>> {
+        private PureMemory(final MemoryCondition<F, Value> condition) {
             super(new BehaviorBuilder.TriggerWithResult<E, MemoryAccessor<F, Value>>() {
-                public @Nullable MemoryAccessor<F, Value> tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
-                    Brain<?> brain = livingEntity.getBrain();
-                    Optional<Value> optional = brain.getMemoryInternal(memoryCondition.memory());
-                    return optional == null ? null : memoryCondition.createAccessor(brain, optional);
+                public @Nullable MemoryAccessor<F, Value> tryTrigger(final ServerLevel level, final E body, final long timestamp) {
+                    Brain<?> brain = body.getBrain();
+                    Optional<Value> value = brain.getMemoryInternal(condition.memory());
+                    return value == null ? null : condition.createAccessor(brain, value);
                 }
 
                 @Override
                 public String debugString() {
-                    return "M[" + memoryCondition + "]";
+                    return "M[" + condition + "]";
                 }
 
                 @Override
@@ -370,22 +362,22 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         }
     }
 
-    interface TriggerWithResult<E extends LivingEntity, R> {
-        @Nullable R tryTrigger(ServerLevel serverLevel, E livingEntity, long l);
+    private interface TriggerWithResult<E extends LivingEntity, R> {
+        @Nullable R tryTrigger(final ServerLevel level, final E body, final long timestamp);
 
         String debugString();
     }
 
-    static final class TriggerWrapper<E extends LivingEntity> extends BehaviorBuilder<E, Unit> {
-        TriggerWrapper(final Trigger<? super E> trigger) {
+    private static final class TriggerWrapper<E extends LivingEntity> extends BehaviorBuilder<E, Unit> {
+        private TriggerWrapper(final Trigger<? super E> dependentTrigger) {
             super(new BehaviorBuilder.TriggerWithResult<E, Unit>() {
-                public @Nullable Unit tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
-                    return trigger.trigger(serverLevel, livingEntity, l) ? Unit.INSTANCE : null;
+                public @Nullable Unit tryTrigger(final ServerLevel level, final E body, final long timestamp) {
+                    return dependentTrigger.trigger(level, body, timestamp) ? Unit.INSTANCE : null;
                 }
 
                 @Override
                 public String debugString() {
-                    return "T[" + trigger + "]";
+                    return "T[" + dependentTrigger + "]";
                 }
             });
         }

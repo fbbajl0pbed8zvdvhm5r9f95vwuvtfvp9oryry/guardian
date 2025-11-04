@@ -7,8 +7,7 @@ import net.minecraft.server.dialog.input.InputControl;
 
 public record Input(String key, InputControl control) {
     public static final Codec<Input> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(ParsedTemplate.VARIABLE_CODEC.fieldOf("key").forGetter(Input::key), InputControl.MAP_CODEC.forGetter(Input::control))
-            .apply(instance, Input::new)
+        i -> i.group(ParsedTemplate.VARIABLE_CODEC.fieldOf("key").forGetter(Input::key), InputControl.MAP_CODEC.forGetter(Input::control)).apply(i, Input::new)
     );
 }
 

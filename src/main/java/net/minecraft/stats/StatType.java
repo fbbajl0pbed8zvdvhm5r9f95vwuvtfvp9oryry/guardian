@@ -15,9 +15,9 @@ public class StatType<T> implements Iterable<Stat<T>> {
     private final Component displayName;
     private final StreamCodec<RegistryFriendlyByteBuf, Stat<T>> streamCodec;
 
-    public StatType(Registry<T> registry, Component component) {
+    public StatType(final Registry<T> registry, final Component displayName) {
         this.registry = registry;
-        this.displayName = component;
+        this.displayName = displayName;
         this.streamCodec = ByteBufCodecs.registry(registry.key()).map(this::get, Stat::getValue);
     }
 
@@ -25,12 +25,12 @@ public class StatType<T> implements Iterable<Stat<T>> {
         return this.streamCodec;
     }
 
-    public boolean contains(T object) {
-        return this.map.containsKey(object);
+    public boolean contains(final T key) {
+        return this.map.containsKey(key);
     }
 
-    public Stat<T> get(T object, StatFormatter statFormatter) {
-        return this.map.computeIfAbsent(object, objectx -> new Stat<>(this, (T)objectx, statFormatter));
+    public Stat<T> get(final T argument, final StatFormatter formatter) {
+        return this.map.computeIfAbsent(argument, t -> new Stat<>(this, (T)t, formatter));
     }
 
     public Registry<T> getRegistry() {
@@ -42,8 +42,8 @@ public class StatType<T> implements Iterable<Stat<T>> {
         return this.map.values().iterator();
     }
 
-    public Stat<T> get(T object) {
-        return this.get(object, StatFormatter.DEFAULT);
+    public Stat<T> get(final T argument) {
+        return this.get(argument, StatFormatter.DEFAULT);
     }
 
     public Component getDisplayName() {

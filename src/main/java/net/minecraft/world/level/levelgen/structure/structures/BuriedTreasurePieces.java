@@ -19,65 +19,65 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class BuriedTreasurePieces {
     public static class BuriedTreasurePiece extends StructurePiece {
-        public BuriedTreasurePiece(BlockPos blockPos) {
-            super(StructurePieceType.BURIED_TREASURE_PIECE, 0, new BoundingBox(blockPos));
+        public BuriedTreasurePiece(final BlockPos offset) {
+            super(StructurePieceType.BURIED_TREASURE_PIECE, 0, new BoundingBox(offset));
         }
 
-        public BuriedTreasurePiece(CompoundTag compoundTag) {
-            super(StructurePieceType.BURIED_TREASURE_PIECE, compoundTag);
+        public BuriedTreasurePiece(final CompoundTag tag) {
+            super(StructurePieceType.BURIED_TREASURE_PIECE, tag);
         }
 
         @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
+        protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
-            int i = worldGenLevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, this.boundingBox.minX(), this.boundingBox.minZ());
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.boundingBox.minX(), i, this.boundingBox.minZ());
+            int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, this.boundingBox.minX(), this.boundingBox.minZ());
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(this.boundingBox.minX(), y, this.boundingBox.minZ());
 
-            while (mutableBlockPos.getY() > worldGenLevel.getMinY()) {
-                BlockState blockState = worldGenLevel.getBlockState(mutableBlockPos);
-                BlockState blockState2 = worldGenLevel.getBlockState(mutableBlockPos.below());
-                if (blockState2 == Blocks.SANDSTONE.defaultBlockState()
-                    || blockState2 == Blocks.STONE.defaultBlockState()
-                    || blockState2 == Blocks.ANDESITE.defaultBlockState()
-                    || blockState2 == Blocks.GRANITE.defaultBlockState()
-                    || blockState2 == Blocks.DIORITE.defaultBlockState()) {
-                    BlockState blockState3 = !blockState.isAir() && !this.isLiquid(blockState) ? blockState : Blocks.SAND.defaultBlockState();
+            while (pos.getY() > level.getMinY()) {
+                BlockState currentState = level.getBlockState(pos);
+                BlockState belowState = level.getBlockState(pos.below());
+                if (belowState == Blocks.SANDSTONE.defaultBlockState()
+                    || belowState == Blocks.STONE.defaultBlockState()
+                    || belowState == Blocks.ANDESITE.defaultBlockState()
+                    || belowState == Blocks.GRANITE.defaultBlockState()
+                    || belowState == Blocks.DIORITE.defaultBlockState()) {
+                    BlockState softState = !currentState.isAir() && !this.isLiquid(currentState) ? currentState : Blocks.SAND.defaultBlockState();
 
                     for (Direction direction : Direction.values()) {
-                        BlockPos blockPos2 = mutableBlockPos.relative(direction);
-                        BlockState blockState4 = worldGenLevel.getBlockState(blockPos2);
-                        if (blockState4.isAir() || this.isLiquid(blockState4)) {
-                            BlockPos blockPos3 = blockPos2.below();
-                            BlockState blockState5 = worldGenLevel.getBlockState(blockPos3);
-                            if ((blockState5.isAir() || this.isLiquid(blockState5)) && direction != Direction.UP) {
-                                worldGenLevel.setBlock(blockPos2, blockState2, 3);
+                        BlockPos relativePos = pos.relative(direction);
+                        BlockState relativeState = level.getBlockState(relativePos);
+                        if (relativeState.isAir() || this.isLiquid(relativeState)) {
+                            BlockPos belowRelativePos = relativePos.below();
+                            BlockState belowRelativeState = level.getBlockState(belowRelativePos);
+                            if ((belowRelativeState.isAir() || this.isLiquid(belowRelativeState)) && direction != Direction.UP) {
+                                level.setBlock(relativePos, belowState, 3);
                             } else {
-                                worldGenLevel.setBlock(blockPos2, blockState3, 3);
+                                level.setBlock(relativePos, softState, 3);
                             }
                         }
                     }
 
-                    this.boundingBox = new BoundingBox(mutableBlockPos);
-                    this.createChest(worldGenLevel, boundingBox, randomSource, mutableBlockPos, BuiltInLootTables.BURIED_TREASURE, null);
+                    this.boundingBox = new BoundingBox(pos);
+                    this.createChest(level, chunkBB, random, pos, BuiltInLootTables.BURIED_TREASURE, null);
                     return;
                 }
 
-                mutableBlockPos.move(0, -1, 0);
+                pos.move(0, -1, 0);
             }
         }
 
-        private boolean isLiquid(BlockState blockState) {
+        private boolean isLiquid(final BlockState blockState) {
             return blockState == Blocks.WATER.defaultBlockState() || blockState == Blocks.LAVA.defaultBlockState();
         }
     }

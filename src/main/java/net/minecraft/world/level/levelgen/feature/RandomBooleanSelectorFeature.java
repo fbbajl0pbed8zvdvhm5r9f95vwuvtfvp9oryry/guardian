@@ -8,21 +8,19 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomBooleanFeatureConfiguration;
 
 public class RandomBooleanSelectorFeature extends Feature<RandomBooleanFeatureConfiguration> {
-    public RandomBooleanSelectorFeature(Codec<RandomBooleanFeatureConfiguration> codec) {
+    public RandomBooleanSelectorFeature(final Codec<RandomBooleanFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<RandomBooleanFeatureConfiguration> featurePlaceContext) {
-        RandomSource randomSource = featurePlaceContext.random();
-        RandomBooleanFeatureConfiguration randomBooleanFeatureConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
-        BlockPos blockPos = featurePlaceContext.origin();
-        boolean bl = randomSource.nextBoolean();
-        return (bl ? randomBooleanFeatureConfiguration.featureTrue : randomBooleanFeatureConfiguration.featureFalse)
-            .value()
-            .place(worldGenLevel, chunkGenerator, randomSource, blockPos);
+    public boolean place(final FeaturePlaceContext<RandomBooleanFeatureConfiguration> context) {
+        RandomSource random = context.random();
+        RandomBooleanFeatureConfiguration config = context.config();
+        WorldGenLevel level = context.level();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
+        BlockPos origin = context.origin();
+        boolean result = random.nextBoolean();
+        return (result ? config.featureTrue : config.featureFalse).value().place(level, chunkGenerator, random, origin);
     }
 }
 

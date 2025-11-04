@@ -12,41 +12,41 @@ public final class SubShape extends DiscreteVoxelShape {
     private final int endY;
     private final int endZ;
 
-    protected SubShape(DiscreteVoxelShape discreteVoxelShape, int i, int j, int k, int l, int m, int n) {
-        super(l - i, m - j, n - k);
-        this.parent = discreteVoxelShape;
-        this.startX = i;
-        this.startY = j;
-        this.startZ = k;
-        this.endX = l;
-        this.endY = m;
-        this.endZ = n;
+    protected SubShape(final DiscreteVoxelShape parent, final int startX, final int startY, final int startZ, final int endX, final int endY, final int endZ) {
+        super(endX - startX, endY - startY, endZ - startZ);
+        this.parent = parent;
+        this.startX = startX;
+        this.startY = startY;
+        this.startZ = startZ;
+        this.endX = endX;
+        this.endY = endY;
+        this.endZ = endZ;
     }
 
     @Override
-    public boolean isFull(int i, int j, int k) {
-        return this.parent.isFull(this.startX + i, this.startY + j, this.startZ + k);
+    public boolean isFull(final int x, final int y, final int z) {
+        return this.parent.isFull(this.startX + x, this.startY + y, this.startZ + z);
     }
 
     @Override
-    public void fill(int i, int j, int k) {
-        this.parent.fill(this.startX + i, this.startY + j, this.startZ + k);
+    public void fill(final int x, final int y, final int z) {
+        this.parent.fill(this.startX + x, this.startY + y, this.startZ + z);
     }
 
     @Override
-    public int firstFull(Direction.Axis axis) {
+    public int firstFull(final Direction.Axis axis) {
         return this.clampToShape(axis, this.parent.firstFull(axis));
     }
 
     @Override
-    public int lastFull(Direction.Axis axis) {
+    public int lastFull(final Direction.Axis axis) {
         return this.clampToShape(axis, this.parent.lastFull(axis));
     }
 
-    private int clampToShape(Direction.Axis axis, int i) {
-        int j = axis.choose(this.startX, this.startY, this.startZ);
-        int k = axis.choose(this.endX, this.endY, this.endZ);
-        return Mth.clamp(i, j, k) - j;
+    private int clampToShape(final Direction.Axis axis, final int parentResult) {
+        int start = axis.choose(this.startX, this.startY, this.startZ);
+        int end = axis.choose(this.endX, this.endY, this.endZ);
+        return Mth.clamp(parentResult, start, end) - start;
     }
 }
 

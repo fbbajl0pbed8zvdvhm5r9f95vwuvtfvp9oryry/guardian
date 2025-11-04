@@ -13,13 +13,13 @@ public class SpectatorPage {
     private final List<SpectatorMenuItem> items;
     private final int selection;
 
-    public SpectatorPage(List<SpectatorMenuItem> list, int i) {
-        this.items = list;
-        this.selection = i;
+    public SpectatorPage(final List<SpectatorMenuItem> items, final int selection) {
+        this.items = items;
+        this.selection = selection;
     }
 
-    public SpectatorMenuItem getItem(int i) {
-        return i >= 0 && i < this.items.size() ? MoreObjects.firstNonNull(this.items.get(i), SpectatorMenu.EMPTY_SLOT) : SpectatorMenu.EMPTY_SLOT;
+    public SpectatorMenuItem getItem(final int slot) {
+        return slot >= 0 && slot < this.items.size() ? MoreObjects.firstNonNull(this.items.get(slot), SpectatorMenu.EMPTY_SLOT) : SpectatorMenu.EMPTY_SLOT;
     }
 
     public int getSelectedSlot() {

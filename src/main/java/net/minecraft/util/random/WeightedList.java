@@ -22,9 +22,9 @@ public final class WeightedList<E> {
     private final List<Weighted<E>> items;
     private final WeightedList.@Nullable Selector<E> selector;
 
-    WeightedList(List<? extends Weighted<E>> list) {
-        this.items = List.copyOf(list);
-        this.totalWeight = WeightedRandom.getTotalWeight(list, Weighted::weight);
+    private WeightedList(final List<? extends Weighted<E>> items) {
+        this.items = List.copyOf(items);
+        this.totalWeight = WeightedRandom.getTotalWeight(items, Weighted::weight);
         if (this.totalWeight == 0) {
             this.selector = null;
         } else if (this.totalWeight < 64) {
@@ -38,17 +38,17 @@ public final class WeightedList<E> {
         return new WeightedList<>(List.of());
     }
 
-    public static <E> WeightedList<E> of(E object) {
-        return new WeightedList<>(List.of(new Weighted<>(object, 1)));
+    public static <E> WeightedList<E> of(final E value) {
+        return new WeightedList<>(List.of(new Weighted<>(value, 1)));
     }
 
     @SafeVarargs
-    public static <E> WeightedList<E> of(Weighted<E>... weighteds) {
-        return new WeightedList<>(List.of(weighteds));
+    public static <E> WeightedList<E> of(final Weighted<E>... items) {
+        return new WeightedList<>(List.of(items));
     }
 
-    public static <E> WeightedList<E> of(List<Weighted<E>> list) {
-        return new WeightedList<>(list);
+    public static <E> WeightedList<E> of(final List<Weighted<E>> items) {
+        return new WeightedList<>(items);
     }
 
     public static <E> WeightedList.Builder<E> builder() {
@@ -59,55 +59,55 @@ public final class WeightedList<E> {
         return this.items.isEmpty();
     }
 
-    public <T> WeightedList<T> map(Function<E, T> function) {
-        return new WeightedList(Lists.transform(this.items, weighted -> weighted.map((Function<E, E>)function)));
+    public <T> WeightedList<T> map(final Function<E, T> mapper) {
+        return new WeightedList(Lists.transform(this.items, e -> e.map((Function<E, E>)mapper)));
     }
 
-    public Optional<E> getRandom(RandomSource randomSource) {
+    public Optional<E> getRandom(final RandomSource random) {
         if (this.selector == null) {
             return Optional.empty();
         }
 
-        int i = randomSource.nextInt(this.totalWeight);
-        return Optional.of(this.selector.get(i));
+        int selection = random.nextInt(this.totalWeight);
+        return Optional.of(this.selector.get(selection));
     }
 
-    public E getRandomOrThrow(RandomSource randomSource) {
+    public E getRandomOrThrow(final RandomSource random) {
         if (this.selector == null) {
             throw new IllegalStateException("Weighted list has no elements");
         }
 
-        int i = randomSource.nextInt(this.totalWeight);
-        return this.selector.get(i);
+        int selection = random.nextInt(this.totalWeight);
+        return this.selector.get(selection);
     }
 
     public List<Weighted<E>> unwrap() {
         return this.items;
     }
 
-    public static <E> Codec<WeightedList<E>> codec(Codec<E> codec) {
-        return Weighted.codec(codec).listOf().xmap(WeightedList::of, WeightedList::unwrap);
+    public static <E> Codec<WeightedList<E>> codec(final Codec<E> elementCodec) {
+        return Weighted.codec(elementCodec).listOf().xmap(WeightedList::of, WeightedList::unwrap);
     }
 
-    public static <E> Codec<WeightedList<E>> codec(MapCodec<E> mapCodec) {
-        return Weighted.codec(mapCodec).listOf().xmap(WeightedList::of, WeightedList::unwrap);
+    public static <E> Codec<WeightedList<E>> codec(final MapCodec<E> elementCodec) {
+        return Weighted.codec(elementCodec).listOf().xmap(WeightedList::of, WeightedList::unwrap);
     }
 
-    public static <E> Codec<WeightedList<E>> nonEmptyCodec(Codec<E> codec) {
-        return ExtraCodecs.nonEmptyList(Weighted.codec(codec).listOf()).xmap(WeightedList::of, WeightedList::unwrap);
+    public static <E> Codec<WeightedList<E>> nonEmptyCodec(final Codec<E> elementCodec) {
+        return ExtraCodecs.nonEmptyList(Weighted.codec(elementCodec).listOf()).xmap(WeightedList::of, WeightedList::unwrap);
     }
 
-    public static <E> Codec<WeightedList<E>> nonEmptyCodec(MapCodec<E> mapCodec) {
-        return ExtraCodecs.nonEmptyList(Weighted.codec(mapCodec).listOf()).xmap(WeightedList::of, WeightedList::unwrap);
+    public static <E> Codec<WeightedList<E>> nonEmptyCodec(final MapCodec<E> elementCodec) {
+        return ExtraCodecs.nonEmptyList(Weighted.codec(elementCodec).listOf()).xmap(WeightedList::of, WeightedList::unwrap);
     }
 
-    public static <E, B extends ByteBuf> StreamCodec<B, WeightedList<E>> streamCodec(StreamCodec<B, E> streamCodec) {
-        return Weighted.streamCodec(streamCodec).apply(ByteBufCodecs.list()).map(WeightedList::of, WeightedList::unwrap);
+    public static <E, B extends ByteBuf> StreamCodec<B, WeightedList<E>> streamCodec(final StreamCodec<B, E> elementCodec) {
+        return Weighted.streamCodec(elementCodec).apply(ByteBufCodecs.list()).map(WeightedList::of, WeightedList::unwrap);
     }
 
-    public boolean contains(E object) {
-        for (Weighted<E> weighted : this.items) {
-            if (weighted.value().equals(object)) {
+    public boolean contains(final E value) {
+        for (Weighted<E> item : this.items) {
+            if (item.value().equals(value)) {
                 return true;
             }
         }
@@ -116,31 +116,29 @@ public final class WeightedList<E> {
     }
 
     @Override
-    public boolean equals(@Nullable Object object) {
-        if (this == object) {
+    public boolean equals(final @Nullable Object obj) {
+        if (this == obj) {
             return true;
         } else {
-            return !(object instanceof WeightedList<?> weightedList)
-                ? false
-                : this.totalWeight == weightedList.totalWeight && Objects.equals(this.items, weightedList.items);
+            return !(obj instanceof WeightedList<?> list) ? false : this.totalWeight == list.totalWeight && Objects.equals(this.items, list.items);
         }
     }
 
     @Override
     public int hashCode() {
-        int i = this.totalWeight;
-        return 31 * i + this.items.hashCode();
+        int result = this.totalWeight;
+        return 31 * result + this.items.hashCode();
     }
 
     public static class Builder<E> {
         private final ImmutableList.Builder<Weighted<E>> result = ImmutableList.builder();
 
-        public WeightedList.Builder<E> add(E object) {
-            return this.add(object, 1);
+        public WeightedList.Builder<E> add(final E item) {
+            return this.add(item, 1);
         }
 
-        public WeightedList.Builder<E> add(E object, int i) {
-            this.result.add(new Weighted<>(object, i));
+        public WeightedList.Builder<E> add(final E item, final int weight) {
+            this.result.add(new Weighted<>(item, weight));
             return this;
         }
 
@@ -149,48 +147,48 @@ public final class WeightedList<E> {
         }
     }
 
-    static class Compact<E> implements WeightedList.Selector<E> {
+    private static class Compact<E> implements WeightedList.Selector<E> {
         private final Weighted<?>[] entries;
 
-        Compact(List<Weighted<E>> list) {
-            this.entries = list.toArray(Weighted[]::new);
+        private Compact(final List<Weighted<E>> entries) {
+            this.entries = entries.toArray(Weighted[]::new);
         }
 
         @Override
-        public E get(int i) {
-            for (Weighted<?> weighted : this.entries) {
-                i -= weighted.weight();
-                if (i < 0) {
-                    return (E)weighted.value();
+        public E get(int selection) {
+            for (Weighted<?> entry : this.entries) {
+                selection -= entry.weight();
+                if (selection < 0) {
+                    return (E)entry.value();
                 }
             }
 
-            throw new IllegalStateException(i + " exceeded total weight");
+            throw new IllegalStateException(selection + " exceeded total weight");
         }
     }
 
-    static class Flat<E> implements WeightedList.Selector<E> {
+    private static class Flat<E> implements WeightedList.Selector<E> {
         private final Object[] entries;
 
-        Flat(List<Weighted<E>> list, int i) {
-            this.entries = new Object[i];
-            int j = 0;
+        private Flat(final List<Weighted<E>> entries, final int totalWeight) {
+            this.entries = new Object[totalWeight];
+            int i = 0;
 
-            for (Weighted<E> weighted : list) {
-                int k = weighted.weight();
-                Arrays.fill(this.entries, j, j + k, weighted.value());
-                j += k;
+            for (Weighted<E> entry : entries) {
+                int weight = entry.weight();
+                Arrays.fill(this.entries, i, i + weight, entry.value());
+                i += weight;
             }
         }
 
         @Override
-        public E get(int i) {
-            return (E)this.entries[i];
+        public E get(final int selection) {
+            return (E)this.entries[selection];
         }
     }
 
-    interface Selector<E> {
-        E get(int i);
+    private interface Selector<E> {
+        E get(int selection);
     }
 }
 

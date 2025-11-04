@@ -8,8 +8,8 @@ import net.minecraft.network.codec.StreamCodec;
 public abstract class CustomRecipe implements CraftingRecipe {
     private final CraftingBookCategory category;
 
-    public CustomRecipe(CraftingBookCategory craftingBookCategory) {
-        this.category = craftingBookCategory;
+    public CustomRecipe(final CraftingBookCategory category) {
+        this.category = category;
     }
 
     @Override
@@ -34,12 +34,12 @@ public abstract class CustomRecipe implements CraftingRecipe {
         private final MapCodec<T> codec;
         private final StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
 
-        public Serializer(CustomRecipe.Serializer.Factory<T> factory) {
+        public Serializer(final CustomRecipe.Serializer.Factory<T> constructor) {
             this.codec = RecordCodecBuilder.mapCodec(
-                instance -> instance.group(CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(CraftingRecipe::category))
-                    .apply(instance, factory::create)
+                r -> r.group(CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(CraftingRecipe::category))
+                    .apply(r, constructor::create)
             );
-            this.streamCodec = StreamCodec.composite(CraftingBookCategory.STREAM_CODEC, CraftingRecipe::category, factory::create);
+            this.streamCodec = StreamCodec.composite(CraftingBookCategory.STREAM_CODEC, CraftingRecipe::category, constructor::create);
         }
 
         @Override
@@ -54,7 +54,7 @@ public abstract class CustomRecipe implements CraftingRecipe {
 
         @FunctionalInterface
         public interface Factory<T extends CraftingRecipe> {
-            T create(CraftingBookCategory craftingBookCategory);
+            T create(CraftingBookCategory category);
         }
     }
 }

@@ -17,14 +17,14 @@ public class CloseServerTask extends LongRunningTask {
     private final RealmsServer serverData;
     private final RealmsConfigureWorldScreen configureScreen;
 
-    public CloseServerTask(RealmsServer realmsServer, RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
+    public CloseServerTask(final RealmsServer realmsServer, final RealmsConfigureWorldScreen configureWorldScreen) {
         this.serverData = realmsServer;
-        this.configureScreen = realmsConfigureWorldScreen;
+        this.configureScreen = configureWorldScreen;
     }
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+        RealmsClient client = RealmsClient.getOrCreate();
 
         for (int i = 0; i < 25; i++) {
             if (this.aborted()) {
@@ -32,26 +32,26 @@ public class CloseServerTask extends LongRunningTask {
             }
 
             try {
-                boolean bl = realmsClient.close(this.serverData.id);
-                if (bl) {
+                boolean closeResult = client.close(this.serverData.id);
+                if (closeResult) {
                     this.configureScreen.stateChanged();
                     this.serverData.state = RealmsServer.State.CLOSED;
                     setScreen(this.configureScreen);
                     break;
                 }
-            } catch (RetryCallException retryCallException) {
+            } catch (RetryCallException e) {
                 if (this.aborted()) {
                     return;
                 }
 
-                pause(retryCallException.delaySeconds);
-            } catch (Exception exception) {
+                pause(e.delaySeconds);
+            } catch (Exception ex) {
                 if (this.aborted()) {
                     return;
                 }
 
-                LOGGER.error("Failed to close server", exception);
-                this.error(exception);
+                LOGGER.error("Failed to close server", ex);
+                this.error(ex);
             }
         }
     }

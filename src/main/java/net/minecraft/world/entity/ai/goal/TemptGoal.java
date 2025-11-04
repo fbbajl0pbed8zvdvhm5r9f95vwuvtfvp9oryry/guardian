@@ -30,22 +30,22 @@ public class TemptGoal extends Goal {
     private final boolean canScare;
     private final double stopDistance;
 
-    public TemptGoal(PathfinderMob pathfinderMob, double d, Predicate<ItemStack> predicate, boolean bl) {
-        this((Mob)pathfinderMob, d, predicate, bl, 2.5);
+    public TemptGoal(final PathfinderMob mob, final double speedModifier, final Predicate<ItemStack> items, final boolean canScare) {
+        this((Mob)mob, speedModifier, items, canScare, 2.5);
     }
 
-    public TemptGoal(PathfinderMob pathfinderMob, double d, Predicate<ItemStack> predicate, boolean bl, double e) {
-        this((Mob)pathfinderMob, d, predicate, bl, e);
+    public TemptGoal(final PathfinderMob mob, final double speedModifier, final Predicate<ItemStack> items, final boolean canScare, final double stopDistance) {
+        this((Mob)mob, speedModifier, items, canScare, stopDistance);
     }
 
-    TemptGoal(Mob mob, double d, Predicate<ItemStack> predicate, boolean bl, double e) {
+    private TemptGoal(final Mob mob, final double speedModifier, final Predicate<ItemStack> items, final boolean canScare, final double stopDistance) {
         this.mob = mob;
-        this.speedModifier = d;
-        this.items = predicate;
-        this.canScare = bl;
-        this.stopDistance = e;
+        this.speedModifier = speedModifier;
+        this.items = items;
+        this.canScare = canScare;
+        this.stopDistance = stopDistance;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        this.targetingConditions = TEMPT_TARGETING.copy().selector((livingEntity, serverLevel) -> this.shouldFollow(livingEntity));
+        this.targetingConditions = TEMPT_TARGETING.copy().selector((target, level) -> this.shouldFollow(target));
     }
 
     @Override
@@ -60,8 +60,8 @@ public class TemptGoal extends Goal {
         }
     }
 
-    private boolean shouldFollow(LivingEntity livingEntity) {
-        return this.items.test(livingEntity.getMainHandItem()) || this.items.test(livingEntity.getOffhandItem());
+    private boolean shouldFollow(final LivingEntity player) {
+        return this.items.test(player.getMainHandItem()) || this.items.test(player.getOffhandItem());
     }
 
     @Override
@@ -122,7 +122,7 @@ public class TemptGoal extends Goal {
         this.mob.getNavigation().stop();
     }
 
-    protected void navigateTowards(Player player) {
+    protected void navigateTowards(final Player player) {
         this.mob.getNavigation().moveTo(player, this.speedModifier);
     }
 
@@ -131,8 +131,8 @@ public class TemptGoal extends Goal {
     }
 
     public static class ForNonPathfinders extends TemptGoal {
-        public ForNonPathfinders(Mob mob, double d, Predicate<ItemStack> predicate, boolean bl, double e) {
-            super(mob, d, predicate, bl, e);
+        public ForNonPathfinders(final Mob mob, final double speedModifier, final Predicate<ItemStack> items, final boolean canScare, final double stopDistance) {
+            super(mob, speedModifier, items, canScare, stopDistance);
         }
 
         @Override
@@ -141,9 +141,9 @@ public class TemptGoal extends Goal {
         }
 
         @Override
-        protected void navigateTowards(Player player) {
-            Vec3 vec3 = player.getEyePosition().subtract(this.mob.position()).scale(this.mob.getRandom().nextDouble()).add(this.mob.position());
-            this.mob.getMoveControl().setWantedPosition(vec3.x, vec3.y, vec3.z, this.speedModifier);
+        protected void navigateTowards(final Player player) {
+            Vec3 target = player.getEyePosition().subtract(this.mob.position()).scale(this.mob.getRandom().nextDouble()).add(this.mob.position());
+            this.mob.getMoveControl().setWantedPosition(target.x, target.y, target.z, this.speedModifier);
         }
     }
 }

@@ -10,12 +10,12 @@ import net.minecraft.world.phys.Vec3;
 
 public record Ignite(LevelBasedValue duration) implements EnchantmentEntityEffect {
     public static final MapCodec<Ignite> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LevelBasedValue.CODEC.fieldOf("duration").forGetter(ignite -> ignite.duration)).apply(instance, Ignite::new)
+        i -> i.group(LevelBasedValue.CODEC.fieldOf("duration").forGetter(e -> e.duration)).apply(i, Ignite::new)
     );
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        entity.igniteForSeconds(this.duration.calculate(i));
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        entity.igniteForSeconds(this.duration.calculate(enchantmentLevel));
     }
 
     @Override

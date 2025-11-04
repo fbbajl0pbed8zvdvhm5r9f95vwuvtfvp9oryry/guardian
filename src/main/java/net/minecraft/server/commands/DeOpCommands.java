@@ -15,40 +15,36 @@ import net.minecraft.server.players.PlayerList;
 public class DeOpCommands {
     private static final SimpleCommandExceptionType ERROR_NOT_OP = new SimpleCommandExceptionType(Component.translatable("commands.deop.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("deop")
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
-                        .suggests(
-                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                commandContext.getSource().getServer().getPlayerList().getOpNames(), suggestionsBuilder
-                            )
-                        )
-                        .executes(commandContext -> deopPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                        .suggests((c, p) -> SharedSuggestionProvider.suggest(c.getSource().getServer().getPlayerList().getOpNames(), p))
+                        .executes(c -> deopPlayers(c.getSource(), GameProfileArgument.getGameProfiles(c, "targets")))
                 )
         );
     }
 
-    private static int deopPlayers(CommandSourceStack commandSourceStack, Collection<NameAndId> collection) throws CommandSyntaxException {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
-        int i = 0;
+    private static int deopPlayers(final CommandSourceStack source, final Collection<NameAndId> players) throws CommandSyntaxException {
+        PlayerList list = source.getServer().getPlayerList();
+        int count = 0;
 
-        for (NameAndId nameAndId : collection) {
-            if (playerList.isOp(nameAndId)) {
-                playerList.deop(nameAndId);
-                i++;
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.deop.success", collection.iterator().next().name()), true);
+        for (NameAndId player : players) {
+            if (list.isOp(player)) {
+                list.deop(player);
+                count++;
+                source.sendSuccess(() -> Component.translatable("commands.deop.success", players.iterator().next().name()), true);
             }
         }
 
-        if (i == 0) {
+        if (count == 0) {
             throw ERROR_NOT_OP.create();
         }
 
-        commandSourceStack.getServer().kickUnlistedPlayers();
-        return i;
+        source.getServer().kickUnlistedPlayers();
+        return count;
     }
 }
 

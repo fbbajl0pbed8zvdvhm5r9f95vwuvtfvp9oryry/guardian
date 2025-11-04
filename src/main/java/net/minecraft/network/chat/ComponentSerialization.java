@@ -43,100 +43,104 @@ public class ComponentSerialization {
     );
     public static final StreamCodec<ByteBuf, Component> TRUSTED_CONTEXT_FREE_STREAM_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC);
 
-    public static Codec<Component> flatRestrictedCodec(final int i) {
+    public static Codec<Component> flatRestrictedCodec(final int maxFlatSize) {
         return new Codec<Component>() {
             @Override
-            public <T> DataResult<Pair<Component, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            public <T> DataResult<Pair<Component, T>> decode(final DynamicOps<T> ops, final T input) {
                 return ComponentSerialization.CODEC
-                    .decode(dynamicOps, object)
+                    .decode(ops, input)
                     .flatMap(
-                        pair -> this.isTooLarge(dynamicOps, pair.getFirst())
-                            ? DataResult.error(() -> "Component was too large: greater than max size " + i)
+                        pair -> this.isTooLarge(ops, pair.getFirst())
+                            ? DataResult.error(() -> "Component was too large: greater than max size " + maxFlatSize)
                             : DataResult.success((Pair<Component, T>)pair)
                     );
             }
 
-            public <T> DataResult<T> encode(Component component, DynamicOps<T> dynamicOps, T object) {
-                return ComponentSerialization.CODEC.encodeStart(dynamicOps, component);
+            public <T> DataResult<T> encode(final Component input, final DynamicOps<T> ops, final T prefix) {
+                return ComponentSerialization.CODEC.encodeStart(ops, input);
             }
 
-            private <T> boolean isTooLarge(DynamicOps<T> dynamicOps, Component component) {
-                DataResult<JsonElement> dataResult = ComponentSerialization.CODEC.encodeStart(asJsonOps(dynamicOps), component);
-                return dataResult.isSuccess() && GsonHelper.encodesLongerThan(dataResult.getOrThrow(), i);
+            private <T> boolean isTooLarge(final DynamicOps<T> ops, final Component input) {
+                DataResult<JsonElement> json = ComponentSerialization.CODEC.encodeStart(asJsonOps(ops), input);
+                return json.isSuccess() && GsonHelper.encodesLongerThan(json.getOrThrow(), maxFlatSize);
             }
 
-            private static <T> DynamicOps<JsonElement> asJsonOps(DynamicOps<T> dynamicOps) {
-                return dynamicOps instanceof RegistryOps<T> registryOps ? registryOps.withParent(JsonOps.INSTANCE) : JsonOps.INSTANCE;
+            private static <T> DynamicOps<JsonElement> asJsonOps(final DynamicOps<T> ops) {
+                return ops instanceof RegistryOps<T> registryOps ? registryOps.withParent(JsonOps.INSTANCE) : JsonOps.INSTANCE;
             }
         };
     }
 
-    private static MutableComponent createFromList(List<Component> list) {
-        MutableComponent mutableComponent = list.get(0).copy();
+    private static MutableComponent createFromList(final List<Component> list) {
+        MutableComponent result = list.get(0).copy();
 
         for (int i = 1; i < list.size(); i++) {
-            mutableComponent.append(list.get(i));
+            result.append(list.get(i));
         }
 
-        return mutableComponent;
+        return result;
     }
 
     public static <T> MapCodec<T> createLegacyComponentMatcher(
-        ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends T>> lateBoundIdMapper, Function<T, MapCodec<? extends T>> function, String string
+        final ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends T>> types,
+        final Function<T, MapCodec<? extends T>> codecGetter,
+        final String typeFieldName
     ) {
-        MapCodec<T> mapCodec = new ComponentSerialization.FuzzyCodec<>(lateBoundIdMapper.values(), function);
-        MapCodec<T> mapCodec2 = lateBoundIdMapper.codec(Codec.STRING).dispatchMap(string, function, mapCodecx -> mapCodecx);
-        MapCodec<T> mapCodec3 = new ComponentSerialization.StrictEither<>(string, mapCodec2, mapCodec);
-        return ExtraCodecs.orCompressed(mapCodec3, mapCodec2);
+        MapCodec<T> compactCodec = new ComponentSerialization.FuzzyCodec<>(types.values(), codecGetter);
+        MapCodec<T> discriminatorCodec = types.codec(Codec.STRING).dispatchMap(typeFieldName, codecGetter, c -> c);
+        MapCodec<T> contentsCodec = new ComponentSerialization.StrictEither<>(typeFieldName, discriminatorCodec, compactCodec);
+        return ExtraCodecs.orCompressed(contentsCodec, discriminatorCodec);
     }
 
-    private static Codec<Component> createCodec(Codec<Component> codec) {
-        ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends ComponentContents>> lateBoundIdMapper = new ExtraCodecs.LateBoundIdMapper<>();
-        bootstrap(lateBoundIdMapper);
-        MapCodec<ComponentContents> mapCodec = createLegacyComponentMatcher(lateBoundIdMapper, ComponentContents::codec, "type");
-        Codec<Component> codec2 = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    mapCodec.forGetter(Component::getContents),
-                    ExtraCodecs.nonEmptyList(codec.listOf()).optionalFieldOf("extra", List.of()).forGetter(Component::getSiblings),
+    private static Codec<Component> createCodec(final Codec<Component> topSerializer) {
+        ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends ComponentContents>> contentTypes = new ExtraCodecs.LateBoundIdMapper<>();
+        bootstrap(contentTypes);
+        MapCodec<ComponentContents> compressedContentsCodec = createLegacyComponentMatcher(contentTypes, ComponentContents::codec, "type");
+        Codec<Component> fullCodec = RecordCodecBuilder.create(
+            i -> i.group(
+                    compressedContentsCodec.forGetter(Component::getContents),
+                    ExtraCodecs.nonEmptyList(topSerializer.listOf()).optionalFieldOf("extra", List.of()).forGetter(Component::getSiblings),
                     Style.Serializer.MAP_CODEC.forGetter(Component::getStyle)
                 )
-                .apply(instance, MutableComponent::new)
+                .apply(i, MutableComponent::new)
         );
-        return Codec.either(Codec.either(Codec.STRING, ExtraCodecs.nonEmptyList(codec.listOf())), codec2)
+        return Codec.either(Codec.either(Codec.STRING, ExtraCodecs.nonEmptyList(topSerializer.listOf())), fullCodec)
             .xmap(
-                either -> either.map(eitherx -> eitherx.map(Component::literal, ComponentSerialization::createFromList), component -> (Component)component),
+                specialOrComponent -> specialOrComponent.map(
+                    special -> special.map(Component::literal, ComponentSerialization::createFromList), c -> (Component)c
+                ),
                 component -> {
-                    String string = component.tryCollapseToString();
-                    return string != null ? Either.left(Either.left(string)) : Either.right(component);
+                    String text = component.tryCollapseToString();
+                    return text != null ? Either.left(Either.left(text)) : Either.right(component);
                 }
             );
     }
 
-    private static void bootstrap(ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends ComponentContents>> lateBoundIdMapper) {
-        lateBoundIdMapper.put("text", PlainTextContents.MAP_CODEC);
-        lateBoundIdMapper.put("translatable", TranslatableContents.MAP_CODEC);
-        lateBoundIdMapper.put("keybind", KeybindContents.MAP_CODEC);
-        lateBoundIdMapper.put("score", ScoreContents.MAP_CODEC);
-        lateBoundIdMapper.put("selector", SelectorContents.MAP_CODEC);
-        lateBoundIdMapper.put("nbt", NbtContents.MAP_CODEC);
-        lateBoundIdMapper.put("object", ObjectContents.MAP_CODEC);
+    private static void bootstrap(final ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends ComponentContents>> contentTypes) {
+        contentTypes.put("text", PlainTextContents.MAP_CODEC);
+        contentTypes.put("translatable", TranslatableContents.MAP_CODEC);
+        contentTypes.put("keybind", KeybindContents.MAP_CODEC);
+        contentTypes.put("score", ScoreContents.MAP_CODEC);
+        contentTypes.put("selector", SelectorContents.MAP_CODEC);
+        contentTypes.put("nbt", NbtContents.MAP_CODEC);
+        contentTypes.put("object", ObjectContents.MAP_CODEC);
     }
 
-    static class FuzzyCodec<T> extends MapCodec<T> {
+    private static class FuzzyCodec<T> extends MapCodec<T> {
         private final Collection<MapCodec<? extends T>> codecs;
         private final Function<T, ? extends MapEncoder<? extends T>> encoderGetter;
 
-        public FuzzyCodec(Collection<MapCodec<? extends T>> collection, Function<T, ? extends MapEncoder<? extends T>> function) {
-            this.codecs = collection;
-            this.encoderGetter = function;
+        public FuzzyCodec(final Collection<MapCodec<? extends T>> codecs, final Function<T, ? extends MapEncoder<? extends T>> encoderGetter) {
+            this.codecs = codecs;
+            this.encoderGetter = encoderGetter;
         }
 
         @Override
-        public <S> DataResult<T> decode(DynamicOps<S> dynamicOps, MapLike<S> mapLike) {
-            for (MapDecoder<? extends T> mapDecoder : this.codecs) {
-                DataResult<? extends T> dataResult = mapDecoder.decode(dynamicOps, mapLike);
-                if (dataResult.result().isPresent()) {
-                    return (DataResult<T>)dataResult;
+        public <S> DataResult<T> decode(final DynamicOps<S> ops, final MapLike<S> input) {
+            for (MapDecoder<? extends T> codec : this.codecs) {
+                DataResult<? extends T> result = codec.decode(ops, input);
+                if (result.result().isPresent()) {
+                    return (DataResult<T>)result;
                 }
             }
 
@@ -144,14 +148,14 @@ public class ComponentSerialization {
         }
 
         @Override
-        public <S> RecordBuilder<S> encode(T object, DynamicOps<S> dynamicOps, RecordBuilder<S> recordBuilder) {
-            MapEncoder<T> mapEncoder = (MapEncoder<T>)this.encoderGetter.apply(object);
-            return mapEncoder.encode(object, dynamicOps, recordBuilder);
+        public <S> RecordBuilder<S> encode(final T input, final DynamicOps<S> ops, final RecordBuilder<S> prefix) {
+            MapEncoder<T> encoder = (MapEncoder<T>)this.encoderGetter.apply(input);
+            return encoder.encode(input, ops, prefix);
         }
 
         @Override
-        public <S> Stream<S> keys(DynamicOps<S> dynamicOps) {
-            return this.codecs.stream().flatMap(mapCodec -> mapCodec.keys(dynamicOps)).distinct();
+        public <S> Stream<S> keys(final DynamicOps<S> ops) {
+            return this.codecs.stream().flatMap(c -> c.keys(ops)).distinct();
         }
 
         @Override
@@ -160,30 +164,30 @@ public class ComponentSerialization {
         }
     }
 
-    static class StrictEither<T> extends MapCodec<T> {
+    private static class StrictEither<T> extends MapCodec<T> {
         private final String typeFieldName;
         private final MapCodec<T> typed;
         private final MapCodec<T> fuzzy;
 
-        public StrictEither(String string, MapCodec<T> mapCodec, MapCodec<T> mapCodec2) {
-            this.typeFieldName = string;
-            this.typed = mapCodec;
-            this.fuzzy = mapCodec2;
+        public StrictEither(final String typeFieldName, final MapCodec<T> typed, final MapCodec<T> fuzzy) {
+            this.typeFieldName = typeFieldName;
+            this.typed = typed;
+            this.fuzzy = fuzzy;
         }
 
         @Override
-        public <O> DataResult<T> decode(DynamicOps<O> dynamicOps, MapLike<O> mapLike) {
-            return mapLike.get(this.typeFieldName) != null ? this.typed.decode(dynamicOps, mapLike) : this.fuzzy.decode(dynamicOps, mapLike);
+        public <O> DataResult<T> decode(final DynamicOps<O> ops, final MapLike<O> input) {
+            return input.get(this.typeFieldName) != null ? this.typed.decode(ops, input) : this.fuzzy.decode(ops, input);
         }
 
         @Override
-        public <O> RecordBuilder<O> encode(T object, DynamicOps<O> dynamicOps, RecordBuilder<O> recordBuilder) {
-            return this.fuzzy.encode(object, dynamicOps, recordBuilder);
+        public <O> RecordBuilder<O> encode(final T input, final DynamicOps<O> ops, final RecordBuilder<O> prefix) {
+            return this.fuzzy.encode(input, ops, prefix);
         }
 
         @Override
-        public <T1> Stream<T1> keys(DynamicOps<T1> dynamicOps) {
-            return Stream.concat(this.typed.keys(dynamicOps), this.fuzzy.keys(dynamicOps)).distinct();
+        public <T1> Stream<T1> keys(final DynamicOps<T1> ops) {
+            return Stream.concat(this.typed.keys(ops), this.fuzzy.keys(ops)).distinct();
         }
     }
 }

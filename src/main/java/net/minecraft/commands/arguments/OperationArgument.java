@@ -27,27 +27,27 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
         return new OperationArgument();
     }
 
-    public static OperationArgument.Operation getOperation(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, OperationArgument.Operation.class);
+    public static OperationArgument.Operation getOperation(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, OperationArgument.Operation.class);
     }
 
-    public OperationArgument.Operation parse(StringReader stringReader) throws CommandSyntaxException {
-        if (!stringReader.canRead()) {
-            throw ERROR_INVALID_OPERATION.createWithContext(stringReader);
+    public OperationArgument.Operation parse(final StringReader reader) throws CommandSyntaxException {
+        if (!reader.canRead()) {
+            throw ERROR_INVALID_OPERATION.createWithContext(reader);
         }
 
-        int i = stringReader.getCursor();
+        int start = reader.getCursor();
 
-        while (stringReader.canRead() && stringReader.peek() != ' ') {
-            stringReader.skip();
+        while (reader.canRead() && reader.peek() != ' ') {
+            reader.skip();
         }
 
-        return getOperation(stringReader.getString().substring(i, stringReader.getCursor()));
+        return getOperation(reader.getString().substring(start, reader.getCursor()));
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(new String[]{"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}, suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(new String[]{"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}, builder);
     }
 
     @Override
@@ -55,32 +55,32 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
         return EXAMPLES;
     }
 
-    private static OperationArgument.Operation getOperation(String string) throws CommandSyntaxException {
-        return string.equals("><") ? (scoreAccess, scoreAccess2) -> {
-            int i = scoreAccess.get();
-            scoreAccess.set(scoreAccess2.get());
-            scoreAccess2.set(i);
-        } : getSimpleOperation(string);
+    private static OperationArgument.Operation getOperation(final String op) throws CommandSyntaxException {
+        return op.equals("><") ? (a, b) -> {
+            int swap = a.get();
+            a.set(b.get());
+            b.set(swap);
+        } : getSimpleOperation(op);
     }
 
-    private static OperationArgument.SimpleOperation getSimpleOperation(String string) throws CommandSyntaxException {
-        return switch (string) {
-            case "=" -> (i, j) -> j;
+    private static OperationArgument.SimpleOperation getSimpleOperation(final String op) throws CommandSyntaxException {
+        return switch (op) {
+            case "=" -> (a, b) -> b;
             case "+=" -> Integer::sum;
-            case "-=" -> (i, j) -> i - j;
-            case "*=" -> (i, j) -> i * j;
-            case "/=" -> (i, j) -> {
-                if (j == 0) {
+            case "-=" -> (a, b) -> a - b;
+            case "*=" -> (a, b) -> a * b;
+            case "/=" -> (a, b) -> {
+                if (b == 0) {
                     throw ERROR_DIVIDE_BY_ZERO.create();
                 } else {
-                    return Mth.floorDiv(i, j);
+                    return Mth.floorDiv(a, b);
                 }
             };
-            case "%=" -> (i, j) -> {
-                if (j == 0) {
+            case "%=" -> (a, b) -> {
+                if (b == 0) {
                     throw ERROR_DIVIDE_BY_ZERO.create();
                 } else {
-                    return Mth.positiveModulo(i, j);
+                    return Mth.positiveModulo(a, b);
                 }
             };
             case "<" -> Math::min;
@@ -91,16 +91,16 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
 
     @FunctionalInterface
     public interface Operation {
-        void apply(ScoreAccess scoreAccess, ScoreAccess scoreAccess2) throws CommandSyntaxException;
+        void apply(ScoreAccess a, ScoreAccess b) throws CommandSyntaxException;
     }
 
     @FunctionalInterface
-    interface SimpleOperation extends OperationArgument.Operation {
-        int apply(int i, int j) throws CommandSyntaxException;
+    private interface SimpleOperation extends OperationArgument.Operation {
+        int apply(int a, int b) throws CommandSyntaxException;
 
         @Override
-        default void apply(ScoreAccess scoreAccess, ScoreAccess scoreAccess2) throws CommandSyntaxException {
-            scoreAccess.set(this.apply(scoreAccess.get(), scoreAccess2.get()));
+        default void apply(final ScoreAccess a, final ScoreAccess b) throws CommandSyntaxException {
+            a.set(this.apply(a.get(), b.get()));
         }
     }
 }

@@ -13,10 +13,10 @@ public class RotatedBlockProvider extends BlockStateProvider {
     public static final MapCodec<RotatedBlockProvider> CODEC = BlockState.CODEC
         .fieldOf("state")
         .xmap(BlockBehaviour.BlockStateBase::getBlock, Block::defaultBlockState)
-        .xmap(RotatedBlockProvider::new, rotatedBlockProvider -> rotatedBlockProvider.block);
+        .xmap(RotatedBlockProvider::new, p -> p.block);
     private final Block block;
 
-    public RotatedBlockProvider(Block block) {
+    public RotatedBlockProvider(final Block block) {
         this.block = block;
     }
 
@@ -26,9 +26,9 @@ public class RotatedBlockProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource randomSource, BlockPos blockPos) {
-        Direction.Axis axis = Direction.Axis.getRandom(randomSource);
-        return this.block.defaultBlockState().trySetValue(RotatedPillarBlock.AXIS, axis);
+    public BlockState getState(final RandomSource random, final BlockPos pos) {
+        Direction.Axis randomAxis = Direction.Axis.getRandom(random);
+        return this.block.defaultBlockState().trySetValue(RotatedPillarBlock.AXIS, randomAxis);
     }
 }
 

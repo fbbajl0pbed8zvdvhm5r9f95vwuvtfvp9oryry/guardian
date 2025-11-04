@@ -25,12 +25,12 @@ public class SpearUseGoal<T extends Monster> extends Goal {
     private @Nullable Vec3 awayPos;
     private boolean done = false;
 
-    public SpearUseGoal(T monster, double d, double e, float f, float g) {
-        this.mob = monster;
-        this.speedModifierWhenCharging = d;
-        this.speedModifierWhenRepositioning = e;
-        this.attackRadiusSqr = f * f;
-        this.targetInRangeSqr = g * g;
+    public SpearUseGoal(final T mob, final double chargeModifier, final double backOffModifier, final float attackRadius, final float targetInRangeRadius) {
+        this.mob = mob;
+        this.speedModifierWhenCharging = chargeModifier;
+        this.speedModifierWhenRepositioning = backOffModifier;
+        this.attackRadiusSqr = attackRadius * attackRadius;
+        this.targetInRangeSqr = targetInRangeRadius * targetInRangeRadius;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 
@@ -44,8 +44,10 @@ public class SpearUseGoal<T extends Monster> extends Goal {
     }
 
     private int getKineticWeaponUseDuration() {
-        int i = Optional.ofNullable(this.mob.getMainHandItem().get(DataComponents.KINETIC_WEAPON)).map(KineticWeapon::computeDamageUseDuration).orElse(0);
-        return reducedTickDelay(i);
+        int durationTicks = Optional.ofNullable(this.mob.getMainHandItem().get(DataComponents.KINETIC_WEAPON))
+            .map(KineticWeapon::computeDamageUseDuration)
+            .orElse(0);
+        return reducedTickDelay(durationTicks);
     }
 
     @Override
@@ -73,19 +75,19 @@ public class SpearUseGoal<T extends Monster> extends Goal {
 
     @Override
     public void tick() {
-        LivingEntity livingEntity = this.mob.getTarget();
-        double d = this.mob.distanceToSqr(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
-        Entity entity = this.mob.getRootVehicle();
-        float f = 1.0F;
-        if (entity instanceof Mob mob) {
-            f = mob.chargeSpeedModifier();
+        LivingEntity target = this.mob.getTarget();
+        double targetDistSqr = this.mob.distanceToSqr(target.getX(), target.getY(), target.getZ());
+        Entity mount = this.mob.getRootVehicle();
+        float speedModifier = 1.0F;
+        if (mount instanceof Mob vehicleMob) {
+            speedModifier = vehicleMob.chargeSpeedModifier();
         }
 
-        this.mob.lookAt(livingEntity, 30.0F, 30.0F);
-        this.mob.getLookControl().setLookAt(livingEntity, 30.0F, 30.0F);
+        this.mob.lookAt(target, 30.0F, 30.0F);
+        this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
         if (this.engageTime < 0) {
-            if (d > this.attackRadiusSqr) {
-                this.mob.getNavigation().moveTo(livingEntity, f * this.speedModifierWhenRepositioning);
+            if (targetDistSqr > this.attackRadiusSqr) {
+                this.mob.getNavigation().moveTo(target, speedModifier * this.speedModifierWhenRepositioning);
                 return;
             }
 
@@ -97,8 +99,8 @@ public class SpearUseGoal<T extends Monster> extends Goal {
             this.engageTime--;
             if (this.engageTime == 0) {
                 this.mob.stopUsingItem();
-                double e = Math.sqrt(d);
-                this.awayPos = LandRandomPos.getPosAway(this.mob, Math.max(0.0, 10.0 - e), Math.max(1.0, 14.0 - e), 7, livingEntity.position());
+                double distance = Math.sqrt(targetDistSqr);
+                this.awayPos = LandRandomPos.getPosAway(this.mob, Math.max(0.0, 10.0 - distance), Math.max(1.0, 14.0 - distance), 7, target.position());
                 this.fleeingTime = 1;
             }
         }
@@ -112,7 +114,7 @@ public class SpearUseGoal<T extends Monster> extends Goal {
         }
 
         if (this.awayPos != null) {
-            this.mob.getNavigation().moveTo(this.awayPos.x, this.awayPos.y, this.awayPos.z, f * this.speedModifierWhenRepositioning);
+            this.mob.getNavigation().moveTo(this.awayPos.x, this.awayPos.y, this.awayPos.z, speedModifier * this.speedModifierWhenRepositioning);
             if (this.mob.getNavigation().isDone()) {
                 if (this.fleeingTime > 0) {
                     this.done = true;
@@ -122,10 +124,10 @@ public class SpearUseGoal<T extends Monster> extends Goal {
                 this.awayPos = null;
             }
         } else {
-            this.mob.getNavigation().moveTo(livingEntity, f * this.speedModifierWhenCharging);
-            if (d < this.targetInRangeSqr || this.mob.getNavigation().isDone()) {
-                double g = Math.sqrt(d);
-                this.awayPos = LandRandomPos.getPosAway(this.mob, 6.0 - g, 9.0 - g, 7, livingEntity.position());
+            this.mob.getNavigation().moveTo(target, speedModifier * this.speedModifierWhenCharging);
+            if (targetDistSqr < this.targetInRangeSqr || this.mob.getNavigation().isDone()) {
+                double distance = Math.sqrt(targetDistSqr);
+                this.awayPos = LandRandomPos.getPosAway(this.mob, 6.0 - distance, 9.0 - distance, 7, target.position());
             }
         }
     }

@@ -6,6 +6,6 @@ import org.joml.Vector2ic;
 
 @Environment(EnvType.CLIENT)
 public interface ClientTooltipPositioner {
-    Vector2ic positionTooltip(int i, int j, int k, int l, int m, int n);
+    Vector2ic positionTooltip(int screenWidth, int screenHeight, int x, int y, int tooltipWidth, int tooltipHeight);
 }
 

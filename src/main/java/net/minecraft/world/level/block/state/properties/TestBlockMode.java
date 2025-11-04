@@ -15,19 +15,19 @@ public enum TestBlockMode implements StringRepresentable {
     FAIL(2, "fail"),
     ACCEPT(3, "accept");
 
-    private static final IntFunction<TestBlockMode> BY_ID = ByIdMap.continuous(testBlockMode -> testBlockMode.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+    private static final IntFunction<TestBlockMode> BY_ID = ByIdMap.continuous(mode -> mode.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     public static final Codec<TestBlockMode> CODEC = StringRepresentable.fromEnum(TestBlockMode::values);
-    public static final StreamCodec<ByteBuf, TestBlockMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, testBlockMode -> testBlockMode.id);
+    public static final StreamCodec<ByteBuf, TestBlockMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, mode -> mode.id);
     private final int id;
     private final String name;
     private final Component displayName;
     private final Component detailedMessage;
 
-    TestBlockMode(final int i, final String string) {
-        this.id = i;
-        this.name = string;
-        this.displayName = Component.translatable("test_block.mode." + string);
-        this.detailedMessage = Component.translatable("test_block.mode_info." + string);
+    TestBlockMode(final int id, final String name) {
+        this.id = id;
+        this.name = name;
+        this.displayName = Component.translatable("test_block.mode." + name);
+        this.detailedMessage = Component.translatable("test_block.mode_info." + name);
     }
 
     @Override

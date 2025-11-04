@@ -10,9 +10,9 @@ public final class SimpleMenuProvider implements MenuProvider {
     private final Component title;
     private final MenuConstructor menuConstructor;
 
-    public SimpleMenuProvider(MenuConstructor menuConstructor, Component component) {
+    public SimpleMenuProvider(final MenuConstructor menuConstructor, final Component title) {
         this.menuConstructor = menuConstructor;
-        this.title = component;
+        this.title = title;
     }
 
     @Override
@@ -21,8 +21,8 @@ public final class SimpleMenuProvider implements MenuProvider {
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        return this.menuConstructor.createMenu(i, inventory, player);
+    public AbstractContainerMenu createMenu(final int containerId, final Inventory inventory, final Player player) {
+        return this.menuConstructor.createMenu(containerId, inventory, player);
     }
 }
 

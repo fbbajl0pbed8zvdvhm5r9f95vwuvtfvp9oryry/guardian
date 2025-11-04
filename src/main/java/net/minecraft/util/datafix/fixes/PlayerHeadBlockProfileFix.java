@@ -7,25 +7,25 @@ import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 
 public class PlayerHeadBlockProfileFix extends NamedEntityFix {
-    public PlayerHeadBlockProfileFix(Schema schema) {
-        super(schema, false, "PlayerHeadBlockProfileFix", References.BLOCK_ENTITY, "minecraft:skull");
+    public PlayerHeadBlockProfileFix(final Schema outputSchema) {
+        super(outputSchema, false, "PlayerHeadBlockProfileFix", References.BLOCK_ENTITY, "minecraft:skull");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fix);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fix);
     }
 
-    private <T> Dynamic<T> fix(Dynamic<T> dynamic) {
-        Optional<Dynamic<T>> optional = dynamic.get("SkullOwner").result();
-        Optional<Dynamic<T>> optional2 = dynamic.get("ExtraType").result();
-        Optional<Dynamic<T>> optional3 = optional.or(() -> optional2);
-        if (optional3.isEmpty()) {
-            return dynamic;
+    private <T> Dynamic<T> fix(Dynamic<T> entity) {
+        Optional<Dynamic<T>> skullOwner = entity.get("SkullOwner").result();
+        Optional<Dynamic<T>> extraType = entity.get("ExtraType").result();
+        Optional<Dynamic<T>> profile = skullOwner.or(() -> extraType);
+        if (profile.isEmpty()) {
+            return entity;
         }
 
-        dynamic = dynamic.remove("SkullOwner").remove("ExtraType");
-        return dynamic.set("profile", ItemStackComponentizationFix.fixProfile(optional3.get()));
+        entity = entity.remove("SkullOwner").remove("ExtraType");
+        return entity.set("profile", ItemStackComponentizationFix.fixProfile(profile.get()));
     }
 }
 

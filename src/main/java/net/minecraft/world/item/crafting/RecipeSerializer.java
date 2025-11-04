@@ -45,8 +45,8 @@ public interface RecipeSerializer<T extends Recipe<?>> {
     @Deprecated
     StreamCodec<RegistryFriendlyByteBuf, T> streamCodec();
 
-    static <S extends RecipeSerializer<T>, T extends Recipe<?>> S register(String string, S recipeSerializer) {
-        return Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, string, recipeSerializer);
+    static <S extends RecipeSerializer<T>, T extends Recipe<?>> S register(final String name, final S serializer) {
+        return Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, name, serializer);
     }
 }
 

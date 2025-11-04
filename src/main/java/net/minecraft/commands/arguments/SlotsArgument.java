@@ -20,30 +20,30 @@ import net.minecraft.world.inventory.SlotRanges;
 public class SlotsArgument implements ArgumentType<SlotRange> {
     private static final Collection<String> EXAMPLES = List.of("container.*", "container.5", "weapon");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_SLOT = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("slot.unknown", object)
+        id -> Component.translatableEscape("slot.unknown", id)
     );
 
     public static SlotsArgument slots() {
         return new SlotsArgument();
     }
 
-    public static SlotRange getSlots(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, SlotRange.class);
+    public static SlotRange getSlots(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, SlotRange.class);
     }
 
-    public SlotRange parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = ParserUtils.readWhile(stringReader, c -> c != ' ');
-        SlotRange slotRange = SlotRanges.nameToIds(string);
-        if (slotRange == null) {
-            throw ERROR_UNKNOWN_SLOT.createWithContext(stringReader, string);
+    public SlotRange parse(final StringReader reader) throws CommandSyntaxException {
+        String name = ParserUtils.readWhile(reader, c -> c != ' ');
+        SlotRange result = SlotRanges.nameToIds(name);
+        if (result == null) {
+            throw ERROR_UNKNOWN_SLOT.createWithContext(reader, name);
         } else {
-            return slotRange;
+            return result;
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(SlotRanges.allNames(), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> contextBuilder, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(SlotRanges.allNames(), builder);
     }
 
     @Override

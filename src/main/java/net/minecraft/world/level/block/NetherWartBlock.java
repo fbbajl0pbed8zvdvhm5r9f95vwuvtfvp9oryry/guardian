@@ -20,49 +20,49 @@ public class NetherWartBlock extends VegetationBlock {
     public static final MapCodec<NetherWartBlock> CODEC = simpleCodec(NetherWartBlock::new);
     public static final int MAX_AGE = 3;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
-    private static final VoxelShape[] SHAPES = Block.boxes(3, i -> Block.column(16.0, 0.0, 5 + i * 3));
+    private static final VoxelShape[] SHAPES = Block.boxes(3, age -> Block.column(16.0, 0.0, 5 + age * 3));
 
     @Override
     public MapCodec<NetherWartBlock> codec() {
         return CODEC;
     }
 
-    protected NetherWartBlock(BlockBehaviour.Properties properties) {
+    protected NetherWartBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES[blockState.getValue(AGE)];
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES[state.getValue(AGE)];
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.is(Blocks.SOUL_SAND);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.is(Blocks.SOUL_SAND);
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return blockState.getValue(AGE) < 3;
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return state.getValue(AGE) < 3;
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        int i = blockState.getValue(AGE);
-        if (i < 3 && randomSource.nextInt(10) == 0) {
-            blockState = blockState.setValue(AGE, i + 1);
-            serverLevel.setBlock(blockPos, blockState, 2);
+    protected void randomTick(BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        int age = state.getValue(AGE);
+        if (age < 3 && random.nextInt(10) == 0) {
+            state = state.setValue(AGE, age + 1);
+            level.setBlock(pos, state, 2);
         }
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return new ItemStack(Items.NETHER_WART);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
     }
 }

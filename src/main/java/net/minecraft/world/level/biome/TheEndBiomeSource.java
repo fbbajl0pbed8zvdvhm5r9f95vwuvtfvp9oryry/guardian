@@ -12,14 +12,14 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 public class TheEndBiomeSource extends BiomeSource {
     public static final MapCodec<TheEndBiomeSource> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 RegistryOps.retrieveElement(Biomes.THE_END),
                 RegistryOps.retrieveElement(Biomes.END_HIGHLANDS),
                 RegistryOps.retrieveElement(Biomes.END_MIDLANDS),
                 RegistryOps.retrieveElement(Biomes.SMALL_END_ISLANDS),
                 RegistryOps.retrieveElement(Biomes.END_BARRENS)
             )
-            .apply(instance, instance.stable(TheEndBiomeSource::new))
+            .apply(i, i.stable(TheEndBiomeSource::new))
     );
     private final Holder<Biome> end;
     private final Holder<Biome> highlands;
@@ -27,22 +27,24 @@ public class TheEndBiomeSource extends BiomeSource {
     private final Holder<Biome> islands;
     private final Holder<Biome> barrens;
 
-    public static TheEndBiomeSource create(HolderGetter<Biome> holderGetter) {
+    public static TheEndBiomeSource create(final HolderGetter<Biome> biomes) {
         return new TheEndBiomeSource(
-            holderGetter.getOrThrow(Biomes.THE_END),
-            holderGetter.getOrThrow(Biomes.END_HIGHLANDS),
-            holderGetter.getOrThrow(Biomes.END_MIDLANDS),
-            holderGetter.getOrThrow(Biomes.SMALL_END_ISLANDS),
-            holderGetter.getOrThrow(Biomes.END_BARRENS)
+            biomes.getOrThrow(Biomes.THE_END),
+            biomes.getOrThrow(Biomes.END_HIGHLANDS),
+            biomes.getOrThrow(Biomes.END_MIDLANDS),
+            biomes.getOrThrow(Biomes.SMALL_END_ISLANDS),
+            biomes.getOrThrow(Biomes.END_BARRENS)
         );
     }
 
-    private TheEndBiomeSource(Holder<Biome> holder, Holder<Biome> holder2, Holder<Biome> holder3, Holder<Biome> holder4, Holder<Biome> holder5) {
-        this.end = holder;
-        this.highlands = holder2;
-        this.midlands = holder3;
-        this.islands = holder4;
-        this.barrens = holder5;
+    private TheEndBiomeSource(
+        final Holder<Biome> end, final Holder<Biome> highlands, final Holder<Biome> midlands, final Holder<Biome> islands, final Holder<Biome> barrens
+    ) {
+        this.end = end;
+        this.highlands = highlands;
+        this.midlands = midlands;
+        this.islands = islands;
+        this.barrens = barrens;
     }
 
     @Override
@@ -56,24 +58,24 @@ public class TheEndBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
-        int l = QuartPos.toBlock(i);
-        int m = QuartPos.toBlock(j);
-        int n = QuartPos.toBlock(k);
-        int o = SectionPos.blockToSectionCoord(l);
-        int p = SectionPos.blockToSectionCoord(n);
-        if ((long)o * o + (long)p * p <= 4096L) {
+    public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ, final Climate.Sampler sampler) {
+        int blockX = QuartPos.toBlock(quartX);
+        int blockY = QuartPos.toBlock(quartY);
+        int blockZ = QuartPos.toBlock(quartZ);
+        int chunkX = SectionPos.blockToSectionCoord(blockX);
+        int chunkZ = SectionPos.blockToSectionCoord(blockZ);
+        if ((long)chunkX * chunkX + (long)chunkZ * chunkZ <= 4096L) {
             return this.end;
         } else {
-            int q = (SectionPos.blockToSectionCoord(l) * 2 + 1) * 8;
-            int r = (SectionPos.blockToSectionCoord(n) * 2 + 1) * 8;
-            double d = sampler.erosion().compute(new DensityFunction.SinglePointContext(q, m, r));
-            if (d > 0.25) {
+            int weirdBlockX = (SectionPos.blockToSectionCoord(blockX) * 2 + 1) * 8;
+            int weirdBlockZ = (SectionPos.blockToSectionCoord(blockZ) * 2 + 1) * 8;
+            double heightValue = sampler.erosion().compute(new DensityFunction.SinglePointContext(weirdBlockX, blockY, weirdBlockZ));
+            if (heightValue > 0.25) {
                 return this.highlands;
-            } else if (d >= -0.0625) {
+            } else if (heightValue >= -0.0625) {
                 return this.midlands;
             } else {
-                return d < -0.21875 ? this.islands : this.barrens;
+                return heightValue < -0.21875 ? this.islands : this.barrens;
             }
         }
     }

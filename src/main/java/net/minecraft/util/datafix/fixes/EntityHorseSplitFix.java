@@ -7,30 +7,30 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import java.util.Objects;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class EntityHorseSplitFix extends EntityRenameFix {
-    public EntityHorseSplitFix(Schema schema, boolean bl) {
-        super("EntityHorseSplitFix", schema, bl);
+    public EntityHorseSplitFix(final Schema outputSchema, final boolean changesType) {
+        super("EntityHorseSplitFix", outputSchema, changesType);
     }
 
     @Override
-    protected Pair<String, Typed<?>> fix(String string, Typed<?> typed) {
-        if (Objects.equals("EntityHorse", string)) {
-            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-            int i = dynamic.get("Type").asInt(0);
+    protected Pair<String, Typed<?>> fix(final String name, final Typed<?> entity) {
+        if (Objects.equals("EntityHorse", name)) {
+            Dynamic<?> tag = entity.get(DSL.remainderFinder());
+            int type = tag.get("Type").asInt(0);
 
-            String string2 = switch (i) {
+            String newName = switch (type) {
                 case 1 -> "Donkey";
                 case 2 -> "Mule";
                 case 3 -> "ZombieHorse";
                 case 4 -> "SkeletonHorse";
                 default -> "Horse";
             };
-            Type<?> type = this.getOutputSchema().findChoiceType(References.ENTITY).types().get(string2);
-            return Pair.of(string2, Util.writeAndReadTypedOrThrow(typed, type, dynamicx -> dynamicx.remove("Type")));
+            Type<?> newType = this.getOutputSchema().findChoiceType(References.ENTITY).types().get(newName);
+            return Pair.of(newName, Util.writeAndReadTypedOrThrow(entity, newType, dynamic -> dynamic.remove("Type")));
         } else {
-            return Pair.of(string, typed);
+            return Pair.of(name, entity);
         }
     }
 }

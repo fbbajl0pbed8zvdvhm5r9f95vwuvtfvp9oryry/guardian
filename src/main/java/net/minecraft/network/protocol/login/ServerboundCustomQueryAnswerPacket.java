@@ -14,28 +14,28 @@ public record ServerboundCustomQueryAnswerPacket(int transactionId, @Nullable Cu
     );
     private static final int MAX_PAYLOAD_SIZE = 1048576;
 
-    private static ServerboundCustomQueryAnswerPacket read(FriendlyByteBuf friendlyByteBuf) {
-        int i = friendlyByteBuf.readVarInt();
-        return new ServerboundCustomQueryAnswerPacket(i, readPayload(i, friendlyByteBuf));
+    private static ServerboundCustomQueryAnswerPacket read(final FriendlyByteBuf input) {
+        int transactionId = input.readVarInt();
+        return new ServerboundCustomQueryAnswerPacket(transactionId, readPayload(transactionId, input));
     }
 
-    private static CustomQueryAnswerPayload readPayload(int i, FriendlyByteBuf friendlyByteBuf) {
-        return readUnknownPayload(friendlyByteBuf);
+    private static CustomQueryAnswerPayload readPayload(final int transactionId, final FriendlyByteBuf input) {
+        return readUnknownPayload(input);
     }
 
-    private static CustomQueryAnswerPayload readUnknownPayload(FriendlyByteBuf friendlyByteBuf) {
-        int i = friendlyByteBuf.readableBytes();
-        if (i >= 0 && i <= 1048576) {
-            friendlyByteBuf.skipBytes(i);
+    private static CustomQueryAnswerPayload readUnknownPayload(final FriendlyByteBuf input) {
+        int length = input.readableBytes();
+        if (length >= 0 && length <= 1048576) {
+            input.skipBytes(length);
             return DiscardedQueryAnswerPayload.INSTANCE;
         } else {
             throw new IllegalArgumentException("Payload may not be larger than 1048576 bytes");
         }
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.transactionId);
-        friendlyByteBuf.writeNullable(this.payload, (friendlyByteBufx, customQueryAnswerPayload) -> customQueryAnswerPayload.write(friendlyByteBufx));
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.transactionId);
+        output.writeNullable(this.payload, (buf, data) -> data.write(buf));
     }
 
     @Override
@@ -43,8 +43,8 @@ public record ServerboundCustomQueryAnswerPacket(int transactionId, @Nullable Cu
         return LoginPacketTypes.SERVERBOUND_CUSTOM_QUERY_ANSWER;
     }
 
-    public void handle(ServerLoginPacketListener serverLoginPacketListener) {
-        serverLoginPacketListener.handleCustomQueryPacket(this);
+    public void handle(final ServerLoginPacketListener listener) {
+        listener.handleCustomQueryPacket(this);
     }
 }
 

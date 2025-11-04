@@ -13,31 +13,27 @@ public class CriteriaRenameFix extends DataFix {
     private final String advancementId;
     private final UnaryOperator<String> conversions;
 
-    public CriteriaRenameFix(Schema schema, String string, String string2, UnaryOperator<String> unaryOperator) {
-        super(schema, false);
-        this.name = string;
-        this.advancementId = string2;
-        this.conversions = unaryOperator;
+    public CriteriaRenameFix(final Schema outputSchema, final String name, final String advancementId, final UnaryOperator<String> conversions) {
+        super(outputSchema, false);
+        this.name = name;
+        this.advancementId = advancementId;
+        this.conversions = conversions;
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            this.name, this.getInputSchema().getType(References.ADVANCEMENTS), typed -> typed.update(DSL.remainderFinder(), this::fixAdvancements)
+            this.name, this.getInputSchema().getType(References.ADVANCEMENTS), input -> input.update(DSL.remainderFinder(), this::fixAdvancements)
         );
     }
 
-    private Dynamic<?> fixAdvancements(Dynamic<?> dynamic) {
-        return dynamic.update(
+    private Dynamic<?> fixAdvancements(final Dynamic<?> tag) {
+        return tag.update(
             this.advancementId,
-            dynamicx -> dynamicx.update(
+            advancement -> advancement.update(
                 "criteria",
-                dynamicxx -> dynamicxx.updateMapValues(
-                    pair -> pair.mapFirst(
-                        dynamicxxx -> DataFixUtils.orElse(
-                            dynamicxxx.asString().map(string -> dynamicxxx.createString(this.conversions.apply(string))).result(), dynamicxxx
-                        )
-                    )
+                criteria -> criteria.updateMapValues(
+                    e -> e.mapFirst(k -> DataFixUtils.orElse(k.asString().map(s -> k.createString(this.conversions.apply(s))).result(), k))
                 )
             )
         );

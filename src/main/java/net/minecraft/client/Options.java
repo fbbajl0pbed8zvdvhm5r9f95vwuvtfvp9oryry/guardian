@@ -39,7 +39,6 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
@@ -66,6 +65,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -75,8 +75,8 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Options {
-    static final Logger LOGGER = LogUtils.getLogger();
-    static final Gson GSON = new Gson();
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Gson GSON = new Gson();
     private static final TypeToken<List<String>> LIST_OF_STRINGS_TYPE = new TypeToken<List<String>>() {};
     public static final int RENDER_DISTANCE_SHORT = 4;
     public static final int RENDER_DISTANCE_FAR = 12;
@@ -96,22 +96,13 @@ public class Options {
     private final OptionInstance<Boolean> hideSplashTexts = OptionInstance.createBoolean(
         "options.hideSplashTexts", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_HIDE_SPLASH_TEXTS), false
     );
-    private final OptionInstance<Double> sensitivity = new OptionInstance<>(
-        "options.sensitivity",
-        OptionInstance.noTooltip(),
-        (component, double_) -> {
-            if (double_ == 0.0) {
-                return genericValueLabel(component, Component.translatable("options.sensitivity.min"));
-            } else {
-                return double_ == 1.0
-                    ? genericValueLabel(component, Component.translatable("options.sensitivity.max"))
-                    : percentValueLabel(component, 2.0 * double_);
-            }
-        },
-        OptionInstance.UnitDouble.INSTANCE,
-        0.5,
-        double_ -> {}
-    );
+    private final OptionInstance<Double> sensitivity = new OptionInstance<>("options.sensitivity", OptionInstance.noTooltip(), (caption, value) -> {
+        if (value == 0.0) {
+            return genericValueLabel(caption, Component.translatable("options.sensitivity.min"));
+        } else {
+            return value == 1.0 ? genericValueLabel(caption, Component.translatable("options.sensitivity.max")) : percentValueLabel(caption, 2.0 * value);
+        }
+    }, OptionInstance.UnitDouble.INSTANCE, 0.5, value -> {});
     private final OptionInstance<Integer> renderDistance;
     private final OptionInstance<Integer> simulationDistance;
     private int serverRenderDistance = 0;
@@ -119,28 +110,28 @@ public class Options {
         "options.entityDistanceScaling",
         OptionInstance.noTooltip(),
         Options::percentValueLabel,
-        new OptionInstance.IntRange(2, 20).xmap(i -> i / 4.0, double_ -> (int)(double_ * 4.0), true),
+        new OptionInstance.IntRange(2, 20).xmap(value -> value / 4.0, value -> (int)(value * 4.0), true),
         Codec.doubleRange(0.5, 5.0),
         1.0,
-        double_ -> this.setGraphicsPresetToCustom()
+        value -> this.setGraphicsPresetToCustom()
     );
     public static final int UNLIMITED_FRAMERATE_CUTOFF = 260;
     private final OptionInstance<Integer> framerateLimit = new OptionInstance<>(
         "options.framerateLimit",
         OptionInstance.noTooltip(),
-        (component, integer) -> integer == 260
-            ? genericValueLabel(component, Component.translatable("options.framerateLimit.max"))
-            : genericValueLabel(component, Component.translatable("options.framerate", integer)),
-        new OptionInstance.IntRange(1, 26).xmap(i -> i * 10, integer -> integer / 10, true),
+        (caption, value) -> value == 260
+            ? genericValueLabel(caption, Component.translatable("options.framerateLimit.max"))
+            : genericValueLabel(caption, Component.translatable("options.framerate", value)),
+        new OptionInstance.IntRange(1, 26).xmap(value -> value * 10, value -> value / 10, true),
         Codec.intRange(10, 260),
         120,
-        integer -> Minecraft.getInstance().getFramerateLimitTracker().setFramerateLimit(integer)
+        value -> Minecraft.getInstance().getFramerateLimitTracker().setFramerateLimit(value)
     );
     private boolean isApplyingGraphicsPreset;
     private final OptionInstance<GraphicsPreset> graphicsPreset = new OptionInstance<>(
         "options.graphics.preset",
         OptionInstance.cachedConstantTooltip(Component.translatable("options.graphics.preset.tooltip")),
-        (component, graphicsPreset) -> genericValueLabel(component, Component.translatable(graphicsPreset.getKey())),
+        (caption, value) -> genericValueLabel(caption, Component.translatable(value.getKey())),
         new OptionInstance.SliderableEnum<>(List.of(GraphicsPreset.values()), GraphicsPreset.CODEC),
         GraphicsPreset.CODEC,
         GraphicsPreset.FANCY,
@@ -150,35 +141,34 @@ public class Options {
     private static final Component INACTIVITY_FPS_LIMIT_TOOLTIP_AFK = Component.translatable("options.inactivityFpsLimit.afk.tooltip");
     private final OptionInstance<InactivityFpsLimit> inactivityFpsLimit = new OptionInstance<>(
         "options.inactivityFpsLimit",
-        inactivityFpsLimit -> {
-            return switch (inactivityFpsLimit) {
+        value -> {
+            return switch (value) {
                 case MINIMIZED -> Tooltip.create(INACTIVITY_FPS_LIMIT_TOOLTIP_MINIMIZED);
                 case AFK -> Tooltip.create(INACTIVITY_FPS_LIMIT_TOOLTIP_AFK);
             };
         },
-        OptionInstance.forOptionEnum(),
+        (caption, value) -> value.caption(),
         new OptionInstance.Enum<>(Arrays.asList(InactivityFpsLimit.values()), InactivityFpsLimit.CODEC),
         InactivityFpsLimit.AFK,
-        inactivityFpsLimit -> {}
+        value -> {}
     );
     private final OptionInstance<CloudStatus> cloudStatus = new OptionInstance<>(
         "options.renderClouds",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
+        (caption, value) -> value.caption(),
         new OptionInstance.Enum<>(
-            Arrays.asList(CloudStatus.values()),
-            Codec.withAlternative(CloudStatus.CODEC, Codec.BOOL, boolean_ -> boolean_ ? CloudStatus.FANCY : CloudStatus.OFF)
+            Arrays.asList(CloudStatus.values()), Codec.withAlternative(CloudStatus.CODEC, Codec.BOOL, b -> b ? CloudStatus.FANCY : CloudStatus.OFF)
         ),
         CloudStatus.FANCY,
-        cloudStatus -> this.setGraphicsPresetToCustom()
+        value -> this.setGraphicsPresetToCustom()
     );
     private final OptionInstance<Integer> cloudRange = new OptionInstance<>(
         "options.renderCloudsDistance",
         OptionInstance.noTooltip(),
-        (component, integer) -> genericValueLabel(component, Component.translatable("options.chunks", integer)),
+        (caption, value) -> genericValueLabel(caption, Component.translatable("options.chunks", value)),
         new OptionInstance.IntRange(2, 128, true),
         128,
-        integer -> {
+        value -> {
             Minecraft.getInstance().levelRenderer.getCloudRenderer().markForRebuild();
             this.setGraphicsPresetToCustom();
         }
@@ -187,14 +177,14 @@ public class Options {
     private final OptionInstance<Integer> weatherRadius = new OptionInstance<>(
         "options.weatherRadius",
         OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_WEATHER_RADIUS),
-        (component, integer) -> genericValueLabel(component, Component.translatable("options.blocks", integer)),
+        (caption, value) -> genericValueLabel(caption, Component.translatable("options.blocks", value)),
         new OptionInstance.IntRange(3, 10, true),
         10,
-        integer -> this.setGraphicsPresetToCustom()
+        ignored -> this.setGraphicsPresetToCustom()
     );
     private static final Component GRAPHICS_TOOLTIP_CUTOUT_LEAVES = Component.translatable("options.cutoutLeaves.tooltip");
     private final OptionInstance<Boolean> cutoutLeaves = OptionInstance.createBoolean(
-        "options.cutoutLeaves", OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_CUTOUT_LEAVES), true, boolean_ -> {
+        "options.cutoutLeaves", OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_CUTOUT_LEAVES), true, ignored -> {
             Minecraft.getInstance().levelRenderer.allChanged();
             this.setGraphicsPresetToCustom();
         }
@@ -205,10 +195,10 @@ public class Options {
     );
     private static final Component GRAPHICS_TOOLTIP_IMPROVED_TRANSPARENCY = Component.translatable("options.improvedTransparency.tooltip");
     private final OptionInstance<Boolean> improvedTransparency = OptionInstance.createBoolean(
-        "options.improvedTransparency", OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_IMPROVED_TRANSPARENCY), false, boolean_ -> {
+        "options.improvedTransparency", OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_IMPROVED_TRANSPARENCY), false, value -> {
             Minecraft minecraftx = Minecraft.getInstance();
             GpuWarnlistManager gpuWarnlistManager = minecraftx.getGpuWarnlistManager();
-            if (boolean_ && gpuWarnlistManager.willShowWarning()) {
+            if (value && gpuWarnlistManager.willShowWarning()) {
                 gpuWarnlistManager.showWarning();
             } else {
                 minecraftx.levelRenderer.allChanged();
@@ -216,7 +206,7 @@ public class Options {
             }
         }
     );
-    private final OptionInstance<Boolean> ambientOcclusion = OptionInstance.createBoolean("options.ao", true, boolean_ -> {
+    private final OptionInstance<Boolean> ambientOcclusion = OptionInstance.createBoolean("options.ao", true, value -> {
         Minecraft.getInstance().levelRenderer.allChanged();
         this.setGraphicsPresetToCustom();
     });
@@ -224,51 +214,51 @@ public class Options {
     private final OptionInstance<Double> chunkSectionFadeInTime = new OptionInstance<>(
         "options.chunkFade",
         OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_CHUNK_FADE),
-        (component, double_) -> double_ <= 0.0
+        (caption, value) -> value <= 0.0
             ? Component.translatable("options.chunkFade.none")
-            : Component.translatable("options.chunkFade.seconds", String.format(Locale.ROOT, "%.2f", double_)),
-        new OptionInstance.IntRange(0, 40).xmap(i -> i / 20.0, double_ -> (int)(double_ * 20.0), true),
+            : Component.translatable("options.chunkFade.seconds", String.format(Locale.ROOT, "%.2f", value)),
+        new OptionInstance.IntRange(0, 40).xmap(value -> value / 20.0, value -> (int)(value * 20.0), true),
         Codec.doubleRange(0.0, 2.0),
         0.75,
-        double_ -> {}
+        value -> {}
     );
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_NONE = Component.translatable("options.prioritizeChunkUpdates.none.tooltip");
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = Component.translatable("options.prioritizeChunkUpdates.byPlayer.tooltip");
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_NEARBY = Component.translatable("options.prioritizeChunkUpdates.nearby.tooltip");
     private final OptionInstance<PrioritizeChunkUpdates> prioritizeChunkUpdates = new OptionInstance<>(
         "options.prioritizeChunkUpdates",
-        prioritizeChunkUpdates -> {
-            return switch (prioritizeChunkUpdates) {
+        value -> {
+            return switch (value) {
                 case NONE -> Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_NONE);
                 case PLAYER_AFFECTED -> Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED);
                 case NEARBY -> Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_NEARBY);
             };
         },
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(Arrays.asList(PrioritizeChunkUpdates.values()), Codec.INT.xmap(PrioritizeChunkUpdates::byId, PrioritizeChunkUpdates::getId)),
+        (caption, value) -> value.caption(),
+        new OptionInstance.Enum<>(Arrays.asList(PrioritizeChunkUpdates.values()), PrioritizeChunkUpdates.LEGACY_CODEC),
         PrioritizeChunkUpdates.NONE,
-        prioritizeChunkUpdates -> this.setGraphicsPresetToCustom()
+        value -> this.setGraphicsPresetToCustom()
     );
     public List<String> resourcePacks = Lists.newArrayList();
     public List<String> incompatibleResourcePacks = Lists.newArrayList();
     private final OptionInstance<ChatVisiblity> chatVisibility = new OptionInstance<>(
         "options.chat.visibility",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(Arrays.asList(ChatVisiblity.values()), Codec.INT.xmap(ChatVisiblity::byId, ChatVisiblity::getId)),
+        (caption, value) -> value.caption(),
+        new OptionInstance.Enum<>(Arrays.asList(ChatVisiblity.values()), ChatVisiblity.LEGACY_CODEC),
         ChatVisiblity.FULL,
-        chatVisiblity -> {}
+        value -> {}
     );
     private final OptionInstance<Double> chatOpacity = new OptionInstance<>(
         "options.chat.opacity",
         OptionInstance.noTooltip(),
-        (component, double_) -> percentValueLabel(component, double_ * 0.9 + 0.1),
+        (caption, value) -> percentValueLabel(caption, value * 0.9 + 0.1),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        double_ -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatLineSpacing = new OptionInstance<>(
-        "options.chat.line_spacing", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 0.0, double_ -> {}
+        "options.chat.line_spacing", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 0.0, value -> {}
     );
     private static final Component MENU_BACKGROUND_BLURRINESS_TOOLTIP = Component.translatable("options.accessibility.menu_background_blurriness.tooltip");
     private static final int BLURRINESS_DEFAULT_VALUE = 5;
@@ -278,7 +268,7 @@ public class Options {
         Options::genericValueOrOffLabel,
         new OptionInstance.IntRange(0, 10),
         5,
-        integer -> this.setGraphicsPresetToCustom()
+        value -> this.setGraphicsPresetToCustom()
     );
     private final OptionInstance<Double> textBackgroundOpacity = new OptionInstance<>(
         "options.accessibility.text_background_opacity",
@@ -286,22 +276,22 @@ public class Options {
         Options::percentValueLabel,
         OptionInstance.UnitDouble.INSTANCE,
         0.5,
-        double_ -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
     );
     private final OptionInstance<Double> panoramaSpeed = new OptionInstance<>(
-        "options.accessibility.panorama_speed", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, double_ -> {}
+        "options.accessibility.panorama_speed", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, v -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_CONTRAST_MODE = Component.translatable("options.accessibility.high_contrast.tooltip");
     private final OptionInstance<Boolean> highContrast = OptionInstance.createBoolean(
-        "options.accessibility.high_contrast", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_CONTRAST_MODE), false, boolean_ -> {
-            PackRepository packRepository = Minecraft.getInstance().getResourcePackRepository();
-            boolean blx = packRepository.getSelectedIds().contains("high_contrast");
-            if (!blx && boolean_) {
-                if (packRepository.addPack("high_contrast")) {
-                    this.updateResourcePacks(packRepository);
+        "options.accessibility.high_contrast", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_CONTRAST_MODE), false, value -> {
+            PackRepository packRepo = Minecraft.getInstance().getResourcePackRepository();
+            boolean isSelected = packRepo.getSelectedIds().contains("high_contrast");
+            if (!isSelected && value) {
+                if (packRepo.addPack("high_contrast")) {
+                    this.updateResourcePacks(packRepo);
                 }
-            } else if (blx && !boolean_ && packRepository.removePack("high_contrast")) {
-                this.updateResourcePacks(packRepository);
+            } else if (isSelected && !value && packRepo.removePack("high_contrast")) {
+                this.updateResourcePacks(packRepo);
             }
         }
     );
@@ -326,84 +316,84 @@ public class Options {
     private final OptionInstance<HumanoidArm> mainHand = new OptionInstance<>(
         "options.mainHand",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
+        (caption, value) -> value.caption(),
         new OptionInstance.Enum<>(Arrays.asList(HumanoidArm.values()), HumanoidArm.CODEC),
         HumanoidArm.RIGHT,
-        humanoidArm -> {}
+        value -> {}
     );
     public int overrideWidth;
     public int overrideHeight;
     private final OptionInstance<Double> chatScale = new OptionInstance<>(
         "options.chat.scale",
         OptionInstance.noTooltip(),
-        (component, double_) -> double_ == 0.0 ? CommonComponents.optionStatus(component, false) : percentValueLabel(component, double_),
+        (caption, value) -> value == 0.0 ? CommonComponents.optionStatus(caption, false) : percentValueLabel(caption, value),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        double_ -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatWidth = new OptionInstance<>(
         "options.chat.width",
         OptionInstance.noTooltip(),
-        (component, double_) -> pixelValueLabel(component, ChatComponent.getWidth(double_)),
+        (caption, value) -> pixelValueLabel(caption, ChatComponent.getWidth(value)),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        double_ -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatHeightUnfocused = new OptionInstance<>(
         "options.chat.height.unfocused",
         OptionInstance.noTooltip(),
-        (component, double_) -> pixelValueLabel(component, ChatComponent.getHeight(double_)),
+        (caption, value) -> pixelValueLabel(caption, ChatComponent.getHeight(value)),
         OptionInstance.UnitDouble.INSTANCE,
         ChatComponent.defaultUnfocusedPct(),
-        double_ -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatHeightFocused = new OptionInstance<>(
         "options.chat.height.focused",
         OptionInstance.noTooltip(),
-        (component, double_) -> pixelValueLabel(component, ChatComponent.getHeight(double_)),
+        (caption, value) -> pixelValueLabel(caption, ChatComponent.getHeight(value)),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        double_ -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatDelay = new OptionInstance<>(
         "options.chat.delay_instant",
         OptionInstance.noTooltip(),
-        (component, double_) -> double_ <= 0.0
+        (caption, value) -> value <= 0.0
             ? Component.translatable("options.chat.delay_none")
-            : Component.translatable("options.chat.delay", String.format(Locale.ROOT, "%.1f", double_)),
-        new OptionInstance.IntRange(0, 60).xmap(i -> i / 10.0, double_ -> (int)(double_ * 10.0), true),
+            : Component.translatable("options.chat.delay", String.format(Locale.ROOT, "%.1f", value)),
+        new OptionInstance.IntRange(0, 60).xmap(value -> value / 10.0, value -> (int)(value * 10.0), true),
         Codec.doubleRange(0.0, 6.0),
         0.0,
-        double_ -> Minecraft.getInstance().getChatListener().setMessageDelay(double_)
+        value -> Minecraft.getInstance().getChatListener().setMessageDelay(value)
     );
     private static final Component ACCESSIBILITY_TOOLTIP_NOTIFICATION_DISPLAY_TIME = Component.translatable("options.notifications.display_time.tooltip");
     private final OptionInstance<Double> notificationDisplayTime = new OptionInstance<>(
         "options.notifications.display_time",
         OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_NOTIFICATION_DISPLAY_TIME),
-        (component, double_) -> genericValueLabel(component, Component.translatable("options.multiplier", double_)),
-        new OptionInstance.IntRange(5, 100).xmap(i -> i / 10.0, double_ -> (int)(double_ * 10.0), true),
+        (caption, value) -> genericValueLabel(caption, Component.translatable("options.multiplier", value)),
+        new OptionInstance.IntRange(5, 100).xmap(value -> value / 10.0, value -> (int)(value * 10.0), true),
         Codec.doubleRange(0.5, 10.0),
         1.0,
-        double_ -> {}
+        value -> {}
     );
     private final OptionInstance<Integer> mipmapLevels = new OptionInstance<>(
         "options.mipmapLevels",
         OptionInstance.noTooltip(),
-        (component, integer) -> integer == 0 ? CommonComponents.optionStatus(component, false) : genericValueLabel(component, integer),
+        (caption, value) -> value == 0 ? CommonComponents.optionStatus(caption, false) : genericValueLabel(caption, value),
         new OptionInstance.IntRange(0, 4),
         4,
-        integer -> this.setGraphicsPresetToCustom()
+        value -> this.setGraphicsPresetToCustom()
     );
     private static final Component GRAPHICS_TOOLTIP_ANISOTROPIC_FILTERING = Component.translatable("options.maxAnisotropy.tooltip");
     private final OptionInstance<Integer> maxAnisotropyBit = new OptionInstance<>(
         "options.maxAnisotropy",
         OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_ANISOTROPIC_FILTERING),
-        (component, integer) -> integer == 0
-            ? CommonComponents.optionStatus(component, false)
-            : genericValueLabel(component, Component.translatable("options.multiplier", Integer.toString(1 << integer))),
+        (caption, value) -> value == 0
+            ? CommonComponents.optionStatus(caption, false)
+            : genericValueLabel(caption, Component.translatable("options.multiplier", Integer.toString(1 << value))),
         new OptionInstance.IntRange(0, 3),
         2,
-        integer -> {
+        value -> {
             this.setGraphicsPresetToCustom();
             Minecraft.getInstance().levelRenderer.onChangeMaxAnisotropy();
         }
@@ -412,43 +402,41 @@ public class Options {
     private final OptionInstance<AttackIndicatorStatus> attackIndicator = new OptionInstance<>(
         "options.attackIndicator",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(Arrays.asList(AttackIndicatorStatus.values()), Codec.INT.xmap(AttackIndicatorStatus::byId, AttackIndicatorStatus::getId)),
+        (caption, value) -> value.caption(),
+        new OptionInstance.Enum<>(Arrays.asList(AttackIndicatorStatus.values()), AttackIndicatorStatus.LEGACY_CODEC),
         AttackIndicatorStatus.CROSSHAIR,
-        attackIndicatorStatus -> {}
+        value -> {}
     );
     public TutorialSteps tutorialStep = TutorialSteps.MOVEMENT;
     public boolean joinedFirstServer = false;
-    private final OptionInstance<Integer> biomeBlendRadius = new OptionInstance<>(
-        "options.biomeBlendRadius", OptionInstance.noTooltip(), (component, integer) -> {
-            int i = integer * 2 + 1;
-            return genericValueLabel(component, Component.translatable("options.biomeBlendRadius." + i));
-        }, new OptionInstance.IntRange(0, 7, false), 2, integer -> {
-            Minecraft.getInstance().levelRenderer.allChanged();
-            this.setGraphicsPresetToCustom();
-        }
-    );
+    private final OptionInstance<Integer> biomeBlendRadius = new OptionInstance<>("options.biomeBlendRadius", OptionInstance.noTooltip(), (caption, value) -> {
+        int dist = value * 2 + 1;
+        return genericValueLabel(caption, Component.translatable("options.biomeBlendRadius." + dist));
+    }, new OptionInstance.IntRange(0, 7, false), 2, value -> {
+        Minecraft.getInstance().levelRenderer.allChanged();
+        this.setGraphicsPresetToCustom();
+    });
     private final OptionInstance<Double> mouseWheelSensitivity = new OptionInstance<>(
         "options.mouseWheelSensitivity",
         OptionInstance.noTooltip(),
-        (component, double_) -> genericValueLabel(component, Component.literal(String.format(Locale.ROOT, "%.2f", double_))),
+        (caption, value) -> genericValueLabel(caption, Component.literal(String.format(Locale.ROOT, "%.2f", value))),
         new OptionInstance.IntRange(-200, 100).xmap(Options::logMouse, Options::unlogMouse, false),
         Codec.doubleRange(logMouse(-200), logMouse(100)),
         logMouse(0),
-        double_ -> {}
+        value -> {}
     );
-    private final OptionInstance<Boolean> rawMouseInput = OptionInstance.createBoolean("options.rawMouseInput", true, boolean_ -> {
+    private final OptionInstance<Boolean> rawMouseInput = OptionInstance.createBoolean("options.rawMouseInput", true, value -> {
         Window window = Minecraft.getInstance().getWindow();
         if (window != null) {
-            window.updateRawMouseInput(boolean_);
+            window.updateRawMouseInput(value);
         }
     });
     private static final Component ALLOW_CURSOR_CHANGES_TOOLTIP = Component.translatable("options.allowCursorChanges.tooltip");
     private final OptionInstance<Boolean> allowCursorChanges = OptionInstance.createBoolean(
-        "options.allowCursorChanges", OptionInstance.cachedConstantTooltip(ALLOW_CURSOR_CHANGES_TOOLTIP), true, boolean_ -> {
+        "options.allowCursorChanges", OptionInstance.cachedConstantTooltip(ALLOW_CURSOR_CHANGES_TOOLTIP), true, value -> {
             Window window = Minecraft.getInstance().getWindow();
             if (window != null) {
-                window.setAllowCursorChanges(boolean_);
+                window.setAllowCursorChanges(value);
             }
         }
     );
@@ -463,20 +451,20 @@ public class Options {
     private final OptionInstance<Boolean> chatColors = OptionInstance.createBoolean("options.chat.color", true);
     private final OptionInstance<Boolean> chatLinks = OptionInstance.createBoolean("options.chat.links", true);
     private final OptionInstance<Boolean> chatLinksPrompt = OptionInstance.createBoolean("options.chat.links.prompt", true);
-    private final OptionInstance<Boolean> enableVsync = OptionInstance.createBoolean("options.vsync", true, boolean_ -> {
+    private final OptionInstance<Boolean> enableVsync = OptionInstance.createBoolean("options.vsync", true, value -> {
         if (Minecraft.getInstance().getWindow() != null) {
-            Minecraft.getInstance().getWindow().updateVsync(boolean_);
+            Minecraft.getInstance().getWindow().updateVsync(value);
         }
     });
     private final OptionInstance<Boolean> entityShadows = OptionInstance.createBoolean(
-        "options.entityShadows", OptionInstance.noTooltip(), true, boolean_ -> this.setGraphicsPresetToCustom()
+        "options.entityShadows", OptionInstance.noTooltip(), true, value -> this.setGraphicsPresetToCustom()
     );
-    private final OptionInstance<Boolean> forceUnicodeFont = OptionInstance.createBoolean("options.forceUnicodeFont", false, boolean_ -> updateFontOptions());
+    private final OptionInstance<Boolean> forceUnicodeFont = OptionInstance.createBoolean("options.forceUnicodeFont", false, value -> updateFontOptions());
     private final OptionInstance<Boolean> japaneseGlyphVariants = OptionInstance.createBoolean(
         "options.japaneseGlyphVariants",
         OptionInstance.cachedConstantTooltip(Component.translatable("options.japaneseGlyphVariants.tooltip")),
         japaneseGlyphVariantsDefault(),
-        boolean_ -> updateFontOptions()
+        value -> updateFontOptions()
     );
     private final OptionInstance<Boolean> invertXMouse = OptionInstance.createBoolean("options.invertMouseX", false);
     private final OptionInstance<Boolean> invertYMouse = OptionInstance.createBoolean("options.invertMouseY", false);
@@ -487,13 +475,13 @@ public class Options {
     );
     private static final Component ALLOW_SERVER_LISTING_TOOLTIP = Component.translatable("options.allowServerListing.tooltip");
     private final OptionInstance<Boolean> allowServerListing = OptionInstance.createBoolean(
-        "options.allowServerListing", OptionInstance.cachedConstantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, boolean_ -> {}
+        "options.allowServerListing", OptionInstance.cachedConstantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, value -> {}
     );
     private final OptionInstance<Boolean> reducedDebugInfo = OptionInstance.createBoolean(
-        "options.reducedDebugInfo", OptionInstance.noTooltip(), false, boolean_ -> Minecraft.getInstance().debugEntries.rebuildCurrentList()
+        "options.reducedDebugInfo", OptionInstance.noTooltip(), false, ignored -> Minecraft.getInstance().debugEntries.rebuildCurrentList()
     );
     private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes = Util.makeEnumMap(
-        SoundSource.class, soundSource -> this.createSoundSliderOptionInstance("soundCategory." + soundSource.getName(), soundSource)
+        SoundSource.class, source -> this.createSoundSliderOptionInstance("soundCategory." + source.getName(), source)
     );
     private static final Component CLOSED_CAPTIONS_TOOLTIP = Component.translatable("options.showSubtitles.tooltip");
     private final OptionInstance<Boolean> showSubtitles = OptionInstance.createBoolean(
@@ -503,9 +491,9 @@ public class Options {
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_OFF = Component.translatable("options.directionalAudio.off.tooltip");
     private final OptionInstance<Boolean> directionalAudio = OptionInstance.createBoolean(
         "options.directionalAudio",
-        boolean_ -> boolean_ ? Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_ON) : Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_OFF),
+        value -> value ? Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_ON) : Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_OFF),
         false,
-        boolean_ -> {
+        value -> {
             SoundManager soundManager = Minecraft.getInstance().getSoundManager();
             soundManager.reload();
             soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -514,17 +502,17 @@ public class Options {
     private final OptionInstance<Boolean> backgroundForChatOnly = new OptionInstance<>(
         "options.accessibility.text_background",
         OptionInstance.noTooltip(),
-        (component, boolean_) -> boolean_
+        (caption, value) -> value
             ? Component.translatable("options.accessibility.text_background.chat")
             : Component.translatable("options.accessibility.text_background.everywhere"),
         OptionInstance.BOOLEAN_VALUES,
         true,
-        boolean_ -> {}
+        value -> {}
     );
     private final OptionInstance<Boolean> touchscreen = OptionInstance.createBoolean("options.touchscreen", false);
-    private final OptionInstance<Boolean> fullscreen = OptionInstance.createBoolean("options.fullscreen", false, boolean_ -> {
+    private final OptionInstance<Boolean> fullscreen = OptionInstance.createBoolean("options.fullscreen", false, value -> {
         Minecraft minecraftx = Minecraft.getInstance();
-        if (minecraftx.getWindow() != null && minecraftx.getWindow().isFullscreen() != boolean_) {
+        if (minecraftx.getWindow() != null && minecraftx.getWindow().isFullscreen() != value) {
             minecraftx.getWindow().toggleFullScreen();
             this.fullscreen().set(minecraftx.getWindow().isFullscreen());
         }
@@ -533,42 +521,27 @@ public class Options {
     private static final Component KEY_TOGGLE = Component.translatable("options.key.toggle");
     private static final Component KEY_HOLD = Component.translatable("options.key.hold");
     private final OptionInstance<Boolean> toggleCrouch = new OptionInstance<>(
-        "key.sneak",
-        OptionInstance.noTooltip(),
-        (component, boolean_) -> boolean_ ? KEY_TOGGLE : KEY_HOLD,
-        OptionInstance.BOOLEAN_VALUES,
-        false,
-        boolean_ -> {}
+        "key.sneak", OptionInstance.noTooltip(), (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, value -> {}
     );
     private final OptionInstance<Boolean> toggleSprint = new OptionInstance<>(
-        "key.sprint",
-        OptionInstance.noTooltip(),
-        (component, boolean_) -> boolean_ ? KEY_TOGGLE : KEY_HOLD,
-        OptionInstance.BOOLEAN_VALUES,
-        false,
-        boolean_ -> {}
+        "key.sprint", OptionInstance.noTooltip(), (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, value -> {}
     );
     private final OptionInstance<Boolean> toggleAttack = new OptionInstance<>(
-        "key.attack",
-        OptionInstance.noTooltip(),
-        (component, boolean_) -> boolean_ ? KEY_TOGGLE : KEY_HOLD,
-        OptionInstance.BOOLEAN_VALUES,
-        false,
-        boolean_ -> {}
+        "key.attack", OptionInstance.noTooltip(), (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, value -> {}
     );
     private final OptionInstance<Boolean> toggleUse = new OptionInstance<>(
-        "key.use", OptionInstance.noTooltip(), (component, boolean_) -> boolean_ ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, boolean_ -> {}
+        "key.use", OptionInstance.noTooltip(), (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, value -> {}
     );
     private static final Component SPRINT_WINDOW_TOOLTIP = Component.translatable("options.sprintWindow.tooltip");
     private final OptionInstance<Integer> sprintWindow = new OptionInstance<>(
         "options.sprintWindow",
         OptionInstance.cachedConstantTooltip(SPRINT_WINDOW_TOOLTIP),
-        (component, integer) -> integer == 0
-            ? genericValueLabel(component, Component.translatable("options.off"))
-            : genericValueLabel(component, Component.translatable("options.value", integer)),
+        (caption, value) -> value == 0
+            ? genericValueLabel(caption, Component.translatable("options.off"))
+            : genericValueLabel(caption, Component.translatable("options.value", value)),
         new OptionInstance.IntRange(0, 10),
         7,
-        integer -> {}
+        value -> {}
     );
     public boolean skipMultiplayerWarning;
     private static final Component CHAT_TOOLTIP_HIDE_MATCHED_NAMES = Component.translatable("options.hideMatchedNames.tooltip");
@@ -724,17 +697,17 @@ public class Options {
     private final OptionInstance<Integer> fov = new OptionInstance<>(
         "options.fov",
         OptionInstance.noTooltip(),
-        (component, integer) -> {
-            return switch (integer) {
-                case 70 -> genericValueLabel(component, Component.translatable("options.fov.min"));
-                case 110 -> genericValueLabel(component, Component.translatable("options.fov.max"));
-                default -> genericValueLabel(component, integer);
+        (caption, value) -> {
+            return switch (value) {
+                case 70 -> genericValueLabel(caption, Component.translatable("options.fov.min"));
+                case 110 -> genericValueLabel(caption, Component.translatable("options.fov.max"));
+                default -> genericValueLabel(caption, value);
             };
         },
         new OptionInstance.IntRange(30, 110),
-        Codec.DOUBLE.xmap(double_ -> (int)(double_ * 40.0 + 70.0), integer -> (integer.intValue() - 70.0) / 40.0),
+        Codec.DOUBLE.xmap(value -> (int)(value * 40.0 + 70.0), value -> (value.intValue() - 70.0) / 40.0),
         70,
-        integer -> Minecraft.getInstance().levelRenderer.needsUpdate()
+        value -> Minecraft.getInstance().levelRenderer.needsUpdate()
     );
     private static final Component TELEMETRY_TOOLTIP = Component.translatable(
         "options.telemetry.button.tooltip", Component.translatable("options.telemetry.state.minimal"), Component.translatable("options.telemetry.state.all")
@@ -742,18 +715,18 @@ public class Options {
     private final OptionInstance<Boolean> telemetryOptInExtra = OptionInstance.createBoolean(
         "options.telemetry.button",
         OptionInstance.cachedConstantTooltip(TELEMETRY_TOOLTIP),
-        (component, boolean_) -> {
+        (caption, value) -> {
             Minecraft minecraftx = Minecraft.getInstance();
             if (!minecraftx.allowsTelemetry()) {
                 return Component.translatable("options.telemetry.state.none");
             } else {
-                return boolean_ && minecraftx.extraTelemetryAvailable()
+                return value && minecraftx.extraTelemetryAvailable()
                     ? Component.translatable("options.telemetry.state.all")
                     : Component.translatable("options.telemetry.state.minimal");
             }
         },
         false,
-        boolean_ -> {}
+        value -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = Component.translatable("options.screenEffectScale.tooltip");
     private final OptionInstance<Double> screenEffectScale = new OptionInstance<>(
@@ -762,7 +735,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        double_ -> {}
+        value -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_FOV_EFFECT = Component.translatable("options.fovEffectScale.tooltip");
     private final OptionInstance<Double> fovEffectScale = new OptionInstance<>(
@@ -772,7 +745,7 @@ public class Options {
         OptionInstance.UnitDouble.INSTANCE.xmap(Mth::square, Math::sqrt),
         Codec.doubleRange(0.0, 1.0),
         1.0,
-        double_ -> {}
+        value -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_DARKNESS_EFFECT = Component.translatable("options.darknessEffectScale.tooltip");
     private final OptionInstance<Double> darknessEffectScale = new OptionInstance<>(
@@ -781,7 +754,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE.xmap(Mth::square, Math::sqrt),
         1.0,
-        double_ -> {}
+        value -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_GLINT_SPEED = Component.translatable("options.glintSpeed.tooltip");
     private final OptionInstance<Double> glintSpeed = new OptionInstance<>(
@@ -790,7 +763,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         0.5,
-        double_ -> {}
+        value -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_GLINT_STRENGTH = Component.translatable("options.glintStrength.tooltip");
     private final OptionInstance<Double> glintStrength = new OptionInstance<>(
@@ -799,7 +772,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         0.75,
-        double_ -> {}
+        value -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH = Component.translatable("options.damageTiltStrength.tooltip");
     private final OptionInstance<Double> damageTiltStrength = new OptionInstance<>(
@@ -808,73 +781,80 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        double_ -> {}
+        value -> {}
     );
-    private final OptionInstance<Double> gamma = new OptionInstance<>("options.gamma", OptionInstance.noTooltip(), (component, double_) -> {
-        int i = (int)(double_ * 100.0);
-        if (i == 0) {
-            return genericValueLabel(component, Component.translatable("options.gamma.min"));
-        } else if (i == 50) {
-            return genericValueLabel(component, Component.translatable("options.gamma.default"));
-        } else {
-            return i == 100 ? genericValueLabel(component, Component.translatable("options.gamma.max")) : genericValueLabel(component, i);
-        }
-    }, OptionInstance.UnitDouble.INSTANCE, 0.5, double_ -> {});
+    private final OptionInstance<Double> gamma = new OptionInstance<>(
+        "options.gamma",
+        OptionInstance.noTooltip(),
+        (caption, value) -> {
+            int progressValueToDisplay = (int)(value * 100.0);
+            if (progressValueToDisplay == 0) {
+                return genericValueLabel(caption, Component.translatable("options.gamma.min"));
+            } else if (progressValueToDisplay == 50) {
+                return genericValueLabel(caption, Component.translatable("options.gamma.default"));
+            } else {
+                return progressValueToDisplay == 100
+                    ? genericValueLabel(caption, Component.translatable("options.gamma.max"))
+                    : genericValueLabel(caption, progressValueToDisplay);
+            }
+        },
+        OptionInstance.UnitDouble.INSTANCE,
+        0.5,
+        value -> {}
+    );
     public static final int AUTO_GUI_SCALE = 0;
     private static final int MAX_GUI_SCALE_INCLUSIVE = 2147483646;
     private final OptionInstance<Integer> guiScale = new OptionInstance<>(
         "options.guiScale",
         OptionInstance.noTooltip(),
-        (component, integer) -> integer == 0 ? Component.translatable("options.guiScale.auto") : Component.literal(Integer.toString(integer)),
+        (caption, value) -> value == 0 ? Component.translatable("options.guiScale.auto") : Component.literal(Integer.toString(value)),
         new OptionInstance.ClampingLazyMaxIntRange(0, () -> {
             Minecraft minecraftx = Minecraft.getInstance();
             return !minecraftx.isRunning() ? 2147483646 : minecraftx.getWindow().calculateScale(0, minecraftx.isEnforceUnicode());
         }, 2147483646),
         0,
-        integer -> this.minecraft.resizeDisplay()
+        value -> this.minecraft.resizeDisplay()
     );
     private final OptionInstance<ParticleStatus> particles = new OptionInstance<>(
         "options.particles",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(Arrays.asList(ParticleStatus.values()), Codec.INT.xmap(ParticleStatus::byId, ParticleStatus::getId)),
+        (caption, value) -> value.caption(),
+        new OptionInstance.Enum<>(Arrays.asList(ParticleStatus.values()), ParticleStatus.LEGACY_CODEC),
         ParticleStatus.ALL,
-        particleStatus -> this.setGraphicsPresetToCustom()
+        value -> this.setGraphicsPresetToCustom()
     );
     private final OptionInstance<NarratorStatus> narrator = new OptionInstance<>(
         "options.narrator",
         OptionInstance.noTooltip(),
-        (component, narratorStatus) -> this.minecraft.getNarrator().isActive()
-            ? narratorStatus.getName()
-            : Component.translatable("options.narrator.notavailable"),
-        new OptionInstance.Enum<>(Arrays.asList(NarratorStatus.values()), Codec.INT.xmap(NarratorStatus::byId, NarratorStatus::getId)),
+        (caption, value) -> this.minecraft.getNarrator().isActive() ? value.getName() : Component.translatable("options.narrator.notavailable"),
+        new OptionInstance.Enum<>(Arrays.asList(NarratorStatus.values()), NarratorStatus.LEGACY_CODEC),
         NarratorStatus.OFF,
-        narratorStatus -> this.minecraft.getNarrator().updateNarratorStatus(narratorStatus)
+        value -> this.minecraft.getNarrator().updateNarratorStatus(value)
     );
     public String languageCode = "en_us";
     private final OptionInstance<String> soundDevice = new OptionInstance<>(
         "options.audioDevice",
         OptionInstance.noTooltip(),
-        (component, string) -> {
-            if ("".equals(string)) {
+        (caption, value) -> {
+            if ("".equals(value)) {
                 return Component.translatable("options.audioDevice.default");
             } else {
-                return string.startsWith("OpenAL Soft on ")
-                    ? Component.literal(string.substring(SoundEngine.OPEN_AL_SOFT_PREFIX_LENGTH))
-                    : Component.literal(string);
+                return value.startsWith("OpenAL Soft on ")
+                    ? Component.literal(value.substring(SoundEngine.OPEN_AL_SOFT_PREFIX_LENGTH))
+                    : Component.literal(value);
             }
         },
         new OptionInstance.LazyEnum<>(
             () -> Stream.concat(Stream.of(""), Minecraft.getInstance().getSoundManager().getAvailableSoundDevices().stream()).toList(),
-            string -> Minecraft.getInstance().isRunning()
-                    && string != ""
-                    && !Minecraft.getInstance().getSoundManager().getAvailableSoundDevices().contains(string)
+            device -> Minecraft.getInstance().isRunning()
+                    && device != ""
+                    && !Minecraft.getInstance().getSoundManager().getAvailableSoundDevices().contains(device)
                 ? Optional.empty()
-                : Optional.of(string),
+                : Optional.of(device),
             Codec.STRING
         ),
         "",
-        string -> {
+        value -> {
             SoundManager soundManager = Minecraft.getInstance().getSoundManager();
             soundManager.reload();
             soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -885,15 +865,15 @@ public class Options {
     private final OptionInstance<MusicManager.MusicFrequency> musicFrequency = new OptionInstance<>(
         "options.music_frequency",
         OptionInstance.cachedConstantTooltip(MUSIC_FREQUENCY_TOOLTIP),
-        OptionInstance.forOptionEnum(),
+        (caption, value) -> value.caption(),
         new OptionInstance.Enum<>(Arrays.asList(MusicManager.MusicFrequency.values()), MusicManager.MusicFrequency.CODEC),
         MusicManager.MusicFrequency.DEFAULT,
-        musicFrequency -> Minecraft.getInstance().getMusicManager().setMinutesBetweenSongs(musicFrequency)
+        value -> Minecraft.getInstance().getMusicManager().setMinutesBetweenSongs(value)
     );
     private static final Component NOW_PLAYING_TOAST_TOOLTIP = Component.translatable("options.showNowPlayingToast.tooltip");
     private final OptionInstance<Boolean> showNowPlayingToast = OptionInstance.createBoolean(
-        "options.showNowPlayingToast", OptionInstance.cachedConstantTooltip(NOW_PLAYING_TOAST_TOOLTIP), false, boolean_ -> {
-            if (boolean_) {
+        "options.showNowPlayingToast", OptionInstance.cachedConstantTooltip(NOW_PLAYING_TOAST_TOOLTIP), false, showToast -> {
+            if (showToast) {
                 this.minecraft.getToastManager().createNowPlayingToast();
             } else {
                 this.minecraft.getToastManager().removeNowPlayingToast();
@@ -935,9 +915,9 @@ public class Options {
         return this.framerateLimit;
     }
 
-    public void applyGraphicsPreset(GraphicsPreset graphicsPreset) {
+    public void applyGraphicsPreset(final GraphicsPreset value) {
         this.isApplyingGraphicsPreset = true;
-        graphicsPreset.apply(this.minecraft);
+        value.apply(this.minecraft);
         this.isApplyingGraphicsPreset = false;
     }
 
@@ -985,23 +965,23 @@ public class Options {
         return this.prioritizeChunkUpdates;
     }
 
-    public void updateResourcePacks(PackRepository packRepository) {
-        List<String> list = ImmutableList.copyOf(this.resourcePacks);
+    public void updateResourcePacks(final PackRepository packRepository) {
+        List<String> oldPacks = ImmutableList.copyOf(this.resourcePacks);
         this.resourcePacks.clear();
         this.incompatibleResourcePacks.clear();
 
-        for (Pack pack : packRepository.getSelectedPacks()) {
-            if (!pack.isFixedPosition()) {
-                this.resourcePacks.add(pack.getId());
-                if (!pack.getCompatibility().isCompatible()) {
-                    this.incompatibleResourcePacks.add(pack.getId());
+        for (Pack entry : packRepository.getSelectedPacks()) {
+            if (!entry.isFixedPosition()) {
+                this.resourcePacks.add(entry.getId());
+                if (!entry.getCompatibility().isCompatible()) {
+                    this.incompatibleResourcePacks.add(entry.getId());
                 }
             }
         }
 
         this.save();
-        List<String> list2 = ImmutableList.copyOf(this.resourcePacks);
-        if (!list2.equals(list)) {
+        List<String> newPacks = ImmutableList.copyOf(this.resourcePacks);
+        if (!newPacks.equals(oldPacks)) {
             this.minecraft.reloadResourcePacks();
         }
     }
@@ -1094,12 +1074,12 @@ public class Options {
         return this.biomeBlendRadius;
     }
 
-    private static double logMouse(int i) {
-        return Math.pow(10.0, i / 100.0);
+    private static double logMouse(final int value) {
+        return Math.pow(10.0, value / 100.0);
     }
 
-    private static int unlogMouse(double d) {
-        return Mth.floor(Math.log10(d) * 100.0);
+    private static int unlogMouse(final double value) {
+        return Mth.floor(Math.log10(value) * 100.0);
     }
 
     public OptionInstance<Double> mouseWheelSensitivity() {
@@ -1151,10 +1131,10 @@ public class Options {
     }
 
     private static void updateFontOptions() {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.getWindow() != null) {
-            minecraft.updateFontOptions();
-            minecraft.resizeDisplay();
+        Minecraft instance = Minecraft.getInstance();
+        if (instance.getWindow() != null) {
+            instance.updateFontOptions();
+            instance.resizeDisplay();
         }
     }
 
@@ -1194,27 +1174,31 @@ public class Options {
         return this.reducedDebugInfo;
     }
 
-    public final float getFinalSoundSourceVolume(SoundSource soundSource) {
-        return soundSource == SoundSource.MASTER
-            ? this.getSoundSourceVolume(soundSource)
-            : this.getSoundSourceVolume(soundSource) * this.getSoundSourceVolume(SoundSource.MASTER);
+    public final float getFinalSoundSourceVolume(final SoundSource source) {
+        return source == SoundSource.MASTER
+            ? this.getSoundSourceVolume(source)
+            : this.getSoundSourceVolume(source) * this.getSoundSourceVolume(SoundSource.MASTER);
     }
 
-    public final float getSoundSourceVolume(SoundSource soundSource) {
-        return this.getSoundSourceOptionInstance(soundSource).get().floatValue();
+    public final float getSoundSourceVolume(final SoundSource source) {
+        return this.getSoundSourceOptionInstance(source).get().floatValue();
     }
 
-    public final OptionInstance<Double> getSoundSourceOptionInstance(SoundSource soundSource) {
-        return Objects.requireNonNull(this.soundSourceVolumes.get(soundSource));
+    public final OptionInstance<Double> getSoundSourceOptionInstance(final SoundSource source) {
+        return Objects.requireNonNull(this.soundSourceVolumes.get(source));
     }
 
-    private OptionInstance<Double> createSoundSliderOptionInstance(String string, SoundSource soundSource) {
-        return new OptionInstance<>(string, OptionInstance.noTooltip(), Options::percentValueOrOffLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, double_ -> {
+    private OptionInstance<Double> createSoundSliderOptionInstance(final String captionId, final SoundSource category) {
+        return new OptionInstance<>(captionId, OptionInstance.noTooltip(), Options::percentValueOrOffLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, value -> {
             Minecraft minecraft = Minecraft.getInstance();
             SoundManager soundManager = minecraft.getSoundManager();
-            soundManager.updateSourceVolume(soundSource);
+            if ((category == SoundSource.MASTER || category == SoundSource.MUSIC) && this.getFinalSoundSourceVolume(SoundSource.MUSIC) > 0.0F) {
+                minecraft.getMusicManager().showNowPlayingToastIfNeeded();
+            }
+
+            soundManager.refreshCategoryVolume(category);
             if (minecraft.level == null) {
-                SoundPreviewHandler.preview(soundManager, soundSource, double_.floatValue());
+                SoundPreviewHandler.preview(soundManager, category, value.floatValue());
             }
         });
     }
@@ -1353,17 +1337,17 @@ public class Options {
         return this.showNowPlayingToast;
     }
 
-    public Options(Minecraft minecraft, File file) {
+    public Options(final Minecraft minecraft, final File workingDirectory) {
         this.minecraft = minecraft;
-        this.optionsFile = new File(file, "options.txt");
-        boolean bl = Runtime.getRuntime().maxMemory() >= 1000000000L;
+        this.optionsFile = new File(workingDirectory, "options.txt");
+        boolean largeDistances = Runtime.getRuntime().maxMemory() >= 1000000000L;
         this.renderDistance = new OptionInstance<>(
             "options.renderDistance",
             OptionInstance.noTooltip(),
-            (component, integer) -> genericValueLabel(component, Component.translatable("options.chunks", integer)),
-            new OptionInstance.IntRange(2, bl ? 32 : 16, false),
+            (caption, value) -> genericValueLabel(caption, Component.translatable("options.chunks", value)),
+            new OptionInstance.IntRange(2, largeDistances ? 32 : 16, false),
             12,
-            integer -> {
+            value -> {
                 Minecraft.getInstance().levelRenderer.needsUpdate();
                 this.setGraphicsPresetToCustom();
             }
@@ -1371,158 +1355,156 @@ public class Options {
         this.simulationDistance = new OptionInstance<>(
             "options.simulationDistance",
             OptionInstance.noTooltip(),
-            (component, integer) -> genericValueLabel(component, Component.translatable("options.chunks", integer)),
-            new OptionInstance.IntRange(SharedConstants.DEBUG_ALLOW_LOW_SIM_DISTANCE ? 2 : 5, bl ? 32 : 16, false),
+            (caption, value) -> genericValueLabel(caption, Component.translatable("options.chunks", value)),
+            new OptionInstance.IntRange(SharedConstants.DEBUG_ALLOW_LOW_SIM_DISTANCE ? 2 : 5, largeDistances ? 32 : 16, false),
             12,
-            integer -> this.setGraphicsPresetToCustom()
+            value -> this.setGraphicsPresetToCustom()
         );
         this.syncWrites = Util.getPlatform() == Util.OS.WINDOWS;
         this.load();
     }
 
-    public float getBackgroundOpacity(float f) {
-        return this.backgroundForChatOnly.get() ? f : this.textBackgroundOpacity().get().floatValue();
+    public float getBackgroundOpacity(final float defaultOpacity) {
+        return this.backgroundForChatOnly.get() ? defaultOpacity : this.textBackgroundOpacity().get().floatValue();
     }
 
-    public int getBackgroundColor(float f) {
-        return ARGB.colorFromFloat(this.getBackgroundOpacity(f), 0.0F, 0.0F, 0.0F);
+    public int getBackgroundColor(final float defaultOpacity) {
+        return ARGB.colorFromFloat(this.getBackgroundOpacity(defaultOpacity), 0.0F, 0.0F, 0.0F);
     }
 
-    public int getBackgroundColor(int i) {
-        return this.backgroundForChatOnly.get() ? i : ARGB.colorFromFloat(this.textBackgroundOpacity.get().floatValue(), 0.0F, 0.0F, 0.0F);
+    public int getBackgroundColor(final int defaultColor) {
+        return this.backgroundForChatOnly.get() ? defaultColor : ARGB.colorFromFloat(this.textBackgroundOpacity.get().floatValue(), 0.0F, 0.0F, 0.0F);
     }
 
-    private void processDumpedOptions(Options.OptionAccess optionAccess) {
-        optionAccess.process("ao", this.ambientOcclusion);
-        optionAccess.process("biomeBlendRadius", this.biomeBlendRadius);
-        optionAccess.process("chunkSectionFadeInTime", this.chunkSectionFadeInTime);
-        optionAccess.process("cutoutLeaves", this.cutoutLeaves);
-        optionAccess.process("enableVsync", this.enableVsync);
-        optionAccess.process("entityDistanceScaling", this.entityDistanceScaling);
-        optionAccess.process("entityShadows", this.entityShadows);
-        optionAccess.process("forceUnicodeFont", this.forceUnicodeFont);
-        optionAccess.process("japaneseGlyphVariants", this.japaneseGlyphVariants);
-        optionAccess.process("fov", this.fov);
-        optionAccess.process("fovEffectScale", this.fovEffectScale);
-        optionAccess.process("darknessEffectScale", this.darknessEffectScale);
-        optionAccess.process("glintSpeed", this.glintSpeed);
-        optionAccess.process("glintStrength", this.glintStrength);
-        optionAccess.process("graphicsPreset", this.graphicsPreset);
-        optionAccess.process("prioritizeChunkUpdates", this.prioritizeChunkUpdates);
-        optionAccess.process("fullscreen", this.fullscreen);
-        optionAccess.process("gamma", this.gamma);
-        optionAccess.process("guiScale", this.guiScale);
-        optionAccess.process("maxAnisotropyBit", this.maxAnisotropyBit);
-        optionAccess.process("maxFps", this.framerateLimit);
-        optionAccess.process("improvedTransparency", this.improvedTransparency);
-        optionAccess.process("inactivityFpsLimit", this.inactivityFpsLimit);
-        optionAccess.process("mipmapLevels", this.mipmapLevels);
-        optionAccess.process("narrator", this.narrator);
-        optionAccess.process("particles", this.particles);
-        optionAccess.process("reducedDebugInfo", this.reducedDebugInfo);
-        optionAccess.process("renderClouds", this.cloudStatus);
-        optionAccess.process("cloudRange", this.cloudRange);
-        optionAccess.process("renderDistance", this.renderDistance);
-        optionAccess.process("simulationDistance", this.simulationDistance);
-        optionAccess.process("screenEffectScale", this.screenEffectScale);
-        optionAccess.process("soundDevice", this.soundDevice);
-        optionAccess.process("vignette", this.vignette);
-        optionAccess.process("weatherRadius", this.weatherRadius);
+    private void processDumpedOptions(final Options.OptionAccess access) {
+        access.process("ao", this.ambientOcclusion);
+        access.process("biomeBlendRadius", this.biomeBlendRadius);
+        access.process("chunkSectionFadeInTime", this.chunkSectionFadeInTime);
+        access.process("cutoutLeaves", this.cutoutLeaves);
+        access.process("enableVsync", this.enableVsync);
+        access.process("entityDistanceScaling", this.entityDistanceScaling);
+        access.process("entityShadows", this.entityShadows);
+        access.process("forceUnicodeFont", this.forceUnicodeFont);
+        access.process("japaneseGlyphVariants", this.japaneseGlyphVariants);
+        access.process("fov", this.fov);
+        access.process("fovEffectScale", this.fovEffectScale);
+        access.process("darknessEffectScale", this.darknessEffectScale);
+        access.process("glintSpeed", this.glintSpeed);
+        access.process("glintStrength", this.glintStrength);
+        access.process("graphicsPreset", this.graphicsPreset);
+        access.process("prioritizeChunkUpdates", this.prioritizeChunkUpdates);
+        access.process("fullscreen", this.fullscreen);
+        access.process("gamma", this.gamma);
+        access.process("guiScale", this.guiScale);
+        access.process("maxAnisotropyBit", this.maxAnisotropyBit);
+        access.process("maxFps", this.framerateLimit);
+        access.process("improvedTransparency", this.improvedTransparency);
+        access.process("inactivityFpsLimit", this.inactivityFpsLimit);
+        access.process("mipmapLevels", this.mipmapLevels);
+        access.process("narrator", this.narrator);
+        access.process("particles", this.particles);
+        access.process("reducedDebugInfo", this.reducedDebugInfo);
+        access.process("renderClouds", this.cloudStatus);
+        access.process("cloudRange", this.cloudRange);
+        access.process("renderDistance", this.renderDistance);
+        access.process("simulationDistance", this.simulationDistance);
+        access.process("screenEffectScale", this.screenEffectScale);
+        access.process("soundDevice", this.soundDevice);
+        access.process("vignette", this.vignette);
+        access.process("weatherRadius", this.weatherRadius);
     }
 
-    private void processOptions(Options.FieldAccess fieldAccess) {
-        this.processDumpedOptions(fieldAccess);
-        fieldAccess.process("autoJump", this.autoJump);
-        fieldAccess.process("rotateWithMinecart", this.rotateWithMinecart);
-        fieldAccess.process("operatorItemsTab", this.operatorItemsTab);
-        fieldAccess.process("autoSuggestions", this.autoSuggestions);
-        fieldAccess.process("chatColors", this.chatColors);
-        fieldAccess.process("chatLinks", this.chatLinks);
-        fieldAccess.process("chatLinksPrompt", this.chatLinksPrompt);
-        fieldAccess.process("discrete_mouse_scroll", this.discreteMouseScroll);
-        fieldAccess.process("invertXMouse", this.invertXMouse);
-        fieldAccess.process("invertYMouse", this.invertYMouse);
-        fieldAccess.process("realmsNotifications", this.realmsNotifications);
-        fieldAccess.process("showSubtitles", this.showSubtitles);
-        fieldAccess.process("directionalAudio", this.directionalAudio);
-        fieldAccess.process("touchscreen", this.touchscreen);
-        fieldAccess.process("bobView", this.bobView);
-        fieldAccess.process("toggleCrouch", this.toggleCrouch);
-        fieldAccess.process("toggleSprint", this.toggleSprint);
-        fieldAccess.process("toggleAttack", this.toggleAttack);
-        fieldAccess.process("toggleUse", this.toggleUse);
-        fieldAccess.process("sprintWindow", this.sprintWindow);
-        fieldAccess.process("darkMojangStudiosBackground", this.darkMojangStudiosBackground);
-        fieldAccess.process("hideLightningFlashes", this.hideLightningFlash);
-        fieldAccess.process("hideSplashTexts", this.hideSplashTexts);
-        fieldAccess.process("mouseSensitivity", this.sensitivity);
-        fieldAccess.process("damageTiltStrength", this.damageTiltStrength);
-        fieldAccess.process("highContrast", this.highContrast);
-        fieldAccess.process("highContrastBlockOutline", this.highContrastBlockOutline);
-        fieldAccess.process("narratorHotkey", this.narratorHotkey);
-        this.resourcePacks = fieldAccess.process("resourcePacks", this.resourcePacks, Options::readListOfStrings, GSON::toJson);
-        this.incompatibleResourcePacks = fieldAccess.process(
-            "incompatibleResourcePacks", this.incompatibleResourcePacks, Options::readListOfStrings, GSON::toJson
-        );
-        this.lastMpIp = fieldAccess.process("lastServer", this.lastMpIp);
-        this.languageCode = fieldAccess.process("lang", this.languageCode);
-        fieldAccess.process("chatVisibility", this.chatVisibility);
-        fieldAccess.process("chatOpacity", this.chatOpacity);
-        fieldAccess.process("chatLineSpacing", this.chatLineSpacing);
-        fieldAccess.process("textBackgroundOpacity", this.textBackgroundOpacity);
-        fieldAccess.process("backgroundForChatOnly", this.backgroundForChatOnly);
-        this.hideServerAddress = fieldAccess.process("hideServerAddress", this.hideServerAddress);
-        this.advancedItemTooltips = fieldAccess.process("advancedItemTooltips", this.advancedItemTooltips);
-        this.pauseOnLostFocus = fieldAccess.process("pauseOnLostFocus", this.pauseOnLostFocus);
-        this.overrideWidth = fieldAccess.process("overrideWidth", this.overrideWidth);
-        this.overrideHeight = fieldAccess.process("overrideHeight", this.overrideHeight);
-        fieldAccess.process("chatHeightFocused", this.chatHeightFocused);
-        fieldAccess.process("chatDelay", this.chatDelay);
-        fieldAccess.process("chatHeightUnfocused", this.chatHeightUnfocused);
-        fieldAccess.process("chatScale", this.chatScale);
-        fieldAccess.process("chatWidth", this.chatWidth);
-        fieldAccess.process("notificationDisplayTime", this.notificationDisplayTime);
-        this.useNativeTransport = fieldAccess.process("useNativeTransport", this.useNativeTransport);
-        fieldAccess.process("mainHand", this.mainHand);
-        fieldAccess.process("attackIndicator", this.attackIndicator);
-        this.tutorialStep = fieldAccess.process("tutorialStep", this.tutorialStep, TutorialSteps::getByName, TutorialSteps::getName);
-        fieldAccess.process("mouseWheelSensitivity", this.mouseWheelSensitivity);
-        fieldAccess.process("rawMouseInput", this.rawMouseInput);
-        fieldAccess.process("allowCursorChanges", this.allowCursorChanges);
-        this.glDebugVerbosity = fieldAccess.process("glDebugVerbosity", this.glDebugVerbosity);
-        this.skipMultiplayerWarning = fieldAccess.process("skipMultiplayerWarning", this.skipMultiplayerWarning);
-        fieldAccess.process("hideMatchedNames", this.hideMatchedNames);
-        this.joinedFirstServer = fieldAccess.process("joinedFirstServer", this.joinedFirstServer);
-        this.syncWrites = fieldAccess.process("syncChunkWrites", this.syncWrites);
-        fieldAccess.process("showAutosaveIndicator", this.showAutosaveIndicator);
-        fieldAccess.process("allowServerListing", this.allowServerListing);
-        fieldAccess.process("onlyShowSecureChat", this.onlyShowSecureChat);
-        fieldAccess.process("saveChatDrafts", this.saveChatDrafts);
-        fieldAccess.process("panoramaScrollSpeed", this.panoramaSpeed);
-        fieldAccess.process("telemetryOptInExtra", this.telemetryOptInExtra);
-        this.onboardAccessibility = fieldAccess.process("onboardAccessibility", this.onboardAccessibility);
-        fieldAccess.process("menuBackgroundBlurriness", this.menuBackgroundBlurriness);
-        this.startedCleanly = fieldAccess.process("startedCleanly", this.startedCleanly);
-        fieldAccess.process("showNowPlayingToast", this.showNowPlayingToast);
-        fieldAccess.process("musicFrequency", this.musicFrequency);
+    private void processOptions(final Options.FieldAccess access) {
+        this.processDumpedOptions(access);
+        access.process("autoJump", this.autoJump);
+        access.process("rotateWithMinecart", this.rotateWithMinecart);
+        access.process("operatorItemsTab", this.operatorItemsTab);
+        access.process("autoSuggestions", this.autoSuggestions);
+        access.process("chatColors", this.chatColors);
+        access.process("chatLinks", this.chatLinks);
+        access.process("chatLinksPrompt", this.chatLinksPrompt);
+        access.process("discrete_mouse_scroll", this.discreteMouseScroll);
+        access.process("invertXMouse", this.invertXMouse);
+        access.process("invertYMouse", this.invertYMouse);
+        access.process("realmsNotifications", this.realmsNotifications);
+        access.process("showSubtitles", this.showSubtitles);
+        access.process("directionalAudio", this.directionalAudio);
+        access.process("touchscreen", this.touchscreen);
+        access.process("bobView", this.bobView);
+        access.process("toggleCrouch", this.toggleCrouch);
+        access.process("toggleSprint", this.toggleSprint);
+        access.process("toggleAttack", this.toggleAttack);
+        access.process("toggleUse", this.toggleUse);
+        access.process("sprintWindow", this.sprintWindow);
+        access.process("darkMojangStudiosBackground", this.darkMojangStudiosBackground);
+        access.process("hideLightningFlashes", this.hideLightningFlash);
+        access.process("hideSplashTexts", this.hideSplashTexts);
+        access.process("mouseSensitivity", this.sensitivity);
+        access.process("damageTiltStrength", this.damageTiltStrength);
+        access.process("highContrast", this.highContrast);
+        access.process("highContrastBlockOutline", this.highContrastBlockOutline);
+        access.process("narratorHotkey", this.narratorHotkey);
+        this.resourcePacks = access.process("resourcePacks", this.resourcePacks, Options::readListOfStrings, GSON::toJson);
+        this.incompatibleResourcePacks = access.process("incompatibleResourcePacks", this.incompatibleResourcePacks, Options::readListOfStrings, GSON::toJson);
+        this.lastMpIp = access.process("lastServer", this.lastMpIp);
+        this.languageCode = access.process("lang", this.languageCode);
+        access.process("chatVisibility", this.chatVisibility);
+        access.process("chatOpacity", this.chatOpacity);
+        access.process("chatLineSpacing", this.chatLineSpacing);
+        access.process("textBackgroundOpacity", this.textBackgroundOpacity);
+        access.process("backgroundForChatOnly", this.backgroundForChatOnly);
+        this.hideServerAddress = access.process("hideServerAddress", this.hideServerAddress);
+        this.advancedItemTooltips = access.process("advancedItemTooltips", this.advancedItemTooltips);
+        this.pauseOnLostFocus = access.process("pauseOnLostFocus", this.pauseOnLostFocus);
+        this.overrideWidth = access.process("overrideWidth", this.overrideWidth);
+        this.overrideHeight = access.process("overrideHeight", this.overrideHeight);
+        access.process("chatHeightFocused", this.chatHeightFocused);
+        access.process("chatDelay", this.chatDelay);
+        access.process("chatHeightUnfocused", this.chatHeightUnfocused);
+        access.process("chatScale", this.chatScale);
+        access.process("chatWidth", this.chatWidth);
+        access.process("notificationDisplayTime", this.notificationDisplayTime);
+        this.useNativeTransport = access.process("useNativeTransport", this.useNativeTransport);
+        access.process("mainHand", this.mainHand);
+        access.process("attackIndicator", this.attackIndicator);
+        this.tutorialStep = access.process("tutorialStep", this.tutorialStep, TutorialSteps::getByName, TutorialSteps::getName);
+        access.process("mouseWheelSensitivity", this.mouseWheelSensitivity);
+        access.process("rawMouseInput", this.rawMouseInput);
+        access.process("allowCursorChanges", this.allowCursorChanges);
+        this.glDebugVerbosity = access.process("glDebugVerbosity", this.glDebugVerbosity);
+        this.skipMultiplayerWarning = access.process("skipMultiplayerWarning", this.skipMultiplayerWarning);
+        access.process("hideMatchedNames", this.hideMatchedNames);
+        this.joinedFirstServer = access.process("joinedFirstServer", this.joinedFirstServer);
+        this.syncWrites = access.process("syncChunkWrites", this.syncWrites);
+        access.process("showAutosaveIndicator", this.showAutosaveIndicator);
+        access.process("allowServerListing", this.allowServerListing);
+        access.process("onlyShowSecureChat", this.onlyShowSecureChat);
+        access.process("saveChatDrafts", this.saveChatDrafts);
+        access.process("panoramaScrollSpeed", this.panoramaSpeed);
+        access.process("telemetryOptInExtra", this.telemetryOptInExtra);
+        this.onboardAccessibility = access.process("onboardAccessibility", this.onboardAccessibility);
+        access.process("menuBackgroundBlurriness", this.menuBackgroundBlurriness);
+        this.startedCleanly = access.process("startedCleanly", this.startedCleanly);
+        access.process("showNowPlayingToast", this.showNowPlayingToast);
+        access.process("musicFrequency", this.musicFrequency);
 
         for (KeyMapping keyMapping : this.keyMappings) {
-            String string = keyMapping.saveString();
-            String string2 = fieldAccess.process("key_" + keyMapping.getName(), string);
-            if (!string.equals(string2)) {
-                keyMapping.setKey(InputConstants.getKey(string2));
+            String currentValue = keyMapping.saveString();
+            String newValue = access.process("key_" + keyMapping.getName(), currentValue);
+            if (!currentValue.equals(newValue)) {
+                keyMapping.setKey(InputConstants.getKey(newValue));
             }
         }
 
-        for (SoundSource soundSource : SoundSource.values()) {
-            fieldAccess.process("soundCategory_" + soundSource.getName(), this.soundSourceVolumes.get(soundSource));
+        for (SoundSource source : SoundSource.values()) {
+            access.process("soundCategory_" + source.getName(), this.soundSourceVolumes.get(source));
         }
 
-        for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
-            boolean bl = this.modelParts.contains(playerModelPart);
-            boolean bl2 = fieldAccess.process("modelPart_" + playerModelPart.getId(), bl);
-            if (bl2 != bl) {
-                this.setModelPart(playerModelPart, bl2);
+        for (PlayerModelPart part : PlayerModelPart.values()) {
+            boolean wasEnabled = this.modelParts.contains(part);
+            boolean isEnabled = access.process("modelPart_" + part.getId(), wasEnabled);
+            if (isEnabled != wasEnabled) {
+                this.setModelPart(part, isEnabled);
             }
         }
     }
@@ -1533,24 +1515,24 @@ public class Options {
                 return;
             }
 
-            CompoundTag compoundTag = new CompoundTag();
+            CompoundTag rawOptions = new CompoundTag();
 
-            try (BufferedReader bufferedReader = Files.newReader(this.optionsFile, StandardCharsets.UTF_8)) {
-                bufferedReader.lines().forEach(string -> {
+            try (BufferedReader reader = Files.newReader(this.optionsFile, StandardCharsets.UTF_8)) {
+                reader.lines().forEach(line -> {
                     try {
-                        Iterator<String> iterator = OPTION_SPLITTER.split(string).iterator();
-                        compoundTag.putString(iterator.next(), iterator.next());
-                    } catch (Exception exceptionx) {
-                        LOGGER.warn("Skipping bad option: {}", string);
+                        Iterator<String> iterator = OPTION_SPLITTER.split(line).iterator();
+                        rawOptions.putString(iterator.next(), iterator.next());
+                    } catch (Exception ignored) {
+                        LOGGER.warn("Skipping bad option: {}", line);
                     }
                 });
             }
 
-            final CompoundTag compoundTag2 = this.dataFix(compoundTag);
+            final CompoundTag options = this.dataFix(rawOptions);
             this.processOptions(
                 new Options.FieldAccess() {
-                    private @Nullable String getValue(String string) {
-                        Tag tag = compoundTag2.get(string);
+                    private @Nullable String getValue(final String name) {
+                        Tag tag = options.get(name);
                         if (tag == null) {
                             return null;
                         } else if (tag instanceof StringTag(String var7)) {
@@ -1561,163 +1543,161 @@ public class Options {
                     }
 
                     @Override
-                    public <T> void process(String string, OptionInstance<T> optionInstance) {
-                        String string2 = this.getValue(string);
-                        if (string2 != null) {
-                            JsonElement jsonElement = LenientJsonParser.parse(string2.isEmpty() ? "\"\"" : string2);
-                            optionInstance.codec()
-                                .parse(JsonOps.INSTANCE, jsonElement)
-                                .ifError(
-                                    error -> Options.LOGGER.error("Error parsing option value {} for option {}: {}", string2, optionInstance, error.message())
-                                )
-                                .ifSuccess(optionInstance::set);
+                    public <T> void process(final String name, final OptionInstance<T> option) {
+                        String result = this.getValue(name);
+                        if (result != null) {
+                            JsonElement element = LenientJsonParser.parse(result.isEmpty() ? "\"\"" : result);
+                            option.codec()
+                                .parse(JsonOps.INSTANCE, element)
+                                .ifError(error -> Options.LOGGER.error("Error parsing option value {} for option {}: {}", result, option, error.message()))
+                                .ifSuccess(option::set);
                         }
                     }
 
                     @Override
-                    public int process(String string, int i) {
-                        String string2 = this.getValue(string);
-                        if (string2 != null) {
+                    public int process(final String name, final int current) {
+                        String result = this.getValue(name);
+                        if (result != null) {
                             try {
-                                return Integer.parseInt(string2);
-                            } catch (NumberFormatException numberFormatException) {
-                                Options.LOGGER.warn("Invalid integer value for option {} = {}", string, string2, numberFormatException);
+                                return Integer.parseInt(result);
+                            } catch (NumberFormatException ex) {
+                                Options.LOGGER.warn("Invalid integer value for option {} = {}", name, result, ex);
                             }
                         }
 
-                        return i;
+                        return current;
                     }
 
                     @Override
-                    public boolean process(String string, boolean bl) {
-                        String string2 = this.getValue(string);
-                        return string2 != null ? Options.isTrue(string2) : bl;
+                    public boolean process(final String name, final boolean current) {
+                        String result = this.getValue(name);
+                        return result != null ? Options.isTrue(result) : current;
                     }
 
                     @Override
-                    public String process(String string, String string2) {
-                        return MoreObjects.firstNonNull(this.getValue(string), string2);
+                    public String process(final String name, final String current) {
+                        return MoreObjects.firstNonNull(this.getValue(name), current);
                     }
 
                     @Override
-                    public float process(String string, float f) {
-                        String string2 = this.getValue(string);
-                        if (string2 == null) {
-                            return f;
+                    public float process(final String name, final float current) {
+                        String result = this.getValue(name);
+                        if (result == null) {
+                            return current;
                         }
 
-                        if (Options.isTrue(string2)) {
+                        if (Options.isTrue(result)) {
                             return 1.0F;
                         }
 
-                        if (Options.isFalse(string2)) {
+                        if (Options.isFalse(result)) {
                             return 0.0F;
                         }
 
                         try {
-                            return Float.parseFloat(string2);
-                        } catch (NumberFormatException numberFormatException) {
-                            Options.LOGGER.warn("Invalid floating point value for option {} = {}", string, string2, numberFormatException);
-                            return f;
+                            return Float.parseFloat(result);
+                        } catch (NumberFormatException ex) {
+                            Options.LOGGER.warn("Invalid floating point value for option {} = {}", name, result, ex);
+                            return current;
                         }
                     }
 
                     @Override
-                    public <T> T process(String string, T object, Function<String, T> function, Function<T, String> function2) {
-                        String string2 = this.getValue(string);
-                        return string2 == null ? object : function.apply(string2);
+                    public <T> T process(final String name, final T current, final Function<String, T> reader, final Function<T, String> writer) {
+                        String rawResult = this.getValue(name);
+                        return rawResult == null ? current : reader.apply(rawResult);
                     }
                 }
             );
-            compoundTag2.getString("fullscreenResolution").ifPresent(string -> this.fullscreenVideoModeString = string);
+            options.getString("fullscreenResolution").ifPresent(fullscreenResolution -> this.fullscreenVideoModeString = fullscreenResolution);
             KeyMapping.resetMapping();
-        } catch (Exception exception) {
-            LOGGER.error("Failed to load options", exception);
+        } catch (Exception e) {
+            LOGGER.error("Failed to load options", e);
         }
     }
 
-    static boolean isTrue(String string) {
-        return "true".equals(string);
+    private static boolean isTrue(final String value) {
+        return "true".equals(value);
     }
 
-    static boolean isFalse(String string) {
-        return "false".equals(string);
+    private static boolean isFalse(final String value) {
+        return "false".equals(value);
     }
 
-    private CompoundTag dataFix(CompoundTag compoundTag) {
-        int i = 0;
+    private CompoundTag dataFix(final CompoundTag tag) {
+        int version = 0;
 
         try {
-            i = compoundTag.getString("version").map(Integer::parseInt).orElse(0);
+            version = tag.getString("version").map(Integer::parseInt).orElse(0);
         } catch (RuntimeException var4) {
         }
 
-        return DataFixTypes.OPTIONS.updateToCurrentVersion(this.minecraft.getFixerUpper(), compoundTag, i);
+        return DataFixTypes.OPTIONS.updateToCurrentVersion(this.minecraft.getFixerUpper(), tag, version);
     }
 
     public void save() {
-        try (final PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8))) {
-            printWriter.println("version:" + SharedConstants.getCurrentVersion().dataVersion().version());
+        try (final PrintWriter writer = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8))) {
+            writer.println("version:" + SharedConstants.getCurrentVersion().dataVersion().version());
             this.processOptions(
                 new Options.FieldAccess() {
-                    public void writePrefix(String string) {
-                        printWriter.print(string);
-                        printWriter.print(':');
+                    public void writePrefix(final String name) {
+                        writer.print(name);
+                        writer.print(':');
                     }
 
                     @Override
-                    public <T> void process(String string, OptionInstance<T> optionInstance) {
-                        optionInstance.codec()
-                            .encodeStart(JsonOps.INSTANCE, optionInstance.get())
-                            .ifError(error -> Options.LOGGER.error("Error saving option {}: {}", optionInstance, error.message()))
-                            .ifSuccess(jsonElement -> {
-                                this.writePrefix(string);
-                                printWriter.println(Options.GSON.toJson(jsonElement));
+                    public <T> void process(final String name, final OptionInstance<T> option) {
+                        option.codec()
+                            .encodeStart(JsonOps.INSTANCE, option.get())
+                            .ifError(error -> Options.LOGGER.error("Error saving option {}: {}", option, error.message()))
+                            .ifSuccess(element -> {
+                                this.writePrefix(name);
+                                writer.println(Options.GSON.toJson(element));
                             });
                     }
 
                     @Override
-                    public int process(String string, int i) {
-                        this.writePrefix(string);
-                        printWriter.println(i);
-                        return i;
+                    public int process(final String name, final int value) {
+                        this.writePrefix(name);
+                        writer.println(value);
+                        return value;
                     }
 
                     @Override
-                    public boolean process(String string, boolean bl) {
-                        this.writePrefix(string);
-                        printWriter.println(bl);
-                        return bl;
+                    public boolean process(final String name, final boolean value) {
+                        this.writePrefix(name);
+                        writer.println(value);
+                        return value;
                     }
 
                     @Override
-                    public String process(String string, String string2) {
-                        this.writePrefix(string);
-                        printWriter.println(string2);
-                        return string2;
+                    public String process(final String name, final String value) {
+                        this.writePrefix(name);
+                        writer.println(value);
+                        return value;
                     }
 
                     @Override
-                    public float process(String string, float f) {
-                        this.writePrefix(string);
-                        printWriter.println(f);
-                        return f;
+                    public float process(final String name, final float value) {
+                        this.writePrefix(name);
+                        writer.println(value);
+                        return value;
                     }
 
                     @Override
-                    public <T> T process(String string, T object, Function<String, T> function, Function<T, String> function2) {
-                        this.writePrefix(string);
-                        printWriter.println(function2.apply(object));
-                        return object;
+                    public <T> T process(final String name, final T value, final Function<String, T> reader, final Function<T, String> converter) {
+                        this.writePrefix(name);
+                        writer.println(converter.apply(value));
+                        return value;
                     }
                 }
             );
-            String string = this.getFullscreenVideoModeString();
-            if (string != null) {
-                printWriter.println("fullscreenResolution:" + string);
+            String fullscreenVideoModeString = this.getFullscreenVideoModeString();
+            if (fullscreenVideoModeString != null) {
+                writer.println("fullscreenResolution:" + fullscreenVideoModeString);
             }
-        } catch (Exception exception) {
-            LOGGER.error("Failed to save options", exception);
+        } catch (Exception e) {
+            LOGGER.error("Failed to save options", e);
         }
 
         this.broadcastOptions();
@@ -1733,10 +1713,10 @@ public class Options {
     }
 
     public ClientInformation buildPlayerInformation() {
-        int i = 0;
+        int parts = 0;
 
-        for (PlayerModelPart playerModelPart : this.modelParts) {
-            i |= playerModelPart.getMask();
+        for (PlayerModelPart part : this.modelParts) {
+            parts |= part.getMask();
         }
 
         return new ClientInformation(
@@ -1744,7 +1724,7 @@ public class Options {
             this.renderDistance.get(),
             this.chatVisibility.get(),
             this.chatColors.get(),
-            i,
+            parts,
             this.mainHand.get(),
             this.minecraft.isTextFilteringEnabled(),
             this.allowServerListing.get(),
@@ -1758,16 +1738,16 @@ public class Options {
         }
     }
 
-    public void setModelPart(PlayerModelPart playerModelPart, boolean bl) {
-        if (bl) {
-            this.modelParts.add(playerModelPart);
+    public void setModelPart(final PlayerModelPart part, final boolean visible) {
+        if (visible) {
+            this.modelParts.add(part);
         } else {
-            this.modelParts.remove(playerModelPart);
+            this.modelParts.remove(part);
         }
     }
 
-    public boolean isModelPartEnabled(PlayerModelPart playerModelPart) {
-        return this.modelParts.contains(playerModelPart);
+    public boolean isModelPartEnabled(final PlayerModelPart part) {
+        return this.modelParts.contains(part);
     }
 
     public CloudStatus getCloudsType() {
@@ -1778,45 +1758,45 @@ public class Options {
         return this.useNativeTransport;
     }
 
-    public void loadSelectedResourcePacks(PackRepository packRepository) {
-        Set<String> set = Sets.newLinkedHashSet();
+    public void loadSelectedResourcePacks(final PackRepository repository) {
+        Set<String> selected = Sets.newLinkedHashSet();
         Iterator<String> iterator = this.resourcePacks.iterator();
 
         while (iterator.hasNext()) {
-            String string = iterator.next();
-            Pack pack = packRepository.getPack(string);
-            if (pack == null && !string.startsWith("file/")) {
-                pack = packRepository.getPack("file/" + string);
+            String id = iterator.next();
+            Pack pack = repository.getPack(id);
+            if (pack == null && !id.startsWith("file/")) {
+                pack = repository.getPack("file/" + id);
             }
 
             if (pack == null) {
-                LOGGER.warn("Removed resource pack {} from options because it doesn't seem to exist anymore", string);
+                LOGGER.warn("Removed resource pack {} from options because it doesn't seem to exist anymore", id);
                 iterator.remove();
-            } else if (!pack.getCompatibility().isCompatible() && !this.incompatibleResourcePacks.contains(string)) {
-                LOGGER.warn("Removed resource pack {} from options because it is no longer compatible", string);
+            } else if (!pack.getCompatibility().isCompatible() && !this.incompatibleResourcePacks.contains(id)) {
+                LOGGER.warn("Removed resource pack {} from options because it is no longer compatible", id);
                 iterator.remove();
-            } else if (pack.getCompatibility().isCompatible() && this.incompatibleResourcePacks.contains(string)) {
-                LOGGER.info("Removed resource pack {} from incompatibility list because it's now compatible", string);
-                this.incompatibleResourcePacks.remove(string);
+            } else if (pack.getCompatibility().isCompatible() && this.incompatibleResourcePacks.contains(id)) {
+                LOGGER.info("Removed resource pack {} from incompatibility list because it's now compatible", id);
+                this.incompatibleResourcePacks.remove(id);
             } else {
-                set.add(pack.getId());
+                selected.add(pack.getId());
             }
         }
 
-        packRepository.setSelected(set);
+        repository.setSelected(selected);
     }
 
     public CameraType getCameraType() {
         return this.cameraType;
     }
 
-    public void setCameraType(CameraType cameraType) {
+    public void setCameraType(final CameraType cameraType) {
         this.cameraType = cameraType;
     }
 
-    private static List<String> readListOfStrings(String string) {
-        List<String> list = GsonHelper.fromNullableJson(GSON, string, LIST_OF_STRINGS_TYPE);
-        return list != null ? list : Lists.newArrayList();
+    private static List<String> readListOfStrings(final String value) {
+        List<String> result = GsonHelper.fromNullableJson(GSON, value, LIST_OF_STRINGS_TYPE);
+        return result != null ? result : Lists.newArrayList();
     }
 
     public File getFile() {
@@ -1824,74 +1804,74 @@ public class Options {
     }
 
     public String dumpOptionsForReport() {
-        final List<Pair<String, Object>> list = new ArrayList<>();
+        final List<Pair<String, Object>> optionsForReport = new ArrayList<>();
         this.processDumpedOptions(new Options.OptionAccess() {
             @Override
-            public <T> void process(String string, OptionInstance<T> optionInstance) {
-                list.add(Pair.of(string, optionInstance.get()));
+            public <T> void process(final String name, final OptionInstance<T> option) {
+                optionsForReport.add(Pair.of(name, option.get()));
             }
         });
-        list.add(Pair.of("fullscreenResolution", String.valueOf(this.fullscreenVideoModeString)));
-        list.add(Pair.of("glDebugVerbosity", this.glDebugVerbosity));
-        list.add(Pair.of("overrideHeight", this.overrideHeight));
-        list.add(Pair.of("overrideWidth", this.overrideWidth));
-        list.add(Pair.of("syncChunkWrites", this.syncWrites));
-        list.add(Pair.of("useNativeTransport", this.useNativeTransport));
-        list.add(Pair.of("resourcePacks", this.resourcePacks));
-        return list.stream()
+        optionsForReport.add(Pair.of("fullscreenResolution", String.valueOf(this.fullscreenVideoModeString)));
+        optionsForReport.add(Pair.of("glDebugVerbosity", this.glDebugVerbosity));
+        optionsForReport.add(Pair.of("overrideHeight", this.overrideHeight));
+        optionsForReport.add(Pair.of("overrideWidth", this.overrideWidth));
+        optionsForReport.add(Pair.of("syncChunkWrites", this.syncWrites));
+        optionsForReport.add(Pair.of("useNativeTransport", this.useNativeTransport));
+        optionsForReport.add(Pair.of("resourcePacks", this.resourcePacks));
+        return optionsForReport.stream()
             .sorted(Comparator.comparing(Pair::getFirst))
-            .map(pair -> pair.getFirst() + ": " + pair.getSecond())
+            .map(e -> e.getFirst() + ": " + e.getSecond())
             .collect(Collectors.joining(System.lineSeparator()));
     }
 
-    public void setServerRenderDistance(int i) {
-        this.serverRenderDistance = i;
+    public void setServerRenderDistance(final int serverRenderDistance) {
+        this.serverRenderDistance = serverRenderDistance;
     }
 
     public int getEffectiveRenderDistance() {
         return this.serverRenderDistance > 0 ? Math.min(this.renderDistance.get(), this.serverRenderDistance) : this.renderDistance.get();
     }
 
-    private static Component pixelValueLabel(Component component, int i) {
-        return Component.translatable("options.pixel_value", component, i);
+    private static Component pixelValueLabel(final Component caption, final int value) {
+        return Component.translatable("options.pixel_value", caption, value);
     }
 
-    private static Component percentValueLabel(Component component, double d) {
-        return Component.translatable("options.percent_value", component, (int)(d * 100.0));
+    private static Component percentValueLabel(final Component caption, final double value) {
+        return Component.translatable("options.percent_value", caption, (int)(value * 100.0));
     }
 
-    public static Component genericValueLabel(Component component, Component component2) {
-        return Component.translatable("options.generic_value", component, component2);
+    public static Component genericValueLabel(final Component caption, final Component value) {
+        return Component.translatable("options.generic_value", caption, value);
     }
 
-    public static Component genericValueLabel(Component component, int i) {
-        return genericValueLabel(component, Component.literal(Integer.toString(i)));
+    public static Component genericValueLabel(final Component caption, final int value) {
+        return genericValueLabel(caption, Component.literal(Integer.toString(value)));
     }
 
-    public static Component genericValueOrOffLabel(Component component, int i) {
-        return i == 0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : genericValueLabel(component, i);
+    public static Component genericValueOrOffLabel(final Component caption, final int value) {
+        return value == 0 ? genericValueLabel(caption, CommonComponents.OPTION_OFF) : genericValueLabel(caption, value);
     }
 
-    private static Component percentValueOrOffLabel(Component component, double d) {
-        return d == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, d);
-    }
-
-    @Environment(EnvType.CLIENT)
-    interface FieldAccess extends Options.OptionAccess {
-        int process(String string, int i);
-
-        boolean process(String string, boolean bl);
-
-        String process(String string, String string2);
-
-        float process(String string, float f);
-
-        <T> T process(String string, T object, Function<String, T> function, Function<T, String> function2);
+    private static Component percentValueOrOffLabel(final Component caption, final double value) {
+        return value == 0.0 ? genericValueLabel(caption, CommonComponents.OPTION_OFF) : percentValueLabel(caption, value);
     }
 
     @Environment(EnvType.CLIENT)
-    interface OptionAccess {
-        <T> void process(String string, OptionInstance<T> optionInstance);
+    private interface FieldAccess extends Options.OptionAccess {
+        int process(String name, int value);
+
+        boolean process(String name, boolean value);
+
+        String process(String name, String value);
+
+        float process(String name, float value);
+
+        <T> T process(String name, T value, Function<String, T> reader, Function<T, String> writer);
+    }
+
+    @Environment(EnvType.CLIENT)
+    private interface OptionAccess {
+        <T> void process(String name, OptionInstance<T> option);
     }
 }
 

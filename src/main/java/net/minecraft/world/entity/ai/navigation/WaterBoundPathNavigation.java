@@ -11,16 +11,16 @@ import net.minecraft.world.phys.Vec3;
 public class WaterBoundPathNavigation extends PathNavigation {
     private boolean allowBreaching;
 
-    public WaterBoundPathNavigation(Mob mob, Level level) {
+    public WaterBoundPathNavigation(final Mob mob, final Level level) {
         super(mob, level);
     }
 
     @Override
-    protected PathFinder createPathFinder(int i) {
+    protected PathFinder createPathFinder(final int maxVisitedNodes) {
         this.allowBreaching = this.mob.getType() == EntityType.DOLPHIN;
         this.nodeEvaluator = new SwimNodeEvaluator(this.allowBreaching);
         this.nodeEvaluator.setCanPassDoors(false);
-        return new PathFinder(this.nodeEvaluator, i);
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
     @Override
@@ -34,22 +34,22 @@ public class WaterBoundPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected double getGroundY(Vec3 vec3) {
-        return vec3.y;
+    protected double getGroundY(final Vec3 target) {
+        return target.y;
     }
 
     @Override
-    protected boolean canMoveDirectly(Vec3 vec3, Vec3 vec32) {
-        return isClearForMovementBetween(this.mob, vec3, vec32, false);
+    protected boolean canMoveDirectly(final Vec3 startPos, final Vec3 stopPos) {
+        return isClearForMovementBetween(this.mob, startPos, stopPos, false);
     }
 
     @Override
-    public boolean isStableDestination(BlockPos blockPos) {
-        return !this.level.getBlockState(blockPos).isSolidRender();
+    public boolean isStableDestination(final BlockPos pos) {
+        return !this.level.getBlockState(pos).isSolidRender();
     }
 
     @Override
-    public void setCanFloat(boolean bl) {
+    public void setCanFloat(final boolean canFloat) {
     }
 
     @Override

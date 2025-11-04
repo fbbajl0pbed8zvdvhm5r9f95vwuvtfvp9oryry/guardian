@@ -14,14 +14,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.PathType;
 
 public abstract class AgeableWaterCreature extends AgeableMob {
-    protected AgeableWaterCreature(EntityType<? extends AgeableWaterCreature> entityType, Level level) {
-        super(entityType, level);
+    protected AgeableWaterCreature(final EntityType<? extends AgeableWaterCreature> type, final Level level) {
+        super(type, level);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        return levelReader.isUnobstructed(this);
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        return level.isUnobstructed(this);
     }
 
     @Override
@@ -30,13 +30,13 @@ public abstract class AgeableWaterCreature extends AgeableMob {
     }
 
     @Override
-    public int getBaseExperienceReward(ServerLevel serverLevel) {
+    public int getBaseExperienceReward(final ServerLevel level) {
         return 1 + this.random.nextInt(3);
     }
 
-    protected void handleAirSupply(int i) {
+    protected void handleAirSupply(final int preTickAirSupply) {
         if (this.isAlive() && !this.isInWater()) {
-            this.setAirSupply(i - 1);
+            this.setAirSupply(preTickAirSupply - 1);
             if (this.shouldTakeDrowningDamage()) {
                 this.setAirSupply(0);
                 this.hurt(this.damageSources().drown(), 2.0F);
@@ -48,9 +48,9 @@ public abstract class AgeableWaterCreature extends AgeableMob {
 
     @Override
     public void baseTick() {
-        int i = this.getAirSupply();
+        int airSupply = this.getAirSupply();
         super.baseTick();
-        this.handleAirSupply(i);
+        this.handleAirSupply(airSupply);
     }
 
     @Override
@@ -64,18 +64,18 @@ public abstract class AgeableWaterCreature extends AgeableMob {
     }
 
     public static boolean checkSurfaceAgeableWaterCreatureSpawnRules(
-        EntityType<? extends AgeableWaterCreature> entityType,
-        LevelAccessor levelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<? extends AgeableWaterCreature> type,
+        final LevelAccessor level,
+        final EntitySpawnReason spawnReason,
+        final BlockPos pos,
+        final RandomSource random
     ) {
-        int i = levelAccessor.getSeaLevel();
-        int j = i - 13;
-        return blockPos.getY() >= j
-            && blockPos.getY() <= i
-            && levelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER)
-            && levelAccessor.getBlockState(blockPos.above()).is(Blocks.WATER);
+        int seaLevel = level.getSeaLevel();
+        int minSpawnLevel = seaLevel - 13;
+        return pos.getY() >= minSpawnLevel
+            && pos.getY() <= seaLevel
+            && level.getFluidState(pos.below()).is(FluidTags.WATER)
+            && level.getBlockState(pos.above()).is(Blocks.WATER);
     }
 }
 

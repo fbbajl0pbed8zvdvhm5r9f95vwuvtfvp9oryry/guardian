@@ -7,41 +7,43 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class ItemUtils {
-    public static InteractionResult startUsingInstantly(Level level, Player player, InteractionHand interactionHand) {
-        player.startUsingItem(interactionHand);
+    public static InteractionResult startUsingInstantly(final Level level, final Player player, final InteractionHand hand) {
+        player.startUsingItem(hand);
         return InteractionResult.CONSUME;
     }
 
-    public static ItemStack createFilledResult(ItemStack itemStack, Player player, ItemStack itemStack2, boolean bl) {
-        boolean bl2 = player.hasInfiniteMaterials();
-        if (bl && bl2) {
-            if (!player.getInventory().contains(itemStack2)) {
-                player.getInventory().add(itemStack2);
+    public static ItemStack createFilledResult(
+        final ItemStack itemStack, final Player player, final ItemStack newItemStack, final boolean limitCreativeStackSize
+    ) {
+        boolean isCreative = player.hasInfiniteMaterials();
+        if (limitCreativeStackSize && isCreative) {
+            if (!player.getInventory().contains(newItemStack)) {
+                player.getInventory().add(newItemStack);
             }
 
             return itemStack;
         } else {
             itemStack.consume(1, player);
             if (itemStack.isEmpty()) {
-                return itemStack2;
+                return newItemStack;
             }
 
-            if (!player.getInventory().add(itemStack2)) {
-                player.drop(itemStack2, false);
+            if (!player.getInventory().add(newItemStack)) {
+                player.drop(newItemStack, false);
             }
 
             return itemStack;
         }
     }
 
-    public static ItemStack createFilledResult(ItemStack itemStack, Player player, ItemStack itemStack2) {
-        return createFilledResult(itemStack, player, itemStack2, true);
+    public static ItemStack createFilledResult(final ItemStack itemStack, final Player player, final ItemStack newItemStack) {
+        return createFilledResult(itemStack, player, newItemStack, true);
     }
 
-    public static void onContainerDestroyed(ItemEntity itemEntity, Iterable<ItemStack> iterable) {
-        Level level = itemEntity.level();
+    public static void onContainerDestroyed(final ItemEntity container, final Iterable<ItemStack> contents) {
+        Level level = container.level();
         if (!level.isClientSide()) {
-            iterable.forEach(itemStack -> level.addFreshEntity(new ItemEntity(level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), itemStack)));
+            contents.forEach(stack -> level.addFreshEntity(new ItemEntity(level, container.getX(), container.getY(), container.getZ(), stack)));
         }
     }
 }

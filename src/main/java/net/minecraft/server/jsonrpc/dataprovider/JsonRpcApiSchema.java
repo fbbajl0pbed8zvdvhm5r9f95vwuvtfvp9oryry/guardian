@@ -12,16 +12,14 @@ import net.minecraft.server.jsonrpc.methods.DiscoveryService;
 public class JsonRpcApiSchema implements DataProvider {
     private final Path path;
 
-    public JsonRpcApiSchema(PackOutput packOutput) {
+    public JsonRpcApiSchema(final PackOutput packOutput) {
         this.path = packOutput.getOutputFolder(PackOutput.Target.REPORTS).resolve("json-rpc-api-schema.json");
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
-        DiscoveryService.DiscoverResponse discoverResponse = DiscoveryService.discover(Schema.getSchemaRegistry());
-        return DataProvider.saveStable(
-            cachedOutput, DiscoveryService.DiscoverResponse.CODEC.codec().encodeStart(JsonOps.INSTANCE, discoverResponse).getOrThrow(), this.path
-        );
+    public CompletableFuture<?> run(final CachedOutput cache) {
+        DiscoveryService.DiscoverResponse discover = DiscoveryService.discover(Schema.getSchemaRegistry());
+        return DataProvider.saveStable(cache, DiscoveryService.DiscoverResponse.CODEC.codec().encodeStart(JsonOps.INSTANCE, discover).getOrThrow(), this.path);
     }
 
     @Override

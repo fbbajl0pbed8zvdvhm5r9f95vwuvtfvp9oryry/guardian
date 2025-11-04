@@ -14,13 +14,13 @@ public final class VirtualScreen implements AutoCloseable {
     private final Minecraft minecraft;
     private final ScreenManager screenManager;
 
-    public VirtualScreen(Minecraft minecraft) {
+    public VirtualScreen(final Minecraft minecraft) {
         this.minecraft = minecraft;
         this.screenManager = new ScreenManager(Monitor::new);
     }
 
-    public Window newWindow(DisplayData displayData, @Nullable String string, String string2) {
-        return new Window(this.minecraft, this.screenManager, displayData, string, string2);
+    public Window newWindow(final DisplayData displayData, final @Nullable String fullscreenVideoModeString, final String title) {
+        return new Window(this.minecraft, this.screenManager, displayData, fullscreenVideoModeString, title);
     }
 
     @Override

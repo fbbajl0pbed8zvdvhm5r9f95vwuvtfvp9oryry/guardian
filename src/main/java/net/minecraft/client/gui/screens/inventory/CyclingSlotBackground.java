@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -16,17 +16,17 @@ public class CyclingSlotBackground {
     private static final int ICON_SIZE = 16;
     private static final int ICON_TRANSITION_TICK_DURATION = 4;
     private final int slotIndex;
-    private List<ResourceLocation> icons = List.of();
+    private List<Identifier> icons = List.of();
     private int tick;
     private int iconIndex;
 
-    public CyclingSlotBackground(int i) {
-        this.slotIndex = i;
+    public CyclingSlotBackground(final int slotIndex) {
+        this.slotIndex = slotIndex;
     }
 
-    public void tick(List<ResourceLocation> list) {
-        if (!this.icons.equals(list)) {
-            this.icons = list;
+    public void tick(final List<Identifier> newIcons) {
+        if (!this.icons.equals(newIcons)) {
+            this.icons = newIcons;
             this.iconIndex = 0;
         }
 
@@ -35,27 +35,29 @@ public class CyclingSlotBackground {
         }
     }
 
-    public void render(AbstractContainerMenu abstractContainerMenu, GuiGraphics guiGraphics, float f, int i, int j) {
-        Slot slot = abstractContainerMenu.getSlot(this.slotIndex);
+    public void render(final AbstractContainerMenu menu, final GuiGraphics graphics, final float a, final int left, final int top) {
+        Slot slot = menu.getSlot(this.slotIndex);
         if (!this.icons.isEmpty() && !slot.hasItem()) {
-            boolean bl = this.icons.size() > 1 && this.tick >= 30;
-            float g = bl ? this.getIconTransitionTransparency(f) : 1.0F;
-            if (g < 1.0F) {
-                int k = Math.floorMod(this.iconIndex - 1, this.icons.size());
-                this.renderIcon(slot, this.icons.get(k), 1.0F - g, guiGraphics, i, j);
+            boolean shouldTransition = this.icons.size() > 1 && this.tick >= 30;
+            float alphaProgress = shouldTransition ? this.getIconTransitionTransparency(a) : 1.0F;
+            if (alphaProgress < 1.0F) {
+                int previousIconIndex = Math.floorMod(this.iconIndex - 1, this.icons.size());
+                this.renderIcon(slot, this.icons.get(previousIconIndex), 1.0F - alphaProgress, graphics, left, top);
             }
 
-            this.renderIcon(slot, this.icons.get(this.iconIndex), g, guiGraphics, i, j);
+            this.renderIcon(slot, this.icons.get(this.iconIndex), alphaProgress, graphics, left, top);
         }
     }
 
-    private void renderIcon(Slot slot, ResourceLocation resourceLocation, float f, GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i + slot.x, j + slot.y, 16, 16, ARGB.white(f));
+    private void renderIcon(
+        final Slot slot, final Identifier iconIdentifier, final float alphaProgress, final GuiGraphics graphics, final int left, final int top
+    ) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, iconIdentifier, left + slot.x, top + slot.y, 16, 16, ARGB.white(alphaProgress));
     }
 
-    private float getIconTransitionTransparency(float f) {
-        float g = this.tick % 30 + f;
-        return Math.min(g, 4.0F) / 4.0F;
+    private float getIconTransitionTransparency(final float a) {
+        float elapsedTransitionTime = this.tick % 30 + a;
+        return Math.min(elapsedTransitionTime, 4.0F) / 4.0F;
     }
 }
 

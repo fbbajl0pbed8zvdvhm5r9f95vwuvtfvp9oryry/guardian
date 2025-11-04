@@ -11,17 +11,17 @@ public class LegacyProtocolUtils {
     public static final int DISCONNECT_PACKET_ID = 255;
     public static final int FAKE_PROTOCOL_VERSION = 127;
 
-    public static void writeLegacyString(ByteBuf byteBuf, String string) {
-        byteBuf.writeShort(string.length());
-        byteBuf.writeCharSequence(string, StandardCharsets.UTF_16BE);
+    public static void writeLegacyString(final ByteBuf toSend, final String str) {
+        toSend.writeShort(str.length());
+        toSend.writeCharSequence(str, StandardCharsets.UTF_16BE);
     }
 
-    public static String readLegacyString(ByteBuf byteBuf) {
-        int i = byteBuf.readShort();
-        int j = i * 2;
-        String string = byteBuf.toString(byteBuf.readerIndex(), j, StandardCharsets.UTF_16BE);
-        byteBuf.skipBytes(j);
-        return string;
+    public static String readLegacyString(final ByteBuf msg) {
+        int charCount = msg.readShort();
+        int byteCount = charCount * 2;
+        String str = msg.toString(msg.readerIndex(), byteCount, StandardCharsets.UTF_16BE);
+        msg.skipBytes(byteCount);
+        return str;
     }
 }
 

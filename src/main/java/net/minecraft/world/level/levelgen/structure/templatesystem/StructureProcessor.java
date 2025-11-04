@@ -8,27 +8,27 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class StructureProcessor {
     public StructureTemplate.@Nullable StructureBlockInfo processBlock(
-        LevelReader levelReader,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
-        StructurePlaceSettings structurePlaceSettings
+        final LevelReader level,
+        final BlockPos targetPosition,
+        final BlockPos referencePos,
+        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final StructureTemplate.StructureBlockInfo processedBlockInfo,
+        final StructurePlaceSettings settings
     ) {
-        return structureBlockInfo2;
+        return processedBlockInfo;
     }
 
     protected abstract StructureProcessorType<?> getType();
 
     public List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
-        ServerLevelAccessor serverLevelAccessor,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        List<StructureTemplate.StructureBlockInfo> list,
-        List<StructureTemplate.StructureBlockInfo> list2,
-        StructurePlaceSettings structurePlaceSettings
+        final ServerLevelAccessor level,
+        final BlockPos position,
+        final BlockPos referencePos,
+        final List<StructureTemplate.StructureBlockInfo> originalBlockInfoList,
+        final List<StructureTemplate.StructureBlockInfo> processedBlockInfoList,
+        final StructurePlaceSettings settings
     ) {
-        return list2;
+        return processedBlockInfoList;
     }
 }
 

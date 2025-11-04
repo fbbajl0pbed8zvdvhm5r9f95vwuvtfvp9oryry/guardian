@@ -8,17 +8,17 @@ import org.jspecify.annotations.Nullable;
 
 public class AppendStatic implements RuleBlockEntityModifier {
     public static final MapCodec<AppendStatic> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(CompoundTag.CODEC.fieldOf("data").forGetter(appendStatic -> appendStatic.tag)).apply(instance, AppendStatic::new)
+        i -> i.group(CompoundTag.CODEC.fieldOf("data").forGetter(r -> r.tag)).apply(i, AppendStatic::new)
     );
     private final CompoundTag tag;
 
-    public AppendStatic(CompoundTag compoundTag) {
-        this.tag = compoundTag;
+    public AppendStatic(final CompoundTag tag) {
+        this.tag = tag;
     }
 
     @Override
-    public CompoundTag apply(RandomSource randomSource, @Nullable CompoundTag compoundTag) {
-        return compoundTag == null ? this.tag.copy() : compoundTag.merge(this.tag);
+    public CompoundTag apply(final RandomSource random, final @Nullable CompoundTag existingTag) {
+        return existingTag == null ? this.tag.copy() : existingTag.merge(this.tag);
     }
 
     @Override

@@ -20,8 +20,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 
 public class MagmaCube extends Slime {
-    public MagmaCube(EntityType<? extends MagmaCube> entityType, Level level) {
-        super(entityType, level);
+    public MagmaCube(final EntityType<? extends MagmaCube> type, final Level level) {
+        super(type, level);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -29,15 +29,15 @@ public class MagmaCube extends Slime {
     }
 
     public static boolean checkMagmaCubeSpawnRules(
-        EntityType<MagmaCube> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<MagmaCube> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL;
+        return level.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override
-    public void setSize(int i, boolean bl) {
-        super.setSize(i, bl);
-        this.getAttribute(Attributes.ARMOR).setBaseValue(i * 3);
+    public void setSize(final int size, final boolean updateHealth) {
+        super.setSize(size, updateHealth);
+        this.getAttribute(Attributes.ARMOR).setBaseValue(size * 3);
     }
 
     @Override
@@ -67,20 +67,20 @@ public class MagmaCube extends Slime {
 
     @Override
     public void jumpFromGround() {
-        Vec3 vec3 = this.getDeltaMovement();
-        float f = this.getSize() * 0.1F;
-        this.setDeltaMovement(vec3.x, this.getJumpPower() + f, vec3.z);
-        this.hasImpulse = true;
+        Vec3 movement = this.getDeltaMovement();
+        float sizeJumpBoostPower = this.getSize() * 0.1F;
+        this.setDeltaMovement(movement.x, this.getJumpPower() + sizeJumpBoostPower, movement.z);
+        this.needsSync = true;
     }
 
     @Override
-    protected void jumpInLiquid(TagKey<Fluid> tagKey) {
-        if (tagKey == FluidTags.LAVA) {
-            Vec3 vec3 = this.getDeltaMovement();
-            this.setDeltaMovement(vec3.x, 0.22F + this.getSize() * 0.05F, vec3.z);
-            this.hasImpulse = true;
+    protected void jumpInLiquid(final TagKey<Fluid> type) {
+        if (type == FluidTags.LAVA) {
+            Vec3 movement = this.getDeltaMovement();
+            this.setDeltaMovement(movement.x, 0.22F + this.getSize() * 0.05F, movement.z);
+            this.needsSync = true;
         } else {
-            super.jumpInLiquid(tagKey);
+            super.jumpInLiquid(type);
         }
     }
 
@@ -95,7 +95,7 @@ public class MagmaCube extends Slime {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return this.isTiny() ? SoundEvents.MAGMA_CUBE_HURT_SMALL : SoundEvents.MAGMA_CUBE_HURT;
     }
 

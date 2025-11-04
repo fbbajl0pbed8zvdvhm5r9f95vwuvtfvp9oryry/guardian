@@ -11,17 +11,17 @@ public record ClientboundHurtAnimationPacket(int id, float yaw) implements Packe
         ClientboundHurtAnimationPacket::write, ClientboundHurtAnimationPacket::new
     );
 
-    public ClientboundHurtAnimationPacket(LivingEntity livingEntity) {
-        this(livingEntity.getId(), livingEntity.getHurtDir());
+    public ClientboundHurtAnimationPacket(final LivingEntity entity) {
+        this(entity.getId(), entity.getHurtDir());
     }
 
-    private ClientboundHurtAnimationPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readFloat());
+    private ClientboundHurtAnimationPacket(final FriendlyByteBuf input) {
+        this(input.readVarInt(), input.readFloat());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.id);
-        friendlyByteBuf.writeFloat(this.yaw);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.id);
+        output.writeFloat(this.yaw);
     }
 
     @Override
@@ -29,8 +29,8 @@ public record ClientboundHurtAnimationPacket(int id, float yaw) implements Packe
         return GamePacketTypes.CLIENTBOUND_HURT_ANIMATION;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleHurtAnimation(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleHurtAnimation(this);
     }
 }
 

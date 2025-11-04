@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -38,8 +39,8 @@ public class SkeletonHorse extends AbstractHorse {
     private boolean isTrap = false;
     private int trapTime = 0;
 
-    public SkeletonHorse(EntityType<? extends SkeletonHorse> entityType, Level level) {
-        super(entityType, level);
+    public SkeletonHorse(final EntityType<? extends SkeletonHorse> type, final Level level) {
+        super(type, level);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -47,16 +48,16 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     public static boolean checkSkeletonHorseSpawnRules(
-        EntityType<? extends Animal> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<? extends Animal> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return !EntitySpawnReason.isSpawner(entitySpawnReason)
-            ? Animal.checkAnimalSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource)
-            : EntitySpawnReason.ignoresLightRequirements(entitySpawnReason) || isBrightEnoughToSpawn(levelAccessor, blockPos);
+        return !EntitySpawnReason.isSpawner(spawnReason)
+            ? Animal.checkAnimalSpawnRules(type, level, spawnReason, pos, random)
+            : EntitySpawnReason.ignoresLightRequirements(spawnReason) || isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
-    protected void randomizeAttributes(RandomSource randomSource) {
-        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(generateJumpStrength(randomSource::nextDouble));
+    protected void randomizeAttributes(final RandomSource random) {
+        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(generateJumpStrength(random::nextDouble));
     }
 
     @Override
@@ -74,7 +75,7 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.SKELETON_HORSE_HURT;
     }
 
@@ -99,11 +100,11 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     @Override
-    protected void playSwimSound(float f) {
+    protected void playSwimSound(final float volume) {
         if (this.onGround()) {
             super.playSwimSound(0.3F);
         } else {
-            super.playSwimSound(Math.min(0.1F, f * 25.0F));
+            super.playSwimSound(Math.min(0.1F, volume * 25.0F));
         }
     }
 
@@ -117,7 +118,7 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
@@ -130,17 +131,17 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("SkeletonTrap", this.isTrap());
-        valueOutput.putInt("SkeletonTrapTime", this.trapTime);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("SkeletonTrap", this.isTrap());
+        output.putInt("SkeletonTrapTime", this.trapTime);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setTrap(valueInput.getBooleanOr("SkeletonTrap", false));
-        this.trapTime = valueInput.getIntOr("SkeletonTrapTime", 0);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setTrap(input.getBooleanOr("SkeletonTrap", false));
+        this.trapTime = input.getIntOr("SkeletonTrapTime", 0);
     }
 
     @Override
@@ -152,10 +153,10 @@ public class SkeletonHorse extends AbstractHorse {
         return this.isTrap;
     }
 
-    public void setTrap(boolean bl) {
-        if (bl != this.isTrap) {
-            this.isTrap = bl;
-            if (bl) {
+    public void setTrap(final boolean trap) {
+        if (trap != this.isTrap) {
+            this.isTrap = trap;
+            if (trap) {
                 this.goalSelector.addGoal(1, this.skeletonTrapGoal);
             } else {
                 this.goalSelector.removeGoal(this.skeletonTrapGoal);
@@ -164,13 +165,18 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.SKELETON_HORSE.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.SKELETON_HORSE.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        return !this.isTamed() ? InteractionResult.PASS : super.mobInteract(player, interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        return !this.isTamed() ? InteractionResult.PASS : super.mobInteract(player, hand);
+    }
+
+    @Override
+    public boolean canUseSlot(final EquipmentSlot slot) {
+        return true;
     }
 }
 

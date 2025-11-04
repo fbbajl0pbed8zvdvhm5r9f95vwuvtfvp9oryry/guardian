@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Crackiness;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
@@ -25,60 +25,65 @@ public class WolfArmorLayer extends RenderLayer<WolfRenderState, WolfModel> {
     private final WolfModel adultModel;
     private final WolfModel babyModel;
     private final EquipmentLayerRenderer equipmentRenderer;
-    private static final Map<Crackiness.Level, ResourceLocation> ARMOR_CRACK_LOCATIONS = Map.of(
+    private static final Map<Crackiness.Level, Identifier> ARMOR_CRACK_LOCATIONS = Map.of(
         Crackiness.Level.LOW,
-        ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_low.png"),
+        Identifier.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_low.png"),
         Crackiness.Level.MEDIUM,
-        ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_medium.png"),
+        Identifier.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_medium.png"),
         Crackiness.Level.HIGH,
-        ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_high.png")
+        Identifier.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_high.png")
     );
 
     public WolfArmorLayer(
-        RenderLayerParent<WolfRenderState, WolfModel> renderLayerParent, EntityModelSet entityModelSet, EquipmentLayerRenderer equipmentLayerRenderer
+        final RenderLayerParent<WolfRenderState, WolfModel> renderer, final EntityModelSet modelSet, final EquipmentLayerRenderer equipmentRenderer
     ) {
-        super(renderLayerParent);
-        this.adultModel = new WolfModel(entityModelSet.bakeLayer(ModelLayers.WOLF_ARMOR));
-        this.babyModel = new WolfModel(entityModelSet.bakeLayer(ModelLayers.WOLF_BABY_ARMOR));
-        this.equipmentRenderer = equipmentLayerRenderer;
+        super(renderer);
+        this.adultModel = new WolfModel(modelSet.bakeLayer(ModelLayers.WOLF_ARMOR));
+        this.babyModel = new WolfModel(modelSet.bakeLayer(ModelLayers.WOLF_BABY_ARMOR));
+        this.equipmentRenderer = equipmentRenderer;
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, WolfRenderState wolfRenderState, float f, float g) {
-        ItemStack itemStack = wolfRenderState.bodyArmorItem;
-        Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final WolfRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        ItemStack armorItem = state.bodyArmorItem;
+        Equippable equippable = armorItem.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
-            WolfModel wolfModel = wolfRenderState.isBaby ? this.babyModel : this.adultModel;
+            WolfModel model = state.isBaby ? this.babyModel : this.adultModel;
             this.equipmentRenderer
                 .renderLayers(
                     EquipmentClientInfo.LayerType.WOLF_BODY,
                     equippable.assetId().get(),
-                    wolfModel,
-                    wolfRenderState,
-                    itemStack,
+                    model,
+                    state,
+                    armorItem,
                     poseStack,
                     submitNodeCollector,
-                    i,
-                    wolfRenderState.outlineColor
+                    lightCoords,
+                    state.outlineColor
                 );
-            this.maybeRenderCracks(poseStack, submitNodeCollector, i, itemStack, wolfModel, wolfRenderState);
+            this.maybeRenderCracks(poseStack, submitNodeCollector, lightCoords, armorItem, model, state);
         }
     }
 
     private void maybeRenderCracks(
-        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ItemStack itemStack, Model<WolfRenderState> model, WolfRenderState wolfRenderState
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final ItemStack armorItem,
+        final Model<WolfRenderState> model,
+        final WolfRenderState state
     ) {
-        Crackiness.Level level = Crackiness.WOLF_ARMOR.byDamage(itemStack);
-        if (level != Crackiness.Level.NONE) {
-            ResourceLocation resourceLocation = ARMOR_CRACK_LOCATIONS.get(level);
+        Crackiness.Level crackiness = Crackiness.WOLF_ARMOR.byDamage(armorItem);
+        if (crackiness != Crackiness.Level.NONE) {
+            Identifier damageTexture = ARMOR_CRACK_LOCATIONS.get(crackiness);
             submitNodeCollector.submitModel(
-                model,
-                wolfRenderState,
-                poseStack,
-                RenderTypes.armorTranslucent(resourceLocation),
-                i,
-                OverlayTexture.NO_OVERLAY,
-                wolfRenderState.outlineColor,
-                null
+                model, state, poseStack, RenderTypes.armorTranslucent(damageTexture), lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
             );
         }
     }

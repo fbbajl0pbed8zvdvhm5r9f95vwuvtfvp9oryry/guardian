@@ -14,48 +14,52 @@ public record PngInfo(int width, int height) {
     private static final int IHDR_TYPE = 1229472850;
     private static final int IHDR_SIZE = 13;
 
-    public static PngInfo fromStream(InputStream inputStream) throws IOException {
-        DataInputStream dataInputStream = new DataInputStream(inputStream);
-        long l = dataInputStream.readLong();
-        if (l != -8552249625308161526L) {
-            throw new IOException("Bad PNG Signature: " + FORMAT.toHexDigits(l));
+    public static PngInfo fromStream(final InputStream inputStream) throws IOException {
+        DataInputStream stream = new DataInputStream(inputStream);
+        long magic = stream.readLong();
+        if (magic != -8552249625308161526L) {
+            throw new IOException("Bad PNG Signature: " + FORMAT.toHexDigits(magic));
         }
 
-        int i = dataInputStream.readInt();
-        if (i != 13) {
-            throw new IOException("Bad length for IHDR chunk: " + i);
+        int headerSize = stream.readInt();
+        if (headerSize != 13) {
+            throw new IOException("Bad length for IHDR chunk: " + headerSize);
         }
 
-        int j = dataInputStream.readInt();
-        if (j != 1229472850) {
-            throw new IOException("Bad type for IHDR chunk: " + FORMAT.toHexDigits(j));
+        int headerType = stream.readInt();
+        if (headerType != 1229472850) {
+            throw new IOException("Bad type for IHDR chunk: " + FORMAT.toHexDigits(headerType));
         }
 
-        int k = dataInputStream.readInt();
-        int m = dataInputStream.readInt();
-        return new PngInfo(k, m);
+        int width = stream.readInt();
+        int height = stream.readInt();
+        return new PngInfo(width, height);
     }
 
-    public static PngInfo fromBytes(byte[] bs) throws IOException {
-        return fromStream(new ByteArrayInputStream(bs));
+    public static PngInfo fromBytes(final byte[] bytes) throws IOException {
+        return fromStream(new ByteArrayInputStream(bytes));
     }
 
-    public static void validateHeader(ByteBuffer byteBuffer) throws IOException {
-        ByteOrder byteOrder = byteBuffer.order();
-        byteBuffer.order(ByteOrder.BIG_ENDIAN);
-        if (byteBuffer.getLong(0) != -8552249625308161526L) {
+    public static void validateHeader(final ByteBuffer buffer) throws IOException {
+        ByteOrder order = buffer.order();
+        buffer.order(ByteOrder.BIG_ENDIAN);
+        if (buffer.limit() < 16) {
+            throw new IOException("PNG header missing");
+        }
+
+        if (buffer.getLong(0) != -8552249625308161526L) {
             throw new IOException("Bad PNG Signature");
         }
 
-        if (byteBuffer.getInt(8) != 13) {
+        if (buffer.getInt(8) != 13) {
             throw new IOException("Bad length for IHDR chunk!");
         }
 
-        if (byteBuffer.getInt(12) != 1229472850) {
+        if (buffer.getInt(12) != 1229472850) {
             throw new IOException("Bad type for IHDR chunk!");
         }
 
-        byteBuffer.order(byteOrder);
+        buffer.order(order);
     }
 }
 

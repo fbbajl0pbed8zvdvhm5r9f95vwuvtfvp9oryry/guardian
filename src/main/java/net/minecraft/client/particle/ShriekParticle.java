@@ -16,10 +16,10 @@ public class ShriekParticle extends SingleQuadParticle {
     private static final float MAGICAL_X_ROT = 1.0472F;
     private int delay;
 
-    ShriekParticle(ClientLevel clientLevel, double d, double e, double f, int i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
+    private ShriekParticle(final ClientLevel level, final double x, final double y, final double z, final int delay, final TextureAtlasSprite sprite) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.quadSize = 0.85F;
-        this.delay = i;
+        this.delay = delay;
         this.lifetime = 30;
         this.gravity = 0.0F;
         this.xd = 0.0;
@@ -28,24 +28,24 @@ public class ShriekParticle extends SingleQuadParticle {
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 0.75F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 0.75F, 0.0F, 1.0F);
     }
 
     @Override
-    public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
+    public void extract(final QuadParticleRenderState particleTypeRenderState, final Camera camera, final float partialTickTime) {
         if (this.delay <= 0) {
-            this.alpha = 1.0F - Mth.clamp((this.age + f) / this.lifetime, 0.0F, 1.0F);
-            Quaternionf quaternionf = new Quaternionf();
-            quaternionf.rotationX(-1.0472F);
-            this.extractRotatedQuad(quadParticleRenderState, camera, quaternionf, f);
-            quaternionf.rotationYXZ((float) -Math.PI, 1.0472F, 0.0F);
-            this.extractRotatedQuad(quadParticleRenderState, camera, quaternionf, f);
+            this.alpha = 1.0F - Mth.clamp((this.age + partialTickTime) / this.lifetime, 0.0F, 1.0F);
+            Quaternionf rotation = new Quaternionf();
+            rotation.rotationX(-1.0472F);
+            this.extractRotatedQuad(particleTypeRenderState, camera, rotation, partialTickTime);
+            rotation.rotationYXZ((float) -Math.PI, 1.0472F, 0.0F);
+            this.extractRotatedQuad(particleTypeRenderState, camera, rotation, partialTickTime);
         }
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 240;
     }
 
@@ -67,24 +67,24 @@ public class ShriekParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<ShriekParticleOption> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            ShriekParticleOption shriekParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final ShriekParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            ShriekParticle shriekParticle = new ShriekParticle(clientLevel, d, e, f, shriekParticleOption.getDelay(), this.sprite.get(randomSource));
-            shriekParticle.setAlpha(1.0F);
-            return shriekParticle;
+            ShriekParticle particle = new ShriekParticle(level, x, y, z, options.getDelay(), this.sprite.get(random));
+            particle.setAlpha(1.0F);
+            return particle;
         }
     }
 }

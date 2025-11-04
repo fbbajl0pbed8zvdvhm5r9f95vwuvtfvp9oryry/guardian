@@ -15,9 +15,18 @@ public class GlTexture extends GpuTexture {
     protected boolean closed;
     private int views;
 
-    protected GlTexture(@GpuTexture.Usage int i, String string, TextureFormat textureFormat, int j, int k, int l, int m, int n) {
-        super(i, string, textureFormat, j, k, l, m);
-        this.id = n;
+    protected GlTexture(
+        @GpuTexture.Usage final int usage,
+        final String label,
+        final TextureFormat format,
+        final int width,
+        final int height,
+        final int depthOrLayers,
+        final int mipLevels,
+        final int id
+    ) {
+        super(usage, label, format, width, height, depthOrLayers, mipLevels);
+        this.id = id;
     }
 
     @Override
@@ -33,8 +42,8 @@ public class GlTexture extends GpuTexture {
     private void destroyImmediately() {
         GlStateManager._deleteTexture(this.id);
 
-        for (int i : this.fboCache.values()) {
-            GlStateManager._glDeleteFramebuffers(i);
+        for (int fbo : this.fboCache.values()) {
+            GlStateManager._glDeleteFramebuffers(fbo);
         }
     }
 
@@ -43,12 +52,12 @@ public class GlTexture extends GpuTexture {
         return this.closed;
     }
 
-    public int getFbo(DirectStateAccess directStateAccess, @Nullable GpuTexture gpuTexture) {
-        int i = gpuTexture == null ? 0 : ((GlTexture)gpuTexture).id;
-        return this.fboCache.computeIfAbsent(i, j -> {
-            int k = directStateAccess.createFrameBufferObject();
-            directStateAccess.bindFrameBufferTextures(k, this.id, i, 0, 0);
-            return k;
+    public int getFbo(final DirectStateAccess dsa, final @Nullable GpuTexture depth) {
+        int depthid = depth == null ? 0 : ((GlTexture)depth).id;
+        return this.fboCache.computeIfAbsent(depthid, ignored -> {
+            int fbo = dsa.createFrameBufferObject();
+            dsa.bindFrameBufferTextures(fbo, this.id, depthid, 0, 0);
+            return fbo;
         });
     }
 

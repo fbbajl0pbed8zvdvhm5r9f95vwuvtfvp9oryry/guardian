@@ -22,77 +22,77 @@ public abstract class VehicleEntity extends Entity {
     protected static final EntityDataAccessor<Integer> DATA_ID_HURTDIR = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Float> DATA_ID_DAMAGE = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.FLOAT);
 
-    public VehicleEntity(EntityType<?> entityType, Level level) {
-        super(entityType, level);
+    public VehicleEntity(final EntityType<?> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    public boolean hurtClient(DamageSource damageSource) {
+    public boolean hurtClient(final DamageSource source) {
         return true;
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         if (this.isRemoved()) {
             return true;
         }
 
-        if (this.isInvulnerableToBase(damageSource)) {
+        if (this.isInvulnerableToBase(source)) {
             return false;
         }
 
         this.setHurtDir(-this.getHurtDir());
         this.setHurtTime(10);
         this.markHurt();
-        this.setDamage(this.getDamage() + f * 10.0F);
-        this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
-        boolean bl = damageSource.getEntity() instanceof Player player && player.getAbilities().instabuild;
-        if ((bl || !(this.getDamage() > 40.0F)) && !this.shouldSourceDestroy(damageSource)) {
-            if (bl) {
+        this.setDamage(this.getDamage() + damage * 10.0F);
+        this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
+        boolean creativePlayer = source.getEntity() instanceof Player player && player.getAbilities().instabuild;
+        if ((creativePlayer || !(this.getDamage() > 40.0F)) && !this.shouldSourceDestroy(source)) {
+            if (creativePlayer) {
                 this.discard();
             }
         } else {
-            this.destroy(serverLevel, damageSource);
+            this.destroy(level, source);
         }
 
         return true;
     }
 
-    boolean shouldSourceDestroy(DamageSource damageSource) {
+    boolean shouldSourceDestroy(final DamageSource source) {
         return false;
     }
 
     @Override
-    public boolean ignoreExplosion(Explosion explosion) {
+    public boolean ignoreExplosion(final Explosion explosion) {
         return explosion.getIndirectSourceEntity() instanceof Mob && !explosion.level().getGameRules().get(GameRules.MOB_GRIEFING);
     }
 
-    public void destroy(ServerLevel serverLevel, Item item) {
-        this.kill(serverLevel);
-        if (serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
-            ItemStack itemStack = new ItemStack(item);
+    public void destroy(final ServerLevel level, final Item dropItem) {
+        this.kill(level);
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
+            ItemStack itemStack = new ItemStack(dropItem);
             itemStack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
-            this.spawnAtLocation(serverLevel, itemStack);
+            this.spawnAtLocation(level, itemStack);
         }
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_ID_HURT, 0);
-        builder.define(DATA_ID_HURTDIR, 1);
-        builder.define(DATA_ID_DAMAGE, 0.0F);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_ID_HURT, 0);
+        entityData.define(DATA_ID_HURTDIR, 1);
+        entityData.define(DATA_ID_DAMAGE, 0.0F);
     }
 
-    public void setHurtTime(int i) {
-        this.entityData.set(DATA_ID_HURT, i);
+    public void setHurtTime(final int hurtTime) {
+        this.entityData.set(DATA_ID_HURT, hurtTime);
     }
 
-    public void setHurtDir(int i) {
-        this.entityData.set(DATA_ID_HURTDIR, i);
+    public void setHurtDir(final int hurtDir) {
+        this.entityData.set(DATA_ID_HURTDIR, hurtDir);
     }
 
-    public void setDamage(float f) {
-        this.entityData.set(DATA_ID_DAMAGE, f);
+    public void setDamage(final float damage) {
+        this.entityData.set(DATA_ID_DAMAGE, damage);
     }
 
     public float getDamage() {
@@ -107,8 +107,8 @@ public abstract class VehicleEntity extends Entity {
         return this.entityData.get(DATA_ID_HURTDIR);
     }
 
-    protected void destroy(ServerLevel serverLevel, DamageSource damageSource) {
-        this.destroy(serverLevel, this.getDropItem());
+    protected void destroy(final ServerLevel level, final DamageSource source) {
+        this.destroy(level, this.getDropItem());
     }
 
     @Override

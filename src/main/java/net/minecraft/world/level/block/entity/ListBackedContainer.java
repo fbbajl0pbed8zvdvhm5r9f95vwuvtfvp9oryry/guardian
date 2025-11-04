@@ -29,42 +29,42 @@ public interface ListBackedContainer extends Container {
     }
 
     @Override
-    default ItemStack getItem(int i) {
-        return this.getItems().get(i);
+    default ItemStack getItem(final int slot) {
+        return this.getItems().get(slot);
     }
 
     @Override
-    default ItemStack removeItem(int i, int j) {
-        ItemStack itemStack = ContainerHelper.removeItem(this.getItems(), i, j);
-        if (!itemStack.isEmpty()) {
+    default ItemStack removeItem(final int slot, final int count) {
+        ItemStack result = ContainerHelper.removeItem(this.getItems(), slot, count);
+        if (!result.isEmpty()) {
             this.setChanged();
         }
 
-        return itemStack;
+        return result;
     }
 
     @Override
-    default ItemStack removeItemNoUpdate(int i) {
-        return ContainerHelper.removeItem(this.getItems(), i, this.getMaxStackSize());
+    default ItemStack removeItemNoUpdate(final int slot) {
+        return ContainerHelper.removeItem(this.getItems(), slot, this.getMaxStackSize());
     }
 
     @Override
-    default boolean canPlaceItem(int i, ItemStack itemStack) {
-        return this.acceptsItemType(itemStack) && (this.getItem(i).isEmpty() || this.getItem(i).getCount() < this.getMaxStackSize(itemStack));
+    default boolean canPlaceItem(final int slot, final ItemStack itemStack) {
+        return this.acceptsItemType(itemStack) && (this.getItem(slot).isEmpty() || this.getItem(slot).getCount() < this.getMaxStackSize(itemStack));
     }
 
-    default boolean acceptsItemType(ItemStack itemStack) {
+    default boolean acceptsItemType(final ItemStack itemStack) {
         return true;
     }
 
     @Override
-    default void setItem(int i, ItemStack itemStack) {
-        this.setItemNoUpdate(i, itemStack);
+    default void setItem(final int slot, final ItemStack itemStack) {
+        this.setItemNoUpdate(slot, itemStack);
         this.setChanged();
     }
 
-    default void setItemNoUpdate(int i, ItemStack itemStack) {
-        this.getItems().set(i, itemStack);
+    default void setItemNoUpdate(final int slot, final ItemStack itemStack) {
+        this.getItems().set(slot, itemStack);
         itemStack.limitSize(this.getMaxStackSize(itemStack));
     }
 }

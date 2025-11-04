@@ -14,20 +14,17 @@ public abstract class FeatureSize {
     protected static <S extends FeatureSize> RecordCodecBuilder<S, OptionalInt> minClippedHeightCodec() {
         return Codec.intRange(0, 80)
             .optionalFieldOf("min_clipped_height")
-            .xmap(
-                optional -> optional.map(OptionalInt::of).orElse(OptionalInt.empty()),
-                optionalInt -> optionalInt.isPresent() ? Optional.of(optionalInt.getAsInt()) : Optional.empty()
-            )
-            .forGetter(featureSize -> featureSize.minClippedHeight);
+            .xmap(o -> o.map(OptionalInt::of).orElse(OptionalInt.empty()), o -> o.isPresent() ? Optional.of(o.getAsInt()) : Optional.empty())
+            .forGetter(f -> f.minClippedHeight);
     }
 
-    public FeatureSize(OptionalInt optionalInt) {
-        this.minClippedHeight = optionalInt;
+    public FeatureSize(final OptionalInt minClippedHeight) {
+        this.minClippedHeight = minClippedHeight;
     }
 
     protected abstract FeatureSizeType<?> type();
 
-    public abstract int getSizeAtHeight(int i, int j);
+    public abstract int getSizeAtHeight(final int treeHeight, final int yo);
 
     public OptionalInt minClippedHeight() {
         return this.minClippedHeight;

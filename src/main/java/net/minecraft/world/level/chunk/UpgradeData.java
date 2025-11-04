@@ -49,150 +49,151 @@ public class UpgradeData {
     private final List<SavedTick<Block>> neighborBlockTicks = Lists.newArrayList();
     private final List<SavedTick<Fluid>> neighborFluidTicks = Lists.newArrayList();
     private final int[][] index;
-    static final Map<Block, UpgradeData.BlockFixer> MAP = new IdentityHashMap<>();
-    static final Set<UpgradeData.BlockFixer> CHUNKY_FIXERS = Sets.newHashSet();
+    private static final Map<Block, UpgradeData.BlockFixer> MAP = new IdentityHashMap<>();
+    private static final Set<UpgradeData.BlockFixer> CHUNKY_FIXERS = Sets.newHashSet();
 
-    private UpgradeData(LevelHeightAccessor levelHeightAccessor) {
+    private UpgradeData(final LevelHeightAccessor levelHeightAccessor) {
         this.index = new int[levelHeightAccessor.getSectionsCount()][];
     }
 
-    public UpgradeData(CompoundTag compoundTag, LevelHeightAccessor levelHeightAccessor) {
+    public UpgradeData(final CompoundTag tag, final LevelHeightAccessor levelHeightAccessor) {
         this(levelHeightAccessor);
-        compoundTag.getCompound("Indices").ifPresent(compoundTagx -> {
-            for (int ix = 0; ix < this.index.length; ix++) {
-                this.index[ix] = compoundTagx.getIntArray(String.valueOf(ix)).orElse(null);
+        tag.getCompound("Indices").ifPresent(indicesTag -> {
+            for (int i = 0; i < this.index.length; i++) {
+                this.index[i] = indicesTag.getIntArray(String.valueOf(i)).orElse(null);
             }
         });
-        int i = compoundTag.getIntOr("Sides", 0);
+        int sideInt = tag.getIntOr("Sides", 0);
 
         for (Direction8 direction8 : Direction8.values()) {
-            if ((i & 1 << direction8.ordinal()) != 0) {
+            if ((sideInt & 1 << direction8.ordinal()) != 0) {
                 this.sides.add(direction8);
             }
         }
 
-        compoundTag.read("neighbor_block_ticks", BLOCK_TICKS_CODEC).ifPresent(this.neighborBlockTicks::addAll);
-        compoundTag.read("neighbor_fluid_ticks", FLUID_TICKS_CODEC).ifPresent(this.neighborFluidTicks::addAll);
+        tag.read("neighbor_block_ticks", BLOCK_TICKS_CODEC).ifPresent(this.neighborBlockTicks::addAll);
+        tag.read("neighbor_fluid_ticks", FLUID_TICKS_CODEC).ifPresent(this.neighborFluidTicks::addAll);
     }
 
-    private UpgradeData(UpgradeData upgradeData) {
-        this.sides.addAll(upgradeData.sides);
-        this.neighborBlockTicks.addAll(upgradeData.neighborBlockTicks);
-        this.neighborFluidTicks.addAll(upgradeData.neighborFluidTicks);
-        this.index = new int[upgradeData.index.length][];
+    private UpgradeData(final UpgradeData source) {
+        this.sides.addAll(source.sides);
+        this.neighborBlockTicks.addAll(source.neighborBlockTicks);
+        this.neighborFluidTicks.addAll(source.neighborFluidTicks);
+        this.index = new int[source.index.length][];
 
-        for (int i = 0; i < upgradeData.index.length; i++) {
-            int[] is = upgradeData.index[i];
-            this.index[i] = is != null ? IntArrays.copy(is) : null;
+        for (int i = 0; i < source.index.length; i++) {
+            int[] indices = source.index[i];
+            this.index[i] = indices != null ? IntArrays.copy(indices) : null;
         }
     }
 
-    public void upgrade(LevelChunk levelChunk) {
-        this.upgradeInside(levelChunk);
+    public void upgrade(final LevelChunk chunk) {
+        this.upgradeInside(chunk);
 
         for (Direction8 direction8 : DIRECTIONS) {
-            upgradeSides(levelChunk, direction8);
+            upgradeSides(chunk, direction8);
         }
 
-        Level level = levelChunk.getLevel();
-        this.neighborBlockTicks.forEach(savedTick -> {
-            Block block = savedTick.type() == Blocks.AIR ? level.getBlockState(savedTick.pos()).getBlock() : savedTick.type();
-            level.scheduleTick(savedTick.pos(), block, savedTick.delay(), savedTick.priority());
+        Level level = chunk.getLevel();
+        this.neighborBlockTicks.forEach(tick -> {
+            Block type = tick.type() == Blocks.AIR ? level.getBlockState(tick.pos()).getBlock() : tick.type();
+            level.scheduleTick(tick.pos(), type, tick.delay(), tick.priority());
         });
-        this.neighborFluidTicks.forEach(savedTick -> {
-            Fluid fluid = savedTick.type() == Fluids.EMPTY ? level.getFluidState(savedTick.pos()).getType() : savedTick.type();
-            level.scheduleTick(savedTick.pos(), fluid, savedTick.delay(), savedTick.priority());
+        this.neighborFluidTicks.forEach(tick -> {
+            Fluid type = tick.type() == Fluids.EMPTY ? level.getFluidState(tick.pos()).getType() : tick.type();
+            level.scheduleTick(tick.pos(), type, tick.delay(), tick.priority());
         });
-        CHUNKY_FIXERS.forEach(blockFixer -> blockFixer.processChunk(level));
+        CHUNKY_FIXERS.forEach(fixer -> fixer.processChunk(level));
     }
 
-    private static void upgradeSides(LevelChunk levelChunk, Direction8 direction8) {
-        Level level = levelChunk.getLevel();
-        if (levelChunk.getUpgradeData().sides.remove(direction8)) {
-            Set<Direction> set = direction8.getDirections();
-            int i = 0;
-            int j = 15;
-            boolean bl = set.contains(Direction.EAST);
-            boolean bl2 = set.contains(Direction.WEST);
-            boolean bl3 = set.contains(Direction.SOUTH);
-            boolean bl4 = set.contains(Direction.NORTH);
-            boolean bl5 = set.size() == 1;
-            ChunkPos chunkPos = levelChunk.getPos();
-            int k = chunkPos.getMinBlockX() + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 1);
-            int l = chunkPos.getMinBlockX() + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 14);
-            int m = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
-            int n = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
-            Direction[] directions = Direction.values();
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    private static void upgradeSides(final LevelChunk chunk, final Direction8 direction8) {
+        Level level = chunk.getLevel();
+        if (chunk.getUpgradeData().sides.remove(direction8)) {
+            Set<Direction> directions = direction8.getDirections();
+            int min = 0;
+            int max = 15;
+            boolean east = directions.contains(Direction.EAST);
+            boolean west = directions.contains(Direction.WEST);
+            boolean south = directions.contains(Direction.SOUTH);
+            boolean north = directions.contains(Direction.NORTH);
+            boolean singular = directions.size() == 1;
+            ChunkPos chunkPos = chunk.getPos();
+            int minX = chunkPos.getMinBlockX() + (!singular || !north && !south ? (west ? 0 : 15) : 1);
+            int maxX = chunkPos.getMinBlockX() + (!singular || !north && !south ? (west ? 0 : 15) : 14);
+            int minZ = chunkPos.getMinBlockZ() + (!singular || !east && !west ? (north ? 0 : 15) : 1);
+            int maxZ = chunkPos.getMinBlockZ() + (!singular || !east && !west ? (north ? 0 : 15) : 14);
+            Direction[] updateDirections = Direction.values();
+            BlockPos.MutableBlockPos neighbourPos = new BlockPos.MutableBlockPos();
 
-            for (BlockPos blockPos : BlockPos.betweenClosed(k, level.getMinY(), m, l, level.getMaxY(), n)) {
-                BlockState blockState = level.getBlockState(blockPos);
-                BlockState blockState2 = blockState;
+            for (BlockPos pos : BlockPos.betweenClosed(minX, level.getMinY(), minZ, maxX, level.getMaxY(), maxZ)) {
+                BlockState state = level.getBlockState(pos);
+                BlockState newState = state;
 
-                for (Direction direction : directions) {
-                    mutableBlockPos.setWithOffset(blockPos, direction);
-                    blockState2 = updateState(blockState2, direction, level, blockPos, mutableBlockPos);
+                for (Direction direction : updateDirections) {
+                    neighbourPos.setWithOffset(pos, direction);
+                    newState = updateState(newState, direction, level, pos, neighbourPos);
                 }
 
-                Block.updateOrDestroy(blockState, blockState2, level, blockPos, 18);
+                Block.updateOrDestroy(state, newState, level, pos, 18);
             }
         }
     }
 
-    private static BlockState updateState(BlockState blockState, Direction direction, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        return MAP.getOrDefault(blockState.getBlock(), UpgradeData.BlockFixers.DEFAULT)
-            .updateShape(blockState, direction, levelAccessor.getBlockState(blockPos2), levelAccessor, blockPos, blockPos2);
+    private static BlockState updateState(
+        final BlockState state, final Direction direction, final LevelAccessor level, final BlockPos pos, final BlockPos neighbourPos
+    ) {
+        return MAP.getOrDefault(state.getBlock(), UpgradeData.BlockFixers.DEFAULT)
+            .updateShape(state, direction, level.getBlockState(neighbourPos), level, pos, neighbourPos);
     }
 
-    private void upgradeInside(LevelChunk levelChunk) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
-        ChunkPos chunkPos = levelChunk.getPos();
-        LevelAccessor levelAccessor = levelChunk.getLevel();
+    private void upgradeInside(final LevelChunk chunk) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos neighbourPos = new BlockPos.MutableBlockPos();
+        ChunkPos chunkPos = chunk.getPos();
+        LevelAccessor level = chunk.getLevel();
 
-        for (int i = 0; i < this.index.length; i++) {
-            LevelChunkSection levelChunkSection = levelChunk.getSection(i);
-            int[] is = this.index[i];
-            this.index[i] = null;
-            if (is != null && is.length > 0) {
+        for (int sectionIndex = 0; sectionIndex < this.index.length; sectionIndex++) {
+            LevelChunkSection chunkSection = chunk.getSection(sectionIndex);
+            int[] upgradeIndex = this.index[sectionIndex];
+            this.index[sectionIndex] = null;
+            if (upgradeIndex != null && upgradeIndex.length > 0) {
                 Direction[] directions = Direction.values();
-                PalettedContainer<BlockState> palettedContainer = levelChunkSection.getStates();
-                int j = levelChunk.getSectionYFromSectionIndex(i);
-                int k = SectionPos.sectionToBlockCoord(j);
+                PalettedContainer<BlockState> states = chunkSection.getStates();
+                int sectionY = chunk.getSectionYFromSectionIndex(sectionIndex);
+                int bottomYInSection = SectionPos.sectionToBlockCoord(sectionY);
 
-                for (int l : is) {
-                    int m = l & 15;
-                    int n = l >> 8 & 15;
-                    int o = l >> 4 & 15;
-                    mutableBlockPos.set(chunkPos.getMinBlockX() + m, k + n, chunkPos.getMinBlockZ() + o);
-                    BlockState blockState = palettedContainer.get(l);
-                    BlockState blockState2 = blockState;
+                for (int coordinate : upgradeIndex) {
+                    int x = coordinate & 15;
+                    int y = coordinate >> 8 & 15;
+                    int z = coordinate >> 4 & 15;
+                    pos.set(chunkPos.getMinBlockX() + x, bottomYInSection + y, chunkPos.getMinBlockZ() + z);
+                    BlockState state = states.get(coordinate);
+                    BlockState newState = state;
 
                     for (Direction direction : directions) {
-                        mutableBlockPos2.setWithOffset(mutableBlockPos, direction);
-                        if (SectionPos.blockToSectionCoord(mutableBlockPos.getX()) == chunkPos.x
-                            && SectionPos.blockToSectionCoord(mutableBlockPos.getZ()) == chunkPos.z) {
-                            blockState2 = updateState(blockState2, direction, levelAccessor, mutableBlockPos, mutableBlockPos2);
+                        neighbourPos.setWithOffset(pos, direction);
+                        if (SectionPos.blockToSectionCoord(pos.getX()) == chunkPos.x && SectionPos.blockToSectionCoord(pos.getZ()) == chunkPos.z) {
+                            newState = updateState(newState, direction, level, pos, neighbourPos);
                         }
                     }
 
-                    Block.updateOrDestroy(blockState, blockState2, levelAccessor, mutableBlockPos, 18);
+                    Block.updateOrDestroy(state, newState, level, pos, 18);
                 }
             }
         }
 
-        for (int p = 0; p < this.index.length; p++) {
-            if (this.index[p] != null) {
-                LOGGER.warn("Discarding update data for section {} for chunk ({} {})", levelAccessor.getSectionYFromSectionIndex(p), chunkPos.x, chunkPos.z);
+        for (int i = 0; i < this.index.length; i++) {
+            if (this.index[i] != null) {
+                LOGGER.warn("Discarding update data for section {} for chunk ({} {})", level.getSectionYFromSectionIndex(i), chunkPos.x, chunkPos.z);
             }
 
-            this.index[p] = null;
+            this.index[i] = null;
         }
     }
 
     public boolean isEmpty() {
-        for (int[] is : this.index) {
-            if (is != null) {
+        for (int[] ints : this.index) {
+            if (ints != null) {
                 return false;
             }
         }
@@ -201,36 +202,36 @@ public class UpgradeData {
     }
 
     public CompoundTag write() {
-        CompoundTag compoundTag = new CompoundTag();
-        CompoundTag compoundTag2 = new CompoundTag();
+        CompoundTag tag = new CompoundTag();
+        CompoundTag indicesTag = new CompoundTag();
 
         for (int i = 0; i < this.index.length; i++) {
-            String string = String.valueOf(i);
+            String key = String.valueOf(i);
             if (this.index[i] != null && this.index[i].length != 0) {
-                compoundTag2.putIntArray(string, this.index[i]);
+                indicesTag.putIntArray(key, this.index[i]);
             }
         }
 
-        if (!compoundTag2.isEmpty()) {
-            compoundTag.put("Indices", compoundTag2);
+        if (!indicesTag.isEmpty()) {
+            tag.put("Indices", indicesTag);
         }
 
-        int j = 0;
+        int sides = 0;
 
-        for (Direction8 direction8 : this.sides) {
-            j |= 1 << direction8.ordinal();
+        for (Direction8 side : this.sides) {
+            sides |= 1 << side.ordinal();
         }
 
-        compoundTag.putByte("Sides", (byte)j);
+        tag.putByte("Sides", (byte)sides);
         if (!this.neighborBlockTicks.isEmpty()) {
-            compoundTag.store("neighbor_block_ticks", BLOCK_TICKS_CODEC, this.neighborBlockTicks);
+            tag.store("neighbor_block_ticks", BLOCK_TICKS_CODEC, this.neighborBlockTicks);
         }
 
         if (!this.neighborFluidTicks.isEmpty()) {
-            compoundTag.store("neighbor_fluid_ticks", FLUID_TICKS_CODEC, this.neighborFluidTicks);
+            tag.store("neighbor_fluid_ticks", FLUID_TICKS_CODEC, this.neighborFluidTicks);
         }
 
-        return compoundTag;
+        return tag;
     }
 
     public UpgradeData copy() {
@@ -239,14 +240,19 @@ public class UpgradeData {
 
     public interface BlockFixer {
         BlockState updateShape(
-            BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
+            final BlockState state,
+            final Direction direction,
+            final BlockState neighbour,
+            final LevelAccessor level,
+            final BlockPos pos,
+            final BlockPos neighbourPos
         );
 
-        default void processChunk(LevelAccessor levelAccessor) {
+        default void processChunk(final LevelAccessor level) {
         }
     }
 
-    enum BlockFixers implements UpgradeData.BlockFixer {
+    private enum BlockFixers implements UpgradeData.BlockFixer {
         BLACKLIST(
             Blocks.OBSERVER,
             Blocks.NETHER_PORTAL,
@@ -305,47 +311,60 @@ public class UpgradeData {
         ) {
             @Override
             public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
+                final BlockState state,
+                final Direction direction,
+                final BlockState neighbour,
+                final LevelAccessor level,
+                final BlockPos pos,
+                final BlockPos neighbourPos
             ) {
-                return blockState;
+                return state;
             }
         },
         DEFAULT {
             @Override
             public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
+                final BlockState state,
+                final Direction direction,
+                final BlockState neighbour,
+                final LevelAccessor level,
+                final BlockPos pos,
+                final BlockPos neighbourPos
             ) {
-                return blockState.updateShape(
-                    levelAccessor, levelAccessor, blockPos, direction, blockPos2, levelAccessor.getBlockState(blockPos2), levelAccessor.getRandom()
-                );
+                return state.updateShape(level, level, pos, direction, neighbourPos, level.getBlockState(neighbourPos), level.getRandom());
             }
         },
         CHEST(Blocks.CHEST, Blocks.TRAPPED_CHEST) {
             @Override
             public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
+                final BlockState state,
+                final Direction direction,
+                final BlockState neighbour,
+                final LevelAccessor level,
+                final BlockPos pos,
+                final BlockPos neighbourPos
             ) {
-                if (blockState2.is(blockState.getBlock())
+                if (neighbour.is(state.getBlock())
                     && direction.getAxis().isHorizontal()
-                    && blockState.getValue(ChestBlock.TYPE) == ChestType.SINGLE
-                    && blockState2.getValue(ChestBlock.TYPE) == ChestType.SINGLE) {
-                    Direction direction2 = blockState.getValue(ChestBlock.FACING);
-                    if (direction.getAxis() != direction2.getAxis() && direction2 == blockState2.getValue(ChestBlock.FACING)) {
-                        ChestType chestType = direction == direction2.getClockWise() ? ChestType.LEFT : ChestType.RIGHT;
-                        levelAccessor.setBlock(blockPos2, blockState2.setValue(ChestBlock.TYPE, chestType.getOpposite()), 18);
-                        if (direction2 == Direction.NORTH || direction2 == Direction.EAST) {
-                            BlockEntity blockEntity = levelAccessor.getBlockEntity(blockPos);
-                            BlockEntity blockEntity2 = levelAccessor.getBlockEntity(blockPos2);
-                            if (blockEntity instanceof ChestBlockEntity && blockEntity2 instanceof ChestBlockEntity) {
-                                ChestBlockEntity.swapContents((ChestBlockEntity)blockEntity, (ChestBlockEntity)blockEntity2);
+                    && state.getValue(ChestBlock.TYPE) == ChestType.SINGLE
+                    && neighbour.getValue(ChestBlock.TYPE) == ChestType.SINGLE) {
+                    Direction facing = state.getValue(ChestBlock.FACING);
+                    if (direction.getAxis() != facing.getAxis() && facing == neighbour.getValue(ChestBlock.FACING)) {
+                        ChestType newType = direction == facing.getClockWise() ? ChestType.LEFT : ChestType.RIGHT;
+                        level.setBlock(neighbourPos, neighbour.setValue(ChestBlock.TYPE, newType.getOpposite()), 18);
+                        if (facing == Direction.NORTH || facing == Direction.EAST) {
+                            BlockEntity one = level.getBlockEntity(pos);
+                            BlockEntity two = level.getBlockEntity(neighbourPos);
+                            if (one instanceof ChestBlockEntity && two instanceof ChestBlockEntity) {
+                                ChestBlockEntity.swapContents((ChestBlockEntity)one, (ChestBlockEntity)two);
                             }
                         }
 
-                        return blockState.setValue(ChestBlock.TYPE, chestType);
+                        return state.setValue(ChestBlock.TYPE, newType);
                     }
                 }
 
-                return blockState;
+                return state;
             }
         },
         LEAVES(
@@ -363,46 +382,51 @@ public class UpgradeData {
 
             @Override
             public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
+                final BlockState state,
+                final Direction direction,
+                final BlockState neighbour,
+                final LevelAccessor level,
+                final BlockPos pos,
+                final BlockPos neighbourPos
             ) {
-                BlockState blockState3 = blockState.updateShape(
-                    levelAccessor, levelAccessor, blockPos, direction, blockPos2, levelAccessor.getBlockState(blockPos2), levelAccessor.getRandom()
-                );
-                if (blockState != blockState3) {
-                    int i = blockState3.getValue(BlockStateProperties.DISTANCE);
-                    List<ObjectSet<BlockPos>> list = this.queue.get();
-                    if (list.isEmpty()) {
-                        for (int j = 0; j < 7; j++) {
-                            list.add(new ObjectOpenHashSet<>());
+                BlockState newState = state.updateShape(level, level, pos, direction, neighbourPos, level.getBlockState(neighbourPos), level.getRandom());
+                if (state != newState) {
+                    int distance = newState.getValue(BlockStateProperties.DISTANCE);
+                    List<ObjectSet<BlockPos>> queue = this.queue.get();
+                    if (queue.isEmpty()) {
+                        for (int i = 0; i < 7; i++) {
+                            queue.add(new ObjectOpenHashSet<>());
                         }
                     }
 
-                    list.get(i).add(blockPos.immutable());
+                    queue.get(distance).add(pos.immutable());
                 }
 
-                return blockState;
+                return state;
             }
 
             @Override
-            public void processChunk(LevelAccessor levelAccessor) {
-                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-                List<ObjectSet<BlockPos>> list = this.queue.get();
+            public void processChunk(final LevelAccessor level) {
+                BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
+                List<ObjectSet<BlockPos>> queue = this.queue.get();
 
-                for (int i = 2; i < list.size(); i++) {
-                    int j = i - 1;
-                    ObjectSet<BlockPos> objectSet = list.get(j);
-                    ObjectSet<BlockPos> objectSet2 = list.get(i);
+                for (int neighborDistance = 2; neighborDistance < queue.size(); neighborDistance++) {
+                    int currentDistance = neighborDistance - 1;
+                    ObjectSet<BlockPos> set = queue.get(currentDistance);
+                    ObjectSet<BlockPos> newSet = queue.get(neighborDistance);
 
-                    for (BlockPos blockPos : objectSet) {
-                        BlockState blockState = levelAccessor.getBlockState(blockPos);
-                        if (blockState.getValue(BlockStateProperties.DISTANCE) >= j) {
-                            levelAccessor.setBlock(blockPos, blockState.setValue(BlockStateProperties.DISTANCE, j), 18);
-                            if (i != 7) {
+                    for (BlockPos pos : set) {
+                        BlockState state = level.getBlockState(pos);
+                        if (state.getValue(BlockStateProperties.DISTANCE) >= currentDistance) {
+                            level.setBlock(pos, state.setValue(BlockStateProperties.DISTANCE, currentDistance), 18);
+                            if (neighborDistance != 7) {
                                 for (Direction direction : DIRECTIONS) {
-                                    mutableBlockPos.setWithOffset(blockPos, direction);
-                                    BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos);
-                                    if (blockState2.hasProperty(BlockStateProperties.DISTANCE) && blockState.getValue(BlockStateProperties.DISTANCE) > i) {
-                                        objectSet2.add(mutableBlockPos.immutable());
+                                    neighborPos.setWithOffset(pos, direction);
+                                    BlockState neighbor = level.getBlockState(neighborPos);
+                                    if (neighbor.hasProperty(BlockStateProperties.DISTANCE) && state.getValue(BlockStateProperties.DISTANCE) > neighborDistance
+                                        )
+                                     {
+                                        newSet.add(neighborPos.immutable());
                                     }
                                 }
                             }
@@ -410,24 +434,29 @@ public class UpgradeData {
                     }
                 }
 
-                list.clear();
+                queue.clear();
             }
         },
         STEM_BLOCK(Blocks.MELON_STEM, Blocks.PUMPKIN_STEM) {
             @Override
             public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
+                final BlockState state,
+                final Direction direction,
+                final BlockState neighbour,
+                final LevelAccessor level,
+                final BlockPos pos,
+                final BlockPos neighbourPos
             ) {
-                if (blockState.getValue(StemBlock.AGE) == 7) {
-                    Block block = blockState.is(Blocks.PUMPKIN_STEM) ? Blocks.PUMPKIN : Blocks.MELON;
-                    if (blockState2.is(block)) {
-                        return (blockState.is(Blocks.PUMPKIN_STEM) ? Blocks.ATTACHED_PUMPKIN_STEM : Blocks.ATTACHED_MELON_STEM)
+                if (state.getValue(StemBlock.AGE) == 7) {
+                    Block fruit = state.is(Blocks.PUMPKIN_STEM) ? Blocks.PUMPKIN : Blocks.MELON;
+                    if (neighbour.is(fruit)) {
+                        return (state.is(Blocks.PUMPKIN_STEM) ? Blocks.ATTACHED_PUMPKIN_STEM : Blocks.ATTACHED_MELON_STEM)
                             .defaultBlockState()
                             .setValue(HorizontalDirectionalBlock.FACING, direction);
                     }
                 }
 
-                return blockState;
+                return state;
             }
         };
 
@@ -437,12 +466,12 @@ public class UpgradeData {
             this(false, blocks);
         }
 
-        BlockFixers(final boolean bl, final Block... blocks) {
+        BlockFixers(final boolean chunky, final Block... blocks) {
             for (Block block : blocks) {
                 UpgradeData.MAP.put(block, this);
             }
 
-            if (bl) {
+            if (chunky) {
                 UpgradeData.CHUNKY_FIXERS.add(this);
             }
         }

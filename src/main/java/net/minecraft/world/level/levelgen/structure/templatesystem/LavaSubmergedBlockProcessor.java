@@ -13,18 +13,18 @@ public class LavaSubmergedBlockProcessor extends StructureProcessor {
 
     @Override
     public StructureTemplate.@Nullable StructureBlockInfo processBlock(
-        LevelReader levelReader,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
-        StructurePlaceSettings structurePlaceSettings
+        final LevelReader level,
+        final BlockPos targetPosition,
+        final BlockPos referencePos,
+        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final StructureTemplate.StructureBlockInfo processedBlockInfo,
+        final StructurePlaceSettings settings
     ) {
-        BlockPos blockPos3 = structureBlockInfo2.pos();
-        boolean bl = levelReader.getBlockState(blockPos3).is(Blocks.LAVA);
-        return bl && !Block.isShapeFullBlock(structureBlockInfo2.state().getShape(levelReader, blockPos3))
-            ? new StructureTemplate.StructureBlockInfo(blockPos3, Blocks.LAVA.defaultBlockState(), structureBlockInfo2.nbt())
-            : structureBlockInfo2;
+        BlockPos pos = processedBlockInfo.pos();
+        boolean wasLavaBefore = level.getBlockState(pos).is(Blocks.LAVA);
+        return wasLavaBefore && !Block.isShapeFullBlock(processedBlockInfo.state().getShape(level, pos))
+            ? new StructureTemplate.StructureBlockInfo(pos, Blocks.LAVA.defaultBlockState(), processedBlockInfo.nbt())
+            : processedBlockInfo;
     }
 
     @Override

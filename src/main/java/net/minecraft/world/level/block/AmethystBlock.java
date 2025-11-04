@@ -18,15 +18,15 @@ public class AmethystBlock extends Block {
         return CODEC;
     }
 
-    public AmethystBlock(BlockBehaviour.Properties properties) {
-        super(properties);
+    public AmethystBlock(final BlockBehaviour.Properties props) {
+        super(props);
     }
 
     @Override
-    protected void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
+    protected void onProjectileHit(final Level level, final BlockState state, final BlockHitResult hitResult, final Projectile projectile) {
         if (!level.isClientSide()) {
-            BlockPos blockPos = blockHitResult.getBlockPos();
-            level.playSound(null, blockPos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.5F + level.random.nextFloat() * 1.2F);
+            BlockPos hitPos = hitResult.getBlockPos();
+            level.playSound(null, hitPos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.5F + level.random.nextFloat() * 1.2F);
         }
     }
 }

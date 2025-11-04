@@ -45,15 +45,15 @@ public class LeavesFix extends DataFix {
     private static final int DECAY_DISTANCE = 7;
     private static final int SIZE_BITS = 12;
     private static final int SIZE = 4096;
-    static final Object2IntMap<String> LEAVES = DataFixUtils.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
-        object2IntOpenHashMap.put("minecraft:acacia_leaves", 0);
-        object2IntOpenHashMap.put("minecraft:birch_leaves", 1);
-        object2IntOpenHashMap.put("minecraft:dark_oak_leaves", 2);
-        object2IntOpenHashMap.put("minecraft:jungle_leaves", 3);
-        object2IntOpenHashMap.put("minecraft:oak_leaves", 4);
-        object2IntOpenHashMap.put("minecraft:spruce_leaves", 5);
+    private static final Object2IntMap<String> LEAVES = DataFixUtils.make(new Object2IntOpenHashMap<>(), map -> {
+        map.put("minecraft:acacia_leaves", 0);
+        map.put("minecraft:birch_leaves", 1);
+        map.put("minecraft:dark_oak_leaves", 2);
+        map.put("minecraft:jungle_leaves", 3);
+        map.put("minecraft:oak_leaves", 4);
+        map.put("minecraft:spruce_leaves", 5);
     });
-    static final Set<String> LOGS = ImmutableSet.of(
+    private static final Set<String> LOGS = ImmutableSet.of(
         "minecraft:acacia_bark",
         "minecraft:birch_bark",
         "minecraft:dark_oak_bark",
@@ -74,88 +74,88 @@ public class LeavesFix extends DataFix {
         "minecraft:stripped_spruce_log"
     );
 
-    public LeavesFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public LeavesFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        OpticFinder<?> opticFinder = type.findField("Level");
-        OpticFinder<?> opticFinder2 = opticFinder.type().findField("Sections");
-        Type<?> type2 = opticFinder2.type();
-        if (!(type2 instanceof ListType)) {
+        Type<?> chunkType = this.getInputSchema().getType(References.CHUNK);
+        OpticFinder<?> levelFinder = chunkType.findField("Level");
+        OpticFinder<?> sectionsFinder = levelFinder.type().findField("Sections");
+        Type<?> sectionsType = sectionsFinder.type();
+        if (!(sectionsType instanceof ListType)) {
             throw new IllegalStateException("Expecting sections to be a list.");
         }
 
-        Type<?> type3 = ((ListType)type2).getElement();
-        OpticFinder<?> opticFinder3 = DSL.typeFinder(type3);
+        Type<?> sectionType = ((ListType)sectionsType).getElement();
+        OpticFinder<?> sectionFinder = DSL.typeFinder(sectionType);
         return this.fixTypeEverywhereTyped(
             "Leaves fix",
-            type,
-            typed -> typed.updateTyped(
-                opticFinder,
-                typedx -> {
-                    int[] is = new int[]{0};
-                    Typed<?> typed2 = typedx.updateTyped(
-                        opticFinder2,
-                        typedxx -> {
-                            Int2ObjectMap<LeavesFix.LeavesSection> int2ObjectMap = new Int2ObjectOpenHashMap<>(
-                                typedxx.getAllTyped(opticFinder3)
+            chunkType,
+            chunk -> chunk.updateTyped(
+                levelFinder,
+                level -> {
+                    int[] sides = new int[]{0};
+                    Typed<?> newLevel = level.updateTyped(
+                        sectionsFinder,
+                        sections -> {
+                            Int2ObjectMap<LeavesFix.LeavesSection> sectionMap = new Int2ObjectOpenHashMap<>(
+                                sections.getAllTyped(sectionFinder)
                                     .stream()
-                                    .map(typedxxx -> new LeavesFix.LeavesSection(typedxxx, this.getInputSchema()))
-                                    .collect(Collectors.toMap(LeavesFix.Section::getIndex, leavesSection -> (LeavesFix.LeavesSection)leavesSection))
+                                    .map(sectionxx -> new LeavesFix.LeavesSection(sectionxx, this.getInputSchema()))
+                                    .collect(Collectors.toMap(LeavesFix.Section::getIndex, s -> (LeavesFix.LeavesSection)s))
                             );
-                            if (int2ObjectMap.values().stream().allMatch(LeavesFix.Section::isSkippable)) {
-                                return typedxx;
+                            if (sectionMap.values().stream().allMatch(LeavesFix.Section::isSkippable)) {
+                                return sections;
                             }
 
-                            List<IntSet> list = Lists.newArrayList();
+                            List<IntSet> queue = Lists.newArrayList();
 
                             for (int i = 0; i < 7; i++) {
-                                list.add(new IntOpenHashSet());
+                                queue.add(new IntOpenHashSet());
                             }
 
-                            for (LeavesFix.LeavesSection leavesSection : int2ObjectMap.values()) {
-                                if (!leavesSection.isSkippable()) {
-                                    for (int j = 0; j < 4096; j++) {
-                                        int k = leavesSection.getBlock(j);
-                                        if (leavesSection.isLog(k)) {
-                                            list.get(0).add(leavesSection.getIndex() << 12 | j);
-                                        } else if (leavesSection.isLeaf(k)) {
-                                            int l = this.getX(j);
-                                            int m = this.getZ(j);
-                                            is[0] |= getSideMask(l == 0, l == 15, m == 0, m == 15);
+                            for (LeavesFix.LeavesSection section : sectionMap.values()) {
+                                if (!section.isSkippable()) {
+                                    for (int i = 0; i < 4096; i++) {
+                                        int block = section.getBlock(i);
+                                        if (section.isLog(block)) {
+                                            queue.get(0).add(section.getIndex() << 12 | i);
+                                        } else if (section.isLeaf(block)) {
+                                            int x = this.getX(i);
+                                            int z = this.getZ(i);
+                                            sides[0] |= getSideMask(x == 0, x == 15, z == 0, z == 15);
                                         }
                                     }
                                 }
                             }
 
-                            for (int n = 1; n < 7; n++) {
-                                IntSet intSet = list.get(n - 1);
-                                IntSet intSet2 = list.get(n);
-                                IntIterator intIterator = intSet.iterator();
+                            for (int ix = 1; ix < 7; ix++) {
+                                IntSet set = queue.get(ix - 1);
+                                IntSet newSet = queue.get(ix);
+                                IntIterator iterator = set.iterator();
 
-                                while (intIterator.hasNext()) {
-                                    int o = intIterator.nextInt();
-                                    int p = this.getX(o);
-                                    int q = this.getY(o);
-                                    int r = this.getZ(o);
+                                while (iterator.hasNext()) {
+                                    int posChunk = iterator.nextInt();
+                                    int x = this.getX(posChunk);
+                                    int y = this.getY(posChunk);
+                                    int z = this.getZ(posChunk);
 
-                                    for (int[] js : DIRECTIONS) {
-                                        int s = p + js[0];
-                                        int t = q + js[1];
-                                        int u = r + js[2];
-                                        if (s >= 0 && s <= 15 && u >= 0 && u <= 15 && t >= 0 && t <= 255) {
-                                            LeavesFix.LeavesSection leavesSection2 = int2ObjectMap.get(t >> 4);
-                                            if (leavesSection2 != null && !leavesSection2.isSkippable()) {
-                                                int v = getIndex(s, t & 15, u);
-                                                int w = leavesSection2.getBlock(v);
-                                                if (leavesSection2.isLeaf(w)) {
-                                                    int x = leavesSection2.getDistance(w);
-                                                    if (x > n) {
-                                                        leavesSection2.setDistance(v, w, n);
-                                                        intSet2.add(getIndex(s, t, u));
+                                    for (int[] direction : DIRECTIONS) {
+                                        int nx = x + direction[0];
+                                        int nyChunk = y + direction[1];
+                                        int nz = z + direction[2];
+                                        if (nx >= 0 && nx <= 15 && nz >= 0 && nz <= 15 && nyChunk >= 0 && nyChunk <= 255) {
+                                            LeavesFix.LeavesSection sectionx = sectionMap.get(nyChunk >> 4);
+                                            if (sectionx != null && !sectionx.isSkippable()) {
+                                                int posSection = getIndex(nx, nyChunk & 15, nz);
+                                                int block = sectionx.getBlock(posSection);
+                                                if (sectionx.isLeaf(block)) {
+                                                    int oldDistance = sectionx.getDistance(block);
+                                                    if (oldDistance > ix) {
+                                                        sectionx.setDistance(posSection, block, ix);
+                                                        newSet.add(getIndex(nx, nyChunk, nz));
                                                     }
                                                 }
                                             }
@@ -164,65 +164,65 @@ public class LeavesFix extends DataFix {
                                 }
                             }
 
-                            return typedxx.updateTyped(
-                                opticFinder3, typedxxx -> int2ObjectMap.get(typedxxx.get(DSL.remainderFinder()).get("Y").asInt(0)).write(typedxxx)
+                            return sections.updateTyped(
+                                sectionFinder, sectionxx -> sectionMap.get(sectionxx.get(DSL.remainderFinder()).get("Y").asInt(0)).write(sectionxx)
                             );
                         }
                     );
-                    if (is[0] != 0) {
-                        typed2 = typed2.update(DSL.remainderFinder(), dynamic -> {
-                            Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamic.get("UpgradeData").result(), dynamic.emptyMap());
-                            return dynamic.set("UpgradeData", dynamic2.set("Sides", dynamic.createByte((byte)(dynamic2.get("Sides").asByte((byte)0) | is[0]))));
+                    if (sides[0] != 0) {
+                        newLevel = newLevel.update(DSL.remainderFinder(), tag -> {
+                            Dynamic<?> upgradeData = DataFixUtils.orElse(tag.get("UpgradeData").result(), tag.emptyMap());
+                            return tag.set("UpgradeData", upgradeData.set("Sides", tag.createByte((byte)(upgradeData.get("Sides").asByte((byte)0) | sides[0]))));
                         });
                     }
 
-                    return typed2;
+                    return newLevel;
                 }
             )
         );
     }
 
-    public static int getIndex(int i, int j, int k) {
-        return j << 8 | k << 4 | i;
+    public static int getIndex(final int x, final int y, final int z) {
+        return y << 8 | z << 4 | x;
     }
 
-    private int getX(int i) {
-        return i & 15;
+    private int getX(final int index) {
+        return index & 15;
     }
 
-    private int getY(int i) {
-        return i >> 8 & 0xFF;
+    private int getY(final int index) {
+        return index >> 8 & 0xFF;
     }
 
-    private int getZ(int i) {
-        return i >> 4 & 15;
+    private int getZ(final int index) {
+        return index >> 4 & 15;
     }
 
-    public static int getSideMask(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        int i = 0;
-        if (bl3) {
-            if (bl2) {
-                i |= 2;
-            } else if (bl) {
-                i |= 128;
+    public static int getSideMask(final boolean west, final boolean east, final boolean north, final boolean south) {
+        int s = 0;
+        if (north) {
+            if (east) {
+                s |= 2;
+            } else if (west) {
+                s |= 128;
             } else {
-                i |= 1;
+                s |= 1;
             }
-        } else if (bl4) {
-            if (bl) {
-                i |= 32;
-            } else if (bl2) {
-                i |= 8;
+        } else if (south) {
+            if (west) {
+                s |= 32;
+            } else if (east) {
+                s |= 8;
             } else {
-                i |= 16;
+                s |= 16;
             }
-        } else if (bl2) {
-            i |= 4;
-        } else if (bl) {
-            i |= 64;
+        } else if (east) {
+            s |= 4;
+        } else if (west) {
+            s |= 64;
         }
 
-        return i;
+        return s;
     }
 
     public static final class LeavesSection extends LeavesFix.Section {
@@ -233,8 +233,8 @@ public class LeavesFix extends DataFix {
         private @Nullable IntSet logIds;
         private @Nullable Int2IntMap stateToIdMap;
 
-        public LeavesSection(Typed<?> typed, Schema schema) {
-            super(typed, schema);
+        public LeavesSection(final Typed<?> section, final Schema inputSchema) {
+            super(section, inputSchema);
         }
 
         @Override
@@ -244,16 +244,16 @@ public class LeavesFix extends DataFix {
             this.stateToIdMap = new Int2IntOpenHashMap();
 
             for (int i = 0; i < this.palette.size(); i++) {
-                Dynamic<?> dynamic = this.palette.get(i);
-                String string = dynamic.get("Name").asString("");
-                if (LeavesFix.LEAVES.containsKey(string)) {
-                    boolean bl = Objects.equals(dynamic.get("Properties").get("decayable").asString(""), "false");
+                Dynamic<?> paletteTag = this.palette.get(i);
+                String blockName = paletteTag.get("Name").asString("");
+                if (LeavesFix.LEAVES.containsKey(blockName)) {
+                    boolean persistent = Objects.equals(paletteTag.get("Properties").get("decayable").asString(""), "false");
                     this.leaveIds.add(i);
-                    this.stateToIdMap.put(this.getStateId(string, bl, 7), i);
-                    this.palette.set(i, this.makeLeafTag(dynamic, string, bl, 7));
+                    this.stateToIdMap.put(this.getStateId(blockName, persistent, 7), i);
+                    this.palette.set(i, this.makeLeafTag(paletteTag, blockName, persistent, 7));
                 }
 
-                if (LeavesFix.LOGS.contains(string)) {
+                if (LeavesFix.LOGS.contains(blockName)) {
                     this.logIds.add(i);
                 }
             }
@@ -261,51 +261,51 @@ public class LeavesFix extends DataFix {
             return this.leaveIds.isEmpty() && this.logIds.isEmpty();
         }
 
-        private Dynamic<?> makeLeafTag(Dynamic<?> dynamic, String string, boolean bl, int i) {
-            Dynamic<?> dynamic2 = dynamic.emptyMap();
-            dynamic2 = dynamic2.set("persistent", dynamic2.createString(bl ? "true" : "false"));
-            dynamic2 = dynamic2.set("distance", dynamic2.createString(Integer.toString(i)));
-            Dynamic<?> dynamic3 = dynamic.emptyMap();
-            dynamic3 = dynamic3.set("Properties", dynamic2);
-            return dynamic3.set("Name", dynamic3.createString(string));
+        private Dynamic<?> makeLeafTag(final Dynamic<?> input, final String blockName, final boolean persistent, final int distance) {
+            Dynamic<?> properties = input.emptyMap();
+            properties = properties.set("persistent", properties.createString(persistent ? "true" : "false"));
+            properties = properties.set("distance", properties.createString(Integer.toString(distance)));
+            Dynamic<?> tag = input.emptyMap();
+            tag = tag.set("Properties", properties);
+            return tag.set("Name", tag.createString(blockName));
         }
 
-        public boolean isLog(int i) {
-            return this.logIds.contains(i);
+        public boolean isLog(final int block) {
+            return this.logIds.contains(block);
         }
 
-        public boolean isLeaf(int i) {
-            return this.leaveIds.contains(i);
+        public boolean isLeaf(final int block) {
+            return this.leaveIds.contains(block);
         }
 
-        int getDistance(int i) {
-            return this.isLog(i) ? 0 : Integer.parseInt(this.palette.get(i).get("Properties").get("distance").asString(""));
+        private int getDistance(final int block) {
+            return this.isLog(block) ? 0 : Integer.parseInt(this.palette.get(block).get("Properties").get("distance").asString(""));
         }
 
-        void setDistance(int i, int j, int k) {
-            Dynamic<?> dynamic = this.palette.get(j);
-            String string = dynamic.get("Name").asString("");
-            boolean bl = Objects.equals(dynamic.get("Properties").get("persistent").asString(""), "true");
-            int l = this.getStateId(string, bl, k);
-            if (!this.stateToIdMap.containsKey(l)) {
-                int m = this.palette.size();
-                this.leaveIds.add(m);
-                this.stateToIdMap.put(l, m);
-                this.palette.add(this.makeLeafTag(dynamic, string, bl, k));
+        private void setDistance(final int pos, final int block, final int distance) {
+            Dynamic<?> baseTag = this.palette.get(block);
+            String blockName = baseTag.get("Name").asString("");
+            boolean persistent = Objects.equals(baseTag.get("Properties").get("persistent").asString(""), "true");
+            int stateId = this.getStateId(blockName, persistent, distance);
+            if (!this.stateToIdMap.containsKey(stateId)) {
+                int id = this.palette.size();
+                this.leaveIds.add(id);
+                this.stateToIdMap.put(stateId, id);
+                this.palette.add(this.makeLeafTag(baseTag, blockName, persistent, distance));
             }
 
-            int n = this.stateToIdMap.get(l);
-            if (1 << this.storage.getBits() <= n) {
-                PackedBitStorage packedBitStorage = new PackedBitStorage(this.storage.getBits() + 1, 4096);
+            int id = this.stateToIdMap.get(stateId);
+            if (1 << this.storage.getBits() <= id) {
+                PackedBitStorage newStorage = new PackedBitStorage(this.storage.getBits() + 1, 4096);
 
-                for (int o = 0; o < 4096; o++) {
-                    packedBitStorage.set(o, this.storage.get(o));
+                for (int i = 0; i < 4096; i++) {
+                    newStorage.set(i, this.storage.get(i));
                 }
 
-                this.storage = packedBitStorage;
+                this.storage = newStorage;
             }
 
-            this.storage.set(i, n);
+            this.storage.set(pos, id);
         }
     }
 
@@ -319,48 +319,45 @@ public class LeavesFix extends DataFix {
         protected final int index;
         protected @Nullable PackedBitStorage storage;
 
-        public Section(Typed<?> typed, Schema schema) {
-            if (!Objects.equals(schema.getType(References.BLOCK_STATE), this.blockStateType)) {
+        public Section(final Typed<?> section, final Schema inputSchema) {
+            if (!Objects.equals(inputSchema.getType(References.BLOCK_STATE), this.blockStateType)) {
                 throw new IllegalStateException("Block state type is not what was expected.");
             }
 
-            Optional<List<Pair<String, Dynamic<?>>>> optional = typed.getOptional(this.paletteFinder);
-            this.palette = optional.<List>map(list -> list.stream().map(Pair::getSecond).collect(Collectors.toList())).orElse(ImmutableList.of());
-            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-            this.index = dynamic.get("Y").asInt(0);
-            this.readStorage(dynamic);
+            Optional<List<Pair<String, Dynamic<?>>>> typedPalette = section.getOptional(this.paletteFinder);
+            this.palette = typedPalette.<List>map(p -> p.stream().map(Pair::getSecond).collect(Collectors.toList())).orElse(ImmutableList.of());
+            Dynamic<?> tag = section.get(DSL.remainderFinder());
+            this.index = tag.get("Y").asInt(0);
+            this.readStorage(tag);
         }
 
-        protected void readStorage(Dynamic<?> dynamic) {
+        protected void readStorage(final Dynamic<?> tag) {
             if (this.skippable()) {
                 this.storage = null;
             } else {
-                long[] ls = dynamic.get("BlockStates").asLongStream().toArray();
-                int i = Math.max(4, DataFixUtils.ceillog2(this.palette.size()));
-                this.storage = new PackedBitStorage(i, 4096, ls);
+                long[] states = tag.get("BlockStates").asLongStream().toArray();
+                int size = Math.max(4, DataFixUtils.ceillog2(this.palette.size()));
+                this.storage = new PackedBitStorage(size, 4096, states);
             }
         }
 
-        public Typed<?> write(Typed<?> typed) {
+        public Typed<?> write(final Typed<?> section) {
             return this.isSkippable()
-                ? typed
-                : typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("BlockStates", dynamic.createLongList(Arrays.stream(this.storage.getRaw()))))
-                    .set(
-                        this.paletteFinder,
-                        this.palette.stream().map(dynamic -> Pair.of(References.BLOCK_STATE.typeName(), dynamic)).collect(Collectors.toList())
-                    );
+                ? section
+                : section.update(DSL.remainderFinder(), tag -> tag.set("BlockStates", tag.createLongList(Arrays.stream(this.storage.getRaw()))))
+                    .set(this.paletteFinder, this.palette.stream().map(b -> Pair.of(References.BLOCK_STATE.typeName(), b)).collect(Collectors.toList()));
         }
 
         public boolean isSkippable() {
             return this.storage == null;
         }
 
-        public int getBlock(int i) {
-            return this.storage.get(i);
+        public int getBlock(final int pos) {
+            return this.storage.get(pos);
         }
 
-        protected int getStateId(String string, boolean bl, int i) {
-            return LeavesFix.LEAVES.get(string) << 5 | (bl ? 16 : 0) | i;
+        protected int getStateId(final String blockName, final boolean persistent, final int distance) {
+            return LeavesFix.LEAVES.get(blockName) << 5 | (persistent ? 16 : 0) | distance;
         }
 
         int getIndex() {

@@ -18,12 +18,12 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     private static final Component DEFAULT_NAME = Component.translatable("container.dispenser");
     private NonNullList<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
 
-    protected DispenserBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected DispenserBlockEntity(final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState) {
+        super(type, worldPosition, blockState);
     }
 
-    public DispenserBlockEntity(BlockPos blockPos, BlockState blockState) {
-        this(BlockEntityType.DISPENSER, blockPos, blockState);
+    public DispenserBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        this(BlockEntityType.DISPENSER, worldPosition, blockState);
     }
 
     @Override
@@ -31,33 +31,33 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
         return 9;
     }
 
-    public int getRandomSlot(RandomSource randomSource) {
+    public int getRandomSlot(final RandomSource random) {
         this.unpackLootTable(null);
-        int i = -1;
-        int j = 1;
+        int replaceSlot = -1;
+        int replaceOdds = 1;
 
-        for (int k = 0; k < this.items.size(); k++) {
-            if (!this.items.get(k).isEmpty() && randomSource.nextInt(j++) == 0) {
-                i = k;
+        for (int i = 0; i < this.items.size(); i++) {
+            if (!this.items.get(i).isEmpty() && random.nextInt(replaceOdds++) == 0) {
+                replaceSlot = i;
             }
         }
 
-        return i;
+        return replaceSlot;
     }
 
-    public ItemStack insertItem(ItemStack itemStack) {
-        int i = this.getMaxStackSize(itemStack);
+    public ItemStack insertItem(final ItemStack itemStack) {
+        int maxStackSize = this.getMaxStackSize(itemStack);
 
-        for (int j = 0; j < this.items.size(); j++) {
-            ItemStack itemStack2 = this.items.get(j);
-            if (itemStack2.isEmpty() || ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
-                int k = Math.min(itemStack.getCount(), i - itemStack2.getCount());
-                if (k > 0) {
-                    if (itemStack2.isEmpty()) {
-                        this.setItem(j, itemStack.split(k));
+        for (int i = 0; i < this.items.size(); i++) {
+            ItemStack targetStack = this.items.get(i);
+            if (targetStack.isEmpty() || ItemStack.isSameItemSameComponents(itemStack, targetStack)) {
+                int transferCount = Math.min(itemStack.getCount(), maxStackSize - targetStack.getCount());
+                if (transferCount > 0) {
+                    if (targetStack.isEmpty()) {
+                        this.setItem(i, itemStack.split(transferCount));
                     } else {
-                        itemStack.shrink(k);
-                        itemStack2.grow(k);
+                        itemStack.shrink(transferCount);
+                        targetStack.grow(transferCount);
                     }
                 }
 
@@ -76,19 +76,19 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(valueInput)) {
-            ContainerHelper.loadAllItems(valueInput, this.items);
+        if (!this.tryLoadLootTable(input)) {
+            ContainerHelper.loadAllItems(input, this.items);
         }
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        if (!this.trySaveLootTable(valueOutput)) {
-            ContainerHelper.saveAllItems(valueOutput, this.items);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        if (!this.trySaveLootTable(output)) {
+            ContainerHelper.saveAllItems(output, this.items);
         }
     }
 
@@ -98,13 +98,13 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    protected void setItems(NonNullList<ItemStack> nonNullList) {
-        this.items = nonNullList;
+    protected void setItems(final NonNullList<ItemStack> items) {
+        this.items = items;
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return new DispenserMenu(i, inventory, this);
+    protected AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return new DispenserMenu(containerId, inventory, this);
     }
 }
 

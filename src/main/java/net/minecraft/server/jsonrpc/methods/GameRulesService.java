@@ -15,25 +15,25 @@ import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleType;
 
 public class GameRulesService {
-    public static List<GameRulesService.GameRuleUpdate<?>> get(MinecraftApi minecraftApi) {
-        List<GameRulesService.GameRuleUpdate<?>> list = new ArrayList<>();
-        minecraftApi.gameRuleService().getAvailableGameRules().forEach(gameRule -> addGameRule(minecraftApi, (GameRule<?>)gameRule, list));
-        return list;
+    public static List<GameRulesService.GameRuleUpdate<?>> get(final MinecraftApi minecraftApi) {
+        List<GameRulesService.GameRuleUpdate<?>> rules = new ArrayList<>();
+        minecraftApi.gameRuleService().getAvailableGameRules().forEach(gameRule -> addGameRule(minecraftApi, (GameRule<?>)gameRule, rules));
+        return rules;
     }
 
-    private static <T> void addGameRule(MinecraftApi minecraftApi, GameRule<T> gameRule, List<GameRulesService.GameRuleUpdate<?>> list) {
-        T object = minecraftApi.gameRuleService().getRuleValue(gameRule);
-        list.add(getTypedRule(minecraftApi, gameRule, Objects.requireNonNull(object)));
+    private static <T> void addGameRule(final MinecraftApi minecraftApi, final GameRule<T> gameRule, final List<GameRulesService.GameRuleUpdate<?>> rules) {
+        T value = minecraftApi.gameRuleService().getRuleValue(gameRule);
+        rules.add(getTypedRule(minecraftApi, gameRule, Objects.requireNonNull(value)));
     }
 
-    public static <T> GameRulesService.GameRuleUpdate<T> getTypedRule(MinecraftApi minecraftApi, GameRule<T> gameRule, T object) {
-        return minecraftApi.gameRuleService().getTypedRule(gameRule, object);
+    public static <T> GameRulesService.GameRuleUpdate<T> getTypedRule(final MinecraftApi minecraftApi, final GameRule<T> gameRule, final T value) {
+        return minecraftApi.gameRuleService().getTypedRule(gameRule, value);
     }
 
     public static <T> GameRulesService.GameRuleUpdate<T> update(
-        MinecraftApi minecraftApi, GameRulesService.GameRuleUpdate<T> gameRuleUpdate, ClientInfo clientInfo
+        final MinecraftApi minecraftApi, final GameRulesService.GameRuleUpdate<T> update, final ClientInfo clientInfo
     ) {
-        return minecraftApi.gameRuleService().updateGameRule(gameRuleUpdate, clientInfo);
+        return minecraftApi.gameRuleService().updateGameRule(update, clientInfo);
     }
 
     public record GameRuleUpdate<T>(GameRule<T> gameRule, T value) {
@@ -44,39 +44,33 @@ public class GameRulesService {
             .byNameCodec()
             .dispatch("key", GameRulesService.GameRuleUpdate::gameRule, GameRulesService.GameRuleUpdate::getValueCodec);
 
-        private static <T> MapCodec<? extends GameRulesService.GameRuleUpdate<T>> getValueCodec(GameRule<T> gameRule) {
+        private static <T> MapCodec<? extends GameRulesService.GameRuleUpdate<T>> getValueCodec(final GameRule<T> gameRule) {
             return gameRule.valueCodec()
                 .fieldOf("value")
-                .xmap(object -> new GameRulesService.GameRuleUpdate<>(gameRule, (T)object), GameRulesService.GameRuleUpdate::value);
+                .xmap(value -> new GameRulesService.GameRuleUpdate<>(gameRule, (T)value), GameRulesService.GameRuleUpdate::value);
         }
 
-        private static <T> MapCodec<? extends GameRulesService.GameRuleUpdate<T>> getValueAndTypeCodec(GameRule<T> gameRule) {
+        private static <T> MapCodec<? extends GameRulesService.GameRuleUpdate<T>> getValueAndTypeCodec(final GameRule<T> gameRule) {
             return RecordCodecBuilder.mapCodec(
-                instance -> instance.group(
+                i -> i.group(
                         (App<Mu<? extends GameRulesService.GameRuleUpdate<?>>, GameRuleType>)StringRepresentable.fromEnum(GameRuleType::values)
                             .fieldOf("type")
-                            .forGetter(gameRuleUpdate -> gameRuleUpdate.gameRule.gameRuleType()),
+                            .forGetter(r -> r.gameRule.gameRuleType()),
                         (App<Mu<? extends GameRulesService.GameRuleUpdate<?>>, T>)gameRule.valueCodec()
                             .fieldOf("value")
                             .forGetter(GameRulesService.GameRuleUpdate::value)
                     )
-                    .apply(instance, (gameRuleType, object) -> getUntypedRule(gameRule, gameRuleType, object))
+                    .apply(i, (type, value) -> getUntypedRule(gameRule, type, value))
             );
         }
 
-        private static <T> GameRulesService.GameRuleUpdate<T> getUntypedRule(GameRule<T> gameRule, GameRuleType gameRuleType, T object) {
-            if (gameRule.gameRuleType() != gameRuleType) {
+        private static <T> GameRulesService.GameRuleUpdate<T> getUntypedRule(final GameRule<T> gameRule, final GameRuleType readType, final T value) {
+            if (gameRule.gameRuleType() != readType) {
                 throw new InvalidParameterJsonRpcException(
-                    "Stated type \""
-                        + gameRuleType
-                        + "\" mismatches with actual type \""
-                        + gameRule.gameRuleType()
-                        + "\" of gamerule \""
-                        + gameRule.id()
-                        + "\""
+                    "Stated type \"" + readType + "\" mismatches with actual type \"" + gameRule.gameRuleType() + "\" of gamerule \"" + gameRule.id() + "\""
                 );
             } else {
-                return new GameRulesService.GameRuleUpdate<>(gameRule, object);
+                return new GameRulesService.GameRuleUpdate<>(gameRule, value);
             }
         }
     }

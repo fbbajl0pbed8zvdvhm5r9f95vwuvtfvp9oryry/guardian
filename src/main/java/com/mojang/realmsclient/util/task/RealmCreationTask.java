@@ -16,24 +16,24 @@ public class RealmCreationTask extends LongRunningTask {
     private final String motd;
     private final long realmId;
 
-    public RealmCreationTask(long l, String string, String string2) {
-        this.realmId = l;
-        this.name = string;
-        this.motd = string2;
+    public RealmCreationTask(final long realmId, final String name, final String motd) {
+        this.realmId = realmId;
+        this.name = name;
+        this.motd = motd;
     }
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+        RealmsClient client = RealmsClient.getOrCreate();
 
         try {
-            realmsClient.initializeRealm(this.realmId, this.name, this.motd);
-        } catch (RealmsServiceException realmsServiceException) {
-            LOGGER.error("Couldn't create world", realmsServiceException);
-            this.error(realmsServiceException);
-        } catch (Exception exception) {
-            LOGGER.error("Could not create world", exception);
-            this.error(exception);
+            client.initializeRealm(this.realmId, this.name, this.motd);
+        } catch (RealmsServiceException e) {
+            LOGGER.error("Couldn't create world", e);
+            this.error(e);
+        } catch (Exception ex) {
+            LOGGER.error("Could not create world", ex);
+            this.error(ex);
         }
     }
 

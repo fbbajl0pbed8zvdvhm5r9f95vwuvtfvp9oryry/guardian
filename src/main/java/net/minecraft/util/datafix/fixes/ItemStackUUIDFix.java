@@ -9,35 +9,37 @@ import com.mojang.serialization.Dynamic;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemStackUUIDFix extends AbstractUUIDFix {
-    public ItemStackUUIDFix(Schema schema) {
-        super(schema, References.ITEM_STACK);
+    public ItemStackUUIDFix(final Schema outputSchema) {
+        super(outputSchema, References.ITEM_STACK);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        return this.fixTypeEverywhereTyped("ItemStackUUIDFix", this.getInputSchema().getType(this.typeReference), typed -> {
-            OpticFinder<?> opticFinder2 = typed.getType().findField("tag");
-            return typed.updateTyped(opticFinder2, typed2 -> typed2.update(DSL.remainderFinder(), dynamic -> {
-                dynamic = this.updateAttributeModifiers(dynamic);
-                if (typed.getOptional(opticFinder).map(pair -> "minecraft:player_head".equals(pair.getSecond())).orElse(false)) {
-                    dynamic = this.updateSkullOwner(dynamic);
+        OpticFinder<Pair<String, String>> idF = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        return this.fixTypeEverywhereTyped("ItemStackUUIDFix", this.getInputSchema().getType(this.typeReference), input -> {
+            OpticFinder<?> itemTagFinder = input.getType().findField("tag");
+            return input.updateTyped(itemTagFinder, typedTag -> typedTag.update(DSL.remainderFinder(), tag -> {
+                tag = this.updateAttributeModifiers(tag);
+                if (input.getOptional(idF).map(idPair -> "minecraft:player_head".equals(idPair.getSecond())).orElse(false)) {
+                    tag = this.updateSkullOwner(tag);
                 }
 
-                return dynamic;
+                return tag;
             }));
         });
     }
 
-    private Dynamic<?> updateAttributeModifiers(Dynamic<?> dynamic) {
-        return dynamic.update(
+    private Dynamic<?> updateAttributeModifiers(final Dynamic<?> tag) {
+        return tag.update(
             "AttributeModifiers",
-            dynamic2 -> dynamic.createList(dynamic2.asStream().map(dynamicxx -> replaceUUIDLeastMost(dynamicxx, "UUID", "UUID").orElse(dynamicxx)))
+            modifiers -> tag.createList(
+                modifiers.asStream().map(modifier -> replaceUUIDLeastMost((Dynamic<?>)modifier, "UUID", "UUID").orElse((Dynamic<?>)modifier))
+            )
         );
     }
 
-    private Dynamic<?> updateSkullOwner(Dynamic<?> dynamic) {
-        return dynamic.update("SkullOwner", dynamicx -> replaceUUIDString(dynamicx, "Id", "Id").orElse(dynamicx));
+    private Dynamic<?> updateSkullOwner(final Dynamic<?> tag) {
+        return tag.update("SkullOwner", skullOwner -> replaceUUIDString(skullOwner, "Id", "Id").orElse(skullOwner));
     }
 }
 

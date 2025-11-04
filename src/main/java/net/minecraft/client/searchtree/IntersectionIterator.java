@@ -14,22 +14,22 @@ public class IntersectionIterator<T> extends AbstractIterator<T> {
     private final PeekingIterator<T> secondIterator;
     private final Comparator<T> comparator;
 
-    public IntersectionIterator(Iterator<T> iterator, Iterator<T> iterator2, Comparator<T> comparator) {
-        this.firstIterator = Iterators.peekingIterator(iterator);
-        this.secondIterator = Iterators.peekingIterator(iterator2);
+    public IntersectionIterator(final Iterator<T> firstIterator, final Iterator<T> secondIterator, final Comparator<T> comparator) {
+        this.firstIterator = Iterators.peekingIterator(firstIterator);
+        this.secondIterator = Iterators.peekingIterator(secondIterator);
         this.comparator = comparator;
     }
 
     @Override
     protected T computeNext() {
         while (this.firstIterator.hasNext() && this.secondIterator.hasNext()) {
-            int i = this.comparator.compare(this.firstIterator.peek(), this.secondIterator.peek());
-            if (i == 0) {
+            int compare = this.comparator.compare(this.firstIterator.peek(), this.secondIterator.peek());
+            if (compare == 0) {
                 this.secondIterator.next();
                 return this.firstIterator.next();
             }
 
-            if (i < 0) {
+            if (compare < 0) {
                 this.firstIterator.next();
             } else {
                 this.secondIterator.next();

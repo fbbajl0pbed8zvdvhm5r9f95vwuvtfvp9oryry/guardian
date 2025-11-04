@@ -11,12 +11,12 @@ public record ServerboundClientInformationPacket(ClientInformation information) 
         ServerboundClientInformationPacket::write, ServerboundClientInformationPacket::new
     );
 
-    private ServerboundClientInformationPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(new ClientInformation(friendlyByteBuf));
+    private ServerboundClientInformationPacket(final FriendlyByteBuf input) {
+        this(new ClientInformation(input));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        this.information.write(friendlyByteBuf);
+    private void write(final FriendlyByteBuf output) {
+        this.information.write(output);
     }
 
     @Override
@@ -24,8 +24,8 @@ public record ServerboundClientInformationPacket(ClientInformation information) 
         return CommonPacketTypes.SERVERBOUND_CLIENT_INFORMATION;
     }
 
-    public void handle(ServerCommonPacketListener serverCommonPacketListener) {
-        serverCommonPacketListener.handleClientInformation(this);
+    public void handle(final ServerCommonPacketListener listener) {
+        listener.handleClientInformation(this);
     }
 }
 

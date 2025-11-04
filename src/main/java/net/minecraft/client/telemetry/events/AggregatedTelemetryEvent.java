@@ -21,7 +21,7 @@ public abstract class AggregatedTelemetryEvent {
         this.sampleCount = 0;
     }
 
-    public void tick(TelemetryEventSender telemetryEventSender) {
+    public void tick(final TelemetryEventSender eventSender) {
         if (this.shouldTakeSample()) {
             this.takeSample();
             this.sampleCount++;
@@ -29,7 +29,7 @@ public abstract class AggregatedTelemetryEvent {
         }
 
         if (this.shouldSentEvent()) {
-            this.sendEvent(telemetryEventSender);
+            this.sendEvent(eventSender);
             this.sampleCount = 0;
         }
     }
@@ -52,6 +52,6 @@ public abstract class AggregatedTelemetryEvent {
 
     public abstract void takeSample();
 
-    public abstract void sendEvent(TelemetryEventSender telemetryEventSender);
+    public abstract void sendEvent(TelemetryEventSender eventSender);
 }
 

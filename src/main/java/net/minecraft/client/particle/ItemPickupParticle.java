@@ -20,10 +20,10 @@ public class ItemPickupParticle extends Particle {
     protected double targetYOld;
     protected double targetZOld;
 
-    public ItemPickupParticle(ClientLevel clientLevel, EntityRenderState entityRenderState, Entity entity, Vec3 vec3) {
-        super(clientLevel, entityRenderState.x, entityRenderState.y, entityRenderState.z, vec3.x, vec3.y, vec3.z);
-        this.target = entity;
-        this.itemRenderState = entityRenderState;
+    public ItemPickupParticle(final ClientLevel level, final EntityRenderState itemEntity, final Entity target, final Vec3 movement) {
+        super(level, itemEntity.x, itemEntity.y, itemEntity.z, movement.x, movement.y, movement.z);
+        this.target = target;
+        this.itemRenderState = itemEntity;
         this.itemRenderState.outlineColor = 0;
         this.updatePosition();
         this.saveOldPosition();

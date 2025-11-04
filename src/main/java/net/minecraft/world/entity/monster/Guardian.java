@@ -58,8 +58,8 @@ public class Guardian extends Monster {
     private boolean clientSideTouchedGround;
     protected @Nullable RandomStrollGoal randomStrollGoal;
 
-    public Guardian(EntityType<? extends Guardian> entityType, Level level) {
-        super(entityType, level);
+    public Guardian(final EntityType<? extends Guardian> type, final Level level) {
+        super(type, level);
         this.xpReward = 10;
         this.setPathfindingMalus(PathType.WATER, 0.0F);
         this.moveControl = new Guardian.GuardianMoveControl(this);
@@ -69,16 +69,16 @@ public class Guardian extends Monster {
 
     @Override
     protected void registerGoals() {
-        MoveTowardsRestrictionGoal moveTowardsRestrictionGoal = new MoveTowardsRestrictionGoal(this, 1.0);
+        MoveTowardsRestrictionGoal goal = new MoveTowardsRestrictionGoal(this, 1.0);
         this.randomStrollGoal = new RandomStrollGoal(this, 1.0, 80);
         this.goalSelector.addGoal(4, new Guardian.GuardianAttackGoal(this));
-        this.goalSelector.addGoal(5, moveTowardsRestrictionGoal);
+        this.goalSelector.addGoal(5, goal);
         this.goalSelector.addGoal(7, this.randomStrollGoal);
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Guardian.class, 12.0F, 0.01F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
         this.randomStrollGoal.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        moveTowardsRestrictionGoal.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        goal.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, new Guardian.GuardianAttackSelector(this)));
     }
 
@@ -87,31 +87,31 @@ public class Guardian extends Monster {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected PathNavigation createNavigation(final Level level) {
         return new WaterBoundPathNavigation(this, level);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_ID_MOVING, false);
-        builder.define(DATA_ID_ATTACK_TARGET, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_ID_MOVING, false);
+        entityData.define(DATA_ID_ATTACK_TARGET, 0);
     }
 
     public boolean isMoving() {
         return this.entityData.get(DATA_ID_MOVING);
     }
 
-    void setMoving(boolean bl) {
-        this.entityData.set(DATA_ID_MOVING, bl);
+    private void setMoving(final boolean value) {
+        this.entityData.set(DATA_ID_MOVING, value);
     }
 
     public int getAttackDuration() {
         return 80;
     }
 
-    void setActiveAttackTarget(int i) {
-        this.entityData.set(DATA_ID_ATTACK_TARGET, i);
+    private void setActiveAttackTarget(final int entityId) {
+        this.entityData.set(DATA_ID_ATTACK_TARGET, entityId);
     }
 
     public boolean hasActiveAttackTarget() {
@@ -141,9 +141,9 @@ public class Guardian extends Monster {
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (DATA_ID_ATTACK_TARGET.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_ID_ATTACK_TARGET.equals(accessor)) {
             this.clientSideAttackTime = 0;
             this.clientSideCachedAttackTarget = null;
         }
@@ -160,7 +160,7 @@ public class Guardian extends Monster {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return this.isInWater() ? SoundEvents.GUARDIAN_HURT : SoundEvents.GUARDIAN_HURT_LAND;
     }
 
@@ -175,10 +175,8 @@ public class Guardian extends Monster {
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        return levelReader.getFluidState(blockPos).is(FluidTags.WATER)
-            ? 10.0F + levelReader.getPathfindingCostFromLightLevels(blockPos)
-            : super.getWalkTargetValue(blockPos, levelReader);
+    public float getWalkTargetValue(final BlockPos pos, final LevelReader level) {
+        return level.getFluidState(pos).is(FluidTags.WATER) ? 10.0F + level.getPathfindingCostFromLightLevels(pos) : super.getWalkTargetValue(pos, level);
     }
 
     @Override
@@ -188,12 +186,12 @@ public class Guardian extends Monster {
                 this.clientSideTailAnimationO = this.clientSideTailAnimation;
                 if (!this.isInWater()) {
                     this.clientSideTailAnimationSpeed = 2.0F;
-                    Vec3 vec3 = this.getDeltaMovement();
-                    if (vec3.y > 0.0 && this.clientSideTouchedGround && !this.isSilent()) {
+                    Vec3 movement = this.getDeltaMovement();
+                    if (movement.y > 0.0 && this.clientSideTouchedGround && !this.isSilent()) {
                         this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), this.getFlopSound(), this.getSoundSource(), 1.0F, 1.0F, false);
                     }
 
-                    this.clientSideTouchedGround = vec3.y < 0.0 && this.level().loadedAndEntityCanStandOn(this.blockPosition().below(), this);
+                    this.clientSideTouchedGround = movement.y < 0.0 && this.level().loadedAndEntityCanStandOn(this.blockPosition().below(), this);
                 } else if (this.isMoving()) {
                     if (this.clientSideTailAnimationSpeed < 0.5F) {
                         this.clientSideTailAnimationSpeed = 4.0F;
@@ -215,15 +213,15 @@ public class Guardian extends Monster {
                 }
 
                 if (this.isMoving() && this.isInWater()) {
-                    Vec3 vec32 = this.getViewVector(0.0F);
+                    Vec3 viewVector = this.getViewVector(0.0F);
 
                     for (int i = 0; i < 2; i++) {
                         this.level()
                             .addParticle(
                                 ParticleTypes.BUBBLE,
-                                this.getRandomX(0.5) - vec32.x * 1.5,
-                                this.getRandomY() - vec32.y * 1.5,
-                                this.getRandomZ(0.5) - vec32.z * 1.5,
+                                this.getRandomX(0.5) - viewVector.x * 1.5,
+                                this.getRandomY() - viewVector.y * 1.5,
+                                this.getRandomZ(0.5) - viewVector.z * 1.5,
                                 0.0,
                                 0.0,
                                 0.0
@@ -236,23 +234,24 @@ public class Guardian extends Monster {
                         this.clientSideAttackTime++;
                     }
 
-                    LivingEntity livingEntity = this.getActiveAttackTarget();
-                    if (livingEntity != null) {
-                        this.getLookControl().setLookAt(livingEntity, 90.0F, 90.0F);
+                    LivingEntity attackTarget = this.getActiveAttackTarget();
+                    if (attackTarget != null) {
+                        this.getLookControl().setLookAt(attackTarget, 90.0F, 90.0F);
                         this.getLookControl().tick();
-                        double d = this.getAttackAnimationScale(0.0F);
-                        double e = livingEntity.getX() - this.getX();
-                        double f = livingEntity.getY(0.5) - this.getEyeY();
-                        double g = livingEntity.getZ() - this.getZ();
-                        double h = Math.sqrt(e * e + f * f + g * g);
-                        e /= h;
-                        f /= h;
-                        g /= h;
-                        double j = this.random.nextDouble();
+                        double at = this.getAttackAnimationScale(0.0F);
+                        double dx = attackTarget.getX() - this.getX();
+                        double dy = attackTarget.getY(0.5) - this.getEyeY();
+                        double dz = attackTarget.getZ() - this.getZ();
+                        double dd = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                        dx /= dd;
+                        dy /= dd;
+                        dz /= dd;
+                        double dist = this.random.nextDouble();
 
-                        while (j < h) {
-                            j += 1.8 - d + this.random.nextDouble() * (1.7 - d);
-                            this.level().addParticle(ParticleTypes.BUBBLE, this.getX() + e * j, this.getEyeY() + f * j, this.getZ() + g * j, 0.0, 0.0, 0.0);
+                        while (dist < dd) {
+                            dist += 1.8 - at + this.random.nextDouble() * (1.7 - at);
+                            this.level()
+                                .addParticle(ParticleTypes.BUBBLE, this.getX() + dx * dist, this.getEyeY() + dy * dist, this.getZ() + dz * dist, 0.0, 0.0, 0.0);
                         }
                     }
                 }
@@ -266,7 +265,7 @@ public class Guardian extends Monster {
                 );
                 this.setYRot(this.random.nextFloat() * 360.0F);
                 this.setOnGround(false);
-                this.hasImpulse = true;
+                this.needsSync = true;
             }
 
             if (this.hasActiveAttackTarget()) {
@@ -281,16 +280,16 @@ public class Guardian extends Monster {
         return SoundEvents.GUARDIAN_FLOP;
     }
 
-    public float getTailAnimation(float f) {
-        return Mth.lerp(f, this.clientSideTailAnimationO, this.clientSideTailAnimation);
+    public float getTailAnimation(final float a) {
+        return Mth.lerp(a, this.clientSideTailAnimationO, this.clientSideTailAnimation);
     }
 
-    public float getSpikesAnimation(float f) {
-        return Mth.lerp(f, this.clientSideSpikesAnimationO, this.clientSideSpikesAnimation);
+    public float getSpikesAnimation(final float a) {
+        return Mth.lerp(a, this.clientSideSpikesAnimationO, this.clientSideSpikesAnimation);
     }
 
-    public float getAttackAnimationScale(float f) {
-        return (this.clientSideAttackTime + f) / this.getAttackDuration();
+    public float getAttackAnimationScale(final float a) {
+        return (this.clientSideAttackTime + a) / this.getAttackDuration();
     }
 
     public float getClientSideAttackTime() {
@@ -298,37 +297,37 @@ public class Guardian extends Monster {
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        return levelReader.isUnobstructed(this);
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        return level.isUnobstructed(this);
     }
 
     public static boolean checkGuardianSpawnRules(
-        EntityType<? extends Guardian> entityType,
-        LevelAccessor levelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<? extends Guardian> type,
+        final LevelAccessor level,
+        final EntitySpawnReason spawnReason,
+        final BlockPos pos,
+        final RandomSource random
     ) {
-        return (randomSource.nextInt(20) == 0 || !levelAccessor.canSeeSkyFromBelowWater(blockPos))
-            && levelAccessor.getDifficulty() != Difficulty.PEACEFUL
-            && (EntitySpawnReason.isSpawner(entitySpawnReason) || levelAccessor.getFluidState(blockPos).is(FluidTags.WATER))
-            && levelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER);
+        return (random.nextInt(20) == 0 || !level.canSeeSkyFromBelowWater(pos))
+            && level.getDifficulty() != Difficulty.PEACEFUL
+            && (EntitySpawnReason.isSpawner(spawnReason) || level.getFluidState(pos).is(FluidTags.WATER))
+            && level.getFluidState(pos.below()).is(FluidTags.WATER);
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         if (!this.isMoving()
-            && !damageSource.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)
-            && !damageSource.is(DamageTypes.THORNS)
-            && damageSource.getDirectEntity() instanceof LivingEntity livingEntity) {
-            livingEntity.hurtServer(serverLevel, this.damageSources().thorns(this), 2.0F);
+            && !source.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)
+            && !source.is(DamageTypes.THORNS)
+            && source.getDirectEntity() instanceof LivingEntity cause) {
+            cause.hurtServer(level, this.damageSources().thorns(this), 2.0F);
         }
 
         if (this.randomStrollGoal != null) {
             this.randomStrollGoal.trigger();
         }
 
-        return super.hurtServer(serverLevel, damageSource, f);
+        return super.hurtServer(level, source, damage);
     }
 
     @Override
@@ -337,8 +336,8 @@ public class Guardian extends Monster {
     }
 
     @Override
-    protected void travelInWater(Vec3 vec3, double d, boolean bl, double e) {
-        this.moveRelative(0.1F, vec3);
+    protected void travelInWater(final Vec3 input, final double baseGravity, final boolean isFalling, final double oldY) {
+        this.moveRelative(0.1F, input);
         this.move(MoverType.SELF, this.getDeltaMovement());
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
         if (!this.isMoving() && this.getTarget() == null) {
@@ -346,12 +345,12 @@ public class Guardian extends Monster {
         }
     }
 
-    static class GuardianAttackGoal extends Goal {
+    private static class GuardianAttackGoal extends Goal {
         private final Guardian guardian;
         private int attackTime;
         private final boolean elder;
 
-        public GuardianAttackGoal(Guardian guardian) {
+        public GuardianAttackGoal(final Guardian guardian) {
             this.guardian = guardian;
             this.elder = guardian instanceof ElderGuardian;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
@@ -359,8 +358,8 @@ public class Guardian extends Monster {
 
         @Override
         public boolean canUse() {
-            LivingEntity livingEntity = this.guardian.getTarget();
-            return livingEntity != null && livingEntity.isAlive();
+            LivingEntity target = this.guardian.getTarget();
+            return target != null && target.isAlive();
         }
 
         @Override
@@ -373,12 +372,12 @@ public class Guardian extends Monster {
         public void start() {
             this.attackTime = -10;
             this.guardian.getNavigation().stop();
-            LivingEntity livingEntity = this.guardian.getTarget();
-            if (livingEntity != null) {
-                this.guardian.getLookControl().setLookAt(livingEntity, 90.0F, 90.0F);
+            LivingEntity target = this.guardian.getTarget();
+            if (target != null) {
+                this.guardian.getLookControl().setLookAt(target, 90.0F, 90.0F);
             }
 
-            this.guardian.hasImpulse = true;
+            this.guardian.needsSync = true;
         }
 
         @Override
@@ -395,32 +394,32 @@ public class Guardian extends Monster {
 
         @Override
         public void tick() {
-            LivingEntity livingEntity = this.guardian.getTarget();
-            if (livingEntity != null) {
+            LivingEntity target = this.guardian.getTarget();
+            if (target != null) {
                 this.guardian.getNavigation().stop();
-                this.guardian.getLookControl().setLookAt(livingEntity, 90.0F, 90.0F);
-                if (!this.guardian.hasLineOfSight(livingEntity)) {
+                this.guardian.getLookControl().setLookAt(target, 90.0F, 90.0F);
+                if (!this.guardian.hasLineOfSight(target)) {
                     this.guardian.setTarget(null);
                 } else {
                     this.attackTime++;
                     if (this.attackTime == 0) {
-                        this.guardian.setActiveAttackTarget(livingEntity.getId());
+                        this.guardian.setActiveAttackTarget(target.getId());
                         if (!this.guardian.isSilent()) {
                             this.guardian.level().broadcastEntityEvent(this.guardian, (byte)21);
                         }
                     } else if (this.attackTime >= this.guardian.getAttackDuration()) {
-                        float f = 1.0F;
+                        float magicDamage = 1.0F;
                         if (this.guardian.level().getDifficulty() == Difficulty.HARD) {
-                            f += 2.0F;
+                            magicDamage += 2.0F;
                         }
 
                         if (this.elder) {
-                            f += 2.0F;
+                            magicDamage += 2.0F;
                         }
 
                         ServerLevel serverLevel = getServerLevel(this.guardian);
-                        livingEntity.hurtServer(serverLevel, this.guardian.damageSources().indirectMagic(this.guardian, this.guardian), f);
-                        this.guardian.doHurtTarget(serverLevel, livingEntity);
+                        target.hurtServer(serverLevel, this.guardian.damageSources().indirectMagic(this.guardian, this.guardian), magicDamage);
+                        this.guardian.doHurtTarget(serverLevel, target);
                         this.guardian.setTarget(null);
                     }
 
@@ -430,24 +429,23 @@ public class Guardian extends Monster {
         }
     }
 
-    static class GuardianAttackSelector implements TargetingConditions.Selector {
+    private static class GuardianAttackSelector implements TargetingConditions.Selector {
         private final Guardian guardian;
 
-        public GuardianAttackSelector(Guardian guardian) {
+        public GuardianAttackSelector(final Guardian guardian) {
             this.guardian = guardian;
         }
 
         @Override
-        public boolean test(@Nullable LivingEntity livingEntity, ServerLevel serverLevel) {
-            return (livingEntity instanceof Player || livingEntity instanceof Squid || livingEntity instanceof Axolotl)
-                && livingEntity.distanceToSqr(this.guardian) > 9.0;
+        public boolean test(final @Nullable LivingEntity target, final ServerLevel level) {
+            return (target instanceof Player || target instanceof Squid || target instanceof Axolotl) && target.distanceToSqr(this.guardian) > 9.0;
         }
     }
 
-    static class GuardianMoveControl extends MoveControl {
+    private static class GuardianMoveControl extends MoveControl {
         private final Guardian guardian;
 
-        public GuardianMoveControl(Guardian guardian) {
+        public GuardianMoveControl(final Guardian guardian) {
             super(guardian);
             this.guardian = guardian;
         }
@@ -455,36 +453,38 @@ public class Guardian extends Monster {
         @Override
         public void tick() {
             if (this.operation == MoveControl.Operation.MOVE_TO && !this.guardian.getNavigation().isDone()) {
-                Vec3 vec3 = new Vec3(this.wantedX - this.guardian.getX(), this.wantedY - this.guardian.getY(), this.wantedZ - this.guardian.getZ());
-                double d = vec3.length();
-                double e = vec3.x / d;
-                double f = vec3.y / d;
-                double g = vec3.z / d;
-                float h = (float)(Mth.atan2(vec3.z, vec3.x) * 180.0F / (float)Math.PI) - 90.0F;
-                this.guardian.setYRot(this.rotlerp(this.guardian.getYRot(), h, 90.0F));
+                Vec3 delta = new Vec3(this.wantedX - this.guardian.getX(), this.wantedY - this.guardian.getY(), this.wantedZ - this.guardian.getZ());
+                double length = delta.length();
+                double xd = delta.x / length;
+                double yd = delta.y / length;
+                double zd = delta.z / length;
+                float yRotD = (float)(Mth.atan2(delta.z, delta.x) * 180.0F / (float)Math.PI) - 90.0F;
+                this.guardian.setYRot(this.rotlerp(this.guardian.getYRot(), yRotD, 90.0F));
                 this.guardian.yBodyRot = this.guardian.getYRot();
-                float i = (float)(this.speedModifier * this.guardian.getAttributeValue(Attributes.MOVEMENT_SPEED));
-                float j = Mth.lerp(0.125F, this.guardian.getSpeed(), i);
-                this.guardian.setSpeed(j);
-                double k = Math.sin((this.guardian.tickCount + this.guardian.getId()) * 0.5) * 0.05;
-                double l = Math.cos(this.guardian.getYRot() * (float) (Math.PI / 180.0));
-                double m = Math.sin(this.guardian.getYRot() * (float) (Math.PI / 180.0));
-                double n = Math.sin((this.guardian.tickCount + this.guardian.getId()) * 0.75) * 0.05;
-                this.guardian.setDeltaMovement(this.guardian.getDeltaMovement().add(k * l, n * (m + l) * 0.25 + j * f * 0.1, k * m));
-                LookControl lookControl = this.guardian.getLookControl();
-                double o = this.guardian.getX() + e * 2.0;
-                double p = this.guardian.getEyeY() + f / d;
-                double q = this.guardian.getZ() + g * 2.0;
-                double r = lookControl.getWantedX();
-                double s = lookControl.getWantedY();
-                double t = lookControl.getWantedZ();
-                if (!lookControl.isLookingAtTarget()) {
-                    r = o;
-                    s = p;
-                    t = q;
+                float targetSpeed = (float)(this.speedModifier * this.guardian.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                float newSpeed = Mth.lerp(0.125F, this.guardian.getSpeed(), targetSpeed);
+                this.guardian.setSpeed(newSpeed);
+                double push = Math.sin((this.guardian.tickCount + this.guardian.getId()) * 0.5) * 0.05;
+                double cos = Math.cos(this.guardian.getYRot() * (float) (Math.PI / 180.0));
+                double sin = Math.sin(this.guardian.getYRot() * (float) (Math.PI / 180.0));
+                double yPush = Math.sin((this.guardian.tickCount + this.guardian.getId()) * 0.75) * 0.05;
+                this.guardian.setDeltaMovement(this.guardian.getDeltaMovement().add(push * cos, yPush * (sin + cos) * 0.25 + newSpeed * yd * 0.1, push * sin));
+                LookControl control = this.guardian.getLookControl();
+                double newLookX = this.guardian.getX() + xd * 2.0;
+                double newLookY = this.guardian.getEyeY() + yd / length;
+                double newLookZ = this.guardian.getZ() + zd * 2.0;
+                double oldLookX = control.getWantedX();
+                double oldLookY = control.getWantedY();
+                double oldLookZ = control.getWantedZ();
+                if (!control.isLookingAtTarget()) {
+                    oldLookX = newLookX;
+                    oldLookY = newLookY;
+                    oldLookZ = newLookZ;
                 }
 
-                this.guardian.getLookControl().setLookAt(Mth.lerp(0.125, r, o), Mth.lerp(0.125, s, p), Mth.lerp(0.125, t, q), 10.0F, 40.0F);
+                this.guardian
+                    .getLookControl()
+                    .setLookAt(Mth.lerp(0.125, oldLookX, newLookX), Mth.lerp(0.125, oldLookY, newLookY), Mth.lerp(0.125, oldLookZ, newLookZ), 10.0F, 40.0F);
                 this.guardian.setMoving(true);
             } else {
                 this.guardian.setSpeed(0.0F);

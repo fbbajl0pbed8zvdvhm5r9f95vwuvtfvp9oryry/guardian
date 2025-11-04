@@ -10,19 +10,24 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntryChunkSourceStats implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null) {
-            debugScreenDisplayer.addLine(minecraft.level.gatherChunkSourceStats());
+            displayer.addLine(minecraft.level.gatherChunkSourceStats());
         }
 
-        if (level != null && level != minecraft.level) {
-            debugScreenDisplayer.addLine(level.gatherChunkSourceStats());
+        if (serverOrClientLevel != null && serverOrClientLevel != minecraft.level) {
+            displayer.addLine(serverOrClientLevel.gatherChunkSourceStats());
         }
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

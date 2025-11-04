@@ -23,27 +23,27 @@ public class QuadCollection {
     private final List<BakedQuad> up;
     private final List<BakedQuad> down;
 
-    QuadCollection(
-        List<BakedQuad> list,
-        List<BakedQuad> list2,
-        List<BakedQuad> list3,
-        List<BakedQuad> list4,
-        List<BakedQuad> list5,
-        List<BakedQuad> list6,
-        List<BakedQuad> list7,
-        List<BakedQuad> list8
+    private QuadCollection(
+        final List<BakedQuad> all,
+        final List<BakedQuad> unculled,
+        final List<BakedQuad> north,
+        final List<BakedQuad> south,
+        final List<BakedQuad> east,
+        final List<BakedQuad> west,
+        final List<BakedQuad> up,
+        final List<BakedQuad> down
     ) {
-        this.all = list;
-        this.unculled = list2;
-        this.north = list3;
-        this.south = list4;
-        this.east = list5;
-        this.west = list6;
-        this.up = list7;
-        this.down = list8;
+        this.all = all;
+        this.unculled = unculled;
+        this.north = north;
+        this.south = south;
+        this.east = east;
+        this.west = west;
+        this.up = up;
+        this.down = down;
     }
 
-    public List<BakedQuad> getQuads(@Nullable Direction direction) {
+    public List<BakedQuad> getQuads(final @Nullable Direction direction) {
         return switch (direction) {
             case null -> this.unculled;
             case NORTH -> this.north;
@@ -64,63 +64,63 @@ public class QuadCollection {
         private final ImmutableList.Builder<BakedQuad> unculledFaces = ImmutableList.builder();
         private final Multimap<Direction, BakedQuad> culledFaces = ArrayListMultimap.create();
 
-        public QuadCollection.Builder addCulledFace(Direction direction, BakedQuad bakedQuad) {
-            this.culledFaces.put(direction, bakedQuad);
+        public QuadCollection.Builder addCulledFace(final Direction direction, final BakedQuad quad) {
+            this.culledFaces.put(direction, quad);
             return this;
         }
 
-        public QuadCollection.Builder addUnculledFace(BakedQuad bakedQuad) {
-            this.unculledFaces.add(bakedQuad);
+        public QuadCollection.Builder addUnculledFace(final BakedQuad quad) {
+            this.unculledFaces.add(quad);
             return this;
         }
 
-        private static QuadCollection createFromSublists(List<BakedQuad> list, int i, int j, int k, int l, int m, int n, int o) {
-            int p = 0;
+        private static QuadCollection createFromSublists(
+            final List<BakedQuad> all,
+            final int unculledCount,
+            final int northCount,
+            final int southCount,
+            final int eastCount,
+            final int westCount,
+            final int upCount,
+            final int downCount
+        ) {
+            int index = 0;
             int var16;
-            List<BakedQuad> list2 = list.subList(p, var16 = p + i);
-            List<BakedQuad> list3 = list.subList(var16, p = var16 + j);
+            List<BakedQuad> unculled = all.subList(index, var16 = index + unculledCount);
+            List<BakedQuad> north = all.subList(var16, index = var16 + northCount);
             int var18;
-            List<BakedQuad> list4 = list.subList(p, var18 = p + k);
-            List<BakedQuad> list5 = list.subList(var18, p = var18 + l);
+            List<BakedQuad> south = all.subList(index, var18 = index + southCount);
+            List<BakedQuad> east = all.subList(var18, index = var18 + eastCount);
             int var20;
-            List<BakedQuad> list6 = list.subList(p, var20 = p + m);
-            List<BakedQuad> list7 = list.subList(var20, p = var20 + n);
-            List<BakedQuad> list8 = list.subList(p, p + o);
-            return new QuadCollection(list, list2, list3, list4, list5, list6, list7, list8);
+            List<BakedQuad> west = all.subList(index, var20 = index + westCount);
+            List<BakedQuad> up = all.subList(var20, index = var20 + upCount);
+            List<BakedQuad> down = all.subList(index, index + downCount);
+            return new QuadCollection(all, unculled, north, south, east, west, up, down);
         }
 
         public QuadCollection build() {
-            ImmutableList<BakedQuad> immutableList = this.unculledFaces.build();
+            ImmutableList<BakedQuad> unculledFaces = this.unculledFaces.build();
             if (this.culledFaces.isEmpty()) {
-                return immutableList.isEmpty()
+                return unculledFaces.isEmpty()
                     ? QuadCollection.EMPTY
-                    : new QuadCollection(immutableList, immutableList, List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+                    : new QuadCollection(unculledFaces, unculledFaces, List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
             }
 
-            ImmutableList.Builder<BakedQuad> builder = ImmutableList.builder();
-            builder.addAll(immutableList);
-            Collection<BakedQuad> collection = this.culledFaces.get(Direction.NORTH);
-            builder.addAll(collection);
-            Collection<BakedQuad> collection2 = this.culledFaces.get(Direction.SOUTH);
-            builder.addAll(collection2);
-            Collection<BakedQuad> collection3 = this.culledFaces.get(Direction.EAST);
-            builder.addAll(collection3);
-            Collection<BakedQuad> collection4 = this.culledFaces.get(Direction.WEST);
-            builder.addAll(collection4);
-            Collection<BakedQuad> collection5 = this.culledFaces.get(Direction.UP);
-            builder.addAll(collection5);
-            Collection<BakedQuad> collection6 = this.culledFaces.get(Direction.DOWN);
-            builder.addAll(collection6);
-            return createFromSublists(
-                builder.build(),
-                immutableList.size(),
-                collection.size(),
-                collection2.size(),
-                collection3.size(),
-                collection4.size(),
-                collection5.size(),
-                collection6.size()
-            );
+            ImmutableList.Builder<BakedQuad> quads = ImmutableList.builder();
+            quads.addAll(unculledFaces);
+            Collection<BakedQuad> north = this.culledFaces.get(Direction.NORTH);
+            quads.addAll(north);
+            Collection<BakedQuad> south = this.culledFaces.get(Direction.SOUTH);
+            quads.addAll(south);
+            Collection<BakedQuad> east = this.culledFaces.get(Direction.EAST);
+            quads.addAll(east);
+            Collection<BakedQuad> west = this.culledFaces.get(Direction.WEST);
+            quads.addAll(west);
+            Collection<BakedQuad> up = this.culledFaces.get(Direction.UP);
+            quads.addAll(up);
+            Collection<BakedQuad> down = this.culledFaces.get(Direction.DOWN);
+            quads.addAll(down);
+            return createFromSublists(quads.build(), unculledFaces.size(), north.size(), south.size(), east.size(), west.size(), up.size(), down.size());
         }
     }
 }

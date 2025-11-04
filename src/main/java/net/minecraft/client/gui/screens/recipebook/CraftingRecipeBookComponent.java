@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import net.minecraft.recipebook.PlaceRecipeHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
@@ -20,10 +20,10 @@ import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 @Environment(EnvType.CLIENT)
 public class CraftingRecipeBookComponent extends RecipeBookComponent<AbstractCraftingMenu> {
     private static final WidgetSprites FILTER_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("recipe_book/filter_enabled"),
-        ResourceLocation.withDefaultNamespace("recipe_book/filter_disabled"),
-        ResourceLocation.withDefaultNamespace("recipe_book/filter_enabled_highlighted"),
-        ResourceLocation.withDefaultNamespace("recipe_book/filter_disabled_highlighted")
+        Identifier.withDefaultNamespace("recipe_book/filter_enabled"),
+        Identifier.withDefaultNamespace("recipe_book/filter_disabled"),
+        Identifier.withDefaultNamespace("recipe_book/filter_enabled_highlighted"),
+        Identifier.withDefaultNamespace("recipe_book/filter_disabled_highlighted")
     );
     private static final Component ONLY_CRAFTABLES_TOOLTIP = Component.translatable("gui.recipebook.toggleRecipes.craftable");
     private static final List<RecipeBookComponent.TabInfo> TABS = List.of(
@@ -34,55 +34,56 @@ public class CraftingRecipeBookComponent extends RecipeBookComponent<AbstractCra
         new RecipeBookComponent.TabInfo(Items.REDSTONE, RecipeBookCategories.CRAFTING_REDSTONE)
     );
 
-    public CraftingRecipeBookComponent(AbstractCraftingMenu abstractCraftingMenu) {
-        super(abstractCraftingMenu, TABS);
+    public CraftingRecipeBookComponent(final AbstractCraftingMenu menu) {
+        super(menu, TABS);
     }
 
     @Override
-    protected boolean isCraftingSlot(Slot slot) {
+    protected boolean isCraftingSlot(final Slot slot) {
         return this.menu.getResultSlot() == slot || this.menu.getInputGridSlots().contains(slot);
     }
 
-    private boolean canDisplay(RecipeDisplay recipeDisplay) {
-        int i = this.menu.getGridWidth();
-        int j = this.menu.getGridHeight();
+    private boolean canDisplay(final RecipeDisplay display) {
+        int gridWidth = this.menu.getGridWidth();
+        int gridHeight = this.menu.getGridHeight();
 
-        return switch (recipeDisplay) {
-            case ShapedCraftingRecipeDisplay shapedCraftingRecipeDisplay -> i >= shapedCraftingRecipeDisplay.width()
-                && j >= shapedCraftingRecipeDisplay.height();
-            case ShapelessCraftingRecipeDisplay shapelessCraftingRecipeDisplay -> i * j >= shapelessCraftingRecipeDisplay.ingredients().size();
+        return switch (display) {
+            case ShapedCraftingRecipeDisplay shaped -> gridWidth >= shaped.width() && gridHeight >= shaped.height();
+            case ShapelessCraftingRecipeDisplay shapeless -> gridWidth * gridHeight >= shapeless.ingredients().size();
             default -> false;
         };
     }
 
     @Override
-    protected void fillGhostRecipe(GhostSlots ghostSlots, RecipeDisplay recipeDisplay, ContextMap contextMap) {
-        ghostSlots.setResult(this.menu.getResultSlot(), contextMap, recipeDisplay.result());
-        switch (recipeDisplay) {
-            case ShapedCraftingRecipeDisplay shapedCraftingRecipeDisplay:
-                List<Slot> list = this.menu.getInputGridSlots();
+    protected void fillGhostRecipe(final GhostSlots ghostSlots, final RecipeDisplay recipe, final ContextMap context) {
+        ghostSlots.setResult(this.menu.getResultSlot(), context, recipe.result());
+        switch (recipe) {
+            case ShapedCraftingRecipeDisplay shaped: {
+                List<Slot> inputSlots = this.menu.getInputGridSlots();
                 PlaceRecipeHelper.placeRecipe(
                     this.menu.getGridWidth(),
                     this.menu.getGridHeight(),
-                    shapedCraftingRecipeDisplay.width(),
-                    shapedCraftingRecipeDisplay.height(),
-                    shapedCraftingRecipeDisplay.ingredients(),
-                    (slotDisplay, ix, jx, k) -> {
-                        Slot slot = list.get(ix);
-                        ghostSlots.setInput(slot, contextMap, slotDisplay);
+                    shaped.width(),
+                    shaped.height(),
+                    shaped.ingredients(),
+                    (ingredient, gridIndex, gridXPos, gridYPos) -> {
+                        Slot slot = inputSlots.get(gridIndex);
+                        ghostSlots.setInput(slot, context, ingredient);
                     }
                 );
                 break;
-            case ShapelessCraftingRecipeDisplay shapelessCraftingRecipeDisplay:
+            }
+            case ShapelessCraftingRecipeDisplay shapeless: {
                 label15: {
-                    List<Slot> list2 = this.menu.getInputGridSlots();
-                    int i = Math.min(shapelessCraftingRecipeDisplay.ingredients().size(), list2.size());
+                    List<Slot> inputSlots = this.menu.getInputGridSlots();
+                    int slotCount = Math.min(shapeless.ingredients().size(), inputSlots.size());
 
-                    for (int j = 0; j < i; j++) {
-                        ghostSlots.setInput(list2.get(j), contextMap, shapelessCraftingRecipeDisplay.ingredients().get(j));
+                    for (int i = 0; i < slotCount; i++) {
+                        ghostSlots.setInput(inputSlots.get(i), context, shapeless.ingredients().get(i));
                     }
                     break label15;
                 }
+            }
             default:
         }
     }
@@ -98,8 +99,8 @@ public class CraftingRecipeBookComponent extends RecipeBookComponent<AbstractCra
     }
 
     @Override
-    protected void selectMatchingRecipes(RecipeCollection recipeCollection, StackedItemContents stackedItemContents) {
-        recipeCollection.selectRecipes(stackedItemContents, this::canDisplay);
+    protected void selectMatchingRecipes(final RecipeCollection collection, final StackedItemContents stackedContents) {
+        collection.selectRecipes(stackedContents, this::canDisplay);
     }
 }
 

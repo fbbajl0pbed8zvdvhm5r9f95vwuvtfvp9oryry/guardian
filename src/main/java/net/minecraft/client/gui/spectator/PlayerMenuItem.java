@@ -15,13 +15,13 @@ public class PlayerMenuItem implements SpectatorMenuItem {
     private final PlayerInfo playerInfo;
     private final Component name;
 
-    public PlayerMenuItem(PlayerInfo playerInfo) {
+    public PlayerMenuItem(final PlayerInfo playerInfo) {
         this.playerInfo = playerInfo;
         this.name = Component.literal(playerInfo.getProfile().name());
     }
 
     @Override
-    public void selectItem(SpectatorMenu spectatorMenu) {
+    public void selectItem(final SpectatorMenu menu) {
         Minecraft.getInstance().getConnection().send(new ServerboundTeleportToEntityPacket(this.playerInfo.getProfile().id()));
     }
 
@@ -31,8 +31,8 @@ public class PlayerMenuItem implements SpectatorMenuItem {
     }
 
     @Override
-    public void renderIcon(GuiGraphics guiGraphics, float f, float g) {
-        PlayerFaceRenderer.draw(guiGraphics, this.playerInfo.getSkin(), 2, 2, 12, ARGB.white(g));
+    public void renderIcon(final GuiGraphics graphics, final float brightness, final float alpha) {
+        PlayerFaceRenderer.draw(graphics, this.playerInfo.getSkin(), 2, 2, 12, ARGB.white(alpha));
     }
 
     @Override

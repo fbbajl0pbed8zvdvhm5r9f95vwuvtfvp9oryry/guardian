@@ -14,23 +14,23 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
     private final EntityType<T> canInteractWith;
     private final int consumeItemDamage;
 
-    public FoodOnAStickItem(EntityType<T> entityType, int i, Item.Properties properties) {
+    public FoodOnAStickItem(final EntityType<T> canInteractWith, final int consumeItemDamage, final Item.Properties properties) {
         super(properties);
-        this.canInteractWith = entityType;
-        this.consumeItemDamage = i;
+        this.canInteractWith = canInteractWith;
+        this.consumeItemDamage = consumeItemDamage;
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (level.isClientSide()) {
             return InteractionResult.PASS;
         } else {
-            Entity entity = player.getControlledVehicle();
-            if (player.isPassenger() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.canInteractWith && itemSteerable.boost()) {
-                EquipmentSlot equipmentSlot = interactionHand.asEquipmentSlot();
-                ItemStack itemStack2 = itemStack.hurtAndConvertOnBreak(this.consumeItemDamage, Items.FISHING_ROD, player, equipmentSlot);
-                return InteractionResult.SUCCESS_SERVER.heldItemTransformedTo(itemStack2);
+            Entity vehicle = player.getControlledVehicle();
+            if (player.isPassenger() && vehicle instanceof ItemSteerable steerable && vehicle.getType() == this.canInteractWith && steerable.boost()) {
+                EquipmentSlot slot = hand.asEquipmentSlot();
+                ItemStack result = itemStack.hurtAndConvertOnBreak(this.consumeItemDamage, Items.FISHING_ROD, player, slot);
+                return InteractionResult.SUCCESS_SERVER.heldItemTransformedTo(result);
             } else {
                 player.awardStat(Stats.ITEM_USED.get(this));
                 return InteractionResult.PASS;

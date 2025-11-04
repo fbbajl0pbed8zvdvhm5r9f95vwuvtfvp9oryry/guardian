@@ -9,8 +9,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 
 public class CarvingStepRemoveFix extends DataFix {
-    public CarvingStepRemoveFix(Schema schema) {
-        super(schema, false);
+    public CarvingStepRemoveFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -18,18 +18,18 @@ public class CarvingStepRemoveFix extends DataFix {
         return this.fixTypeEverywhereTyped("CarvingStepRemoveFix", this.getInputSchema().getType(References.CHUNK), CarvingStepRemoveFix::fixChunk);
     }
 
-    private static Typed<?> fixChunk(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), dynamic -> {
-            Dynamic<?> dynamic2 = dynamic;
-            Optional<? extends Dynamic<?>> optional = dynamic2.get("CarvingMasks").result();
-            if (optional.isPresent()) {
-                Optional<? extends Dynamic<?>> optional2 = optional.get().get("AIR").result();
-                if (optional2.isPresent()) {
-                    dynamic2 = dynamic2.set("carving_mask", (Dynamic<?>)optional2.get());
+    private static Typed<?> fixChunk(final Typed<?> input) {
+        return input.update(DSL.remainderFinder(), chunkIn -> {
+            Dynamic<?> chunk = chunkIn;
+            Optional<? extends Dynamic<?>> carvingMasks = chunk.get("CarvingMasks").result();
+            if (carvingMasks.isPresent()) {
+                Optional<? extends Dynamic<?>> mask = carvingMasks.get().get("AIR").result();
+                if (mask.isPresent()) {
+                    chunk = chunk.set("carving_mask", (Dynamic<?>)mask.get());
                 }
             }
 
-            return dynamic2.remove("CarvingMasks");
+            return chunk.remove("CarvingMasks");
         });
     }
 }

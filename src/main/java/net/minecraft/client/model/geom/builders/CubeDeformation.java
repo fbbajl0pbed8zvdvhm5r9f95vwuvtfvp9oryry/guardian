@@ -10,22 +10,22 @@ public class CubeDeformation {
     final float growY;
     final float growZ;
 
-    public CubeDeformation(float f, float g, float h) {
-        this.growX = f;
-        this.growY = g;
-        this.growZ = h;
+    public CubeDeformation(final float growX, final float growY, final float growZ) {
+        this.growX = growX;
+        this.growY = growY;
+        this.growZ = growZ;
     }
 
-    public CubeDeformation(float f) {
-        this(f, f, f);
+    public CubeDeformation(final float grow) {
+        this(grow, grow, grow);
     }
 
-    public CubeDeformation extend(float f) {
-        return new CubeDeformation(this.growX + f, this.growY + f, this.growZ + f);
+    public CubeDeformation extend(final float factor) {
+        return new CubeDeformation(this.growX + factor, this.growY + factor, this.growZ + factor);
     }
 
-    public CubeDeformation extend(float f, float g, float h) {
-        return new CubeDeformation(this.growX + f, this.growY + g, this.growZ + h);
+    public CubeDeformation extend(final float factorX, final float factorY, final float factorZ) {
+        return new CubeDeformation(this.growX + factorX, this.growY + factorY, this.growZ + factorZ);
     }
 }
 

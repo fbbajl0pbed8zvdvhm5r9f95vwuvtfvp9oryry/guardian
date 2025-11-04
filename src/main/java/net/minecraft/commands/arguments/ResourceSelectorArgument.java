@@ -20,73 +20,71 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.io.FilenameUtils;
 
 public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Holder.Reference<T>>> {
     private static final Collection<String> EXAMPLES = List.of("minecraft:*", "*:asset", "*");
     public static final Dynamic2CommandExceptionType ERROR_NO_MATCHES = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("argument.resource_selector.not_found", object, object2)
+        (selector, registry) -> Component.translatableEscape("argument.resource_selector.not_found", selector, registry)
     );
-    final ResourceKey<? extends Registry<T>> registryKey;
+    private final ResourceKey<? extends Registry<T>> registryKey;
     private final HolderLookup<T> registryLookup;
 
-    ResourceSelectorArgument(CommandBuildContext commandBuildContext, ResourceKey<? extends Registry<T>> resourceKey) {
-        this.registryKey = resourceKey;
-        this.registryLookup = commandBuildContext.lookupOrThrow(resourceKey);
+    private ResourceSelectorArgument(final CommandBuildContext context, final ResourceKey<? extends Registry<T>> registryKey) {
+        this.registryKey = registryKey;
+        this.registryLookup = context.lookupOrThrow(registryKey);
     }
 
-    public Collection<Holder.Reference<T>> parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = ensureNamespaced(readPattern(stringReader));
-        List<Holder.Reference<T>> list = this.registryLookup.listElements().filter(reference -> matches(string, reference.key().location())).toList();
-        if (list.isEmpty()) {
-            throw ERROR_NO_MATCHES.createWithContext(stringReader, string, this.registryKey.location());
+    public Collection<Holder.Reference<T>> parse(final StringReader reader) throws CommandSyntaxException {
+        String pattern = ensureNamespaced(readPattern(reader));
+        List<Holder.Reference<T>> results = this.registryLookup.listElements().filter(element -> matches(pattern, element.key().identifier())).toList();
+        if (results.isEmpty()) {
+            throw ERROR_NO_MATCHES.createWithContext(reader, pattern, this.registryKey.identifier());
         } else {
-            return list;
+            return results;
         }
     }
 
-    public static <T> Collection<Holder.Reference<T>> parse(StringReader stringReader, HolderLookup<T> holderLookup) {
-        String string = ensureNamespaced(readPattern(stringReader));
-        return holderLookup.listElements().filter(reference -> matches(string, reference.key().location())).toList();
+    public static <T> Collection<Holder.Reference<T>> parse(final StringReader reader, final HolderLookup<T> registry) {
+        String pattern = ensureNamespaced(readPattern(reader));
+        return registry.listElements().filter(element -> matches(pattern, element.key().identifier())).toList();
     }
 
-    private static String readPattern(StringReader stringReader) {
-        int i = stringReader.getCursor();
+    private static String readPattern(final StringReader reader) {
+        int start = reader.getCursor();
 
-        while (stringReader.canRead() && isAllowedPatternCharacter(stringReader.peek())) {
-            stringReader.skip();
+        while (reader.canRead() && isAllowedPatternCharacter(reader.peek())) {
+            reader.skip();
         }
 
-        return stringReader.getString().substring(i, stringReader.getCursor());
+        return reader.getString().substring(start, reader.getCursor());
     }
 
-    private static boolean isAllowedPatternCharacter(char c) {
-        return ResourceLocation.isAllowedInResourceLocation(c) || c == '*' || c == '?';
+    private static boolean isAllowedPatternCharacter(final char character) {
+        return Identifier.isAllowedInIdentifier(character) || character == '*' || character == '?';
     }
 
-    private static String ensureNamespaced(String string) {
-        return !string.contains(":") ? "minecraft:" + string : string;
+    private static String ensureNamespaced(final String input) {
+        return !input.contains(":") ? "minecraft:" + input : input;
     }
 
-    private static boolean matches(String string, ResourceLocation resourceLocation) {
-        return FilenameUtils.wildcardMatch(resourceLocation.toString(), string);
+    private static boolean matches(final String pattern, final Identifier key) {
+        return FilenameUtils.wildcardMatch(key.toString(), pattern);
     }
 
-    public static <T> ResourceSelectorArgument<T> resourceSelector(CommandBuildContext commandBuildContext, ResourceKey<? extends Registry<T>> resourceKey) {
-        return new ResourceSelectorArgument<>(commandBuildContext, resourceKey);
+    public static <T> ResourceSelectorArgument<T> resourceSelector(final CommandBuildContext context, final ResourceKey<? extends Registry<T>> registry) {
+        return new ResourceSelectorArgument<>(context, registry);
     }
 
-    public static <T> Collection<Holder.Reference<T>> getSelectedResources(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Collection.class);
+    public static <T> Collection<Holder.Reference<T>> getSelectedResources(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, Collection.class);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.listSuggestions(
-            commandContext, suggestionsBuilder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS
-        );
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.listSuggestions(context, builder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS);
     }
 
     @Override
@@ -95,31 +93,31 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
     }
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceSelectorArgument<T>, ResourceSelectorArgument.Info<T>.Template> {
-        public void serializeToNetwork(ResourceSelectorArgument.Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeResourceKey(template.registryKey);
+        public void serializeToNetwork(final ResourceSelectorArgument.Info<T>.Template template, final FriendlyByteBuf out) {
+            out.writeResourceKey(template.registryKey);
         }
 
-        public ResourceSelectorArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            return new ResourceSelectorArgument.Info.Template(friendlyByteBuf.readRegistryKey());
+        public ResourceSelectorArgument.Info<T>.Template deserializeFromNetwork(final FriendlyByteBuf in) {
+            return new ResourceSelectorArgument.Info.Template(in.readRegistryKey());
         }
 
-        public void serializeToJson(ResourceSelectorArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+        public void serializeToJson(final ResourceSelectorArgument.Info<T>.Template template, final JsonObject out) {
+            out.addProperty("registry", template.registryKey.identifier().toString());
         }
 
-        public ResourceSelectorArgument.Info<T>.Template unpack(ResourceSelectorArgument<T> resourceSelectorArgument) {
-            return new ResourceSelectorArgument.Info.Template(resourceSelectorArgument.registryKey);
+        public ResourceSelectorArgument.Info<T>.Template unpack(final ResourceSelectorArgument<T> argument) {
+            return new ResourceSelectorArgument.Info.Template(argument.registryKey);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ResourceSelectorArgument<T>> {
-            final ResourceKey<? extends Registry<T>> registryKey;
+            private final ResourceKey<? extends Registry<T>> registryKey;
 
-            Template(final ResourceKey<? extends Registry<T>> resourceKey) {
-                this.registryKey = resourceKey;
+            private Template(final ResourceKey<? extends Registry<T>> registryKey) {
+                this.registryKey = registryKey;
             }
 
-            public ResourceSelectorArgument<T> instantiate(CommandBuildContext commandBuildContext) {
-                return new ResourceSelectorArgument<>(commandBuildContext, this.registryKey);
+            public ResourceSelectorArgument<T> instantiate(final CommandBuildContext context) {
+                return new ResourceSelectorArgument<>(context, this.registryKey);
             }
 
             @Override

@@ -31,27 +31,29 @@ public class DamageSource {
         return this.causingEntity == this.directEntity;
     }
 
-    private DamageSource(Holder<DamageType> holder, @Nullable Entity entity, @Nullable Entity entity2, @Nullable Vec3 vec3) {
-        this.type = holder;
-        this.causingEntity = entity2;
-        this.directEntity = entity;
-        this.damageSourcePosition = vec3;
+    private DamageSource(
+        final Holder<DamageType> type, final @Nullable Entity directEntity, final @Nullable Entity causingEntity, final @Nullable Vec3 damageSourcePosition
+    ) {
+        this.type = type;
+        this.causingEntity = causingEntity;
+        this.directEntity = directEntity;
+        this.damageSourcePosition = damageSourcePosition;
     }
 
-    public DamageSource(Holder<DamageType> holder, @Nullable Entity entity, @Nullable Entity entity2) {
-        this(holder, entity, entity2, null);
+    public DamageSource(final Holder<DamageType> type, final @Nullable Entity directEntity, final @Nullable Entity causingEntity) {
+        this(type, directEntity, causingEntity, null);
     }
 
-    public DamageSource(Holder<DamageType> holder, Vec3 vec3) {
-        this(holder, null, null, vec3);
+    public DamageSource(final Holder<DamageType> type, final Vec3 damageSourcePosition) {
+        this(type, null, null, damageSourcePosition);
     }
 
-    public DamageSource(Holder<DamageType> holder, @Nullable Entity entity) {
-        this(holder, entity, entity);
+    public DamageSource(final Holder<DamageType> type, final @Nullable Entity causingEntity) {
+        this(type, causingEntity, causingEntity);
     }
 
-    public DamageSource(Holder<DamageType> holder) {
-        this(holder, null, null, null);
+    public DamageSource(final Holder<DamageType> type) {
+        this(type, null, null, null);
     }
 
     public @Nullable Entity getDirectEntity() {
@@ -66,20 +68,20 @@ public class DamageSource {
         return this.directEntity != null ? this.directEntity.getWeaponItem() : null;
     }
 
-    public Component getLocalizedDeathMessage(LivingEntity livingEntity) {
-        String string = "death.attack." + this.type().msgId();
+    public Component getLocalizedDeathMessage(final LivingEntity victim) {
+        String deathMsg = "death.attack." + this.type().msgId();
         if (this.causingEntity == null && this.directEntity == null) {
-            LivingEntity livingEntity3 = livingEntity.getKillCredit();
-            String string2 = string + ".player";
-            return livingEntity3 != null
-                ? Component.translatable(string2, livingEntity.getDisplayName(), livingEntity3.getDisplayName())
-                : Component.translatable(string, livingEntity.getDisplayName());
+            LivingEntity source = victim.getKillCredit();
+            String playerMsg = deathMsg + ".player";
+            return source != null
+                ? Component.translatable(playerMsg, victim.getDisplayName(), source.getDisplayName())
+                : Component.translatable(deathMsg, victim.getDisplayName());
         } else {
-            Component component = this.causingEntity == null ? this.directEntity.getDisplayName() : this.causingEntity.getDisplayName();
-            ItemStack itemStack = this.causingEntity instanceof LivingEntity livingEntity2 ? livingEntity2.getMainHandItem() : ItemStack.EMPTY;
-            return !itemStack.isEmpty() && itemStack.has(DataComponents.CUSTOM_NAME)
-                ? Component.translatable(string + ".item", livingEntity.getDisplayName(), component, itemStack.getDisplayName())
-                : Component.translatable(string, livingEntity.getDisplayName(), component);
+            Component name = this.causingEntity == null ? this.directEntity.getDisplayName() : this.causingEntity.getDisplayName();
+            ItemStack held = this.causingEntity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY;
+            return !held.isEmpty() && held.has(DataComponents.CUSTOM_NAME)
+                ? Component.translatable(deathMsg + ".item", victim.getDisplayName(), name, held.getDisplayName())
+                : Component.translatable(deathMsg, victim.getDisplayName(), name);
         }
     }
 
@@ -111,12 +113,12 @@ public class DamageSource {
         return this.damageSourcePosition;
     }
 
-    public boolean is(TagKey<DamageType> tagKey) {
-        return this.type.is(tagKey);
+    public boolean is(final TagKey<DamageType> tag) {
+        return this.type.is(tag);
     }
 
-    public boolean is(ResourceKey<DamageType> resourceKey) {
-        return this.type.is(resourceKey);
+    public boolean is(final ResourceKey<DamageType> typeKey) {
+        return this.type.is(typeKey);
     }
 
     public DamageType type() {

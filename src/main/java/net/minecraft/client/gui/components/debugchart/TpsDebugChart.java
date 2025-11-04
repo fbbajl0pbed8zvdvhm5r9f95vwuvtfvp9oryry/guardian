@@ -17,53 +17,56 @@ public class TpsDebugChart extends AbstractDebugChart {
     private static final int OTHER_COLOR = -10547572;
     private final Supplier<Float> msptSupplier;
 
-    public TpsDebugChart(Font font, SampleStorage sampleStorage, Supplier<Float> supplier) {
+    public TpsDebugChart(final Font font, final SampleStorage sampleStorage, final Supplier<Float> msptSupplier) {
         super(font, sampleStorage);
-        this.msptSupplier = supplier;
+        this.msptSupplier = msptSupplier;
     }
 
     @Override
-    protected void renderAdditionalLinesAndLabels(GuiGraphics guiGraphics, int i, int j, int k) {
-        float f = (float)TimeUtil.MILLISECONDS_PER_SECOND / this.msptSupplier.get();
-        this.drawStringWithShade(guiGraphics, String.format(Locale.ROOT, "%.1f TPS", f), i + 1, k - 60 + 1);
+    protected void renderAdditionalLinesAndLabels(final GuiGraphics graphics, final int left, final int width, final int bottom) {
+        float tps = (float)TimeUtil.MILLISECONDS_PER_SECOND / this.msptSupplier.get();
+        this.drawStringWithShade(graphics, String.format(Locale.ROOT, "%.1f TPS", tps), left + 1, bottom - 60 + 1);
     }
 
     @Override
-    protected void drawAdditionalDimensions(GuiGraphics guiGraphics, int i, int j, int k) {
-        long l = this.sampleStorage.get(k, TpsDebugDimensions.TICK_SERVER_METHOD.ordinal());
-        int m = this.getSampleHeight(l);
-        guiGraphics.fill(j, i - m, j + 1, i, -6745839);
-        long n = this.sampleStorage.get(k, TpsDebugDimensions.SCHEDULED_TASKS.ordinal());
-        int o = this.getSampleHeight(n);
-        guiGraphics.fill(j, i - m - o, j + 1, i - m, -4548257);
-        long p = this.sampleStorage.get(k) - this.sampleStorage.get(k, TpsDebugDimensions.IDLE.ordinal()) - l - n;
-        int q = this.getSampleHeight(p);
-        guiGraphics.fill(j, i - q - o - m, j + 1, i - o - m, -10547572);
+    protected void drawAdditionalDimensions(final GuiGraphics graphics, final int bottom, final int currentX, final int sampleIndex) {
+        long tickMethodTime = this.sampleStorage.get(sampleIndex, TpsDebugDimensions.TICK_SERVER_METHOD.ordinal());
+        int tickMethodHeight = this.getSampleHeight(tickMethodTime);
+        graphics.fill(currentX, bottom - tickMethodHeight, currentX + 1, bottom, -6745839);
+        long tasksTime = this.sampleStorage.get(sampleIndex, TpsDebugDimensions.SCHEDULED_TASKS.ordinal());
+        int tasksHeight = this.getSampleHeight(tasksTime);
+        graphics.fill(currentX, bottom - tickMethodHeight - tasksHeight, currentX + 1, bottom - tickMethodHeight, -4548257);
+        long otherTime = this.sampleStorage.get(sampleIndex)
+            - this.sampleStorage.get(sampleIndex, TpsDebugDimensions.IDLE.ordinal())
+            - tickMethodTime
+            - tasksTime;
+        int otherHeight = this.getSampleHeight(otherTime);
+        graphics.fill(currentX, bottom - otherHeight - tasksHeight - tickMethodHeight, currentX + 1, bottom - tasksHeight - tickMethodHeight, -10547572);
     }
 
     @Override
-    protected long getValueForAggregation(int i) {
-        return this.sampleStorage.get(i) - this.sampleStorage.get(i, TpsDebugDimensions.IDLE.ordinal());
+    protected long getValueForAggregation(final int sampleIndex) {
+        return this.sampleStorage.get(sampleIndex) - this.sampleStorage.get(sampleIndex, TpsDebugDimensions.IDLE.ordinal());
     }
 
     @Override
-    protected String toDisplayString(double d) {
-        return String.format(Locale.ROOT, "%d ms", (int)Math.round(toMilliseconds(d)));
+    protected String toDisplayString(final double nanos) {
+        return String.format(Locale.ROOT, "%d ms", (int)Math.round(toMilliseconds(nanos)));
     }
 
     @Override
-    protected int getSampleHeight(double d) {
-        return (int)Math.round(toMilliseconds(d) * 60.0 / this.msptSupplier.get().floatValue());
+    protected int getSampleHeight(final double nanos) {
+        return (int)Math.round(toMilliseconds(nanos) * 60.0 / this.msptSupplier.get().floatValue());
     }
 
     @Override
-    protected int getSampleColor(long l) {
-        float f = this.msptSupplier.get();
-        return this.getSampleColor(toMilliseconds(l), f, -16711936, f * 1.125, -256, f * 1.25, -65536);
+    protected int getSampleColor(final long nanos) {
+        float mspt = this.msptSupplier.get();
+        return this.getSampleColor(toMilliseconds(nanos), mspt, -16711936, mspt * 1.125, -256, mspt * 1.25, -65536);
     }
 
-    private static double toMilliseconds(double d) {
-        return d / 1000000.0;
+    private static double toMilliseconds(final double nanos) {
+        return nanos / 1000000.0;
     }
 }
 

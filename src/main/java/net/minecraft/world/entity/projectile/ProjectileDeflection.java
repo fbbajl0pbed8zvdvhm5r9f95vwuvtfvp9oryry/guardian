@@ -7,29 +7,29 @@ import org.jspecify.annotations.Nullable;
 
 @FunctionalInterface
 public interface ProjectileDeflection {
-    ProjectileDeflection NONE = (projectile, entity, randomSource) -> {};
-    ProjectileDeflection REVERSE = (projectile, entity, randomSource) -> {
-        float f = 170.0F + randomSource.nextFloat() * 20.0F;
+    ProjectileDeflection NONE = (projectile, entity, random) -> {};
+    ProjectileDeflection REVERSE = (projectile, entity, random) -> {
+        float rotation = 170.0F + random.nextFloat() * 20.0F;
         projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-0.5));
-        projectile.setYRot(projectile.getYRot() + f);
-        projectile.yRotO += f;
-        projectile.hasImpulse = true;
+        projectile.setYRot(projectile.getYRot() + rotation);
+        projectile.yRotO += rotation;
+        projectile.needsSync = true;
     };
-    ProjectileDeflection AIM_DEFLECT = (projectile, entity, randomSource) -> {
+    ProjectileDeflection AIM_DEFLECT = (projectile, entity, random) -> {
         if (entity != null) {
-            Vec3 vec3 = entity.getLookAngle();
-            projectile.setDeltaMovement(vec3);
-            projectile.hasImpulse = true;
+            Vec3 lookAngle = entity.getLookAngle();
+            projectile.setDeltaMovement(lookAngle);
+            projectile.needsSync = true;
         }
     };
-    ProjectileDeflection MOMENTUM_DEFLECT = (projectile, entity, randomSource) -> {
+    ProjectileDeflection MOMENTUM_DEFLECT = (projectile, entity, random) -> {
         if (entity != null) {
-            Vec3 vec3 = entity.getDeltaMovement().normalize();
-            projectile.setDeltaMovement(vec3);
-            projectile.hasImpulse = true;
+            Vec3 movement = entity.getDeltaMovement().normalize();
+            projectile.setDeltaMovement(movement);
+            projectile.needsSync = true;
         }
     };
 
-    void deflect(Projectile projectile, @Nullable Entity entity, RandomSource randomSource);
+    void deflect(final Projectile projectile, final @Nullable Entity entity, final RandomSource random);
 }
 

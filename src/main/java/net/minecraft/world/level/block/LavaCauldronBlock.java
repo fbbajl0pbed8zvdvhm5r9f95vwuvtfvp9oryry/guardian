@@ -24,36 +24,41 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
         return CODEC;
     }
 
-    public LavaCauldronBlock(BlockBehaviour.Properties properties) {
+    public LavaCauldronBlock(final BlockBehaviour.Properties properties) {
         super(properties, CauldronInteraction.LAVA);
     }
 
     @Override
-    protected double getContentHeight(BlockState blockState) {
+    protected double getContentHeight(final BlockState state) {
         return 0.9375;
     }
 
     @Override
-    public boolean isFull(BlockState blockState) {
+    public boolean isFull(final BlockState state) {
         return true;
     }
 
     @Override
-    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
+    protected VoxelShape getEntityInsideCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final Entity entity) {
         return FILLED_SHAPE;
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
-        insideBlockEffectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
-        insideBlockEffectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
-        insideBlockEffectApplier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
+        effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
+        effectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
+        effectApplier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
         return 3;
     }
 }

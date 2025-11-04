@@ -50,18 +50,18 @@ public final class NativeImage implements AutoCloseable {
     private long pixels;
     private final long size;
 
-    public NativeImage(int i, int j, boolean bl) {
-        this(NativeImage.Format.RGBA, i, j, bl);
+    public NativeImage(final int width, final int height, final boolean zero) {
+        this(NativeImage.Format.RGBA, width, height, zero);
     }
 
-    public NativeImage(NativeImage.Format format, int i, int j, boolean bl) {
-        if (i > 0 && j > 0) {
+    public NativeImage(final NativeImage.Format format, final int width, final int height, final boolean zero) {
+        if (width > 0 && height > 0) {
             this.format = format;
-            this.width = i;
-            this.height = j;
-            this.size = (long)i * j * format.components();
+            this.width = width;
+            this.height = height;
+            this.size = (long)width * height * format.components();
             this.useStbFree = false;
-            if (bl) {
+            if (zero) {
                 this.pixels = MemoryUtil.nmemCalloc(1L, this.size);
             } else {
                 this.pixels = MemoryUtil.nmemAlloc(this.size);
@@ -69,23 +69,23 @@ public final class NativeImage implements AutoCloseable {
 
             MEMORY_POOL.malloc(this.pixels, (int)this.size);
             if (this.pixels == 0L) {
-                throw new IllegalStateException("Unable to allocate texture of size " + i + "x" + j + " (" + format.components() + " channels)");
+                throw new IllegalStateException("Unable to allocate texture of size " + width + "x" + height + " (" + format.components() + " channels)");
             }
         } else {
-            throw new IllegalArgumentException("Invalid texture size: " + i + "x" + j);
+            throw new IllegalArgumentException("Invalid texture size: " + width + "x" + height);
         }
     }
 
-    public NativeImage(NativeImage.Format format, int i, int j, boolean bl, long l) {
-        if (i > 0 && j > 0) {
+    public NativeImage(final NativeImage.Format format, final int width, final int height, final boolean useStbFree, final long pixels) {
+        if (width > 0 && height > 0) {
             this.format = format;
-            this.width = i;
-            this.height = j;
-            this.useStbFree = bl;
-            this.pixels = l;
-            this.size = (long)i * j * format.components();
+            this.width = width;
+            this.height = height;
+            this.useStbFree = useStbFree;
+            this.pixels = pixels;
+            this.size = (long)width * height * format.components();
         } else {
-            throw new IllegalArgumentException("Invalid texture size: " + i + "x" + j);
+            throw new IllegalArgumentException("Invalid texture size: " + width + "x" + height);
         }
     }
 
@@ -94,89 +94,88 @@ public final class NativeImage implements AutoCloseable {
         return "NativeImage[" + this.format + " " + this.width + "x" + this.height + "@" + this.pixels + (this.useStbFree ? "S" : "N") + "]";
     }
 
-    private boolean isOutsideBounds(int i, int j) {
-        return i < 0 || i >= this.width || j < 0 || j >= this.height;
+    private boolean isOutsideBounds(final int x, final int y) {
+        return x < 0 || x >= this.width || y < 0 || y >= this.height;
     }
 
-    public static NativeImage read(InputStream inputStream) throws IOException {
+    public static NativeImage read(final InputStream inputStream) throws IOException {
         return read(NativeImage.Format.RGBA, inputStream);
     }
 
-    public static NativeImage read(NativeImage.@Nullable Format format, InputStream inputStream) throws IOException {
-        ByteBuffer byteBuffer = null;
+    public static NativeImage read(final NativeImage.@Nullable Format format, final InputStream inputStream) throws IOException {
+        ByteBuffer file = null;
 
         NativeImage var3;
         try {
-            byteBuffer = TextureUtil.readResource(inputStream);
-            byteBuffer.rewind();
-            var3 = read(format, byteBuffer);
+            file = TextureUtil.readResource(inputStream);
+            var3 = read(format, file);
         } finally {
-            MemoryUtil.memFree(byteBuffer);
+            MemoryUtil.memFree(file);
             IOUtils.closeQuietly(inputStream);
         }
 
         return var3;
     }
 
-    public static NativeImage read(ByteBuffer byteBuffer) throws IOException {
-        return read(NativeImage.Format.RGBA, byteBuffer);
+    public static NativeImage read(final ByteBuffer bytes) throws IOException {
+        return read(NativeImage.Format.RGBA, bytes);
     }
 
-    public static NativeImage read(byte[] bs) throws IOException {
+    public static NativeImage read(final byte[] bytes) throws IOException {
         MemoryStack memoryStack = MemoryStack.stackGet();
-        int i = memoryStack.getPointer();
-        if (i < bs.length) {
-            ByteBuffer byteBuffer = MemoryUtil.memAlloc(bs.length);
+        int bytesAvailable = memoryStack.getPointer();
+        if (bytesAvailable < bytes.length) {
+            ByteBuffer buffer = MemoryUtil.memAlloc(bytes.length);
 
             NativeImage var13;
             try {
-                var13 = putAndRead(byteBuffer, bs);
+                var13 = putAndRead(buffer, bytes);
             } finally {
-                MemoryUtil.memFree(byteBuffer);
+                MemoryUtil.memFree(buffer);
             }
 
             return var13;
         } else {
             NativeImage var5;
-            try (MemoryStack memoryStack2 = MemoryStack.stackPush()) {
-                ByteBuffer byteBuffer2 = memoryStack2.malloc(bs.length);
-                var5 = putAndRead(byteBuffer2, bs);
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                ByteBuffer buffer = stack.malloc(bytes.length);
+                var5 = putAndRead(buffer, bytes);
             }
 
             return var5;
         }
     }
 
-    private static NativeImage putAndRead(ByteBuffer byteBuffer, byte[] bs) throws IOException {
-        byteBuffer.put(bs);
-        byteBuffer.rewind();
-        return read(byteBuffer);
+    private static NativeImage putAndRead(final ByteBuffer nativeBuffer, final byte[] bytes) throws IOException {
+        nativeBuffer.put(bytes);
+        nativeBuffer.rewind();
+        return read(nativeBuffer);
     }
 
-    public static NativeImage read(NativeImage.@Nullable Format format, ByteBuffer byteBuffer) throws IOException {
+    public static NativeImage read(final NativeImage.@Nullable Format format, final ByteBuffer bytes) throws IOException {
         if (format != null && !format.supportedByStb()) {
             throw new UnsupportedOperationException("Don't know how to read format " + format);
         }
 
-        if (MemoryUtil.memAddress(byteBuffer) == 0L) {
+        if (MemoryUtil.memAddress(bytes) == 0L) {
             throw new IllegalArgumentException("Invalid buffer");
         }
 
-        PngInfo.validateHeader(byteBuffer);
+        PngInfo.validateHeader(bytes);
 
         NativeImage var9;
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            IntBuffer intBuffer = memoryStack.mallocInt(1);
-            IntBuffer intBuffer2 = memoryStack.mallocInt(1);
-            IntBuffer intBuffer3 = memoryStack.mallocInt(1);
-            ByteBuffer byteBuffer2 = STBImage.stbi_load_from_memory(byteBuffer, intBuffer, intBuffer2, intBuffer3, format == null ? 0 : format.components);
-            if (byteBuffer2 == null) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer w = stack.mallocInt(1);
+            IntBuffer h = stack.mallocInt(1);
+            IntBuffer comp = stack.mallocInt(1);
+            ByteBuffer pixels = STBImage.stbi_load_from_memory(bytes, w, h, comp, format == null ? 0 : format.components);
+            if (pixels == null) {
                 throw new IOException("Could not load image: " + STBImage.stbi_failure_reason());
             }
 
-            long l = MemoryUtil.memAddress(byteBuffer2);
-            MEMORY_POOL.malloc(l, byteBuffer2.limit());
-            var9 = new NativeImage(format == null ? NativeImage.Format.getStbFormat(intBuffer3.get(0)) : format, intBuffer.get(0), intBuffer2.get(0), true, l);
+            long address = MemoryUtil.memAddress(pixels);
+            MEMORY_POOL.malloc(address, pixels.limit());
+            var9 = new NativeImage(format == null ? NativeImage.Format.getStbFormat(comp.get(0)) : format, w.get(0), h.get(0), true, address);
         }
 
         return var9;
@@ -215,60 +214,60 @@ public final class NativeImage implements AutoCloseable {
         return this.format;
     }
 
-    private int getPixelABGR(int i, int j) {
+    private int getPixelABGR(final int x, final int y) {
         if (this.format != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "getPixelRGBA only works on RGBA images; have %s", this.format));
         }
 
-        if (this.isOutsideBounds(i, j)) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
+        if (this.isOutsideBounds(x, y)) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         this.checkAllocated();
-        long l = (i + (long)j * this.width) * 4L;
-        return MemoryUtil.memGetInt(this.pixels + l);
+        long offset = (x + (long)y * this.width) * 4L;
+        return MemoryUtil.memGetInt(this.pixels + offset);
     }
 
-    public int getPixel(int i, int j) {
-        return ARGB.fromABGR(this.getPixelABGR(i, j));
+    public int getPixel(final int x, final int y) {
+        return ARGB.fromABGR(this.getPixelABGR(x, y));
     }
 
-    public void setPixelABGR(int i, int j, int k) {
+    public void setPixelABGR(final int x, final int y, final int pixel) {
         if (this.format != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "setPixelRGBA only works on RGBA images; have %s", this.format));
         }
 
-        if (this.isOutsideBounds(i, j)) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
+        if (this.isOutsideBounds(x, y)) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         this.checkAllocated();
-        long l = (i + (long)j * this.width) * 4L;
-        MemoryUtil.memPutInt(this.pixels + l, k);
+        long offset = (x + (long)y * this.width) * 4L;
+        MemoryUtil.memPutInt(this.pixels + offset, pixel);
     }
 
-    public void setPixel(int i, int j, int k) {
-        this.setPixelABGR(i, j, ARGB.toABGR(k));
+    public void setPixel(final int x, final int y, final int pixel) {
+        this.setPixelABGR(x, y, ARGB.toABGR(pixel));
     }
 
-    public NativeImage mappedCopy(IntUnaryOperator intUnaryOperator) {
+    public NativeImage mappedCopy(final IntUnaryOperator function) {
         if (this.format != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "function application only works on RGBA images; have %s", this.format));
         }
 
         this.checkAllocated();
-        NativeImage nativeImage = new NativeImage(this.width, this.height, false);
-        int i = this.width * this.height;
-        IntBuffer intBuffer = MemoryUtil.memIntBuffer(this.pixels, i);
-        IntBuffer intBuffer2 = MemoryUtil.memIntBuffer(nativeImage.pixels, i);
+        NativeImage result = new NativeImage(this.width, this.height, false);
+        int pixelCount = this.width * this.height;
+        IntBuffer sourceBuffer = MemoryUtil.memIntBuffer(this.pixels, pixelCount);
+        IntBuffer targetBuffer = MemoryUtil.memIntBuffer(result.pixels, pixelCount);
 
-        for (int j = 0; j < i; j++) {
-            int k = ARGB.fromABGR(intBuffer.get(j));
-            int l = intUnaryOperator.applyAsInt(k);
-            intBuffer2.put(j, ARGB.toABGR(l));
+        for (int i = 0; i < pixelCount; i++) {
+            int pixel = ARGB.fromABGR(sourceBuffer.get(i));
+            int modified = function.applyAsInt(pixel);
+            targetBuffer.put(i, ARGB.toABGR(modified));
         }
 
-        return nativeImage;
+        return result;
     }
 
     public int[] getPixelsABGR() {
@@ -277,32 +276,32 @@ public final class NativeImage implements AutoCloseable {
         }
 
         this.checkAllocated();
-        int[] is = new int[this.width * this.height];
-        MemoryUtil.memIntBuffer(this.pixels, this.width * this.height).get(is);
-        return is;
+        int[] result = new int[this.width * this.height];
+        MemoryUtil.memIntBuffer(this.pixels, this.width * this.height).get(result);
+        return result;
     }
 
     public int[] getPixels() {
-        int[] is = this.getPixelsABGR();
+        int[] result = this.getPixelsABGR();
 
-        for (int i = 0; i < is.length; i++) {
-            is[i] = ARGB.fromABGR(is[i]);
+        for (int i = 0; i < result.length; i++) {
+            result[i] = ARGB.fromABGR(result[i]);
         }
 
-        return is;
+        return result;
     }
 
-    public byte getLuminanceOrAlpha(int i, int j) {
+    public byte getLuminanceOrAlpha(final int x, final int y) {
         if (!this.format.hasLuminanceOrAlpha()) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "no luminance or alpha in %s", this.format));
         }
 
-        if (this.isOutsideBounds(i, j)) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
+        if (this.isOutsideBounds(x, y)) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
-        int k = (i + j * this.width) * this.format.components() + this.format.luminanceOrAlphaOffset() / 8;
-        return MemoryUtil.memGetByte(this.pixels + k);
+        int offset = (x + y * this.width) * this.format.components() + this.format.luminanceOrAlphaOffset() / 8;
+        return MemoryUtil.memGetByte(this.pixels + offset);
     }
 
     @Deprecated
@@ -312,43 +311,43 @@ public final class NativeImage implements AutoCloseable {
         }
 
         this.checkAllocated();
-        int[] is = new int[this.getWidth() * this.getHeight()];
+        int[] pixels = new int[this.getWidth() * this.getHeight()];
 
-        for (int i = 0; i < this.getHeight(); i++) {
-            for (int j = 0; j < this.getWidth(); j++) {
-                is[j + i * this.getWidth()] = this.getPixel(j, i);
+        for (int y = 0; y < this.getHeight(); y++) {
+            for (int x = 0; x < this.getWidth(); x++) {
+                pixels[x + y * this.getWidth()] = this.getPixel(x, y);
             }
         }
 
-        return is;
+        return pixels;
     }
 
-    public void writeToFile(File file) throws IOException {
+    public void writeToFile(final File file) throws IOException {
         this.writeToFile(file.toPath());
     }
 
-    public boolean copyFromFont(FT_Face fT_Face, int i) {
+    public boolean copyFromFont(final FT_Face face, final int index) {
         if (this.format.components() != 1) {
             throw new IllegalArgumentException("Can only write fonts into 1-component images.");
-        } else if (FreeTypeUtil.checkError(FreeType.FT_Load_Glyph(fT_Face, i, 4), "Loading glyph")) {
+        } else if (FreeTypeUtil.checkError(FreeType.FT_Load_Glyph(face, index, 4), "Loading glyph")) {
             return false;
         } else {
-            FT_GlyphSlot fT_GlyphSlot = Objects.requireNonNull(fT_Face.glyph(), "Glyph not initialized");
-            FT_Bitmap fT_Bitmap = fT_GlyphSlot.bitmap();
-            if (fT_Bitmap.pixel_mode() != 2) {
+            FT_GlyphSlot glyph = Objects.requireNonNull(face.glyph(), "Glyph not initialized");
+            FT_Bitmap bitmap = glyph.bitmap();
+            if (bitmap.pixel_mode() != 2) {
                 throw new IllegalStateException("Rendered glyph was not 8-bit grayscale");
-            } else if (fT_Bitmap.width() == this.getWidth() && fT_Bitmap.rows() == this.getHeight()) {
-                int j = fT_Bitmap.width() * fT_Bitmap.rows();
-                ByteBuffer byteBuffer = Objects.requireNonNull(fT_Bitmap.buffer(j), "Glyph has no bitmap");
-                MemoryUtil.memCopy(MemoryUtil.memAddress(byteBuffer), this.pixels, j);
+            } else if (bitmap.width() == this.getWidth() && bitmap.rows() == this.getHeight()) {
+                int bufferSize = bitmap.width() * bitmap.rows();
+                ByteBuffer buffer = Objects.requireNonNull(bitmap.buffer(bufferSize), "Glyph has no bitmap");
+                MemoryUtil.memCopy(MemoryUtil.memAddress(buffer), this.pixels, bufferSize);
                 return true;
             } else {
                 throw new IllegalArgumentException(
                     String.format(
                         Locale.ROOT,
                         "Glyph bitmap of size %sx%s does not match image of size: %sx%s",
-                        fT_Bitmap.width(),
-                        fT_Bitmap.rows(),
+                        bitmap.width(),
+                        bitmap.rows(),
                         this.getWidth(),
                         this.getHeight()
                     )
@@ -357,97 +356,117 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    public void writeToFile(Path path) throws IOException {
+    public void writeToFile(final Path file) throws IOException {
         if (!this.format.supportedByStb()) {
             throw new UnsupportedOperationException("Don't know how to write format " + this.format);
         }
 
         this.checkAllocated();
 
-        try (WritableByteChannel writableByteChannel = Files.newByteChannel(path, OPEN_OPTIONS)) {
-            if (!this.writeToChannel(writableByteChannel)) {
-                throw new IOException("Could not write image to the PNG file \"" + path.toAbsolutePath() + "\": " + STBImage.stbi_failure_reason());
+        try (WritableByteChannel out = Files.newByteChannel(file, OPEN_OPTIONS)) {
+            if (!this.writeToChannel(out)) {
+                throw new IOException("Could not write image to the PNG file \"" + file.toAbsolutePath() + "\": " + STBImage.stbi_failure_reason());
             }
         }
     }
 
-    private boolean writeToChannel(WritableByteChannel writableByteChannel) throws IOException {
-        NativeImage.WriteCallback writeCallback = new NativeImage.WriteCallback(writableByteChannel);
+    private boolean writeToChannel(final WritableByteChannel output) throws IOException {
+        NativeImage.WriteCallback writer = new NativeImage.WriteCallback(output);
 
         boolean var4;
         try {
-            int i = Math.min(this.getHeight(), Integer.MAX_VALUE / this.getWidth() / this.format.components());
-            if (i < this.getHeight()) {
-                LOGGER.warn("Dropping image height from {} to {} to fit the size into 32-bit signed int", this.getHeight(), i);
+            int height = Math.min(this.getHeight(), Integer.MAX_VALUE / this.getWidth() / this.format.components());
+            if (height < this.getHeight()) {
+                LOGGER.warn("Dropping image height from {} to {} to fit the size into 32-bit signed int", this.getHeight(), height);
             }
 
-            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) != 0) {
-                writeCallback.throwIfException();
+            if (STBImageWrite.nstbi_write_png_to_func(writer.address(), 0L, this.getWidth(), height, this.format.components(), this.pixels, 0) != 0) {
+                writer.throwIfException();
                 return true;
             }
 
             var4 = false;
         } finally {
-            writeCallback.free();
+            writer.free();
         }
 
         return var4;
     }
 
-    public void copyFrom(NativeImage nativeImage) {
-        if (nativeImage.format() != this.format) {
+    public void copyFrom(final NativeImage from) {
+        if (from.format() != this.format) {
             throw new UnsupportedOperationException("Image formats don't match.");
         }
 
-        int i = this.format.components();
+        int components = this.format.components();
         this.checkAllocated();
-        nativeImage.checkAllocated();
-        if (this.width == nativeImage.width) {
-            MemoryUtil.memCopy(nativeImage.pixels, this.pixels, Math.min(this.size, nativeImage.size));
+        from.checkAllocated();
+        if (this.width == from.width) {
+            MemoryUtil.memCopy(from.pixels, this.pixels, Math.min(this.size, from.size));
         } else {
-            int j = Math.min(this.getWidth(), nativeImage.getWidth());
-            int k = Math.min(this.getHeight(), nativeImage.getHeight());
+            int minWidth = Math.min(this.getWidth(), from.getWidth());
+            int minHeight = Math.min(this.getHeight(), from.getHeight());
 
-            for (int l = 0; l < k; l++) {
-                int m = l * nativeImage.getWidth() * i;
-                int n = l * this.getWidth() * i;
-                MemoryUtil.memCopy(nativeImage.pixels + m, this.pixels + n, j);
+            for (int y = 0; y < minHeight; y++) {
+                int fromOffset = y * from.getWidth() * components;
+                int toOffset = y * this.getWidth() * components;
+                MemoryUtil.memCopy(from.pixels + fromOffset, this.pixels + toOffset, minWidth);
             }
         }
     }
 
-    public void fillRect(int i, int j, int k, int l, int m) {
-        for (int n = j; n < j + l; n++) {
-            for (int o = i; o < i + k; o++) {
-                this.setPixel(o, n, m);
+    public void fillRect(final int xs, final int ys, final int width, final int height, final int pixel) {
+        for (int y = ys; y < ys + height; y++) {
+            for (int x = xs; x < xs + width; x++) {
+                this.setPixel(x, y, pixel);
             }
         }
     }
 
-    public void copyRect(int i, int j, int k, int l, int m, int n, boolean bl, boolean bl2) {
-        this.copyRect(this, i, j, i + k, j + l, m, n, bl, bl2);
+    public void copyRect(
+        final int startX, final int startY, final int offsetX, final int offsetY, final int sizeX, final int sizeY, final boolean swapX, final boolean swapY
+    ) {
+        this.copyRect(this, startX, startY, startX + offsetX, startY + offsetY, sizeX, sizeY, swapX, swapY);
     }
 
-    public void copyRect(NativeImage nativeImage, int i, int j, int k, int l, int m, int n, boolean bl, boolean bl2) {
-        for (int o = 0; o < n; o++) {
-            for (int p = 0; p < m; p++) {
-                int q = bl ? m - 1 - p : p;
-                int r = bl2 ? n - 1 - o : o;
-                int s = this.getPixelABGR(i + p, j + o);
-                nativeImage.setPixelABGR(k + q, l + r, s);
+    public void copyRect(
+        final NativeImage target,
+        final int sourceX,
+        final int sourceY,
+        final int targetX,
+        final int targetY,
+        final int sizeX,
+        final int sizeY,
+        final boolean swapX,
+        final boolean swapY
+    ) {
+        for (int y = 0; y < sizeY; y++) {
+            for (int x = 0; x < sizeX; x++) {
+                int dx = swapX ? sizeX - 1 - x : x;
+                int dy = swapY ? sizeY - 1 - y : y;
+                int source = this.getPixelABGR(sourceX + x, sourceY + y);
+                target.setPixelABGR(targetX + dx, targetY + dy, source);
             }
         }
     }
 
-    public void resizeSubRectTo(int i, int j, int k, int l, NativeImage nativeImage) {
+    public void resizeSubRectTo(final int sourceX, final int sourceY, final int sizeX, final int sizeY, final NativeImage to) {
         this.checkAllocated();
-        if (nativeImage.format() != this.format) {
+        if (to.format() != this.format) {
             throw new UnsupportedOperationException("resizeSubRectTo only works for images of the same format.");
         }
 
-        int m = this.format.components();
+        int components = this.format.components();
         STBImageResize.nstbir_resize_uint8(
-            this.pixels + (i + j * this.getWidth()) * m, k, l, this.getWidth() * m, nativeImage.pixels, nativeImage.getWidth(), nativeImage.getHeight(), 0, m
+            this.pixels + (sourceX + sourceY * this.getWidth()) * components,
+            sizeX,
+            sizeY,
+            this.getWidth() * components,
+            to.pixels,
+            to.getWidth(),
+            to.getHeight(),
+            0,
+            components
         );
     }
 
@@ -466,7 +485,7 @@ public final class NativeImage implements AutoCloseable {
         LUMINANCE_ALPHA(2, false, false, false, true, true, 255, 255, 255, 0, 8, true),
         LUMINANCE(1, false, false, false, true, false, 0, 0, 0, 0, 255, true);
 
-        final int components;
+        private final int components;
         private final boolean hasRed;
         private final boolean hasGreen;
         private final boolean hasBlue;
@@ -480,31 +499,31 @@ public final class NativeImage implements AutoCloseable {
         private final boolean supportedByStb;
 
         Format(
-            final int i,
-            final boolean bl,
-            final boolean bl2,
-            final boolean bl3,
-            final boolean bl4,
-            final boolean bl5,
-            final int j,
-            final int k,
-            final int l,
-            final int m,
-            final int n,
-            final boolean bl6
+            final int components,
+            final boolean hasRed,
+            final boolean hasGreen,
+            final boolean hasBlue,
+            final boolean hasLuminance,
+            final boolean hasAlpha,
+            final int redOffset,
+            final int greenOffset,
+            final int blueOffset,
+            final int luminanceOffset,
+            final int alphaOffset,
+            final boolean supportedByStb
         ) {
-            this.components = i;
-            this.hasRed = bl;
-            this.hasGreen = bl2;
-            this.hasBlue = bl3;
-            this.hasLuminance = bl4;
-            this.hasAlpha = bl5;
-            this.redOffset = j;
-            this.greenOffset = k;
-            this.blueOffset = l;
-            this.luminanceOffset = m;
-            this.alphaOffset = n;
-            this.supportedByStb = bl6;
+            this.components = components;
+            this.hasRed = hasRed;
+            this.hasGreen = hasGreen;
+            this.hasBlue = hasBlue;
+            this.hasLuminance = hasLuminance;
+            this.hasAlpha = hasAlpha;
+            this.redOffset = redOffset;
+            this.greenOffset = greenOffset;
+            this.blueOffset = blueOffset;
+            this.luminanceOffset = luminanceOffset;
+            this.alphaOffset = alphaOffset;
+            this.supportedByStb = supportedByStb;
         }
 
         public int components() {
@@ -587,7 +606,7 @@ public final class NativeImage implements AutoCloseable {
             return this.supportedByStb;
         }
 
-        static NativeImage.Format getStbFormat(int i) {
+        private static NativeImage.Format getStbFormat(final int i) {
             switch (i) {
                 case 1:
                     return LUMINANCE;
@@ -603,22 +622,22 @@ public final class NativeImage implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    static class WriteCallback extends STBIWriteCallback {
+    private static class WriteCallback extends STBIWriteCallback {
         private final WritableByteChannel output;
         private @Nullable IOException exception;
 
-        WriteCallback(WritableByteChannel writableByteChannel) {
-            this.output = writableByteChannel;
+        private WriteCallback(final WritableByteChannel output) {
+            this.output = output;
         }
 
         @Override
-        public void invoke(long l, long m, int i) {
-            ByteBuffer byteBuffer = getData(m, i);
+        public void invoke(final long context, final long data, final int size) {
+            ByteBuffer dataBuf = getData(data, size);
 
             try {
-                this.output.write(byteBuffer);
-            } catch (IOException iOException) {
-                this.exception = iOException;
+                this.output.write(dataBuf);
+            } catch (IOException e) {
+                this.exception = e;
             }
         }
 

@@ -10,13 +10,13 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 
 @Environment(EnvType.CLIENT)
 public class WarmCowModel extends CowModel {
-    public WarmCowModel(ModelPart modelPart) {
-        super(modelPart);
+    public WarmCowModel(final ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = createBaseCowModel();
-        meshDefinition.getRoot()
+        MeshDefinition mesh = createBaseCowModel();
+        mesh.getRoot()
             .addOrReplaceChild(
                 "head",
                 CubeListBuilder.create()
@@ -38,7 +38,7 @@ public class WarmCowModel extends CowModel {
                     .mirror(false),
                 PartPose.offset(0.0F, 4.0F, -8.0F)
             );
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 }
 

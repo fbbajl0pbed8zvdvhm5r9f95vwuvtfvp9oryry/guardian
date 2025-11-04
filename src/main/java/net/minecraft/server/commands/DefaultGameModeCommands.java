@@ -9,23 +9,23 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.GameType;
 
 public class DefaultGameModeCommands {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("defaultgamemode")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("gamemode", GameModeArgument.gameMode())
-                        .executes(commandContext -> setMode(commandContext.getSource(), GameModeArgument.getGameMode(commandContext, "gamemode")))
+                        .executes(c -> setMode(c.getSource(), GameModeArgument.getGameMode(c, "gamemode")))
                 )
         );
     }
 
-    private static int setMode(CommandSourceStack commandSourceStack, GameType gameType) {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        minecraftServer.setDefaultGameType(gameType);
-        int i = minecraftServer.enforceGameTypeForPlayers(minecraftServer.getForcedGameType());
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.defaultgamemode.success", gameType.getLongDisplayName()), true);
-        return i;
+    private static int setMode(final CommandSourceStack source, final GameType type) {
+        MinecraftServer server = source.getServer();
+        server.setDefaultGameType(type);
+        int count = server.enforceGameTypeForPlayers(server.getForcedGameType());
+        source.sendSuccess(() -> Component.translatable("commands.defaultgamemode.success", type.getLongDisplayName()), true);
+        return count;
     }
 }
 

@@ -28,79 +28,81 @@ import org.jspecify.annotations.Nullable;
 public class LeashFenceKnotEntity extends BlockAttachedEntity {
     public static final double OFFSET_Y = 0.375;
 
-    public LeashFenceKnotEntity(EntityType<? extends LeashFenceKnotEntity> entityType, Level level) {
-        super(entityType, level);
+    public LeashFenceKnotEntity(final EntityType<? extends LeashFenceKnotEntity> type, final Level level) {
+        super(type, level);
     }
 
-    public LeashFenceKnotEntity(Level level, BlockPos blockPos) {
-        super(EntityType.LEASH_KNOT, level, blockPos);
-        this.setPos(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    public LeashFenceKnotEntity(final Level level, final BlockPos pos) {
+        super(EntityType.LEASH_KNOT, level, pos);
+        this.setPos(pos.getX(), pos.getY(), pos.getZ());
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
     }
 
     @Override
     protected void recalculateBoundingBox() {
         this.setPosRaw(this.pos.getX() + 0.5, this.pos.getY() + 0.375, this.pos.getZ() + 0.5);
-        double d = this.getType().getWidth() / 2.0;
-        double e = this.getType().getHeight();
-        this.setBoundingBox(new AABB(this.getX() - d, this.getY(), this.getZ() - d, this.getX() + d, this.getY() + e, this.getZ() + d));
+        double halfWidth = this.getType().getWidth() / 2.0;
+        double height = this.getType().getHeight();
+        this.setBoundingBox(
+            new AABB(this.getX() - halfWidth, this.getY(), this.getZ() - halfWidth, this.getX() + halfWidth, this.getY() + height, this.getZ() + halfWidth)
+        );
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        return d < 1024.0;
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        return distance < 1024.0;
     }
 
     @Override
-    public void dropItem(ServerLevel serverLevel, @Nullable Entity entity) {
+    public void dropItem(final ServerLevel level, final @Nullable Entity causedBy) {
         this.playSound(SoundEvents.LEAD_UNTIED, 1.0F, 1.0F);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+    protected void addAdditionalSaveData(final ValueOutput output) {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
+    protected void readAdditionalSaveData(final ValueInput input) {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand interactionHand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand) {
         if (this.level().isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
-        if (player.getItemInHand(interactionHand).is(Items.SHEARS)) {
-            InteractionResult interactionResult = super.interact(player, interactionHand);
-            if (interactionResult instanceof InteractionResult.Success success && success.wasItemInteraction()) {
-                return interactionResult;
+        if (player.getItemInHand(hand).is(Items.SHEARS)) {
+            InteractionResult result = super.interact(player, hand);
+            if (result instanceof InteractionResult.Success success && success.wasItemInteraction()) {
+                return result;
             }
         }
 
-        boolean bl = false;
+        boolean attachedMob = false;
 
         for (Leashable leashable : Leashable.leashableLeashedTo(player)) {
             if (leashable.canHaveALeashAttachedTo(this)) {
                 leashable.setLeashedTo(this, true);
-                bl = true;
+                attachedMob = true;
             }
         }
 
-        boolean bl2 = false;
-        if (!bl && !player.isSecondaryUseActive()) {
-            for (Leashable leashable2 : Leashable.leashableLeashedTo(this)) {
-                if (leashable2.canHaveALeashAttachedTo(player)) {
-                    leashable2.setLeashedTo(player, true);
-                    bl2 = true;
+        boolean anyDropped = false;
+        if (!attachedMob && !player.isSecondaryUseActive()) {
+            for (Leashable mob : Leashable.leashableLeashedTo(this)) {
+                if (mob.canHaveALeashAttachedTo(player)) {
+                    mob.setLeashedTo(player, true);
+                    anyDropped = true;
                 }
             }
         }
 
-        if (!bl && !bl2) {
-            return super.interact(player, interactionHand);
+        if (!attachedMob && !anyDropped) {
+            return super.interact(player, hand);
         }
 
         this.gameEvent(GameEvent.BLOCK_ATTACH, player);
@@ -109,7 +111,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
     }
 
     @Override
-    public void notifyLeasheeRemoved(Leashable leashable) {
+    public void notifyLeasheeRemoved(final Leashable entity) {
         if (Leashable.leashableLeashedTo(this).isEmpty()) {
             this.discard();
         }
@@ -120,22 +122,20 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
         return this.level().getBlockState(this.pos).is(BlockTags.FENCES);
     }
 
-    public static LeashFenceKnotEntity getOrCreateKnot(Level level, BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
+    public static LeashFenceKnotEntity getOrCreateKnot(final Level level, final BlockPos pos) {
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
 
-        for (LeashFenceKnotEntity leashFenceKnotEntity : level.getEntitiesOfClass(
-            LeashFenceKnotEntity.class, new AABB(i - 1.0, j - 1.0, k - 1.0, i + 1.0, j + 1.0, k + 1.0)
-        )) {
-            if (leashFenceKnotEntity.getPos().equals(blockPos)) {
-                return leashFenceKnotEntity;
+        for (LeashFenceKnotEntity knot : level.getEntitiesOfClass(LeashFenceKnotEntity.class, new AABB(x - 1.0, y - 1.0, z - 1.0, x + 1.0, y + 1.0, z + 1.0))) {
+            if (knot.getPos().equals(pos)) {
+                return knot;
             }
         }
 
-        LeashFenceKnotEntity leashFenceKnotEntity2 = new LeashFenceKnotEntity(level, blockPos);
-        level.addFreshEntity(leashFenceKnotEntity2);
-        return leashFenceKnotEntity2;
+        LeashFenceKnotEntity knotx = new LeashFenceKnotEntity(level, pos);
+        level.addFreshEntity(knotx);
+        return knotx;
     }
 
     public void playPlacementSound() {
@@ -143,13 +143,13 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity serverEntity) {
         return new ClientboundAddEntityPacket(this, 0, this.getPos());
     }
 
     @Override
-    public Vec3 getRopeHoldPosition(float f) {
-        return this.getPosition(f).add(0.0, 0.2, 0.0);
+    public Vec3 getRopeHoldPosition(final float partialTickTime) {
+        return this.getPosition(partialTickTime).add(0.0, 0.2, 0.0);
     }
 
     @Override

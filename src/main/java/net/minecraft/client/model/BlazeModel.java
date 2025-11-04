@@ -17,86 +17,86 @@ public class BlazeModel extends EntityModel<LivingEntityRenderState> {
     private final ModelPart[] upperBodyParts;
     private final ModelPart head;
 
-    public BlazeModel(ModelPart modelPart) {
-        super(modelPart);
-        this.head = modelPart.getChild("head");
+    public BlazeModel(final ModelPart root) {
+        super(root);
+        this.head = root.getChild("head");
         this.upperBodyParts = new ModelPart[12];
-        Arrays.setAll(this.upperBodyParts, i -> modelPart.getChild(getPartName(i)));
+        Arrays.setAll(this.upperBodyParts, i -> root.getChild(getPartName(i)));
     }
 
-    private static String getPartName(int i) {
+    private static String getPartName(final int i) {
         return "part" + i;
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F), PartPose.ZERO);
-        float f = 0.0F;
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(0, 16).addBox(0.0F, 0.0F, 0.0F, 2.0F, 8.0F, 2.0F);
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F), PartPose.ZERO);
+        float angle = 0.0F;
+        CubeListBuilder rod = CubeListBuilder.create().texOffs(0, 16).addBox(0.0F, 0.0F, 0.0F, 2.0F, 8.0F, 2.0F);
 
         for (int i = 0; i < 4; i++) {
-            float g = Mth.cos(f) * 9.0F;
-            float h = -2.0F + Mth.cos(i * 2 * 0.25F);
-            float j = Mth.sin(f) * 9.0F;
-            partDefinition.addOrReplaceChild(getPartName(i), cubeListBuilder, PartPose.offset(g, h, j));
-            f++;
+            float x = Mth.cos(angle) * 9.0F;
+            float y = -2.0F + Mth.cos(i * 2 * 0.25F);
+            float z = Mth.sin(angle) * 9.0F;
+            root.addOrReplaceChild(getPartName(i), rod, PartPose.offset(x, y, z));
+            angle++;
         }
 
-        f = (float) (Math.PI / 4);
+        angle = (float) (Math.PI / 4);
 
-        for (int k = 4; k < 8; k++) {
-            float l = Mth.cos(f) * 7.0F;
-            float m = 2.0F + Mth.cos(k * 2 * 0.25F);
-            float n = Mth.sin(f) * 7.0F;
-            partDefinition.addOrReplaceChild(getPartName(k), cubeListBuilder, PartPose.offset(l, m, n));
-            f++;
+        for (int i = 4; i < 8; i++) {
+            float x = Mth.cos(angle) * 7.0F;
+            float y = 2.0F + Mth.cos(i * 2 * 0.25F);
+            float z = Mth.sin(angle) * 7.0F;
+            root.addOrReplaceChild(getPartName(i), rod, PartPose.offset(x, y, z));
+            angle++;
         }
 
-        f = 0.47123894F;
+        angle = 0.47123894F;
 
-        for (int o = 8; o < 12; o++) {
-            float p = Mth.cos(f) * 5.0F;
-            float q = 11.0F + Mth.cos(o * 1.5F * 0.5F);
-            float r = Mth.sin(f) * 5.0F;
-            partDefinition.addOrReplaceChild(getPartName(o), cubeListBuilder, PartPose.offset(p, q, r));
-            f++;
+        for (int i = 8; i < 12; i++) {
+            float x = Mth.cos(angle) * 5.0F;
+            float y = 11.0F + Mth.cos(i * 1.5F * 0.5F);
+            float z = Mth.sin(angle) * 5.0F;
+            root.addOrReplaceChild(getPartName(i), rod, PartPose.offset(x, y, z));
+            angle++;
         }
 
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
-    public void setupAnim(LivingEntityRenderState livingEntityRenderState) {
-        super.setupAnim(livingEntityRenderState);
-        float f = livingEntityRenderState.ageInTicks * (float) Math.PI * -0.1F;
+    public void setupAnim(final LivingEntityRenderState state) {
+        super.setupAnim(state);
+        float angle = state.ageInTicks * (float) Math.PI * -0.1F;
 
         for (int i = 0; i < 4; i++) {
-            this.upperBodyParts[i].y = -2.0F + Mth.cos((i * 2 + livingEntityRenderState.ageInTicks) * 0.25F);
-            this.upperBodyParts[i].x = Mth.cos(f) * 9.0F;
-            this.upperBodyParts[i].z = Mth.sin(f) * 9.0F;
-            f++;
+            this.upperBodyParts[i].y = -2.0F + Mth.cos((i * 2 + state.ageInTicks) * 0.25F);
+            this.upperBodyParts[i].x = Mth.cos(angle) * 9.0F;
+            this.upperBodyParts[i].z = Mth.sin(angle) * 9.0F;
+            angle++;
         }
 
-        f = (float) (Math.PI / 4) + livingEntityRenderState.ageInTicks * (float) Math.PI * 0.03F;
+        angle = (float) (Math.PI / 4) + state.ageInTicks * (float) Math.PI * 0.03F;
 
-        for (int j = 4; j < 8; j++) {
-            this.upperBodyParts[j].y = 2.0F + Mth.cos((j * 2 + livingEntityRenderState.ageInTicks) * 0.25F);
-            this.upperBodyParts[j].x = Mth.cos(f) * 7.0F;
-            this.upperBodyParts[j].z = Mth.sin(f) * 7.0F;
-            f++;
+        for (int i = 4; i < 8; i++) {
+            this.upperBodyParts[i].y = 2.0F + Mth.cos((i * 2 + state.ageInTicks) * 0.25F);
+            this.upperBodyParts[i].x = Mth.cos(angle) * 7.0F;
+            this.upperBodyParts[i].z = Mth.sin(angle) * 7.0F;
+            angle++;
         }
 
-        f = 0.47123894F + livingEntityRenderState.ageInTicks * (float) Math.PI * -0.05F;
+        angle = 0.47123894F + state.ageInTicks * (float) Math.PI * -0.05F;
 
-        for (int k = 8; k < 12; k++) {
-            this.upperBodyParts[k].y = 11.0F + Mth.cos((k * 1.5F + livingEntityRenderState.ageInTicks) * 0.5F);
-            this.upperBodyParts[k].x = Mth.cos(f) * 5.0F;
-            this.upperBodyParts[k].z = Mth.sin(f) * 5.0F;
-            f++;
+        for (int i = 8; i < 12; i++) {
+            this.upperBodyParts[i].y = 11.0F + Mth.cos((i * 1.5F + state.ageInTicks) * 0.5F);
+            this.upperBodyParts[i].x = Mth.cos(angle) * 5.0F;
+            this.upperBodyParts[i].z = Mth.sin(angle) * 5.0F;
+            angle++;
         }
 
-        this.head.yRot = livingEntityRenderState.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = livingEntityRenderState.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
     }
 }
 

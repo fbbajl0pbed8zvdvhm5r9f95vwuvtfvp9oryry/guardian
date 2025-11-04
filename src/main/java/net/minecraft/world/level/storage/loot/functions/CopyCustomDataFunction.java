@@ -27,22 +27,24 @@ import org.apache.commons.lang3.mutable.MutableObject;
 
 public class CopyCustomDataFunction extends LootItemConditionalFunction {
     public static final MapCodec<CopyCustomDataFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    NbtProviders.CODEC.fieldOf("source").forGetter(copyCustomDataFunction -> copyCustomDataFunction.source),
-                    CopyCustomDataFunction.CopyOperation.CODEC.listOf().fieldOf("ops").forGetter(copyCustomDataFunction -> copyCustomDataFunction.operations)
+                i.group(
+                    NbtProviders.CODEC.fieldOf("source").forGetter(f -> f.source),
+                    CopyCustomDataFunction.CopyOperation.CODEC.listOf().fieldOf("ops").forGetter(f -> f.operations)
                 )
             )
-            .apply(instance, CopyCustomDataFunction::new)
+            .apply(i, CopyCustomDataFunction::new)
     );
     private final NbtProvider source;
     private final List<CopyCustomDataFunction.CopyOperation> operations;
 
-    CopyCustomDataFunction(List<LootItemCondition> list, NbtProvider nbtProvider, List<CopyCustomDataFunction.CopyOperation> list2) {
-        super(list);
-        this.source = nbtProvider;
-        this.operations = List.copyOf(list2);
+    private CopyCustomDataFunction(
+        final List<LootItemCondition> predicates, final NbtProvider source, final List<CopyCustomDataFunction.CopyOperation> operations
+    ) {
+        super(predicates);
+        this.source = source;
+        this.operations = List.copyOf(operations);
     }
 
     @Override
@@ -56,57 +58,60 @@ public class CopyCustomDataFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        Tag tag = this.source.get(lootContext);
-        if (tag == null) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        Tag sourceTag = this.source.get(context);
+        if (sourceTag == null) {
             return itemStack;
         }
 
-        MutableObject<CompoundTag> mutableObject = new MutableObject<>();
-        Supplier<Tag> supplier = () -> {
-            if (mutableObject.get() == null) {
-                mutableObject.setValue(itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
+        MutableObject<CompoundTag> result = new MutableObject<>();
+        Supplier<Tag> lazyTargetCopy = () -> {
+            if (result.get() == null) {
+                result.setValue(itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
             }
 
-            return mutableObject.get();
+            return result.get();
         };
-        this.operations.forEach(copyOperation -> copyOperation.apply(supplier, tag));
-        CompoundTag compoundTag = mutableObject.get();
-        if (compoundTag != null) {
-            CustomData.set(DataComponents.CUSTOM_DATA, itemStack, compoundTag);
+        this.operations.forEach(op -> op.apply(lazyTargetCopy, sourceTag));
+        CompoundTag resultTag = result.get();
+        if (resultTag != null) {
+            CustomData.set(DataComponents.CUSTOM_DATA, itemStack, resultTag);
         }
 
         return itemStack;
     }
 
     @Deprecated
-    public static CopyCustomDataFunction.Builder copyData(NbtProvider nbtProvider) {
-        return new CopyCustomDataFunction.Builder(nbtProvider);
+    public static CopyCustomDataFunction.Builder copyData(final NbtProvider source) {
+        return new CopyCustomDataFunction.Builder(source);
     }
 
-    public static CopyCustomDataFunction.Builder copyData(LootContext.EntityTarget entityTarget) {
-        return new CopyCustomDataFunction.Builder(ContextNbtProvider.forContextEntity(entityTarget));
+    public static CopyCustomDataFunction.Builder copyData(final LootContext.EntityTarget source) {
+        return new CopyCustomDataFunction.Builder(ContextNbtProvider.forContextEntity(source));
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<CopyCustomDataFunction.Builder> {
         private final NbtProvider source;
         private final List<CopyCustomDataFunction.CopyOperation> ops = Lists.newArrayList();
 
-        Builder(NbtProvider nbtProvider) {
-            this.source = nbtProvider;
+        private Builder(final NbtProvider source) {
+            this.source = source;
         }
 
-        public CopyCustomDataFunction.Builder copy(String string, String string2, CopyCustomDataFunction.MergeStrategy mergeStrategy) {
+        public CopyCustomDataFunction.Builder copy(final String sourcePath, final String targetPath, final CopyCustomDataFunction.MergeStrategy mergeStrategy) {
             try {
-                this.ops.add(new CopyCustomDataFunction.CopyOperation(NbtPathArgument.NbtPath.of(string), NbtPathArgument.NbtPath.of(string2), mergeStrategy));
+                this.ops
+                    .add(
+                        new CopyCustomDataFunction.CopyOperation(NbtPathArgument.NbtPath.of(sourcePath), NbtPathArgument.NbtPath.of(targetPath), mergeStrategy)
+                    );
                 return this;
-            } catch (CommandSyntaxException commandSyntaxException) {
-                throw new IllegalArgumentException(commandSyntaxException);
+            } catch (CommandSyntaxException e) {
+                throw new IllegalArgumentException(e);
             }
         }
 
-        public CopyCustomDataFunction.Builder copy(String string, String string2) {
-            return this.copy(string, string2, CopyCustomDataFunction.MergeStrategy.REPLACE);
+        public CopyCustomDataFunction.Builder copy(final String sourcePath, final String targetPath) {
+            return this.copy(sourcePath, targetPath, CopyCustomDataFunction.MergeStrategy.REPLACE);
         }
 
         protected CopyCustomDataFunction.Builder getThis() {
@@ -119,21 +124,21 @@ public class CopyCustomDataFunction extends LootItemConditionalFunction {
         }
     }
 
-    record CopyOperation(NbtPathArgument.NbtPath sourcePath, NbtPathArgument.NbtPath targetPath, CopyCustomDataFunction.MergeStrategy op) {
+    private record CopyOperation(NbtPathArgument.NbtPath sourcePath, NbtPathArgument.NbtPath targetPath, CopyCustomDataFunction.MergeStrategy op) {
         public static final Codec<CopyCustomDataFunction.CopyOperation> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     NbtPathArgument.NbtPath.CODEC.fieldOf("source").forGetter(CopyCustomDataFunction.CopyOperation::sourcePath),
                     NbtPathArgument.NbtPath.CODEC.fieldOf("target").forGetter(CopyCustomDataFunction.CopyOperation::targetPath),
                     CopyCustomDataFunction.MergeStrategy.CODEC.fieldOf("op").forGetter(CopyCustomDataFunction.CopyOperation::op)
                 )
-                .apply(instance, CopyCustomDataFunction.CopyOperation::new)
+                .apply(i, CopyCustomDataFunction.CopyOperation::new)
         );
 
-        public void apply(Supplier<Tag> supplier, Tag tag) {
+        public void apply(final Supplier<Tag> target, final Tag source) {
             try {
-                List<Tag> list = this.sourcePath.get(tag);
-                if (!list.isEmpty()) {
-                    this.op.merge(supplier.get(), this.targetPath, list);
+                List<Tag> sourceTags = this.sourcePath.get(source);
+                if (!sourceTags.isEmpty()) {
+                    this.op.merge(target.get(), this.targetPath, sourceTags);
                 }
             } catch (CommandSyntaxException var4) {
             }
@@ -143,30 +148,30 @@ public class CopyCustomDataFunction extends LootItemConditionalFunction {
     public enum MergeStrategy implements StringRepresentable {
         REPLACE("replace") {
             @Override
-            public void merge(Tag tag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException {
-                nbtPath.set(tag, Iterables.getLast(list));
+            public void merge(final Tag target, final NbtPathArgument.NbtPath path, final List<Tag> sources) throws CommandSyntaxException {
+                path.set(target, Iterables.getLast(sources));
             }
         },
         APPEND("append") {
             @Override
-            public void merge(Tag tag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException {
-                List<Tag> list2 = nbtPath.getOrCreate(tag, ListTag::new);
-                list2.forEach(tagx -> {
-                    if (tagx instanceof ListTag) {
-                        list.forEach(tag2 -> ((ListTag)tagx).add(tag2.copy()));
+            public void merge(final Tag target, final NbtPathArgument.NbtPath path, final List<Tag> sources) throws CommandSyntaxException {
+                List<Tag> targets = path.getOrCreate(target, ListTag::new);
+                targets.forEach(tag -> {
+                    if (tag instanceof ListTag) {
+                        sources.forEach(source -> ((ListTag)tag).add(source.copy()));
                     }
                 });
             }
         },
         MERGE("merge") {
             @Override
-            public void merge(Tag tag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException {
-                List<Tag> list2 = nbtPath.getOrCreate(tag, CompoundTag::new);
-                list2.forEach(tagx -> {
-                    if (tagx instanceof CompoundTag) {
-                        list.forEach(tag2 -> {
-                            if (tag2 instanceof CompoundTag) {
-                                ((CompoundTag)tagx).merge((CompoundTag)tag2);
+            public void merge(final Tag target, final NbtPathArgument.NbtPath path, final List<Tag> sources) throws CommandSyntaxException {
+                List<Tag> targets = path.getOrCreate(target, CompoundTag::new);
+                targets.forEach(tag -> {
+                    if (tag instanceof CompoundTag) {
+                        sources.forEach(source -> {
+                            if (source instanceof CompoundTag) {
+                                ((CompoundTag)tag).merge((CompoundTag)source);
                             }
                         });
                     }
@@ -177,10 +182,10 @@ public class CopyCustomDataFunction extends LootItemConditionalFunction {
         public static final Codec<CopyCustomDataFunction.MergeStrategy> CODEC = StringRepresentable.fromEnum(CopyCustomDataFunction.MergeStrategy::values);
         private final String name;
 
-        public abstract void merge(Tag tag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException;
+        public abstract void merge(final Tag target, final NbtPathArgument.NbtPath path, List<Tag> sources) throws CommandSyntaxException;
 
-        MergeStrategy(final String string) {
-            this.name = string;
+        MergeStrategy(final String name) {
+            this.name = name;
         }
 
         @Override

@@ -18,15 +18,15 @@ public class SafetyScreen extends WarningScreen {
     private static final Component NARRATION = TITLE.copy().append("\n").append(CONTENT);
     private final Screen previous;
 
-    public SafetyScreen(Screen screen) {
+    public SafetyScreen(final Screen previous) {
         super(TITLE, CONTENT, CHECK, NARRATION);
-        this.previous = screen;
+        this.previous = previous;
     }
 
     @Override
     protected Layout addFooterButtons() {
-        LinearLayout linearLayout = LinearLayout.horizontal().spacing(8);
-        linearLayout.addChild(Button.builder(CommonComponents.GUI_PROCEED, button -> {
+        LinearLayout footer = LinearLayout.horizontal().spacing(8);
+        footer.addChild(Button.builder(CommonComponents.GUI_PROCEED, button -> {
             if (this.stopShowing.selected()) {
                 this.minecraft.options.skipMultiplayerWarning = true;
                 this.minecraft.options.save();
@@ -34,8 +34,8 @@ public class SafetyScreen extends WarningScreen {
 
             this.minecraft.setScreen(new JoinMultiplayerScreen(this.previous));
         }).build());
-        linearLayout.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-        return linearLayout;
+        footer.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
+        return footer;
     }
 
     @Override

@@ -13,16 +13,16 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class ThrownExperienceBottle extends ThrowableItemProjectile {
-    public ThrownExperienceBottle(EntityType<? extends ThrownExperienceBottle> entityType, Level level) {
-        super(entityType, level);
+    public ThrownExperienceBottle(final EntityType<? extends ThrownExperienceBottle> type, final Level level) {
+        super(type, level);
     }
 
-    public ThrownExperienceBottle(Level level, LivingEntity livingEntity, ItemStack itemStack) {
-        super(EntityType.EXPERIENCE_BOTTLE, livingEntity, level, itemStack);
+    public ThrownExperienceBottle(final Level level, final LivingEntity mob, final ItemStack itemStack) {
+        super(EntityType.EXPERIENCE_BOTTLE, mob, level, itemStack);
     }
 
-    public ThrownExperienceBottle(Level level, double d, double e, double f, ItemStack itemStack) {
-        super(EntityType.EXPERIENCE_BOTTLE, d, e, f, level, itemStack);
+    public ThrownExperienceBottle(final Level level, final double x, final double y, final double z, final ItemStack itemStack) {
+        super(EntityType.EXPERIENCE_BOTTLE, x, y, z, level, itemStack);
     }
 
     @Override
@@ -36,16 +36,16 @@ public class ThrownExperienceBottle extends ThrowableItemProjectile {
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
-        if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.levelEvent(2002, this.blockPosition(), -13083194);
-            int i = 3 + serverLevel.random.nextInt(5) + serverLevel.random.nextInt(5);
+        if (this.level() instanceof ServerLevel level) {
+            level.levelEvent(2002, this.blockPosition(), -13083194);
+            int xpCount = 3 + level.random.nextInt(5) + level.random.nextInt(5);
             if (hitResult instanceof BlockHitResult blockHitResult) {
-                Vec3 vec3 = blockHitResult.getDirection().getUnitVec3();
-                ExperienceOrb.awardWithDirection(serverLevel, hitResult.getLocation(), vec3, i);
+                Vec3 blockNormalHit = blockHitResult.getDirection().getUnitVec3();
+                ExperienceOrb.awardWithDirection(level, hitResult.getLocation(), blockNormalHit, xpCount);
             } else {
-                ExperienceOrb.awardWithDirection(serverLevel, hitResult.getLocation(), this.getDeltaMovement().scale(-1.0), i);
+                ExperienceOrb.awardWithDirection(level, hitResult.getLocation(), this.getDeltaMovement().scale(-1.0), xpCount);
             }
 
             this.discard();

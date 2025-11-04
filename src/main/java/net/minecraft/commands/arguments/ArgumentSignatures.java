@@ -13,36 +13,36 @@ public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
     private static final int MAX_ARGUMENT_COUNT = 8;
     private static final int MAX_ARGUMENT_NAME_LENGTH = 16;
 
-    public ArgumentSignatures(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readCollection(FriendlyByteBuf.limitValue(ArrayList::new, 8), ArgumentSignatures.Entry::new));
+    public ArgumentSignatures(final FriendlyByteBuf input) {
+        this(input.readCollection(FriendlyByteBuf.limitValue(ArrayList::new, 8), ArgumentSignatures.Entry::new));
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeCollection(this.entries, (friendlyByteBufx, entry) -> entry.write(friendlyByteBufx));
+    public void write(final FriendlyByteBuf output) {
+        output.writeCollection(this.entries, (out, entry) -> entry.write(out));
     }
 
-    public static ArgumentSignatures signCommand(SignableCommand<?> signableCommand, ArgumentSignatures.Signer signer) {
-        List<ArgumentSignatures.Entry> list = signableCommand.arguments().stream().map(argument -> {
-            MessageSignature messageSignature = signer.sign(argument.value());
-            return messageSignature != null ? new ArgumentSignatures.Entry(argument.name(), messageSignature) : null;
+    public static ArgumentSignatures signCommand(final SignableCommand<?> command, final ArgumentSignatures.Signer signer) {
+        List<ArgumentSignatures.Entry> entries = command.arguments().stream().map(argument -> {
+            MessageSignature signature = signer.sign(argument.value());
+            return signature != null ? new ArgumentSignatures.Entry(argument.name(), signature) : null;
         }).filter(Objects::nonNull).toList();
-        return new ArgumentSignatures(list);
+        return new ArgumentSignatures(entries);
     }
 
     public record Entry(String name, MessageSignature signature) {
-        public Entry(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readUtf(16), MessageSignature.read(friendlyByteBuf));
+        public Entry(final FriendlyByteBuf input) {
+            this(input.readUtf(16), MessageSignature.read(input));
         }
 
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeUtf(this.name, 16);
-            MessageSignature.write(friendlyByteBuf, this.signature);
+        public void write(final FriendlyByteBuf output) {
+            output.writeUtf(this.name, 16);
+            MessageSignature.write(output, this.signature);
         }
     }
 
     @FunctionalInterface
     public interface Signer {
-        @Nullable MessageSignature sign(String string);
+        @Nullable MessageSignature sign(String content);
     }
 }
 

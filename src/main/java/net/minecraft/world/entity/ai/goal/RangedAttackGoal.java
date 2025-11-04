@@ -19,30 +19,32 @@ public class RangedAttackGoal extends Goal {
     private final float attackRadius;
     private final float attackRadiusSqr;
 
-    public RangedAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, float f) {
-        this(rangedAttackMob, d, i, i, f);
+    public RangedAttackGoal(final RangedAttackMob mob, final double speedModifier, final int attackInterval, final float attackRadius) {
+        this(mob, speedModifier, attackInterval, attackInterval, attackRadius);
     }
 
-    public RangedAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, int j, float f) {
-        if (!(rangedAttackMob instanceof LivingEntity)) {
+    public RangedAttackGoal(
+        final RangedAttackMob mob, final double speedModifier, final int attackIntervalMin, final int attackIntervalMax, final float attackRadius
+    ) {
+        if (!(mob instanceof LivingEntity)) {
             throw new IllegalArgumentException("ArrowAttackGoal requires Mob implements RangedAttackMob");
         }
 
-        this.rangedAttackMob = rangedAttackMob;
-        this.mob = (Mob)rangedAttackMob;
-        this.speedModifier = d;
-        this.attackIntervalMin = i;
-        this.attackIntervalMax = j;
-        this.attackRadius = f;
-        this.attackRadiusSqr = f * f;
+        this.rangedAttackMob = mob;
+        this.mob = (Mob)mob;
+        this.speedModifier = speedModifier;
+        this.attackIntervalMin = attackIntervalMin;
+        this.attackIntervalMax = attackIntervalMax;
+        this.attackRadius = attackRadius;
+        this.attackRadiusSqr = attackRadius * attackRadius;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 
     @Override
     public boolean canUse() {
-        LivingEntity livingEntity = this.mob.getTarget();
-        if (livingEntity != null && livingEntity.isAlive()) {
-            this.target = livingEntity;
+        LivingEntity bestTarget = this.mob.getTarget();
+        if (bestTarget != null && bestTarget.isAlive()) {
+            this.target = bestTarget;
             return true;
         } else {
             return false;
@@ -68,15 +70,15 @@ public class RangedAttackGoal extends Goal {
 
     @Override
     public void tick() {
-        double d = this.mob.distanceToSqr(this.target.getX(), this.target.getY(), this.target.getZ());
-        boolean bl = this.mob.getSensing().hasLineOfSight(this.target);
-        if (bl) {
+        double targetDistSqr = this.mob.distanceToSqr(this.target.getX(), this.target.getY(), this.target.getZ());
+        boolean hasLineOfSight = this.mob.getSensing().hasLineOfSight(this.target);
+        if (hasLineOfSight) {
             this.seeTime++;
         } else {
             this.seeTime = 0;
         }
 
-        if (!(d > this.attackRadiusSqr) && this.seeTime >= 5) {
+        if (!(targetDistSqr > this.attackRadiusSqr) && this.seeTime >= 5) {
             this.mob.getNavigation().stop();
         } else {
             this.mob.getNavigation().moveTo(this.target, this.speedModifier);
@@ -84,16 +86,16 @@ public class RangedAttackGoal extends Goal {
 
         this.mob.getLookControl().setLookAt(this.target, 30.0F, 30.0F);
         if (--this.attackTime == 0) {
-            if (!bl) {
+            if (!hasLineOfSight) {
                 return;
             }
 
-            float f = (float)Math.sqrt(d) / this.attackRadius;
-            float g = Mth.clamp(f, 0.1F, 1.0F);
-            this.rangedAttackMob.performRangedAttack(this.target, g);
-            this.attackTime = Mth.floor(f * (this.attackIntervalMax - this.attackIntervalMin) + this.attackIntervalMin);
+            float dist = (float)Math.sqrt(targetDistSqr) / this.attackRadius;
+            float power = Mth.clamp(dist, 0.1F, 1.0F);
+            this.rangedAttackMob.performRangedAttack(this.target, power);
+            this.attackTime = Mth.floor(dist * (this.attackIntervalMax - this.attackIntervalMin) + this.attackIntervalMin);
         } else if (this.attackTime < 0) {
-            this.attackTime = Mth.floor(Mth.lerp(Math.sqrt(d) / this.attackRadius, this.attackIntervalMin, this.attackIntervalMax));
+            this.attackTime = Mth.floor(Mth.lerp(Math.sqrt(targetDistSqr) / this.attackRadius, this.attackIntervalMin, this.attackIntervalMax));
         }
     }
 }

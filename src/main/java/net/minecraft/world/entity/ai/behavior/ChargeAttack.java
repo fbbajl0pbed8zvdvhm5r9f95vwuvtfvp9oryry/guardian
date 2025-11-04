@@ -30,93 +30,96 @@ public class ChargeAttack extends Behavior<Animal> {
     private Vec3 chargeVelocityVector;
     private Vec3 startPosition;
 
-    public ChargeAttack(int i, TargetingConditions targetingConditions, float f, float g, double d, double e) {
+    public ChargeAttack(
+        final int timeBetweenAttacks,
+        final TargetingConditions chargeTargeting,
+        final float speed,
+        final float knockbackForce,
+        final double maxChargeDistance,
+        final double maxTargetDetectionDistance
+    ) {
         super(ImmutableMap.of(MemoryModuleType.CHARGE_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT));
-        this.timeBetweenAttacks = i;
-        this.chargeTargeting = targetingConditions;
-        this.speed = f;
-        this.knockbackForce = g;
-        this.maxChargeDistance = d;
-        this.maxTargetDetectionDistance = e;
+        this.timeBetweenAttacks = timeBetweenAttacks;
+        this.chargeTargeting = chargeTargeting;
+        this.speed = speed;
+        this.knockbackForce = knockbackForce;
+        this.maxChargeDistance = maxChargeDistance;
+        this.maxTargetDetectionDistance = maxTargetDetectionDistance;
         this.chargeVelocityVector = Vec3.ZERO;
         this.startPosition = Vec3.ZERO;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Animal animal) {
-        return animal.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET);
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Animal body) {
+        return body.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Animal animal, long l) {
-        Brain<?> brain = animal.getBrain();
-        Optional<LivingEntity> optional = brain.getMemory(MemoryModuleType.ATTACK_TARGET);
-        if (optional.isEmpty()) {
+    protected boolean canStillUse(final ServerLevel level, final Animal body, final long timestamp) {
+        Brain<?> brain = body.getBrain();
+        Optional<LivingEntity> attackCandidate = brain.getMemory(MemoryModuleType.ATTACK_TARGET);
+        if (attackCandidate.isEmpty()) {
             return false;
         } else {
-            LivingEntity livingEntity = optional.get();
-            if (animal instanceof TamableAnimal tamableAnimal && tamableAnimal.isTame()) {
+            LivingEntity attackTarget = attackCandidate.get();
+            if (body instanceof TamableAnimal tamedAnimal && tamedAnimal.isTame()) {
                 return false;
-            } else if (animal.position().subtract(this.startPosition).lengthSqr() >= this.maxChargeDistance * this.maxChargeDistance) {
+            } else if (body.position().subtract(this.startPosition).lengthSqr() >= this.maxChargeDistance * this.maxChargeDistance) {
                 return false;
-            } else if (livingEntity.position().subtract(animal.position()).lengthSqr() >= this.maxTargetDetectionDistance * this.maxTargetDetectionDistance) {
+            } else if (attackTarget.position().subtract(body.position()).lengthSqr() >= this.maxTargetDetectionDistance * this.maxTargetDetectionDistance) {
                 return false;
             } else {
-                return !animal.hasLineOfSight(livingEntity) ? false : !brain.hasMemoryValue(MemoryModuleType.CHARGE_COOLDOWN_TICKS);
+                return !body.hasLineOfSight(attackTarget) ? false : !brain.hasMemoryValue(MemoryModuleType.CHARGE_COOLDOWN_TICKS);
             }
         }
     }
 
-    protected void start(ServerLevel serverLevel, Animal animal, long l) {
-        Brain<?> brain = animal.getBrain();
-        this.startPosition = animal.position();
-        LivingEntity livingEntity = brain.getMemory(MemoryModuleType.ATTACK_TARGET).get();
-        Vec3 vec3 = livingEntity.position().subtract(animal.position()).normalize();
-        this.chargeVelocityVector = vec3.scale(this.speed);
+    protected void start(final ServerLevel level, final Animal body, final long timestamp) {
+        Brain<?> brain = body.getBrain();
+        this.startPosition = body.position();
+        LivingEntity attackCandidate = brain.getMemory(MemoryModuleType.ATTACK_TARGET).get();
+        Vec3 direction = attackCandidate.position().subtract(body.position()).normalize();
+        this.chargeVelocityVector = direction.scale(this.speed);
     }
 
-    protected void tick(ServerLevel serverLevel, Animal animal, long l) {
-        Brain<?> brain = animal.getBrain();
-        LivingEntity livingEntity = brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElseThrow();
-        animal.lookAt(livingEntity, 360.0F, 360.0F);
-        animal.setDeltaMovement(this.chargeVelocityVector);
-        List<LivingEntity> list = new ArrayList<>(1);
-        serverLevel.getEntities(
-            EntityTypeTest.forClass(LivingEntity.class),
-            animal.getBoundingBox(),
-            livingEntityx -> this.chargeTargeting.test(serverLevel, animal, livingEntityx),
-            list,
-            1
+    protected void tick(final ServerLevel level, final Animal body, final long timestamp) {
+        Brain<?> brain = body.getBrain();
+        LivingEntity attackTarget = brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElseThrow();
+        body.lookAt(attackTarget, 360.0F, 360.0F);
+        body.setDeltaMovement(this.chargeVelocityVector);
+        List<LivingEntity> collidingEntities = new ArrayList<>(1);
+        level.getEntities(
+            EntityTypeTest.forClass(LivingEntity.class), body.getBoundingBox(), e -> this.chargeTargeting.test(level, body, e), collidingEntities, 1
         );
-        if (!list.isEmpty()) {
-            LivingEntity livingEntity2 = list.get(0);
-            if (animal.hasPassenger(livingEntity2)) {
+        if (!collidingEntities.isEmpty()) {
+            LivingEntity closestAttackTarget = collidingEntities.get(0);
+            if (body.hasPassenger(closestAttackTarget)) {
                 return;
             }
 
-            this.dealDamageToTarget(serverLevel, animal, livingEntity2);
-            this.dealKnockBack(animal, livingEntity2);
-            this.stop(serverLevel, animal, l);
+            this.dealDamageToTarget(level, body, closestAttackTarget);
+            this.dealKnockBack(body, closestAttackTarget);
+            this.stop(level, body, timestamp);
         }
     }
 
-    private void dealDamageToTarget(ServerLevel serverLevel, Animal animal, LivingEntity livingEntity) {
-        DamageSource damageSource = serverLevel.damageSources().mobAttack(animal);
-        float f = (float)animal.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        if (livingEntity.hurtServer(serverLevel, damageSource, f)) {
-            EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource);
+    private void dealDamageToTarget(final ServerLevel level, final Animal body, final LivingEntity target) {
+        DamageSource damageSource = level.damageSources().mobAttack(body);
+        float damage = (float)body.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        if (target.hurtServer(level, damageSource, damage)) {
+            EnchantmentHelper.doPostAttackEffects(level, target, damageSource);
         }
     }
 
-    private void dealKnockBack(Animal animal, LivingEntity livingEntity) {
-        int i = animal.hasEffect(MobEffects.SPEED) ? animal.getEffect(MobEffects.SPEED).getAmplifier() + 1 : 0;
-        int j = animal.hasEffect(MobEffects.SLOWNESS) ? animal.getEffect(MobEffects.SLOWNESS).getAmplifier() + 1 : 0;
-        float f = 0.25F * (i - j);
-        float g = Mth.clamp(this.speed * (float)animal.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.2F, 2.0F) + f;
-        animal.causeExtraKnockback(livingEntity, g * this.knockbackForce, animal.getDeltaMovement());
+    private void dealKnockBack(final Animal body, final LivingEntity target) {
+        int movementSpeedLevel = body.hasEffect(MobEffects.SPEED) ? body.getEffect(MobEffects.SPEED).getAmplifier() + 1 : 0;
+        int movementSlowdownLevel = body.hasEffect(MobEffects.SLOWNESS) ? body.getEffect(MobEffects.SLOWNESS).getAmplifier() + 1 : 0;
+        float speedBoostPower = 0.25F * (movementSpeedLevel - movementSlowdownLevel);
+        float speedFactor = Mth.clamp(this.speed * (float)body.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.2F, 2.0F) + speedBoostPower;
+        body.causeExtraKnockback(target, speedFactor * this.knockbackForce, body.getDeltaMovement());
     }
 
-    protected void stop(ServerLevel serverLevel, Animal animal, long l) {
-        animal.getBrain().setMemory(MemoryModuleType.CHARGE_COOLDOWN_TICKS, this.timeBetweenAttacks);
-        animal.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+    protected void stop(final ServerLevel level, final Animal body, final long timestamp) {
+        body.getBrain().setMemory(MemoryModuleType.CHARGE_COOLDOWN_TICKS, this.timeBetweenAttacks);
+        body.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
     }
 }
 

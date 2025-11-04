@@ -9,9 +9,9 @@ public class DoNothing implements BehaviorControl<LivingEntity> {
     private Behavior.Status status = Behavior.Status.STOPPED;
     private long endTimestamp;
 
-    public DoNothing(int i, int j) {
-        this.minDuration = i;
-        this.maxDuration = j;
+    public DoNothing(final int minDuration, final int maxDuration) {
+        this.minDuration = minDuration;
+        this.maxDuration = maxDuration;
     }
 
     @Override
@@ -20,22 +20,22 @@ public class DoNothing implements BehaviorControl<LivingEntity> {
     }
 
     @Override
-    public final boolean tryStart(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
+    public final boolean tryStart(final ServerLevel level, final LivingEntity body, final long timestamp) {
         this.status = Behavior.Status.RUNNING;
-        int i = this.minDuration + serverLevel.getRandom().nextInt(this.maxDuration + 1 - this.minDuration);
-        this.endTimestamp = l + i;
+        int duration = this.minDuration + level.getRandom().nextInt(this.maxDuration + 1 - this.minDuration);
+        this.endTimestamp = timestamp + duration;
         return true;
     }
 
     @Override
-    public final void tickOrStop(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
-        if (l > this.endTimestamp) {
-            this.doStop(serverLevel, livingEntity, l);
+    public final void tickOrStop(final ServerLevel level, final LivingEntity body, final long timestamp) {
+        if (timestamp > this.endTimestamp) {
+            this.doStop(level, body, timestamp);
         }
     }
 
     @Override
-    public final void doStop(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
+    public final void doStop(final ServerLevel level, final LivingEntity body, final long timestamp) {
         this.status = Behavior.Status.STOPPED;
     }
 

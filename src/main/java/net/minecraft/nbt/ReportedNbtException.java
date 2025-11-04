@@ -4,8 +4,8 @@ import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 
 public class ReportedNbtException extends ReportedException {
-    public ReportedNbtException(CrashReport crashReport) {
-        super(crashReport);
+    public ReportedNbtException(final CrashReport report) {
+        super(report);
     }
 }
 

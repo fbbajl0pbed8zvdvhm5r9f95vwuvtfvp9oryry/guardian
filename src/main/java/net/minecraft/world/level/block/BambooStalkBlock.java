@@ -43,60 +43,60 @@ public class BambooStalkBlock extends Block implements BonemealableBlock {
         return CODEC;
     }
 
-    public BambooStalkBlock(BlockBehaviour.Properties properties) {
+    public BambooStalkBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0).setValue(LEAVES, BambooLeaves.NONE).setValue(STAGE, 0));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE, LEAVES, STAGE);
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
+    protected boolean propagatesSkylightDown(final BlockState state) {
         return true;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        VoxelShape voxelShape = blockState.getValue(LEAVES) == BambooLeaves.LARGE ? SHAPE_LARGE : SHAPE_SMALL;
-        return voxelShape.move(blockState.getOffset(blockPos));
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        VoxelShape shape = state.getValue(LEAVES) == BambooLeaves.LARGE ? SHAPE_LARGE : SHAPE_SMALL;
+        return shape.move(state.getOffset(pos));
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE_COLLISION.move(blockState.getOffset(blockPos));
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPE_COLLISION.move(state.getOffset(pos));
     }
 
     @Override
-    protected boolean isCollisionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    protected boolean isCollisionShapeFullBlock(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return false;
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
         if (!fluidState.isEmpty()) {
             return null;
         }
 
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().below());
-        if (blockState.is(BlockTags.BAMBOO_PLANTABLE_ON)) {
-            if (blockState.is(Blocks.BAMBOO_SAPLING)) {
+        BlockState belowState = context.getLevel().getBlockState(context.getClickedPos().below());
+        if (belowState.is(BlockTags.BAMBOO_PLANTABLE_ON)) {
+            if (belowState.is(Blocks.BAMBOO_SAPLING)) {
                 return this.defaultBlockState().setValue(AGE, 0);
-            } else if (blockState.is(Blocks.BAMBOO)) {
-                int i = blockState.getValue(AGE) > 0 ? 1 : 0;
-                return this.defaultBlockState().setValue(AGE, i);
+            } else if (belowState.is(Blocks.BAMBOO)) {
+                int age = belowState.getValue(AGE) > 0 ? 1 : 0;
+                return this.defaultBlockState().setValue(AGE, age);
             } else {
-                BlockState blockState2 = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().above());
-                return blockState2.is(Blocks.BAMBOO)
-                    ? this.defaultBlockState().setValue(AGE, blockState2.getValue(AGE))
+                BlockState aboveState = context.getLevel().getBlockState(context.getClickedPos().above());
+                return aboveState.is(Blocks.BAMBOO)
+                    ? this.defaultBlockState().setValue(AGE, aboveState.getValue(AGE))
                     : Blocks.BAMBOO_SAPLING.defaultBlockState();
             }
         } else {
@@ -105,126 +105,126 @@ public class BambooStalkBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!blockState.canSurvive(serverLevel, blockPos)) {
-            serverLevel.destroyBlock(blockPos, true);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!state.canSurvive(level, pos)) {
+            level.destroyBlock(pos, true);
         }
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return blockState.getValue(STAGE) == 0;
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return state.getValue(STAGE) == 0;
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(STAGE) == 0) {
-            if (randomSource.nextInt(3) == 0 && serverLevel.isEmptyBlock(blockPos.above()) && serverLevel.getRawBrightness(blockPos.above(), 0) >= 9) {
-                int i = this.getHeightBelowUpToMax(serverLevel, blockPos) + 1;
-                if (i < 16) {
-                    this.growBamboo(blockState, serverLevel, blockPos, randomSource, i);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(STAGE) == 0) {
+            if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.above()) && level.getRawBrightness(pos.above(), 0) >= 9) {
+                int height = this.getHeightBelowUpToMax(level, pos) + 1;
+                if (height < 16) {
+                    this.growBamboo(state, level, pos, random, height);
                 }
             }
         }
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return levelReader.getBlockState(blockPos.below()).is(BlockTags.BAMBOO_PLANTABLE_ON);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return level.getBlockState(pos.below()).is(BlockTags.BAMBOO_PLANTABLE_ON);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (!blockState.canSurvive(levelReader, blockPos)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        if (!state.canSurvive(level, pos)) {
+            ticks.scheduleTick(pos, this, 1);
         }
 
-        return direction == Direction.UP && blockState2.is(Blocks.BAMBOO) && blockState2.getValue(AGE) > blockState.getValue(AGE)
-            ? blockState.cycle(AGE)
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return directionToNeighbour == Direction.UP && neighbourState.is(Blocks.BAMBOO) && neighbourState.getValue(AGE) > state.getValue(AGE)
+            ? state.cycle(AGE)
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        int i = this.getHeightAboveUpToMax(levelReader, blockPos);
-        int j = this.getHeightBelowUpToMax(levelReader, blockPos);
-        return i + j + 1 < 16 && levelReader.getBlockState(blockPos.above(i)).getValue(STAGE) != 1;
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        int heightAbove = this.getHeightAboveUpToMax(level, pos);
+        int heightBelow = this.getHeightBelowUpToMax(level, pos);
+        return heightAbove + heightBelow + 1 < 16 && level.getBlockState(pos.above(heightAbove)).getValue(STAGE) != 1;
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        int i = this.getHeightAboveUpToMax(serverLevel, blockPos);
-        int j = this.getHeightBelowUpToMax(serverLevel, blockPos);
-        int k = i + j + 1;
-        int l = 1 + randomSource.nextInt(2);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        int heightAbove = this.getHeightAboveUpToMax(level, pos);
+        int heightBelow = this.getHeightBelowUpToMax(level, pos);
+        int totalHeight = heightAbove + heightBelow + 1;
+        int newBamboo = 1 + random.nextInt(2);
 
-        for (int m = 0; m < l; m++) {
-            BlockPos blockPos2 = blockPos.above(i);
-            BlockState blockState2 = serverLevel.getBlockState(blockPos2);
-            if (k >= 16 || blockState2.getValue(STAGE) == 1 || !serverLevel.isEmptyBlock(blockPos2.above())) {
+        for (int i = 0; i < newBamboo; i++) {
+            BlockPos topPos = pos.above(heightAbove);
+            BlockState topState = level.getBlockState(topPos);
+            if (totalHeight >= 16 || topState.getValue(STAGE) == 1 || !level.isEmptyBlock(topPos.above())) {
                 return;
             }
 
-            this.growBamboo(blockState2, serverLevel, blockPos2, randomSource, k);
-            i++;
-            k++;
+            this.growBamboo(topState, level, topPos, random, totalHeight);
+            heightAbove++;
+            totalHeight++;
         }
     }
 
-    protected void growBamboo(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource, int i) {
-        BlockState blockState2 = level.getBlockState(blockPos.below());
-        BlockPos blockPos2 = blockPos.below(2);
-        BlockState blockState3 = level.getBlockState(blockPos2);
-        BambooLeaves bambooLeaves = BambooLeaves.NONE;
-        if (i >= 1) {
-            if (!blockState2.is(Blocks.BAMBOO) || blockState2.getValue(LEAVES) == BambooLeaves.NONE) {
-                bambooLeaves = BambooLeaves.SMALL;
-            } else if (blockState2.is(Blocks.BAMBOO) && blockState2.getValue(LEAVES) != BambooLeaves.NONE) {
-                bambooLeaves = BambooLeaves.LARGE;
-                if (blockState3.is(Blocks.BAMBOO)) {
-                    level.setBlock(blockPos.below(), blockState2.setValue(LEAVES, BambooLeaves.SMALL), 3);
-                    level.setBlock(blockPos2, blockState3.setValue(LEAVES, BambooLeaves.NONE), 3);
+    protected void growBamboo(final BlockState state, final Level level, final BlockPos pos, final RandomSource random, final int height) {
+        BlockState belowState = level.getBlockState(pos.below());
+        BlockPos twoBelowPos = pos.below(2);
+        BlockState twoBelowState = level.getBlockState(twoBelowPos);
+        BambooLeaves leaves = BambooLeaves.NONE;
+        if (height >= 1) {
+            if (!belowState.is(Blocks.BAMBOO) || belowState.getValue(LEAVES) == BambooLeaves.NONE) {
+                leaves = BambooLeaves.SMALL;
+            } else if (belowState.is(Blocks.BAMBOO) && belowState.getValue(LEAVES) != BambooLeaves.NONE) {
+                leaves = BambooLeaves.LARGE;
+                if (twoBelowState.is(Blocks.BAMBOO)) {
+                    level.setBlock(pos.below(), belowState.setValue(LEAVES, BambooLeaves.SMALL), 3);
+                    level.setBlock(twoBelowPos, twoBelowState.setValue(LEAVES, BambooLeaves.NONE), 3);
                 }
             }
         }
 
-        int j = blockState.getValue(AGE) != 1 && !blockState3.is(Blocks.BAMBOO) ? 0 : 1;
-        int k = (i < 11 || !(randomSource.nextFloat() < 0.25F)) && i != 15 ? 0 : 1;
-        level.setBlock(blockPos.above(), this.defaultBlockState().setValue(AGE, j).setValue(LEAVES, bambooLeaves).setValue(STAGE, k), 3);
+        int age = state.getValue(AGE) != 1 && !twoBelowState.is(Blocks.BAMBOO) ? 0 : 1;
+        int stage = (height < 11 || !(random.nextFloat() < 0.25F)) && height != 15 ? 0 : 1;
+        level.setBlock(pos.above(), this.defaultBlockState().setValue(AGE, age).setValue(LEAVES, leaves).setValue(STAGE, stage), 3);
     }
 
-    protected int getHeightAboveUpToMax(BlockGetter blockGetter, BlockPos blockPos) {
-        int i = 0;
+    protected int getHeightAboveUpToMax(final BlockGetter level, final BlockPos pos) {
+        int height = 0;
 
-        while (i < 16 && blockGetter.getBlockState(blockPos.above(i + 1)).is(Blocks.BAMBOO)) {
-            i++;
+        while (height < 16 && level.getBlockState(pos.above(height + 1)).is(Blocks.BAMBOO)) {
+            height++;
         }
 
-        return i;
+        return height;
     }
 
-    protected int getHeightBelowUpToMax(BlockGetter blockGetter, BlockPos blockPos) {
-        int i = 0;
+    protected int getHeightBelowUpToMax(final BlockGetter level, final BlockPos pos) {
+        int height = 0;
 
-        while (i < 16 && blockGetter.getBlockState(blockPos.below(i + 1)).is(Blocks.BAMBOO)) {
-            i++;
+        while (height < 16 && level.getBlockState(pos.below(height + 1)).is(Blocks.BAMBOO)) {
+            height++;
         }
 
-        return i;
+        return height;
     }
 }
 

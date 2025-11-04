@@ -46,22 +46,22 @@ public class CreakingAi {
         MemoryModuleType.ATTACK_COOLING_DOWN
     );
 
-    static void initCoreActivity(Brain<Creaking> brain) {
+    static void initCoreActivity(final Brain<Creaking> brain) {
         brain.addActivity(Activity.CORE, 0, ImmutableList.of(new Swim<Creaking>(0.8F) {
-            protected boolean checkExtraStartConditions(ServerLevel serverLevel, Creaking creaking) {
-                return creaking.canMove() && super.checkExtraStartConditions(serverLevel, creaking);
+            protected boolean checkExtraStartConditions(final ServerLevel level, final Creaking body) {
+                return body.canMove() && super.checkExtraStartConditions(level, body);
             }
         }, new LookAtTargetSink(45, 90), new MoveToTargetSink()));
     }
 
-    static void initIdleActivity(Brain<Creaking> brain) {
+    static void initIdleActivity(final Brain<Creaking> brain) {
         brain.addActivity(
             Activity.IDLE,
             10,
             ImmutableList.of(
                 StartAttacking.create(
-                    (serverLevel, creaking) -> creaking.isActive(),
-                    (serverLevel, creaking) -> creaking.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER)
+                    (level, creaking) -> creaking.isActive(),
+                    (level, creaking) -> creaking.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER)
                 ),
                 SetEntityLookTargetSometimes.create(8.0F, UniformInt.of(30, 60)),
                 new RunOne<>(
@@ -73,29 +73,29 @@ public class CreakingAi {
         );
     }
 
-    static void initFightActivity(Creaking creaking, Brain<Creaking> brain) {
+    static void initFightActivity(final Creaking body, final Brain<Creaking> brain) {
         brain.addActivityWithConditions(
             Activity.FIGHT,
             10,
             ImmutableList.of(
                 SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.0F),
                 MeleeAttack.create(Creaking::canMove, 40),
-                StopAttackingIfTargetInvalid.create((serverLevel, livingEntity) -> !isAttackTargetStillReachable(creaking, livingEntity))
+                StopAttackingIfTargetInvalid.create((level, target) -> !isAttackTargetStillReachable(body, target))
             ),
             ImmutableSet.of(Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT))
         );
     }
 
-    private static boolean isAttackTargetStillReachable(Creaking creaking, LivingEntity livingEntity) {
-        Optional<List<Player>> optional = creaking.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYERS);
-        return optional.<Boolean>map(list -> livingEntity instanceof Player player && list.contains(player)).orElse(false);
+    private static boolean isAttackTargetStillReachable(final Creaking creaking, final LivingEntity target) {
+        Optional<List<Player>> visibleAttackablePlayers = creaking.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYERS);
+        return visibleAttackablePlayers.<Boolean>map(players -> target instanceof Player player && players.contains(player)).orElse(false);
     }
 
     public static Brain.Provider<Creaking> brainProvider() {
         return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
     }
 
-    public static Brain<Creaking> makeBrain(Creaking creaking, Brain<Creaking> brain) {
+    public static Brain<Creaking> makeBrain(final Creaking creaking, final Brain<Creaking> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initFightActivity(creaking, brain);
@@ -105,7 +105,7 @@ public class CreakingAi {
         return brain;
     }
 
-    public static void updateActivity(Creaking creaking) {
+    public static void updateActivity(final Creaking creaking) {
         if (!creaking.canMove()) {
             creaking.getBrain().useDefaultActivity();
         } else {

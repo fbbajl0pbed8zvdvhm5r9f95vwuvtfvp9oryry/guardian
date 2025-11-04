@@ -8,8 +8,8 @@ public enum RemoteDebugSampleType {
 
     private final DebugSubscription<?> subscription;
 
-    RemoteDebugSampleType(final DebugSubscription<?> debugSubscription) {
-        this.subscription = debugSubscription;
+    RemoteDebugSampleType(final DebugSubscription<?> subscription) {
+        this.subscription = subscription;
     }
 
     public DebugSubscription<?> subscription() {

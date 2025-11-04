@@ -19,12 +19,12 @@ import net.minecraft.world.level.Level;
 
 public record FoodProperties(int nutrition, float saturation, boolean canAlwaysEat) implements ConsumableListener {
     public static final Codec<FoodProperties> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ExtraCodecs.NON_NEGATIVE_INT.fieldOf("nutrition").forGetter(FoodProperties::nutrition),
                 Codec.FLOAT.fieldOf("saturation").forGetter(FoodProperties::saturation),
                 Codec.BOOL.optionalFieldOf("can_always_eat", false).forGetter(FoodProperties::canAlwaysEat)
             )
-            .apply(instance, FoodProperties::new)
+            .apply(i, FoodProperties::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, FoodProperties> DIRECT_STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.VAR_INT,
@@ -37,29 +37,13 @@ public record FoodProperties(int nutrition, float saturation, boolean canAlwaysE
     );
 
     @Override
-    public void onConsume(Level level, LivingEntity livingEntity, ItemStack itemStack, Consumable consumable) {
-        RandomSource randomSource = livingEntity.getRandom();
-        level.playSound(
-            null,
-            livingEntity.getX(),
-            livingEntity.getY(),
-            livingEntity.getZ(),
-            consumable.sound().value(),
-            SoundSource.NEUTRAL,
-            1.0F,
-            randomSource.triangle(1.0F, 0.4F)
-        );
-        if (livingEntity instanceof Player player) {
+    public void onConsume(final Level level, final LivingEntity user, final ItemStack stack, final Consumable consumable) {
+        RandomSource random = user.getRandom();
+        level.playSound(null, user.getX(), user.getY(), user.getZ(), consumable.sound().value(), SoundSource.NEUTRAL, 1.0F, random.triangle(1.0F, 0.4F));
+        if (user instanceof Player player) {
             player.getFoodData().eat(this);
             level.playSound(
-                null,
-                player.getX(),
-                player.getY(),
-                player.getZ(),
-                SoundEvents.PLAYER_BURP,
-                SoundSource.PLAYERS,
-                0.5F,
-                Mth.randomBetween(randomSource, 0.9F, 1.0F)
+                null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.5F, Mth.randomBetween(random, 0.9F, 1.0F)
             );
         }
     }
@@ -69,13 +53,13 @@ public record FoodProperties(int nutrition, float saturation, boolean canAlwaysE
         private float saturationModifier;
         private boolean canAlwaysEat;
 
-        public FoodProperties.Builder nutrition(int i) {
-            this.nutrition = i;
+        public FoodProperties.Builder nutrition(final int nutrition) {
+            this.nutrition = nutrition;
             return this;
         }
 
-        public FoodProperties.Builder saturationModifier(float f) {
-            this.saturationModifier = f;
+        public FoodProperties.Builder saturationModifier(final float saturationModifier) {
+            this.saturationModifier = saturationModifier;
             return this;
         }
 
@@ -85,8 +69,8 @@ public record FoodProperties(int nutrition, float saturation, boolean canAlwaysE
         }
 
         public FoodProperties build() {
-            float f = FoodConstants.saturationByModifier(this.nutrition, this.saturationModifier);
-            return new FoodProperties(this.nutrition, f, this.canAlwaysEat);
+            float saturation = FoodConstants.saturationByModifier(this.nutrition, this.saturationModifier);
+            return new FoodProperties(this.nutrition, saturation, this.canAlwaysEat);
         }
     }
 }

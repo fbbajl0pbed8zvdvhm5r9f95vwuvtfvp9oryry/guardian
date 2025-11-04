@@ -29,16 +29,16 @@ public class OminousItemSpawner extends Entity {
     public static final int TICKS_BEFORE_ABOUT_TO_SPAWN_SOUND = 36;
     private long spawnItemAfterTicks;
 
-    public OminousItemSpawner(EntityType<? extends OminousItemSpawner> entityType, Level level) {
-        super(entityType, level);
+    public OminousItemSpawner(final EntityType<? extends OminousItemSpawner> type, final Level level) {
+        super(type, level);
         this.noPhysics = true;
     }
 
-    public static OminousItemSpawner create(Level level, ItemStack itemStack) {
-        OminousItemSpawner ominousItemSpawner = new OminousItemSpawner(EntityType.OMINOUS_ITEM_SPAWNER, level);
-        ominousItemSpawner.spawnItemAfterTicks = level.random.nextIntBetweenInclusive(60, 120);
-        ominousItemSpawner.setItem(itemStack);
-        return ominousItemSpawner;
+    public static OminousItemSpawner create(final Level level, final ItemStack item) {
+        OminousItemSpawner itemSpawner = new OminousItemSpawner(EntityType.OMINOUS_ITEM_SPAWNER, level);
+        itemSpawner.spawnItemAfterTicks = level.random.nextIntBetweenInclusive(60, 120);
+        itemSpawner.setItem(item);
+        return itemSpawner;
     }
 
     @Override
@@ -51,14 +51,14 @@ public class OminousItemSpawner extends Entity {
         }
     }
 
-    private void tickServer(ServerLevel serverLevel) {
+    private void tickServer(final ServerLevel level) {
         if (this.tickCount == this.spawnItemAfterTicks - 36L) {
-            serverLevel.playSound(null, this.blockPosition(), SoundEvents.TRIAL_SPAWNER_ABOUT_TO_SPAWN_ITEM, SoundSource.NEUTRAL);
+            level.playSound(null, this.blockPosition(), SoundEvents.TRIAL_SPAWNER_ABOUT_TO_SPAWN_ITEM, SoundSource.NEUTRAL);
         }
 
         if (this.tickCount >= this.spawnItemAfterTicks) {
             this.spawnItem();
-            this.kill(serverLevel);
+            this.kill(level);
         }
     }
 
@@ -69,32 +69,32 @@ public class OminousItemSpawner extends Entity {
     }
 
     private void spawnItem() {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            ItemStack itemStack = this.getItem();
-            if (!itemStack.isEmpty()) {
-                Entity entity;
-                if (itemStack.getItem() instanceof ProjectileItem projectileItem) {
-                    entity = this.spawnProjectile(serverLevel, projectileItem, itemStack);
+        if (this.level() instanceof ServerLevel level) {
+            ItemStack item = this.getItem();
+            if (!item.isEmpty()) {
+                Entity spawnedEntity;
+                if (item.getItem() instanceof ProjectileItem projectileItem) {
+                    spawnedEntity = this.spawnProjectile(level, projectileItem, item);
                 } else {
-                    entity = new ItemEntity(serverLevel, this.getX(), this.getY(), this.getZ(), itemStack);
-                    serverLevel.addFreshEntity(entity);
+                    spawnedEntity = new ItemEntity(level, this.getX(), this.getY(), this.getZ(), item);
+                    level.addFreshEntity(spawnedEntity);
                 }
 
-                serverLevel.levelEvent(3021, this.blockPosition(), 1);
-                serverLevel.gameEvent(entity, GameEvent.ENTITY_PLACE, this.position());
+                level.levelEvent(3021, this.blockPosition(), 1);
+                level.gameEvent(spawnedEntity, GameEvent.ENTITY_PLACE, this.position());
                 this.setItem(ItemStack.EMPTY);
             }
         }
     }
 
-    private Entity spawnProjectile(ServerLevel serverLevel, ProjectileItem projectileItem, ItemStack itemStack) {
+    private Entity spawnProjectile(final ServerLevel level, final ProjectileItem projectileItem, final ItemStack item) {
         ProjectileItem.DispenseConfig dispenseConfig = projectileItem.createDispenseConfig();
-        dispenseConfig.overrideDispenseEvent().ifPresent(i -> serverLevel.levelEvent(i, this.blockPosition(), 0));
+        dispenseConfig.overrideDispenseEvent().ifPresent(event -> level.levelEvent(event, this.blockPosition(), 0));
         Direction direction = Direction.DOWN;
         Projectile projectile = Projectile.spawnProjectileUsingShoot(
-            projectileItem.asProjectile(serverLevel, this.position(), itemStack, direction),
-            serverLevel,
-            itemStack,
+            projectileItem.asProjectile(level, this.position(), item, direction),
+            level,
+            item,
             direction.getStepX(),
             direction.getStepY(),
             direction.getStepZ(),
@@ -106,27 +106,27 @@ public class OminousItemSpawner extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_ITEM, ItemStack.EMPTY);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_ITEM, ItemStack.EMPTY);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setItem(valueInput.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
-        this.spawnItemAfterTicks = valueInput.getLongOr("spawn_item_after_ticks", 0L);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.setItem(input.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        this.spawnItemAfterTicks = input.getLongOr("spawn_item_after_ticks", 0L);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+    protected void addAdditionalSaveData(final ValueOutput output) {
         if (!this.getItem().isEmpty()) {
-            valueOutput.store("item", ItemStack.CODEC, this.getItem());
+            output.store("item", ItemStack.CODEC, this.getItem());
         }
 
-        valueOutput.putLong("spawn_item_after_ticks", this.spawnItemAfterTicks);
+        output.putLong("spawn_item_after_ticks", this.spawnItemAfterTicks);
     }
 
     @Override
-    protected boolean canAddPassenger(Entity entity) {
+    protected boolean canAddPassenger(final Entity passenger) {
         return false;
     }
 
@@ -136,7 +136,7 @@ public class OminousItemSpawner extends Entity {
     }
 
     @Override
-    protected void addPassenger(Entity entity) {
+    protected void addPassenger(final Entity passenger) {
         throw new IllegalStateException("Should never addPassenger without checking couldAcceptPassenger()");
     }
 
@@ -151,18 +151,27 @@ public class OminousItemSpawner extends Entity {
     }
 
     public void addParticles() {
-        Vec3 vec3 = this.position();
-        int i = this.random.nextIntBetweenInclusive(1, 3);
+        Vec3 flyTowards = this.position();
+        int particleCount = this.random.nextIntBetweenInclusive(1, 3);
 
-        for (int j = 0; j < i; j++) {
-            double d = 0.4;
-            Vec3 vec32 = new Vec3(
+        for (int i = 0; i < particleCount; i++) {
+            double radius = 0.4;
+            Vec3 flyFrom = new Vec3(
                 this.getX() + 0.4 * (this.random.nextGaussian() - this.random.nextGaussian()),
                 this.getY() + 0.4 * (this.random.nextGaussian() - this.random.nextGaussian()),
                 this.getZ() + 0.4 * (this.random.nextGaussian() - this.random.nextGaussian())
             );
-            Vec3 vec33 = vec3.vectorTo(vec32);
-            this.level().addParticle(ParticleTypes.OMINOUS_SPAWNING, vec3.x(), vec3.y(), vec3.z(), vec33.x(), vec33.y(), vec33.z());
+            Vec3 randomDirection = flyTowards.vectorTo(flyFrom);
+            this.level()
+                .addParticle(
+                    ParticleTypes.OMINOUS_SPAWNING,
+                    flyTowards.x(),
+                    flyTowards.y(),
+                    flyTowards.z(),
+                    randomDirection.x(),
+                    randomDirection.y(),
+                    randomDirection.z()
+                );
         }
     }
 
@@ -170,12 +179,12 @@ public class OminousItemSpawner extends Entity {
         return this.getEntityData().get(DATA_ITEM);
     }
 
-    private void setItem(ItemStack itemStack) {
+    private void setItem(final ItemStack itemStack) {
         this.getEntityData().set(DATA_ITEM, itemStack);
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         return false;
     }
 }

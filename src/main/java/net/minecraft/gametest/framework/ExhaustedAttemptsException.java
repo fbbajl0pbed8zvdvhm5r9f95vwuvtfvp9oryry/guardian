@@ -1,18 +1,18 @@
 package net.minecraft.gametest.framework;
 
 class ExhaustedAttemptsException extends Throwable {
-    public ExhaustedAttemptsException(int i, int j, GameTestInfo gameTestInfo) {
+    public ExhaustedAttemptsException(final int attempts, final int successes, final GameTestInfo testInfo) {
         super(
             "Not enough successes: "
-                + j
+                + successes
                 + " out of "
-                + i
+                + attempts
                 + " attempts. Required successes: "
-                + gameTestInfo.requiredSuccesses()
+                + testInfo.requiredSuccesses()
                 + ". max attempts: "
-                + gameTestInfo.maxAttempts()
+                + testInfo.maxAttempts()
                 + ".",
-            gameTestInfo.getError()
+            testInfo.getError()
         );
     }
 }

@@ -21,8 +21,8 @@ public enum SearchRecipeBookCategory implements ExtendedRecipeBookCategory {
 
     private final List<RecipeBookCategory> includedCategories;
 
-    SearchRecipeBookCategory(final RecipeBookCategory... recipeBookCategorys) {
-        this.includedCategories = List.of(recipeBookCategorys);
+    SearchRecipeBookCategory(final RecipeBookCategory... includedCategories) {
+        this.includedCategories = List.of(includedCategories);
     }
 
     public List<RecipeBookCategory> includedCategories() {

@@ -19,262 +19,252 @@ public class AABB {
     public final double maxY;
     public final double maxZ;
 
-    public AABB(double d, double e, double f, double g, double h, double i) {
-        this.minX = Math.min(d, g);
-        this.minY = Math.min(e, h);
-        this.minZ = Math.min(f, i);
-        this.maxX = Math.max(d, g);
-        this.maxY = Math.max(e, h);
-        this.maxZ = Math.max(f, i);
+    public AABB(final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ) {
+        this.minX = Math.min(minX, maxX);
+        this.minY = Math.min(minY, maxY);
+        this.minZ = Math.min(minZ, maxZ);
+        this.maxX = Math.max(minX, maxX);
+        this.maxY = Math.max(minY, maxY);
+        this.maxZ = Math.max(minZ, maxZ);
     }
 
-    public AABB(BlockPos blockPos) {
-        this(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1);
+    public AABB(final BlockPos pos) {
+        this(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
     }
 
-    public AABB(Vec3 vec3, Vec3 vec32) {
-        this(vec3.x, vec3.y, vec3.z, vec32.x, vec32.y, vec32.z);
+    public AABB(final Vec3 begin, final Vec3 end) {
+        this(begin.x, begin.y, begin.z, end.x, end.y, end.z);
     }
 
-    public static AABB of(BoundingBox boundingBox) {
-        return new AABB(boundingBox.minX(), boundingBox.minY(), boundingBox.minZ(), boundingBox.maxX() + 1, boundingBox.maxY() + 1, boundingBox.maxZ() + 1);
+    public static AABB of(final BoundingBox box) {
+        return new AABB(box.minX(), box.minY(), box.minZ(), box.maxX() + 1, box.maxY() + 1, box.maxZ() + 1);
     }
 
-    public static AABB unitCubeFromLowerCorner(Vec3 vec3) {
-        return new AABB(vec3.x, vec3.y, vec3.z, vec3.x + 1.0, vec3.y + 1.0, vec3.z + 1.0);
+    public static AABB unitCubeFromLowerCorner(final Vec3 pos) {
+        return new AABB(pos.x, pos.y, pos.z, pos.x + 1.0, pos.y + 1.0, pos.z + 1.0);
     }
 
-    public static AABB encapsulatingFullBlocks(BlockPos blockPos, BlockPos blockPos2) {
+    public static AABB encapsulatingFullBlocks(final BlockPos pos0, final BlockPos pos1) {
         return new AABB(
-            Math.min(blockPos.getX(), blockPos2.getX()),
-            Math.min(blockPos.getY(), blockPos2.getY()),
-            Math.min(blockPos.getZ(), blockPos2.getZ()),
-            Math.max(blockPos.getX(), blockPos2.getX()) + 1,
-            Math.max(blockPos.getY(), blockPos2.getY()) + 1,
-            Math.max(blockPos.getZ(), blockPos2.getZ()) + 1
+            Math.min(pos0.getX(), pos1.getX()),
+            Math.min(pos0.getY(), pos1.getY()),
+            Math.min(pos0.getZ(), pos1.getZ()),
+            Math.max(pos0.getX(), pos1.getX()) + 1,
+            Math.max(pos0.getY(), pos1.getY()) + 1,
+            Math.max(pos0.getZ(), pos1.getZ()) + 1
         );
     }
 
-    public AABB setMinX(double d) {
-        return new AABB(d, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+    public AABB setMinX(final double minX) {
+        return new AABB(minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
     }
 
-    public AABB setMinY(double d) {
-        return new AABB(this.minX, d, this.minZ, this.maxX, this.maxY, this.maxZ);
+    public AABB setMinY(final double minY) {
+        return new AABB(this.minX, minY, this.minZ, this.maxX, this.maxY, this.maxZ);
     }
 
-    public AABB setMinZ(double d) {
-        return new AABB(this.minX, this.minY, d, this.maxX, this.maxY, this.maxZ);
+    public AABB setMinZ(final double minZ) {
+        return new AABB(this.minX, this.minY, minZ, this.maxX, this.maxY, this.maxZ);
     }
 
-    public AABB setMaxX(double d) {
-        return new AABB(this.minX, this.minY, this.minZ, d, this.maxY, this.maxZ);
+    public AABB setMaxX(final double maxX) {
+        return new AABB(this.minX, this.minY, this.minZ, maxX, this.maxY, this.maxZ);
     }
 
-    public AABB setMaxY(double d) {
-        return new AABB(this.minX, this.minY, this.minZ, this.maxX, d, this.maxZ);
+    public AABB setMaxY(final double maxY) {
+        return new AABB(this.minX, this.minY, this.minZ, this.maxX, maxY, this.maxZ);
     }
 
-    public AABB setMaxZ(double d) {
-        return new AABB(this.minX, this.minY, this.minZ, this.maxX, this.maxY, d);
+    public AABB setMaxZ(final double maxZ) {
+        return new AABB(this.minX, this.minY, this.minZ, this.maxX, this.maxY, maxZ);
     }
 
-    public double min(Direction.Axis axis) {
+    public double min(final Direction.Axis axis) {
         return axis.choose(this.minX, this.minY, this.minZ);
     }
 
-    public double max(Direction.Axis axis) {
+    public double max(final Direction.Axis axis) {
         return axis.choose(this.maxX, this.maxY, this.maxZ);
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        } else if (!(object instanceof AABB aABB)) {
+        } else if (!(o instanceof AABB aabb)) {
             return false;
-        } else if (Double.compare(aABB.minX, this.minX) != 0) {
+        } else if (Double.compare(aabb.minX, this.minX) != 0) {
             return false;
-        } else if (Double.compare(aABB.minY, this.minY) != 0) {
+        } else if (Double.compare(aabb.minY, this.minY) != 0) {
             return false;
-        } else if (Double.compare(aABB.minZ, this.minZ) != 0) {
+        } else if (Double.compare(aabb.minZ, this.minZ) != 0) {
             return false;
-        } else if (Double.compare(aABB.maxX, this.maxX) != 0) {
+        } else if (Double.compare(aabb.maxX, this.maxX) != 0) {
             return false;
         } else {
-            return Double.compare(aABB.maxY, this.maxY) != 0 ? false : Double.compare(aABB.maxZ, this.maxZ) == 0;
+            return Double.compare(aabb.maxY, this.maxY) != 0 ? false : Double.compare(aabb.maxZ, this.maxZ) == 0;
         }
     }
 
     @Override
     public int hashCode() {
-        long l = Double.doubleToLongBits(this.minX);
-        int i = (int)(l ^ l >>> 32);
-        l = Double.doubleToLongBits(this.minY);
-        i = 31 * i + (int)(l ^ l >>> 32);
-        l = Double.doubleToLongBits(this.minZ);
-        i = 31 * i + (int)(l ^ l >>> 32);
-        l = Double.doubleToLongBits(this.maxX);
-        i = 31 * i + (int)(l ^ l >>> 32);
-        l = Double.doubleToLongBits(this.maxY);
-        i = 31 * i + (int)(l ^ l >>> 32);
-        l = Double.doubleToLongBits(this.maxZ);
-        return 31 * i + (int)(l ^ l >>> 32);
+        long temp = Double.doubleToLongBits(this.minX);
+        int result = (int)(temp ^ temp >>> 32);
+        temp = Double.doubleToLongBits(this.minY);
+        result = 31 * result + (int)(temp ^ temp >>> 32);
+        temp = Double.doubleToLongBits(this.minZ);
+        result = 31 * result + (int)(temp ^ temp >>> 32);
+        temp = Double.doubleToLongBits(this.maxX);
+        result = 31 * result + (int)(temp ^ temp >>> 32);
+        temp = Double.doubleToLongBits(this.maxY);
+        result = 31 * result + (int)(temp ^ temp >>> 32);
+        temp = Double.doubleToLongBits(this.maxZ);
+        return 31 * result + (int)(temp ^ temp >>> 32);
     }
 
-    public AABB contract(double d, double e, double f) {
-        double g = this.minX;
-        double h = this.minY;
-        double i = this.minZ;
-        double j = this.maxX;
-        double k = this.maxY;
-        double l = this.maxZ;
-        if (d < 0.0) {
-            g -= d;
-        } else if (d > 0.0) {
-            j -= d;
+    public AABB contract(final double xa, final double ya, final double za) {
+        double minX = this.minX;
+        double minY = this.minY;
+        double minZ = this.minZ;
+        double maxX = this.maxX;
+        double maxY = this.maxY;
+        double maxZ = this.maxZ;
+        if (xa < 0.0) {
+            minX -= xa;
+        } else if (xa > 0.0) {
+            maxX -= xa;
         }
 
-        if (e < 0.0) {
-            h -= e;
-        } else if (e > 0.0) {
-            k -= e;
+        if (ya < 0.0) {
+            minY -= ya;
+        } else if (ya > 0.0) {
+            maxY -= ya;
         }
 
-        if (f < 0.0) {
-            i -= f;
-        } else if (f > 0.0) {
-            l -= f;
+        if (za < 0.0) {
+            minZ -= za;
+        } else if (za > 0.0) {
+            maxZ -= za;
         }
 
-        return new AABB(g, h, i, j, k, l);
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public AABB expandTowards(Vec3 vec3) {
-        return this.expandTowards(vec3.x, vec3.y, vec3.z);
+    public AABB expandTowards(final Vec3 delta) {
+        return this.expandTowards(delta.x, delta.y, delta.z);
     }
 
-    public AABB expandTowards(double d, double e, double f) {
-        double g = this.minX;
-        double h = this.minY;
-        double i = this.minZ;
-        double j = this.maxX;
-        double k = this.maxY;
-        double l = this.maxZ;
-        if (d < 0.0) {
-            g += d;
-        } else if (d > 0.0) {
-            j += d;
+    public AABB expandTowards(final double xa, final double ya, final double za) {
+        double minX = this.minX;
+        double minY = this.minY;
+        double minZ = this.minZ;
+        double maxX = this.maxX;
+        double maxY = this.maxY;
+        double maxZ = this.maxZ;
+        if (xa < 0.0) {
+            minX += xa;
+        } else if (xa > 0.0) {
+            maxX += xa;
         }
 
-        if (e < 0.0) {
-            h += e;
-        } else if (e > 0.0) {
-            k += e;
+        if (ya < 0.0) {
+            minY += ya;
+        } else if (ya > 0.0) {
+            maxY += ya;
         }
 
-        if (f < 0.0) {
-            i += f;
-        } else if (f > 0.0) {
-            l += f;
+        if (za < 0.0) {
+            minZ += za;
+        } else if (za > 0.0) {
+            maxZ += za;
         }
 
-        return new AABB(g, h, i, j, k, l);
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public AABB inflate(double d, double e, double f) {
-        double g = this.minX - d;
-        double h = this.minY - e;
-        double i = this.minZ - f;
-        double j = this.maxX + d;
-        double k = this.maxY + e;
-        double l = this.maxZ + f;
-        return new AABB(g, h, i, j, k, l);
+    public AABB inflate(final double xAdd, final double yAdd, final double zAdd) {
+        double minX = this.minX - xAdd;
+        double minY = this.minY - yAdd;
+        double minZ = this.minZ - zAdd;
+        double maxX = this.maxX + xAdd;
+        double maxY = this.maxY + yAdd;
+        double maxZ = this.maxZ + zAdd;
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public AABB inflate(double d) {
-        return this.inflate(d, d, d);
+    public AABB inflate(final double amountToAddInAllDirections) {
+        return this.inflate(amountToAddInAllDirections, amountToAddInAllDirections, amountToAddInAllDirections);
     }
 
-    public AABB intersect(AABB aABB) {
-        double d = Math.max(this.minX, aABB.minX);
-        double e = Math.max(this.minY, aABB.minY);
-        double f = Math.max(this.minZ, aABB.minZ);
-        double g = Math.min(this.maxX, aABB.maxX);
-        double h = Math.min(this.maxY, aABB.maxY);
-        double i = Math.min(this.maxZ, aABB.maxZ);
-        return new AABB(d, e, f, g, h, i);
+    public AABB intersect(final AABB other) {
+        double minX = Math.max(this.minX, other.minX);
+        double minY = Math.max(this.minY, other.minY);
+        double minZ = Math.max(this.minZ, other.minZ);
+        double maxX = Math.min(this.maxX, other.maxX);
+        double maxY = Math.min(this.maxY, other.maxY);
+        double maxZ = Math.min(this.maxZ, other.maxZ);
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public AABB minmax(AABB aABB) {
-        double d = Math.min(this.minX, aABB.minX);
-        double e = Math.min(this.minY, aABB.minY);
-        double f = Math.min(this.minZ, aABB.minZ);
-        double g = Math.max(this.maxX, aABB.maxX);
-        double h = Math.max(this.maxY, aABB.maxY);
-        double i = Math.max(this.maxZ, aABB.maxZ);
-        return new AABB(d, e, f, g, h, i);
+    public AABB minmax(final AABB other) {
+        double minX = Math.min(this.minX, other.minX);
+        double minY = Math.min(this.minY, other.minY);
+        double minZ = Math.min(this.minZ, other.minZ);
+        double maxX = Math.max(this.maxX, other.maxX);
+        double maxY = Math.max(this.maxY, other.maxY);
+        double maxZ = Math.max(this.maxZ, other.maxZ);
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public AABB move(double d, double e, double f) {
-        return new AABB(this.minX + d, this.minY + e, this.minZ + f, this.maxX + d, this.maxY + e, this.maxZ + f);
+    public AABB move(final double xa, final double ya, final double za) {
+        return new AABB(this.minX + xa, this.minY + ya, this.minZ + za, this.maxX + xa, this.maxY + ya, this.maxZ + za);
     }
 
-    public AABB move(BlockPos blockPos) {
+    public AABB move(final BlockPos pos) {
         return new AABB(
-            this.minX + blockPos.getX(),
-            this.minY + blockPos.getY(),
-            this.minZ + blockPos.getZ(),
-            this.maxX + blockPos.getX(),
-            this.maxY + blockPos.getY(),
-            this.maxZ + blockPos.getZ()
+            this.minX + pos.getX(), this.minY + pos.getY(), this.minZ + pos.getZ(), this.maxX + pos.getX(), this.maxY + pos.getY(), this.maxZ + pos.getZ()
         );
     }
 
-    public AABB move(Vec3 vec3) {
-        return this.move(vec3.x, vec3.y, vec3.z);
+    public AABB move(final Vec3 pos) {
+        return this.move(pos.x, pos.y, pos.z);
     }
 
-    public AABB move(Vector3f vector3f) {
-        return this.move(vector3f.x, vector3f.y, vector3f.z);
+    public AABB move(final Vector3f pos) {
+        return this.move(pos.x, pos.y, pos.z);
     }
 
-    public boolean intersects(AABB aABB) {
-        return this.intersects(aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ);
+    public boolean intersects(final AABB aabb) {
+        return this.intersects(aabb.minX, aabb.minY, aabb.minZ, aabb.maxX, aabb.maxY, aabb.maxZ);
     }
 
-    public boolean intersects(double d, double e, double f, double g, double h, double i) {
-        return this.minX < g && this.maxX > d && this.minY < h && this.maxY > e && this.minZ < i && this.maxZ > f;
+    public boolean intersects(final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ) {
+        return this.minX < maxX && this.maxX > minX && this.minY < maxY && this.maxY > minY && this.minZ < maxZ && this.maxZ > minZ;
     }
 
-    public boolean intersects(Vec3 vec3, Vec3 vec32) {
+    public boolean intersects(final Vec3 min, final Vec3 max) {
         return this.intersects(
-            Math.min(vec3.x, vec32.x),
-            Math.min(vec3.y, vec32.y),
-            Math.min(vec3.z, vec32.z),
-            Math.max(vec3.x, vec32.x),
-            Math.max(vec3.y, vec32.y),
-            Math.max(vec3.z, vec32.z)
+            Math.min(min.x, max.x), Math.min(min.y, max.y), Math.min(min.z, max.z), Math.max(min.x, max.x), Math.max(min.y, max.y), Math.max(min.z, max.z)
         );
     }
 
-    public boolean intersects(BlockPos blockPos) {
-        return this.intersects(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1);
+    public boolean intersects(final BlockPos pos) {
+        return this.intersects(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
     }
 
-    public boolean contains(Vec3 vec3) {
-        return this.contains(vec3.x, vec3.y, vec3.z);
+    public boolean contains(final Vec3 vec) {
+        return this.contains(vec.x, vec.y, vec.z);
     }
 
-    public boolean contains(double d, double e, double f) {
-        return d >= this.minX && d < this.maxX && e >= this.minY && e < this.maxY && f >= this.minZ && f < this.maxZ;
+    public boolean contains(final double x, final double y, final double z) {
+        return x >= this.minX && x < this.maxX && y >= this.minY && y < this.maxY && z >= this.minZ && z < this.maxZ;
     }
 
     public double getSize() {
-        double d = this.getXsize();
-        double e = this.getYsize();
-        double f = this.getZsize();
-        return (d + e + f) / 3.0;
+        double xs = this.getXsize();
+        double ys = this.getYsize();
+        double zs = this.getZsize();
+        return (xs + ys + zs) / 3.0;
     }
 
     public double getXsize() {
@@ -289,117 +279,132 @@ public class AABB {
         return this.maxZ - this.minZ;
     }
 
-    public AABB deflate(double d, double e, double f) {
-        return this.inflate(-d, -e, -f);
+    public AABB deflate(final double xSubstract, final double ySubtract, final double zSubtract) {
+        return this.inflate(-xSubstract, -ySubtract, -zSubtract);
     }
 
-    public AABB deflate(double d) {
-        return this.inflate(-d);
+    public AABB deflate(final double amount) {
+        return this.inflate(-amount);
     }
 
-    public Optional<Vec3> clip(Vec3 vec3, Vec3 vec32) {
-        return clip(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ, vec3, vec32);
+    public Optional<Vec3> clip(final Vec3 from, final Vec3 to) {
+        return clip(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ, from, to);
     }
 
-    public static Optional<Vec3> clip(double d, double e, double f, double g, double h, double i, Vec3 vec3, Vec3 vec32) {
-        double[] ds = new double[]{1.0};
-        double j = vec32.x - vec3.x;
-        double k = vec32.y - vec3.y;
-        double l = vec32.z - vec3.z;
-        Direction direction = getDirection(d, e, f, g, h, i, vec3, ds, null, j, k, l);
+    public static Optional<Vec3> clip(
+        final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ, final Vec3 from, final Vec3 to
+    ) {
+        double[] scaleReference = new double[]{1.0};
+        double dx = to.x - from.x;
+        double dy = to.y - from.y;
+        double dz = to.z - from.z;
+        Direction direction = getDirection(minX, minY, minZ, maxX, maxY, maxZ, from, scaleReference, null, dx, dy, dz);
         if (direction == null) {
             return Optional.empty();
         }
 
-        double m = ds[0];
-        return Optional.of(vec3.add(m * j, m * k, m * l));
+        double scale = scaleReference[0];
+        return Optional.of(from.add(scale * dx, scale * dy, scale * dz));
     }
 
-    public static @Nullable BlockHitResult clip(Iterable<AABB> iterable, Vec3 vec3, Vec3 vec32, BlockPos blockPos) {
-        double[] ds = new double[]{1.0};
+    public static @Nullable BlockHitResult clip(final Iterable<AABB> aabBs, final Vec3 from, final Vec3 to, final BlockPos pos) {
+        double[] scaleReference = new double[]{1.0};
         Direction direction = null;
-        double d = vec32.x - vec3.x;
-        double e = vec32.y - vec3.y;
-        double f = vec32.z - vec3.z;
+        double dx = to.x - from.x;
+        double dy = to.y - from.y;
+        double dz = to.z - from.z;
 
-        for (AABB aABB : iterable) {
-            direction = getDirection(aABB.move(blockPos), vec3, ds, direction, d, e, f);
+        for (AABB aabb : aabBs) {
+            direction = getDirection(aabb.move(pos), from, scaleReference, direction, dx, dy, dz);
         }
 
         if (direction == null) {
             return null;
         }
 
-        double g = ds[0];
-        return new BlockHitResult(vec3.add(g * d, g * e, g * f), direction, blockPos, false);
-    }
-
-    private static @Nullable Direction getDirection(AABB aABB, Vec3 vec3, double[] ds, @Nullable Direction direction, double d, double e, double f) {
-        return getDirection(aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, vec3, ds, direction, d, e, f);
+        double scale = scaleReference[0];
+        return new BlockHitResult(from.add(scale * dx, scale * dy, scale * dz), direction, pos, false);
     }
 
     private static @Nullable Direction getDirection(
-        double d, double e, double f, double g, double h, double i, Vec3 vec3, double[] ds, @Nullable Direction direction, double j, double k, double l
+        final AABB aabb, final Vec3 from, final double[] scaleReference, final @Nullable Direction direction, final double dx, final double dy, final double dz
     ) {
-        if (j > 1.0E-7) {
-            direction = clipPoint(ds, direction, j, k, l, d, e, h, f, i, Direction.WEST, vec3.x, vec3.y, vec3.z);
-        } else if (j < -1.0E-7) {
-            direction = clipPoint(ds, direction, j, k, l, g, e, h, f, i, Direction.EAST, vec3.x, vec3.y, vec3.z);
+        return getDirection(aabb.minX, aabb.minY, aabb.minZ, aabb.maxX, aabb.maxY, aabb.maxZ, from, scaleReference, direction, dx, dy, dz);
+    }
+
+    private static @Nullable Direction getDirection(
+        final double minX,
+        final double minY,
+        final double minZ,
+        final double maxX,
+        final double maxY,
+        final double maxZ,
+        final Vec3 from,
+        final double[] scaleReference,
+        @Nullable Direction direction,
+        final double dx,
+        final double dy,
+        final double dz
+    ) {
+        if (dx > 1.0E-7) {
+            direction = clipPoint(scaleReference, direction, dx, dy, dz, minX, minY, maxY, minZ, maxZ, Direction.WEST, from.x, from.y, from.z);
+        } else if (dx < -1.0E-7) {
+            direction = clipPoint(scaleReference, direction, dx, dy, dz, maxX, minY, maxY, minZ, maxZ, Direction.EAST, from.x, from.y, from.z);
         }
 
-        if (k > 1.0E-7) {
-            direction = clipPoint(ds, direction, k, l, j, e, f, i, d, g, Direction.DOWN, vec3.y, vec3.z, vec3.x);
-        } else if (k < -1.0E-7) {
-            direction = clipPoint(ds, direction, k, l, j, h, f, i, d, g, Direction.UP, vec3.y, vec3.z, vec3.x);
+        if (dy > 1.0E-7) {
+            direction = clipPoint(scaleReference, direction, dy, dz, dx, minY, minZ, maxZ, minX, maxX, Direction.DOWN, from.y, from.z, from.x);
+        } else if (dy < -1.0E-7) {
+            direction = clipPoint(scaleReference, direction, dy, dz, dx, maxY, minZ, maxZ, minX, maxX, Direction.UP, from.y, from.z, from.x);
         }
 
-        if (l > 1.0E-7) {
-            direction = clipPoint(ds, direction, l, j, k, f, d, g, e, h, Direction.NORTH, vec3.z, vec3.x, vec3.y);
-        } else if (l < -1.0E-7) {
-            direction = clipPoint(ds, direction, l, j, k, i, d, g, e, h, Direction.SOUTH, vec3.z, vec3.x, vec3.y);
+        if (dz > 1.0E-7) {
+            direction = clipPoint(scaleReference, direction, dz, dx, dy, minZ, minX, maxX, minY, maxY, Direction.NORTH, from.z, from.x, from.y);
+        } else if (dz < -1.0E-7) {
+            direction = clipPoint(scaleReference, direction, dz, dx, dy, maxZ, minX, maxX, minY, maxY, Direction.SOUTH, from.z, from.x, from.y);
         }
 
         return direction;
     }
 
     private static @Nullable Direction clipPoint(
-        double[] ds,
-        @Nullable Direction direction,
-        double d,
-        double e,
-        double f,
-        double g,
-        double h,
-        double i,
-        double j,
-        double k,
-        Direction direction2,
-        double l,
-        double m,
-        double n
+        final double[] scaleReference,
+        final @Nullable Direction direction,
+        final double da,
+        final double db,
+        final double dc,
+        final double point,
+        final double minB,
+        final double maxB,
+        final double minC,
+        final double maxC,
+        final Direction newDirection,
+        final double fromA,
+        final double fromB,
+        final double fromC
     ) {
-        double o = (g - l) / d;
-        double p = m + o * e;
-        double q = n + o * f;
-        if (0.0 < o && o < ds[0] && h - 1.0E-7 < p && p < i + 1.0E-7 && j - 1.0E-7 < q && q < k + 1.0E-7) {
-            ds[0] = o;
-            return direction2;
+        double s = (point - fromA) / da;
+        double pb = fromB + s * db;
+        double pc = fromC + s * dc;
+        if (0.0 < s && s < scaleReference[0] && minB - 1.0E-7 < pb && pb < maxB + 1.0E-7 && minC - 1.0E-7 < pc && pc < maxC + 1.0E-7) {
+            scaleReference[0] = s;
+            return newDirection;
         } else {
             return direction;
         }
     }
 
-    public boolean collidedAlongVector(Vec3 vec3, List<AABB> list) {
-        Vec3 vec32 = this.getCenter();
-        Vec3 vec33 = vec32.add(vec3);
+    public boolean collidedAlongVector(final Vec3 vector, final List<AABB> aabbs) {
+        Vec3 from = this.getCenter();
+        Vec3 to = from.add(vector);
 
-        for (AABB aABB : list) {
-            AABB aABB2 = aABB.inflate(this.getXsize() * 0.5 - 1.0E-7, this.getYsize() * 0.5 - 1.0E-7, this.getZsize() * 0.5 - 1.0E-7);
-            if (aABB2.contains(vec33) || aABB2.contains(vec32)) {
+        for (AABB shapePart : aabbs) {
+            AABB inflated = shapePart.inflate(this.getXsize() * 0.5 - 1.0E-7, this.getYsize() * 0.5 - 1.0E-7, this.getZsize() * 0.5 - 1.0E-7);
+            if (inflated.contains(to) || inflated.contains(from)) {
                 return true;
             }
 
-            if (aABB2.clip(vec32, vec33).isPresent()) {
+            if (inflated.clip(from, to).isPresent()) {
                 return true;
             }
         }
@@ -407,18 +412,18 @@ public class AABB {
         return false;
     }
 
-    public double distanceToSqr(Vec3 vec3) {
-        double d = Math.max(Math.max(this.minX - vec3.x, vec3.x - this.maxX), 0.0);
-        double e = Math.max(Math.max(this.minY - vec3.y, vec3.y - this.maxY), 0.0);
-        double f = Math.max(Math.max(this.minZ - vec3.z, vec3.z - this.maxZ), 0.0);
-        return Mth.lengthSquared(d, e, f);
+    public double distanceToSqr(final Vec3 point) {
+        double dx = Math.max(Math.max(this.minX - point.x, point.x - this.maxX), 0.0);
+        double dy = Math.max(Math.max(this.minY - point.y, point.y - this.maxY), 0.0);
+        double dz = Math.max(Math.max(this.minZ - point.z, point.z - this.maxZ), 0.0);
+        return Mth.lengthSquared(dx, dy, dz);
     }
 
-    public double distanceToSqr(AABB aABB) {
-        double d = Math.max(Math.max(this.minX - aABB.maxX, aABB.minX - this.maxX), 0.0);
-        double e = Math.max(Math.max(this.minY - aABB.maxY, aABB.minY - this.maxY), 0.0);
-        double f = Math.max(Math.max(this.minZ - aABB.maxZ, aABB.minZ - this.maxZ), 0.0);
-        return Mth.lengthSquared(d, e, f);
+    public double distanceToSqr(final AABB boundingBox) {
+        double dx = Math.max(Math.max(this.minX - boundingBox.maxX, boundingBox.minX - this.maxX), 0.0);
+        double dy = Math.max(Math.max(this.minY - boundingBox.maxY, boundingBox.minY - this.maxY), 0.0);
+        double dz = Math.max(Math.max(this.minZ - boundingBox.maxZ, boundingBox.minZ - this.maxZ), 0.0);
+        return Mth.lengthSquared(dx, dy, dz);
     }
 
     @Override
@@ -451,8 +456,10 @@ public class AABB {
         return new Vec3(this.maxX, this.maxY, this.maxZ);
     }
 
-    public static AABB ofSize(Vec3 vec3, double d, double e, double f) {
-        return new AABB(vec3.x - d / 2.0, vec3.y - e / 2.0, vec3.z - f / 2.0, vec3.x + d / 2.0, vec3.y + e / 2.0, vec3.z + f / 2.0);
+    public static AABB ofSize(final Vec3 center, final double sizeX, final double sizeY, final double sizeZ) {
+        return new AABB(
+            center.x - sizeX / 2.0, center.y - sizeY / 2.0, center.z - sizeZ / 2.0, center.x + sizeX / 2.0, center.y + sizeY / 2.0, center.z + sizeZ / 2.0
+        );
     }
 
     public static class Builder {
@@ -463,13 +470,13 @@ public class AABB {
         private float maxY = Float.NEGATIVE_INFINITY;
         private float maxZ = Float.NEGATIVE_INFINITY;
 
-        public void include(Vector3fc vector3fc) {
-            this.minX = Math.min(this.minX, vector3fc.x());
-            this.minY = Math.min(this.minY, vector3fc.y());
-            this.minZ = Math.min(this.minZ, vector3fc.z());
-            this.maxX = Math.max(this.maxX, vector3fc.x());
-            this.maxY = Math.max(this.maxY, vector3fc.y());
-            this.maxZ = Math.max(this.maxZ, vector3fc.z());
+        public void include(final Vector3fc v) {
+            this.minX = Math.min(this.minX, v.x());
+            this.minY = Math.min(this.minY, v.y());
+            this.minZ = Math.min(this.minZ, v.z());
+            this.maxX = Math.max(this.maxX, v.x());
+            this.maxY = Math.max(this.maxY, v.y());
+            this.maxZ = Math.max(this.maxZ, v.z());
         }
 
         public AABB build() {

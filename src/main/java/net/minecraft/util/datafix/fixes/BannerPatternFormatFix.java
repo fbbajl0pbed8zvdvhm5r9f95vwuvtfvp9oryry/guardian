@@ -53,26 +53,24 @@ public class BannerPatternFormatFix extends NamedEntityFix {
         Map.entry("pig", "minecraft:piglin")
     );
 
-    public BannerPatternFormatFix(Schema schema) {
-        super(schema, false, "BannerPatternFormatFix", References.BLOCK_ENTITY, "minecraft:banner");
+    public BannerPatternFormatFix(final Schema outputSchema) {
+        super(outputSchema, false, "BannerPatternFormatFix", References.BLOCK_ENTITY, "minecraft:banner");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), BannerPatternFormatFix::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), BannerPatternFormatFix::fixTag);
     }
 
-    private static Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.renameAndFixField("Patterns", "patterns", dynamicx -> dynamicx.createList(dynamicx.asStream().map(BannerPatternFormatFix::fixLayer)));
+    private static Dynamic<?> fixTag(final Dynamic<?> tag) {
+        return tag.renameAndFixField("Patterns", "patterns", patterns -> patterns.createList(patterns.asStream().map(BannerPatternFormatFix::fixLayer)));
     }
 
     private static Dynamic<?> fixLayer(Dynamic<?> dynamic) {
         dynamic = dynamic.renameAndFixField(
             "Pattern",
             "pattern",
-            dynamicx -> DataFixUtils.orElse(
-                dynamicx.asString().map(string -> PATTERN_ID_MAP.getOrDefault(string, string)).map(dynamicx::createString).result(), dynamicx
-            )
+            pattern -> DataFixUtils.orElse(pattern.asString().map(id -> PATTERN_ID_MAP.getOrDefault(id, id)).map(pattern::createString).result(), pattern)
         );
         dynamic = dynamic.set("color", dynamic.createString(ExtraDataFixUtils.dyeColorIdToName(dynamic.get("Color").asInt(0))));
         return dynamic.remove("Color");

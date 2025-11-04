@@ -26,264 +26,255 @@ public class FaceBakery {
     private static final Vector3fc BLOCK_MIDDLE = new Vector3f(0.5F, 0.5F, 0.5F);
 
     @VisibleForTesting
-    static BlockElementFace.UVs defaultFaceUV(Vector3fc vector3fc, Vector3fc vector3fc2, Direction direction) {
-        return switch (direction) {
-            case DOWN -> new BlockElementFace.UVs(vector3fc.x(), 16.0F - vector3fc2.z(), vector3fc2.x(), 16.0F - vector3fc.z());
-            case UP -> new BlockElementFace.UVs(vector3fc.x(), vector3fc.z(), vector3fc2.x(), vector3fc2.z());
-            case NORTH -> new BlockElementFace.UVs(16.0F - vector3fc2.x(), 16.0F - vector3fc2.y(), 16.0F - vector3fc.x(), 16.0F - vector3fc.y());
-            case SOUTH -> new BlockElementFace.UVs(vector3fc.x(), 16.0F - vector3fc2.y(), vector3fc2.x(), 16.0F - vector3fc.y());
-            case WEST -> new BlockElementFace.UVs(vector3fc.z(), 16.0F - vector3fc2.y(), vector3fc2.z(), 16.0F - vector3fc.y());
-            case EAST -> new BlockElementFace.UVs(16.0F - vector3fc2.z(), 16.0F - vector3fc2.y(), 16.0F - vector3fc.z(), 16.0F - vector3fc.y());
+    static BlockElementFace.UVs defaultFaceUV(final Vector3fc from, final Vector3fc to, final Direction facing) {
+        return switch (facing) {
+            case DOWN -> new BlockElementFace.UVs(from.x(), 16.0F - to.z(), to.x(), 16.0F - from.z());
+            case UP -> new BlockElementFace.UVs(from.x(), from.z(), to.x(), to.z());
+            case NORTH -> new BlockElementFace.UVs(16.0F - to.x(), 16.0F - to.y(), 16.0F - from.x(), 16.0F - from.y());
+            case SOUTH -> new BlockElementFace.UVs(from.x(), 16.0F - to.y(), to.x(), 16.0F - from.y());
+            case WEST -> new BlockElementFace.UVs(from.z(), 16.0F - to.y(), to.z(), 16.0F - from.y());
+            case EAST -> new BlockElementFace.UVs(16.0F - to.z(), 16.0F - to.y(), 16.0F - from.z(), 16.0F - from.y());
         };
     }
 
     public static BakedQuad bakeQuad(
-        Vector3fc vector3fc,
-        Vector3fc vector3fc2,
-        BlockElementFace blockElementFace,
-        TextureAtlasSprite textureAtlasSprite,
-        Direction direction,
-        ModelState modelState,
-        @Nullable BlockElementRotation blockElementRotation,
-        boolean bl,
-        int i
+        final Vector3fc from,
+        final Vector3fc to,
+        final BlockElementFace face,
+        final TextureAtlasSprite icon,
+        final Direction facing,
+        final ModelState modelState,
+        final @Nullable BlockElementRotation elementRotation,
+        final boolean shade,
+        final int lightEmission
     ) {
-        BlockElementFace.UVs uVs = blockElementFace.uvs();
-        if (uVs == null) {
-            uVs = defaultFaceUV(vector3fc, vector3fc2, direction);
+        BlockElementFace.UVs uvs = face.uvs();
+        if (uvs == null) {
+            uvs = defaultFaceUV(from, to, facing);
         }
 
-        uVs = shrinkUVs(textureAtlasSprite, uVs);
-        Matrix4fc matrix4fc = modelState.inverseFaceTransformation(direction);
-        int[] is = makeVertices(
-            uVs,
-            blockElementFace.rotation(),
-            matrix4fc,
-            textureAtlasSprite,
-            direction,
-            setupShape(vector3fc, vector3fc2),
-            modelState.transformation(),
-            blockElementRotation
-        );
-        Direction direction2 = calculateFacing(is);
-        if (blockElementRotation == null) {
-            recalculateWinding(is, direction2);
+        uvs = shrinkUVs(icon, uvs);
+        Matrix4fc uvTransform = modelState.inverseFaceTransformation(facing);
+        int[] vertices = makeVertices(uvs, face.rotation(), uvTransform, icon, facing, setupShape(from, to), modelState.transformation(), elementRotation);
+        Direction finalDirection = calculateFacing(vertices);
+        if (elementRotation == null) {
+            recalculateWinding(vertices, finalDirection);
         }
 
-        return new BakedQuad(is, blockElementFace.tintIndex(), direction2, textureAtlasSprite, bl, i);
+        return new BakedQuad(vertices, face.tintIndex(), finalDirection, icon, shade, lightEmission);
     }
 
-    private static BlockElementFace.UVs shrinkUVs(TextureAtlasSprite textureAtlasSprite, BlockElementFace.UVs uVs) {
-        float f = uVs.minU();
-        float g = uVs.minV();
-        float h = uVs.maxU();
-        float i = uVs.maxV();
-        return new BlockElementFace.UVs(f, g, h, i);
+    private static BlockElementFace.UVs shrinkUVs(final TextureAtlasSprite icon, final BlockElementFace.UVs current) {
+        float minU = current.minU();
+        float minV = current.minV();
+        float maxU = current.maxU();
+        float maxV = current.maxV();
+        return new BlockElementFace.UVs(minU, minV, maxU, maxV);
     }
 
     private static int[] makeVertices(
-        BlockElementFace.UVs uVs,
-        Quadrant quadrant,
-        Matrix4fc matrix4fc,
-        TextureAtlasSprite textureAtlasSprite,
-        Direction direction,
-        float[] fs,
-        Transformation transformation,
-        @Nullable BlockElementRotation blockElementRotation
+        final BlockElementFace.UVs uvs,
+        final Quadrant uvRotation,
+        final Matrix4fc uvTransform,
+        final TextureAtlasSprite icon,
+        final Direction facing,
+        final float[] shape,
+        final Transformation rotation,
+        final @Nullable BlockElementRotation elementRotation
     ) {
-        FaceInfo faceInfo = FaceInfo.fromFacing(direction);
-        int[] is = new int[32];
+        FaceInfo faceInfo = FaceInfo.fromFacing(facing);
+        int[] vertexData = new int[32];
 
         for (int i = 0; i < 4; i++) {
-            bakeVertex(is, i, faceInfo, uVs, quadrant, matrix4fc, fs, textureAtlasSprite, transformation, blockElementRotation);
+            bakeVertex(vertexData, i, faceInfo, uvs, uvRotation, uvTransform, shape, icon, rotation, elementRotation);
         }
 
-        return is;
+        return vertexData;
     }
 
-    private static float[] setupShape(Vector3fc vector3fc, Vector3fc vector3fc2) {
-        float[] fs = new float[Direction.values().length];
-        fs[FaceInfo.Constants.MIN_X] = vector3fc.x() / 16.0F;
-        fs[FaceInfo.Constants.MIN_Y] = vector3fc.y() / 16.0F;
-        fs[FaceInfo.Constants.MIN_Z] = vector3fc.z() / 16.0F;
-        fs[FaceInfo.Constants.MAX_X] = vector3fc2.x() / 16.0F;
-        fs[FaceInfo.Constants.MAX_Y] = vector3fc2.y() / 16.0F;
-        fs[FaceInfo.Constants.MAX_Z] = vector3fc2.z() / 16.0F;
-        return fs;
+    private static float[] setupShape(final Vector3fc from, final Vector3fc to) {
+        float[] shape = new float[Direction.values().length];
+        shape[FaceInfo.Constants.MIN_X] = from.x() / 16.0F;
+        shape[FaceInfo.Constants.MIN_Y] = from.y() / 16.0F;
+        shape[FaceInfo.Constants.MIN_Z] = from.z() / 16.0F;
+        shape[FaceInfo.Constants.MAX_X] = to.x() / 16.0F;
+        shape[FaceInfo.Constants.MAX_Y] = to.y() / 16.0F;
+        shape[FaceInfo.Constants.MAX_Z] = to.z() / 16.0F;
+        return shape;
     }
 
     private static void bakeVertex(
-        int[] is,
-        int i,
-        FaceInfo faceInfo,
-        BlockElementFace.UVs uVs,
-        Quadrant quadrant,
-        Matrix4fc matrix4fc,
-        float[] fs,
-        TextureAtlasSprite textureAtlasSprite,
-        Transformation transformation,
-        @Nullable BlockElementRotation blockElementRotation
+        final int[] vertices,
+        final int index,
+        final FaceInfo faceInfo,
+        final BlockElementFace.UVs uvs,
+        final Quadrant uvRotation,
+        final Matrix4fc uvTransform,
+        final float[] shape,
+        final TextureAtlasSprite icon,
+        final Transformation rotation,
+        final @Nullable BlockElementRotation elementRotation
     ) {
-        FaceInfo.VertexInfo vertexInfo = faceInfo.getVertexInfo(i);
-        Vector3f vector3f = new Vector3f(fs[vertexInfo.xFace], fs[vertexInfo.yFace], fs[vertexInfo.zFace]);
-        if (blockElementRotation != null) {
-            rotateVertexBy(vector3f, blockElementRotation.origin(), blockElementRotation.transform());
+        FaceInfo.VertexInfo vertexInfo = faceInfo.getVertexInfo(index);
+        Vector3f vertex = new Vector3f(shape[vertexInfo.xFace], shape[vertexInfo.yFace], shape[vertexInfo.zFace]);
+        if (elementRotation != null) {
+            rotateVertexBy(vertex, elementRotation.origin(), elementRotation.transform());
         }
 
-        if (transformation != Transformation.identity()) {
-            rotateVertexBy(vector3f, BLOCK_MIDDLE, transformation.getMatrix());
+        if (rotation != Transformation.identity()) {
+            rotateVertexBy(vertex, BLOCK_MIDDLE, rotation.getMatrix());
         }
 
-        float f = BlockElementFace.getU(uVs, quadrant, i);
-        float g = BlockElementFace.getV(uVs, quadrant, i);
-        float j;
-        float h;
-        if (MatrixUtil.isIdentity(matrix4fc)) {
-            h = f;
-            j = g;
+        float rawU = BlockElementFace.getU(uvs, uvRotation, index);
+        float rawV = BlockElementFace.getV(uvs, uvRotation, index);
+        float transformedV;
+        float transformedU;
+        if (MatrixUtil.isIdentity(uvTransform)) {
+            transformedU = rawU;
+            transformedV = rawV;
         } else {
-            Vector3f vector3f2 = matrix4fc.transformPosition(new Vector3f(cornerToCenter(f), cornerToCenter(g), 0.0F));
-            h = centerToCorner(vector3f2.x);
-            j = centerToCorner(vector3f2.y);
+            Vector3f transformedUV = uvTransform.transformPosition(new Vector3f(cornerToCenter(rawU), cornerToCenter(rawV), 0.0F));
+            transformedU = centerToCorner(transformedUV.x);
+            transformedV = centerToCorner(transformedUV.y);
         }
 
-        fillVertex(is, i, vector3f, textureAtlasSprite, h, j);
+        fillVertex(vertices, index, vertex, icon, transformedU, transformedV);
     }
 
-    private static float cornerToCenter(float f) {
-        return f - 0.5F;
+    private static float cornerToCenter(final float value) {
+        return value - 0.5F;
     }
 
-    private static float centerToCorner(float f) {
-        return f + 0.5F;
+    private static float centerToCorner(final float value) {
+        return value + 0.5F;
     }
 
-    private static void fillVertex(int[] is, int i, Vector3f vector3f, TextureAtlasSprite textureAtlasSprite, float f, float g) {
-        int j = i * 8;
-        is[j] = Float.floatToRawIntBits(vector3f.x());
-        is[j + 1] = Float.floatToRawIntBits(vector3f.y());
-        is[j + 2] = Float.floatToRawIntBits(vector3f.z());
-        is[j + 3] = -1;
-        is[j + 4] = Float.floatToRawIntBits(textureAtlasSprite.getU(f));
-        is[j + 4 + 1] = Float.floatToRawIntBits(textureAtlasSprite.getV(g));
+    private static void fillVertex(final int[] vertices, final int index, final Vector3f vertex, final TextureAtlasSprite icon, final float u, final float v) {
+        int startIndex = index * 8;
+        vertices[startIndex] = Float.floatToRawIntBits(vertex.x());
+        vertices[startIndex + 1] = Float.floatToRawIntBits(vertex.y());
+        vertices[startIndex + 2] = Float.floatToRawIntBits(vertex.z());
+        vertices[startIndex + 3] = -1;
+        vertices[startIndex + 4] = Float.floatToRawIntBits(icon.getU(u));
+        vertices[startIndex + 4 + 1] = Float.floatToRawIntBits(icon.getV(v));
     }
 
-    private static void rotateVertexBy(Vector3f vector3f, Vector3fc vector3fc, Matrix4fc matrix4fc) {
-        vector3f.sub(vector3fc);
-        matrix4fc.transformPosition(vector3f);
-        vector3f.add(vector3fc);
+    private static void rotateVertexBy(final Vector3f vertex, final Vector3fc origin, final Matrix4fc transformation) {
+        vertex.sub(origin);
+        transformation.transformPosition(vertex);
+        vertex.add(origin);
     }
 
-    private static Direction calculateFacing(int[] is) {
-        Vector3f vector3f = vectorFromData(is, 0);
-        Vector3f vector3f2 = vectorFromData(is, 8);
-        Vector3f vector3f3 = vectorFromData(is, 16);
-        Vector3f vector3f4 = new Vector3f(vector3f).sub(vector3f2);
-        Vector3f vector3f5 = new Vector3f(vector3f3).sub(vector3f2);
-        Vector3f vector3f6 = new Vector3f(vector3f5).cross(vector3f4).normalize();
-        if (!vector3f6.isFinite()) {
+    private static Direction calculateFacing(final int[] vertices) {
+        Vector3f a = vectorFromData(vertices, 0);
+        Vector3f b = vectorFromData(vertices, 8);
+        Vector3f c = vectorFromData(vertices, 16);
+        Vector3f ba = new Vector3f(a).sub(b);
+        Vector3f bc = new Vector3f(c).sub(b);
+        Vector3f normal = new Vector3f(bc).cross(ba).normalize();
+        if (!normal.isFinite()) {
             return Direction.UP;
         }
 
-        Direction direction = null;
-        float f = 0.0F;
+        Direction best = null;
+        float closestProduct = 0.0F;
 
-        for (Direction direction2 : Direction.values()) {
-            float g = vector3f6.dot(direction2.getUnitVec3f());
-            if (g >= 0.0F && g > f) {
-                f = g;
-                direction = direction2;
+        for (Direction candidate : Direction.values()) {
+            float product = normal.dot(candidate.getUnitVec3f());
+            if (product >= 0.0F && product > closestProduct) {
+                closestProduct = product;
+                best = candidate;
             }
         }
 
-        return direction == null ? Direction.UP : direction;
+        return best == null ? Direction.UP : best;
     }
 
-    private static float xFromData(int[] is, int i) {
-        return Float.intBitsToFloat(is[i]);
+    private static float xFromData(final int[] vertices, final int offset) {
+        return Float.intBitsToFloat(vertices[offset]);
     }
 
-    private static float yFromData(int[] is, int i) {
-        return Float.intBitsToFloat(is[i + 1]);
+    private static float yFromData(final int[] vertices, final int offset) {
+        return Float.intBitsToFloat(vertices[offset + 1]);
     }
 
-    private static float zFromData(int[] is, int i) {
-        return Float.intBitsToFloat(is[i + 2]);
+    private static float zFromData(final int[] vertices, final int offset) {
+        return Float.intBitsToFloat(vertices[offset + 2]);
     }
 
-    private static Vector3f vectorFromData(int[] is, int i) {
-        return new Vector3f(xFromData(is, i), yFromData(is, i), zFromData(is, i));
+    private static Vector3f vectorFromData(final int[] vertices, final int offset) {
+        return new Vector3f(xFromData(vertices, offset), yFromData(vertices, offset), zFromData(vertices, offset));
     }
 
-    private static void recalculateWinding(int[] is, Direction direction) {
-        int[] js = new int[is.length];
-        System.arraycopy(is, 0, js, 0, is.length);
-        float[] fs = new float[Direction.values().length];
-        fs[FaceInfo.Constants.MIN_X] = 999.0F;
-        fs[FaceInfo.Constants.MIN_Y] = 999.0F;
-        fs[FaceInfo.Constants.MIN_Z] = 999.0F;
-        fs[FaceInfo.Constants.MAX_X] = -999.0F;
-        fs[FaceInfo.Constants.MAX_Y] = -999.0F;
-        fs[FaceInfo.Constants.MAX_Z] = -999.0F;
+    private static void recalculateWinding(final int[] vertices, final Direction direction) {
+        int[] oldVertices = new int[vertices.length];
+        System.arraycopy(vertices, 0, oldVertices, 0, vertices.length);
+        float[] shape = new float[Direction.values().length];
+        shape[FaceInfo.Constants.MIN_X] = 999.0F;
+        shape[FaceInfo.Constants.MIN_Y] = 999.0F;
+        shape[FaceInfo.Constants.MIN_Z] = 999.0F;
+        shape[FaceInfo.Constants.MAX_X] = -999.0F;
+        shape[FaceInfo.Constants.MAX_Y] = -999.0F;
+        shape[FaceInfo.Constants.MAX_Z] = -999.0F;
 
         for (int i = 0; i < 4; i++) {
-            int j = 8 * i;
-            float f = xFromData(js, j);
-            float g = yFromData(js, j);
-            float h = zFromData(js, j);
-            if (f < fs[FaceInfo.Constants.MIN_X]) {
-                fs[FaceInfo.Constants.MIN_X] = f;
+            int vertIndex = 8 * i;
+            float x = xFromData(oldVertices, vertIndex);
+            float y = yFromData(oldVertices, vertIndex);
+            float z = zFromData(oldVertices, vertIndex);
+            if (x < shape[FaceInfo.Constants.MIN_X]) {
+                shape[FaceInfo.Constants.MIN_X] = x;
             }
 
-            if (g < fs[FaceInfo.Constants.MIN_Y]) {
-                fs[FaceInfo.Constants.MIN_Y] = g;
+            if (y < shape[FaceInfo.Constants.MIN_Y]) {
+                shape[FaceInfo.Constants.MIN_Y] = y;
             }
 
-            if (h < fs[FaceInfo.Constants.MIN_Z]) {
-                fs[FaceInfo.Constants.MIN_Z] = h;
+            if (z < shape[FaceInfo.Constants.MIN_Z]) {
+                shape[FaceInfo.Constants.MIN_Z] = z;
             }
 
-            if (f > fs[FaceInfo.Constants.MAX_X]) {
-                fs[FaceInfo.Constants.MAX_X] = f;
+            if (x > shape[FaceInfo.Constants.MAX_X]) {
+                shape[FaceInfo.Constants.MAX_X] = x;
             }
 
-            if (g > fs[FaceInfo.Constants.MAX_Y]) {
-                fs[FaceInfo.Constants.MAX_Y] = g;
+            if (y > shape[FaceInfo.Constants.MAX_Y]) {
+                shape[FaceInfo.Constants.MAX_Y] = y;
             }
 
-            if (h > fs[FaceInfo.Constants.MAX_Z]) {
-                fs[FaceInfo.Constants.MAX_Z] = h;
+            if (z > shape[FaceInfo.Constants.MAX_Z]) {
+                shape[FaceInfo.Constants.MAX_Z] = z;
             }
         }
 
-        FaceInfo faceInfo = FaceInfo.fromFacing(direction);
+        FaceInfo info = FaceInfo.fromFacing(direction);
 
-        for (int k = 0; k < 4; k++) {
-            int l = 8 * k;
-            FaceInfo.VertexInfo vertexInfo = faceInfo.getVertexInfo(k);
-            float m = fs[vertexInfo.xFace];
-            float n = fs[vertexInfo.yFace];
-            float o = fs[vertexInfo.zFace];
-            is[l] = Float.floatToRawIntBits(m);
-            is[l + 1] = Float.floatToRawIntBits(n);
-            is[l + 2] = Float.floatToRawIntBits(o);
+        for (int i = 0; i < 4; i++) {
+            int vertIndexx = 8 * i;
+            FaceInfo.VertexInfo vertInfo = info.getVertexInfo(i);
+            float newX = shape[vertInfo.xFace];
+            float newY = shape[vertInfo.yFace];
+            float newZ = shape[vertInfo.zFace];
+            vertices[vertIndexx] = Float.floatToRawIntBits(newX);
+            vertices[vertIndexx + 1] = Float.floatToRawIntBits(newY);
+            vertices[vertIndexx + 2] = Float.floatToRawIntBits(newZ);
 
-            for (int p = 0; p < 4; p++) {
-                int q = 8 * p;
-                float r = xFromData(js, q);
-                float s = yFromData(js, q);
-                float t = zFromData(js, q);
-                if (Mth.equal(m, r) && Mth.equal(n, s) && Mth.equal(o, t)) {
-                    is[l + 4] = js[q + 4];
-                    is[l + 4 + 1] = js[q + 4 + 1];
+            for (int oldIndex = 0; oldIndex < 4; oldIndex++) {
+                int oldVertIndex = 8 * oldIndex;
+                float oldX = xFromData(oldVertices, oldVertIndex);
+                float oldY = yFromData(oldVertices, oldVertIndex);
+                float oldZ = zFromData(oldVertices, oldVertIndex);
+                if (Mth.equal(newX, oldX) && Mth.equal(newY, oldY) && Mth.equal(newZ, oldZ)) {
+                    vertices[vertIndexx + 4] = oldVertices[oldVertIndex + 4];
+                    vertices[vertIndexx + 4 + 1] = oldVertices[oldVertIndex + 4 + 1];
                 }
             }
         }
     }
 
-    public static void extractPositions(int[] is, Consumer<Vector3f> consumer) {
+    public static void extractPositions(final int[] data, final Consumer<Vector3f> output) {
         for (int i = 0; i < 4; i++) {
-            consumer.accept(vectorFromData(is, 8 * i));
+            output.accept(vectorFromData(data, 8 * i));
         }
     }
 }

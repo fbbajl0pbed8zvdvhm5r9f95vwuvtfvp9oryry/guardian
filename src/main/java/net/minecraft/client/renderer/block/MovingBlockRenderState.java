@@ -25,8 +25,8 @@ public class MovingBlockRenderState implements BlockAndTintGetter {
     public BlockAndTintGetter level = EmptyBlockAndTintGetter.INSTANCE;
 
     @Override
-    public float getShade(Direction direction, boolean bl) {
-        return this.level.getShade(direction, bl);
+    public float getShade(final Direction direction, final boolean shade) {
+        return this.level.getShade(direction, shade);
     }
 
     @Override
@@ -35,23 +35,23 @@ public class MovingBlockRenderState implements BlockAndTintGetter {
     }
 
     @Override
-    public int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
-        return this.biome == null ? -1 : colorResolver.getColor(this.biome.value(), blockPos.getX(), blockPos.getZ());
+    public int getBlockTint(final BlockPos pos, final ColorResolver color) {
+        return this.biome == null ? -1 : color.getColor(this.biome.value(), pos.getX(), pos.getZ());
     }
 
     @Override
-    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
+    public @Nullable BlockEntity getBlockEntity(final BlockPos pos) {
         return null;
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
-        return blockPos.equals(this.blockPos) ? this.blockState : Blocks.AIR.defaultBlockState();
+    public BlockState getBlockState(final BlockPos pos) {
+        return pos.equals(this.blockPos) ? this.blockState : Blocks.AIR.defaultBlockState();
     }
 
     @Override
-    public FluidState getFluidState(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getFluidState();
+    public FluidState getFluidState(final BlockPos pos) {
+        return this.getBlockState(pos).getFluidState();
     }
 
     @Override

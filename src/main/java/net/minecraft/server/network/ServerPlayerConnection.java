@@ -6,6 +6,6 @@ import net.minecraft.server.level.ServerPlayer;
 public interface ServerPlayerConnection {
     ServerPlayer getPlayer();
 
-    void send(Packet<?> packet);
+    void send(final Packet<?> packet);
 }
 

@@ -7,9 +7,9 @@ import net.minecraft.util.parsing.packrat.ErrorCollector;
 public class StringReaderParserState extends CachedParseState<StringReader> {
     private final StringReader input;
 
-    public StringReaderParserState(ErrorCollector<StringReader> errorCollector, StringReader stringReader) {
+    public StringReaderParserState(final ErrorCollector<StringReader> errorCollector, final StringReader input) {
         super(errorCollector);
-        this.input = stringReader;
+        this.input = input;
     }
 
     public StringReader input() {
@@ -22,8 +22,8 @@ public class StringReaderParserState extends CachedParseState<StringReader> {
     }
 
     @Override
-    public void restore(int i) {
-        this.input.setCursor(i);
+    public void restore(final int mark) {
+        this.input.setCursor(mark);
     }
 }
 

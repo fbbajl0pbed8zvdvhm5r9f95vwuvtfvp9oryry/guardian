@@ -10,12 +10,12 @@ import org.slf4j.Logger;
 public interface SignedMessageValidator {
     Logger LOGGER = LogUtils.getLogger();
     SignedMessageValidator ACCEPT_UNSIGNED = PlayerChatMessage::removeSignature;
-    SignedMessageValidator REJECT_ALL = playerChatMessage -> {
-        LOGGER.error("Received chat message from {}, but they have no chat session initialized and secure chat is enforced", playerChatMessage.sender());
+    SignedMessageValidator REJECT_ALL = message -> {
+        LOGGER.error("Received chat message from {}, but they have no chat session initialized and secure chat is enforced", message.sender());
         return null;
     };
 
-    @Nullable PlayerChatMessage updateAndValidate(PlayerChatMessage playerChatMessage);
+    @Nullable PlayerChatMessage updateAndValidate(PlayerChatMessage message);
 
     class KeyBased implements SignedMessageValidator {
         private final SignatureValidator validator;
@@ -23,22 +23,22 @@ public interface SignedMessageValidator {
         private @Nullable PlayerChatMessage lastMessage;
         private boolean isChainValid = true;
 
-        public KeyBased(SignatureValidator signatureValidator, BooleanSupplier booleanSupplier) {
-            this.validator = signatureValidator;
-            this.expired = booleanSupplier;
+        public KeyBased(final SignatureValidator validator, final BooleanSupplier expired) {
+            this.validator = validator;
+            this.expired = expired;
         }
 
-        private boolean validateChain(PlayerChatMessage playerChatMessage) {
-            if (playerChatMessage.equals(this.lastMessage)) {
+        private boolean validateChain(final PlayerChatMessage message) {
+            if (message.equals(this.lastMessage)) {
                 return true;
-            } else if (this.lastMessage != null && !playerChatMessage.link().isDescendantOf(this.lastMessage.link())) {
+            } else if (this.lastMessage != null && !message.link().isDescendantOf(this.lastMessage.link())) {
                 LOGGER.error(
                     "Received out-of-order chat message from {}: expected index > {} for session {}, but was {} for session {}",
-                    playerChatMessage.sender(),
+                    message.sender(),
                     this.lastMessage.link().index(),
                     this.lastMessage.link().sessionId(),
-                    playerChatMessage.link().index(),
-                    playerChatMessage.link().sessionId()
+                    message.link().index(),
+                    message.link().sessionId()
                 );
                 return false;
             } else {
@@ -46,34 +46,30 @@ public interface SignedMessageValidator {
             }
         }
 
-        private boolean validate(PlayerChatMessage playerChatMessage) {
+        private boolean validate(final PlayerChatMessage message) {
             if (this.expired.getAsBoolean()) {
-                LOGGER.error(
-                    "Received message with expired profile public key from {} with session {}",
-                    playerChatMessage.sender(),
-                    playerChatMessage.link().sessionId()
-                );
+                LOGGER.error("Received message with expired profile public key from {} with session {}", message.sender(), message.link().sessionId());
                 return false;
-            } else if (!playerChatMessage.verify(this.validator)) {
+            } else if (!message.verify(this.validator)) {
                 LOGGER.error(
                     "Received message with invalid signature (is the session wrong, or signature cache out of sync?): {}",
-                    PlayerChatMessage.describeSigned(playerChatMessage)
+                    PlayerChatMessage.describeSigned(message)
                 );
                 return false;
             } else {
-                return this.validateChain(playerChatMessage);
+                return this.validateChain(message);
             }
         }
 
         @Override
-        public @Nullable PlayerChatMessage updateAndValidate(PlayerChatMessage playerChatMessage) {
-            this.isChainValid = this.isChainValid && this.validate(playerChatMessage);
+        public @Nullable PlayerChatMessage updateAndValidate(final PlayerChatMessage message) {
+            this.isChainValid = this.isChainValid && this.validate(message);
             if (!this.isChainValid) {
                 return null;
             }
 
-            this.lastMessage = playerChatMessage;
-            return playerChatMessage;
+            this.lastMessage = message;
+            return message;
         }
     }
 }

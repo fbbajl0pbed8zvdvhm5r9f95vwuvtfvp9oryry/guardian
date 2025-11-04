@@ -9,12 +9,11 @@ import net.minecraft.world.level.biome.Biome;
 
 public record BiomeCheck(HolderSet<Biome> requiredBiomes) implements SpawnCondition {
     public static final MapCodec<BiomeCheck> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(RegistryCodecs.homogeneousList(Registries.BIOME).fieldOf("biomes").forGetter(BiomeCheck::requiredBiomes))
-            .apply(instance, BiomeCheck::new)
+        i -> i.group(RegistryCodecs.homogeneousList(Registries.BIOME).fieldOf("biomes").forGetter(BiomeCheck::requiredBiomes)).apply(i, BiomeCheck::new)
     );
 
-    public boolean test(SpawnContext spawnContext) {
-        return this.requiredBiomes.contains(spawnContext.biome());
+    public boolean test(final SpawnContext context) {
+        return this.requiredBiomes.contains(context.biome());
     }
 
     @Override

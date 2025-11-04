@@ -18,60 +18,43 @@ import net.minecraft.world.item.SwingAnimationType;
 
 @Environment(EnvType.CLIENT)
 public class ItemInHandLayer<S extends ArmedEntityRenderState, M extends EntityModel<S> & ArmedModel> extends RenderLayer<S, M> {
-    public ItemInHandLayer(RenderLayerParent<S, M> renderLayerParent) {
-        super(renderLayerParent);
+    public ItemInHandLayer(final RenderLayerParent<S, M> renderer) {
+        super(renderer);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S armedEntityRenderState, float f, float g) {
-        this.submitArmWithItem(
-            armedEntityRenderState,
-            armedEntityRenderState.rightHandItemState,
-            armedEntityRenderState.rightHandItemStack,
-            HumanoidArm.RIGHT,
-            poseStack,
-            submitNodeCollector,
-            i
-        );
-        this.submitArmWithItem(
-            armedEntityRenderState,
-            armedEntityRenderState.leftHandItemState,
-            armedEntityRenderState.leftHandItemStack,
-            HumanoidArm.LEFT,
-            poseStack,
-            submitNodeCollector,
-            i
-        );
+    public void submit(
+        final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords, final S state, final float yRot, final float xRot
+    ) {
+        this.submitArmWithItem(state, state.rightHandItemState, state.rightHandItemStack, HumanoidArm.RIGHT, poseStack, submitNodeCollector, lightCoords);
+        this.submitArmWithItem(state, state.leftHandItemState, state.leftHandItemStack, HumanoidArm.LEFT, poseStack, submitNodeCollector, lightCoords);
     }
 
     protected void submitArmWithItem(
-        S armedEntityRenderState,
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        HumanoidArm humanoidArm,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i
+        final S state,
+        final ItemStackRenderState item,
+        final ItemStack itemStack,
+        final HumanoidArm arm,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords
     ) {
-        if (!itemStackRenderState.isEmpty()) {
+        if (!item.isEmpty()) {
             poseStack.pushPose();
-            this.getParentModel().translateToHand(armedEntityRenderState, humanoidArm, poseStack);
+            this.getParentModel().translateToHand(state, arm, poseStack);
             poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-            boolean bl = humanoidArm == HumanoidArm.LEFT;
-            poseStack.translate((bl ? -1 : 1) / 16.0F, 0.125F, -0.625F);
-            if (armedEntityRenderState.attackTime > 0.0F
-                && armedEntityRenderState.mainArm == humanoidArm
-                && armedEntityRenderState.swingAnimationType == SwingAnimationType.STAB) {
-                SpearAnimations.thirdPersonAttackItem(armedEntityRenderState, poseStack);
+            boolean isLeftHand = arm == HumanoidArm.LEFT;
+            poseStack.translate((isLeftHand ? -1 : 1) / 16.0F, 0.125F, -0.625F);
+            if (state.attackTime > 0.0F && state.mainArm == arm && state.swingAnimationType == SwingAnimationType.STAB) {
+                SpearAnimations.thirdPersonAttackItem(state, poseStack);
             }
 
-            float f = armedEntityRenderState.ticksUsingItem(humanoidArm);
-            if (f != 0.0F) {
-                (humanoidArm == HumanoidArm.RIGHT ? armedEntityRenderState.rightArmPose : armedEntityRenderState.leftArmPose)
-                    .animateUseItem(armedEntityRenderState, poseStack, f, humanoidArm, itemStack);
+            float ticksUsingItem = state.ticksUsingItem(arm);
+            if (ticksUsingItem != 0.0F) {
+                (arm == HumanoidArm.RIGHT ? state.rightArmPose : state.leftArmPose).animateUseItem(state, poseStack, ticksUsingItem, arm, itemStack);
             }
 
-            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, armedEntityRenderState.outlineColor);
+            item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
     }

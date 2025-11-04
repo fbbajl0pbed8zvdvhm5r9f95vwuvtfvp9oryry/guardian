@@ -7,29 +7,29 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class FullTextSearchTree<T> extends IdSearchTree<T> {
     private final SearchTree<T> plainTextSearchTree;
 
-    public FullTextSearchTree(Function<T, Stream<String>> function, Function<T, Stream<ResourceLocation>> function2, List<T> list) {
-        super(function2, list);
-        this.plainTextSearchTree = SearchTree.plainText(list, function);
+    public FullTextSearchTree(final Function<T, Stream<String>> nameGetter, final Function<T, Stream<Identifier>> idGetter, final List<T> contents) {
+        super(idGetter, contents);
+        this.plainTextSearchTree = SearchTree.plainText(contents, nameGetter);
     }
 
     @Override
-    protected List<T> searchPlainText(String string) {
-        return this.plainTextSearchTree.search(string);
+    protected List<T> searchPlainText(final String text) {
+        return this.plainTextSearchTree.search(text);
     }
 
     @Override
-    protected List<T> searchResourceLocation(String string, String string2) {
-        List<T> list = this.resourceLocationSearchTree.searchNamespace(string);
-        List<T> list2 = this.resourceLocationSearchTree.searchPath(string2);
-        List<T> list3 = this.plainTextSearchTree.search(string2);
-        Iterator<T> iterator = new MergingUniqueIterator<>(list2.iterator(), list3.iterator(), this.additionOrder);
-        return ImmutableList.copyOf(new IntersectionIterator<>(list.iterator(), iterator, this.additionOrder));
+    protected List<T> searchIdentifier(final String namespace, final String path) {
+        List<T> namespaces = this.identifierSearchTree.searchNamespace(namespace);
+        List<T> paths = this.identifierSearchTree.searchPath(path);
+        List<T> names = this.plainTextSearchTree.search(path);
+        Iterator<T> mergedPathsAndNames = new MergingUniqueIterator<>(paths.iterator(), names.iterator(), this.additionOrder);
+        return ImmutableList.copyOf(new IntersectionIterator<>(namespaces.iterator(), mergedPathsAndNames, this.additionOrder));
     }
 }
 

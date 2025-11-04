@@ -21,14 +21,14 @@ public class GroundPathNavigation extends PathNavigation {
     private boolean avoidSun;
     private boolean canPathToTargetsBelowSurface;
 
-    public GroundPathNavigation(Mob mob, Level level) {
+    public GroundPathNavigation(final Mob mob, final Level level) {
         super(mob, level);
     }
 
     @Override
-    protected PathFinder createPathFinder(int i) {
+    protected PathFinder createPathFinder(final int maxVisitedNodes) {
         this.nodeEvaluator = new WalkNodeEvaluator();
-        return new PathFinder(this.nodeEvaluator, i);
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
     @Override
@@ -42,74 +42,72 @@ public class GroundPathNavigation extends PathNavigation {
     }
 
     @Override
-    public Path createPath(BlockPos blockPos, int i) {
-        LevelChunk levelChunk = this.level
-            .getChunkSource()
-            .getChunkNow(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()));
-        if (levelChunk == null) {
+    public Path createPath(BlockPos pos, final int reachRange) {
+        LevelChunk chunk = this.level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        if (chunk == null) {
             return null;
         }
 
         if (!this.canPathToTargetsBelowSurface) {
-            blockPos = this.findSurfacePosition(levelChunk, blockPos, i);
+            pos = this.findSurfacePosition(chunk, pos, reachRange);
         }
 
-        return super.createPath(blockPos, i);
+        return super.createPath(pos, reachRange);
     }
 
-    final BlockPos findSurfacePosition(LevelChunk levelChunk, BlockPos blockPos, int i) {
-        if (levelChunk.getBlockState(blockPos).isAir()) {
-            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(Direction.DOWN);
+    final BlockPos findSurfacePosition(final LevelChunk chunk, BlockPos pos, final int reachRange) {
+        if (chunk.getBlockState(pos).isAir()) {
+            BlockPos.MutableBlockPos columnPos = pos.mutable().move(Direction.DOWN);
 
-            while (mutableBlockPos.getY() >= this.level.getMinY() && levelChunk.getBlockState(mutableBlockPos).isAir()) {
-                mutableBlockPos.move(Direction.DOWN);
+            while (columnPos.getY() >= this.level.getMinY() && chunk.getBlockState(columnPos).isAir()) {
+                columnPos.move(Direction.DOWN);
             }
 
-            if (mutableBlockPos.getY() >= this.level.getMinY()) {
-                return mutableBlockPos.above();
+            if (columnPos.getY() >= this.level.getMinY()) {
+                return columnPos.above();
             }
 
-            mutableBlockPos.setY(blockPos.getY() + 1);
+            columnPos.setY(pos.getY() + 1);
 
-            while (mutableBlockPos.getY() <= this.level.getMaxY() && levelChunk.getBlockState(mutableBlockPos).isAir()) {
-                mutableBlockPos.move(Direction.UP);
+            while (columnPos.getY() <= this.level.getMaxY() && chunk.getBlockState(columnPos).isAir()) {
+                columnPos.move(Direction.UP);
             }
 
-            blockPos = mutableBlockPos;
+            pos = columnPos;
         }
 
-        if (!levelChunk.getBlockState(blockPos).isSolid()) {
-            return blockPos;
+        if (!chunk.getBlockState(pos).isSolid()) {
+            return pos;
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos2 = blockPos.mutable().move(Direction.UP);
+        BlockPos.MutableBlockPos columnPos = pos.mutable().move(Direction.UP);
 
-        while (mutableBlockPos2.getY() <= this.level.getMaxY() && levelChunk.getBlockState(mutableBlockPos2).isSolid()) {
-            mutableBlockPos2.move(Direction.UP);
+        while (columnPos.getY() <= this.level.getMaxY() && chunk.getBlockState(columnPos).isSolid()) {
+            columnPos.move(Direction.UP);
         }
 
-        return mutableBlockPos2.immutable();
+        return columnPos.immutable();
     }
 
     @Override
-    public Path createPath(Entity entity, int i) {
-        return this.createPath(entity.blockPosition(), i);
+    public Path createPath(final Entity target, final int reachRange) {
+        return this.createPath(target.blockPosition(), reachRange);
     }
 
     private int getSurfaceY() {
         if (this.mob.isInWater() && this.canFloat()) {
-            int i = this.mob.getBlockY();
-            BlockState blockState = this.level.getBlockState(BlockPos.containing(this.mob.getX(), i, this.mob.getZ()));
-            int j = 0;
+            int surface = this.mob.getBlockY();
+            BlockState state = this.level.getBlockState(BlockPos.containing(this.mob.getX(), surface, this.mob.getZ()));
+            int steps = 0;
 
-            while (blockState.is(Blocks.WATER)) {
-                blockState = this.level.getBlockState(BlockPos.containing(this.mob.getX(), ++i, this.mob.getZ()));
-                if (++j > 16) {
+            while (state.is(Blocks.WATER)) {
+                state = this.level.getBlockState(BlockPos.containing(this.mob.getX(), ++surface, this.mob.getZ()));
+                if (++steps > 16) {
                     return this.mob.getBlockY();
                 }
             }
 
-            return i;
+            return surface;
         } else {
             return Mth.floor(this.mob.getY() + 0.5);
         }
@@ -138,7 +136,7 @@ public class GroundPathNavigation extends PathNavigation {
         return true;
     }
 
-    protected boolean hasValidPathType(PathType pathType) {
+    protected boolean hasValidPathType(final PathType pathType) {
         if (pathType == PathType.WATER) {
             return false;
         } else {
@@ -146,16 +144,16 @@ public class GroundPathNavigation extends PathNavigation {
         }
     }
 
-    public void setAvoidSun(boolean bl) {
-        this.avoidSun = bl;
+    public void setAvoidSun(final boolean avoidSun) {
+        this.avoidSun = avoidSun;
     }
 
-    public void setCanWalkOverFences(boolean bl) {
-        this.nodeEvaluator.setCanWalkOverFences(bl);
+    public void setCanWalkOverFences(final boolean canWalkOverFences) {
+        this.nodeEvaluator.setCanWalkOverFences(canWalkOverFences);
     }
 
-    public void setCanPathToTargetsBelowSurface(boolean bl) {
-        this.canPathToTargetsBelowSurface = bl;
+    public void setCanPathToTargetsBelowSurface(final boolean canPathToTargetsBelowSurface) {
+        this.canPathToTargetsBelowSurface = canPathToTargetsBelowSurface;
     }
 }
 

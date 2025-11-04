@@ -16,9 +16,9 @@ public class ProgressScreen extends Screen implements ProgressListener {
     private boolean stop;
     private final boolean clearScreenAfterStop;
 
-    public ProgressScreen(boolean bl) {
+    public ProgressScreen(final boolean clearScreenAfterStop) {
         super(GameNarrator.NO_TITLE);
-        this.clearScreenAfterStop = bl;
+        this.clearScreenAfterStop = clearScreenAfterStop;
     }
 
     @Override
@@ -32,24 +32,24 @@ public class ProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void progressStartNoAbort(Component component) {
-        this.progressStart(component);
+    public void progressStartNoAbort(final Component string) {
+        this.progressStart(string);
     }
 
     @Override
-    public void progressStart(Component component) {
-        this.header = component;
+    public void progressStart(final Component string) {
+        this.header = string;
         this.progressStage(Component.translatable("menu.working"));
     }
 
     @Override
-    public void progressStage(Component component) {
-        this.stage = component;
+    public void progressStage(final Component string) {
+        this.stage = string;
         this.progressStagePercentage(0);
     }
 
     @Override
-    public void progressStagePercentage(int i) {
+    public void progressStagePercentage(final int i) {
         this.progress = i;
     }
 
@@ -59,19 +59,19 @@ public class ProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (this.stop) {
             if (this.clearScreenAfterStop) {
                 this.minecraft.setScreen(null);
             }
         } else {
-            super.render(guiGraphics, i, j, f);
+            super.render(graphics, mouseX, mouseY, a);
             if (this.header != null) {
-                guiGraphics.drawCenteredString(this.font, this.header, this.width / 2, 70, -1);
+                graphics.drawCenteredString(this.font, this.header, this.width / 2, 70, -1);
             }
 
             if (this.stage != null && this.progress != 0) {
-                guiGraphics.drawCenteredString(this.font, Component.empty().append(this.stage).append(" " + this.progress + "%"), this.width / 2, 90, -1);
+                graphics.drawCenteredString(this.font, Component.empty().append(this.stage).append(" " + this.progress + "%"), this.width / 2, 90, -1);
             }
         }
     }

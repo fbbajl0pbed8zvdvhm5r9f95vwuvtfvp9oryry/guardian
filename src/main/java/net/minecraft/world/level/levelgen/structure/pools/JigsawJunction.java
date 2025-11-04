@@ -12,12 +12,14 @@ public class JigsawJunction {
     private final int deltaY;
     private final StructureTemplatePool.Projection destProjection;
 
-    public JigsawJunction(int i, int j, int k, int l, StructureTemplatePool.Projection projection) {
-        this.sourceX = i;
-        this.sourceGroundY = j;
-        this.sourceZ = k;
-        this.deltaY = l;
-        this.destProjection = projection;
+    public JigsawJunction(
+        final int sourceX, final int sourceGroundY, final int sourceZ, final int deltaY, final StructureTemplatePool.Projection destProjection
+    ) {
+        this.sourceX = sourceX;
+        this.sourceGroundY = sourceGroundY;
+        this.sourceZ = sourceZ;
+        this.deltaY = deltaY;
+        this.destProjection = destProjection;
     }
 
     public int getSourceX() {
@@ -40,40 +42,40 @@ public class JigsawJunction {
         return this.destProjection;
     }
 
-    public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
+    public <T> Dynamic<T> serialize(final DynamicOps<T> ops) {
         Builder<T, T> builder = ImmutableMap.builder();
-        builder.put(dynamicOps.createString("source_x"), dynamicOps.createInt(this.sourceX))
-            .put(dynamicOps.createString("source_ground_y"), dynamicOps.createInt(this.sourceGroundY))
-            .put(dynamicOps.createString("source_z"), dynamicOps.createInt(this.sourceZ))
-            .put(dynamicOps.createString("delta_y"), dynamicOps.createInt(this.deltaY))
-            .put(dynamicOps.createString("dest_proj"), dynamicOps.createString(this.destProjection.getName()));
-        return new Dynamic<>(dynamicOps, dynamicOps.createMap(builder.build()));
+        builder.put(ops.createString("source_x"), ops.createInt(this.sourceX))
+            .put(ops.createString("source_ground_y"), ops.createInt(this.sourceGroundY))
+            .put(ops.createString("source_z"), ops.createInt(this.sourceZ))
+            .put(ops.createString("delta_y"), ops.createInt(this.deltaY))
+            .put(ops.createString("dest_proj"), ops.createString(this.destProjection.getName()));
+        return new Dynamic<>(ops, ops.createMap(builder.build()));
     }
 
-    public static <T> JigsawJunction deserialize(Dynamic<T> dynamic) {
+    public static <T> JigsawJunction deserialize(final Dynamic<T> input) {
         return new JigsawJunction(
-            dynamic.get("source_x").asInt(0),
-            dynamic.get("source_ground_y").asInt(0),
-            dynamic.get("source_z").asInt(0),
-            dynamic.get("delta_y").asInt(0),
-            StructureTemplatePool.Projection.byName(dynamic.get("dest_proj").asString(""))
+            input.get("source_x").asInt(0),
+            input.get("source_ground_y").asInt(0),
+            input.get("source_z").asInt(0),
+            input.get("delta_y").asInt(0),
+            StructureTemplatePool.Projection.byName(input.get("dest_proj").asString(""))
         );
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (object != null && this.getClass() == object.getClass()) {
-            JigsawJunction jigsawJunction = (JigsawJunction)object;
-            if (this.sourceX != jigsawJunction.sourceX) {
+        if (o != null && this.getClass() == o.getClass()) {
+            JigsawJunction that = (JigsawJunction)o;
+            if (this.sourceX != that.sourceX) {
                 return false;
-            } else if (this.sourceZ != jigsawJunction.sourceZ) {
+            } else if (this.sourceZ != that.sourceZ) {
                 return false;
             } else {
-                return this.deltaY != jigsawJunction.deltaY ? false : this.destProjection == jigsawJunction.destProjection;
+                return this.deltaY != that.deltaY ? false : this.destProjection == that.destProjection;
             }
         } else {
             return false;
@@ -82,11 +84,11 @@ public class JigsawJunction {
 
     @Override
     public int hashCode() {
-        int i = this.sourceX;
-        i = 31 * i + this.sourceGroundY;
-        i = 31 * i + this.sourceZ;
-        i = 31 * i + this.deltaY;
-        return 31 * i + this.destProjection.hashCode();
+        int result = this.sourceX;
+        result = 31 * result + this.sourceGroundY;
+        result = 31 * result + this.sourceZ;
+        result = 31 * result + this.deltaY;
+        return 31 * result + this.destProjection.hashCode();
     }
 
     @Override

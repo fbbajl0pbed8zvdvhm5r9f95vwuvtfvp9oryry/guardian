@@ -59,11 +59,11 @@ public class FrogAi {
     private static final float MAX_JUMP_VELOCITY_MULTIPLIER = 3.5714288F;
     private static final float SPEED_MULTIPLIER_WHEN_TEMPTED = 1.25F;
 
-    protected static void initMemories(Frog frog, RandomSource randomSource) {
-        frog.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, TIME_BETWEEN_LONG_JUMPS.sample(randomSource));
+    protected static void initMemories(final Frog body, final RandomSource random) {
+        body.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, TIME_BETWEEN_LONG_JUMPS.sample(random));
     }
 
-    protected static Brain<?> makeBrain(Brain<Frog> brain) {
+    protected static Brain<?> makeBrain(final Brain<Frog> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initSwimActivity(brain);
@@ -76,7 +76,7 @@ public class FrogAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Frog> brain) {
+    private static void initCoreActivity(final Brain<Frog> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -90,18 +90,15 @@ public class FrogAi {
         );
     }
 
-    private static void initIdleActivity(Brain<Frog> brain) {
+    private static void initIdleActivity(final Brain<Frog> brain) {
         brain.addActivityWithConditions(
             Activity.IDLE,
             ImmutableList.of(
                 Pair.of(0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))),
                 Pair.of(0, new AnimalMakeLove(EntityType.FROG)),
-                Pair.of(1, new FollowTemptation(livingEntity -> 1.25F)),
+                Pair.of(1, new FollowTemptation(s -> 1.25F)),
                 Pair.of(
-                    2,
-                    StartAttacking.create(
-                        (serverLevel, frog) -> canAttack(frog), (serverLevel, frog) -> frog.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE)
-                    )
+                    2, StartAttacking.create((level, body) -> canAttack(body), (level, body) -> body.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE))
                 ),
                 Pair.of(3, TryFindLand.create(6, 1.0F)),
                 Pair.of(
@@ -123,17 +120,14 @@ public class FrogAi {
         );
     }
 
-    private static void initSwimActivity(Brain<Frog> brain) {
+    private static void initSwimActivity(final Brain<Frog> brain) {
         brain.addActivityWithConditions(
             Activity.SWIM,
             ImmutableList.of(
                 Pair.of(0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))),
-                Pair.of(1, new FollowTemptation(livingEntity -> 1.25F)),
+                Pair.of(1, new FollowTemptation(s -> 1.25F)),
                 Pair.of(
-                    2,
-                    StartAttacking.create(
-                        (serverLevel, frog) -> canAttack(frog), (serverLevel, frog) -> frog.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE)
-                    )
+                    2, StartAttacking.create((level, body) -> canAttack(body), (level, body) -> body.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE))
                 ),
                 Pair.of(3, TryFindLand.create(8, 1.5F)),
                 Pair.of(
@@ -158,16 +152,13 @@ public class FrogAi {
         );
     }
 
-    private static void initLaySpawnActivity(Brain<Frog> brain) {
+    private static void initLaySpawnActivity(final Brain<Frog> brain) {
         brain.addActivityWithConditions(
             Activity.LAY_SPAWN,
             ImmutableList.of(
                 Pair.of(0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))),
                 Pair.of(
-                    1,
-                    StartAttacking.create(
-                        (serverLevel, frog) -> canAttack(frog), (serverLevel, frog) -> frog.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE)
-                    )
+                    1, StartAttacking.create((level, body) -> canAttack(body), (level, body) -> body.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE))
                 ),
                 Pair.of(2, TryFindLandNearWater.create(8, 1.0F)),
                 Pair.of(3, TryLaySpawnOnWaterNearLand.create(Blocks.FROGSPAWN)),
@@ -189,7 +180,7 @@ public class FrogAi {
         );
     }
 
-    private static void initJumpActivity(Brain<Frog> brain) {
+    private static void initJumpActivity(final Brain<Frog> brain) {
         brain.addActivityWithConditions(
             Activity.LONG_JUMP,
             ImmutableList.of(
@@ -217,7 +208,7 @@ public class FrogAi {
         );
     }
 
-    private static void initTongueActivity(Brain<Frog> brain) {
+    private static void initTongueActivity(final Brain<Frog> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(
             Activity.TONGUE,
             0,
@@ -226,18 +217,18 @@ public class FrogAi {
         );
     }
 
-    private static <E extends Mob> boolean isAcceptableLandingSpot(E mob, BlockPos blockPos) {
-        Level level = mob.level();
-        BlockPos blockPos2 = blockPos.below();
-        if (level.getFluidState(blockPos).isEmpty() && level.getFluidState(blockPos2).isEmpty() && level.getFluidState(blockPos.above()).isEmpty()) {
-            BlockState blockState = level.getBlockState(blockPos);
-            BlockState blockState2 = level.getBlockState(blockPos2);
-            if (!blockState.is(BlockTags.FROG_PREFER_JUMP_TO) && !blockState2.is(BlockTags.FROG_PREFER_JUMP_TO)) {
-                PathfindingContext pathfindingContext = new PathfindingContext(mob.level(), mob);
-                PathType pathType = WalkNodeEvaluator.getPathTypeStatic(pathfindingContext, blockPos.mutable());
-                PathType pathType2 = WalkNodeEvaluator.getPathTypeStatic(pathfindingContext, blockPos2.mutable());
-                return pathType != PathType.TRAPDOOR && (!blockState.isAir() || pathType2 != PathType.TRAPDOOR)
-                    ? LongJumpToRandomPos.defaultAcceptableLandingSpot(mob, blockPos)
+    private static <E extends Mob> boolean isAcceptableLandingSpot(final E body, final BlockPos targetPos) {
+        Level level = body.level();
+        BlockPos below = targetPos.below();
+        if (level.getFluidState(targetPos).isEmpty() && level.getFluidState(below).isEmpty() && level.getFluidState(targetPos.above()).isEmpty()) {
+            BlockState bs = level.getBlockState(targetPos);
+            BlockState bsBelow = level.getBlockState(below);
+            if (!bs.is(BlockTags.FROG_PREFER_JUMP_TO) && !bsBelow.is(BlockTags.FROG_PREFER_JUMP_TO)) {
+                PathfindingContext context = new PathfindingContext(body.level(), body);
+                PathType pathType = WalkNodeEvaluator.getPathTypeStatic(context, targetPos.mutable());
+                PathType pathTypeBelow = WalkNodeEvaluator.getPathTypeStatic(context, below.mutable());
+                return pathType != PathType.TRAPDOOR && (!bs.isAir() || pathTypeBelow != PathType.TRAPDOOR)
+                    ? LongJumpToRandomPos.defaultAcceptableLandingSpot(body, targetPos)
                     : true;
             } else {
                 return true;
@@ -247,16 +238,16 @@ public class FrogAi {
         }
     }
 
-    private static boolean canAttack(Frog frog) {
-        return !BehaviorUtils.isBreeding(frog);
+    private static boolean canAttack(final Frog e) {
+        return !BehaviorUtils.isBreeding(e);
     }
 
-    public static void updateActivity(Frog frog) {
-        frog.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.TONGUE, Activity.LAY_SPAWN, Activity.LONG_JUMP, Activity.SWIM, Activity.IDLE));
+    public static void updateActivity(final Frog body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.TONGUE, Activity.LAY_SPAWN, Activity.LONG_JUMP, Activity.SWIM, Activity.IDLE));
     }
 
     public static Predicate<ItemStack> getTemptations() {
-        return itemStack -> itemStack.is(ItemTags.FROG_FOOD);
+        return i -> i.is(ItemTags.FROG_FOOD);
     }
 }
 

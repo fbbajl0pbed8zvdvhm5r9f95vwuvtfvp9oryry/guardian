@@ -2,13 +2,13 @@ package net.minecraft.world.level.storage.loot.predicates;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class AnyOfCondition extends CompositeLootItemCondition {
     public static final MapCodec<AnyOfCondition> CODEC = createCodec(AnyOfCondition::new);
 
-    AnyOfCondition(List<LootItemCondition> list) {
-        super(list, Util.anyOf(list));
+    private AnyOfCondition(final List<LootItemCondition> terms) {
+        super(terms, Util.anyOf(terms));
     }
 
     @Override
@@ -16,24 +16,24 @@ public class AnyOfCondition extends CompositeLootItemCondition {
         return LootItemConditions.ANY_OF;
     }
 
-    public static AnyOfCondition.Builder anyOf(LootItemCondition.Builder... builders) {
-        return new AnyOfCondition.Builder(builders);
+    public static AnyOfCondition.Builder anyOf(final LootItemCondition.Builder... terms) {
+        return new AnyOfCondition.Builder(terms);
     }
 
     public static class Builder extends CompositeLootItemCondition.Builder {
-        public Builder(LootItemCondition.Builder... builders) {
-            super(builders);
+        public Builder(final LootItemCondition.Builder... terms) {
+            super(terms);
         }
 
         @Override
-        public AnyOfCondition.Builder or(LootItemCondition.Builder builder) {
-            this.addTerm(builder);
+        public AnyOfCondition.Builder or(final LootItemCondition.Builder term) {
+            this.addTerm(term);
             return this;
         }
 
         @Override
-        protected LootItemCondition create(List<LootItemCondition> list) {
-            return new AnyOfCondition(list);
+        protected LootItemCondition create(final List<LootItemCondition> terms) {
+            return new AnyOfCondition(terms);
         }
     }
 }

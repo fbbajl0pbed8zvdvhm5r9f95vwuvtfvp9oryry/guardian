@@ -9,34 +9,34 @@ import net.minecraft.util.RandomSource;
 public class EntityZombieVillagerTypeFix extends NamedEntityFix {
     private static final int PROFESSION_MAX = 6;
 
-    public EntityZombieVillagerTypeFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityZombieVillagerTypeFix", References.ENTITY, "Zombie");
+    public EntityZombieVillagerTypeFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "EntityZombieVillagerTypeFix", References.ENTITY, "Zombie");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        if (dynamic.get("IsVillager").asBoolean(false)) {
-            if (dynamic.get("ZombieType").result().isEmpty()) {
-                int i = this.getVillagerProfession(dynamic.get("VillagerProfession").asInt(-1));
-                if (i == -1) {
-                    i = this.getVillagerProfession(RandomSource.create().nextInt(6));
+    public Dynamic<?> fixTag(Dynamic<?> input) {
+        if (input.get("IsVillager").asBoolean(false)) {
+            if (input.get("ZombieType").result().isEmpty()) {
+                int type = this.getVillagerProfession(input.get("VillagerProfession").asInt(-1));
+                if (type == -1) {
+                    type = this.getVillagerProfession(RandomSource.create().nextInt(6));
                 }
 
-                dynamic = dynamic.set("ZombieType", dynamic.createInt(i));
+                input = input.set("ZombieType", input.createInt(type));
             }
 
-            dynamic = dynamic.remove("IsVillager");
+            input = input.remove("IsVillager");
         }
 
-        return dynamic;
+        return input;
     }
 
-    private int getVillagerProfession(int i) {
-        return i >= 0 && i < 6 ? i : -1;
+    private int getVillagerProfession(final int profession) {
+        return profession >= 0 && profession < 6 ? profession : -1;
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixTag);
     }
 }
 

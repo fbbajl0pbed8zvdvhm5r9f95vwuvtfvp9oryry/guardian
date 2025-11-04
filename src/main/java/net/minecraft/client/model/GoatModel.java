@@ -16,14 +16,14 @@ import net.minecraft.client.renderer.entity.state.GoatRenderState;
 public class GoatModel extends QuadrupedModel<GoatRenderState> {
     public static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(true, 19.0F, 1.0F, 2.5F, 2.0F, 24.0F, Set.of("head"));
 
-    public GoatModel(ModelPart modelPart) {
-        super(modelPart);
+    public GoatModel(final ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition head = root.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(2, 61)
@@ -35,18 +35,18 @@ public class GoatModel extends QuadrupedModel<GoatRenderState> {
                 .addBox("goatee", -0.5F, -3.0F, -14.0F, 0.0F, 7.0F, 5.0F),
             PartPose.offset(1.0F, 14.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "left_horn", CubeListBuilder.create().texOffs(12, 55).addBox(-0.01F, -16.0F, -10.0F, 2.0F, 7.0F, 2.0F), PartPose.offset(0.0F, 0.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "right_horn", CubeListBuilder.create().texOffs(12, 55).addBox(-2.99F, -16.0F, -10.0F, 2.0F, 7.0F, 2.0F), PartPose.offset(0.0F, 0.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "nose",
             CubeListBuilder.create().texOffs(34, 46).addBox(-3.0F, -4.0F, -8.0F, 5.0F, 7.0F, 10.0F),
             PartPose.offsetAndRotation(0.0F, -8.0F, -8.0F, 0.9599F, 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "body",
             CubeListBuilder.create()
                 .texOffs(1, 1)
@@ -55,27 +55,27 @@ public class GoatModel extends QuadrupedModel<GoatRenderState> {
                 .addBox(-5.0F, -18.0F, -8.0F, 11.0F, 14.0F, 11.0F),
             PartPose.offset(0.0F, 24.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_hind_leg", CubeListBuilder.create().texOffs(36, 29).addBox(0.0F, 4.0F, 0.0F, 3.0F, 6.0F, 3.0F), PartPose.offset(1.0F, 14.0F, 4.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_hind_leg", CubeListBuilder.create().texOffs(49, 29).addBox(0.0F, 4.0F, 0.0F, 3.0F, 6.0F, 3.0F), PartPose.offset(-3.0F, 14.0F, 4.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_front_leg", CubeListBuilder.create().texOffs(49, 2).addBox(0.0F, 0.0F, 0.0F, 3.0F, 10.0F, 3.0F), PartPose.offset(1.0F, 14.0F, -6.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_front_leg", CubeListBuilder.create().texOffs(35, 2).addBox(0.0F, 0.0F, 0.0F, 3.0F, 10.0F, 3.0F), PartPose.offset(-3.0F, 14.0F, -6.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
-    public void setupAnim(GoatRenderState goatRenderState) {
-        super.setupAnim(goatRenderState);
-        this.head.getChild("left_horn").visible = goatRenderState.hasLeftHorn;
-        this.head.getChild("right_horn").visible = goatRenderState.hasRightHorn;
-        if (goatRenderState.rammingXHeadRot != 0.0F) {
-            this.head.xRot = goatRenderState.rammingXHeadRot;
+    public void setupAnim(final GoatRenderState state) {
+        super.setupAnim(state);
+        this.head.getChild("left_horn").visible = state.hasLeftHorn;
+        this.head.getChild("right_horn").visible = state.hasRightHorn;
+        if (state.rammingXHeadRot != 0.0F) {
+            this.head.xRot = state.rammingXHeadRot;
         }
     }
 }

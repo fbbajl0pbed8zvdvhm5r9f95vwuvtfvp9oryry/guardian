@@ -13,36 +13,44 @@ import net.minecraft.world.phys.Vec3;
 public enum VaultState implements StringRepresentable {
     INACTIVE("inactive", VaultState.LightLevel.HALF_LIT) {
         @Override
-        protected void onEnter(ServerLevel serverLevel, BlockPos blockPos, VaultConfig vaultConfig, VaultSharedData vaultSharedData, boolean bl) {
-            vaultSharedData.setDisplayItem(ItemStack.EMPTY);
-            serverLevel.levelEvent(3016, blockPos, bl ? 1 : 0);
+        protected void onEnter(
+            final ServerLevel serverLevel, final BlockPos pos, final VaultConfig config, final VaultSharedData sharedData, final boolean isOminous
+        ) {
+            sharedData.setDisplayItem(ItemStack.EMPTY);
+            serverLevel.levelEvent(3016, pos, isOminous ? 1 : 0);
         }
     },
     ACTIVE("active", VaultState.LightLevel.LIT) {
         @Override
-        protected void onEnter(ServerLevel serverLevel, BlockPos blockPos, VaultConfig vaultConfig, VaultSharedData vaultSharedData, boolean bl) {
-            if (!vaultSharedData.hasDisplayItem()) {
-                VaultBlockEntity.Server.cycleDisplayItemFromLootTable(serverLevel, this, vaultConfig, vaultSharedData, blockPos);
+        protected void onEnter(
+            final ServerLevel serverLevel, final BlockPos pos, final VaultConfig config, final VaultSharedData sharedData, final boolean isOminous
+        ) {
+            if (!sharedData.hasDisplayItem()) {
+                VaultBlockEntity.Server.cycleDisplayItemFromLootTable(serverLevel, this, config, sharedData, pos);
             }
 
-            serverLevel.levelEvent(3015, blockPos, bl ? 1 : 0);
+            serverLevel.levelEvent(3015, pos, isOminous ? 1 : 0);
         }
     },
     UNLOCKING("unlocking", VaultState.LightLevel.LIT) {
         @Override
-        protected void onEnter(ServerLevel serverLevel, BlockPos blockPos, VaultConfig vaultConfig, VaultSharedData vaultSharedData, boolean bl) {
-            serverLevel.playSound(null, blockPos, SoundEvents.VAULT_INSERT_ITEM, SoundSource.BLOCKS);
+        protected void onEnter(
+            final ServerLevel serverLevel, final BlockPos pos, final VaultConfig config, final VaultSharedData sharedData, final boolean isOminous
+        ) {
+            serverLevel.playSound(null, pos, SoundEvents.VAULT_INSERT_ITEM, SoundSource.BLOCKS);
         }
     },
     EJECTING("ejecting", VaultState.LightLevel.LIT) {
         @Override
-        protected void onEnter(ServerLevel serverLevel, BlockPos blockPos, VaultConfig vaultConfig, VaultSharedData vaultSharedData, boolean bl) {
-            serverLevel.playSound(null, blockPos, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS);
+        protected void onEnter(
+            final ServerLevel serverLevel, final BlockPos pos, final VaultConfig config, final VaultSharedData sharedData, final boolean isOminous
+        ) {
+            serverLevel.playSound(null, pos, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS);
         }
 
         @Override
-        protected void onExit(ServerLevel serverLevel, BlockPos blockPos, VaultConfig vaultConfig, VaultSharedData vaultSharedData) {
-            serverLevel.playSound(null, blockPos, SoundEvents.VAULT_CLOSE_SHUTTER, SoundSource.BLOCKS);
+        protected void onExit(final ServerLevel serverLevel, final BlockPos pos, final VaultConfig config, final VaultSharedData sharedData) {
+            serverLevel.playSound(null, pos, SoundEvents.VAULT_CLOSE_SHUTTER, SoundSource.BLOCKS);
         }
     };
 
@@ -53,8 +61,8 @@ public enum VaultState implements StringRepresentable {
     private final String stateName;
     private final VaultState.LightLevel lightLevel;
 
-    VaultState(final String string, final VaultState.LightLevel lightLevel) {
-        this.stateName = string;
+    VaultState(final String stateName, final VaultState.LightLevel lightLevel) {
+        this.stateName = stateName;
         this.lightLevel = lightLevel;
     }
 
@@ -68,26 +76,26 @@ public enum VaultState implements StringRepresentable {
     }
 
     public VaultState tickAndGetNext(
-        ServerLevel serverLevel, BlockPos blockPos, VaultConfig vaultConfig, VaultServerData vaultServerData, VaultSharedData vaultSharedData
+        final ServerLevel serverLevel, final BlockPos pos, final VaultConfig config, final VaultServerData serverData, final VaultSharedData sharedData
     ) {
         return switch (this) {
-            case INACTIVE -> updateStateForConnectedPlayers(serverLevel, blockPos, vaultConfig, vaultServerData, vaultSharedData, vaultConfig.activationRange());
-            case ACTIVE -> updateStateForConnectedPlayers(serverLevel, blockPos, vaultConfig, vaultServerData, vaultSharedData, vaultConfig.deactivationRange());
+            case INACTIVE -> updateStateForConnectedPlayers(serverLevel, pos, config, serverData, sharedData, config.activationRange());
+            case ACTIVE -> updateStateForConnectedPlayers(serverLevel, pos, config, serverData, sharedData, config.deactivationRange());
             case UNLOCKING -> {
-                vaultServerData.pauseStateUpdatingUntil(serverLevel.getGameTime() + 20L);
+                serverData.pauseStateUpdatingUntil(serverLevel.getGameTime() + 20L);
                 yield EJECTING;
             }
             case EJECTING -> {
-                if (vaultServerData.getItemsToEject().isEmpty()) {
-                    vaultServerData.markEjectionFinished();
-                    yield updateStateForConnectedPlayers(serverLevel, blockPos, vaultConfig, vaultServerData, vaultSharedData, vaultConfig.deactivationRange());
+                if (serverData.getItemsToEject().isEmpty()) {
+                    serverData.markEjectionFinished();
+                    yield updateStateForConnectedPlayers(serverLevel, pos, config, serverData, sharedData, config.deactivationRange());
                 } else {
-                    float f = vaultServerData.ejectionProgress();
-                    this.ejectResultItem(serverLevel, blockPos, vaultServerData.popNextItemToEject(), f);
-                    vaultSharedData.setDisplayItem(vaultServerData.getNextItemToEject());
-                    boolean bl = vaultServerData.getItemsToEject().isEmpty();
-                    int i = bl ? 20 : 20;
-                    vaultServerData.pauseStateUpdatingUntil(serverLevel.getGameTime() + i);
+                    float ejectionSoundProgress = serverData.ejectionProgress();
+                    this.ejectResultItem(serverLevel, pos, serverData.popNextItemToEject(), ejectionSoundProgress);
+                    sharedData.setDisplayItem(serverData.getNextItemToEject());
+                    boolean isLastEjection = serverData.getItemsToEject().isEmpty();
+                    int ejectionDelay = isLastEjection ? 20 : 20;
+                    serverData.pauseStateUpdatingUntil(serverLevel.getGameTime() + ejectionDelay);
                     yield EJECTING;
                 }
             }
@@ -95,40 +103,52 @@ public enum VaultState implements StringRepresentable {
     }
 
     private static VaultState updateStateForConnectedPlayers(
-        ServerLevel serverLevel, BlockPos blockPos, VaultConfig vaultConfig, VaultServerData vaultServerData, VaultSharedData vaultSharedData, double d
+        final ServerLevel serverLevel,
+        final BlockPos pos,
+        final VaultConfig config,
+        final VaultServerData serverData,
+        final VaultSharedData sharedData,
+        final double activationRange
     ) {
-        vaultSharedData.updateConnectedPlayersWithinRange(serverLevel, blockPos, vaultServerData, vaultConfig, d);
-        vaultServerData.pauseStateUpdatingUntil(serverLevel.getGameTime() + 20L);
-        return vaultSharedData.hasConnectedPlayers() ? ACTIVE : INACTIVE;
+        sharedData.updateConnectedPlayersWithinRange(serverLevel, pos, serverData, config, activationRange);
+        serverData.pauseStateUpdatingUntil(serverLevel.getGameTime() + 20L);
+        return sharedData.hasConnectedPlayers() ? ACTIVE : INACTIVE;
     }
 
     public void onTransition(
-        ServerLevel serverLevel, BlockPos blockPos, VaultState vaultState, VaultConfig vaultConfig, VaultSharedData vaultSharedData, boolean bl
+        final ServerLevel serverLevel,
+        final BlockPos pos,
+        final VaultState to,
+        final VaultConfig config,
+        final VaultSharedData sharedData,
+        final boolean isOminous
     ) {
-        this.onExit(serverLevel, blockPos, vaultConfig, vaultSharedData);
-        vaultState.onEnter(serverLevel, blockPos, vaultConfig, vaultSharedData, bl);
+        this.onExit(serverLevel, pos, config, sharedData);
+        to.onEnter(serverLevel, pos, config, sharedData, isOminous);
     }
 
-    protected void onEnter(ServerLevel serverLevel, BlockPos blockPos, VaultConfig vaultConfig, VaultSharedData vaultSharedData, boolean bl) {
+    protected void onEnter(
+        final ServerLevel serverLevel, final BlockPos pos, final VaultConfig config, final VaultSharedData sharedData, final boolean isOminous
+    ) {
     }
 
-    protected void onExit(ServerLevel serverLevel, BlockPos blockPos, VaultConfig vaultConfig, VaultSharedData vaultSharedData) {
+    protected void onExit(final ServerLevel serverLevel, final BlockPos pos, final VaultConfig config, final VaultSharedData sharedData) {
     }
 
-    private void ejectResultItem(ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, float f) {
-        DefaultDispenseItemBehavior.spawnItem(serverLevel, itemStack, 2, Direction.UP, Vec3.atBottomCenterOf(blockPos).relative(Direction.UP, 1.2));
-        serverLevel.levelEvent(3017, blockPos, 0);
-        serverLevel.playSound(null, blockPos, SoundEvents.VAULT_EJECT_ITEM, SoundSource.BLOCKS, 1.0F, 0.8F + 0.4F * f);
+    private void ejectResultItem(final ServerLevel serverLevel, final BlockPos pos, final ItemStack itemToEject, final float ejectionSoundProgress) {
+        DefaultDispenseItemBehavior.spawnItem(serverLevel, itemToEject, 2, Direction.UP, Vec3.atBottomCenterOf(pos).relative(Direction.UP, 1.2));
+        serverLevel.levelEvent(3017, pos, 0);
+        serverLevel.playSound(null, pos, SoundEvents.VAULT_EJECT_ITEM, SoundSource.BLOCKS, 1.0F, 0.8F + 0.4F * ejectionSoundProgress);
     }
 
-    enum LightLevel {
+    private enum LightLevel {
         HALF_LIT(6),
         LIT(12);
 
         final int value;
 
-        LightLevel(final int i) {
-            this.value = i;
+        LightLevel(final int value) {
+            this.value = value;
         }
     }
 }

@@ -17,8 +17,8 @@ public class ElderGuardianParticle extends Particle {
     protected final GuardianParticleModel model;
     protected final RenderType renderType = RenderTypes.entityTranslucent(ElderGuardianRenderer.GUARDIAN_ELDER_LOCATION);
 
-    ElderGuardianParticle(ClientLevel clientLevel, double d, double e, double f) {
-        super(clientLevel, d, e, f);
+    private ElderGuardianParticle(final ClientLevel level, final double x, final double y, final double z) {
+        super(level, x, y, z);
         this.model = new GuardianParticleModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELDER_GUARDIAN));
         this.gravity = 0.0F;
         this.lifetime = 30;
@@ -32,17 +32,17 @@ public class ElderGuardianParticle extends Particle {
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new ElderGuardianParticle(clientLevel, d, e, f);
+            return new ElderGuardianParticle(level, x, y, z);
         }
     }
 }

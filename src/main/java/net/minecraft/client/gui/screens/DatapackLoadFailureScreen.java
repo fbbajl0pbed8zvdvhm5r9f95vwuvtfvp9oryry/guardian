@@ -16,10 +16,10 @@ public class DatapackLoadFailureScreen extends Screen {
     private final Runnable cancelCallback;
     private final Runnable safeModeCallback;
 
-    public DatapackLoadFailureScreen(Runnable runnable, Runnable runnable2) {
+    public DatapackLoadFailureScreen(final Runnable cancelCallback, final Runnable safeModeCallback) {
         super(Component.translatable("datapackFailure.title"));
-        this.cancelCallback = runnable;
-        this.safeModeCallback = runnable2;
+        this.cancelCallback = cancelCallback;
+        this.safeModeCallback = safeModeCallback;
     }
 
     @Override
@@ -39,10 +39,10 @@ public class DatapackLoadFailureScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
-        this.message.visitLines(TextAlignment.CENTER, this.width / 2, 70, 9, activeTextCollector);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        ActiveTextCollector textRenderer = graphics.textRenderer();
+        this.message.visitLines(TextAlignment.CENTER, this.width / 2, 70, 9, textRenderer);
     }
 
     @Override

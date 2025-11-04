@@ -23,8 +23,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import org.jspecify.annotations.Nullable;
 
 public class Husk extends Zombie {
-    public Husk(EntityType<? extends Husk> entityType, Level level) {
-        super(entityType, level);
+    public Husk(final EntityType<? extends Husk> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -38,7 +38,7 @@ public class Husk extends Zombie {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.HUSK_HURT;
     }
 
@@ -53,14 +53,14 @@ public class Husk extends Zombie {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel serverLevel, Entity entity) {
-        boolean bl = super.doHurtTarget(serverLevel, entity);
-        if (bl && this.getMainHandItem().isEmpty() && entity instanceof LivingEntity) {
-            float f = serverLevel.getCurrentDifficultyAt(this.blockPosition()).getEffectiveDifficulty();
-            ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.HUNGER, 140 * (int)f), this);
+    public boolean doHurtTarget(final ServerLevel level, final Entity target) {
+        boolean result = super.doHurtTarget(level, target);
+        if (result && this.getMainHandItem().isEmpty() && target instanceof LivingEntity) {
+            float difficulty = level.getCurrentDifficultyAt(this.blockPosition()).getEffectiveDifficulty();
+            ((LivingEntity)target).addEffect(new MobEffectInstance(MobEffects.HUNGER, 140 * (int)difficulty), this);
         }
 
-        return bl;
+        return result;
     }
 
     @Override
@@ -69,64 +69,61 @@ public class Husk extends Zombie {
     }
 
     @Override
-    protected void doUnderWaterConversion(ServerLevel serverLevel) {
-        this.convertToZombieType(serverLevel, EntityType.ZOMBIE);
+    protected void doUnderWaterConversion(final ServerLevel level) {
+        this.convertToZombieType(level, EntityType.ZOMBIE);
         if (!this.isSilent()) {
-            serverLevel.levelEvent(null, 1041, this.blockPosition(), 0);
+            level.levelEvent(null, 1041, this.blockPosition(), 0);
         }
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
-        float f = difficultyInstance.getSpecialMultiplier();
-        if (entitySpawnReason != EntitySpawnReason.CONVERSION) {
-            this.setCanPickUpLoot(randomSource.nextFloat() < 0.55F * f);
+        RandomSource random = level.getRandom();
+        groupData = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
+        float difficultyModifier = difficulty.getSpecialMultiplier();
+        if (spawnReason != EntitySpawnReason.CONVERSION) {
+            this.setCanPickUpLoot(random.nextFloat() < 0.55F * difficultyModifier);
         }
 
-        if (spawnGroupData != null) {
-            spawnGroupData = new Husk.HuskGroupData((Zombie.ZombieGroupData)spawnGroupData);
-            ((Husk.HuskGroupData)spawnGroupData).triedToSpawnCamelHusk = entitySpawnReason != EntitySpawnReason.NATURAL;
+        if (groupData != null) {
+            groupData = new Husk.HuskGroupData((Zombie.ZombieGroupData)groupData);
+            ((Husk.HuskGroupData)groupData).triedToSpawnCamelHusk = spawnReason != EntitySpawnReason.NATURAL;
         }
 
-        if (spawnGroupData instanceof Husk.HuskGroupData huskGroupData && !huskGroupData.triedToSpawnCamelHusk) {
-            BlockPos blockPos = this.blockPosition();
-            if (serverLevelAccessor.noCollision(EntityType.CAMEL_HUSK.getSpawnAABB(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5))) {
+        if (groupData instanceof Husk.HuskGroupData huskGroupData && !huskGroupData.triedToSpawnCamelHusk) {
+            BlockPos pos = this.blockPosition();
+            if (level.noCollision(EntityType.CAMEL_HUSK.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) {
                 huskGroupData.triedToSpawnCamelHusk = true;
-                if (randomSource.nextFloat() < 0.1F) {
+                if (random.nextFloat() < 0.1F) {
                     this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
                     CamelHusk camelHusk = EntityType.CAMEL_HUSK.create(this.level(), EntitySpawnReason.NATURAL);
                     if (camelHusk != null) {
                         camelHusk.setPos(this.getX(), this.getY(), this.getZ());
-                        camelHusk.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, null);
+                        camelHusk.finalizeSpawn(level, difficulty, spawnReason, null);
                         this.startRiding(camelHusk, true, true);
-                        serverLevelAccessor.addFreshEntity(camelHusk);
+                        level.addFreshEntity(camelHusk);
                         Parched parched = EntityType.PARCHED.create(this.level(), EntitySpawnReason.NATURAL);
                         if (parched != null) {
                             parched.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                            parched.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, null);
+                            parched.finalizeSpawn(level, difficulty, spawnReason, null);
                             parched.startRiding(camelHusk, false, false);
-                            serverLevelAccessor.addFreshEntityWithPassengers(parched);
+                            level.addFreshEntityWithPassengers(parched);
                         }
                     }
                 }
             }
         }
 
-        return spawnGroupData;
+        return groupData;
     }
 
     public static class HuskGroupData extends Zombie.ZombieGroupData {
         public boolean triedToSpawnCamelHusk = false;
 
-        public HuskGroupData(Zombie.ZombieGroupData zombieGroupData) {
-            super(zombieGroupData.isBaby, zombieGroupData.canSpawnJockey);
+        public HuskGroupData(final Zombie.ZombieGroupData groupData) {
+            super(groupData.isBaby, groupData.canSpawnJockey);
         }
     }
 }

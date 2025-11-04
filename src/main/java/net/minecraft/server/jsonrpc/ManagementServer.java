@@ -32,88 +32,88 @@ import org.slf4j.Logger;
 public class ManagementServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final HostAndPort hostAndPort;
-    final AuthenticationHandler authenticationHandler;
+    private final AuthenticationHandler authenticationHandler;
     private @Nullable Channel serverChannel;
     private final NioEventLoopGroup nioEventLoopGroup;
     private final Set<Connection> connections = Sets.newIdentityHashSet();
 
-    public ManagementServer(HostAndPort hostAndPort, AuthenticationHandler authenticationHandler) {
+    public ManagementServer(final HostAndPort hostAndPort, final AuthenticationHandler authenticationHandler) {
         this.hostAndPort = hostAndPort;
         this.authenticationHandler = authenticationHandler;
         this.nioEventLoopGroup = new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Management server IO #%d").setDaemon(true).build());
     }
 
-    public ManagementServer(HostAndPort hostAndPort, AuthenticationHandler authenticationHandler, NioEventLoopGroup nioEventLoopGroup) {
+    public ManagementServer(final HostAndPort hostAndPort, final AuthenticationHandler authenticationHandler, final NioEventLoopGroup nioEventLoopGroup) {
         this.hostAndPort = hostAndPort;
         this.authenticationHandler = authenticationHandler;
         this.nioEventLoopGroup = nioEventLoopGroup;
     }
 
-    public void onConnected(Connection connection) {
+    public void onConnected(final Connection connection) {
         synchronized (this.connections) {
             this.connections.add(connection);
         }
     }
 
-    public void onDisconnected(Connection connection) {
+    public void onDisconnected(final Connection connection) {
         synchronized (this.connections) {
             this.connections.remove(connection);
         }
     }
 
-    public void startWithoutTls(MinecraftApi minecraftApi) {
+    public void startWithoutTls(final MinecraftApi minecraftApi) {
         this.start(minecraftApi, null);
     }
 
-    public void startWithTls(MinecraftApi minecraftApi, SslContext sslContext) {
+    public void startWithTls(final MinecraftApi minecraftApi, final SslContext sslContext) {
         this.start(minecraftApi, sslContext);
     }
 
     private void start(final MinecraftApi minecraftApi, final @Nullable SslContext sslContext) {
-        final JsonRpcLogger jsonRpcLogger = new JsonRpcLogger();
-        ChannelFuture channelFuture = new ServerBootstrap()
+        final JsonRpcLogger jsonrpcLogger = new JsonRpcLogger();
+        ChannelFuture channel = new ServerBootstrap()
             .handler(new LoggingHandler(LogLevel.DEBUG))
             .channel(NioServerSocketChannel.class)
             .childHandler(
                 new ChannelInitializer<Channel>() {
                     @Override
-                    protected void initChannel(Channel channel) {
+                    protected void initChannel(final Channel channel) {
                         try {
                             channel.config().setOption(ChannelOption.TCP_NODELAY, true);
                         } catch (ChannelException var3) {
                         }
 
-                        ChannelPipeline channelPipeline = channel.pipeline();
+                        ChannelPipeline pipeline = channel.pipeline();
                         if (sslContext != null) {
-                            channelPipeline.addLast(sslContext.newHandler(channel.alloc()));
+                            pipeline.addLast(sslContext.newHandler(channel.alloc()));
                         }
 
-                        channelPipeline.addLast(new HttpServerCodec())
+                        pipeline.addLast(new HttpServerCodec())
                             .addLast(new HttpObjectAggregator(65536))
                             .addLast(ManagementServer.this.authenticationHandler)
                             .addLast(new WebSocketServerProtocolHandler("/"))
                             .addLast(new WebSocketToJsonCodec())
                             .addLast(new JsonToWebSocketEncoder())
-                            .addLast(new Connection(channel, ManagementServer.this, minecraftApi, jsonRpcLogger));
+                            .addLast(new Connection(channel, ManagementServer.this, minecraftApi, jsonrpcLogger));
                     }
                 }
             )
             .group(this.nioEventLoopGroup)
             .localAddress(this.hostAndPort.getHost(), this.hostAndPort.getPort())
             .bind();
-        this.serverChannel = channelFuture.channel();
-        channelFuture.syncUninterruptibly();
+        this.serverChannel = channel.channel();
+        channel.syncUninterruptibly();
         LOGGER.info("Json-RPC Management connection listening on {}:{}", this.hostAndPort.getHost(), this.getPort());
     }
 
-    public void stop(boolean bl) throws InterruptedException {
+    public void stop(final boolean closeNioEventLoopGroup) throws InterruptedException {
         if (this.serverChannel != null) {
             this.serverChannel.close().sync();
             this.serverChannel = null;
         }
 
         this.connections.clear();
-        if (bl) {
+        if (closeNioEventLoopGroup) {
             this.nioEventLoopGroup.shutdownGracefully().sync();
         }
     }
@@ -126,9 +126,9 @@ public class ManagementServer {
         return this.serverChannel != null ? ((InetSocketAddress)this.serverChannel.localAddress()).getPort() : this.hostAndPort.getPort();
     }
 
-    void forEachConnection(Consumer<Connection> consumer) {
+    void forEachConnection(final Consumer<Connection> action) {
         synchronized (this.connections) {
-            this.connections.forEach(consumer);
+            this.connections.forEach(action);
         }
     }
 }

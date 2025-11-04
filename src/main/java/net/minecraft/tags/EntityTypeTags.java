@@ -1,7 +1,7 @@
 package net.minecraft.tags;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 
 public interface EntityTypeTags {
@@ -52,8 +52,8 @@ public interface EntityTypeTags {
     TagKey<EntityType<?>> NAUTILUS_HOSTILES = create("nautilus_hostiles");
     TagKey<EntityType<?>> CAN_FLOAT_WHILE_RIDDEN = create("can_float_while_ridden");
 
-    private static TagKey<EntityType<?>> create(String string) {
-        return TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.withDefaultNamespace(string));
+    private static TagKey<EntityType<?>> create(final String name) {
+        return TagKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace(name));
     }
 }
 

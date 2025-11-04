@@ -11,25 +11,25 @@ public class OwnerHurtByTargetGoal extends TargetGoal {
     private LivingEntity ownerLastHurtBy;
     private int timestamp;
 
-    public OwnerHurtByTargetGoal(TamableAnimal tamableAnimal) {
-        super(tamableAnimal, false);
-        this.tameAnimal = tamableAnimal;
+    public OwnerHurtByTargetGoal(final TamableAnimal tameAnimal) {
+        super(tameAnimal, false);
+        this.tameAnimal = tameAnimal;
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
     }
 
     @Override
     public boolean canUse() {
         if (this.tameAnimal.isTame() && !this.tameAnimal.isOrderedToSit()) {
-            LivingEntity livingEntity = this.tameAnimal.getOwner();
-            if (livingEntity == null) {
+            LivingEntity owner = this.tameAnimal.getOwner();
+            if (owner == null) {
                 return false;
             }
 
-            this.ownerLastHurtBy = livingEntity.getLastHurtByMob();
-            int i = livingEntity.getLastHurtByMobTimestamp();
-            return i != this.timestamp
+            this.ownerLastHurtBy = owner.getLastHurtByMob();
+            int ts = owner.getLastHurtByMobTimestamp();
+            return ts != this.timestamp
                 && this.canAttack(this.ownerLastHurtBy, TargetingConditions.DEFAULT)
-                && this.tameAnimal.wantsToAttack(this.ownerLastHurtBy, livingEntity);
+                && this.tameAnimal.wantsToAttack(this.ownerLastHurtBy, owner);
         } else {
             return false;
         }
@@ -38,9 +38,9 @@ public class OwnerHurtByTargetGoal extends TargetGoal {
     @Override
     public void start() {
         this.mob.setTarget(this.ownerLastHurtBy);
-        LivingEntity livingEntity = this.tameAnimal.getOwner();
-        if (livingEntity != null) {
-            this.timestamp = livingEntity.getLastHurtByMobTimestamp();
+        LivingEntity owner = this.tameAnimal.getOwner();
+        if (owner != null) {
+            this.timestamp = owner.getLastHurtByMobTimestamp();
         }
 
         super.start();

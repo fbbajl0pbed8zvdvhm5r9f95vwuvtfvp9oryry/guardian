@@ -28,7 +28,7 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 2.0);
 
-    protected DiodeBlock(BlockBehaviour.Properties properties) {
+    protected DiodeBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -36,168 +36,170 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     protected abstract MapCodec<? extends DiodeBlock> codec();
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.below();
-        return this.canSurviveOn(levelReader, blockPos2, levelReader.getBlockState(blockPos2));
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos belowPos = pos.below();
+        return this.canSurviveOn(level, belowPos, level.getBlockState(belowPos));
     }
 
-    protected boolean canSurviveOn(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return blockState.isFaceSturdy(levelReader, blockPos, Direction.UP, SupportType.RIGID);
+    protected boolean canSurviveOn(final LevelReader level, final BlockPos neightborPos, final BlockState neighborState) {
+        return neighborState.isFaceSturdy(level, neightborPos, Direction.UP, SupportType.RIGID);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!this.isLocked(serverLevel, blockPos, blockState)) {
-            boolean bl = blockState.getValue(POWERED);
-            boolean bl2 = this.shouldTurnOn(serverLevel, blockPos, blockState);
-            if (bl && !bl2) {
-                serverLevel.setBlock(blockPos, blockState.setValue(POWERED, false), 2);
-            } else if (!bl) {
-                serverLevel.setBlock(blockPos, blockState.setValue(POWERED, true), 2);
-                if (!bl2) {
-                    serverLevel.scheduleTick(blockPos, this, this.getDelay(blockState), TickPriority.VERY_HIGH);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!this.isLocked(level, pos, state)) {
+            boolean on = state.getValue(POWERED);
+            boolean shouldTurnOn = this.shouldTurnOn(level, pos, state);
+            if (on && !shouldTurnOn) {
+                level.setBlock(pos, state.setValue(POWERED, false), 2);
+            } else if (!on) {
+                level.setBlock(pos, state.setValue(POWERED, true), 2);
+                if (!shouldTurnOn) {
+                    level.scheduleTick(pos, this, this.getDelay(state), TickPriority.VERY_HIGH);
                 }
             }
         }
     }
 
     @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getSignal(blockGetter, blockPos, direction);
+    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getSignal(level, pos, direction);
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        if (!blockState.getValue(POWERED)) {
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        if (!state.getValue(POWERED)) {
             return 0;
         } else {
-            return blockState.getValue(FACING) == direction ? this.getOutputSignal(blockGetter, blockPos, blockState) : 0;
+            return state.getValue(FACING) == direction ? this.getOutputSignal(level, pos, state) : 0;
         }
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (blockState.canSurvive(level, blockPos)) {
-            this.checkTickOnNeighbor(level, blockPos, blockState);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        if (state.canSurvive(level, pos)) {
+            this.checkTickOnNeighbor(level, pos, state);
         } else {
-            BlockEntity blockEntity = blockState.hasBlockEntity() ? level.getBlockEntity(blockPos) : null;
-            dropResources(blockState, level, blockPos, blockEntity);
-            level.removeBlock(blockPos, false);
+            BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
+            dropResources(state, level, pos, blockEntity);
+            level.removeBlock(pos, false);
 
             for (Direction direction : Direction.values()) {
-                level.updateNeighborsAt(blockPos.relative(direction), this);
+                level.updateNeighborsAt(pos.relative(direction), this);
             }
         }
     }
 
-    protected void checkTickOnNeighbor(Level level, BlockPos blockPos, BlockState blockState) {
-        if (!this.isLocked(level, blockPos, blockState)) {
-            boolean bl = blockState.getValue(POWERED);
-            boolean bl2 = this.shouldTurnOn(level, blockPos, blockState);
-            if (bl != bl2 && !level.getBlockTicks().willTickThisTick(blockPos, this)) {
-                TickPriority tickPriority = TickPriority.HIGH;
-                if (this.shouldPrioritize(level, blockPos, blockState)) {
-                    tickPriority = TickPriority.EXTREMELY_HIGH;
-                } else if (bl) {
-                    tickPriority = TickPriority.VERY_HIGH;
+    protected void checkTickOnNeighbor(final Level level, final BlockPos pos, final BlockState state) {
+        if (!this.isLocked(level, pos, state)) {
+            boolean on = state.getValue(POWERED);
+            boolean shouldTurnOn = this.shouldTurnOn(level, pos, state);
+            if (on != shouldTurnOn && !level.getBlockTicks().willTickThisTick(pos, this)) {
+                TickPriority priority = TickPriority.HIGH;
+                if (this.shouldPrioritize(level, pos, state)) {
+                    priority = TickPriority.EXTREMELY_HIGH;
+                } else if (on) {
+                    priority = TickPriority.VERY_HIGH;
                 }
 
-                level.scheduleTick(blockPos, this, this.getDelay(blockState), tickPriority);
+                level.scheduleTick(pos, this, this.getDelay(state), priority);
             }
         }
     }
 
-    public boolean isLocked(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    public boolean isLocked(final LevelReader level, final BlockPos pos, final BlockState state) {
         return false;
     }
 
-    protected boolean shouldTurnOn(Level level, BlockPos blockPos, BlockState blockState) {
-        return this.getInputSignal(level, blockPos, blockState) > 0;
+    protected boolean shouldTurnOn(final Level level, final BlockPos pos, final BlockState state) {
+        return this.getInputSignal(level, pos, state) > 0;
     }
 
-    protected int getInputSignal(Level level, BlockPos blockPos, BlockState blockState) {
-        Direction direction = blockState.getValue(FACING);
-        BlockPos blockPos2 = blockPos.relative(direction);
-        int i = level.getSignal(blockPos2, direction);
-        if (i >= 15) {
-            return i;
+    protected int getInputSignal(final Level level, final BlockPos pos, final BlockState state) {
+        Direction direction = state.getValue(FACING);
+        BlockPos targetPos = pos.relative(direction);
+        int input = level.getSignal(targetPos, direction);
+        if (input >= 15) {
+            return input;
         }
 
-        BlockState blockState2 = level.getBlockState(blockPos2);
-        return Math.max(i, blockState2.is(Blocks.REDSTONE_WIRE) ? blockState2.getValue(RedStoneWireBlock.POWER) : 0);
+        BlockState targetBlockState = level.getBlockState(targetPos);
+        return Math.max(input, targetBlockState.is(Blocks.REDSTONE_WIRE) ? targetBlockState.getValue(RedStoneWireBlock.POWER) : 0);
     }
 
-    protected int getAlternateSignal(SignalGetter signalGetter, BlockPos blockPos, BlockState blockState) {
-        Direction direction = blockState.getValue(FACING);
-        Direction direction2 = direction.getClockWise();
-        Direction direction3 = direction.getCounterClockWise();
-        boolean bl = this.sideInputDiodesOnly();
+    protected int getAlternateSignal(final SignalGetter level, final BlockPos pos, final BlockState state) {
+        Direction direction = state.getValue(FACING);
+        Direction clockWise = direction.getClockWise();
+        Direction counterClockWise = direction.getCounterClockWise();
+        boolean sideInputDiodesOnly = this.sideInputDiodesOnly();
         return Math.max(
-            signalGetter.getControlInputSignal(blockPos.relative(direction2), direction2, bl),
-            signalGetter.getControlInputSignal(blockPos.relative(direction3), direction3, bl)
+            level.getControlInputSignal(pos.relative(clockWise), clockWise, sideInputDiodesOnly),
+            level.getControlInputSignal(pos.relative(counterClockWise), counterClockWise, sideInputDiodesOnly)
         );
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        if (this.shouldTurnOn(level, blockPos, blockState)) {
-            level.scheduleTick(blockPos, this, 1);
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
+        if (this.shouldTurnOn(level, pos, state)) {
+            level.scheduleTick(pos, this, 1);
         }
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        this.updateNeighborsInFront(level, blockPos, blockState);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        this.updateNeighborsInFront(level, pos, state);
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (!bl) {
-            this.updateNeighborsInFront(serverLevel, blockPos, blockState);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (!movedByPiston) {
+            this.updateNeighborsInFront(level, pos, state);
         }
     }
 
-    protected void updateNeighborsInFront(Level level, BlockPos blockPos, BlockState blockState) {
-        Direction direction = blockState.getValue(FACING);
-        BlockPos blockPos2 = blockPos.relative(direction.getOpposite());
+    protected void updateNeighborsInFront(final Level level, final BlockPos pos, final BlockState state) {
+        Direction direction = state.getValue(FACING);
+        BlockPos oppositePos = pos.relative(direction.getOpposite());
         Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(level, direction.getOpposite(), Direction.UP);
-        level.neighborChanged(blockPos2, this, orientation);
-        level.updateNeighborsAtExceptFromFacing(blockPos2, this, direction, orientation);
+        level.neighborChanged(oppositePos, this, orientation);
+        level.updateNeighborsAtExceptFromFacing(oppositePos, this, direction, orientation);
     }
 
     protected boolean sideInputDiodesOnly() {
         return false;
     }
 
-    protected int getOutputSignal(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
+    protected int getOutputSignal(final BlockGetter level, final BlockPos pos, final BlockState state) {
         return 15;
     }
 
-    public static boolean isDiode(BlockState blockState) {
-        return blockState.getBlock() instanceof DiodeBlock;
+    public static boolean isDiode(final BlockState state) {
+        return state.getBlock() instanceof DiodeBlock;
     }
 
-    public boolean shouldPrioritize(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
-        Direction direction = blockState.getValue(FACING).getOpposite();
-        BlockState blockState2 = blockGetter.getBlockState(blockPos.relative(direction));
-        return isDiode(blockState2) && blockState2.getValue(FACING) != direction;
+    public boolean shouldPrioritize(final BlockGetter level, final BlockPos pos, final BlockState state) {
+        Direction direction = state.getValue(FACING).getOpposite();
+        BlockState oppositeState = level.getBlockState(pos.relative(direction));
+        return isDiode(oppositeState) && oppositeState.getValue(FACING) != direction;
     }
 
-    protected abstract int getDelay(BlockState blockState);
+    protected abstract int getDelay(BlockState state);
 }
 

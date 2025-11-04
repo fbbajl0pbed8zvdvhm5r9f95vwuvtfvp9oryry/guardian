@@ -5,18 +5,16 @@ import net.minecraft.server.level.ServerPlayer;
 public interface OutgoingChatMessage {
     Component content();
 
-    void sendToPlayer(ServerPlayer serverPlayer, boolean bl, ChatType.Bound bound);
+    void sendToPlayer(ServerPlayer player, boolean filtered, ChatType.Bound chatType);
 
-    static OutgoingChatMessage create(PlayerChatMessage playerChatMessage) {
-        return playerChatMessage.isSystem()
-            ? new OutgoingChatMessage.Disguised(playerChatMessage.decoratedContent())
-            : new OutgoingChatMessage.Player(playerChatMessage);
+    static OutgoingChatMessage create(final PlayerChatMessage message) {
+        return message.isSystem() ? new OutgoingChatMessage.Disguised(message.decoratedContent()) : new OutgoingChatMessage.Player(message);
     }
 
     record Disguised(Component content) implements OutgoingChatMessage {
         @Override
-        public void sendToPlayer(ServerPlayer serverPlayer, boolean bl, ChatType.Bound bound) {
-            serverPlayer.connection.sendDisguisedChatMessage(this.content, bound);
+        public void sendToPlayer(final ServerPlayer player, final boolean filtered, final ChatType.Bound chatType) {
+            player.connection.sendDisguisedChatMessage(this.content, chatType);
         }
     }
 
@@ -27,10 +25,10 @@ public interface OutgoingChatMessage {
         }
 
         @Override
-        public void sendToPlayer(ServerPlayer serverPlayer, boolean bl, ChatType.Bound bound) {
-            PlayerChatMessage playerChatMessage = this.message.filter(bl);
-            if (!playerChatMessage.isFullyFiltered()) {
-                serverPlayer.connection.sendPlayerChatMessage(playerChatMessage, bound);
+        public void sendToPlayer(final ServerPlayer player, final boolean filtered, final ChatType.Bound chatType) {
+            PlayerChatMessage filteredMessage = this.message.filter(filtered);
+            if (!filteredMessage.isFullyFiltered()) {
+                player.connection.sendPlayerChatMessage(filteredMessage, chatType);
             }
         }
     }

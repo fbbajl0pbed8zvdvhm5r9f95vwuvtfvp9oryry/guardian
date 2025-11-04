@@ -28,16 +28,16 @@ public record PiercingWeapon(
     Optional<Holder<SoundEvent>> hitSound
 ) {
     public static final Codec<PiercingWeapon> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("min_reach", 0.0F).forGetter(PiercingWeapon::minReach),
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("max_reach", 3.0F).forGetter(PiercingWeapon::maxReach),
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("hitbox_margin", 0.3F).forGetter(PiercingWeapon::hitboxMargin),
+        i -> i.group(
+                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("min_reach", 0.0F).forGetter(PiercingWeapon::minReach),
+                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("max_reach", 3.0F).forGetter(PiercingWeapon::maxReach),
+                ExtraCodecs.floatRange(0.0F, 1.0F).optionalFieldOf("hitbox_margin", 0.3F).forGetter(PiercingWeapon::hitboxMargin),
                 Codec.BOOL.optionalFieldOf("deals_knockback", true).forGetter(PiercingWeapon::dealsKnockback),
                 Codec.BOOL.optionalFieldOf("dismounts", false).forGetter(PiercingWeapon::dismounts),
                 SoundEvent.CODEC.optionalFieldOf("sound").forGetter(PiercingWeapon::sound),
                 SoundEvent.CODEC.optionalFieldOf("hit_sound").forGetter(PiercingWeapon::hitSound)
             )
-            .apply(instance, PiercingWeapon::new)
+            .apply(i, PiercingWeapon::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, PiercingWeapon> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.FLOAT,
@@ -57,50 +57,48 @@ public record PiercingWeapon(
         PiercingWeapon::new
     );
 
-    public void makeSound(Entity entity) {
+    public void makeSound(final Entity causer) {
         this.sound
             .ifPresent(
-                holder -> entity.level()
-                    .playSound(entity, entity.getX(), entity.getY(), entity.getZ(), (Holder<SoundEvent>)holder, entity.getSoundSource(), 1.0F, 1.0F)
+                s -> causer.level().playSound(causer, causer.getX(), causer.getY(), causer.getZ(), (Holder<SoundEvent>)s, causer.getSoundSource(), 1.0F, 1.0F)
             );
     }
 
-    public void makeHitSound(Entity entity) {
+    public void makeHitSound(final Entity causer) {
         this.hitSound
             .ifPresent(
-                holder -> entity.level()
-                    .playSound(null, entity.getX(), entity.getY(), entity.getZ(), (Holder<SoundEvent>)holder, entity.getSoundSource(), 1.0F, 1.0F)
+                s -> causer.level().playSound(null, causer.getX(), causer.getY(), causer.getZ(), (Holder<SoundEvent>)s, causer.getSoundSource(), 1.0F, 1.0F)
             );
     }
 
-    public static boolean canHitEntity(Entity entity, Entity entity2) {
-        if (!entity2.canBeHitByProjectile()) {
-            return false;
-        } else {
-            return entity2 instanceof Player player && entity instanceof Player player2 && !player2.canHarmPlayer(player)
+    public static boolean canHitEntity(final Entity jabber, final Entity target) {
+        if (target.canBeHitByProjectile() && !target.isInvulnerable() && target.isAlive()) {
+            return target instanceof Player targetPlayer && jabber instanceof Player jabbingPlayer && !jabbingPlayer.canHarmPlayer(targetPlayer)
                 ? false
-                : !entity.isPassengerOfSameVehicle(entity2);
+                : !jabber.isPassengerOfSameVehicle(target);
+        } else {
+            return false;
         }
     }
 
-    public void attack(LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
-        float f = (float)livingEntity.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        boolean bl = false;
+    public void attack(final LivingEntity attacker, final EquipmentSlot hand) {
+        float damage = (float)attacker.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        boolean hitSomething = false;
 
-        for (EntityHitResult entityHitResult : ProjectileUtil.getHitEntitiesAlong(
-            livingEntity, this.minReach, this.maxReach, this.hitboxMargin, entity -> canHitEntity(livingEntity, entity)
+        for (EntityHitResult hitResult : ProjectileUtil.getHitEntitiesAlong(
+            attacker, this.minReach, this.maxReach, this.hitboxMargin, e -> canHitEntity(attacker, e)
         )) {
-            bl |= livingEntity.stabAttack(equipmentSlot, entityHitResult.getEntity(), f, true, this.dealsKnockback, this.dismounts);
+            hitSomething |= attacker.stabAttack(hand, hitResult.getEntity(), damage, true, this.dealsKnockback, this.dismounts);
         }
 
-        livingEntity.onAttack();
-        livingEntity.lungeForwardMaybe();
-        if (bl) {
-            this.makeHitSound(livingEntity);
+        attacker.onAttack();
+        attacker.lungeForwardMaybe();
+        if (hitSomething) {
+            this.makeHitSound(attacker);
         }
 
-        this.makeSound(livingEntity);
-        livingEntity.swing(InteractionHand.MAIN_HAND, false);
+        this.makeSound(attacker);
+        attacker.swing(InteractionHand.MAIN_HAND, false);
     }
 }
 

@@ -30,8 +30,8 @@ public abstract class AbstractPiglin extends Monster {
     private static final int DEFAULT_TIME_IN_OVERWORLD = 0;
     protected int timeInOverworld = 0;
 
-    public AbstractPiglin(EntityType<? extends AbstractPiglin> entityType, Level level) {
-        super(entityType, level);
+    public AbstractPiglin(final EntityType<? extends AbstractPiglin> type, final Level level) {
+        super(type, level);
         this.setCanPickUpLoot(true);
         this.applyOpenDoorsAbility();
         this.setPathfindingMalus(PathType.DANGER_FIRE, 16.0F);
@@ -46,8 +46,8 @@ public abstract class AbstractPiglin extends Monster {
 
     protected abstract boolean canHunt();
 
-    public void setImmuneToZombification(boolean bl) {
-        this.getEntityData().set(DATA_IMMUNE_TO_ZOMBIFICATION, bl);
+    public void setImmuneToZombification(final boolean isImmuneToZombification) {
+        this.getEntityData().set(DATA_IMMUNE_TO_ZOMBIFICATION, isImmuneToZombification);
     }
 
     protected boolean isImmuneToZombification() {
@@ -55,29 +55,29 @@ public abstract class AbstractPiglin extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_IMMUNE_TO_ZOMBIFICATION, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_IMMUNE_TO_ZOMBIFICATION, false);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
-        valueOutput.putInt("TimeInOverworld", this.timeInOverworld);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
+        output.putInt("TimeInOverworld", this.timeInOverworld);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setCanPickUpLoot(valueInput.getBooleanOr("CanPickUpLoot", true));
-        this.setImmuneToZombification(valueInput.getBooleanOr("IsImmuneToZombification", false));
-        this.timeInOverworld = valueInput.getIntOr("TimeInOverworld", 0);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setCanPickUpLoot(input.getBooleanOr("CanPickUpLoot", true));
+        this.setImmuneToZombification(input.getBooleanOr("IsImmuneToZombification", false));
+        this.timeInOverworld = input.getIntOr("TimeInOverworld", 0);
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep(final ServerLevel level) {
+        super.customServerAiStep(level);
         if (this.isConverting()) {
             this.timeInOverworld++;
         } else {
@@ -86,13 +86,13 @@ public abstract class AbstractPiglin extends Monster {
 
         if (this.timeInOverworld > 300) {
             this.playConvertedSound();
-            this.finishConversion(serverLevel);
+            this.finishConversion(level);
         }
     }
 
     @VisibleForTesting
-    public void setTimeInOverworld(int i) {
-        this.timeInOverworld = i;
+    public void setTimeInOverworld(final int timeInOverworld) {
+        this.timeInOverworld = timeInOverworld;
     }
 
     public boolean isConverting() {
@@ -101,11 +101,11 @@ public abstract class AbstractPiglin extends Monster {
             && this.level().environmentAttributes().getValue(EnvironmentAttributes.PIGLINS_ZOMBIFY, this.position());
     }
 
-    protected void finishConversion(ServerLevel serverLevel) {
+    protected void finishConversion(final ServerLevel level) {
         this.convertTo(
             EntityType.ZOMBIFIED_PIGLIN,
             ConversionParams.single(this, true, true),
-            zombifiedPiglin -> zombifiedPiglin.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0))
+            zombified -> zombified.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0))
         );
     }
 

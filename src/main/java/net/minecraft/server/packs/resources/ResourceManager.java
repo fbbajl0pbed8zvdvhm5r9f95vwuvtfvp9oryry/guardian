@@ -6,17 +6,17 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 
 public interface ResourceManager extends ResourceProvider {
     Set<String> getNamespaces();
 
-    List<Resource> getResourceStack(ResourceLocation resourceLocation);
+    List<Resource> getResourceStack(Identifier location);
 
-    Map<ResourceLocation, Resource> listResources(String string, Predicate<ResourceLocation> predicate);
+    Map<Identifier, Resource> listResources(String directory, Predicate<Identifier> filter);
 
-    Map<ResourceLocation, List<Resource>> listResourceStacks(String string, Predicate<ResourceLocation> predicate);
+    Map<Identifier, List<Resource>> listResourceStacks(String directory, Predicate<Identifier> filter);
 
     Stream<PackResources> listPacks();
 
@@ -29,22 +29,22 @@ public interface ResourceManager extends ResourceProvider {
         }
 
         @Override
-        public Optional<Resource> getResource(ResourceLocation resourceLocation) {
+        public Optional<Resource> getResource(final Identifier location) {
             return Optional.empty();
         }
 
         @Override
-        public List<Resource> getResourceStack(ResourceLocation resourceLocation) {
+        public List<Resource> getResourceStack(final Identifier location) {
             return List.of();
         }
 
         @Override
-        public Map<ResourceLocation, Resource> listResources(String string, Predicate<ResourceLocation> predicate) {
+        public Map<Identifier, Resource> listResources(final String directory, final Predicate<Identifier> filter) {
             return Map.of();
         }
 
         @Override
-        public Map<ResourceLocation, List<Resource>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
+        public Map<Identifier, List<Resource>> listResourceStacks(final String directory, final Predicate<Identifier> filter) {
             return Map.of();
         }
 

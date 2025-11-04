@@ -7,7 +7,6 @@ import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.CommonLinks;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -31,54 +31,56 @@ public class RealmsTermsScreen extends RealmsScreen {
     private final RealmsServer realmsServer;
     private boolean onLink;
 
-    public RealmsTermsScreen(Screen screen, RealmsServer realmsServer) {
+    public RealmsTermsScreen(final Screen lastScreen, final RealmsServer realmsServer) {
         super(TITLE);
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.realmsServer = realmsServer;
     }
 
     @Override
     public void init() {
-        int i = this.width / 4 - 2;
+        int columnWidth = this.width / 4 - 2;
         this.addRenderableWidget(
-            Button.builder(Component.translatable("mco.terms.buttons.agree"), button -> this.agreedToTos()).bounds(this.width / 4, row(12), i, 20).build()
+            Button.builder(Component.translatable("mco.terms.buttons.agree"), button -> this.agreedToTos())
+                .bounds(this.width / 4, row(12), columnWidth, 20)
+                .build()
         );
         this.addRenderableWidget(
             Button.builder(Component.translatable("mco.terms.buttons.disagree"), button -> this.minecraft.setScreen(this.lastScreen))
-                .bounds(this.width / 2 + 4, row(12), i, 20)
+                .bounds(this.width / 2 + 4, row(12), columnWidth, 20)
                 .build()
         );
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.key() == 256) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.key() == 256) {
             this.minecraft.setScreen(this.lastScreen);
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
     private void agreedToTos() {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+        RealmsClient client = RealmsClient.getOrCreate();
 
         try {
-            realmsClient.agreeToTos();
+            client.agreeToTos();
             this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new GetServerDetailsTask(this.lastScreen, this.realmsServer)));
-        } catch (RealmsServiceException realmsServiceException) {
-            LOGGER.error("Couldn't agree to TOS", realmsServiceException);
+        } catch (RealmsServiceException e) {
+            LOGGER.error("Couldn't agree to TOS", e);
         }
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
         if (this.onLink) {
             this.minecraft.keyboardHandler.setClipboard(CommonLinks.REALMS_TERMS.toString());
             Util.getPlatform().openUri(CommonLinks.REALMS_TERMS);
             return true;
         } else {
-            return super.mouseClicked(mouseButtonEvent, bl);
+            return super.mouseClicked(event, doubleClick);
         }
     }
 
@@ -88,17 +90,17 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
-        guiGraphics.drawString(this.font, TERMS_STATIC_TEXT, this.width / 2 - 120, row(5), -1);
-        int k = this.font.width(TERMS_STATIC_TEXT);
-        int l = this.width / 2 - 121 + k;
-        int m = row(5);
-        int n = l + this.font.width(TERMS_LINK_TEXT) + 1;
-        int o = m + 1 + 9;
-        this.onLink = l <= i && i <= n && m <= j && j <= o;
-        guiGraphics.drawString(this.font, TERMS_LINK_TEXT, this.width / 2 - 120 + k, row(5), this.onLink ? -9670204 : -13408581);
+    public void render(final GuiGraphics graphics, final int xm, final int ym, final float a) {
+        super.render(graphics, xm, ym, a);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
+        graphics.drawString(this.font, TERMS_STATIC_TEXT, this.width / 2 - 120, row(5), -1);
+        int firstPartWidth = this.font.width(TERMS_STATIC_TEXT);
+        int x1 = this.width / 2 - 121 + firstPartWidth;
+        int y1 = row(5);
+        int x2 = x1 + this.font.width(TERMS_LINK_TEXT) + 1;
+        int y2 = y1 + 1 + 9;
+        this.onLink = x1 <= xm && xm <= x2 && y1 <= ym && ym <= y2;
+        graphics.drawString(this.font, TERMS_LINK_TEXT, this.width / 2 - 120 + firstPartWidth, row(5), this.onLink ? -9670204 : -13408581);
     }
 }
 

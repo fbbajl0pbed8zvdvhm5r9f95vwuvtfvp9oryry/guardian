@@ -12,35 +12,40 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 public record EquipmentTable(ResourceKey<LootTable> lootTable, Map<EquipmentSlot, Float> slotDropChances) {
     public static final Codec<Map<EquipmentSlot, Float>> DROP_CHANCES_CODEC = Codec.either(Codec.FLOAT, Codec.unboundedMap(EquipmentSlot.CODEC, Codec.FLOAT))
-        .xmap(either -> either.map(EquipmentTable::createForAllSlots, Function.identity()), map -> {
-            boolean bl = map.values().stream().distinct().count() == 1L;
-            boolean bl2 = map.keySet().containsAll(EquipmentSlot.VALUES);
-            return bl && bl2 ? Either.left(map.values().stream().findFirst().orElse(0.0F)) : Either.right((Map<EquipmentSlot, Float>)map);
-        });
+        .xmap(
+            either -> either.map(EquipmentTable::createForAllSlots, Function.identity()),
+            provider -> {
+                boolean dropChancesTheSame = provider.values().stream().distinct().count() == 1L;
+                boolean allSlotsArePresent = provider.keySet().containsAll(EquipmentSlot.VALUES);
+                return dropChancesTheSame && allSlotsArePresent
+                    ? Either.left(provider.values().stream().findFirst().orElse(0.0F))
+                    : Either.right((Map<EquipmentSlot, Float>)provider);
+            }
+        );
     public static final Codec<EquipmentTable> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 LootTable.KEY_CODEC.fieldOf("loot_table").forGetter(EquipmentTable::lootTable),
                 DROP_CHANCES_CODEC.optionalFieldOf("slot_drop_chances", Map.of()).forGetter(EquipmentTable::slotDropChances)
             )
-            .apply(instance, EquipmentTable::new)
+            .apply(i, EquipmentTable::new)
     );
 
-    public EquipmentTable(ResourceKey<LootTable> resourceKey, float f) {
-        this(resourceKey, createForAllSlots(f));
+    public EquipmentTable(final ResourceKey<LootTable> lootTable, final float dropChance) {
+        this(lootTable, createForAllSlots(dropChance));
     }
 
-    private static Map<EquipmentSlot, Float> createForAllSlots(float f) {
-        return createForAllSlots(List.of(EquipmentSlot.values()), f);
+    private static Map<EquipmentSlot, Float> createForAllSlots(final float dropChance) {
+        return createForAllSlots(List.of(EquipmentSlot.values()), dropChance);
     }
 
-    private static Map<EquipmentSlot, Float> createForAllSlots(List<EquipmentSlot> list, float f) {
-        Map<EquipmentSlot, Float> map = Maps.newHashMap();
+    private static Map<EquipmentSlot, Float> createForAllSlots(final List<EquipmentSlot> slots, final float dropChance) {
+        Map<EquipmentSlot, Float> values = Maps.newHashMap();
 
-        for (EquipmentSlot equipmentSlot : list) {
-            map.put(equipmentSlot, f);
+        for (EquipmentSlot slot : slots) {
+            values.put(slot, dropChance);
         }
 
-        return map;
+        return values;
     }
 }
 

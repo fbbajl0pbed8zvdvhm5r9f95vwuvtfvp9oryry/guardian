@@ -18,7 +18,7 @@ public class JukeboxSongPlayer {
     private final BlockPos blockPos;
     private final JukeboxSongPlayer.OnSongChanged onSongChanged;
 
-    public JukeboxSongPlayer(JukeboxSongPlayer.OnSongChanged onSongChanged, BlockPos blockPos) {
+    public JukeboxSongPlayer(final JukeboxSongPlayer.OnSongChanged onSongChanged, final BlockPos blockPos) {
         this.onSongChanged = onSongChanged;
         this.blockPos = blockPos;
     }
@@ -35,39 +35,39 @@ public class JukeboxSongPlayer {
         return this.ticksSinceSongStarted;
     }
 
-    public void setSongWithoutPlaying(Holder<JukeboxSong> holder, long l) {
-        if (!holder.value().hasFinished(l)) {
-            this.song = holder;
-            this.ticksSinceSongStarted = l;
+    public void setSongWithoutPlaying(final Holder<JukeboxSong> song, final long ticksSinceSongStarted) {
+        if (!song.value().hasFinished(ticksSinceSongStarted)) {
+            this.song = song;
+            this.ticksSinceSongStarted = ticksSinceSongStarted;
         }
     }
 
-    public void play(LevelAccessor levelAccessor, Holder<JukeboxSong> holder) {
-        this.song = holder;
+    public void play(final LevelAccessor level, final Holder<JukeboxSong> song) {
+        this.song = song;
         this.ticksSinceSongStarted = 0L;
-        int i = levelAccessor.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).getId(this.song.value());
-        levelAccessor.levelEvent(null, 1010, this.blockPos, i);
+        int songId = level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).getId(this.song.value());
+        level.levelEvent(null, 1010, this.blockPos, songId);
         this.onSongChanged.notifyChange();
     }
 
-    public void stop(LevelAccessor levelAccessor, @Nullable BlockState blockState) {
+    public void stop(final LevelAccessor level, final @Nullable BlockState blockState) {
         if (this.song != null) {
             this.song = null;
             this.ticksSinceSongStarted = 0L;
-            levelAccessor.gameEvent(GameEvent.JUKEBOX_STOP_PLAY, this.blockPos, GameEvent.Context.of(blockState));
-            levelAccessor.levelEvent(1011, this.blockPos, 0);
+            level.gameEvent(GameEvent.JUKEBOX_STOP_PLAY, this.blockPos, GameEvent.Context.of(blockState));
+            level.levelEvent(1011, this.blockPos, 0);
             this.onSongChanged.notifyChange();
         }
     }
 
-    public void tick(LevelAccessor levelAccessor, @Nullable BlockState blockState) {
+    public void tick(final LevelAccessor level, final @Nullable BlockState blockState) {
         if (this.song != null) {
             if (this.song.value().hasFinished(this.ticksSinceSongStarted)) {
-                this.stop(levelAccessor, blockState);
+                this.stop(level, blockState);
             } else {
                 if (this.shouldEmitJukeboxPlayingEvent()) {
-                    levelAccessor.gameEvent(GameEvent.JUKEBOX_PLAY, this.blockPos, GameEvent.Context.of(blockState));
-                    spawnMusicParticles(levelAccessor, this.blockPos);
+                    level.gameEvent(GameEvent.JUKEBOX_PLAY, this.blockPos, GameEvent.Context.of(blockState));
+                    spawnMusicParticles(level, this.blockPos);
                 }
 
                 this.ticksSinceSongStarted++;
@@ -79,11 +79,11 @@ public class JukeboxSongPlayer {
         return this.ticksSinceSongStarted % 20L == 0L;
     }
 
-    private static void spawnMusicParticles(LevelAccessor levelAccessor, BlockPos blockPos) {
-        if (levelAccessor instanceof ServerLevel serverLevel) {
-            Vec3 vec3 = Vec3.atBottomCenterOf(blockPos).add(0.0, 1.2F, 0.0);
-            float f = levelAccessor.getRandom().nextInt(4) / 24.0F;
-            serverLevel.sendParticles(ParticleTypes.NOTE, vec3.x(), vec3.y(), vec3.z(), 0, f, 0.0, 0.0, 1.0);
+    private static void spawnMusicParticles(final LevelAccessor level, final BlockPos blockPos) {
+        if (level instanceof ServerLevel serverLevel) {
+            Vec3 pos = Vec3.atBottomCenterOf(blockPos).add(0.0, 1.2F, 0.0);
+            float randomColor = level.getRandom().nextInt(4) / 24.0F;
+            serverLevel.sendParticles(ParticleTypes.NOTE, pos.x(), pos.y(), pos.z(), 0, randomColor, 0.0, 0.0, 1.0);
         }
     }
 

@@ -10,39 +10,39 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class CoralTreeFeature extends CoralFeature {
-    public CoralTreeFeature(Codec<NoneFeatureConfiguration> codec) {
+    public CoralTreeFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    protected boolean placeFeature(LevelAccessor levelAccessor, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        int i = randomSource.nextInt(3) + 1;
+    protected boolean placeFeature(final LevelAccessor level, final RandomSource random, final BlockPos origin, final BlockState state) {
+        BlockPos.MutableBlockPos mutPos = origin.mutable();
+        int trunckHeight = random.nextInt(3) + 1;
 
-        for (int j = 0; j < i; j++) {
-            if (!this.placeCoralBlock(levelAccessor, randomSource, mutableBlockPos, blockState)) {
+        for (int i = 0; i < trunckHeight; i++) {
+            if (!this.placeCoralBlock(level, random, mutPos, state)) {
                 return true;
             }
 
-            mutableBlockPos.move(Direction.UP);
+            mutPos.move(Direction.UP);
         }
 
-        BlockPos blockPos2 = mutableBlockPos.immutable();
-        int k = randomSource.nextInt(3) + 2;
-        List<Direction> list = Direction.Plane.HORIZONTAL.shuffledCopy(randomSource);
+        BlockPos trunckTopPos = mutPos.immutable();
+        int nBranches = random.nextInt(3) + 2;
+        List<Direction> directions = Direction.Plane.HORIZONTAL.shuffledCopy(random);
 
-        for (Direction direction : list.subList(0, k)) {
-            mutableBlockPos.set(blockPos2);
-            mutableBlockPos.move(direction);
-            int l = randomSource.nextInt(5) + 2;
-            int m = 0;
+        for (Direction branchDirection : directions.subList(0, nBranches)) {
+            mutPos.set(trunckTopPos);
+            mutPos.move(branchDirection);
+            int branchHeight = random.nextInt(5) + 2;
+            int segmentLength = 0;
 
-            for (int n = 0; n < l && this.placeCoralBlock(levelAccessor, randomSource, mutableBlockPos, blockState); n++) {
-                m++;
-                mutableBlockPos.move(Direction.UP);
-                if (n == 0 || m >= 2 && randomSource.nextFloat() < 0.25F) {
-                    mutableBlockPos.move(direction);
-                    m = 0;
+            for (int j = 0; j < branchHeight && this.placeCoralBlock(level, random, mutPos, state); j++) {
+                segmentLength++;
+                mutPos.move(Direction.UP);
+                if (j == 0 || segmentLength >= 2 && random.nextFloat() < 0.25F) {
+                    mutPos.move(branchDirection);
+                    segmentLength = 0;
                 }
             }
         }

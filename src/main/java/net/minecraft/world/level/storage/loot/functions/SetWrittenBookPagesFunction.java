@@ -14,34 +14,31 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetWrittenBookPagesFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetWrittenBookPagesFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    WrittenBookContent.PAGES_CODEC.fieldOf("pages").forGetter(setWrittenBookPagesFunction -> setWrittenBookPagesFunction.pages),
-                    ListOperation.UNLIMITED_CODEC.forGetter(setWrittenBookPagesFunction -> setWrittenBookPagesFunction.pageOperation)
-                )
+                i.group(WrittenBookContent.PAGES_CODEC.fieldOf("pages").forGetter(f -> f.pages), ListOperation.UNLIMITED_CODEC.forGetter(f -> f.pageOperation))
             )
-            .apply(instance, SetWrittenBookPagesFunction::new)
+            .apply(i, SetWrittenBookPagesFunction::new)
     );
     private final List<Filterable<Component>> pages;
     private final ListOperation pageOperation;
 
-    protected SetWrittenBookPagesFunction(List<LootItemCondition> list, List<Filterable<Component>> list2, ListOperation listOperation) {
-        super(list);
-        this.pages = list2;
-        this.pageOperation = listOperation;
+    protected SetWrittenBookPagesFunction(final List<LootItemCondition> predicates, final List<Filterable<Component>> pages, final ListOperation pageOperation) {
+        super(predicates);
+        this.pages = pages;
+        this.pageOperation = pageOperation;
     }
 
     @Override
-    protected ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    protected ItemStack run(final ItemStack itemStack, final LootContext context) {
         itemStack.update(DataComponents.WRITTEN_BOOK_CONTENT, WrittenBookContent.EMPTY, this::apply);
         return itemStack;
     }
 
     @VisibleForTesting
-    public WrittenBookContent apply(WrittenBookContent writtenBookContent) {
-        List<Filterable<Component>> list = this.pageOperation.apply(writtenBookContent.pages(), this.pages);
-        return writtenBookContent.withReplacedPages(list);
+    public WrittenBookContent apply(final WrittenBookContent original) {
+        List<Filterable<Component>> newPages = this.pageOperation.apply(original.pages(), this.pages);
+        return original.withReplacedPages(newPages);
     }
 
     @Override

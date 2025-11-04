@@ -19,7 +19,7 @@ public record ClientboundMoveVehiclePacket(Vec3 position, float yRot, float xRot
         ClientboundMoveVehiclePacket::new
     );
 
-    public static ClientboundMoveVehiclePacket fromEntity(Entity entity) {
+    public static ClientboundMoveVehiclePacket fromEntity(final Entity entity) {
         return new ClientboundMoveVehiclePacket(entity.position(), entity.getYRot(), entity.getXRot());
     }
 
@@ -28,8 +28,8 @@ public record ClientboundMoveVehiclePacket(Vec3 position, float yRot, float xRot
         return GamePacketTypes.CLIENTBOUND_MOVE_VEHICLE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleMoveVehicle(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleMoveVehicle(this);
     }
 }
 

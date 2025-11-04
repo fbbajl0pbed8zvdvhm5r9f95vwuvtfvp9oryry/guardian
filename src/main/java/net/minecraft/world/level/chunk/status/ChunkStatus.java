@@ -8,7 +8,7 @@ import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
@@ -36,29 +36,31 @@ public class ChunkStatus {
     private final ChunkType chunkType;
     private final EnumSet<Heightmap.Types> heightmapsAfter;
 
-    private static ChunkStatus register(String string, @Nullable ChunkStatus chunkStatus, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType) {
-        return Registry.register(BuiltInRegistries.CHUNK_STATUS, string, new ChunkStatus(chunkStatus, enumSet, chunkType));
+    private static ChunkStatus register(
+        final String name, final @Nullable ChunkStatus parent, final EnumSet<Heightmap.Types> heightmaps, final ChunkType chunkType
+    ) {
+        return Registry.register(BuiltInRegistries.CHUNK_STATUS, name, new ChunkStatus(parent, heightmaps, chunkType));
     }
 
     public static List<ChunkStatus> getStatusList() {
         List<ChunkStatus> list = Lists.newArrayList();
 
-        ChunkStatus chunkStatus;
-        for (chunkStatus = FULL; chunkStatus.getParent() != chunkStatus; chunkStatus = chunkStatus.getParent()) {
-            list.add(chunkStatus);
+        ChunkStatus status;
+        for (status = FULL; status.getParent() != status; status = status.getParent()) {
+            list.add(status);
         }
 
-        list.add(chunkStatus);
+        list.add(status);
         Collections.reverse(list);
         return list;
     }
 
     @VisibleForTesting
-    protected ChunkStatus(@Nullable ChunkStatus chunkStatus, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType) {
-        this.parent = chunkStatus == null ? this : chunkStatus;
+    protected ChunkStatus(final @Nullable ChunkStatus parent, final EnumSet<Heightmap.Types> heightmapsAfter, final ChunkType chunkType) {
+        this.parent = parent == null ? this : parent;
         this.chunkType = chunkType;
-        this.heightmapsAfter = enumSet;
-        this.index = chunkStatus == null ? 0 : chunkStatus.getIndex() + 1;
+        this.heightmapsAfter = heightmapsAfter;
+        this.index = parent == null ? 0 : parent.getIndex() + 1;
     }
 
     public int getIndex() {
@@ -73,32 +75,32 @@ public class ChunkStatus {
         return this.chunkType;
     }
 
-    public static ChunkStatus byName(String string) {
-        return BuiltInRegistries.CHUNK_STATUS.getValue(ResourceLocation.tryParse(string));
+    public static ChunkStatus byName(final String key) {
+        return BuiltInRegistries.CHUNK_STATUS.getValue(Identifier.tryParse(key));
     }
 
     public EnumSet<Heightmap.Types> heightmapsAfter() {
         return this.heightmapsAfter;
     }
 
-    public boolean isOrAfter(ChunkStatus chunkStatus) {
-        return this.getIndex() >= chunkStatus.getIndex();
+    public boolean isOrAfter(final ChunkStatus step) {
+        return this.getIndex() >= step.getIndex();
     }
 
-    public boolean isAfter(ChunkStatus chunkStatus) {
-        return this.getIndex() > chunkStatus.getIndex();
+    public boolean isAfter(final ChunkStatus step) {
+        return this.getIndex() > step.getIndex();
     }
 
-    public boolean isOrBefore(ChunkStatus chunkStatus) {
-        return this.getIndex() <= chunkStatus.getIndex();
+    public boolean isOrBefore(final ChunkStatus step) {
+        return this.getIndex() <= step.getIndex();
     }
 
-    public boolean isBefore(ChunkStatus chunkStatus) {
-        return this.getIndex() < chunkStatus.getIndex();
+    public boolean isBefore(final ChunkStatus step) {
+        return this.getIndex() < step.getIndex();
     }
 
-    public static ChunkStatus max(ChunkStatus chunkStatus, ChunkStatus chunkStatus2) {
-        return chunkStatus.isAfter(chunkStatus2) ? chunkStatus : chunkStatus2;
+    public static ChunkStatus max(final ChunkStatus a, final ChunkStatus b) {
+        return a.isAfter(b) ? a : b;
     }
 
     @Override

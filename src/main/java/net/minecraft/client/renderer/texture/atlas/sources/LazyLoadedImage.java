@@ -7,21 +7,21 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LazyLoadedImage {
-    private final ResourceLocation id;
+    private final Identifier id;
     private final Resource resource;
     private final AtomicReference<@Nullable NativeImage> image = new AtomicReference<>();
     private final AtomicInteger referenceCount;
 
-    public LazyLoadedImage(ResourceLocation resourceLocation, Resource resource, int i) {
-        this.id = resourceLocation;
+    public LazyLoadedImage(final Identifier id, final Resource resource, final int count) {
+        this.id = id;
         this.resource = resource;
-        this.referenceCount = new AtomicInteger(i);
+        this.referenceCount = new AtomicInteger(count);
     }
 
     public NativeImage get() throws IOException {
@@ -30,11 +30,11 @@ public class LazyLoadedImage {
             synchronized (this) {
                 nativeImage = this.image.get();
                 if (nativeImage == null) {
-                    try (InputStream inputStream = this.resource.open()) {
-                        nativeImage = NativeImage.read(inputStream);
+                    try (InputStream stream = this.resource.open()) {
+                        nativeImage = NativeImage.read(stream);
                         this.image.set(nativeImage);
-                    } catch (IOException iOException) {
-                        throw new IOException("Failed to load image " + this.id, iOException);
+                    } catch (IOException e) {
+                        throw new IOException("Failed to load image " + this.id, e);
                     }
                 }
             }
@@ -44,8 +44,8 @@ public class LazyLoadedImage {
     }
 
     public void release() {
-        int i = this.referenceCount.decrementAndGet();
-        if (i <= 0) {
+        int references = this.referenceCount.decrementAndGet();
+        if (references <= 0) {
             NativeImage nativeImage = this.image.getAndSet(null);
             if (nativeImage != null) {
                 nativeImage.close();

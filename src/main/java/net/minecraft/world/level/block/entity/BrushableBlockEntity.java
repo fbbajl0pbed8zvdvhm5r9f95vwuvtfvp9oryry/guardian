@@ -51,60 +51,60 @@ public class BrushableBlockEntity extends BlockEntity {
     private @Nullable ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
 
-    public BrushableBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BRUSHABLE_BLOCK, blockPos, blockState);
+    public BrushableBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.BRUSHABLE_BLOCK, worldPosition, blockState);
     }
 
-    public boolean brush(long l, ServerLevel serverLevel, LivingEntity livingEntity, Direction direction, ItemStack itemStack) {
+    public boolean brush(final long gameTime, final ServerLevel level, final LivingEntity user, final Direction direction, final ItemStack brush) {
         if (this.hitDirection == null) {
             this.hitDirection = direction;
         }
 
-        this.brushCountResetsAtTick = l + 40L;
-        if (l < this.coolDownEndsAtTick) {
+        this.brushCountResetsAtTick = gameTime + 40L;
+        if (gameTime < this.coolDownEndsAtTick) {
             return false;
         }
 
-        this.coolDownEndsAtTick = l + 10L;
-        this.unpackLootTable(serverLevel, livingEntity, itemStack);
-        int i = this.getCompletionState();
+        this.coolDownEndsAtTick = gameTime + 10L;
+        this.unpackLootTable(level, user, brush);
+        int previousCompletionState = this.getCompletionState();
         if (++this.brushCount >= 10) {
-            this.brushingCompleted(serverLevel, livingEntity, itemStack);
+            this.brushingCompleted(level, user, brush);
             return true;
         }
 
-        serverLevel.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), 2);
-        int j = this.getCompletionState();
-        if (i != j) {
-            BlockState blockState = this.getBlockState();
-            BlockState blockState2 = blockState.setValue(BlockStateProperties.DUSTED, j);
-            serverLevel.setBlock(this.getBlockPos(), blockState2, 3);
+        level.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), 2);
+        int completionState = this.getCompletionState();
+        if (previousCompletionState != completionState) {
+            BlockState previousState = this.getBlockState();
+            BlockState state = previousState.setValue(BlockStateProperties.DUSTED, completionState);
+            level.setBlock(this.getBlockPos(), state, 3);
         }
 
         return false;
     }
 
-    private void unpackLootTable(ServerLevel serverLevel, LivingEntity livingEntity, ItemStack itemStack) {
+    private void unpackLootTable(final ServerLevel level, final LivingEntity user, final ItemStack brush) {
         if (this.lootTable != null) {
-            LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(this.lootTable);
-            if (livingEntity instanceof ServerPlayer serverPlayer) {
+            LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(this.lootTable);
+            if (user instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.GENERATE_LOOT.trigger(serverPlayer, this.lootTable);
             }
 
-            LootParams lootParams = new LootParams.Builder(serverLevel)
+            LootParams params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(this.worldPosition))
-                .withLuck(livingEntity.getLuck())
-                .withParameter(LootContextParams.THIS_ENTITY, livingEntity)
-                .withParameter(LootContextParams.TOOL, itemStack)
+                .withLuck(user.getLuck())
+                .withParameter(LootContextParams.THIS_ENTITY, user)
+                .withParameter(LootContextParams.TOOL, brush)
                 .create(LootContextParamSets.ARCHAEOLOGY);
-            ObjectArrayList<ItemStack> objectArrayList = lootTable.getRandomItems(lootParams, this.lootTableSeed);
+            ObjectArrayList<ItemStack> loot = lootTable.getRandomItems(params, this.lootTableSeed);
 
-            this.item = switch (objectArrayList.size()) {
+            this.item = switch (loot.size()) {
                 case 0 -> ItemStack.EMPTY;
-                case 1 -> (ItemStack)objectArrayList.getFirst();
+                case 1 -> (ItemStack)loot.getFirst();
                 default -> {
-                    LOGGER.warn("Expected max 1 loot from loot table {}, but got {}", this.lootTable.location(), objectArrayList.size());
-                    yield objectArrayList.getFirst();
+                    LOGGER.warn("Expected max 1 loot from loot table {}, but got {}", this.lootTable.identifier(), loot.size());
+                    yield loot.getFirst();
                 }
             };
             this.lootTable = null;
@@ -112,49 +112,49 @@ public class BrushableBlockEntity extends BlockEntity {
         }
     }
 
-    private void brushingCompleted(ServerLevel serverLevel, LivingEntity livingEntity, ItemStack itemStack) {
-        this.dropContent(serverLevel, livingEntity, itemStack);
+    private void brushingCompleted(final ServerLevel level, final LivingEntity user, final ItemStack brush) {
+        this.dropContent(level, user, brush);
         BlockState blockState = this.getBlockState();
-        serverLevel.levelEvent(3008, this.getBlockPos(), Block.getId(blockState));
-        Block block2;
+        level.levelEvent(3008, this.getBlockPos(), Block.getId(blockState));
+        Block turnsInto;
         if (this.getBlockState().getBlock() instanceof BrushableBlock brushableBlock) {
-            block2 = brushableBlock.getTurnsInto();
+            turnsInto = brushableBlock.getTurnsInto();
         } else {
-            block2 = Blocks.AIR;
+            turnsInto = Blocks.AIR;
         }
 
-        serverLevel.setBlock(this.worldPosition, block2.defaultBlockState(), 3);
+        level.setBlock(this.worldPosition, turnsInto.defaultBlockState(), 3);
     }
 
-    private void dropContent(ServerLevel serverLevel, LivingEntity livingEntity, ItemStack itemStack) {
-        this.unpackLootTable(serverLevel, livingEntity, itemStack);
+    private void dropContent(final ServerLevel level, final LivingEntity user, final ItemStack brush) {
+        this.unpackLootTable(level, user, brush);
         if (!this.item.isEmpty()) {
-            double d = EntityType.ITEM.getWidth();
-            double e = 1.0 - d;
-            double f = d / 2.0;
-            Direction direction = Objects.requireNonNullElse(this.hitDirection, Direction.UP);
-            BlockPos blockPos = this.worldPosition.relative(direction, 1);
-            double g = blockPos.getX() + 0.5 * e + f;
-            double h = blockPos.getY() + 0.5 + EntityType.ITEM.getHeight() / 2.0F;
-            double i = blockPos.getZ() + 0.5 * e + f;
-            ItemEntity itemEntity = new ItemEntity(serverLevel, g, h, i, this.item.split(serverLevel.random.nextInt(21) + 10));
-            itemEntity.setDeltaMovement(Vec3.ZERO);
-            serverLevel.addFreshEntity(itemEntity);
+            double size = EntityType.ITEM.getWidth();
+            double centerRange = 1.0 - size;
+            double halfSize = size / 2.0;
+            Direction dropDirection = Objects.requireNonNullElse(this.hitDirection, Direction.UP);
+            BlockPos dropPos = this.worldPosition.relative(dropDirection, 1);
+            double xo = dropPos.getX() + 0.5 * centerRange + halfSize;
+            double yo = dropPos.getY() + 0.5 + EntityType.ITEM.getHeight() / 2.0F;
+            double zo = dropPos.getZ() + 0.5 * centerRange + halfSize;
+            ItemEntity entity = new ItemEntity(level, xo, yo, zo, this.item.split(level.random.nextInt(21) + 10));
+            entity.setDeltaMovement(Vec3.ZERO);
+            level.addFreshEntity(entity);
             this.item = ItemStack.EMPTY;
         }
     }
 
-    public void checkReset(ServerLevel serverLevel) {
-        if (this.brushCount != 0 && serverLevel.getGameTime() >= this.brushCountResetsAtTick) {
-            int i = this.getCompletionState();
+    public void checkReset(final ServerLevel level) {
+        if (this.brushCount != 0 && level.getGameTime() >= this.brushCountResetsAtTick) {
+            int previousCompletionState = this.getCompletionState();
             this.brushCount = Math.max(0, this.brushCount - 2);
-            int j = this.getCompletionState();
-            if (i != j) {
-                serverLevel.setBlock(this.getBlockPos(), this.getBlockState().setValue(BlockStateProperties.DUSTED, j), 3);
+            int completionState = this.getCompletionState();
+            if (previousCompletionState != completionState) {
+                level.setBlock(this.getBlockPos(), this.getBlockState().setValue(BlockStateProperties.DUSTED, completionState), 3);
             }
 
-            int k = 4;
-            this.brushCountResetsAtTick = serverLevel.getGameTime() + 4L;
+            int retractionSpeed = 4;
+            this.brushCountResetsAtTick = level.getGameTime() + 4L;
         }
 
         if (this.brushCount == 0) {
@@ -162,39 +162,39 @@ public class BrushableBlockEntity extends BlockEntity {
             this.brushCountResetsAtTick = 0L;
             this.coolDownEndsAtTick = 0L;
         } else {
-            serverLevel.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), 2);
+            level.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), 2);
         }
     }
 
-    private boolean tryLoadLootTable(ValueInput valueInput) {
-        this.lootTable = valueInput.read("LootTable", LootTable.KEY_CODEC).orElse(null);
-        this.lootTableSeed = valueInput.getLongOr("LootTableSeed", 0L);
+    private boolean tryLoadLootTable(final ValueInput input) {
+        this.lootTable = input.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+        this.lootTableSeed = input.getLongOr("LootTableSeed", 0L);
         return this.lootTable != null;
     }
 
-    private boolean trySaveLootTable(ValueOutput valueOutput) {
+    private boolean trySaveLootTable(final ValueOutput base) {
         if (this.lootTable == null) {
             return false;
         }
 
-        valueOutput.store("LootTable", LootTable.KEY_CODEC, this.lootTable);
+        base.store("LootTable", LootTable.KEY_CODEC, this.lootTable);
         if (this.lootTableSeed != 0L) {
-            valueOutput.putLong("LootTableSeed", this.lootTableSeed);
+            base.putLong("LootTableSeed", this.lootTableSeed);
         }
 
         return true;
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag compoundTag = super.getUpdateTag(provider);
-        compoundTag.storeNullable("hit_direction", Direction.LEGACY_ID_CODEC, this.hitDirection);
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        tag.storeNullable("hit_direction", Direction.LEGACY_ID_CODEC, this.hitDirection);
         if (!this.item.isEmpty()) {
-            RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.store("item", ItemStack.CODEC, registryOps, this.item);
+            RegistryOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
+            tag.store("item", ItemStack.CODEC, ops, this.item);
         }
 
-        return compoundTag;
+        return tag;
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -202,28 +202,28 @@ public class BrushableBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        if (!this.tryLoadLootTable(valueInput)) {
-            this.item = valueInput.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        if (!this.tryLoadLootTable(input)) {
+            this.item = input.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         } else {
             this.item = ItemStack.EMPTY;
         }
 
-        this.hitDirection = valueInput.read("hit_direction", Direction.LEGACY_ID_CODEC).orElse(null);
+        this.hitDirection = input.read("hit_direction", Direction.LEGACY_ID_CODEC).orElse(null);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        if (!this.trySaveLootTable(valueOutput) && !this.item.isEmpty()) {
-            valueOutput.store("item", ItemStack.CODEC, this.item);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        if (!this.trySaveLootTable(output) && !this.item.isEmpty()) {
+            output.store("item", ItemStack.CODEC, this.item);
         }
     }
 
-    public void setLootTable(ResourceKey<LootTable> resourceKey, long l) {
-        this.lootTable = resourceKey;
-        this.lootTableSeed = l;
+    public void setLootTable(final ResourceKey<LootTable> lootTable, final long seed) {
+        this.lootTable = lootTable;
+        this.lootTableSeed = seed;
     }
 
     private int getCompletionState() {

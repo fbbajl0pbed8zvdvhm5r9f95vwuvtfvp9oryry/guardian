@@ -7,7 +7,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.stream.Stream;
-import net.minecraft.advancements.critereon.NbtPredicate;
+import net.minecraft.advancements.criterion.NbtPredicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
@@ -17,27 +17,27 @@ import org.jspecify.annotations.Nullable;
 
 public record EntityDataSource(String selectorPattern, @Nullable EntitySelector compiledSelector) implements DataSource {
     public static final MapCodec<EntityDataSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.STRING.fieldOf("entity").forGetter(EntityDataSource::selectorPattern)).apply(instance, EntityDataSource::new)
+        i -> i.group(Codec.STRING.fieldOf("entity").forGetter(EntityDataSource::selectorPattern)).apply(i, EntityDataSource::new)
     );
 
-    public EntityDataSource(String string) {
-        this(string, compileSelector(string));
+    public EntityDataSource(final String selector) {
+        this(selector, compileSelector(selector));
     }
 
-    private static @Nullable EntitySelector compileSelector(String string) {
+    private static @Nullable EntitySelector compileSelector(final String selector) {
         try {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(string), true);
-            return entitySelectorParser.parse();
-        } catch (CommandSyntaxException commandSyntaxException) {
+            EntitySelectorParser parser = new EntitySelectorParser(new StringReader(selector), true);
+            return parser.parse();
+        } catch (CommandSyntaxException ex) {
             return null;
         }
     }
 
     @Override
-    public Stream<CompoundTag> getData(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+    public Stream<CompoundTag> getData(final CommandSourceStack sender) throws CommandSyntaxException {
         if (this.compiledSelector != null) {
-            List<? extends Entity> list = this.compiledSelector.findEntities(commandSourceStack);
-            return list.stream().map(NbtPredicate::getEntityTagToCompare);
+            List<? extends Entity> entities = this.compiledSelector.findEntities(sender);
+            return entities.stream().map(NbtPredicate::getEntityTagToCompare);
         } else {
             return Stream.empty();
         }
@@ -54,8 +54,8 @@ public record EntityDataSource(String selectorPattern, @Nullable EntitySelector 
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof EntityDataSource entityDataSource && this.selectorPattern.equals(entityDataSource.selectorPattern);
+    public boolean equals(final Object o) {
+        return this == o ? true : o instanceof EntityDataSource that && this.selectorPattern.equals(that.selectorPattern);
     }
 
     @Override

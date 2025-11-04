@@ -17,30 +17,30 @@ public class HappyGhastHarnessModel extends EntityModel<HappyGhastRenderState> {
     private static final float GOGGLES_Y_OFFSET = 14.0F;
     private final ModelPart goggles;
 
-    public HappyGhastHarnessModel(ModelPart modelPart) {
-        super(modelPart);
-        this.goggles = modelPart.getChild("goggles");
+    public HappyGhastHarnessModel(final ModelPart root) {
+        super(root);
+        this.goggles = root.getChild("goggles");
     }
 
-    public static LayerDefinition createHarnessLayer(boolean bl) {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild(
+    public static LayerDefinition createHarnessLayer(final boolean baby) {
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition root = meshdefinition.getRoot();
+        root.addOrReplaceChild(
             "harness", CubeListBuilder.create().texOffs(0, 0).addBox(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F), PartPose.offset(0.0F, 24.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "goggles",
             CubeListBuilder.create().texOffs(0, 32).addBox(-8.0F, -2.5F, -2.5F, 16.0F, 5.0F, 5.0F, new CubeDeformation(0.15F)),
             PartPose.offset(0.0F, 14.0F, -5.5F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 64)
+        return LayerDefinition.create(meshdefinition, 64, 64)
             .apply(MeshTransformer.scaling(4.0F))
-            .apply(bl ? HappyGhastModel.BABY_TRANSFORMER : MeshTransformer.IDENTITY);
+            .apply(baby ? HappyGhastModel.BABY_TRANSFORMER : MeshTransformer.IDENTITY);
     }
 
-    public void setupAnim(HappyGhastRenderState happyGhastRenderState) {
-        super.setupAnim(happyGhastRenderState);
-        if (happyGhastRenderState.isRidden) {
+    public void setupAnim(final HappyGhastRenderState state) {
+        super.setupAnim(state);
+        if (state.isRidden) {
             this.goggles.xRot = 0.0F;
             this.goggles.y = 14.0F;
         } else {

@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
@@ -29,6 +28,7 @@ import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -74,53 +74,53 @@ import org.jspecify.annotations.Nullable;
 public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID = SynchedEntityData.defineId(Parrot.class, EntityDataSerializers.INT);
     private static final Predicate<Mob> NOT_PARROT_PREDICATE = new Predicate<Mob>() {
-        public boolean test(@Nullable Mob mob) {
-            return mob != null && Parrot.MOB_SOUND_MAP.containsKey(mob.getType());
+        public boolean test(final @Nullable Mob input) {
+            return input != null && Parrot.MOB_SOUND_MAP.containsKey(input.getType());
         }
     };
-    static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
-        hashMap.put(EntityType.BOGGED, SoundEvents.PARROT_IMITATE_BOGGED);
-        hashMap.put(EntityType.BREEZE, SoundEvents.PARROT_IMITATE_BREEZE);
-        hashMap.put(EntityType.CAMEL_HUSK, SoundEvents.PARROT_IMITATE_CAMEL_HUSK);
-        hashMap.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
-        hashMap.put(EntityType.CREAKING, SoundEvents.PARROT_IMITATE_CREAKING);
-        hashMap.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
-        hashMap.put(EntityType.DROWNED, SoundEvents.PARROT_IMITATE_DROWNED);
-        hashMap.put(EntityType.ELDER_GUARDIAN, SoundEvents.PARROT_IMITATE_ELDER_GUARDIAN);
-        hashMap.put(EntityType.ENDER_DRAGON, SoundEvents.PARROT_IMITATE_ENDER_DRAGON);
-        hashMap.put(EntityType.ENDERMITE, SoundEvents.PARROT_IMITATE_ENDERMITE);
-        hashMap.put(EntityType.EVOKER, SoundEvents.PARROT_IMITATE_EVOKER);
-        hashMap.put(EntityType.GHAST, SoundEvents.PARROT_IMITATE_GHAST);
-        hashMap.put(EntityType.HAPPY_GHAST, SoundEvents.EMPTY);
-        hashMap.put(EntityType.GUARDIAN, SoundEvents.PARROT_IMITATE_GUARDIAN);
-        hashMap.put(EntityType.HOGLIN, SoundEvents.PARROT_IMITATE_HOGLIN);
-        hashMap.put(EntityType.HUSK, SoundEvents.PARROT_IMITATE_HUSK);
-        hashMap.put(EntityType.ILLUSIONER, SoundEvents.PARROT_IMITATE_ILLUSIONER);
-        hashMap.put(EntityType.MAGMA_CUBE, SoundEvents.PARROT_IMITATE_MAGMA_CUBE);
-        hashMap.put(EntityType.PARCHED, SoundEvents.PARROT_IMITATE_PARCHED);
-        hashMap.put(EntityType.PHANTOM, SoundEvents.PARROT_IMITATE_PHANTOM);
-        hashMap.put(EntityType.PIGLIN, SoundEvents.PARROT_IMITATE_PIGLIN);
-        hashMap.put(EntityType.PIGLIN_BRUTE, SoundEvents.PARROT_IMITATE_PIGLIN_BRUTE);
-        hashMap.put(EntityType.PILLAGER, SoundEvents.PARROT_IMITATE_PILLAGER);
-        hashMap.put(EntityType.RAVAGER, SoundEvents.PARROT_IMITATE_RAVAGER);
-        hashMap.put(EntityType.SHULKER, SoundEvents.PARROT_IMITATE_SHULKER);
-        hashMap.put(EntityType.SILVERFISH, SoundEvents.PARROT_IMITATE_SILVERFISH);
-        hashMap.put(EntityType.SKELETON, SoundEvents.PARROT_IMITATE_SKELETON);
-        hashMap.put(EntityType.SLIME, SoundEvents.PARROT_IMITATE_SLIME);
-        hashMap.put(EntityType.SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
-        hashMap.put(EntityType.STRAY, SoundEvents.PARROT_IMITATE_STRAY);
-        hashMap.put(EntityType.VEX, SoundEvents.PARROT_IMITATE_VEX);
-        hashMap.put(EntityType.VINDICATOR, SoundEvents.PARROT_IMITATE_VINDICATOR);
-        hashMap.put(EntityType.WARDEN, SoundEvents.PARROT_IMITATE_WARDEN);
-        hashMap.put(EntityType.WITCH, SoundEvents.PARROT_IMITATE_WITCH);
-        hashMap.put(EntityType.WITHER, SoundEvents.PARROT_IMITATE_WITHER);
-        hashMap.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
-        hashMap.put(EntityType.ZOGLIN, SoundEvents.PARROT_IMITATE_ZOGLIN);
-        hashMap.put(EntityType.ZOMBIE, SoundEvents.PARROT_IMITATE_ZOMBIE);
-        hashMap.put(EntityType.ZOMBIE_HORSE, SoundEvents.PARROT_IMITATE_ZOMBIE_HORSE);
-        hashMap.put(EntityType.ZOMBIE_NAUTILUS, SoundEvents.PARROT_IMITATE_ZOMBIE_NAUTILUS);
-        hashMap.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.PARROT_IMITATE_ZOMBIE_VILLAGER);
+    private static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP = Util.make(Maps.newHashMap(), map -> {
+        map.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
+        map.put(EntityType.BOGGED, SoundEvents.PARROT_IMITATE_BOGGED);
+        map.put(EntityType.BREEZE, SoundEvents.PARROT_IMITATE_BREEZE);
+        map.put(EntityType.CAMEL_HUSK, SoundEvents.PARROT_IMITATE_CAMEL_HUSK);
+        map.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
+        map.put(EntityType.CREAKING, SoundEvents.PARROT_IMITATE_CREAKING);
+        map.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
+        map.put(EntityType.DROWNED, SoundEvents.PARROT_IMITATE_DROWNED);
+        map.put(EntityType.ELDER_GUARDIAN, SoundEvents.PARROT_IMITATE_ELDER_GUARDIAN);
+        map.put(EntityType.ENDER_DRAGON, SoundEvents.PARROT_IMITATE_ENDER_DRAGON);
+        map.put(EntityType.ENDERMITE, SoundEvents.PARROT_IMITATE_ENDERMITE);
+        map.put(EntityType.EVOKER, SoundEvents.PARROT_IMITATE_EVOKER);
+        map.put(EntityType.GHAST, SoundEvents.PARROT_IMITATE_GHAST);
+        map.put(EntityType.HAPPY_GHAST, SoundEvents.EMPTY);
+        map.put(EntityType.GUARDIAN, SoundEvents.PARROT_IMITATE_GUARDIAN);
+        map.put(EntityType.HOGLIN, SoundEvents.PARROT_IMITATE_HOGLIN);
+        map.put(EntityType.HUSK, SoundEvents.PARROT_IMITATE_HUSK);
+        map.put(EntityType.ILLUSIONER, SoundEvents.PARROT_IMITATE_ILLUSIONER);
+        map.put(EntityType.MAGMA_CUBE, SoundEvents.PARROT_IMITATE_MAGMA_CUBE);
+        map.put(EntityType.PARCHED, SoundEvents.PARROT_IMITATE_PARCHED);
+        map.put(EntityType.PHANTOM, SoundEvents.PARROT_IMITATE_PHANTOM);
+        map.put(EntityType.PIGLIN, SoundEvents.PARROT_IMITATE_PIGLIN);
+        map.put(EntityType.PIGLIN_BRUTE, SoundEvents.PARROT_IMITATE_PIGLIN_BRUTE);
+        map.put(EntityType.PILLAGER, SoundEvents.PARROT_IMITATE_PILLAGER);
+        map.put(EntityType.RAVAGER, SoundEvents.PARROT_IMITATE_RAVAGER);
+        map.put(EntityType.SHULKER, SoundEvents.PARROT_IMITATE_SHULKER);
+        map.put(EntityType.SILVERFISH, SoundEvents.PARROT_IMITATE_SILVERFISH);
+        map.put(EntityType.SKELETON, SoundEvents.PARROT_IMITATE_SKELETON);
+        map.put(EntityType.SLIME, SoundEvents.PARROT_IMITATE_SLIME);
+        map.put(EntityType.SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
+        map.put(EntityType.STRAY, SoundEvents.PARROT_IMITATE_STRAY);
+        map.put(EntityType.VEX, SoundEvents.PARROT_IMITATE_VEX);
+        map.put(EntityType.VINDICATOR, SoundEvents.PARROT_IMITATE_VINDICATOR);
+        map.put(EntityType.WARDEN, SoundEvents.PARROT_IMITATE_WARDEN);
+        map.put(EntityType.WITCH, SoundEvents.PARROT_IMITATE_WITCH);
+        map.put(EntityType.WITHER, SoundEvents.PARROT_IMITATE_WITHER);
+        map.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
+        map.put(EntityType.ZOGLIN, SoundEvents.PARROT_IMITATE_ZOGLIN);
+        map.put(EntityType.ZOMBIE, SoundEvents.PARROT_IMITATE_ZOMBIE);
+        map.put(EntityType.ZOMBIE_HORSE, SoundEvents.PARROT_IMITATE_ZOMBIE_HORSE);
+        map.put(EntityType.ZOMBIE_NAUTILUS, SoundEvents.PARROT_IMITATE_ZOMBIE_NAUTILUS);
+        map.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.PARROT_IMITATE_ZOMBIE_VILLAGER);
     });
     public float flap;
     public float flapSpeed;
@@ -131,8 +131,8 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private boolean partyParrot;
     private @Nullable BlockPos jukebox;
 
-    public Parrot(EntityType<? extends Parrot> entityType, Level level) {
-        super(entityType, level);
+    public Parrot(final EntityType<? extends Parrot> type, final Level level) {
+        super(type, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
         this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
         this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
@@ -141,17 +141,14 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        this.setVariant(Util.getRandom(Parrot.Variant.values(), serverLevelAccessor.getRandom()));
-        if (spawnGroupData == null) {
-            spawnGroupData = new AgeableMob.AgeableMobGroupData(false);
+        this.setVariant(Util.getRandom(Parrot.Variant.values(), level.getRandom()));
+        if (groupData == null) {
+            groupData = new AgeableMob.AgeableMobGroupData(false);
         }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
@@ -180,7 +177,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected PathNavigation createNavigation(final Level level) {
         FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level);
         flyingPathNavigation.setCanOpenDoors(false);
         flyingPathNavigation.setCanFloat(true);
@@ -203,9 +200,9 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     @Override
-    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
-        this.jukebox = blockPos;
-        this.partyParrot = bl;
+    public void setRecordPlayingNearby(final BlockPos jukebox, final boolean isPlaying) {
+        this.jukebox = jukebox;
+        this.partyParrot = isPlaying;
     }
 
     public boolean isPartyParrot() {
@@ -222,19 +219,19 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         }
 
         this.flapping *= 0.9F;
-        Vec3 vec3 = this.getDeltaMovement();
-        if (!this.onGround() && vec3.y < 0.0) {
-            this.setDeltaMovement(vec3.multiply(1.0, 0.6, 1.0));
+        Vec3 movement = this.getDeltaMovement();
+        if (!this.onGround() && movement.y < 0.0) {
+            this.setDeltaMovement(movement.multiply(1.0, 0.6, 1.0));
         }
 
         this.flap = this.flap + this.flapping * 2.0F;
     }
 
-    public static boolean imitateNearbyMobs(Level level, Entity entity) {
+    public static boolean imitateNearbyMobs(final Level level, final Entity entity) {
         if (entity.isAlive() && !entity.isSilent() && level.random.nextInt(2) == 0) {
-            List<Mob> list = level.getEntitiesOfClass(Mob.class, entity.getBoundingBox().inflate(20.0), NOT_PARROT_PREDICATE);
-            if (!list.isEmpty()) {
-                Mob mob = list.get(level.random.nextInt(list.size()));
+            List<Mob> mobs = level.getEntitiesOfClass(Mob.class, entity.getBoundingBox().inflate(20.0), NOT_PARROT_PREDICATE);
+            if (!mobs.isEmpty()) {
+                Mob mob = mobs.get(level.random.nextInt(mobs.size()));
                 if (!mob.isSilent()) {
                     SoundEvent soundEvent = getImitatedSound(mob.getType());
                     level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), soundEvent, entity.getSoundSource(), 0.7F, getPitch(level.random));
@@ -249,10 +246,10 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (!this.isTame() && itemStack.is(ItemTags.PARROT_FOOD)) {
-            this.usePlayerItem(player, interactionHand, itemStack);
+            this.usePlayerItem(player, hand, itemStack);
             if (!this.isSilent()) {
                 this.level()
                     .playSound(
@@ -285,10 +282,10 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
 
                 return InteractionResult.SUCCESS;
             } else {
-                return super.mobInteract(player, interactionHand);
+                return super.mobInteract(player, hand);
             }
         } else {
-            this.usePlayerItem(player, interactionHand, itemStack);
+            this.usePlayerItem(player, hand, itemStack);
             this.addEffect(new MobEffectInstance(MobEffects.POISON, 900));
             if (player.isCreative() || !this.isInvulnerable()) {
                 this.hurt(this.damageSources().playerAttack(player), Float.MAX_VALUE);
@@ -299,27 +296,27 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return false;
     }
 
     public static boolean checkParrotSpawnRules(
-        EntityType<Parrot> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Parrot> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.PARROTS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+        return level.getBlockState(pos.below()).is(BlockTags.PARROTS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
+    protected void checkFallDamage(final double ya, final boolean onGround, final BlockState onState, final BlockPos pos) {
     }
 
     @Override
-    public boolean canMate(Animal animal) {
+    public boolean canMate(final Animal partner) {
         return false;
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
         return null;
     }
 
@@ -328,21 +325,21 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return getAmbient(this.level(), this.level().random);
     }
 
-    public static SoundEvent getAmbient(Level level, RandomSource randomSource) {
-        if (level.getDifficulty() != Difficulty.PEACEFUL && randomSource.nextInt(1000) == 0) {
-            List<EntityType<?>> list = Lists.newArrayList(MOB_SOUND_MAP.keySet());
-            return getImitatedSound(list.get(randomSource.nextInt(list.size())));
+    public static SoundEvent getAmbient(final Level level, final RandomSource random) {
+        if (level.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(1000) == 0) {
+            List<EntityType<?>> keys = Lists.newArrayList(MOB_SOUND_MAP.keySet());
+            return getImitatedSound(keys.get(random.nextInt(keys.size())));
         } else {
             return SoundEvents.PARROT_AMBIENT;
         }
     }
 
-    private static SoundEvent getImitatedSound(EntityType<?> entityType) {
-        return MOB_SOUND_MAP.getOrDefault(entityType, SoundEvents.PARROT_AMBIENT);
+    private static SoundEvent getImitatedSound(final EntityType<?> id) {
+        return MOB_SOUND_MAP.getOrDefault(id, SoundEvents.PARROT_AMBIENT);
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.PARROT_HURT;
     }
 
@@ -352,7 +349,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.PARROT_STEP, 0.15F, 1.0F);
     }
 
@@ -372,8 +369,8 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return getPitch(this.random);
     }
 
-    public static float getPitch(RandomSource randomSource) {
-        return (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F;
+    public static float getPitch(final RandomSource random) {
+        return (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F;
     }
 
     @Override
@@ -387,69 +384,67 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     @Override
-    protected void doPush(Entity entity) {
+    protected void doPush(final Entity entity) {
         if (!(entity instanceof Player)) {
             super.doPush(entity);
         }
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (this.isInvulnerableTo(serverLevel, damageSource)) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        if (this.isInvulnerableTo(level, source)) {
             return false;
         }
 
         this.setOrderedToSit(false);
-        return super.hurtServer(serverLevel, damageSource, f);
+        return super.hurtServer(level, source, damage);
     }
 
     public Parrot.Variant getVariant() {
         return Parrot.Variant.byId(this.entityData.get(DATA_VARIANT_ID));
     }
 
-    private void setVariant(Parrot.Variant variant) {
+    private void setVariant(final Parrot.Variant variant) {
         this.entityData.set(DATA_VARIANT_ID, variant.id);
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.PARROT_VARIANT
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.PARROT_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.PARROT_VARIANT);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.PARROT_VARIANT);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.PARROT_VARIANT) {
-            this.setVariant(castComponentValue(DataComponents.PARROT_VARIANT, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.PARROT_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.PARROT_VARIANT, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_VARIANT_ID, Parrot.Variant.DEFAULT.id);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_VARIANT_ID, Parrot.Variant.DEFAULT.id);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("Variant", Parrot.Variant.LEGACY_CODEC, this.getVariant());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("Variant", Parrot.Variant.LEGACY_CODEC, this.getVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setVariant(valueInput.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.DEFAULT));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setVariant(input.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.DEFAULT));
     }
 
     @Override
@@ -467,31 +462,31 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return new Vec3(0.0, 0.5F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
-    static class ParrotWanderGoal extends WaterAvoidingRandomFlyingGoal {
-        public ParrotWanderGoal(PathfinderMob pathfinderMob, double d) {
-            super(pathfinderMob, d);
+    private static class ParrotWanderGoal extends WaterAvoidingRandomFlyingGoal {
+        public ParrotWanderGoal(final PathfinderMob mob, final double speedModifier) {
+            super(mob, speedModifier);
         }
 
         @Override
         protected @Nullable Vec3 getPosition() {
-            Vec3 vec3 = null;
+            Vec3 pos = null;
             if (this.mob.isInWater()) {
-                vec3 = LandRandomPos.getPos(this.mob, 15, 15);
+                pos = LandRandomPos.getPos(this.mob, 15, 15);
             }
 
             if (this.mob.getRandom().nextFloat() >= this.probability) {
-                vec3 = this.getTreePos();
+                pos = this.getTreePos();
             }
 
-            return vec3 == null ? super.getPosition() : vec3;
+            return pos == null ? super.getPosition() : pos;
         }
 
         private @Nullable Vec3 getTreePos() {
-            BlockPos blockPos = this.mob.blockPosition();
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-            BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
+            BlockPos mobPos = this.mob.blockPosition();
+            BlockPos.MutableBlockPos abovePos = new BlockPos.MutableBlockPos();
+            BlockPos.MutableBlockPos belowPos = new BlockPos.MutableBlockPos();
 
-            for (BlockPos blockPos2 : BlockPos.betweenClosed(
+            for (BlockPos pos : BlockPos.betweenClosed(
                 Mth.floor(this.mob.getX() - 3.0),
                 Mth.floor(this.mob.getY() - 6.0),
                 Mth.floor(this.mob.getZ() - 3.0),
@@ -499,13 +494,11 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
                 Mth.floor(this.mob.getY() + 6.0),
                 Mth.floor(this.mob.getZ() + 3.0)
             )) {
-                if (!blockPos.equals(blockPos2)) {
-                    BlockState blockState = this.mob.level().getBlockState(mutableBlockPos2.setWithOffset(blockPos2, Direction.DOWN));
-                    boolean bl = blockState.getBlock() instanceof LeavesBlock || blockState.is(BlockTags.LOGS);
-                    if (bl && this.mob.level().isEmptyBlock(blockPos2) && this.mob.level().isEmptyBlock(mutableBlockPos.setWithOffset(blockPos2, Direction.UP))
-                        )
-                     {
-                        return Vec3.atBottomCenterOf(blockPos2);
+                if (!mobPos.equals(pos)) {
+                    BlockState state = this.mob.level().getBlockState(belowPos.setWithOffset(pos, Direction.DOWN));
+                    boolean canSitOn = state.getBlock() instanceof LeavesBlock || state.is(BlockTags.LOGS);
+                    if (canSitOn && this.mob.level().isEmptyBlock(pos) && this.mob.level().isEmptyBlock(abovePos.setWithOffset(pos, Direction.UP))) {
+                        return Vec3.atBottomCenterOf(pos);
                     }
                 }
             }
@@ -527,20 +520,20 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         @Deprecated
         public static final Codec<Parrot.Variant> LEGACY_CODEC = Codec.INT.xmap(BY_ID::apply, Parrot.Variant::getId);
         public static final StreamCodec<ByteBuf, Parrot.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Parrot.Variant::getId);
-        final int id;
+        private final int id;
         private final String name;
 
-        Variant(final int i, final String string) {
-            this.id = i;
-            this.name = string;
+        Variant(final int id, final String name) {
+            this.id = id;
+            this.name = name;
         }
 
         public int getId() {
             return this.id;
         }
 
-        public static Parrot.Variant byId(int i) {
-            return BY_ID.apply(i);
+        public static Parrot.Variant byId(final int id) {
+            return BY_ID.apply(id);
         }
 
         @Override

@@ -5,13 +5,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,37 +31,39 @@ public record SuspiciousStewEffects(List<SuspiciousStewEffects.Entry> effects) i
         .apply(ByteBufCodecs.list())
         .map(SuspiciousStewEffects::new, SuspiciousStewEffects::effects);
 
-    public SuspiciousStewEffects withEffectAdded(SuspiciousStewEffects.Entry entry) {
+    public SuspiciousStewEffects withEffectAdded(final SuspiciousStewEffects.Entry entry) {
         return new SuspiciousStewEffects(Util.copyAndAdd(this.effects, entry));
     }
 
     @Override
-    public void onConsume(Level level, LivingEntity livingEntity, ItemStack itemStack, Consumable consumable) {
-        for (SuspiciousStewEffects.Entry entry : this.effects) {
-            livingEntity.addEffect(entry.createEffectInstance());
+    public void onConsume(final Level level, final LivingEntity user, final ItemStack stack, final Consumable consumable) {
+        for (SuspiciousStewEffects.Entry effect : this.effects) {
+            user.addEffect(effect.createEffectInstance());
         }
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        if (tooltipFlag.isCreative()) {
-            List<MobEffectInstance> list = new ArrayList<>();
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        if (flag.isCreative()) {
+            List<MobEffectInstance> effectInstances = new ArrayList<>();
 
-            for (SuspiciousStewEffects.Entry entry : this.effects) {
-                list.add(entry.createEffectInstance());
+            for (SuspiciousStewEffects.Entry effect : this.effects) {
+                effectInstances.add(effect.createEffectInstance());
             }
 
-            PotionContents.addPotionTooltip(list, consumer, 1.0F, tooltipContext.tickRate());
+            PotionContents.addPotionTooltip(effectInstances, consumer, 1.0F, context.tickRate());
         }
     }
 
     public record Entry(Holder<MobEffect> effect, int duration) {
         public static final Codec<SuspiciousStewEffects.Entry> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     MobEffect.CODEC.fieldOf("id").forGetter(SuspiciousStewEffects.Entry::effect),
                     Codec.INT.lenientOptionalFieldOf("duration", 160).forGetter(SuspiciousStewEffects.Entry::duration)
                 )
-                .apply(instance, SuspiciousStewEffects.Entry::new)
+                .apply(i, SuspiciousStewEffects.Entry::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SuspiciousStewEffects.Entry> STREAM_CODEC = StreamCodec.composite(
             MobEffect.STREAM_CODEC,

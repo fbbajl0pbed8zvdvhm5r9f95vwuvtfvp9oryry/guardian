@@ -13,7 +13,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
@@ -29,13 +28,14 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFixedCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -60,7 +60,7 @@ import org.apache.commons.lang3.mutable.MutableFloat;
 public record Enchantment(Component description, Enchantment.EnchantmentDefinition definition, HolderSet<Enchantment> exclusiveSet, DataComponentMap effects) {
     public static final int MAX_LEVEL = 255;
     public static final Codec<Enchantment> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ComponentSerialization.CODEC.fieldOf("description").forGetter(Enchantment::description),
                 Enchantment.EnchantmentDefinition.CODEC.forGetter(Enchantment::definition),
                 RegistryCodecs.homogeneousList(Registries.ENCHANTMENT)
@@ -68,67 +68,73 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
                     .forGetter(Enchantment::exclusiveSet),
                 EnchantmentEffectComponents.CODEC.optionalFieldOf("effects", DataComponentMap.EMPTY).forGetter(Enchantment::effects)
             )
-            .apply(instance, Enchantment::new)
+            .apply(i, Enchantment::new)
     );
     public static final Codec<Holder<Enchantment>> CODEC = RegistryFixedCodec.create(Registries.ENCHANTMENT);
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<Enchantment>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.ENCHANTMENT);
 
-    public static Enchantment.Cost constantCost(int i) {
-        return new Enchantment.Cost(i, 0);
+    public static Enchantment.Cost constantCost(final int base) {
+        return new Enchantment.Cost(base, 0);
     }
 
-    public static Enchantment.Cost dynamicCost(int i, int j) {
-        return new Enchantment.Cost(i, j);
-    }
-
-    public static Enchantment.EnchantmentDefinition definition(
-        HolderSet<Item> holderSet,
-        HolderSet<Item> holderSet2,
-        int i,
-        int j,
-        Enchantment.Cost cost,
-        Enchantment.Cost cost2,
-        int k,
-        EquipmentSlotGroup... equipmentSlotGroups
-    ) {
-        return new Enchantment.EnchantmentDefinition(holderSet, Optional.of(holderSet2), i, j, cost, cost2, k, List.of(equipmentSlotGroups));
+    public static Enchantment.Cost dynamicCost(final int base, final int perLevel) {
+        return new Enchantment.Cost(base, perLevel);
     }
 
     public static Enchantment.EnchantmentDefinition definition(
-        HolderSet<Item> holderSet, int i, int j, Enchantment.Cost cost, Enchantment.Cost cost2, int k, EquipmentSlotGroup... equipmentSlotGroups
+        final HolderSet<Item> supportedItems,
+        final HolderSet<Item> primaryItems,
+        final int weight,
+        final int maxLevel,
+        final Enchantment.Cost minCost,
+        final Enchantment.Cost maxCost,
+        final int anvilCost,
+        final EquipmentSlotGroup... slots
     ) {
-        return new Enchantment.EnchantmentDefinition(holderSet, Optional.empty(), i, j, cost, cost2, k, List.of(equipmentSlotGroups));
+        return new Enchantment.EnchantmentDefinition(supportedItems, Optional.of(primaryItems), weight, maxLevel, minCost, maxCost, anvilCost, List.of(slots));
     }
 
-    public Map<EquipmentSlot, ItemStack> getSlotItems(LivingEntity livingEntity) {
-        Map<EquipmentSlot, ItemStack> map = Maps.newEnumMap(EquipmentSlot.class);
+    public static Enchantment.EnchantmentDefinition definition(
+        final HolderSet<Item> supportedItems,
+        final int weight,
+        final int maxLevel,
+        final Enchantment.Cost minCost,
+        final Enchantment.Cost maxCost,
+        final int anvilCost,
+        final EquipmentSlotGroup... slots
+    ) {
+        return new Enchantment.EnchantmentDefinition(supportedItems, Optional.empty(), weight, maxLevel, minCost, maxCost, anvilCost, List.of(slots));
+    }
 
-        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-            if (this.matchingSlot(equipmentSlot)) {
-                ItemStack itemStack = livingEntity.getItemBySlot(equipmentSlot);
+    public Map<EquipmentSlot, ItemStack> getSlotItems(final LivingEntity entity) {
+        Map<EquipmentSlot, ItemStack> itemStacks = Maps.newEnumMap(EquipmentSlot.class);
+
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            if (this.matchingSlot(slot)) {
+                ItemStack itemStack = entity.getItemBySlot(slot);
                 if (!itemStack.isEmpty()) {
-                    map.put(equipmentSlot, itemStack);
+                    itemStacks.put(slot, itemStack);
                 }
             }
         }
 
-        return map;
+        return itemStacks;
     }
 
     public HolderSet<Item> getSupportedItems() {
         return this.definition.supportedItems();
     }
 
-    public boolean matchingSlot(EquipmentSlot equipmentSlot) {
-        return this.definition.slots().stream().anyMatch(equipmentSlotGroup -> equipmentSlotGroup.test(equipmentSlot));
+    public boolean matchingSlot(final EquipmentSlot slot) {
+        return this.definition.slots().stream().anyMatch(group -> group.test(slot));
     }
 
-    public boolean isPrimaryItem(ItemStack itemStack) {
-        return this.isSupportedItem(itemStack) && (this.definition.primaryItems.isEmpty() || itemStack.is(this.definition.primaryItems.get()));
+    public boolean isPrimaryItem(final ItemStack item) {
+        return this.isSupportedItem(item) && (this.definition.primaryItems.isEmpty() || item.is(this.definition.primaryItems.get()));
     }
 
-    public boolean isSupportedItem(ItemStack itemStack) {
-        return itemStack.is(this.definition.supportedItems);
+    public boolean isSupportedItem(final ItemStack item) {
+        return item.is(this.definition.supportedItems);
     }
 
     public int getWeight() {
@@ -147,12 +153,12 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         return this.definition.maxLevel();
     }
 
-    public int getMinCost(int i) {
-        return this.definition.minCost().calculate(i);
+    public int getMinCost(final int level) {
+        return this.definition.minCost().calculate(level);
     }
 
-    public int getMaxCost(int i) {
-        return this.definition.maxCost().calculate(i);
+    public int getMaxCost(final int level) {
+        return this.definition.maxCost().calculate(level);
     }
 
     @Override
@@ -160,38 +166,38 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         return "Enchantment " + this.description.getString();
     }
 
-    public static boolean areCompatible(Holder<Enchantment> holder, Holder<Enchantment> holder2) {
-        return !holder.equals(holder2) && !holder.value().exclusiveSet.contains(holder2) && !holder2.value().exclusiveSet.contains(holder);
+    public static boolean areCompatible(final Holder<Enchantment> enchantment, final Holder<Enchantment> other) {
+        return !enchantment.equals(other) && !enchantment.value().exclusiveSet.contains(other) && !other.value().exclusiveSet.contains(enchantment);
     }
 
-    public static Component getFullname(Holder<Enchantment> holder, int i) {
-        MutableComponent mutableComponent = holder.value().description.copy();
-        if (holder.is(EnchantmentTags.CURSE)) {
-            mutableComponent = ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.RED));
+    public static Component getFullname(final Holder<Enchantment> enchantment, final int level) {
+        MutableComponent result = enchantment.value().description.copy();
+        if (enchantment.is(EnchantmentTags.CURSE)) {
+            result = ComponentUtils.mergeStyles(result, Style.EMPTY.withColor(ChatFormatting.RED));
         } else {
-            mutableComponent = ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.GRAY));
+            result = ComponentUtils.mergeStyles(result, Style.EMPTY.withColor(ChatFormatting.GRAY));
         }
 
-        if (i != 1 || holder.value().getMaxLevel() != 1) {
-            mutableComponent.append(CommonComponents.SPACE).append(Component.translatable("enchantment.level." + i));
+        if (level != 1 || enchantment.value().getMaxLevel() != 1) {
+            result.append(CommonComponents.SPACE).append(Component.translatable("enchantment.level." + level));
         }
 
-        return mutableComponent;
+        return result;
     }
 
-    public boolean canEnchant(ItemStack itemStack) {
+    public boolean canEnchant(final ItemStack itemStack) {
         return this.definition.supportedItems().contains(itemStack.getItemHolder());
     }
 
-    public <T> List<T> getEffects(DataComponentType<List<T>> dataComponentType) {
-        return this.effects.getOrDefault(dataComponentType, List.of());
+    public <T> List<T> getEffects(final DataComponentType<List<T>> type) {
+        return this.effects.getOrDefault(type, List.of());
     }
 
-    public boolean isImmuneToDamage(ServerLevel serverLevel, int i, Entity entity, DamageSource damageSource) {
-        LootContext lootContext = damageContext(serverLevel, i, entity, damageSource);
+    public boolean isImmuneToDamage(final ServerLevel serverLevel, final int enchantmentLevel, final Entity victim, final DamageSource source) {
+        LootContext context = damageContext(serverLevel, enchantmentLevel, victim, source);
 
-        for (ConditionalEffect<DamageImmunity> conditionalEffect : this.getEffects(EnchantmentEffectComponents.DAMAGE_IMMUNITY)) {
-            if (conditionalEffect.matches(lootContext)) {
+        for (ConditionalEffect<DamageImmunity> filteredEffect : this.getEffects(EnchantmentEffectComponents.DAMAGE_IMMUNITY)) {
+            if (filteredEffect.matches(context)) {
                 return true;
             }
         }
@@ -199,313 +205,372 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         return false;
     }
 
-    public void modifyDamageProtection(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, DamageSource damageSource, MutableFloat mutableFloat) {
-        LootContext lootContext = damageContext(serverLevel, i, entity, damageSource);
+    public void modifyDamageProtection(
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final ItemStack item,
+        final Entity victim,
+        final DamageSource source,
+        final MutableFloat protection
+    ) {
+        LootContext context = damageContext(serverLevel, enchantmentLevel, victim, source);
 
         for (ConditionalEffect<EnchantmentValueEffect> conditionalEffect : this.getEffects(EnchantmentEffectComponents.DAMAGE_PROTECTION)) {
-            if (conditionalEffect.matches(lootContext)) {
-                mutableFloat.setValue(conditionalEffect.effect().process(i, entity.getRandom(), mutableFloat.floatValue()));
+            if (conditionalEffect.matches(context)) {
+                protection.setValue(conditionalEffect.effect().process(enchantmentLevel, victim.getRandom(), protection.floatValue()));
             }
         }
     }
 
-    public void modifyDurabilityChange(ServerLevel serverLevel, int i, ItemStack itemStack, MutableFloat mutableFloat) {
-        this.modifyItemFilteredCount(EnchantmentEffectComponents.ITEM_DAMAGE, serverLevel, i, itemStack, mutableFloat);
+    public void modifyDurabilityChange(final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack, final MutableFloat change) {
+        this.modifyItemFilteredCount(EnchantmentEffectComponents.ITEM_DAMAGE, serverLevel, enchantmentLevel, itemStack, change);
     }
 
-    public void modifyAmmoCount(ServerLevel serverLevel, int i, ItemStack itemStack, MutableFloat mutableFloat) {
-        this.modifyItemFilteredCount(EnchantmentEffectComponents.AMMO_USE, serverLevel, i, itemStack, mutableFloat);
+    public void modifyAmmoCount(final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack, final MutableFloat change) {
+        this.modifyItemFilteredCount(EnchantmentEffectComponents.AMMO_USE, serverLevel, enchantmentLevel, itemStack, change);
     }
 
-    public void modifyPiercingCount(ServerLevel serverLevel, int i, ItemStack itemStack, MutableFloat mutableFloat) {
-        this.modifyItemFilteredCount(EnchantmentEffectComponents.PROJECTILE_PIERCING, serverLevel, i, itemStack, mutableFloat);
+    public void modifyPiercingCount(final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack, final MutableFloat count) {
+        this.modifyItemFilteredCount(EnchantmentEffectComponents.PROJECTILE_PIERCING, serverLevel, enchantmentLevel, itemStack, count);
     }
 
-    public void modifyBlockExperience(ServerLevel serverLevel, int i, ItemStack itemStack, MutableFloat mutableFloat) {
-        this.modifyItemFilteredCount(EnchantmentEffectComponents.BLOCK_EXPERIENCE, serverLevel, i, itemStack, mutableFloat);
+    public void modifyBlockExperience(final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack, final MutableFloat count) {
+        this.modifyItemFilteredCount(EnchantmentEffectComponents.BLOCK_EXPERIENCE, serverLevel, enchantmentLevel, itemStack, count);
     }
 
-    public void modifyMobExperience(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, MutableFloat mutableFloat) {
-        this.modifyEntityFilteredValue(EnchantmentEffectComponents.MOB_EXPERIENCE, serverLevel, i, itemStack, entity, mutableFloat);
+    public void modifyMobExperience(
+        final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack, final Entity killer, final MutableFloat experience
+    ) {
+        this.modifyEntityFilteredValue(EnchantmentEffectComponents.MOB_EXPERIENCE, serverLevel, enchantmentLevel, itemStack, killer, experience);
     }
 
-    public void modifyDurabilityToRepairFromXp(ServerLevel serverLevel, int i, ItemStack itemStack, MutableFloat mutableFloat) {
-        this.modifyItemFilteredCount(EnchantmentEffectComponents.REPAIR_WITH_XP, serverLevel, i, itemStack, mutableFloat);
+    public void modifyDurabilityToRepairFromXp(final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack, final MutableFloat change) {
+        this.modifyItemFilteredCount(EnchantmentEffectComponents.REPAIR_WITH_XP, serverLevel, enchantmentLevel, itemStack, change);
     }
 
-    public void modifyTridentReturnToOwnerAcceleration(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, MutableFloat mutableFloat) {
-        this.modifyEntityFilteredValue(EnchantmentEffectComponents.TRIDENT_RETURN_ACCELERATION, serverLevel, i, itemStack, entity, mutableFloat);
+    public void modifyTridentReturnToOwnerAcceleration(
+        final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack, final Entity trident, final MutableFloat count
+    ) {
+        this.modifyEntityFilteredValue(EnchantmentEffectComponents.TRIDENT_RETURN_ACCELERATION, serverLevel, enchantmentLevel, itemStack, trident, count);
     }
 
-    public void modifyTridentSpinAttackStrength(RandomSource randomSource, int i, MutableFloat mutableFloat) {
-        this.modifyUnfilteredValue(EnchantmentEffectComponents.TRIDENT_SPIN_ATTACK_STRENGTH, randomSource, i, mutableFloat);
+    public void modifyTridentSpinAttackStrength(final RandomSource random, final int enchantmentLevel, final MutableFloat strength) {
+        this.modifyUnfilteredValue(EnchantmentEffectComponents.TRIDENT_SPIN_ATTACK_STRENGTH, random, enchantmentLevel, strength);
     }
 
-    public void modifyFishingTimeReduction(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, MutableFloat mutableFloat) {
-        this.modifyEntityFilteredValue(EnchantmentEffectComponents.FISHING_TIME_REDUCTION, serverLevel, i, itemStack, entity, mutableFloat);
+    public void modifyFishingTimeReduction(
+        final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack, final Entity fisher, final MutableFloat timeReduction
+    ) {
+        this.modifyEntityFilteredValue(EnchantmentEffectComponents.FISHING_TIME_REDUCTION, serverLevel, enchantmentLevel, itemStack, fisher, timeReduction);
     }
 
-    public void modifyFishingLuckBonus(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, MutableFloat mutableFloat) {
-        this.modifyEntityFilteredValue(EnchantmentEffectComponents.FISHING_LUCK_BONUS, serverLevel, i, itemStack, entity, mutableFloat);
+    public void modifyFishingLuckBonus(
+        final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack, final Entity fisher, final MutableFloat luck
+    ) {
+        this.modifyEntityFilteredValue(EnchantmentEffectComponents.FISHING_LUCK_BONUS, serverLevel, enchantmentLevel, itemStack, fisher, luck);
     }
 
-    public void modifyDamage(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, DamageSource damageSource, MutableFloat mutableFloat) {
-        this.modifyDamageFilteredValue(EnchantmentEffectComponents.DAMAGE, serverLevel, i, itemStack, entity, damageSource, mutableFloat);
+    public void modifyDamage(
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final ItemStack itemStack,
+        final Entity victim,
+        final DamageSource damageSource,
+        final MutableFloat amount
+    ) {
+        this.modifyDamageFilteredValue(EnchantmentEffectComponents.DAMAGE, serverLevel, enchantmentLevel, itemStack, victim, damageSource, amount);
     }
 
-    public void modifyFallBasedDamage(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, DamageSource damageSource, MutableFloat mutableFloat) {
-        this.modifyDamageFilteredValue(EnchantmentEffectComponents.SMASH_DAMAGE_PER_FALLEN_BLOCK, serverLevel, i, itemStack, entity, damageSource, mutableFloat);
+    public void modifyFallBasedDamage(
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final ItemStack itemStack,
+        final Entity victim,
+        final DamageSource damageSource,
+        final MutableFloat amount
+    ) {
+        this.modifyDamageFilteredValue(
+            EnchantmentEffectComponents.SMASH_DAMAGE_PER_FALLEN_BLOCK, serverLevel, enchantmentLevel, itemStack, victim, damageSource, amount
+        );
     }
 
-    public void modifyKnockback(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, DamageSource damageSource, MutableFloat mutableFloat) {
-        this.modifyDamageFilteredValue(EnchantmentEffectComponents.KNOCKBACK, serverLevel, i, itemStack, entity, damageSource, mutableFloat);
+    public void modifyKnockback(
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final ItemStack itemStack,
+        final Entity victim,
+        final DamageSource damageSource,
+        final MutableFloat amount
+    ) {
+        this.modifyDamageFilteredValue(EnchantmentEffectComponents.KNOCKBACK, serverLevel, enchantmentLevel, itemStack, victim, damageSource, amount);
     }
 
     public void modifyArmorEffectivness(
-        ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, DamageSource damageSource, MutableFloat mutableFloat
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final ItemStack itemStack,
+        final Entity victim,
+        final DamageSource damageSource,
+        final MutableFloat amount
     ) {
-        this.modifyDamageFilteredValue(EnchantmentEffectComponents.ARMOR_EFFECTIVENESS, serverLevel, i, itemStack, entity, damageSource, mutableFloat);
+        this.modifyDamageFilteredValue(EnchantmentEffectComponents.ARMOR_EFFECTIVENESS, serverLevel, enchantmentLevel, itemStack, victim, damageSource, amount);
     }
 
     public void doPostAttack(
-        ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, EnchantmentTarget enchantmentTarget, Entity entity, DamageSource damageSource
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final EnchantedItemInUse item,
+        final EnchantmentTarget forTarget,
+        final Entity victim,
+        final DamageSource damageSource
     ) {
-        for (TargetedConditionalEffect<EnchantmentEntityEffect> targetedConditionalEffect : this.getEffects(EnchantmentEffectComponents.POST_ATTACK)) {
-            if (enchantmentTarget == targetedConditionalEffect.enchanted()) {
-                doPostAttack(targetedConditionalEffect, serverLevel, i, enchantedItemInUse, entity, damageSource);
+        for (TargetedConditionalEffect<EnchantmentEntityEffect> effect : this.getEffects(EnchantmentEffectComponents.POST_ATTACK)) {
+            if (forTarget == effect.enchanted()) {
+                doPostAttack(effect, serverLevel, enchantmentLevel, item, victim, damageSource);
             }
         }
     }
 
     public static void doPostAttack(
-        TargetedConditionalEffect<EnchantmentEntityEffect> targetedConditionalEffect,
-        ServerLevel serverLevel,
-        int i,
-        EnchantedItemInUse enchantedItemInUse,
-        Entity entity,
-        DamageSource damageSource
+        final TargetedConditionalEffect<EnchantmentEntityEffect> effect,
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final EnchantedItemInUse item,
+        final Entity victim,
+        final DamageSource damageSource
     ) {
-        if (targetedConditionalEffect.matches(damageContext(serverLevel, i, entity, damageSource))) {
-            Entity entity2 = switch (targetedConditionalEffect.affected()) {
+        if (effect.matches(damageContext(serverLevel, enchantmentLevel, victim, damageSource))) {
+            Entity target = switch (effect.affected()) {
                 case ATTACKER -> damageSource.getEntity();
                 case DAMAGING_ENTITY -> damageSource.getDirectEntity();
-                case VICTIM -> entity;
+                case VICTIM -> victim;
             };
-            if (entity2 != null) {
-                targetedConditionalEffect.effect().apply(serverLevel, i, enchantedItemInUse, entity2, entity2.position());
+            if (target != null) {
+                effect.effect().apply(serverLevel, enchantmentLevel, item, target, target.position());
             }
         }
     }
 
-    public void doLunge(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity) {
+    public void doLunge(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity user) {
         applyEffects(
             this.getEffects(EnchantmentEffectComponents.POST_PIERCING_ATTACK),
-            entityContext(serverLevel, i, entity, entity.position()),
-            enchantmentEntityEffect -> enchantmentEntityEffect.apply(serverLevel, i, enchantedItemInUse, entity, entity.position())
+            entityContext(serverLevel, enchantmentLevel, user, user.position()),
+            e -> e.apply(serverLevel, enchantmentLevel, item, user, user.position())
         );
     }
 
-    public void modifyProjectileCount(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, MutableFloat mutableFloat) {
-        this.modifyEntityFilteredValue(EnchantmentEffectComponents.PROJECTILE_COUNT, serverLevel, i, itemStack, entity, mutableFloat);
+    public void modifyProjectileCount(
+        final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack weapon, final Entity shooter, final MutableFloat count
+    ) {
+        this.modifyEntityFilteredValue(EnchantmentEffectComponents.PROJECTILE_COUNT, serverLevel, enchantmentLevel, weapon, shooter, count);
     }
 
-    public void modifyProjectileSpread(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, MutableFloat mutableFloat) {
-        this.modifyEntityFilteredValue(EnchantmentEffectComponents.PROJECTILE_SPREAD, serverLevel, i, itemStack, entity, mutableFloat);
+    public void modifyProjectileSpread(
+        final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack weapon, final Entity shooter, final MutableFloat angle
+    ) {
+        this.modifyEntityFilteredValue(EnchantmentEffectComponents.PROJECTILE_SPREAD, serverLevel, enchantmentLevel, weapon, shooter, angle);
     }
 
-    public void modifyCrossbowChargeTime(RandomSource randomSource, int i, MutableFloat mutableFloat) {
-        this.modifyUnfilteredValue(EnchantmentEffectComponents.CROSSBOW_CHARGE_TIME, randomSource, i, mutableFloat);
+    public void modifyCrossbowChargeTime(final RandomSource random, final int enchantmentLevel, final MutableFloat time) {
+        this.modifyUnfilteredValue(EnchantmentEffectComponents.CROSSBOW_CHARGE_TIME, random, enchantmentLevel, time);
     }
 
-    public void modifyUnfilteredValue(DataComponentType<EnchantmentValueEffect> dataComponentType, RandomSource randomSource, int i, MutableFloat mutableFloat) {
-        EnchantmentValueEffect enchantmentValueEffect = this.effects.get(dataComponentType);
-        if (enchantmentValueEffect != null) {
-            mutableFloat.setValue(enchantmentValueEffect.process(i, randomSource, mutableFloat.floatValue()));
+    public void modifyUnfilteredValue(
+        final DataComponentType<EnchantmentValueEffect> component, final RandomSource random, final int enchantmentLevel, final MutableFloat value
+    ) {
+        EnchantmentValueEffect effect = this.effects.get(component);
+        if (effect != null) {
+            value.setValue(effect.process(enchantmentLevel, random, value.floatValue()));
         }
     }
 
-    public void tick(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity) {
+    public void tick(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity) {
         applyEffects(
             this.getEffects(EnchantmentEffectComponents.TICK),
-            entityContext(serverLevel, i, entity, entity.position()),
-            enchantmentEntityEffect -> enchantmentEntityEffect.apply(serverLevel, i, enchantedItemInUse, entity, entity.position())
+            entityContext(serverLevel, enchantmentLevel, entity, entity.position()),
+            e -> e.apply(serverLevel, enchantmentLevel, item, entity, entity.position())
         );
     }
 
-    public void onProjectileSpawned(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity) {
+    public void onProjectileSpawned(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse weapon, final Entity projectile) {
         applyEffects(
             this.getEffects(EnchantmentEffectComponents.PROJECTILE_SPAWNED),
-            entityContext(serverLevel, i, entity, entity.position()),
-            enchantmentEntityEffect -> enchantmentEntityEffect.apply(serverLevel, i, enchantedItemInUse, entity, entity.position())
+            entityContext(serverLevel, enchantmentLevel, projectile, projectile.position()),
+            e -> e.apply(serverLevel, enchantmentLevel, weapon, projectile, projectile.position())
         );
     }
 
-    public void onHitBlock(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3, BlockState blockState) {
+    public void onHitBlock(
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final EnchantedItemInUse weapon,
+        final Entity projectile,
+        final Vec3 position,
+        final BlockState hitBlock
+    ) {
         applyEffects(
             this.getEffects(EnchantmentEffectComponents.HIT_BLOCK),
-            blockHitContext(serverLevel, i, entity, vec3, blockState),
-            enchantmentEntityEffect -> enchantmentEntityEffect.apply(serverLevel, i, enchantedItemInUse, entity, vec3)
+            blockHitContext(serverLevel, enchantmentLevel, projectile, position, hitBlock),
+            e -> e.apply(serverLevel, enchantmentLevel, weapon, projectile, position)
         );
     }
 
     private void modifyItemFilteredCount(
-        DataComponentType<List<ConditionalEffect<EnchantmentValueEffect>>> dataComponentType,
-        ServerLevel serverLevel,
-        int i,
-        ItemStack itemStack,
-        MutableFloat mutableFloat
+        final DataComponentType<List<ConditionalEffect<EnchantmentValueEffect>>> effectType,
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final ItemStack itemStack,
+        final MutableFloat value
     ) {
         applyEffects(
-            this.getEffects(dataComponentType),
-            itemContext(serverLevel, i, itemStack),
-            enchantmentValueEffect -> mutableFloat.setValue(enchantmentValueEffect.process(i, serverLevel.getRandom(), mutableFloat.floatValue()))
+            this.getEffects(effectType),
+            itemContext(serverLevel, enchantmentLevel, itemStack),
+            e -> value.setValue(e.process(enchantmentLevel, serverLevel.getRandom(), value.floatValue()))
         );
     }
 
     private void modifyEntityFilteredValue(
-        DataComponentType<List<ConditionalEffect<EnchantmentValueEffect>>> dataComponentType,
-        ServerLevel serverLevel,
-        int i,
-        ItemStack itemStack,
-        Entity entity,
-        MutableFloat mutableFloat
+        final DataComponentType<List<ConditionalEffect<EnchantmentValueEffect>>> effectType,
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final ItemStack itemStack,
+        final Entity entity,
+        final MutableFloat value
     ) {
         applyEffects(
-            this.getEffects(dataComponentType),
-            entityContext(serverLevel, i, entity, entity.position()),
-            enchantmentValueEffect -> mutableFloat.setValue(enchantmentValueEffect.process(i, entity.getRandom(), mutableFloat.floatValue()))
+            this.getEffects(effectType),
+            entityContext(serverLevel, enchantmentLevel, entity, entity.position()),
+            e -> value.setValue(e.process(enchantmentLevel, entity.getRandom(), value.floatValue()))
         );
     }
 
     private void modifyDamageFilteredValue(
-        DataComponentType<List<ConditionalEffect<EnchantmentValueEffect>>> dataComponentType,
-        ServerLevel serverLevel,
-        int i,
-        ItemStack itemStack,
-        Entity entity,
-        DamageSource damageSource,
-        MutableFloat mutableFloat
+        final DataComponentType<List<ConditionalEffect<EnchantmentValueEffect>>> effectType,
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final ItemStack itemStack,
+        final Entity victim,
+        final DamageSource damageSource,
+        final MutableFloat value
     ) {
         applyEffects(
-            this.getEffects(dataComponentType),
-            damageContext(serverLevel, i, entity, damageSource),
-            enchantmentValueEffect -> mutableFloat.setValue(enchantmentValueEffect.process(i, entity.getRandom(), mutableFloat.floatValue()))
+            this.getEffects(effectType),
+            damageContext(serverLevel, enchantmentLevel, victim, damageSource),
+            e -> value.setValue(e.process(enchantmentLevel, victim.getRandom(), value.floatValue()))
         );
     }
 
-    public static LootContext damageContext(ServerLevel serverLevel, int i, Entity entity, DamageSource damageSource) {
-        LootParams lootParams = new LootParams.Builder(serverLevel)
-            .withParameter(LootContextParams.THIS_ENTITY, entity)
-            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, i)
-            .withParameter(LootContextParams.ORIGIN, entity.position())
-            .withParameter(LootContextParams.DAMAGE_SOURCE, damageSource)
-            .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, damageSource.getEntity())
-            .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, damageSource.getDirectEntity())
+    public static LootContext damageContext(final ServerLevel serverLevel, final int enchantmentLevel, final Entity victim, final DamageSource source) {
+        LootParams params = new LootParams.Builder(serverLevel)
+            .withParameter(LootContextParams.THIS_ENTITY, victim)
+            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, enchantmentLevel)
+            .withParameter(LootContextParams.ORIGIN, victim.position())
+            .withParameter(LootContextParams.DAMAGE_SOURCE, source)
+            .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
+            .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, source.getDirectEntity())
             .create(LootContextParamSets.ENCHANTED_DAMAGE);
-        return new LootContext.Builder(lootParams).create(Optional.empty());
+        return new LootContext.Builder(params).create(Optional.empty());
     }
 
-    private static LootContext itemContext(ServerLevel serverLevel, int i, ItemStack itemStack) {
-        LootParams lootParams = new LootParams.Builder(serverLevel)
+    private static LootContext itemContext(final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack) {
+        LootParams params = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.TOOL, itemStack)
-            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, i)
+            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, enchantmentLevel)
             .create(LootContextParamSets.ENCHANTED_ITEM);
-        return new LootContext.Builder(lootParams).create(Optional.empty());
+        return new LootContext.Builder(params).create(Optional.empty());
     }
 
-    private static LootContext locationContext(ServerLevel serverLevel, int i, Entity entity, boolean bl) {
-        LootParams lootParams = new LootParams.Builder(serverLevel)
+    private static LootContext locationContext(final ServerLevel serverLevel, final int enchantmentLevel, final Entity entity, final boolean active) {
+        LootParams params = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.THIS_ENTITY, entity)
-            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, i)
+            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, enchantmentLevel)
             .withParameter(LootContextParams.ORIGIN, entity.position())
-            .withParameter(LootContextParams.ENCHANTMENT_ACTIVE, bl)
+            .withParameter(LootContextParams.ENCHANTMENT_ACTIVE, active)
             .create(LootContextParamSets.ENCHANTED_LOCATION);
-        return new LootContext.Builder(lootParams).create(Optional.empty());
+        return new LootContext.Builder(params).create(Optional.empty());
     }
 
-    private static LootContext entityContext(ServerLevel serverLevel, int i, Entity entity, Vec3 vec3) {
-        LootParams lootParams = new LootParams.Builder(serverLevel)
+    private static LootContext entityContext(final ServerLevel serverLevel, final int enchantmentLevel, final Entity entity, final Vec3 position) {
+        LootParams params = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.THIS_ENTITY, entity)
-            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, i)
-            .withParameter(LootContextParams.ORIGIN, vec3)
+            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, enchantmentLevel)
+            .withParameter(LootContextParams.ORIGIN, position)
             .create(LootContextParamSets.ENCHANTED_ENTITY);
-        return new LootContext.Builder(lootParams).create(Optional.empty());
+        return new LootContext.Builder(params).create(Optional.empty());
     }
 
-    private static LootContext blockHitContext(ServerLevel serverLevel, int i, Entity entity, Vec3 vec3, BlockState blockState) {
-        LootParams lootParams = new LootParams.Builder(serverLevel)
+    private static LootContext blockHitContext(
+        final ServerLevel serverLevel, final int enchantmentLevel, final Entity entity, final Vec3 position, final BlockState hitBlock
+    ) {
+        LootParams params = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.THIS_ENTITY, entity)
-            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, i)
-            .withParameter(LootContextParams.ORIGIN, vec3)
-            .withParameter(LootContextParams.BLOCK_STATE, blockState)
+            .withParameter(LootContextParams.ENCHANTMENT_LEVEL, enchantmentLevel)
+            .withParameter(LootContextParams.ORIGIN, position)
+            .withParameter(LootContextParams.BLOCK_STATE, hitBlock)
             .create(LootContextParamSets.HIT_BLOCK);
-        return new LootContext.Builder(lootParams).create(Optional.empty());
+        return new LootContext.Builder(params).create(Optional.empty());
     }
 
-    private static <T> void applyEffects(List<ConditionalEffect<T>> list, LootContext lootContext, Consumer<T> consumer) {
-        for (ConditionalEffect<T> conditionalEffect : list) {
-            if (conditionalEffect.matches(lootContext)) {
-                consumer.accept(conditionalEffect.effect());
+    private static <T> void applyEffects(final List<ConditionalEffect<T>> effects, final LootContext filterData, final Consumer<T> action) {
+        for (ConditionalEffect<T> conditionalEffect : effects) {
+            if (conditionalEffect.matches(filterData)) {
+                action.accept(conditionalEffect.effect());
             }
         }
     }
 
-    public void runLocationChangedEffects(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, LivingEntity livingEntity) {
-        EquipmentSlot equipmentSlot = enchantedItemInUse.inSlot();
-        if (equipmentSlot != null) {
-            Map<Enchantment, Set<EnchantmentLocationBasedEffect>> map = livingEntity.activeLocationDependentEnchantments(equipmentSlot);
-            if (!this.matchingSlot(equipmentSlot)) {
-                Set<EnchantmentLocationBasedEffect> set = map.remove(this);
-                if (set != null) {
-                    set.forEach(
-                        enchantmentLocationBasedEffectx -> enchantmentLocationBasedEffectx.onDeactivated(
-                            enchantedItemInUse, livingEntity, livingEntity.position(), i
-                        )
-                    );
+    public void runLocationChangedEffects(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final LivingEntity entity) {
+        EquipmentSlot slot = item.inSlot();
+        if (slot != null) {
+            Map<Enchantment, Set<EnchantmentLocationBasedEffect>> activeLocationDependentEffects = entity.activeLocationDependentEnchantments(slot);
+            if (!this.matchingSlot(slot)) {
+                Set<EnchantmentLocationBasedEffect> activeEffects = activeLocationDependentEffects.remove(this);
+                if (activeEffects != null) {
+                    activeEffects.forEach(effectx -> effectx.onDeactivated(item, entity, entity.position(), enchantmentLevel));
                 }
             } else {
-                Set<EnchantmentLocationBasedEffect> set2 = map.get(this);
+                Set<EnchantmentLocationBasedEffect> activeEffects = activeLocationDependentEffects.get(this);
 
-                for (ConditionalEffect<EnchantmentLocationBasedEffect> conditionalEffect : this.getEffects(EnchantmentEffectComponents.LOCATION_CHANGED)) {
-                    EnchantmentLocationBasedEffect enchantmentLocationBasedEffect = conditionalEffect.effect();
-                    boolean bl = set2 != null && set2.contains(enchantmentLocationBasedEffect);
-                    if (conditionalEffect.matches(locationContext(serverLevel, i, livingEntity, bl))) {
-                        if (!bl) {
-                            if (set2 == null) {
-                                set2 = new ObjectArraySet<>();
-                                map.put(this, set2);
+                for (ConditionalEffect<EnchantmentLocationBasedEffect> filteredEffect : this.getEffects(EnchantmentEffectComponents.LOCATION_CHANGED)) {
+                    EnchantmentLocationBasedEffect effect = filteredEffect.effect();
+                    boolean wasActive = activeEffects != null && activeEffects.contains(effect);
+                    if (filteredEffect.matches(locationContext(serverLevel, enchantmentLevel, entity, wasActive))) {
+                        if (!wasActive) {
+                            if (activeEffects == null) {
+                                activeEffects = new ObjectArraySet<>();
+                                activeLocationDependentEffects.put(this, activeEffects);
                             }
 
-                            set2.add(enchantmentLocationBasedEffect);
+                            activeEffects.add(effect);
                         }
 
-                        enchantmentLocationBasedEffect.onChangedBlock(serverLevel, i, enchantedItemInUse, livingEntity, livingEntity.position(), !bl);
-                    } else if (set2 != null && set2.remove(enchantmentLocationBasedEffect)) {
-                        enchantmentLocationBasedEffect.onDeactivated(enchantedItemInUse, livingEntity, livingEntity.position(), i);
+                        effect.onChangedBlock(serverLevel, enchantmentLevel, item, entity, entity.position(), !wasActive);
+                    } else if (activeEffects != null && activeEffects.remove(effect)) {
+                        effect.onDeactivated(item, entity, entity.position(), enchantmentLevel);
                     }
                 }
 
-                if (set2 != null && set2.isEmpty()) {
-                    map.remove(this);
+                if (activeEffects != null && activeEffects.isEmpty()) {
+                    activeLocationDependentEffects.remove(this);
                 }
             }
         }
     }
 
-    public void stopLocationBasedEffects(int i, EnchantedItemInUse enchantedItemInUse, LivingEntity livingEntity) {
-        EquipmentSlot equipmentSlot = enchantedItemInUse.inSlot();
-        if (equipmentSlot != null) {
-            Set<EnchantmentLocationBasedEffect> set = livingEntity.activeLocationDependentEnchantments(equipmentSlot).remove(this);
-            if (set != null) {
-                for (EnchantmentLocationBasedEffect enchantmentLocationBasedEffect : set) {
-                    enchantmentLocationBasedEffect.onDeactivated(enchantedItemInUse, livingEntity, livingEntity.position(), i);
+    public void stopLocationBasedEffects(final int enchantmentLevel, final EnchantedItemInUse item, final LivingEntity entity) {
+        EquipmentSlot slot = item.inSlot();
+        if (slot != null) {
+            Set<EnchantmentLocationBasedEffect> activeEffects = entity.activeLocationDependentEnchantments(slot).remove(this);
+            if (activeEffects != null) {
+                for (EnchantmentLocationBasedEffect effect : activeEffects) {
+                    effect.onDeactivated(item, entity, entity.position(), enchantmentLevel);
                 }
             }
         }
     }
 
-    public static Enchantment.Builder enchantment(Enchantment.EnchantmentDefinition enchantmentDefinition) {
-        return new Enchantment.Builder(enchantmentDefinition);
+    public static Enchantment.Builder enchantment(final Enchantment.EnchantmentDefinition definition) {
+        return new Enchantment.Builder(definition);
     }
 
     public static class Builder {
@@ -514,75 +579,74 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         private final Map<DataComponentType<?>, List<?>> effectLists = new HashMap<>();
         private final DataComponentMap.Builder effectMapBuilder = DataComponentMap.builder();
 
-        public Builder(Enchantment.EnchantmentDefinition enchantmentDefinition) {
-            this.definition = enchantmentDefinition;
+        public Builder(final Enchantment.EnchantmentDefinition definition) {
+            this.definition = definition;
         }
 
-        public Enchantment.Builder exclusiveWith(HolderSet<Enchantment> holderSet) {
-            this.exclusiveSet = holderSet;
-            return this;
-        }
-
-        public <E> Enchantment.Builder withEffect(DataComponentType<List<ConditionalEffect<E>>> dataComponentType, E object, LootItemCondition.Builder builder) {
-            this.getEffectsList(dataComponentType).add(new ConditionalEffect<>(object, Optional.of(builder.build())));
-            return this;
-        }
-
-        public <E> Enchantment.Builder withEffect(DataComponentType<List<ConditionalEffect<E>>> dataComponentType, E object) {
-            this.getEffectsList(dataComponentType).add(new ConditionalEffect<>(object, Optional.empty()));
+        public Enchantment.Builder exclusiveWith(final HolderSet<Enchantment> set) {
+            this.exclusiveSet = set;
             return this;
         }
 
         public <E> Enchantment.Builder withEffect(
-            DataComponentType<List<TargetedConditionalEffect<E>>> dataComponentType,
-            EnchantmentTarget enchantmentTarget,
-            EnchantmentTarget enchantmentTarget2,
-            E object,
-            LootItemCondition.Builder builder
+            final DataComponentType<List<ConditionalEffect<E>>> type, final E effect, final LootItemCondition.Builder condition
         ) {
-            this.getEffectsList(dataComponentType)
-                .add(new TargetedConditionalEffect<>(enchantmentTarget, enchantmentTarget2, object, Optional.of(builder.build())));
+            this.getEffectsList(type).add(new ConditionalEffect<>(effect, Optional.of(condition.build())));
+            return this;
+        }
+
+        public <E> Enchantment.Builder withEffect(final DataComponentType<List<ConditionalEffect<E>>> type, final E effect) {
+            this.getEffectsList(type).add(new ConditionalEffect<>(effect, Optional.empty()));
             return this;
         }
 
         public <E> Enchantment.Builder withEffect(
-            DataComponentType<List<TargetedConditionalEffect<E>>> dataComponentType,
-            EnchantmentTarget enchantmentTarget,
-            EnchantmentTarget enchantmentTarget2,
-            E object
+            final DataComponentType<List<TargetedConditionalEffect<E>>> type,
+            final EnchantmentTarget enchanted,
+            final EnchantmentTarget affected,
+            final E effect,
+            final LootItemCondition.Builder condition
         ) {
-            this.getEffectsList(dataComponentType).add(new TargetedConditionalEffect<>(enchantmentTarget, enchantmentTarget2, object, Optional.empty()));
+            this.getEffectsList(type).add(new TargetedConditionalEffect<>(enchanted, affected, effect, Optional.of(condition.build())));
             return this;
         }
 
-        public Enchantment.Builder withEffect(
-            DataComponentType<List<EnchantmentAttributeEffect>> dataComponentType, EnchantmentAttributeEffect enchantmentAttributeEffect
+        public <E> Enchantment.Builder withEffect(
+            final DataComponentType<List<TargetedConditionalEffect<E>>> type,
+            final EnchantmentTarget enchanted,
+            final EnchantmentTarget affected,
+            final E effect
         ) {
-            this.getEffectsList(dataComponentType).add(enchantmentAttributeEffect);
+            this.getEffectsList(type).add(new TargetedConditionalEffect<>(enchanted, affected, effect, Optional.empty()));
             return this;
         }
 
-        public <E> Enchantment.Builder withSpecialEffect(DataComponentType<E> dataComponentType, E object) {
-            this.effectMapBuilder.set(dataComponentType, object);
+        public Enchantment.Builder withEffect(final DataComponentType<List<EnchantmentAttributeEffect>> type, final EnchantmentAttributeEffect effect) {
+            this.getEffectsList(type).add(effect);
             return this;
         }
 
-        public Enchantment.Builder withEffect(DataComponentType<Unit> dataComponentType) {
-            this.effectMapBuilder.set(dataComponentType, Unit.INSTANCE);
+        public <E> Enchantment.Builder withSpecialEffect(final DataComponentType<E> type, final E effect) {
+            this.effectMapBuilder.set(type, effect);
             return this;
         }
 
-        private <E> List<E> getEffectsList(DataComponentType<List<E>> dataComponentType) {
-            return (List<E>)this.effectLists.computeIfAbsent(dataComponentType, dataComponentType2 -> {
-                ArrayList<E> arrayList = new ArrayList<>();
-                this.effectMapBuilder.set(dataComponentType, arrayList);
-                return arrayList;
+        public Enchantment.Builder withEffect(final DataComponentType<Unit> type) {
+            this.effectMapBuilder.set(type, Unit.INSTANCE);
+            return this;
+        }
+
+        private <E> List<E> getEffectsList(final DataComponentType<List<E>> type) {
+            return (List<E>)this.effectLists.computeIfAbsent(type, k -> {
+                ArrayList<E> newList = new ArrayList<>();
+                this.effectMapBuilder.set(type, newList);
+                return newList;
             });
         }
 
-        public Enchantment build(ResourceLocation resourceLocation) {
+        public Enchantment build(final Identifier descriptionKey) {
             return new Enchantment(
-                Component.translatable(Util.makeDescriptionId("enchantment", resourceLocation)),
+                Component.translatable(Util.makeDescriptionId("enchantment", descriptionKey)),
                 this.definition,
                 this.exclusiveSet,
                 this.effectMapBuilder.build()
@@ -592,15 +656,15 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
 
     public record Cost(int base, int perLevelAboveFirst) {
         public static final Codec<Enchantment.Cost> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.INT.fieldOf("base").forGetter(Enchantment.Cost::base),
                     Codec.INT.fieldOf("per_level_above_first").forGetter(Enchantment.Cost::perLevelAboveFirst)
                 )
-                .apply(instance, Enchantment.Cost::new)
+                .apply(i, Enchantment.Cost::new)
         );
 
-        public int calculate(int i) {
-            return this.base + this.perLevelAboveFirst * (i - 1);
+        public int calculate(final int level) {
+            return this.base + this.perLevelAboveFirst * (level - 1);
         }
     }
 
@@ -615,7 +679,7 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         List<EquipmentSlotGroup> slots
     ) {
         public static final MapCodec<Enchantment.EnchantmentDefinition> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     RegistryCodecs.homogeneousList(Registries.ITEM).fieldOf("supported_items").forGetter(Enchantment.EnchantmentDefinition::supportedItems),
                     RegistryCodecs.homogeneousList(Registries.ITEM).optionalFieldOf("primary_items").forGetter(Enchantment.EnchantmentDefinition::primaryItems),
                     ExtraCodecs.intRange(1, 1024).fieldOf("weight").forGetter(Enchantment.EnchantmentDefinition::weight),
@@ -625,7 +689,7 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
                     ExtraCodecs.NON_NEGATIVE_INT.fieldOf("anvil_cost").forGetter(Enchantment.EnchantmentDefinition::anvilCost),
                     EquipmentSlotGroup.CODEC.listOf().fieldOf("slots").forGetter(Enchantment.EnchantmentDefinition::slots)
                 )
-                .apply(instance, Enchantment.EnchantmentDefinition::new)
+                .apply(i, Enchantment.EnchantmentDefinition::new)
         );
     }
 }

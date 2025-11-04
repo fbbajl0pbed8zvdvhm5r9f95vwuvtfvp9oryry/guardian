@@ -15,20 +15,26 @@ public class MobSensor<T extends LivingEntity> extends Sensor<T> {
     private final MemoryModuleType<Boolean> toSet;
     private final int memoryTimeToLive;
 
-    public MobSensor(int i, BiPredicate<T, LivingEntity> biPredicate, Predicate<T> predicate, MemoryModuleType<Boolean> memoryModuleType, int j) {
-        super(i);
-        this.mobTest = biPredicate;
-        this.readyTest = predicate;
-        this.toSet = memoryModuleType;
-        this.memoryTimeToLive = j;
+    public MobSensor(
+        final int scanRate,
+        final BiPredicate<T, LivingEntity> mobTest,
+        final Predicate<T> readyTest,
+        final MemoryModuleType<Boolean> toSet,
+        final int memoryTimeToLive
+    ) {
+        super(scanRate);
+        this.mobTest = mobTest;
+        this.readyTest = readyTest;
+        this.toSet = toSet;
+        this.memoryTimeToLive = memoryTimeToLive;
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, T livingEntity) {
-        if (!this.readyTest.test(livingEntity)) {
-            this.clearMemory(livingEntity);
+    protected void doTick(final ServerLevel level, final T body) {
+        if (!this.readyTest.test(body)) {
+            this.clearMemory(body);
         } else {
-            this.checkForMobsNearby(livingEntity);
+            this.checkForMobsNearby(body);
         }
     }
 
@@ -37,22 +43,22 @@ public class MobSensor<T extends LivingEntity> extends Sensor<T> {
         return Set.of(MemoryModuleType.NEAREST_LIVING_ENTITIES);
     }
 
-    public void checkForMobsNearby(T livingEntity) {
-        Optional<List<LivingEntity>> optional = livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
-        if (!optional.isEmpty()) {
-            boolean bl = optional.get().stream().anyMatch(livingEntity2 -> this.mobTest.test(livingEntity, livingEntity2));
-            if (bl) {
-                this.mobDetected(livingEntity);
+    public void checkForMobsNearby(final T body) {
+        Optional<List<LivingEntity>> livingEntitiesMemory = body.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
+        if (!livingEntitiesMemory.isEmpty()) {
+            boolean mobPresent = livingEntitiesMemory.get().stream().anyMatch(entity -> this.mobTest.test(body, entity));
+            if (mobPresent) {
+                this.mobDetected(body);
             }
         }
     }
 
-    public void mobDetected(T livingEntity) {
-        livingEntity.getBrain().setMemoryWithExpiry(this.toSet, true, this.memoryTimeToLive);
+    public void mobDetected(final T body) {
+        body.getBrain().setMemoryWithExpiry(this.toSet, true, this.memoryTimeToLive);
     }
 
-    public void clearMemory(T livingEntity) {
-        livingEntity.getBrain().eraseMemory(this.toSet);
+    public void clearMemory(final T body) {
+        body.getBrain().eraseMemory(this.toSet);
     }
 }
 

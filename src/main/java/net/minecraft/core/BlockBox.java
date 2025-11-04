@@ -8,13 +8,13 @@ import net.minecraft.world.phys.AABB;
 
 public record BlockBox(BlockPos min, BlockPos max) implements Iterable<BlockPos> {
     public static final StreamCodec<ByteBuf, BlockBox> STREAM_CODEC = new StreamCodec<ByteBuf, BlockBox>() {
-        public BlockBox decode(ByteBuf byteBuf) {
-            return new BlockBox(FriendlyByteBuf.readBlockPos(byteBuf), FriendlyByteBuf.readBlockPos(byteBuf));
+        public BlockBox decode(final ByteBuf input) {
+            return new BlockBox(FriendlyByteBuf.readBlockPos(input), FriendlyByteBuf.readBlockPos(input));
         }
 
-        public void encode(ByteBuf byteBuf, BlockBox blockBox) {
-            FriendlyByteBuf.writeBlockPos(byteBuf, blockBox.min());
-            FriendlyByteBuf.writeBlockPos(byteBuf, blockBox.max());
+        public void encode(final ByteBuf output, final BlockBox value) {
+            FriendlyByteBuf.writeBlockPos(output, value.min());
+            FriendlyByteBuf.writeBlockPos(output, value.max());
         }
     };
 
@@ -23,29 +23,29 @@ public record BlockBox(BlockPos min, BlockPos max) implements Iterable<BlockPos>
         this.max = BlockPos.max(min, max);
     }
 
-    public static BlockBox of(BlockPos blockPos) {
-        return new BlockBox(blockPos, blockPos);
+    public static BlockBox of(final BlockPos pos) {
+        return new BlockBox(pos, pos);
     }
 
-    public static BlockBox of(BlockPos blockPos, BlockPos blockPos2) {
-        return new BlockBox(blockPos, blockPos2);
+    public static BlockBox of(final BlockPos a, final BlockPos b) {
+        return new BlockBox(a, b);
     }
 
-    public BlockBox include(BlockPos blockPos) {
-        return new BlockBox(BlockPos.min(this.min, blockPos), BlockPos.max(this.max, blockPos));
+    public BlockBox include(final BlockPos pos) {
+        return new BlockBox(BlockPos.min(this.min, pos), BlockPos.max(this.max, pos));
     }
 
     public boolean isBlock() {
         return this.min.equals(this.max);
     }
 
-    public boolean contains(BlockPos blockPos) {
-        return blockPos.getX() >= this.min.getX()
-            && blockPos.getY() >= this.min.getY()
-            && blockPos.getZ() >= this.min.getZ()
-            && blockPos.getX() <= this.max.getX()
-            && blockPos.getY() <= this.max.getY()
-            && blockPos.getZ() <= this.max.getZ();
+    public boolean contains(final BlockPos pos) {
+        return pos.getX() >= this.min.getX()
+            && pos.getY() >= this.min.getY()
+            && pos.getZ() >= this.min.getZ()
+            && pos.getX() <= this.max.getX()
+            && pos.getY() <= this.max.getY()
+            && pos.getZ() <= this.max.getZ();
     }
 
     public AABB aabb() {
@@ -69,22 +69,22 @@ public record BlockBox(BlockPos min, BlockPos max) implements Iterable<BlockPos>
         return this.max.getZ() - this.min.getZ() + 1;
     }
 
-    public BlockBox extend(Direction direction, int i) {
-        if (i == 0) {
+    public BlockBox extend(final Direction direction, final int amount) {
+        if (amount == 0) {
             return this;
         } else {
             return direction.getAxisDirection() == Direction.AxisDirection.POSITIVE
-                ? of(this.min, BlockPos.max(this.min, this.max.relative(direction, i)))
-                : of(BlockPos.min(this.min.relative(direction, i), this.max), this.max);
+                ? of(this.min, BlockPos.max(this.min, this.max.relative(direction, amount)))
+                : of(BlockPos.min(this.min.relative(direction, amount), this.max), this.max);
         }
     }
 
-    public BlockBox move(Direction direction, int i) {
-        return i == 0 ? this : new BlockBox(this.min.relative(direction, i), this.max.relative(direction, i));
+    public BlockBox move(final Direction direction, final int amount) {
+        return amount == 0 ? this : new BlockBox(this.min.relative(direction, amount), this.max.relative(direction, amount));
     }
 
-    public BlockBox offset(Vec3i vec3i) {
-        return new BlockBox(this.min.offset(vec3i), this.max.offset(vec3i));
+    public BlockBox offset(final Vec3i offset) {
+        return new BlockBox(this.min.offset(offset), this.max.offset(offset));
     }
 }
 

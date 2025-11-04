@@ -10,8 +10,8 @@ import net.minecraft.client.model.geom.ModelPart;
 
 @Environment(EnvType.CLIENT)
 public record AnimationDefinition(float lengthInSeconds, boolean looping, Map<String, List<AnimationChannel>> boneAnimations) {
-    public KeyframeAnimation bake(ModelPart modelPart) {
-        return KeyframeAnimation.bake(modelPart, this);
+    public KeyframeAnimation bake(final ModelPart root) {
+        return KeyframeAnimation.bake(root, this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -20,12 +20,12 @@ public record AnimationDefinition(float lengthInSeconds, boolean looping, Map<St
         private final Map<String, List<AnimationChannel>> animationByBone = Maps.newHashMap();
         private boolean looping;
 
-        public static AnimationDefinition.Builder withLength(float f) {
-            return new AnimationDefinition.Builder(f);
+        public static AnimationDefinition.Builder withLength(final float lengthInSeconds) {
+            return new AnimationDefinition.Builder(lengthInSeconds);
         }
 
-        private Builder(float f) {
-            this.length = f;
+        private Builder(final float length) {
+            this.length = length;
         }
 
         public AnimationDefinition.Builder looping() {
@@ -33,8 +33,8 @@ public record AnimationDefinition(float lengthInSeconds, boolean looping, Map<St
             return this;
         }
 
-        public AnimationDefinition.Builder addAnimation(String string, AnimationChannel animationChannel) {
-            this.animationByBone.computeIfAbsent(string, stringx -> new ArrayList<>()).add(animationChannel);
+        public AnimationDefinition.Builder addAnimation(final String boneName, final AnimationChannel animation) {
+            this.animationByBone.computeIfAbsent(boneName, k -> new ArrayList<>()).add(animation);
             return this;
         }
 

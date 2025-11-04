@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -21,26 +21,31 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryPosition implements DebugScreenEntry {
-    public static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("position");
+    public static final Identifier GROUP = Identifier.withDefaultNamespace("position");
 
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.getCameraEntity();
         if (entity != null) {
-            BlockPos blockPos = minecraft.getCameraEntity().blockPosition();
-            ChunkPos chunkPos = new ChunkPos(blockPos);
+            BlockPos feetPos = minecraft.getCameraEntity().blockPosition();
+            ChunkPos chunkPos = new ChunkPos(feetPos);
             Direction direction = entity.getDirection();
 
-            String string = switch (direction) {
+            String faceString = switch (direction) {
                 case NORTH -> "Towards negative Z";
                 case SOUTH -> "Towards positive Z";
                 case WEST -> "Towards negative X";
                 case EAST -> "Towards positive X";
                 default -> "Invalid";
             };
-            LongSet longSet = level instanceof ServerLevel ? ((ServerLevel)level).getForceLoadedChunks() : LongSets.EMPTY_SET;
-            debugScreenDisplayer.addToGroup(
+            LongSet chunks = serverOrClientLevel instanceof ServerLevel ? ((ServerLevel)serverOrClientLevel).getForceLoadedChunks() : LongSets.EMPTY_SET;
+            displayer.addToGroup(
                 GROUP,
                 List.of(
                     String.format(
@@ -50,12 +55,12 @@ public class DebugEntryPosition implements DebugScreenEntry {
                         minecraft.getCameraEntity().getY(),
                         minecraft.getCameraEntity().getZ()
                     ),
-                    String.format(Locale.ROOT, "Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()),
+                    String.format(Locale.ROOT, "Block: %d %d %d", feetPos.getX(), feetPos.getY(), feetPos.getZ()),
                     String.format(
                         Locale.ROOT,
                         "Chunk: %d %d %d [%d %d in r.%d.%d.mca]",
                         chunkPos.x,
-                        SectionPos.blockToSectionCoord(blockPos.getY()),
+                        SectionPos.blockToSectionCoord(feetPos.getY()),
                         chunkPos.z,
                         chunkPos.getRegionLocalX(),
                         chunkPos.getRegionLocalZ(),
@@ -63,9 +68,14 @@ public class DebugEntryPosition implements DebugScreenEntry {
                         chunkPos.getRegionZ()
                     ),
                     String.format(
-                        Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string, Mth.wrapDegrees(entity.getYRot()), Mth.wrapDegrees(entity.getXRot())
+                        Locale.ROOT,
+                        "Facing: %s (%s) (%.1f / %.1f)",
+                        direction,
+                        faceString,
+                        Mth.wrapDegrees(entity.getYRot()),
+                        Mth.wrapDegrees(entity.getXRot())
                     ),
-                    minecraft.level.dimension().location() + " FC: " + longSet.size()
+                    minecraft.level.dimension().identifier() + " FC: " + chunks.size()
                 )
             );
         }

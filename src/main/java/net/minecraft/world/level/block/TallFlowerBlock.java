@@ -18,23 +18,23 @@ public class TallFlowerBlock extends DoublePlantBlock implements BonemealableBlo
         return CODEC;
     }
 
-    public TallFlowerBlock(BlockBehaviour.Properties properties) {
+    public TallFlowerBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        popResource(serverLevel, blockPos, new ItemStack(this));
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        popResource(level, pos, new ItemStack(this));
     }
 }
 

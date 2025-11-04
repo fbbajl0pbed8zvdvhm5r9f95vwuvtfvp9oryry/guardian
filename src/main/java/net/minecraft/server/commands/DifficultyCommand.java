@@ -12,31 +12,31 @@ import net.minecraft.world.Difficulty;
 
 public class DifficultyCommand {
     private static final DynamicCommandExceptionType ERROR_ALREADY_DIFFICULT = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.difficulty.failure", object)
+        difficulty -> Component.translatableEscape("commands.difficulty.failure", difficulty)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("difficulty");
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal("difficulty");
 
         for (Difficulty difficulty : Difficulty.values()) {
-            literalArgumentBuilder.then(Commands.literal(difficulty.getKey()).executes(commandContext -> setDifficulty(commandContext.getSource(), difficulty)));
+            command.then(Commands.literal(difficulty.getKey()).executes(c -> setDifficulty(c.getSource(), difficulty)));
         }
 
-        commandDispatcher.register(literalArgumentBuilder.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(commandContext -> {
-            Difficulty difficultyx = commandContext.getSource().getLevel().getDifficulty();
-            commandContext.getSource().sendSuccess(() -> Component.translatable("commands.difficulty.query", difficultyx.getDisplayName()), false);
+        dispatcher.register(command.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> {
+            Difficulty difficultyx = c.getSource().getLevel().getDifficulty();
+            c.getSource().sendSuccess(() -> Component.translatable("commands.difficulty.query", difficultyx.getDisplayName()), false);
             return difficultyx.getId();
         }));
     }
 
-    public static int setDifficulty(CommandSourceStack commandSourceStack, Difficulty difficulty) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        if (minecraftServer.getWorldData().getDifficulty() == difficulty) {
+    public static int setDifficulty(final CommandSourceStack source, final Difficulty difficulty) throws CommandSyntaxException {
+        MinecraftServer server = source.getServer();
+        if (server.getWorldData().getDifficulty() == difficulty) {
             throw ERROR_ALREADY_DIFFICULT.create(difficulty.getKey());
         }
 
-        minecraftServer.setDifficulty(difficulty, true);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.difficulty.success", difficulty.getDisplayName()), true);
+        server.setDifficulty(difficulty, true);
+        source.sendSuccess(() -> Component.translatable("commands.difficulty.success", difficulty.getDisplayName()), true);
         return 0;
     }
 }

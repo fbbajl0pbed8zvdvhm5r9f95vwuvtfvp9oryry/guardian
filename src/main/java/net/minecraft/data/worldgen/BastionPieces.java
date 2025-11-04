@@ -13,29 +13,29 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 public class BastionPieces {
     public static final ResourceKey<StructureTemplatePool> START = Pools.createKey("bastion/starts");
 
-    public static void bootstrap(BootstrapContext<StructureTemplatePool> bootstrapContext) {
-        HolderGetter<StructureProcessorList> holderGetter = bootstrapContext.lookup(Registries.PROCESSOR_LIST);
-        Holder<StructureProcessorList> holder = holderGetter.getOrThrow(ProcessorLists.BASTION_GENERIC_DEGRADATION);
-        HolderGetter<StructureTemplatePool> holderGetter2 = bootstrapContext.lookup(Registries.TEMPLATE_POOL);
-        Holder<StructureTemplatePool> holder2 = holderGetter2.getOrThrow(Pools.EMPTY);
-        bootstrapContext.register(
+    public static void bootstrap(final BootstrapContext<StructureTemplatePool> context) {
+        HolderGetter<StructureProcessorList> processorLists = context.lookup(Registries.PROCESSOR_LIST);
+        Holder<StructureProcessorList> bastionGenericDegradation = processorLists.getOrThrow(ProcessorLists.BASTION_GENERIC_DEGRADATION);
+        HolderGetter<StructureTemplatePool> pools = context.lookup(Registries.TEMPLATE_POOL);
+        Holder<StructureTemplatePool> empty = pools.getOrThrow(Pools.EMPTY);
+        context.register(
             START,
             new StructureTemplatePool(
-                holder2,
+                empty,
                 ImmutableList.of(
-                    Pair.of(StructurePoolElement.single("bastion/units/air_base", holder), 1),
-                    Pair.of(StructurePoolElement.single("bastion/hoglin_stable/air_base", holder), 1),
-                    Pair.of(StructurePoolElement.single("bastion/treasure/big_air_full", holder), 1),
-                    Pair.of(StructurePoolElement.single("bastion/bridge/starting_pieces/entrance_base", holder), 1)
+                    Pair.of(StructurePoolElement.single("bastion/units/air_base", bastionGenericDegradation), 1),
+                    Pair.of(StructurePoolElement.single("bastion/hoglin_stable/air_base", bastionGenericDegradation), 1),
+                    Pair.of(StructurePoolElement.single("bastion/treasure/big_air_full", bastionGenericDegradation), 1),
+                    Pair.of(StructurePoolElement.single("bastion/bridge/starting_pieces/entrance_base", bastionGenericDegradation), 1)
                 ),
                 StructureTemplatePool.Projection.RIGID
             )
         );
-        BastionHousingUnitsPools.bootstrap(bootstrapContext);
-        BastionHoglinStablePools.bootstrap(bootstrapContext);
-        BastionTreasureRoomPools.bootstrap(bootstrapContext);
-        BastionBridgePools.bootstrap(bootstrapContext);
-        BastionSharedPools.bootstrap(bootstrapContext);
+        BastionHousingUnitsPools.bootstrap(context);
+        BastionHoglinStablePools.bootstrap(context);
+        BastionTreasureRoomPools.bootstrap(context);
+        BastionBridgePools.bootstrap(context);
+        BastionSharedPools.bootstrap(context);
     }
 }
 

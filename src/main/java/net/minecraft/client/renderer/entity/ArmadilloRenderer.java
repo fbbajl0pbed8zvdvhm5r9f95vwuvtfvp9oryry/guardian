@@ -5,18 +5,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ArmadilloModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.ArmadilloRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 
 @Environment(EnvType.CLIENT)
 public class ArmadilloRenderer extends AgeableMobRenderer<Armadillo, ArmadilloRenderState, ArmadilloModel> {
-    private static final ResourceLocation ARMADILLO_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/armadillo.png");
+    private static final Identifier ARMADILLO_LOCATION = Identifier.withDefaultNamespace("textures/entity/armadillo.png");
 
-    public ArmadilloRenderer(EntityRendererProvider.Context context) {
+    public ArmadilloRenderer(final EntityRendererProvider.Context context) {
         super(context, new ArmadilloModel(context.bakeLayer(ModelLayers.ARMADILLO)), new ArmadilloModel(context.bakeLayer(ModelLayers.ARMADILLO_BABY)), 0.4F);
     }
 
-    public ResourceLocation getTextureLocation(ArmadilloRenderState armadilloRenderState) {
+    public Identifier getTextureLocation(final ArmadilloRenderState state) {
         return ARMADILLO_LOCATION;
     }
 
@@ -24,12 +24,12 @@ public class ArmadilloRenderer extends AgeableMobRenderer<Armadillo, ArmadilloRe
         return new ArmadilloRenderState();
     }
 
-    public void extractRenderState(Armadillo armadillo, ArmadilloRenderState armadilloRenderState, float f) {
-        super.extractRenderState(armadillo, armadilloRenderState, f);
-        armadilloRenderState.isHidingInShell = armadillo.shouldHideInShell();
-        armadilloRenderState.peekAnimationState.copyFrom(armadillo.peekAnimationState);
-        armadilloRenderState.rollOutAnimationState.copyFrom(armadillo.rollOutAnimationState);
-        armadilloRenderState.rollUpAnimationState.copyFrom(armadillo.rollUpAnimationState);
+    public void extractRenderState(final Armadillo entity, final ArmadilloRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.isHidingInShell = entity.shouldHideInShell();
+        state.peekAnimationState.copyFrom(entity.peekAnimationState);
+        state.rollOutAnimationState.copyFrom(entity.rollOutAnimationState);
+        state.rollUpAnimationState.copyFrom(entity.rollUpAnimationState);
     }
 }
 

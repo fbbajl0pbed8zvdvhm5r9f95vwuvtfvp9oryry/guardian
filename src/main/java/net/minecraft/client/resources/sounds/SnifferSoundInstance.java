@@ -12,7 +12,7 @@ public class SnifferSoundInstance extends AbstractTickableSoundInstance {
     private static final float PITCH = 1.0F;
     private final Sniffer sniffer;
 
-    public SnifferSoundInstance(Sniffer sniffer) {
+    public SnifferSoundInstance(final Sniffer sniffer) {
         super(SoundEvents.SNIFFER_DIGGING, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.sniffer = sniffer;
         this.attenuation = SoundInstance.Attenuation.LINEAR;

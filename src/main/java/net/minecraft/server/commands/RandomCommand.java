@@ -12,14 +12,14 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.RangeArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -34,8 +34,8 @@ public class RandomCommand {
         Component.translatable("commands.random.error.range_too_small")
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("random")
                 .then(drawRandomValueTree("value", false))
                 .then(drawRandomValueTree("roll", true))
@@ -44,32 +44,28 @@ public class RandomCommand {
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(
                             Commands.literal("*")
-                                .executes(commandContext -> resetAllSequences(commandContext.getSource()))
+                                .executes(c -> resetAllSequences(c.getSource()))
                                 .then(
                                     Commands.argument("seed", IntegerArgumentType.integer())
-                                        .executes(
-                                            commandContext -> resetAllSequencesAndSetNewDefaults(
-                                                commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "seed"), true, true
-                                            )
-                                        )
+                                        .executes(c -> resetAllSequencesAndSetNewDefaults(c.getSource(), IntegerArgumentType.getInteger(c, "seed"), true, true))
                                         .then(
                                             Commands.argument("includeWorldSeed", BoolArgumentType.bool())
                                                 .executes(
-                                                    commandContext -> resetAllSequencesAndSetNewDefaults(
-                                                        commandContext.getSource(),
-                                                        IntegerArgumentType.getInteger(commandContext, "seed"),
-                                                        BoolArgumentType.getBool(commandContext, "includeWorldSeed"),
+                                                    c -> resetAllSequencesAndSetNewDefaults(
+                                                        c.getSource(),
+                                                        IntegerArgumentType.getInteger(c, "seed"),
+                                                        BoolArgumentType.getBool(c, "includeWorldSeed"),
                                                         true
                                                     )
                                                 )
                                                 .then(
                                                     Commands.argument("includeSequenceId", BoolArgumentType.bool())
                                                         .executes(
-                                                            commandContext -> resetAllSequencesAndSetNewDefaults(
-                                                                commandContext.getSource(),
-                                                                IntegerArgumentType.getInteger(commandContext, "seed"),
-                                                                BoolArgumentType.getBool(commandContext, "includeWorldSeed"),
-                                                                BoolArgumentType.getBool(commandContext, "includeSequenceId")
+                                                            c -> resetAllSequencesAndSetNewDefaults(
+                                                                c.getSource(),
+                                                                IntegerArgumentType.getInteger(c, "seed"),
+                                                                BoolArgumentType.getBool(c, "includeWorldSeed"),
+                                                                BoolArgumentType.getBool(c, "includeSequenceId")
                                                             )
                                                         )
                                                 )
@@ -77,42 +73,36 @@ public class RandomCommand {
                                 )
                         )
                         .then(
-                            Commands.argument("sequence", ResourceLocationArgument.id())
+                            Commands.argument("sequence", IdentifierArgument.id())
                                 .suggests(RandomCommand::suggestRandomSequence)
-                                .executes(
-                                    commandContext -> resetSequence(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "sequence"))
-                                )
+                                .executes(c -> resetSequence(c.getSource(), IdentifierArgument.getId(c, "sequence")))
                                 .then(
                                     Commands.argument("seed", IntegerArgumentType.integer())
                                         .executes(
-                                            commandContext -> resetSequence(
-                                                commandContext.getSource(),
-                                                ResourceLocationArgument.getId(commandContext, "sequence"),
-                                                IntegerArgumentType.getInteger(commandContext, "seed"),
-                                                true,
-                                                true
+                                            c -> resetSequence(
+                                                c.getSource(), IdentifierArgument.getId(c, "sequence"), IntegerArgumentType.getInteger(c, "seed"), true, true
                                             )
                                         )
                                         .then(
                                             Commands.argument("includeWorldSeed", BoolArgumentType.bool())
                                                 .executes(
-                                                    commandContext -> resetSequence(
-                                                        commandContext.getSource(),
-                                                        ResourceLocationArgument.getId(commandContext, "sequence"),
-                                                        IntegerArgumentType.getInteger(commandContext, "seed"),
-                                                        BoolArgumentType.getBool(commandContext, "includeWorldSeed"),
+                                                    c -> resetSequence(
+                                                        c.getSource(),
+                                                        IdentifierArgument.getId(c, "sequence"),
+                                                        IntegerArgumentType.getInteger(c, "seed"),
+                                                        BoolArgumentType.getBool(c, "includeWorldSeed"),
                                                         true
                                                     )
                                                 )
                                                 .then(
                                                     Commands.argument("includeSequenceId", BoolArgumentType.bool())
                                                         .executes(
-                                                            commandContext -> resetSequence(
-                                                                commandContext.getSource(),
-                                                                ResourceLocationArgument.getId(commandContext, "sequence"),
-                                                                IntegerArgumentType.getInteger(commandContext, "seed"),
-                                                                BoolArgumentType.getBool(commandContext, "includeWorldSeed"),
-                                                                BoolArgumentType.getBool(commandContext, "includeSequenceId")
+                                                            c -> resetSequence(
+                                                                c.getSource(),
+                                                                IdentifierArgument.getId(c, "sequence"),
+                                                                IntegerArgumentType.getInteger(c, "seed"),
+                                                                BoolArgumentType.getBool(c, "includeWorldSeed"),
+                                                                BoolArgumentType.getBool(c, "includeSequenceId")
                                                             )
                                                         )
                                                 )
@@ -123,92 +113,89 @@ public class RandomCommand {
         );
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> drawRandomValueTree(String string, boolean bl) {
-        return Commands.literal(string)
+    private static LiteralArgumentBuilder<CommandSourceStack> drawRandomValueTree(final String name, final boolean announce) {
+        return Commands.literal(name)
             .then(
                 Commands.argument("range", RangeArgument.intRange())
-                    .executes(commandContext -> randomSample(commandContext.getSource(), RangeArgument.Ints.getRange(commandContext, "range"), null, bl))
+                    .executes(c -> randomSample(c.getSource(), RangeArgument.Ints.getRange(c, "range"), null, announce))
                     .then(
-                        Commands.argument("sequence", ResourceLocationArgument.id())
+                        Commands.argument("sequence", IdentifierArgument.id())
                             .suggests(RandomCommand::suggestRandomSequence)
                             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                             .executes(
-                                commandContext -> randomSample(
-                                    commandContext.getSource(),
-                                    RangeArgument.Ints.getRange(commandContext, "range"),
-                                    ResourceLocationArgument.getId(commandContext, "sequence"),
-                                    bl
-                                )
+                                c -> randomSample(c.getSource(), RangeArgument.Ints.getRange(c, "range"), IdentifierArgument.getId(c, "sequence"), announce)
                             )
                     )
             );
     }
 
-    private static CompletableFuture<Suggestions> suggestRandomSequence(
-        CommandContext<CommandSourceStack> commandContext, SuggestionsBuilder suggestionsBuilder
-    ) {
-        List<String> list = Lists.newArrayList();
-        commandContext.getSource().getLevel().getRandomSequences().forAllSequences((resourceLocation, randomSequence) -> list.add(resourceLocation.toString()));
-        return SharedSuggestionProvider.suggest(list, suggestionsBuilder);
+    private static CompletableFuture<Suggestions> suggestRandomSequence(final CommandContext<CommandSourceStack> context, final SuggestionsBuilder builder) {
+        List<String> result = Lists.newArrayList();
+        context.getSource().getLevel().getRandomSequences().forAllSequences((key, sequence) -> result.add(key.toString()));
+        return SharedSuggestionProvider.suggest(result, builder);
     }
 
-    private static int randomSample(CommandSourceStack commandSourceStack, MinMaxBounds.Ints ints, @Nullable ResourceLocation resourceLocation, boolean bl) throws CommandSyntaxException {
-        RandomSource randomSource;
-        if (resourceLocation != null) {
-            randomSource = commandSourceStack.getLevel().getRandomSequence(resourceLocation);
+    private static int randomSample(final CommandSourceStack source, final MinMaxBounds.Ints range, final @Nullable Identifier sequence, final boolean announce) throws CommandSyntaxException {
+        RandomSource random;
+        if (sequence != null) {
+            random = source.getLevel().getRandomSequence(sequence);
         } else {
-            randomSource = commandSourceStack.getLevel().getRandom();
+            random = source.getLevel().getRandom();
         }
 
-        int i = ints.min().orElse(Integer.MIN_VALUE);
-        int j = ints.max().orElse(Integer.MAX_VALUE);
-        long l = (long)j - i;
-        if (l == 0L) {
+        int min = range.min().orElse(Integer.MIN_VALUE);
+        int max = range.max().orElse(Integer.MAX_VALUE);
+        long span = (long)max - min;
+        if (span == 0L) {
             throw ERROR_RANGE_TOO_SMALL.create();
         }
 
-        if (l >= 2147483647L) {
+        if (span >= 2147483647L) {
             throw ERROR_RANGE_TOO_LARGE.create();
         }
 
-        int k = Mth.randomBetweenInclusive(randomSource, i, j);
-        if (bl) {
-            commandSourceStack.getServer()
+        int value = Mth.randomBetweenInclusive(random, min, max);
+        if (announce) {
+            source.getServer()
                 .getPlayerList()
-                .broadcastSystemMessage(Component.translatable("commands.random.roll", commandSourceStack.getDisplayName(), k, i, j), false);
+                .broadcastSystemMessage(Component.translatable("commands.random.roll", source.getDisplayName(), value, min, max), false);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.random.sample.success", k), false);
+            source.sendSuccess(() -> Component.translatable("commands.random.sample.success", value), false);
         }
 
-        return k;
+        return value;
     }
 
-    private static int resetSequence(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) throws CommandSyntaxException {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        serverLevel.getRandomSequences().reset(resourceLocation, serverLevel.getSeed());
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.random.reset.success", Component.translationArg(resourceLocation)), false);
+    private static int resetSequence(final CommandSourceStack source, final Identifier sequence) throws CommandSyntaxException {
+        ServerLevel level = source.getLevel();
+        level.getRandomSequences().reset(sequence, level.getSeed());
+        source.sendSuccess(() -> Component.translatable("commands.random.reset.success", Component.translationArg(sequence)), false);
         return 1;
     }
 
-    private static int resetSequence(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, int i, boolean bl, boolean bl2) throws CommandSyntaxException {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        serverLevel.getRandomSequences().reset(resourceLocation, serverLevel.getSeed(), i, bl, bl2);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.random.reset.success", Component.translationArg(resourceLocation)), false);
+    private static int resetSequence(
+        final CommandSourceStack source, final Identifier sequence, final int salt, final boolean includeWorldSeed, final boolean includeSequenceId
+    ) throws CommandSyntaxException {
+        ServerLevel level = source.getLevel();
+        level.getRandomSequences().reset(sequence, level.getSeed(), salt, includeWorldSeed, includeSequenceId);
+        source.sendSuccess(() -> Component.translatable("commands.random.reset.success", Component.translationArg(sequence)), false);
         return 1;
     }
 
-    private static int resetAllSequences(CommandSourceStack commandSourceStack) {
-        int i = commandSourceStack.getLevel().getRandomSequences().clear();
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.random.reset.all.success", i), false);
-        return i;
+    private static int resetAllSequences(final CommandSourceStack source) {
+        int count = source.getLevel().getRandomSequences().clear();
+        source.sendSuccess(() -> Component.translatable("commands.random.reset.all.success", count), false);
+        return count;
     }
 
-    private static int resetAllSequencesAndSetNewDefaults(CommandSourceStack commandSourceStack, int i, boolean bl, boolean bl2) {
-        RandomSequences randomSequences = commandSourceStack.getLevel().getRandomSequences();
-        randomSequences.setSeedDefaults(i, bl, bl2);
-        int j = randomSequences.clear();
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.random.reset.all.success", j), false);
-        return j;
+    private static int resetAllSequencesAndSetNewDefaults(
+        final CommandSourceStack source, final int salt, final boolean includeWorldSeed, final boolean includeSequenceId
+    ) {
+        RandomSequences randomSequences = source.getLevel().getRandomSequences();
+        randomSequences.setSeedDefaults(salt, includeWorldSeed, includeSequenceId);
+        int count = randomSequences.clear();
+        source.sendSuccess(() -> Component.translatable("commands.random.reset.all.success", count), false);
+        return count;
     }
 }
 

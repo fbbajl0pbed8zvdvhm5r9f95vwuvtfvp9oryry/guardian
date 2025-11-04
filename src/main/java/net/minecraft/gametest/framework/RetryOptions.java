@@ -11,10 +11,10 @@ public record RetryOptions(int numberOfTries, boolean haltOnFailure) {
         return this.numberOfTries < 1;
     }
 
-    public boolean hasTriesLeft(int i, int j) {
-        boolean bl = i != j;
-        boolean bl2 = this.unlimitedTries() || i < this.numberOfTries;
-        return bl2 && (!bl || !this.haltOnFailure);
+    public boolean hasTriesLeft(final int attempts, final int successes) {
+        boolean hasFailures = attempts != successes;
+        boolean hasMoreAttempts = this.unlimitedTries() || attempts < this.numberOfTries;
+        return hasMoreAttempts && (!hasFailures || !this.haltOnFailure);
     }
 
     public boolean hasRetries() {

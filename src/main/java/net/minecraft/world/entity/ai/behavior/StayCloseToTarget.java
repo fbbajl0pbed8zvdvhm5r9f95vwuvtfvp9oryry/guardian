@@ -10,21 +10,25 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class StayCloseToTarget {
     public static BehaviorControl<LivingEntity> create(
-        Function<LivingEntity, Optional<PositionTracker>> function, Predicate<LivingEntity> predicate, int i, int j, float f
+        final Function<LivingEntity, Optional<PositionTracker>> targetPositionGetter,
+        final Predicate<LivingEntity> shouldRunPredicate,
+        final int closeEnough,
+        final int tooFar,
+        final float speedModifier
     ) {
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.registered(MemoryModuleType.LOOK_TARGET), instance.registered(MemoryModuleType.WALK_TARGET))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
-                    Optional<PositionTracker> optional = function.apply(livingEntity);
-                    if (!optional.isEmpty() && predicate.test(livingEntity)) {
-                        PositionTracker positionTracker = optional.get();
-                        if (livingEntity.position().closerThan(positionTracker.currentPosition(), j)) {
+            i -> i.group(i.registered(MemoryModuleType.LOOK_TARGET), i.registered(MemoryModuleType.WALK_TARGET))
+                .apply(i, (lookTarget, walkTarget) -> (level, body, timestamp) -> {
+                    Optional<PositionTracker> targetPosition = targetPositionGetter.apply(body);
+                    if (!targetPosition.isEmpty() && shouldRunPredicate.test(body)) {
+                        PositionTracker positionTracker = targetPosition.get();
+                        if (body.position().closerThan(positionTracker.currentPosition(), tooFar)) {
                             return false;
                         }
 
-                        PositionTracker positionTracker2 = optional.get();
-                        memoryAccessor.set(positionTracker2);
-                        memoryAccessor2.set(new WalkTarget(positionTracker2, f, i));
+                        PositionTracker target = targetPosition.get();
+                        lookTarget.set(target);
+                        walkTarget.set(new WalkTarget(target, speedModifier, closeEnough));
                         return true;
                     } else {
                         return false;

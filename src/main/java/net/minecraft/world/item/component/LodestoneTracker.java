@@ -13,24 +13,24 @@ import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 
 public record LodestoneTracker(Optional<GlobalPos> target, boolean tracked) {
     public static final Codec<LodestoneTracker> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 GlobalPos.CODEC.optionalFieldOf("target").forGetter(LodestoneTracker::target),
                 Codec.BOOL.optionalFieldOf("tracked", true).forGetter(LodestoneTracker::tracked)
             )
-            .apply(instance, LodestoneTracker::new)
+            .apply(i, LodestoneTracker::new)
     );
     public static final StreamCodec<ByteBuf, LodestoneTracker> STREAM_CODEC = StreamCodec.composite(
         GlobalPos.STREAM_CODEC.apply(ByteBufCodecs::optional), LodestoneTracker::target, ByteBufCodecs.BOOL, LodestoneTracker::tracked, LodestoneTracker::new
     );
 
-    public LodestoneTracker tick(ServerLevel serverLevel) {
+    public LodestoneTracker tick(final ServerLevel level) {
         if (this.tracked && !this.target.isEmpty()) {
-            if (this.target.get().dimension() != serverLevel.dimension()) {
+            if (this.target.get().dimension() != level.dimension()) {
                 return this;
             }
 
             BlockPos blockPos = this.target.get().pos();
-            return serverLevel.isInWorldBounds(blockPos) && serverLevel.getPoiManager().existsAtPosition(PoiTypes.LODESTONE, blockPos)
+            return level.isInWorldBounds(blockPos) && level.getPoiManager().existsAtPosition(PoiTypes.LODESTONE, blockPos)
                 ? this
                 : new LodestoneTracker(Optional.empty(), true);
         } else {

@@ -24,11 +24,11 @@ public enum ReportReason {
     private final Component title;
     private final Component description;
 
-    ReportReason(final String string) {
-        this.backendName = string.toUpperCase(Locale.ROOT);
-        String string2 = "gui.abuseReport.reason." + string;
-        this.title = Component.translatable(string2);
-        this.description = Component.translatable(string2 + ".description");
+    ReportReason(final String name) {
+        this.backendName = name.toUpperCase(Locale.ROOT);
+        String translationKey = "gui.abuseReport.reason." + name;
+        this.title = Component.translatable(translationKey);
+        this.description = Component.translatable(translationKey + ".description");
     }
 
     public String backendName() {
@@ -43,7 +43,7 @@ public enum ReportReason {
         return this.description;
     }
 
-    public static List<ReportReason> getIncompatibleCategories(ReportType reportType) {
+    public static List<ReportReason> getIncompatibleCategories(final ReportType reportType) {
         return switch (reportType) {
             case CHAT -> List.of(SEXUALLY_INAPPROPRIATE);
             case SKIN -> List.of(IMMINENT_HARM, DEFAMATION_IMPERSONATION_FALSE_INFORMATION);

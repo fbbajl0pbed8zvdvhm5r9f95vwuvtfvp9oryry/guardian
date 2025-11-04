@@ -7,7 +7,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.ScissorState;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -19,8 +18,6 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -35,20 +32,16 @@ public class RenderType {
     private final Optional<RenderType> outline;
     protected final String name;
 
-    private RenderType(String string, RenderSetup renderSetup) {
-        this.name = string;
-        this.state = renderSetup;
-        this.outline = renderSetup.outlineProperty == RenderSetup.OutlineProperty.AFFECTS_OUTLINE
-            ? renderSetup.textures
-                .values()
-                .stream()
-                .findFirst()
-                .map(resourceLocation -> RenderTypes.OUTLINE.apply(resourceLocation, renderSetup.pipeline.isCull()))
+    private RenderType(final String name, final RenderSetup state) {
+        this.name = name;
+        this.state = state;
+        this.outline = state.outlineProperty == RenderSetup.OutlineProperty.AFFECTS_OUTLINE
+            ? state.textures.values().stream().findFirst().map(texture -> RenderTypes.OUTLINE.apply(texture.location(), state.pipeline.isCull()))
             : Optional.empty();
     }
 
-    static RenderType create(String string, RenderSetup renderSetup) {
-        return new RenderType(string, renderSetup);
+    static RenderType create(final String name, final RenderSetup state) {
+        return new RenderType(name, state);
     }
 
     @Override
@@ -56,42 +49,42 @@ public class RenderType {
         return "RenderType[" + this.name + ":" + this.state + "]";
     }
 
-    public void draw(MeshData meshData) {
-        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
-        Consumer<Matrix4fStack> consumer = this.state.layeringTransform.getModifier();
-        if (consumer != null) {
-            matrix4fStack.pushMatrix();
-            consumer.accept(matrix4fStack);
+    public void draw(final MeshData mesh) {
+        Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
+        Consumer<Matrix4fStack> modelViewModifier = this.state.layeringTransform.getModifier();
+        if (modelViewModifier != null) {
+            modelViewStack.pushMatrix();
+            modelViewModifier.accept(modelViewStack);
         }
 
-        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+        GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()
             .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), this.state.textureTransform.getMatrix());
-        Map<String, AbstractTexture> map = this.state.getTextures();
+        Map<String, RenderSetup.TextureAndSampler> textures = this.state.getTextures();
 
-        try (meshData) {
-            GpuBuffer gpuBuffer = this.state.pipeline.getVertexFormat().uploadImmediateVertexBuffer(meshData.vertexBuffer());
-            GpuBuffer gpuBuffer2;
+        try (mesh) {
+            GpuBuffer vertices = this.state.pipeline.getVertexFormat().uploadImmediateVertexBuffer(mesh.vertexBuffer());
+            GpuBuffer indices;
             VertexFormat.IndexType indexType;
-            if (meshData.indexBuffer() == null) {
-                RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(meshData.drawState().mode());
-                gpuBuffer2 = autoStorageIndexBuffer.getBuffer(meshData.drawState().indexCount());
-                indexType = autoStorageIndexBuffer.type();
+            if (mesh.indexBuffer() == null) {
+                RenderSystem.AutoStorageIndexBuffer autoIndices = RenderSystem.getSequentialBuffer(mesh.drawState().mode());
+                indices = autoIndices.getBuffer(mesh.drawState().indexCount());
+                indexType = autoIndices.type();
             } else {
-                gpuBuffer2 = this.state.pipeline.getVertexFormat().uploadImmediateIndexBuffer(meshData.indexBuffer());
-                indexType = meshData.drawState().indexType();
+                indices = this.state.pipeline.getVertexFormat().uploadImmediateIndexBuffer(mesh.indexBuffer());
+                indexType = mesh.drawState().indexType();
             }
 
             RenderTarget renderTarget = this.state.outputTarget.getRenderTarget();
-            GpuTextureView gpuTextureView = RenderSystem.outputColorTextureOverride != null
+            GpuTextureView colorTexture = RenderSystem.outputColorTextureOverride != null
                 ? RenderSystem.outputColorTextureOverride
                 : renderTarget.getColorTextureView();
-            GpuTextureView gpuTextureView2 = renderTarget.useDepth
+            GpuTextureView depthTexture = renderTarget.useDepth
                 ? (RenderSystem.outputDepthTextureOverride != null ? RenderSystem.outputDepthTextureOverride : renderTarget.getDepthTextureView())
                 : null;
 
             try (RenderPass renderPass = RenderSystem.getDevice()
                     .createCommandEncoder()
-                    .createRenderPass(() -> "Immediate draw for " + this.name, gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
+                    .createRenderPass(() -> "Immediate draw for " + this.name, colorTexture, OptionalInt.empty(), depthTexture, OptionalDouble.empty())) {
                 renderPass.setPipeline(this.state.pipeline);
                 ScissorState scissorState = RenderSystem.getScissorStateForRenderTypeDraws();
                 if (scissorState.enabled()) {
@@ -99,35 +92,20 @@ public class RenderType {
                 }
 
                 RenderSystem.bindDefaultUniforms(renderPass);
-                renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-                renderPass.setVertexBuffer(0, gpuBuffer);
-                if (this.state.useOverlay) {
-                    renderPass.bindTexture(
-                        "Sampler1",
-                        Minecraft.getInstance().gameRenderer.overlayTexture().getTextureView(),
-                        RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
-                    );
+                renderPass.setUniform("DynamicTransforms", dynamicTransforms);
+                renderPass.setVertexBuffer(0, vertices);
+
+                for (Entry<String, RenderSetup.TextureAndSampler> entry : textures.entrySet()) {
+                    renderPass.bindTexture(entry.getKey(), entry.getValue().textureView(), entry.getValue().sampler());
                 }
 
-                if (this.state.useLightmap) {
-                    renderPass.bindTexture(
-                        "Sampler2",
-                        Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(),
-                        RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
-                    );
-                }
-
-                for (Entry<String, AbstractTexture> entry : map.entrySet()) {
-                    renderPass.bindTexture(entry.getKey(), entry.getValue().getTextureView(), entry.getValue().getSampler());
-                }
-
-                renderPass.setIndexBuffer(gpuBuffer2, indexType);
-                renderPass.drawIndexed(0, 0, meshData.drawState().indexCount(), 1);
+                renderPass.setIndexBuffer(indices, indexType);
+                renderPass.drawIndexed(0, 0, mesh.drawState().indexCount(), 1);
             }
         }
 
-        if (consumer != null) {
-            matrix4fStack.popMatrix();
+        if (modelViewModifier != null) {
+            modelViewStack.popMatrix();
         }
     }
 

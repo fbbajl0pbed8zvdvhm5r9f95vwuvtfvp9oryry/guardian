@@ -8,33 +8,40 @@ import org.jspecify.annotations.Nullable;
 class HealOrHarmMobEffect extends InstantenousMobEffect {
     private final boolean isHarm;
 
-    public HealOrHarmMobEffect(MobEffectCategory mobEffectCategory, int i, boolean bl) {
-        super(mobEffectCategory, i);
-        this.isHarm = bl;
+    public HealOrHarmMobEffect(final MobEffectCategory category, final int color, final boolean isHarm) {
+        super(category, color);
+        this.isHarm = isHarm;
     }
 
     @Override
-    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity livingEntity, int i) {
-        if (this.isHarm == livingEntity.isInvertedHealAndHarm()) {
-            livingEntity.heal(Math.max(4 << i, 0));
+    public boolean applyEffectTick(final ServerLevel level, final LivingEntity mob, final int amplification) {
+        if (this.isHarm == mob.isInvertedHealAndHarm()) {
+            mob.heal(Math.max(4 << amplification, 0));
         } else {
-            livingEntity.hurtServer(serverLevel, livingEntity.damageSources().magic(), 6 << i);
+            mob.hurtServer(level, mob.damageSources().magic(), 6 << amplification);
         }
 
         return true;
     }
 
     @Override
-    public void applyInstantenousEffect(ServerLevel serverLevel, @Nullable Entity entity, @Nullable Entity entity2, LivingEntity livingEntity, int i, double d) {
-        if (this.isHarm == livingEntity.isInvertedHealAndHarm()) {
-            int j = (int)(d * (4 << i) + 0.5);
-            livingEntity.heal(j);
+    public void applyInstantenousEffect(
+        final ServerLevel serverLevel,
+        final @Nullable Entity source,
+        final @Nullable Entity owner,
+        final LivingEntity mob,
+        final int amplification,
+        final double scale
+    ) {
+        if (this.isHarm == mob.isInvertedHealAndHarm()) {
+            int amount = (int)(scale * (4 << amplification) + 0.5);
+            mob.heal(amount);
         } else {
-            int k = (int)(d * (6 << i) + 0.5);
-            if (entity == null) {
-                livingEntity.hurtServer(serverLevel, livingEntity.damageSources().magic(), k);
+            int amount = (int)(scale * (6 << amplification) + 0.5);
+            if (source == null) {
+                mob.hurtServer(serverLevel, mob.damageSources().magic(), amount);
             } else {
-                livingEntity.hurtServer(serverLevel, livingEntity.damageSources().indirectMagic(entity, entity2), k);
+                mob.hurtServer(serverLevel, mob.damageSources().indirectMagic(source, owner), amount);
             }
         }
     }

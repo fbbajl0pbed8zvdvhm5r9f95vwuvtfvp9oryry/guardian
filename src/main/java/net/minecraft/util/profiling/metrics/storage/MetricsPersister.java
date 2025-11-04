@@ -16,9 +16,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.CsvOutput;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.metrics.MetricCategory;
 import net.minecraft.util.profiling.metrics.MetricSampler;
@@ -33,94 +33,96 @@ public class MetricsPersister {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final String rootFolderName;
 
-    public MetricsPersister(String string) {
-        this.rootFolderName = string;
+    public MetricsPersister(final String rootFolderName) {
+        this.rootFolderName = rootFolderName;
     }
 
-    public Path saveReports(Set<MetricSampler> set, Map<MetricSampler, List<RecordedDeviation>> map, ProfileResults profileResults) {
+    public Path saveReports(
+        final Set<MetricSampler> samplers, final Map<MetricSampler, List<RecordedDeviation>> deviationsBySampler, final ProfileResults profilerResults
+    ) {
         try {
             Files.createDirectories(PROFILING_RESULTS_DIR);
-        } catch (IOException iOException) {
-            throw new UncheckedIOException(iOException);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
 
         try {
-            Path path = Files.createTempDirectory("minecraft-profiling");
-            path.toFile().deleteOnExit();
+            Path tempDir = Files.createTempDirectory("minecraft-profiling");
+            tempDir.toFile().deleteOnExit();
             Files.createDirectories(PROFILING_RESULTS_DIR);
-            Path path2 = path.resolve(this.rootFolderName);
-            Path path3 = path2.resolve("metrics");
-            this.saveMetrics(set, path3);
-            if (!map.isEmpty()) {
-                this.saveDeviations(map, path2.resolve("deviations"));
+            Path workingDir = tempDir.resolve(this.rootFolderName);
+            Path metricsDir = workingDir.resolve("metrics");
+            this.saveMetrics(samplers, metricsDir);
+            if (!deviationsBySampler.isEmpty()) {
+                this.saveDeviations(deviationsBySampler, workingDir.resolve("deviations"));
             }
 
-            this.saveProfilingTaskExecutionResult(profileResults, path2);
-            return path;
-        } catch (IOException iOException2) {
-            throw new UncheckedIOException(iOException2);
+            this.saveProfilingTaskExecutionResult(profilerResults, workingDir);
+            return tempDir;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
-    private void saveMetrics(Set<MetricSampler> set, Path path) {
-        if (set.isEmpty()) {
+    private void saveMetrics(final Set<MetricSampler> samplers, final Path dir) {
+        if (samplers.isEmpty()) {
             throw new IllegalArgumentException("Expected at least one sampler to persist");
         }
 
-        Map<MetricCategory, List<MetricSampler>> map = set.stream().collect(Collectors.groupingBy(MetricSampler::getCategory));
-        map.forEach((metricCategory, list) -> this.saveCategory(metricCategory, (List<MetricSampler>)list, path));
+        Map<MetricCategory, List<MetricSampler>> samplersByCategory = samplers.stream().collect(Collectors.groupingBy(MetricSampler::getCategory));
+        samplersByCategory.forEach((category, samplersInCategory) -> this.saveCategory(category, (List<MetricSampler>)samplersInCategory, dir));
     }
 
-    private void saveCategory(MetricCategory metricCategory, List<MetricSampler> list, Path path) {
-        Path path2 = path.resolve(Util.sanitizeName(metricCategory.getDescription(), ResourceLocation::validPathChar) + ".csv");
+    private void saveCategory(final MetricCategory category, final List<MetricSampler> samplers, final Path dir) {
+        Path file = dir.resolve(Util.sanitizeName(category.getDescription(), Identifier::validPathChar) + ".csv");
         Writer writer = null;
 
         try {
-            Files.createDirectories(path2.getParent());
-            writer = Files.newBufferedWriter(path2, StandardCharsets.UTF_8);
-            CsvOutput.Builder builder = CsvOutput.builder();
-            builder.addColumn("@tick");
+            Files.createDirectories(file.getParent());
+            writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8);
+            CsvOutput.Builder csvBuilder = CsvOutput.builder();
+            csvBuilder.addColumn("@tick");
 
-            for (MetricSampler metricSampler : list) {
-                builder.addColumn(metricSampler.getName());
+            for (MetricSampler sampler : samplers) {
+                csvBuilder.addColumn(sampler.getName());
             }
 
-            CsvOutput csvOutput = builder.build(writer);
-            List<MetricSampler.SamplerResult> list2 = list.stream().map(MetricSampler::result).collect(Collectors.toList());
-            int i = list2.stream().mapToInt(MetricSampler.SamplerResult::getFirstTick).summaryStatistics().getMin();
-            int j = list2.stream().mapToInt(MetricSampler.SamplerResult::getLastTick).summaryStatistics().getMax();
+            CsvOutput csvOutput = csvBuilder.build(writer);
+            List<MetricSampler.SamplerResult> results = samplers.stream().map(MetricSampler::result).collect(Collectors.toList());
+            int firstTick = results.stream().mapToInt(MetricSampler.SamplerResult::getFirstTick).summaryStatistics().getMin();
+            int lastTick = results.stream().mapToInt(MetricSampler.SamplerResult::getLastTick).summaryStatistics().getMax();
 
-            for (int k = i; k <= j; k++) {
-                int l = k;
-                Stream<String> stream = list2.stream().map(samplerResult -> String.valueOf(samplerResult.valueAtTick(l)));
-                Object[] objects = Stream.concat(Stream.of(String.valueOf(k)), stream).toArray(String[]::new);
-                csvOutput.writeRow(objects);
+            for (int tick = firstTick; tick <= lastTick; tick++) {
+                int finalTick = tick;
+                Stream<String> valuesStream = results.stream().map(it -> String.valueOf(it.valueAtTick(finalTick)));
+                Object[] row = Stream.concat(Stream.of(String.valueOf(tick)), valuesStream).toArray(String[]::new);
+                csvOutput.writeRow(row);
             }
 
-            LOGGER.info("Flushed metrics to {}", path2);
-        } catch (Exception exception) {
-            LOGGER.error("Could not save profiler results to {}", path2, exception);
+            LOGGER.info("Flushed metrics to {}", file);
+        } catch (Exception e) {
+            LOGGER.error("Could not save profiler results to {}", file, e);
         } finally {
             IOUtils.closeQuietly(writer);
         }
     }
 
-    private void saveDeviations(Map<MetricSampler, List<RecordedDeviation>> map, Path path) {
-        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss.SSS", Locale.UK).withZone(ZoneId.systemDefault());
-        map.forEach(
-            (metricSampler, list) -> list.forEach(
-                recordedDeviation -> {
-                    String string = dateTimeFormatter.format(recordedDeviation.timestamp);
-                    Path path2 = path.resolve(Util.sanitizeName(metricSampler.getName(), ResourceLocation::validPathChar))
-                        .resolve(String.format(Locale.ROOT, "%d@%s.txt", recordedDeviation.tick, string));
-                    recordedDeviation.profilerResultAtTick.saveResults(path2);
+    private void saveDeviations(final Map<MetricSampler, List<RecordedDeviation>> deviationsBySampler, final Path directory) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss.SSS", Locale.UK).withZone(ZoneId.systemDefault());
+        deviationsBySampler.forEach(
+            (sampler, deviations) -> deviations.forEach(
+                deviation -> {
+                    String timestamp = formatter.format(deviation.timestamp);
+                    Path deviationLogFile = directory.resolve(Util.sanitizeName(sampler.getName(), Identifier::validPathChar))
+                        .resolve(String.format(Locale.ROOT, "%d@%s.txt", deviation.tick, timestamp));
+                    deviation.profilerResultAtTick.saveResults(deviationLogFile);
                 }
             )
         );
     }
 
-    private void saveProfilingTaskExecutionResult(ProfileResults profileResults, Path path) {
-        profileResults.saveResults(path.resolve("profiling.txt"));
+    private void saveProfilingTaskExecutionResult(final ProfileResults results, final Path directory) {
+        results.saveResults(directory.resolve("profiling.txt"));
     }
 }
 

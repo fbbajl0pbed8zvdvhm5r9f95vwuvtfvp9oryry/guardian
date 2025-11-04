@@ -15,19 +15,19 @@ public class ClientboundEntityEventPacket implements Packet<ClientGamePacketList
     private final int entityId;
     private final byte eventId;
 
-    public ClientboundEntityEventPacket(Entity entity, byte b) {
+    public ClientboundEntityEventPacket(final Entity entity, final byte eventId) {
         this.entityId = entity.getId();
-        this.eventId = b;
+        this.eventId = eventId;
     }
 
-    private ClientboundEntityEventPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.entityId = friendlyByteBuf.readInt();
-        this.eventId = friendlyByteBuf.readByte();
+    private ClientboundEntityEventPacket(final FriendlyByteBuf input) {
+        this.entityId = input.readInt();
+        this.eventId = input.readByte();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeInt(this.entityId);
-        friendlyByteBuf.writeByte(this.eventId);
+    private void write(final FriendlyByteBuf output) {
+        output.writeInt(this.entityId);
+        output.writeByte(this.eventId);
     }
 
     @Override
@@ -35,11 +35,11 @@ public class ClientboundEntityEventPacket implements Packet<ClientGamePacketList
         return GamePacketTypes.CLIENTBOUND_ENTITY_EVENT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleEntityEvent(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleEntityEvent(this);
     }
 
-    public @Nullable Entity getEntity(Level level) {
+    public @Nullable Entity getEntity(final Level level) {
         return level.getEntity(this.entityId);
     }
 

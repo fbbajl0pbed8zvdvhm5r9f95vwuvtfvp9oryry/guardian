@@ -16,15 +16,12 @@ import net.minecraft.world.phys.Vec3;
 
 public class WardenSpawnTracker {
     public static final Codec<WardenSpawnTracker> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ExtraCodecs.NON_NEGATIVE_INT
-                    .fieldOf("ticks_since_last_warning")
-                    .orElse(0)
-                    .forGetter(wardenSpawnTracker -> wardenSpawnTracker.ticksSinceLastWarning),
-                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("warning_level").orElse(0).forGetter(wardenSpawnTracker -> wardenSpawnTracker.warningLevel),
-                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("cooldown_ticks").orElse(0).forGetter(wardenSpawnTracker -> wardenSpawnTracker.cooldownTicks)
+        i -> i.group(
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("ticks_since_last_warning").orElse(0).forGetter(o -> o.ticksSinceLastWarning),
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("warning_level").orElse(0).forGetter(o -> o.warningLevel),
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("cooldown_ticks").orElse(0).forGetter(o -> o.cooldownTicks)
             )
-            .apply(instance, WardenSpawnTracker::new)
+            .apply(i, WardenSpawnTracker::new)
     );
     public static final int MAX_WARNING_LEVEL = 4;
     private static final double PLAYER_SEARCH_RADIUS = 16.0;
@@ -35,10 +32,10 @@ public class WardenSpawnTracker {
     private int warningLevel;
     private int cooldownTicks;
 
-    public WardenSpawnTracker(int i, int j, int k) {
-        this.ticksSinceLastWarning = i;
-        this.warningLevel = j;
-        this.cooldownTicks = k;
+    public WardenSpawnTracker(final int ticksSinceLastWarning, final int warningLevel, final int cooldownTicks) {
+        this.ticksSinceLastWarning = ticksSinceLastWarning;
+        this.warningLevel = warningLevel;
+        this.cooldownTicks = cooldownTicks;
     }
 
     public WardenSpawnTracker() {
@@ -64,29 +61,27 @@ public class WardenSpawnTracker {
         this.cooldownTicks = 0;
     }
 
-    public static OptionalInt tryWarn(ServerLevel serverLevel, BlockPos blockPos, ServerPlayer serverPlayer) {
-        if (hasNearbyWarden(serverLevel, blockPos)) {
+    public static OptionalInt tryWarn(final ServerLevel level, final BlockPos pos, final ServerPlayer triggerPlayer) {
+        if (hasNearbyWarden(level, pos)) {
             return OptionalInt.empty();
         }
 
-        List<ServerPlayer> list = getNearbyPlayers(serverLevel, blockPos);
-        if (!list.contains(serverPlayer)) {
-            list.add(serverPlayer);
+        List<ServerPlayer> players = getNearbyPlayers(level, pos);
+        if (!players.contains(triggerPlayer)) {
+            players.add(triggerPlayer);
         }
 
-        if (list.stream().anyMatch(serverPlayerx -> serverPlayerx.getWardenSpawnTracker().map(WardenSpawnTracker::onCooldown).orElse(false))) {
+        if (players.stream().anyMatch(player -> player.getWardenSpawnTracker().map(WardenSpawnTracker::onCooldown).orElse(false))) {
             return OptionalInt.empty();
         } else {
-            Optional<WardenSpawnTracker> optional = list.stream()
-                .flatMap(serverPlayerx -> serverPlayerx.getWardenSpawnTracker().stream())
+            Optional<WardenSpawnTracker> highestWarningSpawnTracker = players.stream()
+                .flatMap(player -> player.getWardenSpawnTracker().stream())
                 .max(Comparator.comparingInt(WardenSpawnTracker::getWarningLevel));
-            if (optional.isPresent()) {
-                WardenSpawnTracker wardenSpawnTracker = optional.get();
-                wardenSpawnTracker.increaseWarningLevel();
-                list.forEach(
-                    serverPlayerx -> serverPlayerx.getWardenSpawnTracker().ifPresent(wardenSpawnTracker2 -> wardenSpawnTracker2.copyData(wardenSpawnTracker))
-                );
-                return OptionalInt.of(wardenSpawnTracker.warningLevel);
+            if (highestWarningSpawnTracker.isPresent()) {
+                WardenSpawnTracker spawnTracker = highestWarningSpawnTracker.get();
+                spawnTracker.increaseWarningLevel();
+                players.forEach(player -> player.getWardenSpawnTracker().ifPresent(otherSpawnTracker -> otherSpawnTracker.copyData(spawnTracker)));
+                return OptionalInt.of(spawnTracker.warningLevel);
             } else {
                 return OptionalInt.empty();
             }
@@ -97,14 +92,14 @@ public class WardenSpawnTracker {
         return this.cooldownTicks > 0;
     }
 
-    private static boolean hasNearbyWarden(ServerLevel serverLevel, BlockPos blockPos) {
-        AABB aABB = AABB.ofSize(Vec3.atCenterOf(blockPos), 48.0, 48.0, 48.0);
-        return !serverLevel.getEntitiesOfClass(Warden.class, aABB).isEmpty();
+    private static boolean hasNearbyWarden(final ServerLevel level, final BlockPos pos) {
+        AABB areaToCheck = AABB.ofSize(Vec3.atCenterOf(pos), 48.0, 48.0, 48.0);
+        return !level.getEntitiesOfClass(Warden.class, areaToCheck).isEmpty();
     }
 
-    private static List<ServerPlayer> getNearbyPlayers(ServerLevel serverLevel, BlockPos blockPos) {
-        Vec3 vec3 = Vec3.atCenterOf(blockPos);
-        return serverLevel.getPlayers(serverPlayer -> !serverPlayer.isSpectator() && serverPlayer.position().closerThan(vec3, 16.0) && serverPlayer.isAlive());
+    private static List<ServerPlayer> getNearbyPlayers(final ServerLevel level, final BlockPos pos) {
+        Vec3 origin = Vec3.atCenterOf(pos);
+        return level.getPlayers(player -> !player.isSpectator() && player.position().closerThan(origin, 16.0) && player.isAlive());
     }
 
     private void increaseWarningLevel() {
@@ -119,18 +114,18 @@ public class WardenSpawnTracker {
         this.setWarningLevel(this.getWarningLevel() - 1);
     }
 
-    public void setWarningLevel(int i) {
-        this.warningLevel = Mth.clamp(i, 0, 4);
+    public void setWarningLevel(final int warningLevel) {
+        this.warningLevel = Mth.clamp(warningLevel, 0, 4);
     }
 
     public int getWarningLevel() {
         return this.warningLevel;
     }
 
-    private void copyData(WardenSpawnTracker wardenSpawnTracker) {
-        this.warningLevel = wardenSpawnTracker.warningLevel;
-        this.cooldownTicks = wardenSpawnTracker.cooldownTicks;
-        this.ticksSinceLastWarning = wardenSpawnTracker.ticksSinceLastWarning;
+    private void copyData(final WardenSpawnTracker copyFrom) {
+        this.warningLevel = copyFrom.warningLevel;
+        this.cooldownTicks = copyFrom.cooldownTicks;
+        this.ticksSinceLastWarning = copyFrom.ticksSinceLastWarning;
     }
 }
 

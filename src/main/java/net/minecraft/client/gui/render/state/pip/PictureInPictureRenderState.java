@@ -27,9 +27,9 @@ public interface PictureInPictureRenderState extends ScreenArea {
 
     @Nullable ScreenRectangle scissorArea();
 
-    static @Nullable ScreenRectangle getBounds(int i, int j, int k, int l, @Nullable ScreenRectangle screenRectangle) {
-        ScreenRectangle screenRectangle2 = new ScreenRectangle(i, j, k - i, l - j);
-        return screenRectangle != null ? screenRectangle.intersection(screenRectangle2) : screenRectangle2;
+    static @Nullable ScreenRectangle getBounds(final int x0, final int y0, final int x1, final int y1, final @Nullable ScreenRectangle scissorArea) {
+        ScreenRectangle bounds = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0);
+        return scissorArea != null ? scissorArea.intersection(bounds) : bounds;
     }
 }
 

@@ -3,14 +3,14 @@ package net.minecraft.gizmos;
 import net.minecraft.world.phys.Vec3;
 
 public interface GizmoPrimitives {
-    void addPoint(Vec3 vec3, int i, float f);
+    void addPoint(Vec3 pos, int color, float size);
 
-    void addLine(Vec3 vec3, Vec3 vec32, int i, float f);
+    void addLine(Vec3 start, Vec3 end, int color, float width);
 
-    void addTriangleFan(Vec3[] vec3s, int i);
+    void addTriangleFan(Vec3[] points, int color);
 
-    void addQuad(Vec3 vec3, Vec3 vec32, Vec3 vec33, Vec3 vec34, int i);
+    void addQuad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color);
 
-    void addText(Vec3 vec3, String string, TextGizmo.Style style);
+    void addText(Vec3 pos, String text, TextGizmo.Style style);
 }
 

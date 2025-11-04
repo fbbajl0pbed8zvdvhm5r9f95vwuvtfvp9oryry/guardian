@@ -6,15 +6,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public final class RandomState {
-    final PositionalRandomFactory random;
+    private final PositionalRandomFactory random;
     private final HolderGetter<NormalNoise.NoiseParameters> noises;
     private final NoiseRouter router;
     private final Climate.Sampler sampler;
@@ -22,114 +22,110 @@ public final class RandomState {
     private final PositionalRandomFactory aquiferRandom;
     private final PositionalRandomFactory oreRandom;
     private final Map<ResourceKey<NormalNoise.NoiseParameters>, NormalNoise> noiseIntances;
-    private final Map<ResourceLocation, PositionalRandomFactory> positionalRandoms;
+    private final Map<Identifier, PositionalRandomFactory> positionalRandoms;
 
-    public static RandomState create(HolderGetter.Provider provider, ResourceKey<NoiseGeneratorSettings> resourceKey, long l) {
-        return create(provider.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(resourceKey).value(), provider.lookupOrThrow(Registries.NOISE), l);
+    public static RandomState create(final HolderGetter.Provider holders, final ResourceKey<NoiseGeneratorSettings> noiseSettings, final long seed) {
+        return create(holders.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(noiseSettings).value(), holders.lookupOrThrow(Registries.NOISE), seed);
     }
 
-    public static RandomState create(NoiseGeneratorSettings noiseGeneratorSettings, HolderGetter<NormalNoise.NoiseParameters> holderGetter, long l) {
-        return new RandomState(noiseGeneratorSettings, holderGetter, l);
+    public static RandomState create(final NoiseGeneratorSettings settings, final HolderGetter<NormalNoise.NoiseParameters> noises, final long seed) {
+        return new RandomState(settings, noises, seed);
     }
 
-    private RandomState(NoiseGeneratorSettings noiseGeneratorSettings, HolderGetter<NormalNoise.NoiseParameters> holderGetter, final long l) {
-        this.random = noiseGeneratorSettings.getRandomSource().newInstance(l).forkPositional();
-        this.noises = holderGetter;
-        this.aquiferRandom = this.random.fromHashOf(ResourceLocation.withDefaultNamespace("aquifer")).forkPositional();
-        this.oreRandom = this.random.fromHashOf(ResourceLocation.withDefaultNamespace("ore")).forkPositional();
+    private RandomState(final NoiseGeneratorSettings settings, final HolderGetter<NormalNoise.NoiseParameters> noises, final long seed) {
+        this.random = settings.getRandomSource().newInstance(seed).forkPositional();
+        this.noises = noises;
+        this.aquiferRandom = this.random.fromHashOf(Identifier.withDefaultNamespace("aquifer")).forkPositional();
+        this.oreRandom = this.random.fromHashOf(Identifier.withDefaultNamespace("ore")).forkPositional();
         this.noiseIntances = new ConcurrentHashMap<>();
         this.positionalRandoms = new ConcurrentHashMap<>();
-        this.surfaceSystem = new SurfaceSystem(this, noiseGeneratorSettings.defaultBlock(), noiseGeneratorSettings.seaLevel(), this.random);
-        final boolean bl = noiseGeneratorSettings.useLegacyRandomSource();
+        this.surfaceSystem = new SurfaceSystem(this, settings.defaultBlock(), settings.seaLevel(), this.random);
+        final boolean useLegacyInit = settings.useLegacyRandomSource();
 
         class NoiseWiringHelper implements DensityFunction.Visitor {
             private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
 
-            private RandomSource newLegacyInstance(long lx) {
-                return new LegacyRandomSource(l + l);
+            private RandomSource newLegacyInstance(final long seedOffset) {
+                return new LegacyRandomSource(seed + seedOffset);
             }
 
             @Override
-            public DensityFunction.NoiseHolder visitNoise(DensityFunction.NoiseHolder noiseHolder) {
-                Holder<NormalNoise.NoiseParameters> holder = noiseHolder.noiseData();
-                if (bl) {
-                    if (holder.is(Noises.TEMPERATURE)) {
-                        NormalNoise normalNoise = NormalNoise.createLegacyNetherBiome(this.newLegacyInstance(0L), new NormalNoise.NoiseParameters(-7, 1.0, 1.0));
-                        return new DensityFunction.NoiseHolder(holder, normalNoise);
+            public DensityFunction.NoiseHolder visitNoise(final DensityFunction.NoiseHolder noise) {
+                Holder<NormalNoise.NoiseParameters> noiseData = noise.noiseData();
+                if (useLegacyInit) {
+                    if (noiseData.is(Noises.TEMPERATURE)) {
+                        NormalNoise newNoise = NormalNoise.createLegacyNetherBiome(this.newLegacyInstance(0L), new NormalNoise.NoiseParameters(-7, 1.0, 1.0));
+                        return new DensityFunction.NoiseHolder(noiseData, newNoise);
                     }
 
-                    if (holder.is(Noises.VEGETATION)) {
-                        NormalNoise normalNoise2 = NormalNoise.createLegacyNetherBiome(
-                            this.newLegacyInstance(1L), new NormalNoise.NoiseParameters(-7, 1.0, 1.0)
-                        );
-                        return new DensityFunction.NoiseHolder(holder, normalNoise2);
+                    if (noiseData.is(Noises.VEGETATION)) {
+                        NormalNoise newNoise = NormalNoise.createLegacyNetherBiome(this.newLegacyInstance(1L), new NormalNoise.NoiseParameters(-7, 1.0, 1.0));
+                        return new DensityFunction.NoiseHolder(noiseData, newNoise);
                     }
 
-                    if (holder.is(Noises.SHIFT)) {
-                        NormalNoise normalNoise3 = NormalNoise.create(
-                            RandomState.this.random.fromHashOf(Noises.SHIFT.location()), new NormalNoise.NoiseParameters(0, 0.0)
+                    if (noiseData.is(Noises.SHIFT)) {
+                        NormalNoise newOffsetNoise = NormalNoise.create(
+                            RandomState.this.random.fromHashOf(Noises.SHIFT.identifier()), new NormalNoise.NoiseParameters(0, 0.0)
                         );
-                        return new DensityFunction.NoiseHolder(holder, normalNoise3);
+                        return new DensityFunction.NoiseHolder(noiseData, newOffsetNoise);
                     }
                 }
 
-                NormalNoise normalNoise4 = RandomState.this.getOrCreateNoise(holder.unwrapKey().orElseThrow());
-                return new DensityFunction.NoiseHolder(holder, normalNoise4);
+                NormalNoise instantiate = RandomState.this.getOrCreateNoise(noiseData.unwrapKey().orElseThrow());
+                return new DensityFunction.NoiseHolder(noiseData, instantiate);
             }
 
-            private DensityFunction wrapNew(DensityFunction densityFunction) {
-                if (densityFunction instanceof BlendedNoise blendedNoise) {
-                    RandomSource randomSource = bl
+            private DensityFunction wrapNew(final DensityFunction function) {
+                if (function instanceof BlendedNoise noise) {
+                    RandomSource terrainRandom = useLegacyInit
                         ? this.newLegacyInstance(0L)
-                        : RandomState.this.random.fromHashOf(ResourceLocation.withDefaultNamespace("terrain"));
-                    return blendedNoise.withNewRandom(randomSource);
+                        : RandomState.this.random.fromHashOf(Identifier.withDefaultNamespace("terrain"));
+                    return noise.withNewRandom(terrainRandom);
                 } else {
-                    return densityFunction instanceof DensityFunctions.EndIslandDensityFunction
-                        ? new DensityFunctions.EndIslandDensityFunction(l)
-                        : densityFunction;
+                    return function instanceof DensityFunctions.EndIslandDensityFunction ? new DensityFunctions.EndIslandDensityFunction(seed) : function;
                 }
             }
 
             @Override
-            public DensityFunction apply(DensityFunction densityFunction) {
-                return this.wrapped.computeIfAbsent(densityFunction, this::wrapNew);
+            public DensityFunction apply(final DensityFunction function) {
+                return this.wrapped.computeIfAbsent(function, this::wrapNew);
             }
         }
 
-        this.router = noiseGeneratorSettings.noiseRouter().mapAll(new NoiseWiringHelper());
-        DensityFunction.Visitor visitor = new DensityFunction.Visitor() {
+        this.router = settings.noiseRouter().mapAll(new NoiseWiringHelper());
+        DensityFunction.Visitor noiseFlattener = new DensityFunction.Visitor() {
             private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
 
-            private DensityFunction wrapNew(DensityFunction densityFunction) {
-                if (densityFunction instanceof DensityFunctions.HolderHolder holderHolder) {
-                    return holderHolder.function().value();
+            private DensityFunction wrapNew(final DensityFunction function) {
+                if (function instanceof DensityFunctions.HolderHolder holder) {
+                    return holder.function().value();
                 } else {
-                    return densityFunction instanceof DensityFunctions.Marker marker ? marker.wrapped() : densityFunction;
+                    return function instanceof DensityFunctions.Marker marker ? marker.wrapped() : function;
                 }
             }
 
             @Override
-            public DensityFunction apply(DensityFunction densityFunction) {
-                return this.wrapped.computeIfAbsent(densityFunction, this::wrapNew);
+            public DensityFunction apply(final DensityFunction input) {
+                return this.wrapped.computeIfAbsent(input, this::wrapNew);
             }
         };
         this.sampler = new Climate.Sampler(
-            this.router.temperature().mapAll(visitor),
-            this.router.vegetation().mapAll(visitor),
-            this.router.continents().mapAll(visitor),
-            this.router.erosion().mapAll(visitor),
-            this.router.depth().mapAll(visitor),
-            this.router.ridges().mapAll(visitor),
-            noiseGeneratorSettings.spawnTarget()
+            this.router.temperature().mapAll(noiseFlattener),
+            this.router.vegetation().mapAll(noiseFlattener),
+            this.router.continents().mapAll(noiseFlattener),
+            this.router.erosion().mapAll(noiseFlattener),
+            this.router.depth().mapAll(noiseFlattener),
+            this.router.ridges().mapAll(noiseFlattener),
+            settings.spawnTarget()
         );
     }
 
-    public NormalNoise getOrCreateNoise(ResourceKey<NormalNoise.NoiseParameters> resourceKey) {
-        return this.noiseIntances.computeIfAbsent(resourceKey, resourceKey2 -> Noises.instantiate(this.noises, this.random, resourceKey));
+    public NormalNoise getOrCreateNoise(final ResourceKey<NormalNoise.NoiseParameters> noise) {
+        return this.noiseIntances.computeIfAbsent(noise, key -> Noises.instantiate(this.noises, this.random, noise));
     }
 
-    public PositionalRandomFactory getOrCreateRandomFactory(ResourceLocation resourceLocation) {
-        return this.positionalRandoms.computeIfAbsent(resourceLocation, resourceLocation2 -> this.random.fromHashOf(resourceLocation).forkPositional());
+    public PositionalRandomFactory getOrCreateRandomFactory(final Identifier name) {
+        return this.positionalRandoms.computeIfAbsent(name, key -> this.random.fromHashOf(name).forkPositional());
     }
 
     public NoiseRouter router() {

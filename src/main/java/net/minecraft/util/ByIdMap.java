@@ -8,72 +8,72 @@ import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
 
 public class ByIdMap {
-    private static <T> IntFunction<T> createMap(ToIntFunction<T> toIntFunction, T[] objects) {
-        if (objects.length == 0) {
+    private static <T> IntFunction<T> createMap(final ToIntFunction<T> idGetter, final T[] values) {
+        if (values.length == 0) {
             throw new IllegalArgumentException("Empty value list");
         }
 
-        Int2ObjectMap<T> int2ObjectMap = new Int2ObjectOpenHashMap<>();
+        Int2ObjectMap<T> result = new Int2ObjectOpenHashMap<>();
 
-        for (T object : objects) {
-            int i = toIntFunction.applyAsInt(object);
-            T object2 = int2ObjectMap.put(i, object);
-            if (object2 != null) {
-                throw new IllegalArgumentException("Duplicate entry on id " + i + ": current=" + object + ", previous=" + object2);
+        for (T value : values) {
+            int id = idGetter.applyAsInt(value);
+            T previous = result.put(id, value);
+            if (previous != null) {
+                throw new IllegalArgumentException("Duplicate entry on id " + id + ": current=" + value + ", previous=" + previous);
             }
         }
 
-        return int2ObjectMap;
+        return result;
     }
 
-    public static <T> IntFunction<T> sparse(ToIntFunction<T> toIntFunction, T[] objects, T object) {
-        IntFunction<T> intFunction = createMap(toIntFunction, objects);
-        return i -> Objects.requireNonNullElse(intFunction.apply(i), object);
+    public static <T> IntFunction<T> sparse(final ToIntFunction<T> idGetter, final T[] values, final T _default) {
+        IntFunction<T> idToObject = createMap(idGetter, values);
+        return id -> Objects.requireNonNullElse(idToObject.apply(id), _default);
     }
 
-    private static <T> T[] createSortedArray(ToIntFunction<T> toIntFunction, T[] objects) {
-        int i = objects.length;
-        if (i == 0) {
+    private static <T> T[] createSortedArray(final ToIntFunction<T> idGetter, final T[] values) {
+        int length = values.length;
+        if (length == 0) {
             throw new IllegalArgumentException("Empty value list");
         }
 
-        T[] objects2 = (T[])objects.clone();
-        Arrays.fill(objects2, null);
+        T[] result = (T[])values.clone();
+        Arrays.fill(result, null);
 
-        for (T object : objects) {
-            int j = toIntFunction.applyAsInt(object);
-            if (j < 0 || j >= i) {
-                throw new IllegalArgumentException("Values are not continous, found index " + j + " for value " + object);
+        for (T value : values) {
+            int id = idGetter.applyAsInt(value);
+            if (id < 0 || id >= length) {
+                throw new IllegalArgumentException("Values are not continous, found index " + id + " for value " + value);
             }
 
-            T object2 = objects2[j];
-            if (object2 != null) {
-                throw new IllegalArgumentException("Duplicate entry on id " + j + ": current=" + object + ", previous=" + object2);
+            T previous = result[id];
+            if (previous != null) {
+                throw new IllegalArgumentException("Duplicate entry on id " + id + ": current=" + value + ", previous=" + previous);
             }
 
-            objects2[j] = object;
+            result[id] = value;
         }
 
-        for (int k = 0; k < i; k++) {
-            if (objects2[k] == null) {
-                throw new IllegalArgumentException("Missing value at index: " + k);
+        for (int i = 0; i < length; i++) {
+            if (result[i] == null) {
+                throw new IllegalArgumentException("Missing value at index: " + i);
             }
         }
 
-        return objects2;
+        return result;
     }
 
-    public static <T> IntFunction<T> continuous(ToIntFunction<T> toIntFunction, T[] objects, ByIdMap.OutOfBoundsStrategy outOfBoundsStrategy) {
-        T[] objects2 = createSortedArray(toIntFunction, objects);
-        int i = objects2.length;
+    public static <T> IntFunction<T> continuous(final ToIntFunction<T> idGetter, final T[] values, final ByIdMap.OutOfBoundsStrategy strategy) {
+        T[] sortedValues = createSortedArray(idGetter, values);
+        int length = sortedValues.length;
 
-        return switch (outOfBoundsStrategy) {
+        return switch (strategy) {
             case ZERO -> {
-                T object = objects2[0];
-                yield j -> j >= 0 && j < i ? objects2[j] : object;
+                T zeroValue = sortedValues[0];
+                yield id -> id >= 0 && id < length ? sortedValues[id] : zeroValue;
             }
-            case WRAP -> j -> objects2[Mth.positiveModulo(j, i)];
-            case CLAMP -> j -> objects2[Mth.clamp(j, 0, i - 1)];
+            case WRAP -> id -> sortedValues[Mth.positiveModulo(id, length)];
+            case CLAMP -> id -> sortedValues[Mth.clamp(id, 0, length - 1)];
         };
     }
 

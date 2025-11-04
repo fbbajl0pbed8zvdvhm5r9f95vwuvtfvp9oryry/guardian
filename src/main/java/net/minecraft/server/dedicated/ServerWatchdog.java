@@ -13,9 +13,9 @@ import java.util.stream.Collectors;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportType;
-import net.minecraft.Util;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 
@@ -26,39 +26,39 @@ public class ServerWatchdog implements Runnable {
     private final DedicatedServer server;
     private final long maxTickTimeNanos;
 
-    public ServerWatchdog(DedicatedServer dedicatedServer) {
-        this.server = dedicatedServer;
-        this.maxTickTimeNanos = dedicatedServer.getMaxTickLength() * TimeUtil.NANOSECONDS_PER_MILLISECOND;
+    public ServerWatchdog(final DedicatedServer server) {
+        this.server = server;
+        this.maxTickTimeNanos = server.getMaxTickLength() * TimeUtil.NANOSECONDS_PER_MILLISECOND;
     }
 
     @Override
     public void run() {
         while (this.server.isRunning()) {
-            long l = this.server.getNextTickTime();
-            long m = Util.getNanos();
-            long n = m - l;
-            if (n > this.maxTickTimeNanos) {
+            long nextTickTimeNanos = this.server.getNextTickTime();
+            long currentTimeNanos = Util.getNanos();
+            long deltaNanos = currentTimeNanos - nextTickTimeNanos;
+            if (deltaNanos > this.maxTickTimeNanos) {
                 LOGGER.error(
                     LogUtils.FATAL_MARKER,
                     "A single server tick took {} seconds (should be max {})",
-                    String.format(Locale.ROOT, "%.2f", (float)n / (float)TimeUtil.NANOSECONDS_PER_SECOND),
+                    String.format(Locale.ROOT, "%.2f", (float)deltaNanos / (float)TimeUtil.NANOSECONDS_PER_SECOND),
                     String.format(Locale.ROOT, "%.2f", this.server.tickRateManager().millisecondsPerTick() / (float)TimeUtil.MILLISECONDS_PER_SECOND)
                 );
                 LOGGER.error(LogUtils.FATAL_MARKER, "Considering it to be crashed, server will forcibly shutdown.");
-                CrashReport crashReport = createWatchdogCrashReport("Watching Server", this.server.getRunningThread().threadId());
-                this.server.fillSystemReport(crashReport.getSystemReport());
-                CrashReportCategory crashReportCategory = crashReport.addCategory("Performance stats");
-                crashReportCategory.setDetail("Random tick rate", () -> this.server.getWorldData().getGameRules().getAsString(GameRules.RANDOM_TICK_SPEED));
-                crashReportCategory.setDetail(
+                CrashReport report = createWatchdogCrashReport("Watching Server", this.server.getRunningThread().threadId());
+                this.server.fillSystemReport(report.getSystemReport());
+                CrashReportCategory serverStats = report.addCategory("Performance stats");
+                serverStats.setDetail("Random tick rate", () -> this.server.getWorldData().getGameRules().getAsString(GameRules.RANDOM_TICK_SPEED));
+                serverStats.setDetail(
                     "Level stats",
                     () -> Streams.stream(this.server.getAllLevels())
-                        .map(serverLevel -> serverLevel.dimension().location() + ": " + serverLevel.getWatchdogStats())
+                        .map(level -> level.dimension().identifier() + ": " + level.getWatchdogStats())
                         .collect(Collectors.joining(",\n"))
                 );
-                Bootstrap.realStdoutPrintln("Crash report:\n" + crashReport.getFriendlyReport(ReportType.CRASH));
-                Path path = this.server.getServerDirectory().resolve("crash-reports").resolve("crash-" + Util.getFilenameFormattedDateTime() + "-server.txt");
-                if (crashReport.saveToFile(path, ReportType.CRASH)) {
-                    LOGGER.error("This crash report has been saved to: {}", path.toAbsolutePath());
+                Bootstrap.realStdoutPrintln("Crash report:\n" + report.getFriendlyReport(ReportType.CRASH));
+                Path file = this.server.getServerDirectory().resolve("crash-reports").resolve("crash-" + Util.getFilenameFormattedDateTime() + "-server.txt");
+                if (report.saveToFile(file, ReportType.CRASH)) {
+                    LOGGER.error("This crash report has been saved to: {}", file.toAbsolutePath());
                 } else {
                     LOGGER.error("We were unable to save this crash report to disk.");
                 }
@@ -67,31 +67,31 @@ public class ServerWatchdog implements Runnable {
             }
 
             try {
-                Thread.sleep((l + this.maxTickTimeNanos - m) / TimeUtil.NANOSECONDS_PER_MILLISECOND);
+                Thread.sleep((nextTickTimeNanos + this.maxTickTimeNanos - currentTimeNanos) / TimeUtil.NANOSECONDS_PER_MILLISECOND);
             } catch (InterruptedException var10) {
             }
         }
     }
 
-    public static CrashReport createWatchdogCrashReport(String string, long l) {
+    public static CrashReport createWatchdogCrashReport(final String message, final long mainThreadId) {
         ThreadMXBean threadMXBean = ManagementFactory.getThreadMXBean();
         ThreadInfo[] threadInfos = threadMXBean.dumpAllThreads(true, true);
-        StringBuilder stringBuilder = new StringBuilder();
-        Error error = new Error("Watchdog");
+        StringBuilder builder = new StringBuilder();
+        Error exception = new Error("Watchdog");
 
         for (ThreadInfo threadInfo : threadInfos) {
-            if (threadInfo.getThreadId() == l) {
-                error.setStackTrace(threadInfo.getStackTrace());
+            if (threadInfo.getThreadId() == mainThreadId) {
+                exception.setStackTrace(threadInfo.getStackTrace());
             }
 
-            stringBuilder.append(threadInfo);
-            stringBuilder.append("\n");
+            builder.append(threadInfo);
+            builder.append("\n");
         }
 
-        CrashReport crashReport = new CrashReport(string, error);
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Thread Dump");
-        crashReportCategory.setDetail("Threads", stringBuilder);
-        return crashReport;
+        CrashReport report = new CrashReport(message, exception);
+        CrashReportCategory threadDump = report.addCategory("Thread Dump");
+        threadDump.setDetail("Threads", builder);
+        return report;
     }
 
     private void exit() {
@@ -104,7 +104,7 @@ public class ServerWatchdog implements Runnable {
                 }
             }, 10000L);
             System.exit(1);
-        } catch (Throwable throwable) {
+        } catch (Throwable ignored) {
             Runtime.getRuntime().halt(1);
         }
     }

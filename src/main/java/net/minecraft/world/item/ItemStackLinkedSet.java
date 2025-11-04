@@ -7,16 +7,12 @@ import org.jspecify.annotations.Nullable;
 
 public class ItemStackLinkedSet {
     private static final Strategy<? super ItemStack> TYPE_AND_TAG = new Strategy<ItemStack>() {
-        public int hashCode(@Nullable ItemStack itemStack) {
-            return ItemStack.hashItemAndComponents(itemStack);
+        public int hashCode(final @Nullable ItemStack item) {
+            return ItemStack.hashItemAndComponents(item);
         }
 
-        public boolean equals(@Nullable ItemStack itemStack, @Nullable ItemStack itemStack2) {
-            return itemStack == itemStack2
-                || itemStack != null
-                    && itemStack2 != null
-                    && itemStack.isEmpty() == itemStack2.isEmpty()
-                    && ItemStack.isSameItemSameComponents(itemStack, itemStack2);
+        public boolean equals(final @Nullable ItemStack a, final @Nullable ItemStack b) {
+            return a == b || a != null && b != null && a.isEmpty() == b.isEmpty() && ItemStack.isSameItemSameComponents(a, b);
         }
     };
 

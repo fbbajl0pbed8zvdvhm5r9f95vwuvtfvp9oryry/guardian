@@ -11,12 +11,12 @@ public class ScissorState {
     private int width;
     private int height;
 
-    public void enable(int i, int j, int k, int l) {
+    public void enable(final int x, final int y, final int width, final int height) {
         this.enabled = true;
-        this.x = i;
-        this.y = j;
-        this.width = k;
-        this.height = l;
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
     }
 
     public void disable() {

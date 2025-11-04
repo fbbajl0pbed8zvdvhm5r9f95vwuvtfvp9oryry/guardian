@@ -6,20 +6,20 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public record FloatWithAlpha(float value, float alpha) {
     private static final Codec<FloatWithAlpha> FULL_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.FLOAT.fieldOf("value").forGetter(FloatWithAlpha::value),
                 Codec.floatRange(0.0F, 1.0F).optionalFieldOf("alpha", 1.0F).forGetter(FloatWithAlpha::alpha)
             )
-            .apply(instance, FloatWithAlpha::new)
+            .apply(i, FloatWithAlpha::new)
     );
     public static final Codec<FloatWithAlpha> CODEC = Codec.either(Codec.FLOAT, FULL_CODEC)
         .xmap(
-            either -> either.map(FloatWithAlpha::new, floatWithAlpha -> (FloatWithAlpha)floatWithAlpha),
-            floatWithAlpha -> floatWithAlpha.alpha() == 1.0F ? Either.left(floatWithAlpha.value()) : Either.right(floatWithAlpha)
+            either -> either.map(FloatWithAlpha::new, p -> (FloatWithAlpha)p),
+            parameter -> parameter.alpha() == 1.0F ? Either.left(parameter.value()) : Either.right(parameter)
         );
 
-    public FloatWithAlpha(float f) {
-        this(f, 1.0F);
+    public FloatWithAlpha(final float value) {
+        this(value, 1.0F);
     }
 }
 

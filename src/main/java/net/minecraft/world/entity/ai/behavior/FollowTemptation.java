@@ -4,9 +4,9 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
@@ -23,15 +23,17 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
     private final Function<LivingEntity, Double> closeEnoughDistance;
     private final boolean lookInTheEyes;
 
-    public FollowTemptation(Function<LivingEntity, Float> function) {
-        this(function, livingEntity -> 2.5);
+    public FollowTemptation(final Function<LivingEntity, Float> speedModifier) {
+        this(speedModifier, entity -> 2.5);
     }
 
-    public FollowTemptation(Function<LivingEntity, Float> function, Function<LivingEntity, Double> function2) {
-        this(function, function2, false);
+    public FollowTemptation(final Function<LivingEntity, Float> speedModifier, final Function<LivingEntity, Double> closeEnoughDistance) {
+        this(speedModifier, closeEnoughDistance, false);
     }
 
-    public FollowTemptation(Function<LivingEntity, Float> function, Function<LivingEntity, Double> function2, boolean bl) {
+    public FollowTemptation(
+        final Function<LivingEntity, Float> speedModifier, final Function<LivingEntity, Double> closeEnoughDistance, final boolean lookInTheEyes
+    ) {
         super(Util.make(() -> {
             Builder<MemoryModuleType<?>, MemoryStatus> builder = ImmutableMap.builder();
             builder.put(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED);
@@ -43,53 +45,52 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
             builder.put(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT);
             return builder.build();
         }));
-        this.speedModifier = function;
-        this.closeEnoughDistance = function2;
-        this.lookInTheEyes = bl;
+        this.speedModifier = speedModifier;
+        this.closeEnoughDistance = closeEnoughDistance;
+        this.lookInTheEyes = lookInTheEyes;
     }
 
-    protected float getSpeedModifier(PathfinderMob pathfinderMob) {
-        return this.speedModifier.apply(pathfinderMob);
+    protected float getSpeedModifier(final PathfinderMob body) {
+        return this.speedModifier.apply(body);
     }
 
-    private Optional<Player> getTemptingPlayer(PathfinderMob pathfinderMob) {
-        return pathfinderMob.getBrain().getMemory(MemoryModuleType.TEMPTING_PLAYER);
+    private Optional<Player> getTemptingPlayer(final PathfinderMob body) {
+        return body.getBrain().getMemory(MemoryModuleType.TEMPTING_PLAYER);
     }
 
     @Override
-    protected boolean timedOut(long l) {
+    protected boolean timedOut(final long timestamp) {
         return false;
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
-        return this.getTemptingPlayer(pathfinderMob).isPresent()
-            && !pathfinderMob.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)
-            && !pathfinderMob.getBrain().hasMemoryValue(MemoryModuleType.IS_PANICKING);
+    protected boolean canStillUse(final ServerLevel level, final PathfinderMob body, final long timestamp) {
+        return this.getTemptingPlayer(body).isPresent()
+            && !body.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)
+            && !body.getBrain().hasMemoryValue(MemoryModuleType.IS_PANICKING);
     }
 
-    protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
-        pathfinderMob.getBrain().setMemory(MemoryModuleType.IS_TEMPTED, true);
+    protected void start(final ServerLevel level, final PathfinderMob body, final long timestamp) {
+        body.getBrain().setMemory(MemoryModuleType.IS_TEMPTED, true);
     }
 
-    protected void stop(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
-        Brain<?> brain = pathfinderMob.getBrain();
+    protected void stop(final ServerLevel level, final PathfinderMob body, final long timestamp) {
+        Brain<?> brain = body.getBrain();
         brain.setMemory(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, 100);
         brain.eraseMemory(MemoryModuleType.IS_TEMPTED);
         brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
     }
 
-    protected void tick(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
-        Player player = this.getTemptingPlayer(pathfinderMob).get();
-        Brain<?> brain = pathfinderMob.getBrain();
+    protected void tick(final ServerLevel level, final PathfinderMob body, final long timestamp) {
+        Player player = this.getTemptingPlayer(body).get();
+        Brain<?> brain = body.getBrain();
         brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(player, true));
-        double d = this.closeEnoughDistance.apply(pathfinderMob);
-        if (pathfinderMob.distanceToSqr(player) < Mth.square(d)) {
+        double closeEnough = this.closeEnoughDistance.apply(body);
+        if (body.distanceToSqr(player) < Mth.square(closeEnough)) {
             brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         } else {
             brain.setMemory(
-                MemoryModuleType.WALK_TARGET,
-                new WalkTarget(new EntityTracker(player, this.lookInTheEyes, this.lookInTheEyes), this.getSpeedModifier(pathfinderMob), 2)
+                MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(player, this.lookInTheEyes, this.lookInTheEyes), this.getSpeedModifier(body), 2)
             );
         }
     }

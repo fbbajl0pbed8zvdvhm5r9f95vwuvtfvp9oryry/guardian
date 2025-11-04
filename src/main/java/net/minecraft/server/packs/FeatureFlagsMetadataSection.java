@@ -8,8 +8,7 @@ import net.minecraft.world.flag.FeatureFlags;
 
 public record FeatureFlagsMetadataSection(FeatureFlagSet flags) {
     private static final Codec<FeatureFlagsMetadataSection> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(FeatureFlags.CODEC.fieldOf("enabled").forGetter(FeatureFlagsMetadataSection::flags))
-            .apply(instance, FeatureFlagsMetadataSection::new)
+        i -> i.group(FeatureFlags.CODEC.fieldOf("enabled").forGetter(FeatureFlagsMetadataSection::flags)).apply(i, FeatureFlagsMetadataSection::new)
     );
     public static final MetadataSectionType<FeatureFlagsMetadataSection> TYPE = new MetadataSectionType<>("features", CODEC);
 }

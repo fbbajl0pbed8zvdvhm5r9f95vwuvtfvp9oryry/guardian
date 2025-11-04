@@ -9,13 +9,22 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class SplashParticle extends WaterDropParticle {
-    SplashParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, textureAtlasSprite);
+    private SplashParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xa,
+        final double ya,
+        final double za,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, sprite);
         this.gravity = 0.04F;
-        if (h == 0.0 && (g != 0.0 || i != 0.0)) {
-            this.xd = g;
+        if (ya == 0.0 && (xa != 0.0 || za != 0.0)) {
+            this.xd = xa;
             this.yd = 0.1;
-            this.zd = i;
+            this.zd = za;
         }
     }
 
@@ -23,22 +32,22 @@ public class SplashParticle extends WaterDropParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new SplashParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
+            return new SplashParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
         }
     }
 }

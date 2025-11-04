@@ -21,32 +21,32 @@ public final class CubeDefinition {
     private final Set<Direction> visibleFaces;
 
     protected CubeDefinition(
-        @Nullable String string,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        float l,
-        float m,
-        CubeDeformation cubeDeformation,
-        boolean bl,
-        float n,
-        float o,
-        Set<Direction> set
+        final @Nullable String comment,
+        final float xTexOffs,
+        final float yTexOffs,
+        final float minX,
+        final float minY,
+        final float minZ,
+        final float width,
+        final float height,
+        final float depth,
+        final CubeDeformation grow,
+        final boolean mirror,
+        final float xTexScale,
+        final float yTexScale,
+        final Set<Direction> visibleFaces
     ) {
-        this.comment = string;
-        this.texCoord = new UVPair(f, g);
-        this.origin = new Vector3f(h, i, j);
-        this.dimensions = new Vector3f(k, l, m);
-        this.grow = cubeDeformation;
-        this.mirror = bl;
-        this.texScale = new UVPair(n, o);
-        this.visibleFaces = set;
+        this.comment = comment;
+        this.texCoord = new UVPair(xTexOffs, yTexOffs);
+        this.origin = new Vector3f(minX, minY, minZ);
+        this.dimensions = new Vector3f(width, height, depth);
+        this.grow = grow;
+        this.mirror = mirror;
+        this.texScale = new UVPair(xTexScale, yTexScale);
+        this.visibleFaces = visibleFaces;
     }
 
-    public ModelPart.Cube bake(int i, int j) {
+    public ModelPart.Cube bake(final int texScaleX, final int texScaleY) {
         return new ModelPart.Cube(
             (int)this.texCoord.u(),
             (int)this.texCoord.v(),
@@ -60,8 +60,8 @@ public final class CubeDefinition {
             this.grow.growY,
             this.grow.growZ,
             this.mirror,
-            i * this.texScale.u(),
-            j * this.texScale.v(),
+            texScaleX * this.texScale.u(),
+            texScaleY * this.texScale.v(),
             this.visibleFaces
         );
     }

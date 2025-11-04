@@ -9,14 +9,14 @@ public interface ClientLoginPacketListener extends ClientCookiePacketListener {
         return ConnectionProtocol.LOGIN;
     }
 
-    void handleHello(ClientboundHelloPacket clientboundHelloPacket);
+    void handleHello(ClientboundHelloPacket packet);
 
-    void handleLoginFinished(ClientboundLoginFinishedPacket clientboundLoginFinishedPacket);
+    void handleLoginFinished(ClientboundLoginFinishedPacket packet);
 
-    void handleDisconnect(ClientboundLoginDisconnectPacket clientboundLoginDisconnectPacket);
+    void handleDisconnect(ClientboundLoginDisconnectPacket packet);
 
-    void handleCompression(ClientboundLoginCompressionPacket clientboundLoginCompressionPacket);
+    void handleCompression(ClientboundLoginCompressionPacket packet);
 
-    void handleCustomQuery(ClientboundCustomQueryPacket clientboundCustomQueryPacket);
+    void handleCustomQuery(ClientboundCustomQueryPacket packet);
 }
 

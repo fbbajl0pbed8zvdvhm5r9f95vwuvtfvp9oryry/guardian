@@ -11,54 +11,52 @@ import net.minecraft.network.codec.StreamCodec;
 
 public class ResourceKey<T> {
     private static final ConcurrentMap<ResourceKey.InternKey, ResourceKey<?>> VALUES = new MapMaker().weakValues().makeMap();
-    private final ResourceLocation registryName;
-    private final ResourceLocation location;
+    private final Identifier registryName;
+    private final Identifier identifier;
 
-    public static <T> Codec<ResourceKey<T>> codec(ResourceKey<? extends Registry<T>> resourceKey) {
-        return ResourceLocation.CODEC.xmap(resourceLocation -> create(resourceKey, resourceLocation), ResourceKey::location);
+    public static <T> Codec<ResourceKey<T>> codec(final ResourceKey<? extends Registry<T>> registryName) {
+        return Identifier.CODEC.xmap(name -> create(registryName, name), ResourceKey::identifier);
     }
 
-    public static <T> StreamCodec<ByteBuf, ResourceKey<T>> streamCodec(ResourceKey<? extends Registry<T>> resourceKey) {
-        return ResourceLocation.STREAM_CODEC.map(resourceLocation -> create(resourceKey, resourceLocation), ResourceKey::location);
+    public static <T> StreamCodec<ByteBuf, ResourceKey<T>> streamCodec(final ResourceKey<? extends Registry<T>> registryName) {
+        return Identifier.STREAM_CODEC.map(name -> create(registryName, name), ResourceKey::identifier);
     }
 
-    public static <T> ResourceKey<T> create(ResourceKey<? extends Registry<T>> resourceKey, ResourceLocation resourceLocation) {
-        return create(resourceKey.location, resourceLocation);
+    public static <T> ResourceKey<T> create(final ResourceKey<? extends Registry<T>> registryName, final Identifier location) {
+        return create(registryName.identifier, location);
     }
 
-    public static <T> ResourceKey<Registry<T>> createRegistryKey(ResourceLocation resourceLocation) {
-        return create(Registries.ROOT_REGISTRY_NAME, resourceLocation);
+    public static <T> ResourceKey<Registry<T>> createRegistryKey(final Identifier identifier) {
+        return create(Registries.ROOT_REGISTRY_NAME, identifier);
     }
 
-    private static <T> ResourceKey<T> create(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        return (ResourceKey<T>)VALUES.computeIfAbsent(
-            new ResourceKey.InternKey(resourceLocation, resourceLocation2), internKey -> new ResourceKey(internKey.registry, internKey.location)
-        );
+    private static <T> ResourceKey<T> create(final Identifier registryName, final Identifier identifier) {
+        return (ResourceKey<T>)VALUES.computeIfAbsent(new ResourceKey.InternKey(registryName, identifier), k -> new ResourceKey(k.registry, k.identifier));
     }
 
-    private ResourceKey(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        this.registryName = resourceLocation;
-        this.location = resourceLocation2;
+    private ResourceKey(final Identifier registryName, final Identifier identifier) {
+        this.registryName = registryName;
+        this.identifier = identifier;
     }
 
     @Override
     public String toString() {
-        return "ResourceKey[" + this.registryName + " / " + this.location + "]";
+        return "ResourceKey[" + this.registryName + " / " + this.identifier + "]";
     }
 
-    public boolean isFor(ResourceKey<? extends Registry<?>> resourceKey) {
-        return this.registryName.equals(resourceKey.location());
+    public boolean isFor(final ResourceKey<? extends Registry<?>> registry) {
+        return this.registryName.equals(registry.identifier());
     }
 
-    public <E> Optional<ResourceKey<E>> cast(ResourceKey<? extends Registry<E>> resourceKey) {
-        return this.isFor(resourceKey) ? Optional.of((ResourceKey<E>)this) : Optional.empty();
+    public <E> Optional<ResourceKey<E>> cast(final ResourceKey<? extends Registry<E>> registry) {
+        return this.isFor(registry) ? Optional.of((ResourceKey<E>)this) : Optional.empty();
     }
 
-    public ResourceLocation location() {
-        return this.location;
+    public Identifier identifier() {
+        return this.identifier;
     }
 
-    public ResourceLocation registry() {
+    public Identifier registry() {
         return this.registryName;
     }
 
@@ -66,7 +64,7 @@ public class ResourceKey<T> {
         return createRegistryKey(this.registryName);
     }
 
-    record InternKey(ResourceLocation registry, ResourceLocation location) {
+    private record InternKey(Identifier registry, Identifier identifier) {
     }
 }
 

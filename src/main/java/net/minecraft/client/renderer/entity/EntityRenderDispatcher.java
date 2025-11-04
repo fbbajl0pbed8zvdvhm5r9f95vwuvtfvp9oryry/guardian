@@ -61,23 +61,23 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     private final EquipmentAssetManager equipmentAssets;
     private final PlayerSkinRenderCache playerSkinRenderCache;
 
-    public <E extends Entity> int getPackedLightCoords(E entity, float f) {
-        return this.getRenderer(entity).getPackedLightCoords(entity, f);
+    public <E extends Entity> int getPackedLightCoords(final E entity, final float partialTickTime) {
+        return this.getRenderer(entity).getPackedLightCoords(entity, partialTickTime);
     }
 
     public EntityRenderDispatcher(
-        Minecraft minecraft,
-        TextureManager textureManager,
-        ItemModelResolver itemModelResolver,
-        ItemRenderer itemRenderer,
-        MapRenderer mapRenderer,
-        BlockRenderDispatcher blockRenderDispatcher,
-        AtlasManager atlasManager,
-        Font font,
-        Options options,
-        Supplier<EntityModelSet> supplier,
-        EquipmentAssetManager equipmentAssetManager,
-        PlayerSkinRenderCache playerSkinRenderCache
+        final Minecraft minecraft,
+        final TextureManager textureManager,
+        final ItemModelResolver itemModelResolver,
+        final ItemRenderer itemRenderer,
+        final MapRenderer mapRenderer,
+        final BlockRenderDispatcher blockRenderDispatcher,
+        final AtlasManager atlasManager,
+        final Font font,
+        final Options options,
+        final Supplier<EntityModelSet> entityModels,
+        final EquipmentAssetManager equipmentAssets,
+        final PlayerSkinRenderCache playerSkinRenderCache
     ) {
         this.textureManager = textureManager;
         this.itemModelResolver = itemModelResolver;
@@ -88,117 +88,119 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         this.blockRenderDispatcher = blockRenderDispatcher;
         this.font = font;
         this.options = options;
-        this.entityModels = supplier;
-        this.equipmentAssets = equipmentAssetManager;
+        this.entityModels = entityModels;
+        this.equipmentAssets = equipmentAssets;
     }
 
-    public <T extends Entity> EntityRenderer<? super T, ?> getRenderer(T entity) {
+    public <T extends Entity> EntityRenderer<? super T, ?> getRenderer(final T entity) {
         return switch (entity) {
-            case AbstractClientPlayer abstractClientPlayer -> this.getAvatarRenderer(
-                (Map<PlayerModelType, AvatarRenderer<T>>)this.playerRenderers, (T)abstractClientPlayer
-            );
-            case ClientMannequin clientMannequin -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.mannequinRenderers, (T)clientMannequin);
+            case AbstractClientPlayer player -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.playerRenderers, (T)player);
+            case ClientMannequin mannequin -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.mannequinRenderers, (T)mannequin);
             default -> (EntityRenderer)this.renderers.get(entity.getType());
         };
     }
 
-    public AvatarRenderer<AbstractClientPlayer> getPlayerRenderer(AbstractClientPlayer abstractClientPlayer) {
-        return this.getAvatarRenderer(this.playerRenderers, abstractClientPlayer);
+    public AvatarRenderer<AbstractClientPlayer> getPlayerRenderer(final AbstractClientPlayer player) {
+        return this.getAvatarRenderer(this.playerRenderers, player);
     }
 
-    private <T extends Avatar & ClientAvatarEntity> AvatarRenderer<T> getAvatarRenderer(Map<PlayerModelType, AvatarRenderer<T>> map, T avatar) {
-        PlayerModelType playerModelType = avatar.getSkin().model();
-        AvatarRenderer<T> avatarRenderer = map.get(playerModelType);
-        return avatarRenderer != null ? avatarRenderer : map.get(PlayerModelType.WIDE);
+    private <T extends Avatar & ClientAvatarEntity> AvatarRenderer<T> getAvatarRenderer(final Map<PlayerModelType, AvatarRenderer<T>> renderers, final T entity) {
+        PlayerModelType model = entity.getSkin().model();
+        AvatarRenderer<T> playerRenderer = renderers.get(model);
+        return playerRenderer != null ? playerRenderer : renderers.get(PlayerModelType.WIDE);
     }
 
-    public <S extends EntityRenderState> EntityRenderer<?, ? super S> getRenderer(S entityRenderState) {
-        if (entityRenderState instanceof AvatarRenderState avatarRenderState) {
-            PlayerModelType playerModelType = avatarRenderState.skin.model();
-            EntityRenderer<? extends Avatar, ?> entityRenderer = (EntityRenderer<? extends Avatar, ?>)this.playerRenderers.get(playerModelType);
-            return (EntityRenderer<?, ? super S>)(entityRenderer != null ? entityRenderer : (EntityRenderer)this.playerRenderers.get(PlayerModelType.WIDE));
+    public <S extends EntityRenderState> EntityRenderer<?, ? super S> getRenderer(final S entityRenderState) {
+        if (entityRenderState instanceof AvatarRenderState player) {
+            PlayerModelType model = player.skin.model();
+            EntityRenderer<? extends Avatar, ?> playerRenderer = (EntityRenderer<? extends Avatar, ?>)this.playerRenderers.get(model);
+            return (EntityRenderer<?, ? super S>)(playerRenderer != null ? playerRenderer : (EntityRenderer)this.playerRenderers.get(PlayerModelType.WIDE));
         } else {
             return (EntityRenderer<?, ? super S>)this.renderers.get(entityRenderState.entityType);
         }
     }
 
-    public void prepare(Camera camera, Entity entity) {
+    public void prepare(final Camera camera, final Entity crosshairPickEntity) {
         this.camera = camera;
-        this.crosshairPickEntity = entity;
+        this.crosshairPickEntity = crosshairPickEntity;
     }
 
-    public <E extends Entity> boolean shouldRender(E entity, Frustum frustum, double d, double e, double f) {
-        EntityRenderer<? super E, ?> entityRenderer = this.getRenderer(entity);
-        return entityRenderer.shouldRender(entity, frustum, d, e, f);
+    public <E extends Entity> boolean shouldRender(final E entity, final Frustum culler, final double camX, final double camY, final double camZ) {
+        EntityRenderer<? super E, ?> renderer = this.getRenderer(entity);
+        return renderer.shouldRender(entity, culler, camX, camY, camZ);
     }
 
-    public <E extends Entity> EntityRenderState extractEntity(E entity, float f) {
-        EntityRenderer<? super E, ?> entityRenderer = this.getRenderer(entity);
+    public <E extends Entity> EntityRenderState extractEntity(final E entity, final float partialTicks) {
+        EntityRenderer<? super E, ?> renderer = this.getRenderer(entity);
 
         try {
-            return entityRenderer.createRenderState(entity, f);
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Extracting render state for an entity in world");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being extracted");
-            entity.fillCrashReportCategory(crashReportCategory);
-            CrashReportCategory crashReportCategory2 = this.fillRendererDetails(entityRenderer, crashReport);
-            crashReportCategory2.setDetail("Delta", f);
-            throw new ReportedException(crashReport);
+            return renderer.createRenderState(entity, partialTicks);
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Extracting render state for an entity in world");
+            CrashReportCategory entityCat = report.addCategory("Entity being extracted");
+            entity.fillCrashReportCategory(entityCat);
+            CrashReportCategory rendererCategory = this.fillRendererDetails(renderer, report);
+            rendererCategory.setDetail("Delta", partialTicks);
+            throw new ReportedException(report);
         }
     }
 
     public <S extends EntityRenderState> void submit(
-        S entityRenderState, CameraRenderState cameraRenderState, double d, double e, double f, PoseStack poseStack, SubmitNodeCollector submitNodeCollector
+        final S renderState,
+        final CameraRenderState camera,
+        final double x,
+        final double y,
+        final double z,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector
     ) {
-        EntityRenderer<?, ? super S> entityRenderer = this.getRenderer(entityRenderState);
+        EntityRenderer<?, ? super S> renderer = this.getRenderer(renderState);
 
         try {
-            Vec3 vec3 = entityRenderer.getRenderOffset(entityRenderState);
-            double g = d + vec3.x();
-            double h = e + vec3.y();
-            double i = f + vec3.z();
+            Vec3 pos = renderer.getRenderOffset(renderState);
+            double relativeX = x + pos.x();
+            double relativeY = y + pos.y();
+            double relativeZ = z + pos.z();
             poseStack.pushPose();
-            poseStack.translate(g, h, i);
-            entityRenderer.submit(entityRenderState, poseStack, submitNodeCollector, cameraRenderState);
-            if (entityRenderState.displayFireAnimation) {
-                submitNodeCollector.submitFlame(
-                    poseStack, entityRenderState, Mth.rotationAroundAxis(Mth.Y_AXIS, cameraRenderState.orientation, new Quaternionf())
-                );
+            poseStack.translate(relativeX, relativeY, relativeZ);
+            renderer.submit(renderState, poseStack, submitNodeCollector, camera);
+            if (renderState.displayFireAnimation) {
+                submitNodeCollector.submitFlame(poseStack, renderState, Mth.rotationAroundAxis(Mth.Y_AXIS, camera.orientation, new Quaternionf()));
             }
 
-            if (entityRenderState instanceof AvatarRenderState) {
-                poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
+            if (renderState instanceof AvatarRenderState) {
+                poseStack.translate(-pos.x(), -pos.y(), -pos.z());
             }
 
-            if (!entityRenderState.shadowPieces.isEmpty()) {
-                submitNodeCollector.submitShadow(poseStack, entityRenderState.shadowRadius, entityRenderState.shadowPieces);
+            if (!renderState.shadowPieces.isEmpty()) {
+                submitNodeCollector.submitShadow(poseStack, renderState.shadowRadius, renderState.shadowPieces);
             }
 
-            if (!(entityRenderState instanceof AvatarRenderState)) {
-                poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
+            if (!(renderState instanceof AvatarRenderState)) {
+                poseStack.translate(-pos.x(), -pos.y(), -pos.z());
             }
 
             poseStack.popPose();
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering entity in world");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("EntityRenderState being rendered");
-            entityRenderState.fillCrashReportCategory(crashReportCategory);
-            this.fillRendererDetails(entityRenderer, crashReport);
-            throw new ReportedException(crashReport);
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Rendering entity in world");
+            CrashReportCategory entityCat = report.addCategory("EntityRenderState being rendered");
+            renderState.fillCrashReportCategory(entityCat);
+            this.fillRendererDetails(renderer, report);
+            throw new ReportedException(report);
         }
     }
 
-    private <S extends EntityRenderState> CrashReportCategory fillRendererDetails(EntityRenderer<?, S> entityRenderer, CrashReport crashReport) {
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Renderer details");
-        crashReportCategory.setDetail("Assigned renderer", entityRenderer);
-        return crashReportCategory;
+    private <S extends EntityRenderState> CrashReportCategory fillRendererDetails(final EntityRenderer<?, S> renderer, final CrashReport report) {
+        CrashReportCategory category = report.addCategory("Renderer details");
+        category.setDetail("Assigned renderer", renderer);
+        return category;
     }
 
     public void resetCamera() {
         this.camera = null;
     }
 
-    public double distanceToSqr(Entity entity) {
+    public double distanceToSqr(final Entity entity) {
         return this.camera.position().distanceToSqr(entity.position());
     }
 
@@ -207,7 +209,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     @Override
-    public void onResourceManagerReload(ResourceManager resourceManager) {
+    public void onResourceManagerReload(final ResourceManager resourceManager) {
         EntityRendererProvider.Context context = new EntityRendererProvider.Context(
             this,
             this.itemModelResolver,

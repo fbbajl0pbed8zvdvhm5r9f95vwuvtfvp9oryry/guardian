@@ -8,16 +8,19 @@ import net.minecraft.util.profiling.ProfilerFiller;
 public abstract class SimplePreparableReloadListener<T> implements PreparableReloadListener {
     @Override
     public final CompletableFuture<Void> reload(
-        PreparableReloadListener.SharedState sharedState, Executor executor, PreparableReloadListener.PreparationBarrier preparationBarrier, Executor executor2
+        final PreparableReloadListener.SharedState currentReload,
+        final Executor taskExecutor,
+        final PreparableReloadListener.PreparationBarrier preparationBarrier,
+        final Executor reloadExecutor
     ) {
-        ResourceManager resourceManager = sharedState.resourceManager();
-        return CompletableFuture.<T>supplyAsync(() -> this.prepare(resourceManager, Profiler.get()), executor)
+        ResourceManager manager = currentReload.resourceManager();
+        return CompletableFuture.<T>supplyAsync(() -> this.prepare(manager, Profiler.get()), taskExecutor)
             .thenCompose(preparationBarrier::wait)
-            .thenAcceptAsync(object -> this.apply((T)object, resourceManager, Profiler.get()), executor2);
+            .thenAcceptAsync(preparations -> this.apply((T)preparations, manager, Profiler.get()), reloadExecutor);
     }
 
-    protected abstract T prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller);
+    protected abstract T prepare(final ResourceManager manager, final ProfilerFiller profiler);
 
-    protected abstract void apply(T object, ResourceManager resourceManager, ProfilerFiller profilerFiller);
+    protected abstract void apply(final T preparations, final ResourceManager manager, final ProfilerFiller profiler);
 }
 

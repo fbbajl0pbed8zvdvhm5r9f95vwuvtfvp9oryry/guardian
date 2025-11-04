@@ -10,8 +10,8 @@ import net.minecraft.world.level.BaseCommandBlock;
 public class MinecartCommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     private final MinecartCommandBlock minecart;
 
-    public MinecartCommandBlockEditScreen(MinecartCommandBlock minecartCommandBlock) {
-        this.minecart = minecartCommandBlock;
+    public MinecartCommandBlockEditScreen(final MinecartCommandBlock minecart) {
+        this.minecart = minecart;
     }
 
     @Override

@@ -8,34 +8,30 @@ import net.minecraft.commands.ExecutionCommandSource;
 import org.jspecify.annotations.Nullable;
 
 public interface CustomCommandExecutor<T> {
-    void run(T object, ContextChain<T> contextChain, ChainModifiers chainModifiers, ExecutionControl<T> executionControl);
+    void run(T sender, ContextChain<T> currentStep, ChainModifiers modifiers, ExecutionControl<T> output);
 
-    interface CommandAdapter<T> extends Command<T>, CustomCommandExecutor<T> {
+    interface CommandAdapter<T> extends CustomCommandExecutor<T>, Command<T> {
         @Override
-        default int run(CommandContext<T> commandContext) throws CommandSyntaxException {
+        default int run(final CommandContext<T> context) throws CommandSyntaxException {
             throw new UnsupportedOperationException("This function should not run");
         }
     }
 
     abstract class WithErrorHandling<T extends ExecutionCommandSource<T>> implements CustomCommandExecutor<T> {
-        public final void run(T executionCommandSource, ContextChain<T> contextChain, ChainModifiers chainModifiers, ExecutionControl<T> executionControl) {
+        public final void run(final T sender, final ContextChain<T> currentStep, final ChainModifiers modifiers, final ExecutionControl<T> output) {
             try {
-                this.runGuarded(executionCommandSource, contextChain, chainModifiers, executionControl);
-            } catch (CommandSyntaxException commandSyntaxException) {
-                this.onError(commandSyntaxException, executionCommandSource, chainModifiers, executionControl.tracer());
-                executionCommandSource.callback().onFailure();
+                this.runGuarded(sender, currentStep, modifiers, output);
+            } catch (CommandSyntaxException e) {
+                this.onError(e, sender, modifiers, output.tracer());
+                sender.callback().onFailure();
             }
         }
 
-        protected void onError(
-            CommandSyntaxException commandSyntaxException, T executionCommandSource, ChainModifiers chainModifiers, @Nullable TraceCallbacks traceCallbacks
-        ) {
-            executionCommandSource.handleError(commandSyntaxException, chainModifiers.isForked(), traceCallbacks);
+        protected void onError(final CommandSyntaxException e, final T sender, final ChainModifiers modifiers, final @Nullable TraceCallbacks tracer) {
+            sender.handleError(e, modifiers.isForked(), tracer);
         }
 
-        protected abstract void runGuarded(
-            T executionCommandSource, ContextChain<T> contextChain, ChainModifiers chainModifiers, ExecutionControl<T> executionControl
-        ) throws CommandSyntaxException;
+        protected abstract void runGuarded(T sender, ContextChain<T> currentStep, ChainModifiers modifiers, ExecutionControl<T> output) throws CommandSyntaxException;
     }
 }
 

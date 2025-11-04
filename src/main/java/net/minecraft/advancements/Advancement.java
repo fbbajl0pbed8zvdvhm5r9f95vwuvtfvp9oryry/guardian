@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.critereon.CriterionValidator;
+import net.minecraft.advancements.criterion.CriterionValidator;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,14 +19,14 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import org.jspecify.annotations.Nullable;
 
 public record Advancement(
-    Optional<ResourceLocation> parent,
+    Optional<Identifier> parent,
     Optional<DisplayInfo> display,
     AdvancementRewards rewards,
     Map<String, Criterion<?>> criteria,
@@ -35,68 +35,66 @@ public record Advancement(
     Optional<Component> name
 ) {
     private static final Codec<Map<String, Criterion<?>>> CRITERIA_CODEC = Codec.unboundedMap(Codec.STRING, Criterion.CODEC)
-        .validate(map -> map.isEmpty() ? DataResult.error(() -> "Advancement criteria cannot be empty") : DataResult.success(map));
+        .validate(criteria -> criteria.isEmpty() ? DataResult.error(() -> "Advancement criteria cannot be empty") : DataResult.success(criteria));
     public static final Codec<Advancement> CODEC = RecordCodecBuilder.<Advancement>create(
-            instance -> instance.group(
-                    ResourceLocation.CODEC.optionalFieldOf("parent").forGetter(Advancement::parent),
+            i -> i.group(
+                    Identifier.CODEC.optionalFieldOf("parent").forGetter(Advancement::parent),
                     DisplayInfo.CODEC.optionalFieldOf("display").forGetter(Advancement::display),
                     AdvancementRewards.CODEC.optionalFieldOf("rewards", AdvancementRewards.EMPTY).forGetter(Advancement::rewards),
                     CRITERIA_CODEC.fieldOf("criteria").forGetter(Advancement::criteria),
-                    AdvancementRequirements.CODEC.optionalFieldOf("requirements").forGetter(advancement -> Optional.of(advancement.requirements())),
+                    AdvancementRequirements.CODEC.optionalFieldOf("requirements").forGetter(a -> Optional.of(a.requirements())),
                     Codec.BOOL.optionalFieldOf("sends_telemetry_event", false).forGetter(Advancement::sendsTelemetryEvent)
                 )
-                .apply(instance, (optional, optional2, advancementRewards, map, optional3, boolean_) -> {
-                    AdvancementRequirements advancementRequirements = optional3.orElseGet(() -> AdvancementRequirements.allOf(map.keySet()));
-                    return new Advancement(optional, optional2, advancementRewards, map, advancementRequirements, boolean_);
+                .apply(i, (parent, display, rewards, criteria, requirementsOpt, sendsTelemetryEvent) -> {
+                    AdvancementRequirements requirements = requirementsOpt.orElseGet(() -> AdvancementRequirements.allOf(criteria.keySet()));
+                    return new Advancement(parent, display, rewards, criteria, requirements, sendsTelemetryEvent);
                 })
         )
         .validate(Advancement::validate);
     public static final StreamCodec<RegistryFriendlyByteBuf, Advancement> STREAM_CODEC = StreamCodec.ofMember(Advancement::write, Advancement::read);
 
     public Advancement(
-        Optional<ResourceLocation> optional,
-        Optional<DisplayInfo> optional2,
-        AdvancementRewards advancementRewards,
-        Map<String, Criterion<?>> map,
-        AdvancementRequirements advancementRequirements,
-        boolean bl
+        final Optional<Identifier> parent,
+        final Optional<DisplayInfo> display,
+        final AdvancementRewards rewards,
+        final Map<String, Criterion<?>> criteria,
+        final AdvancementRequirements requirements,
+        final boolean sendsTelemetryEvent
     ) {
-        this(optional, optional2, advancementRewards, Map.copyOf(map), advancementRequirements, bl, optional2.map(Advancement::decorateName));
+        this(parent, display, rewards, Map.copyOf(criteria), requirements, sendsTelemetryEvent, display.map(Advancement::decorateName));
     }
 
-    private static DataResult<Advancement> validate(Advancement advancement) {
-        return advancement.requirements().validate(advancement.criteria().keySet()).map(advancementRequirements -> advancement);
+    private static DataResult<Advancement> validate(final Advancement advancement) {
+        return advancement.requirements().validate(advancement.criteria().keySet()).map(r -> advancement);
     }
 
-    private static Component decorateName(DisplayInfo displayInfo) {
-        Component component = displayInfo.getTitle();
-        ChatFormatting chatFormatting = displayInfo.getType().getChatColor();
-        Component component2 = ComponentUtils.mergeStyles(component.copy(), Style.EMPTY.withColor(chatFormatting))
-            .append("\n")
-            .append(displayInfo.getDescription());
-        Component component3 = component.copy().withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(component2)));
-        return ComponentUtils.wrapInSquareBrackets(component3).withStyle(chatFormatting);
+    private static Component decorateName(final DisplayInfo display) {
+        Component displayTitle = display.getTitle();
+        ChatFormatting color = display.getType().getChatColor();
+        Component tooltip = ComponentUtils.mergeStyles(displayTitle.copy(), Style.EMPTY.withColor(color)).append("\n").append(display.getDescription());
+        Component title = displayTitle.copy().withStyle(s -> s.withHoverEvent(new HoverEvent.ShowText(tooltip)));
+        return ComponentUtils.wrapInSquareBrackets(title).withStyle(color);
     }
 
-    public static Component name(AdvancementHolder advancementHolder) {
-        return advancementHolder.value().name().orElseGet(() -> Component.literal(advancementHolder.id().toString()));
+    public static Component name(final AdvancementHolder holder) {
+        return holder.value().name().orElseGet(() -> Component.literal(holder.id().toString()));
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeOptional(this.parent, FriendlyByteBuf::writeResourceLocation);
-        DisplayInfo.STREAM_CODEC.apply(ByteBufCodecs::optional).encode(registryFriendlyByteBuf, this.display);
-        this.requirements.write(registryFriendlyByteBuf);
-        registryFriendlyByteBuf.writeBoolean(this.sendsTelemetryEvent);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeOptional(this.parent, FriendlyByteBuf::writeIdentifier);
+        DisplayInfo.STREAM_CODEC.apply(ByteBufCodecs::optional).encode(output, this.display);
+        this.requirements.write(output);
+        output.writeBoolean(this.sendsTelemetryEvent);
     }
 
-    private static Advancement read(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+    private static Advancement read(final RegistryFriendlyByteBuf input) {
         return new Advancement(
-            registryFriendlyByteBuf.readOptional(FriendlyByteBuf::readResourceLocation),
-            (Optional<DisplayInfo>)DisplayInfo.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(registryFriendlyByteBuf),
+            input.readOptional(FriendlyByteBuf::readIdentifier),
+            (Optional<DisplayInfo>)DisplayInfo.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(input),
             AdvancementRewards.EMPTY,
             Map.of(),
-            new AdvancementRequirements(registryFriendlyByteBuf),
-            registryFriendlyByteBuf.readBoolean()
+            new AdvancementRequirements(input),
+            input.readBoolean()
         );
     }
 
@@ -104,20 +102,15 @@ public record Advancement(
         return this.parent.isEmpty();
     }
 
-    public void validate(ProblemReporter problemReporter, HolderGetter.Provider provider) {
-        this.criteria
-            .forEach(
-                (string, criterion) -> {
-                    CriterionValidator criterionValidator = new CriterionValidator(
-                        problemReporter.forChild(new ProblemReporter.RootFieldPathElement(string)), provider
-                    );
-                    criterion.triggerInstance().validate(criterionValidator);
-                }
-            );
+    public void validate(final ProblemReporter reporter, final HolderGetter.Provider lootData) {
+        this.criteria.forEach((name, criterion) -> {
+            CriterionValidator validator = new CriterionValidator(reporter.forChild(new ProblemReporter.RootFieldPathElement(name)), lootData);
+            criterion.triggerInstance().validate(validator);
+        });
     }
 
     public static class Builder {
-        private Optional<ResourceLocation> parent = Optional.empty();
+        private Optional<Identifier> parent = Optional.empty();
         private Optional<DisplayInfo> display = Optional.empty();
         private AdvancementRewards rewards = AdvancementRewards.EMPTY;
         private final ImmutableMap.Builder<String, Criterion<?>> criteria = ImmutableMap.builder();
@@ -133,91 +126,84 @@ public record Advancement(
             return new Advancement.Builder();
         }
 
-        public Advancement.Builder parent(AdvancementHolder advancementHolder) {
-            this.parent = Optional.of(advancementHolder.id());
+        public Advancement.Builder parent(final AdvancementHolder parent) {
+            this.parent = Optional.of(parent.id());
             return this;
         }
 
         @Deprecated(forRemoval = true)
-        public Advancement.Builder parent(ResourceLocation resourceLocation) {
-            this.parent = Optional.of(resourceLocation);
+        public Advancement.Builder parent(final Identifier parent) {
+            this.parent = Optional.of(parent);
             return this;
         }
 
         public Advancement.Builder display(
-            ItemStack itemStack,
-            Component component,
-            Component component2,
-            @Nullable ResourceLocation resourceLocation,
-            AdvancementType advancementType,
-            boolean bl,
-            boolean bl2,
-            boolean bl3
+            final ItemStack icon,
+            final Component title,
+            final Component description,
+            final @Nullable Identifier background,
+            final AdvancementType frame,
+            final boolean showToast,
+            final boolean announceChat,
+            final boolean hidden
         ) {
             return this.display(
                 new DisplayInfo(
-                    itemStack,
-                    component,
-                    component2,
-                    Optional.ofNullable(resourceLocation).map(ClientAsset.ResourceTexture::new),
-                    advancementType,
-                    bl,
-                    bl2,
-                    bl3
+                    icon, title, description, Optional.ofNullable(background).map(ClientAsset.ResourceTexture::new), frame, showToast, announceChat, hidden
                 )
             );
         }
 
         public Advancement.Builder display(
-            ItemLike itemLike,
-            Component component,
-            Component component2,
-            @Nullable ResourceLocation resourceLocation,
-            AdvancementType advancementType,
-            boolean bl,
-            boolean bl2,
-            boolean bl3
+            final ItemLike icon,
+            final Component title,
+            final Component description,
+            final @Nullable Identifier background,
+            final AdvancementType frame,
+            final boolean showToast,
+            final boolean announceChat,
+            final boolean hidden
         ) {
             return this.display(
                 new DisplayInfo(
-                    new ItemStack(itemLike.asItem()),
-                    component,
-                    component2,
-                    Optional.ofNullable(resourceLocation).map(ClientAsset.ResourceTexture::new),
-                    advancementType,
-                    bl,
-                    bl2,
-                    bl3
+                    new ItemStack(icon.asItem()),
+                    title,
+                    description,
+                    Optional.ofNullable(background).map(ClientAsset.ResourceTexture::new),
+                    frame,
+                    showToast,
+                    announceChat,
+                    hidden
                 )
             );
         }
 
-        public Advancement.Builder display(DisplayInfo displayInfo) {
-            this.display = Optional.of(displayInfo);
+        public Advancement.Builder display(final DisplayInfo display) {
+            this.display = Optional.of(display);
             return this;
         }
 
-        public Advancement.Builder rewards(AdvancementRewards.Builder builder) {
-            return this.rewards(builder.build());
+        public Advancement.Builder rewards(final AdvancementRewards.Builder rewards) {
+            return this.rewards(rewards.build());
         }
 
-        public Advancement.Builder rewards(AdvancementRewards advancementRewards) {
-            this.rewards = advancementRewards;
+        public Advancement.Builder rewards(final AdvancementRewards rewards) {
+            this.rewards = rewards;
             return this;
         }
 
-        public Advancement.Builder addCriterion(String string, Criterion<?> criterion) {
-            this.criteria.put(string, criterion);
+        public Advancement.Builder addCriterion(final String name, final Criterion<?> criterion) {
+            this.criteria.put(name, criterion);
             return this;
         }
 
-        public Advancement.Builder requirements(AdvancementRequirements.Strategy strategy) {
+        public Advancement.Builder requirements(final AdvancementRequirements.Strategy strategy) {
             this.requirementsStrategy = strategy;
             return this;
         }
 
-        public Advancement.Builder requirements(AdvancementRequirements advancementRequirements) {
-            this.requirements = Optional.of(advancementRequirements);
+        public Advancement.Builder requirements(final AdvancementRequirements requirements) {
+            this.requirements = Optional.of(requirements);
             return this;
         }
 
@@ -226,18 +212,16 @@ public record Advancement(
             return this;
         }
 
-        public AdvancementHolder build(ResourceLocation resourceLocation) {
-            Map<String, Criterion<?>> map = this.criteria.buildOrThrow();
-            AdvancementRequirements advancementRequirements = this.requirements.orElseGet(() -> this.requirementsStrategy.create(map.keySet()));
-            return new AdvancementHolder(
-                resourceLocation, new Advancement(this.parent, this.display, this.rewards, map, advancementRequirements, this.sendsTelemetryEvent)
-            );
+        public AdvancementHolder build(final Identifier id) {
+            Map<String, Criterion<?>> criteria = this.criteria.buildOrThrow();
+            AdvancementRequirements requirements = this.requirements.orElseGet(() -> this.requirementsStrategy.create(criteria.keySet()));
+            return new AdvancementHolder(id, new Advancement(this.parent, this.display, this.rewards, criteria, requirements, this.sendsTelemetryEvent));
         }
 
-        public AdvancementHolder save(Consumer<AdvancementHolder> consumer, String string) {
-            AdvancementHolder advancementHolder = this.build(ResourceLocation.parse(string));
-            consumer.accept(advancementHolder);
-            return advancementHolder;
+        public AdvancementHolder save(final Consumer<AdvancementHolder> output, final String name) {
+            AdvancementHolder advancement = this.build(Identifier.parse(name));
+            output.accept(advancement);
+            return advancement;
         }
     }
 }

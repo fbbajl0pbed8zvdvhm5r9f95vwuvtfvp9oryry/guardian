@@ -17,8 +17,8 @@ public record ClientboundLoginFinishedPacket(GameProfile gameProfile) implements
         return LoginPacketTypes.CLIENTBOUND_LOGIN_FINISHED;
     }
 
-    public void handle(ClientLoginPacketListener clientLoginPacketListener) {
-        clientLoginPacketListener.handleLoginFinished(this);
+    public void handle(final ClientLoginPacketListener listener) {
+        listener.handleLoginFinished(this);
     }
 
     @Override

@@ -32,88 +32,85 @@ public class AnimalPanic<E extends PathfinderMob> extends Behavior<E> {
     private final Function<PathfinderMob, TagKey<DamageType>> panicCausingDamageTypes;
     private final Function<E, Vec3> positionGetter;
 
-    public AnimalPanic(float f) {
-        this(f, pathfinderMob -> DamageTypeTags.PANIC_CAUSES, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, 5, 4));
+    public AnimalPanic(final float speedMultiplier) {
+        this(speedMultiplier, mob -> DamageTypeTags.PANIC_CAUSES, mob -> LandRandomPos.getPos(mob, 5, 4));
     }
 
-    public AnimalPanic(float f, int i) {
+    public AnimalPanic(final float speedMultiplier, final int flyHeight) {
         this(
-            f,
-            pathfinderMob -> DamageTypeTags.PANIC_CAUSES,
-            pathfinderMob -> AirAndWaterRandomPos.getPos(
-                pathfinderMob, 5, 4, i, pathfinderMob.getViewVector(0.0F).x, pathfinderMob.getViewVector(0.0F).z, (float) (Math.PI / 2)
-            )
+            speedMultiplier,
+            mob -> DamageTypeTags.PANIC_CAUSES,
+            mob -> AirAndWaterRandomPos.getPos(mob, 5, 4, flyHeight, mob.getViewVector(0.0F).x, mob.getViewVector(0.0F).z, (float) (Math.PI / 2))
         );
     }
 
-    public AnimalPanic(float f, Function<PathfinderMob, TagKey<DamageType>> function) {
-        this(f, function, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, 5, 4));
+    public AnimalPanic(final float speedMultiplier, final Function<PathfinderMob, TagKey<DamageType>> panicCausingDamageTypes) {
+        this(speedMultiplier, panicCausingDamageTypes, mob -> LandRandomPos.getPos(mob, 5, 4));
     }
 
-    public AnimalPanic(float f, Function<PathfinderMob, TagKey<DamageType>> function, Function<E, Vec3> function2) {
+    public AnimalPanic(
+        final float speedMultiplier, final Function<PathfinderMob, TagKey<DamageType>> panicCausingDamageTypes, final Function<E, Vec3> positionGetter
+    ) {
         super(Map.of(MemoryModuleType.IS_PANICKING, MemoryStatus.REGISTERED, MemoryModuleType.HURT_BY, MemoryStatus.REGISTERED), 100, 120);
-        this.speedMultiplier = f;
-        this.panicCausingDamageTypes = function;
-        this.positionGetter = function2;
+        this.speedMultiplier = speedMultiplier;
+        this.panicCausingDamageTypes = panicCausingDamageTypes;
+        this.positionGetter = positionGetter;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, E pathfinderMob) {
-        return pathfinderMob.getBrain()
-                .getMemory(MemoryModuleType.HURT_BY)
-                .map(damageSource -> damageSource.is(this.panicCausingDamageTypes.apply(pathfinderMob)))
-                .orElse(false)
-            || pathfinderMob.getBrain().hasMemoryValue(MemoryModuleType.IS_PANICKING);
+    protected boolean checkExtraStartConditions(final ServerLevel level, final E body) {
+        return body.getBrain().getMemory(MemoryModuleType.HURT_BY).map(d -> d.is(this.panicCausingDamageTypes.apply(body))).orElse(false)
+            || body.getBrain().hasMemoryValue(MemoryModuleType.IS_PANICKING);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, E pathfinderMob, long l) {
+    protected boolean canStillUse(final ServerLevel level, final E body, final long timestamp) {
         return true;
     }
 
-    protected void start(ServerLevel serverLevel, E pathfinderMob, long l) {
-        pathfinderMob.getBrain().setMemory(MemoryModuleType.IS_PANICKING, true);
-        pathfinderMob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        pathfinderMob.getNavigation().stop();
+    protected void start(final ServerLevel level, final E body, final long timestamp) {
+        body.getBrain().setMemory(MemoryModuleType.IS_PANICKING, true);
+        body.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        body.getNavigation().stop();
     }
 
-    protected void stop(ServerLevel serverLevel, E pathfinderMob, long l) {
-        Brain<?> brain = pathfinderMob.getBrain();
+    protected void stop(final ServerLevel level, final E body, final long timestamp) {
+        Brain<?> brain = body.getBrain();
         brain.eraseMemory(MemoryModuleType.IS_PANICKING);
     }
 
-    protected void tick(ServerLevel serverLevel, E pathfinderMob, long l) {
-        if (pathfinderMob.getNavigation().isDone()) {
-            Vec3 vec3 = this.getPanicPos(pathfinderMob, serverLevel);
-            if (vec3 != null) {
-                pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, this.speedMultiplier, 0));
+    protected void tick(final ServerLevel level, final E body, final long timestamp) {
+        if (body.getNavigation().isDone()) {
+            Vec3 panicToPos = this.getPanicPos(body, level);
+            if (panicToPos != null) {
+                body.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(panicToPos, this.speedMultiplier, 0));
             }
         }
     }
 
-    private @Nullable Vec3 getPanicPos(E pathfinderMob, ServerLevel serverLevel) {
-        if (pathfinderMob.isOnFire()) {
-            Optional<Vec3> optional = this.lookForWater(serverLevel, pathfinderMob).map(Vec3::atBottomCenterOf);
-            if (optional.isPresent()) {
-                return optional.get();
+    private @Nullable Vec3 getPanicPos(final E body, final ServerLevel level) {
+        if (body.isOnFire()) {
+            Optional<Vec3> nearestWater = this.lookForWater(level, body).map(Vec3::atBottomCenterOf);
+            if (nearestWater.isPresent()) {
+                return nearestWater.get();
             }
         }
 
-        return this.positionGetter.apply(pathfinderMob);
+        return this.positionGetter.apply(body);
     }
 
-    private Optional<BlockPos> lookForWater(BlockGetter blockGetter, Entity entity) {
-        BlockPos blockPos = entity.blockPosition();
-        if (!blockGetter.getBlockState(blockPos).getCollisionShape(blockGetter, blockPos).isEmpty()) {
+    private Optional<BlockPos> lookForWater(final BlockGetter level, final Entity mob) {
+        BlockPos mobPosition = mob.blockPosition();
+        if (!level.getBlockState(mobPosition).getCollisionShape(level, mobPosition).isEmpty()) {
             return Optional.empty();
         }
 
-        Predicate<BlockPos> predicate;
-        if (Mth.ceil(entity.getBbWidth()) == 2) {
-            predicate = blockPosx -> BlockPos.squareOutSouthEast(blockPosx).allMatch(blockPosxx -> blockGetter.getFluidState(blockPosxx).is(FluidTags.WATER));
+        Predicate<BlockPos> posPredicate;
+        if (Mth.ceil(mob.getBbWidth()) == 2) {
+            posPredicate = from -> BlockPos.squareOutSouthEast(from).allMatch(pos -> level.getFluidState(pos).is(FluidTags.WATER));
         } else {
-            predicate = blockPosx -> blockGetter.getFluidState(blockPosx).is(FluidTags.WATER);
+            posPredicate = pos -> level.getFluidState(pos).is(FluidTags.WATER);
         }
 
-        return BlockPos.findClosestMatch(blockPos, 5, 1, predicate);
+        return BlockPos.findClosestMatch(mobPosition, 5, 1, posPredicate);
     }
 }
 

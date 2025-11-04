@@ -61,42 +61,42 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock implements Selectabl
         return 3;
     }
 
-    public ChiseledBookShelfBlock(BlockBehaviour.Properties properties) {
+    public ChiseledBookShelfBlock(final BlockBehaviour.Properties properties) {
         super(properties);
-        BlockState blockState = this.stateDefinition.any().setValue(FACING, Direction.NORTH);
+        BlockState defaultState = this.stateDefinition.any().setValue(FACING, Direction.NORTH);
 
-        for (BooleanProperty booleanProperty : SLOT_OCCUPIED_PROPERTIES) {
-            blockState = blockState.setValue(booleanProperty, false);
+        for (BooleanProperty property : SLOT_OCCUPIED_PROPERTIES) {
+            defaultState = defaultState.setValue(property, false);
         }
 
-        this.registerDefaultState(blockState);
+        this.registerDefaultState(defaultState);
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        if (level.getBlockEntity(blockPos) instanceof ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity) {
+        if (level.getBlockEntity(pos) instanceof ChiseledBookShelfBlockEntity bookshelfBlock) {
             if (!itemStack.is(ItemTags.BOOKSHELF_BOOKS)) {
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
 
-            OptionalInt optionalInt = this.getHitSlot(blockHitResult, blockState.getValue(FACING));
-            if (optionalInt.isEmpty()) {
+            OptionalInt hitSlot = this.getHitSlot(hitResult, state.getValue(FACING));
+            if (hitSlot.isEmpty()) {
                 return InteractionResult.PASS;
             }
 
-            if (blockState.getValue(SLOT_OCCUPIED_PROPERTIES.get(optionalInt.getAsInt()))) {
+            if (state.getValue(SLOT_OCCUPIED_PROPERTIES.get(hitSlot.getAsInt()))) {
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
 
-            addBook(level, blockPos, player, chiseledBookShelfBlockEntity, itemStack, optionalInt.getAsInt());
+            addBook(level, pos, player, bookshelfBlock, itemStack, hitSlot.getAsInt());
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;
@@ -104,18 +104,20 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock implements Selectabl
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (level.getBlockEntity(blockPos) instanceof ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity) {
-            OptionalInt optionalInt = this.getHitSlot(blockHitResult, blockState.getValue(FACING));
-            if (optionalInt.isEmpty()) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (level.getBlockEntity(pos) instanceof ChiseledBookShelfBlockEntity bookshelfBlock) {
+            OptionalInt hitSlot = this.getHitSlot(hitResult, state.getValue(FACING));
+            if (hitSlot.isEmpty()) {
                 return InteractionResult.PASS;
             }
 
-            if (!blockState.getValue(SLOT_OCCUPIED_PROPERTIES.get(optionalInt.getAsInt()))) {
+            if (!state.getValue(SLOT_OCCUPIED_PROPERTIES.get(hitSlot.getAsInt()))) {
                 return InteractionResult.CONSUME;
             }
 
-            removeBook(level, blockPos, player, chiseledBookShelfBlockEntity, optionalInt.getAsInt());
+            removeBook(level, pos, player, bookshelfBlock, hitSlot.getAsInt());
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;
@@ -123,77 +125,82 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock implements Selectabl
     }
 
     private static void addBook(
-        Level level, BlockPos blockPos, Player player, ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity, ItemStack itemStack, int i
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final ChiseledBookShelfBlockEntity bookshelfBlock,
+        final ItemStack itemStack,
+        final int slot
     ) {
         if (!level.isClientSide()) {
             player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
             SoundEvent soundEvent = itemStack.is(Items.ENCHANTED_BOOK)
                 ? SoundEvents.CHISELED_BOOKSHELF_INSERT_ENCHANTED
                 : SoundEvents.CHISELED_BOOKSHELF_INSERT;
-            chiseledBookShelfBlockEntity.setItem(i, itemStack.consumeAndReturn(1, player));
-            level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+            bookshelfBlock.setItem(slot, itemStack.consumeAndReturn(1, player));
+            level.playSound(null, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
-    private static void removeBook(Level level, BlockPos blockPos, Player player, ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity, int i) {
+    private static void removeBook(
+        final Level level, final BlockPos pos, final Player player, final ChiseledBookShelfBlockEntity bookshelfBlock, final int slot
+    ) {
         if (!level.isClientSide()) {
-            ItemStack itemStack = chiseledBookShelfBlockEntity.removeItem(i, 1);
-            SoundEvent soundEvent = itemStack.is(Items.ENCHANTED_BOOK)
+            ItemStack retrievedBook = bookshelfBlock.removeItem(slot, 1);
+            SoundEvent soundEvent = retrievedBook.is(Items.ENCHANTED_BOOK)
                 ? SoundEvents.CHISELED_BOOKSHELF_PICKUP_ENCHANTED
                 : SoundEvents.CHISELED_BOOKSHELF_PICKUP;
-            level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
-            if (!player.getInventory().add(itemStack)) {
-                player.drop(itemStack, false);
+            level.playSound(null, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+            if (!player.getInventory().add(retrievedBook)) {
+                player.drop(retrievedBook, false);
             }
 
-            level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new ChiseledBookShelfBlockEntity(blockPos, blockState);
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new ChiseledBookShelfBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
-        SLOT_OCCUPIED_PROPERTIES.forEach(property -> builder.add(property));
+        SLOT_OCCUPIED_PROPERTIES.forEach(xva$0 -> builder.add(xva$0));
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        Containers.updateNeighboursAfterDestroy(blockState, serverLevel, blockPos);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    public BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    public BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
         if (level.isClientSide()) {
             return 0;
         } else {
-            return level.getBlockEntity(blockPos) instanceof ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity
-                ? chiseledBookShelfBlockEntity.getLastInteractedSlot() + 1
-                : 0;
+            return level.getBlockEntity(pos) instanceof ChiseledBookShelfBlockEntity blockEntity ? blockEntity.getLastInteractedSlot() + 1 : 0;
         }
     }
 }

@@ -14,32 +14,32 @@ import net.minecraft.util.datafix.schemas.NamespacedSchema;
 public abstract class SimplestEntityRenameFix extends DataFix {
     private final String name;
 
-    public SimplestEntityRenameFix(String string, Schema schema, boolean bl) {
-        super(schema, bl);
-        this.name = string;
+    public SimplestEntityRenameFix(final String name, final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
+        this.name = name;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(References.ENTITY);
-        TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(References.ENTITY);
-        Type<Pair<String, String>> type = DSL.named(References.ENTITY_NAME.typeName(), NamespacedSchema.namespacedString());
-        if (!Objects.equals(this.getOutputSchema().getType(References.ENTITY_NAME), type)) {
+        TaggedChoiceType<String> oldType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(References.ENTITY);
+        TaggedChoiceType<String> newType = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(References.ENTITY);
+        Type<Pair<String, String>> entityNameType = DSL.named(References.ENTITY_NAME.typeName(), NamespacedSchema.namespacedString());
+        if (!Objects.equals(this.getOutputSchema().getType(References.ENTITY_NAME), entityNameType)) {
             throw new IllegalStateException("Entity name type is not what was expected.");
         } else {
-            return TypeRewriteRule.seq(this.fixTypeEverywhere(this.name, taggedChoiceType, taggedChoiceType2, dynamicOps -> pair -> pair.mapFirst(string -> {
-                String string2 = this.rename(string);
-                Type<?> typex = taggedChoiceType.types().get(string);
-                Type<?> type2 = taggedChoiceType2.types().get(string2);
-                if (!type2.equals(typex, true, true)) {
-                    throw new IllegalStateException(String.format(Locale.ROOT, "Dynamic type check failed: %s not equal to %s", type2, typex));
+            return TypeRewriteRule.seq(this.fixTypeEverywhere(this.name, oldType, newType, ops -> input -> input.mapFirst(oldName -> {
+                String newName = this.rename(oldName);
+                Type<?> oldEntityType = oldType.types().get(oldName);
+                Type<?> newEntityType = newType.types().get(newName);
+                if (!newEntityType.equals(oldEntityType, true, true)) {
+                    throw new IllegalStateException(String.format(Locale.ROOT, "Dynamic type check failed: %s not equal to %s", newEntityType, oldEntityType));
                 } else {
-                    return string2;
+                    return newName;
                 }
-            })), this.fixTypeEverywhere(this.name + " for entity name", type, dynamicOps -> pair -> pair.mapSecond(this::rename)));
+            })), this.fixTypeEverywhere(this.name + " for entity name", entityNameType, ops -> input -> input.mapSecond(this::rename)));
         }
     }
 
-    protected abstract String rename(String string);
+    protected abstract String rename(final String name);
 }
 

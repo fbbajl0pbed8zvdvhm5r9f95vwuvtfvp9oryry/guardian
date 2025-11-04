@@ -8,7 +8,7 @@ public interface GizmoCollector {
         }
 
         @Override
-        public GizmoProperties persistForMillis(int i) {
+        public GizmoProperties persistForMillis(final int milliseconds) {
             return this;
         }
 
@@ -19,6 +19,6 @@ public interface GizmoCollector {
     };
     GizmoCollector NOOP = gizmo -> IGNORED;
 
-    GizmoProperties add(Gizmo gizmo);
+    GizmoProperties add(final Gizmo gizmo);
 }
 

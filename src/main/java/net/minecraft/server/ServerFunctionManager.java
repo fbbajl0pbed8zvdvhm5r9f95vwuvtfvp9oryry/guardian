@@ -13,7 +13,7 @@ import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.execution.ExecutionContext;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.commands.functions.InstantiatedFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -21,17 +21,17 @@ import org.slf4j.Logger;
 
 public class ServerFunctionManager {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation TICK_FUNCTION_TAG = ResourceLocation.withDefaultNamespace("tick");
-    private static final ResourceLocation LOAD_FUNCTION_TAG = ResourceLocation.withDefaultNamespace("load");
+    private static final Identifier TICK_FUNCTION_TAG = Identifier.withDefaultNamespace("tick");
+    private static final Identifier LOAD_FUNCTION_TAG = Identifier.withDefaultNamespace("load");
     private final MinecraftServer server;
     private List<CommandFunction<CommandSourceStack>> ticking = ImmutableList.of();
     private boolean postReload;
     private ServerFunctionLibrary library;
 
-    public ServerFunctionManager(MinecraftServer minecraftServer, ServerFunctionLibrary serverFunctionLibrary) {
-        this.server = minecraftServer;
-        this.library = serverFunctionLibrary;
-        this.postReload(serverFunctionLibrary);
+    public ServerFunctionManager(final MinecraftServer server, final ServerFunctionLibrary library) {
+        this.server = server;
+        this.library = library;
+        this.postReload(library);
     }
 
     public CommandDispatcher<CommandSourceStack> getDispatcher() {
@@ -42,51 +42,48 @@ public class ServerFunctionManager {
         if (this.server.tickRateManager().runsNormally()) {
             if (this.postReload) {
                 this.postReload = false;
-                Collection<CommandFunction<CommandSourceStack>> collection = this.library.getTag(LOAD_FUNCTION_TAG);
-                this.executeTagFunctions(collection, LOAD_FUNCTION_TAG);
+                Collection<CommandFunction<CommandSourceStack>> functions = this.library.getTag(LOAD_FUNCTION_TAG);
+                this.executeTagFunctions(functions, LOAD_FUNCTION_TAG);
             }
 
             this.executeTagFunctions(this.ticking, TICK_FUNCTION_TAG);
         }
     }
 
-    private void executeTagFunctions(Collection<CommandFunction<CommandSourceStack>> collection, ResourceLocation resourceLocation) {
-        Profiler.get().push(resourceLocation::toString);
+    private void executeTagFunctions(final Collection<CommandFunction<CommandSourceStack>> functions, final Identifier loadFunctionTag) {
+        Profiler.get().push(loadFunctionTag::toString);
 
-        for (CommandFunction<CommandSourceStack> commandFunction : collection) {
-            this.execute(commandFunction, this.getGameLoopSender());
+        for (CommandFunction<CommandSourceStack> function : functions) {
+            this.execute(function, this.getGameLoopSender());
         }
 
         Profiler.get().pop();
     }
 
-    public void execute(CommandFunction<CommandSourceStack> commandFunction, CommandSourceStack commandSourceStack) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push(() -> "function " + commandFunction.id());
+    public void execute(final CommandFunction<CommandSourceStack> functionIn, final CommandSourceStack sender) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push(() -> "function " + functionIn.id());
 
         try {
-            InstantiatedFunction<CommandSourceStack> instantiatedFunction = commandFunction.instantiate(null, this.getDispatcher());
+            InstantiatedFunction<CommandSourceStack> function = functionIn.instantiate(null, this.getDispatcher());
             Commands.executeCommandInContext(
-                commandSourceStack,
-                executionContext -> ExecutionContext.queueInitialFunctionCall(
-                    executionContext, instantiatedFunction, commandSourceStack, CommandResultCallback.EMPTY
-                )
+                sender, context -> ExecutionContext.queueInitialFunctionCall(context, function, sender, CommandResultCallback.EMPTY)
             );
         } catch (FunctionInstantiationException var9) {
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to execute function {}", commandFunction.id(), exception);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to execute function {}", functionIn.id(), e);
         } finally {
-            profilerFiller.pop();
+            profiler.pop();
         }
     }
 
-    public void replaceLibrary(ServerFunctionLibrary serverFunctionLibrary) {
-        this.library = serverFunctionLibrary;
-        this.postReload(serverFunctionLibrary);
+    public void replaceLibrary(final ServerFunctionLibrary library) {
+        this.library = library;
+        this.postReload(library);
     }
 
-    private void postReload(ServerFunctionLibrary serverFunctionLibrary) {
-        this.ticking = List.copyOf(serverFunctionLibrary.getTag(TICK_FUNCTION_TAG));
+    private void postReload(final ServerFunctionLibrary library) {
+        this.ticking = List.copyOf(library.getTag(TICK_FUNCTION_TAG));
         this.postReload = true;
     }
 
@@ -94,19 +91,19 @@ public class ServerFunctionManager {
         return this.server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER).withSuppressedOutput();
     }
 
-    public Optional<CommandFunction<CommandSourceStack>> get(ResourceLocation resourceLocation) {
-        return this.library.getFunction(resourceLocation);
+    public Optional<CommandFunction<CommandSourceStack>> get(final Identifier id) {
+        return this.library.getFunction(id);
     }
 
-    public List<CommandFunction<CommandSourceStack>> getTag(ResourceLocation resourceLocation) {
-        return this.library.getTag(resourceLocation);
+    public List<CommandFunction<CommandSourceStack>> getTag(final Identifier id) {
+        return this.library.getTag(id);
     }
 
-    public Iterable<ResourceLocation> getFunctionNames() {
+    public Iterable<Identifier> getFunctionNames() {
         return this.library.getFunctions().keySet();
     }
 
-    public Iterable<ResourceLocation> getTagNames() {
+    public Iterable<Identifier> getTagNames() {
         return this.library.getAvailableTags();
     }
 }

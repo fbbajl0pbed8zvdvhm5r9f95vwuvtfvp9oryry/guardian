@@ -16,39 +16,35 @@ public class BlockEntityRenderers {
     private static final Map<BlockEntityType<?>, BlockEntityRendererProvider<?, ?>> PROVIDERS = Maps.newHashMap();
 
     private static <T extends BlockEntity, S extends BlockEntityRenderState> void register(
-        BlockEntityType<? extends T> blockEntityType, BlockEntityRendererProvider<T, S> blockEntityRendererProvider
+        final BlockEntityType<? extends T> type, final BlockEntityRendererProvider<T, S> renderer
     ) {
-        PROVIDERS.put(blockEntityType, blockEntityRendererProvider);
+        PROVIDERS.put(type, renderer);
     }
 
-    public static Map<BlockEntityType<?>, BlockEntityRenderer<?, ?>> createEntityRenderers(BlockEntityRendererProvider.Context context) {
-        Builder<BlockEntityType<?>, BlockEntityRenderer<?, ?>> builder = ImmutableMap.builder();
-        PROVIDERS.forEach(
-            (blockEntityType, blockEntityRendererProvider) -> {
-                try {
-                    builder.put((BlockEntityType<?>)blockEntityType, blockEntityRendererProvider.create(context));
-                } catch (Exception exception) {
-                    throw new IllegalStateException(
-                        "Failed to create model for " + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey((BlockEntityType<?>)blockEntityType), exception
-                    );
-                }
+    public static Map<BlockEntityType<?>, BlockEntityRenderer<?, ?>> createEntityRenderers(final BlockEntityRendererProvider.Context context) {
+        Builder<BlockEntityType<?>, BlockEntityRenderer<?, ?>> result = ImmutableMap.builder();
+        PROVIDERS.forEach((type, provider) -> {
+            try {
+                result.put((BlockEntityType<?>)type, provider.create(context));
+            } catch (Exception e) {
+                throw new IllegalStateException("Failed to create model for " + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey((BlockEntityType<?>)type), e);
             }
-        );
-        return builder.build();
+        });
+        return result.build();
     }
 
     static {
         register(BlockEntityType.SIGN, SignRenderer::new);
         register(BlockEntityType.HANGING_SIGN, HangingSignRenderer::new);
         register(BlockEntityType.MOB_SPAWNER, SpawnerRenderer::new);
-        register(BlockEntityType.PISTON, context -> new PistonHeadRenderer());
+        register(BlockEntityType.PISTON, context1 -> new PistonHeadRenderer());
         register(BlockEntityType.CHEST, ChestRenderer::new);
         register(BlockEntityType.ENDER_CHEST, ChestRenderer::new);
         register(BlockEntityType.TRAPPED_CHEST, ChestRenderer::new);
         register(BlockEntityType.ENCHANTING_TABLE, EnchantTableRenderer::new);
         register(BlockEntityType.LECTERN, LecternRenderer::new);
-        register(BlockEntityType.END_PORTAL, context -> new TheEndPortalRenderer());
-        register(BlockEntityType.END_GATEWAY, context -> new TheEndGatewayRenderer());
+        register(BlockEntityType.END_PORTAL, context2 -> new TheEndPortalRenderer());
+        register(BlockEntityType.END_GATEWAY, context1 -> new TheEndGatewayRenderer());
         register(BlockEntityType.BEACON, context -> new BeaconRenderer());
         register(BlockEntityType.SKULL, SkullBlockRenderer::new);
         register(BlockEntityType.BANNER, BannerRenderer::new);

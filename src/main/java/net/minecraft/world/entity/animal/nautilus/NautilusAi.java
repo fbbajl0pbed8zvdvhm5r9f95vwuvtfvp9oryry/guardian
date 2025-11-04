@@ -50,8 +50,8 @@ public class NautilusAi {
     private static final double MAX_TARGET_DETECTION_DISTANCE = 11.0;
     protected static final TargetingConditions ATTACK_TARGET_CONDITIONS = TargetingConditions.forCombat()
         .selector(
-            (livingEntity, serverLevel) -> (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) || !livingEntity.getType().equals(EntityType.ARMOR_STAND))
-                && serverLevel.getWorldBorder().isWithinBounds(livingEntity.getBoundingBox())
+            (target, level) -> (level.getGameRules().get(GameRules.MOB_GRIEFING) || !target.getType().equals(EntityType.ARMOR_STAND))
+                && level.getWorldBorder().isWithinBounds(target.getBoundingBox())
         );
     protected static final ImmutableList<SensorType<? extends Sensor<? super Nautilus>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.NAUTILUS_TEMPTATIONS
@@ -75,15 +75,15 @@ public class NautilusAi {
         MemoryModuleType.ATTACK_TARGET_COOLDOWN
     );
 
-    protected static void initMemories(AbstractNautilus abstractNautilus, RandomSource randomSource) {
-        abstractNautilus.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET_COOLDOWN, TIME_BETWEEN_NON_PLAYER_ATTACKS.sample(randomSource));
+    protected static void initMemories(final AbstractNautilus body, final RandomSource random) {
+        body.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET_COOLDOWN, TIME_BETWEEN_NON_PLAYER_ATTACKS.sample(random));
     }
 
     protected static Brain.Provider<Nautilus> brainProvider() {
         return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
     }
 
-    protected static Brain<?> makeBrain(Brain<Nautilus> brain) {
+    protected static Brain<?> makeBrain(final Brain<Nautilus> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initFightActivity(brain);
@@ -93,7 +93,7 @@ public class NautilusAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Nautilus> brain) {
+    private static void initCoreActivity(final Brain<Nautilus> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -108,12 +108,12 @@ public class NautilusAi {
         );
     }
 
-    private static void initIdleActivity(Brain<Nautilus> brain) {
+    private static void initIdleActivity(final Brain<Nautilus> brain) {
         brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
                 Pair.of(1, new AnimalMakeLove(EntityType.NAUTILUS, 0.4F, 2)),
-                Pair.of(2, new FollowTemptation(livingEntity -> 1.3F, livingEntity -> livingEntity.isBaby() ? 2.5 : 3.5)),
+                Pair.of(2, new FollowTemptation(mob -> 1.3F, mob -> mob.isBaby() ? 2.5 : 3.5)),
                 Pair.of(3, StartAttacking.create(NautilusAi::findNearestValidAttackTarget)),
                 Pair.of(
                     4,
@@ -129,7 +129,7 @@ public class NautilusAi {
         );
     }
 
-    private static void initFightActivity(Brain<Nautilus> brain) {
+    private static void initFightActivity(final Brain<Nautilus> brain) {
         brain.addActivityWithConditions(
             Activity.FIGHT,
             ImmutableList.of(Pair.of(0, new ChargeAttack(80, ATTACK_TARGET_CONDITIONS, 0.6F, 2.0F, 12.0, 11.0))),
@@ -142,22 +142,22 @@ public class NautilusAi {
         );
     }
 
-    protected static Optional<? extends LivingEntity> findNearestValidAttackTarget(ServerLevel serverLevel, AbstractNautilus abstractNautilus) {
-        if (!BehaviorUtils.isBreeding(abstractNautilus) && abstractNautilus.isInWater() && !abstractNautilus.isBaby() && !abstractNautilus.isTame()) {
-            Optional<LivingEntity> optional = BehaviorUtils.getLivingEntityFromUUIDMemory(abstractNautilus, MemoryModuleType.ANGRY_AT)
-                .filter(livingEntity -> livingEntity.isInWater() && Sensor.isEntityAttackableIgnoringLineOfSight(serverLevel, abstractNautilus, livingEntity));
-            if (optional.isPresent()) {
-                return optional;
+    protected static Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level, final AbstractNautilus body) {
+        if (!BehaviorUtils.isBreeding(body) && body.isInWater() && !body.isBaby() && !body.isTame()) {
+            Optional<LivingEntity> angryAt = BehaviorUtils.getLivingEntityFromUUIDMemory(body, MemoryModuleType.ANGRY_AT)
+                .filter(entity -> entity.isInWater() && Sensor.isEntityAttackableIgnoringLineOfSight(level, body, entity));
+            if (angryAt.isPresent()) {
+                return angryAt;
             }
 
-            if (abstractNautilus.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET_COOLDOWN)) {
+            if (body.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET_COOLDOWN)) {
                 return Optional.empty();
             }
 
-            abstractNautilus.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET_COOLDOWN, TIME_BETWEEN_NON_PLAYER_ATTACKS.sample(serverLevel.random));
-            return serverLevel.random.nextFloat() < 0.5F
+            body.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET_COOLDOWN, TIME_BETWEEN_NON_PLAYER_ATTACKS.sample(level.random));
+            return level.random.nextFloat() < 0.5F
                 ? Optional.empty()
-                : abstractNautilus.getBrain()
+                : body.getBrain()
                     .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                     .orElse(NearestVisibleLivingEntities.empty())
                     .findClosest(NautilusAi::isHostileTarget);
@@ -166,23 +166,23 @@ public class NautilusAi {
         }
     }
 
-    protected static void setAngerTarget(ServerLevel serverLevel, AbstractNautilus abstractNautilus, LivingEntity livingEntity) {
-        if (Sensor.isEntityAttackableIgnoringLineOfSight(serverLevel, abstractNautilus, livingEntity)) {
-            abstractNautilus.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-            abstractNautilus.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, livingEntity.getUUID(), 400L);
+    protected static void setAngerTarget(final ServerLevel level, final AbstractNautilus body, final LivingEntity target) {
+        if (Sensor.isEntityAttackableIgnoringLineOfSight(level, body, target)) {
+            body.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+            body.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, target.getUUID(), 400L);
         }
     }
 
-    private static boolean isHostileTarget(LivingEntity livingEntity) {
-        return livingEntity.isInWater() && livingEntity.getType().is(EntityTypeTags.NAUTILUS_HOSTILES);
+    private static boolean isHostileTarget(final LivingEntity mob) {
+        return mob.isInWater() && mob.getType().is(EntityTypeTags.NAUTILUS_HOSTILES);
     }
 
-    public static void updateActivity(Nautilus nautilus) {
-        nautilus.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.IDLE));
+    public static void updateActivity(final Nautilus body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.IDLE));
     }
 
     public static Predicate<ItemStack> getTemptations() {
-        return itemStack -> itemStack.is(ItemTags.NAUTILUS_FOOD);
+        return i -> i.is(ItemTags.NAUTILUS_FOOD);
     }
 }
 

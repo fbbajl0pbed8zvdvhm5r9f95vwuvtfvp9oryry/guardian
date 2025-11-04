@@ -16,12 +16,12 @@ import net.minecraft.world.scores.Scoreboard;
 
 public record ScoreboardValue(ScoreboardNameProvider target, String score, float scale) implements NumberProvider {
     public static final MapCodec<ScoreboardValue> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 ScoreboardNameProviders.CODEC.fieldOf("target").forGetter(ScoreboardValue::target),
                 Codec.STRING.fieldOf("score").forGetter(ScoreboardValue::score),
                 Codec.FLOAT.fieldOf("scale").orElse(1.0F).forGetter(ScoreboardValue::scale)
             )
-            .apply(instance, ScoreboardValue::new)
+            .apply(i, ScoreboardValue::new)
     );
 
     @Override
@@ -34,29 +34,29 @@ public record ScoreboardValue(ScoreboardNameProvider target, String score, float
         return this.target.getReferencedContextParams();
     }
 
-    public static ScoreboardValue fromScoreboard(LootContext.EntityTarget entityTarget, String string) {
-        return fromScoreboard(entityTarget, string, 1.0F);
+    public static ScoreboardValue fromScoreboard(final LootContext.EntityTarget entityTarget, final String score) {
+        return fromScoreboard(entityTarget, score, 1.0F);
     }
 
-    public static ScoreboardValue fromScoreboard(LootContext.EntityTarget entityTarget, String string, float f) {
-        return new ScoreboardValue(ContextScoreboardNameProvider.forTarget(entityTarget), string, f);
+    public static ScoreboardValue fromScoreboard(final LootContext.EntityTarget entityTarget, final String score, final float scale) {
+        return new ScoreboardValue(ContextScoreboardNameProvider.forTarget(entityTarget), score, scale);
     }
 
     @Override
-    public float getFloat(LootContext lootContext) {
-        ScoreHolder scoreHolder = this.target.getScoreHolder(lootContext);
+    public float getFloat(final LootContext context) {
+        ScoreHolder scoreHolder = this.target.getScoreHolder(context);
         if (scoreHolder == null) {
             return 0.0F;
         }
 
-        Scoreboard scoreboard = lootContext.getLevel().getScoreboard();
+        Scoreboard scoreboard = context.getLevel().getScoreboard();
         Objective objective = scoreboard.getObjective(this.score);
         if (objective == null) {
             return 0.0F;
         }
 
-        ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
-        return readOnlyScoreInfo == null ? 0.0F : readOnlyScoreInfo.value() * this.scale;
+        ReadOnlyScoreInfo scoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
+        return scoreInfo == null ? 0.0F : scoreInfo.value() * this.scale;
     }
 }
 

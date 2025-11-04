@@ -23,26 +23,28 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class CopyBlockState extends LootItemConditionalFunction {
     public static final MapCodec<CopyBlockState> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    BuiltInRegistries.BLOCK.holderByNameCodec().fieldOf("block").forGetter(copyBlockState -> copyBlockState.block),
-                    Codec.STRING.listOf().fieldOf("properties").forGetter(copyBlockState -> copyBlockState.properties.stream().map(Property::getName).toList())
+                i.group(
+                    BuiltInRegistries.BLOCK.holderByNameCodec().fieldOf("block").forGetter(f -> f.block),
+                    Codec.STRING.listOf().fieldOf("properties").forGetter(f -> f.properties.stream().map(Property::getName).toList())
                 )
             )
-            .apply(instance, CopyBlockState::new)
+            .apply(i, CopyBlockState::new)
     );
     private final Holder<Block> block;
     private final Set<Property<?>> properties;
 
-    CopyBlockState(List<LootItemCondition> list, Holder<Block> holder, Set<Property<?>> set) {
-        super(list);
-        this.block = holder;
-        this.properties = set;
+    private CopyBlockState(final List<LootItemCondition> predicates, final Holder<Block> block, final Set<Property<?>> properties) {
+        super(predicates);
+        this.block = block;
+        this.properties = properties;
     }
 
-    private CopyBlockState(List<LootItemCondition> list, Holder<Block> holder, List<String> list2) {
-        this(list, holder, list2.stream().map(holder.value().getStateDefinition()::getProperty).filter(Objects::nonNull).collect(Collectors.toSet()));
+    private CopyBlockState(final List<LootItemCondition> predicates, final Holder<Block> block, final List<String> propertyNames) {
+        this(
+            predicates, block, propertyNames.stream().map(block.value().getStateDefinition()::getProperty).filter(Objects::nonNull).collect(Collectors.toSet())
+        );
     }
 
     @Override
@@ -56,24 +58,24 @@ public class CopyBlockState extends LootItemConditionalFunction {
     }
 
     @Override
-    protected ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        BlockState blockState = lootContext.getOptionalParameter(LootContextParams.BLOCK_STATE);
-        if (blockState != null) {
-            itemStack.update(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY, blockItemStateProperties -> {
+    protected ItemStack run(final ItemStack itemStack, final LootContext context) {
+        BlockState state = context.getOptionalParameter(LootContextParams.BLOCK_STATE);
+        if (state != null) {
+            itemStack.update(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY, itemState -> {
                 for (Property<?> property : this.properties) {
-                    if (blockState.hasProperty(property)) {
-                        blockItemStateProperties = blockItemStateProperties.with(property, blockState);
+                    if (state.hasProperty(property)) {
+                        itemState = itemState.with(property, state);
                     }
                 }
 
-                return blockItemStateProperties;
+                return itemState;
             });
         }
 
         return itemStack;
     }
 
-    public static CopyBlockState.Builder copyState(Block block) {
+    public static CopyBlockState.Builder copyState(final Block block) {
         return new CopyBlockState.Builder(block);
     }
 
@@ -81,11 +83,11 @@ public class CopyBlockState extends LootItemConditionalFunction {
         private final Holder<Block> block;
         private final ImmutableSet.Builder<Property<?>> properties = ImmutableSet.builder();
 
-        Builder(Block block) {
+        private Builder(final Block block) {
             this.block = block.builtInRegistryHolder();
         }
 
-        public CopyBlockState.Builder copy(Property<?> property) {
+        public CopyBlockState.Builder copy(final Property<?> property) {
             if (!this.block.value().getStateDefinition().getProperties().contains(property)) {
                 throw new IllegalStateException("Property " + property + " is not present on block " + this.block);
             }

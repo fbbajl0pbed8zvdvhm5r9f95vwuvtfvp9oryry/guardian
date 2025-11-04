@@ -7,16 +7,14 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 public class StopHoldingItemIfNoLongerAdmiring {
     public static BehaviorControl<Piglin> create() {
-        return BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(MemoryModuleType.ADMIRING_ITEM)).apply(instance, memoryAccessor -> (serverLevel, piglin, l) -> {
-                if (!piglin.getOffhandItem().isEmpty() && !piglin.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)) {
-                    PiglinAi.stopHoldingOffHandItem(serverLevel, piglin, true);
-                    return true;
-                } else {
-                    return false;
-                }
-            })
-        );
+        return BehaviorBuilder.create(i -> i.group(i.absent(MemoryModuleType.ADMIRING_ITEM)).apply(i, admiring -> (level, body, timestamp) -> {
+            if (!body.getOffhandItem().isEmpty() && !body.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)) {
+                PiglinAi.stopHoldingOffHandItem(level, body, true);
+                return true;
+            } else {
+                return false;
+            }
+        }));
     }
 }
 

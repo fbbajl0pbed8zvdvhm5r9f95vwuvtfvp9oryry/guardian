@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens;
 import com.mojang.text2speech.Narrator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,6 +19,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class AccessibilityOnboardingScreen extends Screen {
@@ -40,29 +40,29 @@ public class AccessibilityOnboardingScreen extends Screen {
     private boolean fadingIn = true;
     private float fadeOutStart;
 
-    public AccessibilityOnboardingScreen(Options options, Runnable runnable) {
+    public AccessibilityOnboardingScreen(final Options options, final Runnable onClose) {
         super(TITLE);
         this.options = options;
-        this.onClose = runnable;
+        this.onClose = onClose;
         this.logoRenderer = new LogoRenderer(true);
         this.narratorAvailable = Minecraft.getInstance().getNarrator().isActive();
     }
 
     @Override
     public void init() {
-        LinearLayout linearLayout = this.layout.addToContents(LinearLayout.vertical());
-        linearLayout.defaultCellSetting().alignHorizontallyCenter().padding(4);
-        linearLayout.addChild(FocusableTextWidget.builder(this.title, this.font).maxWidth(374).build(), layoutSettings -> layoutSettings.padding(8));
+        LinearLayout content = this.layout.addToContents(LinearLayout.vertical());
+        content.defaultCellSetting().alignHorizontallyCenter().padding(4);
+        content.addChild(FocusableTextWidget.builder(this.title, this.font).maxWidth(374).build(), w -> w.padding(8));
         if (this.options.narrator().createButton(this.options) instanceof CycleButton cycleButton) {
             this.narratorButton = cycleButton;
             this.narratorButton.active = this.narratorAvailable;
-            linearLayout.addChild(this.narratorButton);
+            content.addChild(this.narratorButton);
         }
 
-        linearLayout.addChild(
+        content.addChild(
             CommonButtons.accessibility(150, button -> this.closeAndSetScreen(new AccessibilityOptionsScreen(this, this.minecraft.options)), false)
         );
-        linearLayout.addChild(
+        content.addChild(
             CommonButtons.language(
                 150, button -> this.closeAndSetScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager())), false
             )
@@ -97,12 +97,12 @@ public class AccessibilityOnboardingScreen extends Screen {
         }
     }
 
-    private void closeAndSetScreen(Screen screen) {
+    private void closeAndSetScreen(final Screen screen) {
         this.close(false, () -> this.minecraft.setScreen(screen));
     }
 
-    private void close(boolean bl, Runnable runnable) {
-        if (bl) {
+    private void close(final boolean onboardingFinished, final Runnable runnable) {
+        if (onboardingFinished) {
             this.options.onboardingAccessibilityFinished();
         }
 
@@ -111,42 +111,42 @@ public class AccessibilityOnboardingScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
         this.handleInitialNarrationDelay();
         if (this.fadeInStart == 0.0F && this.fadingIn) {
             this.fadeInStart = (float)Util.getMillis();
         }
 
         if (this.fadeInStart > 0.0F) {
-            float g = ((float)Util.getMillis() - this.fadeInStart) / 2000.0F;
-            float h = 1.0F;
-            if (g >= 1.0F) {
+            float fade = ((float)Util.getMillis() - this.fadeInStart) / 2000.0F;
+            float widgetAlpha = 1.0F;
+            if (fade >= 1.0F) {
                 this.fadingIn = false;
                 this.fadeInStart = 0.0F;
             } else {
-                g = Mth.clamp(g, 0.0F, 1.0F);
-                h = Mth.clampedMap(g, 0.5F, 1.0F, 0.0F, 1.0F);
+                fade = Mth.clamp(fade, 0.0F, 1.0F);
+                widgetAlpha = Mth.clampedMap(fade, 0.5F, 1.0F, 0.0F, 1.0F);
             }
 
-            this.fadeWidgets(h);
+            this.fadeWidgets(widgetAlpha);
         }
 
         if (this.fadeOutStart > 0.0F) {
-            float k = 1.0F - ((float)Util.getMillis() - this.fadeOutStart) / 1000.0F;
-            float l = 0.0F;
-            if (k <= 0.0F) {
+            float fade = 1.0F - ((float)Util.getMillis() - this.fadeOutStart) / 1000.0F;
+            float widgetAlpha = 0.0F;
+            if (fade <= 0.0F) {
                 this.fadeOutStart = 0.0F;
                 this.close(true, this.onClose);
             } else {
-                k = Mth.clamp(k, 0.0F, 1.0F);
-                l = Mth.clampedMap(k, 0.5F, 1.0F, 0.0F, 1.0F);
+                fade = Mth.clamp(fade, 0.0F, 1.0F);
+                widgetAlpha = Mth.clampedMap(fade, 0.5F, 1.0F, 0.0F, 1.0F);
             }
 
-            this.fadeWidgets(l);
+            this.fadeWidgets(widgetAlpha);
         }
 
-        this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F);
+        this.logoRenderer.renderLogo(graphics, this.width, 1.0F);
     }
 
     @Override

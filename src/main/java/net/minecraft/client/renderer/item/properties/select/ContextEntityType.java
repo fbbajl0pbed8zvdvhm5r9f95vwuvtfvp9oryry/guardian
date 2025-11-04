@@ -21,9 +21,13 @@ public record ContextEntityType() implements SelectItemModelProperty<ResourceKey
     );
 
     public @Nullable ResourceKey<EntityType<?>> get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        return livingEntity == null ? null : livingEntity.getType().builtInRegistryHolder().key();
+        return owner == null ? null : owner.getType().builtInRegistryHolder().key();
     }
 
     @Override

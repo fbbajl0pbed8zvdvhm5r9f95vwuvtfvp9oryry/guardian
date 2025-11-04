@@ -20,68 +20,70 @@ import net.minecraft.world.level.Level;
 public interface Bucketable {
     boolean fromBucket();
 
-    void setFromBucket(boolean bl);
+    void setFromBucket(final boolean fromBucket);
 
-    void saveToBucketTag(ItemStack itemStack);
+    void saveToBucketTag(final ItemStack bucket);
 
-    void loadFromBucketTag(CompoundTag compoundTag);
+    void loadFromBucketTag(final CompoundTag tag);
 
     ItemStack getBucketItemStack();
 
     SoundEvent getPickupSound();
 
     @Deprecated
-    static void saveDefaultDataToBucketTag(Mob mob, ItemStack itemStack) {
-        itemStack.copyFrom(DataComponents.CUSTOM_NAME, mob);
-        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, itemStack, compoundTag -> {
-            if (mob.isNoAi()) {
-                compoundTag.putBoolean("NoAI", mob.isNoAi());
+    static void saveDefaultDataToBucketTag(final Mob entity, final ItemStack bucket) {
+        bucket.copyFrom(DataComponents.CUSTOM_NAME, entity);
+        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, bucket, tag -> {
+            if (entity.isNoAi()) {
+                tag.putBoolean("NoAI", entity.isNoAi());
             }
 
-            if (mob.isSilent()) {
-                compoundTag.putBoolean("Silent", mob.isSilent());
+            if (entity.isSilent()) {
+                tag.putBoolean("Silent", entity.isSilent());
             }
 
-            if (mob.isNoGravity()) {
-                compoundTag.putBoolean("NoGravity", mob.isNoGravity());
+            if (entity.isNoGravity()) {
+                tag.putBoolean("NoGravity", entity.isNoGravity());
             }
 
-            if (mob.hasGlowingTag()) {
-                compoundTag.putBoolean("Glowing", mob.hasGlowingTag());
+            if (entity.hasGlowingTag()) {
+                tag.putBoolean("Glowing", entity.hasGlowingTag());
             }
 
-            if (mob.isInvulnerable()) {
-                compoundTag.putBoolean("Invulnerable", mob.isInvulnerable());
+            if (entity.isInvulnerable()) {
+                tag.putBoolean("Invulnerable", entity.isInvulnerable());
             }
 
-            compoundTag.putFloat("Health", mob.getHealth());
+            tag.putFloat("Health", entity.getHealth());
         });
     }
 
     @Deprecated
-    static void loadDefaultDataFromBucketTag(Mob mob, CompoundTag compoundTag) {
-        compoundTag.getBoolean("NoAI").ifPresent(mob::setNoAi);
-        compoundTag.getBoolean("Silent").ifPresent(mob::setSilent);
-        compoundTag.getBoolean("NoGravity").ifPresent(mob::setNoGravity);
-        compoundTag.getBoolean("Glowing").ifPresent(mob::setGlowingTag);
-        compoundTag.getBoolean("Invulnerable").ifPresent(mob::setInvulnerable);
-        compoundTag.getFloat("Health").ifPresent(mob::setHealth);
+    static void loadDefaultDataFromBucketTag(final Mob entity, final CompoundTag tag) {
+        tag.getBoolean("NoAI").ifPresent(entity::setNoAi);
+        tag.getBoolean("Silent").ifPresent(entity::setSilent);
+        tag.getBoolean("NoGravity").ifPresent(entity::setNoGravity);
+        tag.getBoolean("Glowing").ifPresent(entity::setGlowingTag);
+        tag.getBoolean("Invulnerable").ifPresent(entity::setInvulnerable);
+        tag.getFloat("Health").ifPresent(entity::setHealth);
     }
 
-    static <T extends LivingEntity & Bucketable> Optional<InteractionResult> bucketMobPickup(Player player, InteractionHand interactionHand, T livingEntity) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Items.WATER_BUCKET && livingEntity.isAlive()) {
-            livingEntity.playSound(livingEntity.getPickupSound(), 1.0F, 1.0F);
-            ItemStack itemStack2 = livingEntity.getBucketItemStack();
-            livingEntity.saveToBucketTag(itemStack2);
-            ItemStack itemStack3 = ItemUtils.createFilledResult(itemStack, player, itemStack2, false);
-            player.setItemInHand(interactionHand, itemStack3);
-            Level level = livingEntity.level();
+    static <T extends LivingEntity & Bucketable> Optional<InteractionResult> bucketMobPickup(
+        final Player player, final InteractionHand hand, final T pickupEntity
+    ) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (itemStack.getItem() == Items.WATER_BUCKET && pickupEntity.isAlive()) {
+            pickupEntity.playSound(pickupEntity.getPickupSound(), 1.0F, 1.0F);
+            ItemStack bucket = pickupEntity.getBucketItemStack();
+            pickupEntity.saveToBucketTag(bucket);
+            ItemStack result = ItemUtils.createFilledResult(itemStack, player, bucket, false);
+            player.setItemInHand(hand, result);
+            Level level = pickupEntity.level();
             if (!level.isClientSide()) {
-                CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer)player, itemStack2);
+                CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer)player, bucket);
             }
 
-            livingEntity.discard();
+            pickupEntity.discard();
             return Optional.of(InteractionResult.SUCCESS);
         } else {
             return Optional.empty();

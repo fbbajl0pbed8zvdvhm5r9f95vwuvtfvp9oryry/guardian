@@ -7,19 +7,19 @@ import net.minecraft.world.item.ItemStack;
 
 public interface DisplayContentsFactory<T> {
     interface ForRemainders<T> extends DisplayContentsFactory<T> {
-        T addRemainder(T object, List<T> list);
+        T addRemainder(T entry, List<T> remainders);
     }
 
     interface ForStacks<T> extends DisplayContentsFactory<T> {
-        default T forStack(Holder<Item> holder) {
-            return this.forStack(new ItemStack(holder));
-        }
-
-        default T forStack(Item item) {
+        default T forStack(final Holder<Item> item) {
             return this.forStack(new ItemStack(item));
         }
 
-        T forStack(ItemStack itemStack);
+        default T forStack(final Item item) {
+            return this.forStack(new ItemStack(item));
+        }
+
+        T forStack(ItemStack stack);
     }
 }
 

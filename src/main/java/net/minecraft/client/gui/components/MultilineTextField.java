@@ -29,12 +29,12 @@ public class MultilineTextField {
     private int characterLimit = Integer.MAX_VALUE;
     private int lineLimit = Integer.MAX_VALUE;
     private final int width;
-    private Consumer<String> valueListener = string -> {};
+    private Consumer<String> valueListener = s -> {};
     private Runnable cursorListener = () -> {};
 
-    public MultilineTextField(Font font, int i) {
+    public MultilineTextField(final Font font, final int width) {
         this.font = font;
-        this.width = i;
+        this.width = width;
         this.setValue("");
     }
 
@@ -42,20 +42,20 @@ public class MultilineTextField {
         return this.characterLimit;
     }
 
-    public void setCharacterLimit(int i) {
-        if (i < 0) {
+    public void setCharacterLimit(final int characterLimit) {
+        if (characterLimit < 0) {
             throw new IllegalArgumentException("Character limit cannot be negative");
         }
 
-        this.characterLimit = i;
+        this.characterLimit = characterLimit;
     }
 
-    public void setLineLimit(int i) {
-        if (i < 0) {
+    public void setLineLimit(final int lineLimit) {
+        if (lineLimit < 0) {
             throw new IllegalArgumentException("Character limit cannot be negative");
         }
 
-        this.lineLimit = i;
+        this.lineLimit = lineLimit;
     }
 
     public boolean hasCharacterLimit() {
@@ -66,22 +66,22 @@ public class MultilineTextField {
         return this.lineLimit != Integer.MAX_VALUE;
     }
 
-    public void setValueListener(Consumer<String> consumer) {
-        this.valueListener = consumer;
+    public void setValueListener(final Consumer<String> valueListener) {
+        this.valueListener = valueListener;
     }
 
-    public void setCursorListener(Runnable runnable) {
-        this.cursorListener = runnable;
+    public void setCursorListener(final Runnable cursorListener) {
+        this.cursorListener = cursorListener;
     }
 
-    public void setValue(String string) {
-        this.setValue(string, false);
+    public void setValue(final String value) {
+        this.setValue(value, false);
     }
 
-    public void setValue(String string, boolean bl) {
-        String string2 = this.truncateFullText(string);
-        if (bl || !this.overflowsLineLimit(string2)) {
-            this.value = string2;
+    public void setValue(final String value, final boolean allowOverflowLineLimit) {
+        String newValue = this.truncateFullText(value);
+        if (allowOverflowLineLimit || !this.overflowsLineLimit(newValue)) {
+            this.value = newValue;
             this.cursor = this.value.length();
             this.selectCursor = this.cursor;
             this.onValueChange();
@@ -92,23 +92,23 @@ public class MultilineTextField {
         return this.value;
     }
 
-    public void insertText(String string) {
-        if (!string.isEmpty() || this.hasSelection()) {
-            String string2 = this.truncateInsertionText(StringUtil.filterText(string, true));
-            MultilineTextField.StringView stringView = this.getSelected();
-            String string3 = new StringBuilder(this.value).replace(stringView.beginIndex, stringView.endIndex, string2).toString();
-            if (!this.overflowsLineLimit(string3)) {
-                this.value = string3;
-                this.cursor = stringView.beginIndex + string2.length();
+    public void insertText(final String input) {
+        if (!input.isEmpty() || this.hasSelection()) {
+            String text = this.truncateInsertionText(StringUtil.filterText(input, true));
+            MultilineTextField.StringView selected = this.getSelected();
+            String newValue = new StringBuilder(this.value).replace(selected.beginIndex, selected.endIndex, text).toString();
+            if (!this.overflowsLineLimit(newValue)) {
+                this.value = newValue;
+                this.cursor = selected.beginIndex + text.length();
                 this.selectCursor = this.cursor;
                 this.onValueChange();
             }
         }
     }
 
-    public void deleteText(int i) {
+    public void deleteText(final int dir) {
         if (!this.hasSelection()) {
-            this.selectCursor = Mth.clamp(this.cursor + i, 0, this.value.length());
+            this.selectCursor = Mth.clamp(this.cursor + dir, 0, this.value.length());
         }
 
         this.insertText("");
@@ -118,8 +118,8 @@ public class MultilineTextField {
         return this.cursor;
     }
 
-    public void setSelecting(boolean bl) {
-        this.selecting = bl;
+    public void setSelecting(final boolean selecting) {
+        this.selecting = selecting;
     }
 
     public MultilineTextField.StringView getSelected() {
@@ -132,8 +132,8 @@ public class MultilineTextField {
 
     public int getLineAtCursor() {
         for (int i = 0; i < this.displayLines.size(); i++) {
-            MultilineTextField.StringView stringView = this.displayLines.get(i);
-            if (this.cursor >= stringView.beginIndex && this.cursor <= stringView.endIndex) {
+            MultilineTextField.StringView view = this.displayLines.get(i);
+            if (this.cursor >= view.beginIndex && this.cursor <= view.endIndex) {
                 return i;
             }
         }
@@ -141,20 +141,20 @@ public class MultilineTextField {
         return -1;
     }
 
-    public MultilineTextField.StringView getLineView(int i) {
-        return this.displayLines.get(Mth.clamp(i, 0, this.displayLines.size() - 1));
+    public MultilineTextField.StringView getLineView(final int lineIndex) {
+        return this.displayLines.get(Mth.clamp(lineIndex, 0, this.displayLines.size() - 1));
     }
 
-    public void seekCursor(Whence whence, int i) {
+    public void seekCursor(final Whence whence, final int cursor) {
         switch (whence) {
             case ABSOLUTE:
-                this.cursor = i;
+                this.cursor = cursor;
                 break;
             case RELATIVE:
-                this.cursor += i;
+                this.cursor += cursor;
                 break;
             case END:
-                this.cursor = this.value.length() + i;
+                this.cursor = this.value.length() + cursor;
         }
 
         this.cursor = Mth.clamp(this.cursor, 0, this.value.length());
@@ -164,103 +164,103 @@ public class MultilineTextField {
         }
     }
 
-    public void seekCursorLine(int i) {
-        if (i != 0) {
-            int j = this.font.width(this.value.substring(this.getCursorLineView().beginIndex, this.cursor)) + 2;
-            MultilineTextField.StringView stringView = this.getCursorLineView(i);
-            int k = this.font.plainSubstrByWidth(this.value.substring(stringView.beginIndex, stringView.endIndex), j).length();
-            this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex + k);
+    public void seekCursorLine(final int lineOffset) {
+        if (lineOffset != 0) {
+            int oldCursorLeft = this.font.width(this.value.substring(this.getCursorLineView().beginIndex, this.cursor)) + 2;
+            MultilineTextField.StringView lineView = this.getCursorLineView(lineOffset);
+            int newCursor = this.font.plainSubstrByWidth(this.value.substring(lineView.beginIndex, lineView.endIndex), oldCursorLeft).length();
+            this.seekCursor(Whence.ABSOLUTE, lineView.beginIndex + newCursor);
         }
     }
 
-    public void seekCursorToPoint(double d, double e) {
-        int i = Mth.floor(d);
-        int j = Mth.floor(e / 9.0);
-        MultilineTextField.StringView stringView = this.displayLines.get(Mth.clamp(j, 0, this.displayLines.size() - 1));
-        int k = this.font.plainSubstrByWidth(this.value.substring(stringView.beginIndex, stringView.endIndex), i).length();
-        this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex + k);
+    public void seekCursorToPoint(final double x, final double y) {
+        int left = Mth.floor(x);
+        int top = Mth.floor(y / 9.0);
+        MultilineTextField.StringView lineView = this.displayLines.get(Mth.clamp(top, 0, this.displayLines.size() - 1));
+        int clickedColumn = this.font.plainSubstrByWidth(this.value.substring(lineView.beginIndex, lineView.endIndex), left).length();
+        this.seekCursor(Whence.ABSOLUTE, lineView.beginIndex + clickedColumn);
     }
 
     public void selectWordAtCursor() {
-        MultilineTextField.StringView stringView = this.getPreviousWord();
-        this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex);
+        MultilineTextField.StringView wordView = this.getPreviousWord();
+        this.seekCursor(Whence.ABSOLUTE, wordView.beginIndex);
         this.setSelecting(true);
-        this.seekCursor(Whence.ABSOLUTE, stringView.endIndex);
+        this.seekCursor(Whence.ABSOLUTE, wordView.endIndex);
     }
 
-    public boolean keyPressed(KeyEvent keyEvent) {
-        this.selecting = keyEvent.hasShiftDown();
-        if (keyEvent.isSelectAll()) {
+    public boolean keyPressed(final KeyEvent event) {
+        this.selecting = event.hasShiftDown();
+        if (event.isSelectAll()) {
             this.cursor = this.value.length();
             this.selectCursor = 0;
             return true;
         }
 
-        if (keyEvent.isCopy()) {
+        if (event.isCopy()) {
             Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
             return true;
         }
 
-        if (keyEvent.isPaste()) {
+        if (event.isPaste()) {
             this.insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
             return true;
         }
 
-        if (keyEvent.isCut()) {
+        if (event.isCut()) {
             Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
             this.insertText("");
             return true;
         }
 
-        switch (keyEvent.key()) {
+        switch (event.key()) {
             case 257:
             case 335:
                 this.insertText("\n");
                 return true;
             case 259:
-                if (keyEvent.hasControlDownWithQuirk()) {
-                    MultilineTextField.StringView stringView3 = this.getPreviousWord();
-                    this.deleteText(stringView3.beginIndex - this.cursor);
+                if (event.hasControlDownWithQuirk()) {
+                    MultilineTextField.StringView wordView = this.getPreviousWord();
+                    this.deleteText(wordView.beginIndex - this.cursor);
                 } else {
                     this.deleteText(-1);
                 }
 
                 return true;
             case 261:
-                if (keyEvent.hasControlDownWithQuirk()) {
-                    MultilineTextField.StringView stringView4 = this.getNextWord();
-                    this.deleteText(stringView4.beginIndex - this.cursor);
+                if (event.hasControlDownWithQuirk()) {
+                    MultilineTextField.StringView wordView = this.getNextWord();
+                    this.deleteText(wordView.beginIndex - this.cursor);
                 } else {
                     this.deleteText(1);
                 }
 
                 return true;
             case 262:
-                if (keyEvent.hasControlDownWithQuirk()) {
-                    MultilineTextField.StringView stringView2 = this.getNextWord();
-                    this.seekCursor(Whence.ABSOLUTE, stringView2.beginIndex);
+                if (event.hasControlDownWithQuirk()) {
+                    MultilineTextField.StringView wordView = this.getNextWord();
+                    this.seekCursor(Whence.ABSOLUTE, wordView.beginIndex);
                 } else {
                     this.seekCursor(Whence.RELATIVE, 1);
                 }
 
                 return true;
             case 263:
-                if (keyEvent.hasControlDownWithQuirk()) {
-                    MultilineTextField.StringView stringView = this.getPreviousWord();
-                    this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex);
+                if (event.hasControlDownWithQuirk()) {
+                    MultilineTextField.StringView wordView = this.getPreviousWord();
+                    this.seekCursor(Whence.ABSOLUTE, wordView.beginIndex);
                 } else {
                     this.seekCursor(Whence.RELATIVE, -1);
                 }
 
                 return true;
             case 264:
-                if (!keyEvent.hasControlDownWithQuirk()) {
+                if (!event.hasControlDownWithQuirk()) {
                     this.seekCursorLine(1);
                 }
 
                 return true;
             case 265:
-                if (!keyEvent.hasControlDownWithQuirk()) {
+                if (!event.hasControlDownWithQuirk()) {
                     this.seekCursorLine(-1);
                 }
 
@@ -272,7 +272,7 @@ public class MultilineTextField {
                 this.seekCursor(Whence.END, 0);
                 return true;
             case 268:
-                if (keyEvent.hasControlDownWithQuirk()) {
+                if (event.hasControlDownWithQuirk()) {
                     this.seekCursor(Whence.ABSOLUTE, 0);
                 } else {
                     this.seekCursor(Whence.ABSOLUTE, this.getCursorLineView().beginIndex);
@@ -280,7 +280,7 @@ public class MultilineTextField {
 
                 return true;
             case 269:
-                if (keyEvent.hasControlDownWithQuirk()) {
+                if (event.hasControlDownWithQuirk()) {
                     this.seekCursor(Whence.END, 0);
                 } else {
                     this.seekCursor(Whence.ABSOLUTE, this.getCursorLineView().endIndex);
@@ -302,21 +302,21 @@ public class MultilineTextField {
 
     @VisibleForTesting
     public String getSelectedText() {
-        MultilineTextField.StringView stringView = this.getSelected();
-        return this.value.substring(stringView.beginIndex, stringView.endIndex);
+        MultilineTextField.StringView selected = this.getSelected();
+        return this.value.substring(selected.beginIndex, selected.endIndex);
     }
 
     private MultilineTextField.StringView getCursorLineView() {
         return this.getCursorLineView(0);
     }
 
-    private MultilineTextField.StringView getCursorLineView(int i) {
-        int j = this.getLineAtCursor();
-        if (j < 0) {
+    private MultilineTextField.StringView getCursorLineView(final int lineOffset) {
+        int lineIndex = this.getLineAtCursor();
+        if (lineIndex < 0) {
             LOGGER.error("Cursor is not within text (cursor = {}, length = {})", this.cursor, this.value.length());
             return this.displayLines.getLast();
         } else {
-            return this.displayLines.get(Mth.clamp(j + i, 0, this.displayLines.size() - 1));
+            return this.displayLines.get(Mth.clamp(lineIndex + lineOffset, 0, this.displayLines.size() - 1));
         }
     }
 
@@ -326,17 +326,17 @@ public class MultilineTextField {
             return MultilineTextField.StringView.EMPTY;
         }
 
-        int i = Mth.clamp(this.cursor, 0, this.value.length() - 1);
+        int startPosition = Mth.clamp(this.cursor, 0, this.value.length() - 1);
 
-        while (i > 0 && Character.isWhitespace(this.value.charAt(i - 1))) {
-            i--;
+        while (startPosition > 0 && Character.isWhitespace(this.value.charAt(startPosition - 1))) {
+            startPosition--;
         }
 
-        while (i > 0 && !Character.isWhitespace(this.value.charAt(i - 1))) {
-            i--;
+        while (startPosition > 0 && !Character.isWhitespace(this.value.charAt(startPosition - 1))) {
+            startPosition--;
         }
 
-        return new MultilineTextField.StringView(i, this.getWordEndPosition(i));
+        return new MultilineTextField.StringView(startPosition, this.getWordEndPosition(startPosition));
     }
 
     @VisibleForTesting
@@ -345,27 +345,27 @@ public class MultilineTextField {
             return MultilineTextField.StringView.EMPTY;
         }
 
-        int i = Mth.clamp(this.cursor, 0, this.value.length() - 1);
+        int startPosition = Mth.clamp(this.cursor, 0, this.value.length() - 1);
 
-        while (i < this.value.length() && !Character.isWhitespace(this.value.charAt(i))) {
-            i++;
+        while (startPosition < this.value.length() && !Character.isWhitespace(this.value.charAt(startPosition))) {
+            startPosition++;
         }
 
-        while (i < this.value.length() && Character.isWhitespace(this.value.charAt(i))) {
-            i++;
+        while (startPosition < this.value.length() && Character.isWhitespace(this.value.charAt(startPosition))) {
+            startPosition++;
         }
 
-        return new MultilineTextField.StringView(i, this.getWordEndPosition(i));
+        return new MultilineTextField.StringView(startPosition, this.getWordEndPosition(startPosition));
     }
 
-    private int getWordEndPosition(int i) {
-        int j = i;
+    private int getWordEndPosition(final int from) {
+        int end = from;
 
-        while (j < this.value.length() && !Character.isWhitespace(this.value.charAt(j))) {
-            j++;
+        while (end < this.value.length() && !Character.isWhitespace(this.value.charAt(end))) {
+            end++;
         }
 
-        return j;
+        return end;
     }
 
     private void onValueChange() {
@@ -381,35 +381,37 @@ public class MultilineTextField {
         } else {
             this.font
                 .getSplitter()
-                .splitLines(this.value, this.width, Style.EMPTY, false, (style, i, j) -> this.displayLines.add(new MultilineTextField.StringView(i, j)));
+                .splitLines(
+                    this.value, this.width, Style.EMPTY, false, (style, start, end) -> this.displayLines.add(new MultilineTextField.StringView(start, end))
+                );
             if (this.value.charAt(this.value.length() - 1) == '\n') {
                 this.displayLines.add(new MultilineTextField.StringView(this.value.length(), this.value.length()));
             }
         }
     }
 
-    private String truncateFullText(String string) {
-        return this.hasCharacterLimit() ? StringUtil.truncateStringIfNecessary(string, this.characterLimit, false) : string;
+    private String truncateFullText(final String input) {
+        return this.hasCharacterLimit() ? StringUtil.truncateStringIfNecessary(input, this.characterLimit, false) : input;
     }
 
-    private String truncateInsertionText(String string) {
-        String string2 = string;
+    private String truncateInsertionText(final String input) {
+        String truncatedInput = input;
         if (this.hasCharacterLimit()) {
-            int i = this.characterLimit - this.value.length();
-            string2 = StringUtil.truncateStringIfNecessary(string, i, false);
+            int remainingCharacters = this.characterLimit - this.value.length();
+            truncatedInput = StringUtil.truncateStringIfNecessary(input, remainingCharacters, false);
         }
 
-        return string2;
+        return truncatedInput;
     }
 
-    private boolean overflowsLineLimit(String string) {
+    private boolean overflowsLineLimit(final String newValue) {
         return this.hasLineLimit()
-            && this.font.getSplitter().splitLines(string, this.width, Style.EMPTY).size() + (StringUtil.endsWithNewLine(string) ? 1 : 0) > this.lineLimit;
+            && this.font.getSplitter().splitLines(newValue, this.width, Style.EMPTY).size() + (StringUtil.endsWithNewLine(newValue) ? 1 : 0) > this.lineLimit;
     }
 
     @Environment(EnvType.CLIENT)
     protected record StringView(int beginIndex, int endIndex) {
-        static final MultilineTextField.StringView EMPTY = new MultilineTextField.StringView(0, 0);
+        private static final MultilineTextField.StringView EMPTY = new MultilineTextField.StringView(0, 0);
     }
 }
 

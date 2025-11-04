@@ -13,143 +13,141 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
 
-public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, IdMap<T> {
+public interface Registry<T> extends IdMap<T>, Keyable, HolderLookup.RegistryLookup<T> {
     @Override
     ResourceKey<? extends Registry<T>> key();
 
     default Codec<T> byNameCodec() {
-        return this.referenceHolderWithLifecycle().flatComapMap(Holder.Reference::value, object -> this.safeCastToReference(this.wrapAsHolder((T)object)));
+        return this.referenceHolderWithLifecycle().flatComapMap(Holder.Reference::value, value -> this.safeCastToReference(this.wrapAsHolder((T)value)));
     }
 
     default Codec<Holder<T>> holderByNameCodec() {
-        return this.referenceHolderWithLifecycle().flatComapMap(reference -> (Holder<T>)reference, this::safeCastToReference);
+        return this.referenceHolderWithLifecycle().flatComapMap(holder -> (Holder<T>)holder, this::safeCastToReference);
     }
 
     private Codec<Holder.Reference<T>> referenceHolderWithLifecycle() {
-        Codec<Holder.Reference<T>> codec = ResourceLocation.CODEC
+        Codec<Holder.Reference<T>> referenceCodec = Identifier.CODEC
             .comapFlatMap(
-                resourceLocation -> this.get(resourceLocation)
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + resourceLocation)),
-                reference -> reference.key().location()
+                name -> this.get(name).map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + name)),
+                holder -> holder.key().identifier()
             );
         return ExtraCodecs.overrideLifecycle(
-            codec, reference -> this.registrationInfo(reference.key()).map(RegistrationInfo::lifecycle).orElse(Lifecycle.experimental())
+            referenceCodec, e -> this.registrationInfo(e.key()).map(RegistrationInfo::lifecycle).orElse(Lifecycle.experimental())
         );
     }
 
-    private DataResult<Holder.Reference<T>> safeCastToReference(Holder<T> holder) {
+    private DataResult<Holder.Reference<T>> safeCastToReference(final Holder<T> holder) {
         return holder instanceof Holder.Reference<T> reference
             ? DataResult.success(reference)
             : DataResult.error(() -> "Unregistered holder in " + this.key() + ": " + holder);
     }
 
     @Override
-    default <U> Stream<U> keys(DynamicOps<U> dynamicOps) {
-        return this.keySet().stream().map(resourceLocation -> dynamicOps.createString(resourceLocation.toString()));
+    default <U> Stream<U> keys(final DynamicOps<U> ops) {
+        return this.keySet().stream().map(k -> ops.createString(k.toString()));
     }
 
-    @Nullable ResourceLocation getKey(T object);
+    @Nullable Identifier getKey(T thing);
 
-    Optional<ResourceKey<T>> getResourceKey(T object);
+    Optional<ResourceKey<T>> getResourceKey(T thing);
 
     @Override
-    int getId(@Nullable T object);
+    int getId(@Nullable T thing);
 
-    @Nullable T getValue(@Nullable ResourceKey<T> resourceKey);
+    @Nullable T getValue(@Nullable ResourceKey<T> key);
 
-    @Nullable T getValue(@Nullable ResourceLocation resourceLocation);
+    @Nullable T getValue(@Nullable Identifier key);
 
-    Optional<RegistrationInfo> registrationInfo(ResourceKey<T> resourceKey);
+    Optional<RegistrationInfo> registrationInfo(ResourceKey<T> element);
 
-    default Optional<T> getOptional(@Nullable ResourceLocation resourceLocation) {
-        return Optional.ofNullable(this.getValue(resourceLocation));
+    default Optional<T> getOptional(final @Nullable Identifier key) {
+        return Optional.ofNullable(this.getValue(key));
     }
 
-    default Optional<T> getOptional(@Nullable ResourceKey<T> resourceKey) {
-        return Optional.ofNullable(this.getValue(resourceKey));
+    default Optional<T> getOptional(final @Nullable ResourceKey<T> key) {
+        return Optional.ofNullable(this.getValue(key));
     }
 
     Optional<Holder.Reference<T>> getAny();
 
-    default T getValueOrThrow(ResourceKey<T> resourceKey) {
-        T object = this.getValue(resourceKey);
-        if (object == null) {
-            throw new IllegalStateException("Missing key in " + this.key() + ": " + resourceKey);
+    default T getValueOrThrow(final ResourceKey<T> key) {
+        T value = this.getValue(key);
+        if (value == null) {
+            throw new IllegalStateException("Missing key in " + this.key() + ": " + key);
         } else {
-            return object;
+            return value;
         }
     }
 
-    Set<ResourceLocation> keySet();
+    Set<Identifier> keySet();
 
     Set<Entry<ResourceKey<T>, T>> entrySet();
 
     Set<ResourceKey<T>> registryKeySet();
 
-    Optional<Holder.Reference<T>> getRandom(RandomSource randomSource);
+    Optional<Holder.Reference<T>> getRandom(RandomSource random);
 
     default Stream<T> stream() {
         return StreamSupport.stream(this.spliterator(), false);
     }
 
-    boolean containsKey(ResourceLocation resourceLocation);
+    boolean containsKey(Identifier key);
 
-    boolean containsKey(ResourceKey<T> resourceKey);
+    boolean containsKey(ResourceKey<T> key);
 
-    static <T> T register(Registry<? super T> registry, String string, T object) {
-        return register(registry, ResourceLocation.parse(string), object);
+    static <T> T register(final Registry<? super T> registry, final String name, final T value) {
+        return register(registry, Identifier.parse(name), value);
     }
 
-    static <V, T extends V> T register(Registry<V> registry, ResourceLocation resourceLocation, T object) {
-        return register(registry, ResourceKey.create(registry.key(), resourceLocation), object);
+    static <V, T extends V> T register(final Registry<V> registry, final Identifier location, final T value) {
+        return register(registry, ResourceKey.create(registry.key(), location), value);
     }
 
-    static <V, T extends V> T register(Registry<V> registry, ResourceKey<V> resourceKey, T object) {
-        ((WritableRegistry)registry).register(resourceKey, (V)object, RegistrationInfo.BUILT_IN);
-        return object;
+    static <V, T extends V> T register(final Registry<V> registry, final ResourceKey<V> key, final T value) {
+        ((WritableRegistry)registry).register(key, (V)value, RegistrationInfo.BUILT_IN);
+        return value;
     }
 
-    static <R, T extends R> Holder.Reference<T> registerForHolder(Registry<R> registry, ResourceKey<R> resourceKey, T object) {
-        return ((WritableRegistry)registry).register(resourceKey, (R)object, RegistrationInfo.BUILT_IN);
+    static <R, T extends R> Holder.Reference<T> registerForHolder(final Registry<R> registry, final ResourceKey<R> key, final T value) {
+        return ((WritableRegistry)registry).register(key, (R)value, RegistrationInfo.BUILT_IN);
     }
 
-    static <R, T extends R> Holder.Reference<T> registerForHolder(Registry<R> registry, ResourceLocation resourceLocation, T object) {
-        return registerForHolder(registry, ResourceKey.create(registry.key(), resourceLocation), object);
+    static <R, T extends R> Holder.Reference<T> registerForHolder(final Registry<R> registry, final Identifier location, final T value) {
+        return registerForHolder(registry, ResourceKey.create(registry.key(), location), value);
     }
 
     Registry<T> freeze();
 
-    Holder.Reference<T> createIntrusiveHolder(T object);
+    Holder.Reference<T> createIntrusiveHolder(T value);
 
-    Optional<Holder.Reference<T>> get(int i);
+    Optional<Holder.Reference<T>> get(int id);
 
-    Optional<Holder.Reference<T>> get(ResourceLocation resourceLocation);
+    Optional<Holder.Reference<T>> get(Identifier id);
 
-    Holder<T> wrapAsHolder(T object);
+    Holder<T> wrapAsHolder(T value);
 
-    default Iterable<Holder<T>> getTagOrEmpty(TagKey<T> tagKey) {
-        return DataFixUtils.orElse(this.get(tagKey), List.<T>of());
+    default Iterable<Holder<T>> getTagOrEmpty(final TagKey<T> id) {
+        return DataFixUtils.orElse(this.get(id), List.<T>of());
     }
 
     Stream<HolderSet.Named<T>> getTags();
 
     default IdMap<Holder<T>> asHolderIdMap() {
         return new IdMap<Holder<T>>() {
-            public int getId(Holder<T> holder) {
-                return Registry.this.getId(holder.value());
+            public int getId(final Holder<T> thing) {
+                return Registry.this.getId(thing.value());
             }
 
-            public @Nullable Holder<T> byId(int i) {
-                return (Holder<T>)Registry.this.get(i).orElse(null);
+            public @Nullable Holder<T> byId(final int id) {
+                return (Holder<T>)Registry.this.get(id).orElse(null);
             }
 
             @Override
@@ -159,12 +157,12 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
 
             @Override
             public Iterator<Holder<T>> iterator() {
-                return Registry.this.listElements().map(reference -> (Holder<T>)reference).iterator();
+                return Registry.this.listElements().map(e -> (Holder<T>)e).iterator();
             }
         };
     }
 
-    Registry.PendingTags<T> prepareTagReload(TagLoader.LoadResult<T> loadResult);
+    Registry.PendingTags<T> prepareTagReload(TagLoader.LoadResult<T> tags);
 
     interface PendingTags<T> {
         ResourceKey<? extends Registry<? extends T>> key();

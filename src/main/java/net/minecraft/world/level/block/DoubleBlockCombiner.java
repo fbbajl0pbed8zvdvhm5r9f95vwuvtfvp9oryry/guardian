@@ -12,47 +12,47 @@ import net.minecraft.world.level.block.state.properties.Property;
 
 public class DoubleBlockCombiner {
     public static <S extends BlockEntity> DoubleBlockCombiner.NeighborCombineResult<S> combineWithNeigbour(
-        BlockEntityType<S> blockEntityType,
-        Function<BlockState, DoubleBlockCombiner.BlockType> function,
-        Function<BlockState, Direction> function2,
-        Property<Direction> property,
-        BlockState blockState,
-        LevelAccessor levelAccessor,
-        BlockPos blockPos,
-        BiPredicate<LevelAccessor, BlockPos> biPredicate
+        final BlockEntityType<S> entityType,
+        final Function<BlockState, DoubleBlockCombiner.BlockType> typeResolver,
+        final Function<BlockState, Direction> connectionResolver,
+        final Property<Direction> facingProperty,
+        final BlockState state,
+        final LevelAccessor level,
+        final BlockPos pos,
+        final BiPredicate<LevelAccessor, BlockPos> blockedChecker
     ) {
-        S blockEntity = blockEntityType.getBlockEntity(levelAccessor, blockPos);
+        S blockEntity = entityType.getBlockEntity(level, pos);
         if (blockEntity == null) {
             return DoubleBlockCombiner.Combiner::acceptNone;
         }
 
-        if (biPredicate.test(levelAccessor, blockPos)) {
+        if (blockedChecker.test(level, pos)) {
             return DoubleBlockCombiner.Combiner::acceptNone;
         }
 
-        DoubleBlockCombiner.BlockType blockType = function.apply(blockState);
-        boolean bl = blockType == DoubleBlockCombiner.BlockType.SINGLE;
-        boolean bl2 = blockType == DoubleBlockCombiner.BlockType.FIRST;
-        if (bl) {
+        DoubleBlockCombiner.BlockType type = typeResolver.apply(state);
+        boolean single = type == DoubleBlockCombiner.BlockType.SINGLE;
+        boolean isFirst = type == DoubleBlockCombiner.BlockType.FIRST;
+        if (single) {
             return new DoubleBlockCombiner.NeighborCombineResult.Single<>(blockEntity);
         }
 
-        BlockPos blockPos2 = blockPos.relative(function2.apply(blockState));
-        BlockState blockState2 = levelAccessor.getBlockState(blockPos2);
-        if (blockState2.is(blockState.getBlock())) {
-            DoubleBlockCombiner.BlockType blockType2 = function.apply(blockState2);
-            if (blockType2 != DoubleBlockCombiner.BlockType.SINGLE
-                && blockType != blockType2
-                && blockState2.getValue(property) == blockState.getValue(property)) {
-                if (biPredicate.test(levelAccessor, blockPos2)) {
+        BlockPos neighborPos = pos.relative(connectionResolver.apply(state));
+        BlockState neighbourState = level.getBlockState(neighborPos);
+        if (neighbourState.is(state.getBlock())) {
+            DoubleBlockCombiner.BlockType neighbourType = typeResolver.apply(neighbourState);
+            if (neighbourType != DoubleBlockCombiner.BlockType.SINGLE
+                && type != neighbourType
+                && neighbourState.getValue(facingProperty) == state.getValue(facingProperty)) {
+                if (blockedChecker.test(level, neighborPos)) {
                     return DoubleBlockCombiner.Combiner::acceptNone;
                 }
 
-                S blockEntity2 = blockEntityType.getBlockEntity(levelAccessor, blockPos2);
-                if (blockEntity2 != null) {
-                    S blockEntity3 = bl2 ? blockEntity : blockEntity2;
-                    S blockEntity4 = bl2 ? blockEntity2 : blockEntity;
-                    return new DoubleBlockCombiner.NeighborCombineResult.Double<>(blockEntity3, blockEntity4);
+                S neighbour = entityType.getBlockEntity(level, neighborPos);
+                if (neighbour != null) {
+                    S first = isFirst ? blockEntity : neighbour;
+                    S second = isFirst ? neighbour : blockEntity;
+                    return new DoubleBlockCombiner.NeighborCombineResult.Double<>(first, second);
                 }
             }
         }
@@ -67,41 +67,41 @@ public class DoubleBlockCombiner {
     }
 
     public interface Combiner<S, T> {
-        T acceptDouble(S object, S object2);
+        T acceptDouble(S first, S second);
 
-        T acceptSingle(S object);
+        T acceptSingle(S single);
 
         T acceptNone();
     }
 
     public interface NeighborCombineResult<S> {
-        <T> T apply(DoubleBlockCombiner.Combiner<? super S, T> combiner);
+        <T> T apply(DoubleBlockCombiner.Combiner<? super S, T> callback);
 
         final class Double<S> implements DoubleBlockCombiner.NeighborCombineResult<S> {
             private final S first;
             private final S second;
 
-            public Double(S object, S object2) {
-                this.first = object;
-                this.second = object2;
+            public Double(final S first, final S second) {
+                this.first = first;
+                this.second = second;
             }
 
             @Override
-            public <T> T apply(DoubleBlockCombiner.Combiner<? super S, T> combiner) {
-                return combiner.acceptDouble(this.first, this.second);
+            public <T> T apply(final DoubleBlockCombiner.Combiner<? super S, T> callback) {
+                return callback.acceptDouble(this.first, this.second);
             }
         }
 
         final class Single<S> implements DoubleBlockCombiner.NeighborCombineResult<S> {
             private final S single;
 
-            public Single(S object) {
-                this.single = object;
+            public Single(final S single) {
+                this.single = single;
             }
 
             @Override
-            public <T> T apply(DoubleBlockCombiner.Combiner<? super S, T> combiner) {
-                return combiner.acceptSingle(this.single);
+            public <T> T apply(final DoubleBlockCombiner.Combiner<? super S, T> callback) {
+                return callback.acceptSingle(this.single);
             }
         }
     }

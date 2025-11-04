@@ -7,8 +7,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import net.minecraft.Util;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -16,6 +15,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -26,9 +26,9 @@ import org.jspecify.annotations.Nullable;
 
 public class EntitySelector {
     public static final int INFINITE = Integer.MAX_VALUE;
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (vec3, list) -> {};
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (p, c) -> {};
     private static final EntityTypeTest<Entity, ?> ANY_TYPE = new EntityTypeTest<Entity, Entity>() {
-        public Entity tryCast(Entity entity) {
+        public Entity tryCast(final Entity entity) {
             return entity;
         }
 
@@ -52,33 +52,33 @@ public class EntitySelector {
     private final boolean usesSelector;
 
     public EntitySelector(
-        int i,
-        boolean bl,
-        boolean bl2,
-        List<Predicate<Entity>> list,
-        MinMaxBounds.@Nullable Doubles doubles,
-        Function<Vec3, Vec3> function,
-        @Nullable AABB aABB,
-        BiConsumer<Vec3, List<? extends Entity>> biConsumer,
-        boolean bl3,
-        @Nullable String string,
-        @Nullable UUID uUID,
-        @Nullable EntityType<?> entityType,
-        boolean bl4
+        final int maxResults,
+        final boolean includesEntities,
+        final boolean worldLimited,
+        final List<Predicate<Entity>> contextFreePredicates,
+        final MinMaxBounds.@Nullable Doubles range,
+        final Function<Vec3, Vec3> position,
+        final @Nullable AABB aabb,
+        final BiConsumer<Vec3, List<? extends Entity>> order,
+        final boolean currentEntity,
+        final @Nullable String playerName,
+        final @Nullable UUID entityUUID,
+        final @Nullable EntityType<?> type,
+        final boolean usesSelector
     ) {
-        this.maxResults = i;
-        this.includesEntities = bl;
-        this.worldLimited = bl2;
-        this.contextFreePredicates = list;
-        this.range = doubles;
-        this.position = function;
-        this.aabb = aABB;
-        this.order = biConsumer;
-        this.currentEntity = bl3;
-        this.playerName = string;
-        this.entityUUID = uUID;
-        this.type = entityType == null ? ANY_TYPE : entityType;
-        this.usesSelector = bl4;
+        this.maxResults = maxResults;
+        this.includesEntities = includesEntities;
+        this.worldLimited = worldLimited;
+        this.contextFreePredicates = contextFreePredicates;
+        this.range = range;
+        this.position = position;
+        this.aabb = aabb;
+        this.order = order;
+        this.currentEntity = currentEntity;
+        this.playerName = playerName;
+        this.entityUUID = entityUUID;
+        this.type = type == null ? ANY_TYPE : type;
+        this.usesSelector = usesSelector;
     }
 
     public int getMaxResults() {
@@ -101,40 +101,40 @@ public class EntitySelector {
         return this.usesSelector;
     }
 
-    private void checkPermissions(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        if (this.usesSelector && !commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS)) {
+    private void checkPermissions(final CommandSourceStack sender) throws CommandSyntaxException {
+        if (this.usesSelector && !sender.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS)) {
             throw EntityArgument.ERROR_SELECTORS_NOT_ALLOWED.create();
         }
     }
 
-    public Entity findSingleEntity(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        this.checkPermissions(commandSourceStack);
-        List<? extends Entity> list = this.findEntities(commandSourceStack);
-        if (list.isEmpty()) {
+    public Entity findSingleEntity(final CommandSourceStack sender) throws CommandSyntaxException {
+        this.checkPermissions(sender);
+        List<? extends Entity> entities = this.findEntities(sender);
+        if (entities.isEmpty()) {
             throw EntityArgument.NO_ENTITIES_FOUND.create();
-        } else if (list.size() > 1) {
+        } else if (entities.size() > 1) {
             throw EntityArgument.ERROR_NOT_SINGLE_ENTITY.create();
         } else {
-            return list.get(0);
+            return entities.get(0);
         }
     }
 
-    public List<? extends Entity> findEntities(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        this.checkPermissions(commandSourceStack);
+    public List<? extends Entity> findEntities(final CommandSourceStack sender) throws CommandSyntaxException {
+        this.checkPermissions(sender);
         if (!this.includesEntities) {
-            return this.findPlayers(commandSourceStack);
+            return this.findPlayers(sender);
         }
 
         if (this.playerName != null) {
-            ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayerByName(this.playerName);
-            return serverPlayer == null ? List.of() : List.of(serverPlayer);
+            ServerPlayer result = sender.getServer().getPlayerList().getPlayerByName(this.playerName);
+            return result == null ? List.of() : List.of(result);
         }
 
         if (this.entityUUID != null) {
-            for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
-                Entity entity = serverLevel.getEntity(this.entityUUID);
+            for (ServerLevel level : sender.getServer().getAllLevels()) {
+                Entity entity = level.getEntity(this.entityUUID);
                 if (entity != null) {
-                    if (entity.getType().isEnabled(commandSourceStack.enabledFeatures())) {
+                    if (entity.getType().isEnabled(sender.enabledFeatures())) {
                         return List.of(entity);
                     }
                     break;
@@ -143,36 +143,34 @@ public class EntitySelector {
 
             return List.of();
         } else {
-            Vec3 vec3 = this.position.apply(commandSourceStack.getPosition());
-            AABB aABB = this.getAbsoluteAabb(vec3);
+            Vec3 pos = this.position.apply(sender.getPosition());
+            AABB absoluteAabb = this.getAbsoluteAabb(pos);
             if (this.currentEntity) {
-                Predicate<Entity> predicate = this.getPredicate(vec3, aABB, null);
-                return commandSourceStack.getEntity() != null && predicate.test(commandSourceStack.getEntity())
-                    ? List.of(commandSourceStack.getEntity())
-                    : List.of();
+                Predicate<Entity> predicate = this.getPredicate(pos, absoluteAabb, null);
+                return sender.getEntity() != null && predicate.test(sender.getEntity()) ? List.of(sender.getEntity()) : List.of();
             }
 
-            Predicate<Entity> predicate2 = this.getPredicate(vec3, aABB, commandSourceStack.enabledFeatures());
-            List<Entity> list = new ObjectArrayList<>();
+            Predicate<Entity> predicate = this.getPredicate(pos, absoluteAabb, sender.enabledFeatures());
+            List<Entity> result = new ObjectArrayList<>();
             if (this.isWorldLimited()) {
-                this.addEntities(list, commandSourceStack.getLevel(), aABB, predicate2);
+                this.addEntities(result, sender.getLevel(), absoluteAabb, predicate);
             } else {
-                for (ServerLevel serverLevel2 : commandSourceStack.getServer().getAllLevels()) {
-                    this.addEntities(list, serverLevel2, aABB, predicate2);
+                for (ServerLevel levelx : sender.getServer().getAllLevels()) {
+                    this.addEntities(result, levelx, absoluteAabb, predicate);
                 }
             }
 
-            return this.sortAndLimit(vec3, list);
+            return this.sortAndLimit(pos, result);
         }
     }
 
-    private void addEntities(List<Entity> list, ServerLevel serverLevel, @Nullable AABB aABB, Predicate<Entity> predicate) {
-        int i = this.getResultLimit();
-        if (list.size() < i) {
-            if (aABB != null) {
-                serverLevel.getEntities(this.type, aABB, predicate, list, i);
+    private void addEntities(final List<Entity> result, final ServerLevel level, final @Nullable AABB absoluteAABB, final Predicate<Entity> predicate) {
+        int limit = this.getResultLimit();
+        if (result.size() < limit) {
+            if (absoluteAABB != null) {
+                level.getEntities(this.type, absoluteAABB, predicate, result, limit);
             } else {
-                serverLevel.getEntities(this.type, predicate, list, i);
+                level.getEntities(this.type, predicate, result, limit);
             }
         }
     }
@@ -181,98 +179,98 @@ public class EntitySelector {
         return this.order == ORDER_ARBITRARY ? this.maxResults : Integer.MAX_VALUE;
     }
 
-    public ServerPlayer findSinglePlayer(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        this.checkPermissions(commandSourceStack);
-        List<ServerPlayer> list = this.findPlayers(commandSourceStack);
-        if (list.size() != 1) {
+    public ServerPlayer findSinglePlayer(final CommandSourceStack sender) throws CommandSyntaxException {
+        this.checkPermissions(sender);
+        List<ServerPlayer> players = this.findPlayers(sender);
+        if (players.size() != 1) {
             throw EntityArgument.NO_PLAYERS_FOUND.create();
         } else {
-            return list.get(0);
+            return players.get(0);
         }
     }
 
-    public List<ServerPlayer> findPlayers(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        this.checkPermissions(commandSourceStack);
+    public List<ServerPlayer> findPlayers(final CommandSourceStack sender) throws CommandSyntaxException {
+        this.checkPermissions(sender);
         if (this.playerName != null) {
-            ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayerByName(this.playerName);
-            return serverPlayer == null ? List.of() : List.of(serverPlayer);
+            ServerPlayer result = sender.getServer().getPlayerList().getPlayerByName(this.playerName);
+            return result == null ? List.of() : List.of(result);
         }
 
         if (this.entityUUID != null) {
-            ServerPlayer serverPlayer2 = commandSourceStack.getServer().getPlayerList().getPlayer(this.entityUUID);
-            return serverPlayer2 == null ? List.of() : List.of(serverPlayer2);
+            ServerPlayer result = sender.getServer().getPlayerList().getPlayer(this.entityUUID);
+            return result == null ? List.of() : List.of(result);
         }
 
-        Vec3 vec3 = this.position.apply(commandSourceStack.getPosition());
-        AABB aABB = this.getAbsoluteAabb(vec3);
-        Predicate<Entity> predicate = this.getPredicate(vec3, aABB, null);
+        Vec3 pos = this.position.apply(sender.getPosition());
+        AABB absoluteAabb = this.getAbsoluteAabb(pos);
+        Predicate<Entity> predicate = this.getPredicate(pos, absoluteAabb, null);
         if (this.currentEntity) {
-            return commandSourceStack.getEntity() instanceof ServerPlayer serverPlayer3 && predicate.test(serverPlayer3) ? List.of(serverPlayer3) : List.of();
+            return sender.getEntity() instanceof ServerPlayer player && predicate.test(player) ? List.of(player) : List.of();
         }
 
-        int i = this.getResultLimit();
-        List<ServerPlayer> list;
+        int limit = this.getResultLimit();
+        List<ServerPlayer> result;
         if (this.isWorldLimited()) {
-            list = commandSourceStack.getLevel().getPlayers(predicate, i);
+            result = sender.getLevel().getPlayers(predicate, limit);
         } else {
-            list = new ObjectArrayList<>();
+            result = new ObjectArrayList<>();
 
-            for (ServerPlayer serverPlayer4 : commandSourceStack.getServer().getPlayerList().getPlayers()) {
-                if (predicate.test(serverPlayer4)) {
-                    list.add(serverPlayer4);
-                    if (list.size() >= i) {
-                        return list;
+            for (ServerPlayer player : sender.getServer().getPlayerList().getPlayers()) {
+                if (predicate.test(player)) {
+                    result.add(player);
+                    if (result.size() >= limit) {
+                        return result;
                     }
                 }
             }
         }
 
-        return this.sortAndLimit(vec3, list);
+        return this.sortAndLimit(pos, result);
     }
 
-    private @Nullable AABB getAbsoluteAabb(Vec3 vec3) {
-        return this.aabb != null ? this.aabb.move(vec3) : null;
+    private @Nullable AABB getAbsoluteAabb(final Vec3 pos) {
+        return this.aabb != null ? this.aabb.move(pos) : null;
     }
 
-    private Predicate<Entity> getPredicate(Vec3 vec3, @Nullable AABB aABB, @Nullable FeatureFlagSet featureFlagSet) {
-        boolean bl = featureFlagSet != null;
-        boolean bl2 = aABB != null;
-        boolean bl3 = this.range != null;
-        int i = (bl ? 1 : 0) + (bl2 ? 1 : 0) + (bl3 ? 1 : 0);
-        List<Predicate<Entity>> list;
-        if (i == 0) {
-            list = this.contextFreePredicates;
+    private Predicate<Entity> getPredicate(final Vec3 pos, final @Nullable AABB absoluteAabb, final @Nullable FeatureFlagSet enabledFeatures) {
+        boolean filterFeatures = enabledFeatures != null;
+        boolean filterAabb = absoluteAabb != null;
+        boolean filterRange = this.range != null;
+        int extraCount = (filterFeatures ? 1 : 0) + (filterAabb ? 1 : 0) + (filterRange ? 1 : 0);
+        List<Predicate<Entity>> completePredicates;
+        if (extraCount == 0) {
+            completePredicates = this.contextFreePredicates;
         } else {
-            List<Predicate<Entity>> list2 = new ObjectArrayList<>(this.contextFreePredicates.size() + i);
-            list2.addAll(this.contextFreePredicates);
-            if (bl) {
-                list2.add(entity -> entity.getType().isEnabled(featureFlagSet));
+            List<Predicate<Entity>> predicates = new ObjectArrayList<>(this.contextFreePredicates.size() + extraCount);
+            predicates.addAll(this.contextFreePredicates);
+            if (filterFeatures) {
+                predicates.add(e -> e.getType().isEnabled(enabledFeatures));
             }
 
-            if (bl2) {
-                list2.add(entity -> aABB.intersects(entity.getBoundingBox()));
+            if (filterAabb) {
+                predicates.add(e -> absoluteAabb.intersects(e.getBoundingBox()));
             }
 
-            if (bl3) {
-                list2.add(entity -> this.range.matchesSqr(entity.distanceToSqr(vec3)));
+            if (filterRange) {
+                predicates.add(e -> this.range.matchesSqr(e.distanceToSqr(pos)));
             }
 
-            list = list2;
+            completePredicates = predicates;
         }
 
-        return Util.allOf(list);
+        return Util.allOf(completePredicates);
     }
 
-    private <T extends Entity> List<T> sortAndLimit(Vec3 vec3, List<T> list) {
-        if (list.size() > 1) {
-            this.order.accept(vec3, list);
+    private <T extends Entity> List<T> sortAndLimit(final Vec3 pos, final List<T> result) {
+        if (result.size() > 1) {
+            this.order.accept(pos, result);
         }
 
-        return list.subList(0, Math.min(this.maxResults, list.size()));
+        return result.subList(0, Math.min(this.maxResults, result.size()));
     }
 
-    public static Component joinNames(List<? extends Entity> list) {
-        return ComponentUtils.formatList(list, Entity::getDisplayName);
+    public static Component joinNames(final List<? extends Entity> entities) {
+        return ComponentUtils.formatList(entities, Entity::getDisplayName);
     }
 }
 

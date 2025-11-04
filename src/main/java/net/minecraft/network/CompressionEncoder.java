@@ -10,30 +10,30 @@ public class CompressionEncoder extends MessageToByteEncoder<ByteBuf> {
     private final Deflater deflater;
     private int threshold;
 
-    public CompressionEncoder(int i) {
-        this.threshold = i;
+    public CompressionEncoder(final int threshold) {
+        this.threshold = threshold;
         this.deflater = new Deflater();
     }
 
-    protected void encode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, ByteBuf byteBuf2) {
-        int i = byteBuf.readableBytes();
-        if (i > 8388608) {
-            throw new IllegalArgumentException("Packet too big (is " + i + ", should be less than 8388608)");
+    protected void encode(final ChannelHandlerContext ctx, final ByteBuf uncompressed, final ByteBuf out) {
+        int uncompressedLength = uncompressed.readableBytes();
+        if (uncompressedLength > 8388608) {
+            throw new IllegalArgumentException("Packet too big (is " + uncompressedLength + ", should be less than 8388608)");
         }
 
-        if (i < this.threshold) {
-            VarInt.write(byteBuf2, 0);
-            byteBuf2.writeBytes(byteBuf);
+        if (uncompressedLength < this.threshold) {
+            VarInt.write(out, 0);
+            out.writeBytes(uncompressed);
         } else {
-            byte[] bs = new byte[i];
-            byteBuf.readBytes(bs);
-            VarInt.write(byteBuf2, bs.length);
-            this.deflater.setInput(bs, 0, i);
+            byte[] input = new byte[uncompressedLength];
+            uncompressed.readBytes(input);
+            VarInt.write(out, input.length);
+            this.deflater.setInput(input, 0, uncompressedLength);
             this.deflater.finish();
 
             while (!this.deflater.finished()) {
-                int j = this.deflater.deflate(this.encodeBuf);
-                byteBuf2.writeBytes(this.encodeBuf, 0, j);
+                int written = this.deflater.deflate(this.encodeBuf);
+                out.writeBytes(this.encodeBuf, 0, written);
             }
 
             this.deflater.reset();
@@ -44,8 +44,8 @@ public class CompressionEncoder extends MessageToByteEncoder<ByteBuf> {
         return this.threshold;
     }
 
-    public void setThreshold(int i) {
-        this.threshold = i;
+    public void setThreshold(final int threshold) {
+        this.threshold = threshold;
     }
 }
 

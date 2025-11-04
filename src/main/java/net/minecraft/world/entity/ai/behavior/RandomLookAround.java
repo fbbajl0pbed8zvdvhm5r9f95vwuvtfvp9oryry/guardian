@@ -16,25 +16,25 @@ public class RandomLookAround extends Behavior<Mob> {
     private final float minPitch;
     private final float pitchRange;
 
-    public RandomLookAround(IntProvider intProvider, float f, float g, float h) {
+    public RandomLookAround(final IntProvider interval, final float maxYaw, final float minPitch, final float maxPitch) {
         super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.GAZE_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT));
-        if (g > h) {
-            throw new IllegalArgumentException("Minimum pitch is larger than maximum pitch! " + g + " > " + h);
+        if (minPitch > maxPitch) {
+            throw new IllegalArgumentException("Minimum pitch is larger than maximum pitch! " + minPitch + " > " + maxPitch);
         }
 
-        this.interval = intProvider;
-        this.maxYaw = f;
-        this.minPitch = g;
-        this.pitchRange = h - g;
+        this.interval = interval;
+        this.maxYaw = maxYaw;
+        this.minPitch = minPitch;
+        this.pitchRange = maxPitch - minPitch;
     }
 
-    protected void start(ServerLevel serverLevel, Mob mob, long l) {
-        RandomSource randomSource = mob.getRandom();
-        float f = Mth.clamp(randomSource.nextFloat() * this.pitchRange + this.minPitch, -90.0F, 90.0F);
-        float g = Mth.wrapDegrees(mob.getYRot() + 2.0F * randomSource.nextFloat() * this.maxYaw - this.maxYaw);
-        Vec3 vec3 = Vec3.directionFromRotation(f, g);
-        mob.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(mob.getEyePosition().add(vec3)));
-        mob.getBrain().setMemory(MemoryModuleType.GAZE_COOLDOWN_TICKS, this.interval.sample(randomSource));
+    protected void start(final ServerLevel level, final Mob body, final long timestamp) {
+        RandomSource random = body.getRandom();
+        float pitch = Mth.clamp(random.nextFloat() * this.pitchRange + this.minPitch, -90.0F, 90.0F);
+        float rotation = Mth.wrapDegrees(body.getYRot() + 2.0F * random.nextFloat() * this.maxYaw - this.maxYaw);
+        Vec3 newLookVec = Vec3.directionFromRotation(pitch, rotation);
+        body.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(body.getEyePosition().add(newLookVec)));
+        body.getBrain().setMemory(MemoryModuleType.GAZE_COOLDOWN_TICKS, this.interval.sample(random));
     }
 }
 

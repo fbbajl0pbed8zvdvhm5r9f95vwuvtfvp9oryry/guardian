@@ -21,16 +21,16 @@ public class NearestItemSensor extends Sensor<Mob> {
         return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM);
     }
 
-    protected void doTick(ServerLevel serverLevel, Mob mob) {
-        Brain<?> brain = mob.getBrain();
-        List<ItemEntity> list = serverLevel.getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(32.0, 16.0, 32.0), itemEntity -> true);
-        list.sort(Comparator.comparingDouble(mob::distanceToSqr));
-        Optional<ItemEntity> optional = list.stream()
-            .filter(itemEntity -> mob.wantsToPickUp(serverLevel, itemEntity.getItem()))
-            .filter(itemEntity -> itemEntity.closerThan(mob, 32.0))
-            .filter(mob::hasLineOfSight)
+    protected void doTick(final ServerLevel level, final Mob body) {
+        Brain<?> brain = body.getBrain();
+        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(32.0, 16.0, 32.0), item -> true);
+        items.sort(Comparator.comparingDouble(body::distanceToSqr));
+        Optional<ItemEntity> nearestVisibleLovedItem = items.stream()
+            .filter(itemEntity -> body.wantsToPickUp(level, itemEntity.getItem()))
+            .filter(itemEntity -> itemEntity.closerThan(body, 32.0))
+            .filter(body::hasLineOfSight)
             .findFirst();
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, optional);
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, nearestVisibleLovedItem);
     }
 }
 

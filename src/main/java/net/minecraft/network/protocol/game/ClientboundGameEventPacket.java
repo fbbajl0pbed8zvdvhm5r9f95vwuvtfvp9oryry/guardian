@@ -33,19 +33,19 @@ public class ClientboundGameEventPacket implements Packet<ClientGamePacketListen
     private final ClientboundGameEventPacket.Type event;
     private final float param;
 
-    public ClientboundGameEventPacket(ClientboundGameEventPacket.Type type, float f) {
-        this.event = type;
-        this.param = f;
+    public ClientboundGameEventPacket(final ClientboundGameEventPacket.Type event, final float param) {
+        this.event = event;
+        this.param = param;
     }
 
-    private ClientboundGameEventPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.event = ClientboundGameEventPacket.Type.TYPES.get(friendlyByteBuf.readUnsignedByte());
-        this.param = friendlyByteBuf.readFloat();
+    private ClientboundGameEventPacket(final FriendlyByteBuf input) {
+        this.event = ClientboundGameEventPacket.Type.TYPES.get(input.readUnsignedByte());
+        this.param = input.readFloat();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeByte(this.event.id);
-        friendlyByteBuf.writeFloat(this.param);
+    private void write(final FriendlyByteBuf output) {
+        output.writeByte(this.event.id);
+        output.writeFloat(this.param);
     }
 
     @Override
@@ -53,8 +53,8 @@ public class ClientboundGameEventPacket implements Packet<ClientGamePacketListen
         return GamePacketTypes.CLIENTBOUND_GAME_EVENT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleGameEvent(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleGameEvent(this);
     }
 
     public ClientboundGameEventPacket.Type getEvent() {
@@ -66,12 +66,12 @@ public class ClientboundGameEventPacket implements Packet<ClientGamePacketListen
     }
 
     public static class Type {
-        static final Int2ObjectMap<ClientboundGameEventPacket.Type> TYPES = new Int2ObjectOpenHashMap<>();
-        final int id;
+        private static final Int2ObjectMap<ClientboundGameEventPacket.Type> TYPES = new Int2ObjectOpenHashMap<>();
+        private final int id;
 
-        public Type(int i) {
-            this.id = i;
-            TYPES.put(i, this);
+        public Type(final int id) {
+            this.id = id;
+            TYPES.put(id, this);
         }
     }
 }

@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SectionMesh extends AutoCloseable {
-    default boolean isDifferentPointOfView(TranslucencyPointOfView translucencyPointOfView) {
+    default boolean isDifferentPointOfView(final TranslucencyPointOfView pointOfView) {
         return false;
     }
 
@@ -22,7 +22,7 @@ public interface SectionMesh extends AutoCloseable {
         return false;
     }
 
-    default boolean isEmpty(ChunkSectionLayer chunkSectionLayer) {
+    default boolean isEmpty(final ChunkSectionLayer layer) {
         return true;
     }
 
@@ -30,9 +30,9 @@ public interface SectionMesh extends AutoCloseable {
         return Collections.emptyList();
     }
 
-    boolean facesCanSeeEachother(Direction direction, Direction direction2);
+    boolean facesCanSeeEachother(Direction direction1, Direction direction2);
 
-    default @Nullable SectionBuffers getBuffers(ChunkSectionLayer chunkSectionLayer) {
+    default @Nullable SectionBuffers getBuffers(final ChunkSectionLayer layer) {
         return null;
     }
 

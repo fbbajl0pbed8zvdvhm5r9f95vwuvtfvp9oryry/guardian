@@ -9,18 +9,18 @@ public record FloatTag(float value) implements NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 12;
     public static final FloatTag ZERO = new FloatTag(0.0F);
     public static final TagType<FloatTag> TYPE = new TagType.StaticSize<FloatTag>() {
-        public FloatTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            return FloatTag.valueOf(readAccounted(dataInput, nbtAccounter));
+        public FloatTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            return FloatTag.valueOf(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            return streamTagVisitor.visit(readAccounted(dataInput, nbtAccounter));
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            return output.visit(readAccounted(input, accounter));
         }
 
-        private static float readAccounted(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(12L);
-            return dataInput.readFloat();
+        private static float readAccounted(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(12L);
+            return input.readFloat();
         }
 
         @Override
@@ -43,13 +43,13 @@ public record FloatTag(float value) implements NumericTag {
     public FloatTag {
     }
 
-    public static FloatTag valueOf(float f) {
-        return f == 0.0F ? ZERO : new FloatTag(f);
+    public static FloatTag valueOf(final float data) {
+        return data == 0.0F ? ZERO : new FloatTag(data);
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        dataOutput.writeFloat(this.value);
+    public void write(final DataOutput output) throws IOException {
+        output.writeFloat(this.value);
     }
 
     @Override
@@ -72,8 +72,8 @@ public record FloatTag(float value) implements NumericTag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitFloat(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitFloat(this);
     }
 
     @Override
@@ -112,15 +112,15 @@ public record FloatTag(float value) implements NumericTag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.value);
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        return visitor.visit(this.value);
     }
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitFloat(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitFloat(this);
+        return visitor.build();
     }
 }
 

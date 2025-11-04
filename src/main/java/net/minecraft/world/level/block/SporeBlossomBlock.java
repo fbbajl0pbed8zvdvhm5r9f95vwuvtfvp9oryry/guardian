@@ -27,51 +27,51 @@ public class SporeBlossomBlock extends Block {
         return CODEC;
     }
 
-    public SporeBlossomBlock(BlockBehaviour.Properties properties) {
+    public SporeBlossomBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return Block.canSupportCenter(levelReader, blockPos.above(), Direction.DOWN) && !levelReader.isWaterAt(blockPos);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return Block.canSupportCenter(level, pos.above(), Direction.DOWN) && !level.isWaterAt(pos);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.UP && !this.canSurvive(blockState, levelReader, blockPos)
+        return directionToNeighbour == Direction.UP && !this.canSurvive(state, level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        double d = i + randomSource.nextDouble();
-        double e = j + 0.7;
-        double f = k + randomSource.nextDouble();
-        level.addParticle(ParticleTypes.FALLING_SPORE_BLOSSOM, d, e, f, 0.0, 0.0, 0.0);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        int plantX = pos.getX();
+        int plantY = pos.getY();
+        int plantZ = pos.getZ();
+        double xFalling = plantX + random.nextDouble();
+        double yFalling = plantY + 0.7;
+        double zFalling = plantZ + random.nextDouble();
+        level.addParticle(ParticleTypes.FALLING_SPORE_BLOSSOM, xFalling, yFalling, zFalling, 0.0, 0.0, 0.0);
+        BlockPos.MutableBlockPos ambientPos = new BlockPos.MutableBlockPos();
 
-        for (int l = 0; l < 14; l++) {
-            mutableBlockPos.set(i + Mth.nextInt(randomSource, -10, 10), j - randomSource.nextInt(10), k + Mth.nextInt(randomSource, -10, 10));
-            BlockState blockState2 = level.getBlockState(mutableBlockPos);
-            if (!blockState2.isCollisionShapeFullBlock(level, mutableBlockPos)) {
+        for (int i = 0; i < 14; i++) {
+            ambientPos.set(plantX + Mth.nextInt(random, -10, 10), plantY - random.nextInt(10), plantZ + Mth.nextInt(random, -10, 10));
+            BlockState particlePosState = level.getBlockState(ambientPos);
+            if (!particlePosState.isCollisionShapeFullBlock(level, ambientPos)) {
                 level.addParticle(
                     ParticleTypes.SPORE_BLOSSOM_AIR,
-                    mutableBlockPos.getX() + randomSource.nextDouble(),
-                    mutableBlockPos.getY() + randomSource.nextDouble(),
-                    mutableBlockPos.getZ() + randomSource.nextDouble(),
+                    ambientPos.getX() + random.nextDouble(),
+                    ambientPos.getY() + random.nextDouble(),
+                    ambientPos.getZ() + random.nextDouble(),
                     0.0,
                     0.0,
                     0.0
@@ -81,7 +81,7 @@ public class SporeBlossomBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 }

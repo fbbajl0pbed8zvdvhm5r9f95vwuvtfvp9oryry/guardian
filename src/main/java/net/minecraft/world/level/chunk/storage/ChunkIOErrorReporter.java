@@ -6,21 +6,21 @@ import net.minecraft.ReportedException;
 import net.minecraft.world.level.ChunkPos;
 
 public interface ChunkIOErrorReporter {
-    void reportChunkLoadFailure(Throwable throwable, RegionStorageInfo regionStorageInfo, ChunkPos chunkPos);
+    void reportChunkLoadFailure(Throwable throwable, RegionStorageInfo storageInfo, ChunkPos pos);
 
-    void reportChunkSaveFailure(Throwable throwable, RegionStorageInfo regionStorageInfo, ChunkPos chunkPos);
+    void reportChunkSaveFailure(Throwable throwable, RegionStorageInfo storageInfo, ChunkPos pos);
 
-    static ReportedException createMisplacedChunkReport(ChunkPos chunkPos, ChunkPos chunkPos2) {
-        CrashReport crashReport = CrashReport.forThrowable(
-            new IllegalStateException("Retrieved chunk position " + chunkPos + " does not match requested " + chunkPos2), "Chunk found in invalid location"
+    static ReportedException createMisplacedChunkReport(final ChunkPos storedPos, final ChunkPos requestedPos) {
+        CrashReport report = CrashReport.forThrowable(
+            new IllegalStateException("Retrieved chunk position " + storedPos + " does not match requested " + requestedPos), "Chunk found in invalid location"
         );
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Misplaced Chunk");
-        crashReportCategory.setDetail("Stored Position", chunkPos::toString);
-        return new ReportedException(crashReport);
+        CrashReportCategory category = report.addCategory("Misplaced Chunk");
+        category.setDetail("Stored Position", storedPos::toString);
+        return new ReportedException(report);
     }
 
-    default void reportMisplacedChunk(ChunkPos chunkPos, ChunkPos chunkPos2, RegionStorageInfo regionStorageInfo) {
-        this.reportChunkLoadFailure(createMisplacedChunkReport(chunkPos, chunkPos2), regionStorageInfo, chunkPos2);
+    default void reportMisplacedChunk(final ChunkPos storedPos, final ChunkPos requestedPos, final RegionStorageInfo storageInfo) {
+        this.reportChunkLoadFailure(createMisplacedChunkReport(storedPos, requestedPos), storageInfo, requestedPos);
     }
 }
 

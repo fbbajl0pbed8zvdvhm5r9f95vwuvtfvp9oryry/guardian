@@ -9,8 +9,8 @@ public enum ConnectionProtocol {
 
     private final String id;
 
-    ConnectionProtocol(final String string) {
-        this.id = string;
+    ConnectionProtocol(final String id) {
+        this.id = id;
     }
 
     public String id() {

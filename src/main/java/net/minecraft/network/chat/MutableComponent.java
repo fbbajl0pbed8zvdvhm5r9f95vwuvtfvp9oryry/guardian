@@ -15,14 +15,14 @@ public final class MutableComponent implements Component {
     private FormattedCharSequence visualOrderText = FormattedCharSequence.EMPTY;
     private @Nullable Language decomposedWith;
 
-    MutableComponent(ComponentContents componentContents, List<Component> list, Style style) {
-        this.contents = componentContents;
-        this.siblings = list;
+    MutableComponent(final ComponentContents contents, final List<Component> siblings, final Style style) {
+        this.contents = contents;
+        this.siblings = siblings;
         this.style = style;
     }
 
-    public static MutableComponent create(ComponentContents componentContents) {
-        return new MutableComponent(componentContents, Lists.newArrayList(), Style.EMPTY);
+    public static MutableComponent create(final ComponentContents contents) {
+        return new MutableComponent(contents, Lists.newArrayList(), Style.EMPTY);
     }
 
     @Override
@@ -35,7 +35,7 @@ public final class MutableComponent implements Component {
         return this.siblings;
     }
 
-    public MutableComponent setStyle(Style style) {
+    public MutableComponent setStyle(final Style style) {
         this.style = style;
         return this;
     }
@@ -45,37 +45,37 @@ public final class MutableComponent implements Component {
         return this.style;
     }
 
-    public MutableComponent append(String string) {
-        return string.isEmpty() ? this : this.append(Component.literal(string));
+    public MutableComponent append(final String text) {
+        return text.isEmpty() ? this : this.append(Component.literal(text));
     }
 
-    public MutableComponent append(Component component) {
+    public MutableComponent append(final Component component) {
         this.siblings.add(component);
         return this;
     }
 
-    public MutableComponent withStyle(UnaryOperator<Style> unaryOperator) {
-        this.setStyle(unaryOperator.apply(this.getStyle()));
+    public MutableComponent withStyle(final UnaryOperator<Style> updater) {
+        this.setStyle(updater.apply(this.getStyle()));
         return this;
     }
 
-    public MutableComponent withStyle(Style style) {
-        this.setStyle(style.applyTo(this.getStyle()));
+    public MutableComponent withStyle(final Style patch) {
+        this.setStyle(patch.applyTo(this.getStyle()));
         return this;
     }
 
-    public MutableComponent withStyle(ChatFormatting... chatFormattings) {
-        this.setStyle(this.getStyle().applyFormats(chatFormattings));
+    public MutableComponent withStyle(final ChatFormatting... formats) {
+        this.setStyle(this.getStyle().applyFormats(formats));
         return this;
     }
 
-    public MutableComponent withStyle(ChatFormatting chatFormatting) {
-        this.setStyle(this.getStyle().applyFormat(chatFormatting));
+    public MutableComponent withStyle(final ChatFormatting format) {
+        this.setStyle(this.getStyle().applyFormat(format));
         return this;
     }
 
-    public MutableComponent withColor(int i) {
-        this.setStyle(this.getStyle().withColor(i));
+    public MutableComponent withColor(final int color) {
+        this.setStyle(this.getStyle().withColor(color));
         return this;
     }
 
@@ -86,58 +86,55 @@ public final class MutableComponent implements Component {
 
     @Override
     public FormattedCharSequence getVisualOrderText() {
-        Language language = Language.getInstance();
-        if (this.decomposedWith != language) {
-            this.visualOrderText = language.getVisualOrder(this);
-            this.decomposedWith = language;
+        Language currentLanguage = Language.getInstance();
+        if (this.decomposedWith != currentLanguage) {
+            this.visualOrderText = currentLanguage.getVisualOrder(this);
+            this.decomposedWith = currentLanguage;
         }
 
         return this.visualOrderText;
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object
+    public boolean equals(final Object o) {
+        return this == o
             ? true
-            : object instanceof MutableComponent mutableComponent
-                && this.contents.equals(mutableComponent.contents)
-                && this.style.equals(mutableComponent.style)
-                && this.siblings.equals(mutableComponent.siblings);
+            : o instanceof MutableComponent that && this.contents.equals(that.contents) && this.style.equals(that.style) && this.siblings.equals(that.siblings);
     }
 
     @Override
     public int hashCode() {
-        int i = 1;
-        i = 31 * i + this.contents.hashCode();
-        i = 31 * i + this.style.hashCode();
-        return 31 * i + this.siblings.hashCode();
+        int result = 1;
+        result = 31 * result + this.contents.hashCode();
+        result = 31 * result + this.style.hashCode();
+        return 31 * result + this.siblings.hashCode();
     }
 
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder(this.contents.toString());
-        boolean bl = !this.style.isEmpty();
-        boolean bl2 = !this.siblings.isEmpty();
-        if (bl || bl2) {
-            stringBuilder.append('[');
-            if (bl) {
-                stringBuilder.append("style=");
-                stringBuilder.append(this.style);
+        StringBuilder result = new StringBuilder(this.contents.toString());
+        boolean hasStyle = !this.style.isEmpty();
+        boolean hasSiblings = !this.siblings.isEmpty();
+        if (hasStyle || hasSiblings) {
+            result.append('[');
+            if (hasStyle) {
+                result.append("style=");
+                result.append(this.style);
             }
 
-            if (bl && bl2) {
-                stringBuilder.append(", ");
+            if (hasStyle && hasSiblings) {
+                result.append(", ");
             }
 
-            if (bl2) {
-                stringBuilder.append("siblings=");
-                stringBuilder.append(this.siblings);
+            if (hasSiblings) {
+                result.append("siblings=");
+                result.append(this.siblings);
             }
 
-            stringBuilder.append(']');
+            result.append(']');
         }
 
-        return stringBuilder.toString();
+        return result.toString();
     }
 }
 

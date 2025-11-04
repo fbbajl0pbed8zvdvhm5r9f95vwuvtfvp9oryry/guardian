@@ -8,18 +8,18 @@ import com.mojang.serialization.DataResult;
 public record SelectorPattern(String pattern, EntitySelector resolved) {
     public static final Codec<SelectorPattern> CODEC = Codec.STRING.comapFlatMap(SelectorPattern::parse, SelectorPattern::pattern);
 
-    public static DataResult<SelectorPattern> parse(String string) {
+    public static DataResult<SelectorPattern> parse(final String pattern) {
         try {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(string), true);
-            return DataResult.success(new SelectorPattern(string, entitySelectorParser.parse()));
-        } catch (CommandSyntaxException commandSyntaxException) {
-            return DataResult.error(() -> "Invalid selector component: " + string + ": " + commandSyntaxException.getMessage());
+            EntitySelectorParser parser = new EntitySelectorParser(new StringReader(pattern), true);
+            return DataResult.success(new SelectorPattern(pattern, parser.parse()));
+        } catch (CommandSyntaxException ex) {
+            return DataResult.error(() -> "Invalid selector component: " + pattern + ": " + ex.getMessage());
         }
     }
 
     @Override
-    public boolean equals(Object object) {
-        return object instanceof SelectorPattern selectorPattern && this.pattern.equals(selectorPattern.pattern);
+    public boolean equals(final Object obj) {
+        return obj instanceof SelectorPattern selector && this.pattern.equals(selector.pattern);
     }
 
     @Override

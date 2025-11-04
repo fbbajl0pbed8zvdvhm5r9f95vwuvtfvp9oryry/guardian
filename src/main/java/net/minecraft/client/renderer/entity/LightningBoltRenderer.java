@@ -14,77 +14,77 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class LightningBoltRenderer extends EntityRenderer<LightningBolt, LightningBoltRenderState> {
-    public LightningBoltRenderer(EntityRendererProvider.Context context) {
+    public LightningBoltRenderer(final EntityRendererProvider.Context context) {
         super(context);
     }
 
     public void submit(
-        LightningBoltRenderState lightningBoltRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final LightningBoltRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        float[] fs = new float[8];
-        float[] gs = new float[8];
-        float f = 0.0F;
-        float g = 0.0F;
-        RandomSource randomSource = RandomSource.create(lightningBoltRenderState.seed);
+        float[] xOffs = new float[8];
+        float[] zOffs = new float[8];
+        float xOff = 0.0F;
+        float zOff = 0.0F;
+        RandomSource random = RandomSource.create(state.seed);
 
-        for (int i = 7; i >= 0; i--) {
-            fs[i] = f;
-            gs[i] = g;
-            f += randomSource.nextInt(11) - 5;
-            g += randomSource.nextInt(11) - 5;
+        for (int h = 7; h >= 0; h--) {
+            xOffs[h] = xOff;
+            zOffs[h] = zOff;
+            xOff += random.nextInt(11) - 5;
+            zOff += random.nextInt(11) - 5;
         }
 
-        float h = f;
-        float j = g;
-        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, vertexConsumer) -> {
-            Matrix4f matrix4f = pose.pose();
+        float finalXOff = xOff;
+        float finalZOff = zOff;
+        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
+            Matrix4f poseMatrix = pose.pose();
 
-            for (int i = 0; i < 4; i++) {
-                RandomSource randomSourcex = RandomSource.create(lightningBoltRenderState.seed);
+            for (int r = 0; r < 4; r++) {
+                RandomSource randomx = RandomSource.create(state.seed);
 
-                for (int jx = 0; jx < 3; jx++) {
-                    int k = 7;
-                    int l = 0;
-                    if (jx > 0) {
-                        k = 7 - jx;
+                for (int p = 0; p < 3; p++) {
+                    int hs = 7;
+                    int ht = 0;
+                    if (p > 0) {
+                        hs = 7 - p;
                     }
 
-                    if (jx > 0) {
-                        l = k - 2;
+                    if (p > 0) {
+                        ht = hs - 2;
                     }
 
-                    float hx = fs[k] - h;
-                    float m = gs[k] - j;
+                    float xo0 = xOffs[hs] - finalXOff;
+                    float zo0 = zOffs[hs] - finalZOff;
 
-                    for (int n = k; n >= l; n--) {
-                        float o = hx;
-                        float p = m;
-                        if (jx == 0) {
-                            hx += randomSourcex.nextInt(11) - 5;
-                            m += randomSourcex.nextInt(11) - 5;
+                    for (int h = hs; h >= ht; h--) {
+                        float xo1 = xo0;
+                        float zo1 = zo0;
+                        if (p == 0) {
+                            xo0 += randomx.nextInt(11) - 5;
+                            zo0 += randomx.nextInt(11) - 5;
                         } else {
-                            hx += randomSourcex.nextInt(31) - 15;
-                            m += randomSourcex.nextInt(31) - 15;
+                            xo0 += randomx.nextInt(31) - 15;
+                            zo0 += randomx.nextInt(31) - 15;
                         }
 
-                        float q = 0.5F;
-                        float r = 0.45F;
-                        float s = 0.45F;
-                        float t = 0.5F;
-                        float u = 0.1F + i * 0.2F;
-                        if (jx == 0) {
-                            u *= n * 0.1F + 1.0F;
+                        float br = 0.5F;
+                        float boltRed = 0.45F;
+                        float boltGreen = 0.45F;
+                        float boltBlue = 0.5F;
+                        float rr1 = 0.1F + r * 0.2F;
+                        if (p == 0) {
+                            rr1 *= h * 0.1F + 1.0F;
                         }
 
-                        float v = 0.1F + i * 0.2F;
-                        if (jx == 0) {
-                            v *= (n - 1.0F) * 0.1F + 1.0F;
+                        float rr2 = 0.1F + r * 0.2F;
+                        if (p == 0) {
+                            rr2 *= (h - 1.0F) * 0.1F + 1.0F;
                         }
 
-                        quad(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, false, false, true, false);
-                        quad(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, true, false, true, true);
-                        quad(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, true, true, false, true);
-                        quad(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, false, true, false, false);
+                        quad(poseMatrix, buffer, xo0, zo0, h, xo1, zo1, 0.45F, 0.45F, 0.5F, rr1, rr2, false, false, true, false);
+                        quad(poseMatrix, buffer, xo0, zo0, h, xo1, zo1, 0.45F, 0.45F, 0.5F, rr1, rr2, true, false, true, true);
+                        quad(poseMatrix, buffer, xo0, zo0, h, xo1, zo1, 0.45F, 0.45F, 0.5F, rr1, rr2, true, true, false, true);
+                        quad(poseMatrix, buffer, xo0, zo0, h, xo1, zo1, 0.45F, 0.45F, 0.5F, rr1, rr2, false, true, false, false);
                     }
                 }
             }
@@ -92,39 +92,39 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt, Lightni
     }
 
     private static void quad(
-        Matrix4f matrix4f,
-        VertexConsumer vertexConsumer,
-        float f,
-        float g,
-        int i,
-        float h,
-        float j,
-        float k,
-        float l,
-        float m,
-        float n,
-        float o,
-        boolean bl,
-        boolean bl2,
-        boolean bl3,
-        boolean bl4
+        final Matrix4f pose,
+        final VertexConsumer buffer,
+        final float xo0,
+        final float zo0,
+        final int h,
+        final float xo1,
+        final float zo1,
+        final float boltRed,
+        final float boltGreen,
+        final float boltBlue,
+        final float rr1,
+        final float rr2,
+        final boolean px1,
+        final boolean pz1,
+        final boolean px2,
+        final boolean pz2
     ) {
-        vertexConsumer.addVertex(matrix4f, f + (bl ? o : -o), i * 16, g + (bl2 ? o : -o)).setColor(k, l, m, 0.3F);
-        vertexConsumer.addVertex(matrix4f, h + (bl ? n : -n), (i + 1) * 16, j + (bl2 ? n : -n)).setColor(k, l, m, 0.3F);
-        vertexConsumer.addVertex(matrix4f, h + (bl3 ? n : -n), (i + 1) * 16, j + (bl4 ? n : -n)).setColor(k, l, m, 0.3F);
-        vertexConsumer.addVertex(matrix4f, f + (bl3 ? o : -o), i * 16, g + (bl4 ? o : -o)).setColor(k, l, m, 0.3F);
+        buffer.addVertex(pose, xo0 + (px1 ? rr2 : -rr2), h * 16, zo0 + (pz1 ? rr2 : -rr2)).setColor(boltRed, boltGreen, boltBlue, 0.3F);
+        buffer.addVertex(pose, xo1 + (px1 ? rr1 : -rr1), (h + 1) * 16, zo1 + (pz1 ? rr1 : -rr1)).setColor(boltRed, boltGreen, boltBlue, 0.3F);
+        buffer.addVertex(pose, xo1 + (px2 ? rr1 : -rr1), (h + 1) * 16, zo1 + (pz2 ? rr1 : -rr1)).setColor(boltRed, boltGreen, boltBlue, 0.3F);
+        buffer.addVertex(pose, xo0 + (px2 ? rr2 : -rr2), h * 16, zo0 + (pz2 ? rr2 : -rr2)).setColor(boltRed, boltGreen, boltBlue, 0.3F);
     }
 
     public LightningBoltRenderState createRenderState() {
         return new LightningBoltRenderState();
     }
 
-    public void extractRenderState(LightningBolt lightningBolt, LightningBoltRenderState lightningBoltRenderState, float f) {
-        super.extractRenderState(lightningBolt, lightningBoltRenderState, f);
-        lightningBoltRenderState.seed = lightningBolt.seed;
+    public void extractRenderState(final LightningBolt entity, final LightningBoltRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.seed = entity.seed;
     }
 
-    protected boolean affectedByCulling(LightningBolt lightningBolt) {
+    protected boolean affectedByCulling(final LightningBolt entity) {
         return false;
     }
 }

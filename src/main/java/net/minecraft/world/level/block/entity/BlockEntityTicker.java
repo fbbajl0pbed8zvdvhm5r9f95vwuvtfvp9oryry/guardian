@@ -6,6 +6,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @FunctionalInterface
 public interface BlockEntityTicker<T extends BlockEntity> {
-    void tick(Level level, BlockPos blockPos, BlockState blockState, T blockEntity);
+    void tick(final Level level, final BlockPos pos, final BlockState state, final T entity);
 }
 

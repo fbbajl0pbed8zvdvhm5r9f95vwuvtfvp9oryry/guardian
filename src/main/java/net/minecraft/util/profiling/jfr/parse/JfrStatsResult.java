@@ -43,12 +43,12 @@ public record JfrStatsResult(
     List<StructureGenStat> structureGenStats
 ) {
     public List<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>> chunkGenSummary() {
-        Map<ChunkStatus, List<ChunkGenStat>> map = this.chunkGenStats.stream().collect(Collectors.groupingBy(ChunkGenStat::status));
-        return map.entrySet()
+        Map<ChunkStatus, List<ChunkGenStat>> byStatus = this.chunkGenStats.stream().collect(Collectors.groupingBy(ChunkGenStat::status));
+        return byStatus.entrySet()
             .stream()
-            .map(entry -> Pair.of(entry.getKey(), TimedStatSummary.summary(entry.getValue())))
+            .map(e -> Pair.of(e.getKey(), TimedStatSummary.summary(e.getValue())))
             .filter(pair -> pair.getSecond().isPresent())
-            .map(pair -> Pair.of(pair.getFirst(), pair.getSecond().get()))
+            .map(e -> Pair.of(e.getFirst(), e.getSecond().get()))
             .sorted(Comparator.<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>, Duration>comparing(pair -> pair.getSecond().totalDuration()).reversed())
             .toList();
     }

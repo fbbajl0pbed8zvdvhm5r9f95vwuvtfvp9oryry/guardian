@@ -10,7 +10,7 @@ public interface GlyphBitmap {
 
     int getPixelHeight();
 
-    void upload(int i, int j, GpuTexture gpuTexture);
+    void upload(int x, int y, GpuTexture texture);
 
     boolean isColored();
 

@@ -3,8 +3,8 @@ package net.minecraft;
 public class ReportedException extends RuntimeException {
     private final CrashReport report;
 
-    public ReportedException(CrashReport crashReport) {
-        this.report = crashReport;
+    public ReportedException(final CrashReport report) {
+        this.report = report;
     }
 
     public CrashReport getReport() {

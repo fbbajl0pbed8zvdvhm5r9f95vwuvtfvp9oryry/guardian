@@ -24,36 +24,36 @@ public final class GuiTextRenderState implements ScreenArea {
     private @Nullable ScreenRectangle bounds;
 
     public GuiTextRenderState(
-        Font font,
-        FormattedCharSequence formattedCharSequence,
-        Matrix3x2fc matrix3x2fc,
-        int i,
-        int j,
-        int k,
-        int l,
-        boolean bl,
-        boolean bl2,
-        @Nullable ScreenRectangle screenRectangle
+        final Font font,
+        final FormattedCharSequence text,
+        final Matrix3x2fc pose,
+        final int x,
+        final int y,
+        final int color,
+        final int backgroundColor,
+        final boolean dropShadow,
+        final boolean includeEmpty,
+        final @Nullable ScreenRectangle scissor
     ) {
         this.font = font;
-        this.text = formattedCharSequence;
-        this.pose = matrix3x2fc;
-        this.x = i;
-        this.y = j;
-        this.color = k;
-        this.backgroundColor = l;
-        this.dropShadow = bl;
-        this.includeEmpty = bl2;
-        this.scissor = screenRectangle;
+        this.text = text;
+        this.pose = pose;
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.backgroundColor = backgroundColor;
+        this.dropShadow = dropShadow;
+        this.includeEmpty = includeEmpty;
+        this.scissor = scissor;
     }
 
     public Font.PreparedText ensurePrepared() {
         if (this.preparedText == null) {
             this.preparedText = this.font.prepareText(this.text, this.x, this.y, this.color, this.dropShadow, this.includeEmpty, this.backgroundColor);
-            ScreenRectangle screenRectangle = this.preparedText.bounds();
-            if (screenRectangle != null) {
-                screenRectangle = screenRectangle.transformMaxBounds(this.pose);
-                this.bounds = this.scissor != null ? this.scissor.intersection(screenRectangle) : screenRectangle;
+            ScreenRectangle bounds = this.preparedText.bounds();
+            if (bounds != null) {
+                bounds = bounds.transformMaxBounds(this.pose);
+                this.bounds = this.scissor != null ? this.scissor.intersection(bounds) : bounds;
             }
         }
 

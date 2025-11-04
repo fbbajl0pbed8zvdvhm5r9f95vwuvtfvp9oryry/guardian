@@ -7,7 +7,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
@@ -37,58 +37,70 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
     private final AbstractCookingRecipe.Factory<?> factory;
 
     private SimpleCookingRecipeBuilder(
-        RecipeCategory recipeCategory,
-        CookingBookCategory cookingBookCategory,
-        ItemLike itemLike,
-        Ingredient ingredient,
-        float f,
-        int i,
-        AbstractCookingRecipe.Factory<?> factory
+        final RecipeCategory category,
+        final CookingBookCategory bookCategory,
+        final ItemLike result,
+        final Ingredient ingredient,
+        final float experience,
+        final int cookingTime,
+        final AbstractCookingRecipe.Factory<?> factory
     ) {
-        this.category = recipeCategory;
-        this.bookCategory = cookingBookCategory;
-        this.result = itemLike.asItem();
+        this.category = category;
+        this.bookCategory = bookCategory;
+        this.result = result.asItem();
         this.ingredient = ingredient;
-        this.experience = f;
-        this.cookingTime = i;
+        this.experience = experience;
+        this.cookingTime = cookingTime;
         this.factory = factory;
     }
 
     public static <T extends AbstractCookingRecipe> SimpleCookingRecipeBuilder generic(
-        Ingredient ingredient,
-        RecipeCategory recipeCategory,
-        ItemLike itemLike,
-        float f,
-        int i,
-        RecipeSerializer<T> recipeSerializer,
-        AbstractCookingRecipe.Factory<T> factory
+        final Ingredient ingredient,
+        final RecipeCategory category,
+        final ItemLike result,
+        final float experience,
+        final int cookingTime,
+        final RecipeSerializer<T> serializer,
+        final AbstractCookingRecipe.Factory<T> factory
     ) {
-        return new SimpleCookingRecipeBuilder(recipeCategory, determineRecipeCategory(recipeSerializer, itemLike), itemLike, ingredient, f, i, factory);
+        return new SimpleCookingRecipeBuilder(category, determineRecipeCategory(serializer, result), result, ingredient, experience, cookingTime, factory);
     }
 
-    public static SimpleCookingRecipeBuilder campfireCooking(Ingredient ingredient, RecipeCategory recipeCategory, ItemLike itemLike, float f, int i) {
-        return new SimpleCookingRecipeBuilder(recipeCategory, CookingBookCategory.FOOD, itemLike, ingredient, f, i, CampfireCookingRecipe::new);
+    public static SimpleCookingRecipeBuilder campfireCooking(
+        final Ingredient ingredient, final RecipeCategory category, final ItemLike result, final float experience, final int cookingTime
+    ) {
+        return new SimpleCookingRecipeBuilder(category, CookingBookCategory.FOOD, result, ingredient, experience, cookingTime, CampfireCookingRecipe::new);
     }
 
-    public static SimpleCookingRecipeBuilder blasting(Ingredient ingredient, RecipeCategory recipeCategory, ItemLike itemLike, float f, int i) {
-        return new SimpleCookingRecipeBuilder(recipeCategory, determineBlastingRecipeCategory(itemLike), itemLike, ingredient, f, i, BlastingRecipe::new);
+    public static SimpleCookingRecipeBuilder blasting(
+        final Ingredient ingredient, final RecipeCategory category, final ItemLike result, final float experience, final int cookingTime
+    ) {
+        return new SimpleCookingRecipeBuilder(
+            category, determineBlastingRecipeCategory(result), result, ingredient, experience, cookingTime, BlastingRecipe::new
+        );
     }
 
-    public static SimpleCookingRecipeBuilder smelting(Ingredient ingredient, RecipeCategory recipeCategory, ItemLike itemLike, float f, int i) {
-        return new SimpleCookingRecipeBuilder(recipeCategory, determineSmeltingRecipeCategory(itemLike), itemLike, ingredient, f, i, SmeltingRecipe::new);
+    public static SimpleCookingRecipeBuilder smelting(
+        final Ingredient ingredient, final RecipeCategory category, final ItemLike result, final float experience, final int cookingTime
+    ) {
+        return new SimpleCookingRecipeBuilder(
+            category, determineSmeltingRecipeCategory(result), result, ingredient, experience, cookingTime, SmeltingRecipe::new
+        );
     }
 
-    public static SimpleCookingRecipeBuilder smoking(Ingredient ingredient, RecipeCategory recipeCategory, ItemLike itemLike, float f, int i) {
-        return new SimpleCookingRecipeBuilder(recipeCategory, CookingBookCategory.FOOD, itemLike, ingredient, f, i, SmokingRecipe::new);
+    public static SimpleCookingRecipeBuilder smoking(
+        final Ingredient ingredient, final RecipeCategory category, final ItemLike result, final float experience, final int cookingTime
+    ) {
+        return new SimpleCookingRecipeBuilder(category, CookingBookCategory.FOOD, result, ingredient, experience, cookingTime, SmokingRecipe::new);
     }
 
-    public SimpleCookingRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
-        this.criteria.put(string, criterion);
+    public SimpleCookingRecipeBuilder unlockedBy(final String name, final Criterion<?> criterion) {
+        this.criteria.put(name, criterion);
         return this;
     }
 
-    public SimpleCookingRecipeBuilder group(@Nullable String string) {
-        this.group = string;
+    public SimpleCookingRecipeBuilder group(final @Nullable String group) {
+        this.group = group;
         return this;
     }
 
@@ -98,49 +110,47 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> resourceKey) {
-        this.ensureValid(resourceKey);
-        Advancement.Builder builder = recipeOutput.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceKey))
-            .rewards(AdvancementRewards.Builder.recipe(resourceKey))
+    public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
+        this.ensureValid(id);
+        Advancement.Builder advancement = output.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+            .rewards(AdvancementRewards.Builder.recipe(id))
             .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(builder::addCriterion);
-        AbstractCookingRecipe abstractCookingRecipe = this.factory
+        this.criteria.forEach(advancement::addCriterion);
+        AbstractCookingRecipe recipe = this.factory
             .create(
                 Objects.requireNonNullElse(this.group, ""), this.bookCategory, this.ingredient, new ItemStack(this.result), this.experience, this.cookingTime
             );
-        recipeOutput.accept(
-            resourceKey, abstractCookingRecipe, builder.build(resourceKey.location().withPrefix("recipes/" + this.category.getFolderName() + "/"))
-        );
+        output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
-    private static CookingBookCategory determineSmeltingRecipeCategory(ItemLike itemLike) {
-        if (itemLike.asItem().components().has(DataComponents.FOOD)) {
+    private static CookingBookCategory determineSmeltingRecipeCategory(final ItemLike result) {
+        if (result.asItem().components().has(DataComponents.FOOD)) {
             return CookingBookCategory.FOOD;
         } else {
-            return itemLike.asItem() instanceof BlockItem ? CookingBookCategory.BLOCKS : CookingBookCategory.MISC;
+            return result.asItem() instanceof BlockItem ? CookingBookCategory.BLOCKS : CookingBookCategory.MISC;
         }
     }
 
-    private static CookingBookCategory determineBlastingRecipeCategory(ItemLike itemLike) {
-        return itemLike.asItem() instanceof BlockItem ? CookingBookCategory.BLOCKS : CookingBookCategory.MISC;
+    private static CookingBookCategory determineBlastingRecipeCategory(final ItemLike result) {
+        return result.asItem() instanceof BlockItem ? CookingBookCategory.BLOCKS : CookingBookCategory.MISC;
     }
 
-    private static CookingBookCategory determineRecipeCategory(RecipeSerializer<? extends AbstractCookingRecipe> recipeSerializer, ItemLike itemLike) {
-        if (recipeSerializer == RecipeSerializer.SMELTING_RECIPE) {
-            return determineSmeltingRecipeCategory(itemLike);
-        } else if (recipeSerializer == RecipeSerializer.BLASTING_RECIPE) {
-            return determineBlastingRecipeCategory(itemLike);
-        } else if (recipeSerializer != RecipeSerializer.SMOKING_RECIPE && recipeSerializer != RecipeSerializer.CAMPFIRE_COOKING_RECIPE) {
+    private static CookingBookCategory determineRecipeCategory(final RecipeSerializer<? extends AbstractCookingRecipe> serializer, final ItemLike result) {
+        if (serializer == RecipeSerializer.SMELTING_RECIPE) {
+            return determineSmeltingRecipeCategory(result);
+        } else if (serializer == RecipeSerializer.BLASTING_RECIPE) {
+            return determineBlastingRecipeCategory(result);
+        } else if (serializer != RecipeSerializer.SMOKING_RECIPE && serializer != RecipeSerializer.CAMPFIRE_COOKING_RECIPE) {
             throw new IllegalStateException("Unknown cooking recipe type");
         } else {
             return CookingBookCategory.FOOD;
         }
     }
 
-    private void ensureValid(ResourceKey<Recipe<?>> resourceKey) {
+    private void ensureValid(final ResourceKey<Recipe<?>> id) {
         if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + resourceKey.location());
+            throw new IllegalStateException("No way of obtaining recipe " + id.identifier());
         }
     }
 }

@@ -11,38 +11,40 @@ public interface BundlerInfo {
     int BUNDLE_SIZE_LIMIT = 4096;
 
     static <T extends PacketListener, P extends BundlePacket<? super T>> BundlerInfo createForPacket(
-        final PacketType<P> packetType, final Function<Iterable<Packet<? super T>>, P> function, final BundleDelimiterPacket<? super T> bundleDelimiterPacket
+        final PacketType<P> bundlePacketType,
+        final Function<Iterable<Packet<? super T>>, P> constructor,
+        final BundleDelimiterPacket<? super T> delimiterPacket
     ) {
         return new BundlerInfo() {
             @Override
-            public void unbundlePacket(Packet<?> packet, Consumer<Packet<?>> consumer) {
-                if (packet.type() == packetType) {
-                    P bundlePacket = (P)packet;
-                    consumer.accept(bundleDelimiterPacket);
-                    bundlePacket.subPackets().forEach(consumer);
-                    consumer.accept(bundleDelimiterPacket);
+            public void unbundlePacket(final Packet<?> packet, final Consumer<Packet<?>> output) {
+                if (packet.type() == bundlePacketType) {
+                    P bundlerPacket = (P)packet;
+                    output.accept(delimiterPacket);
+                    bundlerPacket.subPackets().forEach(output);
+                    output.accept(delimiterPacket);
                 } else {
-                    consumer.accept(packet);
+                    output.accept(packet);
                 }
             }
 
             @Override
-            public BundlerInfo.@Nullable Bundler startPacketBundling(Packet<?> packet) {
-                return packet == bundleDelimiterPacket ? new BundlerInfo.Bundler() {
+            public BundlerInfo.@Nullable Bundler startPacketBundling(final Packet<?> packet) {
+                return packet == delimiterPacket ? new BundlerInfo.Bundler() {
                     private final List<Packet<? super T>> bundlePackets = new ArrayList<>();
 
                     @Override
-                    public @Nullable Packet<?> addPacket(Packet<?> packet) {
-                        if (packet == bundleDelimiterPacket) {
-                            return function.apply(this.bundlePackets);
+                    public @Nullable Packet<?> addPacket(final Packet<?> packet) {
+                        if (packet == delimiterPacket) {
+                            return constructor.apply(this.bundlePackets);
                         }
 
-                        Packet<T> packet2 = (Packet<T>)packet;
+                        Packet<T> castPacket = (Packet<T>)packet;
                         if (this.bundlePackets.size() >= 4096) {
                             throw new IllegalStateException("Too many packets in a bundle");
                         }
 
-                        this.bundlePackets.add(packet2);
+                        this.bundlePackets.add(castPacket);
                         return null;
                     }
                 } : null;
@@ -50,7 +52,7 @@ public interface BundlerInfo {
         };
     }
 
-    void unbundlePacket(Packet<?> packet, Consumer<Packet<?>> consumer);
+    void unbundlePacket(Packet<?> packet, Consumer<Packet<?>> output);
 
     BundlerInfo.@Nullable Bundler startPacketBundling(Packet<?> packet);
 

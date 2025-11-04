@@ -16,15 +16,15 @@ public class DyeItem extends Item implements SignApplicator {
     private static final Map<DyeColor, DyeItem> ITEM_BY_COLOR = Maps.newEnumMap(DyeColor.class);
     private final DyeColor dyeColor;
 
-    public DyeItem(DyeColor dyeColor, Item.Properties properties) {
+    public DyeItem(final DyeColor dyeColor, final Item.Properties properties) {
         super(properties);
         this.dyeColor = dyeColor;
         ITEM_BY_COLOR.put(dyeColor, this);
     }
 
     @Override
-    public InteractionResult interactLivingEntity(ItemStack itemStack, Player player, LivingEntity livingEntity, InteractionHand interactionHand) {
-        if (livingEntity instanceof Sheep sheep && sheep.isAlive() && !sheep.isSheared() && sheep.getColor() != this.dyeColor) {
+    public InteractionResult interactLivingEntity(final ItemStack itemStack, final Player player, final LivingEntity target, final InteractionHand type) {
+        if (target instanceof Sheep sheep && sheep.isAlive() && !sheep.isSheared() && sheep.getColor() != this.dyeColor) {
             sheep.level().playSound(player, sheep, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
             if (!player.level().isClientSide()) {
                 sheep.setColor(this.dyeColor);
@@ -41,14 +41,14 @@ public class DyeItem extends Item implements SignApplicator {
         return this.dyeColor;
     }
 
-    public static DyeItem byColor(DyeColor dyeColor) {
-        return ITEM_BY_COLOR.get(dyeColor);
+    public static DyeItem byColor(final DyeColor color) {
+        return ITEM_BY_COLOR.get(color);
     }
 
     @Override
-    public boolean tryApplyToSign(Level level, SignBlockEntity signBlockEntity, boolean bl, Player player) {
-        if (signBlockEntity.updateText(signText -> signText.setColor(this.getDyeColor()), bl)) {
-            level.playSound(null, signBlockEntity.getBlockPos(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+    public boolean tryApplyToSign(final Level level, final SignBlockEntity sign, final boolean isFrontText, final Player player) {
+        if (sign.updateText(text -> text.setColor(this.getDyeColor()), isFrontText)) {
+            level.playSound(null, sign.getBlockPos(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
             return true;
         } else {
             return false;

@@ -33,38 +33,38 @@ public class ItemShulkerBoxColorFix extends DataFix {
         "minecraft:black_shulker_box"
     };
 
-    public ItemShulkerBoxColorFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ItemShulkerBoxColorFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("tag");
-        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("BlockEntityTag");
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<Pair<String, String>> idF = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<?> tagF = itemStackType.findField("tag");
+        OpticFinder<?> blockEntityF = tagF.type().findField("BlockEntityTag");
         return this.fixTypeEverywhereTyped(
             "ItemShulkerBoxColorFix",
-            type,
-            typed -> {
-                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-                if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:shulker_box")) {
-                    Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder2);
-                    if (optional2.isPresent()) {
-                        Typed<?> typed2 = (Typed<?>)optional2.get();
-                        Optional<? extends Typed<?>> optional3 = typed2.getOptionalTyped(opticFinder3);
-                        if (optional3.isPresent()) {
-                            Typed<?> typed3 = (Typed<?>)optional3.get();
-                            Dynamic<?> dynamic = typed3.get(DSL.remainderFinder());
-                            int i = dynamic.get("Color").asInt(0);
-                            dynamic.remove("Color");
-                            return typed.set(opticFinder2, typed2.set(opticFinder3, typed3.set(DSL.remainderFinder(), dynamic)))
-                                .set(opticFinder, Pair.of(References.ITEM_NAME.typeName(), NAMES_BY_COLOR[i % 16]));
+            itemStackType,
+            input -> {
+                Optional<Pair<String, String>> idOpt = input.getOptional(idF);
+                if (idOpt.isPresent() && Objects.equals(idOpt.get().getSecond(), "minecraft:shulker_box")) {
+                    Optional<? extends Typed<?>> tagOpt = input.getOptionalTyped(tagF);
+                    if (tagOpt.isPresent()) {
+                        Typed<?> tag = (Typed<?>)tagOpt.get();
+                        Optional<? extends Typed<?>> blockEntityOpt = tag.getOptionalTyped(blockEntityF);
+                        if (blockEntityOpt.isPresent()) {
+                            Typed<?> blockEntity = (Typed<?>)blockEntityOpt.get();
+                            Dynamic<?> blockEntityRest = blockEntity.get(DSL.remainderFinder());
+                            int color = blockEntityRest.get("Color").asInt(0);
+                            blockEntityRest.remove("Color");
+                            return input.set(tagF, tag.set(blockEntityF, blockEntity.set(DSL.remainderFinder(), blockEntityRest)))
+                                .set(idF, Pair.of(References.ITEM_NAME.typeName(), NAMES_BY_COLOR[color % 16]));
                         }
                     }
                 }
 
-                return typed;
+                return input;
             }
         );
     }

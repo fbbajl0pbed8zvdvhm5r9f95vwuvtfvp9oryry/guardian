@@ -9,12 +9,12 @@ public record SpawnPrioritySelectors(List<PriorityProvider.Selector<SpawnContext
         .listOf()
         .xmap(SpawnPrioritySelectors::new, SpawnPrioritySelectors::selectors);
 
-    public static SpawnPrioritySelectors single(SpawnCondition spawnCondition, int i) {
-        return new SpawnPrioritySelectors(PriorityProvider.single(spawnCondition, i));
+    public static SpawnPrioritySelectors single(final SpawnCondition condition, final int priority) {
+        return new SpawnPrioritySelectors(PriorityProvider.single(condition, priority));
     }
 
-    public static SpawnPrioritySelectors fallback(int i) {
-        return new SpawnPrioritySelectors(PriorityProvider.alwaysTrue(i));
+    public static SpawnPrioritySelectors fallback(final int priority) {
+        return new SpawnPrioritySelectors(PriorityProvider.alwaysTrue(priority));
     }
 }
 

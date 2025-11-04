@@ -18,13 +18,13 @@ import net.minecraft.world.item.ItemStack;
 public class VaultServerData {
     static final String TAG_NAME = "server_data";
     static Codec<VaultServerData> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                UUIDUtil.CODEC_LINKED_SET.lenientOptionalFieldOf("rewarded_players", Set.of()).forGetter(vaultServerData -> vaultServerData.rewardedPlayers),
-                Codec.LONG.lenientOptionalFieldOf("state_updating_resumes_at", 0L).forGetter(vaultServerData -> vaultServerData.stateUpdatingResumesAt),
-                ItemStack.CODEC.listOf().lenientOptionalFieldOf("items_to_eject", List.of()).forGetter(vaultServerData -> vaultServerData.itemsToEject),
-                Codec.INT.lenientOptionalFieldOf("total_ejections_needed", 0).forGetter(vaultServerData -> vaultServerData.totalEjectionsNeeded)
+        i -> i.group(
+                UUIDUtil.CODEC_LINKED_SET.lenientOptionalFieldOf("rewarded_players", Set.of()).forGetter(vault -> vault.rewardedPlayers),
+                Codec.LONG.lenientOptionalFieldOf("state_updating_resumes_at", 0L).forGetter(vault -> vault.stateUpdatingResumesAt),
+                ItemStack.CODEC.listOf().lenientOptionalFieldOf("items_to_eject", List.of()).forGetter(vault -> vault.itemsToEject),
+                Codec.INT.lenientOptionalFieldOf("total_ejections_needed", 0).forGetter(vault -> vault.totalEjectionsNeeded)
             )
-            .apply(instance, VaultServerData::new)
+            .apply(i, VaultServerData::new)
     );
     private static final int MAX_REWARD_PLAYERS = 128;
     private final Set<UUID> rewardedPlayers = new ObjectLinkedOpenHashSet<>();
@@ -34,18 +34,18 @@ public class VaultServerData {
     private int totalEjectionsNeeded;
     boolean isDirty;
 
-    VaultServerData(Set<UUID> set, long l, List<ItemStack> list, int i) {
-        this.rewardedPlayers.addAll(set);
-        this.stateUpdatingResumesAt = l;
-        this.itemsToEject.addAll(list);
-        this.totalEjectionsNeeded = i;
+    VaultServerData(final Set<UUID> rewardedPlayers, final long stateUpdatingResumesAt, final List<ItemStack> itemsToEject, final int totalEjectionsNeeded) {
+        this.rewardedPlayers.addAll(rewardedPlayers);
+        this.stateUpdatingResumesAt = stateUpdatingResumesAt;
+        this.itemsToEject.addAll(itemsToEject);
+        this.totalEjectionsNeeded = totalEjectionsNeeded;
     }
 
     VaultServerData() {
     }
 
-    void setLastInsertFailTimestamp(long l) {
-        this.lastInsertFailTimestamp = l;
+    void setLastInsertFailTimestamp(final long lastInsertFailTimestamp) {
+        this.lastInsertFailTimestamp = lastInsertFailTimestamp;
     }
 
     long getLastInsertFailTimestamp() {
@@ -56,12 +56,12 @@ public class VaultServerData {
         return this.rewardedPlayers;
     }
 
-    boolean hasRewardedPlayer(Player player) {
+    boolean hasRewardedPlayer(final Player player) {
         return this.rewardedPlayers.contains(player.getUUID());
     }
 
     @VisibleForTesting
-    public void addToRewardedPlayers(Player player) {
+    public void addToRewardedPlayers(final Player player) {
         this.rewardedPlayers.add(player.getUUID());
         if (this.rewardedPlayers.size() > 128) {
             Iterator<UUID> iterator = this.rewardedPlayers.iterator();
@@ -78,8 +78,8 @@ public class VaultServerData {
         return this.stateUpdatingResumesAt;
     }
 
-    void pauseStateUpdatingUntil(long l) {
-        this.stateUpdatingResumesAt = l;
+    void pauseStateUpdatingUntil(final long stateUpdatingResumesAt) {
+        this.stateUpdatingResumesAt = stateUpdatingResumesAt;
         this.markChanged();
     }
 
@@ -92,9 +92,9 @@ public class VaultServerData {
         this.markChanged();
     }
 
-    void setItemsToEject(List<ItemStack> list) {
+    void setItemsToEject(final List<ItemStack> newItemsToEject) {
         this.itemsToEject.clear();
-        this.itemsToEject.addAll(list);
+        this.itemsToEject.addAll(newItemsToEject);
         this.totalEjectionsNeeded = this.itemsToEject.size();
         this.markChanged();
     }
@@ -112,12 +112,12 @@ public class VaultServerData {
         return Objects.requireNonNullElse(this.itemsToEject.remove(this.itemsToEject.size() - 1), ItemStack.EMPTY);
     }
 
-    void set(VaultServerData vaultServerData) {
-        this.stateUpdatingResumesAt = vaultServerData.stateUpdatingResumesAt();
+    void set(final VaultServerData from) {
+        this.stateUpdatingResumesAt = from.stateUpdatingResumesAt();
         this.itemsToEject.clear();
-        this.itemsToEject.addAll(vaultServerData.itemsToEject);
+        this.itemsToEject.addAll(from.itemsToEject);
         this.rewardedPlayers.clear();
-        this.rewardedPlayers.addAll(vaultServerData.rewardedPlayers);
+        this.rewardedPlayers.addAll(from.rewardedPlayers);
     }
 
     private void markChanged() {

@@ -8,16 +8,16 @@ import org.jspecify.annotations.Nullable;
 public class BlockPredicate implements Predicate<BlockState> {
     private final Block block;
 
-    public BlockPredicate(Block block) {
+    public BlockPredicate(final Block block) {
         this.block = block;
     }
 
-    public static BlockPredicate forBlock(Block block) {
+    public static BlockPredicate forBlock(final Block block) {
         return new BlockPredicate(block);
     }
 
-    public boolean test(@Nullable BlockState blockState) {
-        return blockState != null && blockState.is(this.block);
+    public boolean test(final @Nullable BlockState input) {
+        return input != null && input.is(this.block);
     }
 }
 

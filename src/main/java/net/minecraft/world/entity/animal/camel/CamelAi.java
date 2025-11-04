@@ -59,14 +59,14 @@ public class CamelAi {
         MemoryModuleType.NEAREST_VISIBLE_ADULT
     );
 
-    protected static void initMemories(Camel camel, RandomSource randomSource) {
+    protected static void initMemories(final Camel body, final RandomSource random) {
     }
 
     public static Brain.Provider<Camel> brainProvider() {
         return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
     }
 
-    protected static Brain<?> makeBrain(Brain<Camel> brain) {
+    protected static Brain<?> makeBrain(final Brain<Camel> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
@@ -75,7 +75,7 @@ public class CamelAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Camel> brain) {
+    private static void initCoreActivity(final Brain<Camel> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -90,7 +90,7 @@ public class CamelAi {
         );
     }
 
-    private static void initIdleActivity(Brain<Camel> brain) {
+    private static void initIdleActivity(final Brain<Camel> brain) {
         brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
@@ -100,7 +100,7 @@ public class CamelAi {
                     2,
                     new RunOne<>(
                         ImmutableList.of(
-                            Pair.of(new FollowTemptation(livingEntity -> 2.5F, livingEntity -> livingEntity.isBaby() ? 2.5 : 3.5), 1),
+                            Pair.of(new FollowTemptation(camel -> 2.5F, camel -> camel.isBaby() ? 2.5 : 3.5), 1),
                             Pair.of(BehaviorBuilder.triggerIf(Predicate.not(Camel::refuseToMove), BabyFollowAdult.create(ADULT_FOLLOW_RANGE, 2.5F)), 1)
                         )
                     )
@@ -122,43 +122,43 @@ public class CamelAi {
         );
     }
 
-    public static void updateActivity(Camel camel) {
-        camel.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
+    public static void updateActivity(final Camel body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
     }
 
     public static class CamelPanic extends AnimalPanic<Camel> {
-        public CamelPanic(float f) {
-            super(f);
+        public CamelPanic(final float speedMultiplier) {
+            super(speedMultiplier);
         }
 
-        protected void start(ServerLevel serverLevel, Camel camel, long l) {
+        protected void start(final ServerLevel level, final Camel camel, final long timestamp) {
             camel.standUpInstantly();
-            super.start(serverLevel, camel, l);
+            super.start(level, camel, timestamp);
         }
     }
 
     public static class RandomSitting extends Behavior<Camel> {
         private final int minimalPoseTicks;
 
-        public RandomSitting(int i) {
+        public RandomSitting(final int minimalPoseTimeSec) {
             super(ImmutableMap.of());
-            this.minimalPoseTicks = i * 20;
+            this.minimalPoseTicks = minimalPoseTimeSec * 20;
         }
 
-        protected boolean checkExtraStartConditions(ServerLevel serverLevel, Camel camel) {
-            return !camel.isInWater()
-                && camel.getPoseTime() >= this.minimalPoseTicks
-                && !camel.isLeashed()
-                && camel.onGround()
-                && !camel.hasControllingPassenger()
-                && camel.canCamelChangePose();
+        protected boolean checkExtraStartConditions(final ServerLevel level, final Camel body) {
+            return !body.isInWater()
+                && body.getPoseTime() >= this.minimalPoseTicks
+                && !body.isLeashed()
+                && body.onGround()
+                && !body.hasControllingPassenger()
+                && body.canCamelChangePose();
         }
 
-        protected void start(ServerLevel serverLevel, Camel camel, long l) {
-            if (camel.isCamelSitting()) {
-                camel.standUp();
-            } else if (!camel.isPanicking()) {
-                camel.sitDown();
+        protected void start(final ServerLevel level, final Camel body, final long timestamp) {
+            if (body.isCamelSitting()) {
+                body.standUp();
+            } else if (!body.isPanicking()) {
+                body.sitDown();
             }
         }
     }

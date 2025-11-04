@@ -8,32 +8,32 @@ import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 public class StartAttacking {
-    public static <E extends Mob> BehaviorControl<E> create(StartAttacking.TargetFinder<E> targetFinder) {
-        return create((serverLevel, mob) -> true, targetFinder);
+    public static <E extends Mob> BehaviorControl<E> create(final StartAttacking.TargetFinder<E> targetFinderFunction) {
+        return create((level, body) -> true, targetFinderFunction);
     }
 
     public static <E extends Mob> BehaviorControl<E> create(
-        StartAttacking.StartAttackingCondition<E> startAttackingCondition, StartAttacking.TargetFinder<E> targetFinder
+        final StartAttacking.StartAttackingCondition<E> canAttackPredicate, final StartAttacking.TargetFinder<E> targetFinderFunction
     ) {
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(MemoryModuleType.ATTACK_TARGET), instance.registered(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, mob, l) -> {
-                    if (!startAttackingCondition.test(serverLevel, mob)) {
+            i -> i.group(i.absent(MemoryModuleType.ATTACK_TARGET), i.registered(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE))
+                .apply(i, (attackTarget, cantReachSince) -> (level, body, timestamp) -> {
+                    if (!canAttackPredicate.test(level, body)) {
                         return false;
                     }
 
-                    Optional<? extends LivingEntity> optional = targetFinder.get(serverLevel, mob);
-                    if (optional.isEmpty()) {
+                    Optional<? extends LivingEntity> target = targetFinderFunction.get(level, body);
+                    if (target.isEmpty()) {
                         return false;
                     }
 
-                    LivingEntity livingEntity = optional.get();
-                    if (!mob.canAttack(livingEntity)) {
+                    LivingEntity targetEntity = target.get();
+                    if (!body.canAttack(targetEntity)) {
                         return false;
                     }
 
-                    memoryAccessor.set(livingEntity);
-                    memoryAccessor2.erase();
+                    attackTarget.set(targetEntity);
+                    cantReachSince.erase();
                     return true;
                 })
         );
@@ -41,12 +41,12 @@ public class StartAttacking {
 
     @FunctionalInterface
     public interface StartAttackingCondition<E> {
-        boolean test(ServerLevel serverLevel, E object);
+        boolean test(ServerLevel level, E body);
     }
 
     @FunctionalInterface
     public interface TargetFinder<E> {
-        Optional<? extends LivingEntity> get(ServerLevel serverLevel, E object);
+        Optional<? extends LivingEntity> get(ServerLevel level, E body);
     }
 }
 

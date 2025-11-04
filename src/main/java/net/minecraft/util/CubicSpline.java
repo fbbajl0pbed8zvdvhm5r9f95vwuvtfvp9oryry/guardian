@@ -18,70 +18,68 @@ public interface CubicSpline<C, I extends BoundedFloatFunction<C>> extends Bound
     @VisibleForDebug
     String parityString();
 
-    CubicSpline<C, I> mapAll(CubicSpline.CoordinateVisitor<I> coordinateVisitor);
+    CubicSpline<C, I> mapAll(final CubicSpline.CoordinateVisitor<I> visitor);
 
-    static <C, I extends BoundedFloatFunction<C>> Codec<CubicSpline<C, I>> codec(Codec<I> codec) {
-        MutableObject<Codec<CubicSpline<C, I>>> mutableObject = new MutableObject<>();
+    static <C, I extends BoundedFloatFunction<C>> Codec<CubicSpline<C, I>> codec(final Codec<I> coordinateCodec) {
+        MutableObject<Codec<CubicSpline<C, I>>> result = new MutableObject<>();
 
         record Point<C, I extends BoundedFloatFunction<C>>(float location, CubicSpline<C, I> value, float derivative) {
         }
 
-        Codec<Point<C, I>> codec2 = RecordCodecBuilder.create(
-            instance -> instance.group(
+        Codec<Point<C, I>> pointCodec = RecordCodecBuilder.create(
+            i -> i.group(
                     Codec.FLOAT.fieldOf("location").forGetter(Point::location),
-                    Codec.lazyInitialized(mutableObject).fieldOf("value").forGetter(Point::value),
+                    Codec.lazyInitialized(result).fieldOf("value").forGetter(Point::value),
                     Codec.FLOAT.fieldOf("derivative").forGetter(Point::derivative)
                 )
-                .apply(instance, (f, cubicSpline, g) -> new Point<>(f, cubicSpline, g))
+                .apply(i, (x$0, x$1, x$2) -> new Point<>(x$0, x$1, x$2))
         );
-        Codec<CubicSpline.Multipoint<C, I>> codec3 = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    codec.fieldOf("coordinate").forGetter(CubicSpline.Multipoint::coordinate),
-                    ExtraCodecs.nonEmptyList(codec2.listOf())
+        Codec<CubicSpline.Multipoint<C, I>> multipointCodec = RecordCodecBuilder.create(
+            i -> i.group(
+                    coordinateCodec.fieldOf("coordinate").forGetter(CubicSpline.Multipoint::coordinate),
+                    ExtraCodecs.nonEmptyList(pointCodec.listOf())
                         .fieldOf("points")
                         .forGetter(
-                            multipoint -> IntStream.range(0, multipoint.locations.length)
-                                .mapToObj(i -> new Point<>(multipoint.locations()[i], multipoint.values().get(i), multipoint.derivatives()[i]))
+                            m -> IntStream.range(0, m.locations.length)
+                                .mapToObj(p -> new Point<>(m.locations()[p], m.values().get(p), m.derivatives()[p]))
                                 .toList()
                         )
                 )
-                .apply(instance, (boundedFloatFunction, list) -> {
-                    float[] fs = new float[list.size()];
-                    ImmutableList.Builder<CubicSpline<C, I>> builder = ImmutableList.builder();
-                    float[] gs = new float[list.size()];
+                .apply(i, (coordinate, points) -> {
+                    float[] locations = new float[points.size()];
+                    ImmutableList.Builder<CubicSpline<C, I>> values = ImmutableList.builder();
+                    float[] derivatives = new float[points.size()];
 
-                    for (int i = 0; i < list.size(); i++) {
-                        Point<C, I> point = list.get(i);
-                        fs[i] = point.location();
-                        builder.add(point.value());
-                        gs[i] = point.derivative();
+                    for (int p = 0; p < points.size(); p++) {
+                        Point<C, I> point = points.get(p);
+                        locations[p] = point.location();
+                        values.add(point.value());
+                        derivatives[p] = point.derivative();
                     }
 
-                    return CubicSpline.Multipoint.create(boundedFloatFunction, fs, builder.build(), gs);
+                    return CubicSpline.Multipoint.create(coordinate, locations, values.build(), derivatives);
                 })
         );
-        mutableObject.setValue(
-            Codec.either(Codec.FLOAT, codec3)
+        result.setValue(
+            Codec.either(Codec.FLOAT, multipointCodec)
                 .xmap(
-                    either -> either.map(CubicSpline.Constant::new, multipoint -> multipoint),
-                    cubicSpline -> cubicSpline instanceof CubicSpline.Constant<C, I> constant
-                        ? Either.left(constant.value())
-                        : Either.right((CubicSpline.Multipoint<C, I>)cubicSpline)
+                    e -> e.map(CubicSpline.Constant::new, m -> m),
+                    s -> s instanceof CubicSpline.Constant<C, I> c ? Either.left(c.value()) : Either.right((CubicSpline.Multipoint<C, I>)s)
                 )
         );
-        return mutableObject.get();
+        return result.get();
     }
 
-    static <C, I extends BoundedFloatFunction<C>> CubicSpline<C, I> constant(float f) {
-        return new CubicSpline.Constant<>(f);
+    static <C, I extends BoundedFloatFunction<C>> CubicSpline<C, I> constant(final float value) {
+        return new CubicSpline.Constant<>(value);
     }
 
-    static <C, I extends BoundedFloatFunction<C>> CubicSpline.Builder<C, I> builder(I boundedFloatFunction) {
-        return new CubicSpline.Builder<>(boundedFloatFunction);
+    static <C, I extends BoundedFloatFunction<C>> CubicSpline.Builder<C, I> builder(final I coordinate) {
+        return new CubicSpline.Builder<>(coordinate);
     }
 
-    static <C, I extends BoundedFloatFunction<C>> CubicSpline.Builder<C, I> builder(I boundedFloatFunction, BoundedFloatFunction<Float> boundedFloatFunction2) {
-        return new CubicSpline.Builder<>(boundedFloatFunction, boundedFloatFunction2);
+    static <C, I extends BoundedFloatFunction<C>> CubicSpline.Builder<C, I> builder(final I coordinate, final BoundedFloatFunction<Float> valueTransformer) {
+        return new CubicSpline.Builder<>(coordinate, valueTransformer);
     }
 
     final class Builder<C, I extends BoundedFloatFunction<C>> {
@@ -91,35 +89,35 @@ public interface CubicSpline<C, I extends BoundedFloatFunction<C>> extends Bound
         private final List<CubicSpline<C, I>> values = Lists.newArrayList();
         private final FloatList derivatives = new FloatArrayList();
 
-        protected Builder(I boundedFloatFunction) {
-            this(boundedFloatFunction, BoundedFloatFunction.IDENTITY);
+        protected Builder(final I coordinate) {
+            this(coordinate, BoundedFloatFunction.IDENTITY);
         }
 
-        protected Builder(I boundedFloatFunction, BoundedFloatFunction<Float> boundedFloatFunction2) {
-            this.coordinate = boundedFloatFunction;
-            this.valueTransformer = boundedFloatFunction2;
+        protected Builder(final I coordinate, final BoundedFloatFunction<Float> valueTransformer) {
+            this.coordinate = coordinate;
+            this.valueTransformer = valueTransformer;
         }
 
-        public CubicSpline.Builder<C, I> addPoint(float f, float g) {
-            return this.addPoint(f, new CubicSpline.Constant<>(this.valueTransformer.apply(g)), 0.0F);
+        public CubicSpline.Builder<C, I> addPoint(final float location, final float value) {
+            return this.addPoint(location, new CubicSpline.Constant<>(this.valueTransformer.apply(value)), 0.0F);
         }
 
-        public CubicSpline.Builder<C, I> addPoint(float f, float g, float h) {
-            return this.addPoint(f, new CubicSpline.Constant<>(this.valueTransformer.apply(g)), h);
+        public CubicSpline.Builder<C, I> addPoint(final float location, final float value, final float derivative) {
+            return this.addPoint(location, new CubicSpline.Constant<>(this.valueTransformer.apply(value)), derivative);
         }
 
-        public CubicSpline.Builder<C, I> addPoint(float f, CubicSpline<C, I> cubicSpline) {
-            return this.addPoint(f, cubicSpline, 0.0F);
+        public CubicSpline.Builder<C, I> addPoint(final float location, final CubicSpline<C, I> sampler) {
+            return this.addPoint(location, sampler, 0.0F);
         }
 
-        private CubicSpline.Builder<C, I> addPoint(float f, CubicSpline<C, I> cubicSpline, float g) {
-            if (!this.locations.isEmpty() && f <= this.locations.getFloat(this.locations.size() - 1)) {
+        private CubicSpline.Builder<C, I> addPoint(final float location, final CubicSpline<C, I> sampler, final float derivative) {
+            if (!this.locations.isEmpty() && location <= this.locations.getFloat(this.locations.size() - 1)) {
                 throw new IllegalArgumentException("Please register points in ascending order");
             }
 
-            this.locations.add(f);
-            this.values.add(cubicSpline);
-            this.derivatives.add(g);
+            this.locations.add(location);
+            this.values.add(sampler);
+            this.derivatives.add(derivative);
             return this;
         }
 
@@ -137,7 +135,7 @@ public interface CubicSpline<C, I extends BoundedFloatFunction<C>> extends Bound
     @VisibleForDebug
     record Constant<C, I extends BoundedFloatFunction<C>>(float value) implements CubicSpline<C, I> {
         @Override
-        public float apply(C object) {
+        public float apply(final C c) {
             return this.value;
         }
 
@@ -157,13 +155,13 @@ public interface CubicSpline<C, I extends BoundedFloatFunction<C>> extends Bound
         }
 
         @Override
-        public CubicSpline<C, I> mapAll(CubicSpline.CoordinateVisitor<I> coordinateVisitor) {
+        public CubicSpline<C, I> mapAll(final CubicSpline.CoordinateVisitor<I> visitor) {
             return this;
         }
     }
 
     interface CoordinateVisitor<I> {
-        I visit(I object);
+        I visit(final I input);
     }
 
     @VisibleForDebug
@@ -174,109 +172,111 @@ public interface CubicSpline<C, I extends BoundedFloatFunction<C>> extends Bound
             validateSizes(locations, values, derivatives);
         }
 
-        static <C, I extends BoundedFloatFunction<C>> CubicSpline.Multipoint<C, I> create(
-            I boundedFloatFunction, float[] fs, List<CubicSpline<C, I>> list, float[] gs
+        private static <C, I extends BoundedFloatFunction<C>> CubicSpline.Multipoint<C, I> create(
+            final I coordinate, final float[] locations, final List<CubicSpline<C, I>> values, final float[] derivatives
         ) {
-            validateSizes(fs, list, gs);
-            int i = fs.length - 1;
-            float f = Float.POSITIVE_INFINITY;
-            float g = Float.NEGATIVE_INFINITY;
-            float h = boundedFloatFunction.minValue();
-            float j = boundedFloatFunction.maxValue();
-            if (h < fs[0]) {
-                float k = linearExtend(h, fs, list.get(0).minValue(), gs, 0);
-                float l = linearExtend(h, fs, list.get(0).maxValue(), gs, 0);
-                f = Math.min(f, Math.min(k, l));
-                g = Math.max(g, Math.max(k, l));
+            validateSizes(locations, values, derivatives);
+            int lastIndex = locations.length - 1;
+            float minValue = Float.POSITIVE_INFINITY;
+            float maxValue = Float.NEGATIVE_INFINITY;
+            float minInput = coordinate.minValue();
+            float maxInput = coordinate.maxValue();
+            if (minInput < locations[0]) {
+                float edge1 = linearExtend(minInput, locations, values.get(0).minValue(), derivatives, 0);
+                float edge2 = linearExtend(minInput, locations, values.get(0).maxValue(), derivatives, 0);
+                minValue = Math.min(minValue, Math.min(edge1, edge2));
+                maxValue = Math.max(maxValue, Math.max(edge1, edge2));
             }
 
-            if (j > fs[i]) {
-                float m = linearExtend(j, fs, list.get(i).minValue(), gs, i);
-                float n = linearExtend(j, fs, list.get(i).maxValue(), gs, i);
-                f = Math.min(f, Math.min(m, n));
-                g = Math.max(g, Math.max(m, n));
+            if (maxInput > locations[lastIndex]) {
+                float edge1 = linearExtend(maxInput, locations, values.get(lastIndex).minValue(), derivatives, lastIndex);
+                float edge2 = linearExtend(maxInput, locations, values.get(lastIndex).maxValue(), derivatives, lastIndex);
+                minValue = Math.min(minValue, Math.min(edge1, edge2));
+                maxValue = Math.max(maxValue, Math.max(edge1, edge2));
             }
 
-            for (CubicSpline<C, I> cubicSpline : list) {
-                f = Math.min(f, cubicSpline.minValue());
-                g = Math.max(g, cubicSpline.maxValue());
+            for (CubicSpline<C, I> value : values) {
+                minValue = Math.min(minValue, value.minValue());
+                maxValue = Math.max(maxValue, value.maxValue());
             }
 
-            for (int o = 0; o < i; o++) {
-                float p = fs[o];
-                float q = fs[o + 1];
-                float r = q - p;
-                CubicSpline<C, I> cubicSpline2 = list.get(o);
-                CubicSpline<C, I> cubicSpline3 = list.get(o + 1);
-                float s = cubicSpline2.minValue();
-                float t = cubicSpline2.maxValue();
-                float u = cubicSpline3.minValue();
-                float v = cubicSpline3.maxValue();
-                float w = gs[o];
-                float x = gs[o + 1];
-                if (w != 0.0F || x != 0.0F) {
-                    float y = w * r;
-                    float z = x * r;
-                    float ab = Math.min(s, u);
-                    float bb = Math.max(t, v);
-                    float cb = y - v + s;
-                    float db = y - u + t;
-                    float eb = -z + u - t;
-                    float fb = -z + v - s;
-                    float gb = Math.min(cb, eb);
-                    float hb = Math.max(db, fb);
-                    f = Math.min(f, ab + 0.25F * gb);
-                    g = Math.max(g, bb + 0.25F * hb);
+            for (int i = 0; i < lastIndex; i++) {
+                float x1 = locations[i];
+                float x2 = locations[i + 1];
+                float xDiff = x2 - x1;
+                CubicSpline<C, I> v1 = values.get(i);
+                CubicSpline<C, I> v2 = values.get(i + 1);
+                float min1 = v1.minValue();
+                float max1 = v1.maxValue();
+                float min2 = v2.minValue();
+                float max2 = v2.maxValue();
+                float d1 = derivatives[i];
+                float d2 = derivatives[i + 1];
+                if (d1 != 0.0F || d2 != 0.0F) {
+                    float p1 = d1 * xDiff;
+                    float p2 = d2 * xDiff;
+                    float minLerp1 = Math.min(min1, min2);
+                    float maxLerp1 = Math.max(max1, max2);
+                    float minA = p1 - max2 + min1;
+                    float maxA = p1 - min2 + max1;
+                    float minB = -p2 + min2 - max1;
+                    float maxB = -p2 + max2 - min1;
+                    float minLerp2 = Math.min(minA, minB);
+                    float maxLerp2 = Math.max(maxA, maxB);
+                    minValue = Math.min(minValue, minLerp1 + 0.25F * minLerp2);
+                    maxValue = Math.max(maxValue, maxLerp1 + 0.25F * maxLerp2);
                 }
             }
 
-            return new CubicSpline.Multipoint<>(boundedFloatFunction, fs, list, gs, f, g);
+            return new CubicSpline.Multipoint<>(coordinate, locations, values, derivatives, minValue, maxValue);
         }
 
-        private static float linearExtend(float f, float[] fs, float g, float[] gs, int i) {
-            float h = gs[i];
-            return h == 0.0F ? g : g + h * (f - fs[i]);
+        private static float linearExtend(final float input, final float[] locations, final float value, final float[] derivatives, final int index) {
+            float derivative = derivatives[index];
+            return derivative == 0.0F ? value : value + derivative * (input - locations[index]);
         }
 
-        private static <C, I extends BoundedFloatFunction<C>> void validateSizes(float[] fs, List<CubicSpline<C, I>> list, float[] gs) {
-            if (fs.length != list.size() || fs.length != gs.length) {
-                throw new IllegalArgumentException("All lengths must be equal, got: " + fs.length + " " + list.size() + " " + gs.length);
+        private static <C, I extends BoundedFloatFunction<C>> void validateSizes(
+            final float[] locations, final List<CubicSpline<C, I>> values, final float[] derivatives
+        ) {
+            if (locations.length != values.size() || locations.length != derivatives.length) {
+                throw new IllegalArgumentException("All lengths must be equal, got: " + locations.length + " " + values.size() + " " + derivatives.length);
             }
 
-            if (fs.length == 0) {
+            if (locations.length == 0) {
                 throw new IllegalArgumentException("Cannot create a multipoint spline with no points");
             }
         }
 
         @Override
-        public float apply(C object) {
-            float f = this.coordinate.apply(object);
-            int i = findIntervalStart(this.locations, f);
-            int j = this.locations.length - 1;
-            if (i < 0) {
-                return linearExtend(f, this.locations, this.values.get(0).apply(object), this.derivatives, 0);
+        public float apply(final C c) {
+            float input = this.coordinate.apply(c);
+            int start = findIntervalStart(this.locations, input);
+            int lastIndex = this.locations.length - 1;
+            if (start < 0) {
+                return linearExtend(input, this.locations, this.values.get(0).apply(c), this.derivatives, 0);
             }
 
-            if (i == j) {
-                return linearExtend(f, this.locations, this.values.get(j).apply(object), this.derivatives, j);
+            if (start == lastIndex) {
+                return linearExtend(input, this.locations, this.values.get(lastIndex).apply(c), this.derivatives, lastIndex);
             }
 
-            float g = this.locations[i];
-            float h = this.locations[i + 1];
-            float k = (f - g) / (h - g);
-            BoundedFloatFunction<C> boundedFloatFunction = (BoundedFloatFunction<C>)this.values.get(i);
-            BoundedFloatFunction<C> boundedFloatFunction2 = (BoundedFloatFunction<C>)this.values.get(i + 1);
-            float l = this.derivatives[i];
-            float m = this.derivatives[i + 1];
-            float n = boundedFloatFunction.apply(object);
-            float o = boundedFloatFunction2.apply(object);
-            float p = l * (h - g) - (o - n);
-            float q = -m * (h - g) + (o - n);
-            return Mth.lerp(k, n, o) + k * (1.0F - k) * Mth.lerp(k, p, q);
+            float x1 = this.locations[start];
+            float x2 = this.locations[start + 1];
+            float t = (input - x1) / (x2 - x1);
+            BoundedFloatFunction<C> f1 = (BoundedFloatFunction<C>)this.values.get(start);
+            BoundedFloatFunction<C> f2 = (BoundedFloatFunction<C>)this.values.get(start + 1);
+            float d1 = this.derivatives[start];
+            float d2 = this.derivatives[start + 1];
+            float y1 = f1.apply(c);
+            float y2 = f2.apply(c);
+            float a = d1 * (x2 - x1) - (y2 - y1);
+            float b = -d2 * (x2 - x1) + (y2 - y1);
+            return Mth.lerp(t, y1, y2) + t * (1.0F - t) * Mth.lerp(t, a, b);
         }
 
-        private static int findIntervalStart(float[] fs, float f) {
-            return Mth.binarySearch(0, fs.length, i -> f < fs[i]) - 1;
+        private static int findIntervalStart(final float[] locations, final float input) {
+            return Mth.binarySearch(0, locations.length, i -> input < locations[i]) - 1;
         }
 
         @VisibleForTesting
@@ -293,20 +293,18 @@ public interface CubicSpline<C, I extends BoundedFloatFunction<C>> extends Bound
                 + "}";
         }
 
-        private String toString(float[] fs) {
+        private String toString(final float[] arr) {
             return "["
-                + IntStream.range(0, fs.length).mapToDouble(i -> fs[i]).mapToObj(d -> String.format(Locale.ROOT, "%.3f", d)).collect(Collectors.joining(", "))
+                + IntStream.range(0, arr.length)
+                    .mapToDouble(i -> arr[i])
+                    .mapToObj(f -> String.format(Locale.ROOT, "%.3f", f))
+                    .collect(Collectors.joining(", "))
                 + "]";
         }
 
         @Override
-        public CubicSpline<C, I> mapAll(CubicSpline.CoordinateVisitor<I> coordinateVisitor) {
-            return create(
-                coordinateVisitor.visit(this.coordinate),
-                this.locations,
-                this.values().stream().map(cubicSpline -> cubicSpline.mapAll(coordinateVisitor)).toList(),
-                this.derivatives
-            );
+        public CubicSpline<C, I> mapAll(final CubicSpline.CoordinateVisitor<I> visitor) {
+            return create(visitor.visit(this.coordinate), this.locations, this.values().stream().map(v -> v.mapAll(visitor)).toList(), this.derivatives);
         }
     }
 }

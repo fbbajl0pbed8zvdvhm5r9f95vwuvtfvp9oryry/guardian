@@ -21,38 +21,41 @@ public final class OreVeinifier {
     }
 
     protected static NoiseChunk.BlockStateFiller create(
-        DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction densityFunction3, PositionalRandomFactory positionalRandomFactory
+        final DensityFunction veinToggle,
+        final DensityFunction veinRidged,
+        final DensityFunction veinGap,
+        final PositionalRandomFactory oreVeinsPositionalRandomFactory
     ) {
-        BlockState blockState = SharedConstants.DEBUG_ORE_VEINS ? Blocks.AIR.defaultBlockState() : null;
-        return functionContext -> {
-            double d = densityFunction.compute(functionContext);
-            int i = functionContext.blockY();
-            OreVeinifier.VeinType veinType = d > 0.0 ? OreVeinifier.VeinType.COPPER : OreVeinifier.VeinType.IRON;
-            double e = Math.abs(d);
-            int j = veinType.maxY - i;
-            int k = i - veinType.minY;
-            if (k >= 0 && j >= 0) {
-                int l = Math.min(j, k);
-                double f = Mth.clampedMap(l, 0.0, 20.0, -0.2, 0.0);
-                if (e + f < 0.4F) {
-                    return blockState;
+        BlockState defaultState = SharedConstants.DEBUG_ORE_VEINS ? Blocks.AIR.defaultBlockState() : null;
+        return context -> {
+            double oreVeininessNoiseValue = veinToggle.compute(context);
+            int posY = context.blockY();
+            OreVeinifier.VeinType veinType = oreVeininessNoiseValue > 0.0 ? OreVeinifier.VeinType.COPPER : OreVeinifier.VeinType.IRON;
+            double veininessRidged = Math.abs(oreVeininessNoiseValue);
+            int distanceFromTop = veinType.maxY - posY;
+            int distanceFromBottom = posY - veinType.minY;
+            if (distanceFromBottom >= 0 && distanceFromTop >= 0) {
+                int distanceFromEdge = Math.min(distanceFromTop, distanceFromBottom);
+                double edgeRoundoff = Mth.clampedMap(distanceFromEdge, 0.0, 20.0, -0.2, 0.0);
+                if (veininessRidged + edgeRoundoff < 0.4F) {
+                    return defaultState;
                 } else {
-                    RandomSource randomSource = positionalRandomFactory.at(functionContext.blockX(), i, functionContext.blockZ());
-                    if (randomSource.nextFloat() > 0.7F) {
-                        return blockState;
-                    } else if (densityFunction2.compute(functionContext) >= 0.0) {
-                        return blockState;
+                    RandomSource positionalRandom = oreVeinsPositionalRandomFactory.at(context.blockX(), posY, context.blockZ());
+                    if (positionalRandom.nextFloat() > 0.7F) {
+                        return defaultState;
+                    } else if (veinRidged.compute(context) >= 0.0) {
+                        return defaultState;
                     } else {
-                        double g = Mth.clampedMap(e, 0.4F, 0.6F, 0.1F, 0.3F);
-                        if (randomSource.nextFloat() < g && densityFunction3.compute(functionContext) > -0.3F) {
-                            return randomSource.nextFloat() < 0.02F ? veinType.rawOreBlock : veinType.ore;
+                        double richness = Mth.clampedMap(veininessRidged, 0.4F, 0.6F, 0.1F, 0.3F);
+                        if (positionalRandom.nextFloat() < richness && veinGap.compute(context) > -0.3F) {
+                            return positionalRandom.nextFloat() < 0.02F ? veinType.rawOreBlock : veinType.ore;
                         } else {
                             return SharedConstants.DEBUG_ORE_VEINS ? Blocks.OAK_BUTTON.defaultBlockState() : veinType.filler;
                         }
                     }
                 }
             } else {
-                return blockState;
+                return defaultState;
             }
         };
     }
@@ -61,18 +64,18 @@ public final class OreVeinifier {
         COPPER(Blocks.COPPER_ORE.defaultBlockState(), Blocks.RAW_COPPER_BLOCK.defaultBlockState(), Blocks.GRANITE.defaultBlockState(), 0, 50),
         IRON(Blocks.DEEPSLATE_IRON_ORE.defaultBlockState(), Blocks.RAW_IRON_BLOCK.defaultBlockState(), Blocks.TUFF.defaultBlockState(), -60, -8);
 
-        final BlockState ore;
-        final BlockState rawOreBlock;
-        final BlockState filler;
+        private final BlockState ore;
+        private final BlockState rawOreBlock;
+        private final BlockState filler;
         protected final int minY;
         protected final int maxY;
 
-        VeinType(final BlockState blockState, final BlockState blockState2, final BlockState blockState3, final int i, final int j) {
-            this.ore = blockState;
-            this.rawOreBlock = blockState2;
-            this.filler = blockState3;
-            this.minY = i;
-            this.maxY = j;
+        VeinType(final BlockState ore, final BlockState rawOreBlock, final BlockState filler, final int minY, final int maxY) {
+            this.ore = ore;
+            this.rawOreBlock = rawOreBlock;
+            this.filler = filler;
+            this.minY = minY;
+            this.maxY = maxY;
         }
     }
 }

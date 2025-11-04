@@ -8,32 +8,32 @@ import net.minecraft.util.FormattedCharSequence;
 public enum TextAlignment {
     LEFT {
         @Override
-        public int calculateLeft(int i, int j) {
-            return i;
+        public int calculateLeft(final int anchor, final int width) {
+            return anchor;
         }
 
         @Override
-        public int calculateLeft(int i, Font font, FormattedCharSequence formattedCharSequence) {
-            return i;
+        public int calculateLeft(final int anchor, final Font font, final FormattedCharSequence text) {
+            return anchor;
         }
     },
     CENTER {
         @Override
-        public int calculateLeft(int i, int j) {
-            return i - j / 2;
+        public int calculateLeft(final int anchor, final int width) {
+            return anchor - width / 2;
         }
     },
     RIGHT {
         @Override
-        public int calculateLeft(int i, int j) {
-            return i - j;
+        public int calculateLeft(final int anchor, final int width) {
+            return anchor - width;
         }
     };
 
-    public abstract int calculateLeft(int i, int j);
+    public abstract int calculateLeft(int anchor, int width);
 
-    public int calculateLeft(int i, Font font, FormattedCharSequence formattedCharSequence) {
-        return this.calculateLeft(i, font.width(formattedCharSequence));
+    public int calculateLeft(final int anchor, final Font font, final FormattedCharSequence text) {
+        return this.calculateLeft(anchor, font.width(text));
     }
 }
 

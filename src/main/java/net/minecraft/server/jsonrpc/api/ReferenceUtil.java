@@ -9,13 +9,13 @@ public class ReferenceUtil {
     public static final Codec<URI> REFERENCE_CODEC = Codec.STRING.comapFlatMap(string -> {
         try {
             return DataResult.success(new URI(string));
-        } catch (URISyntaxException uRISyntaxException) {
-            return DataResult.error(uRISyntaxException::getMessage);
+        } catch (URISyntaxException e) {
+            return DataResult.error(e::getMessage);
         }
     }, URI::toString);
 
-    public static URI createLocalReference(String string) {
-        return URI.create("#/components/schemas/" + string);
+    public static URI createLocalReference(final String typeId) {
+        return URI.create("#/components/schemas/" + typeId);
     }
 }
 

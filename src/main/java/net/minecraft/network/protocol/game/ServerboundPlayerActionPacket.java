@@ -16,29 +16,29 @@ public class ServerboundPlayerActionPacket implements Packet<ServerGamePacketLis
     private final ServerboundPlayerActionPacket.Action action;
     private final int sequence;
 
-    public ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action action, BlockPos blockPos, Direction direction, int i) {
+    public ServerboundPlayerActionPacket(final ServerboundPlayerActionPacket.Action action, final BlockPos pos, final Direction direction, final int sequence) {
         this.action = action;
-        this.pos = blockPos.immutable();
+        this.pos = pos.immutable();
         this.direction = direction;
-        this.sequence = i;
+        this.sequence = sequence;
     }
 
-    public ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action action, BlockPos blockPos, Direction direction) {
-        this(action, blockPos, direction, 0);
+    public ServerboundPlayerActionPacket(final ServerboundPlayerActionPacket.Action action, final BlockPos pos, final Direction direction) {
+        this(action, pos, direction, 0);
     }
 
-    private ServerboundPlayerActionPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.action = friendlyByteBuf.readEnum(ServerboundPlayerActionPacket.Action.class);
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.direction = Direction.from3DDataValue(friendlyByteBuf.readUnsignedByte());
-        this.sequence = friendlyByteBuf.readVarInt();
+    private ServerboundPlayerActionPacket(final FriendlyByteBuf input) {
+        this.action = input.readEnum(ServerboundPlayerActionPacket.Action.class);
+        this.pos = input.readBlockPos();
+        this.direction = Direction.from3DDataValue(input.readUnsignedByte());
+        this.sequence = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.action);
-        friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeByte(this.direction.get3DDataValue());
-        friendlyByteBuf.writeVarInt(this.sequence);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.action);
+        output.writeBlockPos(this.pos);
+        output.writeByte(this.direction.get3DDataValue());
+        output.writeVarInt(this.sequence);
     }
 
     @Override
@@ -46,8 +46,8 @@ public class ServerboundPlayerActionPacket implements Packet<ServerGamePacketLis
         return GamePacketTypes.SERVERBOUND_PLAYER_ACTION;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handlePlayerAction(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handlePlayerAction(this);
     }
 
     public BlockPos getPos() {

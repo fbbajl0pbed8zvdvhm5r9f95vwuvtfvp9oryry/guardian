@@ -7,20 +7,20 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.BreezeEyesLayer;
 import net.minecraft.client.renderer.entity.layers.BreezeWindLayer;
 import net.minecraft.client.renderer.entity.state.BreezeRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.breeze.Breeze;
 
 @Environment(EnvType.CLIENT)
 public class BreezeRenderer extends MobRenderer<Breeze, BreezeRenderState, BreezeModel> {
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/breeze/breeze.png");
+    private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/entity/breeze/breeze.png");
 
-    public BreezeRenderer(EntityRendererProvider.Context context) {
+    public BreezeRenderer(final EntityRendererProvider.Context context) {
         super(context, new BreezeModel(context.bakeLayer(ModelLayers.BREEZE)), 0.5F);
         this.addLayer(new BreezeWindLayer(this, context.getModelSet()));
         this.addLayer(new BreezeEyesLayer(this, context.getModelSet()));
     }
 
-    public ResourceLocation getTextureLocation(BreezeRenderState breezeRenderState) {
+    public Identifier getTextureLocation(final BreezeRenderState state) {
         return TEXTURE_LOCATION;
     }
 
@@ -28,14 +28,14 @@ public class BreezeRenderer extends MobRenderer<Breeze, BreezeRenderState, Breez
         return new BreezeRenderState();
     }
 
-    public void extractRenderState(Breeze breeze, BreezeRenderState breezeRenderState, float f) {
-        super.extractRenderState(breeze, breezeRenderState, f);
-        breezeRenderState.idle.copyFrom(breeze.idle);
-        breezeRenderState.shoot.copyFrom(breeze.shoot);
-        breezeRenderState.slide.copyFrom(breeze.slide);
-        breezeRenderState.slideBack.copyFrom(breeze.slideBack);
-        breezeRenderState.inhale.copyFrom(breeze.inhale);
-        breezeRenderState.longJump.copyFrom(breeze.longJump);
+    public void extractRenderState(final Breeze entity, final BreezeRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.idle.copyFrom(entity.idle);
+        state.shoot.copyFrom(entity.shoot);
+        state.slide.copyFrom(entity.slide);
+        state.slideBack.copyFrom(entity.slideBack);
+        state.inhale.copyFrom(entity.inhale);
+        state.longJump.copyFrom(entity.longJump);
     }
 }
 

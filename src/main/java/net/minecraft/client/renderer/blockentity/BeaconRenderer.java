@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BeaconBeamOwner;
@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements BlockEntityRenderer<T, BeaconRenderState> {
-    public static final ResourceLocation BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
+    public static final Identifier BEAM_LOCATION = Identifier.withDefaultNamespace("textures/entity/beacon_beam.png");
     public static final int MAX_RENDER_Y = 2048;
     private static final float BEAM_SCALE_THRESHOLD = 96.0F;
     public static final float SOLID_BEAM_RADIUS = 0.2F;
@@ -34,143 +34,165 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
     }
 
     public void extractRenderState(
-        T blockEntity, BeaconRenderState beaconRenderState, float f, Vec3 vec3, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final T blockEntity,
+        final BeaconRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, beaconRenderState, f, vec3, crumblingOverlay);
-        extract(blockEntity, beaconRenderState, f, vec3);
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        extract(blockEntity, state, partialTicks, cameraPosition);
     }
 
-    public static <T extends BlockEntity & BeaconBeamOwner> void extract(T blockEntity, BeaconRenderState beaconRenderState, float f, Vec3 vec3) {
-        beaconRenderState.animationTime = blockEntity.getLevel() != null ? Math.floorMod(blockEntity.getLevel().getGameTime(), 40) + f : 0.0F;
-        beaconRenderState.sections = blockEntity.getBeamSections()
-            .stream()
-            .map(section -> new BeaconRenderState.Section(section.getColor(), section.getHeight()))
-            .toList();
-        float g = (float)vec3.subtract(beaconRenderState.blockPos.getCenter()).horizontalDistance();
-        LocalPlayer localPlayer = Minecraft.getInstance().player;
-        beaconRenderState.beamRadiusScale = localPlayer != null && localPlayer.isScoping() ? 1.0F : Math.max(1.0F, g / 96.0F);
+    public static <T extends BlockEntity & BeaconBeamOwner> void extract(
+        final T blockEntity, final BeaconRenderState state, final float partialTicks, final Vec3 cameraPosition
+    ) {
+        state.animationTime = blockEntity.getLevel() != null ? Math.floorMod(blockEntity.getLevel().getGameTime(), 40) + partialTicks : 0.0F;
+        state.sections = blockEntity.getBeamSections().stream().map(section -> new BeaconRenderState.Section(section.getColor(), section.getHeight())).toList();
+        float distanceToBeacon = (float)cameraPosition.subtract(state.blockPos.getCenter()).horizontalDistance();
+        LocalPlayer player = Minecraft.getInstance().player;
+        state.beamRadiusScale = player != null && player.isScoping() ? 1.0F : Math.max(1.0F, distanceToBeacon / 96.0F);
     }
 
-    public void submit(BeaconRenderState beaconRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        int i = 0;
+    public void submit(final BeaconRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        int beamStart = 0;
 
-        for (int j = 0; j < beaconRenderState.sections.size(); j++) {
-            BeaconRenderState.Section section = beaconRenderState.sections.get(j);
+        for (int i = 0; i < state.sections.size(); i++) {
+            BeaconRenderState.Section beamSection = state.sections.get(i);
             submitBeaconBeam(
                 poseStack,
                 submitNodeCollector,
-                beaconRenderState.beamRadiusScale,
-                beaconRenderState.animationTime,
-                i,
-                j == beaconRenderState.sections.size() - 1 ? 2048 : section.height(),
-                section.color()
+                state.beamRadiusScale,
+                state.animationTime,
+                beamStart,
+                i == state.sections.size() - 1 ? 2048 : beamSection.height(),
+                beamSection.color()
             );
-            i += section.height();
+            beamStart += beamSection.height();
         }
     }
 
-    private static void submitBeaconBeam(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, float f, float g, int i, int j, int k) {
-        submitBeaconBeam(poseStack, submitNodeCollector, BEAM_LOCATION, 1.0F, g, i, j, k, 0.2F * f, 0.25F * f);
+    private static void submitBeaconBeam(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final float beamRadiusScale,
+        final float animationTime,
+        final int beamStart,
+        final int height,
+        final int color
+    ) {
+        submitBeaconBeam(
+            poseStack, submitNodeCollector, BEAM_LOCATION, 1.0F, animationTime, beamStart, height, color, 0.2F * beamRadiusScale, 0.25F * beamRadiusScale
+        );
     }
 
     public static void submitBeaconBeam(
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        ResourceLocation resourceLocation,
-        float f,
-        float g,
-        int i,
-        int j,
-        int k,
-        float h,
-        float l
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final Identifier beamLocation,
+        final float scale,
+        final float animationTime,
+        final int beamStart,
+        final int height,
+        final int color,
+        final float solidBeamRadius,
+        final float beamGlowRadius
     ) {
-        int m = i + j;
+        int beamEnd = beamStart + height;
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        float n = j < 0 ? g : -g;
-        float o = Mth.frac(n * 0.2F - Mth.floor(n * 0.1F));
+        float scroll = height < 0 ? animationTime : -animationTime;
+        float texVOff = Mth.frac(scroll * 0.2F - Mth.floor(scroll * 0.1F));
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(g * 2.25F - 45.0F));
-        float p = 0.0F;
-        float q = h;
-        float r = h;
-        float s = 0.0F;
-        float t = -h;
-        float u = 0.0F;
-        float v = 0.0F;
-        float w = -h;
-        float x = 0.0F;
-        float y = 1.0F;
-        float z = -1.0F + o;
-        float ab = j * f * (0.5F / h) + z;
+        poseStack.mulPose(Axis.YP.rotationDegrees(animationTime * 2.25F - 45.0F));
+        float wnx = 0.0F;
+        float wnz = solidBeamRadius;
+        float enx = solidBeamRadius;
+        float enz = 0.0F;
+        float wsx = -solidBeamRadius;
+        float wsz = 0.0F;
+        float esx = 0.0F;
+        float esz = -solidBeamRadius;
+        float uu1 = 0.0F;
+        float uu2 = 1.0F;
+        float vv2 = -1.0F + texVOff;
+        float vv1 = height * scale * (0.5F / solidBeamRadius) + vv2;
         submitNodeCollector.submitCustomGeometry(
             poseStack,
-            RenderTypes.beaconBeam(resourceLocation, false),
-            (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, k, i, m, 0.0F, q, r, 0.0F, t, 0.0F, 0.0F, w, 0.0F, 1.0F, ab, z)
+            RenderTypes.beaconBeam(beamLocation, false),
+            (pose, buffer) -> renderPart(pose, buffer, color, beamStart, beamEnd, 0.0F, wnz, enx, 0.0F, wsx, 0.0F, 0.0F, esz, 0.0F, 1.0F, vv1, vv2)
         );
         poseStack.popPose();
-        p = -l;
-        q = -l;
-        r = l;
-        s = -l;
-        t = -l;
-        u = l;
-        v = l;
-        w = l;
-        x = 0.0F;
-        y = 1.0F;
-        z = -1.0F + o;
-        ab = j * f + z;
+        wnx = -beamGlowRadius;
+        wnz = -beamGlowRadius;
+        enx = beamGlowRadius;
+        enz = -beamGlowRadius;
+        wsx = -beamGlowRadius;
+        wsz = beamGlowRadius;
+        esx = beamGlowRadius;
+        esz = beamGlowRadius;
+        uu1 = 0.0F;
+        uu2 = 1.0F;
+        vv2 = -1.0F + texVOff;
+        vv1 = height * scale + vv2;
         submitNodeCollector.submitCustomGeometry(
             poseStack,
-            RenderTypes.beaconBeam(resourceLocation, true),
-            (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, ARGB.color(32, k), i, m, p, q, r, s, t, u, v, w, 0.0F, 1.0F, ab, z)
+            RenderTypes.beaconBeam(beamLocation, true),
+            (pose, buffer) -> renderPart(pose, buffer, ARGB.color(32, color), beamStart, beamEnd, wnx, wnz, enx, enz, wsx, wsz, esx, esz, 0.0F, 1.0F, vv1, vv2)
         );
         poseStack.popPose();
     }
 
     private static void renderPart(
-        PoseStack.Pose pose,
-        VertexConsumer vertexConsumer,
-        int i,
-        int j,
-        int k,
-        float f,
-        float g,
-        float h,
-        float l,
-        float m,
-        float n,
-        float o,
-        float p,
-        float q,
-        float r,
-        float s,
-        float t
+        final PoseStack.Pose pose,
+        final VertexConsumer builder,
+        final int color,
+        final int beamStart,
+        final int beamEnd,
+        final float wnx,
+        final float wnz,
+        final float enx,
+        final float enz,
+        final float wsx,
+        final float wsz,
+        final float esx,
+        final float esz,
+        final float uu1,
+        final float uu2,
+        final float vv1,
+        final float vv2
     ) {
-        renderQuad(pose, vertexConsumer, i, j, k, f, g, h, l, q, r, s, t);
-        renderQuad(pose, vertexConsumer, i, j, k, o, p, m, n, q, r, s, t);
-        renderQuad(pose, vertexConsumer, i, j, k, h, l, o, p, q, r, s, t);
-        renderQuad(pose, vertexConsumer, i, j, k, m, n, f, g, q, r, s, t);
+        renderQuad(pose, builder, color, beamStart, beamEnd, wnx, wnz, enx, enz, uu1, uu2, vv1, vv2);
+        renderQuad(pose, builder, color, beamStart, beamEnd, esx, esz, wsx, wsz, uu1, uu2, vv1, vv2);
+        renderQuad(pose, builder, color, beamStart, beamEnd, enx, enz, esx, esz, uu1, uu2, vv1, vv2);
+        renderQuad(pose, builder, color, beamStart, beamEnd, wsx, wsz, wnx, wnz, uu1, uu2, vv1, vv2);
     }
 
     private static void renderQuad(
-        PoseStack.Pose pose, VertexConsumer vertexConsumer, int i, int j, int k, float f, float g, float h, float l, float m, float n, float o, float p
+        final PoseStack.Pose pose,
+        final VertexConsumer builder,
+        final int color,
+        final int beamStart,
+        final int beamEnd,
+        final float wnx,
+        final float wnz,
+        final float enx,
+        final float enz,
+        final float uu1,
+        final float uu2,
+        final float vv1,
+        final float vv2
     ) {
-        addVertex(pose, vertexConsumer, i, k, f, g, n, o);
-        addVertex(pose, vertexConsumer, i, j, f, g, n, p);
-        addVertex(pose, vertexConsumer, i, j, h, l, m, p);
-        addVertex(pose, vertexConsumer, i, k, h, l, m, o);
+        addVertex(pose, builder, color, beamEnd, wnx, wnz, uu2, vv1);
+        addVertex(pose, builder, color, beamStart, wnx, wnz, uu2, vv2);
+        addVertex(pose, builder, color, beamStart, enx, enz, uu1, vv2);
+        addVertex(pose, builder, color, beamEnd, enx, enz, uu1, vv1);
     }
 
-    private static void addVertex(PoseStack.Pose pose, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
-        vertexConsumer.addVertex(pose, f, j, g)
-            .setColor(i)
-            .setUv(h, k)
-            .setOverlay(OverlayTexture.NO_OVERLAY)
-            .setLight(15728880)
-            .setNormal(pose, 0.0F, 1.0F, 0.0F);
+    private static void addVertex(
+        final PoseStack.Pose pose, final VertexConsumer builder, final int color, final int y, final float x, final float z, final float u, final float v
+    ) {
+        builder.addVertex(pose, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     @Override
@@ -184,8 +206,8 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
     }
 
     @Override
-    public boolean shouldRender(T blockEntity, Vec3 vec3) {
-        return Vec3.atCenterOf(blockEntity.getBlockPos()).multiply(1.0, 0.0, 1.0).closerThan(vec3.multiply(1.0, 0.0, 1.0), this.getViewDistance());
+    public boolean shouldRender(final T blockEntity, final Vec3 cameraPosition) {
+        return Vec3.atCenterOf(blockEntity.getBlockPos()).multiply(1.0, 0.0, 1.0).closerThan(cameraPosition.multiply(1.0, 0.0, 1.0), this.getViewDistance());
     }
 }
 

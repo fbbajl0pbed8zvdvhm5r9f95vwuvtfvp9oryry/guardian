@@ -19,38 +19,38 @@ public class BuddingAmethystBlock extends AmethystBlock {
         return CODEC;
     }
 
-    public BuddingAmethystBlock(BlockBehaviour.Properties properties) {
+    public BuddingAmethystBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(5) == 0) {
-            Direction direction = DIRECTIONS[randomSource.nextInt(DIRECTIONS.length)];
-            BlockPos blockPos2 = blockPos.relative(direction);
-            BlockState blockState2 = serverLevel.getBlockState(blockPos2);
-            Block block = null;
-            if (canClusterGrowAtState(blockState2)) {
-                block = Blocks.SMALL_AMETHYST_BUD;
-            } else if (blockState2.is(Blocks.SMALL_AMETHYST_BUD) && blockState2.getValue(AmethystClusterBlock.FACING) == direction) {
-                block = Blocks.MEDIUM_AMETHYST_BUD;
-            } else if (blockState2.is(Blocks.MEDIUM_AMETHYST_BUD) && blockState2.getValue(AmethystClusterBlock.FACING) == direction) {
-                block = Blocks.LARGE_AMETHYST_BUD;
-            } else if (blockState2.is(Blocks.LARGE_AMETHYST_BUD) && blockState2.getValue(AmethystClusterBlock.FACING) == direction) {
-                block = Blocks.AMETHYST_CLUSTER;
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (random.nextInt(5) == 0) {
+            Direction growDirection = DIRECTIONS[random.nextInt(DIRECTIONS.length)];
+            BlockPos growPos = pos.relative(growDirection);
+            BlockState relativeState = level.getBlockState(growPos);
+            Block nextStage = null;
+            if (canClusterGrowAtState(relativeState)) {
+                nextStage = Blocks.SMALL_AMETHYST_BUD;
+            } else if (relativeState.is(Blocks.SMALL_AMETHYST_BUD) && relativeState.getValue(AmethystClusterBlock.FACING) == growDirection) {
+                nextStage = Blocks.MEDIUM_AMETHYST_BUD;
+            } else if (relativeState.is(Blocks.MEDIUM_AMETHYST_BUD) && relativeState.getValue(AmethystClusterBlock.FACING) == growDirection) {
+                nextStage = Blocks.LARGE_AMETHYST_BUD;
+            } else if (relativeState.is(Blocks.LARGE_AMETHYST_BUD) && relativeState.getValue(AmethystClusterBlock.FACING) == growDirection) {
+                nextStage = Blocks.AMETHYST_CLUSTER;
             }
 
-            if (block != null) {
-                BlockState blockState3 = block.defaultBlockState()
-                    .setValue(AmethystClusterBlock.FACING, direction)
-                    .setValue(AmethystClusterBlock.WATERLOGGED, blockState2.getFluidState().getType() == Fluids.WATER);
-                serverLevel.setBlockAndUpdate(blockPos2, blockState3);
+            if (nextStage != null) {
+                BlockState targetState = nextStage.defaultBlockState()
+                    .setValue(AmethystClusterBlock.FACING, growDirection)
+                    .setValue(AmethystClusterBlock.WATERLOGGED, relativeState.getFluidState().getType() == Fluids.WATER);
+                level.setBlockAndUpdate(growPos, targetState);
             }
         }
     }
 
-    public static boolean canClusterGrowAtState(BlockState blockState) {
-        return blockState.isAir() || blockState.is(Blocks.WATER) && blockState.getFluidState().getAmount() == 8;
+    public static boolean canClusterGrowAtState(final BlockState state) {
+        return state.isAir() || state.is(Blocks.WATER) && state.getFluidState().getAmount() == 8;
     }
 }
 

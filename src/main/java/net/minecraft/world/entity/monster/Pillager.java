@@ -60,8 +60,8 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     private static final int SLOT_OFFSET = 300;
     private final SimpleContainer inventory = new SimpleContainer(5);
 
-    public Pillager(EntityType<? extends Pillager> entityType, Level level) {
-        super(entityType, level);
+    public Pillager(final EntityType<? extends Pillager> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -89,14 +89,14 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(IS_CHARGING_CROSSBOW, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(IS_CHARGING_CROSSBOW, false);
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
-        return projectileWeaponItem == Items.CROSSBOW;
+    public boolean canFireProjectileWeapon(final ProjectileWeaponItem item) {
+        return item == Items.CROSSBOW;
     }
 
     public boolean isChargingCrossbow() {
@@ -104,8 +104,8 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    public void setChargingCrossbow(boolean bl) {
-        this.entityData.set(IS_CHARGING_CROSSBOW, bl);
+    public void setChargingCrossbow(final boolean isCharging) {
+        this.entityData.set(IS_CHARGING_CROSSBOW, isCharging);
     }
 
     @Override
@@ -119,9 +119,9 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.writeInventoryToTag(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.writeInventoryToTag(output);
     }
 
     @Override
@@ -136,14 +136,14 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.readInventoryFromTag(valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readInventoryFromTag(input);
         this.setCanPickUpLoot(true);
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
+    public float getWalkTargetValue(final BlockPos pos, final LevelReader level) {
         return 0.0F;
     }
 
@@ -154,30 +154,27 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        this.populateDefaultEquipmentSlots(randomSource, difficultyInstance);
-        this.populateDefaultEquipmentEnchantments(serverLevelAccessor, randomSource, difficultyInstance);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        RandomSource random = level.getRandom();
+        this.populateDefaultEquipmentSlots(random, difficulty);
+        this.populateDefaultEquipmentEnchantments(level, random, difficulty);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
     }
 
     @Override
-    protected void enchantSpawnedWeapon(ServerLevelAccessor serverLevelAccessor, RandomSource randomSource, DifficultyInstance difficultyInstance) {
-        super.enchantSpawnedWeapon(serverLevelAccessor, randomSource, difficultyInstance);
-        if (randomSource.nextInt(300) == 0) {
-            ItemStack itemStack = this.getMainHandItem();
-            if (itemStack.is(Items.CROSSBOW)) {
+    protected void enchantSpawnedWeapon(final ServerLevelAccessor level, final RandomSource random, final DifficultyInstance difficulty) {
+        super.enchantSpawnedWeapon(level, random, difficulty);
+        if (random.nextInt(300) == 0) {
+            ItemStack weapon = this.getMainHandItem();
+            if (weapon.is(Items.CROSSBOW)) {
                 EnchantmentHelper.enchantItemFromProvider(
-                    itemStack, serverLevelAccessor.registryAccess(), VanillaEnchantmentProviders.PILLAGER_SPAWN_CROSSBOW, difficultyInstance, randomSource
+                    weapon, level.registryAccess(), VanillaEnchantmentProviders.PILLAGER_SPAWN_CROSSBOW, difficulty, random
                 );
             }
         }
@@ -194,12 +191,12 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.PILLAGER_HURT;
     }
 
     @Override
-    public void performRangedAttack(LivingEntity livingEntity, float f) {
+    public void performRangedAttack(final LivingEntity target, final float power) {
         this.performCrossbowAttack(this, 1.6F);
     }
 
@@ -209,51 +206,51 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    protected void pickUpItem(ServerLevel serverLevel, ItemEntity itemEntity) {
-        ItemStack itemStack = itemEntity.getItem();
+    protected void pickUpItem(final ServerLevel level, final ItemEntity entity) {
+        ItemStack itemStack = entity.getItem();
         if (itemStack.getItem() instanceof BannerItem) {
-            super.pickUpItem(serverLevel, itemEntity);
+            super.pickUpItem(level, entity);
         } else if (this.wantsItem(itemStack)) {
-            this.onItemPickup(itemEntity);
-            ItemStack itemStack2 = this.inventory.addItem(itemStack);
-            if (itemStack2.isEmpty()) {
-                itemEntity.discard();
+            this.onItemPickup(entity);
+            ItemStack remainder = this.inventory.addItem(itemStack);
+            if (remainder.isEmpty()) {
+                entity.discard();
             } else {
-                itemStack.setCount(itemStack2.getCount());
+                itemStack.setCount(remainder.getCount());
             }
         }
     }
 
-    private boolean wantsItem(ItemStack itemStack) {
+    private boolean wantsItem(final ItemStack itemStack) {
         return this.hasActiveRaid() && itemStack.is(Items.WHITE_BANNER);
     }
 
     @Override
-    public @Nullable SlotAccess getSlot(int i) {
-        int j = i - 300;
-        return j >= 0 && j < this.inventory.getContainerSize() ? this.inventory.getSlot(j) : super.getSlot(i);
+    public @Nullable SlotAccess getSlot(final int slot) {
+        int inventorySlot = slot - 300;
+        return inventorySlot >= 0 && inventorySlot < this.inventory.getContainerSize() ? this.inventory.getSlot(inventorySlot) : super.getSlot(slot);
     }
 
     @Override
-    public void applyRaidBuffs(ServerLevel serverLevel, int i, boolean bl) {
+    public void applyRaidBuffs(final ServerLevel level, final int wave, final boolean isCaptain) {
         Raid raid = this.getCurrentRaid();
-        boolean bl2 = this.random.nextFloat() <= raid.getEnchantOdds();
-        if (bl2) {
-            ItemStack itemStack = new ItemStack(Items.CROSSBOW);
-            ResourceKey<EnchantmentProvider> resourceKey;
-            if (i > raid.getNumGroups(Difficulty.NORMAL)) {
-                resourceKey = VanillaEnchantmentProviders.RAID_PILLAGER_POST_WAVE_5;
-            } else if (i > raid.getNumGroups(Difficulty.EASY)) {
-                resourceKey = VanillaEnchantmentProviders.RAID_PILLAGER_POST_WAVE_3;
+        boolean shouldEnchant = this.random.nextFloat() <= raid.getEnchantOdds();
+        if (shouldEnchant) {
+            ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+            ResourceKey<EnchantmentProvider> provider;
+            if (wave > raid.getNumGroups(Difficulty.NORMAL)) {
+                provider = VanillaEnchantmentProviders.RAID_PILLAGER_POST_WAVE_5;
+            } else if (wave > raid.getNumGroups(Difficulty.EASY)) {
+                provider = VanillaEnchantmentProviders.RAID_PILLAGER_POST_WAVE_3;
             } else {
-                resourceKey = null;
+                provider = null;
             }
 
-            if (resourceKey != null) {
+            if (provider != null) {
                 EnchantmentHelper.enchantItemFromProvider(
-                    itemStack, serverLevel.registryAccess(), resourceKey, serverLevel.getCurrentDifficultyAt(this.blockPosition()), this.getRandom()
+                    crossbow, level.registryAccess(), provider, level.getCurrentDifficultyAt(this.blockPosition()), this.getRandom()
                 );
-                this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+                this.setItemSlot(EquipmentSlot.MAINHAND, crossbow);
             }
         }
     }

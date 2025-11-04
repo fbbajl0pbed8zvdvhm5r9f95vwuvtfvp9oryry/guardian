@@ -11,31 +11,31 @@ public abstract class IntProvider {
         Codec.INT, BuiltInRegistries.INT_PROVIDER_TYPE.byNameCodec().dispatch(IntProvider::getType, IntProviderType::codec)
     );
     public static final Codec<IntProvider> CODEC = CONSTANT_OR_DISPATCH_CODEC.xmap(
-        either -> either.map(ConstantInt::of, intProvider -> (IntProvider)intProvider),
-        intProvider -> intProvider.getType() == IntProviderType.CONSTANT ? Either.left(((ConstantInt)intProvider).getValue()) : Either.right(intProvider)
+        either -> either.map(ConstantInt::of, f -> (IntProvider)f),
+        f -> f.getType() == IntProviderType.CONSTANT ? Either.left(((ConstantInt)f).getValue()) : Either.right(f)
     );
     public static final Codec<IntProvider> NON_NEGATIVE_CODEC = codec(0, Integer.MAX_VALUE);
     public static final Codec<IntProvider> POSITIVE_CODEC = codec(1, Integer.MAX_VALUE);
 
-    public static Codec<IntProvider> codec(int i, int j) {
-        return validateCodec(i, j, CODEC);
+    public static Codec<IntProvider> codec(final int minValue, final int maxValue) {
+        return validateCodec(minValue, maxValue, CODEC);
     }
 
-    public static <T extends IntProvider> Codec<T> validateCodec(int i, int j, Codec<T> codec) {
-        return codec.validate(intProvider -> validate(i, j, intProvider));
+    public static <T extends IntProvider> Codec<T> validateCodec(final int minValue, final int maxValue, final Codec<T> codec) {
+        return codec.validate(value -> validate(minValue, maxValue, value));
     }
 
-    private static <T extends IntProvider> DataResult<T> validate(int i, int j, T intProvider) {
-        if (intProvider.getMinValue() < i) {
-            return DataResult.error(() -> "Value provider too low: " + i + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]");
+    private static <T extends IntProvider> DataResult<T> validate(final int minValue, final int maxValue, final T value) {
+        if (value.getMinValue() < minValue) {
+            return DataResult.error(() -> "Value provider too low: " + minValue + " [" + value.getMinValue() + "-" + value.getMaxValue() + "]");
         } else {
-            return intProvider.getMaxValue() > j
-                ? DataResult.error(() -> "Value provider too high: " + j + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]")
-                : DataResult.success(intProvider);
+            return value.getMaxValue() > maxValue
+                ? DataResult.error(() -> "Value provider too high: " + maxValue + " [" + value.getMinValue() + "-" + value.getMaxValue() + "]")
+                : DataResult.success(value);
         }
     }
 
-    public abstract int sample(RandomSource randomSource);
+    public abstract int sample(final RandomSource random);
 
     public abstract int getMinValue();
 

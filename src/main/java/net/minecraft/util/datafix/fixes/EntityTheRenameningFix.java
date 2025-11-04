@@ -44,17 +44,17 @@ public class EntityTheRenameningFix extends SimplestEntityRenameFix {
         .build();
     private static final String MINECRAFT_BRED = "minecraft:bred_";
 
-    public EntityTheRenameningFix(Schema schema, boolean bl) {
-        super("EntityTheRenameningBlock", schema, bl);
+    public EntityTheRenameningFix(final Schema schema, final boolean changesType) {
+        super("EntityTheRenameningBlock", schema, changesType);
     }
 
     @Override
-    protected String rename(String string) {
-        if (string.startsWith("minecraft:bred_")) {
-            string = "minecraft:" + string.substring("minecraft:bred_".length());
+    protected String rename(String name) {
+        if (name.startsWith("minecraft:bred_")) {
+            name = "minecraft:" + name.substring("minecraft:bred_".length());
         }
 
-        return RENAMED_IDS.getOrDefault(string, string);
+        return RENAMED_IDS.getOrDefault(name, name);
     }
 }
 

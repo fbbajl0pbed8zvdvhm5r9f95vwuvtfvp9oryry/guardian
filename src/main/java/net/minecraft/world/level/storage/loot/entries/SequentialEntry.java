@@ -8,8 +8,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 public class SequentialEntry extends CompositeEntryBase {
     public static final MapCodec<SequentialEntry> CODEC = createCodec(SequentialEntry::new);
 
-    SequentialEntry(List<LootPoolEntryContainer> list, List<LootItemCondition> list2) {
-        super(list, list2);
+    SequentialEntry(final List<LootPoolEntryContainer> children, final List<LootItemCondition> conditions) {
+        super(children, conditions);
     }
 
     @Override
@@ -18,14 +18,14 @@ public class SequentialEntry extends CompositeEntryBase {
     }
 
     @Override
-    protected ComposableEntryContainer compose(List<? extends ComposableEntryContainer> list) {
-        return switch (list.size()) {
+    protected ComposableEntryContainer compose(final List<? extends ComposableEntryContainer> entries) {
+        return switch (entries.size()) {
             case 0 -> ALWAYS_TRUE;
-            case 1 -> (ComposableEntryContainer)list.get(0);
-            case 2 -> list.get(0).and(list.get(1));
-            default -> (lootContext, consumer) -> {
-                for (ComposableEntryContainer composableEntryContainer : list) {
-                    if (!composableEntryContainer.expand(lootContext, consumer)) {
+            case 1 -> (ComposableEntryContainer)entries.get(0);
+            case 2 -> entries.get(0).and(entries.get(1));
+            default -> (context, output) -> {
+                for (ComposableEntryContainer entry : entries) {
+                    if (!entry.expand(context, output)) {
                         return false;
                     }
                 }
@@ -35,16 +35,16 @@ public class SequentialEntry extends CompositeEntryBase {
         };
     }
 
-    public static SequentialEntry.Builder sequential(LootPoolEntryContainer.Builder<?>... builders) {
-        return new SequentialEntry.Builder(builders);
+    public static SequentialEntry.Builder sequential(final LootPoolEntryContainer.Builder<?>... entries) {
+        return new SequentialEntry.Builder(entries);
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<SequentialEntry.Builder> {
         private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
 
-        public Builder(LootPoolEntryContainer.Builder<?>... builders) {
-            for (LootPoolEntryContainer.Builder<?> builder : builders) {
-                this.entries.add(builder.build());
+        public Builder(final LootPoolEntryContainer.Builder<?>... entries) {
+            for (LootPoolEntryContainer.Builder<?> entry : entries) {
+                this.entries.add(entry.build());
             }
         }
 
@@ -53,8 +53,8 @@ public class SequentialEntry extends CompositeEntryBase {
         }
 
         @Override
-        public SequentialEntry.Builder then(LootPoolEntryContainer.Builder<?> builder) {
-            this.entries.add(builder.build());
+        public SequentialEntry.Builder then(final LootPoolEntryContainer.Builder<?> other) {
+            this.entries.add(other.build());
             return this;
         }
 
